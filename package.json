@@ -35,7 +35,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "peerDependencies": {
-    "@aurorajs.dev/core-common": "^1.0.3",
+    "@aurorajs.dev/core-common": "^1.0.13",
     "@nestjs-modules/mailer": "^2.0.2",
     "@nestjs/cache-manager": "^3.1.0",
     "@nestjs/common": "^11.1.13",
@@ -60,7 +60,7 @@
     }
   },
   "devDependencies": {
-    "@aurorajs.dev/core-common": "^1.0.3",
+    "@aurorajs.dev/core-common": "^1.0.13",
     "@commitlint/cli": "^20.4.1",
     "@commitlint/config-conventional": "^20.4.1",
     "@nestjs-modules/mailer": "*",
