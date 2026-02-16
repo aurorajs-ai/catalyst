@@ -1,5 +1,6 @@
 export * from './cqrs';
 export * from './decorators';
+export * from './functions';
 export * from './mailer';
 export * from './persistence';
 export * from './services';

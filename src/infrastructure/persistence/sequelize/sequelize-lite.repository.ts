@@ -1,4 +1,5 @@
 /* eslint-disable max-len */
+import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
 import {
   BadRequestException,
   ConflictException,
@@ -11,22 +12,19 @@ import {
   AuditingRunner,
   ICriteria,
   IRepository,
-  QueryStatement,
 } from '../../../domain/persistence';
 import { Pagination } from '../../../domain/shared';
-import { CQMetadata, HookResponse, LiteralObject } from '../../../domain/types';
+import { CQMetadata, HookResponse } from '../../../domain/types';
 import { UuidValueObject } from '../../../domain/value-objects';
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const cleanDeep = require('clean-deep');
-
-export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
-  implements IRepository<Aggregate>
-{
-  public readonly repository: any;
-  public readonly criteria: ICriteria;
-  public readonly aggregateName: string;
-  public readonly auditingRunner: AuditingRunner;
+export abstract class SequelizeLiteRepository<
+  Aggregate extends Record<string, any>,
+  ModelClass extends object,
+> implements IRepository<Aggregate> {
+  repository: any;
+  criteria!: ICriteria;
+  aggregateName!: string;
+  auditingRunner!: AuditingRunner;
 
   async paginate({
     queryStatement = {},
@@ -45,7 +43,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
     );
 
     // remove attributes to count all records, otherwise we will get a SQL error
-    delete hookCountResponse.queryStatement.attributes;
+    delete hookCountResponse.queryStatement!.attributes;
 
     // get count total records from sql service library
     const total = await this.repository.count(
@@ -104,7 +102,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
     cQMetadata?: CQMetadata;
-  } = {}): Promise<Aggregate> {
+  } = {}): Promise<Aggregate | null> {
     // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
     const hookResponse = this.composeStatementFindHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
@@ -144,7 +142,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
       cQMetadata?: CQMetadata;
       findArguments?: LiteralObject;
     } = {},
-  ): Promise<Aggregate> {
+  ): Promise<Aggregate | null> {
     // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
     const hookResponse = this.composeStatementFindByIdHook(
       this.criteria.mergeQueryConstraintStatement(
@@ -224,7 +222,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
     cQMetadata?: CQMetadata;
   } = {}): Promise<Aggregate[]> {
     const models = await this.repository.sequelize.query(
-      this.composeStatementRawSQLHook(rawSQL, cQMetadata),
+      this.composeStatementRawSQLHook(rawSQL!, cQMetadata),
       {
         ...cQMetadata?.repositoryOptions,
         type: QueryTypes.SELECT, // can't be overwrite this value, always will be SELECTs for raw sql
@@ -277,7 +275,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
 
   // max records
   async max(
-    column,
+    column: string,
     {
       queryStatement = {},
       constraint = {},
@@ -317,7 +315,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
 
   // min records
   async min(
-    column,
+    column: string,
     {
       queryStatement = {},
       constraint = {},
@@ -357,7 +355,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
 
   // sum records
   async sum(
-    column,
+    column: string,
     {
       queryStatement = {},
       constraint = {},
@@ -404,7 +402,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
     aggregate: Aggregate,
     {
       createOptions = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate,
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
       // arguments to find object and check if object is duplicated
       finderQueryStatement = (aggregate: Aggregate) => ({
         where: { id: aggregate['id']['value'] },
@@ -428,7 +426,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
     try {
       // set auditingRunner to implement DI in model
       if (createOptions?.auditing)
-        createOptions.auditing.auditingRunner = this.auditingRunner;
+        (createOptions.auditing as any).auditingRunner = this.auditingRunner;
 
       const model = await this.repository.create(
         dataFactory(aggregate),
@@ -437,7 +435,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
 
       await this.createdAggregateHook(aggregate, model, createOptions);
     } catch (error) {
-      throw new ConflictException(error.message);
+      throw new ConflictException((error as Error).message);
     }
   }
 
@@ -445,7 +443,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
   async createdAggregateHook(
     aggregate: Aggregate,
     model: Model<ModelClass>,
-    createOptions: LiteralObject,
+    createOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -454,7 +452,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
     aggregates: Aggregate[],
     {
       insertOptions = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate,
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
     }: {
       insertOptions?: LiteralObject;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
@@ -474,7 +472,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
 
     // set auditingRunner to implement DI in model
     if (insertOptions?.auditing)
-      insertOptions.auditing.auditingRunner = this.auditingRunner;
+      (insertOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     await this.repository.bulkCreate(
       aggregates.map((item) => dataFactory(item)),
@@ -487,7 +485,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
   // hook called after insert aggregates
   async insertedAggregateHook(
     aggregates: Aggregate[],
-    insertOptions: LiteralObject,
+    insertOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -498,7 +496,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
       updateByIdOptions = undefined,
       constraint = {},
       cQMetadata = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate,
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
       // arguments to find object to update, with i18n we use langId and id relationship with parent entity
       findArguments = { id: aggregate['id']['value'] },
     }: {
@@ -527,16 +525,11 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
       throw new NotFoundException(`${this.aggregateName} not found`);
 
     // clean undefined fields, to avoid update undefined fields
-    const payload = cleanDeep(dataFactory(aggregate), {
-      nullValues: false,
-      emptyStrings: false,
-      emptyObjects: false,
-      emptyArrays: false,
-    });
+    const payload = Obj.removeUndefined(dataFactory(aggregate));
 
     // set auditingRunner to implement DI in model
     if (updateByIdOptions?.auditing)
-      updateByIdOptions.auditing.auditingRunner = this.auditingRunner;
+      (updateByIdOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     const model = await modelInDB.update(payload, updateByIdOptions);
 
@@ -547,7 +540,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
   async updatedByIdAggregateHook(
     aggregate: Aggregate,
     model: Model<ModelClass>,
-    updateByIdOptions: LiteralObject,
+    updateByIdOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -559,7 +552,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
       queryStatement = {},
       constraint = {},
       cQMetadata = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate,
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
     }: {
       updateOptions?: LiteralObject;
       queryStatement?: QueryStatement;
@@ -575,16 +568,11 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
       );
 
     // clean undefined fields, to avoid update undefined fields
-    const payload = cleanDeep(dataFactory(aggregate), {
-      nullValues: false,
-      emptyStrings: false,
-      emptyObjects: false,
-      emptyArrays: false,
-    });
+    const payload = Obj.removeUndefined(dataFactory(aggregate));
 
     // set auditingRunner to implement DI in model
     if (updateOptions?.auditing)
-      updateOptions.auditing.auditingRunner = this.auditingRunner;
+      (updateOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     // execute update statement
     const model = await this.repository.update(
@@ -609,7 +597,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
   async updatedAggregateHook(
     aggregate: Aggregate,
     model: Model<ModelClass>,
-    updateOptions: LiteralObject,
+    updateOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -621,7 +609,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
       queryStatement = {},
       constraint = {},
       cQMetadata = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate,
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
     }: {
       updateAndIncrementOptions?: LiteralObject;
       queryStatement?: QueryStatement;
@@ -641,16 +629,11 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
       );
 
     // clean undefined fields, to avoid update undefined fields
-    const payload = cleanDeep(dataFactory(aggregate), {
-      nullValues: false,
-      emptyStrings: false,
-      emptyObjects: false,
-      emptyArrays: false,
-    });
+    const payload = Obj.removeUndefined(dataFactory(aggregate));
 
     // set auditingRunner to implement DI in model
     if (updateAndIncrementOptions?.auditing)
-      updateAndIncrementOptions.auditing.auditingRunner = this.auditingRunner;
+      (updateAndIncrementOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     // execute update statement
     const model = await this.repository.update(
@@ -679,7 +662,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
   async updateAndIncrementAggregateHook(
     aggregate: Aggregate,
     model: Model<ModelClass>,
-    updateAndIncrementOptions: LiteralObject,
+    updateAndIncrementOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -688,7 +671,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
     aggregate: Aggregate,
     {
       upsertOptions = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate,
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
     }: {
       upsertOptions?: LiteralObject;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
@@ -696,7 +679,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
   ): Promise<void> {
     // set auditingRunner to implement DI in model
     if (upsertOptions?.auditing)
-      upsertOptions.auditing.auditingRunner = this.auditingRunner;
+      (upsertOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     // execute update statement
     await this.repository.upsert(dataFactory(aggregate), upsertOptions);
@@ -707,7 +690,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
   // hook called after upsert aggregates
   async upsertedAggregateHook(
     aggregates: Aggregate,
-    upsertOptions: LiteralObject,
+    upsertOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -744,7 +727,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
 
     // set auditingRunner to implement DI in model
     if (deleteOptions?.auditing)
-      deleteOptions.auditing.auditingRunner = this.auditingRunner;
+      (deleteOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     await model.destroy(deleteOptions);
   }
@@ -768,7 +751,7 @@ export abstract class SequelizeLiteRepository<Aggregate, ModelClass>
 
     // set auditingRunner to implement DI in model
     if (deleteOptions?.auditing)
-      deleteOptions.auditing.auditingRunner = this.auditingRunner;
+      (deleteOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     // check that aggregate exist
     await this.repository.destroy(

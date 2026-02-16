@@ -1,5 +1,5 @@
 /* eslint-disable max-len */
-import { LiteralObject, QueryStatement } from '@aurorajs.dev/core-common';
+import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
 import {
   BadRequestException,
   ConflictException,
@@ -14,14 +14,10 @@ import {
   UuidValueObject,
 } from '../../../domain';
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const cleanDeep = require('clean-deep');
-
 @Injectable()
 export abstract class MockRepository<
   Aggregate extends AggregateBase,
-> implements IRepository<Aggregate>
-{
+> implements IRepository<Aggregate> {
   public readonly repository: any;
   public readonly aggregateName!: string;
   public collectionSource!: Aggregate[];
@@ -30,12 +26,7 @@ export abstract class MockRepository<
   get collectionResponse(): any[] {
     // to match objects, the http output excludes undefined values
     return this.collectionSource.map((item) =>
-      cleanDeep(item.toDTO(), {
-        nullValues: false,
-        emptyStrings: false,
-        emptyObjects: false,
-        emptyArrays: false,
-      }),
+      Obj.removeUndefined(item.toDTO()),
     );
   }
 

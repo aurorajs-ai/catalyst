@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 
 export class ImageManager {
-  public static async dimensions(
+  static async dimensions(
     path: string,
   ): Promise<{ width: number; height: number }> {
     const metadata = await sharp(path).metadata();
@@ -15,7 +15,7 @@ export class ImageManager {
   }
 
   // allow read exif from absolute file path or exif buffer
-  public static async exif(prop: string | Buffer) {
+  static async exif(prop: string | Buffer) {
     const buffer =
       prop instanceof Buffer ? prop : (await sharp(prop).metadata()).exif;
 
@@ -28,7 +28,7 @@ export class ImageManager {
     }
   }
 
-  public static isImageMime(mime: string): boolean {
+  static isImageMime(mime: string): boolean {
     switch (mime) {
       case 'image/gif':
       case 'image/jpeg':
@@ -42,11 +42,11 @@ export class ImageManager {
     }
   }
 
-  public static async loadImage(path: string): Promise<sharp.Sharp> {
+  static async loadImage(path: string): Promise<sharp.Sharp> {
     return await sharp(path);
   }
 
-  public static changeFormat(
+  static changeFormat(
     image: sharp.Sharp,
     format: string,
     options?: sharp.PngOptions | sharp.JpegOptions,
@@ -62,11 +62,11 @@ export class ImageManager {
     }
   }
 
-  public static crop(image: sharp.Sharp, region: sharp.Region): sharp.Sharp {
+  static crop(image: sharp.Sharp, region: sharp.Region): sharp.Sharp {
     return image.extract(region);
   }
 
-  public static resize(
+  static resize(
     image: sharp.Sharp,
     width?: number | null,
     height?: number | null,
@@ -75,11 +75,7 @@ export class ImageManager {
     return image.resize(width, height, options);
   }
 
-  public static cropAttachment(
-    attachment: any,
-    attachmentFamily: any,
-    crop: any,
-  ) {
+  static cropAttachment(attachment: any, attachmentFamily: any, crop: any) {
     const image = sharp(
       join(attachment.library.pathname, attachment.library.filename),
     );

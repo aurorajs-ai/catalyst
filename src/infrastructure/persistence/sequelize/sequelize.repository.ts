@@ -1,4 +1,4 @@
-/* eslint-disable max-len */
+import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
 import {
   BadRequestException,
   ConflictException,
@@ -10,7 +10,6 @@ import {
   AuditingRunner,
   ICriteria,
   IRepository,
-  QueryStatement,
 } from '../../../domain/persistence';
 import {
   AggregateBase,
@@ -18,23 +17,19 @@ import {
   KeysetPagination,
   Pagination,
 } from '../../../domain/shared';
-import { CQMetadata, HookResponse, LiteralObject } from '../../../domain/types';
+import { CQMetadata, HookResponse } from '../../../domain/types';
 import { UuidValueObject } from '../../../domain/value-objects';
 import { setSequelizeIncrementFunction } from '../../persistence';
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const cleanDeep = require('clean-deep');
-
 export abstract class SequelizeRepository<
   Aggregate extends AggregateBase,
-  ModelClass,
-> implements IRepository<Aggregate>
-{
+  ModelClass extends object,
+> implements IRepository<Aggregate> {
   public readonly repository: any;
-  public readonly criteria: ICriteria;
-  public readonly aggregateName: string;
-  public readonly mapper: IMapper;
-  public readonly auditingRunner: AuditingRunner;
+  public readonly criteria!: ICriteria;
+  public readonly aggregateName!: string;
+  public readonly mapper!: IMapper;
+  public readonly auditingRunner!: AuditingRunner;
 
   async keysetPaginate({
     queryStatement = {},
@@ -115,7 +110,7 @@ export abstract class SequelizeRepository<
     );
 
     // remove attributes to count all records, otherwise we will get a SQL error
-    delete hookCountResponse.queryStatement.attributes;
+    delete hookCountResponse.queryStatement!.attributes;
 
     // get count total records from sql service library
     const total = await this.repository.count(
@@ -177,7 +172,7 @@ export abstract class SequelizeRepository<
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
     cQMetadata?: CQMetadata;
-  } = {}): Promise<Aggregate> {
+  } = {}): Promise<Aggregate | null> {
     // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
     const hookResponse = this.composeStatementFindHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
@@ -221,7 +216,7 @@ export abstract class SequelizeRepository<
       cQMetadata?: CQMetadata;
       findArguments?: LiteralObject;
     } = {},
-  ): Promise<Aggregate> {
+  ): Promise<Aggregate | null> {
     // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
     const hookResponse = this.composeStatementFindByIdHook(
       this.criteria.mergeQueryConstraintStatement(
@@ -308,7 +303,7 @@ export abstract class SequelizeRepository<
     cQMetadata?: CQMetadata;
   } = {}): Promise<Aggregate[]> {
     const models = await this.repository.sequelize.query(
-      this.composeStatementRawSQLHook(rawSQL, cQMetadata),
+      this.composeStatementRawSQLHook(rawSQL!, cQMetadata),
       {
         ...cQMetadata?.repositoryOptions,
         type: QueryTypes.SELECT, // can't be overwrite this value, always will be SELECTs for raw sql
@@ -365,7 +360,7 @@ export abstract class SequelizeRepository<
 
   // max records
   async max(
-    column,
+    column: string,
     {
       queryStatement = {},
       constraint = {},
@@ -405,7 +400,7 @@ export abstract class SequelizeRepository<
 
   // min records
   async min(
-    column,
+    column: string,
     {
       queryStatement = {},
       constraint = {},
@@ -445,7 +440,7 @@ export abstract class SequelizeRepository<
 
   // sum records
   async sum(
-    column,
+    column: string,
     {
       queryStatement = {},
       constraint = {},
@@ -495,7 +490,7 @@ export abstract class SequelizeRepository<
       dataFactory = (aggregate: Aggregate) => aggregate.toRepository(),
       // arguments to find object and check if object is duplicated
       finderQueryStatement = (aggregate: Aggregate) => ({
-        where: { id: aggregate['id']['value'] },
+        where: { id: aggregate['id']!['value'] },
       }),
     }: {
       createOptions?: LiteralObject;
@@ -510,13 +505,13 @@ export abstract class SequelizeRepository<
 
     if (modelInDB)
       throw new ConflictException(
-        `Error to create ${this.aggregateName}, the id ${aggregate['id']['value']} already exist in database`,
+        `Error to create ${this.aggregateName}, the id ${aggregate['id']!['value']} already exist in database`,
       );
 
     try {
       // set auditingRunner to implement DI in model
       if (createOptions?.auditing)
-        createOptions.auditing.auditingRunner = this.auditingRunner;
+        (createOptions.auditing as any).auditingRunner = this.auditingRunner;
 
       const model = await this.repository.create(
         dataFactory(aggregate),
@@ -525,7 +520,7 @@ export abstract class SequelizeRepository<
 
       await this.createdAggregateHook(aggregate, model, createOptions);
     } catch (error) {
-      throw new ConflictException(error.message);
+      throw new ConflictException((error as Error).message);
     }
   }
 
@@ -533,7 +528,7 @@ export abstract class SequelizeRepository<
   async createdAggregateHook(
     aggregate: Aggregate,
     model: Model<ModelClass>,
-    createOptions: LiteralObject,
+    createOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -562,7 +557,7 @@ export abstract class SequelizeRepository<
 
     // set auditingRunner to implement DI in model
     if (insertOptions?.auditing)
-      insertOptions.auditing.auditingRunner = this.auditingRunner;
+      (insertOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     await this.repository.bulkCreate(
       aggregates.map((item) => dataFactory(item)),
@@ -575,7 +570,7 @@ export abstract class SequelizeRepository<
   // hook called after insert aggregates
   async insertedAggregateHook(
     aggregates: Aggregate[],
-    insertOptions: LiteralObject,
+    insertOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -588,7 +583,7 @@ export abstract class SequelizeRepository<
       cQMetadata = undefined,
       dataFactory = (aggregate: Aggregate) => aggregate.toRepository(),
       // arguments to find object to update, with i18n we use langId and id relationship with parent entity
-      findArguments = { id: aggregate['id']['value'] },
+      findArguments = { id: aggregate['id']!['value'] },
     }: {
       updateByIdOptions?: LiteralObject;
       constraint?: QueryStatement;
@@ -615,16 +610,11 @@ export abstract class SequelizeRepository<
       throw new NotFoundException(`${this.aggregateName} not found`);
 
     // clean undefined fields, to avoid update undefined fields
-    const payload = cleanDeep(dataFactory(aggregate), {
-      nullValues: false,
-      emptyStrings: false,
-      emptyObjects: false,
-      emptyArrays: false,
-    });
+    const payload = Obj.removeUndefined(dataFactory(aggregate));
 
     // set auditingRunner to implement DI in model
     if (updateByIdOptions?.auditing)
-      updateByIdOptions.auditing.auditingRunner = this.auditingRunner;
+      (updateByIdOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     const model = await modelInDB.update(payload, updateByIdOptions);
 
@@ -635,7 +625,7 @@ export abstract class SequelizeRepository<
   async updatedByIdAggregateHook(
     aggregate: Aggregate,
     model: Model<ModelClass>,
-    updateByIdOptions: LiteralObject,
+    updateByIdOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -663,16 +653,11 @@ export abstract class SequelizeRepository<
       );
 
     // clean undefined fields, to avoid update undefined fields
-    const payload = cleanDeep(dataFactory(aggregate), {
-      nullValues: false,
-      emptyStrings: false,
-      emptyObjects: false,
-      emptyArrays: false,
-    });
+    const payload = Obj.removeUndefined(dataFactory(aggregate));
 
     // set auditingRunner to implement DI in model
     if (updateOptions?.auditing)
-      updateOptions.auditing.auditingRunner = this.auditingRunner;
+      (updateOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     // execute update statement
     const model = await this.repository.update(
@@ -697,7 +682,7 @@ export abstract class SequelizeRepository<
   async updatedAggregateHook(
     aggregate: Aggregate,
     model: Model<ModelClass>,
-    updateOptions: LiteralObject,
+    updateOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -729,16 +714,11 @@ export abstract class SequelizeRepository<
       );
 
     // clean undefined fields, to avoid update undefined fields
-    const payload = cleanDeep(dataFactory(aggregate), {
-      nullValues: false,
-      emptyStrings: false,
-      emptyObjects: false,
-      emptyArrays: false,
-    });
+    const payload = Obj.removeUndefined(dataFactory(aggregate));
 
     // set auditingRunner to implement DI in model
     if (updateAndIncrementOptions?.auditing)
-      updateAndIncrementOptions.auditing.auditingRunner = this.auditingRunner;
+      (updateAndIncrementOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     // execute update statement
     const model = await this.repository.update(
@@ -767,7 +747,7 @@ export abstract class SequelizeRepository<
   async updateAndIncrementAggregateHook(
     aggregate: Aggregate,
     model: Model<ModelClass>,
-    updateAndIncrementOptions: LiteralObject,
+    updateAndIncrementOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -784,7 +764,7 @@ export abstract class SequelizeRepository<
   ): Promise<void> {
     // set auditingRunner to implement DI in model
     if (upsertOptions?.auditing)
-      upsertOptions.auditing.auditingRunner = this.auditingRunner;
+      (upsertOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     // execute update statement
     await this.repository.upsert(dataFactory(aggregate), upsertOptions);
@@ -795,7 +775,7 @@ export abstract class SequelizeRepository<
   // hook called after upsert aggregates
   async upsertedAggregateHook(
     aggregates: Aggregate,
-    upsertOptions: LiteralObject,
+    upsertOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -832,7 +812,7 @@ export abstract class SequelizeRepository<
 
     // set auditingRunner to implement DI in model
     if (deleteOptions?.auditing)
-      deleteOptions.auditing.auditingRunner = this.auditingRunner;
+      (deleteOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     await model.destroy(deleteOptions);
   }
@@ -856,7 +836,7 @@ export abstract class SequelizeRepository<
 
     // set auditingRunner to implement DI in model
     if (deleteOptions?.auditing)
-      deleteOptions.auditing.auditingRunner = this.auditingRunner;
+      (deleteOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     // check that aggregate exist
     await this.repository.destroy(

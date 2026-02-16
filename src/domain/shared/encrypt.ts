@@ -7,7 +7,7 @@ export class Encrypt {
    * @param data The data to encrypt.
    * @returns The SHA-1 hash of the data.
    */
-  public static sha1(data: string): string {
+  static sha1(data: string): string {
     const generator = crypto.createHash('sha1');
     generator.update(data);
 
@@ -19,7 +19,7 @@ export class Encrypt {
    * @param data The data to encode.
    * @returns The Base64 encoded string.
    */
-  public static base64Encode(data: string): string {
+  static base64Encode(data: string): string {
     return Buffer.from(data).toString('base64');
   }
 
@@ -28,7 +28,7 @@ export class Encrypt {
    * @param data The Base64 encoded string to decode.
    * @returns The decoded string.
    */
-  public static base64Decode(data: string): string {
+  static base64Decode(data: string): string {
     return Buffer.from(data, 'base64').toString('utf-8');
   }
 }

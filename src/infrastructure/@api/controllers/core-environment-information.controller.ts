@@ -2,7 +2,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { env } from 'node:process';
-import { getPackageFile } from '../../../domain/functions';
+import { getPackageFile } from '../../../domain';
 
 @ApiTags('[core] environment information')
 @Controller('core/environment-information')

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { Dialect } from 'sequelize/types';
+import { Dialect } from 'sequelize';
 
 @Module({
   imports: [

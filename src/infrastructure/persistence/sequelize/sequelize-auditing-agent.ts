@@ -1,9 +1,10 @@
+import { DateTime, Obj } from '@aurorajs.dev/core-common';
 import { BadRequestException, Logger } from '@nestjs/common';
-import * as _ from 'lodash';
-import { AuditingMeta, AuditingSideEffectEvent, Utils } from '../../../domain';
+import { omit } from 'lodash';
+import { AuditingMeta, AuditingSideEffectEvent } from '../../../domain';
 
 export class SequelizeAuditingAgent {
-  public static registerSideEffect(
+  static registerSideEffect(
     instance: any,
     options: any,
     event: AuditingSideEffectEvent,
@@ -44,12 +45,12 @@ export class SequelizeAuditingAgent {
           `The instance for hook with event ${event} ane model ${modelName} does not defined.`,
         );
 
-      dataValues = _.omit(instance.dataValues, [
+      dataValues = omit(instance.dataValues, [
         'createdAt',
         'updatedAt',
         'deletedAt',
       ]);
-      previousDataValues = _.omit(instance._previousDataValues, [
+      previousDataValues = omit(instance._previousDataValues, [
         'createdAt',
         'updatedAt',
         'deletedAt',
@@ -67,19 +68,15 @@ export class SequelizeAuditingAgent {
           `The instance for hook with event ${event} ane model ${modelName} does not defined.`,
         );
 
-      dataValues = instance.map((item) =>
-        _.omit(item.dataValues, ['createdAt', 'updatedAt', 'deletedAt']),
+      dataValues = instance.map((item: any) =>
+        omit(item.dataValues, ['createdAt', 'updatedAt', 'deletedAt']),
       );
-      previousDataValues = instance.map((item) =>
-        _.omit(instance._previousDataValues, [
-          'createdAt',
-          'updatedAt',
-          'deletedAt',
-        ]),
+      previousDataValues = instance.map((item: any) =>
+        omit(item._previousDataValues, ['createdAt', 'updatedAt', 'deletedAt']),
       );
     }
 
-    const now = Utils.nowTimestamp();
+    const now = DateTime.nowTimestamp();
     let oldValue: any = {};
     let newValue: any = {};
     let auditableId;
@@ -95,11 +92,11 @@ export class SequelizeAuditingAgent {
         break;
 
       case AuditingSideEffectEvent.UPDATED:
-        newValue = Utils.diff(
+        newValue = Obj.diff(
           SequelizeAuditingAgent.parseObject(dataValues),
           SequelizeAuditingAgent.parseObject(previousDataValues),
         );
-        oldValue = Utils.diff(
+        oldValue = Obj.diff(
           SequelizeAuditingAgent.parseObject(previousDataValues),
           SequelizeAuditingAgent.parseObject(dataValues),
         );
@@ -113,7 +110,7 @@ export class SequelizeAuditingAgent {
     }
 
     // execute auditing runner
-    auditingMeta.auditingRunner.create(
+    auditingMeta.auditingRunner!.create(
       auditingMeta,
       now,
       event,
