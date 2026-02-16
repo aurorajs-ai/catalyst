@@ -1,8 +1,8 @@
+import { DateTime } from '@aurorajs.dev/core-common';
 import { BadRequestException } from '@nestjs/common';
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
-import { Utils } from '../shared/utils';
 import { StringValueObject } from './string.value-object';
 
 dayjs.extend(utc);
@@ -12,7 +12,7 @@ export abstract class DateValueObject extends StringValueObject {
   set value(value: string) {
     // if value is undefined, generate current date
     if ((value === undefined || value === null) && this.data.currentDate)
-      value = Utils.nowDate();
+      value = DateTime.nowDate();
 
     // first pass value to super to pass validations
     super.value = value;
