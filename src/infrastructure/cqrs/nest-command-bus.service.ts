@@ -9,7 +9,7 @@ import { ICommandBus } from '../../domain/cqrs';
 export class NestCommandBus implements ICommandBus {
   constructor(private readonly commandBus: NestCommandBusImplementation) {}
 
-  async dispatch<T extends ICommand>(command: T): Promise<any> {
-    return await this.commandBus.execute(command);
+  async dispatch<T, R = any>(command: T): Promise<R> {
+    return await this.commandBus.execute(command as ICommand);
   }
 }

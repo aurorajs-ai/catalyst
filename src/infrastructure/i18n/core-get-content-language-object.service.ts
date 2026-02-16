@@ -16,7 +16,7 @@ export class CoreGetContentLanguageObjectService {
     iso6392: string;
     iso6393: string;
     ietf: string;
-  }> {
+  } | undefined> {
     // get langs from cache manager, previously
     // loaded in coreGetLangs service
     const langs: {

@@ -14,10 +14,10 @@ export const Auditing = createParamDecorator(
   ): AuditingMeta => {
     let request;
 
-    if (context['contextType'] === 'graphql') {
+    if (context.getType<string>() === 'graphql') {
       const ctx = GqlExecutionContext.create(context);
       request = ctx.getContext().req;
-    } else if (context['contextType'] === 'http') {
+    } else if (context.getType() === 'http') {
       request = context.switchToHttp().getRequest();
     }
 

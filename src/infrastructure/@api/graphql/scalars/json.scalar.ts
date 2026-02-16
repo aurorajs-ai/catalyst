@@ -15,6 +15,6 @@ export class JsonScalar implements CustomScalar<any, any> {
   }
 
   parseLiteral(ast: ValueNode): Object {
-    return <Object>(<unknown>ast['value']);
+    return <Object>(<unknown>('value' in ast ? ast.value : undefined));
   }
 }

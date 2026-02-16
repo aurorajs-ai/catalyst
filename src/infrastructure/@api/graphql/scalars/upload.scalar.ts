@@ -19,12 +19,10 @@ export class UploadScalar implements CustomScalar<any, any> {
     return GraphQLUpload.parseLiteral(ast, null);
   }
 
-  private async importGraphQLUpload(): Promise<
-    typeof import('graphql-upload/GraphQLUpload.mjs')
-  > {
-    const { default: GraphQLUpload } = await (eval(
-      "import('graphql-upload/GraphQLUpload.mjs')",
-    ) as Promise<typeof import('graphql-upload/GraphQLUpload.mjs')>);
+  private async importGraphQLUpload(): Promise<any> {
+    const { default: GraphQLUpload } = await new Function(
+      "return import('graphql-upload/GraphQLUpload.mjs')",
+    )();
 
     return GraphQLUpload;
   }

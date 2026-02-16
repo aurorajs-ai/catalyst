@@ -5,9 +5,9 @@ export const ContentLanguage = createParamDecorator(
   (data: unknown, context: ExecutionContext) => {
     let request;
 
-    if (context['contextType'] === 'graphql') {
+    if (context.getType<string>() === 'graphql') {
       request = GqlExecutionContext.create(context).getContext().req;
-    } else if (context['contextType'] === 'http') {
+    } else if (context.getType() === 'http') {
       request = context.switchToHttp().getRequest();
     }
 

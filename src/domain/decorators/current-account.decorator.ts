@@ -7,10 +7,10 @@ export const CurrentAccount = createParamDecorator(
     data: { accountContainer: string } = { accountContainer: 'user' },
     context: ExecutionContext,
   ) => {
-    if (context['contextType'] === 'graphql') {
+    if (context.getType<string>() === 'graphql') {
       const ctx = GqlExecutionContext.create(context);
       return ctx.getContext().req[data.accountContainer];
-    } else if (context['contextType'] === 'http') {
+    } else if (context.getType() === 'http') {
       return context.switchToHttp().getRequest()[data.accountContainer];
     }
   },
