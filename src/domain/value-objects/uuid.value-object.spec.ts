@@ -1,6 +1,9 @@
-jest.mock('uuid-validate', () => (uuid: string): boolean => {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid);
-}, { virtual: true });
+jest.mock('@aurorajs.dev/core-common', () => ({
+  Uuid: {
+    validate: (uuid: string): boolean =>
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid),
+  },
+}));
 
 import { ValidationRules } from '../types';
 import { UuidValueObject } from './uuid.value-object';

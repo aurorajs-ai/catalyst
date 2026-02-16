@@ -1,5 +1,5 @@
-jest.mock('../shared/utils', () => ({
-  Utils: { nowDate: jest.fn(() => '2026-02-16') },
+jest.mock('@aurorajs.dev/core-common', () => ({
+  DateTime: { nowDate: jest.fn(() => '2026-02-16') },
 }));
 
 import { ValidationRules, DataValueObject } from '../types';
