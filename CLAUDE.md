@@ -42,3 +42,7 @@ make publish
 - **Commits**: Conventional Commits enforced via commitlint + husky (`type(scope): subject`). Never add Co-Authored-By or AI attribution.
 - **Formatting**: Prettier with single quotes, trailing commas, 2-space indent, 80 char width. Format files immediately after editing with `npm run format -- <file>`.
 - **Prettier plugins**: `organize-imports`, `organize-attributes` (Angular attribute ordering), `tailwindcss`.
+
+<!-- SKILLS-INDEX-START -->
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/commit:{SKILL.md}|skills/commit-pr:{SKILL.md}|skills/conventional-commits:{SKILL.md}|skills/prettier:{SKILL.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}
+<!-- SKILLS-INDEX-END -->
