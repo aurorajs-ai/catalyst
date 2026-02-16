@@ -1,6 +1,6 @@
 {
   "name": "@aurorajs.dev/core-back",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Aurora npm core back package",
   "author": "José Carlos Rodríguez Palacín <carlos.rodriguez.palacin@gmail.com>",
   "license": "MIT",
@@ -42,6 +42,7 @@
     "@nestjs/config": "^4.0.3",
     "@nestjs/cqrs": "^11.0.3",
     "@nestjs/graphql": "^13.2.4",
+    "@nestjs/sequelize": "^11.0.1",
     "@nestjs/swagger": "^11.2.6",
     "@nestjs/testing": "^11.1.13",
     "bcrypt": "^6.0.0",
@@ -66,6 +67,7 @@
     "@nestjs/config": "^4.0.3",
     "@nestjs/cqrs": "^11.0.3",
     "@nestjs/graphql": "^13.2.4",
+    "@nestjs/sequelize": "^11.0.1",
     "@nestjs/swagger": "^11.2.6",
     "@nestjs/testing": "^11.1.13",
     "@types/bcrypt": "^6.0.0",

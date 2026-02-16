@@ -1,28 +1,31 @@
 /* eslint-disable max-len */
+import { LiteralObject, QueryStatement } from '@aurorajs.dev/core-common';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
 } from '@nestjs/common';
-import { IRepository } from '../../../domain/persistence/repository';
-import { QueryStatement } from '../../../domain/persistence/sql-statement/sql-statement';
-import { AggregateBase } from '../../../domain/shared/aggregate-base';
-import { Pagination } from '../../../domain/shared/pagination';
-import { CQMetadata, LiteralObject } from '../../../domain/types';
-import { TimestampValueObject } from '../../../domain/value-objects/timestamp.value-object';
-import { UuidValueObject } from '../../../domain/value-objects/uuid.value-object';
+import {
+  AggregateBase,
+  CQMetadata,
+  IRepository,
+  Pagination,
+  TimestampValueObject,
+  UuidValueObject,
+} from '../../../domain';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const cleanDeep = require('clean-deep');
 
 @Injectable()
-export abstract class MockRepository<Aggregate extends AggregateBase>
-  implements IRepository<Aggregate>
+export abstract class MockRepository<
+  Aggregate extends AggregateBase,
+> implements IRepository<Aggregate>
 {
   public readonly repository: any;
-  public readonly aggregateName: string;
-  public collectionSource: Aggregate[];
-  public deletedAtInstance: TimestampValueObject;
+  public readonly aggregateName!: string;
+  public collectionSource!: Aggregate[];
+  public deletedAtInstance!: TimestampValueObject;
 
   get collectionResponse(): any[] {
     // to match objects, the http output excludes undefined values
@@ -65,12 +68,12 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
     cQMetadata?: CQMetadata;
-  } = {}): Promise<Aggregate> {
+  } = {}): Promise<Aggregate | null> {
     const aggregate = this.collectionSource.find(
-      (item) => item.id.value === queryStatement.where.id,
+      (item) => item.id?.value === queryStatement.where.id,
     );
 
-    return aggregate;
+    return aggregate ?? null;
   }
 
   async findById(
@@ -82,9 +85,9 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
     } = {},
-  ): Promise<Aggregate> {
+  ): Promise<Aggregate | null> {
     const aggregate = this.collectionSource.find(
-      (author) => author.id.value === id.value,
+      (item) => item?.id?.value === id.value,
     );
 
     if (!aggregate) return null;
@@ -128,7 +131,7 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
   }
 
   async max(
-    column,
+    column: string,
     {
       queryStatement = {},
       constraint = {},
@@ -140,13 +143,14 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
     } = {},
   ): Promise<number> {
     return this.collectionSource.reduce(
-      (max, item) => (item[column] > max ? item[column] : max),
+      (max, item) =>
+        (item as any)[column] > max ? (item as any)[column] : max,
       0,
     );
   }
 
   async min(
-    column,
+    column: string,
     {
       queryStatement = {},
       constraint = {},
@@ -158,13 +162,14 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
     } = {},
   ): Promise<number> {
     return this.collectionSource.reduce(
-      (min, item) => (item[column] < min ? item[column] : min),
+      (min, item) =>
+        (item as any)[column] < min ? (item as any)[column] : min,
       0,
     );
   }
 
   async sum(
-    column,
+    column: string,
     {
       queryStatement = {},
       constraint = {},
@@ -175,7 +180,10 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
       cQMetadata?: CQMetadata;
     } = {},
   ): Promise<number> {
-    return this.collectionSource.reduce((sum, item) => sum + item[column], 0);
+    return this.collectionSource.reduce(
+      (sum, item) => sum + (item as any)[column],
+      0,
+    );
   }
 
   // ******************
@@ -189,7 +197,7 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
       dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
       // arguments to find object and check if object is duplicated
       finderQueryStatement = (aggregate: Aggregate) => ({
-        where: { id: aggregate['id']['value'] },
+        where: { id: aggregate.id?.value },
       }),
     }: {
       createOptions?: LiteralObject;
@@ -198,10 +206,12 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
     } = {},
   ): Promise<void> {
     if (
-      this.collectionSource.find((item) => item.id.value === aggregate.id.value)
+      this.collectionSource.find(
+        (item) => item.id?.value === aggregate.id?.value,
+      )
     )
       throw new ConflictException(
-        `Error to create ${this.aggregateName}, the id ${aggregate.id.value} already exist in database`,
+        `Error to create ${this.aggregateName}, the id ${aggregate.id?.value} already exist in database`,
       );
 
     // create deletedAt null
@@ -226,14 +236,14 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
   async updateById(
     aggregate: Aggregate,
     {
-      updateOptions = undefined,
+      updateByIdOptions = undefined,
       constraint = {},
       cQMetadata = undefined,
       dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
       // arguments to find object to update, with i18n we use langId and id relationship with parent entity
-      findArguments = { id: aggregate['id']['value'] },
+      findArguments = { id: aggregate.id?.value },
     }: {
-      updateOptions?: LiteralObject;
+      updateByIdOptions?: LiteralObject;
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
@@ -241,10 +251,10 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
     } = {},
   ): Promise<void> {
     // check that aggregate exist
-    await this.findById(aggregate.id);
+    await this.findById(aggregate.id!);
 
     this.collectionSource.map((item) => {
-      if (item.id.value === aggregate.id.value) return aggregate;
+      if (item.id?.value === aggregate.id?.value) return aggregate;
       return item;
     });
   }
@@ -263,7 +273,6 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
-      findArguments?: LiteralObject;
     } = {},
   ): Promise<void> {
     // check allRows variable to allow update all rows
@@ -287,7 +296,6 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
-      findArguments?: LiteralObject;
     } = {},
   ): Promise<void> {
     // check allRows variable to allow increment all rows
@@ -329,9 +337,7 @@ export abstract class MockRepository<Aggregate extends AggregateBase>
     // check that aggregate exist
     await this.findById(id);
 
-    this.collectionSource.filter(
-      (aggregate) => aggregate.id.value !== id.value,
-    );
+    this.collectionSource.filter((item) => item?.id?.value !== id.value);
   }
 
   async delete({

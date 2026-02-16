@@ -1,7 +1,7 @@
 import { LiteralObject, QueryStatement } from '@aurorajs.dev/core-common';
 import { Pagination } from '../shared';
 import { CQMetadata } from '../types';
-import { ValueObject } from '../value-objects/value-object';
+import { UuidValueObject } from '../value-objects';
 
 export interface IRepository<Aggregate> {
   repository: any;
@@ -22,7 +22,7 @@ export interface IRepository<Aggregate> {
 
   // find a single record by id
   findById(
-    id: ValueObject<string>,
+    id: UuidValueObject,
     options?: {
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
@@ -120,7 +120,7 @@ export interface IRepository<Aggregate> {
 
   // delete record by id
   deleteById(
-    id: ValueObject<string>,
+    id: UuidValueObject,
     options?: {
       deleteOptions?: LiteralObject;
       constraint?: QueryStatement;
