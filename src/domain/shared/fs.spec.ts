@@ -1,5 +1,12 @@
+import { createWriteStream, unlink } from 'node:fs';
 import { join } from 'node:path';
+import { EventEmitter } from 'node:events';
 import { Fs } from './fs';
+
+jest.mock('node:fs', () => ({
+  createWriteStream: jest.fn(),
+  unlink: jest.fn(),
+}));
 
 describe('Fs', () => {
   const originalEnv = { ...process.env };
@@ -118,6 +125,79 @@ describe('Fs', () => {
       expect(result).not.toContain('https://');
       expect(result).not.toContain(process.cwd());
       expect(result).toBe('a/b/c.png');
+    });
+  });
+
+  describe('getRelativePathSegments', () => {
+    test('returns provided segments when non-empty', () => {
+      const result = Fs.getRelativePathSegments(['images', 'avatars']);
+      expect(result).toEqual(['images', 'avatars']);
+    });
+
+    test('returns default segments when array is empty', () => {
+      const result = Fs.getRelativePathSegments([]);
+      expect(result).toEqual(['tmp']);
+    });
+
+    test('returns custom default when array is empty and default is provided', () => {
+      const result = Fs.getRelativePathSegments([], ['uploads', 'pending']);
+      expect(result).toEqual(['uploads', 'pending']);
+    });
+
+    test('returns provided segments even if default is given', () => {
+      const result = Fs.getRelativePathSegments(['docs'], ['fallback']);
+      expect(result).toEqual(['docs']);
+    });
+  });
+
+  describe('storageStream', () => {
+    test('resolves when the write stream finishes', async () => {
+      const writeStream = new EventEmitter();
+      (createWriteStream as jest.Mock).mockReturnValue(writeStream);
+
+      const readable = new EventEmitter() as EventEmitter & { pipe: jest.Mock };
+      readable.pipe = jest.fn();
+
+      const promise = Fs.storageStream('/tmp/test.txt', readable);
+
+      writeStream.emit('finish');
+
+      await expect(promise).resolves.toBeUndefined();
+      expect(createWriteStream).toHaveBeenCalledWith('/tmp/test.txt');
+      expect(readable.pipe).toHaveBeenCalledWith(writeStream);
+    });
+
+    test('rejects and removes file on write stream error', async () => {
+      const writeStream = new EventEmitter();
+      (createWriteStream as jest.Mock).mockReturnValue(writeStream);
+      (unlink as unknown as jest.Mock).mockImplementation((_path, cb) => cb());
+
+      const readable = new EventEmitter() as EventEmitter & { pipe: jest.Mock };
+      readable.pipe = jest.fn();
+
+      const promise = Fs.storageStream('/tmp/test.txt', readable);
+
+      const error = new Error('disk full');
+      writeStream.emit('error', error);
+
+      await expect(promise).rejects.toBe(error);
+      expect(unlink).toHaveBeenCalledWith('/tmp/test.txt', expect.any(Function));
+    });
+
+    test('destroys write stream on readable stream error', () => {
+      const writeStream = new EventEmitter() as EventEmitter & { destroy: jest.Mock };
+      writeStream.destroy = jest.fn();
+      (createWriteStream as jest.Mock).mockReturnValue(writeStream);
+
+      const readable = new EventEmitter() as EventEmitter & { pipe: jest.Mock };
+      readable.pipe = jest.fn();
+
+      Fs.storageStream('/tmp/test.txt', readable);
+
+      const error = new Error('upstream failure');
+      readable.emit('error', error);
+
+      expect(writeStream.destroy).toHaveBeenCalledWith(error);
     });
   });
 });
