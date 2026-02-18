@@ -84,7 +84,10 @@ export class Crypt {
   static decryptWithAuroraPrivateKey(payload: string): string | null {
     if (typeof payload !== 'string') return null;
 
-    const privateKey = readFileSync(process.env.OAUTH_PRIVATE_KEY_PATH!, 'utf8');
+    const privateKey = readFileSync(
+      process.env.OAUTH_PRIVATE_KEY_PATH!,
+      'utf8',
+    );
     return Crypt.decrypt(payload, privateKey);
   }
 

@@ -1,15 +1,19 @@
-jest.mock('@aurorajs.dev/core-common', () => ({
-  Json: {
-    isValid: (value: string): boolean => {
-      try {
-        JSON.parse(value);
-        return true;
-      } catch {
-        return false;
-      }
+jest.mock(
+  '@aurorajs.dev/core-common',
+  () => ({
+    Json: {
+      isValid: (value: string): boolean => {
+        try {
+          JSON.parse(value);
+          return true;
+        } catch {
+          return false;
+        }
+      },
     },
-  },
-}), { virtual: true });
+  }),
+  { virtual: true },
+);
 
 import { ValidationRules } from '../types';
 import { IdArrayValueObject } from './id-array.value-object';
@@ -17,10 +21,7 @@ import { IdArrayValueObject } from './id-array.value-object';
 class MockIdArrayValueObject extends IdArrayValueObject {
   public readonly type: string = 'MockIdArrayValueObject';
 
-  constructor(
-    value: any,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: any, validationRules: ValidationRules = {}) {
     super(value, validationRules);
   }
 }

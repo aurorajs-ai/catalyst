@@ -1,7 +1,7 @@
+import { Obj } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
 import { AggregateBase } from '../../../domain/shared/aggregate-base';
 import { TimestampValueObject } from '../../../domain/value-objects/timestamp.value-object';
-import { Obj } from '@aurorajs.dev/core-common';
 
 @Injectable()
 export abstract class MockSeeder<Aggregate extends AggregateBase> {

@@ -36,10 +36,10 @@ describe('BooleanValueObject', () => {
     });
 
     test('MockBooleanValueObject should convert empty string to null', () => {
-      const vo = new MockBooleanValueObject(
-        '' as unknown as boolean,
-        { name: 'MockBooleanValueObject', nullable: true },
-      );
+      const vo = new MockBooleanValueObject('' as unknown as boolean, {
+        name: 'MockBooleanValueObject',
+        nullable: true,
+      });
       expect(vo.value).toBe(null);
     });
 
@@ -62,13 +62,10 @@ describe('BooleanValueObject', () => {
     test('MockBooleanValueObject should catch error: has to be a boolean value', () => {
       expect(
         () =>
-          new MockBooleanValueObject(
-            'notBoolean' as unknown as boolean,
-            { name: 'MockBooleanValueObject' },
-          ),
-      ).toThrow(
-        'Value for MockBooleanValueObject has to be a boolean value',
-      );
+          new MockBooleanValueObject('notBoolean' as unknown as boolean, {
+            name: 'MockBooleanValueObject',
+          }),
+      ).toThrow('Value for MockBooleanValueObject has to be a boolean value');
     });
 
     test('MockBooleanValueObject should catch error: can not be null', () => {

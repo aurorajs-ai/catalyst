@@ -6,7 +6,10 @@ import { StringValueObject } from './string.value-object';
 class MockStringValueObject extends StringValueObject {
   public readonly type: string = 'MockStringValueObject';
 
-  constructor(value: string | null | undefined, validationRules: ValidationRules = {}) {
+  constructor(
+    value: string | null | undefined,
+    validationRules: ValidationRules = {},
+  ) {
     super(value as string, validationRules);
   }
 }

@@ -119,7 +119,9 @@ describe('Crypt', () => {
     });
 
     test('produces known SHA-1 digest for "hello"', () => {
-      expect(Crypt.sha1('hello')).toBe('aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d');
+      expect(Crypt.sha1('hello')).toBe(
+        'aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d',
+      );
     });
 
     test('produces different hashes for different inputs', () => {

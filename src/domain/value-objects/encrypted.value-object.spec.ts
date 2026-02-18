@@ -1,13 +1,15 @@
 jest.mock('../shared', () => ({
   Crypt: {
-    encryptWithAuroraPublicKey: jest.fn((value: string) => `encrypted_${value}`),
+    encryptWithAuroraPublicKey: jest.fn(
+      (value: string) => `encrypted_${value}`,
+    ),
     decryptWithAuroraPrivateKey: jest.fn((value: string) =>
       value.startsWith('encrypted_') ? value.replace('encrypted_', '') : value,
     ),
   },
 }));
 
-import { ValidationRules, DataValueObject } from '../types';
+import { DataValueObject, ValidationRules } from '../types';
 import { EncryptedValueObject } from './encrypted.value-object';
 
 class MockEncryptedValueObject extends EncryptedValueObject {

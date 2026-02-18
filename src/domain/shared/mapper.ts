@@ -2,18 +2,15 @@ import { LiteralObject } from '@aurorajs.dev/core-common';
 import { CQMetadata } from '../types';
 import { AggregateBase } from './aggregate-base';
 
-export interface IMapper {
-  mapModelToAggregate(
-    object: LiteralObject,
-    cQMetadata?: CQMetadata,
-  ): AggregateBase;
+export interface IMapper<
+  T extends AggregateBase = AggregateBase,
+  R = LiteralObject,
+> {
+  mapModelToAggregate(object: LiteralObject, cQMetadata?: CQMetadata): T;
 
-  mapModelsToAggregates(
-    objects: LiteralObject[],
-    cQMetadata?: CQMetadata,
-  ): AggregateBase[];
+  mapModelsToAggregates(objects: LiteralObject[], cQMetadata?: CQMetadata): T[];
 
-  mapAggregateToResponse(aggregate: AggregateBase): LiteralObject;
+  mapAggregateToResponse(aggregate: T): R;
 
-  mapAggregatesToResponses(aggregates: AggregateBase[]): LiteralObject[];
+  mapAggregatesToResponses(aggregates: T[]): R[];
 }

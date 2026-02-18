@@ -29,13 +29,10 @@ describe('CoordinateValueObject', () => {
     test('MockCoordinateValueObject should catch error: invalid coordinate string', () => {
       expect(
         () =>
-          new MockCoordinateValueObject(
-            '999, 999' as unknown as number,
-            {
-              name: 'MockCoordinateValueObject',
-              decimals: [20, 10],
-            },
-          ),
+          new MockCoordinateValueObject('999, 999' as unknown as number, {
+            name: 'MockCoordinateValueObject',
+            decimals: [20, 10],
+          }),
       ).toThrow();
     });
 

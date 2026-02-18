@@ -6,7 +6,10 @@ import { SmallintValueObject } from './smallint.value-object';
 class MockSmallintValueObject extends SmallintValueObject {
   public readonly type: string = 'MockSmallintValueObject';
 
-  constructor(value: number | null | undefined, validationRules: ValidationRules = {}) {
+  constructor(
+    value: number | null | undefined,
+    validationRules: ValidationRules = {},
+  ) {
     super(value, validationRules);
   }
 }

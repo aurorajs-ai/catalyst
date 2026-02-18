@@ -4,7 +4,7 @@ jest.mock('../shared', () => ({
   },
 }));
 
-import { ValidationRules, DataValueObject } from '../types';
+import { DataValueObject, ValidationRules } from '../types';
 import { PasswordValueObject } from './password.value-object';
 
 class MockPasswordValueObject extends PasswordValueObject {

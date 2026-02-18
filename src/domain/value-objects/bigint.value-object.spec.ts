@@ -22,18 +22,17 @@ describe('BigintValueObject', () => {
     });
 
     test('MockBigintValueObject should convert string value to number', () => {
-      const vo = new MockBigintValueObject(
-        '12345' as unknown as number,
-        { name: 'MockBigintValueObject' },
-      );
+      const vo = new MockBigintValueObject('12345' as unknown as number, {
+        name: 'MockBigintValueObject',
+      });
       expect(vo.value).toBe(12345);
     });
 
     test('MockBigintValueObject should convert empty string to null', () => {
-      const vo = new MockBigintValueObject(
-        '' as unknown as number,
-        { name: 'MockBigintValueObject', nullable: true },
-      );
+      const vo = new MockBigintValueObject('' as unknown as number, {
+        name: 'MockBigintValueObject',
+        nullable: true,
+      });
       expect(vo.value).toBe(null);
     });
 

@@ -1,6 +1,6 @@
+import { EventEmitter } from 'node:events';
 import { createWriteStream, unlink } from 'node:fs';
 import { join } from 'node:path';
-import { EventEmitter } from 'node:events';
 import { Fs } from './fs';
 
 jest.mock('node:fs', () => ({
@@ -36,7 +36,10 @@ describe('Fs', () => {
 
   describe('storagePublicAbsoluteDirectoryPath', () => {
     test('joins base path with relative segments', () => {
-      const result = Fs.storagePublicAbsoluteDirectoryPath(['images', 'avatars']);
+      const result = Fs.storagePublicAbsoluteDirectoryPath([
+        'images',
+        'avatars',
+      ]);
       expect(result).toBe(
         join(process.cwd(), 'public/storage', 'images', 'avatars'),
       );
@@ -181,11 +184,16 @@ describe('Fs', () => {
       writeStream.emit('error', error);
 
       await expect(promise).rejects.toBe(error);
-      expect(unlink).toHaveBeenCalledWith('/tmp/test.txt', expect.any(Function));
+      expect(unlink).toHaveBeenCalledWith(
+        '/tmp/test.txt',
+        expect.any(Function),
+      );
     });
 
     test('destroys write stream on readable stream error', () => {
-      const writeStream = new EventEmitter() as EventEmitter & { destroy: jest.Mock };
+      const writeStream = new EventEmitter() as EventEmitter & {
+        destroy: jest.Mock;
+      };
       writeStream.destroy = jest.fn();
       (createWriteStream as jest.Mock).mockReturnValue(writeStream);
 

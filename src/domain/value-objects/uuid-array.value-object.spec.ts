@@ -1,15 +1,19 @@
-jest.mock('@aurorajs.dev/core-common', () => ({
-  Json: {
-    isValid: (value: string): boolean => {
-      try {
-        JSON.parse(value);
-        return true;
-      } catch {
-        return false;
-      }
+jest.mock(
+  '@aurorajs.dev/core-common',
+  () => ({
+    Json: {
+      isValid: (value: string): boolean => {
+        try {
+          JSON.parse(value);
+          return true;
+        } catch {
+          return false;
+        }
+      },
     },
-  },
-}), { virtual: true });
+  }),
+  { virtual: true },
+);
 
 import { ValidationRules } from '../types';
 import { UuidArrayValueObject } from './uuid-array.value-object';
@@ -17,10 +21,7 @@ import { UuidArrayValueObject } from './uuid-array.value-object';
 class MockUuidArrayValueObject extends UuidArrayValueObject {
   public readonly type: string = 'MockUuidArrayValueObject';
 
-  constructor(
-    value: any,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: any, validationRules: ValidationRules = {}) {
     super(value, validationRules);
   }
 }

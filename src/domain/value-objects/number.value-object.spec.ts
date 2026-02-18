@@ -6,7 +6,10 @@ import { NumberValueObject } from './number.value-object';
 class MockNumberValueObject extends NumberValueObject {
   public readonly type: string = 'MockNumberValueObject';
 
-  constructor(value: number | null | undefined, validationRules: ValidationRules = {}) {
+  constructor(
+    value: number | null | undefined,
+    validationRules: ValidationRules = {},
+  ) {
     super(value, validationRules);
   }
 }

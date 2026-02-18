@@ -1,6 +1,6 @@
 import { InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { setTimeZoneApplication } from './dayjs-config';
+import { setTimeZoneApplication } from './dayjs-config.function';
 
 describe('setTimeZoneApplication', () => {
   let configService: ConfigService;
@@ -12,9 +12,12 @@ describe('setTimeZoneApplication', () => {
       get: jest.fn(),
     } as unknown as ConfigService;
 
-    dayjs = Object.assign(jest.fn(() => ({ tz: jest.fn(() => true) })), {
-      tz: { setDefault: jest.fn() },
-    });
+    dayjs = Object.assign(
+      jest.fn(() => ({ tz: jest.fn(() => true) })),
+      {
+        tz: { setDefault: jest.fn() },
+      },
+    );
   });
 
   afterEach(() => {

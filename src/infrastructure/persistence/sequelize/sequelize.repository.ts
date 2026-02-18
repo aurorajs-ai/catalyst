@@ -718,7 +718,8 @@ export abstract class SequelizeRepository<
 
     // set auditingRunner to implement DI in model
     if (updateAndIncrementOptions?.auditing)
-      (updateAndIncrementOptions.auditing as any).auditingRunner = this.auditingRunner;
+      (updateAndIncrementOptions.auditing as any).auditingRunner =
+        this.auditingRunner;
 
     // execute update statement
     const model = await this.repository.update(

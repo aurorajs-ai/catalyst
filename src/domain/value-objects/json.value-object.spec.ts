@@ -1,15 +1,19 @@
-jest.mock('@aurorajs.dev/core-common', () => ({
-  Json: {
-    isValid: (value: string): boolean => {
-      try {
-        JSON.parse(value);
-        return true;
-      } catch {
-        return false;
-      }
+jest.mock(
+  '@aurorajs.dev/core-common',
+  () => ({
+    Json: {
+      isValid: (value: string): boolean => {
+        try {
+          JSON.parse(value);
+          return true;
+        } catch {
+          return false;
+        }
+      },
     },
-  },
-}), { virtual: true });
+  }),
+  { virtual: true },
+);
 
 import { ValidationRules } from '../types';
 import { JsonValueObject } from './json.value-object';
@@ -17,10 +21,7 @@ import { JsonValueObject } from './json.value-object';
 class MockJsonValueObject extends JsonValueObject {
   public readonly type: string = 'MockJsonValueObject';
 
-  constructor(
-    value: any,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: any, validationRules: ValidationRules = {}) {
     super(value, validationRules);
   }
 }
@@ -66,9 +67,12 @@ describe('JsonValueObject', () => {
     });
 
     test('MockJsonValueObject should return JSON string from toString', () => {
-      const vo = new MockJsonValueObject({ key: 'value' }, {
-        name: 'MockJsonValueObject',
-      });
+      const vo = new MockJsonValueObject(
+        { key: 'value' },
+        {
+          name: 'MockJsonValueObject',
+        },
+      );
       expect(vo.toString()).toBe('{"key":"value"}');
     });
 
@@ -94,9 +98,7 @@ describe('JsonValueObject', () => {
           new MockJsonValueObject('{invalid json}', {
             name: 'MockJsonValueObject',
           }),
-      ).toThrow(
-        'Value for MockJsonValueObject has to be a valid JSON',
-      );
+      ).toThrow('Value for MockJsonValueObject has to be a valid JSON');
     });
 
     test('MockJsonValueObject should catch error: can not be null', () => {

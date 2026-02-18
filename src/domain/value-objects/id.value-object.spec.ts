@@ -69,9 +69,7 @@ describe('IdValueObject', () => {
             name: 'MockIdValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockIdValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockIdValueObject must be defined, can not be null');
     });
 
     test('MockIdValueObject should catch error: can not be undefined', () => {

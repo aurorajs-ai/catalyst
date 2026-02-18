@@ -2,7 +2,7 @@ jest.mock('@aurorajs.dev/core-common', () => ({
   DateTime: { nowDate: jest.fn(() => '2026-02-16') },
 }));
 
-import { ValidationRules, DataValueObject } from '../types';
+import { DataValueObject, ValidationRules } from '../types';
 import { DateValueObject } from './date.value-object';
 
 class MockDateValueObject extends DateValueObject {
@@ -66,9 +66,7 @@ describe('DateValueObject', () => {
           new MockDateValueObject('not-a-date', {
             name: 'MockDateValueObject',
           }),
-      ).toThrow(
-        'Value for MockDateValueObject has to be a date value',
-      );
+      ).toThrow('Value for MockDateValueObject has to be a date value');
     });
 
     test('MockDateValueObject should catch error: can not be null', () => {

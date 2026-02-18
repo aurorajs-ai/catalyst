@@ -2,7 +2,7 @@ jest.mock('@aurorajs.dev/core-common', () => ({
   DateTime: { nowTimestamp: jest.fn(() => '2026-02-16 12:00:00') },
 }));
 
-import { ValidationRules, DataValueObject } from '../types';
+import { DataValueObject, ValidationRules } from '../types';
 import { TimestampValueObject } from './timestamp.value-object';
 
 class MockTimestampValueObject extends TimestampValueObject {
