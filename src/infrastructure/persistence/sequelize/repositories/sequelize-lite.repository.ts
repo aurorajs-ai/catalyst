@@ -1,3 +1,4 @@
+/* eslint-disable max-len */
 import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
 import {
   BadRequestException,
@@ -6,92 +7,23 @@ import {
 } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
 import { Model } from 'sequelize-typescript';
+import { setSequelizeIncrementFunction } from '../..';
 import {
   AuditingRunner,
   ICriteria,
   IRepository,
-} from '../../../domain/persistence';
-import {
-  AggregateBase,
-  IMapper,
-  KeysetPagination,
-  Pagination,
-} from '../../../domain/shared';
-import { CQMetadata, HookResponse } from '../../../domain/types';
-import { UuidValueObject } from '../../../domain/value-objects';
-import { setSequelizeIncrementFunction } from '../../persistence';
+} from '../../../../domain/persistence';
+import { Pagination } from '../../../../domain/shared';
+import { CQMetadata, HookResponse } from '../../../../domain/types';
 
-export abstract class SequelizeRepository<
-  Aggregate extends AggregateBase,
+export abstract class SequelizeLiteRepository<
   ModelClass extends object,
-> implements IRepository<Aggregate> {
-  public readonly repository: any;
-  public readonly criteria!: ICriteria;
-  public readonly aggregateName!: string;
-  public readonly mapper!: IMapper;
-  public readonly auditingRunner!: AuditingRunner;
-
-  async keysetPaginate({
-    queryStatement = {},
-    constraint = {},
-    cQMetadata = undefined,
-  }: {
-    queryStatement?: QueryStatement;
-    constraint?: QueryStatement;
-    cQMetadata?: CQMetadata;
-  } = {}): Promise<KeysetPagination<Aggregate>> {
-    if (!queryStatement.limit)
-      throw new BadRequestException(
-        `Limit is required for keyset pagination in ${this.aggregateName} repository`,
-      );
-
-    // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
-    const hookResponse = this.composeStatementKeysetPaginateHook(
-      this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
-      cQMetadata,
-    );
-
-    // set cursor condition, this condition should be implemented from the request to the API.
-    /*
-        { rowId: { [Op.lt]: x }}
-        */
-    const models = await this.repository.findAll(
-      // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
-      cQMetadata?.repositoryOptions,
-    );
-
-    const hasNext = models.length > queryStatement.limit;
-    const rows = hasNext ? models.slice(0, queryStatement.limit) : models;
-    const nextCursor = hasNext ? rows.at(-1).rowId : null;
-
-    const total = await this.repository.sequelize.query(
-      `SELECT reltuples::bigint AS estimate FROM pg_class WHERE relname = '${this.repository.modelName}';`,
-      {
-        type: QueryTypes.SELECT,
-      },
-    );
-
-    return {
-      pageInfo: { hasNext, nextCursor },
-      total,
-      // exclude mapping models to aggregates, return models directly
-      rows: cQMetadata?.excludeMapModelToAggregate
-        ? rows
-        : <Aggregate[]>this.mapper.mapModelsToAggregates(rows, cQMetadata), // map values to create value objects
-    };
-  }
-
-  // hook when compose get statement
-  composeStatementKeysetPaginateHook(
-    queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
-  ): HookResponse {
-    return { queryStatement, cQMetadata };
-  }
+  Aggregate extends Record<string, any> = Record<string, any>,
+> implements IRepository {
+  repository: any;
+  criteria!: ICriteria;
+  aggregateName!: string;
+  auditingRunner!: AuditingRunner;
 
   async paginate({
     queryStatement = {},
@@ -141,10 +73,7 @@ export abstract class SequelizeRepository<
     return {
       total,
       count,
-      // exclude mapping models to aggregates, return models directly
-      rows: cQMetadata?.excludeMapModelToAggregate
-        ? rows
-        : <Aggregate[]>this.mapper.mapModelsToAggregates(rows, cQMetadata), // map values to create value objects
+      rows,
     };
   }
 
@@ -190,11 +119,7 @@ export abstract class SequelizeRepository<
 
     if (!model) return null;
 
-    // exclude mapping models to aggregates, return models directly
-    if (cQMetadata?.excludeMapModelToAggregate) return model;
-
-    // map value to create value objects
-    return <Aggregate>this.mapper.mapModelToAggregate(model, cQMetadata);
+    return model;
   }
 
   // hook when compose find statement
@@ -206,7 +131,7 @@ export abstract class SequelizeRepository<
   }
 
   async findById(
-    id: UuidValueObject | undefined,
+    id: string | undefined,
     {
       constraint = {},
       cQMetadata = undefined,
@@ -221,7 +146,7 @@ export abstract class SequelizeRepository<
     const hookResponse = this.composeStatementFindByIdHook(
       this.criteria.mergeQueryConstraintStatement(
         {
-          where: id ? { id: id.value } : findArguments, // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ...}
+          where: id ? { id } : findArguments, // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ...}
         },
         constraint,
       ),
@@ -240,10 +165,7 @@ export abstract class SequelizeRepository<
 
     if (!model) return null;
 
-    // exclude mapping models to aggregates, return models directly
-    if (cQMetadata?.excludeMapModelToAggregate) return model;
-
-    return <Aggregate>this.mapper.mapModelToAggregate(model, cQMetadata);
+    return model;
   }
 
   // hook when compose find by id statement
@@ -279,11 +201,7 @@ export abstract class SequelizeRepository<
       cQMetadata?.repositoryOptions,
     );
 
-    // exclude mapping models to aggregates, return models directly
-    if (cQMetadata?.excludeMapModelToAggregate) return models;
-
-    // map values to create value objects
-    return <Aggregate[]>this.mapper.mapModelsToAggregates(models, cQMetadata);
+    return models;
   }
 
   // hook when compose get statement
@@ -310,11 +228,7 @@ export abstract class SequelizeRepository<
       },
     );
 
-    // exclude mapping models to aggregates, return models directly
-    if (cQMetadata?.excludeMapModelToAggregate) return models;
-
-    // with rawSQL always return array of models
-    return <Aggregate[]>this.mapper.mapModelsToAggregates(models, cQMetadata);
+    return models;
   }
 
   // hook when raw sql is done
@@ -487,10 +401,10 @@ export abstract class SequelizeRepository<
     aggregate: Aggregate,
     {
       createOptions = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toRepository(),
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
       // arguments to find object and check if object is duplicated
       finderQueryStatement = (aggregate: Aggregate) => ({
-        where: { id: aggregate['id']!['value'] },
+        where: { id: aggregate.id },
       }),
     }: {
       createOptions?: LiteralObject;
@@ -505,7 +419,7 @@ export abstract class SequelizeRepository<
 
     if (modelInDB)
       throw new ConflictException(
-        `Error to create ${this.aggregateName}, the id ${aggregate['id']!['value']} already exist in database`,
+        `Error to create ${this.aggregateName}, the id ${aggregate.id} already exist in database`,
       );
 
     try {
@@ -537,7 +451,7 @@ export abstract class SequelizeRepository<
     aggregates: Aggregate[],
     {
       insertOptions = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toRepository(),
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
     }: {
       insertOptions?: LiteralObject;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
@@ -581,9 +495,9 @@ export abstract class SequelizeRepository<
       updateByIdOptions = undefined,
       constraint = {},
       cQMetadata = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toRepository(),
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
       // arguments to find object to update, with i18n we use langId and id relationship with parent entity
-      findArguments = { id: aggregate['id']!['value'] },
+      findArguments = { id: aggregate.id },
     }: {
       updateByIdOptions?: LiteralObject;
       constraint?: QueryStatement;
@@ -637,7 +551,7 @@ export abstract class SequelizeRepository<
       queryStatement = {},
       constraint = {},
       cQMetadata = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toRepository(),
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
     }: {
       updateOptions?: LiteralObject;
       queryStatement?: QueryStatement;
@@ -694,7 +608,7 @@ export abstract class SequelizeRepository<
       queryStatement = {},
       constraint = {},
       cQMetadata = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toRepository(),
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
     }: {
       updateAndIncrementOptions?: LiteralObject;
       queryStatement?: QueryStatement;
@@ -757,7 +671,7 @@ export abstract class SequelizeRepository<
     aggregate: Aggregate,
     {
       upsertOptions = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toRepository(),
+      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
     }: {
       upsertOptions?: LiteralObject;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
@@ -782,7 +696,7 @@ export abstract class SequelizeRepository<
   }
 
   async deleteById(
-    id: UuidValueObject | undefined,
+    id: string | undefined,
     {
       deleteOptions = undefined,
       constraint = {},
@@ -801,7 +715,7 @@ export abstract class SequelizeRepository<
       this.criteria.implements(
         this.criteria.mergeQueryConstraintStatement(
           {
-            where: id ? { id: id.value } : findArguments, // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ...}
+            where: id ? { id } : findArguments, // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ...}
           },
           constraint,
         ),

@@ -3,7 +3,7 @@ import { Pagination } from '../shared';
 import { CQMetadata } from '../types';
 import { UuidValueObject } from '../value-objects';
 
-export interface IRepository<Aggregate> {
+export interface IRepository<Aggregate = LiteralObject> {
   repository: any;
 
   // paginate records
@@ -22,7 +22,7 @@ export interface IRepository<Aggregate> {
 
   // find a single record by id
   findById(
-    id: UuidValueObject,
+    id: UuidValueObject | string | undefined,
     options?: {
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
@@ -120,7 +120,7 @@ export interface IRepository<Aggregate> {
 
   // delete record by id
   deleteById(
-    id: UuidValueObject,
+    id: UuidValueObject | string | undefined,
     options?: {
       deleteOptions?: LiteralObject;
       constraint?: QueryStatement;
