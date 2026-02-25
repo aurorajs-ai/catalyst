@@ -1,12 +1,10 @@
 {
   "name": "@aurorajs.dev/core-front",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Aurora npm core front package",
   "author": "José Carlos Rodríguez Palacín <carlos.rodriguez.palacin@gmail.com>",
   "license": "MIT",
   "readmeFilename": "README.md",
-  "main": "./dist/esm2022/index.mjs",
-  "types": "./dist/index.d.ts",
   "files": [
     "dist"
   ],
@@ -44,7 +42,6 @@
     "prettier-plugin-tailwindcss": "^0.7.2",
     "rimraf": "^6.1.2",
     "ts-jest": "^29.4.6",
-    "tsup": "^8.5.0",
     "typescript": "~5.8.0",
     "typescript-eslint": "^8.55.0"
   },
