@@ -87,7 +87,7 @@ git push origin "v$NEW_VERSION" > /dev/null 2>&1
 log BLUE "→ Building package..."
 npm run build
 log BLUE "→ Publishing package..."
-npm publish dist/
+npm publish
 
 # --- Done ---
 log GREEN "✅ Publishing complete. Version: v$NEW_VERSION"
