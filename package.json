@@ -5,9 +5,6 @@
   "author": "José Carlos Rodríguez Palacín <carlos.rodriguez.palacin@gmail.com>",
   "license": "MIT",
   "readmeFilename": "README.md",
-  "files": [
-    "dist"
-  ],
   "scripts": {
     "build": "ng-packagr -p ng-package.json",
     "prepare": "husky && npm run build",
