@@ -29,7 +29,7 @@
   },
   "peerDependencies": {
     "@aurorajs.dev/core-common": "^1.0.0",
-    "@nestjs-modules/mailer": "^2.0.2",
+    "@nestjs-modules/mailer": "^2.3.4",
     "@nestjs/cache-manager": "^3.1.0",
     "@nestjs/common": "^11.1.13",
     "@nestjs/config": "^4.0.3",
