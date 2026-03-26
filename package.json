@@ -33,7 +33,6 @@
     "@nestjs/cache-manager": "^3.1.0",
     "@nestjs/common": "^11.1.13",
     "@nestjs/config": "^4.0.3",
-    "@nestjs/cqrs": "^11.0.3",
     "@nestjs/graphql": "^13.2.4",
     "@nestjs/sequelize": "^11.0.1",
     "@nestjs/swagger": "^11.2.6",
@@ -48,11 +47,6 @@
     "sequelize-typescript": "^2.1.6",
     "sharp": "^0.34.5"
   },
-  "peerDependenciesMeta": {
-    "@nestjs/cqrs": {
-      "optional": true
-    }
-  },
   "devDependencies": {
     "@aurorajs.dev/core-common": "^1.0.13",
     "@commitlint/cli": "^20.4.1",
@@ -61,7 +55,6 @@
     "@nestjs/cache-manager": "^3.1.0",
     "@nestjs/common": "^11.1.13",
     "@nestjs/config": "^4.0.3",
-    "@nestjs/cqrs": "^11.0.3",
     "@nestjs/graphql": "^13.2.4",
     "@nestjs/sequelize": "^11.0.1",
     "@nestjs/swagger": "^11.2.6",
