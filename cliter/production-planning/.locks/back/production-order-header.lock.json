@@ -1,0 +1,561 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:f58c89fb11a4699f15fcd23276537111abb7972d",
+      "path": "backend/src/@app/production-planning/production-planning.seed.ts"
+    },
+    {
+      "integrity": "sha1:b2d29fbf8f373dfff63f65f5ffcce41a0baa8863",
+      "path": "backend/src/@app/production-planning/production-order-header/application/create/production-planning-create-production-order-header.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:a8b938909058edddf0629558bd1f10ed4e743ce0",
+      "path": "backend/src/@app/production-planning/production-order-header/application/create/production-planning-create-production-order-header.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:f5c5958c6dcc1d53bd21ff8b9e63d8a4676890a3",
+      "path": "backend/src/@app/production-planning/production-order-header/application/create/production-planning-create-production-order-header.command.ts"
+    },
+    {
+      "integrity": "sha1:4346226aed592f9183636efe4cbb15d32bcaaaa1",
+      "path": "backend/src/@app/production-planning/production-order-header/application/create/production-planning-create-production-order-header.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:453695300ffd5e9ca52d0eda7978b2744c6c7b18",
+      "path": "backend/src/@app/production-planning/production-order-header/application/create/production-planning-create-production-order-header.service.ts"
+    },
+    {
+      "integrity": "sha1:79b4f197c0d36e57248c71ec951f9ca1b8e00313",
+      "path": "backend/src/@app/production-planning/production-order-header/application/create/production-planning-create-production-order-headers.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:ba4b1b4c0aa15b72561476f7f30fca4157cbfa05",
+      "path": "backend/src/@app/production-planning/production-order-header/application/create/production-planning-create-production-order-headers.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:0dafb603c4f44ee7c96e93f29d00093ec3ff3ccb",
+      "path": "backend/src/@app/production-planning/production-order-header/application/create/production-planning-create-production-order-headers.command.ts"
+    },
+    {
+      "integrity": "sha1:b759f97e43180314dacf4a0baee96b634132ed6b",
+      "path": "backend/src/@app/production-planning/production-order-header/application/create/production-planning-create-production-order-headers.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:976b0696b0ee4b2ee46028a3e07c108b959eeab5",
+      "path": "backend/src/@app/production-planning/production-order-header/application/create/production-planning-create-production-order-headers.service.ts"
+    },
+    {
+      "integrity": "sha1:95f46be380ae4d62f7cae2e11e40586511ced4a9",
+      "path": "backend/src/@app/production-planning/production-order-header/application/delete/production-planning-delete-production-order-header-by-id.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:1ab0cd87a0133512782b3c8b56dc775518023ce2",
+      "path": "backend/src/@app/production-planning/production-order-header/application/delete/production-planning-delete-production-order-header-by-id.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:cdbd4166d83aee895c062ba8d7df6829c9797368",
+      "path": "backend/src/@app/production-planning/production-order-header/application/delete/production-planning-delete-production-order-header-by-id.command.ts"
+    },
+    {
+      "integrity": "sha1:1e21e3192c43f4643e6541da8635c35b45ca9240",
+      "path": "backend/src/@app/production-planning/production-order-header/application/delete/production-planning-delete-production-order-header-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:fa28f018107516543a756e411f5de35a7dd8b765",
+      "path": "backend/src/@app/production-planning/production-order-header/application/delete/production-planning-delete-production-order-header-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:8920e0af3cf304f29bb2bcf2cd3c4563cd7eac09",
+      "path": "backend/src/@app/production-planning/production-order-header/application/events/production-planning-add-production-order-headers-context.event.ts"
+    },
+    {
+      "integrity": "sha1:1ceaa66df1e9cc856d2fbda9f2b7f2dcddb29a51",
+      "path": "backend/src/@app/production-planning/production-order-header/application/events/production-planning-created-production-order-header.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:52e66d3231455b083a2a3c54a1b1490c182c08ae",
+      "path": "backend/src/@app/production-planning/production-order-header/application/events/production-planning-created-production-order-header.event.ts"
+    },
+    {
+      "integrity": "sha1:d142f4a1c32ba55c99bbe995db56e4adeb90b372",
+      "path": "backend/src/@app/production-planning/production-order-header/application/events/production-planning-created-production-order-headers.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:7f4fe7ecc8cd656b2af4c00caec0dcb76f58e536",
+      "path": "backend/src/@app/production-planning/production-order-header/application/events/production-planning-created-production-order-headers.event.ts"
+    },
+    {
+      "integrity": "sha1:1369d1cf7c7a1dffba4fadf1a6d424537b42b3af",
+      "path": "backend/src/@app/production-planning/production-order-header/application/events/production-planning-deleted-production-order-header.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:5ec19ada017ba201b3cedbe4ae137fff230345a6",
+      "path": "backend/src/@app/production-planning/production-order-header/application/events/production-planning-deleted-production-order-header.event.ts"
+    },
+    {
+      "integrity": "sha1:d53e09cce0abc3082f2a56e1163cc8aa2712b045",
+      "path": "backend/src/@app/production-planning/production-order-header/application/events/production-planning-updated-production-order-header.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:486a1aff8031ed31396b200591cd6254c9fef441",
+      "path": "backend/src/@app/production-planning/production-order-header/application/events/production-planning-updated-production-order-header.event.ts"
+    },
+    {
+      "integrity": "sha1:b5b77a557438cd74675d2dc69f572b925ce091c9",
+      "path": "backend/src/@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:7eb3822de5c8f6265bf0c969dcf0263f86432b16",
+      "path": "backend/src/@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:f9d609bde11761a833f4d788300c49cc1d7fc9b0",
+      "path": "backend/src/@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.query.ts"
+    },
+    {
+      "integrity": "sha1:9307535a906e32ecec62221b32de75a719819931",
+      "path": "backend/src/@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:83834fadbbedca797386ab2ae12834fba1b4172b",
+      "path": "backend/src/@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:54a7a05c79a142c9db63c287fb8eac387cc8579e",
+      "path": "backend/src/@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:5e825c010d8c62be2b3330c8bc2e086a84992b09",
+      "path": "backend/src/@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:bf2a5fdf9a16aed64808114c027d45634d6f9d22",
+      "path": "backend/src/@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header.query.ts"
+    },
+    {
+      "integrity": "sha1:444241b52f1fe61b776251e3310b97cd4df48bec",
+      "path": "backend/src/@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:3c869d4fb5a9adabf1dea2c5dd13f86902e9c4d2",
+      "path": "backend/src/@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header.service.ts"
+    },
+    {
+      "integrity": "sha1:bd258846d7153d9befe6aae67d29f5ac9f82f067",
+      "path": "backend/src/@app/production-planning/production-order-header/application/get/production-planning-get-production-order-headers.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:8b5ce0b440887177b3b340b075ba7fb87059e47e",
+      "path": "backend/src/@app/production-planning/production-order-header/application/get/production-planning-get-production-order-headers.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:9f88eb47dc9023c6adffdd714ef7ef7b1e7a1e04",
+      "path": "backend/src/@app/production-planning/production-order-header/application/get/production-planning-get-production-order-headers.query.ts"
+    },
+    {
+      "integrity": "sha1:f01de33554f77839dc20dcce537783465183dab3",
+      "path": "backend/src/@app/production-planning/production-order-header/application/get/production-planning-get-production-order-headers.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:679cbdf1a2373935f219128486e5afde844ce966",
+      "path": "backend/src/@app/production-planning/production-order-header/application/get/production-planning-get-production-order-headers.service.ts"
+    },
+    {
+      "integrity": "sha1:5b9a71ee6453cc082873732aea9718921d1af43e",
+      "path": "backend/src/@app/production-planning/production-order-header/application/paginate/production-planning-paginate-production-order-headers.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:e60c0d7dc793ddf06bb275736962db4513974230",
+      "path": "backend/src/@app/production-planning/production-order-header/application/paginate/production-planning-paginate-production-order-headers.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:18039087c4dfdff43c695126122848ff11218f8c",
+      "path": "backend/src/@app/production-planning/production-order-header/application/paginate/production-planning-paginate-production-order-headers.query.ts"
+    },
+    {
+      "integrity": "sha1:34c236ba9739413ead7ee8b43570baa49f003fa4",
+      "path": "backend/src/@app/production-planning/production-order-header/application/paginate/production-planning-paginate-production-order-headers.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:1d9dd2304270aa525763e4a0bbfb2abe28c06aa6",
+      "path": "backend/src/@app/production-planning/production-order-header/application/paginate/production-planning-paginate-production-order-headers.service.ts"
+    },
+    {
+      "integrity": "sha1:f1ff8aaac029e7db9baff4209474141a14d76d18",
+      "path": "backend/src/@app/production-planning/production-order-header/application/sagas/production-planning-production-order-header.sagas.ts"
+    },
+    {
+      "integrity": "sha1:fb4ac0977b7ae5d6c85a7cea8b455ca0b8073d1f",
+      "path": "backend/src/@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:5ce5469d01efe5f3cc0896fe7c7fb3e564b3aca7",
+      "path": "backend/src/@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:3056f9316b1cbdc50966fe6a70db7e07261a244b",
+      "path": "backend/src/@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.command.ts"
+    },
+    {
+      "integrity": "sha1:80935deb295c30c08f5475dbc0cecbdb64555f96",
+      "path": "backend/src/@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:0abaf7403de7486e32474834cfeb9442bac1586e",
+      "path": "backend/src/@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:78015da653545c0942aae67f5ca25b52cdb14be2",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/production-planning-production-order-header.aggregate.ts"
+    },
+    {
+      "integrity": "sha1:764986c8437e15fb08f618f8c130673e326dea5b",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/production-planning-production-order-header.mapper.ts"
+    },
+    {
+      "integrity": "sha1:879430a34e5a9ce566d54c61db04d00efcc8bc2b",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/production-planning-production-order-header.repository.ts"
+    },
+    {
+      "integrity": "sha1:586f68ef5413328fe615271bc19e717c2f02ef84",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/production-planning-production-order-header.response.ts"
+    },
+    {
+      "integrity": "sha1:bcf0d0b2d8f9385cc300a918d17fe6d2dacae2cc",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/types/index.ts"
+    },
+    {
+      "integrity": "sha1:404838949011a93bd643138ef0eee28e7ee5c714",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/index.ts"
+    },
+    {
+      "integrity": "sha1:0873660ebc7de043b03075ff13e566921872145e",
+      "path": "backend/src/@app/production-planning/production-order-header/index.ts"
+    },
+    {
+      "integrity": "sha1:3ec8c9a19036c7bcb295f62fb4cbeae0ea6d2a6e",
+      "path": "backend/src/@app/production-planning/production-order-header/infrastructure/mock/production-planning-mock-production-order-header.data.ts"
+    },
+    {
+      "integrity": "sha1:a442693082e309ba3a2f332d910447470f17f26c",
+      "path": "backend/src/@app/production-planning/production-order-header/infrastructure/mock/production-planning-mock-production-order-header.repository.ts"
+    },
+    {
+      "integrity": "sha1:768893e944c321795da3b179b993fc26d814a612",
+      "path": "backend/src/@app/production-planning/production-order-header/infrastructure/mock/production-planning-mock-production-order-header.seeder.ts"
+    },
+    {
+      "integrity": "sha1:3f6cc3379d61b028e880e85a4ef5207d476c93ae",
+      "path": "backend/src/@app/production-planning/production-order-header/infrastructure/sequelize/production-planning-sequelize-production-order-header.model.ts"
+    },
+    {
+      "integrity": "sha1:00a030d575622c950a6626d263765e5ea08ce43e",
+      "path": "backend/src/@app/production-planning/production-order-header/infrastructure/sequelize/production-planning-sequelize-production-order-header.repository.ts"
+    },
+    {
+      "integrity": "sha1:f1ff3975f20e1c81d4db2ea184deb1dcd2231b4e",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-id.ts"
+    },
+    {
+      "integrity": "sha1:ba94d6f18457c680e3f5d21bb37ecc642202d998",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-row-id.ts"
+    },
+    {
+      "integrity": "sha1:60cf61515fea5b128a954e90569dfe9d899da08e",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-production-center-id.ts"
+    },
+    {
+      "integrity": "sha1:f3b0d9a96e86f7c257c078fcb5573b7c2f809175",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-code.ts"
+    },
+    {
+      "integrity": "sha1:c3c4991aba4b5497c61d8047648b6323f14a246d",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-status.ts"
+    },
+    {
+      "integrity": "sha1:9912fc7c646e4f53f2ce8040a49774671266dedc",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-product-id.ts"
+    },
+    {
+      "integrity": "sha1:9535cde01780d60db0262c8315dda9afe32b015c",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-estimated-start-date.ts"
+    },
+    {
+      "integrity": "sha1:dd29cdaca79c18536924a2ca4ef880072fba447e",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-estimated-end-date.ts"
+    },
+    {
+      "integrity": "sha1:79a2c196daaeb4b1852539f23ef301d23794162c",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-start-date.ts"
+    },
+    {
+      "integrity": "sha1:043e1721ec5dd231e23b165bdf483e6dc84c75f2",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-end-date.ts"
+    },
+    {
+      "integrity": "sha1:d16d35f76ccd9db2256affd5686eae9c8a99e6de",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-total-estimated-weight.ts"
+    },
+    {
+      "integrity": "sha1:a9b53e8110cd4708173e2d040ae15cb9ad68c0ef",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-total-weight.ts"
+    },
+    {
+      "integrity": "sha1:74abb8d00da1817a0be0c6a8f0435a072fc0750d",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-total-duration.ts"
+    },
+    {
+      "integrity": "sha1:60b9e807263f8476a62927bee09beb8227f79fd8",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-created-at.ts"
+    },
+    {
+      "integrity": "sha1:9bd83021539a379aae57274a98394ca63869a9f2",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-updated-at.ts"
+    },
+    {
+      "integrity": "sha1:6ec26b035862bec5c61e47296ce073358d3a5eaf",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/value-objects/production-planning-production-order-header-deleted-at.ts"
+    },
+    {
+      "integrity": "sha1:46bcb90a19010ebb52e4a6732548f0c4d40924c8",
+      "path": "backend/src/@app/production-planning/production-order-header/domain/types/production-planning-production-order-header-status.enum.ts"
+    },
+    {
+      "integrity": "sha1:d13e1b66cdce61bb3fcd87a600f2a0445210e89c",
+      "path": "backend/src/@api/production-planning/production-planning.seeder.ts"
+    },
+    {
+      "integrity": "sha1:091dddd02d59c43bc47930f6b7dd8c2eff0c7438",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-create-production-order-header.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:71243403e3f5bccf05de33dfe70059fc8cfd712a",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-create-production-order-header.controller.ts"
+    },
+    {
+      "integrity": "sha1:52296306c94a677fee86140d4390e2d752b33c10",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-create-production-order-headers.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:70195f902e2e2b7d364ca24989b17b4d07e51f97",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-create-production-order-headers.controller.ts"
+    },
+    {
+      "integrity": "sha1:bbcc053b128b6a6276ff1029994a4d4d7a593c93",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-delete-production-order-header-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:f43a71c43596433519c312bb63c0515df03811c6",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-delete-production-order-header-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:2379a2630c1dd22909d7b9868304edd2db5c07d8",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-find-production-order-header-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:748bcbee8ee4bb2bb1fbc3c50d08e648bb389f6c",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-find-production-order-header-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:6836ebf57f1e47a57bcca1cd7b589a34f4a75370",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-find-production-order-header.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:1e7cde6731f34389bab137a31100e9b761316566",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-find-production-order-header.controller.ts"
+    },
+    {
+      "integrity": "sha1:b93855934d91a295e80d17245b27878a93ce122b",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-get-production-order-headers.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:4f8bf32595fe4910e98aaa7c213a5ab15e3822db",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-get-production-order-headers.controller.ts"
+    },
+    {
+      "integrity": "sha1:77792c2f873a50c9b72b57bc9f21c58f96758bd6",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-paginate-production-order-headers.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:1a2c47c9988019d84d5e8a35bd0dc4435f63b233",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-paginate-production-order-headers.controller.ts"
+    },
+    {
+      "integrity": "sha1:14460b4c7b17bfd95e44421dd93e813a22e8240d",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-update-production-order-header-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:88706bb8d705211741712d97b049a15b7538198c",
+      "path": "backend/src/@api/production-planning/production-order-header/controllers/production-planning-update-production-order-header-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:3b6870dd609f6df6643a9c6119933f721b371e4e",
+      "path": "backend/src/@api/production-planning/production-order-header/dto/production-planning-production-order-header.dto.ts"
+    },
+    {
+      "integrity": "sha1:07457b972c0b3c087c75820414380ced619f0add",
+      "path": "backend/src/@api/production-planning/production-order-header/dto/production-planning-create-production-order-header.dto.ts"
+    },
+    {
+      "integrity": "sha1:67f0fee6e3a7ac0618f7c8c8ef9257d3c7143767",
+      "path": "backend/src/@api/production-planning/production-order-header/dto/production-planning-update-production-order-header-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:8e0ac8f20d1cbbd99ff71d448200036baa45613f",
+      "path": "backend/src/@api/production-planning/production-order-header/dto/production-planning-update-production-order-headers.dto.ts"
+    },
+    {
+      "integrity": "sha1:e212d4090e5972f774554b5554176d75bd587936",
+      "path": "backend/src/@api/production-planning/production-order-header/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:7c8c62e53d25927457e2ce4ba534234e2cbe816d",
+      "path": "backend/src/@api/production-planning/production-order-header/graphql/production-planning-production-order-header.graphql"
+    },
+    {
+      "integrity": "sha1:9200228e265a3417bd4de6db302bcbf51aab6d9f",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-create-production-order-header.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:5225ee807fca4a67885b85d11951228002c5245f",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-create-production-order-header.handler.ts"
+    },
+    {
+      "integrity": "sha1:fefaacecba74a4534b1cabc0193774b250d3c6aa",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-create-production-order-headers.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:12d1629c702ea73ddb63f1097a893ea388405230",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-create-production-order-headers.handler.ts"
+    },
+    {
+      "integrity": "sha1:a3c0b403b298beb300f9612789fdf5bf48b2c31f",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-delete-production-order-header-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:a058fefbb7b4e945d525c3a08e84fef2e7cb0127",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-delete-production-order-header-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:e8b9423eb2fcdfc7a55f05683802017eb42d13a2",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-find-production-order-header-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:f1dc34a2f1dfaee32c106cb80c87d0e3177af2ad",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-find-production-order-header-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:11982e33f159efd94cfb5cd2708386dcf6ba163c",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-find-production-order-header.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:c5f52676ed5dceb5f69290827d9502719b461020",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-find-production-order-header.handler.ts"
+    },
+    {
+      "integrity": "sha1:c90e0b55ed37ff98259b549347dbafea79e742cd",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-get-production-order-headers.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:ac288389155dbbd948051971181a6c01a8f4c498",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-get-production-order-headers.handler.ts"
+    },
+    {
+      "integrity": "sha1:8143355cf8f71d1bec96a00cf9b871a998d30afa",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-paginate-production-order-headers.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:5442581537abb1b6a00b09eb78bf8c8c3629de33",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-paginate-production-order-headers.handler.ts"
+    },
+    {
+      "integrity": "sha1:17dc06323decbb612f89413f7274d828e87ed9a2",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-update-production-order-header-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:dbeb333525a0a488d5d8263fda6891dcc7a17fa4",
+      "path": "backend/src/@api/production-planning/production-order-header/handlers/production-planning-update-production-order-header-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:163fe74f7cb5fd35ebcd7a4492f718287d81641d",
+      "path": "backend/src/@api/production-planning/production-order-header/index.ts"
+    },
+    {
+      "integrity": "sha1:d6bce7b4d98ded1507e4dddb5be9d057e1230a6f",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-create-production-order-header.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:c799ab943da9d887a09b1e4b796cb71dc035833c",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-create-production-order-header.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ec2f72035ff31e0eac9818722be820119fc319cb",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-create-production-order-headers.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:41f45b06d7dc6ca140dfdad85931a500ef35759a",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-create-production-order-headers.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7d38c7404c9f8778f988f53586c16bebbfd521ee",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-delete-production-order-header-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:df8307e5d26308395df194eb3d8b366070cc9843",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-delete-production-order-header-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:824f9f32d0a15cbb6a675d94dbff915e897f1014",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-find-production-order-header-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:e9fdb350be9e0c4bd85da92b91b97a373a41540a",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-find-production-order-header-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3ab761958fa3a195137a5871d9784d16175d84ef",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-find-production-order-header.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:335d24ee58d5174a276fa6327a524f4fa88f163c",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-find-production-order-header.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f85cd3d09300f7c005dca168b851a0c3b24cf1c3",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-get-production-order-headers.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:04a11ea3693d21b72d993665bd495776575f66e1",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-get-production-order-headers.resolver.ts"
+    },
+    {
+      "integrity": "sha1:e4763d5575bdf7b5301c3db2b13b63e1474cc7af",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-paginate-production-order-headers.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:d758e1a9ad68e13707338a5029d3737c47ba3663",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-paginate-production-order-headers.resolver.ts"
+    },
+    {
+      "integrity": "sha1:2799c9c71cbaa660ea19abc98a4c40dde12b84d7",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-update-production-order-header-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:10f52c4a03498f915e7e3b83e472f4d8c7ee88bd",
+      "path": "backend/src/@api/production-planning/production-order-header/resolvers/production-planning-update-production-order-header-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:479b6594497acfbd2c8287ffcdcf4b5cac34f602",
+      "path": "backend/src/@api/production-planning/production-order-header/seeder/production-planning-production-order-header.seeder.ts"
+    },
+    {
+      "integrity": "sha1:2de539f53fe5bef6624eacd6ea8bda04e38cfbaa",
+      "path": "backend/acceptance/production-planning/production-order-header.e2e-spec.ts"
+    },
+    {
+      "integrity": "sha1:fb3478d68d6fe358a6c66c387790d695b1ec3c8c",
+      "path": "backend/postman/production-planning/production-planning.production-order-header.postman.json"
+    }
+  ],
+  "version": "0.0.1"
+}

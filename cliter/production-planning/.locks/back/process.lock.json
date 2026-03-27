@@ -1,0 +1,525 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:1a99a39d419b2da92c9adf097920439a25e5a418",
+      "path": "backend/src/@app/production-planning/production-planning.seed.ts"
+    },
+    {
+      "integrity": "sha1:a3e173d18f8aa49aed0b6980d0fa6384a446ed85",
+      "path": "backend/src/@app/production-planning/process/application/create/production-planning-create-process.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:10955afce76a225740c64449793ecac8fd84d25f",
+      "path": "backend/src/@app/production-planning/process/application/create/production-planning-create-process.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:6021b45a655f94351627a186dd636595b7e161d7",
+      "path": "backend/src/@app/production-planning/process/application/create/production-planning-create-process.command.ts"
+    },
+    {
+      "integrity": "sha1:2c69362942c4e2e9b5c79640aa6a1d207cdbb7e3",
+      "path": "backend/src/@app/production-planning/process/application/create/production-planning-create-process.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:f1167ec8ce62f237defae796ee6683936a3cfe0e",
+      "path": "backend/src/@app/production-planning/process/application/create/production-planning-create-process.service.ts"
+    },
+    {
+      "integrity": "sha1:77601069000734028e563e53e2ca7c677b28ea2a",
+      "path": "backend/src/@app/production-planning/process/application/create/production-planning-create-processes.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:11d1ddebf565c85670da659ca446fdc599e09260",
+      "path": "backend/src/@app/production-planning/process/application/create/production-planning-create-processes.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:91d71c104de63c37850417afa48c2d880abff248",
+      "path": "backend/src/@app/production-planning/process/application/create/production-planning-create-processes.command.ts"
+    },
+    {
+      "integrity": "sha1:b689aac7e63dd17eb36b808e180f16680b312ba1",
+      "path": "backend/src/@app/production-planning/process/application/create/production-planning-create-processes.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:2ab53d2fbddcefe0ca669d36430fe4d592f9e8c3",
+      "path": "backend/src/@app/production-planning/process/application/create/production-planning-create-processes.service.ts"
+    },
+    {
+      "integrity": "sha1:8b4f44256e47ef992cbd8155b47bfe313710c86a",
+      "path": "backend/src/@app/production-planning/process/application/delete/production-planning-delete-process-by-id.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:4c90abe6374b1d1f6d4c1c16fc8c4446ef7cbe59",
+      "path": "backend/src/@app/production-planning/process/application/delete/production-planning-delete-process-by-id.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:081efb97865a3f61fc2d5ffef5c3e45f7311e2f8",
+      "path": "backend/src/@app/production-planning/process/application/delete/production-planning-delete-process-by-id.command.ts"
+    },
+    {
+      "integrity": "sha1:481928f9f51f82a395f3a20e1054edb127ba6406",
+      "path": "backend/src/@app/production-planning/process/application/delete/production-planning-delete-process-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:0ae6fb19cd0df2113f1260075419d679e0a9ce62",
+      "path": "backend/src/@app/production-planning/process/application/delete/production-planning-delete-process-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:60d36a784bee4bf21d853cd67c2035edee5cf768",
+      "path": "backend/src/@app/production-planning/process/application/events/production-planning-add-processes-context.event.ts"
+    },
+    {
+      "integrity": "sha1:43f96b7475be0a48388e19a1c82b9d0f28b56c34",
+      "path": "backend/src/@app/production-planning/process/application/events/production-planning-created-process.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:318a10ff4821d4bc7e57a69f579ed9aaa031e42d",
+      "path": "backend/src/@app/production-planning/process/application/events/production-planning-created-process.event.ts"
+    },
+    {
+      "integrity": "sha1:3084a496eb02040c7313a1b1fc124eda6de798ac",
+      "path": "backend/src/@app/production-planning/process/application/events/production-planning-created-processes.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:d902d945b233bf28b3cb2bc266631932ff2cd0b1",
+      "path": "backend/src/@app/production-planning/process/application/events/production-planning-created-processes.event.ts"
+    },
+    {
+      "integrity": "sha1:81f450f6006af10fb0a82629f9f4cad8f4613849",
+      "path": "backend/src/@app/production-planning/process/application/events/production-planning-deleted-process.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:4880191fc8655cb6144b195b0d5ed6c176e2a9d4",
+      "path": "backend/src/@app/production-planning/process/application/events/production-planning-deleted-process.event.ts"
+    },
+    {
+      "integrity": "sha1:e8f73e88814e44569f1d4256b48ed2e8f49596ed",
+      "path": "backend/src/@app/production-planning/process/application/events/production-planning-updated-process.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:9c64305c05705c9ed31c6d7f07e749ab326d1523",
+      "path": "backend/src/@app/production-planning/process/application/events/production-planning-updated-process.event.ts"
+    },
+    {
+      "integrity": "sha1:0746ec1cb1bd8386d0cf3b43112505a18595a341",
+      "path": "backend/src/@app/production-planning/process/application/find/production-planning-find-process-by-id.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:4f2e93cfc7858df91280c6ea30e331a53993847a",
+      "path": "backend/src/@app/production-planning/process/application/find/production-planning-find-process-by-id.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:fff86849939ca0e77524e62b967fbe4aedb02ae6",
+      "path": "backend/src/@app/production-planning/process/application/find/production-planning-find-process-by-id.query.ts"
+    },
+    {
+      "integrity": "sha1:7c9563bcfaed3f990a3d2ef93f740fcaed167cff",
+      "path": "backend/src/@app/production-planning/process/application/find/production-planning-find-process-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:6beb2ea90a950d1553161a411628589a5d07d5bb",
+      "path": "backend/src/@app/production-planning/process/application/find/production-planning-find-process-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:4df4c915186a5feb0259bb16f5234bec79f9402a",
+      "path": "backend/src/@app/production-planning/process/application/find/production-planning-find-process.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:f2d3ce3be728c99b20e6e44a75018593aaba95c8",
+      "path": "backend/src/@app/production-planning/process/application/find/production-planning-find-process.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:81988196b01872d2a332be5b599bcbab63164e60",
+      "path": "backend/src/@app/production-planning/process/application/find/production-planning-find-process.query.ts"
+    },
+    {
+      "integrity": "sha1:58295a3df6375fde7f5eae731297a2be4a677e9b",
+      "path": "backend/src/@app/production-planning/process/application/find/production-planning-find-process.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:a261d3d1f76337df0729144592c70ba594bcd35a",
+      "path": "backend/src/@app/production-planning/process/application/find/production-planning-find-process.service.ts"
+    },
+    {
+      "integrity": "sha1:9d00cd6bf7ee68d33afa42a72f559a383632c0df",
+      "path": "backend/src/@app/production-planning/process/application/get/production-planning-get-processes.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:cf8583d0f06f5489e297f1822161f9092a3d3153",
+      "path": "backend/src/@app/production-planning/process/application/get/production-planning-get-processes.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:a546a59a8c4f2853cc4e5d2b9b7492f27960a454",
+      "path": "backend/src/@app/production-planning/process/application/get/production-planning-get-processes.query.ts"
+    },
+    {
+      "integrity": "sha1:26c67a23b4dc49052c7e862e7fda2dae904a516c",
+      "path": "backend/src/@app/production-planning/process/application/get/production-planning-get-processes.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:f9b61afbc017144b5a2fac1028ebd08171d10b45",
+      "path": "backend/src/@app/production-planning/process/application/get/production-planning-get-processes.service.ts"
+    },
+    {
+      "integrity": "sha1:932fc0addef60aca9ae346c5962d2bc23d64ad4d",
+      "path": "backend/src/@app/production-planning/process/application/paginate/production-planning-paginate-processes.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:27a03b8d455495780b971afaa56c44e60dd43ffd",
+      "path": "backend/src/@app/production-planning/process/application/paginate/production-planning-paginate-processes.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:3bb13d34de8410fb93ba428480694b7bfa915ab5",
+      "path": "backend/src/@app/production-planning/process/application/paginate/production-planning-paginate-processes.query.ts"
+    },
+    {
+      "integrity": "sha1:d4feaf03e04e206d615dbee9e44f398808caa3ea",
+      "path": "backend/src/@app/production-planning/process/application/paginate/production-planning-paginate-processes.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:baca4b72822f6f69851b66e909abfd15dc19f871",
+      "path": "backend/src/@app/production-planning/process/application/paginate/production-planning-paginate-processes.service.ts"
+    },
+    {
+      "integrity": "sha1:15b88abffd4755d0436467d7fe8e0c0b883c7edd",
+      "path": "backend/src/@app/production-planning/process/application/sagas/production-planning-process.sagas.ts"
+    },
+    {
+      "integrity": "sha1:a6191b7f1f0f650ffe09b7738a91ec293b478648",
+      "path": "backend/src/@app/production-planning/process/application/update/production-planning-update-process-by-id.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:ae4ab2228e9ccfbe405c386a9300679a01ddfc56",
+      "path": "backend/src/@app/production-planning/process/application/update/production-planning-update-process-by-id.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:17947cbfaf64227ac0a740c6841188f0f52c4171",
+      "path": "backend/src/@app/production-planning/process/application/update/production-planning-update-process-by-id.command.ts"
+    },
+    {
+      "integrity": "sha1:a22786fc0969558ad984e7e56407cf0c700f2e72",
+      "path": "backend/src/@app/production-planning/process/application/update/production-planning-update-process-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:33f8e94e762617223143ad8192f29673fd5f9864",
+      "path": "backend/src/@app/production-planning/process/application/update/production-planning-update-process-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:6da3ba7cb9d3208e46728c8fc00529057dda28e3",
+      "path": "backend/src/@app/production-planning/process/domain/production-planning-process.aggregate.ts"
+    },
+    {
+      "integrity": "sha1:72a6613090cca8b83a44717fe7ddfdc2498dffa4",
+      "path": "backend/src/@app/production-planning/process/domain/production-planning-process.mapper.ts"
+    },
+    {
+      "integrity": "sha1:9b2a7d8d262bb1a60c23f72809205c4ace999158",
+      "path": "backend/src/@app/production-planning/process/domain/production-planning-process.repository.ts"
+    },
+    {
+      "integrity": "sha1:cad1b8c1b8ee0f015866ac997917323da9cb65a0",
+      "path": "backend/src/@app/production-planning/process/domain/production-planning-process.response.ts"
+    },
+    {
+      "integrity": "sha1:f768f70dba34221a7573ccccbf8ea92fc6047168",
+      "path": "backend/src/@app/production-planning/process/domain/types/index.ts"
+    },
+    {
+      "integrity": "sha1:1214f0ebd6ae64563e18359f5b3e8af57143f2d8",
+      "path": "backend/src/@app/production-planning/process/domain/value-objects/index.ts"
+    },
+    {
+      "integrity": "sha1:41f7f3998aeaab31c7f67717e8782ca096f7a2f7",
+      "path": "backend/src/@app/production-planning/process/index.ts"
+    },
+    {
+      "integrity": "sha1:4c974370e5852ea7d316da92bd5dd6388046e12c",
+      "path": "backend/src/@app/production-planning/process/infrastructure/mock/production-planning-mock-process.data.ts"
+    },
+    {
+      "integrity": "sha1:296c3ca45b35a1001b5fd476b91fbd22b03c835d",
+      "path": "backend/src/@app/production-planning/process/infrastructure/mock/production-planning-mock-process.repository.ts"
+    },
+    {
+      "integrity": "sha1:ee5e127535a1ef2c798e84db587ffc69a3f3b540",
+      "path": "backend/src/@app/production-planning/process/infrastructure/mock/production-planning-mock-process.seeder.ts"
+    },
+    {
+      "integrity": "sha1:56ccbef526676d91c7edeedc62fc140568cfd6ab",
+      "path": "backend/src/@app/production-planning/process/infrastructure/sequelize/production-planning-sequelize-process.model.ts"
+    },
+    {
+      "integrity": "sha1:aa5f9baaa3a9c7357a1f4e6aaa1ad9fe6d5a8beb",
+      "path": "backend/src/@app/production-planning/process/infrastructure/sequelize/production-planning-sequelize-process.repository.ts"
+    },
+    {
+      "integrity": "sha1:b44a8458dfbc010018cbc386a8c5c5f8fc7fb161",
+      "path": "backend/src/@app/production-planning/process/domain/value-objects/production-planning-process-id.ts"
+    },
+    {
+      "integrity": "sha1:d0823afb301568883af174616754284347eca2e8",
+      "path": "backend/src/@app/production-planning/process/domain/value-objects/production-planning-process-row-id.ts"
+    },
+    {
+      "integrity": "sha1:95ed0aec78da1f3195cabc797da44acbfa41fc7d",
+      "path": "backend/src/@app/production-planning/process/domain/value-objects/production-planning-process-name.ts"
+    },
+    {
+      "integrity": "sha1:ccca28479096768f5643e825ae11eccdb1e9acbd",
+      "path": "backend/src/@app/production-planning/process/domain/value-objects/production-planning-process-is-weight-required.ts"
+    },
+    {
+      "integrity": "sha1:ed2a69bcbd70f77e670e331c4f985f05dadc9e2e",
+      "path": "backend/src/@app/production-planning/process/domain/value-objects/production-planning-process-is-equipment-required.ts"
+    },
+    {
+      "integrity": "sha1:19ab333681bdb2a396c270949219887d64521719",
+      "path": "backend/src/@app/production-planning/process/domain/value-objects/production-planning-process-created-at.ts"
+    },
+    {
+      "integrity": "sha1:d1229809b6874208fbb642fd833eab989a0c40d1",
+      "path": "backend/src/@app/production-planning/process/domain/value-objects/production-planning-process-updated-at.ts"
+    },
+    {
+      "integrity": "sha1:6d60551bc30e961a30a7b284926c17a152ad5cf3",
+      "path": "backend/src/@app/production-planning/process/domain/value-objects/production-planning-process-deleted-at.ts"
+    },
+    {
+      "integrity": "sha1:d13e1b66cdce61bb3fcd87a600f2a0445210e89c",
+      "path": "backend/src/@api/production-planning/production-planning.seeder.ts"
+    },
+    {
+      "integrity": "sha1:7f06d7ad0abd450c144212bde9c502bfbc3bdb3f",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-create-process.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:a3ab1eb43d9d74957ddcc1bff97346354f15f29d",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-create-process.controller.ts"
+    },
+    {
+      "integrity": "sha1:295a145aedaae688ab6fc6fdadd9a9a4b5ecd52d",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-create-processes.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:3a55f9d74c838fa2845d350d33d0cd9736be6997",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-create-processes.controller.ts"
+    },
+    {
+      "integrity": "sha1:6bbe57306b9b8cd1542603aeca1028ffad990dbf",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-delete-process-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:00326b585ccb77bcdb4d5aed6400ef89c6356846",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-delete-process-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:ad3b1e4952e50d52de887062a1b3c6f8b0c729e2",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-find-process-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:ff03a2d30641cb3334614e3f24ecd1b4797a4b0c",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-find-process-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:6c83e09e2ab4ec18939022b9ab0250c14a6cbd45",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-find-process.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:ef482da9ad7d004a7ed8895b15485be9136afe42",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-find-process.controller.ts"
+    },
+    {
+      "integrity": "sha1:bbd98bd5c669ab2002d735eae9658fd02934f597",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-get-processes.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:139273060800cf280a609d3bdef2da4ca1e2f4b4",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-get-processes.controller.ts"
+    },
+    {
+      "integrity": "sha1:43622cdd9dd8992ee50ea200b0d4949afbc207d9",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-paginate-processes.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:408781fdb0e466f5e11148ef35734ba45f7e19fb",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-paginate-processes.controller.ts"
+    },
+    {
+      "integrity": "sha1:0f842b4eb4b45c4269ec80bc41fcc9500aa3e7d8",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-update-process-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:30c6eb4e689c1222dceee7af8e8b2498794fe730",
+      "path": "backend/src/@api/production-planning/process/controllers/production-planning-update-process-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:eb993eb9198ab650ef91ac1c121f11b6d347c7bd",
+      "path": "backend/src/@api/production-planning/process/dto/production-planning-process.dto.ts"
+    },
+    {
+      "integrity": "sha1:203bdf44514c67f9b39f80ec75a33b41a6652b92",
+      "path": "backend/src/@api/production-planning/process/dto/production-planning-create-process.dto.ts"
+    },
+    {
+      "integrity": "sha1:7213535ee3d31011081fbf58b37f55f405ef5c92",
+      "path": "backend/src/@api/production-planning/process/dto/production-planning-update-process-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:f50c49418cec732fc769f10b0f23376c9fcac4f6",
+      "path": "backend/src/@api/production-planning/process/dto/production-planning-update-processes.dto.ts"
+    },
+    {
+      "integrity": "sha1:ce31eb5d432f99db50c465a83d053a2db045ee82",
+      "path": "backend/src/@api/production-planning/process/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:d1a53ecf5bcfdfd1c65fffbb1bcf4c67b0b02af6",
+      "path": "backend/src/@api/production-planning/process/graphql/production-planning-process.graphql"
+    },
+    {
+      "integrity": "sha1:f5ce014284162767490e68e1e1acd558ef79937d",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-create-process.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:449ea881860c666135d1e34ca2459f01c3052b49",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-create-process.handler.ts"
+    },
+    {
+      "integrity": "sha1:edd5394db952f8a791de5ad2d075c0cfc104d281",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-create-processes.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:5ea9ceedb197feaf59f9527214fbbe3b1f3df7f0",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-create-processes.handler.ts"
+    },
+    {
+      "integrity": "sha1:d662a2fda99eb4489c6184cb1df0354020f94cf5",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-delete-process-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:07c3808f0c691e92c2e078cf88a9ec4fca5b3a51",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-delete-process-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:4e9ed08a2a68568a5d7f0316f631f611ef1a1e2d",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-find-process-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:b74cfcb5444d43eafbcbd185c41862160a537c46",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-find-process-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:5b0ba9651a46052dc4277e66375081dd0f5f7225",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-find-process.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:1cc8cd61071a314ef4d8a123559c5f4b0fdc45c3",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-find-process.handler.ts"
+    },
+    {
+      "integrity": "sha1:d9b5c9c1fbb7e59d5164c5ef327d345b18fa7a32",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-get-processes.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:e44ceeef0bb4441b249297a2fea665ee3072a97f",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-get-processes.handler.ts"
+    },
+    {
+      "integrity": "sha1:b867512f4bb2d3421e235585d8dca84837ef6725",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-paginate-processes.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:ad39d8751179e0c7ad093e409ccbac15471854dd",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-paginate-processes.handler.ts"
+    },
+    {
+      "integrity": "sha1:51b432aabe4e5aafa8ea11cc2b790d393c7a1b4f",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-update-process-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:a0d175775a34bd802db2ccf35c196e8a26858df5",
+      "path": "backend/src/@api/production-planning/process/handlers/production-planning-update-process-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:8db72d6155b8d9402d8377682bb72916ed7903bc",
+      "path": "backend/src/@api/production-planning/process/index.ts"
+    },
+    {
+      "integrity": "sha1:dcd4ac75999b28a7cf5b43331f3191fdb84e566d",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-create-process.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:0399302432c287b69c698fcaab1bfbe5590833bb",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-create-process.resolver.ts"
+    },
+    {
+      "integrity": "sha1:644dd58d867d1069d89d4aba42dfe2cc486b0f4a",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-create-processes.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:cf9820a252cbc5aabfa750e4a82457766165644f",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-create-processes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:688bce94f04e6ed9b59337ac8a672190da77057a",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-delete-process-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:8f192d4bc44bc8d2675984fad100b364d5199b6c",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-delete-process-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:bfcdac4927cf2d209c5b4931ac20aaffb2865580",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-find-process-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:b41ea89fbbace558ae438297a887dd0cec8f8a88",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-find-process-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:e214b500512d3533599c5c5171c4110689261989",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-find-process.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:72bc99b4d928a61c82aba6a28b7e15a36c68b0e3",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-find-process.resolver.ts"
+    },
+    {
+      "integrity": "sha1:91247ef848c167d13dc0eb4240a92131ae435ea6",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-get-processes.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:22cf4620a4d3d1f39f51d94ed2e2d4905b15591d",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-get-processes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ffa24a5d40b9708d8cd648ce26784bbea4853e41",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-paginate-processes.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:352f04f513333ce31cfb15e5d880a7124e1b1965",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-paginate-processes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c10dec8f70690fb5bff159438711efaa5fe52785",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-update-process-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:9f045beb084ac5b8aae55975950627b0ea5e1aa9",
+      "path": "backend/src/@api/production-planning/process/resolvers/production-planning-update-process-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:03e5b1e67819fc72d0e9f41085585af35b70af94",
+      "path": "backend/src/@api/production-planning/process/seeder/production-planning-process.seeder.ts"
+    },
+    {
+      "integrity": "sha1:171d6c3c96d8fba9f58cd9485bb45215b09a2f5f",
+      "path": "backend/acceptance/production-planning/process.e2e-spec.ts"
+    },
+    {
+      "integrity": "sha1:50b6d648eef7d4bb093fa6f2f63657816fcae71c",
+      "path": "backend/postman/production-planning/production-planning.process.postman.json"
+    }
+  ],
+  "version": "0.0.1"
+}

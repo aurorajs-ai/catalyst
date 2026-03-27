@@ -1,0 +1,25 @@
+/**
+ * @aurora-generated
+ * @source cliter/library/book.aurora.yaml
+ */
+import { LibrarySequelizeBookRepository } from '@app/library/book';
+import { CQMetadata } from '@aurorajs.dev/core-back';
+import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class LibraryCountBookService {
+  constructor(private readonly repository: LibrarySequelizeBookRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): Promise<number> {
+    return await this.repository.count({
+      queryStatement,
+      constraint,
+      cQMetadata,
+    });
+  }
+}

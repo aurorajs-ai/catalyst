@@ -1,0 +1,74 @@
+project:
+  name: aurora
+  type: standard
+  repo: avvale/aurora
+
+sheets:
+  bounded_contexts:
+    auditing:
+      spreadsheet_id: "1C7UL777SFaK3I_y85SFIvKYT6D_3gPef8Kid6ffD074"
+      description: "1C7UL777SFaK3I_y85SFIvKYT6D_3gPef8Kid6ffD074"
+    business-partner-portal:
+      spreadsheet_id: "1TVjgfo7MugABfDKXdYUj4lV0ZEDhSM9BXhcVxpCRnGA"
+      description: "Business Partner Portal"
+    common:
+      spreadsheet_id: "1wZhMuBw9Deu-fhsEgThjekjxQtN8-QZdmfYr0f3dyOw"
+      description: "Common"
+    iam:
+      spreadsheet_id: "1WjdVZLck2QhGe3jcvvFj8UBGpj4zw0uOjuGyLkbpuew"
+      description: "IAM"
+    message:
+      spreadsheet_id: "1riBkmg-alF5IR-rhdB1X2HTujM9DlDqJ4zch-asCreU"
+      description: "Message"
+    o-auth:
+      spreadsheet_id: "1jeUs5TcOMSMVtRZcRkaM1Vp6UoGGhVkm5GgHEVBObOU"
+      description: "OAuth"
+    queue-manager:
+      spreadsheet_id: "1yUDaQ82SndQy4TsbIOMiRTz25RyORbBcCXfE7LDzek4"
+      description: "Queue Manager"
+    support:
+      spreadsheet_id: "1YH2dh-_0m8AaP4ljHs7L5HLRhfNdJTG1oT7vpE1zZk8"
+      description: "Support"
+    tools:
+      spreadsheet_id: "1_IxKXBTc3c2Y39l4XAtfCM8B9AAJhy8dmg7IeQLFq1c"
+      description: "Tools"
+    whatsapp:
+      spreadsheet_id: "1rPimB2V9dCcWotPyJWHtv0IMgY0ShS1TZzL1i7F8xIw"
+      description: "WhatsApp"
+
+server:
+  host: s**.beopen.cloud
+  plan: "Default Domain"
+
+environments:
+  dev:
+    back:
+      domain: aurora-app-dev-api.beopen.cloud
+      dns_zone: beopen.cloud
+      dns_record_type: CNAME
+      dns_value: s**.beopen.cloud
+      ftp_login: aurora-app-dev-api-api-rqjh7s
+      database:
+        type: postgresql
+        name: aurora-app-dev
+        user: aurora-app-dev-user
+    front:
+      domain: aurora-app-dev.beopen.cloud
+      dns_zone: beopen.cloud
+      dns_record_type: CNAME
+      dns_value: s14.beopen.cloud
+      ftp_login: aurora-app-dev-tympay
+
+ai:
+  providers:
+    - claude
+    - opencode
+  targets:
+    backend:
+      dir: backend
+    backend-lite:
+      dir: backend-lite
+    frontend:
+      dir: frontend
+    frontend-lite:
+      dir: frontend-lite

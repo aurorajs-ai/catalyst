@@ -1,0 +1,817 @@
+{
+    "version": "0.0.1",
+    "files": [
+        {
+            "path": "src/@app/message/message.seed.ts",
+            "integrity": "sha1:77c68c18b6dc8ad74b1d72b016089fb4212724c0"
+        },
+        {
+            "path": "src/@app/message/message/application/create/message-create-message.command-handler.spec.ts",
+            "integrity": "sha1:75aacc747593f0daf7fec9e05c8442a8a6f2995b"
+        },
+        {
+            "path": "src/@app/message/message/application/create/message-create-message.command-handler.ts",
+            "integrity": "sha1:595ccd66a6fb6b9892f64caaeb1901e9f40bf70f"
+        },
+        {
+            "path": "src/@app/message/message/application/create/message-create-message.command.ts",
+            "integrity": "sha1:1c23e2bb4bac139fd1feaef7e506452f38e2b6fd"
+        },
+        {
+            "path": "src/@app/message/message/application/create/message-create-message.service.spec.ts",
+            "integrity": "sha1:037ae03bf10d4bd3ba7741cd76ac35ab4c059120"
+        },
+        {
+            "path": "src/@app/message/message/application/create/message-create-message.service.ts",
+            "integrity": "sha1:6da85773dd15fa51db2126eb505cc5cf3e87da52"
+        },
+        {
+            "path": "src/@app/message/message/application/create/message-create-messages.command-handler.spec.ts",
+            "integrity": "sha1:ded4b1e8896b6e5a61de70f605bb1043b7ea18d9"
+        },
+        {
+            "path": "src/@app/message/message/application/create/message-create-messages.command-handler.ts",
+            "integrity": "sha1:4ab2389ffc8c2d22e312771b960098de55aeb001"
+        },
+        {
+            "path": "src/@app/message/message/application/create/message-create-messages.command.ts",
+            "integrity": "sha1:f165ac9d9f8ff5725a8f1f12e183144b70ebb96a"
+        },
+        {
+            "path": "src/@app/message/message/application/create/message-create-messages.service.spec.ts",
+            "integrity": "sha1:87bc65e3a1bf56d90ce56786e6bb34037d9ade64"
+        },
+        {
+            "path": "src/@app/message/message/application/create/message-create-messages.service.ts",
+            "integrity": "sha1:a553e6e8ddc8e0aecbd7020c48fbc0bf4e903ef6"
+        },
+        {
+            "path": "src/@app/message/message/application/delete/message-delete-message-by-id.command-handler.spec.ts",
+            "integrity": "sha1:d615db490c4a03c48ccb4d2fd91c0b18d4f5f5f6"
+        },
+        {
+            "path": "src/@app/message/message/application/delete/message-delete-message-by-id.command-handler.ts",
+            "integrity": "sha1:5f495f5f2828cc2690876c101ff7bb78c204d037"
+        },
+        {
+            "path": "src/@app/message/message/application/delete/message-delete-message-by-id.command.ts",
+            "integrity": "sha1:cda4b3e6fad2d9c62a132bcb63f9e91f45bf9c84"
+        },
+        {
+            "path": "src/@app/message/message/application/delete/message-delete-message-by-id.service.spec.ts",
+            "integrity": "sha1:cf5887050c73288b7e4d74a2da2521596ddd7b9b"
+        },
+        {
+            "path": "src/@app/message/message/application/delete/message-delete-message-by-id.service.ts",
+            "integrity": "sha1:03fc359098c41465410535d59c2f373995282834"
+        },
+        {
+            "path": "src/@app/message/message/application/delete/message-delete-messages.command-handler.spec.ts",
+            "integrity": "sha1:bc1166ec11151e56906549650bf887b6938750ca"
+        },
+        {
+            "path": "src/@app/message/message/application/delete/message-delete-messages.command-handler.ts",
+            "integrity": "sha1:a77d762e91b6b3f7f9308649ff24398cb0ffd697"
+        },
+        {
+            "path": "src/@app/message/message/application/delete/message-delete-messages.command.ts",
+            "integrity": "sha1:99a2f0d1f3a67b42b27c513686438265a9a37a9d"
+        },
+        {
+            "path": "src/@app/message/message/application/delete/message-delete-messages.service.spec.ts",
+            "integrity": "sha1:56ae9b15dfd11a8173e799e0cb3ec18a18db4bbe"
+        },
+        {
+            "path": "src/@app/message/message/application/delete/message-delete-messages.service.ts",
+            "integrity": "sha1:781766e17f60ed246a34460faeb3707c429c9be2"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-add-messages-context.event.ts",
+            "integrity": "sha1:6a61a2b86e4dcbf958ddbe0d9ec508966ca349c7"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-created-message.event-handler.ts",
+            "integrity": "sha1:26521f7650c127c0c3c828b54a75efc8772108cc"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-created-message.event.ts",
+            "integrity": "sha1:d538927a8165e4496e47bb03f0637c9e84294f97"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-created-messages.event-handler.ts",
+            "integrity": "sha1:4673cf0488b28eae9ca196dda44bdedbef34855c"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-created-messages.event.ts",
+            "integrity": "sha1:e6ebb4e79b5aafdaa10db0bd23f46810317eed22"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-deleted-message.event-handler.ts",
+            "integrity": "sha1:4d0a9a4aa093689bea64b6444ede642047cb33d2"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-deleted-message.event.ts",
+            "integrity": "sha1:84214b16ceea822aa6a44a0f71b16a38ff97fc4c"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-deleted-messages.event-handler.ts",
+            "integrity": "sha1:db4cd5792f0cd23b3d8343598a75d58490e3d9b8"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-deleted-messages.event.ts",
+            "integrity": "sha1:5e213538d52ee1cb794871c3919d4d4cb51dcddc"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-updated-message.event-handler.ts",
+            "integrity": "sha1:a71693d6a093ae4e5859a72ea964e1d4af190f7d"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-updated-message.event.ts",
+            "integrity": "sha1:f6a7a236d893cf36f27d91ba2ed59c36efb8d772"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-updated-messages.event-handler.ts",
+            "integrity": "sha1:dd03fff276c768dbb324a057a318e2b2d2f66ea3"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-updated-messages.event.ts",
+            "integrity": "sha1:fe7b67fdda09c31f89b480275f412f669116c822"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-updated-and-incremented-message.event.ts",
+            "integrity": "sha1:244045a9b53f926a4edcd1651bc09df60191fc86"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-updated-and-incremented-messages.event-handler.ts",
+            "integrity": "sha1:c76565d6afb4c4ef74364415b323ca426abe15e0"
+        },
+        {
+            "path": "src/@app/message/message/application/events/message-updated-and-incremented-messages.event.ts",
+            "integrity": "sha1:2046594468c8b191628d90ea244f58a6a280d404"
+        },
+        {
+            "path": "src/@app/message/message/application/find/message-find-message-by-id.query-handler.spec.ts",
+            "integrity": "sha1:d449bea4b9b978e76ec44fea9947c0727ef76d14"
+        },
+        {
+            "path": "src/@app/message/message/application/find/message-find-message-by-id.query-handler.ts",
+            "integrity": "sha1:8cb46d561aa6e2ce9c4c473e8af04120315812a0"
+        },
+        {
+            "path": "src/@app/message/message/application/find/message-find-message-by-id.query.ts",
+            "integrity": "sha1:5418cafbbc7621a28b2886654d3f65c555430618"
+        },
+        {
+            "path": "src/@app/message/message/application/find/message-find-message-by-id.service.spec.ts",
+            "integrity": "sha1:89f7d6aeef7189091608207f9a43c20443387e70"
+        },
+        {
+            "path": "src/@app/message/message/application/find/message-find-message-by-id.service.ts",
+            "integrity": "sha1:2afd350ba61c8bb0cf1554af2a5ce9658081f867"
+        },
+        {
+            "path": "src/@app/message/message/application/find/message-find-message.query-handler.spec.ts",
+            "integrity": "sha1:772c1850ac13bb4df4a4d69db290d5fa9d4e8c52"
+        },
+        {
+            "path": "src/@app/message/message/application/find/message-find-message.query-handler.ts",
+            "integrity": "sha1:f9ef4ff3ededef83f4349772c4e3de2bcb97bd8f"
+        },
+        {
+            "path": "src/@app/message/message/application/find/message-find-message.query.ts",
+            "integrity": "sha1:ac67952ba780fd827055fb054bf1d88958a69637"
+        },
+        {
+            "path": "src/@app/message/message/application/find/message-find-message.service.spec.ts",
+            "integrity": "sha1:75739a143e58117a07a1efbe850c47bdfb6c4285"
+        },
+        {
+            "path": "src/@app/message/message/application/find/message-find-message.service.ts",
+            "integrity": "sha1:d8a6af3738c5994cbcc61a5b91f72b6370043b73"
+        },
+        {
+            "path": "src/@app/message/message/application/get/message-get-messages.query-handler.spec.ts",
+            "integrity": "sha1:c163ea045fe7caa3b2be72ff61fef195dc10ad7d"
+        },
+        {
+            "path": "src/@app/message/message/application/get/message-get-messages.query-handler.ts",
+            "integrity": "sha1:4d3a045b97af0d2d38af2a5e22f59178a1d91c77"
+        },
+        {
+            "path": "src/@app/message/message/application/get/message-get-messages.query.ts",
+            "integrity": "sha1:17af03090ec04b42cfd31b88f1e134f8f111153e"
+        },
+        {
+            "path": "src/@app/message/message/application/get/message-get-messages.service.spec.ts",
+            "integrity": "sha1:0bf478a3112908f743affc99df52de4a9fa88cde"
+        },
+        {
+            "path": "src/@app/message/message/application/get/message-get-messages.service.ts",
+            "integrity": "sha1:07c548ba131662b50c49dce68b33b51916d50d78"
+        },
+        {
+            "path": "src/@app/message/message/application/paginate/message-paginate-messages.query-handler.spec.ts",
+            "integrity": "sha1:328c4fe3b1d8c324c2746b47fc637c01c6af497f"
+        },
+        {
+            "path": "src/@app/message/message/application/paginate/message-paginate-messages.query-handler.ts",
+            "integrity": "sha1:9b6d24166333a41d967456425148a248ff714f7d"
+        },
+        {
+            "path": "src/@app/message/message/application/paginate/message-paginate-messages.query.ts",
+            "integrity": "sha1:db612c15f49b401b24bf027080398b1ba023bfa2"
+        },
+        {
+            "path": "src/@app/message/message/application/paginate/message-paginate-messages.service.spec.ts",
+            "integrity": "sha1:5ed1dec263095774b6003b1bde1afb0739fe2a3d"
+        },
+        {
+            "path": "src/@app/message/message/application/paginate/message-paginate-messages.service.ts",
+            "integrity": "sha1:f80f196b71f7ff05fc16d76ac657f0965319846a"
+        },
+        {
+            "path": "src/@app/message/message/application/sagas/message-message.sagas.ts",
+            "integrity": "sha1:dcbe8967ed476707ad70f310badfaf25a813f0f6"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-message-by-id.command-handler.spec.ts",
+            "integrity": "sha1:88eb4e541640a6150ac08db5ce3beac6479cfaf9"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-message-by-id.command-handler.ts",
+            "integrity": "sha1:a72ce4841438be3f504a5cb9e5b4dd3cb765d538"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-message-by-id.command.ts",
+            "integrity": "sha1:35616b8358bc22fb582e4a9b99783da59e9af3fa"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-message-by-id.service.spec.ts",
+            "integrity": "sha1:0ca88fea1f15c76ec9f8794a2e64a1f205eb1a34"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-message-by-id.service.ts",
+            "integrity": "sha1:4c8c7592481804226d1f3f56962f84ec40bc3b89"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-messages.command-handler.spec.ts",
+            "integrity": "sha1:3c1d66295632855fd9924309159a2ed173ca0725"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-messages.command-handler.ts",
+            "integrity": "sha1:4dbd72c8eba3fcc6ed3a3a8a08fcf0272a3374b6"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-messages.command.ts",
+            "integrity": "sha1:c7660ab89989a69ff4d085d31acc0dcf7c18be22"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-messages.service.spec.ts",
+            "integrity": "sha1:fabd2fe086f3fab0cc03e2c90de0d2cd34a6389b"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-messages.service.ts",
+            "integrity": "sha1:eb64d3efbee6cd5a5a548966bc28728334e74630"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-and-increment-messages.command-handler.spec.ts",
+            "integrity": "sha1:e1e77c33042be4519185ad8eeeef558d3bfa7801"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-and-increment-messages.command-handler.ts",
+            "integrity": "sha1:ab8a5dc9f12ee5e83af2ec3d1a019a7f63e7f9e4"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-and-increment-messages.command.ts",
+            "integrity": "sha1:fe15fa382f454ddd3d9bea7f49e6de4bd0c5d5d0"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-and-increment-messages.service.spec.ts",
+            "integrity": "sha1:d8d9066f7e3bfbe1ad73e820395f4ed62cd7a105"
+        },
+        {
+            "path": "src/@app/message/message/application/update/message-update-and-increment-messages.service.ts",
+            "integrity": "sha1:e18f84ee57085519c60ec8a1b7eb4874a2eac5a7"
+        },
+        {
+            "path": "src/@app/message/message/domain/message-message.aggregate.ts",
+            "integrity": "sha1:acf6a48321f38259114d32ea346d38575b5dbab4"
+        },
+        {
+            "path": "src/@app/message/message/domain/message-message.mapper.ts",
+            "integrity": "sha1:d30770ecf1dd4ad8f7c77452f7b16b2038c23e2b"
+        },
+        {
+            "path": "src/@app/message/message/domain/message-message.repository.ts",
+            "integrity": "sha1:c3d93acb32ecbbae7223e8d78305d8c140e8fff2"
+        },
+        {
+            "path": "src/@app/message/message/domain/message-message.response.ts",
+            "integrity": "sha1:f14003ba5ba1e893f7712e4bcdbe721f967b2aed"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/index.ts",
+            "integrity": "sha1:c9e12f7bedebe48afad69758ec5529a052ac6c6a"
+        },
+        {
+            "path": "src/@app/message/message/index.ts",
+            "integrity": "sha1:1da5d3ea06ad198506f5b439d6bb3f621ab080c7"
+        },
+        {
+            "path": "src/@app/message/message/infrastructure/mock/message-mock-message.data.ts",
+            "integrity": "sha1:5eb24840e9c29bce0b4af753ddf91683962182e5"
+        },
+        {
+            "path": "src/@app/message/message/infrastructure/mock/message-mock-message.repository.ts",
+            "integrity": "sha1:15f2942ac12b6168fbd95cd64937a81342d36888"
+        },
+        {
+            "path": "src/@app/message/message/infrastructure/mock/message-mock-message.seeder.ts",
+            "integrity": "sha1:47bb0151e32c7147dcff6628a3da8ee46444104f"
+        },
+        {
+            "path": "src/@app/message/message/infrastructure/sequelize/message-sequelize-message.model.ts",
+            "integrity": "sha1:d63308d40b0c0271ab55d7f9291d96698239d996"
+        },
+        {
+            "path": "src/@app/message/message/infrastructure/sequelize/message-sequelize-message.repository.ts",
+            "integrity": "sha1:97cf8781d36ea1e470785201634e40ed55e34940"
+        },
+        {
+            "path": "src/@api/message/message.seeder.ts",
+            "integrity": "sha1:00f51a5cd95260fecb0dade35c21d54867ee433a"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-id.ts",
+            "integrity": "sha1:501ef1cc43fadf42fc9484eeee78c37517f6b50d"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-row-id.ts",
+            "integrity": "sha1:15fd1789e67264c1682a8db0f98db4a78b36f95d"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-tenant-ids.ts",
+            "integrity": "sha1:cb73572f298a0099dfa4e96a4196baec7c6f685b"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-status.ts",
+            "integrity": "sha1:14c5017113a767972c4671e99be5f70ce89859a5"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-account-recipient-ids.ts",
+            "integrity": "sha1:3272f93c2024088a2643b66ea6eaa8b72dd41d8b"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-tenant-recipient-ids.ts",
+            "integrity": "sha1:452c0660f738ce4ceeab862bc42df461af98376d"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-scope-recipients.ts",
+            "integrity": "sha1:e963c90c042b40ef1680317ee81a820397006cae"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-send-at.ts",
+            "integrity": "sha1:2073f47a68cef64ad2f01434e372855d56e9fac4"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-tag-recipients.ts",
+            "integrity": "sha1:1e32eafc229f975c2ee4e71303db8b3936620be8"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-is-important.ts",
+            "integrity": "sha1:fb4a456bc1d8144358f6f0b943c4deac8a14e2c1"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-body.ts",
+            "integrity": "sha1:69d4d4803a4c3deb66f4c10f1eca0734bb11bcd1"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-subject.ts",
+            "integrity": "sha1:26b40d3e15873642d51d08e57caeb69d818244ef"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-link.ts",
+            "integrity": "sha1:f2d048406719aa17d5fb5d3845e30ea699928678"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-is-internal-link.ts",
+            "integrity": "sha1:e07f4a74468d9facf1465fa0b764d43172176ec0"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-attachments.ts",
+            "integrity": "sha1:80b1425966c2c481bed42b04ee95f0d90ad75585"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-image.ts",
+            "integrity": "sha1:0f370b27f66b15d19fae5fc098625944e3badce3"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-reads.ts",
+            "integrity": "sha1:efa4c397f60d85a47d030ec9e861ce5a7d65beec"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-created-at.ts",
+            "integrity": "sha1:afcce61945f5c1909637726e2328a409597021bc"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-meta.ts",
+            "integrity": "sha1:672eddd3f7e963e4bc826372b58572e8472467d9"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-updated-at.ts",
+            "integrity": "sha1:4247272e9eba2e8537448ddb966ceec14fb6d202"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-deleted-at.ts",
+            "integrity": "sha1:c4b0e484fb945c63cbcc302d7c4f49375540f422"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-total-recipients.ts",
+            "integrity": "sha1:5c3bd638c94be007d4ca86e4e18d15035dd1cf9f"
+        },
+        {
+            "path": "src/@app/message/message/domain/value-objects/message-message-icon.ts",
+            "integrity": "sha1:53e5f8ba4555bbb63a667fd2aab52a084a31eb85"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-create-message.controller.spec.ts",
+            "integrity": "sha1:4bbea12ed468f6857ee92915fba4873511dd0fc1"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-create-message.controller.ts",
+            "integrity": "sha1:44877b9c0df778e7916174785024b8479a927c91"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-create-messages.controller.spec.ts",
+            "integrity": "sha1:8ae9a78483eb7bca73c68909e74b344257a3fddc"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-create-messages.controller.ts",
+            "integrity": "sha1:21ff64a33aec4bed14fc0a1136630272771981bf"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-delete-message-by-id.controller.spec.ts",
+            "integrity": "sha1:a31954542d55cbc1a1d56ddf898ad64d9afab377"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-delete-message-by-id.controller.ts",
+            "integrity": "sha1:ef303fcea28713449171c34c7eb60d2df720a917"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-delete-messages.controller.spec.ts",
+            "integrity": "sha1:5c499763ea58c170187a5a1fe67c35d534da6c8f"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-delete-messages.controller.ts",
+            "integrity": "sha1:c5e8791da09f41ea9cf871140c090b4fd17425e6"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-find-message-by-id.controller.spec.ts",
+            "integrity": "sha1:d2d23eb03541b6b7d9b0076754bb854d2f7be50f"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-find-message-by-id.controller.ts",
+            "integrity": "sha1:2385015baca31abbfff8de7f03caea8350b03774"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-find-message.controller.spec.ts",
+            "integrity": "sha1:232c2a26243d4705106f2900562bfad6e8eabe6f"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-find-message.controller.ts",
+            "integrity": "sha1:84d491c6717756131ba12868ec14daaba69040ca"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-get-messages.controller.spec.ts",
+            "integrity": "sha1:6d2bcf8d76c4b84aaf4b68468fc38eaaff8aea03"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-get-messages.controller.ts",
+            "integrity": "sha1:08c349f549821cca28b8de54ec2a6e118df5a832"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-paginate-messages.controller.spec.ts",
+            "integrity": "sha1:6e0038fc1d0be3fb150b2e68318be8f43638aae7"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-paginate-messages.controller.ts",
+            "integrity": "sha1:e5e1da991a60c3d455ec79f1d74d6b86dd5ba4a2"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-update-message-by-id.controller.spec.ts",
+            "integrity": "sha1:aa625876d181bf004cbc0df73fd44b6dcf08ddd7"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-update-message-by-id.controller.ts",
+            "integrity": "sha1:7a240b54e1161d703cf5753563131e735f532238"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-update-messages.controller.spec.ts",
+            "integrity": "sha1:d9eb354b9925d8207155aed9d49ab6ff0dde0864"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-update-messages.controller.ts",
+            "integrity": "sha1:3999bffc2ee8730a9b2fb735314b914a092a384d"
+        },
+        {
+            "path": "src/@api/message/message/dto/message-message.dto.ts",
+            "integrity": "sha1:a5cea7d4ce9b000c100af14a40ce70fb70b67808"
+        },
+        {
+            "path": "src/@api/message/message/dto/message-create-message.dto.ts",
+            "integrity": "sha1:96389caf3b566678ba6a7236ba2102de1cf1ca8e"
+        },
+        {
+            "path": "src/@api/message/message/dto/message-update-message-by-id.dto.ts",
+            "integrity": "sha1:0c3287f4dc7a74ae9e029a36f8a8fa694ba4ce99"
+        },
+        {
+            "path": "src/@api/message/message/dto/message-update-messages.dto.ts",
+            "integrity": "sha1:a2f72786a5e18ee451a977279809ed0e04965c03"
+        },
+        {
+            "path": "src/@api/message/message/dto/index.ts",
+            "integrity": "sha1:0668bfe7d206f064143571f4c397ca726db8cdaf"
+        },
+        {
+            "path": "src/@api/message/message/dto/public-api.ts",
+            "integrity": "sha1:f2fc6bf11263a1b1eaab19ea9ee41c547a40730d"
+        },
+        {
+            "path": "src/@api/message/message/graphql/message-message.graphql",
+            "integrity": "sha1:ff69608f0f6f87c3e8166b2d789490e4bd05932d"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-create-message.handler.spec.ts",
+            "integrity": "sha1:5a0b11a3836f2a7bbd2d46e49e7f5f5b1333d32a"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-create-message.handler.ts",
+            "integrity": "sha1:0095e6d5881bccf546f4bf314180ee0d8be4fe3b"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-create-messages.handler.spec.ts",
+            "integrity": "sha1:0b2ad041c73ae9a056f0457b51aebd9912d96ab2"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-create-messages.handler.ts",
+            "integrity": "sha1:16311c12c57af58dc4af57138e11de72330ccdf1"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-delete-message-by-id.handler.spec.ts",
+            "integrity": "sha1:6727f67c951df50e6fb56a81938d6d95f9265950"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-delete-message-by-id.handler.ts",
+            "integrity": "sha1:46c91de89a98582ac863a431f6888b29f48b777f"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-delete-messages.handler.spec.ts",
+            "integrity": "sha1:6c63b1bb257d4ee5cdae14fe2645e284cce75d3b"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-delete-messages.handler.ts",
+            "integrity": "sha1:a71c28adf830885f092db34110e958d6ccff9c45"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-find-message-by-id.handler.spec.ts",
+            "integrity": "sha1:e0c69246ec15ecb98561acd63e02dad50b29c7ce"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-find-message-by-id.handler.ts",
+            "integrity": "sha1:f36f7ad3d3c3e57824c4e4ceb2c24ca5000fbdd7"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-find-message.handler.spec.ts",
+            "integrity": "sha1:97274ba3858d609ae11c5a51d0741aefc9ce6f20"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-find-message.handler.ts",
+            "integrity": "sha1:c1e04c5abaab010f21035c0f8ae4ea84482c4d24"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-get-messages.handler.spec.ts",
+            "integrity": "sha1:44020d429ccce278fa28c333df68a75112eedd53"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-get-messages.handler.ts",
+            "integrity": "sha1:b84e88748f028d08a92495984df05183fa0b101f"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-paginate-messages.handler.spec.ts",
+            "integrity": "sha1:3ca2f0ae7cff34777c26ed45689995865a30eaec"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-paginate-messages.handler.ts",
+            "integrity": "sha1:499e65c4cd8248623f4ac4bd0f68e1465abc0b59"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-update-message-by-id.handler.spec.ts",
+            "integrity": "sha1:c8c4d4a35e81b89b1750baed64cdfb7b720d548d"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-update-message-by-id.handler.ts",
+            "integrity": "sha1:297f3c4e9dc56da450bbdf4d7614494178d755cb"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-update-messages.handler.spec.ts",
+            "integrity": "sha1:900be31d0b9331be5707b8119a12cc071c386692"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-update-messages.handler.ts",
+            "integrity": "sha1:b94088f6931c773c9ac74458c4229d68fc57b3de"
+        },
+        {
+            "path": "src/@api/message/message/index.ts",
+            "integrity": "sha1:cf2194dd523ca062cb2a89037a6d87a6d926959d"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-create-message.resolver.spec.ts",
+            "integrity": "sha1:6db67f7f10b70839ed1b807d4d12f2b114831592"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-create-message.resolver.ts",
+            "integrity": "sha1:e6198d918b9d8d9adaf25efbc00b0a091e57a639"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-create-messages.resolver.spec.ts",
+            "integrity": "sha1:b48af5773adcad229f6fbf1df00bde82622a7af7"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-create-messages.resolver.ts",
+            "integrity": "sha1:2b0c1e42c6c73977d506396f45eab406285de6ef"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-delete-message-by-id.resolver.spec.ts",
+            "integrity": "sha1:4d4fdb6ca5c6f6c7c57684be1968c7af9e16a1b8"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-delete-message-by-id.resolver.ts",
+            "integrity": "sha1:beab22802eaf82af36b165cd9e007dbdd7e4f906"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-delete-messages.resolver.spec.ts",
+            "integrity": "sha1:b857459c4f4a2b7d2f260ab0e43d1a82ecc17a89"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-delete-messages.resolver.ts",
+            "integrity": "sha1:aaf971731ed4fa76b5d298b8694b5c244bd2686a"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-find-message-by-id.resolver.spec.ts",
+            "integrity": "sha1:29a3ed345e7b17b5268b93043d3428efd4621188"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-find-message-by-id.resolver.ts",
+            "integrity": "sha1:e94cc63c4106dfff513daca983de24dfc4b4c5cd"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-find-message.resolver.spec.ts",
+            "integrity": "sha1:ca80bba3b8bb965f4a0cb109824ce29cd53c4b6f"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-find-message.resolver.ts",
+            "integrity": "sha1:7a2d7eda13907d596045f18fbd6952a0193a121d"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-get-messages.resolver.spec.ts",
+            "integrity": "sha1:8c2c25d1adcb7f6e90bd24ff530159b5018c1a49"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-get-messages.resolver.ts",
+            "integrity": "sha1:76bddba7c4a065622dea3e17e71bed4447f86ba9"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-paginate-messages.resolver.spec.ts",
+            "integrity": "sha1:2407eab8ffaad765c842388850867badb9172a07"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-paginate-messages.resolver.ts",
+            "integrity": "sha1:ecd138ff1675770dd0c497c09cc9b656deac0572"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-update-message-by-id.resolver.spec.ts",
+            "integrity": "sha1:5a178912a3a599b0b836d9b998e740ccffd811be"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-update-message-by-id.resolver.ts",
+            "integrity": "sha1:2cb186aa510221420709918d69497bd564e206d6"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-update-messages.resolver.spec.ts",
+            "integrity": "sha1:7f7754df69e867f7269abf40945134bf35a3bdaf"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-update-messages.resolver.ts",
+            "integrity": "sha1:3f66ff866309ea686f82baf19d248aaf7f03c990"
+        },
+        {
+            "path": "src/@api/message/message/seeder/message-message.seeder.ts",
+            "integrity": "sha1:335ceb36011e4ba22025faf3d112b0f682a50ee1"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-remove-attachment-message.controller.spec.ts",
+            "integrity": "sha1:0d3160d76dacf85b59e062f4a47d81b4f9d4247e"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-remove-attachment-message.controller.ts",
+            "integrity": "sha1:ba5d0f578c888ce0e6444f119d6c646b5ed6af1b"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-remove-attachment-message.handler.spec.ts",
+            "integrity": "sha1:35c20e304795a2a493367dbc1e5f9ad8e5998fe4"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-remove-attachment-message.handler.ts",
+            "integrity": "sha1:0b246c4f1ebc753207203aab497496719fc7a6bb"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-remove-attachment-message.resolver.spec.ts",
+            "integrity": "sha1:3b97f026ea0fb3e54339b0bddbf99c75479fd910"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-remove-attachment-message.resolver.ts",
+            "integrity": "sha1:f78a9d80efe5c4b209c5d4f30544d49dc26e86dc"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-count-total-recipients-message.controller.spec.ts",
+            "integrity": "sha1:59a595662381588ad970339c85024136a975878d"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-count-total-recipients-message.controller.ts",
+            "integrity": "sha1:026f033df414391b3658ac9a0d630b7a2830acd3"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-count-total-recipients-message.handler.spec.ts",
+            "integrity": "sha1:40066eb2bbdf1dd6827b58276e67dfdf1174ff08"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-count-total-recipients-message.handler.ts",
+            "integrity": "sha1:3d42b1d8e8e16dcdceeb7abefddf82f10c9ecf41"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-count-total-recipients-message.resolver.spec.ts",
+            "integrity": "sha1:2566685172536e0f3ee37593a09e84b74645b736"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-count-total-recipients-message.resolver.ts",
+            "integrity": "sha1:9e9dde2fd5667f8a3c77ce4936d4a583425380b6"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-send-message-message.controller.spec.ts",
+            "integrity": "sha1:92e64f884307a019fb8cb200a6fa25e2ead4acc2"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-send-message-message.controller.ts",
+            "integrity": "sha1:9dbf325cc1c93c8ffac9f80e3de997ec6b020c28"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-send-message-message.handler.spec.ts",
+            "integrity": "sha1:892b9f5051f04ea2c224ec932a96e3d7573645b9"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-send-message-message.handler.ts",
+            "integrity": "sha1:3f97f55d92a9420fc812c83ed230b53d3d932d48"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-send-message-message.resolver.spec.ts",
+            "integrity": "sha1:c15e86a17fd6699b754c3c27113214c5385a54ca"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-send-message-message.resolver.ts",
+            "integrity": "sha1:e8d754cc947e5fc5d9a2c513308dcdd936cb65be"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-draft-message-message.controller.spec.ts",
+            "integrity": "sha1:84461758ab61334694ccb7a9806ba304f9a982f9"
+        },
+        {
+            "path": "src/@api/message/message/controllers/message-draft-message-message.controller.ts",
+            "integrity": "sha1:c072c45245f8fcf0361bf791e2a367c573d7e50e"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-draft-message-message.handler.spec.ts",
+            "integrity": "sha1:cb1d1151f0061cd9e64c32b1e5f9bb8132d4d39b"
+        },
+        {
+            "path": "src/@api/message/message/handlers/message-draft-message-message.handler.ts",
+            "integrity": "sha1:d99d914d64efa365c6fc2b7203cb96b326455560"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-draft-message-message.resolver.spec.ts",
+            "integrity": "sha1:450230e111db5a50b8d8191881a27e4c822e2539"
+        },
+        {
+            "path": "src/@api/message/message/resolvers/message-draft-message-message.resolver.ts",
+            "integrity": "sha1:4943cb1166a4b91263507e540eb3b430678ca20b"
+        },
+        {
+            "path": "test/acceptance/message/message.e2e-spec.ts",
+            "integrity": "sha1:691e9157af76624db9b4b1631ba99a954872a248"
+        },
+        {
+            "path": "postman/message/message.message.postman.json",
+            "integrity": "sha1:d638b7ae11eed2b002966dfb37d025cd92cfe69e"
+        }
+    ]
+}

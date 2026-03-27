@@ -1,0 +1,53 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:19f483712541878720bcac94a1acba478050c1a6",
+      "path": "frontend/src/app/modules/admin/apps/iam/iam.component.html"
+    },
+    {
+      "integrity": "sha1:7537b5a90b046f89ad5fdb704b415d1e26af4186",
+      "path": "frontend/src/app/modules/admin/apps/iam/iam.component.ts"
+    },
+    {
+      "integrity": "sha1:3a8082defc519fe20243e779023b73f17229746d",
+      "path": "frontend/src/app/modules/admin/apps/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:881d749054825beaaac2713ed1b91f39eb7a4f8c",
+      "path": "frontend/src/app/modules/admin/apps/iam/tag/tag-detail.component.html"
+    },
+    {
+      "integrity": "sha1:1e8bf5b25772cb8912740dfc61981e7d4982a8fc",
+      "path": "frontend/src/app/modules/admin/apps/iam/tag/tag-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:05d5297ea0316242d428ab0882c0be299c833255",
+      "path": "frontend/src/app/modules/admin/apps/iam/tag/tag-list.component.html"
+    },
+    {
+      "integrity": "sha1:25b1b268ac2d39dd1c5a42fb628dd4f2bfe197d3",
+      "path": "frontend/src/app/modules/admin/apps/iam/tag/tag-list.component.ts"
+    },
+    {
+      "integrity": "sha1:894edf0fbbe8b3db10ee66e42b710f62e8de0eba",
+      "path": "frontend/src/app/modules/admin/apps/iam/tag/tag.columns-config.ts"
+    },
+    {
+      "integrity": "sha1:538085ab0581d45c13c60f89721109f379748bb9",
+      "path": "frontend/src/app/modules/admin/apps/iam/tag/tag.graphql.ts"
+    },
+    {
+      "integrity": "sha1:0fc2a5d338565e3a2ab1c5b79a227dd8ed221b9f",
+      "path": "frontend/src/app/modules/admin/apps/iam/tag/tag.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:94c71f1f58e6ee5c88388e68ed8a704cfb7f9f51",
+      "path": "frontend/src/app/modules/admin/apps/iam/tag/tag.service.ts"
+    },
+    {
+      "integrity": "sha1:c5872d7f7d2c6fc5f39994d0d41f89dd1e2ed09a",
+      "path": "frontend/src/app/modules/admin/apps/iam/tag/index.ts"
+    }
+  ],
+  "version": "0.0.1"
+}

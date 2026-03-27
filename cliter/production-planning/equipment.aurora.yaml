@@ -1,0 +1,120 @@
+version: 0.0.1
+boundedContextName: production-planning
+moduleName: equipment
+moduleNames: equipments
+aggregateName: ProductionPlanningEquipment
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineFontSetIcon: material-symbols-outlined
+  outlineIcon: handyman
+  solidFontSetIcon: material-symbols-outlined
+  solidIcon: handyman
+description: |
+  Module containing equipment used in production processes. Equipment can be mobile or stationary and is assigned to production centers and optionally to specific rooms. Links to process module to define which processes each equipment can perform.
+aggregateProperties:
+  - name: id
+    description: UUID for equipment
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: rowId
+    description: |
+      Sequential numeric identifier for the equipment. Auto-incremented, used for human-readable references and ordering. Complements UUID primary key for database operations.
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+  - name: name
+    description: Equipment name
+    type: varchar
+    maxLength: 255
+    nullable: false
+  - name: processes
+    type: array
+    nullable: false
+    arrayOptions:
+      type: jsonb
+    index: index
+    indexUsing: GIN
+    description: |
+      JSON array of process IDs that this equipment can perform. This allows for flexible assignment of processes without needing a separate join table. For example: [ "process-uuid-1", "process-uuid-2" ].
+  - name: type
+    description: Type of equipment, can be mobile or stationary
+    type: enum
+    enumOptions:
+      - MOBILE
+      - STATIONARY
+    nullable: false
+    example: ProductionPlanningEquipmentTypeEnum.MOBILE
+  - name: productionCenterId
+    description: UUID for production center that the equipment belongs to
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ProductionPlanningProductionCenter
+      modulePath: production-planning/production-center
+      key: id
+      field: productionCenter
+      description: Production center object relationship to equipment
+      avoidConstraint: true
+    index: index
+    webComponent:
+      type: select
+  - name: roomId
+    description: UUID for room that the equipment belongs to
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: ProductionPlanningRoom
+      modulePath: production-planning/room
+      key: id
+      field: room
+      description: Room relationship to equipment
+      avoidConstraint: true
+    index: index
+    webComponent:
+      type: select
+  - name: equipmentFormats
+    description: |
+      Collection of format accessories attached to this equipment. For example, sieve meshes with different grain sizes. Each format defines a configuration variant for production.
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      aggregateName: ProductionPlanningEquipmentFormat
+      modulePath: production-planning/equipment-format
+      key: equipmentId
+      field: equipmentFormats
+      description: Format accessories available for this equipment
+      avoidConstraint: true
+    webComponent:
+      type: grid-elements-manager
+  - name: createdAt
+    description: Timestamp when the equipment was created
+    type: timestamp
+    nullable: true
+  - name: updatedAt
+    description: Timestamp when the equipment was last updated
+    type: timestamp
+    nullable: true
+  - name: deletedAt
+    description: |
+      Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery.
+    type: timestamp
+    nullable: true
+excludedOperations:
+  - count
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - rawSql
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

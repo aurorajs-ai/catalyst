@@ -1,0 +1,49 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:21967cdfe3fa7cfbc5084f0ffae580f4848c63a0",
+      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.html"
+    },
+    {
+      "integrity": "sha1:3b981424faa4ffecff5372b5842b842b00523ee8",
+      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.ts"
+    },
+    {
+      "integrity": "sha1:5aaebd171d1417235bcb042e64aee7d107a5b474",
+      "path": "frontend/src/app/modules/admin/apps/production-planning/product/product-detail.component.html"
+    },
+    {
+      "integrity": "sha1:491dd48c392addf2d2efdf6b23d1c03ed7339b2b",
+      "path": "frontend/src/app/modules/admin/apps/production-planning/product/product-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:bb15ecbd842392af4067cb8703666116ab66a73c",
+      "path": "frontend/src/app/modules/admin/apps/production-planning/product/product-list.component.html"
+    },
+    {
+      "integrity": "sha1:e03096807ec106e8c958e911e74efd7d66633d6f",
+      "path": "frontend/src/app/modules/admin/apps/production-planning/product/product-list.component.ts"
+    },
+    {
+      "integrity": "sha1:8b2cbfcd6e5d6ba03a7d8086322460e324bbb087",
+      "path": "frontend/src/app/modules/admin/apps/production-planning/product/product.columns-config.ts"
+    },
+    {
+      "integrity": "sha1:38170d4c55a3a5cadf196c3a58b8f38c57607801",
+      "path": "frontend/src/app/modules/admin/apps/production-planning/product/product.graphql.ts"
+    },
+    {
+      "integrity": "sha1:3a9571032972681989b97b0c0d2e759f399b403a",
+      "path": "frontend/src/app/modules/admin/apps/production-planning/product/product.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:5b3715493e8f1bfd31f785e04ef5c016d6645cf1",
+      "path": "frontend/src/app/modules/admin/apps/production-planning/product/product.service.ts"
+    },
+    {
+      "integrity": "sha1:88893cfe38ce2605eb80e397bd870a9175a5b760",
+      "path": "frontend/src/app/modules/admin/apps/production-planning/product/index.ts"
+    }
+  ],
+  "version": "0.0.1"
+}

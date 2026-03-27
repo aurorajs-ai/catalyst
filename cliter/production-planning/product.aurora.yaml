@@ -1,0 +1,65 @@
+version: 0.0.1
+boundedContextName: production-planning
+moduleName: product
+moduleNames: products
+aggregateName: ProductionPlanningProduct
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineFontSetIcon: material-symbols-outlined
+  outlineIcon: package_2
+  solidFontSetIcon: material-symbols-outlined
+  solidIcon: package_2
+description: |
+  Module containing products manufactured in the production planning system. Products are referenced by production orders to define what is being manufactured. Represents the catalog of items that can be produced.
+aggregateProperties:
+  - name: id
+    description: UUID for product
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: rowId
+    description: |
+      Sequential numeric identifier for the product. Auto-incremented, used for human-readable references and ordering. Complements UUID primary key for database operations.
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+  - name: name
+    description: |
+      Product name or title. Human-readable identifier used in production orders and manufacturing records. Should be descriptive enough to distinguish between product variants.
+    type: varchar
+    maxLength: 255
+    nullable: false
+  - name: reference
+    description: |
+      Product reference or code. Human-readable identifier used in production orders and manufacturing records.
+    type: varchar
+    maxLength: 128
+    nullable: false
+  - name: createdAt
+    description: Timestamp when the product was created
+    type: timestamp
+    nullable: true
+  - name: updatedAt
+    description: Timestamp when the product was last updated
+    type: timestamp
+    nullable: true
+  - name: deletedAt
+    description: |
+      Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery.
+    type: timestamp
+    nullable: true
+excludedOperations:
+  - count
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - rawSql
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

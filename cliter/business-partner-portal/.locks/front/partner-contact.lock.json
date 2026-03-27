@@ -1,0 +1,49 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:3d04de0b3967eafcfdc0d878b244eb5cab877b15",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner-portal.component.html"
+    },
+    {
+      "integrity": "sha1:cf751357c6e29940e9639f545966fcbff3c19d4f",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner-portal.component.ts"
+    },
+    {
+      "integrity": "sha1:832e81ddce3ee750fb01bf0e6679c775317addcf",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-contact/partner-contact-detail.component.html"
+    },
+    {
+      "integrity": "sha1:e0e52e1e9b64e65f25cfcc563da65eda3fc8bd1c",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-contact/partner-contact-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:7da7f5e2f77436b9f3c23b129bba32b204912d6b",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-contact/partner-contact-list.component.html"
+    },
+    {
+      "integrity": "sha1:0807a2894fb552af9588f07e012027d0ee6c5873",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-contact/partner-contact-list.component.ts"
+    },
+    {
+      "integrity": "sha1:0ee23860a3ecc8c7116945e9c45e07f3738a49c2",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-contact/partner-contact.columns-config.ts"
+    },
+    {
+      "integrity": "sha1:2da05802481269f2921cbcc760e97366c21f6823",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-contact/partner-contact.graphql.ts"
+    },
+    {
+      "integrity": "sha1:c8f0f939faec4ecb0311e9e0b794de494bb927c9",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-contact/partner-contact.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:ae31ea9e174b6ab63a854f31c77afe1abe14cd3c",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-contact/partner-contact.service.ts"
+    },
+    {
+      "integrity": "sha1:80adae4db3c26a2c893bcd897987f8df9cedc6b9",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-contact/index.ts"
+    }
+  ],
+  "version": "0.0.1"
+}

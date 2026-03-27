@@ -1,0 +1,90 @@
+# @aurora-generated
+# @source cliter/library/book.aurora.yaml
+
+type LibraryBook {
+  """
+  Unique identifier for the permission. UUID v4 format, generated automatically on creation. Used as primary key for referencing this permission across the system.
+  """
+  id: ID!
+  """
+  Unique sequential identifier for internal database operations. Auto-incremented integer used for ordering and optimized queries. Not exposed in the API.
+  """
+  rowId: GraphQLInt!
+  """
+  Unique permission name used to evaluate authorization. Format follows convention: [BoundedContext].[Action][Resource] (e.g., 'Iam.CreateUser'). Used by the authorization system to check if a user can access specific resources or perform certain actions.
+  """
+  name: GraphQLString!
+  """
+  Timestamp when the permission was created. Automatically set on record creation. Part of the audit trail for tracking permission lifecycle.
+  """
+  createdAt: GraphQLTimestamp
+  """
+  Timestamp of the last modification to this permission. Automatically updated on any change. Used for tracking permission evolution and cache invalidation.
+  """
+  updatedAt: GraphQLTimestamp
+  """
+  Soft delete timestamp. NULL indicates an active permission. When set, the permission is hidden from normal queries but preserved for audit purposes. Permissions with deletedAt set cannot be assigned to new roles.
+  """
+  deletedAt: GraphQLTimestamp
+}
+
+input LibraryCreateBookInput {
+  id: ID!
+  name: GraphQLString!
+}
+
+input LibraryUpdateBookByIdInput {
+  id: ID!
+  name: GraphQLString
+}
+
+input LibraryUpdateBooksInput {
+  id: ID
+  name: GraphQLString
+}
+type Query {
+  libraryFindBook(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): LibraryBook
+
+  libraryFindBookById(id: ID, constraint: QueryStatement): LibraryBook
+
+  libraryGetBooks(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): [LibraryBook]!
+
+  libraryGetRawBooks(query: QueryStatement, constraint: QueryStatement): Any
+
+  libraryPaginateBooks(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): Pagination!
+}
+
+type Mutation {
+  libraryCreateBook(payload: LibraryCreateBookInput!): LibraryBook
+
+  libraryCreateBooks(payload: [LibraryCreateBookInput]!): Boolean!
+
+  libraryUpdateBookById(
+    payload: LibraryUpdateBookByIdInput!
+    constraint: QueryStatement
+  ): LibraryBook
+
+  libraryUpdateBooks(
+    payload: LibraryUpdateBooksInput!
+    query: QueryStatement
+    constraint: QueryStatement
+  ): [LibraryBook]!
+
+  libraryUpsertBook(payload: LibraryUpdateBookByIdInput!): LibraryBook
+
+  libraryDeleteBookById(id: ID!, constraint: QueryStatement): LibraryBook
+
+  libraryDeleteBooks(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): [LibraryBook]!
+}

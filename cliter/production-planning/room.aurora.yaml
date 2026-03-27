@@ -1,0 +1,68 @@
+version: 0.0.1
+boundedContextName: production-planning
+moduleName: room
+moduleNames: rooms
+aggregateName: ProductionPlanningRoom
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineFontSetIcon: material-symbols-outlined
+  outlineIcon: room_preferences
+  solidFontSetIcon: material-symbols-outlined
+  solidIcon: room_preferences
+aggregateProperties:
+  - name: id
+    description: UUID for room
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+  - name: name
+    description: Room name
+    type: varchar
+    maxLength: 255
+    nullable: false
+  - name: productionCenterId
+    description: UUID for production center that the room belongs to
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ProductionPlanningProductionCenter
+      modulePath: production-planning/production-center
+      key: id
+      field: productionCenter
+      description: Production center object relationship to room
+      avoidConstraint: true
+    index: index
+    webComponent:
+      type: select
+  - name: createdAt
+    description: Timestamp when the room was created
+    type: timestamp
+    nullable: true
+  - name: updatedAt
+    description: Timestamp when the room was last updated
+    type: timestamp
+    nullable: true
+  - name: deletedAt
+    description: Timestamp when the room was deleted
+    type: timestamp
+    nullable: true
+excludedOperations:
+  - count
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - rawSql
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

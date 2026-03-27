@@ -1,0 +1,473 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:e506e3d4087e6253ac84979dc9937a8bbcd7b9a7",
+      "path": "backend/src/@app/production-planning/production-planning.seed.ts"
+    },
+    {
+      "integrity": "sha1:705f64602587544029ba5ddb687c5878280c6aef",
+      "path": "backend/src/@app/production-planning/production-center/application/create/production-planning-create-production-center.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:1afef1837afb84fdc79c323971d20a203d88514a",
+      "path": "backend/src/@app/production-planning/production-center/application/create/production-planning-create-production-center.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:b1b40705f92d9f6b21242b78ce2ee6576f52484f",
+      "path": "backend/src/@app/production-planning/production-center/application/create/production-planning-create-production-center.command.ts"
+    },
+    {
+      "integrity": "sha1:49e44c62383d825536dfacde3be4a0f922a1633a",
+      "path": "backend/src/@app/production-planning/production-center/application/create/production-planning-create-production-center.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:dbb8c850a9200d8cdb10457b5967b71a50c8d565",
+      "path": "backend/src/@app/production-planning/production-center/application/create/production-planning-create-production-center.service.ts"
+    },
+    {
+      "integrity": "sha1:8637a2ad9c9b937109d267024112bb48fa827f85",
+      "path": "backend/src/@app/production-planning/production-center/application/delete/production-planning-delete-production-center-by-id.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:98fe7323eef41012746d3e7bb0fcbceed011272d",
+      "path": "backend/src/@app/production-planning/production-center/application/delete/production-planning-delete-production-center-by-id.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:51ee42bb4e633854adbe79e503105ec45004a3e4",
+      "path": "backend/src/@app/production-planning/production-center/application/delete/production-planning-delete-production-center-by-id.command.ts"
+    },
+    {
+      "integrity": "sha1:b49b8d36a03e53f9a6e6a401892d51f61515725c",
+      "path": "backend/src/@app/production-planning/production-center/application/delete/production-planning-delete-production-center-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:7f002ae6574d4cb6fd1954144573adb12fe328a5",
+      "path": "backend/src/@app/production-planning/production-center/application/delete/production-planning-delete-production-center-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:ed63ecdcded1abedda5000c277ddbb908dc5667e",
+      "path": "backend/src/@app/production-planning/production-center/application/events/production-planning-add-production-centers-context.event.ts"
+    },
+    {
+      "integrity": "sha1:7208cd2dcfb7ab629ab1ee7ddc0bb2010d9538d4",
+      "path": "backend/src/@app/production-planning/production-center/application/events/production-planning-created-production-center.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:4c5769fd70c290cb9c240fa7f34581ff81cba41d",
+      "path": "backend/src/@app/production-planning/production-center/application/events/production-planning-created-production-center.event.ts"
+    },
+    {
+      "integrity": "sha1:2c3250c8243d8ada5e0712440851b2e7e2bd896c",
+      "path": "backend/src/@app/production-planning/production-center/application/events/production-planning-created-production-centers.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:2412926a4ed872467e30229e47eebe9b246692db",
+      "path": "backend/src/@app/production-planning/production-center/application/events/production-planning-created-production-centers.event.ts"
+    },
+    {
+      "integrity": "sha1:0a38fd0f9fbdb260be10f93dc859a51ec79e90b9",
+      "path": "backend/src/@app/production-planning/production-center/application/events/production-planning-deleted-production-center.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:9a859b826a561da4b5c3de2bfd460ae184376dcb",
+      "path": "backend/src/@app/production-planning/production-center/application/events/production-planning-deleted-production-center.event.ts"
+    },
+    {
+      "integrity": "sha1:3b2dc44f267a9b50bd2d52f2dba2356347893a0e",
+      "path": "backend/src/@app/production-planning/production-center/application/events/production-planning-updated-production-center.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:81aa8d98bf57a9657580f7da467b4c24db3df395",
+      "path": "backend/src/@app/production-planning/production-center/application/events/production-planning-updated-production-center.event.ts"
+    },
+    {
+      "integrity": "sha1:b6ded8156a074b83bae561ddf7f4941a92ff19c6",
+      "path": "backend/src/@app/production-planning/production-center/application/find/production-planning-find-production-center-by-id.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:4c7f1c575d7464773d10e369771f9f991b64d69e",
+      "path": "backend/src/@app/production-planning/production-center/application/find/production-planning-find-production-center-by-id.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:9b22d924de47f17c5100bc50e7140b7954c31376",
+      "path": "backend/src/@app/production-planning/production-center/application/find/production-planning-find-production-center-by-id.query.ts"
+    },
+    {
+      "integrity": "sha1:72fa26ef417cba15e6b82af5128059d4075674b1",
+      "path": "backend/src/@app/production-planning/production-center/application/find/production-planning-find-production-center-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:6cbb7b44fe08d1ceba00f2998b5d89fba0303c69",
+      "path": "backend/src/@app/production-planning/production-center/application/find/production-planning-find-production-center-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:6ba7efc5aae7bde021e89cebf3668e3adcd249ad",
+      "path": "backend/src/@app/production-planning/production-center/application/find/production-planning-find-production-center.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:6d08cfdc458875e608789f846d34ba85e025c740",
+      "path": "backend/src/@app/production-planning/production-center/application/find/production-planning-find-production-center.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:8da152995243d19333d8a9ae363799a94bdebfc2",
+      "path": "backend/src/@app/production-planning/production-center/application/find/production-planning-find-production-center.query.ts"
+    },
+    {
+      "integrity": "sha1:39f439e94b00622224eab53dd43a528f8d43b562",
+      "path": "backend/src/@app/production-planning/production-center/application/find/production-planning-find-production-center.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:055af1b8d1191219b4ba1db3b20f857dda39fe0d",
+      "path": "backend/src/@app/production-planning/production-center/application/find/production-planning-find-production-center.service.ts"
+    },
+    {
+      "integrity": "sha1:a0d70556a4745a6938dfaf60d4849dd6c534b930",
+      "path": "backend/src/@app/production-planning/production-center/application/get/production-planning-get-production-centers.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:8d21d8c0d85c8f10f1cafbc2e270ba49c1f06f82",
+      "path": "backend/src/@app/production-planning/production-center/application/get/production-planning-get-production-centers.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:1836a8cd1d5466d0ab917fc182f2126fde05559f",
+      "path": "backend/src/@app/production-planning/production-center/application/get/production-planning-get-production-centers.query.ts"
+    },
+    {
+      "integrity": "sha1:804af16c5f40dfaece23bbe27844d906d5bc05c9",
+      "path": "backend/src/@app/production-planning/production-center/application/get/production-planning-get-production-centers.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:ccbfb5a06f9575b3d1473bbe021d9d27a980de29",
+      "path": "backend/src/@app/production-planning/production-center/application/get/production-planning-get-production-centers.service.ts"
+    },
+    {
+      "integrity": "sha1:b224a81815f5916fefd5f371f52eda4f730e29c5",
+      "path": "backend/src/@app/production-planning/production-center/application/paginate/production-planning-paginate-production-centers.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:4f95631e0990f242f68a3250f1b064ee4acd48f0",
+      "path": "backend/src/@app/production-planning/production-center/application/paginate/production-planning-paginate-production-centers.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:fe950dc35e2a6a71b29f8d249d3a776f9404c25a",
+      "path": "backend/src/@app/production-planning/production-center/application/paginate/production-planning-paginate-production-centers.query.ts"
+    },
+    {
+      "integrity": "sha1:1b62c45ada7fc9a3cf8a872662bbeee803923511",
+      "path": "backend/src/@app/production-planning/production-center/application/paginate/production-planning-paginate-production-centers.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:421c00203878c8d43b9fe459fef5ce67f9133146",
+      "path": "backend/src/@app/production-planning/production-center/application/paginate/production-planning-paginate-production-centers.service.ts"
+    },
+    {
+      "integrity": "sha1:3a9285457589dba53abd6d9b451e411e01bb1bd8",
+      "path": "backend/src/@app/production-planning/production-center/application/sagas/production-planning-production-center.sagas.ts"
+    },
+    {
+      "integrity": "sha1:b275d2b0dc72dd57a72e67d5feba75f80e709ac4",
+      "path": "backend/src/@app/production-planning/production-center/application/update/production-planning-update-production-center-by-id.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:c5c377e19173585decb0f419282e1463207e5f40",
+      "path": "backend/src/@app/production-planning/production-center/application/update/production-planning-update-production-center-by-id.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:527cd4104e93ebc1423026037c84b06961392e7c",
+      "path": "backend/src/@app/production-planning/production-center/application/update/production-planning-update-production-center-by-id.command.ts"
+    },
+    {
+      "integrity": "sha1:f794de00eab759faf9a8f69d458acfba69922fb1",
+      "path": "backend/src/@app/production-planning/production-center/application/update/production-planning-update-production-center-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:0dacad8a798e1bb55d2b8c3414c3a3ed3d154146",
+      "path": "backend/src/@app/production-planning/production-center/application/update/production-planning-update-production-center-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:d047441984eb49a483e6aefbc3e3d96dc16561fb",
+      "path": "backend/src/@app/production-planning/production-center/domain/production-planning-production-center.aggregate.ts"
+    },
+    {
+      "integrity": "sha1:037327c1b888fd394dfd546bc39906092637f16e",
+      "path": "backend/src/@app/production-planning/production-center/domain/production-planning-production-center.mapper.ts"
+    },
+    {
+      "integrity": "sha1:07d5d16a5133ec3b3c16072f5e91412817260b29",
+      "path": "backend/src/@app/production-planning/production-center/domain/production-planning-production-center.repository.ts"
+    },
+    {
+      "integrity": "sha1:a02e5af9b4dd697b5a49d0cf7b7b31702a4a2671",
+      "path": "backend/src/@app/production-planning/production-center/domain/production-planning-production-center.response.ts"
+    },
+    {
+      "integrity": "sha1:4aaf0624631c8d9dabd18cf15e9f21db2472bb43",
+      "path": "backend/src/@app/production-planning/production-center/domain/types/index.ts"
+    },
+    {
+      "integrity": "sha1:c20d819aea511c28a61190dd7d60a17dbf18a95c",
+      "path": "backend/src/@app/production-planning/production-center/domain/value-objects/index.ts"
+    },
+    {
+      "integrity": "sha1:a3ab1e394e731bb5c64f9244ed5bc5abfc0cc525",
+      "path": "backend/src/@app/production-planning/production-center/index.ts"
+    },
+    {
+      "integrity": "sha1:c1be2dfc35fc4bb2fb787d6e41db691a39c81c59",
+      "path": "backend/src/@app/production-planning/production-center/infrastructure/mock/production-planning-mock-production-center.data.ts"
+    },
+    {
+      "integrity": "sha1:97b53dc8771deb96a29c7ece7c549c711cc74bec",
+      "path": "backend/src/@app/production-planning/production-center/infrastructure/mock/production-planning-mock-production-center.repository.ts"
+    },
+    {
+      "integrity": "sha1:68fb0fa5679ddf05d1af0dc6bc61c2469f7f7a91",
+      "path": "backend/src/@app/production-planning/production-center/infrastructure/mock/production-planning-mock-production-center.seeder.ts"
+    },
+    {
+      "integrity": "sha1:769f27b47700bee931c961ad2c679700ff55e003",
+      "path": "backend/src/@app/production-planning/production-center/infrastructure/sequelize/production-planning-sequelize-production-center.model.ts"
+    },
+    {
+      "integrity": "sha1:a82719cfd332184b608ecae6ee6bff97bb9bb413",
+      "path": "backend/src/@app/production-planning/production-center/infrastructure/sequelize/production-planning-sequelize-production-center.repository.ts"
+    },
+    {
+      "integrity": "sha1:2741014ae947c62c55e314cf09407f6e98172783",
+      "path": "backend/src/@app/production-planning/production-center/domain/value-objects/production-planning-production-center-id.ts"
+    },
+    {
+      "integrity": "sha1:c3a77da329add97fb8cbc7568c8353de154432e8",
+      "path": "backend/src/@app/production-planning/production-center/domain/value-objects/production-planning-production-center-row-id.ts"
+    },
+    {
+      "integrity": "sha1:9f4fe5970f35c3fb1c369d31ada7dff2510460ef",
+      "path": "backend/src/@app/production-planning/production-center/domain/value-objects/production-planning-production-center-name.ts"
+    },
+    {
+      "integrity": "sha1:af4e9ca7ab520b3c4dab024c36a0b79de3c96339",
+      "path": "backend/src/@app/production-planning/production-center/domain/value-objects/production-planning-production-center-created-at.ts"
+    },
+    {
+      "integrity": "sha1:16f8512bed30742ced1d6a306fcf9203dbfcedb9",
+      "path": "backend/src/@app/production-planning/production-center/domain/value-objects/production-planning-production-center-updated-at.ts"
+    },
+    {
+      "integrity": "sha1:02aaff95fd8e23e2310bca2759818ee1566f948b",
+      "path": "backend/src/@app/production-planning/production-center/domain/value-objects/production-planning-production-center-deleted-at.ts"
+    },
+    {
+      "integrity": "sha1:d13e1b66cdce61bb3fcd87a600f2a0445210e89c",
+      "path": "backend/src/@api/production-planning/production-planning.seeder.ts"
+    },
+    {
+      "integrity": "sha1:c266950181277ad8ac191cc9e0d1ccefb75ea177",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-create-production-center.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:d82b0a4406082c2c8884aecdf14addff6430b9c0",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-create-production-center.controller.ts"
+    },
+    {
+      "integrity": "sha1:19e8a7614916a33d60c0cfb651a1299baf8e278c",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-delete-production-center-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:96d84de97ecedddce70ac3104dbfd00f70280412",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-delete-production-center-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:a42a8641e32fd81fdacb9b731cc775a673510233",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-find-production-center-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:6781170e89b3aedc13a83a3e8bf4816c4f5a0135",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-find-production-center-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:e5abb4e26d84a841dd2de46992033eae25da9358",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-find-production-center.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:ea17c672ff62acde3def73566dd29c5b8383d413",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-find-production-center.controller.ts"
+    },
+    {
+      "integrity": "sha1:d204ec2c5ff21e5ea08b3bbb652af707e095193a",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-get-production-centers.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:4b4c0d16c832bc2defe58a8b7067a8a82a6da1ec",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-get-production-centers.controller.ts"
+    },
+    {
+      "integrity": "sha1:c58552fa87e99cf799f3317bf2242ac3574df72b",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-paginate-production-centers.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:099fd8638701ea68adce0827afd6e8ad36616de9",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-paginate-production-centers.controller.ts"
+    },
+    {
+      "integrity": "sha1:e095b7c29fbba8a37533e6213fb62501e7385fd7",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-update-production-center-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:4a553e1854c2f346d2f9e6d9aaab83e2b048b92f",
+      "path": "backend/src/@api/production-planning/production-center/controllers/production-planning-update-production-center-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:62dba4de6d8261a8e6350d8755afd263113c80e0",
+      "path": "backend/src/@api/production-planning/production-center/dto/production-planning-production-center.dto.ts"
+    },
+    {
+      "integrity": "sha1:9da3b93a03b0b609ceac211a546e406f46985ee7",
+      "path": "backend/src/@api/production-planning/production-center/dto/production-planning-create-production-center.dto.ts"
+    },
+    {
+      "integrity": "sha1:8ca1ebbe8608e45c22413549bdf9f5c689c7bd08",
+      "path": "backend/src/@api/production-planning/production-center/dto/production-planning-update-production-center-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:07958c6a1fe1e9bff019fbc493551653111778b4",
+      "path": "backend/src/@api/production-planning/production-center/dto/production-planning-update-production-centers.dto.ts"
+    },
+    {
+      "integrity": "sha1:5633a9c1fe7986b1a3ab687ad5217349e49840af",
+      "path": "backend/src/@api/production-planning/production-center/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:da537123e5d3544b3ceaa4676d8a62dd45e825b0",
+      "path": "backend/src/@api/production-planning/production-center/graphql/production-planning-production-center.graphql"
+    },
+    {
+      "integrity": "sha1:842c21d71531bff614548e513c5db1ce152a5c94",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-create-production-center.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:e6070c4f095d3dbfb1b9356babd5f4f0935da457",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-create-production-center.handler.ts"
+    },
+    {
+      "integrity": "sha1:13f16fb0e1aff1234f411c8eac88ad4b752e02b5",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-delete-production-center-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:f1598b1e57158cb0835a3b4c3f6a42c53fd2e14e",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-delete-production-center-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:72bdf1ad32e5a54264325e35e95066f3f38e4b73",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-find-production-center-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:2e27cc94a76ca7775ac11e1fe485358142825973",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-find-production-center-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:6f384058b56521ffd50d3568bfcdef5a957be00c",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-find-production-center.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:59314b0d3dc10df9a3192fc76ede863806614f75",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-find-production-center.handler.ts"
+    },
+    {
+      "integrity": "sha1:29d396d14a109da6fa5e633a76b27cc4f41fc1d9",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-get-production-centers.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:86e03942429987b63ea63434b1582b9a81f4c8bb",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-get-production-centers.handler.ts"
+    },
+    {
+      "integrity": "sha1:f3f69c4983978f7b7d52e5fefd51701302230374",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-paginate-production-centers.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:6957e8c5dcfd29978ac62863b378395ce19052eb",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-paginate-production-centers.handler.ts"
+    },
+    {
+      "integrity": "sha1:6d28b3b6809528e54dd2962748c14f7425e8cd74",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-update-production-center-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:bc1c7f63b830c2a9ff640ff566f1af70caba0273",
+      "path": "backend/src/@api/production-planning/production-center/handlers/production-planning-update-production-center-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:7e6d16ba0e182b11272375a0e98f2541cca0e6ac",
+      "path": "backend/src/@api/production-planning/production-center/index.ts"
+    },
+    {
+      "integrity": "sha1:e0c669023c41639955e7829af35d8f6729cc1009",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-create-production-center.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:97ea3f4fcea1a04e1b6694ac62ee845e33f6b8cd",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-create-production-center.resolver.ts"
+    },
+    {
+      "integrity": "sha1:904c82003901e6831e2786322a217e6ebc328bd3",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-delete-production-center-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:3b522919818d31cd4aad280eac3b24644917e9b4",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-delete-production-center-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c02e98f7bfb9d35132ce4967e5fbb07c540f7d62",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-find-production-center-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:f9d7ad339ad13d559d29d20ac7e1710fab4bd824",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-find-production-center-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:da23dac0a4ddeaebefddf610cef6bccfbdcd866f",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-find-production-center.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:a2fe4fdb011d33fac9b42378c77b5590e1d74752",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-find-production-center.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0a456b2cc7839c712e8bd42875bbf33bd2107cd7",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-get-production-centers.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:7c79a7ce5b9baec3b520c11d32d9b7e0c6e1c056",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-get-production-centers.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b595ad08898bdfee803b94f7f30b246922cc2de4",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-paginate-production-centers.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:8c01fcec2c60c214762a2804ad5b894e92d97d40",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-paginate-production-centers.resolver.ts"
+    },
+    {
+      "integrity": "sha1:5061c41aef0fee399f8154a4f9f28f19172222a7",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-update-production-center-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:1cdae1355c7cd81a5bd59bfd6b75825e656a92e1",
+      "path": "backend/src/@api/production-planning/production-center/resolvers/production-planning-update-production-center-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:cf3c1159d8019ebcd2cbce79dd1c16740a2cdf4c",
+      "path": "backend/src/@api/production-planning/production-center/seeder/production-planning-production-center.seeder.ts"
+    },
+    {
+      "integrity": "sha1:82be26c5d7247856dad6433cdf9754504328622e",
+      "path": "backend/acceptance/production-planning/production-center.e2e-spec.ts"
+    },
+    {
+      "integrity": "sha1:0bb7b8477675cb3301e0b1002b09b94aa7a52d84",
+      "path": "backend/postman/production-planning/production-planning.production-center.postman.json"
+    }
+  ],
+  "version": "0.0.1"
+}

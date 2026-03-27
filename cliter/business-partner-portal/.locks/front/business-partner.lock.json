@@ -1,0 +1,49 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:3d04de0b3967eafcfdc0d878b244eb5cab877b15",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner-portal.component.html"
+    },
+    {
+      "integrity": "sha1:cf751357c6e29940e9639f545966fcbff3c19d4f",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner-portal.component.ts"
+    },
+    {
+      "integrity": "sha1:9fdd9262ce14e84d556e9b3eb1d6b2eabfc3e805",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner/business-partner-detail.component.html"
+    },
+    {
+      "integrity": "sha1:446faf4425aa73cc26ff71e5cead879cad586b77",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner/business-partner-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:330531ca6260aadf3eacb7f21d70c61c14b3dc5a",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner/business-partner-list.component.html"
+    },
+    {
+      "integrity": "sha1:bd2dc5f52a9df4f148e791982d2899b54e17e119",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner/business-partner-list.component.ts"
+    },
+    {
+      "integrity": "sha1:713eff2297bed083f8a76003915c54d00ca2efa6",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner/business-partner.columns-config.ts"
+    },
+    {
+      "integrity": "sha1:0c9f03511d296c42ea2e480300c177d0791049e5",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner/business-partner.graphql.ts"
+    },
+    {
+      "integrity": "sha1:e761ee1400b5bc1ae0e2902331ed152736a86aae",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner/business-partner.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:dd7b6151d96e376fa9701681f3085b030a42ab1c",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner/business-partner.service.ts"
+    },
+    {
+      "integrity": "sha1:5d4c4cd9e925cbff96314b747f51d8951ff724f8",
+      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner/index.ts"
+    }
+  ],
+  "version": "0.0.1"
+}

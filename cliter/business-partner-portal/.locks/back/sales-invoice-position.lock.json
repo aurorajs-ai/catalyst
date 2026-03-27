@@ -1,0 +1,521 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:76e8ea9a723b900ca5d3c4cfc36082082b030e85",
+      "path": "backend/src/@app/business-partner-portal/business-partner-portal.seed.ts"
+    },
+    {
+      "integrity": "sha1:0f28289162eb47bb978f5138caa3a9d27e46845c",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/create/business-partner-portal-create-sales-invoice-position.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:b3ba9c0e6738415d6dc794ef7252ad1e6f87773b",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/create/business-partner-portal-create-sales-invoice-position.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:53e860a2f8b19588b8f9c8e5b1db95c461d0d26f",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/create/business-partner-portal-create-sales-invoice-position.command.ts"
+    },
+    {
+      "integrity": "sha1:5d304bc83dfb16cd2670125857c384e165bc88c3",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/create/business-partner-portal-create-sales-invoice-position.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:ca2fbded32cf33fbd2cf0548526ed50f369b5b73",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/create/business-partner-portal-create-sales-invoice-position.service.ts"
+    },
+    {
+      "integrity": "sha1:beb1607d65298f178b810652a67bf304d3e4ffaf",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/delete/business-partner-portal-delete-sales-invoice-position-by-id.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:b5ffe80e8baeb6df8a11e64eca64feb93b6655a5",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/delete/business-partner-portal-delete-sales-invoice-position-by-id.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:82eb8e4140c4c2680e7c433db18d2c05d1bffc65",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/delete/business-partner-portal-delete-sales-invoice-position-by-id.command.ts"
+    },
+    {
+      "integrity": "sha1:b007ca93fff8432b2889e57f47bdd4526ab2299a",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/delete/business-partner-portal-delete-sales-invoice-position-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:5900c190ef0b582fe042c45a06b3bed1e750098c",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/delete/business-partner-portal-delete-sales-invoice-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:65df241dce6de31ee0e5e514053d0dd7d326f989",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/events/business-partner-portal-add-sales-invoice-positions-context.event.ts"
+    },
+    {
+      "integrity": "sha1:b651a70cfcf9652a6c061abe33eb13ec364a5882",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/events/business-partner-portal-created-sales-invoice-position.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:b910a3a1ea9f4f685afa496bddf496df25df21dc",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/events/business-partner-portal-created-sales-invoice-position.event.ts"
+    },
+    {
+      "integrity": "sha1:6a72285dafc55e385c861dfcd90f9f268bbb0052",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/events/business-partner-portal-created-sales-invoice-positions.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:c0caddf79770811338504e6f4da4d2f50a8d1afd",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/events/business-partner-portal-created-sales-invoice-positions.event.ts"
+    },
+    {
+      "integrity": "sha1:9ab39f5d2ca20668a97e34ae53a27644c27fa73c",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/events/business-partner-portal-deleted-sales-invoice-position.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:1d1575aa968af7920198869202c07e21efd74dd5",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/events/business-partner-portal-deleted-sales-invoice-position.event.ts"
+    },
+    {
+      "integrity": "sha1:85a95d64cc814c1027ea96e78cdb8b674dbb4279",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/events/business-partner-portal-updated-sales-invoice-position.event-handler.ts"
+    },
+    {
+      "integrity": "sha1:02a3f413feee008aaa5de5c9110ebd56da1ef5e3",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/events/business-partner-portal-updated-sales-invoice-position.event.ts"
+    },
+    {
+      "integrity": "sha1:84fccf30a1ab79c1e57dee8a7e0154c86063250c",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position-by-id.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:f39afa7e22c858aed7ac831f96539659c6a3112d",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position-by-id.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:54e4d13ceb0f2db950c724a7bc1fce3b0c5c601c",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position-by-id.query.ts"
+    },
+    {
+      "integrity": "sha1:c9790b3bfb609694b618d9c642ba02914d67dec5",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:408fe1b173984632e424c432620c327b825fd439",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:d613ec611d65b2e5cb360ed3854ac8e447a62cc4",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:394bfe0be6c8ff670488fc86ebf5481c1d618533",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:fd7779305364e7f6219a21b3b9af4ae4a4367084",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position.query.ts"
+    },
+    {
+      "integrity": "sha1:816a98d5ab58d81c874358b7eada22dc2521095e",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:935b18c1df811331c8232f733bcc20c21c7ac632",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position.service.ts"
+    },
+    {
+      "integrity": "sha1:d3e696e58876bbfad00968c9e20d4c1a11003076",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/get/business-partner-portal-get-sales-invoice-positions.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:ea4b21633cd4c6bfab850b37a30c504327039f47",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/get/business-partner-portal-get-sales-invoice-positions.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:f39620fbe21d36ef7056bfa9330476118bc880e5",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/get/business-partner-portal-get-sales-invoice-positions.query.ts"
+    },
+    {
+      "integrity": "sha1:e31f44fda479f4c5a83e596677492590ffbc8528",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/get/business-partner-portal-get-sales-invoice-positions.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:b58890b10959f0c1e8d4ce94cabc6b95c98dda82",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/get/business-partner-portal-get-sales-invoice-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:4ba7f0c1bd69c2267ce013cfae19d726d33d88e9",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/paginate/business-partner-portal-paginate-sales-invoice-positions.query-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:b1472b96fe206560f3422472d75bad9493d75045",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/paginate/business-partner-portal-paginate-sales-invoice-positions.query-handler.ts"
+    },
+    {
+      "integrity": "sha1:b45aa8ba68babd672a32759243653804c74c0b53",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/paginate/business-partner-portal-paginate-sales-invoice-positions.query.ts"
+    },
+    {
+      "integrity": "sha1:5a96022037169c80f046e592f793f5ad3e3027c9",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/paginate/business-partner-portal-paginate-sales-invoice-positions.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:5f3c10c83258b9e4f88d16a73a9a5ae59fa38ddc",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/paginate/business-partner-portal-paginate-sales-invoice-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:2ad55666a87f8f279621a92134657a1ef9f86fc0",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/sagas/business-partner-portal-sales-invoice-position.sagas.ts"
+    },
+    {
+      "integrity": "sha1:f331d338cf4645becd1a05704ac5396e06b77556",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/update/business-partner-portal-update-sales-invoice-position-by-id.command-handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:9fc9e10c0e7439c8a68644353736e849a5d7c48f",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/update/business-partner-portal-update-sales-invoice-position-by-id.command-handler.ts"
+    },
+    {
+      "integrity": "sha1:17b4fa21560c421d3d1b99544bee2fd46c03ed2a",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/update/business-partner-portal-update-sales-invoice-position-by-id.command.ts"
+    },
+    {
+      "integrity": "sha1:5c6ed07d9a956be6639a8d7615f9b8ec4521f135",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/update/business-partner-portal-update-sales-invoice-position-by-id.service.spec.ts"
+    },
+    {
+      "integrity": "sha1:89bfd23e32fdc6223b52c082d6268cf0e4079644",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/update/business-partner-portal-update-sales-invoice-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:2948f66cbc0bde7d0ad69ee12a0e7487c1f995eb",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/business-partner-portal-sales-invoice-position.aggregate.ts"
+    },
+    {
+      "integrity": "sha1:2ebe4741f4e80e4076c88ba876c52a78f6f9b836",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/business-partner-portal-sales-invoice-position.mapper.ts"
+    },
+    {
+      "integrity": "sha1:42ddc08cd81a7954df19acb9ee581296c6e2d0b7",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/business-partner-portal-sales-invoice-position.repository.ts"
+    },
+    {
+      "integrity": "sha1:ee9aab8b26d9483652a32e36fe3e06142e1762da",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/business-partner-portal-sales-invoice-position.response.ts"
+    },
+    {
+      "integrity": "sha1:27ac0c54ef126e5fcf381ac1a96c2bf909a75ec6",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/types/index.ts"
+    },
+    {
+      "integrity": "sha1:50ef13d6f75643e223e088e99a15f6c290f6f212",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/index.ts"
+    },
+    {
+      "integrity": "sha1:709f04b643541883ba11f75fd8ea8e72e98cc4af",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/index.ts"
+    },
+    {
+      "integrity": "sha1:ddbb93a9d55f8cd48c9aebc7c26f623d5cb29e12",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/infrastructure/mock/business-partner-portal-mock-sales-invoice-position.data.ts"
+    },
+    {
+      "integrity": "sha1:c11e53f028daf6393fb9068f9216adf4e602ef62",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/infrastructure/mock/business-partner-portal-mock-sales-invoice-position.repository.ts"
+    },
+    {
+      "integrity": "sha1:7a8acc4efe10762072d0c5ed562c07b13af879db",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/infrastructure/mock/business-partner-portal-mock-sales-invoice-position.seeder.ts"
+    },
+    {
+      "integrity": "sha1:c6c5d995c8fd9cd5c9f439a9cb1e22aac3e93172",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/infrastructure/sequelize/business-partner-portal-sequelize-sales-invoice-position.model.ts"
+    },
+    {
+      "integrity": "sha1:55861453ff16a164b5eecf14db72bf73247124c7",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/infrastructure/sequelize/business-partner-portal-sequelize-sales-invoice-position.repository.ts"
+    },
+    {
+      "integrity": "sha1:26c31a6c738b2f335bc17e72a3f9518e1cdcce1c",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-id.ts"
+    },
+    {
+      "integrity": "sha1:74c87b90b800773d9cdeaad95a0796642aec1d9c",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-row-id.ts"
+    },
+    {
+      "integrity": "sha1:edeac72da5dc62baf7d501aa164c4b8d6c34466e",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-sales-invoice-header-id.ts"
+    },
+    {
+      "integrity": "sha1:fe713b3d6a66480cc392b8c4e3947cb719996a2a",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-position-number.ts"
+    },
+    {
+      "integrity": "sha1:997399852e0d4ec3a3202f9edcfc32b561444c07",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-description.ts"
+    },
+    {
+      "integrity": "sha1:114d848616afa129c2232dea232b5f93b4f8932a",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-product-code.ts"
+    },
+    {
+      "integrity": "sha1:a5745d672b3b6f18d4f8c1a8eae73401cc5c4616",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-quantity.ts"
+    },
+    {
+      "integrity": "sha1:c954e3270ecd362b710286bf90287de48f20b3bb",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-unit-price.ts"
+    },
+    {
+      "integrity": "sha1:b99eff3a809bd20c151041b9b43988bd176375c9",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-discount-percent.ts"
+    },
+    {
+      "integrity": "sha1:5a302cef372ac08dcf62c36a3d65f69c6c6821c1",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-discount-amount.ts"
+    },
+    {
+      "integrity": "sha1:c4dd1c0e4f2981fac6604a7afc53e6c7819a70ce",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-tax-percent.ts"
+    },
+    {
+      "integrity": "sha1:7ab6a5874207030947853905be44807b216906da",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-tax-amount.ts"
+    },
+    {
+      "integrity": "sha1:795130e0ad64083ac1255ca18ff8179939e7cb75",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-subtotal.ts"
+    },
+    {
+      "integrity": "sha1:0e87cc2757cd5b68118407193a7f3cf13d82fff7",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-position-total.ts"
+    },
+    {
+      "integrity": "sha1:9c15dec7c6b380969f7e9bec9da42da9ad107026",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-notes.ts"
+    },
+    {
+      "integrity": "sha1:0f96c5045f25f843356d65fabd7d3cef5665918d",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-created-at.ts"
+    },
+    {
+      "integrity": "sha1:2a009f509d8b9f6d25f208dda1bb078dda89946e",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-updated-at.ts"
+    },
+    {
+      "integrity": "sha1:97407420db885f0aabe9909698097efbca31faff",
+      "path": "backend/src/@app/business-partner-portal/sales-invoice-position/domain/value-objects/business-partner-portal-sales-invoice-position-deleted-at.ts"
+    },
+    {
+      "integrity": "sha1:ebfc85e227b73276897c1a949641eb3c2f6e2def",
+      "path": "backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:102a6cce96fe68cb7c75a01aa5729dd6267ca8dd",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-create-sales-invoice-position.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:6b0b7b3d0772a2190df6347d58a184b89b00435d",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-create-sales-invoice-position.controller.ts"
+    },
+    {
+      "integrity": "sha1:2433d7a0dfecccbff0a863a2041d432fedfee3f5",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-delete-sales-invoice-position-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:bfde988fe82115b0bf35b93fb813d50b83efcb98",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-delete-sales-invoice-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:d1e2ab150e7a085536ead9f51735ca53610ab49c",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-find-sales-invoice-position-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:d64b7a7a5394802bfa79160ea147237f7d411cb5",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-find-sales-invoice-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:98747fbf5c5109ddaed52075dff4cae21f7e2536",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-find-sales-invoice-position.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:268d1cad9868ebe8d2f6ec16fa5aac648f14ff81",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-find-sales-invoice-position.controller.ts"
+    },
+    {
+      "integrity": "sha1:940e663e48159ba76aa39b8553800c3a47458ab4",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-get-sales-invoice-positions.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:49bddb4630fcdf4fe5736ac8e884608f3ebe9482",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-get-sales-invoice-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:d93a8f435ad4c1d794df2054e5b42dc291729d9b",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-paginate-sales-invoice-positions.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:6f7982ccf5d8c748ad69742a73c1cd3e75b94f13",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-paginate-sales-invoice-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:e3aa211aa71636df1a69491ea5542855ac610c07",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-update-sales-invoice-position-by-id.controller.spec.ts"
+    },
+    {
+      "integrity": "sha1:eff1b5869c32ef42dfd7f39a7582f40519190062",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/controllers/business-partner-portal-update-sales-invoice-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:e026c59a9af0eea1ebf29efe62e299b443d45382",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/dto/business-partner-portal-sales-invoice-position.dto.ts"
+    },
+    {
+      "integrity": "sha1:e08dd57a76283cc052c87440ee05aea2921fd18a",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/dto/business-partner-portal-create-sales-invoice-position.dto.ts"
+    },
+    {
+      "integrity": "sha1:fb453dab6e0118d55cc37b72f76c6e4d9c2e95a9",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/dto/business-partner-portal-update-sales-invoice-position-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:772d2b7fdc7991b21508a28957145d672310e5f6",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/dto/business-partner-portal-update-sales-invoice-positions.dto.ts"
+    },
+    {
+      "integrity": "sha1:e7759190ad1c2b01fc7ce4524c40294a6e9a116e",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:98e2d08ff46893fb2d454a42a24f6d97965cf057",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/graphql/business-partner-portal-sales-invoice-position.graphql"
+    },
+    {
+      "integrity": "sha1:d769dca303f4a8acd612f54322c8981532abd052",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-create-sales-invoice-position.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:bd084551b2c82ec4c3c64af4ebeb7b3ad07789f4",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-create-sales-invoice-position.handler.ts"
+    },
+    {
+      "integrity": "sha1:527de33e4cde5caeff8c2e4a2c3516530931b0d2",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-delete-sales-invoice-position-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:b8bdfe6c86742cf18835ec321e6ebc71da1eaff1",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-delete-sales-invoice-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:cbac8ef05b279205397526e6e184bfeec6d94217",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-find-sales-invoice-position-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:082a2ce5e651c8320c49830e12076dbdcfc709ed",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-find-sales-invoice-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:9d8ffc306441c1e898b241fa0aaf0e4f3065c6d9",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-find-sales-invoice-position.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:15bfe3dff3a22dfd91c87ebabf1bfaac79237d3a",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-find-sales-invoice-position.handler.ts"
+    },
+    {
+      "integrity": "sha1:04fcf4943c085202bedc9f5f4dd2a8e25f194d2b",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-get-sales-invoice-positions.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:ebed62ff7440192cdb570bc93bb4b1e6e42ac0f4",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-get-sales-invoice-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:9888b8755f35d7794dbda4cd4448aaae6d484226",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-paginate-sales-invoice-positions.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:48ddf46c266bffefe1e71abbb885094bb7fbce03",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-paginate-sales-invoice-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:bc5e71eb013c993b9a6ba166c8180fbe8ceee811",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-update-sales-invoice-position-by-id.handler.spec.ts"
+    },
+    {
+      "integrity": "sha1:45a84828f5a4945372907c33bba5284bce61a730",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/handlers/business-partner-portal-update-sales-invoice-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:ccdc4f1094792628e869abaf5ab57f3274914808",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/index.ts"
+    },
+    {
+      "integrity": "sha1:0e9aef59a0b8fc0fbc3628aaba4555251dd089f4",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-create-sales-invoice-position.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:27c95e55ce053ca4abef7225a445199d9c24ea35",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-create-sales-invoice-position.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ea63ab38b20b6ad3fced2b4ee76e75f6fc55847e",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-delete-sales-invoice-position-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:43c729c958aa3c5e20ea3fc6a3f3ac1d22763733",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-delete-sales-invoice-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3ad9ead5ec9af1a89ae94a2d7cbda6196cd189d6",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-find-sales-invoice-position-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:5893f981d5c3a13d63ecfb3682e509ee205357b1",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-find-sales-invoice-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3f64223daf8922641d594c05fb129bd4398bf543",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-find-sales-invoice-position.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:8c883435ef1bf5f552bb627a35145d05eb3aca47",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-find-sales-invoice-position.resolver.ts"
+    },
+    {
+      "integrity": "sha1:64214962b910b97ad1e764535060a6b78eeec611",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-get-sales-invoice-positions.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:6d741f6e9b3ef93a76c5a4513fb72faf62bfec78",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-get-sales-invoice-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3749b0e9e03cfcfb20e4f53c67451137a9f42cd0",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-paginate-sales-invoice-positions.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:c5536c5663f4ff31ce240cf20e0e4f4c37268555",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-paginate-sales-invoice-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a3b67c7f598ef812d55b9a7f4d7724fa7505b5fc",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-update-sales-invoice-position-by-id.resolver.spec.ts"
+    },
+    {
+      "integrity": "sha1:c3dc9bf734b18c3126bdf958665480c1b7881217",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/resolvers/business-partner-portal-update-sales-invoice-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a2564923c191bcb355b2f1bd49e019da67370d0c",
+      "path": "backend/src/@api/business-partner-portal/sales-invoice-position/seeder/business-partner-portal-sales-invoice-position.seeder.ts"
+    },
+    {
+      "integrity": "sha1:07c1cea9b73ac51e31a027d02b47d279bff66740",
+      "path": "backend/test/acceptance/business-partner-portal/sales-invoice-position.e2e-spec.ts"
+    },
+    {
+      "integrity": "sha1:b5a198ba8bf30b5a6591fdb1afd22cad7c8e80c4",
+      "path": "backend/postman/business-partner-portal/business-partner-portal.sales-invoice-position.postman.json"
+    }
+  ],
+  "version": "0.0.1"
+}

@@ -1,0 +1,41 @@
+{
+  "name": "aurora-app",
+  "private": true,
+  "packageManager": "pnpm@10.32.1",
+  "scripts": {
+    "dev": "concurrently -n back,front -c blue,green \"pnpm back:dev\" \"pnpm front:dev\"",
+    "back:dev": "pnpm --filter aurora-back start:dev",
+    "back:install": "pnpm --filter aurora-back add",
+    "back:test": "pnpm --filter aurora-back test",
+    "back:test:e2e": "pnpm --filter aurora-back test:e2e",
+    "back:graphql:types": "pnpm --filter aurora-back graphql:types",
+    "back:lint": "pnpm --filter aurora-back lint",
+    "front:dev": "pnpm --filter aurora-front start",
+    "front:install": "pnpm --filter aurora-front add",
+    "front:build": "pnpm --filter aurora-front build",
+    "front:graphql:types": "pnpm --filter aurora-front graphql:types",
+    "front:test": "pnpm --filter aurora-front test",
+    "format": "pnpm -r run format",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "concurrently": "^9.2.1",
+    "cz-conventional-changelog": "^3.3.0",
+    "fs-extra": "^11.3.3",
+    "gulp": "^5.0.1",
+    "gulp-json-editor": "^2.6.0",
+    "husky": "^9.1.7"
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
+  },
+  "pnpm": {
+    "overrides": {
+      "rxjs": "7.8.2"
+    }
+  }
+}
