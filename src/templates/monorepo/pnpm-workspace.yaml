@@ -1,0 +1,14 @@
+packages:
+  - "backend"
+  - "backend-lite"
+  - "frontend"
+  - "frontend-lite"
+
+onlyBuiltDependencies:
+  - "@nestjs/core"
+  - esbuild
+  - sharp
+  - "@parcel/watcher"
+  - lmdb
+  - msgpackr-extract
+  - bcrypt

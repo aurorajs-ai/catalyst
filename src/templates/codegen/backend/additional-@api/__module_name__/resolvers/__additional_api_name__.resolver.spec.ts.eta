@@ -1,0 +1,55 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ const importsArray = [
+  { items: ['Test', 'TestingModule'], path: '@nestjs/testing' },
+  { items: `${it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi)}Resolver`, path: `./${it.additionalApi.getAdditionalApiFileName(it.currentAdditionalApi)}.resolver` },
+  { items: `${it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi)}Handler`, path: `../handlers/${it.additionalApi.getAdditionalApiFileName(it.currentAdditionalApi)}.handler` },
+]; _%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push({ items: 'CacheModule', path: '@nestjs/cache-manager' }); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+describe('<%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Resolver', () =>
+{
+  let resolver: <%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Resolver;
+  let handler: <%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Handler;
+
+  beforeAll(async () =>
+  {
+    const module: TestingModule = await Test.createTestingModule({
+      imports: [
+        <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+        CacheModule.register(),
+        <% } -%>
+      ],
+      providers: [
+        <%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Resolver,
+        {
+          provide : <%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Handler,
+          useValue: {
+            main: () => { /**/ },
+          },
+        },
+      ],
+    })
+      .compile();
+
+    resolver = module.get<<%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Resolver>(<%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Resolver);
+    handler = module.get<<%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Handler>(<%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Handler);
+  });
+
+  test('<%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Resolver should be defined', () =>
+  {
+    expect(resolver).toBeDefined();
+  });
+
+  describe('main', () =>
+  {
+    test('<%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Resolver should be defined', () =>
+    {
+      expect(resolver).toBeDefined();
+    });
+  });
+});

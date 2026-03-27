@@ -1,0 +1,44 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['IQueryHandler', 'QueryHandler'], path: '@nestjs/cqrs' },
+  { items: ['LiteralObject'], path: it.config.auroraCoreCommon },
+  {
+    items: [
+      `${it.schema.aggregateName}Response`,
+      `${it.schema.aggregateName}Mapper`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Get${it.fmt.toPascalCase(it.schema.moduleNames)}Query`,
+      it.schema.aggregateName,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Get${it.fmt.toPascalCase(it.schema.moduleNames)}Service`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/get/${it.fmt.toKebabCase(it.schema.boundedContextName)}-get-${it.fmt.toKebabCase(it.schema.moduleNames)}.service`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@QueryHandler(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Query)
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>QueryHandler implements IQueryHandler<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Query>
+{
+  private readonly mapper: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Mapper = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Mapper();
+
+  constructor(
+    private readonly get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
+  ) {}
+
+  async execute(query: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Query): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Response[] | LiteralObject[]>
+  {
+    const models = await this.get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service.main(
+      query.queryStatement,
+      query.constraint,
+      query.cQMetadata,
+    );
+
+    if (query.cQMetadata?.excludeMapModelToAggregate) return models;
+
+    return this.mapper.mapAggregatesToResponses(models as <%= it.schema.aggregateName %>[]);
+  }
+}

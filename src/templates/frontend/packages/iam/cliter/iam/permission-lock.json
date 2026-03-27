@@ -1,0 +1,81 @@
+{
+    "version": "0.0.1",
+    "files": [
+        {
+            "path": "src/app/modules/admin/apps/iam/iam.component.html",
+            "integrity": "sha1:a6aab421500581830708e34385e2166e7a039ba7"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/iam.component.ts",
+            "integrity": "sha1:8fd8985fcacd3e5bc06202be4dc11db167503ec5"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission/permission-detail.component.html",
+            "integrity": "sha1:2d89bd5d5edca9fdd799421b772e8ae638bab0c0"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission/permission-detail.component.ts",
+            "integrity": "sha1:022b47f35904ca2bad5f0e8fa6fef1d2d5ca9889"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission/permission-list.component.html",
+            "integrity": "sha1:a3135a6ebc88a785e4ca41fe36f206fb8529a0d3"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission/permission-list.component.ts",
+            "integrity": "sha1:01350f36b8aae72ea788c25b16cb6266f60f902d"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission/permission.columns-config.ts",
+            "integrity": "sha1:7d3b56b13c2f132d15e617b82697531553247c36"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission/permission.graphql.ts",
+            "integrity": "sha1:6a0e1a1776a22d455e9f5f8117c0cabb679b21c5"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission/permission.resolvers.ts",
+            "integrity": "sha1:4800674e8f57e662810dcb9788fc39ff30bc5f65"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission/permission.service.ts",
+            "integrity": "sha1:13b051ff5ebc49857854315d237c59f75294d99a"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission/index.ts",
+            "integrity": "sha1:0668bfe7d206f064143571f4c397ca726db8cdaf"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission/public-api.ts",
+            "integrity": "sha1:2f69d1095dc5dd4bd39b9c71283e798a2d31e334"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/iam.component.html",
+            "integrity": "sha1:a6aab421500581830708e34385e2166e7a039ba7"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/iam.component.ts",
+            "integrity": "sha1:8fd8985fcacd3e5bc06202be4dc11db167503ec5"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission-role/permission-role.columns-config.ts",
+            "integrity": "sha1:6e7dff9a96b5922ee64778af8a9340fd4ef396f1"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission-role/permission-role.graphql.ts",
+            "integrity": "sha1:8aac4cd3a5b864896b37672a307c7907c24c8cea"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission-role/permission-role.service.ts",
+            "integrity": "sha1:ed2e30095d98e467add65ee160ac830733dbe6d4"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission-role/index.ts",
+            "integrity": "sha1:0668bfe7d206f064143571f4c397ca726db8cdaf"
+        },
+        {
+            "path": "src/app/modules/admin/apps/iam/permission-role/public-api.ts",
+            "integrity": "sha1:84aa477d1a737477d5250ae30b0dfa80c7c6bda8"
+        }
+    ]
+}

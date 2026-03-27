@@ -1,0 +1,68 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['Test', 'TestingModule'], path: '@nestjs/testing' },
+  {
+    items: [
+      `${it.fmt.toCamelCase(it.schema.boundedContextName)}Mock${it.fmt.toPascalCase(it.schema.moduleName)}Data`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdCommand`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdService`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/update/${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.service`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdCommandHandler`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/update/${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.command-handler`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+describe('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdCommandHandler', () =>
+{
+  let commandHandler: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdCommandHandler;
+
+  beforeAll(async () =>
+  {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdCommandHandler,
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
+          useValue: {
+            main: () => { /**/ },
+          },
+        },
+      ],
+    })
+      .compile();
+
+    commandHandler = module.get<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdCommandHandler>(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdCommandHandler);
+  });
+
+  describe('main', () =>
+  {
+    test('Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdCommandHandler should be defined', () =>
+    {
+      expect(commandHandler).toBeDefined();
+    });
+
+    test('should return an <%= it.fmt.toCamelCase(it.schema.moduleName) %> created', async () =>
+    {
+      expect(await commandHandler.execute(
+        new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdCommand(
+          {
+            <% for (const prop of it.filters.getUpdateControllerProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%>
+            <%= it.fmt.toCamelCase(it.filters.getPropertyName(prop)) %>: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Data[0].<%= it.fmt.toCamelCase(it.filters.getPropertyName(prop)) %>,
+            <% } -%>
+          },
+          {},
+          { timezone: process.env.TZ },
+        ),
+      )).toBe(undefined);
+    });
+  });
+});

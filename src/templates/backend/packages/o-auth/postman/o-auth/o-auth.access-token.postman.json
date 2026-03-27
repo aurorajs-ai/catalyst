@@ -1,0 +1,480 @@
+{
+    "info": {
+        "_postman_id": "d9bc3afc-fd40-5505-b57f-8f5d5118e01b",
+        "name": "@app - o-auth/access-token",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "GraphQL - oAuthCreateAccessToken",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:OAuthCreateAccessTokenInput!)\n{\n\toAuthCreateAccessToken (payload:$payload)\n\t{\n\t\tid\n\t\trowId\n\t\tclientId\n\t\taccountId\n\t\ttoken\n\t\tname\n\t\tisRevoked\n\t\texpiresAt\n\t}\n}",
+                        "variables": "{\n\t\"payload\":\n\t{\n\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"rowId\": 59763753882302170000, \n\t\t\"clientId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"accountId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"token\": \"Sint odit rerum accusantium saepe enim occaecati. Aperiam natus placeat cum nihil placeat exercitationem culpa. Et dicta quisquam ea. Ea aut dignissimos voluptas iusto reprehenderit eaque excepturi. Minus distinctio nihil exercitationem voluptate voluptates eligendi enim necessitatibus.\", \n\t\t\"name\": \"Gorgeous Fresh Cheese\", \n\t\t\"isRevoked\": false, \n\t\t\"expiresAt\": \"2025-11-11 00:56:00\"\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - oAuthCreateAccessTokens",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:[OAuthCreateAccessTokenInput]!)\n{\n\toAuthCreateAccessTokens (payload:$payload)\n}",
+                        "variables": "{\n\t\"payload\":\n\t[\n\t\t{\n\t\t\t\"id\": \"3afcf632-0a6d-435d-b686-7b7d2a2e2509\", \n\t\t\t\"rowId\": 21367461611060445000, \n\t\t\t\"clientId\": \"5b55444e-3bbe-48b7-9fa4-3c7e192b653f\", \n\t\t\t\"accountId\": \"023fa9e4-20bf-4e39-a595-5fd38db81c7f\", \n\t\t\t\"token\": \"Vel sed consequuntur sed qui consequatur et est laborum et. Est fugit quae velit quidem est labore maiores alias. Aut provident consequatur sint illum.\", \n\t\t\t\"name\": \"Practical Rubber Computer\", \n\t\t\t\"isRevoked\": true, \n\t\t\t\"expiresAt\": \"2025-11-10 23:16:19\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"214fb7e5-935e-4474-807a-1fa51cfb81c6\", \n\t\t\t\"rowId\": 34694089046863008000, \n\t\t\t\"clientId\": \"716c6404-4a6f-4ad2-babc-ff4b52e7b4d3\", \n\t\t\t\"accountId\": \"1b5ed796-d4e0-4dc7-b638-8d9d9ba7e342\", \n\t\t\t\"token\": \"Sequi distinctio voluptatem sit optio quos ad id corporis. Neque sed unde accusamus ut officiis atque magni. Dolor fuga perspiciatis iste id ipsum officia vel cum. Numquam rerum consequatur incidunt. Maiores sunt omnis dolor alias. Quis totam ea.\", \n\t\t\t\"name\": \"Sleek Granite Ball\", \n\t\t\t\"isRevoked\": true, \n\t\t\t\"expiresAt\": \"2025-11-10 13:57:59\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"2afedb40-e39b-4549-9e0e-dba8d2a1b521\", \n\t\t\t\"rowId\": 14025732083075031000, \n\t\t\t\"clientId\": \"c2e13d1e-510c-4fa6-acdb-55b9e668be48\", \n\t\t\t\"accountId\": \"300b4e6a-e102-43e5-abb4-e896c0d95600\", \n\t\t\t\"token\": \"Dignissimos tempore corporis dolor dolorem et eveniet sint aliquam asperiores. Expedita unde voluptatem minus illo ut et. Doloribus optio voluptatibus libero.\", \n\t\t\t\"name\": \"Fantastic Soft Hat\", \n\t\t\t\"isRevoked\": true, \n\t\t\t\"expiresAt\": \"2025-11-10 18:48:08\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"0c7a402e-ddb5-4ad6-a0b3-2c2c85ea9dd9\", \n\t\t\t\"rowId\": 30271775853544317000, \n\t\t\t\"clientId\": \"fa99a7ca-8cff-4ce4-9cef-f4abf87a5a5a\", \n\t\t\t\"accountId\": \"fce6d69f-ff04-4ae8-bf8e-81870801ff36\", \n\t\t\t\"token\": \"Aut voluptas velit quis aperiam ut magni. Repellendus vitae repellat consequatur perferendis mollitia consequuntur voluptatem ipsum. Enim ut iste blanditiis mollitia aut repellendus occaecati. Qui commodi aspernatur recusandae mollitia. Nihil ut eos facilis officia distinctio sapiente odit aut quas. Enim adipisci officia aperiam deleniti iste nihil.\", \n\t\t\t\"name\": \"Small Metal Shoes\", \n\t\t\t\"isRevoked\": false, \n\t\t\t\"expiresAt\": \"2025-11-11 06:13:08\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"bc2d0577-35d6-4af4-9c56-600070de5bc4\", \n\t\t\t\"rowId\": 34015495978568528000, \n\t\t\t\"clientId\": \"58e27e1c-6d06-41b3-884a-6065904ea692\", \n\t\t\t\"accountId\": \"e954b3f4-512a-47b7-b340-2ee50276e7b7\", \n\t\t\t\"token\": \"Voluptatum quam reiciendis aspernatur inventore consequatur. Quasi libero aut suscipit earum quis qui. Minima molestiae non voluptatum fugit. Et nulla illo.\", \n\t\t\t\"name\": \"Tasty Cotton Ball\", \n\t\t\t\"isRevoked\": true, \n\t\t\t\"expiresAt\": \"2025-11-11 01:45:33\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"9e1c9320-fd6c-4f9c-a55e-0fb0a0405276\", \n\t\t\t\"rowId\": 48309766771621610000, \n\t\t\t\"clientId\": \"3010c0e1-180a-4295-9b0a-435d24a94ead\", \n\t\t\t\"accountId\": \"4c603648-2d36-4dc5-bee9-fde482cf1801\", \n\t\t\t\"token\": \"Voluptate tempore alias eaque nesciunt vero. A suscipit nobis est aut et ut. Quasi rem maxime officia. Sunt ab et in excepturi ipsa id sed exercitationem. Placeat rerum cumque tenetur sint.\", \n\t\t\t\"name\": \"Handcrafted Wooden Shirt\", \n\t\t\t\"isRevoked\": true, \n\t\t\t\"expiresAt\": \"2025-11-11 07:34:34\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"335afc12-708c-4a8a-abf8-68f052aa892b\", \n\t\t\t\"rowId\": 12931140847197542000, \n\t\t\t\"clientId\": \"505e29ec-e3c0-4944-9d72-20ff57eb4ab8\", \n\t\t\t\"accountId\": \"a97bce30-665f-4082-ad2d-4fd2416f7865\", \n\t\t\t\"token\": \"Eos aut voluptas et ipsa sunt ut. Similique omnis ut mollitia commodi numquam eum libero accusantium officiis. Reprehenderit exercitationem fugiat tenetur eveniet aliquam autem deleniti quasi dolor. Sunt reiciendis enim voluptatum qui sequi adipisci.\", \n\t\t\t\"name\": \"Awesome Metal Gloves\", \n\t\t\t\"isRevoked\": false, \n\t\t\t\"expiresAt\": \"2025-11-11 04:44:35\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"e35c6715-861c-4959-970f-f28208070fc2\", \n\t\t\t\"rowId\": 90040888484615270000, \n\t\t\t\"clientId\": \"380a0a96-4c95-4595-8b33-68826ac84a6e\", \n\t\t\t\"accountId\": \"c7e123d4-d582-4a1b-9122-a6f113d61809\", \n\t\t\t\"token\": \"Minus quod ea. Praesentium sunt omnis suscipit. Vero sint eveniet voluptatem itaque voluptas nihil non et. Est est adipisci necessitatibus et placeat quia. Dignissimos dicta sequi itaque.\", \n\t\t\t\"name\": \"Ergonomic Cotton Chips\", \n\t\t\t\"isRevoked\": false, \n\t\t\t\"expiresAt\": \"2025-11-11 07:21:46\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"eec04dd5-a34c-4a97-8c0d-e2654e64151c\", \n\t\t\t\"rowId\": 65596178941455840000, \n\t\t\t\"clientId\": \"fbb09bcb-db45-4130-a0a3-475255f027f8\", \n\t\t\t\"accountId\": \"47459735-568b-4c49-b8ea-da1686304f1d\", \n\t\t\t\"token\": \"Non culpa adipisci excepturi iure incidunt illum. Qui voluptas cumque velit ipsa voluptatem sit enim aut. Sed ut explicabo adipisci quia quibusdam et. Iste voluptatem doloremque.\", \n\t\t\t\"name\": \"Handmade Rubber Sausages\", \n\t\t\t\"isRevoked\": true, \n\t\t\t\"expiresAt\": \"2025-11-11 02:26:58\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"4fe19e11-9017-4c8f-9f53-895507ee8029\", \n\t\t\t\"rowId\": 97522116533218530000, \n\t\t\t\"clientId\": \"3e7b0c9e-4724-416f-8bc2-d810f040e847\", \n\t\t\t\"accountId\": \"0f391fd7-c77c-4c84-b053-487ea08353df\", \n\t\t\t\"token\": \"In suscipit et saepe sit nam. Voluptatem officia quam laudantium. Aut veritatis enim voluptatem. Qui vero reiciendis rerum eum voluptas animi earum expedita. Assumenda nobis quia vitae aut nostrum eum. Voluptatibus iusto corrupti doloribus sed corrupti.\", \n\t\t\t\"name\": \"Tasty Steel Towels\", \n\t\t\t\"isRevoked\": true, \n\t\t\t\"expiresAt\": \"2025-11-10 15:52:43\"\n\t\t}\n\t]\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - oAuthPaginateAccessTokens",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement $constraint:QueryStatement)\n{\n\toAuthPaginateAccessTokens (query:$query constraint:$constraint)\n\t{\n\t\ttotal\n\t\tcount\n\t\trows\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"offset\": 0,\n\t\t\"limit\": 10\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - oAuthGetAccessTokens",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement)\n{\n\toAuthGetAccessTokens (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\taccountId\n\t\ttoken\n\t\tname\n\t\tisRevoked\n\t\texpiresAt\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{ \n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - oAuthFindAccessToken",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement)\n{\n\toAuthFindAccessToken (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\taccountId\n\t\ttoken\n\t\tname\n\t\tisRevoked\n\t\texpiresAt\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - oAuthFindAccessTokenById",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($id:ID)\n{\n\toAuthFindAccessTokenById (id:$id)\n\t{\n\t\tid\n\t\trowId\n\t\taccountId\n\t\ttoken\n\t\tname\n\t\tisRevoked\n\t\texpiresAt\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - oAuthUpdateAccessToken",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:OAuthUpdateAccessTokenInput!)\n{\n\toAuthUpdateAccessToken (payload:$payload)\n\t{\n\t\tid\n\t\trowId\n\t\taccountId\n\t\ttoken\n\t\tname\n\t\tisRevoked\n\t\texpiresAt\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"payload\":\n\t{\n\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"rowId\": 50678436460736080000, \n\t\t\"clientId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"accountId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"token\": \"Aliquam velit qui aut ut. Iusto ipsa illum perferendis earum sit eos ipsam quam suscipit. Est deserunt officiis ut quibusdam voluptatibus recusandae. Nam ad quia nostrum. Temporibus voluptatem eos earum quaerat nemo aut at officiis. Ut aut id iure non iure perferendis qui vero et.\", \n\t\t\"name\": \"Small Frozen Chicken\", \n\t\t\"isRevoked\": false, \n\t\t\"expiresAt\": \"2025-11-11 03:21:50\"\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - oAuthDeleteAccessTokenById",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($id:ID!)\n{\n\toAuthDeleteAccessTokenById (id:$id)\n\t{\n\t\tid\n\t\trowId\n\t\taccountId\n\t\ttoken\n\t\tname\n\t\tisRevoked\n\t\texpiresAt\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - oAuthDeleteAccessTokens",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($query:QueryStatement)\n{\n\toAuthDeleteAccessTokens (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\taccountId\n\t\ttoken\n\t\tname\n\t\tisRevoked\n\t\texpiresAt\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\":\n\t\t\t{\n\t\t\t\t\"[substring]\": \"\"\n\t\t\t}\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - o-auth/access-token/create",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"rowId\": 41081854611082710000, \n\t\"clientId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"accountId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"token\": \"Minus sunt qui porro porro animi harum consequatur et. Quia nobis a ut. Earum distinctio explicabo quia. A sequi id consequatur similique sed et voluptates. Voluptatem laborum temporibus dolorem.\", \n\t\"name\": \"Awesome Steel Shoes\", \n\t\"isRevoked\": false, \n\t\"expiresAt\": \"2025-11-11 05:56:11\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/o-auth/access-token/create",
+                    "host": ["{{URL}}"],
+                    "path": ["o-auth", "access-token", "create"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - o-auth/access-tokens/create",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "[\n\t{\n\t\t\"id\": \"a1a5bd29-3a04-44dd-aeea-1bf983a3b135\", \n\t\t\"rowId\": 58710081185550730000, \n\t\t\"clientId\": \"f44a8cee-a18c-40fb-8d7b-ac7c7411a54e\", \n\t\t\"accountId\": \"590e4b75-187f-4286-80f3-993d25e5eb15\", \n\t\t\"token\": \"Vero autem quam aut quisquam et delectus. Quia officiis maiores doloremque a et voluptatem aut omnis libero. Quaerat et placeat quibusdam porro facere nesciunt et cumque. Officiis iste aut soluta inventore qui et. Consequatur officiis harum sunt. Est ut laboriosam quo iste nulla impedit.\", \n\t\t\"name\": \"Awesome Granite Pizza\", \n\t\t\"isRevoked\": true, \n\t\t\"expiresAt\": \"2025-11-10 23:17:08\"\n\t}, \n\t{\n\t\t\"id\": \"b2864ebd-e0ac-44e1-8025-5ced8d8de807\", \n\t\t\"rowId\": 20587148912157960000, \n\t\t\"clientId\": \"ba569ee2-8dd4-47d8-8d04-ff62af887976\", \n\t\t\"accountId\": \"b9a54e3e-ae31-493a-87b7-ae45e50bcd57\", \n\t\t\"token\": \"Incidunt nostrum voluptate placeat nihil quod autem et voluptatibus. Iste qui blanditiis voluptatem animi numquam distinctio. Quia laudantium deserunt est. Eligendi voluptatum hic quas fuga assumenda velit ipsa. Consequatur a et repellendus ut. Omnis minus placeat id.\", \n\t\t\"name\": \"Rustic Granite Cheese\", \n\t\t\"isRevoked\": true, \n\t\t\"expiresAt\": \"2025-11-11 00:10:36\"\n\t}, \n\t{\n\t\t\"id\": \"f1142157-abf0-44ce-a65f-d6178c8a2f15\", \n\t\t\"rowId\": 97304245023725900000, \n\t\t\"clientId\": \"1d9ed6df-bcf0-48f6-ba82-fbb6c2846de6\", \n\t\t\"accountId\": \"b5f95029-2de5-4831-bca5-0c2eae599467\", \n\t\t\"token\": \"Quasi ut adipisci similique aspernatur omnis qui et eos. Excepturi delectus ut alias quibusdam labore. Quos voluptatem temporibus ea molestias est quod illum non. Quisquam quaerat dicta qui placeat perferendis voluptatem voluptates quam.\", \n\t\t\"name\": \"Gorgeous Rubber Table\", \n\t\t\"isRevoked\": true, \n\t\t\"expiresAt\": \"2025-11-10 19:06:07\"\n\t}, \n\t{\n\t\t\"id\": \"535924f8-d14c-4809-82bf-025b07228a97\", \n\t\t\"rowId\": 63809881776094220000, \n\t\t\"clientId\": \"7a521652-b782-4bc5-ac33-8692fb94f949\", \n\t\t\"accountId\": \"e559f9e0-873d-4a6e-a1ec-2929dfaa4047\", \n\t\t\"token\": \"Ab consequatur alias accusantium excepturi nemo optio aut. Dolore pariatur possimus dolor dolores ipsum libero. At et accusamus deleniti provident voluptas et rerum qui ea. Mollitia molestiae cupiditate nostrum ipsam accusamus rerum rem. Illum nemo non aut qui.\", \n\t\t\"name\": \"Practical Cotton Computer\", \n\t\t\"isRevoked\": false, \n\t\t\"expiresAt\": \"2025-11-10 16:57:41\"\n\t}, \n\t{\n\t\t\"id\": \"d510bc07-4dc7-4cd1-bdce-9c36863a71c8\", \n\t\t\"rowId\": 34281996817585270000, \n\t\t\"clientId\": \"cfd5676f-64e0-476d-a163-bda5d66bafe1\", \n\t\t\"accountId\": \"abb0153e-a2ce-4a3a-a074-69a87bc833e6\", \n\t\t\"token\": \"Illum blanditiis doloribus nemo ex facilis sunt reiciendis. Aut minus perspiciatis. Nam assumenda dolor et dolorem. Totam est at reprehenderit at dolorum.\", \n\t\t\"name\": \"Gorgeous Cotton Chicken\", \n\t\t\"isRevoked\": false, \n\t\t\"expiresAt\": \"2025-11-11 05:10:51\"\n\t}, \n\t{\n\t\t\"id\": \"c0d85009-8c4e-4288-ae63-70f97fd41447\", \n\t\t\"rowId\": 47482001085845960000, \n\t\t\"clientId\": \"58a15b92-0ee4-46c3-a257-6651a8741fe6\", \n\t\t\"accountId\": \"03bedcbb-d819-4514-907f-29d73c64d07b\", \n\t\t\"token\": \"Nulla dolor vel a et excepturi officia corrupti. Harum laudantium dolore. Optio possimus corrupti optio.\", \n\t\t\"name\": \"Unbranded Concrete Towels\", \n\t\t\"isRevoked\": true, \n\t\t\"expiresAt\": \"2025-11-10 20:38:20\"\n\t}, \n\t{\n\t\t\"id\": \"2356c759-7e9e-45f0-b434-2d1d4b509c1f\", \n\t\t\"rowId\": 16905038493732753000, \n\t\t\"clientId\": \"67230d1e-b909-4e4e-aa4e-73807baad782\", \n\t\t\"accountId\": \"208532e2-e638-4cf3-a794-039fe46d2d5b\", \n\t\t\"token\": \"Aut repellendus eos dolorem ipsum et. Pariatur sunt et quas error quos. Id est qui magnam nobis dolorum nostrum aut neque est. Reiciendis delectus sunt ea quo iure. Laboriosam culpa iusto cupiditate sequi ipsum nisi. Dolores quia optio et vero.\", \n\t\t\"name\": \"Awesome Steel Bacon\", \n\t\t\"isRevoked\": true, \n\t\t\"expiresAt\": \"2025-11-11 01:58:09\"\n\t}, \n\t{\n\t\t\"id\": \"fd8e6d6d-8afa-4116-b907-dacce7b1a369\", \n\t\t\"rowId\": 29482550327351304000, \n\t\t\"clientId\": \"8b1dd532-42e8-489a-850f-28372c05cb16\", \n\t\t\"accountId\": \"610b8a76-05a6-4952-9e50-abae0c20bc04\", \n\t\t\"token\": \"Quo numquam ab architecto sint sint. Est enim eos ut et nihil in. Omnis unde vitae aliquid a ea recusandae ut. Quia reiciendis aut cupiditate sunt at eius ducimus sint. Occaecati ut sed et error quis sequi dolor corrupti quis. Saepe corrupti eveniet.\", \n\t\t\"name\": \"Intelligent Rubber Car\", \n\t\t\"isRevoked\": false, \n\t\t\"expiresAt\": \"2025-11-10 14:23:19\"\n\t}, \n\t{\n\t\t\"id\": \"5855e8d1-f449-4ab1-a34c-49605932fb5f\", \n\t\t\"rowId\": 36530645999741923000, \n\t\t\"clientId\": \"0cf5b68c-9323-4b74-9c6e-bafed2245105\", \n\t\t\"accountId\": \"c50569b6-cd23-49da-b2d2-ddc8ebbd9303\", \n\t\t\"token\": \"Id et qui architecto mollitia quis reiciendis suscipit dignissimos et. Autem eum error ab qui placeat dicta assumenda cupiditate. Sint voluptate placeat et quae autem nobis corporis sapiente minus. Eaque nisi aut aut nisi sapiente aut aperiam sit ab. Aliquam reiciendis repellendus blanditiis dolores sint quod.\", \n\t\t\"name\": \"Handmade Concrete Gloves\", \n\t\t\"isRevoked\": false, \n\t\t\"expiresAt\": \"2025-11-11 03:08:39\"\n\t}, \n\t{\n\t\t\"id\": \"47339129-36e0-4edd-b6c7-4a507aee47f6\", \n\t\t\"rowId\": 44057157052826840000, \n\t\t\"clientId\": \"24748a92-c297-47a4-8a76-99db9d133924\", \n\t\t\"accountId\": \"24f9c5a3-fbf5-4347-8c2b-eb0498ba9a71\", \n\t\t\"token\": \"Distinctio atque accusantium aut debitis commodi repudiandae. Quia laborum non corporis at. Rem ab cumque harum fuga.\", \n\t\t\"name\": \"Incredible Cotton Chair\", \n\t\t\"isRevoked\": true, \n\t\t\"expiresAt\": \"2025-11-10 23:07:00\"\n\t}\n]",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/o-auth/access-tokens/create",
+                    "host": ["{{URL}}"],
+                    "path": ["o-auth", "access-tokens", "create"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - o-auth/access-tokens/paginate",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"offset\": 0,\n\t\t\"limit\": 10\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/o-auth/access-tokens/paginate",
+                    "host": ["{{URL}}"],
+                    "path": ["o-auth", "access-tokens", "paginate"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - o-auth/access-tokens/get",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{ \n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/o-auth/access-tokens/get",
+                    "host": ["{{URL}}"],
+                    "path": ["o-auth", "access-tokens", "get"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - o-auth/access-token/find",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/o-auth/access-token/find",
+                    "host": ["{{URL}}"],
+                    "path": ["o-auth", "access-token", "find"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - o-auth/access-token/find/{id}",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/o-auth/access-token/find/5b19d6ac-4081-573b-96b3-56964d5326a8",
+                    "host": ["{{URL}}"],
+                    "path": [
+                        "o-auth",
+                        "access-token",
+                        "find",
+                        "5b19d6ac-4081-573b-96b3-56964d5326a8"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - o-auth/access-token/update",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"rowId\": 39997959690343825000, \n\t\"clientId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"accountId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"token\": \"Fugit ut iusto nihil sed iure aperiam. Explicabo dicta sed provident iure doloremque doloribus illo. Quasi eum fugiat. Optio fugit voluptas sint veritatis ut ratione neque. Sed rerum aut sed voluptatem reprehenderit. Et amet sunt excepturi velit et delectus nam autem.\", \n\t\"name\": \"Intelligent Steel Car\", \n\t\"isRevoked\": false, \n\t\"expiresAt\": \"2025-11-11 04:32:08\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/o-auth/access-token/update",
+                    "host": ["{{URL}}"],
+                    "path": ["o-auth", "access-token", "update"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - o-auth/access-token/delete/{id}",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/o-auth/access-token/delete/5b19d6ac-4081-573b-96b3-56964d5326a8",
+                    "host": ["{{URL}}"],
+                    "path": [
+                        "o-auth",
+                        "access-token",
+                        "delete",
+                        "5b19d6ac-4081-573b-96b3-56964d5326a8"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - o-auth/access-tokens/delete",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\":\n\t\t\t{\n\t\t\t\t\"[substring]\": \"\"\n\t\t\t}\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/o-auth/access-tokens/delete",
+                    "host": ["{{URL}}"],
+                    "path": ["o-auth", "access-tokens", "delete"]
+                }
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "id": "d9bc3afc-fd40-5505-b57f-8f5d5118e01b",
+            "key": "URL",
+            "value": "http://localhost:8080",
+            "type": "string"
+        }
+    ]
+}

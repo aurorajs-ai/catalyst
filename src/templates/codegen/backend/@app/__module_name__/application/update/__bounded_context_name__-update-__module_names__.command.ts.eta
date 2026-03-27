@@ -1,0 +1,24 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['CQMetadata'], path: it.config.auroraCoreBack },
+  { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Command
+{
+  constructor(
+    public readonly payload: {
+      <% for (const prop of it.filters.getUpdateCommandProperties(it.schema.aggregateProperties)) { -%>
+      <% if (it.predicates.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false })) { -%>
+      <%= it.fmt.toCamelCase(it.filters.getPropertyName(prop)) %>?: <%= it.mappers.getPropertyJavascriptUpdateType(prop, it.config) %>;
+      <% } -%>
+      <% } -%>
+    },
+    public readonly queryStatement?: QueryStatement,
+    public readonly constraint?: QueryStatement,
+    public readonly cQMetadata?: CQMetadata,
+  ) {}
+}

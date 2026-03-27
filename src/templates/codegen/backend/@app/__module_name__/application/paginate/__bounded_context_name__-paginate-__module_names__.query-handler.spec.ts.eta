@@ -1,0 +1,88 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['Test', 'TestingModule'], path: '@nestjs/testing' },
+  { items: ['PaginationResponse'], path: it.config.auroraCoreBack },
+  {
+    items: [
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Mock${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Paginate${it.fmt.toPascalCase(it.schema.moduleNames)}Query`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Paginate${it.fmt.toPascalCase(it.schema.moduleNames)}Service`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/paginate/${it.fmt.toKebabCase(it.schema.boundedContextName)}-paginate-${it.fmt.toKebabCase(it.schema.moduleNames)}.service`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Paginate${it.fmt.toPascalCase(it.schema.moduleNames)}QueryHandler`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/paginate/${it.fmt.toKebabCase(it.schema.boundedContextName)}-paginate-${it.fmt.toKebabCase(it.schema.moduleNames)}.query-handler`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+describe('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>QueryHandler', () =>
+{
+  let queryHandler: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>QueryHandler;
+  let service: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service;
+  let repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository;
+
+  beforeAll(async () =>
+  {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>QueryHandler,
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+          useClass: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+        },
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
+          useValue: {
+            main: () => { /**/ },
+          },
+        },
+      ],
+    })
+      .compile();
+
+    queryHandler = module.get<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>QueryHandler>(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>QueryHandler);
+    service = module.get<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service>(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service);
+    repository = <<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository>module.get<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository>(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository);
+  });
+
+  describe('main', () =>
+  {
+    test('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>QueryHandler should be defined', () =>
+    {
+      expect(queryHandler).toBeDefined();
+    });
+
+    test('should return an <%= it.fmt.toCamelCase(it.schema.moduleNames) %> paginated', async () =>
+    {
+      jest.spyOn(service, 'main').mockImplementation(() => new Promise(resolve => resolve(
+        {
+          count: 10,
+          total: 100,
+          rows : repository.collectionSource.slice(0,10),
+        },
+      )));
+      expect(await queryHandler.execute(
+        new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Query(
+          {
+            offset: 0,
+            limit : 10,
+          },
+        ),
+      )).toStrictEqual(
+        new PaginationResponse(
+          100,
+          10,
+          repository.collectionSource.slice(0,10).map(item => item.toDTO()),
+        ),
+      );
+    });
+  });
+});

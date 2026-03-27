@@ -1,0 +1,19 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+*/
+import { SharedModule } from '<%= it.config.auroraLocalPackage %>/shared.module';
+import { Module } from '@nestjs/common';
+import { SequelizeModule } from '@nestjs/sequelize';
+
+@Module({
+  imports: [
+    SharedModule,
+    SequelizeModule.forFeature([])
+  ],
+  controllers: [],
+  providers: [
+    <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Seeder,
+  ],
+})
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Module {}

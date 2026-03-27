@@ -1,0 +1,87 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['Test', 'TestingModule'], path: '@nestjs/testing' },
+  { items: ['CommandBus', 'EventBus', 'EventPublisher', 'UnhandledExceptionBus'], path: '@nestjs/cqrs' },
+  {
+    items: [
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Mock${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleNames)}Service`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/create/${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleNames)}.service`,
+  },
+]; _%>
+<% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push(
+  { items: 'ConfigService', path: '@nestjs/config' },
+  { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}I18nRepository`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+describe('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service', () =>
+{
+  let service: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service;
+  let mockRepository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository;
+
+  beforeAll(async () =>
+  {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        CommandBus,
+        EventBus,
+        EventPublisher,
+        UnhandledExceptionBus,
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+          useValue: {
+            insert: () => { /**/ },
+          },
+        },
+        <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nRepository,
+          useValue: {
+            insert: () => { /**/ },
+          },
+        },
+        {
+          provide : ConfigService,
+          useValue: {
+            get: (key: string) => key === 'APP_FALLBACK_LANG' ? 'es' : '',
+          },
+        },
+        <% } -%>
+      ],
+    })
+      .compile();
+
+    service = module.get(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service);
+    mockRepository = module.get(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository);
+  });
+
+  describe('main', () =>
+  {
+    test('Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service should be defined', () =>
+    {
+      expect(service).toBeDefined();
+    });
+
+    test('should create <%= it.fmt.toCamelCase(it.schema.moduleNames) %> and emit event', async () =>
+    {
+      expect(
+        await service.main(
+          mockRepository.collectionSource,
+        ),
+      )
+        .toBe(undefined);
+    });
+  });
+});

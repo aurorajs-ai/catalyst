@@ -1,0 +1,70 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  let importsArray = [
+    { items: ['Test', 'TestingModule'], path: '@nestjs/testing' },
+    { items: `${it.fmt.toCamelCase(it.schema.boundedContextName)}Mock${it.fmt.toPascalCase(it.schema.moduleName)}Data`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+    { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdInput`, path: '@api/graphql' },
+    {
+      items: [
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdResolver`,
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdHandler`,
+      ],
+      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+  ];
+_%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push({ items: ['CacheModule'], path: '@nestjs/cache-manager' }); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+describe('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver', () =>
+{
+  let resolver: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver;
+  let handler: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdHandler;
+
+  beforeAll(async () =>
+  {
+    const module: TestingModule = await Test.createTestingModule({
+      imports: [
+        <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+        CacheModule.register(),
+        <% } -%>
+      ],
+      providers: [
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver,
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdHandler,
+          useValue: {
+            main: () => { /**/ },
+          },
+        },
+      ],
+    })
+      .compile();
+
+    resolver = module.get<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver>(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver);
+    handler = module.get<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdHandler>(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdHandler);
+  });
+
+  test('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver should be defined', () =>
+  {
+    expect(resolver).toBeDefined();
+  });
+
+  describe('main', () =>
+  {
+    test('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver should be defined', () =>
+    {
+      expect(resolver).toBeDefined();
+    });
+
+    test('should return a <%= it.fmt.toCamelCase(it.schema.moduleName) %> by id updated', async () =>
+    {
+      jest.spyOn(handler, 'main').mockImplementation(() => new Promise(resolve => resolve(<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Data[0])));
+      expect(await resolver.main(<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput><%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Data[0])).toBe(<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Data[0]);
+    });
+  });
+});

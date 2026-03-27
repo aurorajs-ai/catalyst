@@ -1,0 +1,40 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['IQueryHandler', 'QueryHandler'], path: '@nestjs/cqrs' },
+  {
+    items: [
+      `${it.schema.aggregateName}Response`,
+      `${it.schema.aggregateName}Mapper`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}Query`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}Service`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/find/${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}.service`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@QueryHandler(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Query)
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>QueryHandler implements IQueryHandler<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Query>
+{
+  private readonly mapper: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Mapper = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Mapper();
+
+  constructor(
+    private readonly find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service,
+  ) {}
+
+  async execute(query: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Query): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Response>
+  {
+    const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service.main(
+      query.queryStatement,
+      query.constraint,
+      query.cQMetadata,
+    );
+
+    return this.mapper.mapAggregateToResponse(<%= it.fmt.toCamelCase(it.schema.moduleName) %>);
+  }
+}

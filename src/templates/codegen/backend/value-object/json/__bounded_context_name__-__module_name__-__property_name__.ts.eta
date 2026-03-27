@@ -1,0 +1,19 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+import { JsonValueObject, ValidationRules } from '<%= it.config.auroraCoreBack %>';
+
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.moduleNamePrefix) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.replaceI18n(it.fmt.toPascalCase(it.moduleNameSuffix)) %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(it.currentProperty)) %> extends JsonValueObject
+{
+  public readonly type: string = '<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.moduleNamePrefix) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.replaceI18n(it.fmt.toPascalCase(it.moduleNameSuffix)) %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(it.currentProperty)) %>';
+
+  constructor(value: any, validationRules: ValidationRules = {})
+  {
+    super(value, Object.assign({
+      name       : '<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.moduleNamePrefix) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.replaceI18n(it.fmt.toPascalCase(it.moduleNameSuffix)) %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(it.currentProperty)) %>',
+      nullable   : <%= it.currentProperty.nullable ? 'true' : 'false' %>,
+      undefinable: <%= it.currentProperty.nullable ? 'true' : 'false' %>,
+    }, validationRules));
+  }
+}

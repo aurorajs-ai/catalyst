@@ -1,0 +1,53 @@
+{
+    "version": "0.0.1",
+    "files": [
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue-manager.component.html",
+            "integrity": "sha1:a6aab421500581830708e34385e2166e7a039ba7"
+        },
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue-manager.component.ts",
+            "integrity": "sha1:4291ce93f73ddd455886fc43334483d7853b7da7"
+        },
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue/queue-detail.component.html",
+            "integrity": "sha1:0167d38b5ec7d57a1eab2ae7e957fbd295ce39da"
+        },
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue/queue-detail.component.ts",
+            "integrity": "sha1:8e2bcf5f9e0b7c2ce1869750607b41c5859705d7"
+        },
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue/queue-list.component.html",
+            "integrity": "sha1:e47b0b57372cc9347fa554a5c24fdb845f364e07"
+        },
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue/queue-list.component.ts",
+            "integrity": "sha1:57629dd2461706b8a5ca9567a2c0fbcece58816a"
+        },
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue/queue.columns-config.ts",
+            "integrity": "sha1:87944dcbcb6890c8c1da3b72a658cebd494d1e9a"
+        },
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue/queue.graphql.ts",
+            "integrity": "sha1:efc3db20daeb075b161e59718d22eaf3b943035e"
+        },
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue/queue.resolvers.ts",
+            "integrity": "sha1:6584f5863371f57d37f1c88a87ec6734740ade08"
+        },
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue/queue.service.ts",
+            "integrity": "sha1:289d53bbe12b45e40db340c7b390d02e7bf0362d"
+        },
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue/index.ts",
+            "integrity": "sha1:0668bfe7d206f064143571f4c397ca726db8cdaf"
+        },
+        {
+            "path": "src/app/modules/admin/apps/queue-manager/queue/public-api.ts",
+            "integrity": "sha1:0c96d35739cd47114a083b8b38c2cb92b1e7f01b"
+        }
+    ]
+}

@@ -1,0 +1,480 @@
+{
+    "info": {
+        "_postman_id": "d9bc3afc-fd40-5505-b57f-8f5d5118e01b",
+        "name": "@app - iam/role",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "GraphQL - iamCreateRole",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:IamCreateRoleInput!)\n{\n\tiamCreateRole (payload:$payload)\n\t{\n\t\tid\n\t\trowId\n\t\tname\n\t\tdefaultRedirection\n\t\thasHiddenVerticalNavigation\n\t\tisMaster\n\t}\n}",
+                        "variables": "{\n\t\"payload\":\n\t{\n\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"rowId\": 46166363605051700000, \n\t\t\"name\": \"Generic Soft Chips\", \n\t\t\"defaultRedirection\": \"58cd4b9tlc8aylzuwedhfbtr9qxd5x1deccs7njrqhgbrw0stsrzjq4kgn5lyqfwmtyioxaigsilgg0gyhw6zeuz3gmv7k6p57u4hqzye3tkmaqdvxwi6nnlmwha916ks4hri4w9khs33oly1x3lw8o7r5si76v0ypt20scpu5bxntqzioz15rgu5ehjxrmgt6opc3rxqn2khvijhxmcc6ceq4aggouaxro1oafrx6cd4kfumpic9hg1j6l5aduqvzyrydy784ot064fgnm7w1oybvojl98bzworowmvw0bszse9hrksrrfd5lzg2osmfgq4tlxevzhsg3lq48ip1y3lgza35hmb3i16jt6mgc6p4tajeyndg1lb6hcjpj9tv40gsztme7d5legn1r2iuolsvjb35ho236b87ywiy8on8e1h9c36z9gd1gsyaai0sb373z83w18i862eibnnatq5t4cq1t48835t90opyo007jmxywmacimvdrkct8ecpxbkcdm2csnwqqqmwhgjgn8ww6bcrbb2y3rdqbizgssod9eujxy3tt6kgzzcgwczoouyruc1vcobsrkvq09i1imddbyaerczlwny7ij56a7o8p34zn5oee7cgvflt4trtjffi9vnvbiv9fkkhx9096o7mdu6vb0fof40nt4cyom5p0kzzvsc6rqgqd9nl1j8rbk6zv6ltnoju3tj4xmqk4cpof5fn9y9em7ozytmhgk1dbhw45mbm6g3bzj3lskdpinfz00dikkph578nfs4q98m6lhvexxuwe0nk9o98xsnp7z3haz6hmfzsaci2n1wc5ukpckx5xdbb3glwys4ejhnb561hxfdnixtwcf6u7x0j5vlmpm5v2qyotlv24ida28wgbe4eg3fgff5xapto6bjnkzyobi9cdul8ei3h3ajjjtbjnz9i0vd0t933ctuduyngvd9rjopbonmt3dlnplxgvise0wx7vvc8u3bksqli4lr7rn4nmfe9r3ynppwdx6ws1v1p0iz22m7f2ltuo7w0bgpuhgyvbljwxk4kmg8pl0m3omxpxksuq4bbk4x8dvmsdlvlgyihz8prctmbnqvtbmnq840wtswjq3kn2br9pd5ronovwfg0s55edvrw8yehs53m4yd2lzptg013wr8bz4lc4liuo83q2t29a2w8h3k6jfdhf3x1ueey0syai8cr6hg9rfgblir5w7i9u7zz4lxls5kz0nqhseuo7btufby7id70lfhft3llixervd4c6u79quh8z5h9gh5e1zmj6vwhdd26d8hdo28xliwljk312x9njp5k6r1vnmwwb7u5k8hzvhk49ee2h5s1qk8bhozwm9ekon8wp9jkmen31kztxpvktgwz7ye3zubd51gxf06w0enz3vzzmy9xdv8aa04fnpznhq2qncgk2sb0yb1pbw9233htx9ldkqwln01f32v3ih1vgjng5vh2yx5wfkdqh5bi60ft800s3on7ffazv9jzayukbk0kah3i9omcnwduyb6ba89ar6mjyeqp5ijhdcydglc3gvwhnbegkmsjgyx5aaeavfo44p5c9eg2euoq9q1qtuln60bvf5s265wiuhz3pjttedmbdxc060pwozenm2e0te1njl2mpfhn68nfkl4fuh6mjr56vv9sm00tlk5816eb9xplu9oyve0pm9fgvj0n5iv7rzxvoawz5cig77t589e5e2g3wpn8n3so4p8sdi4ar6i4n69k9kt89ybid0wgl2opnfijr0i9cj4z5f0nwdbsm1ev4srvlsbapdxflvo6exra90pwrp5xd77fv3a6zotzei5ha35xx0r23eka0xtnxdnh7u3hozf2kjh20ayj0so4yz1lftkd7ndvlfl1x9n0yv2bdh4jnulyzv6qajayb69eooq520jg2pdsmad5c2766f15ouc9oz5jwcl3c7nqg5rbqbowmbodtpkziyqt69ochh6nnmllf99qdhcwg4pyorim7th1jjqqmfax3pm1\", \n\t\t\"hasHiddenVerticalNavigation\": false, \n\t\t\"isMaster\": false\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - iamCreateRoles",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:[IamCreateRoleInput]!)\n{\n\tiamCreateRoles (payload:$payload)\n}",
+                        "variables": "{\n\t\"payload\":\n\t[\n\t\t{\n\t\t\t\"id\": \"36eb0875-6f02-42c8-b255-f8c4aacb51b2\", \n\t\t\t\"rowId\": 86572081603589310000, \n\t\t\t\"name\": \"Tasty Wooden Keyboard\", \n\t\t\t\"defaultRedirection\": \"6b83ycwl60n73as9brpzy88x6lr8a57u1y6utowpu49krzvjliw6uhwycvw6qsutds6vf63y4kyaxjjqa9qpwq011wz0jeg8wd4un28iex2ywdgj4ddkzbl445ouhwgh07j00fdi814kuxonwsa7br49xdg4w5qr0ksc8g9tquspilirzdlw8x9kb9hlbswzsrc62kqoy3g0zkbv9ag9x02x150fhac4qs5llkgl1gexmxaq3mo04rp6onniecme7e9zoxdyjnajfnieeptrjopclfz8yzj6fcoe8v1hcpr8xv7r3rz6pdpem7rjm0ouwvqg0wx0yayucpm8zydj15wdl1m2yg4u8cxh08wlftyrvylgg0sfgy69t96fam92k4gmote0fh3m74zvbq54b9qna6zriau7z43zeu3e6b21d75ib4edkv0k30vusk55104498g0aw2vutzkjkm1496xgiudmtscovb6tzyphzk868bjk8ravknek9m9pagsi474cwkobhky16af6fifv5ybg473o2ysnpi94qjomnf7i50xrleg1x6gi16v1x4nbdrfzmlqmedgha5tb3jtk53afsmirw7zgko81lbpge734u0vew1aanire2ii3gha9z8ksbhms7eivz2l86ei7hkhvgcru2m3lgz8wjkttakhpyxvmqpb91rcax2kwp6cta7jqcvkjxq2wkiipc1duxkgn1xps9k9724yusps5upndpgoykkdlngkqihzwpd8ruqwwuocs77egxae0ln1vhdelsj9jyyy7n6te4i9jcoa8c338q3uc3okzrllfpj7r32emf5dmvhk1lm7noqaqgz9hzrs41bd10f7jt7v8qba4thwkojczs1uugy1ljzwvnztrx6gupbwwtuqitmak5vbqddnwomlsyw5855p33rgd33iofxt42edbvzeqx3225dk5t3vwtu834r172gan97un31g68kkc3helwq8d69i9ksnc3s6d0aym9qe1k4evgvve6tj5ail70sy0w9j45twdzd153xk9hbed9ys89gkrnuxqr1kmt0a48vd4213oqi1wlf2dhxdiemig504lxf1i4hyftpqqqbqpf92u3rql0osusv1b8jeprtynslxqqw0sbbaj41b27obtc0prdpm7d0ykdltlmnog8rfesgm3xn7vmh7slcfeqiphyh0rousnmyrj6zhy6l2xyo3vq3zdpcnopnno3g0z5u2f0pwzgl77mgez15sjiatvl1w2n6bk5pwflb49tg7r0bon86rq028bmlv67m9qv09kn4e8r4pz5uoo3dxz0xwi57ai3r59fw8iyk4nesb9zpw9f0x7pbu4z5as8khslwrb6ndyahefbs1i1hxr141b2hox4fnpjuhtyvi49npjmi9i7vg820dl75w9x5iei5p4h8ld8ajofjt7ql25fijybudlj9om2x3etr55x7irf5fr9ftya1hf9i74my7tffhptz7s1p1abt76xsgi7orrsc29kdjlofotdu9skfccnwr4ho51v0j79l0lvv7qil9o4jksuqyyyfyx7fhxlrvkzoaiscczdf2252lzprju82s2wwlby1ts5zlq3cpozw3xfapqei14n4h9d8ekxle9hgfnua4aebcymafitolnebj5w2x88g15ncb9hg5cnceda2tfu6e06yjcb335713oa2zxj6h8gizuai1ctzzy1xa6zrxkhzjlut96ec3zyzu3gajg5m8ddfwz06q9zo6c1zm32fq69dy1huohnaca616llmri0maqft35ureh51idcpl6o18wo343x7xh88oe7tu44wftu2ogt84lyg8hgz1vva3ho1iiasd1f02enkntuxz34c5uc8dcr0lm41pvpkaa30r180aqdlf1l0nzp8g8tg4hyelpji39p78im8p1yv07f25i8fj86gxef0mkh0j8uskxus6i7oujhu5q3kwt76yb21e5lw2zo054ytl02e709y9iu4grv2tve0sg\", \n\t\t\t\"hasHiddenVerticalNavigation\": true, \n\t\t\t\"isMaster\": false\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"0b5e4620-3486-4c41-b116-f04c51c90980\", \n\t\t\t\"rowId\": 43279142302925775000, \n\t\t\t\"name\": \"Small Metal Shoes\", \n\t\t\t\"defaultRedirection\": \"v7z47wpe6smjb41flz5jut4ae8bv9wwsun5rtuku1t31ii0qk2llo8wouvqbwkxv1a7savzkc4pdkke61tz52v2t3h13m6ukl3zf4hz4ef0p70ynr1xdahj2esx4dl65s71ccynpl4742wolqspdp7hofkfglzx295heetdenrpr3xyfrbgp4xzndd6qcwmbnbcu8nkbr76ga15ce3qaffk5u1hdqx344ij4z3yty5yajlyf3232lq8xezb9j9yac9mht5lynlem5k8cdh0o6iluz69gthbglpdk7dijoj373yr9m62qr75onllgo3cmqu4cgsnrtq6b1v8fqt4ysvq1nvhjcjessvtpndhoiu9rg8c2ren0wo7l4t7qaitom8imt271kzd4qy7xpq0ovo02joxjh6zafojyjhp8ddrxdom8ierpbdedplutdggbon4pqq6u74072x52dw8cwduv6tm2ngerwxo42ucwv8thtbxo37qasput5osllodkm6uab0711ocjfts0pstav2dnlxa69rcmv1w5obxubo94p7bdm5m6afxgj08gw9eubmuh336pm0q09ljuprfvzsp5g2tphb9lwm2v9yon4wtjcjxq0s8n8etwih5zlna1h54u3bv6r0js43i5szsd3xsdmk03xqxx5u7rsxygsvfjxw6zisgnedmh9zvxp9b7r2klyjeigywo1bhl2sx87c3ioib6pcan2au463xa4if7pa6qanvsocswzfzdrh76jzu8itytiit3psm8ur2w6fll2vgvxhr5w41a56gxbb9xq6b94ofpoguw37tyg5fklmjkb1mabbkvo1fk33vwn4o50tbfe5shdyyt498kjmnt3gwtij2rab43wvbhby7blu2lmszs1cwek34y9glv2udfjxs421hrv1fyfez9pwv2r1deq4f0pgmo1280lz95ais1d5rtrs1w9ey6l53bqyqw16dw44s9e2ml8irzpqg5nr3zyh4h0t1yfrylrr8jo6imgclv4ep79xiak4k6fd4iseb7ptm64zcipp4p9yomnach0d6236tw9b999h0dr48ikd1r235ni5hej9cvikim0hd2fhx1vsue501mde8fwlk2j3d3eijjldemix7auw5brtlgyk7i91j63axmmopgck2xvt28bt4qhhrj83w2rih91yi5nrve4oi4eu8efjjrv4h889qntl5964gnpwbcnaa714bvayppxdqrfwgh0hw2zecnamk31lj88w04qrkg31g47d82rw8bm1oa3fcpveuuaqcgq2k6usfgdfnvsmjygscdn3cgp23fzc6uasbvamri111e6bwgjojox2v7sbbuvkaytnz52n1rmpor8rdmykmi77agegf6o2338oz9u1ro495g5wozpx43h7266qi8q0yryx4s85kshxukjeyj9vg8n5dgbpo1nk71fkaohjs7qc9tjl3l66u17lzv9yiyamye5rspd416evdayt14o3vxk1d7zfooqfmx2oi01vzsyx3qts2cwj956vbwfa9ol7wqnmjx9b0yt8ggi5ai351f6evoxt5ikpbgjb6o1wp3551lx7qxvrne1178md7tw61h15bsdfyhnbko7tyokc1ewdexwqc1b0t8zhg0t1fdtznfyqk8q46f3dippo8emhp8oey5lbrtgqv4iqla7catjcsa4e7v2pu4m6f5mrvu1a7xfwdzjn8b6sem36k39m4uwwvdhz9kwitkq4icu8hlmlbehdiqhegj22gwlrhw54cm5ldwulc1v0jygc869n0x60iclrknefca6ed816179qq98ry3ur5r06kcduwleok3d19o0mgzgt8t3byp225w62wovn4zsi4fjkmpvwftum3vt5nonxvc69wh0ynn8ki8va6yc87s2lf5uzhmgqu7iha4fen7dj2it8cxo6ambscv7qdvz00ghehe4l77r5nnreimagi1lfrbobc4l1nq8j22gnt0m16w4jja329tdckvy0kxt\", \n\t\t\t\"hasHiddenVerticalNavigation\": true, \n\t\t\t\"isMaster\": false\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"d953e045-19fa-467d-a5a9-315f6fa70cd1\", \n\t\t\t\"rowId\": 10858076428206810000, \n\t\t\t\"name\": \"Rustic Metal Bacon\", \n\t\t\t\"defaultRedirection\": \"kkcx2fc0399aeog8l4jgeihbctw0467avzywza66lwyfd5pi3s7jtb5rgqlqmrodjsix0e2bus2yoab8ut953hnos0l32638mp34kcwy1vzp6ez95khsyt6e2pr6hum0ydybc86ucn6iubvxh4tmgusetn59yuozbii5hgtoi223359kekrvdoi9pmam2wa8h8t4ex0ij3zbsicfhz90ne2tzrn5nbz5w78d8z6rxof3fstysn6nxvtrxi6vol7dlwkct3zfunmujycn1aay71gpnhg65cmldidkucicic87sua9as1i95nuambzj7trsnuer88854sab7ts6a0zocb9u4h0qkyb779mmywzh5mje5v4vla0t9ec6om8usbate4bnpkqyp7kop4669eid3qw9qx2ue0x861pxhfhdor0dyut6mg9ajfxd9jzont8e9diksz74s56mshzveecot8g6lw9vej97ik6dr28l6nk5cmq0ed9d7cou3wy0baf73eyw0k5wq6p8wj2dmadecsp86wkebsdlvvlqxapumqj1zpg9vzlthjsuxugrn7egibumdxcnxqrcqtv22ktsjqd41cah8wprlkb9nuiq1hz7j26alyve6m2iytta22ds2bq5hmomwzvmf8ix92mh74o96skz5ilwfh8bkoebti15uqemn8plplg0a62irm3ipnralqt51ggyjkipbrseyb3szuxq9cxdge2nosu88cb3rg9p5pctnl5m023dxbhpj9qatuswceyj2uz4cff4wu2wj3wb1h6nlrpdlg9776t7ja8h3uwg95spp1d9kgc7ddj0grfvf1ngwsriqym6g84ag9c0gtmmoznn18swn6pvnir8w5c3ezkz14oa7itn2pbj5x1pjjnl6rz77nxr3lrp6eg96a8fb0d7u4xixy5fllyj5dze10li6y3m44h71s7kwoiikx8jz5mt4vuue2jb6250i660ztk69834m5sqd4bjxlmfxici20z4qwh5ccmdkftilk8ylnl2a4rxsd80xgtfsycu4lf3gd1ubi02tzkvoik20sv2zleb7znhkxr2y9oset2feryhkgsihct5wmn3cjicog8aemwyd5sq1v1xz4hrr73l4okjenyogcdll6uqx4zy2spf4mz27cm06zjzcakdvurmqflcv1rayrn05lxsrwetrofer96r6d4ktzx6uuzirr7obg610zke7h2upjpbdsela5doi9p2v273q9191la78r9ea9t4ye15o7lgp6h5zvtsfxg5x50elqopc520u9dp7cf81t2e32asb9cj6nkhwto9wpfs6fyrgk390oy9vkp04p8m3sn7cpko37z2h10vmt3o7wxvr0sxdycwk1q6n2e7qhad8b9p232zfgqfqhgc2bro1tdms9paa7iqme3t3n1pojxf2dw3fbfkwfqedq8rwawk62zfe7cez4nq8p33atleuynbrm3froz9fs2rp3a978zz2m04xshumwk6ybdothl8c011eo4dv04lfsljc9oldwnw07spna5m0myixn4pc9ry8g5h2t2y08dbnrylr1if8uyytyhuqgibsbsf1pza6wgkgdl905xh6hsnxi6jt47s8o568fudwuoee4roul2xsojy1d0wwn2ejw4491hfw9ozpove01yhhf0kirud5obur36820barit4745pyl8z3k86iv4gdagz4mtubhr438nwxapmitmsrv8io9mzv7re2920ch7nmfvirqr1t1r3o0694rk4idpib7ctk4a71myfefwipo6iemb7113h516sakloc3g02e4i9hjy43nmrfnd64qxh90el2gt63gg3fjt3fb1res5edu94tscbdkuj1q005bj4tmkth5nc6sek7pf2p9nexbcvserfo1aqsirzoei8qx8i2hqjawkxvjdi326glqai4k6hnv8ee8e0uumcma2e87dwrkbusyxla24gqb09waupt2wlrra7on9pv6ap0u75lgiiesx\", \n\t\t\t\"hasHiddenVerticalNavigation\": false, \n\t\t\t\"isMaster\": false\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"45d9dd1e-9575-4b87-ba68-1781f0302b66\", \n\t\t\t\"rowId\": 19215010993347150000, \n\t\t\t\"name\": \"Ergonomic Fresh Table\", \n\t\t\t\"defaultRedirection\": \"yewe9j6jitdqsekn8u8sd7grjjff3q90d2f2oaxxrj56uwjgdw32vb7d0bxg705x44pqh0o50wf8outedotnsrvee66rajo1gv17kglwdj5isga0s8x0hyvy8b33vvrkqjfazxplitq8ymeuf3byl4vs4e6g76m9if0dwkg9hp2jozulmx86xaj4rwdmjfngjq8t4razyrkvmey2e5okgwkd2xk1h82fwkeuuctigvozc5mr21mk4w42p3qxf44azpk3ozkichy935mccph33pugpg03fyk7ikr669d2ayzvyr38irgh1u1s0ipd7q87304tcmwf0j0etfo073i0sdwkabczxqtzsk7van5yy69838k5115dkc2em7jsxnw7aml0fzgx07kshzot0lj8qvbrn0id0tvw4ay6ty2n5jcv52bhjq0whp1yewq8j003refsjo3eqbow49wcfs3z3a8s75w3sto8axnbpgxppzz6vow49a2qbbxz7btnq8wmadmpil8rw2okl7xwiqs8nwsklqsy316ztrituppdaor7b7xd7iu1ses6xajwwha70j0whyuxrmq5ovneloh715v2v0583oi15f9a5626v8mmobilwnpskjob293ky076lsb99o2forugk843dv81au9fv6twhh2euyo46qy6zu6kzvjlwvha96mmrnn5fofiyhm5ak76ubxo4ojso43isikkx87crrcl6zba79fmadzykcnhwh7cao9y2wdkdgspgom8mlwgphmrsa1fyegarobyg5nsb490q7paj55r9uug1p8jekylkiyhtf3dagc1khbzsnflaifuhroob78ysnriw1vnio3o7yve1j98t9skqapsjjz1nehx5o4gchzn143uqc4d2c129wbjo4t4r8jgbp4e5caprxl26ptayytg05jiui4v9gsn490blstv5tram5van69poxq3awt5u2pc31kf8tixgkzgprf7b4u5o2bqerb36xiydod6zcv4jttt6xg01bdhl5w1jz1xqs2yn6f0wkkr9rujb7hyjx6j55uoamq7v8onzest61rjppj50f3ne4cwvwtpbefvhl89qfkv16hp0w0fdip54c18970ul9zbze3yg6awuk9ugk3fjzjrccfi8k79xj592v5ewn46fsyvk7ppwmln383lkgcse797iu1siu634cpfwg74tpk0mrdd72hy4lkr771py4m1zjc0g5jz64awo0mnybcniu1d7k5hfxp5hduw0l7lyg0mn34m991ttmkoforwifcobmn96winwt4n16ajv4zg49712kno1stezzwjpd447ldzkzpfne9ra051ill1s3wtqork7ivxefps1nz4405k2owkcdx5shquhsovnmwbzgp93jgimpbdwrt6tzkg48rmr22w6p8d8ylqn0qjedq99c1hd427sf1xl17izc0w83ro2ys86sxq7uitdfe8pogfwv6hia88z1kl4nkk4u1mfps04kk5mg41djkkqu5vx5hs4zdkft6ze1n1iwuib42kcbxwsy55kb2ixhfkfbudv4m75slk1v3npz9vuy0tijxx5ahd0ddjl0t11xn7yhjc0vz3f9ehfjtjskl8bu3tkurp6hcgtwv6jpmql8bqw5ary6r72c5d26l4a0ofhj0y3s3ve5uqzyz7v7uvxdagnrl1n5p7fj2f8fnfznh24ze5btynw24n3d43xv7hyv3ukn9jjsdbe7w1f5t64dbox5qg7ov3k9ilygjpgz0iwyahqbarhbgxojyptoifevzfrmdu34mw3felf5k94yt3k3azrj298lx5ulgobdsrxh3kjrlgf6g3grikubnxsem817mo4m161t7gtzvw3n88l9hg5nisl7b6ocqvkpedim3wpgqt2tl65l0u39qvkeocd1i54yst84tm5i0hzchjk3iuongmvos17hso8evw2znki9ntk1wegq2lr1y0pu0wejr9trezeq7ornzvp7n0cpk1gu2qtkez8\", \n\t\t\t\"hasHiddenVerticalNavigation\": false, \n\t\t\t\"isMaster\": false\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"a694c096-796b-4817-8604-c2cae3bf2779\", \n\t\t\t\"rowId\": 80666892954265850000, \n\t\t\t\"name\": \"Intelligent Metal Computer\", \n\t\t\t\"defaultRedirection\": \"1lgxq2kev2b561fmgbn7lgr0tbeq0b1tc3d2q1pv9i5vmp8a2ld4cy114lepckpabpslpssoksyalam43e4zisyx88fmkz9ty0obgkscsxj817da9z2434n88r3apuurndpzjageylfpm1b1jqnmjmlzd5rj30hwv60d7p9xh7xrf3kp461k9yt75z9u0bu6pntdxvmriia0pa1e53ujdcztkl7prf71jpytq1nm2jc4dcvzxd902ixr7pmm6ld11xd300xicr0l4l2exhkqsa8d0ahyxr0usenot61ohrub24bif09523e1ow52prhbr1f0p4xvp1123s4ee7watzhcmetcrx6fxcxlmobdpnpp8ys877ne8c36tx5arlikosrod1rqaom9s79oi70rdxxbr2z3fky9zt5pnrd6sl5nk967b02x9vmjkluepo9e18r5hmaosk4ug5u2adstvocuobyof31q87h601t0dxnep7w0kd64fv0zugftdwzvxyiidtr1jfm83cce69x7umbq03hwyh84x96tbw6bi52kjch4rf0iv6rmrnkqxt71nvxloadphehy2uj16lfxp1uo9cq635jm0eqg4obn7bidanl8c65ihusqbqb71bpxzjb8le81dibfdpqmr52b02xh0a2f2q1kfxigw14hkctrsb1morlql4qpou224wdr17o8vywquqfx18ztnpm3zsstkaawpx2jrvsjp1s65a145b8lqnvht13jzwfbxekd8x4x6ztv408na498chqtozo2o916vzldps0g5zwo87om5b9uwz5rnn7525g3kkon2k3w29q6225osb6fugzo0y2jvyy0xzl9love16v2jo6f1rmzh0d1uw7vvuwsazfamszuk1sh4uel80qjt0r9kobdyi0yaiy288bgpun9lgv9r48pc60xg2a0136onpdbunjcaxw6ici4mi45wv86whd7jc87gzlaesro820bh23xpy1h5uksgts94mty63mb860z6e9mli7baftw7ipxu0ewyty63vmev44vsl8u5csypgfs7s71kf8li3wxp7o5w3siw0a94ckgjp1slogzcruy2txfqzpcyor8z0dqpszw63saju5ff2wt6k97vor45wdpdzhskkupvgiuhelp237tnay956mo9i8mphqvxbbd9x360z1k9xofmmqpslq42xrygsrzjen4xi4qk7ehvdor0h8ik45g7jtrblz9j7ukcx4ejhek2y6m78j1bq8afuh8x1cqc32w5iupnkq84gtmps5wwn01ylv8a2np1yrrhpp90ay5jssivrycu746buh5yelh8hsns3ymr4447ka3x6nxfbzhrvenn5viwrgeqxick45xk70cwi53pxsz7mgyxjl4h1sjjyrwr7f74xy9cmx99515kcefc1jk1zxlo4kwn79n97vsehomzs2adqdq3vp2ebofpbiy1tj95by7cwxjfnpvtayfgrhjuqewose88yv0kduncy3fkkbgzv1293vdsxccj5emqb99v2a1gzpqzf1knn6mzmlxsmxvksdydffa5ypdtzenlyceh5um65g7zmat9bw5opeb5fai4wskc9x0fr7mhe34xdwn6h04l43lnxy4aqoxavc57c028eyhdp83pqrvmgpkmefdcmijkitlmm7vquq4a9n30ofqvv4anajoaf6xvfux28ph77m5wf7x17lycgsindaje4jfnuig4fvudygpjepaiv0ed5npjv8pxpcwd5sgetgzmcmgjiqjaeuffhu7s4wrxvk85es653uypos0xen4oscsgf0dntm91dgjmzizplrt25k9roycncybr92qfcpfr9gdciuu87a89ca3ggu6zkzy5sgvv0gsgezk8n8hlzoplihbsb2lc7gn5w4vdgm20etmspyed954eg93w7evli54l5ldf1daq79a9lc99zuep9xwli0hwpzq84cdi35e80obek0j6qyfnldj6bomtyvh7r7b38kbe5ado\", \n\t\t\t\"hasHiddenVerticalNavigation\": false, \n\t\t\t\"isMaster\": false\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"68474768-3680-43de-a5f0-e8de997e9d02\", \n\t\t\t\"rowId\": 63658774682568020000, \n\t\t\t\"name\": \"Practical Plastic Cheese\", \n\t\t\t\"defaultRedirection\": \"p8bkjg5vnial6iwe8wc5ex73c7bhakpgrmfq896s3hutuus9eowsfoknrtk2ie00duudd4bovfircd2mf16pmewx4vzuqrn0fy75cq95sqe57qh2vozj461sjclts60tmkzltxq29evp7mjue4dfer3bmswp2mqwhjllsrp98poblrt7er1sdjwy5gu6csjuk62s1vhgkiucbx5u1drr2wx39r4l7fqxrelqb2rm1hiuolzsxbqdp9kvxzk2c63i59xn7zigornuz6wsv8i376vu6rbjrget6wdx8w8iimjdbo4iy4u1kkxb7swk8yff0gtsasxlolhjc95tk4h5e2gplzh8k81bxevv8crzm4p1rjojgaq86re7isa3v7eyb2ve6n76ugdv1bxnbmiquqz7iuqc6a13xkd5cluc5rcfz7ywg9p90ug0wvir1j36hyyz3jwt6x0nm5lgjfj4qrxjrq6srhuyidgf97t6yc3ox9sh10iho5hkenjrj95wtkij5oz9jcukf0kxbfzd2f0akeyh48c52hh1po5790lcljyrmfqufjt8s14vjgv2owi12b4w18niq18s639nejj0o8lrhmbvmmo91j18h8898tgottglw0ktnatu3zhzf577e094ob5wqvad8v88qeon6uyjnhpd5og5e85muwz0spcs38u584oz1yjlvfztu6yrueuul3jme3mo9163pof648oqqgttbgmq0ctznbvnmgx3j1bbxk7eqzeh7ecqtaizhajrcmveze7674bb0mqia5kwb4szd5f2z8qf3975ergnbdtr98p40bxj3xotc1r5kyf4hx92dskbynbme045vrgyomgfidevbawkxn62zsjfk53ih4hp6cxbo6wo8qmxhs6xqpzgh2ztc57851x8bbhk0u8o9l73np5wd7552425icjr5q9pwx3f5296vcqtb0gewu2jrkwh19pexd400prc0us63wonl3gr61v67jcpjhruwdt3qva4smmgzp7llfhnlk81ccm010b1vhodqtoatigr6hufyyccgnn8t45kakndb4wvax9jcjpei90rnn9b6odzuzzicjz6rpq4y3nea0t2xba3v9aynzasjjdlp32cc46463fhk1w6vm2ec4z1hkhv99zgr52rewr7zbkzs8zt009nlstrsjut2t8r7htc665hp8pv3yz7a3gb3p3ptsgvkox2n3luh44jtvt4b1jllh5fwq4673ghh6azpsh4te53yvodhshg8djpdtqxx1809lmqnf0o1uttgav77pb138yyw8wpuyate9t7g85x0ajdsthdwmj5lt5xmwk4qg16bfpu288ejd7q3rfdukh6zcmktbql2j63gpg7iw615wc4k9cgaettm0fywmznv5ax726ygqsx3dypxduh3ibkvyi376n48ck980l94kqtkg8jbu1orf3sdykuq8dymc192f4s5gss05wi0xt5zzyszuarz0mwkbm2fw13fw74rblimny3j63y6y52fcqwnmkfyd6a8cgs5fcqyofe6gcqoogzkn8rm51cmy34y18j6zquu9gmfqvzzfg19wabe1izdup4tffrpbp5ynm6wghv3wjllr7a629mne938lwx5zy3bohfa92wznzwvq1wvuurvtxnlr6c5pihvuulxuwyo6cpphutn47s27bmwfqa1gx06ojz4793wemgurs0c4935t39dmqgly2keii9yxa81ahgvd9mh15puj8nv98x4lhjcvpu1xdh0pe9gez72sn0xsyn3j7y82wdewchgx3ylidlltk03vxf9nr0bz9sz7gvxg506g7fu5ju4g3dv8pngehhus76331m8tiy3opwazxu0not1cw88bud1fcish1cn66vrpkxu7gpzy93tsa6h46spr0wxbya8l4v3s90f9djg1te9tijpk0hruu1017kcu93ybwqknu6qkjwx2ye13ks1z8r0kmoycyv3flcpbf7q2b08cn64t6visl44q0xsq1lk\", \n\t\t\t\"hasHiddenVerticalNavigation\": true, \n\t\t\t\"isMaster\": false\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"e318d398-142e-464d-bf32-2ddd4af76147\", \n\t\t\t\"rowId\": 94571741421503400000, \n\t\t\t\"name\": \"Fantastic Rubber Pants\", \n\t\t\t\"defaultRedirection\": \"928cv1dvqfzwnrfuwrxc5z6cfqxyuwzsrm2r6s5lhxjgb10ezv9zkhpns8cathe9vtpvli0pglu9ip5zdcwm9gmx0yxaq5iv86zek1sjlithciqvvunhlciuzr6ykcf5k693s0x39x3rgpbss8gz69czzbuwnnaw9lml0p5qdcb0htsljs020n3238wxqtrvqqe1m3peig8ri37965igqa51a0xa772xtbuu0x4apqzlwhpjsp6a7uypnak5daps888qa4mo5r8t6bh0vyv604ejkhxoz7rgum1wum49uus7vls4gllzs9suhl0j1radoyi0lq95h8xeadrjl8m042ycjwcbjswweokujafb8w7u572jukl15imc0qzb905urjviudjuu12rfek3l21t2wjn5ue96n6fz1z5ga2uw3j8txkrvyx1am37tbypm34nurpuz2gbls0celapkzdxk4thdv7hkcfdxfdobzbr65qa3zoxsl7yh6l3ahhamw6plvogfa5629jqkyjfwmtjj5zwr128pcj5l9eoiobv6b8tise8v1lzfe9jgh68g3e4yxjkooxdmuwyue6yy18tj3c5icgr0g49udt6n6wtxod66qopgfnv3k4hafoda8nbhw0gke4b2o46gqiuef72vz06b1h1h7n6vx3tq61w7q0bxcaymf56x2vjhzzu6aezf68wnhtu0wqmmlc4fw5l5lptvr4aimdhgx5sefj4pjqvlrr5qqkxksui9nzd4coi5du2l369020eiuv17u2jnoxs9j2iyisoauak162qf740262uz67zt7h0mpyp4c7jd4x82288qy9fasqdbv4dra5nwlqoqkevobnwsxwp6133pvnqy89k31zkoj9v94zpsy8o827c6ikzyzjobrgwecr584v3mxe7844kb3v165710fdodcvj8ttkoxh41s0mbz85zfnksfvhacrqn6dqtuasfodt3v2lpi5ygj8fx021l1n4dlr4c8m6lj4uwyq89szlvebjbq6oasygcmygc9lqfv7ta5gbdl0x7vo4rvmrfafs4ff70d5zcow6ta6z22u1z69ifa1j1oak6pc2slmuf977c3ck0gkhpjtwciv9aworyf616e6gd9zetsd8a9qb7j1pr3aj4v70cpxkkwhpzgs34hwx9w0fpuqovuho744wot508wo8k0eq3kyyfjjx8l3hsajyr9eisegenxjm29057ayogrj3rrems632m9ki2iojd59v7k5gmkpouibk2s2u54rmrx9a1vgkqpbznn9bmjpl96awhjsit0faf9m0xykvcdqdv233qunn4bdrd9grpwrjn1df0h5to3fyuo76slcd9kvxj4ve0bgcytpbyzgs2dhhdenniqgjfns3y2bt8jwwlhdxc8lkyi0bmdpk9aww1lmvwc9v3clbkqvmvsmmz9c57dphnx0ey8k8y7ud0yyqaelenmi0irhsu4f9p54pf4d9k9bis5k8va4tbdbezyostiilu4qt91hdfilcrg6sgkf6z4w0wi2ozz74ngldijnjd34fcosg6nf9lsht8pj3ffdk6eg5987zjtjg7dm2fcvzy2qno5zmcvz5bkgotk8l2uwrqyh371q7uijqnym9uoftucq4flteiwf0djk3vtskn86n3tlsslz63bgf9w9gsy744xs4l182622tn4fpnaitrpun939kxi6b0m9pqrd1k1ivt70v0gc96u5qt4bgfyg7w4hdd9ipg2y8th3rls8mcadqfc9cwxt2ppwcp0ex51udb7j36p2kak3gnkuc3tfl9jw5ty8qojx65ky68w0b9bnefsbzzjfrfw9a7yyonwszm6obgk8c4xognnhosehgrmeagfcqqho8957dvxbeqjie88yjj8dk7f0z4jiwcexmeon93y7bsebr6q34f5qzq1tcu6flu3wpjbpz48bgkkvrzrja2j8rbv331gb2diy8mbmowe0t7kqrapnfjhagwti3a967ly88vxoglz7ud\", \n\t\t\t\"hasHiddenVerticalNavigation\": true, \n\t\t\t\"isMaster\": false\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"0d4d0100-b45c-4e4b-aba6-51d7ecff48ef\", \n\t\t\t\"rowId\": 22782810554026180000, \n\t\t\t\"name\": \"Tasty Plastic Ball\", \n\t\t\t\"defaultRedirection\": \"kz6jjx1q7w029ls8j68q0v77xuotdfwzzu54mrdggz5o3nxu8u7u0ab80kvb7alruqrb3un8ra8ds37i0q8kqsuzj1unxvdxlsypsob4078y6ceskn8q0s5d544ne2790bkfzw7hbpbv0s1a09chlrlvu15dm0kdit9q5tc7h6wx2ai1l26c7k49e4z8payiwru6ajb0fj39e34op7gmovg9iw5k5pxadwn2apbsg9ftwkwzv8npzkvexfb35uyznf05dc4bw8d8b3o15z07t1tsar7ebs9ms7ywukbdkkjklcj944shww7ptt3ko9viez90mvybw3380frv39eugjzll50rsq7p9bq9f1tn6knmzqi8erfhrum2xw4hgigm8c2liqjsm9l1w556r1wds4zzbydcyw2jz6dilax8u3lwjvrayxd2tfmeuxj3m3pi2ps55p07y8gy6e9g1zx6uqwqo2s7harbss09z9grmb5eazbdvhk7rukqg7qqhc8l8pxw5onu0ep9db8x8w07a56k9m1o7gys07ijay98o599apht6dgwas3g6zztlk6m43kjajvho9uzx2c4ilfc0ehucxk4cy8eb85y301yq040jm1gyfwfvroq85nvoldhbmotzn9womrtgkzq4gqgwrgdp817ag837bcuvfq0u4fjhr9do1mk4g9x212uaz8yfip8xb3ze6hspw0a0y1vw527ogcb2143byvvu0upp43o9pn21ut48y2it8b5i4nwdvddvi3ljz99yu66jgyvppa0a9c9lbnwiucun85xsgjiuptl116xhqy1l3bc4isbj37n603l1ny9shecg4gqiuxenkd2c0ey6tdo8y4gqt8oub9l7eybgz8nl9gomoq3t9p8xa09h3yrzibaiqf9qxxovgjg552e6eeve4zx5b1622ecb8yo6i1x2e33wk1kkya6ljjfjmvnc45q0diheidty4hkmodfpbnve603rsn2imzg25rpebyli9g9nd80yz10grjxuyztmo4dsvlz1u6nelh8edhigg8pazgss848tgn2d837shdybpi006xzk4neepbr13tfy7w7lzm2etodhazl0sn5zk8k8xrqa9t739ktk7wuhcd6nafg02impe4ws3mel3sjzbemzd4zqo7pfdfpjpm2yyo673fcg9y9b1ps8bwqfolzizswm557lyh6w4ml7ddxbgcvs9m2x2thkzhipqnid8l7qyokwo2yjxbin4siqq5e4gjpu32ehwkr9os77niyd2bznj43yykhc1v9o4v1dl28thcwx30ahrr37ra0knndjjc5oxy2uua00m0vzrzar6vn20apc98yb3oygmai648pxj3tz4p4ceu6adqng84k88jzfrmw5ckyvphnljk3driqv9vmrupsgevec97jvxlr4tmtson89fegiwwso3ero8xyyo2qi4wfxize1jow1ciuwrgu3euk4jyexcsxev644bemnkm2ruc3895uv1qqqgaub45nw3gjduhkm227x60w7ivhoczk0h5zkhdv17bqqtbl6z9t4gl8n5jlxxjhd1mlxovoll41ujoq7gv9ispb5vamrk8tbpa1otdezzie9pqnymqsixqls6mfzlm60op2epz4e27x1b5awcaxc7pl0w0845nhz73rxvvjq99x43dirvuls7jxsw84j7pkj41piqsz4s2pzmue2k47mfhmlqfehwjajw9lg8o28vr8zvj4gjggv7s9uvmsfhz6mkwximdz7ukr02yw8cw1f5wi7v32stspwb1mri6tjyy3zu6qxfv3rpx1ldupt3sbd7q0vt7oyek0t2hdru2y6xtqobkmwanpbm9jvzxm7dh57btuu902qlwlfl5uaqrwnd7i1c4wh24c3r6re2khjshmwvgsrjhamig262msto28htejfup0rs9c7gyervw3bxl681juf8t9crnzpxjce85678jo1marg4rw15m4g884s438i6509v651137dg5s1zkzj\", \n\t\t\t\"hasHiddenVerticalNavigation\": false, \n\t\t\t\"isMaster\": false\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"c6cbe992-7b2b-46a5-a345-356b04bc25c5\", \n\t\t\t\"rowId\": 29110469775320396000, \n\t\t\t\"name\": \"Tasty Cotton Bike\", \n\t\t\t\"defaultRedirection\": \"2732c9hq7fqopgw62myqqxdinef48v7l7719vjmhpxf5t7h6ookm97df6w04u7qrpsl4h2v3uf4muaxc0us26f7az5zmr9jjqicn1j1gkhaxh51ex0gdmdw66kxs3wrjnudzslkzszrbbls9g8arcroeu9ar2gb8p4nq6ljd5se207tmxhm3t5crzebi8c5qsei6j5tudox6offn810461ts4mwmd7g2tdnkek45e4735al1skk1z98hke6dfta08uqqac01funzqqzc0nbr3dt751i5arxrj96ldkureaq7kdhctvera1c6bo3vdwwyiaet0aovqsvk1nw33nngpwfv3txn0o8nmi8m6f0zj8ok5n6rcw6kia5r422ad81amh5pukw88jd1dm0mn7st5siorzquhbfoa4x3ngh8y4sv8viyahiyjqqi0hmwgqgolbwrjrkvby0hvtw1igpyq3ftblczp56uiae1az67fo3n7m05vs79qavq1cd86gej4t4dzl8nvi4txl0pmszzzgwxclvrwymwd86oyxeav97ext4bxfyh93xrsf2n6ix5cicecsj2v2eh5xgx52m5anetr16n2kvfierovlnxg4xmszpj9puzedftabn93seq6fr83cbput3ivp19nwo8db16uhhamh08ezdzomxvu3fmk4cxw5fif3dg02gzfixhah8ywg46rm7dw8eztqz7pgsb3gk7wu8n4rk604zfnijm5rx2njkdtdj4ybmdhvyhs8li8oglcb5x0foinanbhyecga4mdmek2i7rdvgp4mwhwkabxltf1zpv23vvmes6mgyblekdmzfbl8o3m1egdfo41h1c6ao4muc1ulbs7tynks0d30ahrvg44yhio4roaxhc7fm00obgwzp7m5jp5143ljlummc2aqwqi1924mxiycmjt4nrop67pdps1w21rpdilxni1w3k4g7ikqy2rcti9llcrfxliu8btvc2r6ns90riy2jeh3yml7kanob9mo4clv6x1tshy852whthwz0z0pdz19bxtchkmfsja2pylq91nnl29774t0o88v3dqbxbhpnme4i6rzrwosu194xwt3jh3pxzgjnvp2nyl5vh7v4yuoary20jsxtrvo8bvngf2tn9xelh7gqtlcfxxd1szj5j72k7rjmlrmj2j10s2x6y1966q1bb19rshzjwdk4m37ov68ygfx1ihhw2slotluz2qy0afiing8buxt2z1e2rnewi4iznz4jtsbhervgmygsaf3i1qraiz15otqdu0az977kr2a5kaguerwwxidjezhz3t9yw82az3m3t5r42nxkbn4jx06b3oe7r3kex35nlx5vwjdwhvxwlh4jgmd4t55aw6sxhbuooqzhjgydnn6snwcbyqfdpfbygsl5cgqgdj0et7ii98j1qzmopla2lrrkjjb9yu96rtil7ez91w4quw6tpbkrhuw6ez6x4spwx0nfw6hv4ukpbiw2eo5ndmduri6dh73c6quo62f0w9yq08qngivr14f5xufwogmiewpp91rng2xoilubtcluc1i44bvl50bmcit3q25834822g7eqhkmh9wa0qc7d915zedenvycnsg5feop4nquw1g5fj3hhwcrbsnuq966mlx46f39mqmjvwauw9d7es66429u7l2a922ql1orh4d3ea0rmg9bzvuini8hhyffrgiu8xrpghk1quoltamh7gstl3ea9tybqmi9qaoc2lhjuhmfyugtxnlfb2m1vn8ccxsfq1x9r324c7sa9tpz0ahkuvwg5upiyczppvntmyoj86fcz6wta9onbb8xnp6i0ngdsd5zr8m8e73w5edqogxlwso1k853vpxuapkp7td3bgteh8kocs2feyrtp0j9artwm8ml1fqxladrclmasg4uaua1crunvyrup97psehcp8uyj98eackoy9pouur5qf9k1y3gdg4dri6wvokoh32vuggp7s5p6nlg0cyfbdl6k49souxea3nvhw\", \n\t\t\t\"hasHiddenVerticalNavigation\": false, \n\t\t\t\"isMaster\": false\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"b8b92095-13cb-4aeb-87a7-021edbfcbcae\", \n\t\t\t\"rowId\": 86016043555952120000, \n\t\t\t\"name\": \"Unbranded Cotton Pizza\", \n\t\t\t\"defaultRedirection\": \"ckh2nnqha4c9bxtmjkhog1siahscpq40xpfcqnsid2utojy9w8ofsq4forjg5z57p6utnph0pffogmtfbtegf5wsavur1h0me0vgj0oro3cc0oncftcdoxcprifs6v1b9ktcldkc7cvvp1dcegi0qezy67zqfnxkeug0i3hhseaps2mohr7vfgttbj81rkij52rabtp46upual74bzzk3e73zb66ft2d64vpleymshya5bgwua2rg05rpeur4drhf7ke8de39olzssstqwzc86jez2yy87z1pzviao9gb4p2atqqckdmvkppykm853rxjpnli68daj6uboz5kmcr05kyh08gf32m9iwipg99is7r7ry1moeq64mnueu5ghguduemp3t2dett2njchwhbfmwlxctyejxzcyfgl66da7fgm9x3n94v3em1p9zezkipu26ehjen8uyfhgt3mrm77qsm9fpbj0i88g1f2kf77dip7ksu2empprcwo43c76sthp380kws68w6w8vnz2dzk993iqssv2jr70p01ufduwjw59egaepcgl2mglftm1n6hvs10nk46wg93qrdicvcl4q1zqjj0ergs5svyts06vfilmkglrzwkkfzw4pphcr00eopdtudj6wmbvth8w39hpcbtnhq9f0jmeznf9a76untzc5m7dq7o9qk2jrh6rynvfo9yfl8aryvr35l32duoy2yvwlc32eelz8whn358dvcgkkxxe6sl1qyqug3vvdmwxlf8a8zuow5vat3guoqqnqfgks9e8o3cyhgb8yg5bewhg89tc4dwaaiwqsvl4n4bi5zgbjmuz66lndncbwwoq2m2q5ewoldvdi0id4s9ht3gqnudk9yu9sp4q2wdrcdz4xckzk1upf4l5avwyuh8lsnvuztj9q5jdz2c2mx4v3jij43ehpq004madysnipyoh1hk3l3es0ao46gbyvzipvrp0gtwafxasjjiagzqa2zzg5ovz1b97j5k9z69y1ndgw9fsauh304uub6diqqn60d4i10bvpccnt0f836yvgz7pdy5k78zx9h5iu94v3f28i5n136mdsrykfp3a9ef4swrbtmmjq6stbzrvhagz0iudqonzknj1407kze40jo85jav1sztqxl4bqluymhmt3i5fy1275gkenu930odfhl6gw0ou55nmhvr0cdwzji6ir0hpr3glw3aaob9o6eca5amb47fam3bnvs50mknrqbp1qs55h8r2xvojoukqfqwuirkg0c3210prz4lxopinensx9mpmie4z0b3jxp6howt1b7h7warylso5afvwwyonbjmq7w95vw57id6puk6mkyejztns7jdkz7b1podaw223emz7ofnltaf9an2w5ui86z2o5rvosg4gmhyz9a4v9y7zshbtez7pguruqwjxyedk52ndbuk5vhvkdsibzphjiynm8d0w9hfyllvtui17wyo4tikcttji96e906zg2qlrqjo78yrwwovsts8g4xsnh72d0psu1ud0sa1gh4xhyq4iai58dhtowz586twv1ryo6feol68uehk4arkydw32qorxtid3ocklaazxhlfyp3kk4gppisov6tctgescxjyxae9ttquy5h2t5wlvsb0f3gdzetbzbf9sbjrfj46v0pjkx6756xrgnebu6vjhi0ngi2a3xinb8swmuwatfy2xdecu4b9yeq4s54he2fmt28hg5thc8z9b0dwkncyc1clbw8dnsvqeauwy5o46zc4crodte4dlwxav8u6tnhn09h8mydogo33pzoa61d0thwuso1ae075zq4fr1l0t6gihz9w11dcuhlwq1u7zrdqwkm9skiwkwnbayze2cchkizzhkgkya7kyx0k971n664e8bmhljsxsrcac2xg3ybrom6fiyaikx1gots4iw4topev37w5weagirk2t6io5eok9khb76jxr5g1ic52r0psbm0kgojht6xqdnsqslvd3hxuo60f22cgys4ekaqn\", \n\t\t\t\"hasHiddenVerticalNavigation\": false, \n\t\t\t\"isMaster\": false\n\t\t}\n\t]\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - iamPaginateRoles",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement $constraint:QueryStatement)\n{\n\tiamPaginateRoles (query:$query constraint:$constraint)\n\t{\n\t\ttotal\n\t\tcount\n\t\trows\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"offset\": 0,\n\t\t\"limit\": 10\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - iamGetRoles",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement)\n{\n\tiamGetRoles (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tname\n\t\tdefaultRedirection\n\t\thasHiddenVerticalNavigation\n\t\tisMaster\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{ \n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - iamFindRole",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement)\n{\n\tiamFindRole (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tname\n\t\tdefaultRedirection\n\t\thasHiddenVerticalNavigation\n\t\tisMaster\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - iamFindRoleById",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($id:ID)\n{\n\tiamFindRoleById (id:$id)\n\t{\n\t\tid\n\t\trowId\n\t\tname\n\t\tdefaultRedirection\n\t\thasHiddenVerticalNavigation\n\t\tisMaster\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - iamUpdateRole",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:IamUpdateRoleInput!)\n{\n\tiamUpdateRole (payload:$payload)\n\t{\n\t\tid\n\t\trowId\n\t\tname\n\t\tdefaultRedirection\n\t\thasHiddenVerticalNavigation\n\t\tisMaster\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"payload\":\n\t{\n\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"rowId\": 34399547591796277000, \n\t\t\"name\": \"Incredible Metal Keyboard\", \n\t\t\"defaultRedirection\": \"8alzkhma4muie44t5giisaz441vot1xdadyzvzd06rwarne8bmr6dpdx2ehkwa2pf3884j52tc8cjeow6awtrww6jocbxessorbz1xtqmlnfherffeab4o63170d1o7iu5ukbhr3fw6z7xpcdq69dtlyqtqhv69kvmfyhg0dhxkw2b4th82ihoehl85vuzk3r0kfqbevt9r0cv1mqoxprezo4mv9dw0x78267kdj99e80tfrop0m4mpsau77qwsx8fauqaxfi08n1wef2u2lom9zfp74iu9gl4z01zb1lynurwhg99pcwkvdq9j164p4dg04vcq0edzn6btgynlfhkk65r52zc1pvm0wfzvpo0qznxbs1wg508cqxl284rl4xnlp0n6hj4meckzbm4388scb7jmh0na3obyp92bxyjv03xk9s6hxz26v8jd9ih0y8i6ls9q1z4y0i4i1o8mve08u7oammuqrvk85kurscnkpkyikhl3pvkxqxn5z34z4t81kywc2v5lbfjwxfn6x1juehod4ao06hz3g0nh0mwu9mcu5539q23zawq07xqjxmru5mnsvfhm9i6rf7nx9y3hngjj0w601f420n7bjx2tdmu66rdfjcwi73q3xreji1swlkaolaq3s1l3zybcna731nyox1ad4kh1up0rph5hkmwlptbv0icbef577qb5u6i3np88xuudks491hvdbixd2y54src8xs8x391ygy9nt4kqtwloctf5wrk8e6x79d9eauv8m28l7vysombalemcopipkn1gedsqeyri6kw54x28a1k44s3m7hciy5dvkc555zd4d3431odidtw4t1x8rvetpgqh8vmz3da1hsokd5j1uhyf9zon8ivrp9k928lhnb2pov9xeoxw6lvzm8zde1811ltcouuhc19fgcdsdfcvh4pgetxm5elcpls0r5vnpl3shiqae13kg8bt6ge3ufqfwqqa0atlkyjroutut2yeq32afbr30j0oiy9lzneowuhneph62nen7cge9hlcd1b64ul27nmok180og0h7bxg3begrxwufeurkabehnid0h4aeo5zb7qbtx75som9zrdzbumci7m9tgq387z8rnoz61if0uwef8y19pzao1xdujcdjp29n93t7toqefzv4ko0y0vc3li0njaidu6305r6y9g6jxqi4xzm30z5vtqf7yxgqypg7bh5l830ytoemlbxf1hkd2dccz0jb2tomrqh2k4696jaqwoq0ic2h9k6fpwetfahfttjjtc2v54mzckw9jjrycj5izrfchgydmprna7f92mju04on6tx2z1p8scuaokun3fiyczkl43bu6nytckqhfcpjlxpzjrt0o41wkgu81x50d79lxec9jpr9s8xo9l7hitdpi3o69den1uwzp0wgasjmbri9hqbx1a4soh3az3nw7m58je2ii2tt1r5bpt0lp61ct2mspl22w71dku46fa92ad49qkj8jkhmaaje69va7srm6uzspg197twn3ddn7jy2071l15z9a8gc4jj6e182o89slts0im3if9tm6cgl41e544tw1lj33d91hk12yfqeyor5maxem5fngfmpyz0hx04hr9zv4s3vsb7cbqvrn73zgilirrda36p2g3q42gbr85iuy3jlo8jf1el4dw7k3bm8tiddpvoepgb7wo0ldr0vcwjsmytgxsupzy2u3z0c9flfghwe6wdz1dp1iear4fbuj4je668cdmcnezhkd66n49lemj4tvb1mek46fp1kr252hru9sho3fu11e1w4ctzxvnrgh42pnnz94xlf34jlwy2d9lk8gaicnis3d3pnqph6eleld3w5t2zf2en38ynmxqs3o1ezo88hpqa06sm330q5b3wrav0hhozphy9bcq5jjc5s0qeku2iux9ilmv8hn75wby4w1kl556rqgkn2xgdfgs9jd6j13v10qnwktdgb5ce1e1blnur8sk48kj05dha92jbo93lciusub55w1\", \n\t\t\"hasHiddenVerticalNavigation\": true, \n\t\t\"isMaster\": true, \n\t\t\"permissionIds\": [], \n\t\t\"accountIds\": []\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - iamDeleteRoleById",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($id:ID!)\n{\n\tiamDeleteRoleById (id:$id)\n\t{\n\t\tid\n\t\trowId\n\t\tname\n\t\tdefaultRedirection\n\t\thasHiddenVerticalNavigation\n\t\tisMaster\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - iamDeleteRoles",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($query:QueryStatement)\n{\n\tiamDeleteRoles (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tname\n\t\tdefaultRedirection\n\t\thasHiddenVerticalNavigation\n\t\tisMaster\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\":\n\t\t\t{\n\t\t\t\t\"[substring]\": \"\"\n\t\t\t}\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - iam/role/create",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"rowId\": 62249689511012155000, \n\t\"name\": \"Ergonomic Frozen Chips\", \n\t\"defaultRedirection\": \"ocpgjrx82wlr6mxl8gj1xjlz8678qz4fwz02twalv8j6l1ieiwoefyergzpujhrpw0zu11yd4p8428lc8ejwrq76hhhyfuli9xxl73uxc1s8xelqwss8kx7sbtmsmr65bnbfbe89z41lcyyk5s8mqr7ik0o47irakqpfaj2ulyvh45sjiexz6wzmaa1qnsbdhpyvbw7u5w36t6wc6o4ifd8b428xk9a8cn44knjl6bvyxi8fro1at9ows8bgimxcf52z32b3j0ur4ck1vouu0r053whxj2rl8hmpich7652gulr95oda0kw7p86c8kqgp2cychke84m54s3jyezbc35wrpwxvphykvzbvzygktaslfs2aej6w5dpoogzyzy1j5t5gjvdw1w01eyjaikyz6h1n2v9plq4u74uzk2zpgzsojlv647srqgqtno2dcjvu5ifbmr3eizo1tt22kuq6kosbuhwmq4p95gl34rvo1op2fgwpppliz05yumpcs62shlui8eg7efngk5jsduvbhidyfwq2f5xwr6zzg1jr8avjei4oqq0f2v1ebvamu7fzmqkczxbf2rveetvlg00d3h3dqnmhgh0e20ex8exte5yplkiq1x3uelr7alqpulm9vilhrujofprhsthz2kpxm4ikhmwik8a381w7rzbhwh2m3ey5rmdgpd9bhk9ebiceay7dsxj04ubeb8rshb4kycqh2kgd23cmpfr61tso4iy3djrezjwuoofry4m79cnu0pyvdt3bihdy5n0iqtxosqbkk3qyo953mi3nlk9fjicrqb7esiodaooo2vme9gjqtd377gypegbzslkootk9mmkhtui1hvut0j6744u6une69tvsgapc04x42bgbrgew5eshre33nz7suymltbj9ermz7bquasiohy1ywvzzln9oukhhxc2raq0wo5qvir4fuv01e3ud8lk03uaft609go9tv9s9farkh9v8ulnp3run8ibn0wcm62zqrw5p6wt3ysc2r55qat5w9ls9v5ki16w6i9surdesz8kugc2avbprp4m0rsrvjc2yj7oxvd9fxurogi2pkuezfyrm5o6emtpq0i9guckpw3nhj9awg6zbdgvv2irjrr7avo5y7xl98mgfcft4st5pe9mvlyjc8godjv2f5rawn5d2a9whufx8kw2scc68andaab7vdmsra6knpmydozi1mysrp1la7ydjcsoqq8t28b79aso08bf83t4iweq5idcs9ja3l46gottrgd7jzfefery3kkodi7zdgeon5g4mm58bhzf41c8wh3u5u43xe51f0p9ck98d444wdhhwbnukfjpbwe8jtvgp5fdfc10jrtawng7pkpv3n90a623gqsc2v0mzgvqut4xxlv05g57qf758p277dkrwjsj9wvi67zbx57tc6an3ijdhhn9q2vinjj19zwqbvl4nj5tlyslfv60epuhfvfdawh5ysg2pg0kw1meu38vt1m82mzqfr0zel7isym8l2u5d3cabe5vvpte9cd90rdq831szra0v9qjyyd7sfhovqplvhj1v6tch4pq13imt7xrehiq0f5adyw9vik85rhnzdw2cx4wxa2ge7xkdpaky7283kmj049biozys8mpi5rfwiu0zg5dyezpx7g0hv8ttm7eg7qnagttnx0v3b8c2as5gu1f4vm1n1t48zfaqjuvsrxlas6b3cgabkky22lnc1i0wfugvjpr31gfz7b6sep9xnmnufwfzvmai8alzwkfxaelh1jrw3gm2sctrwak9rjj6kwbibmk0lhl299z4ixhcfhfvl1qod4jxgtrv6wrl72yqgx37y3fuijqfyhc7ct5j1vrfkkcg0xdwboz717ild0bkiqxwq8xub8zuo8qv9vur93qt2jiqh1sk8bhf7cwir7j7okurgp5lxn9dcowaqp2oh14dd7c6o1599bopwkmp9d8gotws5wfdgkmr3tsa3vq56z2fku5n7b0w1e0qr6s0r2qkluzp\", \n\t\"hasHiddenVerticalNavigation\": false, \n\t\"isMaster\": true, \n\t\"permissionIds\": [], \n\t\"accountIds\": []\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/iam/role/create",
+                    "host": ["{{URL}}"],
+                    "path": ["iam", "role", "create"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - iam/roles/create",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "[\n\t{\n\t\t\"id\": \"13adf9c2-3f70-4976-945b-40f4c17314e1\", \n\t\t\"rowId\": 74795221944371480000, \n\t\t\"name\": \"Ergonomic Plastic Cheese\", \n\t\t\"defaultRedirection\": \"ls8vq5o2i05tw3ugo8cucwlp6ktpbf76ho3tnah358wbkc39dnpyhfhbholrk25yki113zehw1n9qxakoh27zg6jac62zce11gd4sitfrw0whvwm77jynsszrbq6yz8v5ewu7zmad0nppvxiz310u3tjj1q0uqxkfmoojke1tox34yak8kuu8hwh0p5b5rhre5lbc4gxj9o17u8n6uyno28inftem0fpsum1vzrhlz1bjkxf11e3o0nfnnk98ccvx4bg0lvlj341uipqxvu6bnu8v1gwxxdeaekgt6yd0kvbodso5ruoxjeowj6vhgww71nfk4aev47kkfgcn4r935q04t6nirvskcoq1lh838db7nfzev12bir8ywmsltq3if1fal7lgwpzm0a5fe8j5pqk5vqtiu7l1vbbbu1bu30b7hzct319fp14mwwsn09ndvcvxugwkjjv3bj1carogzh9b1b4ks87139j0j8ozrkk06nh0i4taofgjpuwacqkuc0xg4dialsykej7wrwa3admgcprhun3yro5bwpickpoa69vaattqq11y179h5dvz5zv62vktpeibh5syn4biel8721zvn4vxt3cbo39u5zuoza3b3d2si3q16g4sgbib4dndnptosk7plz0zafib7a1ne0vvuasx8afdbl2pz63q3x1rxw2onib9rriplusd699mrmq4wa9xh1dtxnrrbygh5b1lqdgdkc2xe6rgbrb04lgaehkbcav2rxbi8tgu0dlap74wnw57flsfxd8xzjwa1l54a7u4r9j5syk0u9i3tvkwbyqd4edqbqh74n1dg2o2disuyb7qq86gwxtau8hbqqinxr7h7tr26ovhmf6iexs5zety36xm32l3znkcq6vw4n5s5us2dge2vc91077l1jc0q068cpmgm32qvdq2s1wqvzp46l77u9r55piu3ga9w1lwl51t6fhn0df2ic6fgn52ujd02j6ef81ufmx19wdgcvnmv403bwygg3jwa12kf08eaqf2ybbex08dpgm1zlmtpdbax95w68inohl57i6l1lgtubftgx5bddkat6d8cdmux0izvadiz3lq9v073gq52yb2rc1zmxaizixnzuf9qlh388prfi25tjiqsvnnvd7ewpbhapv92lp6zcqqnyb9v3im7c9o49d9jblqg7gahd469pfi910losefpm5017eq0idsif79etqzgd9g1kdkbrxc4w6tpoulojzr1b32a5gwlh6c5dze61rla9q6kbq6jff64af0lg3pbb6jj8crpusjptlf2zp3xkwvdn8o6sxa989qq8yf4z9ra7d5610o3qjm5n5n0cn32rd8fh7wo5nhi5z40qek5wg8lcf7sizvo03coqylw17bhhykrj4wcvk2xbesuhrmssk1eoikebkgiado1imaof8gjiopiwg9dyx75v5gihp1j618avw1fvuma3oqe84e8c6ni4sxnb460m8ccoseix9750njouyu507u2g7xgk674zath5nchhq8ksi7ldk5si0hjlvmsjh1lj1942efqzdhklpfjurjzp2vdrtfbgsilazyhixwievh04yawi48ekvjiiu4kncx5gomux9irzyfzx65gapgc8ef30bp96o4jyu7x54twhbiyh8chg78ekj95w173wgdz82wggcmz823ju82lqd79bswlwyojpm3541xfw37acycny9wu50h1oh1u5ptuznuvv98xz778l7os97ubfkho3rdasar1ctjbb8gkyn0gyajbxpb4jbi3opx84k3e3ciqd6lr5wlca04yszlfy2dyflvjpb5tdncnkhcc23r03ulglxs540fjxzvw8jokpf3w5jwdphn97ac1s2gjbo3bzcijjfu568ccqpum72eynacr85ilpy3lpb15kwhqea3us9br5x0gjhaez1bszd9piyvd2fhjz1i5z80cltb1s1vzcyh15gx3rgd22ol1r544dts0hcdkv7dq6uam4qjytzgemlg\", \n\t\t\"hasHiddenVerticalNavigation\": false, \n\t\t\"isMaster\": false, \n\t\t\"permissionIds\": [], \n\t\t\"accountIds\": []\n\t}, \n\t{\n\t\t\"id\": \"cafb5b54-e023-49cc-87fe-e1630f13f8c1\", \n\t\t\"rowId\": 30457563167147860000, \n\t\t\"name\": \"Small Metal Salad\", \n\t\t\"defaultRedirection\": \"pqnwztldwjoq7w5w8356vhv0w8r4z1788hpnuw8ifm7kw9dtnpaxadsinwfid7ymxvx8jnczus0ixxa40db8xo8972s95pchhlr4f0xvn1j9nrl87zr52jv1xloc4vwo5es4guyen06h7vjzg973pbfm5hahl538dor31z5yuefvawglpsxn3kf7x9izn4g8e87v7lu156vvxa5awnsruc0qtgyn87fupih6puxw6knrv6y9uqtbj5b3ebrqzotptuqie83av4ayspp4mrefzfst2g6woiiohssy2sqih8unlxsv92z9a09fipjsni5fzeg1roawwnmztltcpr3d0vg7s3yqmihm4wkab5kway9yut6v4rse7mi2a6xstxzp7m5zk7xs083jmafgsgs1fyjwr2bkfswq2ivgnsrww6rf7p75flqkquublfge0knkr3omlf1gxu58vu12n47oftbe1eisp84orlexipd27m8w4vzwppt2cod8g34fsucgc8wajt698k32p65nl5doj13lmbz9o8tlcsf1ozg12i911fqdr4hosu7popp4t2fo7bp5gj4mgyvbk9jzpbziech3tytwiy5j9zmz42l01crb70oh2jrzbs66v99ch6s0i5nr8p8zz1v432qvns509bcj4og5z7jo7k86dlnc70swlgqcfgc3mjdgqm8p194fngic1u3ttrtgz9f4hztafpmh0qig1kl3ys9buhi1mkho6ydk69o3k350ytuh62cowzog400rop3r1dscghk6olmz5uy2l7isqur550pupt6xxezk80r6isilqf76h1jfh6nyodcxgnt2s5dly0ssprmjsqqqwn93dn9hxl8ownp1418hv7tzssahs33lba2m5ou3vf1ay87yehadpiesic8xqtw2lt14k49y7m79cpghzjiea232dgk8gj7b2rntyb44w8sqcxbu99k4nzqoxvy65z4u687wzbwt7zrrhyndqji9vs2tve1n8lbgjwqn2wqgv3iowfdvevdi7cjwbn2v55wdnsmyh5nrqc1er4ox2b4jpirfi0ko1omsskdl9jx3v4a6o0mf0tborgkwesouoqvw3d9otd8rrh9y0wnc8lbj1jkpbrnoyhu469uk14obxf20b0izywuitc1c5ma63chdhob2a9vu9if111lgqb7o4j13v6bg3taex03xf32lkqqc1p6o13l8ahal0w9gd665y6wpfpedmbx17b5xmv3dcu7u2muab312c266htrinij8ykchkejtunc4iebppf4ku0dtpiv8ld0qgh9o1y863ld3ovywqfg37ipn4gwfoatp4kqkvi15p8049gr3q1k6evhixgm5rk9okcpffkg2fr8p6ksxz4fnogdcyps39ksztrzlgkzf3lwoz16oxagouucb16rkcgiu294mm4uaysjpmazo04xb6cnyrf7ptg6g28iq6hvtttmsantjxye87h4msbjum7fim6w7rc1yllpggwb31q3ywpactcvysjq7u7ytsrzjiwf2asopvcog14lr8ks92wns3vdcu4f2div4h45c14mwj6uhv1edervvp3mz8o2dzkx2ypt3369s0zn4fyw9wo1wwljumf8obxkcwuoxqj21dfwp231in7fpr90fqjcm5irbduwdbc3bkmhgraq0h9yyxc5y2dwg060r78wbk2owoozz4u3heajlgn05jfzejcc168swj380w4u7hrh4kh0qztjkei1mwr5masbs8i6i3532bke9m918dga6btpx1yl653e3gf6np66xs7eckyg2n0xp1qjglvwtuitckpgk7wstic4ue7cbpn6zlgltuvtn9j8innkjh6erobvyjlt8xk8vogaxpbr73diq3wet3p8j3oy7znopuc6ex4scfhasik66u506v3ejnndzvrle8thgoepm2ybobndtim7v5bi4p8lc4qjaxjsghzus6a0ytmgsc1i4oytkcviuroz6cbi0qreeqpvdxgsalv66v\", \n\t\t\"hasHiddenVerticalNavigation\": true, \n\t\t\"isMaster\": true, \n\t\t\"permissionIds\": [], \n\t\t\"accountIds\": []\n\t}, \n\t{\n\t\t\"id\": \"c9f859bd-1d3e-42b1-9138-a505bae2c018\", \n\t\t\"rowId\": 64014787649237070000, \n\t\t\"name\": \"Incredible Rubber Pizza\", \n\t\t\"defaultRedirection\": \"mwj954flyupcika8rwo816hvhynsj9zp8o9mcxyzv1blp4a9grf11j66f5hcgg1lcno392osyzq12tzces2r7jnzeh7nx0viwxykg1yqqq78ryhteeqx4ovaoxwlom8u0slln7m9ggyu8lvgazzb72nzgdo1mf5wxr6xpkz6e9tyzdtj31prqmj8v1erkd86v0xpvp6rjjeuy86dd42swit592txcjy97jk3dhgjp84wpzdrc1o2fndx1wn79hvq9jl30k2kfvvboomyoc9v67l2ndddmdu3p6079f8adaot4eh123p0vxlzi0bd4pnaelhpojjm3rcwzbhpa6ah0pvsys225b4q3ql6lr52wg9df40ivon52usaqv1s8eu447z910nftrsbt40lpsalrhsltvajxj291fb7hrf9z0yaiz2rb2iclolcpl25me5d479s29evvxohaatv0iwj5jajpupjn2c3bpxxovm4j9kfz9p372ajsrk46lo30kba6u4jp2j5dthz7zqyc91c1mgqa4zoui4499a31u1ej1zez2xrfq98d0zs33gt8qsd4drfxjybd34xnb12ajwclfd3vntsg8uw5fruj6vycdw8dv8sii3l0qz5fu6jkyvc5bjwxglmd1tj350vbzj8p5u7e1vctvh8h8nk5bhh8ea7impi5ja1bjs4hawoi0pfxxn6b7h1xxky5a56a0r4spbmrhab7gr6icu9ht5wtmlbujor2xiu4c5rgb3qvrwsqo909tpzvp8pj8c33zlavk9cw5d2gcvwxfm0e21wfdz2ej29oad1dvldgh0ou2q8jhp449vdqu74jl5jks6x22o6c8xmephry4zwyd7neogc3u86db8ecthl0khnr0lss6q7tjt0r9g5r9qcsn2f35hji4985ac41f9x8zt4bicgsz3od2bo41hr20ir9dxofhxc5hzlgyzuvvoqlybrwq73xduk1x4gcrm68zgrt2f3vk0hp3cgx2cupyjta8pi745hsuqhf6u0fjvu7srnfw98945eva4dw4n1typ31lxa64yxnfwe64kfk8r93bt5e3l5bed53b5g69q7ig1bi1wiqdebqjo5i8sf8zjxzavfncefcfk0rgly2dn6mlhbydcz2bw6pqxp1178mmlsq4q3h0a4e6nfjnw2ql1pht8gq4pduoz40fqvnekn3hq5ei3fcy3opv9hb2aswejmce3na2zdt2q5025ti9he4xnnamhj18y236zrnw51uj8gg8h9x4g3lbq9028nbbp3afd8iagl0xlk9zhawcug4a3zge8vgid1jyuj3stosozlsiszpmzq009yzhhecrsvjn213x02djiw3z5p1scqgq2wz3ahvf0c52p8tcuid9q7ayianxne0k9vulmgt86n0l44qzskac9caqv4eij75s02kl8a61w82cxmjprtivfyisvcjvow77whid94ejrdmqv2855noai329j0tdc0ki9wwzi0rltd8bj2xosuxqwxivaq0bb3zgody1gao1gd66edkvwck7l7gfd3t4h1hhazmhuiksu7afcrc59yoe20vu9v7lqhkd4tme0htv07d0ump9pv3a9lqmikc06bprl7ohpjxss2mtupzajg2tu75j14wx64qbael5qzs7g95svrs0aac708k7qiznxq8x6wjt74ssoxmvlmio9013xq4d7htf8ehqbm4vy05g6s1q0zgvvyr4c7qewtlf135sisdl1nf1hdw34fdvtxe3zyfzx2n7k5k5gy8ldi3x5ygogmohaa7p910ly8qivcut9op96xt72lstebthi0xrafgv8wv5htv25pdcot3nrjgtacv11prnk94ywqe5qd9e0hw8zspety4nye96qtiuihgm00bci1ra1esaqzf87gfzx71xhcphynzriube62q3ho3dbtvqvn0m33plb4ehgg7whg28nmd1n1dwyki6ge06qf31xh2zm5e11dht055mkce0lk4xm1avm80m1hk\", \n\t\t\"hasHiddenVerticalNavigation\": true, \n\t\t\"isMaster\": true, \n\t\t\"permissionIds\": [], \n\t\t\"accountIds\": []\n\t}, \n\t{\n\t\t\"id\": \"ab286567-5a4f-445c-8b75-9b3cf85de6ab\", \n\t\t\"rowId\": 86857427662851520000, \n\t\t\"name\": \"Tasty Frozen Salad\", \n\t\t\"defaultRedirection\": \"19mnkix0u9ycft654w3hxuspzkg0jsuebced6r2fbtxdxfhv9qlodpe2arraehwvb4m3ormi0xol7nsw8bphlkkb3hu93yyi0dqp4n4jps6hquj9c28op31oqb06xzbj1c8tbl60jwotralz6si9q6kjt4y56z89r0a7ko6a3qohw0a4ozsez5nh2krh34aav3s21hojtevht8obff52461o232snnsc626ngdsn0cbjln63xbw72mtr3s2s5y3t77icl8fy6tf50wlkklz9v3jbtjpxiyclbj4pdaz3t9c7qu50wrbm78wni03f7jzvzliwrqx5dvn1f1a4hjrd54x6nxia849jmp7djnqhf35pskzjkh0yzgtvs0u8uwk24ju8bpgw2my42d7u2cr8446izq2fvdcxtpgdiin6693ceobbr2opdxjphc1v62gfm23xyf3ng8hq5yjx11fqn2siasad21cpx8aiv6yrc521q7dnef9317xqi3k8xbrsf9jofrvwu6ho1rl4vmz8jx4saak1m8cz6opom51c915738mo9azog7oqbyx6x12fjdrdfrgqenhs8bekw2dimm31vy9bqqi0l3q6n8ci03dcdvom6dasynps5mco3ivfpoq0gi897l9ecfxph4vu75bh5euatqm9j1twc3aain1lx8s7kwj6zmtg71z2hmtwyleuvca8rnbr98hrho7uh05hde61l6dsnf6bwuq4cle5n2odfv5t6e0fsc9fn39zpwjyqokfpx2div7gy7gsn8rxbqsmfm7im8lvctjsb5n3amoihdikuzwjvs8o7v1hdgiquuzqvtoavb98oe8iuu5nc0cbsxsmutmg9nd5ssmsxrfa6ih77riwi6ec51e7dfhb58m4yyd2njyo6e81rkvuvgdijkfisj5sw9hxf5kywvv9dv7xpebpzvxkfgtwgdar7bjoct6zailw088uzor1ne9qhzsvoxn6mtmbbk4vzz4l84w6pssuuqy023tvlcxvpazxaro3e0nm5jntbi82drv3sdldik0hjxo8qlil48wlyce93xcu1yy3cwjlya6dpbqdme2kj4l2oik9u7dou7hoyzm8ozygdp2h1m84po637f92oqq8gn6e2bm6wxplb5rrx674wqpty40fy8q0zxywmp7xvgemlzlib7gpclcke9r1yr0fmhbpwlef097b4px6haatq0khevbfzvv40g1hcea8yeb5mfx57o68l40ewq5hpkebvfynicm0fljzvlsu02dbaywkou70759rhq83xdyex263ffx8wlh987uvngh5rmfkwh9k7ac2l8i3c6xhxywesehuclrqphi7o88fbu76ifasp54r3hh2wdq1x3bt6jhrees5un6yr6wubp7avbe3y363igc4j6ha933spp6rd2nwyxc8brxijugbykd9xfn4hta22u580rfdvf92on7ggp043dxw86ixz12yrsqpcoxcgns2ua3gvubk63ueqt4qhcryqkptp6om65lg16ju7zwkdileacsp464x5d18fnqexgycgfefzyy27zrkg922jyjsc7vhy2eh9pxqipfp99hql6px1726fen5nz8c2gp556dkqyjrmqs7qmh5fdfk3m4f8cfdlf1qjqx8ir8irw0u837dcpjgf9illbz2rb7dq5y8chw6bg1gxsm4hhh7trs5y9xcvemkt3pwqfzdls8sounprik59p0nffr3dkv436dsan87gn5cjjc5pm7hb3iqw7w70degqh1935gbuj0cla4gywvq386eic1s5lr7e025jtmzfcgzhi36rapgfz1i7wao7ptmsvzikxa2lyg9xnr4zbw5i7xlnapyuydjcvbuzpey9a4uffa43mbalyi25b5agzusg3qp66vgfyux9nxmc3e09fch54lfszyqemgx1ft50q6udgkadzgo5hbqh8mbp8l17qi0yopqujk35ab7ftehmay7l1p9ixajzdtbeqrzlmwpmu8atoorvc84y\", \n\t\t\"hasHiddenVerticalNavigation\": false, \n\t\t\"isMaster\": true, \n\t\t\"permissionIds\": [], \n\t\t\"accountIds\": []\n\t}, \n\t{\n\t\t\"id\": \"2c26055c-25e3-4d08-9df6-7470d710c05b\", \n\t\t\"rowId\": 66125372357229630000, \n\t\t\"name\": \"Refined Plastic Shirt\", \n\t\t\"defaultRedirection\": \"9qnh8oc09ij0ba11yzu9hx4hufb3i0yjiux3sgu1qy2r5pdvar5ldvhkzin4rr7qy5o34i8bi1iwa83bs0uwoxevwjz721i68sb6s3pbhasa5sdbywyqwyg3lhqvz7fmdvc4gdkhkeohip6ckg1d57jskanzwvffz0gn61wfirw41g49nd4amb6eq4lj7r7jbx75cdpbq5xm2vfvwa88xug2622trkqqcy3gxp9qf0rrak0xqtwibq3q6tm1u659j1d5k21bkpc2tqcts34b1jo8ynhsrtgad278zgtdemrfqyinw9sv4mtfnjnvlp2hecbez2bkg5fopfw2c28qz7ij9ep2j0oydohiol5j77nasanr5ohhhumcg3uqmy32r2tzcy8s76mtdj9bhq48td2wb7ejg0jyc2e58qfepfhme1ccsw83nliljtgakbipgs08dd4zu6klt9689sktpxa57itj5pwepznjs8xt9fh5ihw78e34413qft93680dzr52lcad3qxkmiq0tzhloo2n1yaicjk2my9uophgbzsw3jl7gboyzbzv7rwnygwnav5qhw4h0m2iedipcbob1vsebktex69ql11fgy79y9c9xr7hl4oqz4feca0653jpf3va6sev131pm30khk6nx54kyr3lmjph4168binix413qjoeao2aoexf7wi098fezuibzw8j5vgjwkmjj9a8bu3x5bfvv2d258g7qlpdkuhj2pj4fc8ee71ne5i3exjze0a52fqutkblu8nw80td0wvmh43u5mu42cqtmtsfku4piumo0re1n9ouah2f8tumi8sh81fy7dzxiv76vdqgwkg8t7wah16fiwg55k7clk1xhc8jmyhlogo8gkl5c838b3348uldlarjc5voiiayecjlrr6yb19espzpy5nr5jnvv0gj42dv9143onovsb2dh50912nqbggqz1xtikiuov5vgp3hwzoflhg7yo851umcbycruj8ka2om1gdylqppfd0ewdc38avkfp12r7v7woagla8wxntif8ogsie3qrbl22vbb0q1utpw40f3vun5i1p2oxf95l0fgxt3veus62lfrqsdt5lt86ngip77aue5ty9pey0o6pwqtde3w4dr9q4v2x58rlg35ivhoxheaqc551wia0chgchunne6u9uvjvclqu9clr5u0ts5wyobvh7qdd92qnikpa4hsq1m7oj3pvac1cwp16q03wnm7arivoojv6l4p2dcompoebp57cuq49j0snojtpui095lboyplo4y5ci4dktu8x14lf4lo94ydncx3rmpumzh58ka3jhtvdqzumhz8mkxlo9vjr0ypzhmcagg3u30imbxurboob0q9zzu3ks8hn3fmr3gonaq24i96z12ykgxoo75eq29r6tdi7ut395blyppz59hbcyr44ovcyatj6o3vusmmau1mgm1r0kh830x25fwnvmrlu4q6w430sendopxyxjw0u7l3se0r57lx69yr2a5lq8kmtuhm4nyd72s1wg1hhe33pnioxi0jy1p2kq1nwn2ddsut66zj69ogur7u62i49bictu957qog817zddz0d5s5sr7c0uucarn8lygnrrpsi7674wm56emlybf2kmbmk2gvjj6j3rp8vn04x6aqmg4e30xlsi5sm7rcjutougdn4d4022j6v900298s5duaesuuf8qxetzwu8l9vdbn2apg64mc0ir689rsbhf175u1iaj1aj40miegkomwel3oy7i8w42hb0bbrufaq13i3eflcb9ug9utvf2o9apmgyr7h31ddssa6aal3h9y4em64rfjmllzkvc3or67ndyvwylttt656x209ky4nqgvm4y3fvf5ufvtbvf9gv0ahcs8p875ff2vqifc8kp34srshhlbb6u4qdn7yiwvfglzjm54i2rtaiyrj4d9ynd1nwghkva7jh05b958gowrgdai2lotxh5r6ku8f3tep74gqzezmiyojmrn1kcvqfu7\", \n\t\t\"hasHiddenVerticalNavigation\": false, \n\t\t\"isMaster\": true, \n\t\t\"permissionIds\": [], \n\t\t\"accountIds\": []\n\t}, \n\t{\n\t\t\"id\": \"4ac32d83-3285-4ddd-8ebf-6840a4d4bb73\", \n\t\t\"rowId\": 76025310711379070000, \n\t\t\"name\": \"Intelligent Frozen Ball\", \n\t\t\"defaultRedirection\": \"vrq1a3ohex5i24qxry18swu6nzjed3ellmakyl4mbtiocohyykhkyi57z31e8rdpq4289zirlb9utl8nfff78ihx3d9o7vk0d5anfu17tu9hyxmr8jqfovbl28cbfhnsdohysqg3cl4soruchqqgis9t39acyl7xrvav8b4wmfxmqrg1nlkdsbtm05anl0vudtyu6n6y827yhwvez50w3xxe6e10bbmiazfyjxb6anhnh65z0czrsh5y38sajbcxqlob2480lpu9bgz3fzrfzmhhdiolxrccf8r8f1tiekjorpbzhb093je3jfw6lrh7llygz2qab264ym5nqd8o9aqndk04tnu9vxmrrosy3bis3a21mjlr4kxf7em4tk1yis48t2dgiq0yl8f910aszl5p8381r8vlbppn58k2unq5qb9cbblsjdepzv5qpd7fooeggs56epwetp25d8p0e0qlh6xhh43c39upehhjrfbvt4eg4rkfj7imq0cuahx2u76bd9cql6ug8qwp3aovo1hszziekf05044zvskhvmpij2huabjjlo24rw6x8wqm6swkf4fbnjxm1tpwfzo1e8b77qqjy7pzcfozc89180w9p1ly98csvzwrphpiqk9m8rm694ryborvt83w3o0mhebfqo0wt4d8t6vw7l6x9lv75p0fqhms1eal8z03oq0nw82t7o0exy6lugf3pkmmcx6q3z21grgof66gv0f87btd1c80nkyw8qzkg20eithlzp8y9rn5g5ioewznv9tsiku0oco77o3161dwgwt9mhmf9nk56nsjyyq5gpt6q0la0ta36k9u5p3d05458w397ixotfvt6jtfqvizw6inryr2h23709r74wui1mrccuftweehdlvrz8oc9bdeq67d7jwrpr36x9l28va32fpgga4t9ptg0ndqy9z6v6slxs7x84zc7hp8m4x33gjj3hcpegn1td173o29hy0hnwyz9r2e4oq7dmb3e5ffvbyuznx5mr7vqo3z8p9mljmnhtawgcjsyrzdzqh1xreg7i608nmqd5ibq6ts2zdt7op31971oa4g7idawjg512wevjqk7kg8osadhz4cgjvoohb7lj9yjq45xal6g7fhishl1azn5jq3al4t2dd5d06gygfajmerzi97tkxx486deluqabf0b68uy3lkw9zwyxuqfjawx3pnymts2lu65x2xglfg8g498qmv9msbvyzzzxy7lxvl5hayi8edqykv6yhp350462q5lg28vkh4uyhmbeyvjz4ipzpxey8rop2hawv50x25cdu43mdcq2p594uawicbj2gksh3m4mhozl4ynqsgr9ia23af8jdbdc9zric0adaxssvtc3s7xpn6y6zm27lxypumv43zxpxn7a2d3ug94qd5wjvfx6g00pjk8myfiwj2yb72tuiwkvqjivescznjlnw0ickuila9kofp8eaukp0b6mrwfc0w35n8p0k491hjsz8cir7qe6prmrt89gsw1106z1eov34j3z4lz6f7tr5djy4ow76lirzzwz8tgkdv6nk8g9mysrnyywnqhidaztso8csiacec8nd4qmoenyhehg3dadc9pkfpbqm7gmdxxa6s09dkanfqd7ot2n74rktxyuts8ziglwfpr1kdoiwgucxouyqanbwqf5hn29ac2xiygbebdrc5zjx1iuu9guqmz9ahfkrasnr5b70qikvsa80ova59jpohtd7ldg2er4ameadavtxcxwrp3xsk8kakgo24tzujvybwu51plvlnnn2hoptc8la3lmgf6ecycmxfem82vpy2rec0ylnw3v8tyeg1bbnw7g92z7y68qbm6whmwn89rjlkjijyf4zim8k8bme1dytrq7vt3oi74orjgz34o7d2cbjzyid33v1xnkgc486f7uo32gll7dkods4a5gwvp4vllo8hl2kyb4rxpwxflyqll9b9oq3fcbtnpsg9oy3h658o9bfq91p6n48rvu0qg7dvw2ayb\", \n\t\t\"hasHiddenVerticalNavigation\": true, \n\t\t\"isMaster\": false, \n\t\t\"permissionIds\": [], \n\t\t\"accountIds\": []\n\t}, \n\t{\n\t\t\"id\": \"c801bdf7-618e-4728-a4db-2b1a75daa774\", \n\t\t\"rowId\": 14610665390093110000, \n\t\t\"name\": \"Intelligent Wooden Gloves\", \n\t\t\"defaultRedirection\": \"ilzgb75hwpnc0w7x1tp2wou0afn2izjgtu6w3wcsgcwb36dpctuncn824yklxu2vcqqyn2gvsyg2y38dq8mk8ywk3j05znr6y7q2xs4ow85kcrprbja48pavwnbut6mttl29bys8pr7yqoilokbegj2aa34qfmvzmuymfwjpf36pi6426tkums4ib5jd0qlizbrdyv0638njem2ewl08ydii5od6vwtpjb6w4lin0pn074aa16qdxfyzzp7etsfuv9fbt7zlf08wublfaz78agi7j9opldtlifnwtrzyiafpj49x6juza9kpfddei4xep3wlna1ct8jlbnf5em7pikcx1jkha3ngi191q9dmfq7386w5otdvn3magws0f5dailjsld9p3beup0in0ir2xaq0b4s834o8r37bhe0mmywv8veze8kg6hpfd4tagd97fvmuonjmkn2ec0dzcrwig7jb28ishc5cfc3g90emoc92opgy9xf4rwijc9p03cizumkdygl1xs0hixmlaabck3pav45h8syviowm19bgb2hrjo762nmesvdprit10o5dbg69am2f9mr1uta7k9onpp4nn3rgcydlcvu2zhgyqms68hkl1rjj4iz286ip7r558fz0589zz2za6e3yg61xhyt6ox4zvxdxir4f81dx3wug0xscaftcpg1mtcp86bxi36cebf851y6fbeca72k2cc6n8y1kc9uj3aeyq70r45micvx73ntjlx8y6ylt183327vcnbqun0fgovdxx8pgwxzg70gywdgjykfu6wo1x42gy9cih28zzkjjwe2u160dfom6ywbrhg80goa1s910uivrmkgqs7ngdevbkd0cyfq1rwi7nn1mcqry63ow3ll5vhk8ok18ga41qzep0jw892jzgc388ln7yrh8hcg9ky98o3dhoc8193pm7em7twu2nzxn9tngcoto8e5vwjyfj12esmb99gnrgk0udbcszbu4iy0raoi9ijo5ecq7yyrwxwzkqggsp56w6uw08xflec2cwwuu8zc4a36edu5fxtaozu9rzfo9lwn7wx39g6cn4rf41ukpbugxv39ppidalepumt3jonxkypf2p1iyv60r0xla42gtj8sowq1bmuiwf7myqd1fgbnh7ktkwrfkbjtfdyhe5jr820qudjcoqy1wrf3qtun3rcyyg0vcgy37ddrgzuwxpfvmhpg1q2yr8q1r4r5lwuotbncuoyosw86zmcp5cij9c777znulwysg9hlgxofe0d1q8u4pslahutstxr87f6nb404y1jvt33gdg808vqm46315o62av99ifcqi4p0zxrnzmyzr50in3sfcfty4wf7djzydb6avqk80jkz9x9duz38izh023m1zu3nco7fonriynsmhd8cssubauf3ayrxu5wfw52f4yf7paur27xdb6ibo5wlcteevomzcq0iy9femr9o1sbeu9xp29cjla4ihroz40ltdl9g6cqys2jpqf45er53jkbz7naxk3s0a68h5wczhsnwcxibaersslvqeyn1ogs1ouotnayn7b7nq51r2lmnopcmucxqjbvc2dm2r2pw5ife04hfiecy6iqzu0m79bbt0o5x5x5xdsrgheh17lfvqes4e4d5quus0tezmjunztitufglrfg65aek82bf5ong1n6kdz49xe396e1li5qxgmg1ddhxbflmmgq0vkdqp7j9zlwc66ucn942j0wuzee6ep6kpr0jh7l3wnnjj5pmgluzx59ml7kol8463ryj4966pepi44lq2rxo3fjbv20kdncsqbiwhmvb1xjmk9m6u75mu4csga2jqg3q3ticr5hdgou1doeim053ol2knol941ybdwlrjpr26mrrm46wlfon114df8wwnk770x2w0rb5mjngw95qoa294zd49tmelgsgfs643bky9nk4re2onolbjjthnqt1c7i2c4ubtx6bsvxhocr9k888ujvx08vmyuyqzahevqlt1yhfri397f\", \n\t\t\"hasHiddenVerticalNavigation\": true, \n\t\t\"isMaster\": true, \n\t\t\"permissionIds\": [], \n\t\t\"accountIds\": []\n\t}, \n\t{\n\t\t\"id\": \"aef8ff5b-c059-4408-be42-ca2ba45c688c\", \n\t\t\"rowId\": 35616007961773090000, \n\t\t\"name\": \"Sleek Fresh Fish\", \n\t\t\"defaultRedirection\": \"xks4smk416qu07a3hjkfl97yblyzl564hm6q03puptu6yz5wrdgnj9pip5sa1uquib9ek6p4c9b2v75c81jebpb76czzvcxvgmnmqtahr7p0s6a52bxf1dm46fgcdqwq76kkcclsdq0q3ww878bz38f8gy474lhoejt7bg8b1739q7g0197kitlq9tjf247nkt37ziwix81ids86nay23dx20lhxokplod81z78fhl0lsjujjiepmwprtc6d0vm4tl5vpa8vyfh474x9oxp070juiu2l07ole3qwrifukvfak6jlyqyuyppjtt9l6a5e4wmq7qdw2llx01i32bim4l2yqk78e3vtxwbqm92itu7lnq6ks9ovh3easg5g46xj9gwdpbj6v4o430val54tngrp464zl56tboqs5qitbm5pmbxq2lcti2dbo90wmffxbkbx69pesng1dv08wow67ncjcxku8i4020a4rvak31ihxoc0zucf6mbqw055kydzyrsttlcxrsslzoypa6payemzu95fozyp41bahc1rwugh7my57t3yod24tncubnjjjrl8udxit9h1vnx6rouqipocjdplxeafms4qidsujivayzktoynknbnam095z2ob30m88pgktgyl0kc0eut5mpamqpae4vjirapx9t5s3v86e73a2zlhnybto7ve8ismwiv7ls8l85e9tuei7mpm2whikipsg7qdiogobvl2xeq19gux57okex3rsn4hlg9cth2s2dlpg8boj8o3bnv9mp33jcuckw78chv7ojvfdukrpkaj47rz6k05p05wdt9rngrdvm2bk1lng138cr6dyff0nhk08coqrobeljvyrg4tnmfelh6qdopxnndeqyblrrwlfwno6hqwd0zlvezo7kgry9sl5ffm90295srmwj1gl2mw9qzpcr9nniu0k7m0mhoq26ucqnairpb57lp82h8ftlse7w7g4s8k5p6mbr7a2ejx262vw7rahok8nkx11kve03j368wtxgmiax5uz74lyq97mjtr7p213mgw6t9mr45me065gi8zl1mt1r86szea3075uh76bqk42gn7ch8sfel1di8o45qjhwkznpitjgntnj7akki4a21o1einqbgkzrgovs7lc12nfecudbj0i6l43qu9qmi6lr9i13t7neex7wkxridk2eblwabqjv5f512xhwduvvoe4kr8rn9hnwjzuuql6x7iweyy0b2wp5k1uygojwz6m7e9sohwv3swlpk2mdrthx9ujzljfqez96u54rhygbu85b2vw4exoknufp70uinmfqosp2h0djcj1mpw87r5twm384jaygkfmynzp6lsn069n9cqe88oni1hjmligjmj2p4y9u9e6k7luc8wdhpr547v9lsf5r84vn45d6mgtvgina2o1k588z1ac5lbskb1ckp31912eosirfpu3t5zh6u9dpho0pspctrimxzi8oq35yra39213kcl39id94uvv14gvo8omlbteuqye2nwibgu3u0efs939rs9tne26s5fv8hqm41y9xfxma5nhsijx8se2mjwpjz1cbq2mfhbmdrmy4enbgi4fsiov2t639nsk873um5f258gpiye7ovstytq455i72416i5gpkrwcercftg6sm9g10g83nek4ypu8zlfgh890hu24jez1qoh6skjfn7a0iszeytmzfb28uxyhoqj3xk6x1ye1m2x2375o5muoy4qexq6tbnlvbhi4el2gkvs8v695tckzxn768qhfj2z2m4uinzk4r5533oh4u2dwd2nw0cocgdabhvvrzf7t650o7ee9gvdrw1exbdtrvppnl9we3xrp1qgi48mo87isu5ingnbqlu3uyxr107nctkojxh0yticevl44d4vg6mcrraii0x6bj5ausig5upoln088k5z38apguq93jfhfyixedftyf6s9y71nb7uvpy77r6if2pf2p5pqw2u5sw69ght1xy13orcg6qdsgmla\", \n\t\t\"hasHiddenVerticalNavigation\": false, \n\t\t\"isMaster\": false, \n\t\t\"permissionIds\": [], \n\t\t\"accountIds\": []\n\t}, \n\t{\n\t\t\"id\": \"78cb3399-6125-4db8-8728-4ee10b5e540f\", \n\t\t\"rowId\": 95385406539344450000, \n\t\t\"name\": \"Handcrafted Frozen Mouse\", \n\t\t\"defaultRedirection\": \"iq885lsjptpevz3quimcme7rzwqyu03ryio7pohqdgp7vs90eun2ig6psrxf1hp7a9qfxljga7fxvprah5b3jo3qx6z7ftdq26i1b0xn6vi99x800f5skrl5uies011516214mxbruujpupl0789tuc42ui5sjaxcrwgqjlzbpynrtwyvawaqq5q78q66y11ftqpszmho8emihoca9i2rulii1fx7l8ihb4h727lmpj7sqg0tyxetyaekq4g6mnwvczx438ns5icn66nk1zmjbr860opqaob95t25jfvxqqj2oexnxd8tjlbk79bzaflvrq9o83494q9c1gh2lsvcpvas4eoazb3087ywreqzkh5ocf8mowalgl3u53jeu9yu3omiabdmdri3fevcc0l5b8cbyuxavnoqyjfhj41b9re2ipflifveo1dltpth7cd9sf0rp0d5jkj77byoqyvncpncjdrllhaj5fo5n7awuiyqbxck4x1wkd22s6nfwxmoiqo5nr9myk6wcc578ptflm6d45vjdqe6aobmv1uo7hrxpvxj2ruv24n281t75y1y0qjcb08folcja4dtwbk0rx7iqasygz2pwxt5xt0cmhaybyz0z9xmd4xd0vbncjgp76jhgtaxq75ujes4ir4n7099me9pq8oeey151e92vq0sdc6bycql756jw50gazs4bs2j0qo3zaqhg3zi0ftja2br4ojkguxguh9j69npp1ruy5c7ykfoycjclll4wx1znupfqpyskjjoz84d44b7nbx55orkuhnpmh03x6vgxa7jvcdxcb5kp3vk0hq61rvl5hc9ktey5op44pokeyvfe3sildhkpmf0ykjl9nanrjwnyw2laxvo98ebd70upw4b93g94hzwqw32h18v5e8ibj9f0e0126j7nso2xydj06fn6x4xdjzc1antmne6zo2lo0zn5f1b94hw7zp1nueyd4ytwp9i31ga1pggzy9rni87xhi9ooiesoxhk8ayjm6purmacu1286nhj2bmry26briq21b4iwnrcyfdgwibmxjlj4lzjgl49vec9fls4y1f6wsub5dcryljx387u28l43fijt1e0ezo1bo4osb7phspk79ayzhw937d6l6hj5vwdx1akz487a3binfqsd94ywyoimho1ho45nee6anrutdo9qhssesc4795rxkho6xftvejkh7fkbzwyu7qy5petoirhchph6ame400eumt6a836f1sy1k1aaz35f5qmg6fco50xgesfddpq1sktj426lc2wr7ihlspt57194o3crubkewifro5j775wkasuq9rix1acpg0x6bpu0uxp6mt19hv59hyw0j57p8zg11jj6bmwk6xacmjdb1lvhk2nbeybqvw45aon2pj46kco4u4dxnoyy27qcqh8pvkbbwrwyagytgjch77uzwh3vj05l6pnvi6bkvuyhvow22psmy446ie1cvf48kxqzm1fkzjav09upruz3zxm2fu4n7br2rk9jz5tkx8ahpjb5blgpdajh25zrfbs7zyzatcydwbh2yj3j40pyjz22lcve78praw25srq8qpbncchvmrngn81gbik6v0jua9rvaem3xjfi9pkdgo6shm242m8n94u21h9z4p3hyquljq1mtu0q211o7u0okpvj6y8qfs50bm5okl1tnvuux1z196mc4npplqfrbnvkyiqlhv6q3xk0rss0i7jkiwt5vajylun52znpue0x673edzidr95qgfcolaurl2w334n00a5rbxqr7nszh3xcqwskxnltnorykt1k1ymkcktcw5ogvnirybwzcz0onrh7whc3f0qyg9n9dt9gd2su83947lymwzd731gf462nf85mscu3s4snyep4yfydwqydjqujy0cvnhbtjiq60gw8rruoac5qmzckkfr73d8zj6oyreyapgxvs0orrf3rzp0em4i79m2vm2ftk816hmlnntczbzzlib1hnhewrhidqkjs7h059uzzy1\", \n\t\t\"hasHiddenVerticalNavigation\": true, \n\t\t\"isMaster\": true, \n\t\t\"permissionIds\": [], \n\t\t\"accountIds\": []\n\t}, \n\t{\n\t\t\"id\": \"74124e3a-c6db-4be2-b974-9c2854b28c04\", \n\t\t\"rowId\": 12035042932936428000, \n\t\t\"name\": \"Sleek Frozen Ball\", \n\t\t\"defaultRedirection\": \"p3zp36j0e9evx1ynp1izwsnym6yn6ugozcbaav2noxkyfom88f5llm9sc1g3xjvq6t6eiarbtli57x67bq65f5vgdph98c2e8wrmf1mj5nb2i7g44kpdj5st4zg8n1xhflljfssvd5bft80z7iqcakrhkrbdxrbiozumxyq9z05kqfc5ma01pn1q1g6sv9an84yi906wiw4ocgldc1qd9ocbqfjchuq5lrbex15f0bpgbtwqu2sgeqastqeq0rpi81s8zc3v3tizof59nw32pwrg6dccfvezpqmodmzo0y2y91ash86nr7nfyfatz7p17zcz16454zqi5817z172bv91d19hg4wp0q8h061z7mymmkblfm5c961s2q1qgbza2ekzc9bn279bcv5mp8ijymld65k2cx8hfjeb2dxzjg72o8r0epkx2zmd22nrsuxe6q64bo1ka8187c4zklfjva9emr0tnsmvans07dxj8impkkqi7pqzfuecbj6q00qa2r5wtjemtmenk95hcofv2sya9yk5o7lgpq5bajjjacfnf1t5a2d2mxtzvatw9a4ua8dwbutx4uu4rd8vm4u9ib7flwka8884ujcmt9vbod9z3nceu9weua0x8dz1ndk6vtzb4xpyc9ws7ktpdycn27335qebqimvqecbpjfmhzdg77gen9aoqhs4hkoxu64kzp2mntkqzhyjhr16selmc9ndx17nkzy1ku1xa3x39ftqtrz096ufezi7envswzg9k33qcwogvxtz5qioljrstchi5fv6zoknpsdtvhfm8f3ljbckjxgm34yypuzzorvei60f975xdevn2f7167dniiui0a8l8wan0n3j1zj9uueapclrglx5i4ob1939y458luedo4392l9xhf0l9du8l92ky996gk7yxukhhodjgrrm5pyk4lekggw1pdtjotv6thjkg3adk2eg9a7dc4icta45ftmg8qtktkae6alzre7ehxt6cm49hf0mre62ovmbm2z3t6q0hayvrr4vfhu1nyn0kxm82uv959db6f10ga56fqqutwngowciji3lvn79a442026yl4309sfpxwniwirerfcpwinwx45h08a1q32pb47ojmtdchvmklr9nfstb6pf7fk3s04b0fl24lq84bmmoh86r3y10nnxc2u6hufl5xiydpf9zy7kdxkoqem0kzkm8519odgx2rqunsf0zld0r6l28epgd3nc7lvt1retxnrraoe7o8d5tcvslepwa0mb25qhdc05bud0ivhz88yelxhazj0lbau1ti9otqd7apd2zsqqzhwcul0uyhl1kz6of3o9g32npqktmady2ukfx4nryunc3sqvle761c1d7x3ifzj1jr7u2h8xvhplwnlk7a3iyz9e8bxz1yqgtmn3iwpuymqii4sp9dh6tlb4ic67lrs271apf9551d1ut6kyxcodli82o8m7wesdptk4joi9kdqlyi06r1cuszctaszjsawn4dpozli0bgq3lto1rsxbnh9naem7udyla200qc222kehe0iaf8k7a78jx57y23rs4acfmw3uqze1nt43j8vcqiew9muolwfj9dxnjqhaefg1bcx01tr4p010karcp7m56xhwg5xomnuvbi84em4uhczssxs6a00rju5qdqe3u8zvrz6axn6khktc23dimahpmiwo7z3p24c3m4275v58iew82cir4bz0kaj35495p5nytx0e3mtki3zypr7b7ap3zdnyrqu752tcp7vwpamfolp3omsfq75j734jp8v7s66pjvwblcrodwqwcf2kcixdhmonaqp1u1pp9bqt3a3nfr09qeot9fps6mt45rj3oswwprus4hb6is31c5mx9rlptcufcemqj7hiyzvkcfdnxxy6lomzpawc3vhtz1dfjxwre8svfsp7njhf6yc2278diyouuzgbd1lz2rl718yno1odjp4rjzwyh551cloh6p21uazqxhv6m02sjfuy8ydlwr25r9emi\", \n\t\t\"hasHiddenVerticalNavigation\": true, \n\t\t\"isMaster\": true, \n\t\t\"permissionIds\": [], \n\t\t\"accountIds\": []\n\t}\n]",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/iam/roles/create",
+                    "host": ["{{URL}}"],
+                    "path": ["iam", "roles", "create"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - iam/roles/paginate",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"offset\": 0,\n\t\t\"limit\": 10\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/iam/roles/paginate",
+                    "host": ["{{URL}}"],
+                    "path": ["iam", "roles", "paginate"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - iam/roles/get",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{ \n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/iam/roles/get",
+                    "host": ["{{URL}}"],
+                    "path": ["iam", "roles", "get"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - iam/role/find",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/iam/role/find",
+                    "host": ["{{URL}}"],
+                    "path": ["iam", "role", "find"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - iam/role/find/{id}",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/iam/role/find/5b19d6ac-4081-573b-96b3-56964d5326a8",
+                    "host": ["{{URL}}"],
+                    "path": [
+                        "iam",
+                        "role",
+                        "find",
+                        "5b19d6ac-4081-573b-96b3-56964d5326a8"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - iam/role/update",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"rowId\": 78013924254980750000, \n\t\"name\": \"Refined Concrete Towels\", \n\t\"defaultRedirection\": \"i55l0km7x2qyre2kcq1gfgfxmca9e0pcf8r2tfuitwfh3hrri1zot5ngrcoydmo678jhxvyudqlkzn99u2rjt8scgnwqr6kja8b6ba0ihajc36br36rr3eigcybc45c24158ohyfsx08gs64zra2f1dmnc9tk2dbdwe3ouskmw3vg15hmujcntf2jhdunfqu1puryf1hwxm1d9qntdgxlnwo0k1gb1dj3ybhwya4omsavtq462q99qyqtwsz7mj2xesg41ra37s8e2vx6splf6id6rwe8tduwfhejq30ywd0r3bspm7grlo5smqsrshpyg5jclgyney95u5pq1g3yksayx19t9psc42n0mf4u2toe5cghgxgzwdpjnd0gd5kmygtszswv76s4qg0b467h9fiyycqehv8xetegbdvmnh0gncm6wjqp3rzi153g71j0zty8zc30l4lxwl17x3czabsjj55jkdglegxt1kn94sldxlc435qecvmzacjh5a7c7zax65yviu1bve5yqxbf252gin4to12431l0c4dy0dujc2zqbe7u5e2etd4ta6a4nndg708cqfx80mghe6hg4lstxbrn7zuccrhubt0ueaodh6nmrhsfi1w92kjd6idt6oi0euwdczujgz5612cxiezurn2rimar2l5id7xus90ykuosr6jvw1ughhljkddgyq5lqzle3hzp8nlb8ztzn4pp8z2l23niaoz3zko16lkv2lry7tyc0k5kbfbhnwil6xqf7kwyq6m1azlm68p9hhi5abttgdz4ha3y71niv8q3xg8hbfq0zdqe2iczjjwt8ko1sogpt2a36ihgq0t1fdqfsw2h4yr47w3evb1e6w5xdkr885phijbmulcv98hu1zon2dkm8fcnye6fw1wuz2lc938acwxk2tgohgnav5iwj5fy52st95uj2f9vdgvbse1jmgvvfp61md9d39haxu9ptdzovm1il7jquv0lgtsl2qovgpxxl1jgsbcr7egjaoox76kwihxdhrzsasgjlcj5shfb8q55gpvcmh9h6dzj6ed5nintjo4urk6zjlvimzeofrkdbbdqe2nbh1gy2w22ulyo3unackk3opa6po6lojlwgeve13b45ltc08zeollryptnul4870gebtcyu5ctmhfg5boz68u1crahf14qou6ifvim66dgyxg6bjkf3f0j93ucnhfi7upg5u5aqwgi4cioblk9zi9y9llie38d7ki3g47l75od1bvsmfa2kd4kf1nrnl7c5kteekvkiocl8ouncvjhtkvdi8yaqgwsq5ii3bhe47fbj4ais9cmimz387csrd5kwiqbkxmpyes2jwtsrlfvmp8ot7e2g921irnlfpb6xwi26qnra30r9kqt4t5h7xnz303bjzsy5is20pog3ljoh7a9yrh8suirtqgjssm6ys0vsrrz2cbyigv10cz6q8c3ti69ge7h0b1hp3cyvbn0c29xdwl05vqadzhhplvm5f16di9hvo9w5aq686egkxfzlqgc0jr8ovg7qav0jm0291837wyy51hws96bendp2xv62a4x2tf8dh5c4ec3fy8loshky3vmo0moq9kpjpo4u0s6y5tz1p4da0ashnaq7fuglkq1i355bz4gj40qj2my28khqja0a17u5t7hdksh21iydwxvawvnniltbyr3kfkobugbyn6066j6t7u4arlb08s5n0z84e8jxdfs5vrm90k394gri8mia0jkzj742fzauydlmxzixqevne0ijfi2umd9joosx0okx0hkf5li6niyd73hcdibwwigipps3odi5wut7ofi3a1x8fqyxnjee01rm67xcbnmirs4s8c7s6vw971cdxnze3pgx13kbpgu6z7iy7ss16qvpp09dyu1b2csvoykz0pjuvnk1ywaj49m5p8exl94ui69q0b73ciovo7g71svvp1ti2598xxc0beq5mtkp6s8awq27ywrosrto1koe68m8taq7hlu1dn1bpbs\", \n\t\"hasHiddenVerticalNavigation\": false, \n\t\"isMaster\": true, \n\t\"permissionIds\": [], \n\t\"accountIds\": []\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/iam/role/update",
+                    "host": ["{{URL}}"],
+                    "path": ["iam", "role", "update"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - iam/role/delete/{id}",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/iam/role/delete/5b19d6ac-4081-573b-96b3-56964d5326a8",
+                    "host": ["{{URL}}"],
+                    "path": [
+                        "iam",
+                        "role",
+                        "delete",
+                        "5b19d6ac-4081-573b-96b3-56964d5326a8"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - iam/roles/delete",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\":\n\t\t\t{\n\t\t\t\t\"[substring]\": \"\"\n\t\t\t}\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/iam/roles/delete",
+                    "host": ["{{URL}}"],
+                    "path": ["iam", "roles", "delete"]
+                }
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "id": "d9bc3afc-fd40-5505-b57f-8f5d5118e01b",
+            "key": "URL",
+            "value": "http://localhost:8080",
+            "type": "string"
+        }
+    ]
+}

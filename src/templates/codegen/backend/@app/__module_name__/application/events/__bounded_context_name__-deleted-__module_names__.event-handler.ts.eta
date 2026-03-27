@@ -1,0 +1,20 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['EventsHandler', 'IEventHandler'], path: '@nestjs/cqrs' },
+  {
+    items: [`${it.fmt.toPascalCase(it.schema.boundedContextName)}Deleted${it.fmt.toPascalCase(it.schema.moduleNames)}Event`],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@EventsHandler(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Deleted<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Event)
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Deleted<%= it.fmt.toPascalCase(it.schema.moduleNames) %>EventHandler implements IEventHandler<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Deleted<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Event>
+{
+  handle(event: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Deleted<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Event): void
+  {
+    // 'Deleted<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Event'
+  }
+}

@@ -1,0 +1,105 @@
+version: 0.0.1
+boundedContextName: o-auth
+moduleName: application
+moduleNames: applications
+aggregateName: OAuthApplication
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  solidIcon: mat_solid:apps
+  outlineIcon: mat_outline:apps
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: false
+  - name: secret
+    type: varchar
+    maxLength: 128
+    nullable: false
+  - name: isMaster
+    type: boolean
+    nullable: false
+    defaultValue: false
+    example: false
+  - name: clients
+    type: relationship
+    nullable: true
+    relationship:
+      type: many-to-many
+      singularName: client
+      aggregateName: OAuthClient
+      modulePath: o-auth/client
+      avoidConstraint: true
+      pivot:
+        boundedContextName: o-auth
+        moduleName: application-client
+        moduleNames: applications-clients
+        aggregateName: OAuthApplicationClient
+        hasOAuth: true
+        hasAuditing: true
+        aggregateProperties:
+          - name: applicationId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: OAuthApplication
+              modulePath: o-auth/application
+              field: application
+              avoidConstraint: true
+          - name: clientId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: OAuthClient
+              modulePath: o-auth/client
+              field: client
+              avoidConstraint: true
+        excludedOperations:
+          - count
+          - getRaw
+          - max
+          - min
+          - rawSql
+          - sum
+          - update
+          - updateAndIncrement
+          - upsert
+  - name: createdAt
+    type: timestamp
+    nullable: true
+  - name: updatedAt
+    type: timestamp
+    nullable: true
+  - name: deletedAt
+    type: timestamp
+    nullable: true
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - rawSql
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

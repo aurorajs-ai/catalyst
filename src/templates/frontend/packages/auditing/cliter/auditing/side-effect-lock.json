@@ -1,0 +1,53 @@
+{
+    "version": "0.0.1",
+    "files": [
+        {
+            "path": "src/app/modules/admin/apps/auditing/auditing.component.html",
+            "integrity": "sha1:a6aab421500581830708e34385e2166e7a039ba7"
+        },
+        {
+            "path": "src/app/modules/admin/apps/auditing/auditing.component.ts",
+            "integrity": "sha1:9e208fe6c7f6ca569eee8c7b9b2f3bc9ce0cfb48"
+        },
+        {
+            "path": "src/app/modules/admin/apps/auditing/side-effect/side-effect-detail.component.html",
+            "integrity": "sha1:34593588e451a93b3521a460cd0e06303d9c0f23"
+        },
+        {
+            "path": "src/app/modules/admin/apps/auditing/side-effect/side-effect-detail.component.ts",
+            "integrity": "sha1:789da7d488eed3994ede975f1f674440fc9bf79e"
+        },
+        {
+            "path": "src/app/modules/admin/apps/auditing/side-effect/side-effect-list.component.html",
+            "integrity": "sha1:5b626f5add9677f0b8fe2140866ce03e94d50db1"
+        },
+        {
+            "path": "src/app/modules/admin/apps/auditing/side-effect/side-effect-list.component.ts",
+            "integrity": "sha1:451733c40f319563881fe68381540a9c69510f7d"
+        },
+        {
+            "path": "src/app/modules/admin/apps/auditing/side-effect/side-effect.columns-config.ts",
+            "integrity": "sha1:541b9d83b698ecbeb4496a0f7fd8959494e1bd0b"
+        },
+        {
+            "path": "src/app/modules/admin/apps/auditing/side-effect/side-effect.graphql.ts",
+            "integrity": "sha1:0123f29c53d55df5f1a8c33248715034b890a658"
+        },
+        {
+            "path": "src/app/modules/admin/apps/auditing/side-effect/side-effect.resolvers.ts",
+            "integrity": "sha1:2cae37418ab257476d7fc7a6f019cedfab36cff1"
+        },
+        {
+            "path": "src/app/modules/admin/apps/auditing/side-effect/side-effect.service.ts",
+            "integrity": "sha1:ef4a4fec685b5610653d6974e82e16da36d23a47"
+        },
+        {
+            "path": "src/app/modules/admin/apps/auditing/side-effect/index.ts",
+            "integrity": "sha1:0668bfe7d206f064143571f4c397ca726db8cdaf"
+        },
+        {
+            "path": "src/app/modules/admin/apps/auditing/side-effect/public-api.ts",
+            "integrity": "sha1:7e5431031cf68aba2db57eaff1f58872c0c9f17e"
+        }
+    ]
+}

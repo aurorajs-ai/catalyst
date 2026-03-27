@@ -1,0 +1,88 @@
+/**
+ * Shared utilities for back and front handlers.
+ */
+
+import * as fs from 'node:fs';
+import path, { join } from 'node:path';
+
+import type {
+  GenerationContext,
+  ModuleDefinitionSchema,
+  Property,
+} from '../domain/model.js';
+import type { FileLogger, GenerateOptions } from '../engine/file-manager.js';
+
+import { propertyType, relationshipType } from '../domain/config.js';
+import { hasI18nProperties } from '../domain/property-filters.js';
+
+// ─── Shared Logger ──────────────────────────────────────────────────
+
+export const logger: FileLogger = console;
+
+// ─── Directory Helpers ──────────────────────────────────────────────
+
+const SKIP_COPY = new Set(['coverage', 'dist', 'node_modules']);
+
+export function copyDirRecursive(src: string, dest: string): void {
+  if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
+
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (SKIP_COPY.has(entry.name)) continue;
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+
+    if (entry.isDirectory()) {
+      copyDirRecursive(srcPath, destPath);
+    } else {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+export function ensureDir(baseDir: string, relativePath: string): void {
+  const absolute = join(process.cwd(), baseDir, relativePath);
+  if (!fs.existsSync(absolute)) {
+    fs.mkdirSync(absolute, { recursive: true });
+  }
+}
+
+// ─── Options Builder ────────────────────────────────────────────────
+
+export function buildOptions(
+  schema: ModuleDefinitionSchema,
+  ctx: GenerationContext,
+): GenerateOptions {
+  return {
+    boundedContextName: schema.boundedContextName,
+    excludedFiles: schema.excludedFiles,
+    excludedOperations: schema.excludedOperations,
+    force: ctx.flags.force,
+    lockFiles: ctx.lockFiles,
+    moduleName: schema.moduleName,
+    moduleNames: schema.moduleNames,
+    templateData: {
+      isI18n: hasI18nProperties(schema.aggregateProperties),
+      propertyType,
+      relationshipType,
+      schema,
+    },
+    verbose: ctx.flags.verbose,
+  };
+}
+
+// ─── Property Options Builder ───────────────────────────────────────
+
+export function buildPropertyOptions(
+  baseOptions: GenerateOptions,
+  property: Property,
+): GenerateOptions {
+  return {
+    ...baseOptions,
+    currentProperty: property,
+    templateData: {
+      ...baseOptions.templateData,
+      moduleNamePrefix: '',
+      moduleNameSuffix: property.isI18n ? 'I18n' : '',
+    },
+  };
+}

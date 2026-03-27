@@ -1,0 +1,147 @@
+version: 0.0.1
+boundedContextName: o-auth
+moduleName: refresh-token
+moduleNames: refresh-tokens
+aggregateName: OAuthRefreshToken
+hasOAuth: true
+hasTenant: false
+hasAuditing: false
+front:
+  solidIcon: mat_solid:password
+  outlineIcon: mat_outline:password
+description: >
+  Module containing OAuth 2.0 refresh tokens. Refresh tokens are long-lived credentials used
+  to obtain new access tokens without requiring user re-authentication. Each refresh token
+  is associated with a single access token and can be revoked for security purposes.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: >
+      Unique identifier for the refresh token. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: >
+      Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID.
+  - name: accessTokenId
+    type: id
+    nullable: false
+    relationship:
+      type: one-to-one
+      aggregateName: OAuthAccessToken
+      modulePath: o-auth/access-token
+      field: accessToken
+      avoidConstraint: true
+    index: index
+    description: >
+      ID of the associated access token. One-to-one relationship ensures each refresh token
+      is tied to a specific access token instance.
+  - name: token
+    type: text
+    nullable: false
+    description: >
+      The refresh token string. JWT or opaque token value. SECURITY: Must be stored securely
+      and treated as a sensitive credential. Used to request new access tokens.
+  - name: isRevoked
+    type: boolean
+    nullable: false
+    defaultValue: false
+    example: true
+    description: >
+      Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to
+      obtain new access tokens. Set to true on logout or security events.
+  - name: expiresAt
+    type: timestamp
+    nullable: true
+    description: >
+      Expiration timestamp for the refresh token. After this time, the token cannot be used
+      to obtain new access tokens. NULL means no expiration (not recommended for security).
+  - name: createdAt
+    type: timestamp
+    nullable: true
+    description: >
+      Timestamp when the refresh token was created. Automatically set on creation.
+  - name: updatedAt
+    type: timestamp
+    nullable: true
+    description: >
+      Timestamp when the refresh token was last updated. Automatically updated on modification.
+  - name: deletedAt
+    type: timestamp
+    nullable: true
+    description: >
+      Soft delete timestamp. NULL means active token. When set, token is excluded from normal
+      queries but preserved for audit trail.
+excludedOperations:
+  - count
+  - createBatch
+  - getRaw
+  - max
+  - min
+  - rawSql
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert
+excludedFiles:
+  - src/@api/o-auth/refresh-token/controllers/o-auth-create-refresh-token.controller.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-create-refresh-token.controller.spec.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-create-refresh-tokens.controller.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-create-refresh-tokens.controller.spec.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-update-refresh-token-by-id.controller.spec.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-update-refresh-token-by-id.controller.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-update-refresh-tokens.controller.spec.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-update-refresh-tokens.controller.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-upsert-refresh-token.controller.spec.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-upsert-refresh-token.controller.ts
+  - src/@api/o-auth/refresh-token/handlers/o-auth-create-refresh-token.handler.ts
+  - src/@api/o-auth/refresh-token/handlers/o-auth-create-refresh-token.handler.spec.ts
+  - src/@api/o-auth/refresh-token/handlers/o-auth-create-refresh-tokens.handler.ts
+  - src/@api/o-auth/refresh-token/handlers/o-auth-create-refresh-tokens.handler.spec.ts
+  - src/@api/o-auth/refresh-token/handlers/o-auth-update-refresh-token-by-id.handler.spec.ts
+  - src/@api/o-auth/refresh-token/handlers/o-auth-update-refresh-token-by-id.handler.ts
+  - src/@api/o-auth/refresh-token/handlers/o-auth-update-refresh-tokens.handler.spec.ts
+  - src/@api/o-auth/refresh-token/handlers/o-auth-update-refresh-tokens.handler.ts
+  - src/@api/o-auth/refresh-token/handlers/o-auth-upsert-refresh-token.handler.spec.ts
+  - src/@api/o-auth/refresh-token/handlers/o-auth-upsert-refresh-token.handler.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-create-refresh-token.resolver.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-create-refresh-token.resolver.spec.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-create-refresh-tokens.resolver.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-create-refresh-tokens.resolver.spec.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-update-refresh-token-by-id.resolver.spec.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-update-refresh-token-by-id.resolver.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-update-refresh-tokens.resolver.spec.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-update-refresh-tokens.resolver.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-upsert-refresh-token.resolver.spec.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-upsert-refresh-token.resolver.ts
+  - src/@api/o-auth/refresh-token/seeder/o-auth-refresh-token.seeder.ts
+  - src/@app/o-auth/refresh-token/application/create/o-auth-create-refresh-tokens.command-handler.spec.ts
+  - src/@app/o-auth/refresh-token/application/create/o-auth-create-refresh-tokens.command-handler.ts
+  - src/@app/o-auth/refresh-token/application/create/o-auth-create-refresh-tokens.command.ts
+  - src/@app/o-auth/refresh-token/application/create/o-auth-create-refresh-tokens.service.spec.ts
+  - src/@app/o-auth/refresh-token/application/create/o-auth-create-refresh-tokens.service.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-token-by-id.command-handler.spec.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-token-by-id.command-handler.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-token-by-id.command.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-token-by-id.service.spec.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-token-by-id.service.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-tokens.command-handler.spec.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-tokens.command-handler.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-tokens.command.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-tokens.service.spec.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-tokens.service.ts
+  - src/@app/o-auth/refresh-token/application/upsert/o-auth-upsert-refresh-token.command-handler.spec.ts
+  - src/@app/o-auth/refresh-token/application/upsert/o-auth-upsert-refresh-token.command-handler.ts
+  - src/@app/o-auth/refresh-token/application/upsert/o-auth-upsert-refresh-token.command.ts
+  - src/@app/o-auth/refresh-token/application/upsert/o-auth-upsert-refresh-token.service.spec.ts
+  - src/@app/o-auth/refresh-token/application/upsert/o-auth-upsert-refresh-token.service.ts
+  - src/@app/o-auth/refresh-token/application/events/o-auth-created-refresh-tokens.event-handler.ts
+  - src/@app/o-auth/refresh-token/application/events/o-auth-created-refresh-tokens.event.ts
+  - src/@app/o-auth/refresh-token/application/events/o-auth-updated-refresh-token.event-handler.ts
+  - src/@app/o-auth/refresh-token/application/events/o-auth-updated-refresh-token.event.ts
+  - src/@app/o-auth/refresh-token/application/events/o-auth-updated-refresh-tokens.event-handler.ts
+  - src/@app/o-auth/refresh-token/application/events/o-auth-updated-refresh-tokens.event.ts

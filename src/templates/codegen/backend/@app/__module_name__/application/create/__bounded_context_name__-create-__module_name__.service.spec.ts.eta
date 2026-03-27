@@ -1,0 +1,124 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['Test', 'TestingModule'], path: '@nestjs/testing' },
+  { items: ['CommandBus', 'EventBus', 'EventPublisher', 'UnhandledExceptionBus'], path: '@nestjs/cqrs' },
+  {
+    items: [
+      `${it.fmt.toCamelCase(it.schema.boundedContextName)}Mock${it.fmt.toPascalCase(it.schema.moduleName)}Data`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Mock${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Service`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/create/${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.service`,
+  },
+]; _%>
+<% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push({
+  items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}I18nRepository`,
+  path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+}); _%>
+<% } -%>
+<% for (const prop of it.filters.getWithoutTimestampsProperties(it.filters.getValueObjectsProperties(it.schema.aggregateProperties))) { -%>
+<% if (it.mappers.isAllowProperty(it.schema.moduleName, prop)) { -%>
+<%_ importsArray.push({
+  items: `${it.schema.aggregateName}${it.mappers.addI18nPropertySignature(prop)}${it.fmt.toPascalCase(it.mappers.getPropertyName(prop))}`,
+  path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/value-objects`,
+  oneRowByItem: true,
+}); _%>
+<% } -%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+describe('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service', () =>
+
+{
+  let service: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service;
+
+  beforeAll(async () =>
+  {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        CommandBus,
+        EventBus,
+        EventPublisher,
+        UnhandledExceptionBus,
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service,
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+          useValue: {
+            create: () => { /**/ },
+          },
+        },
+        <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nRepository,
+          useValue: {
+            create: () => { /**/ },
+          },
+        },
+        <% } -%>
+      ],
+    })
+      .compile();
+
+    service = module.get(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service);
+  });
+
+  describe('main', () =>
+  {
+    test('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service should be defined', () =>
+    {
+      expect(service).toBeDefined();
+    });
+
+    test('should create a <%= it.fmt.toCamelCase(it.schema.moduleName) %> and emit event', async () =>
+    {
+      expect(
+        await service.main(
+          {
+            <% for (const prop of it.filters.getCreateServiceProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%>
+            <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><% if (prop.isI18n) { -%>I18n<% } -%><%= it.fmt.toPascalCase(it.mappers.getPropertyName(prop)) %>(<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Data[0].<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>),
+            <% } -%>
+          },
+          <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+          {
+            meta: {
+              fallbackLang: {
+                id        : '7c4754e7-3363-48ca-af99-632522226b51',
+                name      : 'English',
+                image     : 'us',
+                iso6392   : 'en',
+                iso6393   : 'eng',
+                ietf      : 'en-US',
+                customCode: null,
+                dir       : 'RTL',
+                sort      : 0,
+                isActive  : true,
+              },
+              contentLanguage: {
+                id        : '7c4754e7-3363-48ca-af99-632522226b51',
+                name      : 'English',
+                image     : 'us',
+                iso6392   : 'en',
+                iso6393   : 'eng',
+                ietf      : 'en-US',
+                customCode: null,
+                dir       : 'RTL',
+                sort      : 0,
+                isActive  : true,
+              },
+            },
+          },
+          <% } -%>
+        ),
+      )
+        .toBe(undefined);
+    });
+  });
+});

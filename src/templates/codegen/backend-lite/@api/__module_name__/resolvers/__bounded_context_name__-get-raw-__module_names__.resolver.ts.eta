@@ -1,0 +1,68 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  let importsArray = [
+    { items: ['Resolver', 'Args', 'Query'], path: '@nestjs/graphql' },
+    { items: ['Timezone'], path: it.config.auroraCoreBack },
+    { items: it.schema.aggregateName, path: '@api/graphql' },
+    {
+      items: [
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}GetRaw${it.fmt.toPascalCase(it.schema.moduleNames)}Handler`,
+      ],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+  ];
+_%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push({ items: 'ContentLanguage', path: it.config.auroraCoreBack }); _%>
+<% } -%>
+<% if (it.schema.hasOAuth) { -%>
+<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
+<% } -%>
+<% if (it.schema.hasTenant) { -%>
+<%_ importsArray.push(
+  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
+  { items: 'TenantConstraint', path: `${it.config.API_CONTAINER}/iam/shared` },
+  { items: 'CurrentAccount', path: it.config.auroraCoreBack },
+); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Resolver()
+<% if (it.schema.hasOAuth) { -%>
+@Auth('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.get')
+<% } -%>
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver
+{
+  constructor(
+    private readonly handler: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler,
+  ) {}
+
+  @Query('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>GetRaw<%= it.fmt.toPascalCase(it.schema.moduleNames) %>')
+  <% if (it.schema.hasTenant) { -%>
+  @TenantConstraint()
+  <% } -%>
+  async main(
+    <% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+    <% } -%>
+    @Args('sql') sql?: string,
+    @Timezone() timezone?: string,
+    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    @ContentLanguage() contentLanguage?: string,
+    <% } -%>
+  ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>[]>
+  {
+    return await this.handler.main(
+      <% if (it.schema.hasTenant) { -%>
+      account,
+      <% } -%>
+      sql,
+      timezone,
+      <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+      contentLanguage,
+      <% } -%>
+    );
+  }
+}

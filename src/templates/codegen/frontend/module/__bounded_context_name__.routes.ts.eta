@@ -1,0 +1,21 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+*/
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Component } from './<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.component';
+
+export default [
+ {
+  path     : '',
+  component: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Component,
+  children : [],
+  providers: [
+   {
+    provide : TRANSLOCO_SCOPE,
+    useValue: '<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>',
+    multi   : true,
+   },
+  ],
+ },
+];

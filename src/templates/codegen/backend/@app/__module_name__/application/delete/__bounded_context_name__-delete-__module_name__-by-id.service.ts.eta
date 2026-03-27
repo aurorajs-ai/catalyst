@@ -1,0 +1,160 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: 'Injectable', path: '@nestjs/common' },
+  { items: 'EventPublisher', path: '@nestjs/cqrs' },
+  { items: ['CQMetadata'], path: it.config.auroraCoreBack },
+  { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+  { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+]; _%>
+<% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push(
+  { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}I18nRepository`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+  { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}${it.fmt.toPascalCase(it.schema.moduleName)}AvailableLangs`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/value-objects` },
+  { items: '* as _', path: 'lodash', defaultImport: true },
+); _%>
+<% } -%>
+<% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push({
+  items: `${it.schema.aggregateName}${it.fmt.toPascalCase(it.mappers.getPropertyName(prop))}`,
+  path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/value-objects`,
+}); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService
+{
+  constructor(
+    private readonly publisher: EventPublisher,
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    <%~ include('/partials/declare-i18n-repository', { ...it }) %>
+  ) {}
+
+  async main(
+    <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(prop)) %>,
+    <% } -%>
+    constraint?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): Promise<void>
+  {
+    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    const fallbackLang = cQMetadata.meta.fallbackLang;
+    const contentLanguage = cQMetadata.meta.contentLanguage;
+
+    <% } -%>
+    // get object to delete
+    const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.repository
+      .findById(
+        <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length === 1) { -%>
+        id,
+        <% } else { -%>
+        undefined,
+        <% } -%>
+        {
+          constraint,
+          cQMetadata,
+          <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length > 1) { -%>
+          findArguments: {
+            <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+            <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>.value,
+            <% } -%>
+          },
+          <% } -%>
+        },
+      );
+
+    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    if (<%= it.fmt.toCamelCase(it.schema.moduleName) %>.langId.value === fallbackLang.id)
+    {
+      // delete all translations if delete fallback language
+      await this.repository
+        .deleteById(
+          <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id,
+          {
+            deleteOptions: cQMetadata?.repositoryOptions,
+            cQMetadata,
+          },
+        );
+
+      await this.repositoryI18n
+        .delete(
+          {
+            queryStatement: {
+              where: {
+                <%= it.fmt.toCamelCase(it.schema.moduleName) %>Id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id.value,
+              },
+            },
+            deleteOptions: cQMetadata?.repositoryOptions,
+          },
+        );
+    }
+    else
+    {
+      // delete only one translation
+      await this.repositoryI18n
+        .delete(
+          {
+            queryStatement: {
+              where: {
+                <%= it.fmt.toCamelCase(it.schema.moduleName) %>Id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id.value,
+                langId: contentLanguage.id,
+              },
+            },
+            deleteOptions: cQMetadata?.repositoryOptions,
+          },
+        );
+
+      // update available langs when delete translation
+      <%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>AvailableLangs(<%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs.value.removeItem(contentLanguage.id));
+
+      await this.repository
+        .update(
+          <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
+          {
+            dataFactory   : aggregate => _.pick(aggregate.toDTO(), 'id', 'availableLangs'),
+            updateOptions : cQMetadata?.repositoryOptions,
+            queryStatement: {
+              where: {
+                id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id.value,
+              },
+            },
+          },
+        );
+    }
+    <% } else { -%>
+    // it is not necessary to pass the constraint in the delete, if the object
+    // is not found in the findById, an exception will be thrown.
+    await this.repository
+      .deleteById(
+        <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length === 1) { -%>
+        <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id,
+        <% } else { -%>
+        undefined,
+        <% } -%>
+        {
+          deleteOptions: cQMetadata?.repositoryOptions,
+          cQMetadata,
+          <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length > 1) { -%>
+          findArguments: {
+            <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+            <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>.value,
+            <% } -%>
+          },
+          <% } -%>
+        },
+      );
+    <% } -%>
+
+    // insert EventBus in object, to be able to apply and commit events
+    const <%= it.fmt.toCamelCase(it.schema.moduleName) %>Register = this.publisher.mergeObjectContext(<%= it.fmt.toCamelCase(it.schema.moduleName) %>);
+
+    <%= it.fmt.toCamelCase(it.schema.moduleName) %>Register.deleted({
+      payload: <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
+      cQMetadata,
+    }); // apply event to model events
+    <%= it.fmt.toCamelCase(it.schema.moduleName) %>Register.commit(); // commit all events of model
+  }
+}

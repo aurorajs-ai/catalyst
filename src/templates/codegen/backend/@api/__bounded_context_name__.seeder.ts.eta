@@ -1,0 +1,35 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+*/
+import { IamCreateBoundedContextsCommand } from '@app/iam/bounded-context';
+import { IamCreatePermissionsCommand } from '@app/iam/permission';
+import { boundedContexts, permissions } from '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.seed';
+import { ICommandBus } from '<%= it.config.auroraCoreBack %>';
+import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
+
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Seeder implements OnApplicationBootstrap {
+  constructor(private readonly commandBus: ICommandBus) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    await this.commandBus.dispatch(
+      new IamCreateBoundedContextsCommand(boundedContexts, {
+        timezone: process.env.TZ,
+        repositoryOptions: {
+          updateOnDuplicate: ['name', 'root', 'sort', 'isActive'],
+          conflictAttributes: ['id'],
+        },
+      }),
+    );
+    void this.commandBus.dispatch(
+      new IamCreatePermissionsCommand(permissions, {
+        timezone: process.env.TZ,
+        repositoryOptions: {
+          updateOnDuplicate: ['name', 'boundedContextId'],
+          conflictAttributes: ['id'],
+        },
+      }),
+    );
+  }
+}

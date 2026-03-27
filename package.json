@@ -1,0 +1,112 @@
+{
+  "name": "@aurorajs.dev/cli",
+  "description": "A new CLI generated with oclif",
+  "version": "5.0.1",
+  "author": "José Carlos Rodríguez Palacín",
+  "bin": {
+    "aurora": "./bin/run.js"
+  },
+  "bugs": "https://github.com/avvale/aurora-cli/issues",
+  "dependencies": {
+    "@faker-js/faker": "^10.3.0",
+    "@inquirer/checkbox": "^5.1.0",
+    "@inquirer/confirm": "^6.0.4",
+    "@inquirer/select": "^5.0.4",
+    "@oclif/core": "^4",
+    "@oclif/plugin-autocomplete": "^3.2.40",
+    "@oclif/plugin-help": "^6",
+    "@oclif/plugin-plugins": "^5",
+    "chalk": "^5.6.2",
+    "dotenv": "^17.2.4",
+    "eta": "^4.5.1",
+    "google-auth-library": "^10.5.0",
+    "googleapis": "^171.4.0",
+    "js-yaml": "^4.1.1",
+    "lodash-es": "^4.17.23",
+    "ora": "^9.3.0",
+    "ts-morph": "^27.0.2",
+    "uuid": "^13.0.0",
+    "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "@eslint/compat": "^1",
+    "@oclif/prettier-config": "^0.2.1",
+    "@oclif/test": "^4",
+    "@types/chai": "^4",
+    "@types/js-yaml": "^4.0.9",
+    "@types/lodash-es": "^4.17.12",
+    "@types/mocha": "^10",
+    "@types/node": "^18",
+    "@types/uuid": "^10.0.0",
+    "chai": "^4",
+    "eslint": "^9",
+    "eslint-config-oclif": "^6",
+    "eslint-config-prettier": "^10",
+    "mocha": "^10",
+    "oclif": "^4",
+    "shx": "^0.3.3",
+    "ts-node": "^10",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "./bin",
+    "./dist",
+    "./oclif.manifest.json"
+  ],
+  "homepage": "https://github.com/avvale/aurora-cli",
+  "keywords": [
+    "oclif"
+  ],
+  "license": "MIT",
+  "main": "dist/index.js",
+  "type": "module",
+  "oclif": {
+    "bin": "aurora",
+    "dirname": "aurora",
+    "commands": "./dist/commands",
+    "plugins": [
+      "@oclif/plugin-autocomplete",
+      "@oclif/plugin-help",
+      "@oclif/plugin-plugins"
+    ],
+    "topicSeparator": " ",
+    "topics": {
+      "ai": {
+        "description": "AI provider configuration sync (CLAUDE.md, AGENTS.md, skills symlinks)"
+      },
+      "deploy": {
+        "description": "Deploy Aurora projects"
+      },
+      "provision": {
+        "description": "Provision Aurora project infrastructure (DNS + Hosting + CI/CD)"
+      },
+      "env": {
+        "description": "Encrypt/decrypt environment files with SOPS"
+      },
+      "hello": {
+        "description": "Say hello to the world and others"
+      },
+      "sheets": {
+        "description": "Bidirectional sync between Aurora YAML schemas and Google Sheets"
+      }
+    }
+  },
+  "repository": "aurora/aurora-cli2",
+  "scripts": {
+    "build": "shx rm -rf dist && tsc -b && shx cp -r src/templates dist/",
+    "lint": "eslint",
+    "postpack": "shx rm -f oclif.manifest.json",
+    "posttest": "npm run lint",
+    "prepack": "oclif manifest && oclif readme",
+    "test": "mocha --forbid-only \"test/**/*.test.ts\"",
+    "version": "oclif readme && git add README.md"
+  },
+  "prettier": {
+    "semi": true,
+    "singleQuote": true
+  },
+  "types": "dist/index.d.ts"
+}

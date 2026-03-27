@@ -1,0 +1,139 @@
+version: 0.0.1
+boundedContextName: auditing
+moduleName: side-effect
+moduleNames: side-effects
+aggregateName: AuditingSideEffect
+hasOAuth: true
+hasTenant: false
+hasAuditing: false
+front:
+  outlineFontSetIcon: material-symbols-outlined
+  outlineIcon: app_registration
+  solidFontSetIcon: material-symbols-outlined
+  solidIcon: app_registration
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+  - name: tags
+    type: array
+    arrayOptions:
+      type: varchar
+    nullable: true
+    index: index
+  - name: modelPath
+    type: varchar
+    maxLength: 1022
+    nullable: false
+  - name: modelName
+    type: varchar
+    maxLength: 255
+    nullable: false
+  - name: operationId
+    type: id
+    nullable: true
+    index: index
+  - name: operationSort
+    type: smallint
+    unsigned: true
+    nullable: true
+  - name: accountId
+    type: id
+    nullable: false
+    index: index
+  - name: email
+    type: varchar
+    maxLength: 127
+    nullable: false
+    example: john@gmail.com
+  - name: event
+    type: enum
+    enumOptions:
+      - CREATED
+      - BULK_CREATED
+      - UPDATED
+      - BULK_UPDATED
+      - DELETED
+      - BULK_DELETED
+      - RESTORED
+      - BULK_RESTORED
+      - UPSERTED
+    nullable: false
+    example: AuditingSideEffectEvent.CREATED
+  - name: auditableId
+    type: id
+    nullable: true
+  - name: oldValue
+    type: jsonb
+    nullable: true
+  - name: newValue
+    type: jsonb
+    nullable: true
+  - name: ip
+    type: varchar
+    maxLength: 19
+    nullable: true
+  - name: method
+    type: enum
+    enumOptions:
+      - GET
+      - POST
+      - UPDATE
+      - DELETE
+    nullable: true
+    example: AuditingSideEffectMethod.POST
+  - name: baseUrl
+    type: varchar
+    maxLength: 2046
+    nullable: true
+  - name: params
+    type: jsonb
+    nullable: true
+  - name: query
+    type: jsonb
+    nullable: true
+  - name: body
+    type: jsonb
+    nullable: true
+  - name: userAgent
+    type: varchar
+    maxLength: 1022
+    nullable: true
+  - name: isRollback
+    type: boolean
+    nullable: false
+    defaultValue: false
+    example: true
+  - name: rollbackSideEffectId
+    type: id
+    nullable: true
+    index: index
+  - name: createdAt
+    type: timestamp
+    nullable: true
+    index: index
+  - name: updatedAt
+    type: timestamp
+    nullable: true
+  - name: deletedAt
+    type: timestamp
+    nullable: true
+additionalApis:
+  - path: auditing/side-effect/rollback
+    resolverType: mutation
+    httpMethod: post
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - rawSql
+  - sum
+  - updateAndIncrement
+  - upsert

@@ -1,0 +1,480 @@
+{
+    "info": {
+        "_postman_id": "d9bc3afc-fd40-5505-b57f-8f5d5118e01b",
+        "name": "@app - tools/key-value",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "GraphQL - toolsCreateKeyValue",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:ToolsCreateKeyValueInput!)\n{\n\ttoolsCreateKeyValue (payload:$payload)\n\t{\n\t\tid\n\t\trowId\n\t\tkey\n\t\ttype\n\t\tvalue\n\t\tisCached\n\t\tisActive\n\t\tdescription\n\t}\n}",
+                        "variables": "{\n\t\"payload\":\n\t{\n\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"rowId\": 16017681116372574000, \n\t\t\"key\": \"xximwhxn1o85gkrz50b8qgq31znrpffljepkqzsiw9jszogbh1avy9nakjzqfcc\", \n\t\t\"type\": 'SECRET', \n\t\t\"value\": \"Minus sunt autem ipsum dignissimos sed. Magni modi numquam pariatur hic quos exercitationem sit. Veritatis explicabo voluptatum veritatis ex ea quae. Aut ea aperiam odit ut quia voluptas quis. At vel non aut autem accusamus ullam eos ab reprehenderit. Accusamus ipsum maiores.\", \n\t\t\"isCached\": false, \n\t\t\"isActive\": false, \n\t\t\"description\": \"Minus ratione explicabo dolorum et fugit quisquam perspiciatis. Adipisci expedita dolorum qui tenetur qui quaerat. Facilis harum incidunt reiciendis eum. Eos sapiente asperiores amet natus temporibus adipisci aliquam consequatur eaque.\"\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - toolsCreateKeyValues",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:[ToolsCreateKeyValueInput]!)\n{\n\ttoolsCreateKeyValues (payload:$payload)\n}",
+                        "variables": "{\n\t\"payload\":\n\t[\n\t\t{\n\t\t\t\"id\": \"8b8f22fb-b9c2-4a87-aae2-edcdbfbaac51\", \n\t\t\t\"rowId\": 69158202633214116000, \n\t\t\t\"key\": \"rfowbbno16sfc4p6ou1cnhkohlxzt37147bu7vc1dc7fj483qnssctjqvedmwme\", \n\t\t\t\"type\": 'OBJECT', \n\t\t\t\"value\": \"Est quo laboriosam et fugit necessitatibus sed provident expedita provident. Dolorem sit impedit at provident harum dignissimos qui. Eaque expedita facere sed voluptas. Unde vitae ad aut. Quidem soluta sed laudantium nesciunt eum aut enim praesentium et.\", \n\t\t\t\"isCached\": false, \n\t\t\t\"isActive\": true, \n\t\t\t\"description\": \"Sint dolorum eveniet. Est enim rem mollitia aut aliquam est consequatur quisquam cumque. Aut quo pariatur et quibusdam facilis non. Voluptate nobis provident. Numquam cumque architecto omnis omnis ducimus aut rem fugiat.\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"f2d0a994-9bff-471e-946c-0633b4264d87\", \n\t\t\t\"rowId\": 32790628683604080000, \n\t\t\t\"key\": \"ba6i8x7cptb5771a63rneo5iljp7midq1djm3lgvogigyzhjykv7hou9u9ip6al\", \n\t\t\t\"type\": 'DATE', \n\t\t\t\"value\": \"Dignissimos eos quam sapiente amet corporis dolorem culpa minima quis. Hic vitae quasi omnis. Fugiat cumque aspernatur omnis maiores.\", \n\t\t\t\"isCached\": true, \n\t\t\t\"isActive\": true, \n\t\t\t\"description\": \"Eos esse est amet sapiente fuga qui natus est. Aut deserunt veniam dolorum qui maiores et veritatis distinctio. Quos harum recusandae similique quos saepe aut cupiditate. Laboriosam id unde harum fugiat aut minima cumque quae eligendi. In repellendus voluptate quas quidem doloremque.\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"43449b01-3112-42f7-8e92-e6a205a5eb92\", \n\t\t\t\"rowId\": 14794422784017965000, \n\t\t\t\"key\": \"zzu57uc359anb0vwsdd16xtj5tmatp81xs9gpnh69ompqsbdugcv7etcvfp7rif\", \n\t\t\t\"type\": 'STRING', \n\t\t\t\"value\": \"Atque ut incidunt nesciunt. Sed et cumque vero. Consequuntur dignissimos tempora sunt rerum fugit et. Sunt tempora iure reiciendis repellendus delectus itaque modi eum.\", \n\t\t\t\"isCached\": false, \n\t\t\t\"isActive\": true, \n\t\t\t\"description\": \"Aut ratione recusandae tempore aut maiores similique ea. Velit magni ea est. Dignissimos molestiae sed ut ut sit sunt provident aut et. Qui ut et maxime odio aut voluptatem quas reiciendis. Ea nesciunt voluptatem est harum vel. Omnis quam nemo.\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"0a71c4b7-0443-49eb-899f-d2aad38940d3\", \n\t\t\t\"rowId\": 60880351953146560000, \n\t\t\t\"key\": \"wwk5mepqkfh7g5dfgj4rzas64yce9lrtvolsgq8k8e0yyin81bj49v4tkc2m77x\", \n\t\t\t\"type\": 'DATE', \n\t\t\t\"value\": \"Blanditiis omnis aut sit officia beatae illo enim nihil ullam. Quos et aliquid corporis quia qui quis dolorem exercitationem. Facere repellendus quas aut ea fugiat. Ea nisi et porro quaerat. Molestiae sit aut quo accusamus.\", \n\t\t\t\"isCached\": false, \n\t\t\t\"isActive\": false, \n\t\t\t\"description\": \"Eligendi doloremque cum dolorem aperiam aperiam quas voluptates qui et. Est illo magnam rerum at. Quam dolorem aut dolore. Facilis harum sint expedita adipisci. Sit fugit amet repellendus ut ullam laboriosam saepe commodi.\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"f844d5c6-fd83-4df3-ab83-560f8a57d621\", \n\t\t\t\"rowId\": 37559481850098880000, \n\t\t\t\"key\": \"4slgfj3kyklwxje8l2t9xr7h80uxbqpxumbe04ll8lkv128fdtq1ep2aiv3fdhd\", \n\t\t\t\"type\": 'TIMESTAMP', \n\t\t\t\"value\": \"Id ea eum commodi aut fugit. Corrupti quisquam consectetur id. Qui temporibus neque magnam et ipsa atque voluptatibus. Et adipisci omnis et doloremque excepturi. Laudantium perspiciatis corporis.\", \n\t\t\t\"isCached\": false, \n\t\t\t\"isActive\": false, \n\t\t\t\"description\": \"In assumenda nisi eveniet. Consequatur ipsum recusandae quidem quaerat sunt non et. Dolorem nisi maiores iure impedit voluptatum inventore.\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"ba9290a7-7856-4a52-bac5-6abd77b6516c\", \n\t\t\t\"rowId\": 57613181051531600000, \n\t\t\t\"key\": \"ips2myave9mgnatkmdv9nt5ap0yq9iolg4ko8lvuovw2r12ix2ofbouq6oo0kmn\", \n\t\t\t\"type\": 'DATE', \n\t\t\t\"value\": \"Adipisci et est cum. Aspernatur architecto at deleniti quia sint. Id dolor aut sint et illo officiis ex in ut.\", \n\t\t\t\"isCached\": false, \n\t\t\t\"isActive\": true, \n\t\t\t\"description\": \"Earum hic repellendus quaerat architecto. Aliquam quo ut. Expedita omnis explicabo rem sit iure eos.\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"e8a53cd7-a1b9-4891-8955-0f398b7f97bd\", \n\t\t\t\"rowId\": 86770390698538290000, \n\t\t\t\"key\": \"oeodtffjlgtmva3bdf87s5e0ozpiefszsb14oxivdvhll0dxoyqc2pu6kidkeaf\", \n\t\t\t\"type\": 'STRING', \n\t\t\t\"value\": \"Aut nisi animi neque ducimus. Qui unde ut magnam tempore enim. Voluptatem amet iusto. Perspiciatis quis eum nostrum est explicabo minus.\", \n\t\t\t\"isCached\": true, \n\t\t\t\"isActive\": false, \n\t\t\t\"description\": \"Sunt dolorem tempora impedit repudiandae aut eum. Cum ut cupiditate non sit voluptas repellendus deserunt. Voluptate eos tenetur. Est non sit nulla fuga sint illum. Facilis quis molestias expedita et ut dignissimos vel.\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"aed5492c-11d0-4f19-840e-7e11cbde71a9\", \n\t\t\t\"rowId\": 81354712788259730000, \n\t\t\t\"key\": \"nyhy0utetuosi71sxlnlby9gdvspp7p6ij7d57y1chj2e07ca6eonwhp4ziunvb\", \n\t\t\t\"type\": 'TIMESTAMP', \n\t\t\t\"value\": \"Accusantium dolore corporis in. Sunt error qui nobis error sed necessitatibus sequi. Et nam delectus id iure quia quas. Voluptatem iusto enim. Impedit sint mollitia. Repudiandae praesentium quia.\", \n\t\t\t\"isCached\": false, \n\t\t\t\"isActive\": false, \n\t\t\t\"description\": \"Officiis id provident esse qui. Error excepturi assumenda ut. Dolores tempore sed. Nemo labore aliquid sunt qui omnis et quis similique atque. Quos in ut quos enim minus.\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"54f58191-0adc-4158-a487-d1d44246696f\", \n\t\t\t\"rowId\": 80162473073876570000, \n\t\t\t\"key\": \"zx3n0n0wn7fhtgw1x7xaibzoa29jjnmatoep7p6wf37g0qjy6hlhsbd298u1um6\", \n\t\t\t\"type\": 'TIMESTAMP', \n\t\t\t\"value\": \"Debitis fuga sequi omnis. Molestias ut velit dolores perspiciatis voluptates quia atque. Et est a magni. Et est soluta. Excepturi quibusdam cumque aut dignissimos.\", \n\t\t\t\"isCached\": false, \n\t\t\t\"isActive\": false, \n\t\t\t\"description\": \"Sapiente et aperiam inventore et. Est libero aut cum labore voluptatem. Eos qui repellendus minus deserunt enim sunt.\"\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"80be0444-0a58-4267-b501-3806ef6a75b7\", \n\t\t\t\"rowId\": 38614094351351940000, \n\t\t\t\"key\": \"72jujsmptbiwrc0o4igxdnwd1izght4t5hvwm9m4hh59b7b3nsjcffti8e7kzjw\", \n\t\t\t\"type\": 'SECRET', \n\t\t\t\"value\": \"Et quia aut voluptatem non. Est quis harum earum enim molestiae nostrum placeat repellendus. Libero pariatur fuga. Dolores illum omnis.\", \n\t\t\t\"isCached\": true, \n\t\t\t\"isActive\": true, \n\t\t\t\"description\": \"Totam enim odit ea est nemo sed sunt. Nihil magni dolore dolorum. Debitis earum quibusdam rerum consequuntur totam aut ea. Aperiam suscipit tempore similique ut minima corporis vel nostrum accusantium. Mollitia dolores nobis explicabo.\"\n\t\t}\n\t]\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - toolsPaginateKeyValues",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement $constraint:QueryStatement)\n{\n\ttoolsPaginateKeyValues (query:$query constraint:$constraint)\n\t{\n\t\ttotal\n\t\tcount\n\t\trows\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"offset\": 0,\n\t\t\"limit\": 10\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - toolsGetKeyValues",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement)\n{\n\ttoolsGetKeyValues (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tkey\n\t\ttype\n\t\tvalue\n\t\tisCached\n\t\tisActive\n\t\tdescription\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{ \n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - toolsFindKeyValue",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement)\n{\n\ttoolsFindKeyValue (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tkey\n\t\ttype\n\t\tvalue\n\t\tisCached\n\t\tisActive\n\t\tdescription\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - toolsFindKeyValueById",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($id:ID)\n{\n\ttoolsFindKeyValueById (id:$id)\n\t{\n\t\tid\n\t\trowId\n\t\tkey\n\t\ttype\n\t\tvalue\n\t\tisCached\n\t\tisActive\n\t\tdescription\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - toolsUpdateKeyValue",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:ToolsUpdateKeyValueInput!)\n{\n\ttoolsUpdateKeyValue (payload:$payload)\n\t{\n\t\tid\n\t\trowId\n\t\tkey\n\t\ttype\n\t\tvalue\n\t\tisCached\n\t\tisActive\n\t\tdescription\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"payload\":\n\t{\n\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"rowId\": 34274453282934560000, \n\t\t\"key\": \"gk2ldjep2uodhzqf8p7pf6dvor1ma1us1r9x9lkh799yggxyofv982slor3e7j0\", \n\t\t\"type\": 'BOOLEAN', \n\t\t\"value\": \"Nobis quis soluta. Non neque tenetur aut ipsam consequatur hic aut. Quis veritatis quia est. Voluptatem iste et id aut voluptatem beatae sequi at omnis.\", \n\t\t\"isCached\": true, \n\t\t\"isActive\": true, \n\t\t\"description\": \"Non qui nulla ipsa amet rerum nisi. Voluptatem optio dignissimos porro. Aut cumque soluta. Nesciunt laboriosam est. Placeat sit qui neque dicta itaque.\"\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - toolsDeleteKeyValueById",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($id:ID!)\n{\n\ttoolsDeleteKeyValueById (id:$id)\n\t{\n\t\tid\n\t\trowId\n\t\tkey\n\t\ttype\n\t\tvalue\n\t\tisCached\n\t\tisActive\n\t\tdescription\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - toolsDeleteKeyValues",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($query:QueryStatement)\n{\n\ttoolsDeleteKeyValues (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tkey\n\t\ttype\n\t\tvalue\n\t\tisCached\n\t\tisActive\n\t\tdescription\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\":\n\t\t\t{\n\t\t\t\t\"[substring]\": \"\"\n\t\t\t}\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - tools/key-value/create",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"rowId\": 22365316346422730000, \n\t\"key\": \"t3pntsimz184kov43dx3x2x7kdyjyf41y7gob9dr4x6588uxejuczefq1re13q0\", \n\t\"type\": 'TIMESTAMP', \n\t\"value\": \"Doloribus est repellat in suscipit fugiat voluptate ipsa. Minus numquam aperiam ut molestiae rerum laudantium saepe voluptatum. Aut quia doloribus qui. Est ea doloremque. Id porro exercitationem laborum ipsa natus dolor omnis.\", \n\t\"isCached\": false, \n\t\"isActive\": false, \n\t\"description\": \"Aliquid dolor aliquam minus odit aperiam. Eius est voluptate exercitationem. Veniam enim dolorem at. In quis cum necessitatibus doloribus.\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/tools/key-value/create",
+                    "host": ["{{URL}}"],
+                    "path": ["tools", "key-value", "create"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - tools/key-values/create",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "[\n\t{\n\t\t\"id\": \"d2d1e88b-3107-4735-9c1c-ad8234785a7b\", \n\t\t\"rowId\": 75837513096763110000, \n\t\t\"key\": \"sqxy84x0p6sgtchoqbyx50ll5bwtiria2c5ibqtwsozkv5jqjhfjiw68fh9afmq\", \n\t\t\"type\": 'OBJECT', \n\t\t\"value\": \"Veritatis tenetur id rerum quam iure mollitia omnis a id. At enim eum deleniti et sunt eos. Magni iusto harum omnis voluptatum quibusdam. Dolor esse officia et autem non sed similique. Et occaecati illo unde doloremque saepe. Animi repellendus eligendi sit.\", \n\t\t\"isCached\": true, \n\t\t\"isActive\": true, \n\t\t\"description\": \"Vel et nobis eum rem blanditiis recusandae excepturi. Voluptatem voluptatum nostrum hic saepe omnis optio inventore temporibus ex. Natus est corrupti vel dolor adipisci.\"\n\t}, \n\t{\n\t\t\"id\": \"e8679853-b6d0-429d-9c92-82cec9aa32ea\", \n\t\t\"rowId\": 22074666221080846000, \n\t\t\"key\": \"kbws81ah8k37i0tnoqh8pqzitws7y4rnqitqqzzzv0b13lhp95ktjzzywg4sx8a\", \n\t\t\"type\": 'TIMESTAMP', \n\t\t\"value\": \"Ut veritatis magni repellendus ipsum ut. Eius ex ipsum mollitia recusandae perspiciatis et mollitia sed. Magnam repellendus at ut temporibus voluptatem autem placeat et. Rerum molestiae amet.\", \n\t\t\"isCached\": false, \n\t\t\"isActive\": true, \n\t\t\"description\": \"Voluptatem qui ea. Non quasi qui minus at dignissimos vero. Dolor commodi eos voluptatem. Sed ut esse ipsa odit repudiandae ut rerum pariatur. Vitae soluta a laudantium.\"\n\t}, \n\t{\n\t\t\"id\": \"e904784f-bdec-4d07-8e07-a0bc6d384d41\", \n\t\t\"rowId\": 77801597514715170000, \n\t\t\"key\": \"22dwojb7vso4jg5n3nqmiev8ost08sm7zcs6j8im3hhb6o3ctjscaj4yz4wmjt5\", \n\t\t\"type\": 'TIME', \n\t\t\"value\": \"Nemo esse possimus hic a consequuntur expedita. Similique repellat illo voluptas nostrum unde vitae. Provident voluptatibus ut.\", \n\t\t\"isCached\": false, \n\t\t\"isActive\": false, \n\t\t\"description\": \"Libero voluptas voluptas. In sapiente incidunt cupiditate hic. Nam nesciunt qui quae non.\"\n\t}, \n\t{\n\t\t\"id\": \"c8789640-4dc0-4bf1-9f64-8b72afdc22b4\", \n\t\t\"rowId\": 91980437899428250000, \n\t\t\"key\": \"ocdsumaetdstswf9syzmv1y12jndjhc8rrjo69q4hlqji4jl0qjqob6og8dmdlo\", \n\t\t\"type\": 'NUMBER', \n\t\t\"value\": \"Molestiae fugiat ut alias reiciendis est. Qui eligendi sunt rerum. Veritatis repellat et ipsam qui doloremque quia vel molestiae. Quaerat qui qui. Est natus voluptas quae dolores velit suscipit sunt iste.\", \n\t\t\"isCached\": true, \n\t\t\"isActive\": false, \n\t\t\"description\": \"Quo nulla et nemo. Aspernatur id cumque iure dolor deserunt id voluptatibus. Et cum maiores eos magni asperiores. Quia eos quaerat ex. Harum alias architecto repellat corporis. Incidunt quam perferendis quae odit.\"\n\t}, \n\t{\n\t\t\"id\": \"b7a72a6f-dbeb-4371-9419-92ab84a2389f\", \n\t\t\"rowId\": 62666902231117740000, \n\t\t\"key\": \"7abg4yii7zopz73kw24ymg7k62pmxaapjw4v13oralj18yaaildog4uomewdi7p\", \n\t\t\"type\": 'ARRAY', \n\t\t\"value\": \"Laboriosam qui optio at blanditiis vero voluptatem veniam voluptatem aliquid. Eos eum exercitationem ipsam sed et. Dolore adipisci cupiditate. Sapiente placeat harum voluptas enim quas impedit sed aut.\", \n\t\t\"isCached\": false, \n\t\t\"isActive\": true, \n\t\t\"description\": \"Magnam est libero tempore veritatis quasi dolor vitae incidunt. Esse tempore delectus. Eum aliquam nihil sed. Esse et quibusdam eaque. Aut laudantium id velit voluptas est quae tempora. Libero omnis amet fugiat quo eligendi rerum neque a recusandae.\"\n\t}, \n\t{\n\t\t\"id\": \"711299ff-9b64-44a1-81f1-b9f116d47511\", \n\t\t\"rowId\": 35794257631744037000, \n\t\t\"key\": \"qdv99z3e9yqntk6zsatzix1j4mzwmxtqibpmymdl61gjxz4nrgc9ramrephtfqu\", \n\t\t\"type\": 'TIME', \n\t\t\"value\": \"Corrupti tenetur maiores ratione alias ipsam rerum rem cumque. Commodi mollitia excepturi dignissimos aperiam maxime ad dolor. Fuga sequi animi ut nihil.\", \n\t\t\"isCached\": false, \n\t\t\"isActive\": true, \n\t\t\"description\": \"Dolores rerum sequi saepe sunt sit nostrum dolorem nam dolorem. Commodi perspiciatis dolor voluptas exercitationem vero voluptas ut voluptas. Voluptates occaecati blanditiis ea laboriosam ipsam et ratione aut quam. Nulla sit ut nobis nesciunt provident ipsa inventore.\"\n\t}, \n\t{\n\t\t\"id\": \"07d9abb6-491c-49af-a722-37ae66f94b0e\", \n\t\t\"rowId\": 51000845544885170000, \n\t\t\"key\": \"f3kxia7w1cb9hb1s4vkj9r1y0gp2a0vrtk5z8fepm8s0cfom2clof2gc6m41rrn\", \n\t\t\"type\": 'SECRET', \n\t\t\"value\": \"In ullam dolorum id illo occaecati non. Nesciunt impedit corporis et et ut qui itaque eveniet rerum. Repellendus minus non fugit facilis reiciendis rerum. Et architecto rem sunt qui dolores sapiente odio quibusdam. Aspernatur dolores occaecati nisi. Vel est aliquid et tempora dolorum nisi similique suscipit.\", \n\t\t\"isCached\": true, \n\t\t\"isActive\": true, \n\t\t\"description\": \"Et molestiae deserunt omnis dolor nam exercitationem consectetur nihil ipsa. Provident voluptate a vitae id libero. Sed consequatur vel qui error doloribus quia ab placeat. Et voluptatem quidem velit labore laborum deleniti voluptas aut. Rem et expedita.\"\n\t}, \n\t{\n\t\t\"id\": \"98dacbb7-4fc6-4a1e-bb4c-e6ff5a39ebc2\", \n\t\t\"rowId\": 16582605317050417000, \n\t\t\"key\": \"vrzr6q82ln5r0jr11v1cs6hvwh0js6vmfc7oqexjskai7mq8du8wwgo4eboqrnq\", \n\t\t\"type\": 'OBJECT', \n\t\t\"value\": \"Autem saepe laboriosam iure explicabo est distinctio eos omnis itaque. Molestiae consequatur repudiandae doloribus dolorum hic quos quibusdam. Perspiciatis consequatur vero maxime sit voluptatum. Quas minus eligendi optio ducimus nobis dolorum ullam molestiae quas. Sit dolores et quia architecto sunt consectetur consequuntur. Voluptates alias est quam vero mollitia alias expedita.\", \n\t\t\"isCached\": false, \n\t\t\"isActive\": false, \n\t\t\"description\": \"Unde rerum et perferendis dignissimos. Eum perspiciatis velit dignissimos repellat rerum consectetur quod nihil. Et alias fuga tenetur. Iusto perferendis nihil qui fugit laboriosam fuga reiciendis aut.\"\n\t}, \n\t{\n\t\t\"id\": \"e95060ea-f204-4646-93df-458c760771bc\", \n\t\t\"rowId\": 65158770535383320000, \n\t\t\"key\": \"u7rxumd057ofgcq52s3y8x7rgdwr7j08lbm7dxm9rc3bsed7mrwjjun89n876vk\", \n\t\t\"type\": 'ARRAY', \n\t\t\"value\": \"Magnam id eaque. Voluptate dolorem distinctio est modi laborum animi. Aut magni ut sequi. Facere necessitatibus vel rerum sed. Voluptatem perspiciatis natus architecto temporibus quasi quis expedita.\", \n\t\t\"isCached\": false, \n\t\t\"isActive\": true, \n\t\t\"description\": \"Officia excepturi id ullam nihil repellendus et voluptas deserunt. Qui nihil quaerat ut quia quia nemo molestias error. Debitis aut blanditiis officia. Distinctio veniam neque tempora iusto. Asperiores a qui.\"\n\t}, \n\t{\n\t\t\"id\": \"d9358c2c-2654-4db7-ad69-62921140b774\", \n\t\t\"rowId\": 12949865680062829000, \n\t\t\"key\": \"a0o6vm4w76dhue0tef7wfd4vk06edgfyjx19onks4scqqy2dgmuudz5yjbytde4\", \n\t\t\"type\": 'SECRET', \n\t\t\"value\": \"Aut officia tenetur nihil suscipit et consequatur. A rem labore molestiae aliquam rerum aspernatur sint autem. Quidem est et perspiciatis perferendis incidunt aspernatur omnis nemo. Minus sunt sequi.\", \n\t\t\"isCached\": false, \n\t\t\"isActive\": true, \n\t\t\"description\": \"Quaerat omnis qui hic sed possimus sed sit. Eos aperiam et quas eius minus omnis hic. Praesentium non ex qui blanditiis enim non corrupti. Tempora est nihil repellendus et et.\"\n\t}\n]",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/tools/key-values/create",
+                    "host": ["{{URL}}"],
+                    "path": ["tools", "key-values", "create"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - tools/key-values/paginate",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"offset\": 0,\n\t\t\"limit\": 10\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/tools/key-values/paginate",
+                    "host": ["{{URL}}"],
+                    "path": ["tools", "key-values", "paginate"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - tools/key-values/get",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{ \n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/tools/key-values/get",
+                    "host": ["{{URL}}"],
+                    "path": ["tools", "key-values", "get"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - tools/key-value/find",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/tools/key-value/find",
+                    "host": ["{{URL}}"],
+                    "path": ["tools", "key-value", "find"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - tools/key-value/find/{id}",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/tools/key-value/find/5b19d6ac-4081-573b-96b3-56964d5326a8",
+                    "host": ["{{URL}}"],
+                    "path": [
+                        "tools",
+                        "key-value",
+                        "find",
+                        "5b19d6ac-4081-573b-96b3-56964d5326a8"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - tools/key-value/update",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"rowId\": 84060669708088310000, \n\t\"key\": \"ojyhv6muchpfh0ej769flj3473ourv1m3j33ubqcxid1aohn2r3cvl78xc74myz\", \n\t\"type\": 'DATE', \n\t\"value\": \"Et ut reiciendis provident enim voluptate mollitia. Ea fuga natus. Saepe corrupti qui itaque et dolorem voluptatibus sit. Dignissimos dolor provident excepturi nihil fuga vero nostrum.\", \n\t\"isCached\": true, \n\t\"isActive\": false, \n\t\"description\": \"Qui molestiae enim a sequi nobis assumenda consequatur enim dolor. Non facilis molestias minima aut quibusdam provident ad. Ex ducimus temporibus quaerat enim a in cumque sit.\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/tools/key-value/update",
+                    "host": ["{{URL}}"],
+                    "path": ["tools", "key-value", "update"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - tools/key-value/delete/{id}",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/tools/key-value/delete/5b19d6ac-4081-573b-96b3-56964d5326a8",
+                    "host": ["{{URL}}"],
+                    "path": [
+                        "tools",
+                        "key-value",
+                        "delete",
+                        "5b19d6ac-4081-573b-96b3-56964d5326a8"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - tools/key-values/delete",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\":\n\t\t\t{\n\t\t\t\t\"[substring]\": \"\"\n\t\t\t}\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/tools/key-values/delete",
+                    "host": ["{{URL}}"],
+                    "path": ["tools", "key-values", "delete"]
+                }
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "id": "d9bc3afc-fd40-5505-b57f-8f5d5118e01b",
+            "key": "URL",
+            "value": "http://localhost:8080",
+            "type": "string"
+        }
+    ]
+}

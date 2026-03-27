@@ -1,0 +1,631 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  // ================================================================
+  // Local variables
+  // ================================================================
+  const hasI18n = it.filters.hasI18nProperties(it.schema.aggregateProperties);
+  const webComponentProps = it.filters.getWebComponentsProperties(it.schema.aggregateProperties);
+  const gridSelectElementProps = it.filters.getGridSelectElementWebComponentsProperties(it.schema.aggregateProperties);
+  const gridElementsManagerProps = it.filters.getGridElementsManagerWebComponentsProperties(it.schema.aggregateProperties);
+  const gridSelectMultipleProps = it.filters.getGridSelectMultipleElementsWebComponentsProperties(it.schema.aggregateProperties);
+  const asyncSearchProps = it.filters.getAsyncSearchMultipleSelectWebComponentsProperties(it.schema.aggregateProperties);
+  const multipleSelectProps = it.filters.getMultipleSelectWebComponentsProperties(it.schema.aggregateProperties);
+
+  const countAsyncSearch = asyncSearchProps.length;
+  const countGridSelect = gridSelectElementProps.length;
+  const countSelect = it.filters.countSelectElementWebComponentsProperties(it.schema.aggregateProperties);
+  const countMultipleSelect = multipleSelectProps.length;
+  const countGridElementsManager = gridElementsManagerProps.length;
+  const countGridSelectMultiple = gridSelectMultipleProps.length;
+  const countWebComponents = webComponentProps.length;
+
+  // No "relation" web components = simple Action return type
+  const hasNoRelationWebComponents =
+    countAsyncSearch === 0 &&
+    countGridSelect === 0 &&
+    countSelect === 0 &&
+    countMultipleSelect === 0;
+
+  // Short aliases
+  const bcCamel = it.fmt.toCamelCase(it.schema.boundedContextName);
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+
+  // ================================================================
+  // Build imports array
+  // ================================================================
+  let importsArray = [
+    { items: 'inject', path: '@angular/core' },
+    {
+      items: ['ActivatedRouteSnapshot', 'ResolveFn', 'RouterStateSnapshot'],
+      path: '@angular/router',
+    },
+    {
+      items: ['ActionService', 'GridData', 'GridFiltersStorageService', 'gridQueryHandler', 'GridStateService'],
+      path: '@aurora',
+    },
+    {
+      items: it.schema.aggregateName,
+      path: it.config.frontTypesPath,
+    },
+    {
+      items: [
+        modPascal + 'Service',
+        modCamel + 'ColumnsConfig',
+      ],
+      path: it.config.frontAppsContainer + '/' + bcKebab + '/' + modKebab,
+    },
+  ];
+
+  // i18n imports
+  if (hasI18n) {
+    importsArray.push(
+      { items: ['CoreCurrentLangService', 'CoreLang', 'SessionService'], path: '@aurora' },
+    );
+  }
+
+  // Web component aggregate imports
+  for (const prop of webComponentProps) {
+    importsArray.push({
+      items: it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath),
+      path: it.config.frontTypesPath,
+    });
+  }
+
+  // Action import if no relation web components
+  if (hasNoRelationWebComponents) {
+    importsArray.push({ items: 'Action', path: '@aurora' });
+  }
+
+  // queryStatementHandler for async-search
+  if (countAsyncSearch > 0) {
+    importsArray.push({ items: 'queryStatementHandler', path: '@aurora' });
+  }
+
+  // Grid-select-element columnsConfig imports
+  for (const prop of gridSelectElementProps) {
+    const relBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModKebab = it.fmt.toKebabCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+
+    if (relBcKebab === bcKebab) {
+      importsArray.push({
+        items: relModCamel + 'ColumnsConfig',
+        path: '../' + relModKebab + '/' + relModKebab + '.columns-config',
+      });
+    } else {
+      importsArray.push({
+        items: relModCamel + 'ColumnsConfig',
+        path: '../../' + relBcKebab + '/' + relModKebab + '/' + relModKebab + '.columns-config',
+      });
+    }
+  }
+
+  // Grid-elements-manager columnsConfig imports
+  for (const prop of gridElementsManagerProps) {
+    const relBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModKebab = it.fmt.toKebabCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+
+    if (relBcKebab === bcKebab) {
+      importsArray.push({
+        items: relModCamel + 'ColumnsConfig',
+        path: '../' + relModKebab,
+      });
+    } else {
+      importsArray.push({
+        items: relModCamel + 'ColumnsConfig',
+        path: '../../' + relBcKebab + '/' + relModKebab,
+      });
+    }
+  }
+
+  // Grid-select-multiple-elements imports
+  for (const prop of gridSelectMultipleProps) {
+    const relBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModKebab = it.fmt.toKebabCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+
+    importsArray.push(
+      {
+        items: relModCamel + 'ColumnsConfig',
+        path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab,
+      },
+      {
+        items: [
+          it.fmt.toCamelCase(prop.relationship.pivot.moduleName) + 'GridId',
+          relModNamesCamel + 'GridId',
+        ],
+        path: './' + modKebab + '-detail.component',
+      },
+      {
+        items: prop.relationship.pivot.aggregateName,
+        path: it.config.frontTypesPath,
+      },
+    );
+  }
+
+  // ================================================================
+  // Build newResolver injections
+  // ================================================================
+  let newInjectionsArray = [
+    { variableName: 'actionService', className: 'ActionService' },
+  ];
+  if (hasI18n) {
+    newInjectionsArray.push(
+      { variableName: 'coreCurrentLangService', className: 'CoreCurrentLangService' },
+      { variableName: 'sessionService', className: 'SessionService' },
+      { variableName: modCamel + 'Service', className: modPascal + 'Service' },
+    );
+  }
+  if (!hasNoRelationWebComponents) {
+    newInjectionsArray.push(
+      { variableName: modCamel + 'Service', className: modPascal + 'Service' },
+    );
+  }
+  if (countGridSelect > 0) {
+    newInjectionsArray.push(
+      { variableName: 'gridFiltersStorageService', className: 'GridFiltersStorageService' },
+      { variableName: 'gridStateService', className: 'GridStateService' },
+    );
+  }
+
+  // ================================================================
+  // Build editResolver injections
+  // ================================================================
+  let editInjectionsArray = [
+    { variableName: 'actionService', className: 'ActionService' },
+    { variableName: modCamel + 'Service', className: modPascal + 'Service' },
+  ];
+  if (hasI18n) {
+    editInjectionsArray.push(
+      { variableName: 'coreCurrentLangService', className: 'CoreCurrentLangService' },
+      { variableName: 'sessionService', className: 'SessionService' },
+    );
+  }
+  if (countGridSelect > 0 || countGridElementsManager > 0 || countGridSelectMultiple > 0) {
+    editInjectionsArray.push(
+      { variableName: 'gridFiltersStorageService', className: 'GridFiltersStorageService' },
+      { variableName: 'gridStateService', className: 'GridStateService' },
+    );
+  }
+
+  // ================================================================
+  // Build editResolver return types
+  // ================================================================
+  let editReturnTypesArray = [
+    { variableName: 'object', className: it.schema.aggregateName },
+  ];
+  for (const prop of webComponentProps) {
+    const relBcCamel = it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+    const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+
+    if (prop.webComponent.type === 'async-search-multiple-select' ||
+      prop.webComponent.type === 'grid-select-element' ||
+      prop.webComponent.type === 'grid-elements-manager') {
+      editReturnTypesArray.push({
+        variableName: relBcCamel + 'Paginate' + relModNamesPascal,
+        className: 'GridData<' + relAggregate + '>',
+      });
+    }
+    if (prop.webComponent.type === 'select') {
+      editReturnTypesArray.push({
+        variableName: relBcCamel + 'Get' + relModNamesPascal,
+        className: relAggregate + '[]',
+      });
+    }
+    if (prop.webComponent.type === 'multiple-select') {
+      editReturnTypesArray.push({
+        variableName: relBcCamel + 'Get' + relModNamesPascal,
+        className: relAggregate + '[]',
+      });
+    }
+    if (prop.webComponent.type === 'grid-select-multiple-elements') {
+      editReturnTypesArray.push(
+        {
+          variableName: it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName) + 'Paginate' + it.fmt.toPascalCase(prop.relationship.pivot.moduleNames),
+          className: 'GridData<' + prop.relationship.pivot.aggregateName + '>',
+        },
+        {
+          variableName: it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName) + 'Get' + it.fmt.toPascalCase(prop.relationship.pivot.moduleNames),
+          className: prop.relationship.pivot.aggregateName + '[]',
+        },
+        {
+          variableName: relBcCamel + 'Paginate' + relModNamesPascal,
+          className: 'GridData<' + relAggregate + '>',
+        },
+      );
+    }
+  }
+-%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export const <%= modCamel %>PaginationResolver: ResolveFn<GridData<<%= it.schema.aggregateName %>>> = (
+  route: ActivatedRouteSnapshot,
+  state: RouterStateSnapshot,
+) =>
+{
+  const actionService = inject(ActionService);
+  const gridFiltersStorageService = inject(GridFiltersStorageService);
+  const gridStateService = inject(GridStateService);
+  const <%= modCamel %>Service = inject(<%= modPascal %>Service);
+<% if (hasI18n) { -%>
+  const sessionService = inject(SessionService);
+<% } -%>
+
+  actionService.action({
+    id: '<%= bcCamel %>::<%= modCamel %>.list.view',
+    isViewAction: true,
+  });
+
+  const gridId = '<%= bcCamel %>::<%= modCamel %>.list.mainGridList';
+  gridStateService.setPaginationActionId(gridId, '<%= bcCamel %>::<%= modCamel %>.list.pagination');
+  gridStateService.setExportActionId(gridId, '<%= bcCamel %>::<%= modCamel %>.list.export');
+
+  return <%= modCamel %>Service.pagination({
+    query: gridQueryHandler({
+      gridFiltersStorageService,
+      gridStateService,
+      gridId,
+      columnsConfig: <%= modCamel %>ColumnsConfig(),
+    }),
+<% if (hasI18n) { -%>
+    headers: {
+      'Content-Language': sessionService.get('fallbackLang')[sessionService.get('searchKeyLang')],
+    },
+<% } -%>
+  });
+};
+
+<% if (hasNoRelationWebComponents) { -%>
+export const <%= modCamel %>NewResolver: ResolveFn<Action<% if (hasI18n) { %> | { object: <%= it.schema.aggregateName %>; }<% } %>> = (
+<% } else { -%>
+export const <%= modCamel %>NewResolver: ResolveFn<{
+<% for (const prop of webComponentProps) { -%>
+<%
+  const relBcCamel = it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+-%>
+<% if (prop.webComponent.type === 'async-search-multiple-select') { -%>
+  <%= relBcCamel %>Paginate<%= relModNamesPascal %>: GridData<<%= relAggregate %>>;
+<% } -%>
+<% if (prop.webComponent.type === 'select') { -%>
+  <%= relBcCamel %>Get<%= relModNamesPascal %>: <%= relAggregate %>[];
+<% } -%>
+<% if (prop.webComponent.type === 'multiple-select') { -%>
+  <%= relBcCamel %>Get<%= relModNamesPascal %>: <%= relAggregate %>[];
+<% } -%>
+<% if (prop.webComponent.type === 'grid-select-element') { -%>
+  <%= relBcCamel %>Paginate<%= relModNamesPascal %>: GridData<<%= relAggregate %>>;
+<% } -%>
+<% } -%>
+}<% if (hasI18n) { %> | {
+  object: <%= it.schema.aggregateName %>;
+<% for (const prop of webComponentProps) { -%>
+<%
+  const relBcCamel = it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+-%>
+<% if (prop.webComponent.type === 'async-search-multiple-select') { -%>
+  <%= relBcCamel %>Paginate<%= relModNamesPascal %>: GridData<<%= relAggregate %>>;
+<% } -%>
+<% if (prop.webComponent.type === 'select') { -%>
+  <%= relBcCamel %>Get<%= relModNamesPascal %>: <%= relAggregate %>[];
+<% } -%>
+<% if (prop.webComponent.type === 'multiple-select') { -%>
+  <%= relBcCamel %>Get<%= relModNamesPascal %>: <%= relAggregate %>[];
+<% } -%>
+<% if (prop.webComponent.type === 'grid-select-element') { -%>
+  <%= relBcCamel %>Paginate<%= relModNamesPascal %>: GridData<<%= relAggregate %>>;
+<% } -%>
+<% } -%>
+}<% } %>> = (
+<% } -%>
+  route: ActivatedRouteSnapshot,
+  state: RouterStateSnapshot,
+) =>
+{
+<%~ it.gen.variablesInjectorManager({ injections: newInjectionsArray }) -%>
+
+<% for (const prop of gridSelectElementProps) { -%>
+<%
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+-%>
+  // paginate to manage <%= relModNamesCamel %> grid-select-element
+  const <%= relModNamesCamel %>GridId = '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>GridList';
+  gridStateService.setPaginationActionId(<%= relModNamesCamel %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>Pagination');
+  gridStateService.setExportActionId(<%= relModNamesCamel %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.export<%= relModNamesPascal %>');
+
+<% } -%>
+<% if (hasNoRelationWebComponents && !hasI18n) { -%>
+  return actionService.action({
+<% } else if (hasNoRelationWebComponents && hasI18n) { -%>
+  const action = actionService.action({
+<% } else { -%>
+  actionService.action({
+<% } -%>
+    id: '<%= bcCamel %>::<%= modCamel %>.detail.new',
+    isViewAction: true,
+  });
+<% if (hasI18n) { -%>
+
+  // set current lang
+  coreCurrentLangService.setCurrentLang(
+    sessionService
+      .get<CoreLang[]>('langs')
+      .find((lang: CoreLang) => lang[sessionService.get('searchKeyLang')] === route.paramMap.get('langId')) ||
+    sessionService.get<CoreLang>('fallbackLang'),
+  );
+
+  if (route.paramMap.get('id') && route.paramMap.get('langId'))
+  {
+    return <%= modCamel %>Service
+<% if (!hasNoRelationWebComponents) { -%>
+      .findByIdWithRelations({
+<% } else { -%>
+      .findById({
+<% } -%>
+        id        : route.paramMap.get('id'),
+        constraint: {
+          include: [{
+            association: '<%= modCamel %>I18n',
+            required   : true,
+            where      : {
+              // retrieves object with the fallback lang to have
+              // a guide to the texts to be translated
+              langId: sessionService.get('fallbackLang').id,
+            },
+          }],
+        },
+<% for (const prop of gridSelectElementProps) { -%>
+<%
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+-%>
+        queryPaginate<%= relModNamesPascal %>: gridQueryHandler({
+          gridFiltersStorageService,
+          gridStateService,
+          gridId: <%= relModNamesCamel %>GridId,
+          columnsConfig: <%= relModCamel %>ColumnsConfig(),
+        }),
+<% } -%>
+        headers: {
+          'Content-Language': route.paramMap.get('langId'),
+        },
+      });
+  }
+<% } -%>
+<% if (!hasNoRelationWebComponents) { -%>
+
+  return <%= modCamel %>Service.getRelations({
+<% for (const prop of asyncSearchProps) { -%>
+<%
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+-%>
+    constraintPaginate<%= relModNamesPascal %>: queryStatementHandler()
+      .setPage({ pageIndex: 0, pageSize: 10 })
+      .getQueryStatement(),
+<% } -%>
+<% for (const prop of gridSelectElementProps) { -%>
+<%
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+-%>
+    queryPaginate<%= relModNamesPascal %>: gridQueryHandler({
+      gridFiltersStorageService,
+      gridStateService,
+      gridId: <%= relModNamesCamel %>GridId,
+      columnsConfig: <%= relModCamel %>ColumnsConfig(),
+    }),
+<% } -%>
+  });
+<% } else if (hasI18n) { -%>
+
+  return action;
+<% } -%>
+};
+
+export const <%= modCamel %>EditResolver: ResolveFn<{
+<%~ it.gen.returnTypeManager({ returnTypes: editReturnTypesArray }) -%>
+}> = (
+  route: ActivatedRouteSnapshot,
+  state: RouterStateSnapshot,
+) =>
+{
+<%~ it.gen.variablesInjectorManager({ injections: editInjectionsArray }) -%>
+
+<% for (const prop of gridSelectElementProps) { -%>
+<%
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+-%>
+  // paginate to manage <%= relModNamesCamel %> grid-select-element
+  const <%= relModNamesCamel %>GridId = '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>GridList';
+  gridStateService.setPaginationActionId(<%= relModNamesCamel %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>Pagination');
+  gridStateService.setExportActionId(<%= relModNamesCamel %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.export<%= relModNamesPascal %>');
+
+<% } -%>
+<% for (const prop of gridElementsManagerProps) { -%>
+<%
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+-%>
+  // paginate to manage <%= relModNamesCamel %> grid-elements-manager
+  const <%= relModNamesCamel %>GridId = '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>GridList';
+  gridStateService.setPaginationActionId(<%= relModNamesCamel %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>Pagination');
+  gridStateService.setExportActionId(<%= relModNamesCamel %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.export<%= relModNamesPascal %>');
+
+<% } -%>
+<% for (const prop of gridSelectMultipleProps) { -%>
+<%
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const pivotModNamesCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleNames);
+  const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames);
+  const pivotModCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleName);
+-%>
+  // paginate to manage <%= pivotModNamesPascal %> grid-select-multiple-elements
+  gridStateService.setPaginationActionId(<%= pivotModCamel %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.<%= pivotModNamesCamel %>Pagination');
+  gridStateService.setExportActionId(<%= pivotModCamel %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.export<%= pivotModNamesPascal %>');
+
+  gridStateService.setPaginationActionId(<%= relModNamesCamel %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>Pagination');
+  gridStateService.setExportActionId(<%= relModNamesCamel %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.export<%= relModNamesPascal %>');
+
+<% } -%>
+  actionService.action({
+    id: '<%= bcCamel %>::<%= modCamel %>.detail.edit',
+    isViewAction: true,
+  });
+
+<% if (hasI18n) { -%>
+  // set current lang
+  coreCurrentLangService.setCurrentLang(
+    sessionService
+      .get<CoreLang[]>('langs')
+      .find((lang: CoreLang) => lang[sessionService.get('searchKeyLang')] === route.paramMap.get('langId')),
+  );
+
+<% } -%>
+<% if (countWebComponents === 0) { -%>
+  return <%= modCamel %>Service
+    .findById({
+      id: route.paramMap.get('id'),
+<% if (hasI18n) { -%>
+      headers: {
+        'Content-Language': route.paramMap.get('langId'),
+      },
+<% } -%>
+    });
+<% } else { -%>
+  return <%= modCamel %>Service
+    .findByIdWithRelations({
+      id: route.paramMap.get('id'),
+<%
+  const hasConstraintIncludes = countAsyncSearch > 0 || countGridSelectMultiple > 0 || countMultipleSelect > 0;
+-%>
+<% if (hasConstraintIncludes) { -%>
+      constraint: {
+        include: [
+<% for (const prop of asyncSearchProps) { -%>
+          {
+            association: '<%= prop.name %>',
+          },
+<% } -%>
+<% for (const prop of gridSelectMultipleProps) { -%>
+          {
+            association: '<%= prop.name %>',
+<% if (it.filters.hasI18nProperties(it.mappers.getPropertiesFromPropertyRelationship(prop.relationship.modulePath))) { -%>
+            include: [
+              {
+                association: '<%= prop.relationship.singularName %>I18n',
+                required: true,
+                where: { langId: coreCurrentLangService.currentLang.id },
+              },
+            ],
+<% } -%>
+          },
+<% } -%>
+<% for (const prop of multipleSelectProps) { -%>
+          {
+            association: '<%= prop.name %>',
+<% if (it.filters.hasI18nProperties(it.mappers.getPropertiesFromPropertyRelationship(prop.relationship.modulePath))) { -%>
+            include: [
+              {
+                association: '<%= prop.relationship.singularName %>I18n',
+                required: true,
+                where: { langId: coreCurrentLangService.currentLang.id },
+              },
+            ],
+<% } -%>
+          },
+<% } -%>
+        ],
+      },
+<% } -%>
+<% if (hasI18n) { -%>
+      headers: {
+        'Content-Language': route.paramMap.get('langId'),
+      },
+<% } -%>
+<% for (const prop of asyncSearchProps) { -%>
+<%
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+-%>
+      constraintPaginate<%= relModNamesPascal %>: queryStatementHandler()
+        .setPage({ pageIndex: 0, pageSize: 10 })
+        .getQueryStatement(),
+<% } -%>
+<% for (const prop of gridSelectElementProps) { -%>
+<%
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+-%>
+      queryPaginate<%= relModNamesPascal %>: gridQueryHandler({
+        gridFiltersStorageService,
+        gridStateService,
+        gridId: <%= relModNamesCamel %>GridId,
+        columnsConfig: <%= relModCamel %>ColumnsConfig(),
+      }),
+      constraintPaginate<%= relModNamesPascal %>: { /**/ },
+<% } -%>
+<% for (const prop of gridElementsManagerProps) { -%>
+<%
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+-%>
+      queryPaginate<%= relModNamesPascal %>: gridQueryHandler({
+        gridFiltersStorageService,
+        gridStateService,
+        gridId: <%= relModNamesCamel %>GridId,
+        columnsConfig: <%= relModCamel %>ColumnsConfig(),
+      }),
+      constraintPaginate<%= relModNamesPascal %>: {
+        where: {
+          <%= modCamel %>Id: route.paramMap.get('id'),
+        },
+      },
+<% } -%>
+<% for (const prop of gridSelectMultipleProps) { -%>
+<%
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames);
+  const pivotModCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleName);
+-%>
+      queryPaginate<%= pivotModNamesPascal %>: gridQueryHandler({
+        gridFiltersStorageService,
+        gridStateService,
+        gridId: <%= pivotModCamel %>GridId,
+        columnsConfig: <%= relModCamel %>ColumnsConfig(),
+        defaultSort: ['<%= it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath)) %>.name', 'asc'],
+      }),
+      queryPaginate<%= relModNamesPascal %>: gridQueryHandler({
+        gridFiltersStorageService,
+        gridStateService,
+        gridId: <%= relModNamesCamel %>GridId,
+        columnsConfig: <%= relModCamel %>ColumnsConfig(),
+        defaultSort: ['name', 'asc'],
+      }),
+      queryGet<%= pivotModNamesPascal %>: {
+        where: {
+          <%= modCamel %>Id: route.paramMap.get('id'),
+        },
+      },
+<% } -%>
+    });
+<% } -%>
+};

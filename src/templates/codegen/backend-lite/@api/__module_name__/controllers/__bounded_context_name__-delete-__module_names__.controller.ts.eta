@@ -1,0 +1,91 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  let importsArray = [
+    { items: ['Body', 'Controller', 'Delete'], path: '@nestjs/common' },
+    { items: ['ApiTags', 'ApiOkResponse', 'ApiOperation', 'ApiBody', 'ApiQuery'], path: '@nestjs/swagger' },
+    { items: ['Timezone'], path: it.config.auroraCoreBack },
+    { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+    {
+      items: [
+        `${it.schema.aggregateName}Dto`,
+      ],
+      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+    {
+      items: [
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Delete${it.fmt.toPascalCase(it.schema.moduleNames)}Handler`,
+      ],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+  ];
+_%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push({ items: ['ContentLanguage'], path: it.config.auroraCoreBack }); _%>
+<% } -%>
+<% if (it.schema.hasOAuth) { -%>
+<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
+<% } -%>
+<% if (it.schema.hasAuditing) { -%>
+<%_ importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.auroraCoreBack }); _%>
+<% } -%>
+<% if (it.schema.hasTenant) { -%>
+<%_ importsArray.push(
+  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
+  { items: 'TenantConstraint', path: `${it.config.API_CONTAINER}/iam/shared` },
+  { items: 'CurrentAccount', path: it.config.auroraCoreBack },
+); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@ApiTags('[<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>] <%= it.fmt.toKebabCase(it.schema.moduleName) %>')
+@Controller('<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleNames) %>/delete')
+<% if (it.schema.hasOAuth) { -%>
+@Auth('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.delete')
+<% } -%>
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller
+{
+  constructor(
+    private readonly handler: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler,
+  ) {}
+
+  @Delete()
+  @ApiOperation({ summary: 'Delete <%= it.fmt.toKebabCase(it.schema.moduleNames) %> in batch according to query' })
+  @ApiOkResponse({ description: 'The records has been deleted successfully.', type: [<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto]})
+  @ApiBody({ type: QueryStatement })
+  @ApiQuery({ name: 'query', type: QueryStatement })
+  <% if (it.schema.hasTenant) { -%>
+  @TenantConstraint()
+  <% } -%>
+  async main(
+    <% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+    <% } -%>
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    @ContentLanguage() contentLanguage?: string,
+    <% } -%>
+    <% if (it.schema.hasAuditing) { -%>
+    @Auditing() auditing?: AuditingMeta,
+    <% } -%>
+  )
+  {
+    return await this.handler.main(
+      <% if (it.schema.hasTenant) { -%>
+      account,
+      <% } -%>
+      queryStatement,
+      constraint,
+      timezone,
+      <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+      contentLanguage,
+      <% } -%>
+      <% if (it.schema.hasAuditing) { -%>
+      auditing,
+      <% } -%>
+    );
+  }
+}

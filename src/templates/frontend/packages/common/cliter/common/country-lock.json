@@ -1,0 +1,53 @@
+{
+    "version": "0.0.1",
+    "files": [
+        {
+            "path": "src/app/modules/admin/apps/common/common.component.html",
+            "integrity": "sha1:a345f4ebb2dc6b452480945780d063d177b50c72"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/common.component.ts",
+            "integrity": "sha1:59157d6ffec23f351b6273accb9921c4f12744d5"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/country/country-detail.component.html",
+            "integrity": "sha1:6a147c3b4384084dbecf858e1bc1175365b1e557"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/country/country-detail.component.ts",
+            "integrity": "sha1:b1d5d5ee068e988be99e74a622c16914752f6d8b"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/country/country-list.component.html",
+            "integrity": "sha1:a1830e52707eeb15e30b1ac3825143b6fafe0ae8"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/country/country-list.component.ts",
+            "integrity": "sha1:16b3e69d194e1bb93ad1fe7cf5d073ef04b5ec23"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/country/country.columns-config.ts",
+            "integrity": "sha1:fb1da10ded3e77e92a6dcd2e37363739c063bc12"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/country/country.graphql.ts",
+            "integrity": "sha1:fc2dcdfd4bb51325b0623831d737cc7e76b18e4e"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/country/country.resolvers.ts",
+            "integrity": "sha1:3526a204b0dfbb5353d6c6ffe0aa4463da2bc8c3"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/country/country.service.ts",
+            "integrity": "sha1:f8b70332d7171292db40c33c0a7cd960dadff77f"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/country/index.ts",
+            "integrity": "sha1:dac64c81d92387178efc4d8d310e58774348a824"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/country/public-api.ts",
+            "integrity": "sha1:2ca4902b19d1296c787a60dbadc00ff183614f33"
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+import { EnumValueObject, ValidationRules } from '<%= it.config.auroraCoreBack %>';
+
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.moduleNamePrefix) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.replaceI18n(it.fmt.toPascalCase(it.moduleNameSuffix)) %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(it.currentProperty)) %> extends EnumValueObject<<%= it.mappers.getPropertyJavascriptCreateType(it.currentProperty, it.config) %>>
+{
+  public readonly type: string = '<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.moduleNamePrefix) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.replaceI18n(it.fmt.toPascalCase(it.moduleNameSuffix)) %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(it.currentProperty)) %>';
+
+  constructor(value: <%= it.mappers.getPropertyJavascriptCreateType(it.currentProperty, it.config) %>, validationRules: ValidationRules = {})
+  {
+    super(value, Object.assign({
+      name       : '<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.moduleNamePrefix) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.replaceI18n(it.fmt.toPascalCase(it.moduleNameSuffix)) %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(it.currentProperty)) %>',
+      nullable   : <%= it.currentProperty.nullable ? 'true' : 'false' %>,
+      undefinable: <%= it.currentProperty.nullable ? 'true' : 'false' %>,
+      enumOptions: [<%~ it.mappers.getPropertyStringEnumOptions(it.currentProperty) %>],
+    }, validationRules));
+  }
+}

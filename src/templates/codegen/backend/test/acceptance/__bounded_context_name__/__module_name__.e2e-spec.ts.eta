@@ -1,0 +1,938 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%
+  let importsArray = [
+    { items: ['INestApplication'], path: '@nestjs/common' },
+    { items: ['Test', 'TestingModule'], path: '@nestjs/testing' },
+    { items: ['ConfigModule', 'ConfigService'], path: '@nestjs/config' },
+    { items: ['SequelizeModule'], path: '@nestjs/sequelize' },
+    {
+      items: [
+        it.fmt.toPascalCase(it.schema.boundedContextName) + 'I' + it.fmt.toPascalCase(it.schema.moduleName) + 'Repository',
+        it.fmt.toPascalCase(it.schema.boundedContextName) + 'Mock' + it.fmt.toPascalCase(it.schema.moduleName) + 'Seeder',
+        it.fmt.toCamelCase(it.schema.boundedContextName) + 'Mock' + it.fmt.toPascalCase(it.schema.moduleName) + 'Data',
+      ],
+      path: it.config.appContainer + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName),
+    },
+    { items: it.fmt.toPascalCase(it.schema.boundedContextName) + 'Module', path: it.config.apiContainer + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '.module' },
+    { items: 'GraphQLConfigModule', path: '@aurora/modules' },
+    { items: '* as request', path: 'supertest', defaultImport: true },
+    { items: '* as _', path: 'lodash', defaultImport: true },
+  ];
+-%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%
+  importsArray.push(
+    { items: 'CoreAddI18nConstraintService', path: it.config.auroraCoreBack },
+    {
+      items: it.fmt.toPascalCase(it.schema.boundedContextName) + 'I' + it.fmt.toPascalCase(it.schema.moduleName) + 'I18nRepository',
+      path: it.config.appContainer + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName),
+    },
+  );
+-%>
+<% } -%>
+<% if (it.schema.hasOAuth) { -%>
+<%
+  importsArray.push(
+    { items: 'AuthenticationJwtGuard', path: '@api/o-auth/shared/guards/authentication-jwt.guard' },
+    { items: 'AuthorizationPermissionsGuard', path: '@api/iam/shared/guards/authorization-permissions.guard' },
+  );
+-%>
+<% } -%>
+<% if (it.schema.hasTenant) { -%>
+<%
+  importsArray.push(
+    { items: 'IamAccountResponse', path: it.config.appContainer + '/iam/account' },
+    { items: 'TenantPolicy', path: it.config.apiContainer + '/iam/shared' },
+    { items: 'CurrentAccount', path: it.config.auroraCoreBack },
+  );
+-%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+// disable import foreign modules, can be micro-services
+const importForeignModules = [];
+<% let language = '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a'; %>
+describe('<%= it.fmt.toKebabCase(it.schema.moduleName) %>', () =>
+{
+  let app: INestApplication;
+  let <%= it.fmt.toCamelCase(it.schema.moduleName) %>Repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository;
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+  let repositoryI18n: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nRepository;
+<% } -%>
+  let <%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Seeder;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let mockData: any;
+
+  // set timeout to 60s by default are 5s
+  jest.setTimeout(60000);
+
+  beforeAll(async () =>
+  {
+    const module: TestingModule = await Test.createTestingModule({
+      imports: [
+        ...importForeignModules,
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Module,
+        GraphQLConfigModule,
+        SequelizeModule.forRootAsync({
+          imports   : [ConfigModule],
+          inject    : [ConfigService],
+          useFactory: (configService: ConfigService) =>
+          {
+            return {
+              dialect       : configService.get('TEST_DATABASE_DIALECT'),
+              storage       : configService.get('TEST_DATABASE_STORAGE'),
+              host          : configService.get('TEST_DATABASE_HOST'),
+              port          : +configService.get('TEST_DATABASE_PORT'),
+              username      : configService.get('TEST_DATABASE_USER'),
+              password      : configService.get('TEST_DATABASE_PASSWORD'),
+              database      : configService.get('TEST_DATABASE_SCHEMA'),
+              synchronize   : configService.get('TEST_DATABASE_SYNCHRONIZE'),
+              logging       : configService.get('TEST_DATABASE_LOGGIN') === 'true' ? console.log : false,
+              autoLoadModels: true,
+              models        : [],
+            };
+          },
+        }),
+      ],
+      providers: [
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Seeder,
+      ],
+    })
+<% if (it.schema.hasOAuth) { -%>
+      .overrideGuard(AuthenticationJwtGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(AuthorizationPermissionsGuard)
+      .useValue({ canActivate: () => true })
+<% } -%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+      .overrideProvider(CoreAddI18nConstraintService)
+      .useValue({
+        add: () =>
+          ({
+            include: [{
+              association: '<%= it.fmt.toCamelCase(it.schema.moduleName) %>I18n',
+              required   : true,
+              where      : { langId: '<%= language %>' },
+            }],
+          }),
+      })
+<% } -%>
+      .compile();
+
+    mockData = <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Data;
+    app = module.createNestApplication();
+    <%= it.fmt.toCamelCase(it.schema.moduleName) %>Repository = module.get<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository>(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository);
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    repositoryI18n  = module.get<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nRepository>(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nRepository);
+<% } -%>
+    <%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder = module.get<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Seeder>(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Seeder);
+
+    // seed mock data in memory database
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    await <%= it.fmt.toCamelCase(it.schema.moduleName) %>Repository.insert(<%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder.collectionSource.filter((item, index, self) => index === self.findIndex(t => t.id.value === item.id.value)));
+    await repositoryI18n.insert(<%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder.collectionSource, { dataFactory: aggregate => aggregate.toI18nDTO() });
+<% } else { -%>
+    await <%= it.fmt.toCamelCase(it.schema.moduleName) %>Repository.insert(<%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder.collectionSource);
+<% } -%>
+
+    await app.init();
+  });
+
+<% for (const notNullableProperty of it.filters.getNotNullableProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(notNullableProperty)) %> property can not to be null', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(notNullableProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(testProperty)) %>: null,<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(notNullableProperty)) %> must be defined, can not be null');
+      });
+  });
+
+<% } -%>
+<% for (const notNullableProperty of it.filters.getNotNullableProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(notNullableProperty)) %> property can not to be undefined', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(notNullableProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(testProperty)) %>: undefined,<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(notNullableProperty)) %> must be defined, can not be undefined');
+      });
+  });
+
+<% } -%>
+<% for (const lengthProperty of it.filters.getLengthProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(lengthProperty)) %> is not allowed, must be a length of <%= lengthProperty.length %>', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(lengthProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(testProperty)) %>: <% if (it.predicates.hasQuotationProperty(testProperty, it.config)) { -%>'<% } -%><%~ it.mock.mocker({ property: testProperty, type: 'fixedData', scapeQuotes: false, checkFieldNameMeaning: false, length: testProperty.length + 1 }) %><% if (it.predicates.hasQuotationProperty(testProperty, it.config)) { -%>'<% } -%>,<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(lengthProperty)) %> is not allowed, must be a length of <%= lengthProperty.length %>');
+      });
+  });
+
+<% } -%>
+<% for (const maxLengthProperty of it.filters.getMaxLengthProperties(it.schema.aggregateProperties)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(maxLengthProperty)) %> is too large, has a maximum length of <%= maxLengthProperty.maxLength %>', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(maxLengthProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(testProperty)) %>: <% if (it.predicates.hasQuotationProperty(testProperty, it.config)) { -%>'<% } -%><%~ it.mock.mocker({ property: testProperty, type: 'fixedData', scapeQuotes: false, checkFieldNameMeaning: false, maxLength: testProperty.maxLength + 1 }) %><% if (it.predicates.hasQuotationProperty(testProperty, it.config)) { -%>'<% } -%>,<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(maxLengthProperty)) %> is too large, has a maximum length of <%= maxLengthProperty.maxLength %>');
+      });
+  });
+
+<% } -%>
+<% for (const minLengthProperty of it.filters.getMinLengthProperties(it.schema.aggregateProperties)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(minLengthProperty)) %> is too short, has a minimum length of <%= minLengthProperty.minLength %>', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(minLengthProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(testProperty)) %>: <% if (it.predicates.hasQuotationProperty(testProperty, it.config)) { -%>'<% } -%><%~ it.mock.mocker({ property: testProperty, type: 'fixedData', scapeQuotes: false, checkFieldNameMeaning: false, minLength: testProperty.minLength - 1 }) %><% if (it.predicates.hasQuotationProperty(testProperty, it.config)) { -%>'<% } -%>,<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(minLengthProperty)) %> is too short, has a minimum length of <%= minLengthProperty.minLength %>');
+      });
+  });
+<% } -%>
+<% for (const integerProperty of it.filters.getIntegerProperties(it.schema.aggregateProperties)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(integerProperty)) %> has to be a integer value', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(integerProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(integerProperty)) %>: 100.10,<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(integerProperty)) %> has to be a integer value');
+      });
+  });
+<% } -%>
+<% for (const integerUnsignedProperty of it.filters.getIntegerUnsignedProperties(it.schema.aggregateProperties)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(integerUnsignedProperty)) %> must have a positive sign', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(integerUnsignedProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(testProperty)) %>: -1,<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('The numerical Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(integerUnsignedProperty)) %> must have a positive sign, this field does not accept negative values');
+      });
+  });
+<% } -%>
+<% for (const booleanProperty of it.filters.getBooleanProperties(it.schema.aggregateProperties)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(booleanProperty)) %> has to be a boolean value', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(booleanProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(testProperty)) %>: 'true',<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(booleanProperty)) %> has to be a boolean value');
+      });
+  });
+<% } -%>
+<% for (const enumProperty of it.filters.getEnumProperties(it.schema.aggregateProperties)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(enumProperty)) %> has to be a enum option of <%= it.mappers.getPropertyEnumOptions(enumProperty).join(', ') %>', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(enumProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(testProperty)) %>: '****',<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(enumProperty)) %> has to be any of this options: <%= it.mappers.getPropertyEnumOptions(enumProperty).join(', ') %>');
+      });
+  });
+<% } -%>
+<% for (const timestampProperty of it.filters.getTimestampProperties(it.schema.aggregateProperties)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(timestampProperty)) %> has to be a timestamp value', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(timestampProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(testProperty)) %>: '****',<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(timestampProperty)) %> has to be a timestamp value');
+      });
+  });
+<% } -%>
+<% for (const decimalProperty of it.filters.getDecimalProperties(it.schema.aggregateProperties)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(decimalProperty)) %> is too large, has a maximum decimal integers length of <%= it.fmt.first(decimalProperty.decimals) - it.fmt.last(decimalProperty.decimals) %>', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(decimalProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(testProperty)) %>: <%~ it.mock.mocker({ property: testProperty, type: 'fixedData', totalDigits: it.fmt.first(testProperty.decimals) + 1, decimalDigits: it.fmt.last(testProperty.decimals) }) %>,<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(decimalProperty)) %> is too large, has a maximum length of <%= it.fmt.first(decimalProperty.decimals) - it.fmt.last(decimalProperty.decimals) %> integers in');
+      });
+  });
+<% } -%>
+<% for (const decimalProperty of it.filters.getDecimalProperties(it.schema.aggregateProperties)) { -%>
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 400 Conflict, <%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(decimalProperty)) %> is too large, has a maximum decimals length of <%= it.fmt.last(decimalProperty.decimals) %>', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+<% for (const testProperty of it.filters.getTestProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%><% if (it.mappers.getPropertyName(decimalProperty) === it.mappers.getPropertyName(testProperty)) { -%>                <%= it.fmt.toCamelCase(it.mappers.getPropertyName(testProperty)) %>: <%~ it.mock.mocker({ property: testProperty, type: 'fixedData', totalDigits: it.fmt.first(testProperty.decimals), decimalDigits: it.fmt.last(testProperty.decimals) + 1 }) %>,<% } -%><% } -%>
+      })
+      .expect(400)
+      .then(res =>
+      {
+        expect(res.body.message).toContain('Value for <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%~ it.gen.i18n() %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(decimalProperty)) %> is too large, has a maximum length of <%= it.fmt.last(decimalProperty.decimals) %> decimals in');
+      });
+  });
+<% } -%>
+
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create - Got 409 Conflict, item already exist in database', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send(mockData[0])
+      .expect(409);
+  });
+
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleNames) %>/paginate', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleNames) %>/paginate')
+      .set('Accept', 'application/json')
+      .send({
+        query:
+        {
+          offset: 0,
+          limit: 5,
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body).toEqual({
+          total: <%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder.collectionResponse<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>.filter(item => item.langId === '<%= language %>')<% } -%>.length,
+          count: <%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder.collectionResponse<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>.filter(item => item.langId === '<%= language %>')<% } -%>.length,
+          rows : <%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder.collectionResponse<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>.filter(item => item.langId === '<%= language %>')<% } -%>.map(item => expect.objectContaining(_.omit(item, ['createdAt', 'updatedAt', 'deletedAt'<%~ it.gen.manyToManyArrayItems() %>]))).slice(0, 5),
+        });
+      });
+  });
+
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleNames) %>/get', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleNames) %>/get')
+      .set('Accept', 'application/json')
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body).toEqual(
+          <%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder.collectionResponse<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>.filter(item => item.langId === '<%= language %>')<% } -%>.map(item => expect.objectContaining(_.omit(item, ['createdAt', 'updatedAt', 'deletedAt'<%~ it.gen.manyToManyArrayItems() %>]))),
+        );
+      });
+  });
+
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/find - Got 404 Not Found', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/find')
+      .set('Accept', 'application/json')
+      .send({
+        query:
+        {
+          where:
+          {
+            id: '<%= it.uuid(it.schema.boundedContextName, it.schema.moduleName, 'REST:POST/find - Got 404 Not Found') %>',
+          },
+        },
+      })
+      .expect(404);
+  });
+
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/create')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+        id: '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>',
+      })
+      .expect(201);
+  });
+
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/find', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/find')
+      .set('Accept', 'application/json')
+      .send({
+        query:
+        {
+          where:
+          {
+            id: '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>',
+          },
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body).toHaveProperty('id', '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>');
+      });
+  });
+
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/find/{id} - Got 404 Not Found', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/find/<%= it.uuid(it.schema.boundedContextName, it.schema.moduleName, 'REST:POST/find/{id} - Got 404 Not Found') %>')
+      .set('Accept', 'application/json')
+      .expect(404);
+  });
+
+  test('/REST:POST <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/find/{id}', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/find/<%~ it.mock.mocker({ type: 'fixedUuid' }) %>')
+      .set('Accept', 'application/json')
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body).toHaveProperty('id', '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>');
+      });
+  });
+
+  test('/REST:PUT <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/update - Got 404 Not Found', () =>
+  {
+    return request(app.getHttpServer())
+      .put('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/update')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+        id: '<%= it.uuid(it.schema.boundedContextName, it.schema.moduleName, 'REST:PUT/update - Got 404 Not Found') %>',
+      })
+      .expect(404);
+  });
+
+  test('/REST:PUT <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/update', () =>
+  {
+    return request(app.getHttpServer())
+      .put('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/update')
+      .set('Accept', 'application/json')
+      .send({
+        ...mockData[0],
+        id: '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>',
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body).toHaveProperty('id', '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>');
+      });
+  });
+
+  test('/REST:DELETE <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/delete/{id} - Got 404 Not Found', () =>
+  {
+    return request(app.getHttpServer())
+      .delete('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/delete/<%= it.uuid(it.schema.boundedContextName, it.schema.moduleName, 'REST:DELETE/delete/{id} - Got 404 Not Found') %>')
+      .set('Accept', 'application/json')
+      .expect(404);
+  });
+
+  test('/REST:DELETE <%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/delete/{id}', () =>
+  {
+    return request(app.getHttpServer())
+      .delete('/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/delete/<%~ it.mock.mocker({ type: 'fixedUuid' }) %>')
+      .set('Accept', 'application/json')
+      .expect(200);
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %> - Got 409 Conflict, item already exist in database', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          mutation ($payload:<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input!)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %> (payload:$payload)
+            {
+<% for (const property of it.filters.getPostmanGraphqlCreateMutationProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables:
+        {
+          payload: _.omit(mockData[0], ['createdAt','updatedAt','deletedAt']),
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body).toHaveProperty('errors');
+        expect(res.body.errors[0].extensions.originalError.statusCode).toBe(409);
+        expect(res.body.errors[0].extensions.originalError.message).toContain('already exist in database');
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          query ($query:QueryStatement $constraint:QueryStatement)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (query:$query constraint:$constraint)
+            {
+              total
+              count
+              rows
+            }
+          }
+        `,
+        variables:
+        {
+          query:
+          {
+            offset: 0,
+            limit: 5,
+          },
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body.data.<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>).toEqual({
+          total: <%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder.collectionResponse<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>.filter(item => item.langId === '<%= language %>')<% } -%>.length,
+          count: <%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder.collectionResponse<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>.filter(item => item.langId === '<%= language %>')<% } -%>.length,
+          rows : <%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder.collectionResponse<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>.filter(item => item.langId === '<%= language %>')<% } -%>.map(item => expect.objectContaining(_.omit(item, ['createdAt', 'updatedAt', 'deletedAt'<%~ it.gen.manyToManyArrayItems() %>]))).slice(0, 5),
+        });
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          query ($query:QueryStatement)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (query:$query)
+            {
+<% for (const property of it.filters.getPostmanGraphqlFindQueryProperties(it.schema.aggregateProperties)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables: {},
+      })
+      .expect(200)
+      .then(res =>
+      {
+        for (const [index, value] of res.body.data.<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>.entries())
+        {
+          expect(<%= it.fmt.toCamelCase(it.schema.moduleName) %>Seeder.collectionResponse[index]).toEqual(expect.objectContaining(_.omit(value, ['createdAt', 'updatedAt', 'deletedAt'])));
+        }
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          mutation ($payload:<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input!)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %> (payload:$payload)
+            {
+<% for (const property of it.filters.getPostmanGraphqlCreateMutationProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables: {
+          payload: {
+            ...mockData[0],
+            id: '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>',
+          },
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body.data.<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>).toHaveProperty('id', '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>');
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %> - Got 404 Not Found', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          query ($query:QueryStatement)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %> (query:$query)
+            {
+<% for (const property of it.filters.getPostmanGraphqlFindQueryProperties(it.schema.aggregateProperties)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables:
+        {
+          query:
+          {
+            where:
+            {
+              id: '<%= it.uuid(it.schema.boundedContextName, it.schema.moduleName, 'GraphQL/Find - Got 404 Not Found') %>',
+            },
+          },
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body).toHaveProperty('errors');
+        expect(res.body.errors[0].extensions.originalError.statusCode).toBe(404);
+        expect(res.body.errors[0].extensions.originalError.message).toContain('not found');
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          query ($query:QueryStatement)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %> (query:$query)
+            {
+<% for (const property of it.filters.getPostmanGraphqlFindQueryProperties(it.schema.aggregateProperties)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables:
+        {
+          query:
+          {
+            where:
+            {
+              id: '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>',
+            },
+          },
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body.data.<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>.id).toStrictEqual('<%~ it.mock.mocker({ type: 'fixedUuid' }) %>');
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById - Got 404 Not Found', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          query ($id:ID!)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (id:$id)
+            {
+<% for (const property of it.filters.getPostmanGraphqlFindQueryProperties(it.schema.aggregateProperties)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables: {
+          id: '<%= it.uuid(it.schema.boundedContextName, it.schema.moduleName, 'GraphQL/FindById - Got 404 Not Found') %>',
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body).toHaveProperty('errors');
+        expect(res.body.errors[0].extensions.originalError.statusCode).toBe(404);
+        expect(res.body.errors[0].extensions.originalError.message).toContain('not found');
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          query ($id:ID!)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (id:$id)
+            {
+<% for (const property of it.filters.getPostmanGraphqlFindByIdQueryProperties(it.schema.aggregateProperties)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables: {
+          id: '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>',
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body.data.<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById.id).toStrictEqual('<%~ it.mock.mocker({ type: 'fixedUuid' }) %>');
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById - Got 404 Not Found', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          mutation ($payload:<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (payload:$payload)
+            {
+<% for (const property of it.filters.getPostmanGraphqlUpdateMutationProperties(it.schema.aggregateProperties)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables: {
+          payload: {
+            ...mockData[0],
+            id: '<%= it.uuid(it.schema.boundedContextName, it.schema.moduleName, 'GraphQL/UpdateById - Got 404 Not Found') %>',
+          },
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body).toHaveProperty('errors');
+        expect(res.body.errors[0].extensions.originalError.statusCode).toBe(404);
+        expect(res.body.errors[0].extensions.originalError.message).toContain('not found');
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          mutation ($payload:<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (payload:$payload)
+            {
+<% for (const property of it.filters.getPostmanGraphqlUpdateMutationProperties(it.schema.aggregateProperties)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables: {
+          payload: {
+            ...mockData[0],
+            id: '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>',
+          },
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body.data.<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById.id).toStrictEqual('<%~ it.mock.mocker({ type: 'fixedUuid' }) %>');
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          mutation ($payload:<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input! $query: QueryStatement)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (payload:$payload query:$query)
+            {
+<% for (const property of it.filters.getPostmanGraphqlUpdateMutationProperties(it.schema.aggregateProperties)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables: {
+          payload: {
+            ...mockData[0],
+            id: '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>',
+          },
+          query: {
+            where: {
+              id: '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>',
+            },
+          },
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body.data.<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>[0].id).toStrictEqual('<%~ it.mock.mocker({ type: 'fixedUuid' }) %>');
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById - Got 404 Not Found', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          mutation ($id:ID!)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (id:$id)
+            {
+<% for (const property of it.filters.getPostmanGraphqlDeleteMutationProperties(it.schema.aggregateProperties)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables: {
+          id: '<%= it.uuid(it.schema.boundedContextName, it.schema.moduleName, 'GraphQL/DeleteById - Got 404 Not Found') %>',
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body).toHaveProperty('errors');
+        expect(res.body.errors[0].extensions.originalError.statusCode).toBe(404);
+        expect(res.body.errors[0].extensions.originalError.message).toContain('not found');
+      });
+  });
+
+  test('/GraphQL <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById', () =>
+  {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Accept', 'application/json')
+      .send({
+        query: `
+          mutation ($id:ID!)
+          {
+            <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (id:$id)
+            {
+<% for (const property of it.filters.getPostmanGraphqlDeleteMutationProperties(it.schema.aggregateProperties)) { -%>
+              <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+            }
+          }
+        `,
+        variables: {
+          id: '<%~ it.mock.mocker({ type: 'fixedUuid' }) %>',
+        },
+      })
+      .expect(200)
+      .then(res =>
+      {
+        expect(res.body.data.<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById.id).toStrictEqual('<%~ it.mock.mocker({ type: 'fixedUuid' }) %>');
+      });
+  });
+
+  afterAll(async () =>
+  {
+    await <%= it.fmt.toCamelCase(it.schema.moduleName) %>Repository.delete({
+      queryStatement: {
+        where: {},
+      },
+    });
+    await app.close();
+  });
+});

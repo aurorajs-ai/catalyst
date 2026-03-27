@@ -1,0 +1,53 @@
+{
+    "version": "0.0.1",
+    "files": [
+        {
+            "path": "src/app/modules/admin/apps/tools/tools.component.html",
+            "integrity": "sha1:a6aab421500581830708e34385e2166e7a039ba7"
+        },
+        {
+            "path": "src/app/modules/admin/apps/tools/tools.component.ts",
+            "integrity": "sha1:9cc858f808567bfb6332e5b955c3d3f4aef01ceb"
+        },
+        {
+            "path": "src/app/modules/admin/apps/tools/procedure/procedure-detail.component.html",
+            "integrity": "sha1:c0ee9f539e4396dad7964b48f67b3954e868ce34"
+        },
+        {
+            "path": "src/app/modules/admin/apps/tools/procedure/procedure-detail.component.ts",
+            "integrity": "sha1:d419a6711e5b581a5318053b7d9f972a5f50a999"
+        },
+        {
+            "path": "src/app/modules/admin/apps/tools/procedure/procedure-list.component.html",
+            "integrity": "sha1:4e9af71650ae6b5efd6bc8797bd9fdfe253875d2"
+        },
+        {
+            "path": "src/app/modules/admin/apps/tools/procedure/procedure-list.component.ts",
+            "integrity": "sha1:3f074c83531631955920179ba6cc7af6d7febe51"
+        },
+        {
+            "path": "src/app/modules/admin/apps/tools/procedure/procedure.columns-config.ts",
+            "integrity": "sha1:26a21ba7f087f78d72e365f106c2448f1d2461b1"
+        },
+        {
+            "path": "src/app/modules/admin/apps/tools/procedure/procedure.graphql.ts",
+            "integrity": "sha1:0b3cc7a8d8add86dc8b3b1b864a518c9c2a5f866"
+        },
+        {
+            "path": "src/app/modules/admin/apps/tools/procedure/procedure.resolvers.ts",
+            "integrity": "sha1:d47aeb7abffc9155584a2c31dfe39dc23cc7d6e3"
+        },
+        {
+            "path": "src/app/modules/admin/apps/tools/procedure/procedure.service.ts",
+            "integrity": "sha1:7ca4abbff8a9708d7fba30d5411df3c328ab4dca"
+        },
+        {
+            "path": "src/app/modules/admin/apps/tools/procedure/index.ts",
+            "integrity": "sha1:0668bfe7d206f064143571f4c397ca726db8cdaf"
+        },
+        {
+            "path": "src/app/modules/admin/apps/tools/procedure/public-api.ts",
+            "integrity": "sha1:fec21d686a67d5e2ba3ac518a9c0b3b452ae4c1f"
+        }
+    ]
+}

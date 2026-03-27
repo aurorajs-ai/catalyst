@@ -1,0 +1,98 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['Injectable'], path: '@nestjs/common' },
+  { items: ['InjectModel'], path: '@nestjs/sequelize' },
+  { items: ['AuditingRunner', 'ICriteria', 'SequelizeRepository'], path: it.config.auroraCoreBack },
+  {
+    items: [
+      it.schema.aggregateName,
+      `${it.schema.aggregateName}Mapper`,
+      `${it.schema.aggregateName}Model`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<% if (it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties).length > 0) { -%>
+<%_ importsArray.push({ items: 'LiteralObject', path: it.config.auroraCoreCommon }); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository extends SequelizeRepository<
+  <%= it.schema.aggregateName %>Model,
+  <%= it.schema.aggregateName %>
+>
+  implements <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository
+{
+  public readonly aggregateName: string = '<%= it.schema.aggregateName %>';
+  public readonly mapper: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Mapper = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Mapper();
+
+  constructor(
+    @InjectModel(<%= it.schema.aggregateName %>Model)
+    public readonly repository: typeof <%= it.schema.aggregateName %>Model,
+    public readonly criteria: ICriteria,
+    public readonly auditingRunner: AuditingRunner,
+  )
+  {
+    super();
+  }
+  <% if (it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties).length > 0) { -%>
+
+  // hook called after create aggregate
+  async createdAggregateHook(
+    aggregate: <%= it.schema.aggregateName %>,
+    model: <%= it.schema.aggregateName %>Model,
+    createOptions: LiteralObject,
+  ): Promise<void>
+  {
+    // add many to many relation
+    <% for (const prop of it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties)) { -%>
+    if (aggregate?.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>.length > 0)
+    {
+      try
+      {
+        await model.$add(
+          '<%= it.fmt.toCamelCase(prop.name) %>',
+          aggregate.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>.value,
+          createOptions,
+        );
+      }
+      catch (error)
+      {
+        console.error('[Error] <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository:', error);
+      }
+    }
+    <% } -%>
+  }
+
+  // hook called after create aggregate
+  async updatedByIdAggregateHook(
+    aggregate: <%= it.schema.aggregateName %>,
+    model: <%= it.schema.aggregateName %>Model,
+    updateByIdOptions: LiteralObject,
+  ): Promise<void>
+  {
+    // set many to many relation
+    <% for (const prop of it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties)) { -%>
+    if (aggregate?.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>.isArray())
+    {
+      try
+      {
+        await model.$set(
+          '<%= it.fmt.toCamelCase(prop.name) %>',
+          aggregate.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>.value,
+          updateByIdOptions,
+        );
+      }
+      catch (error)
+      {
+        console.error('[Error] <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository:', error);
+      }
+    }
+    <% } -%>
+  }
+  <% } -%>
+}
