@@ -1,0 +1,480 @@
+{
+    "info": {
+        "_postman_id": "d9bc3afc-fd40-5505-b57f-8f5d5118e01b",
+        "name": "@app - queue-manager/job-registry",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "GraphQL - queueManagerCreateJobRegistry",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:QueueManagerCreateJobRegistryInput!)\n{\n\tqueueManagerCreateJobRegistry (payload:$payload)\n\t{\n\t\tid\n\t\trowId\n\t\tqueueName\n\t\tstate\n\t\tjobId\n\t\tjobName\n\t\ttags\n\t}\n}",
+                        "variables": "{\n\t\"payload\":\n\t{\n\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"rowId\": 80413920144086020000, \n\t\t\"queueName\": \"z6hs47qn9zo14s7dadmgid4skvpjnc8f0xranmr6ys3d46cnthwn7i8zcylgjg\", \n\t\t\"state\": 'ACTIVE', \n\t\t\"jobId\": \"900shwq0n6jzhxb5a710x6rjvj9zw2rr6qt\", \n\t\t\"jobName\": \"lqm97stgbyxnjrdo8nsqpigz0f7a3bkmobd7nbir7fj84cfei6bt6jepznqrbi\", \n\t\t\"tags\": []\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - queueManagerCreateJobsRegistry",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:[QueueManagerCreateJobRegistryInput]!)\n{\n\tqueueManagerCreateJobsRegistry (payload:$payload)\n}",
+                        "variables": "{\n\t\"payload\":\n\t[\n\t\t{\n\t\t\t\"id\": \"9965cfbe-3410-49af-b170-f4318dc57081\", \n\t\t\t\"rowId\": 86898760682014930000, \n\t\t\t\"queueName\": \"jghtwcvywn9h3foq94jsjgi02z1qxbzwk739kl3gt9rwj2xy8o7mvzjh8xu43i\", \n\t\t\t\"state\": 'PAUSED', \n\t\t\t\"jobId\": \"b7ke14cobgjjl708v52e331skouwtc232sn\", \n\t\t\t\"jobName\": \"xwisuz6dljk451pm31pngki7poc04ndf2r0uu1gf8h45t9uofucs8n2wsd0r4j\", \n\t\t\t\"tags\": []\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"1c901bec-a9e0-4df5-b834-0e30b9ae16d0\", \n\t\t\t\"rowId\": 30273934183385805000, \n\t\t\t\"queueName\": \"irri0x80a62hrxqnsu2fblb39wzscj6zutb2l7i2p8p764ldtpz4r158zyefqq\", \n\t\t\t\"state\": 'PAUSED', \n\t\t\t\"jobId\": \"7dkwatbd1oyuh0je64d7v64wpnqgvgarm13\", \n\t\t\t\"jobName\": \"jbpsyj3hggplajd074o8bofj4hbl2z1gr0dz2m3wq3of0scmirwjt15tv184z2\", \n\t\t\t\"tags\": []\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"4f7152bd-7ca6-4424-8b34-c77654f44a5b\", \n\t\t\t\"rowId\": 51547463901433270000, \n\t\t\t\"queueName\": \"dcolb5p67sxw9jv7dc2uuhfmitqg4lf7hwqjxt6rxtxjuk1byg6elhl9xi6mfv\", \n\t\t\t\"state\": 'ACTIVE', \n\t\t\t\"jobId\": \"9wpvjrlcis04r6w7g7wawg2jvtl8tgj2fpv\", \n\t\t\t\"jobName\": \"imqc694mss725l3twdt0z9s4hxla6zrrcacqaftjn6yl0o8e4t5vq3gks9geok\", \n\t\t\t\"tags\": []\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"9f341cf9-345a-469a-bea8-b0f81ae114d2\", \n\t\t\t\"rowId\": 60546165806284644000, \n\t\t\t\"queueName\": \"emstvcucdgnnzdry77ywd5wwro2y8afii4h93i89xgh6bvfqufnbiv50pn9762\", \n\t\t\t\"state\": 'ACTIVE', \n\t\t\t\"jobId\": \"yp3vhrpuhen8a8pnv13e1y88lg8dzn7q2ta\", \n\t\t\t\"jobName\": \"zea0bw44mwgl03fq6pz4da65t9u76i8aow7jt19e3ullrnjo2m5rdnn7p5l40u\", \n\t\t\t\"tags\": []\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"1f39aa28-c4db-4263-b0c7-8907abad72d1\", \n\t\t\t\"rowId\": 83044766587291830000, \n\t\t\t\"queueName\": \"djk0lt7lznbmrvn51t24jquctx4520nw53mie67ooijt6g2z620xfmnjn2dusw\", \n\t\t\t\"state\": 'COMPLETED', \n\t\t\t\"jobId\": \"xo1kvqmnn63cfmflh3qfvh80h23agootngl\", \n\t\t\t\"jobName\": \"xwc9vpwzjza2mredhmkdqn412ud1mfhge1yvrvaaxikclfjdhfniwbrexlrw07\", \n\t\t\t\"tags\": []\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"35041e6e-073d-46f8-ae2e-94abc68bc3d6\", \n\t\t\t\"rowId\": 82680526342015030000, \n\t\t\t\"queueName\": \"n6qun69x4z8awefrrv6eda8uhoj9zye1ygq2yt3wesa8z238zbvpmhblnb2syu\", \n\t\t\t\"state\": 'ACTIVE', \n\t\t\t\"jobId\": \"9pxl3rjfkbyilz2dan7nwd9whhnob6w1rf4\", \n\t\t\t\"jobName\": \"sq9gw6rrpdua1cc3nvib56dcgkep2k3lm2drszqleu6b25gfpl7jbs38a6uktb\", \n\t\t\t\"tags\": []\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"129040eb-8f18-4bc3-9d78-31d9b4e038f9\", \n\t\t\t\"rowId\": 91391133385144190000, \n\t\t\t\"queueName\": \"p95ad1kc7iuaudt6482316u7ywi9uavp3hw2a2ccl5bn72ll8rgpdf7ilsdjd4\", \n\t\t\t\"state\": 'DELAYED', \n\t\t\t\"jobId\": \"ioy5fmwpp5ydw9sxjrqn7yksx9v1fazxswr\", \n\t\t\t\"jobName\": \"evjhn9ytkzixm2cm6qs9065yjvym8hj2s1mv0ustusr9xejseb34z2j0jsit6j\", \n\t\t\t\"tags\": []\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"323f69f2-2f31-4547-ba4a-0fed3263128a\", \n\t\t\t\"rowId\": 19750983163518304000, \n\t\t\t\"queueName\": \"cqfiyukwmeik2xcfjgs0edvpxikfwj14343us1sdm3z17gxnu9j3t3dtsz16ym\", \n\t\t\t\"state\": 'DELAYED', \n\t\t\t\"jobId\": \"v6tu0v4084coo203gxdvkixyty0xhdf32l5\", \n\t\t\t\"jobName\": \"hdz5za7hysyowd4ybc67256npq8wnl61mxv37u9k80z6i0dknoaumi2h11gqm6\", \n\t\t\t\"tags\": []\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"47b5522d-7206-4fc7-a2bc-c46870aa9959\", \n\t\t\t\"rowId\": 86603356375014160000, \n\t\t\t\"queueName\": \"azn7y46pqp7v74fm3snar99yobdl7nxe5har0adi90ou5n4sri218uxv315y7u\", \n\t\t\t\"state\": 'WAITING', \n\t\t\t\"jobId\": \"twk6wjdmgnf6vclmdfa9i0f99g7zd3bg4bn\", \n\t\t\t\"jobName\": \"nfvpvnb2jf5mtkfo14r622lh5aqi6lpf88l9iedzc4ebaoazj8p1gkbp3185mh\", \n\t\t\t\"tags\": []\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"1eabadc5-ab49-41bf-9386-99517112dc04\", \n\t\t\t\"rowId\": 93044671358862110000, \n\t\t\t\"queueName\": \"3o26cmjrbz8gsfykqpwhn5j43gsbb4kj3a1v8lbknnlvgghr48c7kpvago6wlm\", \n\t\t\t\"state\": 'PAUSED', \n\t\t\t\"jobId\": \"dndboai0tp7to0q9npwl2tcrsgtx0aq3qmd\", \n\t\t\t\"jobName\": \"gjwcuw9wxplqesknjvpj7h0psnkmywxv2c2nemer6wmkh0wgdbmbe988ka09du\", \n\t\t\t\"tags\": []\n\t\t}\n\t]\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - queueManagerPaginateJobsRegistry",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement $constraint:QueryStatement)\n{\n\tqueueManagerPaginateJobsRegistry (query:$query constraint:$constraint)\n\t{\n\t\ttotal\n\t\tcount\n\t\trows\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"offset\": 0,\n\t\t\"limit\": 10\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - queueManagerGetJobsRegistry",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement)\n{\n\tqueueManagerGetJobsRegistry (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tqueueName\n\t\tstate\n\t\tjobId\n\t\tjobName\n\t\ttags\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{ \n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - queueManagerFindJobRegistry",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($query:QueryStatement)\n{\n\tqueueManagerFindJobRegistry (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tqueueName\n\t\tstate\n\t\tjobId\n\t\tjobName\n\t\ttags\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - queueManagerFindJobRegistryById",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "query ($id:ID)\n{\n\tqueueManagerFindJobRegistryById (id:$id)\n\t{\n\t\tid\n\t\trowId\n\t\tqueueName\n\t\tstate\n\t\tjobId\n\t\tjobName\n\t\ttags\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - queueManagerUpdateJobRegistry",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($payload:QueueManagerUpdateJobRegistryInput!)\n{\n\tqueueManagerUpdateJobRegistry (payload:$payload)\n\t{\n\t\tid\n\t\trowId\n\t\tqueueName\n\t\tstate\n\t\tjobId\n\t\tjobName\n\t\ttags\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"payload\":\n\t{\n\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"rowId\": 85851080448753160000, \n\t\t\"queueName\": \"5r8ct6nzav7tc1ezypu75uksfkya8o1oiqu88tl5k6icswc3j20ha2z8a2gsl6\", \n\t\t\"state\": 'COMPLETED', \n\t\t\"jobId\": \"wymeaptezkk58zese43gpug65yanybf1449\", \n\t\t\"jobName\": \"xzckq6m9v6bqgwlxz5ylbgovxd9s877yynq91mej51ft3xgbr8gpbbls77j6vj\", \n\t\t\"tags\": []\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - queueManagerDeleteJobRegistryById",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($id:ID!)\n{\n\tqueueManagerDeleteJobRegistryById (id:$id)\n\t{\n\t\tid\n\t\trowId\n\t\tqueueName\n\t\tstate\n\t\tjobId\n\t\tjobName\n\t\ttags\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "GraphQL - queueManagerDeleteJobsRegistry",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "graphql",
+                    "graphql": {
+                        "query": "mutation ($query:QueryStatement)\n{\n\tqueueManagerDeleteJobsRegistry (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tqueueName\n\t\tstate\n\t\tjobId\n\t\tjobName\n\t\ttags\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+                        "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\":\n\t\t\t{\n\t\t\t\t\"[substring]\": \"\"\n\t\t\t}\n\t\t}\n\t}\n}"
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/graphql",
+                    "host": ["{{URL}}"],
+                    "path": ["graphql"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - queue-manager/job-registry/create",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"rowId\": 34311438302091756000, \n\t\"queueName\": \"ziul3uk4bl38clpqy1xuhbsq37j7ocgluou50oayzlie294n5fmtey5c9ernfd\", \n\t\"state\": 'WAITING', \n\t\"jobId\": \"pef5bl0eemtljjosi41ame0rz28w3hcadjl\", \n\t\"jobName\": \"l5fd7slv9ajf71kcmbug8d1vwbmutebnj56tkwt2d1nkw9pli55ye0oud8vuwl\", \n\t\"tags\": []\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/queue-manager/job-registry/create",
+                    "host": ["{{URL}}"],
+                    "path": ["queue-manager", "job-registry", "create"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - queue-manager/jobs-registry/create",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "[\n\t{\n\t\t\"id\": \"e0dfa565-4e9f-4295-a8fa-8dc691a18768\", \n\t\t\"rowId\": 60697511004751850000, \n\t\t\"queueName\": \"hzf4qo3u6vhwbt182y4ezo3ogntuegzp6z7oscigne0w6lvnf8qyubr9lnb8bn\", \n\t\t\"state\": 'WAITING', \n\t\t\"jobId\": \"zuep1t67g2yn3bl6ajy4ftqcxeioesaw9on\", \n\t\t\"jobName\": \"h9keb9s9wqhlplrbs7ugfizsferpjy91hpxhzg6p6bvuta4n5yukv7aou201kl\", \n\t\t\"tags\": []\n\t}, \n\t{\n\t\t\"id\": \"03acfa79-bdbf-49b2-a271-2a86bde54608\", \n\t\t\"rowId\": 91738432226262560000, \n\t\t\"queueName\": \"gm08p59kz1gni2hb1uz8ow81duuhh6uha5okhrpo2hh066h937i27eqh5uku2k\", \n\t\t\"state\": 'WAITING', \n\t\t\"jobId\": \"0zg4qvsikwq7kn4idl3ix3yj6yxnie0jemn\", \n\t\t\"jobName\": \"xlmedo1nj2twmi50tbdandtnm80xwxz2b79qrjxlxew9x3bhwe5pdvdrx1no7q\", \n\t\t\"tags\": []\n\t}, \n\t{\n\t\t\"id\": \"423c503d-1527-4214-b90b-d761d3a98486\", \n\t\t\"rowId\": 49882736451729620000, \n\t\t\"queueName\": \"y5zvzwxu29qm738nsokh9oe7ky5rj4q971s9jieal2cchzhjyveg4n0588ul4a\", \n\t\t\"state\": 'FAILED', \n\t\t\"jobId\": \"howlebodv33npojlfm161ft51tec104zhw9\", \n\t\t\"jobName\": \"962zsix6r5rdgot8gvf5c7egnk0upyvpm3oou6jlndyax3v7rdj2x9dp3jxztg\", \n\t\t\"tags\": []\n\t}, \n\t{\n\t\t\"id\": \"ffa23cd1-a75f-43a3-a955-372c9876b1ea\", \n\t\t\"rowId\": 99243347422569070000, \n\t\t\"queueName\": \"2ctdb9x5eqpemf34le0failenutof9bze5g19pa8q8fnyyllvt79ld3ejwvaw2\", \n\t\t\"state\": 'FAILED', \n\t\t\"jobId\": \"1aimzbpwx7vvty7ub80s15mxqy1iqgaz7os\", \n\t\t\"jobName\": \"5jbqzo2327l0kjtwl3s5dftcktlm7pp6vksj74w1f8zxdrc4eee5ilcn7f5yqt\", \n\t\t\"tags\": []\n\t}, \n\t{\n\t\t\"id\": \"a0046c74-acd4-4831-b057-5e4f0b2b9b1f\", \n\t\t\"rowId\": 75200809969627190000, \n\t\t\"queueName\": \"rztps7h0vnslwxmaa0tk8lx1wd20vr1zxf5r46r92om2pgf8w1drdrmv3o74vx\", \n\t\t\"state\": 'DELAYED', \n\t\t\"jobId\": \"yu4btaa0wbm2x9m39i26r9v95p1hei4qpdz\", \n\t\t\"jobName\": \"4zlhxlbf5f2e5uo4uqqk34n4ebfvrr2gkew0jmig8kx1s2v0skyhwiwyojovox\", \n\t\t\"tags\": []\n\t}, \n\t{\n\t\t\"id\": \"7c8526cd-019d-4e99-9a0f-d9ae7e1ab592\", \n\t\t\"rowId\": 92321233623012410000, \n\t\t\"queueName\": \"dvnzn2w76br9eu7j1uwot7p01wzm2vo3kh54j8t5x8ym0u37dehp8797z08sfc\", \n\t\t\"state\": 'COMPLETED', \n\t\t\"jobId\": \"0m66e4is7j1yrv3jmmblna8snfp8v5z4nmf\", \n\t\t\"jobName\": \"zyg5e4rdm8zpi9k49uc96xtjrq26qn1yy2tz3kyc1hgcleb0krigocef3ip6h8\", \n\t\t\"tags\": []\n\t}, \n\t{\n\t\t\"id\": \"d63d21b6-5b76-4c80-974e-5b81aa4405f8\", \n\t\t\"rowId\": 30806762561334510000, \n\t\t\"queueName\": \"reci9nsosp2y3sswrg36ishkw9vmnbvrtmm1es490xmz7nmkhrmp95mmnklbi5\", \n\t\t\"state\": 'DELAYED', \n\t\t\"jobId\": \"qxr2jbq6zggc4a4hiyr219bmvypqhb24gsi\", \n\t\t\"jobName\": \"vdk2y1wmz8byn7ldwxytkhrkvfucowy1ojevi6wg6a1jrd5uqqopw5y5eihgea\", \n\t\t\"tags\": []\n\t}, \n\t{\n\t\t\"id\": \"375e400b-7b2f-4ee8-afaa-0a9ef1048683\", \n\t\t\"rowId\": 52148544354307810000, \n\t\t\"queueName\": \"ebr7epmbztxlboy331xtw1icgwociwb296rx069q6l2izn5v3mi87y27rpbcy2\", \n\t\t\"state\": 'FAILED', \n\t\t\"jobId\": \"fgrc05jtyyc2kfoxzrd2sakav60u78iduav\", \n\t\t\"jobName\": \"xvxbitv6w3end4m1jr961ye0xbh2unqt6s6yqvr7puc8z2tu7gnehfatq0foty\", \n\t\t\"tags\": []\n\t}, \n\t{\n\t\t\"id\": \"00fadca0-b0cf-4475-b054-c472f2753209\", \n\t\t\"rowId\": 31670147455078367000, \n\t\t\"queueName\": \"mdxyy5kwd4porfldg6e0ejphj39xm5z60bzufsqjl3ebzlu6uwaf4urjor8xh4\", \n\t\t\"state\": 'FAILED', \n\t\t\"jobId\": \"drjwnmpgxz7w99ge2se93f39acqp94mu0uy\", \n\t\t\"jobName\": \"zkl6zt0s158xvhy877wuucx584i3h7h6a22djruaj7hz4r06fckgypwi3kzayw\", \n\t\t\"tags\": []\n\t}, \n\t{\n\t\t\"id\": \"668549d5-01e0-4b6a-b6d8-2485e69aa570\", \n\t\t\"rowId\": 18171854113392046000, \n\t\t\"queueName\": \"yscmr39yu8v025qpon8lgio3o35v2m2rx7761vb7wwzanekabnhtdcewa8v2om\", \n\t\t\"state\": 'FAILED', \n\t\t\"jobId\": \"3kbs4o5b4amua6ibzzq6ulap9a9nvp00u5v\", \n\t\t\"jobName\": \"q8msv1mduoyjmm98rb8aagp8st2up502iiqv46z0qoy9sxka7o9vr2jepj1wmn\", \n\t\t\"tags\": []\n\t}\n]",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/queue-manager/jobs-registry/create",
+                    "host": ["{{URL}}"],
+                    "path": ["queue-manager", "jobs-registry", "create"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - queue-manager/jobs-registry/paginate",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"offset\": 0,\n\t\t\"limit\": 10\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/queue-manager/jobs-registry/paginate",
+                    "host": ["{{URL}}"],
+                    "path": ["queue-manager", "jobs-registry", "paginate"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - queue-manager/jobs-registry/get",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{ \n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/queue-manager/jobs-registry/get",
+                    "host": ["{{URL}}"],
+                    "path": ["queue-manager", "jobs-registry", "get"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - queue-manager/job-registry/find",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/queue-manager/job-registry/find",
+                    "host": ["{{URL}}"],
+                    "path": ["queue-manager", "job-registry", "find"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - queue-manager/job-registry/find/{id}",
+            "protocolProfileBehavior": {
+                "disableBodyPruning": true
+            },
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/queue-manager/job-registry/find/5b19d6ac-4081-573b-96b3-56964d5326a8",
+                    "host": ["{{URL}}"],
+                    "path": [
+                        "queue-manager",
+                        "job-registry",
+                        "find",
+                        "5b19d6ac-4081-573b-96b3-56964d5326a8"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - queue-manager/job-registry/update",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"rowId\": 12030962834979015000, \n\t\"queueName\": \"insmwfptzj3b7p2s8bckvs380n68mzzwonznxpamcaf014wmb6s8f0bhlgworc\", \n\t\"state\": 'ACTIVE', \n\t\"jobId\": \"36yh6yyusvasak9m1rj5ysfmgk8uhm8ix8z\", \n\t\"jobName\": \"x583p90cerrao6e0azfs0yu7tbf033a9nnsgogiy1teh9ogthhq3ruu89jgcze\", \n\t\"tags\": []\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/queue-manager/job-registry/update",
+                    "host": ["{{URL}}"],
+                    "path": ["queue-manager", "job-registry", "update"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - queue-manager/job-registry/delete/{id}",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/queue-manager/job-registry/delete/5b19d6ac-4081-573b-96b3-56964d5326a8",
+                    "host": ["{{URL}}"],
+                    "path": [
+                        "queue-manager",
+                        "job-registry",
+                        "delete",
+                        "5b19d6ac-4081-573b-96b3-56964d5326a8"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "REST - queue-manager/jobs-registry/delete",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "name": "Content-Type",
+                        "type": "text",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\":\n\t\t\t{\n\t\t\t\t\"[substring]\": \"\"\n\t\t\t}\n\t\t}\n\t}\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{URL}}/queue-manager/jobs-registry/delete",
+                    "host": ["{{URL}}"],
+                    "path": ["queue-manager", "jobs-registry", "delete"]
+                }
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "id": "d9bc3afc-fd40-5505-b57f-8f5d5118e01b",
+            "key": "URL",
+            "value": "http://localhost:8080",
+            "type": "string"
+        }
+    ]
+}

@@ -1,0 +1,34 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['Injectable'], path: '@nestjs/common' },
+  { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+  { items: ['CQMetadata'], path: it.config.auroraCoreBack },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service
+{
+  constructor(
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+  ) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): Promise<number>
+  {
+    return await this.repository.count({
+      queryStatement,
+      constraint,
+      cQMetadata,
+    });
+  }
+}

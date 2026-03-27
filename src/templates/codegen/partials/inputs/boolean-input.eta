@@ -1,0 +1,7 @@
+<div class="<%= it.mappers.calculateFormGroupCol(it.property) %> pt-5">
+ <mat-checkbox
+  formControlName="<%= it.fmt.toCamelCase(it.property.name) %>"
+ >
+  {{ t('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toPascalCase(it.property.name) %>') }}
+ </mat-checkbox>
+</div>

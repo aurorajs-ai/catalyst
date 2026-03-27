@@ -1,0 +1,59 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  let importsArray = [
+    { items: ['Test', 'TestingModule'], path: '@nestjs/testing' },
+    { items: `${it.fmt.toCamelCase(it.schema.boundedContextName)}Mock${it.fmt.toPascalCase(it.schema.moduleName)}Data`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+    { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Input`, path: '@api/graphql' },
+    {
+      items: [
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleNames)}Resolver`,
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleNames)}Handler`,
+      ],
+      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+describe('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver', () =>
+{
+  let resolver: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver;
+
+  beforeAll(async () =>
+  {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver,
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler,
+          useValue: {
+            main: () => { /**/ },
+          },
+        },
+      ],
+    })
+      .compile();
+
+    resolver = module.get<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver>(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver);
+  });
+
+  test('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver should be defined', () =>
+  {
+    expect(resolver).toBeDefined();
+  });
+
+  describe('main', () =>
+  {
+    test('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver should be defined', () =>
+    {
+      expect(resolver).toBeDefined();
+    });
+
+    test('should return an <%= it.fmt.toCamelCase(it.schema.moduleNames) %> created', async () =>
+    {
+      expect(await resolver.main(<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input[]><%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Data)).toBe(undefined);
+    });
+  });
+});

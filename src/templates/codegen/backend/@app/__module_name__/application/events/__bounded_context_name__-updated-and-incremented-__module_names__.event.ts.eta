@@ -1,0 +1,21 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: 'CQMetadata', path: it.config.auroraCoreBack },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}UpdatedAndIncremented${it.fmt.toPascalCase(it.schema.moduleName)}Event`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>UpdatedAndIncremented<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Event
+{
+  constructor(
+    public readonly event: {
+      payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>UpdatedAndIncremented<%= it.fmt.toPascalCase(it.schema.moduleName) %>Event[];
+      cQMetadata?: CQMetadata;
+    },
+  ) {}
+}

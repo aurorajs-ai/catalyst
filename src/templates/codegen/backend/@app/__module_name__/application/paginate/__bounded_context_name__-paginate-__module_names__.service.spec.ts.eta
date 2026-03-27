@@ -1,0 +1,76 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['Test', 'TestingModule'], path: '@nestjs/testing' },
+  { items: ['CommandBus', 'EventBus', 'EventPublisher', 'UnhandledExceptionBus'], path: '@nestjs/cqrs' },
+  {
+    items: [
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Mock${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Paginate${it.fmt.toPascalCase(it.schema.moduleNames)}Service`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/paginate/${it.fmt.toKebabCase(it.schema.boundedContextName)}-paginate-${it.fmt.toKebabCase(it.schema.moduleNames)}.service`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+describe('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service', () =>
+{
+  let service: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service;
+  let repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository;
+  let mockRepository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository;
+
+  beforeAll(async () =>
+  {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        CommandBus,
+        EventBus,
+        EventPublisher,
+        UnhandledExceptionBus,
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+          useValue: {
+            paginate: (queryStatement, constraints) => { /**/ },
+          },
+        },
+      ],
+    })
+      .compile();
+
+    service = module.get(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service);
+    repository = module.get(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository);
+    mockRepository = module.get(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository);
+  });
+
+  describe('main', () =>
+  {
+    test('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service should be defined', () =>
+    {
+      expect(service).toBeDefined();
+    });
+
+    test('should paginate <%= it.fmt.toCamelCase(it.schema.moduleNames) %>', async () =>
+    {
+      jest.spyOn(repository, 'paginate').mockImplementation(() => new Promise(resolve => resolve({
+        total: mockRepository.collectionSource.slice(0,10).length,
+        count: mockRepository.collectionSource.slice(0,10).length,
+        rows : mockRepository.collectionSource.slice(0,10),
+      })));
+      expect(await service.main({
+        offset: 0,
+        limit : 10
+      })).toStrictEqual({
+        total: mockRepository.collectionSource.slice(0,10).length,
+        count: mockRepository.collectionSource.slice(0,10).length,
+        rows : mockRepository.collectionSource.slice(0,10),
+      });
+    });
+  });
+});

@@ -1,0 +1,13 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+*/
+import { FuseNavigationItem } from '@fuse/components/navigation';
+
+export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Navigation: FuseNavigationItem = {
+  id: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>',
+  title: '<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>',
+  type: 'collapsable',
+  icon: 'heroicons_outline:tag',
+  children: [],
+};

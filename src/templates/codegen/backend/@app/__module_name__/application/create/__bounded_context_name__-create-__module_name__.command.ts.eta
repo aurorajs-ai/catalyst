@@ -1,0 +1,22 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: 'CQMetadata', path: it.config.auroraCoreBack },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Command
+{
+  <%/* don't set nullable properties to avoid error "A required parameter cannot follow an optional parameter.ts(1016)" */%>
+  constructor(
+    public readonly payload: {
+      <% for (const prop of it.filters.getCreateCommandProperties(it.schema.aggregateProperties)) { -%>
+      <% if (it.mappers.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false })) { -%>
+      <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %><%= prop.nullable ? '?' : '' %>: <%= it.mappers.getPropertyJavascriptCreateType(prop, it.config) %>;
+      <% } -%>
+      <% } -%>
+    },
+    public readonly cQMetadata?: CQMetadata,
+  ) {}
+}

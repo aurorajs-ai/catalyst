@@ -1,0 +1,104 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  let importsArray = [
+    { items: ['Injectable'], path: '@nestjs/common' },
+    { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+    { items: it.schema.aggregateName, path: '@api/graphql' },
+    {
+      items: [
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Delete${it.fmt.toPascalCase(it.schema.moduleNames)}Service`,
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Get${it.fmt.toPascalCase(it.schema.moduleNames)}Service`,
+      ],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+  ];
+_%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push(
+  { items: ['BadRequestException'], path: '@nestjs/common' },
+  { items: ['CoreAddI18nConstraintService', 'CoreGetSearchKeyLangService', 'CoreGetFallbackLangService', 'CoreGetContentLanguageObjectService'], path: it.config.auroraCoreBack },
+); _%>
+<% } -%>
+<% if (it.schema.hasAuditing) { -%>
+<%_ importsArray.push({ items: ['AuditingMeta'], path: it.config.auroraCoreBack }); _%>
+<% } -%>
+<% if (it.schema.hasTenant) { -%>
+<%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler
+{
+  constructor(
+    private readonly deleteService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
+    private readonly getService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
+    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
+    private readonly coreGetContentLanguageObjectService: CoreGetContentLanguageObjectService,
+    private readonly coreGetFallbackLangService: CoreGetFallbackLangService,
+    private readonly coreGetSearchKeyLangService: CoreGetSearchKeyLangService,
+    <% } -%>
+  ) {}
+
+  async main(
+    <% if (it.schema.hasTenant) { -%>
+    account: IamAccountResponse,
+    <% } -%>
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    timezone?: string,
+    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    contentLanguage?: string,
+    <% } -%>
+    <% if (it.schema.hasAuditing) { -%>
+    auditing?: AuditingMeta,
+    <% } -%>
+  ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>[]>
+  {
+    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    if (!contentLanguage) throw new BadRequestException('To delete an multi-language objects, the content-language header must be defined.');
+
+    constraint = await this.coreAddI18nConstraintService.add(
+      constraint,
+      '<%= it.fmt.toCamelCase(it.schema.moduleName) %>I18n',
+      contentLanguage,
+      {
+        searchKeyLang        : this.coreGetSearchKeyLangService.get(),
+        defineDefaultLanguage: false,
+      },
+    );
+
+    <% } -%>
+    const <%= it.fmt.toCamelCase(it.schema.moduleNames) %> = await this.getService.main(
+      queryStatement,
+      constraint,
+      {
+        timezone,
+      },
+    );
+
+    await this.deleteService.main(
+      queryStatement,
+      constraint,
+      {
+        timezone,
+        <% if (it.schema.hasAuditing) { -%>
+        repositoryOptions: {
+          auditing,
+        },
+        <% } -%>
+        <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+        meta: {
+          fallbackLang   : await this.coreGetFallbackLangService.get(),
+          contentLanguage: await this.coreGetContentLanguageObjectService.get(contentLanguage),
+        },
+        <% } -%>
+      },
+    );
+
+    return <%= it.fmt.toCamelCase(it.schema.moduleNames) %>;
+  }
+}

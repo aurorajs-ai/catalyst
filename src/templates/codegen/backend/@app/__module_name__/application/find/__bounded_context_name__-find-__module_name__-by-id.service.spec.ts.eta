@@ -1,0 +1,69 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['Test', 'TestingModule'], path: '@nestjs/testing' },
+  { items: ['CommandBus', 'EventBus', 'EventPublisher', 'UnhandledExceptionBus'], path: '@nestjs/cqrs' },
+  { items: [`${it.schema.aggregateName}Id`], path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/value-objects` },
+  {
+    items: [
+      `${it.fmt.toCamelCase(it.schema.boundedContextName)}Mock${it.fmt.toPascalCase(it.schema.moduleName)}Data`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Mock${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}ByIdService`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/find/${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.service`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+describe('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService', () =>
+{
+  let service: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService;
+  let repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository;
+  let mockRepository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository;
+
+  beforeAll(async () =>
+  {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        CommandBus,
+        EventBus,
+        EventPublisher,
+        UnhandledExceptionBus,
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+          useValue: {
+            findById: id => { /**/ },
+          },
+        },
+      ],
+    })
+      .compile();
+
+    service = module.get(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService);
+    repository = module.get(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository);
+    mockRepository = module.get(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository);
+  });
+
+  describe('main', () =>
+  {
+    test('Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService should be defined', () =>
+    {
+      expect(service).toBeDefined();
+    });
+
+    test('should find <%= it.fmt.toCamelCase(it.schema.moduleName) %> by id', async () =>
+    {
+      jest.spyOn(repository, 'findById').mockImplementation(() => new Promise(resolve => resolve(mockRepository.collectionSource[0])));
+      expect(await service.main(
+        new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Id(<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Mock<%= it.fmt.toPascalCase(it.schema.moduleName) %>Data[0].id),
+      )).toBe(mockRepository.collectionSource[0]);
+    });
+  });
+});

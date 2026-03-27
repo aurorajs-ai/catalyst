@@ -1,0 +1,396 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+import gql from 'graphql-tag';
+
+export const fields = `
+<% for (const property of it.filters.getWithoutDeletedAtProperties(it.schema.aggregateProperties)) { -%>
+<%_ let printProperty = true; _%>
+<% if (it.predicates.isManyToManyRelationshipProperty(property)) { -%>
+  <%= it.fmt.toCamelCase(property.name) %> {
+<% /* we just add id field to get the many-to-many relationship ids */ -%>
+<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
+    <%= it.fmt.toCamelCase(relProp.name) %>
+<% } -%>
+  }
+<% if (property.relationship.isDenormalized) { -%>    <%= it.fmt.toCamelCase(property.relationship.singularName) %>Ids<% } -%>
+<%_ printProperty = false; _%>
+<% } -%>
+<% if (printProperty && it.predicates.isAllowProperty(it.schema.moduleName, property)) { -%>
+<% if (!it.predicates.isPrimaryKeyProperty(property)) { -%>
+  <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+<% } -%>
+<% if (it.predicates.isManyToOneRelationshipProperty(property)) { -%>
+  <%= it.fmt.toCamelCase(property.relationship.field) %> {
+<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
+    <%= it.fmt.toCamelCase(relProp.name) %>
+<% } -%>
+  }
+<% } -%>
+<% } -%>
+<% } -%>
+`;
+
+export const relationsFields = `
+<% for (const property of it.filters.getWebComponentsProperties(it.schema.aggregateProperties)) { -%>
+<% if (property.webComponent.type === 'async-search-multiple-select') { -%>
+  <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Paginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
+    query:$queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+    constraint:$constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+  ) {
+    total
+    rows
+    count
+  }
+<% } -%>
+<% if (property.webComponent.type === 'select') { -%>
+  <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Get<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
+    query: $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+    constraint: $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+  ) {
+<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
+    <%= it.mappers.getPropertyName(relProp) %>
+<% } -%>
+  }
+<% } -%>
+<% if (property.webComponent.type === 'multiple-select') { -%>
+  <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Get<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
+    query: $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+    constraint: $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+  ) {
+<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
+    <%= it.mappers.getPropertyName(relProp) %>
+<% } -%>
+  }
+<% } -%>
+<% if (property.webComponent.type === 'grid-select-element') { -%>
+  <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Paginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
+    query:$queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+    constraint:$constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+  ) {
+    total
+    rows
+    count
+  }
+<% } -%>
+<% } -%>
+`;
+
+// default methods
+export const paginationQuery = gql`
+  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    pagination: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+      query: $query
+      constraint: $constraint
+    ) {
+      total
+      rows
+      count
+    }
+  }
+`;
+
+export const getQuery = gql`
+  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    objects: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+      query: $query
+      constraint: $constraint
+    ) {
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      <%= it.fmt.toCamelCase(property.name) %>
+<% } -%>
+      #FIELDS
+    }
+  }
+`;
+<% if (
+  it.filters.countGridSelectElementWebComponentsProperties(it.schema.aggregateProperties) !== 0 ||
+  it.filters.countSelectElementWebComponentsProperties(it.schema.aggregateProperties) !== 0 ||
+  it.filters.countMultipleSelectElementWebComponentsProperties(it.schema.aggregateProperties) !== 0
+) { -%>
+
+export const getRelations = gql`
+  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Relations (
+<% for (const property of it.filters.getWebComponentsProperties(it.schema.aggregateProperties)) { -%>
+<% if (property.webComponent.type === 'async-search-multiple-select') { -%>
+    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+<% } -%>
+<% if (property.webComponent.type === 'select') { -%>
+    $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+    $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+<% } -%>
+<% if (property.webComponent.type === 'multiple-select') { -%>
+    $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+    $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+<% } -%>
+<% if (property.webComponent.type === 'grid-select-element') { -%>
+    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+<% } -%>
+<% } -%>
+  ) {
+    ${relationsFields}
+  }
+`;
+<% } -%>
+
+export const findByIdQuery = gql`
+  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+    $<%= it.fmt.toCamelCase(property.name) %>: ID
+<% } -%>
+    $constraint: QueryStatement
+  ) {
+    object: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      <%= it.fmt.toCamelCase(property.name) %>: $<%= it.fmt.toCamelCase(property.name) %>
+<% } -%>
+      constraint: $constraint
+    ) {
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      <%= it.fmt.toCamelCase(property.name) %>
+<% } -%>
+      #FIELDS
+    }
+  }
+`;
+<% if (it.filters.countWebComponentsProperties(it.schema.aggregateProperties) !== 0) { -%>
+
+export const findByIdWithRelationsQuery = gql`
+  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdWithRelations (
+    $id: ID
+    $constraint: QueryStatement
+<% for (const property of it.filters.getWebComponentsProperties(it.schema.aggregateProperties)) { -%>
+<% if (property.webComponent.type === 'async-search-multiple-select') { -%>
+    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+<% } -%>
+<% if (property.webComponent.type === 'select') { -%>
+    $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+    $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+<% } -%>
+<% if (property.webComponent.type === 'multiple-select') { -%>
+    $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+    $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+<% } -%>
+<% if (property.webComponent.type === 'grid-select-element') { -%>
+    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+<% } -%>
+<% if (property.webComponent.type === 'grid-elements-manager') { -%>
+    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+<% } -%>
+<% if (property.webComponent.type === 'grid-select-multiple-elements') { -%>
+    $queryPaginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>: QueryStatement
+    $constraintPaginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>: QueryStatement
+    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
+    $queryGet<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>: QueryStatement
+    $constraintGet<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>: QueryStatement
+<% } -%>
+<% } -%>
+  ) {
+    object: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+      id: $id
+      constraint: $constraint
+    ) {
+      id
+      #FIELDS
+<% for (const property of it.filters.getWebComponentsProperties(it.schema.aggregateProperties)) { -%>
+<% if (property.webComponent.type === 'multiple-select') { -%>
+      <%= property.name %> {
+<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
+        <%= it.mappers.getPropertyName(relProp) %>
+<% } -%>
+      }
+<% } -%>
+<% } -%>
+    }
+<% for (const property of it.filters.getGridElementsManagerWebComponentsProperties(it.schema.aggregateProperties)) { -%>
+    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
+      query: $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+      constraint: $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+    ) {
+      total
+      rows
+      count
+    }
+<% } -%>
+<% for (const property of it.filters.getGridSelectMultipleElementsWebComponentsProperties(it.schema.aggregateProperties)) { -%>
+    <%= it.fmt.toCamelCase(property.relationship.pivot.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %> (
+      query: $queryPaginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>
+      constraint: $constraintPaginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>
+    ) {
+      total
+      rows
+      count
+    }
+    <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Paginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
+      query: $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+      constraint: $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
+    ) {
+      total
+      rows
+      count
+    }
+    <%= it.fmt.toCamelCase(property.relationship.pivot.boundedContextName) %>Get<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %> (
+      query: $queryGet<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>
+      constraint: $constraintGet<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>
+    ) {
+      <%= it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(property.relationship.modulePath)) %>Id
+    }
+<% } -%>
+    ${relationsFields}
+  }
+`;
+<% } -%>
+
+export const findQuery = gql`
+  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    object: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
+      query: $query
+      constraint: $constraint
+    ) {
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      <%= it.fmt.toCamelCase(property.name) %>
+<% } -%>
+      #FIELDS
+    }
+  }
+`;
+
+export const createMutation = gql`
+  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
+    $payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input!
+  ) {
+    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
+      payload: $payload
+    ) {
+      ${fields}
+    }
+  }
+`;
+
+export const insertMutation = gql`
+  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+    $payload: [<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input]!
+  ) {
+    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+      payload: $payload
+    )
+  }
+`;
+
+export const updateByIdMutation = gql`
+  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+    $payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!
+    $constraint: QueryStatement
+  ) {
+    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+      payload: $payload
+      constraint: $constraint
+    ) {
+      ${fields}
+    }
+  }
+`;
+
+export const updateMutation = gql`
+  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+    $payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input!
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+      payload: $payload
+      query: $query
+      constraint: $constraint
+    ) {
+      ${fields}
+    }
+  }
+`;
+
+export const deleteByIdMutation = gql`
+  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+    $<%= it.fmt.toCamelCase(property.name) %>: ID!
+<% } -%>
+    $constraint: QueryStatement
+  ) {
+    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      <%= it.fmt.toCamelCase(property.name) %>: $<%= it.fmt.toCamelCase(property.name) %>
+<% } -%>
+      constraint: $constraint
+    ) {
+      ${fields}
+    }
+  }
+`;
+
+export const deleteMutation = gql`
+  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+      query: $query
+      constraint: $constraint
+    ) {
+      ${fields}
+    }
+  }
+`;
+<% if (it.filters.hasAdditionalApiQueries(it.schema.additionalApis)) { -%>
+<% for (const [index, api] of it.filters.getAdditionalApiQueries(it.schema.additionalApis).entries()) { -%>
+
+<% if (index === 0) { -%>
+// Queries additionalApis
+<% } -%>
+export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Query = gql`
+  query <%= it.additionalApi.getClassNameAdditionalApi(api) %> (
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    <%= it.additionalApi.getResolverNameAdditionalApi(api) %> (
+      query: $query
+      constraint: $constraint
+    ) {
+      ${fields}
+    }
+  }
+`;
+<% } -%>
+<% } -%>
+<% if (it.filters.hasAdditionalApiMutations(it.schema.additionalApis)) { -%>
+<% for (const [index, api] of it.filters.getAdditionalApiMutations(it.schema.additionalApis).entries()) { -%>
+
+<% if (index === 0) { -%>
+// Mutation additionalApis
+<% } -%>
+export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Mutation = gql`
+  mutation <%= it.additionalApi.getClassNameAdditionalApi(api) %> (
+    $payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!
+    $constraint: QueryStatement
+  ) {
+    <%= it.additionalApi.getResolverNameAdditionalApi(api) %> (
+      payload: $payload
+      constraint: $constraint
+    )
+  }
+`;
+<% } -%>
+<% } -%>

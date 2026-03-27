@@ -1,0 +1,57 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['Test', 'TestingModule'], path: '@nestjs/testing' },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Delete${it.fmt.toPascalCase(it.schema.moduleNames)}Command`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Delete${it.fmt.toPascalCase(it.schema.moduleNames)}Service`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/delete/${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.service`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Delete${it.fmt.toPascalCase(it.schema.moduleNames)}CommandHandler`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/delete/${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.command-handler`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+describe('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>CommandHandler', () =>
+{
+  let commandHandler: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>CommandHandler;
+
+  beforeAll(async () =>
+  {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>CommandHandler,
+        {
+          provide : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
+          useValue: {
+            main: () => { /**/ },
+          },
+        },
+      ],
+    })
+      .compile();
+
+    commandHandler = module.get<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>CommandHandler>(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>CommandHandler);
+  });
+
+  describe('main', () =>
+  {
+    test('<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>CommandHandler should be defined', () =>
+    {
+      expect(commandHandler).toBeDefined();
+    });
+
+    test('should return void', async () =>
+    {
+      expect(await commandHandler.execute(
+        new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Command(),
+      )).toBe(undefined);
+    });
+  });
+});

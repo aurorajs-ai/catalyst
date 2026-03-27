@@ -1,0 +1,366 @@
+import { expect } from 'chai';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import YAML from 'yaml';
+
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+
+import {
+  loadSchema,
+  parseBoundedContextModule,
+  saveSchema,
+} from '../../../src/generator/domain/schema-loader.js';
+
+const validSchema: ModuleDefinitionSchema = {
+  aggregateName: 'User',
+  aggregateProperties: [],
+  boundedContextName: 'iam',
+  hasAuditing: false,
+  hasOAuth: true,
+  hasTenant: false,
+  moduleName: 'user',
+  moduleNames: 'users',
+};
+
+describe('schema-loader', () => {
+  describe('parseBoundedContextModule', () => {
+    it('parses valid "bc/module" format', () => {
+      const result = parseBoundedContextModule('iam/account');
+      expect(result).to.deep.equal({
+        boundedContextName: 'iam',
+        moduleName: 'account',
+      });
+    });
+
+    it('throws on invalid format (no slash)', () => {
+      expect(() => parseBoundedContextModule('invalid')).to.throw(
+        'Invalid format',
+      );
+    });
+
+    it('throws on empty string', () => {
+      expect(() => parseBoundedContextModule('')).to.throw('Invalid format');
+    });
+
+    it('throws when only slash is present', () => {
+      expect(() => parseBoundedContextModule('/')).to.throw('Invalid format');
+    });
+
+    it('throws when module name is missing', () => {
+      expect(() => parseBoundedContextModule('iam/')).to.throw('Invalid format');
+    });
+  });
+
+  describe('loadSchema', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-${Date.now()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    it('loads a valid YAML schema', () => {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify(validSchema),
+        'utf8',
+      );
+
+      const result = loadSchema('iam', 'user', tempDir);
+      expect(result.boundedContextName).to.equal('iam');
+      expect(result.moduleName).to.equal('user');
+      expect(result.aggregateName).to.equal('User');
+      expect(result.hasOAuth).to.be.true;
+    });
+
+    it('adds defaults for missing optional fields', () => {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      // Write without additionalApis, excludedFiles, excludedOperations
+      const minimal = { ...validSchema } as Record<string, unknown>;
+      delete minimal.additionalApis;
+      delete minimal.excludedFiles;
+      delete minimal.excludedOperations;
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify(minimal),
+        'utf8',
+      );
+
+      const result = loadSchema('iam', 'user', tempDir);
+      expect(result.additionalApis).to.deep.equal([]);
+      expect(result.excludedFiles).to.deep.equal([]);
+      expect(result.excludedOperations).to.deep.equal([]);
+    });
+
+    it('throws when schema file not found', () => {
+      expect(() => loadSchema('iam', 'nonexistent', tempDir)).to.throw(
+        'Schema file not found',
+      );
+    });
+
+    it('throws on invalid YAML (missing required fields)', () => {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify({ foo: 'bar' }),
+        'utf8',
+      );
+
+      expect(() => loadSchema('iam', 'user', tempDir)).to.throw(
+        'YAML schema error',
+      );
+    });
+  });
+
+  describe('applyPropertyDefaults (via loadSchema)', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-${Date.now()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function writeAndLoad(properties: unknown[]): ModuleDefinitionSchema {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify({
+          ...validSchema,
+          aggregateProperties: properties,
+        }),
+        'utf8',
+      );
+      return loadSchema('iam', 'user', tempDir);
+    }
+
+    it('sets length 36 for id properties without length', () => {
+      const result = writeAndLoad([
+        { name: 'id', type: 'id' },
+      ]);
+      expect(result.aggregateProperties[0].length).to.equal(36);
+    });
+
+    it('preserves explicit length on id properties', () => {
+      const result = writeAndLoad([
+        { length: 24, name: 'id', type: 'id' },
+      ]);
+      expect(result.aggregateProperties[0].length).to.equal(24);
+    });
+
+    it('does not set length on non-id properties', () => {
+      const result = writeAndLoad([
+        { name: 'name', type: 'varchar' },
+      ]);
+      expect(result.aggregateProperties[0].length).to.be.undefined;
+    });
+
+    it('sets length 36 for id properties inside many-to-many pivot', () => {
+      const result = writeAndLoad([
+        {
+          name: 'tags',
+          relationship: {
+            aggregateName: 'Tag',
+            avoidConstraint: false,
+            field: 'id',
+            modulePath: 'common/tag',
+            pivot: {
+              aggregateName: 'IamUserTag',
+              aggregateProperties: [
+                { name: 'id', type: 'id' },
+                { name: 'userId', type: 'id' },
+                { length: 16, name: 'tagId', type: 'id' },
+              ],
+              boundedContextName: 'iam',
+              moduleName: 'userTag',
+              moduleNames: 'usersTag',
+            },
+            type: 'many-to-many',
+          },
+          type: 'relationship',
+        },
+      ]);
+      const pivotProps = result.aggregateProperties[0].relationship!.pivot!.aggregateProperties;
+      expect(pivotProps[0].length).to.equal(36);
+      expect(pivotProps[1].length).to.equal(36);
+      expect(pivotProps[2].length).to.equal(16);
+    });
+
+    it('does not touch non-many-to-many relationship properties', () => {
+      const result = writeAndLoad([
+        {
+          name: 'roleId',
+          relationship: {
+            aggregateName: 'Role',
+            avoidConstraint: false,
+            field: 'id',
+            modulePath: 'iam/role',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+      // id type still gets the default
+      expect(result.aggregateProperties[0].length).to.equal(36);
+    });
+  });
+
+  describe('saveSchema', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-${Date.now()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    it('saves and roundtrips a schema', () => {
+      saveSchema(validSchema, tempDir);
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.boundedContextName).to.equal(validSchema.boundedContextName);
+      expect(loaded.moduleName).to.equal(validSchema.moduleName);
+      expect(loaded.aggregateName).to.equal(validSchema.aggregateName);
+      expect(loaded.hasOAuth).to.equal(validSchema.hasOAuth);
+      expect(loaded.hasTenant).to.equal(validSchema.hasTenant);
+      expect(loaded.hasAuditing).to.equal(validSchema.hasAuditing);
+    });
+
+    it('strips empty arrays from saved YAML', () => {
+      const schemaWithDefaults: ModuleDefinitionSchema = {
+        ...validSchema,
+        additionalApis: [],
+        excludedFiles: [],
+        excludedOperations: [],
+      };
+      saveSchema(schemaWithDefaults, tempDir);
+      // Re-load and verify defaults were re-added (stripped on save, added on load)
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.additionalApis).to.deep.equal([]);
+    });
+
+    it('creates directories if they do not exist', () => {
+      const deepDir = join(tempDir, 'sub');
+      saveSchema(validSchema, deepDir);
+      const loaded = loadSchema('iam', 'user', deepDir);
+      expect(loaded.moduleName).to.equal('user');
+    });
+
+    it('strips default length 36 from id properties in saved YAML', () => {
+      const schema: ModuleDefinitionSchema = {
+        ...validSchema,
+        aggregateProperties: [
+          { length: 36, name: 'id', type: 'id' },
+          { length: 24, name: 'customId', type: 'id' },
+          { maxLength: 255, name: 'name', type: 'varchar' },
+        ],
+      };
+      saveSchema(schema, tempDir);
+
+      const raw = readFileSync(
+        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        'utf8',
+      );
+      const parsed = YAML.parse(raw) as Record<string, unknown>;
+      const props = parsed.aggregateProperties as Array<Record<string, unknown>>;
+
+      // length 36 on id → stripped (implied default)
+      expect(props[0].length).to.be.undefined;
+      // length 24 on id → preserved (non-default)
+      expect(props[1].length).to.equal(24);
+      // varchar maxLength → untouched
+      expect(props[2].maxLength).to.equal(255);
+    });
+
+    it('strips default length 36 from pivot id properties in saved YAML', () => {
+      const schema: ModuleDefinitionSchema = {
+        ...validSchema,
+        aggregateProperties: [
+          {
+            name: 'tags',
+            relationship: {
+              aggregateName: 'Tag',
+              avoidConstraint: false,
+              field: 'id',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'IamUserTag',
+                aggregateProperties: [
+                  { length: 36, name: 'id', type: 'id' },
+                  { length: 36, name: 'userId', type: 'id' },
+                  { length: 16, name: 'tagId', type: 'id' },
+                ],
+                boundedContextName: 'iam',
+                moduleName: 'userTag',
+                moduleNames: 'usersTag',
+              },
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          } as unknown as import('../../../src/generator/domain/model.js').Property,
+        ],
+      };
+      saveSchema(schema, tempDir);
+
+      const raw = readFileSync(
+        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        'utf8',
+      );
+      const parsed = YAML.parse(raw) as Record<string, unknown>;
+      const props = parsed.aggregateProperties as Array<Record<string, unknown>>;
+      const rel = props[0] as Record<string, Record<string, Record<string, unknown>>>;
+      const pivotProps = rel.relationship.pivot.aggregateProperties as unknown as Array<Record<string, unknown>>;
+
+      // length 36 → stripped
+      expect(pivotProps[0].length).to.be.undefined;
+      expect(pivotProps[1].length).to.be.undefined;
+      // length 16 → preserved
+      expect(pivotProps[2].length).to.equal(16);
+    });
+
+    it('roundtrips id properties: load adds 36, save strips it', () => {
+      // Write YAML without length on id
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify({
+          ...validSchema,
+          aggregateProperties: [
+            { name: 'id', type: 'id' },
+          ],
+        }),
+        'utf8',
+      );
+
+      // Load → length is 36 in memory
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.aggregateProperties[0].length).to.equal(36);
+
+      // Save back → length stripped from YAML
+      saveSchema(loaded, tempDir);
+      const raw = readFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        'utf8',
+      );
+      const parsed = YAML.parse(raw) as Record<string, unknown>;
+      const props = parsed.aggregateProperties as Array<Record<string, unknown>>;
+      expect(props[0].length).to.be.undefined;
+    });
+  });
+});

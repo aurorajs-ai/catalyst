@@ -1,0 +1,97 @@
+<% const _modName = it.mappers.getModuleNameFromPropertyRelationship(it.property.relationship.modulePath); %>
+<% const _modNames = it.mappers.getModuleNamesFromPropertyRelationship(it.property.relationship.modulePath); %>
+<% const _pivotModName = it.property.relationship.pivot.moduleName; %>
+<!-- #region component to manage <%= it.fmt.toCamelCase(_modNames) %> -->
+@if (currentViewAction.id === '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.edit')
+{
+  <au-grid-select-multiple-elements
+    class="col-12 mt-0"
+    [label]="t('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toPascalCase(_modNames) %>')"
+    [gridId]="<%= it.fmt.toCamelCase(_pivotModName) %>GridId"
+    [originColumnsConfig]="origin<%= it.fmt.toPascalCase(_pivotModName) %>ColumnsConfig"
+    [columnsConfig]="<%= it.fmt.toCamelCase(_pivotModName) %>ColumnsConfig$ | async"
+    [gridData]="<%= it.fmt.toCamelCase(_pivotModName) %>GridData$ | async"
+    [gridState]="<%= it.fmt.toCamelCase(_pivotModName) %>GridState"
+    [dialogColumnsConfig]="<%= it.fmt.toCamelCase(_modNames) %>ColumnsConfig$ | async"
+    [dialogGridData]="<%= it.fmt.toCamelCase(_modNames) %>GridData$ | async"
+    [dialogGridId]="<%= it.fmt.toCamelCase(_modNames) %>GridId"
+    [dialogOriginColumnsConfig]="origin<%= it.fmt.toPascalCase(_modNames) %>ColumnsConfig"
+    [selectedCheckboxRowModel]="selectedCheckboxRowModel"
+    (dialogSelectedCheckboxRowModelChange)="handleDialog<%= it.fmt.toPascalCase(_modNames) %>RowsSectionChange($event)"
+    (selectedCheckboxRowModelChange)="handle<%= it.fmt.toPascalCase(_modNames) %>RowsSectionChange($event)"
+    #<%= it.fmt.toCamelCase(_modNames) %>GridSelectMultipleElements
+  >
+    <au-grid-translations
+      [for]="<%= it.fmt.toCamelCase(_pivotModName) %>GridId"
+      [actionsMenu]="{
+        unlink: t('Unlink'),
+        cancel: t('Cancel'),
+        close: t('Close')
+      }"
+    >
+      @for (columnConfig of origin<%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(_modName) %>ColumnsConfig; track columnConfig.field)
+      {
+        <au-grid-column-translation [field]="columnConfig.field">
+          {{ t(columnConfig.translation ? columnConfig.translation : columnConfig.field.toPascalCase()) }}
+        </au-grid-column-translation>
+      }
+    </au-grid-translations>
+    <au-grid-translations
+      [for]="<%= it.fmt.toCamelCase(_modNames) %>GridId"
+    >
+      @for (columnConfig of origin<%= it.fmt.toPascalCase(_modNames) %>ColumnsConfig; track columnConfig.field)
+      {
+        <au-grid-column-translation
+          [field]="columnConfig.field"
+        >
+          {{ t(columnConfig.translation ? columnConfig.translation : columnConfig.field.toPascalCase()) }}
+        </au-grid-column-translation>
+      }
+    </au-grid-translations>
+    <ng-template
+      auGridSelectMultipleCustomHeaderTemplate
+      position="left"
+    >
+      <div class="flex justify-start items-center">
+        <button
+          mat-icon-button
+          class="mr-2"
+          (click)="handleOpen<%= it.fmt.toPascalCase(_modNames) %>Dialog(newActionId)"
+        >
+          <mat-icon svgIcon="mat_solid:add"></mat-icon>
+          <span class="cdk-visually-hidden">
+            Add new item
+          </span>
+        </button>
+        <button
+          mat-flat-button
+          [disabled]="<%= it.fmt.toCamelCase(_pivotModName) %>SelectedRows.length === 0"
+          (click)="handleRemove<%= it.fmt.toPascalCase(_modNames) %>Selected()"
+        >
+          <mat-icon
+            class="mr-2"
+            svgIcon="mat_solid:link_off"
+          >
+          </mat-icon>
+          {{ t('RemoveSelected') }}
+        </button>
+      </div>
+    </ng-template>
+    <ng-template
+      auGridSelectMultipleCustomHeaderDialogTemplate
+      position="left"
+    >
+      <ng-container>
+        <button
+          mat-flat-button
+          [disabled]="<%= it.fmt.toCamelCase(_modNames) %>SelectedRows.length === 0"
+          (click)="handleAdd<%= it.fmt.toPascalCase(_modNames) %>Selected()"
+        >
+          <mat-icon class="mr-2">add_link</mat-icon>
+          {{ t('AddSelected') }}
+        </button>
+      </ng-container>
+    </ng-template>
+  </au-grid-select-multiple-elements>
+}
+<!-- #endregion component to manage <%= it.fmt.toCamelCase(_modNames) %> -->

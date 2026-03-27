@@ -1,0 +1,581 @@
+/**
+ * Back-end handler — orchestrates code generation for the server side.
+ *
+ * Responsibilities:
+ * 1. Template-based file generation (@app, @api, postman, tests)
+ * 2. ts-morph reference wiring (imports, exports, module declarations)
+ * 3. Lock file management
+ * 4. YAML config persistence
+ */
+import { execFile } from 'node:child_process';
+import * as fs from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { IndentationText, Project, QuoteKind } from 'ts-morph';
+import { NewLineKind } from 'typescript';
+
+import type { GenerationContext, TemplateElement } from '../domain/model.js';
+import type { PackageInstaller } from '../packages/package-installer.js';
+
+import { API_CONTAINER, APP_CONTAINER } from '../domain/config.js';
+import { buildPivotSchema } from '../domain/model.js';
+import {
+  getEnumProperties,
+  getManyToManyRelationshipProperties,
+  getValueObjectsProperties,
+  hasI18nProperties,
+} from '../domain/property-filters.js';
+import { saveSchema } from '../domain/schema-loader.js';
+import { CodeWriter } from '../engine/code-writer/code-writer.js';
+import {
+  generateContents,
+  generateFromTemplate,
+  type GenerateOptions,
+  type GenerationResult,
+} from '../engine/file-manager.js';
+import { saveLockFiles } from '../engine/lock-file.js';
+import {
+  getBaseTemplatesDir,
+  getTemplatesDir,
+} from '../engine/template-engine.js';
+import { toKebabCase } from '../utils/string-utils.js';
+import {
+  buildOptions,
+  buildPropertyOptions,
+  copyDirRecursive,
+  ensureDir,
+  logger,
+} from './handler-utils.js';
+
+// ─── Helpers ───────────────────────────────────────────────────────
+
+/** Resolve the template directory prefix based on project type. */
+function backendPrefix(ctx: GenerationContext): string {
+  return ctx.projectType === 'lite' ? 'backend-lite' : 'backend';
+}
+
+// ─── Public API ────────────────────────────────────────────────────
+
+export async function generateBackModule(
+  ctx: GenerationContext,
+  options: { hasTestingFiles?: boolean } = {},
+): Promise<GenerationResult> {
+  const { schema } = ctx;
+  const result: GenerationResult = { lockFiles: [], originFiles: [] };
+
+  // 1. Generate @app module files
+  await generateAppFiles(ctx, result);
+
+  // 2. Generate @app pivot files
+  await generateAppPivotFiles(ctx, result);
+
+  // 3. Generate @app i18n files
+  await generateAppI18nFiles(ctx, result);
+
+  // 4. Generate @api files
+  await generateApiFiles(ctx, result);
+
+  // 5. Generate @api pivot files
+  await generateApiPivotFiles(ctx, result);
+
+  // 6. Generate additional API files
+  await generateAdditionalApiFiles(ctx, result);
+
+  // 7. Wire ts-morph references
+  await addReferences(ctx);
+
+  // 8. Wire pivot references
+  await addPivotReferences(ctx);
+
+  // 9. Optionally generate testing files
+  if (options.hasTestingFiles) {
+    await generateTestingFiles(ctx, result);
+  }
+
+  // 10. Generate postman files
+  await generatePostmanFiles(ctx, result);
+
+  // 11. Save YAML config
+  saveSchema(schema);
+
+  // 12. Write lock file
+  saveLockFiles(
+    toKebabCase(schema.boundedContextName),
+    schema.moduleName,
+    result.lockFiles,
+    ctx.scope,
+  );
+
+  return result;
+}
+
+export async function newBackApp(
+  appName: string,
+  _flags: GenerationContext['flags'],
+): Promise<void> {
+  if (!appName)
+    throw new Error('App name is required to create a back application');
+
+  const src = join(getBaseTemplatesDir(), 'backend', 'application');
+  if (!fs.existsSync(src)) {
+    throw new Error(`Back application template not found at ${src}`);
+  }
+
+  copyDirRecursive(src, appName);
+}
+
+export async function addBackPackage(
+  packageFolder: string,
+  _flags: GenerationContext['flags'],
+): Promise<void> {
+  if (!packageFolder) throw new Error('Package folder is required');
+
+  const src = join(getBaseTemplatesDir(), 'backend', 'packages', packageFolder);
+  if (!fs.existsSync(src)) {
+    throw new Error(`Back package folder "${packageFolder}" not found at ${src}`);
+  }
+
+  copyDirRecursive(src, '.');
+
+  // Run install script if it exists
+  await runPackageInstaller(packageFolder, 'backend', 'aurora-back');
+}
+
+export async function addBackLitePackage(
+  packageFolder: string,
+  _flags: GenerationContext['flags'],
+): Promise<void> {
+  if (!packageFolder) throw new Error('Package folder is required');
+
+  const src = join(getBaseTemplatesDir(), 'backend-lite', 'packages', packageFolder);
+  if (!fs.existsSync(src)) {
+    throw new Error(`Backend-lite package folder "${packageFolder}" not found at ${src}`);
+  }
+
+  copyDirRecursive(src, '.');
+
+  // Run install script if it exists
+  await runPackageInstaller(packageFolder, 'backend-lite', 'aurora-lite-back');
+}
+
+const execFileAsync = promisify(execFile);
+
+async function runPackageInstaller(
+  packageName: string,
+  workspaceDir: string,
+  workspaceFilter: string,
+): Promise<void> {
+  const __dirname = fileURLToPath(new URL('.', import.meta.url));
+  const installModulePath = join(
+    __dirname,
+    '..',
+    'packages',
+    'installers',
+    `${packageName}.js`,
+  );
+
+  if (!fs.existsSync(installModulePath)) return;
+
+  const mod = (await import(installModulePath)) as {
+    default: PackageInstaller;
+  };
+  const installer = mod.default;
+
+  const monorepoRoot = process.cwd();
+  const cwd = join(monorepoRoot, workspaceDir);
+  const tsConfigFilePath = join(cwd, 'tsconfig.json');
+
+  const project = new Project({
+    manipulationSettings: {
+      indentationText: IndentationText.TwoSpaces,
+      newLineKind: NewLineKind.LineFeed,
+      quoteKind: QuoteKind.Single,
+      usePrefixAndSuffixTextForRename: false,
+      useTrailingCommas: false,
+    },
+    tsConfigFilePath,
+  });
+
+  const exec = async (cmd: string, args: string[]): Promise<void> => {
+    await execFileAsync(cmd, args, { cwd });
+  };
+
+  const install = async (
+    packages: string[],
+    opts?: { dev?: boolean },
+  ): Promise<void> => {
+    const devFlag = opts?.dev ? ['-D'] : [];
+    await execFileAsync(
+      'pnpm',
+      ['--filter', workspaceFilter, 'add', ...devFlag, ...packages],
+      { cwd: monorepoRoot },
+    );
+  };
+
+  const sourceFile = (...segments: string[]) => {
+    const filePath = join(cwd, 'src', ...segments);
+    return project.addSourceFileAtPath(filePath);
+  };
+
+  await installer({ exec, install, project, sourceFile });
+}
+
+// ─── Template Generation ────────────────────────────────────────────
+
+async function generateAppFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  if (schema.excludedFiles?.includes('src/@app/**')) return;
+
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const modKebab = toKebabCase(schema.moduleName);
+  const outputBase = join(ctx.baseDir, 'src', APP_CONTAINER, bcKebab);
+  ensureDir(ctx.baseDir, join('src', APP_CONTAINER, bcKebab));
+
+  const options = buildOptions(ctx.schema, ctx);
+
+  const prefix = backendPrefix(ctx);
+
+  // Generate @app module structure
+  await generateFromTemplate(
+    logger,
+    `${prefix}/@app` as TemplateElement,
+    outputBase,
+    '',
+    options,
+    result,
+  );
+
+  // Generate value objects per property
+  const templatesDir = getTemplatesDir();
+  for (const property of getValueObjectsProperties(
+    schema.aggregateProperties,
+  )) {
+    const typePath = join(templatesDir, prefix, 'value-object', property.type);
+    if (!fs.existsSync(typePath)) continue;
+    // eslint-disable-next-line no-await-in-loop
+    await generateContents(
+      logger,
+      typePath,
+      outputBase,
+      join(modKebab, 'domain', 'value-objects'),
+      buildPropertyOptions(options, property),
+      result,
+    );
+  }
+
+  // Generate enum types per enum property
+  for (const property of getEnumProperties(schema.aggregateProperties)) {
+    const enumPath = join(templatesDir, prefix, 'types', 'enum');
+    if (!fs.existsSync(enumPath)) continue;
+    // eslint-disable-next-line no-await-in-loop
+    await generateContents(
+      logger,
+      enumPath,
+      outputBase,
+      join(modKebab, 'domain', 'types'),
+      buildPropertyOptions(options, property),
+      result,
+    );
+  }
+}
+
+async function generateAppPivotFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  if (!Array.isArray(schema.aggregateProperties)) return;
+
+  const prefix = backendPrefix(ctx);
+  const templatesDir = getTemplatesDir();
+
+  for (const property of getManyToManyRelationshipProperties(
+    schema.aggregateProperties,
+  )) {
+    if (!property.relationship?.pivot) continue;
+
+    const { pivot } = property.relationship;
+    const pivotBcKebab = toKebabCase(pivot.boundedContextName);
+    const pivotModKebab = toKebabCase(pivot.moduleName);
+    const pivotOutputBase = join(
+      ctx.baseDir,
+      'src',
+      APP_CONTAINER,
+      pivotBcKebab,
+    );
+    ensureDir(ctx.baseDir, join('src', APP_CONTAINER, pivotBcKebab));
+
+    const pivotOpts = buildOptions(buildPivotSchema(pivot), ctx);
+
+    // eslint-disable-next-line no-await-in-loop
+    await generateFromTemplate(
+      logger,
+      `${prefix}/@app` as TemplateElement,
+      pivotOutputBase,
+      '',
+      pivotOpts,
+      result,
+    );
+
+    // Value objects for pivot properties
+    for (const pivotProp of getValueObjectsProperties(
+      pivot.aggregateProperties,
+    )) {
+      const typePath = join(
+        templatesDir,
+        prefix,
+        'value-object',
+        pivotProp.type,
+      );
+      if (!fs.existsSync(typePath)) continue;
+      // eslint-disable-next-line no-await-in-loop
+      await generateContents(
+        logger,
+        typePath,
+        pivotOutputBase,
+        join(pivotModKebab, 'domain', 'value-objects'),
+        buildPropertyOptions(pivotOpts, pivotProp),
+        result,
+      );
+    }
+
+    // Enum types for pivot properties
+    for (const pivotProp of getEnumProperties(pivot.aggregateProperties)) {
+      const enumPath = join(templatesDir, prefix, 'types', 'enum');
+      if (!fs.existsSync(enumPath)) continue;
+      // eslint-disable-next-line no-await-in-loop
+      await generateContents(
+        logger,
+        enumPath,
+        pivotOutputBase,
+        join(pivotModKebab, 'domain', 'types'),
+        buildPropertyOptions(pivotOpts, pivotProp),
+        result,
+      );
+    }
+  }
+}
+
+async function generateAppI18nFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  if (!hasI18nProperties(schema.aggregateProperties)) return;
+
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const outputBase = join(ctx.baseDir, 'src', APP_CONTAINER, bcKebab);
+  const prefix = backendPrefix(ctx);
+  const templatesDir = getTemplatesDir();
+  const i18nPath = join(templatesDir, prefix, 'i18n-@app');
+  if (!fs.existsSync(i18nPath)) return;
+
+  const options = buildOptions(ctx.schema, ctx);
+  await generateContents(logger, i18nPath, outputBase, '', options, result);
+}
+
+async function generateApiFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  if (schema.excludedFiles?.includes('src/@api/**')) return;
+
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const outputBase = join(ctx.baseDir, 'src', API_CONTAINER, bcKebab);
+  ensureDir(ctx.baseDir, join('src', API_CONTAINER, bcKebab));
+
+  const options = buildOptions(ctx.schema, ctx);
+  await generateFromTemplate(
+    logger,
+    `${backendPrefix(ctx)}/@api` as TemplateElement,
+    outputBase,
+    '',
+    options,
+    result,
+  );
+}
+
+async function generateApiPivotFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  if (!Array.isArray(schema.aggregateProperties)) return;
+
+  for (const property of getManyToManyRelationshipProperties(
+    schema.aggregateProperties,
+  )) {
+    if (!property.relationship?.pivot) continue;
+
+    const { pivot } = property.relationship;
+    const pivotBcKebab = toKebabCase(pivot.boundedContextName);
+    const pivotOutputBase = join(
+      ctx.baseDir,
+      'src',
+      API_CONTAINER,
+      pivotBcKebab,
+    );
+    ensureDir(ctx.baseDir, join('src', API_CONTAINER, pivotBcKebab));
+
+    const pivotOpts = buildOptions(buildPivotSchema(pivot), ctx);
+
+    // eslint-disable-next-line no-await-in-loop
+    await generateFromTemplate(
+      logger,
+      `${backendPrefix(ctx)}/@api` as TemplateElement,
+      pivotOutputBase,
+      '',
+      pivotOpts,
+      result,
+    );
+  }
+}
+
+async function generateAdditionalApiFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  if (!schema.additionalApis?.length) return;
+
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const outputBase = join(ctx.baseDir, 'src', API_CONTAINER, bcKebab);
+  const prefix = backendPrefix(ctx);
+  const templatesDir = getTemplatesDir();
+  const additionalPath = join(templatesDir, prefix, 'additional-@api');
+  if (!fs.existsSync(additionalPath)) return;
+
+  const baseOpts = buildOptions(ctx.schema, ctx);
+
+  for (const api of schema.additionalApis) {
+    const options: GenerateOptions = {
+      ...baseOpts,
+      currentAdditionalApi: api,
+    };
+
+    // eslint-disable-next-line no-await-in-loop
+    await generateContents(
+      logger,
+      additionalPath,
+      outputBase,
+      '',
+      options,
+      result,
+    );
+  }
+}
+
+async function generateTestingFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const prefix = backendPrefix(ctx);
+  const templatesDir = getTemplatesDir();
+  const testPath = join(templatesDir, prefix, 'test');
+  if (!fs.existsSync(testPath)) return;
+
+  const options = buildOptions(ctx.schema, ctx);
+  await generateContents(
+    logger,
+    testPath,
+    ctx.baseDir,
+    'test',
+    options,
+    result,
+  );
+}
+
+async function generatePostmanFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const postmanDir = join(ctx.baseDir, 'postman', bcKebab);
+  ensureDir(ctx.baseDir, join('postman', bcKebab));
+
+  const options = buildOptions(ctx.schema, ctx);
+  await generateFromTemplate(
+    logger,
+    `${backendPrefix(ctx)}/postman` as TemplateElement,
+    postmanDir,
+    '',
+    options,
+    result,
+  );
+}
+
+// ─── ts-morph Reference Wiring (fully implemented) ─────────────────
+
+async function addReferences(ctx: GenerationContext): Promise<void> {
+  const { schema } = ctx;
+  const srcDir = join(ctx.baseDir, 'src');
+
+  const codeWriter = new CodeWriter({
+    aggregateName: schema.aggregateName,
+    apiDirectory: API_CONTAINER,
+    appDirectory: join(APP_CONTAINER),
+    boundedContextName: schema.boundedContextName.toLowerCase(),
+    hasI18n: hasI18nProperties(schema.aggregateProperties),
+    moduleName: schema.moduleName.toLowerCase(),
+    moduleNames: schema.moduleNames.toLowerCase(),
+    projectType: ctx.projectType,
+    srcDirectory: srcDir,
+  });
+
+  codeWriter.generateBackAppBoundedContextReferences(
+    schema.aggregateProperties,
+    schema.excludedFiles,
+  );
+  codeWriter.declareBackApplicationItemsInModule();
+  codeWriter.declareBackBoundedContextModuleInApplicationModule();
+  codeWriter.addSeedPermissions();
+
+  await codeWriter.formatSavedFiles();
+}
+
+async function addPivotReferences(ctx: GenerationContext): Promise<void> {
+  const { schema } = ctx;
+  if (!Array.isArray(schema.aggregateProperties)) return;
+
+  const srcDir = join(ctx.baseDir, 'src');
+
+  for (const property of getManyToManyRelationshipProperties(
+    schema.aggregateProperties,
+  )) {
+    if (!property.relationship?.pivot) {
+      throw new Error(
+        `Pivot property is not defined in many-to-many relationship: ${property.name}`,
+      );
+    }
+
+    const { pivot } = property.relationship;
+
+    const codeWriter = new CodeWriter({
+      aggregateName: pivot.aggregateName,
+      apiDirectory: API_CONTAINER,
+      appDirectory: join(APP_CONTAINER),
+      boundedContextName: pivot.boundedContextName.toLowerCase(),
+      hasI18n: hasI18nProperties(pivot.aggregateProperties),
+      moduleName: pivot.moduleName.toLowerCase(),
+      moduleNames: pivot.moduleNames.toLowerCase(),
+      projectType: ctx.projectType,
+      srcDirectory: srcDir,
+    });
+
+    codeWriter.generateBackAppBoundedContextReferences(
+      pivot.aggregateProperties,
+      schema.excludedFiles,
+    );
+    codeWriter.declareBackApplicationItemsInModule();
+    codeWriter.declareBackBoundedContextModuleInApplicationModule();
+
+    // eslint-disable-next-line no-await-in-loop
+    await codeWriter.formatSavedFiles();
+  }
+}

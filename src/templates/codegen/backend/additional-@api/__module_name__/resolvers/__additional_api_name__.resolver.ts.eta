@@ -1,0 +1,90 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ const importsArray = [
+  { items: ['Resolver', 'Args', 'Mutation'], path: '@nestjs/graphql' },
+  { items: ['Timezone'], path: it.config.auroraCoreBack },
+    { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+  {
+    items: `${it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi)}Handler`,
+    path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<% if (it.currentAdditionalApi.resolverType === 'query') { -%>
+<%_ importsArray.push({ items: 'Query', path: '@nestjs/graphql' }); _%>
+<% } else { -%>
+<%_ importsArray.push({ items: 'Mutation', path: '@nestjs/graphql' }); _%>
+<% } -%>
+<% if (it.schema.hasOAuth) { -%>
+<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
+<% } -%>
+<% if (it.schema.hasAuditing) { -%>
+<%_ importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.auroraCoreBack }); _%>
+<% } -%>
+<% if (it.schema.hasTenant) { -%>
+<%_ importsArray.push(
+  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
+  { items: 'TenantPolicy', path: `${it.config.API_CONTAINER}/iam/shared` },
+  { items: 'CurrentAccount', path: it.config.auroraCoreBack },
+); _%>
+<% } -%>
+<% if (it.currentAdditionalApi.resolverType === 'query') { -%>
+<%_ importsArray.push({ items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}${it.fmt.toPascalCase(it.schema.moduleName)}`, path: '@api/graphql' }); _%>
+<% } else { -%>
+<%_ importsArray.push({ items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdInput`, path: '@api/graphql' }); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Resolver()
+<% if (it.schema.hasOAuth) { -%>
+<% if (it.currentAdditionalApi.resolverType === 'query') { -%>
+@Auth('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.get')
+<% } else { -%>
+@Auth('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.update')
+<% } -%>
+<% } -%>
+export class <%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Resolver
+{
+  constructor(
+    private readonly handler: <%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Handler,
+  ) {}
+
+  @<%= it.fmt.toPascalCase(it.currentAdditionalApi.resolverType) %>('<%= it.additionalApi.getResolverNameAdditionalApi(it.currentAdditionalApi) %>')
+  <% if (it.schema.hasTenant) { -%>
+  @TenantPolicy()
+  <% } -%>
+  async main(
+    <% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+    <% } -%>
+    <% if (it.currentAdditionalApi.resolverType === 'query') { -%>
+    @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    <% } else { -%>
+    @Args('payload') payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput,
+    @Args('constraint') constraint?: QueryStatement,
+    <% } -%>
+    @Timezone() timezone?: string,
+    <% if (it.schema.hasAuditing) { -%>
+    @Auditing() auditing?: AuditingMeta,
+    <% } -%>
+  ): Promise<<% if (it.currentAdditionalApi.resolverType === 'query') { -%><%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>[]<% } else { -%>boolean<% } -%>>
+  {
+    return await this.handler.main(
+      <% if (it.schema.hasTenant) { -%>
+      account,
+      <% } -%>
+      <% if (it.currentAdditionalApi.resolverType === 'query') { -%>
+      queryStatement,
+      constraint,
+      <% } else { -%>
+      payload,
+      constraint,
+      <% } -%>
+      timezone,
+      <% if (it.schema.hasAuditing) { -%>
+      auditing,
+      <% } -%>
+    );
+  }
+}

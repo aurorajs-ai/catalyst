@@ -1,0 +1,37 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['Injectable'], path: '@nestjs/common' },
+  { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+  { items: ['CQMetadata', 'Pagination'], path: it.config.auroraCoreBack },
+  {
+    items: [
+      it.schema.aggregateName,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
+{
+  constructor(
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+  ) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): Promise<Pagination<<%= it.schema.aggregateName %>>>
+  {
+    return await this.repository.paginate({
+      queryStatement,
+      constraint,
+      cQMetadata,
+    });
+  }
+}

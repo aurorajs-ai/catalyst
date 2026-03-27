@@ -1,0 +1,912 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  // ================================================================
+  // Local variables
+  // ================================================================
+  const webComponentProps = it.filters.getWebComponentsProperties(it.schema.aggregateProperties);
+  const gridSelectElementProps = it.filters.getGridSelectElementWebComponentsProperties(it.schema.aggregateProperties);
+  const gridSelectMultipleProps = it.filters.getGridSelectMultipleElementsWebComponentsProperties(it.schema.aggregateProperties);
+  const selectProps = it.filters.getSelectWebComponentsProperties(it.schema.aggregateProperties);
+  const multipleSelectProps = it.filters.getMultipleSelectWebComponentsProperties(it.schema.aggregateProperties);
+
+  const countWebComponents = webComponentProps.length;
+  const countGridSelect = gridSelectElementProps.length;
+  const countSelect = selectProps.length;
+  const countMultipleSelect = multipleSelectProps.length;
+  const hasWebComponents = countWebComponents > 0;
+  // getRelations only when grid-select-element, select, or multiple-select exist
+  const hasGetRelations = countGridSelect > 0 || countSelect > 0 || countMultipleSelect > 0;
+
+  const primaryKeyProps = it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties);
+
+  // Short aliases
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modsCamel = it.fmt.toCamelCase(it.schema.moduleNames);
+  const modsPascal = it.fmt.toPascalCase(it.schema.moduleNames);
+
+  // ================================================================
+  // Build GraphQL import items
+  // ================================================================
+  let graphqlImportItems = [
+    'createMutation',
+    'deleteByIdMutation',
+    'deleteMutation',
+    'fields',
+    'findByIdQuery',
+  ];
+  if (hasWebComponents) {
+    graphqlImportItems.push('findByIdWithRelationsQuery');
+  }
+  graphqlImportItems.push('findQuery', 'getQuery');
+  if (hasGetRelations) {
+    graphqlImportItems.push('getRelations');
+  }
+  graphqlImportItems.push(
+    'insertMutation',
+    'paginationQuery',
+    'updateByIdMutation',
+    'updateMutation',
+  );
+
+  // ================================================================
+  // Build imports array
+  // ================================================================
+  let importsArray = [
+    { items: 'Injectable', path: '@angular/core' },
+    { items: ['DocumentNode', 'FetchResult'], path: '@apollo/client/core' },
+    {
+      items: [
+        bcPascal + 'Create' + modPascal + 'Input',
+        it.schema.aggregateName,
+        bcPascal + 'Update' + modPascal + 'ByIdInput',
+        bcPascal + 'Update' + modsPascal + 'Input',
+      ],
+      path: it.config.frontTypesPath,
+    },
+    {
+      items: graphqlImportItems,
+      path: it.config.frontAppsContainer + '/' + bcKebab + '/' + modKebab,
+    },
+    {
+      items: ['GraphQLHeaders', 'GraphQLService', 'GridData', 'parseGqlFields'],
+      path: '@aurora',
+    },
+    { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+    { items: ['BehaviorSubject', 'first', 'map', 'Observable', 'tap'], path: 'rxjs' },
+  ];
+
+  // Web component aggregate and service imports
+  for (const prop of webComponentProps) {
+    const relBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModKebab = it.fmt.toKebabCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModPascal = it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+
+    importsArray.push(
+      { items: relAggregate, path: it.config.frontTypesPath },
+      { items: relModPascal + 'Service', path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab },
+    );
+  }
+
+  // Grid-select-multiple-elements pivot imports
+  for (const prop of gridSelectMultipleProps) {
+    importsArray.push(
+      { items: prop.relationship.pivot.aggregateName, path: it.config.frontTypesPath },
+      { items: it.fmt.toPascalCase(prop.relationship.pivot.moduleName) + 'Service', path: it.config.frontAppsContainer + '/' + it.fmt.toKebabCase(prop.relationship.pivot.boundedContextName) + '/' + it.fmt.toKebabCase(prop.relationship.pivot.moduleName) },
+    );
+  }
+
+  // Additional API imports
+  if (it.schema.additionalApis) {
+    for (const api of it.schema.additionalApis) {
+      const varName = it.additionalApi.getVariableNameAdditionalApi(api);
+      const suffix = it.fmt.toPascalCase(api.resolverType);
+      importsArray.push({
+        items: varName + suffix,
+        path: it.config.frontAppsContainer + '/' + bcKebab + '/' + modKebab,
+      });
+    }
+  }
+
+  // ================================================================
+  // Build constructor injections
+  // ================================================================
+  let injectionsArray = [
+    { variableName: 'graphqlService', className: 'GraphQLService' },
+  ];
+
+  for (const prop of webComponentProps) {
+    const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModPascal = it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    injectionsArray.push({
+      variableName: relModCamel + 'Service',
+      className: relModPascal + 'Service',
+    });
+  }
+
+  for (const prop of gridSelectMultipleProps) {
+    injectionsArray.push({
+      variableName: it.fmt.toCamelCase(prop.relationship.pivot.moduleName) + 'Service',
+      className: it.fmt.toPascalCase(prop.relationship.pivot.moduleName) + 'Service',
+    });
+  }
+-%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable({
+  providedIn: 'root',
+})
+export class <%= modPascal %>Service
+{
+  paginationSubject$: BehaviorSubject<GridData<<%= it.schema.aggregateName %>> | null> = new BehaviorSubject(null);
+  <%= modCamel %>Subject$: BehaviorSubject<<%= it.schema.aggregateName %> | null> = new BehaviorSubject(null);
+  <%= modsCamel %>Subject$: BehaviorSubject<<%= it.schema.aggregateName %>[] | null> = new BehaviorSubject(null);
+
+  // scoped subjects
+  paginationScoped: { [key: string]: BehaviorSubject<GridData<<%= it.schema.aggregateName %>> | null>; } = {};
+  <%= modCamel %>Scoped: { [key: string]: BehaviorSubject<<%= it.schema.aggregateName %> | null>; } = {};
+  <%= modsCamel %>Scoped: { [key: string]: BehaviorSubject<<%= it.schema.aggregateName %>[] | null>; } = {};
+
+  constructor(
+<%~ it.gen.constructorInjectorManager({ injections: injectionsArray }) %>
+  ) {}
+
+  /**
+  * Getters
+  */
+  get pagination$(): Observable<GridData<<%= it.schema.aggregateName %>>>
+  {
+    return this.paginationSubject$.asObservable();
+  }
+
+  get <%= modCamel %>$(): Observable<<%= it.schema.aggregateName %>>
+  {
+    return this.<%= modCamel %>Subject$.asObservable();
+  }
+
+  get <%= modsCamel %>$(): Observable<<%= it.schema.aggregateName %>[]>
+  {
+    return this.<%= modsCamel %>Subject$.asObservable();
+  }
+
+  // allows to store different types of pagination under different scopes this allows us
+  // to have multiple observables with different streams of pagination data.
+  setScopePagination(scope: string, pagination: GridData<<%= it.schema.aggregateName %>>): void
+  {
+    if (this.paginationScoped[scope])
+    {
+      this.paginationScoped[scope].next(pagination);
+      return;
+    }
+    // create new subject if not exist
+    this.paginationScoped[scope] = new BehaviorSubject(pagination);
+  }
+
+  // get pagination observable by scope
+  getScopePagination(scope: string): Observable<GridData<<%= it.schema.aggregateName %>>>
+  {
+    if (!this.paginationScoped[scope]) this.paginationScoped[scope] = new BehaviorSubject(null);
+    return this.paginationScoped[scope].asObservable();
+  }
+
+  setScope<%= modPascal %>(scope: string, object: <%= it.schema.aggregateName %>): void
+  {
+    if (this.<%= modCamel %>Scoped[scope])
+    {
+      this.<%= modCamel %>Scoped[scope].next(object);
+      return;
+    }
+    // create new subject if not exist
+    this.<%= modCamel %>Scoped[scope] = new BehaviorSubject(object);
+  }
+
+  getScope<%= modPascal %>(scope: string): Observable<<%= it.schema.aggregateName %>>
+  {
+    if (!this.<%= modCamel %>Scoped[scope]) this.<%= modCamel %>Scoped[scope] = new BehaviorSubject(null);
+    return this.<%= modCamel %>Scoped[scope].asObservable();
+  }
+
+  setScope<%= modsPascal %>(scope: string, objects: <%= it.schema.aggregateName %>[]): void
+  {
+    if (this.<%= modsCamel %>Scoped[scope])
+    {
+      this.<%= modsCamel %>Scoped[scope].next(objects);
+      return;
+    }
+    // create new subject if not exist
+    this.<%= modsCamel %>Scoped[scope] = new BehaviorSubject(objects);
+  }
+
+  getScope<%= modsPascal %>(scope: string): Observable<<%= it.schema.aggregateName %>[]>
+  {
+    if (!this.<%= modsCamel %>Scoped[scope]) this.<%= modsCamel %>Scoped[scope] = new BehaviorSubject(null);
+    return this.<%= modsCamel %>Scoped[scope].asObservable();
+  }
+
+  pagination(
+    {
+      graphqlStatement = paginationQuery,
+      query = {},
+      constraint = {},
+      headers = {},
+      scope,
+    }: {
+      graphqlStatement?: DocumentNode;
+      query?: QueryStatement;
+      constraint?: QueryStatement;
+      headers?: GraphQLHeaders;
+      scope?: string;
+    } = {},
+  ): Observable<GridData<<%= it.schema.aggregateName %>>>
+  {
+    // get result, map ang throw data across observable
+    return this.graphqlService
+      .client()
+      .watchQuery<{ pagination: GridData<<%= it.schema.aggregateName %>>; }>({
+        query    : graphqlStatement,
+        variables: {
+          query,
+          constraint,
+        },
+        context: {
+          headers,
+        },
+      })
+      .valueChanges
+      .pipe(
+        first(),
+        map(result => result.data.pagination),
+        tap(pagination => scope ? this.setScopePagination(scope, pagination) : this.paginationSubject$.next(pagination)),
+      );
+  }
+
+  findById(
+    {
+      graphqlStatement = findByIdQuery,
+<% for (const pkProp of primaryKeyProps) { -%>
+      <%= it.fmt.toCamelCase(pkProp.name) %> = null,
+<% } -%>
+      constraint = {},
+      headers = {},
+      scope,
+    }: {
+      graphqlStatement?: DocumentNode;
+<% for (const pkProp of primaryKeyProps) { -%>
+      <%= it.fmt.toCamelCase(pkProp.name) %>?: string;
+<% } -%>
+      constraint?: QueryStatement;
+      headers?: GraphQLHeaders;
+      scope?: string;
+    } = {},
+  ): Observable<{
+    object: <%= it.schema.aggregateName %>;
+  }>
+  {
+    return this.graphqlService
+      .client()
+      .watchQuery<{
+        object: <%= it.schema.aggregateName %>;
+      }>({
+        query    : parseGqlFields(graphqlStatement, fields, constraint),
+        variables: {
+<% for (const pkProp of primaryKeyProps) { -%>
+          <%= it.fmt.toCamelCase(pkProp.name) %>,
+<% } -%>
+          constraint,
+        },
+        context: {
+          headers,
+        },
+      })
+      .valueChanges
+      .pipe(
+        first(),
+        map(result => result.data),
+        tap(data => scope ? this.setScope<%= modPascal %>(scope, data.object) : this.<%= modCamel %>Subject$.next(data.object)),
+      );
+  }
+<% if (hasWebComponents) { -%>
+
+  findByIdWithRelations(
+    {
+      graphqlStatement = findByIdWithRelationsQuery,
+      id = '',
+      constraint = {},
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element' || wcType === 'grid-elements-manager') { -%>
+      queryPaginate<%= relModNamesPascal %> = {},
+      constraintPaginate<%= relModNamesPascal %> = {},
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+      query<%= relModNamesPascal %> = {},
+      constraint<%= relModNamesPascal %> = {},
+<%  } else if (wcType === 'grid-select-multiple-elements') {
+    const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames); -%>
+      queryPaginate<%= pivotModNamesPascal %> = {},
+      constraintPaginate<%= pivotModNamesPascal %> = {},
+      queryPaginate<%= relModNamesPascal %> = {},
+      constraintPaginate<%= relModNamesPascal %> = {},
+      queryGet<%= pivotModNamesPascal %> = {},
+      constraintGet<%= pivotModNamesPascal %> = {},
+<%  } } -%>
+      headers = {},
+      scope,
+    }: {
+      graphqlStatement?: DocumentNode;
+      id?: string;
+      constraint?: QueryStatement;
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element' || wcType === 'grid-elements-manager') { -%>
+      queryPaginate<%= relModNamesPascal %>?: QueryStatement;
+      constraintPaginate<%= relModNamesPascal %>?: QueryStatement;
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+      query<%= relModNamesPascal %>?: QueryStatement;
+      constraint<%= relModNamesPascal %>?: QueryStatement;
+<%  } else if (wcType === 'grid-select-multiple-elements') {
+    const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames); -%>
+      queryPaginate<%= pivotModNamesPascal %>?: QueryStatement;
+      constraintPaginate<%= pivotModNamesPascal %>?: QueryStatement;
+      queryPaginate<%= relModNamesPascal %>?: QueryStatement;
+      constraintPaginate<%= relModNamesPascal %>?: QueryStatement;
+      queryGet<%= pivotModNamesPascal %>?: QueryStatement;
+      constraintGet<%= pivotModNamesPascal %>?: QueryStatement;
+<%  } } -%>
+      headers?: GraphQLHeaders;
+      scope?: string;
+    } = {},
+  ): Observable<{
+    object: <%= it.schema.aggregateName %>;
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relBcCamel = it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element' || wcType === 'grid-elements-manager') { -%>
+    <%= relBcCamel %>Paginate<%= relModNamesPascal %>: GridData<<%= relAggregate %>>;
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+    <%= relBcCamel %>Get<%= relModNamesPascal %>: <%= relAggregate %>[];
+<%  } else if (wcType === 'grid-select-multiple-elements') {
+    const pivotBcCamel = it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName);
+    const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames);
+    const pivotAggregate = prop.relationship.pivot.aggregateName; -%>
+    <%= pivotBcCamel %>Paginate<%= pivotModNamesPascal %>: GridData<<%= pivotAggregate %>>;
+    <%= relBcCamel %>Paginate<%= relModNamesPascal %>: GridData<<%= it.fmt.toPascalCase(relAggregate) %>>;
+    <%= pivotBcCamel %>Get<%= pivotModNamesPascal %>: <%= pivotAggregate %>[];
+<%  } } -%>
+  }>
+  {
+    return this.graphqlService
+      .client()
+      .watchQuery<{
+        object: <%= it.schema.aggregateName %>;
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relBcCamel = it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element' || wcType === 'grid-elements-manager') { -%>
+        <%= relBcCamel %>Paginate<%= relModNamesPascal %>: GridData<<%= relAggregate %>>;
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+        <%= relBcCamel %>Get<%= relModNamesPascal %>: <%= relAggregate %>[];
+<%  } else if (wcType === 'grid-select-multiple-elements') {
+    const pivotBcCamel = it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName);
+    const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames);
+    const pivotAggregate = prop.relationship.pivot.aggregateName; -%>
+        <%= pivotBcCamel %>Paginate<%= pivotModNamesPascal %>: GridData<<%= pivotAggregate %>>;
+        <%= relBcCamel %>Paginate<%= relModNamesPascal %>: GridData<<%= it.fmt.toPascalCase(relAggregate) %>>;
+        <%= pivotBcCamel %>Get<%= pivotModNamesPascal %>: <%= pivotAggregate %>[];
+<%  } } -%>
+      }>({
+        query    : parseGqlFields(graphqlStatement, fields, constraint),
+        variables: {
+          id,
+          constraint,
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element' || wcType === 'grid-elements-manager') { -%>
+          queryPaginate<%= relModNamesPascal %>,
+          constraintPaginate<%= relModNamesPascal %>,
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+          query<%= relModNamesPascal %>,
+          constraint<%= relModNamesPascal %>,
+<%  } else if (wcType === 'grid-select-multiple-elements') {
+    const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames);
+    const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath)); -%>
+          queryPaginate<%= pivotModNamesPascal %>,
+          constraintPaginate<%= pivotModNamesPascal %>: {
+            ...constraintPaginate<%= pivotModNamesPascal %>,
+            where: {
+              <%= modCamel %>Id: id,
+            },
+            include: [
+              {
+                association: '<%= relModCamel %>',
+              },
+            ],
+          },
+          queryPaginate<%= relModNamesPascal %>,
+          constraintPaginate<%= relModNamesPascal %>,
+          queryGet<%= pivotModNamesPascal %>,
+          constraintGet<%= pivotModNamesPascal %>,
+<%  } } -%>
+        },
+        context: {
+          headers,
+        },
+      })
+      .valueChanges
+      .pipe(
+        first(),
+        map(result => result.data),
+        tap(data =>
+        {
+          if (scope)
+          {
+            this.setScope<%= modPascal %>(scope, data.object);
+          }
+          else
+          {
+            this.<%= modCamel %>Subject$.next(data.object);
+          }
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relBcCamel = it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element' || wcType === 'grid-elements-manager') { -%>
+          this.<%= relModCamel %>Service.paginationSubject$.next(data.<%= relBcCamel %>Paginate<%= relModNamesPascal %>);
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+          this.<%= relModCamel %>Service.<%= relModNamesCamel %>Subject$.next(data.<%= relBcCamel %>Get<%= relModNamesPascal %>);
+<%  } else if (wcType === 'grid-select-multiple-elements') {
+    const pivotBcCamel = it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName);
+    const pivotModCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleName);
+    const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames);
+    const pivotModNamesCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleNames); -%>
+          this.<%= pivotModCamel %>Service.paginationSubject$.next(data.<%= pivotBcCamel %>Paginate<%= pivotModNamesPascal %>);
+          this.<%= relModCamel %>Service.paginationSubject$.next(data.<%= relBcCamel %>Paginate<%= relModNamesPascal %>);
+          this.<%= pivotModCamel %>Service.<%= pivotModNamesCamel %>Subject$.next(data.<%= pivotBcCamel %>Get<%= pivotModNamesPascal %>);
+<%  } } -%>
+        }),
+      );
+  }
+<% } -%>
+
+  find(
+    {
+      graphqlStatement = findQuery,
+      query = {},
+      constraint = {},
+      headers = {},
+      scope,
+    }: {
+      graphqlStatement?: DocumentNode;
+      query?: QueryStatement;
+      constraint?: QueryStatement;
+      headers?: GraphQLHeaders;
+      scope?: string;
+    } = {},
+  ): Observable<{
+    object: <%= it.schema.aggregateName %>;
+  }>
+  {
+    return this.graphqlService
+      .client()
+      .watchQuery<{
+        object: <%= it.schema.aggregateName %>;
+      }>({
+        query    : parseGqlFields(graphqlStatement, fields, query, constraint),
+        variables: {
+          query,
+          constraint,
+        },
+        context: {
+          headers,
+        },
+      })
+      .valueChanges
+      .pipe(
+        first(),
+        map(result => result.data),
+        tap(data => scope ? this.setScope<%= modPascal %>(scope, data.object) : this.<%= modCamel %>Subject$.next(data.object)),
+      );
+  }
+
+  get(
+    {
+      graphqlStatement = getQuery,
+      query = {},
+      constraint = {},
+      headers = {},
+      scope,
+    }: {
+      graphqlStatement?: DocumentNode;
+      query?: QueryStatement;
+      constraint?: QueryStatement;
+      headers?: GraphQLHeaders;
+      scope?: string;
+    } = {},
+  ): Observable<{
+    objects: <%= it.schema.aggregateName %>[];
+  }>
+  {
+    return this.graphqlService
+      .client()
+      .watchQuery<{
+        objects: <%= it.schema.aggregateName %>[];
+      }>({
+        query    : parseGqlFields(graphqlStatement, fields, query, constraint),
+        variables: {
+          query,
+          constraint,
+        },
+        context: {
+          headers,
+        },
+      })
+      .valueChanges
+      .pipe(
+        first(),
+        map(result => result.data),
+        tap(data => scope ? this.setScope<%= modsPascal %>(scope, data.objects) : this.<%= modsCamel %>Subject$.next(data.objects)),
+      );
+  }
+<% if (hasGetRelations) { -%>
+
+  getRelations(
+    {
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element') { -%>
+      queryPaginate<%= relModNamesPascal %> = {},
+      constraintPaginate<%= relModNamesPascal %> = {},
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+      query<%= relModNamesPascal %> = {},
+      constraint<%= relModNamesPascal %> = {},
+<%  } } -%>
+      headers = {},
+    }: {
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element') { -%>
+      queryPaginate<%= relModNamesPascal %>?: QueryStatement;
+      constraintPaginate<%= relModNamesPascal %>?: QueryStatement;
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+      query<%= relModNamesPascal %>?: QueryStatement;
+      constraint<%= relModNamesPascal %>?: QueryStatement;
+<%  } } -%>
+      headers?: GraphQLHeaders;
+    } = {},
+  ): Observable<{
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relBcCamel = it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element') { -%>
+    <%= relBcCamel %>Paginate<%= relModNamesPascal %>: GridData<<%= relAggregate %>>;
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+    <%= relBcCamel %>Get<%= relModNamesPascal %>: <%= relAggregate %>[];
+<%  } } -%>
+  }>
+  {
+    return this.graphqlService
+      .client()
+      .watchQuery<{
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relBcCamel = it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element') { -%>
+        <%= relBcCamel %>Paginate<%= relModNamesPascal %>: GridData<<%= relAggregate %>>;
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+        <%= relBcCamel %>Get<%= relModNamesPascal %>: <%= relAggregate %>[];
+<%  } } -%>
+      }>({
+        query    : getRelations,
+        variables: {
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element') { -%>
+          queryPaginate<%= relModNamesPascal %>,
+          constraintPaginate<%= relModNamesPascal %>,
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+          query<%= relModNamesPascal %>,
+          constraint<%= relModNamesPascal %>,
+<%  } } -%>
+        },
+        context: {
+          headers,
+        },
+      })
+      .valueChanges
+      .pipe(
+        first(),
+        map(result => result.data),
+        tap(data =>
+        {
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relBcCamel = it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  if (wcType === 'async-search-multiple-select' || wcType === 'grid-select-element') { -%>
+          this.<%= relModCamel %>Service.paginationSubject$.next(data.<%= relBcCamel %>Paginate<%= relModNamesPascal %>);
+<%  } else if (wcType === 'select' || wcType === 'multiple-select') { -%>
+          this.<%= relModCamel %>Service.<%= relModNamesCamel %>Subject$.next(data.<%= relBcCamel %>Get<%= relModNamesPascal %>);
+<%  } } -%>
+        }),
+      );
+  }
+<% } -%>
+
+  create<T>(
+    {
+      graphqlStatement = createMutation,
+      object = null,
+      headers = {},
+    }: {
+      graphqlStatement?: DocumentNode;
+      object?: <%= bcPascal %>Create<%= modPascal %>Input;
+      headers?: GraphQLHeaders;
+    } = {},
+  ): Observable<FetchResult<T>>
+  {
+    return this.graphqlService
+      .client()
+      .mutate({
+        mutation : graphqlStatement,
+        variables: {
+          payload: object,
+        },
+        context: {
+          headers,
+        },
+      });
+  }
+
+  insert<T>(
+    {
+      graphqlStatement = insertMutation,
+      objects = null,
+      headers = {},
+    }: {
+      graphqlStatement?: DocumentNode;
+      objects?: <%= bcPascal %>Create<%= modPascal %>Input[];
+      headers?: GraphQLHeaders;
+    } = {},
+  ): Observable<FetchResult<T>>
+  {
+    return this.graphqlService
+      .client()
+      .mutate({
+        mutation : graphqlStatement,
+        variables: {
+          payload: objects,
+        },
+        context: {
+          headers,
+        },
+      });
+  }
+
+  updateById<T>(
+    {
+      graphqlStatement = updateByIdMutation,
+      object = null,
+      headers = {},
+    }: {
+      graphqlStatement?: DocumentNode;
+      object?: <%= bcPascal %>Update<%= modPascal %>ByIdInput;
+      headers?: GraphQLHeaders;
+    } = {},
+  ): Observable<FetchResult<T>>
+  {
+    return this.graphqlService
+      .client()
+      .mutate({
+        mutation : graphqlStatement,
+        variables: {
+          payload: object,
+        },
+        context: {
+          headers,
+        },
+      });
+  }
+
+  update<T>(
+    {
+      graphqlStatement = updateMutation,
+      object = null,
+      query = {},
+      constraint = {},
+      headers = {},
+    }: {
+      graphqlStatement?: DocumentNode;
+      object?: <%= bcPascal %>Update<%= modsPascal %>Input;
+      query?: QueryStatement;
+      constraint?: QueryStatement;
+      headers?: GraphQLHeaders;
+    } = {},
+  ): Observable<FetchResult<T>>
+  {
+    return this.graphqlService
+      .client()
+      .mutate({
+        mutation : graphqlStatement,
+        variables: {
+          payload: object,
+          query,
+          constraint,
+        },
+        context: {
+          headers,
+        },
+      });
+  }
+
+  deleteById<T>(
+    {
+      graphqlStatement = deleteByIdMutation,
+<% for (const pkProp of primaryKeyProps) { -%>
+      <%= it.fmt.toCamelCase(pkProp.name) %> = null,
+<% } -%>
+      constraint = {},
+      headers = {},
+    }: {
+      graphqlStatement?: DocumentNode;
+<% for (const pkProp of primaryKeyProps) { -%>
+      <%= it.fmt.toCamelCase(pkProp.name) %>?: string;
+<% } -%>
+      constraint?: QueryStatement;
+      headers?: GraphQLHeaders;
+    } = {},
+  ): Observable<FetchResult<T>>
+  {
+    return this.graphqlService
+      .client()
+      .mutate({
+        mutation : graphqlStatement,
+        variables: {
+<% for (const pkProp of primaryKeyProps) { -%>
+          <%= it.fmt.toCamelCase(pkProp.name) %>,
+<% } -%>
+          constraint,
+        },
+        context: {
+          headers,
+        },
+      });
+  }
+
+  delete<T>(
+    {
+      graphqlStatement = deleteMutation,
+      query = {},
+      constraint = {},
+      headers = {},
+    }: {
+      graphqlStatement?: DocumentNode;
+      query?: QueryStatement;
+      constraint?: QueryStatement;
+      headers?: GraphQLHeaders;
+    } = {},
+  ): Observable<FetchResult<T>>
+  {
+    return this.graphqlService
+      .client()
+      .mutate({
+        mutation : graphqlStatement,
+        variables: {
+          query,
+          constraint,
+        },
+        context: {
+          headers,
+        },
+      });
+  }
+<%_ if (it.schema.additionalApis && it.filters.hasAdditionalApiQueries(it.schema.additionalApis)) {
+  const apiQueries = it.filters.getAdditionalApiQueries(it.schema.additionalApis);
+  for (let i = 0; i < apiQueries.length; i++) {
+    const api = apiQueries[i];
+    const varName = it.additionalApi.getVariableNameAdditionalApi(api);
+    if (i === 0) { -%>
+
+  // Queries additionalApis
+<%      } -%>
+  <%= varName %>(
+    {
+      graphqlStatement = <%= varName %>Query,
+      query = {},
+      constraint = {},
+      headers = {},
+      scope,
+    }: {
+      graphqlStatement?: DocumentNode;
+      query?: QueryStatement;
+      constraint?: QueryStatement;
+      headers?: GraphQLHeaders;
+      scope?: string;
+    } = {},
+  ): Observable<{
+    objects: <%= it.schema.aggregateName %>[];
+  }>
+  {
+    return this.graphqlService
+      .client()
+      .watchQuery<{
+        objects: <%= it.schema.aggregateName %>[];
+      }>({
+        query    : graphqlStatement,
+        variables: {
+          query,
+          constraint,
+        },
+        context: {
+          headers,
+        },
+      })
+      .valueChanges
+      .pipe(
+        first(),
+        map(result => result.data),
+        tap((data) =>
+          scope
+          ? this.setScope<%= modsPascal %>(scope, data.objects)
+          : this.<%= modsCamel %>Subject$.next(data.objects),
+        ),
+      );
+  }
+<%  } } -%>
+<%_ if (it.schema.additionalApis && it.filters.hasAdditionalApiMutations(it.schema.additionalApis)) {
+  const apiMutations = it.filters.getAdditionalApiMutations(it.schema.additionalApis);
+  for (let i = 0; i < apiMutations.length; i++) {
+    const api = apiMutations[i];
+    const varName = it.additionalApi.getVariableNameAdditionalApi(api);
+    if (i === 0) { -%>
+
+  // Mutation additionalApis
+<%      } -%>
+  <%= varName %><T>(
+    {
+      graphqlStatement = <%= varName %>Mutation,
+      object = null,
+      headers = {},
+    }: {
+      graphqlStatement?: DocumentNode;
+      object?: <%= bcPascal %>Update<%= modPascal %>ByIdInput;
+      headers?: GraphQLHeaders;
+    } = {},
+  ): Observable<FetchResult<T>>
+  {
+    return this.graphqlService
+      .client()
+      .mutate({
+        mutation : graphqlStatement,
+        variables: {
+          payload: object,
+        },
+        context: {
+          headers,
+        },
+      });
+  }
+<%  } } -%>
+}

@@ -1,0 +1,237 @@
+<!--
+ @aurora-generated
+ @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+-->
+<div class="absolute inset-0 overflow-hidden flex flex-col w-full" *transloco="let t">
+
+ <!-- Header -->
+ <div class="flex flex-col sm:flex-row flex-0 sm:items-center sm:justify-between p-6 sm:py-4 sm:px-10 border-b bg-card dark:bg-transparent">
+
+  <div class="flex-1 min-w-0">
+   <au-breadcrumb [data]="breadcrumb"></au-breadcrumb>
+   <au-title>
+    <mat-icon
+<% if (it.schema.front?.solidFontSetIcon) { -%>
+     fontSet="<%= it.schema.front.solidFontSetIcon %>"
+<% } else { -%>
+     svgIcon="<%= it.fmt.ternary(it.schema.front?.solidIcon, it.schema.front?.solidIcon, 'heroicons_outline:tag') %>"
+<% } -%>
+     class="icon-size-8 mr-2"
+    >
+<% if (it.schema.front?.solidFontSetIcon) { -%>
+     <%= it.fmt.ternary(it.schema.front?.solidIcon, it.schema.front?.solidIcon, 'heroicons_outline:tag') %>
+<% } -%>
+    </mat-icon>
+    {{ t('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toPascalCase(it.schema.moduleName) %>') }}
+   </au-title>
+  </div>
+
+    <!-- Actions -->
+    <div class="flex flex-shrink-0 items-center mt-6 sm:mt-0 sm:ml-4">
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+      @if (
+        currentViewAction.id === '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.edit' &&
+        currentLang.id !== fallbackLang.id
+      )
+      {
+        <button
+          mat-flat-button
+          type="button"
+          class="ml-3"
+          color="warn"
+          [disabled]="'<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.delete' | getActionStatus | async"
+          (click)="
+            actionService.action({
+              id: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.delete',
+              isViewAction: false
+            })
+          "
+        >
+        @if ('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.delete' | getActionStatus | async)
+        {
+          <mat-icon>
+            <mat-spinner diameter="20"></mat-spinner>
+          </mat-icon>
+        }
+        @else
+        {
+          <mat-icon class="icon-size-5 mr-2">
+            delete
+          </mat-icon>
+        }
+          {{ t('DeleteTranslation') }}
+        </button>
+      }
+<% } -%>
+
+      @if (currentViewAction.id === '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.edit')
+      {
+        <button
+          mat-flat-button
+          type="submit"
+          class="ml-3"
+          form="<%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>FormDetail"
+          color="accent"
+          [disabled]="fg.pristine || ('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.update' | getActionStatus | async)"
+        >
+          @if ('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.update' | getActionStatus | async)
+          {
+            <mat-icon>
+              <mat-spinner diameter="20"></mat-spinner>
+            </mat-icon>
+          }
+          @else
+          {
+            <mat-icon
+              svgIcon="mat_solid:edit"
+              class="icon-size-5 mr-2"
+            >
+            </mat-icon>
+          }
+          {{ t('Update') }}
+        </button>
+      }
+
+      @if (currentViewAction.id === '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.new')
+      {
+        <button
+          mat-flat-button
+          type="submit"
+          form="<%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>FormDetail"
+          class="ml-3"
+          color="accent"
+          [disabled]="fg.pristine || ('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.create' | getActionStatus | async)"
+        >
+          @if ('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.create' | getActionStatus | async)
+          {
+            <mat-icon>
+              <mat-spinner diameter="20"></mat-spinner>
+            </mat-icon>
+          }
+          @else
+          {
+            <mat-icon
+              svgIcon="mat_solid:save"
+              class="icon-size-5 mr-2"
+            >
+            </mat-icon>
+          }
+          {{ t('Create') }}
+        </button>
+      }
+    </div>
+    <!-- / Actions -->
+
+  </div>
+  <!-- / Header -->
+
+  <!-- Main -->
+  <div class="flex-auto pt-6 px-6 sm:pt-10 sm:px-10 overflow-y-auto" cdkScrollable>
+
+    <div class="form-card">
+
+      <form
+        id="<%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>FormDetail"
+        novalidate
+        [formGroup]="fg"
+        (ngSubmit)="onSubmit($event)"
+      >
+
+        <div class="layout__container">
+
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+          <au-flag-lang
+            appearance="outline"
+            class="col-4"
+            [label]="t('Language')"
+            [lang]="currentLang"
+          >
+          </au-flag-lang>
+<% } -%>
+<% for (const property of it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties)) { -%>
+<% if (it.predicates.isAllowProperty(it.schema.moduleName, property)) { -%>
+<% if (property.type === 'varchar') { -%>
+<%~ include('/partials/inputs/varchar-input', { ...it, property }) %>
+
+<% } -%>
+<% if (property.type === 'text') { -%>
+<%~ include('/partials/inputs/text-input', { ...it, property }) %>
+
+<% } -%>
+<% if (property.type === 'char') { -%>
+<%~ include('/partials/inputs/char-input', { ...it, property }) %>
+
+<% } -%>
+<% if (property.type === 'smallint') { -%>
+<%~ include('/partials/inputs/int-input', { ...it, property }) %>
+
+<% } -%>
+<% if (property.type === 'enum') { -%>
+<%~ include('/partials/inputs/enum-input', { ...it, property }) %>
+
+<% } -%>
+<% if (property.type === 'array' && property.arrayOptions?.type === 'enum') { -%>
+<%~ include('/partials/inputs/enum-input', { ...it, property }) %>
+
+<% } -%>
+<% if (property.type === 'boolean') { -%>
+<%~ include('/partials/inputs/boolean-input', { ...it, property }) %>
+
+<% } -%>
+<% if (property.type === 'int') { -%>
+<%~ include('/partials/inputs/int-input', { ...it, property }) %>
+
+<% } -%>
+<% if (property.type === 'decimal') { -%>
+<%~ include('/partials/inputs/decimal-input', { ...it, property }) %>
+
+<% } -%>
+<% if (property.type === 'float') { -%>
+<%~ include('/partials/inputs/decimal-input', { ...it, property }) %>
+
+<% } -%>
+<% if (property.type === 'date') { -%>
+<%~ include('/partials/inputs/date-input', { ...it, property }) %>
+
+<% } -%>
+<% if (property.type === 'timestamp') { -%>
+<%~ include('/partials/inputs/timestamp-input', { ...it, property }) %>
+
+<% } -%>
+<% } -%>
+<% if (property.webComponent?.type === 'select') { -%>
+<%~ include('/partials/relationships/select-web-component', { ...it, property }) %>
+
+<% } -%>
+<% if (property.webComponent?.type === 'async-search-multiple-select') { -%>
+<%~ include('/partials/relationships/async-search-multiple-select-web-component', { ...it, property }) %>
+
+<% } -%>
+<% if (property.webComponent?.type === 'multiple-select') { -%>
+<%~ include('/partials/relationships/multiple-select-web-component', { ...it, property }) %>
+
+<% } -%>
+<% if (property.webComponent?.type === 'grid-select-element') { -%>
+<%~ include('/partials/relationships/grid-select-element-web-component', { ...it, property }) %>
+
+<% } -%>
+<% if (property.webComponent?.type === 'grid-select-multiple-elements') { -%>
+<%~ include('/partials/relationships/grid-select-multiple-elements-web-component', { ...it, property }) %>
+
+<% } -%>
+<% if (property.webComponent?.type === 'grid-elements-manager') { -%>
+<%~ include('/partials/relationships/grid-elements-manager-web-component', { ...it, property }) %>
+
+<% } -%>
+<% } -%>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+  <!-- / Main -->
+
+</div>

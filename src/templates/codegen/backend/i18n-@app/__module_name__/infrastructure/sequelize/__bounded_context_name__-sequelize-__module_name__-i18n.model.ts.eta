@@ -1,0 +1,293 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['DataTypes'], path: 'sequelize' },
+  { items: ['Column', 'Model', 'Table'], path: 'sequelize-typescript' },
+]; _%>
+<% if (it.schema.hasAuditing) { -%>
+<%_ importsArray.push(
+  { items: ['AfterBulkCreate', 'AfterBulkDestroy', 'AfterBulkRestore', 'AfterBulkUpdate', 'AfterCreate', 'AfterDestroy', 'AfterRestore', 'AfterUpdate', 'AfterUpsert'], path: 'sequelize-typescript' },
+  { items: ['AuditingSideEffectEvent', 'SequelizeAuditingAgent'], path: it.config.auroraCoreBack },
+); _%>
+<% } -%>
+<% if (it.predicates.hasBelongsToDecoratorProperties(it.filters.getI18nProperties(it.schema.aggregateProperties))) { -%>
+<%_ importsArray.push({ items: 'BelongsTo', path: 'sequelize-typescript' }); _%>
+<% } -%>
+<% if (it.predicates.hasHasOneDecoratorProperties(it.filters.getI18nProperties(it.schema.aggregateProperties))) { -%>
+<%_ importsArray.push({ items: 'HasOne', path: 'sequelize-typescript' }); _%>
+<% } -%>
+<% if (it.predicates.hasHasManyDecoratorProperties(it.filters.getI18nProperties(it.schema.aggregateProperties))) { -%>
+<%_ importsArray.push({ items: 'HasMany', path: 'sequelize-typescript' }); _%>
+<% } -%>
+<% if (it.predicates.hasBelongsToManyDecoratorProperties(it.filters.getI18nProperties(it.schema.aggregateProperties))) { -%>
+<%_ importsArray.push({ items: 'BelongsToMany', path: 'sequelize-typescript' }); _%>
+<% } -%>
+<% if (it.predicates.hasForeignKeyDecoratorProperties(it.filters.getI18nProperties(it.schema.aggregateProperties))) { -%>
+<%_ importsArray.push({ items: 'ForeignKey', path: 'sequelize-typescript' }); _%>
+<% } -%>
+<% for (const prop of it.filters.getWithImportRelationshipOneToOneProperties(it.filters.getI18nProperties(it.schema.aggregateProperties))) { -%>
+<% if (prop.relationship.aggregateName !== it.schema.aggregateName) { -%>
+<%_ importsArray.push({
+  items: `${prop.relationship.aggregateName}Model`,
+  path: prop.relationship.packageName ? prop.relationship.packageName : `${it.config.APP_CONTAINER}/${prop.relationship.modulePath}`,
+}); _%>
+<% } -%>
+<% } -%>
+<% for (const prop of it.filters.getWithImportRelationshipManyToOneProperties(it.filters.getI18nProperties(it.schema.aggregateProperties))) { -%>
+<% if (prop.relationship.aggregateName !== it.schema.aggregateName) { -%>
+<%_ importsArray.push({
+  items: `${prop.relationship.aggregateName}Model`,
+  path: prop.relationship.packageName ? prop.relationship.packageName : `${it.config.APP_CONTAINER}/${prop.relationship.modulePath}`,
+}); _%>
+<% } -%>
+<% } -%>
+<% for (const prop of it.filters.getWithImportRelationshipOneToManyProperties(it.filters.getI18nProperties(it.schema.aggregateProperties))) { -%>
+<% if (prop.relationship.aggregateName !== it.schema.aggregateName) { -%>
+<%_ importsArray.push({
+  items: `${prop.relationship.aggregateName}Model`,
+  path: prop.relationship.packageName ? prop.relationship.packageName : `${it.config.APP_CONTAINER}/${prop.relationship.modulePath}`,
+}); _%>
+<% } -%>
+<% } -%>
+<% for (const prop of it.filters.getWithImportRelationshipManyToManyProperties(it.filters.getI18nProperties(it.schema.aggregateProperties))) { -%>
+<% if (prop.relationship.aggregateName !== it.schema.aggregateName) { -%>
+<%_ importsArray.push(
+  {
+    items: `${prop.relationship.aggregateName}Model`,
+    path: prop.relationship.packageName ? prop.relationship.packageName : `${it.config.APP_CONTAINER}/${prop.relationship.modulePath}`,
+  },
+  {
+    items: `${prop.relationship.pivot.aggregateName}Model`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(prop.relationship.pivot.boundedContextName)}/${it.fmt.toKebabCase(prop.relationship.pivot.moduleName)}`,
+  },
+); _%>
+<% } -%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Table({
+  modelName: '<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>I18n',
+  freezeTableName: true,
+  timestamps: false,
+  <% if (it.filters.hasIndexI18nProperties(it.schema.aggregateProperties)) { -%>
+  indexes: [
+<%~ it.gen.indexesManager({
+  indexProperties: it.filters.getIndexesProperties(it.schema.aggregateProperties),
+  isI18n: true,
+}) %>
+  ],
+  <% } -%>
+})
+export class <%= it.schema.aggregateName %>I18nModel extends Model<<%= it.schema.aggregateName %>I18nModel>
+{
+  <% if (it.schema.hasAuditing) { -%>
+  @AfterCreate
+  static auditingCreate(instance: <%= it.schema.aggregateName %>I18nModel, options): void
+  {
+    SequelizeAuditingAgent.registerSideEffect(
+      instance,
+      options,
+      AuditingSideEffectEvent.CREATED,
+      '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.model',
+      '<%= it.schema.aggregateName %>I18nModel',
+    );
+  }
+
+  @AfterBulkCreate
+  static auditingBulkCreate(instance: <%= it.schema.aggregateName %>I18nModel, options): void
+  {
+    SequelizeAuditingAgent.registerSideEffect(
+      instance,
+      options,
+      AuditingSideEffectEvent.BULK_CREATED,
+      '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.model',
+      '<%= it.schema.aggregateName %>I18nModel',
+    );
+  }
+
+  @AfterUpdate
+  static auditingUpdate(instance: <%= it.schema.aggregateName %>I18nModel, options): void
+  {
+    SequelizeAuditingAgent.registerSideEffect(
+      instance,
+      options,
+      AuditingSideEffectEvent.UPDATED,
+      '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.model',
+      '<%= it.schema.aggregateName %>I18nModel',
+    );
+  }
+
+  @AfterBulkUpdate
+  static auditingBulkUpdate(options): void
+  {
+    SequelizeAuditingAgent.registerSideEffect(
+      null,
+      options,
+      AuditingSideEffectEvent.BULK_UPDATED,
+      '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.model',
+      '<%= it.schema.aggregateName %>I18nModel',
+    );
+  }
+
+  @AfterDestroy
+  static auditingDestroy(instance: <%= it.schema.aggregateName %>I18nModel, options): void
+  {
+    SequelizeAuditingAgent.registerSideEffect(
+      instance,
+      options,
+      AuditingSideEffectEvent.DELETED,
+      '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.model',
+      '<%= it.schema.aggregateName %>I18nModel',
+    );
+  }
+
+  @AfterBulkDestroy
+  static auditingBulkDestroy(options): void
+  {
+    SequelizeAuditingAgent.registerSideEffect(
+      null,
+      options,
+      AuditingSideEffectEvent.BULK_DELETED,
+      '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.model',
+      '<%= it.schema.aggregateName %>I18nModel',
+    );
+  }
+
+  @AfterRestore
+  static auditingRestore(instance: <%= it.schema.aggregateName %>I18nModel, options): void
+  {
+    SequelizeAuditingAgent.registerSideEffect(
+      instance,
+      options,
+      AuditingSideEffectEvent.RESTORED,
+      '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.model',
+      '<%= it.schema.aggregateName %>I18nModel',
+    );
+  }
+
+  @AfterBulkRestore
+  static auditingBulkRestore(options): void
+  {
+    SequelizeAuditingAgent.registerSideEffect(
+      null,
+      options,
+      AuditingSideEffectEvent.BULK_RESTORED,
+      '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.model',
+      '<%= it.schema.aggregateName %>I18nModel',
+    );
+  }
+
+  @AfterUpsert
+  static auditingUpsert(instance: <%= it.schema.aggregateName %>I18nModel, options): void
+  {
+    SequelizeAuditingAgent.registerSideEffect(
+      instance,
+      options,
+      AuditingSideEffectEvent.UPSERTED,
+      '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.model',
+      '<%= it.schema.aggregateName %>I18nModel',
+    );
+  }
+
+  <% } -%>
+  <% for (const prop of it.schema.aggregateProperties) { -%>
+  <% if (prop.isI18n) { -%>
+  <% if (it.predicates.hasColumnDecoratorProperty(prop)) { -%>
+  <% if (prop.relationship?.type === it.relationshipType.ONE_TO_ONE) { -%>
+  @ForeignKey(() => <%= prop.relationship.aggregateName %>Model)
+  <% } -%>
+  <% if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
+  @ForeignKey(() => <%= prop.relationship.aggregateName %>Model)
+  <% } -%>
+  @Column({
+    field: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>',
+    <% if (prop.primaryKey) { -%>
+    primaryKey: <%= prop.primaryKey %>,
+    <% } -%>
+    <% if (prop.autoIncrement) { -%>
+    autoIncrement: <%= prop.autoIncrement %>,
+    <% } -%>
+    allowNull: <%= prop.nullable %>,
+    type: <%~ it.mappers.getPropertySequelizeType(prop, it.config) %>,
+    <% if (prop.defaultValue !== undefined) { -%>
+    defaultValue: <%~ it.mappers.getDefaultValueProperty(prop) %>,
+    <% } -%>
+    <% if (!prop.relationship?.avoidConstraint) { -%>
+    <% if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
+    references: {
+      key: '<%= it.mappers.getReferenceKeyProperty(prop) %>',
+    },
+    onUpdate: 'CASCADE',
+    onDelete: 'NO ACTION',
+    <% } -%>
+    <% } -%>
+  })
+  <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%~ it.mappers.getJavascriptModelTypeProperty(prop, it.config) %>;
+  <% } -%>
+  <% if (it.predicates.hasHasOneDecoratorProperty(prop)) { -%>
+
+  @HasOne(() => <%= prop.relationship.aggregateName %>Model<% if (prop.relationship.avoidConstraint) { -%>, {
+    constraints: false,
+  }<% } -%>)
+  <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= prop.relationship.aggregateName %>Model;
+  <% } -%>
+  <% if (it.predicates.hasBelongsToDecoratorProperty(prop)) { -%>
+
+  @BelongsTo(() => <%= prop.relationship.aggregateName %>Model, {
+    <% if (prop.relationship.avoidConstraint) { -%>
+    constraints: false,
+    <% } -%>
+    foreignKey: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>',
+  })
+  <%= it.fmt.toCamelCase(prop.relationship.field) %>: <%= prop.relationship.aggregateName %>Model;
+  <% } -%>
+  <% if (it.predicates.hasHasManyDecoratorProperty(prop)) { -%>
+
+  @HasMany(() => <%= prop.relationship.aggregateName %>Model<% if (prop.relationship.key || prop.relationship.avoidConstraint) { -%>, {
+    <% if (prop.relationship.key) { -%>
+    foreignKey: '<%= prop.relationship.key %>',
+    <% } -%>
+    <% if (prop.relationship.avoidConstraint) { -%>
+    constraints: false,
+    <% } -%>
+  }<% } -%>)
+  <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= prop.relationship.aggregateName %>Model[];
+  <% } -%>
+  <% if (it.predicates.hasBelongsToManyDecoratorProperty(prop)) { -%>
+
+  <% if (prop.relationship.pivot.aggregateName) { -%>
+  @BelongsToMany(() => <%= prop.relationship.aggregateName %>Model, {
+    through: () => <%= prop.relationship.pivot.aggregateName %>Model,
+    uniqueKey: 'Uq01<%= it.fmt.toPascalCase(prop.relationship.pivot.aggregateName) %>',
+    <% if (prop.relationship.avoidConstraint) { -%>
+    constraints: false,
+    <% } -%>
+  })
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= prop.relationship.aggregateName %>Model[];
+  <% if (prop.relationship.isDenormalized) { -%>
+
+  @Column({
+    field: '<%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids',
+    allowNull: <%= prop.nullable %>,
+    type: DataTypes.ARRAY(DataTypes.UUID),
+    <% if (prop.defaultValue !== undefined) { -%>
+    defaultValue: <%~ it.mappers.getDefaultValueProperty(prop) %>,
+    <% } -%>
+  })
+  <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: string[];
+  <% } -%>
+  <% } else { -%>
+  @BelongsToMany(() => <%= prop.relationship.aggregateName %>Model, {
+    through: () => <%= prop.relationship.pivot.aggregateName %>Model,
+    <% if (prop.relationship.avoidConstraint) { -%>
+    constraints: false,
+    <% } -%>
+  })
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= prop.relationship.aggregateName %>Model[];
+  <% } -%>
+  <% } -%>
+
+  <% } -%>
+  <% } -%>
+}

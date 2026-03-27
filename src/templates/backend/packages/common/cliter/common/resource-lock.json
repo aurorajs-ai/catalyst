@@ -1,0 +1,497 @@
+{
+    "version": "0.0.1",
+    "files": [
+        {
+            "path": "src/@app/common/common.seed.ts",
+            "integrity": "sha1:ca18f2254410bfa4053523335e44fa6a39c58129"
+        },
+        {
+            "path": "src/@app/common/resource/application/create/common-create-resource.command-handler.spec.ts",
+            "integrity": "sha1:38a471049a00f33f3da768fcefdce9c4e4f4a82a"
+        },
+        {
+            "path": "src/@app/common/resource/application/create/common-create-resource.command-handler.ts",
+            "integrity": "sha1:444a7710963ae56435553a1c6c666233e78feb2f"
+        },
+        {
+            "path": "src/@app/common/resource/application/create/common-create-resource.command.ts",
+            "integrity": "sha1:6f4eb72f10206b57928b0ec8431883f0021f8f54"
+        },
+        {
+            "path": "src/@app/common/resource/application/create/common-create-resource.service.spec.ts",
+            "integrity": "sha1:a10bb3d7aa12173b1fef7ad173219989d2a66a22"
+        },
+        {
+            "path": "src/@app/common/resource/application/create/common-create-resource.service.ts",
+            "integrity": "sha1:e6ca1cc9abb434e31b696a4d2ebee455c9e31066"
+        },
+        {
+            "path": "src/@app/common/resource/application/delete/common-delete-resource-by-id.command-handler.spec.ts",
+            "integrity": "sha1:21ee6a3d1e017355c7f11050d76dcebd9395dc03"
+        },
+        {
+            "path": "src/@app/common/resource/application/delete/common-delete-resource-by-id.command-handler.ts",
+            "integrity": "sha1:ab6d9452dbc1f90bbaa460e278728957975fdba6"
+        },
+        {
+            "path": "src/@app/common/resource/application/delete/common-delete-resource-by-id.command.ts",
+            "integrity": "sha1:571742b8577443ebbbd66dc5cd2d7b7313fb6cc5"
+        },
+        {
+            "path": "src/@app/common/resource/application/delete/common-delete-resource-by-id.service.spec.ts",
+            "integrity": "sha1:5fb10add425f7e4e526b31777a768aec43a9047f"
+        },
+        {
+            "path": "src/@app/common/resource/application/delete/common-delete-resource-by-id.service.ts",
+            "integrity": "sha1:e7a9cfee33b2a865418a18e748bb9d9b3bb0b368"
+        },
+        {
+            "path": "src/@app/common/resource/application/events/common-add-resources-context.event.ts",
+            "integrity": "sha1:394a1bd72f525d8aa240eec54d5dbb6cd94fca37"
+        },
+        {
+            "path": "src/@app/common/resource/application/events/common-created-resource.event-handler.ts",
+            "integrity": "sha1:62adb3ade11afb484f6783e1c13d1eb60082a534"
+        },
+        {
+            "path": "src/@app/common/resource/application/events/common-created-resource.event.ts",
+            "integrity": "sha1:45458f4d0c2dfed0e087c2c71b56125f3d031fcf"
+        },
+        {
+            "path": "src/@app/common/resource/application/events/common-created-resources.event-handler.ts",
+            "integrity": "sha1:89ba6e18cc005aadfc516bb12cb443fc5bfbeaee"
+        },
+        {
+            "path": "src/@app/common/resource/application/events/common-created-resources.event.ts",
+            "integrity": "sha1:c7ed2d2db8fd8fb68b5d1775965bdad1da384e96"
+        },
+        {
+            "path": "src/@app/common/resource/application/events/common-deleted-resource.event-handler.ts",
+            "integrity": "sha1:f513cb2968d5b49a97ab777af032dacf598e2930"
+        },
+        {
+            "path": "src/@app/common/resource/application/events/common-deleted-resource.event.ts",
+            "integrity": "sha1:c7ff5af7ddd0a18691f16ee7ff1e999bd56a03cf"
+        },
+        {
+            "path": "src/@app/common/resource/application/events/common-updated-resource.event-handler.ts",
+            "integrity": "sha1:1427107bf0aef74aeb1b9686d7e0f39724251e36"
+        },
+        {
+            "path": "src/@app/common/resource/application/events/common-updated-resource.event.ts",
+            "integrity": "sha1:9c199a8bdc434c6c93a18959b1738ca8cab0a1f0"
+        },
+        {
+            "path": "src/@app/common/resource/application/find/common-find-resource-by-id.query-handler.spec.ts",
+            "integrity": "sha1:d87eb13be61b3552df0cb0a4de08c7ab4cdab63a"
+        },
+        {
+            "path": "src/@app/common/resource/application/find/common-find-resource-by-id.query-handler.ts",
+            "integrity": "sha1:7c56d710c038399c1023d0f9b06a20140c25a4c7"
+        },
+        {
+            "path": "src/@app/common/resource/application/find/common-find-resource-by-id.query.ts",
+            "integrity": "sha1:c05a711d9a3139bac7c4c2ea64077b987547da77"
+        },
+        {
+            "path": "src/@app/common/resource/application/find/common-find-resource-by-id.service.spec.ts",
+            "integrity": "sha1:8408dea50ef58a967df10167d06a300248156ebf"
+        },
+        {
+            "path": "src/@app/common/resource/application/find/common-find-resource-by-id.service.ts",
+            "integrity": "sha1:1a965ca6536df9c003a23b721fa3845a4ccbe313"
+        },
+        {
+            "path": "src/@app/common/resource/application/find/common-find-resource.query-handler.spec.ts",
+            "integrity": "sha1:da551c4b0febcce7e74db6ca99da931c2fe77356"
+        },
+        {
+            "path": "src/@app/common/resource/application/find/common-find-resource.query-handler.ts",
+            "integrity": "sha1:da0298780100198425cfd8dc8a1099167268a953"
+        },
+        {
+            "path": "src/@app/common/resource/application/find/common-find-resource.query.ts",
+            "integrity": "sha1:70a4aa8fb5f1f3667b2c6324c4cf4476d143698a"
+        },
+        {
+            "path": "src/@app/common/resource/application/find/common-find-resource.service.spec.ts",
+            "integrity": "sha1:5ad60b66764d0c78d91f2a84f0da159a62cde4f7"
+        },
+        {
+            "path": "src/@app/common/resource/application/find/common-find-resource.service.ts",
+            "integrity": "sha1:40d8aa5c69efdd583ce6ff7eaae97476cc671030"
+        },
+        {
+            "path": "src/@app/common/resource/application/get/common-get-resources.query-handler.spec.ts",
+            "integrity": "sha1:1532b66e7cb4a6fe6b0e473855298a8071bbc81d"
+        },
+        {
+            "path": "src/@app/common/resource/application/get/common-get-resources.query-handler.ts",
+            "integrity": "sha1:11a7b160a1f8f5662085d597d9593efeb98badf8"
+        },
+        {
+            "path": "src/@app/common/resource/application/get/common-get-resources.query.ts",
+            "integrity": "sha1:33238b4b4230acc605c27cc86a2c040fb4d44d20"
+        },
+        {
+            "path": "src/@app/common/resource/application/get/common-get-resources.service.spec.ts",
+            "integrity": "sha1:2428bbfa9ad79a929d3c86caec70ef5e6a6db69a"
+        },
+        {
+            "path": "src/@app/common/resource/application/get/common-get-resources.service.ts",
+            "integrity": "sha1:fb01ae3bf593be926be7b3a745492f8befdbda50"
+        },
+        {
+            "path": "src/@app/common/resource/application/paginate/common-paginate-resources.query-handler.spec.ts",
+            "integrity": "sha1:6d0eadcbdab062606cdc02bd7531f2dc536fd792"
+        },
+        {
+            "path": "src/@app/common/resource/application/paginate/common-paginate-resources.query-handler.ts",
+            "integrity": "sha1:f056c8b67a3bd8d328b7f53d154f72779eaf6afd"
+        },
+        {
+            "path": "src/@app/common/resource/application/paginate/common-paginate-resources.query.ts",
+            "integrity": "sha1:70ea58906ed75eb5f33e835caaa089fe1e686bbe"
+        },
+        {
+            "path": "src/@app/common/resource/application/paginate/common-paginate-resources.service.spec.ts",
+            "integrity": "sha1:49b2ec855a655c7c9b96bc21812e19feb750791e"
+        },
+        {
+            "path": "src/@app/common/resource/application/paginate/common-paginate-resources.service.ts",
+            "integrity": "sha1:cbcf767d01b683bce53f3f3299802ce0ba6889e2"
+        },
+        {
+            "path": "src/@app/common/resource/application/sagas/common-resource.sagas.ts",
+            "integrity": "sha1:72a2e4e1e2882e99e2a7fd7a1a4b567859460a1c"
+        },
+        {
+            "path": "src/@app/common/resource/application/update/common-update-resource-by-id.command-handler.spec.ts",
+            "integrity": "sha1:a98f483487d1a0bcc0236c78b6bd202615fb0615"
+        },
+        {
+            "path": "src/@app/common/resource/application/update/common-update-resource-by-id.command-handler.ts",
+            "integrity": "sha1:b4536626d81dd95355f64a5a22cb5255e9496530"
+        },
+        {
+            "path": "src/@app/common/resource/application/update/common-update-resource-by-id.command.ts",
+            "integrity": "sha1:0f1c43141fff80cb602d46332be77157717a7a55"
+        },
+        {
+            "path": "src/@app/common/resource/application/update/common-update-resource-by-id.service.spec.ts",
+            "integrity": "sha1:cceda792ca32832e4571f7a230d28228a211635c"
+        },
+        {
+            "path": "src/@app/common/resource/application/update/common-update-resource-by-id.service.ts",
+            "integrity": "sha1:44a0b8dcf40a2597fca5aad607aeaef7343e1e3b"
+        },
+        {
+            "path": "src/@app/common/resource/domain/common-resource.aggregate.ts",
+            "integrity": "sha1:bc91d126fc417af237821e03182b4bf085290ad7"
+        },
+        {
+            "path": "src/@app/common/resource/domain/common-resource.mapper.ts",
+            "integrity": "sha1:08c76cc251ff4ed71e4470ca51b3bad98d1fcf8b"
+        },
+        {
+            "path": "src/@app/common/resource/domain/common-resource.repository.ts",
+            "integrity": "sha1:354f10cee9708594b78e4785da4137353bc67078"
+        },
+        {
+            "path": "src/@app/common/resource/domain/common-resource.response.ts",
+            "integrity": "sha1:2836e22d2bb9837ba4f9e47f50787529dd2914ef"
+        },
+        {
+            "path": "src/@app/common/resource/domain/types/index.ts",
+            "integrity": "sha1:5be1efe62d8c5bc071040cbc0844aecf9b401812"
+        },
+        {
+            "path": "src/@app/common/resource/domain/types/public-api.ts",
+            "integrity": "sha1:16a70f566fd1c4d326b5213a6bfe374ae7a5bc36"
+        },
+        {
+            "path": "src/@app/common/resource/domain/value-objects/index.ts",
+            "integrity": "sha1:5be1efe62d8c5bc071040cbc0844aecf9b401812"
+        },
+        {
+            "path": "src/@app/common/resource/domain/value-objects/public-api.ts",
+            "integrity": "sha1:807b220755ebdda97f781b3960b99b908e7d9bd0"
+        },
+        {
+            "path": "src/@app/common/resource/index.ts",
+            "integrity": "sha1:3d3e5e8361dbf876a236cabeaa7edb8008defc82"
+        },
+        {
+            "path": "src/@app/common/resource/infrastructure/mock/common-mock-resource.data.ts",
+            "integrity": "sha1:d1ea5d04ebaf043b57425107cc82f46e0dab4f8c"
+        },
+        {
+            "path": "src/@app/common/resource/infrastructure/mock/common-mock-resource.repository.ts",
+            "integrity": "sha1:f1f1552178367a0856fa6aedeff0083f57b8227e"
+        },
+        {
+            "path": "src/@app/common/resource/infrastructure/mock/common-mock-resource.seeder.ts",
+            "integrity": "sha1:564d0e2e3e71e81aac2eb252541ff9f88e65a2fa"
+        },
+        {
+            "path": "src/@app/common/resource/infrastructure/sequelize/common-sequelize-resource.model.ts",
+            "integrity": "sha1:ec353dfacaaf58191b3eefd90348a55c46cc3f27"
+        },
+        {
+            "path": "src/@app/common/resource/infrastructure/sequelize/common-sequelize-resource.repository.ts",
+            "integrity": "sha1:d9183fade31c2008384b4ad6a6c5f2f71b1080ba"
+        },
+        {
+            "path": "src/@api/common/common.seeder.ts",
+            "integrity": "sha1:130876e118302df10fbd48af06db05c1470eca1d"
+        },
+        {
+            "path": "src/@app/common/resource/domain/value-objects/common-resource-row-id.ts",
+            "integrity": "sha1:89f8193388aa8c5538068f3e163a2e7d424ed060"
+        },
+        {
+            "path": "src/@app/common/resource/domain/value-objects/common-resource-id.ts",
+            "integrity": "sha1:9f1bb1660f7e869dc69ac228bb2d70058f9b6646"
+        },
+        {
+            "path": "src/@app/common/resource/domain/value-objects/common-resource-code.ts",
+            "integrity": "sha1:906d62fb7faef953176e8ea2ca1d5272358167ea"
+        },
+        {
+            "path": "src/@app/common/resource/domain/value-objects/common-resource-name.ts",
+            "integrity": "sha1:0f7d58180518402de7b99560d9e5f64de50de034"
+        },
+        {
+            "path": "src/@app/common/resource/domain/value-objects/common-resource-is-active.ts",
+            "integrity": "sha1:40a9580278d0fe82aec05913b15a9452ff1e4c3a"
+        },
+        {
+            "path": "src/@app/common/resource/domain/value-objects/common-resource-has-attachments.ts",
+            "integrity": "sha1:005b1f62245affb65ee0217bfba6303138de67b7"
+        },
+        {
+            "path": "src/@app/common/resource/domain/value-objects/common-resource-created-at.ts",
+            "integrity": "sha1:f1defb907efcf0fce7e0f25f7335e339ae10e45f"
+        },
+        {
+            "path": "src/@app/common/resource/domain/value-objects/common-resource-updated-at.ts",
+            "integrity": "sha1:fac5c70fd538269f886c44445cb10c9b2ae3dd93"
+        },
+        {
+            "path": "src/@app/common/resource/domain/value-objects/common-resource-deleted-at.ts",
+            "integrity": "sha1:e878c3615720a290b9a1e2a853bda632e7a2d122"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-create-resource.controller.spec.ts",
+            "integrity": "sha1:60068fcb8f76fd4c00ce223e4b948a388978c325"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-create-resource.controller.ts",
+            "integrity": "sha1:edf707982b8149791d51bff4768e7d9fcceaad23"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-delete-resource-by-id.controller.spec.ts",
+            "integrity": "sha1:cf16da824e3e80d7a624ea22ca9203ade6ac6a60"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-delete-resource-by-id.controller.ts",
+            "integrity": "sha1:8b7142f7cd3920840eb4d80f6b58123f2dd01f12"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-find-resource-by-id.controller.spec.ts",
+            "integrity": "sha1:0d34a0a46220cb92930a829fecc842ded180df2c"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-find-resource-by-id.controller.ts",
+            "integrity": "sha1:35688d7b429ab003536ccc800c33ee8559e090a8"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-find-resource.controller.spec.ts",
+            "integrity": "sha1:a1333be2eeca153935f05409bdfebf005a7fbd3c"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-find-resource.controller.ts",
+            "integrity": "sha1:22223df315e220d660bf9facd69ca0bfc795b4c2"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-get-resources.controller.spec.ts",
+            "integrity": "sha1:0a27f3828151ef2b5afb15d1d9d5e068f0dbcfe2"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-get-resources.controller.ts",
+            "integrity": "sha1:ee38df6ce9aa4d41b81661cd25909c0edcec8104"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-paginate-resources.controller.spec.ts",
+            "integrity": "sha1:7c70f3624f0d29ad83305a53a8f75ea68b668ce5"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-paginate-resources.controller.ts",
+            "integrity": "sha1:53434d7c68cad8cdac1ae073624164271f5f55bc"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-update-resource-by-id.controller.spec.ts",
+            "integrity": "sha1:a7c56f4acf39ba734a90dc62f612b286ed2d7dab"
+        },
+        {
+            "path": "src/@api/common/resource/controllers/common-update-resource-by-id.controller.ts",
+            "integrity": "sha1:7fcfcd004039de3aff96eba465e203b85995e651"
+        },
+        {
+            "path": "src/@api/common/resource/dto/common-resource.dto.ts",
+            "integrity": "sha1:ccefe54bb9b1e539c7f74b64770829cf9cabc58b"
+        },
+        {
+            "path": "src/@api/common/resource/dto/common-create-resource.dto.ts",
+            "integrity": "sha1:195833183160b3d46616b145d2186ea41d93b040"
+        },
+        {
+            "path": "src/@api/common/resource/dto/common-update-resource-by-id.dto.ts",
+            "integrity": "sha1:3944d47c0d77237c130c072c5d2cf5ecfcdeb350"
+        },
+        {
+            "path": "src/@api/common/resource/dto/common-update-resources.dto.ts",
+            "integrity": "sha1:5533997115fadfc8e97e57744b12da5e867a8563"
+        },
+        {
+            "path": "src/@api/common/resource/dto/index.ts",
+            "integrity": "sha1:5be1efe62d8c5bc071040cbc0844aecf9b401812"
+        },
+        {
+            "path": "src/@api/common/resource/dto/public-api.ts",
+            "integrity": "sha1:133fc6cb23a03da74ce70f9d5bd1838fd9451f56"
+        },
+        {
+            "path": "src/@api/common/resource/graphql/common-resource.graphql",
+            "integrity": "sha1:2cc34b79ebf04be3f302851916f55e1fb36452c2"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-create-resource.handler.spec.ts",
+            "integrity": "sha1:83d1cd771986f80be6c35ad1aadc69228211f5ac"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-create-resource.handler.ts",
+            "integrity": "sha1:b2f7f09ec14cc1e8506b433e08a3bad2f8fb7772"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-delete-resource-by-id.handler.spec.ts",
+            "integrity": "sha1:6002b227e14ad7b9431cfd7fd968d1fe096bce3c"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-delete-resource-by-id.handler.ts",
+            "integrity": "sha1:1da1020b4b4345d7940b8099126e75801948a5bc"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-find-resource-by-id.handler.spec.ts",
+            "integrity": "sha1:538f0fab90df46fb96665cffe4c8c17fc0edaed2"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-find-resource-by-id.handler.ts",
+            "integrity": "sha1:3d8068cdb290750ffde9e587b021fd7dd2324d6a"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-find-resource.handler.spec.ts",
+            "integrity": "sha1:93c1a24394d0317027de71f5a04488db2d07e125"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-find-resource.handler.ts",
+            "integrity": "sha1:a9e023450ff697db6f8107f171df82d2dd2b2e2d"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-get-resources.handler.spec.ts",
+            "integrity": "sha1:cf93764c1612a7a4659f8c09fdee782ddb53fe6d"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-get-resources.handler.ts",
+            "integrity": "sha1:9c3eaf62464ad50d8ed63a02852143ebbb4241f2"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-paginate-resources.handler.spec.ts",
+            "integrity": "sha1:091328cd201394535c821afd884f029881b07c69"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-paginate-resources.handler.ts",
+            "integrity": "sha1:0c794047d73c6a39c4b633013afca8b7b5bffde7"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-update-resource-by-id.handler.spec.ts",
+            "integrity": "sha1:4c8d565c0486fdbc59133a04631d735dca975a54"
+        },
+        {
+            "path": "src/@api/common/resource/handlers/common-update-resource-by-id.handler.ts",
+            "integrity": "sha1:638e6d7409648ea2f5290124876fea4f6987da62"
+        },
+        {
+            "path": "src/@api/common/resource/index.ts",
+            "integrity": "sha1:24638768d2bacccc2c576683be6f305020246792"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-create-resource.resolver.spec.ts",
+            "integrity": "sha1:28f3f6a72765147e87d69cfce1a7245c30f6b10a"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-create-resource.resolver.ts",
+            "integrity": "sha1:55622841dad7392e2cd04e366057afd34e1ba1b0"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-delete-resource-by-id.resolver.spec.ts",
+            "integrity": "sha1:1bd98ca9945923deefcfd7f98d7387fb4dc376de"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-delete-resource-by-id.resolver.ts",
+            "integrity": "sha1:816d3d99d5b91af81dd58778d375df3c5b239f83"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-find-resource-by-id.resolver.spec.ts",
+            "integrity": "sha1:153fce47e62d3cf063d03b62e1da18e076bca6ac"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-find-resource-by-id.resolver.ts",
+            "integrity": "sha1:8fe2bc342978acb52f3b15f65156ff1e9ebb77fc"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-find-resource.resolver.spec.ts",
+            "integrity": "sha1:4c336428fcc33d777001341c2c5861c15552ceab"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-find-resource.resolver.ts",
+            "integrity": "sha1:704fbc616f8095fd6d14d3308ef36676e4f4bdcf"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-get-resources.resolver.spec.ts",
+            "integrity": "sha1:72f97bb184756c75dca196fcd809eb33d2578335"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-get-resources.resolver.ts",
+            "integrity": "sha1:dac61f996a1ebdb8b820ccf42c1a8b8aeaafd397"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-paginate-resources.resolver.spec.ts",
+            "integrity": "sha1:c2215a8e7ea49f3986c4ef6b4554478dae62edea"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-paginate-resources.resolver.ts",
+            "integrity": "sha1:6211f9d87b2948877f8463531a6362b76a521ffe"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-update-resource-by-id.resolver.spec.ts",
+            "integrity": "sha1:3b4dc394cba52d63d7bc0390893470e88004fe3b"
+        },
+        {
+            "path": "src/@api/common/resource/resolvers/common-update-resource-by-id.resolver.ts",
+            "integrity": "sha1:d5cb899ac9ff62d0f51faae9a65d3898b10db3aa"
+        },
+        {
+            "path": "src/@api/common/resource/seeder/common-resource.seeder.ts",
+            "integrity": "sha1:4aae0c4716208c5e175c1f4662329c63138a4071"
+        },
+        {
+            "path": "test/acceptance/common/resource.e2e-spec.ts",
+            "integrity": "sha1:97104dffedcf6c293fce32912632eb0d1a5f08da"
+        },
+        {
+            "path": "postman/common/common.resource.postman.json",
+            "integrity": "sha1:2783c569d9b7a5e121958c5d8c933633720a6533"
+        }
+    ]
+}

@@ -1,0 +1,140 @@
+#region customizations
+enum WhatsappMessageStatus {
+    ACCEPTED
+    SENT
+    DELIVERED
+    READ
+}
+#endregion customizations
+
+enum WhatsappMessageDirection {
+    INPUT
+    OUTPUT
+}
+
+enum WhatsappMessageType {
+    AUDIO
+    BUTTON
+    CONTACTS
+    DOCUMENT
+    IMAGE
+    INTERACTIVE
+    LOCATION
+    ORDER
+    REACTION
+    STICKER
+    SYSTEM
+    TEMPLATE
+    TEXT
+    UNKNOWN
+    VIDEO
+}
+
+type WhatsappMessage
+{
+    id: ID!
+    wabaMessageId: GraphQLString!
+    timelineId: ID!
+    timeline: WhatsappTimeline
+    conversationId: ID
+    conversation: WhatsappConversation
+    statuses: [GraphQLString]!
+    direction: WhatsappMessageDirection!
+    accountId: ID
+    account: IamAccount
+    wabaContactId: GraphQLString!
+    contactName: GraphQLString
+    type: WhatsappMessageType!
+    payload: JSON!
+    createdAt: GraphQLTimestamp
+    updatedAt: GraphQLTimestamp
+    deletedAt: GraphQLTimestamp
+}
+
+input WhatsappCreateMessageInput
+{
+    id: ID!
+    wabaMessageId: GraphQLString!
+    direction: WhatsappMessageDirection!
+    accountId: ID
+    wabaContactId: GraphQLString!
+    contactName: GraphQLString
+    type: WhatsappMessageType!
+    payload: JSON!
+}
+
+input WhatsappUpdateMessageByIdInput
+{
+    id: ID!
+    wabaMessageId: GraphQLString
+    direction: WhatsappMessageDirection
+    accountId: ID
+    wabaContactId: GraphQLString
+    contactName: GraphQLString
+    type: WhatsappMessageType
+    payload: JSON
+}
+
+input WhatsappUpdateMessagesInput
+{
+    id: ID
+    wabaMessageId: GraphQLString
+    timelineId: ID
+    conversationId: ID
+    statuses: [GraphQLString]
+    direction: WhatsappMessageDirection
+    accountId: ID
+    wabaContactId: GraphQLString
+    contactName: GraphQLString
+    type: WhatsappMessageType
+    payload: JSON
+}
+
+type Query
+{
+    whatsappFindMessage(
+        query: QueryStatement
+        constraint: QueryStatement
+    ): WhatsappMessage
+
+    whatsappFindMessageById(
+        id: ID
+        constraint: QueryStatement
+    ): WhatsappMessage
+
+    whatsappGetMessages(
+        query: QueryStatement
+        constraint: QueryStatement
+    ): [WhatsappMessage]!
+
+    whatsappPaginateMessages(
+        query: QueryStatement
+        constraint: QueryStatement
+    ): Pagination!
+
+}
+
+type Mutation
+{
+    whatsappUpdateMessageById(
+        payload: WhatsappUpdateMessageByIdInput!
+        constraint: QueryStatement
+    ): WhatsappMessage
+
+    whatsappUpdateMessages(
+        payload: WhatsappUpdateMessagesInput!
+        query: QueryStatement
+        constraint: QueryStatement
+    ): [WhatsappMessage]!
+
+    whatsappDeleteMessageById(
+        id: ID!
+        constraint: QueryStatement
+    ): WhatsappMessage
+
+    whatsappDeleteMessages(
+        query: QueryStatement
+        constraint: QueryStatement
+    ): [WhatsappMessage]!
+
+}

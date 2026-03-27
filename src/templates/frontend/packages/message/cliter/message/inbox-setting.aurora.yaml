@@ -1,0 +1,46 @@
+version: 0.0.1
+boundedContextName: message
+moduleName: inbox-setting
+moduleNames: inbox-settings
+aggregateName: MessageInboxSetting
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  solidIcon: mat_solid:language
+  outlineIcon: mat_outline:language
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+  - name: accountId
+    type: id
+    nullable: false
+    index: unique
+  - name: lastReadMessageRowId
+    type: bigint
+    nullable: false
+  - name: createdAt
+    type: timestamp
+    nullable: true
+  - name: updatedAt
+    type: timestamp
+    nullable: true
+  - name: deletedAt
+    type: timestamp
+    nullable: true
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - rawSql
+  - sum
+  - updateAndIncrement
+  - upsert

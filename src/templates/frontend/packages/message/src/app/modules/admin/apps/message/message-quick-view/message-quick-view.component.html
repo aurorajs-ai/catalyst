@@ -1,0 +1,229 @@
+<!-- Messages toggle -->
+<button
+    #messagesOrigin
+    mat-icon-button
+    (click)="openPanel()"
+>
+    @if (unreadMessagesNumber() > 0) {
+        <span
+            class="absolute left-0 right-0 top-0 z-10 flex h-3 items-center justify-center"
+        >
+            <span
+                class="ml-4 mt-2.5 flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 px-1 text-xs font-medium text-indigo-50"
+            >
+                {{ unreadMessagesNumber() }}
+            </span>
+        </span>
+    }
+    <mat-icon [svgIcon]="'heroicons_outline:inbox'"></mat-icon>
+</button>
+
+<!-- Messages panel -->
+<ng-template
+    *transloco="let t"
+    #messagesPanel
+>
+    <div
+        class="fixed inset-0 flex flex-col overflow-hidden shadow-lg sm:static sm:inset-auto sm:w-90 sm:min-w-90 sm:rounded-2xl"
+    >
+        <!-- Header -->
+        <div
+            class="flex shrink-0 items-center bg-primary py-4 pl-6 pr-4 text-on-primary"
+        >
+            <div class="-ml-1 mr-3 sm:hidden">
+                <button
+                    mat-icon-button
+                    (click)="closePanel()"
+                >
+                    <mat-icon
+                        class="text-current icon-size-5"
+                        [svgIcon]="'heroicons_solid:x-mark'"
+                    ></mat-icon>
+                </button>
+            </div>
+            <div class="text-lg font-medium leading-10">
+                {{ t('message.Messages') }}
+            </div>
+            <div class="ml-auto">
+                <button
+                    [disabled]="unreadMessagesNumber() === 0"
+                    [matTooltip]="t('message.GoToMessageCenter')"
+                    mat-icon-button
+                    (click)="goToMessageCenter()"
+                >
+                    <mat-icon
+                        class="text-current icon-size-5"
+                        [svgIcon]="'heroicons_solid:envelope-open'"
+                    ></mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div
+            class="bg-card relative flex flex-auto flex-col divide-y overflow-y-auto sm:max-h-120"
+        >
+            <!-- Messages -->
+
+            @for (message of messages(); track message.id) {
+                <div
+                    class="group flex hover:bg-gray-50 dark:hover:bg-black dark:hover:bg-opacity-5"
+                    [ngClass]="{ unread: !message.isRead }"
+                >
+                    <!-- Message with a link -->
+                    @if (message.link) {
+                        @if (message.isInternalLink) {
+                            <!-- Router links -->
+                            <a
+                                class="flex flex-auto cursor-pointer py-5 pl-6"
+                                [routerLink]="message.link"
+                            >
+                                <ng-container
+                                    *ngTemplateOutlet="messageContent"
+                                ></ng-container>
+                            </a>
+                        } @else {
+                            <!-- Normal links -->
+                            <a
+                                class="flex flex-auto cursor-pointer py-5 pl-6"
+                                [href]="message.link"
+                            >
+                                <ng-container
+                                    *ngTemplateOutlet="messageContent"
+                                ></ng-container>
+                            </a>
+                        }
+                    }
+
+                    <!-- Message without a link -->
+                    @if (!message.link) {
+                        <div class="flex flex-auto py-5 pl-6">
+                            <ng-container
+                                *ngTemplateOutlet="messageContent"
+                            ></ng-container>
+                        </div>
+                    }
+
+                    <!-- Actions -->
+                    <div class="relative my-5 ml-2 mr-6 flex flex-col">
+                        <!-- Indicator -->
+                        <button
+                            class="h-6 min-h-6 w-6"
+                            [routerLink]="[
+                                'message',
+                                'message-center',
+                                message.id,
+                            ]"
+                            [matTooltip]="
+                                message.isRead
+                                    ? t('message.Read')
+                                    : t('message.UnRead')
+                            "
+                            mat-icon-button
+                        >
+                            <span
+                                class="h-2 w-2 rounded-full"
+                                [ngClass]="{
+                                    'bg-gray-400 sm:opacity-0 sm:group-hover:opacity-100 dark:bg-gray-500':
+                                        message.isRead,
+                                    'bg-primary': !message.isRead,
+                                }"
+                            ></span>
+                        </button>
+                        <!-- Remove -->
+                        @if (message.isRead) {
+                            <button
+                                class="h-6 min-h-6 w-6 sm:opacity-0 sm:group-hover:opacity-100"
+                                [matTooltip]="t('Remove')"
+                                mat-icon-button
+                                (click)="deleteMessage(message)"
+                            >
+                                <mat-icon
+                                    class="icon-size-4"
+                                    [svgIcon]="'heroicons_solid:x-mark'"
+                                ></mat-icon>
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Message content template -->
+                <ng-template #messageContent>
+                    <!-- Icon -->
+                    @if (message.icon && !message.image) {
+                        <div
+                            class="mr-4 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700"
+                        >
+                            <mat-icon
+                                class="icon-size-5"
+                                [svgIcon]="message.icon"
+                            ></mat-icon>
+                        </div>
+                    }
+                    <!-- Image -->
+                    @if (message.image) {
+                        <img
+                            class="mr-4 h-8 w-8 shrink-0 overflow-hidden rounded-full object-cover object-center"
+                            [src]="message.image"
+                            [alt]="'Message image'"
+                        />
+                    }
+                    <!-- subject, body & time -->
+                    <div class="flex flex-auto flex-col">
+                        @if (message.subject) {
+                            <a
+                                class="line-clamp-1 font-semibold"
+                                [routerLink]="[
+                                    'message',
+                                    'message-center',
+                                    message.id,
+                                ]"
+                            >
+                                @if (message.attachments?.length > 0) {
+                                    <mat-icon
+                                        class="icon-size-4"
+                                        [svgIcon]="'heroicons_solid:paper-clip'"
+                                    ></mat-icon>
+                                }
+                                {{ message.subject }}
+                            </a>
+                        }
+                        @if (message.body) {
+                            <div
+                                class="line-clamp-2"
+                                [innerHTML]="message.body"
+                            ></div>
+                        }
+                        <div class="text-secondary mt-2 text-sm leading-none">
+                            {{ message.sentAt | date: 'MMM dd, h:mm a' }}
+                        </div>
+                    </div>
+                </ng-template>
+            }
+
+            <!-- No messages -->
+            @if (messages().length === 0) {
+                <div
+                    class="flex flex-auto flex-col items-center justify-center px-8 py-12 sm:justify-start"
+                >
+                    <div
+                        class="flex h-14 w-14 flex-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-600"
+                    >
+                        <mat-icon
+                            class="text-primary-700 dark:text-primary-50"
+                            [svgIcon]="'heroicons_outline:inbox'"
+                        ></mat-icon>
+                    </div>
+                    <div class="mt-5 text-2xl font-semibold tracking-tight">
+                        {{ t('message.NoMessages') }}
+                    </div>
+                    <div
+                        class="text-secondary mt-1 w-full max-w-60 text-center text-md"
+                    >
+                        {{ t('message.NoMessagesDescription') }}
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</ng-template>

@@ -1,0 +1,203 @@
+<div
+    *transloco="let t"
+    class="w-full max-w-3xl"
+>
+    <!-- Form -->
+    <form
+        [formGroup]="fg"
+        novalidate
+        (ngSubmit)="onSubmit($event)"
+    >
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ t('Profile') }}</div>
+            <div class="text-secondary">
+                {{ t('settings.ProfileDescription') }}
+            </div>
+        </div>
+        <div class="mt-8 grid w-full gap-6 sm:grid-cols-4">
+            <!-- Name -->
+            <div
+                class="sm:col-span-4"
+                formGroupName="user"
+            >
+                <mat-form-field
+                    class="w-full"
+                    subscriptSizing="dynamic"
+                >
+                    <mat-label>{{ t('Name') }}</mat-label>
+                    <mat-icon
+                        class="icon-size-5"
+                        svgIcon="heroicons_solid:user"
+                        matPrefix
+                    ></mat-icon>
+                    <input
+                        matInput
+                        formControlName="name"
+                        maxlength="255"
+                    />
+                    <mat-error>{{ formErrors['user.name'] | async }}</mat-error>
+                </mat-form-field>
+            </div>
+            <div
+                class="sm:col-span-4"
+                formGroupName="user"
+            >
+                <mat-form-field
+                    class="w-full"
+                    subscriptSizing="dynamic"
+                >
+                    <mat-label>{{ t('Surname') }}</mat-label>
+                    <mat-icon
+                        class="icon-size-5"
+                        svgIcon="heroicons_solid:user-group"
+                        matPrefix
+                    ></mat-icon>
+                    <input
+                        matInput
+                        formControlName="surname"
+                        maxlength="255"
+                    />
+                    <mat-error>
+                        {{ formErrors['user.surname'] | async }}
+                    </mat-error>
+                </mat-form-field>
+            </div>
+            <!-- Username -->
+            <div class="sm:col-span-4">
+                <mat-form-field
+                    class="fuse-mat-emphasized-affix w-full"
+                    subscriptSizing="dynamic"
+                >
+                    <mat-label>{{ t('Username') }}</mat-label>
+                    <div
+                        class="text-secondary"
+                        matPrefix
+                    >
+                        {{ environment.oAuth.applicationCode }}/
+                    </div>
+                    <input
+                        matInput
+                        formControlName="username"
+                        maxlength="128"
+                        (input)="
+                            $event.target.value =
+                                $event.target.value.toLowerCase()
+                        "
+                    />
+                    @if (usernameStatus() === 'PENDING') {
+                        <mat-icon matSuffix>
+                            <mat-spinner diameter="20"></mat-spinner>
+                        </mat-icon>
+                    } @else if (usernameStatus() === 'VALID') {
+                        <mat-icon matSuffix>check</mat-icon>
+                    } @else {
+                        <mat-icon
+                            matSuffix
+                            fontSet="material-symbols-outlined"
+                        >
+                            exclamation
+                        </mat-icon>
+                    }
+                    <mat-error>{{ formErrors['username'] | async }}</mat-error>
+                </mat-form-field>
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-10 border-t"></div>
+
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ t('PersonalInformation') }}</div>
+            <div class="text-secondary">
+                {{ t('PersonalInformationDescription') }}
+            </div>
+        </div>
+        <div class="mt-8 grid w-full gap-6 sm:grid-cols-4">
+            <!-- Email -->
+            <div class="sm:col-span-2">
+                <mat-form-field
+                    class="w-full"
+                    subscriptSizing="dynamic"
+                >
+                    <mat-label>{{ t('Email') }}</mat-label>
+                    <mat-icon
+                        class="icon-size-5"
+                        [svgIcon]="'heroicons_solid:envelope'"
+                        matPrefix
+                    ></mat-icon>
+                    <input
+                        matInput
+                        formControlName="email"
+                        maxlength="128"
+                        (input)="
+                            $event.target.value =
+                                $event.target.value.toLowerCase()
+                        "
+                    />
+                    @if (emailStatus() === 'PENDING') {
+                        <mat-icon matSuffix>
+                            <mat-spinner diameter="20"></mat-spinner>
+                        </mat-icon>
+                    } @else if (emailStatus() === 'VALID') {
+                        <mat-icon matSuffix>check</mat-icon>
+                    } @else {
+                        <mat-icon
+                            matSuffix
+                            fontSet="material-symbols-outlined"
+                        >
+                            exclamation
+                        </mat-icon>
+                    }
+                    <mat-error>{{ formErrors?.email | async }}</mat-error>
+                </mat-form-field>
+            </div>
+            <!-- Language -->
+            <div
+                class="sm:col-span-2"
+                formGroupName="user"
+            >
+                <mat-form-field
+                    class="w-full"
+                    subscriptSizing="dynamic"
+                >
+                    <mat-label>{{ t('Language') }}</mat-label>
+                    <mat-icon
+                        class="icon-size-5"
+                        svgIcon="heroicons_solid:globe-alt"
+                        matPrefix
+                    ></mat-icon>
+                    <mat-select formControlName="langId">
+                        @for (lang of langs$ | async; track lang.id) {
+                            <mat-option [value]="lang.id">
+                                {{ lang.name }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="mb-10 mt-11 border-t"></div>
+
+        <!-- Actions -->
+        <div class="flex items-center justify-end">
+            <button
+                type="submit"
+                class="ml-4"
+                [disabled]="
+                    fg.pristine ||
+                    ('settings::account.detail.update'
+                        | getActionStatus
+                        | async)
+                "
+                mat-flat-button
+                color="primary"
+            >
+                {{ t('Update') }}
+            </button>
+        </div>
+    </form>
+</div>

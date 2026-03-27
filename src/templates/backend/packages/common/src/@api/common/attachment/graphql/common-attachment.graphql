@@ -1,0 +1,214 @@
+#region customizations
+input CommonAttachmentInput
+{
+    id: ID!
+    familyId: ID
+    attachableId: ID!
+    langId: ID
+    sort: GraphQLInt
+    alt: GraphQLString
+    title: GraphQLString
+    originFilename: GraphQLString!
+    filename: GraphQLString!
+    mimetype: GraphQLString!
+    extension: GraphQLString!
+    relativePathSegments: JSON!
+    width: GraphQLInt
+    height: GraphQLInt
+    size: GraphQLInt!
+    url: GraphQLString!
+    isCropable: GraphQLBoolean!
+    isCropped: GraphQLBoolean!
+    isUploaded: GraphQLBoolean!
+    isChanged: GraphQLBoolean!
+    library: CommonCreateAttachmentLibraryInput
+    libraryId: ID
+    libraryFilename: GraphQLString
+    sizes: JSON
+    meta: JSON
+}
+#endregion customizations
+
+type CommonAttachment
+{
+    id: ID!
+    familyId: ID
+    family: CommonAttachmentFamily
+    attachableId: ID!
+    langId: ID
+    lang: CommonLang
+    sort: GraphQLInt
+    alt: GraphQLString
+    title: GraphQLString
+    originFilename: GraphQLString!
+    filename: GraphQLString!
+    mimetype: GraphQLString!
+    extension: GraphQLString!
+    relativePathSegments: JSON!
+    width: GraphQLInt
+    height: GraphQLInt
+    size: GraphQLInt!
+    url: GraphQLString!
+    isCropable: GraphQLBoolean!
+    isCropped: GraphQLBoolean  # field is not in database
+    isUploaded: GraphQLBoolean # field is not in database
+    isChanged: GraphQLBoolean  # field is not in database
+    libraryId: ID
+    library: CommonAttachmentLibrary
+    libraryFilename: GraphQLString
+    sizes: JSON
+    meta: JSON
+    createdAt: GraphQLTimestamp
+    updatedAt: GraphQLTimestamp
+    deletedAt: GraphQLTimestamp
+}
+
+input CommonCreateAttachmentInput
+{
+    id: ID!
+    familyId: ID
+    attachableId: ID!
+    langId: ID
+    sort: GraphQLInt
+    alt: GraphQLString
+    title: GraphQLString
+    originFilename: GraphQLString!
+    filename: GraphQLString!
+    mimetype: GraphQLString!
+    extension: GraphQLString!
+    relativePathSegments: JSON!
+    width: GraphQLInt
+    height: GraphQLInt
+    size: GraphQLInt!
+    url: GraphQLString!
+    isCropable: GraphQLBoolean!
+    isCropped: GraphQLBoolean!
+    isUploaded: GraphQLBoolean!
+    isChanged: GraphQLBoolean!
+    library: CommonCreateAttachmentLibraryInput
+    libraryId: ID
+    libraryFilename: GraphQLString
+    sizes: JSON
+    meta: JSON
+}
+
+input CommonUpdateAttachmentByIdInput
+{
+    id: ID!
+    familyId: ID
+    attachableId: ID
+    langId: ID
+    sort: GraphQLInt
+    alt: GraphQLString
+    title: GraphQLString
+    originFilename: GraphQLString
+    filename: GraphQLString
+    mimetype: GraphQLString
+    extension: GraphQLString
+    relativePathSegments: JSON
+    width: GraphQLInt
+    height: GraphQLInt
+    size: GraphQLInt
+    url: GraphQLString
+    isCropable: GraphQLBoolean
+    isCropped: GraphQLBoolean!
+    isUploaded: GraphQLBoolean!
+    isChanged: GraphQLBoolean!
+    library: CommonCreateAttachmentLibraryInput
+    libraryId: ID
+    libraryFilename: GraphQLString
+    sizes: JSON
+    meta: JSON
+}
+
+input CommonUpdateAttachmentsInput
+{
+    id: ID
+    familyId: ID
+    attachableId: ID
+    langId: ID
+    sort: GraphQLInt
+    alt: GraphQLString
+    title: GraphQLString
+    originFilename: GraphQLString
+    filename: GraphQLString
+    mimetype: GraphQLString
+    extension: GraphQLString
+    relativePathSegments: JSON
+    width: GraphQLInt
+    height: GraphQLInt
+    size: GraphQLInt
+    url: GraphQLString
+    isCropable: GraphQLBoolean
+    libraryId: ID
+    libraryFilename: GraphQLString
+    sizes: JSON
+    meta: JSON
+}
+
+type Query
+{
+    commonFindAttachment(
+        query: QueryStatement
+        constraint: QueryStatement
+    ): CommonAttachment
+
+    commonFindAttachmentById(
+        id: ID
+        constraint: QueryStatement
+    ): CommonAttachment
+
+    commonGetAttachments(
+        query: QueryStatement
+        constraint: QueryStatement
+    ): [CommonAttachment]!
+
+    commonPaginateAttachments(
+        query: QueryStatement
+        constraint: QueryStatement
+    ): Pagination!
+
+}
+
+type Mutation
+{
+    commonCreateAttachment(
+        payload: CommonCreateAttachmentInput!
+    ): CommonAttachment
+
+    commonCreateAttachments(
+        payload: [CommonCreateAttachmentInput]!
+    ): Boolean!
+
+    commonUpdateAttachmentById(
+        payload: CommonUpdateAttachmentByIdInput!
+        constraint: QueryStatement
+    ): CommonAttachment
+
+    commonUpdateAttachments(
+        payload: CommonUpdateAttachmentsInput!
+        query: QueryStatement
+        constraint: QueryStatement
+    ): [CommonAttachment]!
+
+    commonUpsertAttachment(
+        payload: CommonUpdateAttachmentByIdInput!
+    ): CommonAttachment
+
+    commonDeleteAttachmentById(
+        id: ID!
+        constraint: QueryStatement
+    ): CommonAttachment
+
+    commonDeleteAttachments(
+        query: QueryStatement
+        constraint: QueryStatement
+    ): [CommonAttachment]!
+
+
+    # additionalApis
+    commonDeleteAttachment(
+        payload: CommonAttachmentInput!
+    ): CommonAttachment!
+
+}

@@ -1,0 +1,462 @@
+/**
+ * Type-mapping functions for individual properties.
+ * Convert a Property into the appropriate type string for different contexts
+ * (Sequelize, GraphQL, JavaScript, DTO, Swagger, etc.).
+ */
+
+import type { ModuleDefinitionSchema, Property } from './model.js';
+
+import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
+import {
+  DASHBOARD_COLUMN_TYPES,
+  DTO_TYPES,
+  GRAPHQL_TYPES,
+  JAVASCRIPT_MODEL_TYPES,
+  JAVASCRIPT_TYPES,
+  SEQUELIZE_TYPES,
+  SWAGGER_TYPES,
+} from './config.js';
+import { loadSchema, parseBoundedContextModule } from './schema-loader.js';
+
+// ─── Helpers ────────────────────────────────────────────────────────
+
+/** Get the effective property name (handles many-to-many → singularNameIds). */
+export function getPropertyName(property: Property): string {
+  if (property.relationship?.type === 'many-to-many') {
+    return `${property.relationship.singularName}Ids`;
+  }
+
+  return property.name;
+}
+
+/** Get enum options, uppercased and trimmed. */
+export function getPropertyEnumOptions(
+  property: Property,
+): string[] | undefined {
+  if (
+    property.type === 'array' &&
+    property.arrayOptions?.type === 'enum'
+  ) {
+    return property.arrayOptions.enumOptions?.map((o) =>
+      o.trim().toUpperCase(),
+    );
+  }
+
+  return property.enumOptions?.map((o) => o.trim().toUpperCase());
+}
+
+/** Get enum options as a single quoted string: 'A','B','C' */
+export function getPropertyStringEnumOptions(
+  property: Property,
+): string {
+  return (
+    getPropertyEnumOptions(property)
+      ?.map((o) => `'${o}'`)
+      .join(',') ?? ''
+  );
+}
+
+/** Generate union literal type for enum: 'ACTIVE' | 'INACTIVE' */
+export function getEnumUnionLiteralType(property: Property): string {
+  const options = getPropertyEnumOptions(property);
+  if (!options || options.length === 0) return 'string';
+  return options.map((o) => `'${o}'`).join(' | ');
+}
+
+/** Get the reference key for a relationship (defaults to 'id'). */
+export function getReferenceKey(property: Property): string {
+  return property.relationship?.key ?? 'id';
+}
+
+/** Get the default value for a property, formatted for code output. */
+export function getDefaultValue(property: Property): unknown {
+  if (property.defaultValue === undefined) return undefined;
+
+  if (
+    typeof property.defaultValue === 'boolean' ||
+    typeof property.defaultValue === 'number'
+  ) {
+    return property.defaultValue;
+  }
+
+  if (property.type === 'array') {
+    if (Array.isArray(property.defaultValue)) {
+      const items = (property.defaultValue as string[])
+        .map((item) => `'${item}'`)
+        .join(', ');
+      return `[${items}]`;
+    }
+
+    return property.defaultValue;
+  }
+
+  return `'${property.defaultValue}'`;
+}
+
+// ─── Sequelize ──────────────────────────────────────────────────────
+
+export function getSequelizeType(property: Property): string {
+  let param: unknown;
+  if (property.type === 'char' && property.length !== undefined) param = property.length;
+  else switch (property.type) {
+ case 'array': {
+ param = property.arrayOptions;
+ break;
+ }
+
+ case 'decimal': {
+ param = property.decimals;
+ break;
+ }
+
+ case 'enum': {
+ param = property;
+ break;
+ }
+
+ case 'varchar': {
+ param = property;
+ break;
+ }
+
+ default: { param = property.length;
+ }
+ }
+
+  return SEQUELIZE_TYPES[property.type](param);
+}
+
+// ─── JavaScript / TypeScript ────────────────────────────────────────
+
+export function getJavascriptType(property: Property): string {
+  if (property.type === 'relationship') {
+    return `${property.relationship?.aggregateName}[]`;
+  }
+
+  return JAVASCRIPT_TYPES[property.type];
+}
+
+export function getJavascriptModelType(property: Property): string {
+  if (property.relationship?.type === 'many-to-many') {
+    return JAVASCRIPT_TYPES.manyToMany;
+  }
+
+  if (property.type === 'relationship') {
+    return `${property.relationship?.aggregateName}[]`;
+  }
+
+  if (property.type === 'array' && property.arrayOptions) {
+    return `${JAVASCRIPT_MODEL_TYPES[property.arrayOptions.type]}[]`;
+  }
+
+  return JAVASCRIPT_MODEL_TYPES[property.type];
+}
+
+function getJavascriptCrudType(property: Property): string {
+  if (property.relationship?.type === 'many-to-many') {
+    return JAVASCRIPT_TYPES.manyToMany;
+  }
+
+  if (property.type === 'relationship') {
+    return `${property.relationship?.aggregateName}[]`;
+  }
+
+  if (property.type === 'array' && property.arrayOptions) {
+    return `${JAVASCRIPT_TYPES[property.arrayOptions.type]}[]`;
+  }
+
+  if (property.type === 'enum') {
+    return getEnumUnionLiteralType(property);
+  }
+
+  return JAVASCRIPT_TYPES[property.type];
+}
+
+export const getJavascriptCreateType = getJavascriptCrudType;
+export const getJavascriptUpdateType = getJavascriptCrudType;
+export const getJavascriptDeleteType = getJavascriptCrudType;
+export const getJavascriptResponseType = getJavascriptCrudType;
+
+// ─── GraphQL ────────────────────────────────────────────────────────
+
+export function getGraphqlType(
+  property: Property,
+): string | undefined {
+  if (
+    property.relationship?.type === 'one-to-many' ||
+    property.relationship?.type === 'many-to-many'
+  ) {
+    return `[${property.relationship.aggregateName}]`;
+  }
+
+  if (
+    property.relationship?.type === 'many-to-one' ||
+    property.relationship?.type === 'one-to-one'
+  ) {
+    return property.relationship.aggregateName;
+  }
+
+  if (property.type === 'array' && property.arrayOptions) {
+    return `[${GRAPHQL_TYPES[property.arrayOptions.type]}]`;
+  }
+
+  return GRAPHQL_TYPES[property.type];
+}
+
+export function getGraphqlCreateType(
+  property: Property,
+  resolveModuleName?: (modulePath: string) => null | string,
+  resolveBcName?: (modulePath: string) => null | string,
+): string {
+  if (property.relationship?.type === 'many-to-many') {
+    return GRAPHQL_TYPES.manyToMany;
+  }
+
+  if (
+    property.relationship?.type === 'one-to-one' &&
+    !property.relationship.field &&
+    resolveModuleName &&
+    resolveBcName
+  ) {
+    const bc = resolveBcName(property.relationship.modulePath);
+    const mod = resolveModuleName(property.relationship.modulePath);
+    return `${toPascalCase(bc ?? '')}Create${toPascalCase(mod ?? '')}Input`;
+  }
+
+  if (property.type === 'array' && property.arrayOptions) {
+    return `[${GRAPHQL_TYPES[property.arrayOptions.type]}]`;
+  }
+
+  return GRAPHQL_TYPES[property.type];
+}
+
+export function getGraphqlUpdateType(
+  property: Property,
+  resolveModuleName?: (modulePath: string) => null | string,
+  resolveBcName?: (modulePath: string) => null | string,
+): string {
+  if (property.relationship?.type === 'many-to-many') {
+    return GRAPHQL_TYPES.manyToMany;
+  }
+
+  if (
+    property.relationship?.type === 'one-to-one' &&
+    !property.relationship.field &&
+    resolveModuleName &&
+    resolveBcName
+  ) {
+    const bc = resolveBcName(property.relationship.modulePath);
+    const mod = resolveModuleName(property.relationship.modulePath);
+    return `${toPascalCase(bc ?? '')}Update${toPascalCase(mod ?? '')}Input`;
+  }
+
+  if (property.type === 'array' && property.arrayOptions) {
+    return `[${GRAPHQL_TYPES[property.arrayOptions.type]}]`;
+  }
+
+  return GRAPHQL_TYPES[property.type];
+}
+
+// ─── REST / DTO ─────────────────────────────────────────────────────
+
+export function getDtoType(property: Property): string {
+  return DTO_TYPES[property.type](property);
+}
+
+export function getSwaggerType(property: Property): string {
+  return SWAGGER_TYPES[property.type];
+}
+
+// ─── Front-End ──────────────────────────────────────────────────────
+
+export function getColumnDataType(property: Property): string {
+  return DASHBOARD_COLUMN_TYPES[property.type];
+}
+
+// ─── Relationship Schema Loaders ────────────────────────────────────
+
+function loadRelationshipSchema(modulePath: string): ModuleDefinitionSchema | null {
+  try {
+    const { boundedContextName, moduleName } = parseBoundedContextModule(modulePath);
+    return loadSchema(boundedContextName, moduleName);
+  } catch {
+    return null;
+  }
+}
+
+/** Get module name (singular) from a relationship modulePath like 'iam/account'. */
+export function getModuleNameFromPropertyRelationship(modulePath: string): null | string {
+  return loadRelationshipSchema(modulePath)?.moduleName ?? null;
+}
+
+/** Get module names (plural) from a relationship modulePath like 'iam/account'. */
+export function getModuleNamesFromPropertyRelationship(modulePath: string): null | string {
+  return loadRelationshipSchema(modulePath)?.moduleNames ?? null;
+}
+
+/** Get aggregate name from a relationship modulePath. */
+export function getAggregateNameFromPropertyRelationship(modulePath: string): null | string {
+  return loadRelationshipSchema(modulePath)?.aggregateName ?? null;
+}
+
+/** Get bounded context name from a relationship modulePath. */
+export function getBoundedContextNameFromPropertyRelationship(modulePath: string): null | string {
+  return loadRelationshipSchema(modulePath)?.boundedContextName ?? null;
+}
+
+/** Get aggregate properties from a relationship modulePath. */
+export function getPropertiesFromPropertyRelationship(modulePath: string): null | Property[] {
+  return loadRelationshipSchema(modulePath)?.aggregateProperties ?? null;
+}
+
+/** Get full schema from a relationship modulePath. */
+export function getSchemaFromPropertyRelationship(modulePath: string): ModuleDefinitionSchema | null {
+  return loadRelationshipSchema(modulePath);
+}
+
+// ─── Form / UI Helpers ──────────────────────────────────────────────
+
+/** Calculate the CSS column class for a form group field based on property type/length. */
+export function calculateFormGroupCol(property: Property): string {
+  switch (property.type) {
+    case 'boolean': {
+      return 'col-4';
+    }
+
+    case 'char': {
+      if (property.length === undefined || property.length === 0) return 'col-12';
+      if (property.length < 11) return 'col-2';
+      if (property.length < 31) return 'col-4';
+      if (property.length < 51) return 'col-6';
+      if (property.length < 71) return 'col-8';
+      if (property.length < 91) return 'col-10';
+      return 'col-12';
+    }
+
+    case 'date':
+    case 'enum':
+    case 'timestamp': {
+      return 'col-4';
+    }
+
+    case 'decimal': {
+      if (!property.decimals) return 'col-12';
+      if (property.decimals[0] < 11) return 'col-2';
+      if (property.decimals[0] < 31) return 'col-4';
+      if (property.decimals[0] < 51) return 'col-6';
+      if (property.decimals[0] < 71) return 'col-8';
+      if (property.decimals[0] < 91) return 'col-10';
+      return 'col-12';
+    }
+
+    case 'id': {
+      if (property.webComponent?.type === 'grid-select-element') return 'col-start-1 col-6';
+      return 'col-6';
+    }
+
+    case 'int':
+    case 'smallint': {
+      if (!property.maxLength) return 'col-12';
+      if (property.maxLength < 11) return 'col-2';
+      if (property.maxLength < 31) return 'col-4';
+      if (property.maxLength < 51) return 'col-6';
+      if (property.maxLength < 71) return 'col-8';
+      if (property.maxLength < 91) return 'col-10';
+      return 'col-12';
+    }
+
+    case 'relationship': {
+      if (property.webComponent?.type === 'multiple-select') return 'col-6';
+      return 'col-12';
+    }
+
+    case 'text': {
+      return 'col-12';
+    }
+
+    case 'varchar': {
+      if (!property.maxLength) return 'col-12';
+      if (property.maxLength < 11) return 'col-2';
+      if (property.maxLength < 31) return 'col-4';
+      if (property.maxLength < 51) return 'col-6';
+      if (property.maxLength < 71) return 'col-8';
+      if (property.maxLength < 91) return 'col-10';
+      return 'col-12';
+    }
+
+    default: {
+      return 'col-12';
+    }
+  }
+}
+
+// ─── Property Allowance Check ───────────────────────────────────────
+
+/** Check if a property should be rendered (filters out internal i18n fields, etc.) */
+export function isAllowProperty(
+  moduleName: string,
+  property: Property,
+  options: {
+    allowAutoIncrement?: boolean;
+    allowManyToManyRelationShip?: boolean;
+    allowOneToManyRelationShip?: boolean;
+    allowReadonly?: boolean;
+  } = {},
+): boolean {
+  const {
+    allowAutoIncrement = true,
+    allowManyToManyRelationShip = true,
+    allowOneToManyRelationShip = false,
+    allowReadonly = true,
+  } = options;
+
+  if (property.isI18n) {
+    const camelMod = toCamelCase(moduleName);
+    return (
+      property.name !== 'id' &&
+      property.name !== 'rowId' &&
+      property.name !== camelMod + 'Id' &&
+      property.name !== 'createdAt' &&
+      property.name !== 'updatedAt' &&
+      property.name !== 'deletedAt'
+    );
+  }
+
+  if (property.autoIncrement && !allowAutoIncrement) return false;
+  if (property.readonly && !allowReadonly) return false;
+
+  if (property.relationship?.type === 'one-to-many') return allowOneToManyRelationShip;
+  if (property.relationship?.type === 'many-to-many') return allowManyToManyRelationShip;
+
+  return true;
+}
+
+// ─── I18n Signature ─────────────────────────────────────────────────
+
+/** Returns 'I18n' if the property is i18n, empty string otherwise. With optional kebab flag. */
+export function addI18nPropertySignature(property: Property, kebab = false): string {
+  return property.isI18n ? (kebab ? 'i18n-' : 'I18n') : '';
+}
+
+// ─── Sequelize Wrapper ──────────────────────────────────────────────
+
+/** Wrapper for getSequelizeType that accepts an optional config argument (ignored). */
+export function getPropertySequelizeType(property: Property, _config?: unknown): string {
+  return getSequelizeType(property);
+}
+
+// ─── Template Aliases ───────────────────────────────────────────────
+// Templates reference these functions with "Property" prefix/suffix.
+
+export const getDefaultValueProperty = getDefaultValue;
+export const getDtoTypeProperty = getDtoType;
+export const getGraphqlTypeProperty = getGraphqlType;
+export const getJavascriptModelTypeProperty = getJavascriptModelType;
+export const getPropertyColumnDataType = getColumnDataType;
+export const getPropertyJavascriptCreateType = getJavascriptCreateType;
+export const getPropertyJavascriptDeleteType = getJavascriptDeleteType;
+export const getPropertyJavascriptResponseType = getJavascriptResponseType;
+export const getPropertyJavascriptType = getJavascriptType;
+export const getPropertyJavascriptUpdateType = getJavascriptUpdateType;
+export const getReferenceKeyProperty = getReferenceKey;
+export const getSwaggerTypeProperty = getSwaggerType;

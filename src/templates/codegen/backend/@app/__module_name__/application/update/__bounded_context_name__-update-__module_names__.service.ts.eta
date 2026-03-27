@@ -1,0 +1,139 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['Injectable'], path: '@nestjs/common' },
+  { items: ['EventPublisher'], path: '@nestjs/cqrs' },
+  { items: ['CQMetadata'], path: it.config.auroraCoreBack },
+  { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+  {
+    items: [
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}${it.fmt.toPascalCase(it.schema.moduleName)}`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push({
+  items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}I18nRepository`,
+  path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+}); _%>
+<% } -%>
+<% for (const prop of it.filters.getValueObjectsProperties(it.schema.aggregateProperties)) { -%>
+<% if (it.predicates.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false })) { -%>
+<%_ importsArray.push({
+  items: `${it.schema.aggregateName}${it.filters.addI18nPropertySignature(prop)}${it.fmt.toPascalCase(it.filters.getPropertyName(prop))}`,
+  path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/value-objects`,
+  oneRowByItem: true,
+}); _%>
+<% } -%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
+{
+  constructor(
+    private readonly publisher: EventPublisher,
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    <%~ include('/partials/declare-i18n-repository', { ...it }) %>
+  ) {}
+
+  async main(
+    payload: {
+      <% for (const prop of it.filters.getUpdateServiceProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%>
+      <% if (it.predicates.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false })) { -%>
+      <%= it.fmt.toCamelCase(it.filters.getPropertyName(prop)) %>?: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><% if (prop.isI18n) { -%>I18n<% } -%><%= it.fmt.toPascalCase(it.filters.getPropertyName(prop)) %>;
+      <% } -%>
+      <% } -%>
+    },
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): Promise<void>
+  {
+    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    const contentLanguage = cQMetadata.meta.contentLanguage;
+
+    // override langId value object with header content-language value
+    payload.langId = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nLangId(contentLanguage.id);
+
+    <% } -%>
+    // create aggregate with factory pattern
+    const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = <%= it.schema.aggregateName %>.register(
+      <% for (const prop of it.filters.getAggregateProperties(it.schema.aggregateProperties)) { -%>
+      <% if (!prop.isI18n) { -%>
+      <% if (it.filters.getPropertyName(prop) === 'createdAt') { -%>
+      null, // createdAt
+      <% } else if (it.filters.getPropertyName(prop) === 'updatedAt') { -%>
+      new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>UpdatedAt({ currentTimestamp: true }),
+      <% } else if (it.filters.getPropertyName(prop) === 'deletedAt') { -%>
+      null, // deletedAt
+      <% } else if (prop.autoIncrement === true) { -%>
+      undefined, // <%= it.fmt.toCamelCase(it.filters.getPropertyName(prop)) %>
+      <% } else if (prop.readonly === true) { -%>
+      undefined, // <%= it.fmt.toCamelCase(it.filters.getPropertyName(prop)) %>
+      <% } else if (it.predicates.isI18nAvailableLangsProperty(prop, it.schema.aggregateProperties)) { -%>
+      null, // availableLangs
+      <% } else { -%>
+      payload.<%= it.fmt.toCamelCase(it.filters.getPropertyName(prop)) %>,
+      <% } -%>
+      <% } -%>
+      <% if (prop.isI18n && it.predicates.isAllowProperty(it.schema.moduleName, prop)) { -%>
+      payload.<%= it.fmt.toCamelCase(it.filters.getPropertyName(prop)) %>,
+      <% } -%>
+      <% } -%>
+    );
+
+    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    // delete availableLangs property to avoid overwrite this value in database
+    delete <%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs;
+
+    <% } -%>
+    // update
+    await this.repository.update(
+      <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
+      {
+        queryStatement,
+        constraint,
+        cQMetadata,
+        updateOptions: cQMetadata?.repositoryOptions,
+      },
+    );
+    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+
+    await this.repositoryI18n.update(
+      <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
+      {
+        queryStatement,
+        constraint,
+        cQMetadata,
+        updateOptions: cQMetadata?.repositoryOptions,
+        dataFactory  : (aggregate: <%= it.schema.aggregateName %>) => aggregate.toI18nRepository(),
+      },
+    );
+    <% } -%>
+
+    // get objects to delete
+    const <%= it.fmt.toCamelCase(it.schema.moduleNames) %> = await this.repository.get(
+      {
+        queryStatement,
+        constraint,
+        cQMetadata,
+      },
+    );
+
+    // merge EventBus methods with object returned by the repository, to be able to apply and commit events
+    const <%= it.fmt.toCamelCase(it.schema.moduleNames) %>Register = this.publisher.mergeObjectContext(
+      new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Add<%= it.fmt.toPascalCase(it.schema.moduleNames) %>ContextEvent(
+        <%= it.fmt.toCamelCase(it.schema.moduleNames) %>,
+        cQMetadata,
+      ),
+    );
+
+    <%= it.fmt.toCamelCase(it.schema.moduleNames) %>Register.updated(); // apply event to model events
+    <%= it.fmt.toCamelCase(it.schema.moduleNames) %>Register.commit(); // commit all events of model
+  }
+}

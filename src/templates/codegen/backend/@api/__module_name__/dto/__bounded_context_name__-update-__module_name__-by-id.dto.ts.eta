@@ -1,0 +1,93 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  let importsArray = [
+    { items: ['ApiProperty'], path: '@nestjs/swagger' },
+  ];
+_%>
+<% for (const prop of it.filters.getWithImportRelationshipOneToOneProperties(it.schema.aggregateProperties)) { -%>
+<% if (prop.type !== it.propertyType.ID) { -%>
+<%_ importsArray.push({
+  items: `${it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}Update${it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}ByIdDto`,
+  path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}/${it.fmt.toKebabCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}`,
+}); _%>
+<% } -%>
+<% } -%>
+<% if (it.filters.hasEnumProperties(it.schema.aggregateProperties)) { -%>
+<% for (const prop of it.filters.getEnumProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push({
+  items: `${it.schema.aggregateName}${it.fmt.toPascalCase(prop.name)}Enum`,
+  path: '@api/graphql',
+}); _%>
+<% } -%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdDto
+{
+<% for (const prop of it.filters.getDtoInputProperties(it.schema.aggregateProperties)) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false })) { -%>
+<% if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
+  @ApiProperty({
+    type       : String,
+    description: '<%= prop.description ? it.filters.escapeSingleQuotes(it.filters.singleLine(prop.description)) : `${it.fmt.toCamelCase(prop.name)} [input here api field description]` %>',
+    example    : '<%= it.filters.uuid(prop.name) %>',
+  })
+  <%= it.fmt.toCamelCase(prop.name) %><%= !it.filters.isPrimaryKeyProperty(prop) ? '?' : '' %>: string;
+
+<% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_MANY) { -%>
+  @ApiProperty({
+    type       : [String],
+    description: '<%= prop.description ? it.filters.escapeSingleQuotes(it.filters.singleLine(prop.description)) : `${it.fmt.toCamelCase(prop.name)} [input here api field description]` %>',
+<% if (prop.example) { -%>
+    example    : '<%= prop.example %>',
+<% } -%>
+  })
+  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids?: string[];
+
+<% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_MANY) { -%>
+<% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_ONE) { -%>
+<% if (prop.type === it.propertyType.ID) { -%>
+  @ApiProperty({
+    type       : String,
+    description: '<%= prop.description ? it.filters.escapeSingleQuotes(it.filters.singleLine(prop.description)) : `${it.fmt.toCamelCase(prop.name)} [input here api field description]` %>',
+    example    : '<%= it.filters.uuid(prop.name) %>',
+  })
+  <%= it.fmt.toCamelCase(prop.name) %>?: string;
+
+<% } else { -%>
+  @ApiProperty({
+    type       : <%= it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath)) %>Update<%= it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath)) %>ByIdDto,
+    description: '<%= prop.description ? it.filters.escapeSingleQuotes(it.filters.singleLine(prop.description)) : `${it.fmt.toCamelCase(prop.name)} [input here api field description]` %>',
+<% if (prop.example) { -%>
+    example    : <%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %><%= prop.example %><%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %>,
+<% } -%>
+  })
+  <%= it.fmt.toCamelCase(prop.name) %>?: <%= it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath)) %>Update<%= it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath)) %>ByIdDto;
+
+<% } -%>
+<% } else if (prop.type === it.propertyType.ENUM) { -%>
+  @ApiProperty({
+    enum       : <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(prop.name) %>Enum,
+    description: '<%= prop.description ? it.filters.escapeSingleQuotes(it.filters.singleLine(prop.description)) : `${it.fmt.toCamelCase(prop.name)} [input here api field description]` %>',
+<% if (prop.example) { -%>
+    example    : <%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %><%= prop.example %><%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %>,
+<% } -%>
+  })
+  <%= it.fmt.toCamelCase(prop.name) %>?: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(prop.name) %>Enum;
+
+<% } else { -%>
+  @ApiProperty({
+    type       : <%= it.mappers.getSwaggerTypeProperty(prop, it.config) %>,
+    description: '<%= prop.description ? it.filters.escapeSingleQuotes(it.filters.singleLine(prop.description)) : `${it.fmt.toCamelCase(prop.name)} [input here api field description]` %>',
+<% if (prop.example) { -%>
+    example    : <%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %><%= prop.example %><%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %>,
+<% } -%>
+  })
+  <%= it.fmt.toCamelCase(prop.name) %><%= !prop.primaryKey ? '?' : '' %>: <%= it.mappers.getDtoTypeProperty(prop, it.config) %>;
+
+<% } -%>
+<% } -%>
+<% } -%>
+}

@@ -1,0 +1,480 @@
+{
+  "info": {
+    "_postman_id": "d9bc3afc-fd40-5505-b57f-8f5d5118e01b",
+    "name": "@app - common/administrative-area-level-1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GraphQL - commonCreateAdministrativeAreaLevel1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation ($payload:CommonCreateAdministrativeAreaLevel1Input!)\n{\n\tcommonCreateAdministrativeAreaLevel1 (payload:$payload)\n\t{\n\t\tid\n\t\trowId\n\t\tcountryId\n\t\tcode\n\t\tcustomCode\n\t\tname\n\t\tslug\n\t\tlatitude\n\t\tlongitude\n\t\tzoom\n\t\tmapType\n\t}\n}",
+            "variables": "{\n\t\"payload\":\n\t{\n\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"rowId\": 76921138234476690000, \n\t\t\"countryId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"code\": \"rirfn96\", \n\t\t\"customCode\": \"2th2sfdhs5bedyanc8hr6ngymlntwvrbj9rvq608xv6vlfjo5fv0lt7bo3ylndf\", \n\t\t\"name\": \"Sleek Plastic Chicken\", \n\t\t\"slug\": \"architecto-vero-itaque\", \n\t\t\"latitude\": 54.79643321247023, \n\t\t\"longitude\": 901.4202747996287, \n\t\t\"zoom\": 4845, \n\t\t\"mapType\": 'ROADMAP'\n\t}\n}"
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/graphql",
+          "host": ["{{URL}}"],
+          "path": ["graphql"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GraphQL - commonCreateAdministrativeAreasLevel1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation ($payload:[CommonCreateAdministrativeAreaLevel1Input]!)\n{\n\tcommonCreateAdministrativeAreasLevel1 (payload:$payload)\n}",
+            "variables": "{\n\t\"payload\":\n\t[\n\t\t{\n\t\t\t\"id\": \"c26dcfba-a9aa-4a2a-b009-1b3efe5b18ae\", \n\t\t\t\"rowId\": 16784850295020993000, \n\t\t\t\"countryId\": \"36868faf-39d5-443e-b7cf-1979c8eb5a54\", \n\t\t\t\"code\": \"2lkuwqu\", \n\t\t\t\"customCode\": \"ialbwo23xb3iz36lax7u4dcnlsdqgqxyzebu8iytkmkn7tuarp0wdnxnjut2nou\", \n\t\t\t\"name\": \"Sleek Rubber Chips\", \n\t\t\t\"slug\": \"cumque-nesciunt-quidem\", \n\t\t\t\"latitude\": 75.28767455343824, \n\t\t\t\"longitude\": 133.37591910388193, \n\t\t\t\"zoom\": 1491, \n\t\t\t\"mapType\": 'ROADMAP'\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"ce3e3401-3e89-45db-a394-a9da578f994d\", \n\t\t\t\"rowId\": 47319383435433260000, \n\t\t\t\"countryId\": \"552bc09b-1a3e-416d-9557-8385fe648e64\", \n\t\t\t\"code\": \"m34fq6y\", \n\t\t\t\"customCode\": \"dqdqjexjl6uoyzkj48cp5274pz8r0wy8jymdxjgvvboagao40d981kewbxttic6\", \n\t\t\t\"name\": \"Small Concrete Chair\", \n\t\t\t\"slug\": \"dolores-fuga-natus\", \n\t\t\t\"latitude\": 69.83958502582837, \n\t\t\t\"longitude\": 500.47575396394353, \n\t\t\t\"zoom\": 5489, \n\t\t\t\"mapType\": 'TERRAIN'\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"17f801b8-9b25-40dd-a528-49626c4b2780\", \n\t\t\t\"rowId\": 95114066784412840000, \n\t\t\t\"countryId\": \"b4a6424d-33e4-4e06-a582-1df47ce412d7\", \n\t\t\t\"code\": \"spbwgku\", \n\t\t\t\"customCode\": \"uvekvpqx9q8n20mqql7a8r1fkd3bf4ur8d54h0ljos1o0jx80jhbq6xwpgfp9ur\", \n\t\t\t\"name\": \"Incredible Rubber Fish\", \n\t\t\t\"slug\": \"est-consequatur-aut\", \n\t\t\t\"latitude\": 72.62294855759019, \n\t\t\t\"longitude\": 670.5197098476801, \n\t\t\t\"zoom\": 2592, \n\t\t\t\"mapType\": 'TERRAIN'\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"190e41c4-5886-4b50-abb9-11ce29dc7b89\", \n\t\t\t\"rowId\": 38391333405945455000, \n\t\t\t\"countryId\": \"a140e1ca-2ca4-4ce2-8b8f-9163dee00c83\", \n\t\t\t\"code\": \"ikbe82m\", \n\t\t\t\"customCode\": \"jovxnsdo4d0d6qo0chhthnewxg2a9mw03hszoh8l57a5qxlbp8zsn3pgsrnh7cv\", \n\t\t\t\"name\": \"Handcrafted Frozen Salad\", \n\t\t\t\"slug\": \"voluptatibus-at-omnis\", \n\t\t\t\"latitude\": 12.45625359800682, \n\t\t\t\"longitude\": 773.4564997760866, \n\t\t\t\"zoom\": 1718, \n\t\t\t\"mapType\": 'HYBRID'\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"8c2d1681-4054-49de-8b08-fffa58c72dae\", \n\t\t\t\"rowId\": 72060062168406180000, \n\t\t\t\"countryId\": \"9b5ef82b-de60-4961-b300-e5cba9b6e1fe\", \n\t\t\t\"code\": \"7jn09n9\", \n\t\t\t\"customCode\": \"jgwkxwcr56lqnyjrq4ox0oz541i7zwr1q5qaldc899dkskkjn4mo0mmaeur17hh\", \n\t\t\t\"name\": \"Sleek Soft Soap\", \n\t\t\t\"slug\": \"quidem-rerum-natus\", \n\t\t\t\"latitude\": 34.45684286471038, \n\t\t\t\"longitude\": 121.64065125943937, \n\t\t\t\"zoom\": 5155, \n\t\t\t\"mapType\": 'SATELLITE'\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"28f566f4-4d66-4dcf-922b-8ca5f14f89e6\", \n\t\t\t\"rowId\": 93870268846373800000, \n\t\t\t\"countryId\": \"387b1c5b-b91f-44a0-95e1-9d5657cc5ed2\", \n\t\t\t\"code\": \"lutsq1r\", \n\t\t\t\"customCode\": \"6obpgdt8plzxulwjrszgmll6os8j0mc151k2r7qmmoeg0lnxmjzkie6igtiefl0\", \n\t\t\t\"name\": \"Intelligent Fresh Pants\", \n\t\t\t\"slug\": \"vel-enim-est\", \n\t\t\t\"latitude\": 37.88062737576651, \n\t\t\t\"longitude\": 331.2794485459449, \n\t\t\t\"zoom\": 9364, \n\t\t\t\"mapType\": 'HYBRID'\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"59447d71-27e4-4c44-8e9b-5e91d9930732\", \n\t\t\t\"rowId\": 36812348374390387000, \n\t\t\t\"countryId\": \"a78ae206-9a9e-464c-9922-b3c11024da2f\", \n\t\t\t\"code\": \"dlylw4m\", \n\t\t\t\"customCode\": \"dfdo5nxahfynfbnp41y8d04ibf7gz5wfbvzrm8c93o20gmhg9t6zptga0dyn3lx\", \n\t\t\t\"name\": \"Intelligent Granite Sausages\", \n\t\t\t\"slug\": \"illo-ab-quam\", \n\t\t\t\"latitude\": 48.26948343054969, \n\t\t\t\"longitude\": 497.46165212872404, \n\t\t\t\"zoom\": 8462, \n\t\t\t\"mapType\": 'TERRAIN'\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"e5c93450-f2d6-405e-9b4b-e5e2ed40e418\", \n\t\t\t\"rowId\": 41100151994134086000, \n\t\t\t\"countryId\": \"7b1ff709-fe17-413c-8bec-f8a679e72ef0\", \n\t\t\t\"code\": \"g2elub6\", \n\t\t\t\"customCode\": \"2j828cmw5nircv1t2ss2drff1ngdy997u6v8v6yoc7mubbcold0f0gauj63kex6\", \n\t\t\t\"name\": \"Unbranded Metal Chair\", \n\t\t\t\"slug\": \"voluptatem-voluptate-quidem\", \n\t\t\t\"latitude\": 96.68586751635776, \n\t\t\t\"longitude\": 204.24376421210616, \n\t\t\t\"zoom\": 4183, \n\t\t\t\"mapType\": 'HYBRID'\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"25f6d841-77cb-4bd5-9f0e-437817cfec7b\", \n\t\t\t\"rowId\": 64919940251413700000, \n\t\t\t\"countryId\": \"66f839cb-0a45-460e-b18b-f1002a3d2b1d\", \n\t\t\t\"code\": \"ldxiwwf\", \n\t\t\t\"customCode\": \"uxye5vgpqvjdf7odiw8dfvube2y92urev99szi6evi2i0tq0n1l16nevtcz099i\", \n\t\t\t\"name\": \"Fantastic Steel Chicken\", \n\t\t\t\"slug\": \"enim-neque-assumenda\", \n\t\t\t\"latitude\": 50.52611252466502, \n\t\t\t\"longitude\": 658.9362402841599, \n\t\t\t\"zoom\": 6998, \n\t\t\t\"mapType\": 'ROADMAP'\n\t\t}, \n\t\t{\n\t\t\t\"id\": \"51b4cd68-7310-49d5-a53f-a46c4ae8df34\", \n\t\t\t\"rowId\": 86595403826996450000, \n\t\t\t\"countryId\": \"fb007aeb-5752-44b6-9802-22f48ddcdf23\", \n\t\t\t\"code\": \"lx8e38x\", \n\t\t\t\"customCode\": \"bp2u9ufbjzx1t26u6kvqzhncx3v20t0xy8p0jarnk1ln6eqj9j860t3lhk06jq4\", \n\t\t\t\"name\": \"Intelligent Soft Chair\", \n\t\t\t\"slug\": \"qui-porro-eos\", \n\t\t\t\"latitude\": 31.17765573850511, \n\t\t\t\"longitude\": 540.4108085012149, \n\t\t\t\"zoom\": 7634, \n\t\t\t\"mapType\": 'TERRAIN'\n\t\t}\n\t]\n}"
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/graphql",
+          "host": ["{{URL}}"],
+          "path": ["graphql"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GraphQL - commonPaginateAdministrativeAreasLevel1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query ($query:QueryStatement $constraint:QueryStatement)\n{\n\tcommonPaginateAdministrativeAreasLevel1 (query:$query constraint:$constraint)\n\t{\n\t\ttotal\n\t\tcount\n\t\trows\n\t}\n}",
+            "variables": "{\n\t\"query\":\n\t{\n\t\t\"offset\": 0,\n\t\t\"limit\": 10\n\t}\n}"
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/graphql",
+          "host": ["{{URL}}"],
+          "path": ["graphql"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GraphQL - commonGetAdministrativeAreasLevel1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query ($query:QueryStatement)\n{\n\tcommonGetAdministrativeAreasLevel1 (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tcode\n\t\tcustomCode\n\t\tname\n\t\tslug\n\t\tlatitude\n\t\tlongitude\n\t\tzoom\n\t\tmapType\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+            "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{ \n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}"
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/graphql",
+          "host": ["{{URL}}"],
+          "path": ["graphql"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GraphQL - commonFindAdministrativeAreaLevel1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query ($query:QueryStatement)\n{\n\tcommonFindAdministrativeAreaLevel1 (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tcode\n\t\tcustomCode\n\t\tname\n\t\tslug\n\t\tlatitude\n\t\tlongitude\n\t\tzoom\n\t\tmapType\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+            "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}"
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/graphql",
+          "host": ["{{URL}}"],
+          "path": ["graphql"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GraphQL - commonFindAdministrativeAreaLevel1ById",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query ($id:ID)\n{\n\tcommonFindAdministrativeAreaLevel1ById (id:$id)\n\t{\n\t\tid\n\t\trowId\n\t\tcode\n\t\tcustomCode\n\t\tname\n\t\tslug\n\t\tlatitude\n\t\tlongitude\n\t\tzoom\n\t\tmapType\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+            "variables": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n}"
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/graphql",
+          "host": ["{{URL}}"],
+          "path": ["graphql"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GraphQL - commonUpdateAdministrativeAreaLevel1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation ($payload:CommonUpdateAdministrativeAreaLevel1Input!)\n{\n\tcommonUpdateAdministrativeAreaLevel1 (payload:$payload)\n\t{\n\t\tid\n\t\trowId\n\t\tcode\n\t\tcustomCode\n\t\tname\n\t\tslug\n\t\tlatitude\n\t\tlongitude\n\t\tzoom\n\t\tmapType\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+            "variables": "{\n\t\"payload\":\n\t{\n\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"rowId\": 35452019663873044000, \n\t\t\"countryId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\t\"code\": \"4pc6tee\", \n\t\t\"customCode\": \"jk2qpb2832jbyckv38jtmld2xp3ph7w289rj5p3s1gjccxs3u6ovmr4l32ov251\", \n\t\t\"name\": \"Practical Steel Ball\", \n\t\t\"slug\": \"libero-autem-et\", \n\t\t\"latitude\": 31.10765164005878, \n\t\t\"longitude\": 961.1668242225411, \n\t\t\"zoom\": 6644, \n\t\t\"mapType\": 'ROADMAP'\n\t}\n}"
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/graphql",
+          "host": ["{{URL}}"],
+          "path": ["graphql"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GraphQL - commonDeleteAdministrativeAreaLevel1ById",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation ($id:ID!)\n{\n\tcommonDeleteAdministrativeAreaLevel1ById (id:$id)\n\t{\n\t\tid\n\t\trowId\n\t\tcode\n\t\tcustomCode\n\t\tname\n\t\tslug\n\t\tlatitude\n\t\tlongitude\n\t\tzoom\n\t\tmapType\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+            "variables": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n}"
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/graphql",
+          "host": ["{{URL}}"],
+          "path": ["graphql"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GraphQL - commonDeleteAdministrativeAreasLevel1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation ($query:QueryStatement)\n{\n\tcommonDeleteAdministrativeAreasLevel1 (query: $query)\n\t{\n\t\tid\n\t\trowId\n\t\tcode\n\t\tcustomCode\n\t\tname\n\t\tslug\n\t\tlatitude\n\t\tlongitude\n\t\tzoom\n\t\tmapType\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n}",
+            "variables": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\":\n\t\t\t{\n\t\t\t\t\"[substring]\": \"\"\n\t\t\t}\n\t\t}\n\t}\n}"
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/graphql",
+          "host": ["{{URL}}"],
+          "path": ["graphql"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "REST - common/administrative-area-level-1/create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "name": "Content-Type",
+            "type": "text",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"rowId\": 48559589277523526000, \n\t\"countryId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"code\": \"5vz3dco\", \n\t\"customCode\": \"s06e4r2xi4gdrglwzclr8zahbmr4wdtfc5lq21yzhntohdeyp8sub8nh8eqjmze\", \n\t\"name\": \"Handmade Metal Car\", \n\t\"slug\": \"reprehenderit-quae-corrupti\", \n\t\"latitude\": 67.50193935631523, \n\t\"longitude\": 639.5230690739255, \n\t\"zoom\": 7735, \n\t\"mapType\": 'ROADMAP'\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/common/administrative-area-level-1/create",
+          "host": ["{{URL}}"],
+          "path": ["common", "administrative-area-level-1", "create"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "REST - common/administrative-areas-level-1/create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "name": "Content-Type",
+            "type": "text",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "[\n\t{\n\t\t\"id\": \"79ba5eee-4bf1-491a-838e-5dcd016c9a1e\", \n\t\t\"rowId\": 97516285026477570000, \n\t\t\"countryId\": \"05be8468-df48-4fbe-a85a-e2992a8a09df\", \n\t\t\"code\": \"g2d3k8u\", \n\t\t\"customCode\": \"m2eu9eplyo6p0ynmedxexjgrxwqa0bwxiio9erjvljzwvp5d9ucz2yqg5vwwtt5\", \n\t\t\"name\": \"Handmade Frozen Soap\", \n\t\t\"slug\": \"voluptas-sit-ipsa\", \n\t\t\"latitude\": 37.77024659364891, \n\t\t\"longitude\": 938.2232795246787, \n\t\t\"zoom\": 9036, \n\t\t\"mapType\": 'HYBRID'\n\t}, \n\t{\n\t\t\"id\": \"080fd4a7-ff98-4cb6-ade4-73217a178129\", \n\t\t\"rowId\": 74367374412084380000, \n\t\t\"countryId\": \"9da8fdba-fb84-43e3-93f9-9c2793dd42e3\", \n\t\t\"code\": \"oxssa1w\", \n\t\t\"customCode\": \"fbwkzvo19eewlltg8t92x5sruiouj6emw1o0hubuhjw8gnynk5sjcdal3uhob0l\", \n\t\t\"name\": \"Awesome Frozen Chips\", \n\t\t\"slug\": \"repellat-rerum-quos\", \n\t\t\"latitude\": 57.83283066620258, \n\t\t\"longitude\": 273.8226528951145, \n\t\t\"zoom\": 1844, \n\t\t\"mapType\": 'ROADMAP'\n\t}, \n\t{\n\t\t\"id\": \"6e6ebac7-e726-4523-9169-88ec98e904d9\", \n\t\t\"rowId\": 11881759888394020000, \n\t\t\"countryId\": \"24cfc4a6-2233-45f2-99af-d6e20cb715eb\", \n\t\t\"code\": \"c1opofq\", \n\t\t\"customCode\": \"cpm3on0q2yrpj9j8mv41p009g2c078c7qhtvuyarg2x76vdgh7896992wymvt28\", \n\t\t\"name\": \"Refined Soft Fish\", \n\t\t\"slug\": \"in-facilis-perspiciatis\", \n\t\t\"latitude\": 49.75779371695074, \n\t\t\"longitude\": 835.5993553164163, \n\t\t\"zoom\": 4027, \n\t\t\"mapType\": 'HYBRID'\n\t}, \n\t{\n\t\t\"id\": \"38dbf86a-1ba9-4d81-9ec7-9871ec26b686\", \n\t\t\"rowId\": 35804103467428348000, \n\t\t\"countryId\": \"1ac052a4-36ad-414d-901f-3303bdebea29\", \n\t\t\"code\": \"wpxggr0\", \n\t\t\"customCode\": \"keh2zpixdy18idc19yc8d6ik6ke9fc63o6bmr74kqfb8h4taoqdfxe04maouatz\", \n\t\t\"name\": \"Handmade Fresh Shirt\", \n\t\t\"slug\": \"velit-non-odit\", \n\t\t\"latitude\": 16.72483957093559, \n\t\t\"longitude\": 367.58244737502986, \n\t\t\"zoom\": 9078, \n\t\t\"mapType\": 'TERRAIN'\n\t}, \n\t{\n\t\t\"id\": \"1f75554d-cb0f-47fc-b77d-e5628eaae3ff\", \n\t\t\"rowId\": 50825143966616035000, \n\t\t\"countryId\": \"6d92056d-aa66-40b3-8943-afd48068778b\", \n\t\t\"code\": \"f7j91p6\", \n\t\t\"customCode\": \"cgdobxbxfwtgmjen4wpicjjzindpmy80kodxgomrpczza5ok2tcjslyggddhs7c\", \n\t\t\"name\": \"Awesome Plastic Mouse\", \n\t\t\"slug\": \"optio-odit-cum\", \n\t\t\"latitude\": 17.21909611529462, \n\t\t\"longitude\": 179.87786753448714, \n\t\t\"zoom\": 3479, \n\t\t\"mapType\": 'HYBRID'\n\t}, \n\t{\n\t\t\"id\": \"7e866934-cf60-46f1-9af8-04c6a6822a42\", \n\t\t\"rowId\": 83334408751993500000, \n\t\t\"countryId\": \"b99d9c21-c783-4671-b7a2-9b06f3625ad1\", \n\t\t\"code\": \"c71xh7d\", \n\t\t\"customCode\": \"ujdq341wi8luz86htdqec2cwwk2wkvnqwah4dvk632ljtn7melip1qine1p53dg\", \n\t\t\"name\": \"Handmade Fresh Computer\", \n\t\t\"slug\": \"ipsum-sequi-dicta\", \n\t\t\"latitude\": 89.70547484884534, \n\t\t\"longitude\": 787.7231451607331, \n\t\t\"zoom\": 8664, \n\t\t\"mapType\": 'HYBRID'\n\t}, \n\t{\n\t\t\"id\": \"73a5c960-ce92-4887-8343-55d94cf252d0\", \n\t\t\"rowId\": 24730627310655037000, \n\t\t\"countryId\": \"5cbdd628-bb72-4495-b90c-dee023ecb1ac\", \n\t\t\"code\": \"t1z9w27\", \n\t\t\"customCode\": \"3r25ul3e4ss49ssvanzu3bekct4rjp0di5f1qr2q321mk2l4zd7e5yvtij91qpn\", \n\t\t\"name\": \"Fantastic Metal Sausages\", \n\t\t\"slug\": \"alias-alias-itaque\", \n\t\t\"latitude\": 77.32028991687397, \n\t\t\"longitude\": 320.12509088821525, \n\t\t\"zoom\": 1962, \n\t\t\"mapType\": 'SATELLITE'\n\t}, \n\t{\n\t\t\"id\": \"6ca20e67-acdd-49d0-ae29-56d58946c125\", \n\t\t\"rowId\": 74513450327351070000, \n\t\t\"countryId\": \"6d326d4b-c438-41fd-a2d3-27e1f23cbabe\", \n\t\t\"code\": \"a8ud0wt\", \n\t\t\"customCode\": \"2164q1m7juonkemxjgidqnewid9mj14c6b8a3tegeqyhccfhog3v543geskq5wl\", \n\t\t\"name\": \"Awesome Plastic Chips\", \n\t\t\"slug\": \"qui-natus-aliquid\", \n\t\t\"latitude\": 72.85266312760206, \n\t\t\"longitude\": 685.848449466068, \n\t\t\"zoom\": 8050, \n\t\t\"mapType\": 'SATELLITE'\n\t}, \n\t{\n\t\t\"id\": \"56e4df80-c5d8-42d0-866c-07b9d9af42e2\", \n\t\t\"rowId\": 15378210158695467000, \n\t\t\"countryId\": \"b355fb4e-a7b1-41ef-a841-cd6d73194e82\", \n\t\t\"code\": \"knjpj67\", \n\t\t\"customCode\": \"g8tjbux4dlkjtc0xr8a82213qh89m2r185puxsoi8ca199bq0h72yj2zpmqbutf\", \n\t\t\"name\": \"Handmade Cotton Chicken\", \n\t\t\"slug\": \"ut-ut-molestias\", \n\t\t\"latitude\": 63.36181266005914, \n\t\t\"longitude\": 476.9492646020185, \n\t\t\"zoom\": 8374, \n\t\t\"mapType\": 'HYBRID'\n\t}, \n\t{\n\t\t\"id\": \"97b3f170-a900-47a1-bb5e-ac9d117b9cbf\", \n\t\t\"rowId\": 40700731754015605000, \n\t\t\"countryId\": \"160686a7-67a1-42ab-bee6-7bf19769fead\", \n\t\t\"code\": \"ewth5dd\", \n\t\t\"customCode\": \"wdia4zekis9a8sc14triyt2y6ebwpf35ov9gqomsgbvf00yw5ii8clvqbzooe9y\", \n\t\t\"name\": \"Fantastic Metal Ball\", \n\t\t\"slug\": \"ab-nostrum-quam\", \n\t\t\"latitude\": 75.60329660720866, \n\t\t\"longitude\": 695.9586554785523, \n\t\t\"zoom\": 5576, \n\t\t\"mapType\": 'ROADMAP'\n\t}\n]",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/common/administrative-areas-level-1/create",
+          "host": ["{{URL}}"],
+          "path": ["common", "administrative-areas-level-1", "create"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "REST - common/administrative-areas-level-1/paginate",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "name": "Content-Type",
+            "type": "text",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"query\":\n\t{\n\t\t\"offset\": 0,\n\t\t\"limit\": 10\n\t}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/common/administrative-areas-level-1/paginate",
+          "host": ["{{URL}}"],
+          "path": ["common", "administrative-areas-level-1", "paginate"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "REST - common/administrative-areas-level-1/get",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "name": "Content-Type",
+            "type": "text",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{ \n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/common/administrative-areas-level-1/get",
+          "host": ["{{URL}}"],
+          "path": ["common", "administrative-areas-level-1", "get"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "REST - common/administrative-area-level-1/find",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "name": "Content-Type",
+            "type": "text",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\"\n\t\t}\n\t}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/common/administrative-area-level-1/find",
+          "host": ["{{URL}}"],
+          "path": ["common", "administrative-area-level-1", "find"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "REST - common/administrative-area-level-1/find/{id}",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "name": "Content-Type",
+            "type": "text",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/common/administrative-area-level-1/find/5b19d6ac-4081-573b-96b3-56964d5326a8",
+          "host": ["{{URL}}"],
+          "path": [
+            "common",
+            "administrative-area-level-1",
+            "find",
+            "5b19d6ac-4081-573b-96b3-56964d5326a8"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "REST - common/administrative-area-level-1/update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "name": "Content-Type",
+            "type": "text",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"id\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"rowId\": 26616832462857790000, \n\t\"countryId\": \"5b19d6ac-4081-573b-96b3-56964d5326a8\", \n\t\"code\": \"2wx0rog\", \n\t\"customCode\": \"iy8estp3zva0v56wzg70x52hmmn96lm64s0tglpyz9twzwpxz3b8fq5cutgkca5\", \n\t\"name\": \"Licensed Metal Shoes\", \n\t\"slug\": \"minima-id-distinctio\", \n\t\"latitude\": 45.98491983752105, \n\t\"longitude\": 235.6325999452128, \n\t\"zoom\": 6137, \n\t\"mapType\": 'HYBRID'\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/common/administrative-area-level-1/update",
+          "host": ["{{URL}}"],
+          "path": ["common", "administrative-area-level-1", "update"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "REST - common/administrative-area-level-1/delete/{id}",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "name": "Content-Type",
+            "type": "text",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/common/administrative-area-level-1/delete/5b19d6ac-4081-573b-96b3-56964d5326a8",
+          "host": ["{{URL}}"],
+          "path": [
+            "common",
+            "administrative-area-level-1",
+            "delete",
+            "5b19d6ac-4081-573b-96b3-56964d5326a8"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "REST - common/administrative-areas-level-1/delete",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "name": "Content-Type",
+            "type": "text",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"query\":\n\t{\n\t\t\"where\":\n\t\t{\n\t\t\t\"id\":\n\t\t\t{\n\t\t\t\t\"[substring]\": \"\"\n\t\t\t}\n\t\t}\n\t}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/common/administrative-areas-level-1/delete",
+          "host": ["{{URL}}"],
+          "path": ["common", "administrative-areas-level-1", "delete"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "id": "d9bc3afc-fd40-5505-b57f-8f5d5118e01b",
+      "key": "URL",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}

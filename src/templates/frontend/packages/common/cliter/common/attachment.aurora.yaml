@@ -1,0 +1,130 @@
+version: 0.0.1
+boundedContextName: common
+moduleName: attachment
+moduleNames: attachments
+aggregateName: CommonAttachment
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  solidIcon: mat_solid:paper-clip
+  outlineIcon: mat_outline:paper-clip
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    length: 36
+    nullable: false
+  - name: familyId
+    type: id
+    length: 36
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: CommonAttachmentFamily
+      modulePath: common/attachment-family
+      key: id
+      field: family
+      avoidConstraint: true
+  - name: attachableId
+    type: id
+    length: 36
+    nullable: false
+    index: index
+  - name: langId
+    type: id
+    length: 36
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: CommonLang
+      modulePath: common/lang
+      key: id
+      field: lang
+      avoidConstraint: true
+  - name: sort
+    type: smallint
+    unsigned: true
+    nullable: true
+  - name: alt
+    type: varchar
+    maxLength: 255
+    nullable: true
+  - name: title
+    type: varchar
+    maxLength: 255
+    nullable: true
+  - name: originFilename
+    type: varchar
+    maxLength: 255
+    nullable: false
+  - name: filename
+    type: varchar
+    maxLength: 255
+    nullable: false
+  - name: mimetype
+    type: varchar
+    maxLength: 63
+    nullable: false
+  - name: extension
+    type: varchar
+    maxLength: 10
+    nullable: false
+  - name: relativePathSegments
+    type: json
+    nullable: false
+  - name: width
+    type: int
+    unsigned: true
+    nullable: true
+  - name: height
+    type: int
+    unsigned: true
+    nullable: true
+  - name: size
+    type: int
+    unsigned: true
+    nullable: false
+  - name: url
+    type: varchar
+    maxLength: 2047
+    nullable: false
+  - name: isCropable
+    type: boolean
+    nullable: false
+    defaultValue: false
+    example: true
+  - name: libraryId
+    type: id
+    length: 36
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: CommonAttachmentLibrary
+      modulePath: common/attachment-library
+      key: id
+      field: library
+      avoidConstraint: true
+  - name: libraryFilename
+    type: varchar
+    maxLength: 255
+    nullable: true
+  - name: sizes
+    type: json
+    nullable: true
+  - name: meta
+    type: json
+    nullable: true
+  - name: createdAt
+    type: timestamp
+    nullable: true
+  - name: updatedAt
+    type: timestamp
+    nullable: true
+  - name: deletedAt
+    type: timestamp
+    nullable: true
+additionalApis:
+  - path: common/attachment/delete
+    resolverType: mutation
+    httpMethod: post

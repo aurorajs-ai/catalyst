@@ -1,0 +1,88 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  let importsArray = [
+    { items: ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
+    { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+    { items: it.schema.aggregateName, path: '@api/graphql' },
+    {
+      items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}Service`,
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+  ];
+_%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push(
+  { items: ['BadRequestException'], path: '@nestjs/common' },
+  { items: ['CoreAddI18nConstraintService', 'CoreGetSearchKeyLangService', 'Utils'], path: it.config.auroraCoreBack },
+); _%>
+<% } -%>
+<% if (it.schema.hasTenant) { -%>
+<%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler
+{
+  <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+  i18nColumns: string[] = [<% for (const [i, prop] of it.filters.getI18nSearchableProperties(it.schema.aggregateProperties, [`${it.fmt.toCamelCase(it.schema.moduleName)}Id`]).entries()) { -%>'<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>'<% if (i < it.filters.getI18nSearchableProperties(it.schema.aggregateProperties, [`${it.fmt.toCamelCase(it.schema.moduleName)}Id`]).length - 1) { -%>, <% } -%><% } -%>];
+  i18nRelationship: string = '<%= it.fmt.toCamelCase(it.schema.moduleName) %>I18n';
+  i18nFunctionReplace = (key: string): string => this.i18nColumns.includes(key) ? `$${this.i18nRelationship}.${key}$` : key;
+
+  <% } -%>
+  constructor(
+    private readonly findService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service,
+    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
+    private readonly coreGetSearchKeyLangService: CoreGetSearchKeyLangService,
+    <% } -%>
+  ) {}
+
+  async main(
+    <% if (it.schema.hasTenant) { -%>
+    account: IamAccountResponse,
+    <% } -%>
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    timezone?: string,
+    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    contentLanguage?: string,
+    <% } -%>
+  ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
+  {
+    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    if (!contentLanguage) throw new BadRequestException('To find a multi-language object, the content-language header must be defined.');
+
+    constraint = await this.coreAddI18nConstraintService.add(
+      constraint,
+      this.i18nRelationship,
+      contentLanguage,
+      {
+        searchKeyLang: this.coreGetSearchKeyLangService.get(),
+      },
+    );
+
+    // Replace all i18n keys by $<%= it.fmt.toCamelCase(it.schema.moduleName) %>I18n.key$
+    queryStatement = Utils.deepMapKeys(queryStatement, this.i18nFunctionReplace);
+    constraint = Utils.deepMapKeys(constraint, this.i18nFunctionReplace);
+
+    <% } -%>
+    const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.findService.main(
+      queryStatement,
+      constraint,
+      {
+        timezone,
+      },
+    );
+
+    if (!<%= it.fmt.toCamelCase(it.schema.moduleName) %>) {
+      throw new NotFoundException(
+        `<%= it.fmt.toPascalCase(it.schema.aggregateName) %> not found`,
+      );
+    }
+
+    return <%= it.fmt.toCamelCase(it.schema.moduleName) %>;
+  }
+}

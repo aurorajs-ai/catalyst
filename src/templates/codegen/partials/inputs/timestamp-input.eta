@@ -1,0 +1,29 @@
+<mat-form-field
+  appearance="outline"
+  class="au-datepicker <%= it.mappers.calculateFormGroupCol(it.property) %>"
+>
+  <mat-label>{{ t('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toPascalCase(it.property.name) %>') }}</mat-label>
+  <input
+    matInput
+    formControlName="<%= it.fmt.toCamelCase(it.property.name) %>"
+    auDatetimepickerSqlFormat
+    [mtxDatetimepicker]="<%= it.fmt.toCamelCase(it.property.name) %>Picker"
+  >
+  <mtx-datetimepicker-toggle
+    [for]="<%= it.fmt.toCamelCase(it.property.name) %>Picker"
+    matSuffix
+  >
+  </mtx-datetimepicker-toggle>
+  <mtx-datetimepicker
+    #<%= it.fmt.toCamelCase(it.property.name) %>Picker
+    type="datetime"
+    mode="landscape"
+    [multiYearSelector]="false"
+    startView="month"
+    [twelvehour]="false"
+    [timeInterval]="1"
+    [touchUi]="false"
+  >
+  </mtx-datetimepicker>
+  <mat-error>{{ formErrors?.<%= it.fmt.toCamelCase(it.property.name) %> | async }}</mat-error>
+</mat-form-field>

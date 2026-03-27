@@ -1,0 +1,86 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ const importsArray = [
+  { items: ['Body', 'Controller', 'Post'], path: '@nestjs/common' },
+  { items: ['ApiTags', 'ApiCreatedResponse', 'ApiOperation'], path: '@nestjs/swagger' },
+  { items: ['Timezone'], path: it.config.auroraCoreBack },
+    { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+  { items: `${it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi)}Handler`, path: `../handlers/${it.additionalApi.getAdditionalApiFileName(it.currentAdditionalApi)}.handler` },
+]; _%>
+<% if (it.currentAdditionalApi.resolverType === 'query') { -%>
+<%_ importsArray.push({ items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}${it.fmt.toPascalCase(it.schema.moduleName)}Dto`, path: '../dto' }); _%>
+<% } else { -%>
+<%_ importsArray.push({ items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdDto`, path: '../dto' }); _%>
+<% } -%>
+<% if (it.schema.hasOAuth) { -%>
+<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
+<% } -%>
+<% if (it.schema.hasAuditing) { -%>
+<%_ importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.auroraCoreBack }); _%>
+<% } -%>
+<% if (it.schema.hasTenant) { -%>
+<%_ importsArray.push(
+  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
+  { items: 'TenantPolicy', path: `${it.config.API_CONTAINER}/iam/shared` },
+  { items: 'CurrentAccount', path: it.config.auroraCoreBack },
+); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@ApiTags('[<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>] <%= it.fmt.toKebabCase(it.schema.moduleName) %>')
+@Controller('<%= it.currentAdditionalApi.path %>')
+<% if (it.schema.hasOAuth) { -%>
+<% if (it.currentAdditionalApi.resolverType === 'query') { -%>
+@Auth('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.get')
+<% } else { -%>
+@Auth('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.update')
+<% } -%>
+<% } -%>
+export class <%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Controller
+{
+  constructor(
+    private readonly handler: <%= it.additionalApi.getClassNameAdditionalApi(it.currentAdditionalApi) %>Handler,
+  ) {}
+
+  @<%= it.fmt.toPascalCase(it.currentAdditionalApi.httpMethod) %>()
+  @ApiOperation({ summary: 'Defines the operation of this controller' })
+  @ApiCreatedResponse({ description: 'Defines the action performed', type: <% if (it.currentAdditionalApi.resolverType === 'query') { -%>[<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto]<% } else { -%>Boolean<% } -%> })
+  <% if (it.schema.hasTenant) { -%>
+  @TenantPolicy()
+  <% } -%>
+  async main(
+    <% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+    <% } -%>
+    <% if (it.currentAdditionalApi.resolverType === 'query') { -%>
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    <% } else { -%>
+    @Body() payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdDto,
+    @Body('constraint') constraint?: QueryStatement,
+    <% } -%>
+    @Timezone() timezone?: string,
+    <% if (it.schema.hasAuditing) { -%>
+    @Auditing() auditing?: AuditingMeta,
+    <% } -%>
+  )
+  {
+    return await this.handler.main(
+      <% if (it.schema.hasTenant) { -%>
+      account,
+      <% } -%>
+      <% if (it.currentAdditionalApi.resolverType === 'query') { -%>
+      queryStatement,
+      constraint,
+      <% } else { -%>
+      payload,
+      constraint,
+      <% } -%>
+      timezone,
+      <% if (it.schema.hasAuditing) { -%>
+      auditing,
+      <% } -%>
+    );
+  }
+}

@@ -1,0 +1,32 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: ['IQueryHandler', 'QueryHandler'], path: '@nestjs/cqrs' },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Count${it.fmt.toPascalCase(it.schema.moduleName)}Query`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Count${it.fmt.toPascalCase(it.schema.moduleName)}Service`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/count/${it.fmt.toKebabCase(it.schema.boundedContextName)}-count-${it.fmt.toKebabCase(it.schema.moduleName)}.service`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@QueryHandler(<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Query)
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>QueryHandler implements IQueryHandler<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Query>
+{
+  constructor(
+    private readonly count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service,
+  ) {}
+
+  async execute(query: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Query): Promise<number>
+  {
+    return await this.count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service.main(
+      query.queryStatement,
+      query.constraint,
+      query.cQMetadata,
+    );
+  }
+}

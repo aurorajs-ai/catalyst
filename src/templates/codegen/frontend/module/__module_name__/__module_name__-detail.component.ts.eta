@@ -1,0 +1,1584 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  // ================================================================
+  // Local variables
+  // ================================================================
+  const hasI18n = it.filters.hasI18nProperties(it.schema.aggregateProperties);
+  const hasBooleans = it.filters.hasBooleanProperties(it.schema.aggregateProperties);
+  const hasEnums = it.filters.hasEnumProperties(it.schema.aggregateProperties);
+  const enumProps = it.filters.getEnumProperties(it.schema.aggregateProperties);
+  const hasAnyEnums = enumProps.length > 0;
+  const hasTimestamps = it.filters.hasTimestampProperties(it.schema.aggregateProperties);
+  const hasDates = it.filters.hasDateProperties(it.schema.aggregateProperties);
+  const hasSelectWebComponents = it.filters.hasSelectWebComponentsProperties(it.schema.aggregateProperties);
+
+  const webComponentProps = it.filters.getWebComponentsProperties(it.schema.aggregateProperties);
+  const gridSelectElementProps = it.filters.getGridSelectElementWebComponentsProperties(it.schema.aggregateProperties);
+  const gridSelectMultipleProps = it.filters.getGridSelectMultipleElementsWebComponentsProperties(it.schema.aggregateProperties);
+  const gridElementsManagerProps = it.filters.getGridElementsManagerWebComponentsProperties(it.schema.aggregateProperties);
+  const multipleSelectProps = it.filters.getMultipleSelectWebComponentsProperties(it.schema.aggregateProperties);
+  const hasAsyncSearch = it.filters.hasAsyncSearchMultipleSelectWebComponentProperty(it.schema.aggregateProperties);
+
+  const countWebComponents = webComponentProps.length;
+  const countGridSelect = gridSelectElementProps.length;
+  const countGridSelectMultiple = gridSelectMultipleProps.length;
+  const countGridElementsManager = gridElementsManagerProps.length;
+  const hasWebComponents = countWebComponents > 0;
+
+  // Short aliases
+  const bcCamel = it.fmt.toCamelCase(it.schema.boundedContextName);
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modsCamel = it.fmt.toCamelCase(it.schema.moduleNames);
+  const modsPascal = it.fmt.toPascalCase(it.schema.moduleNames);
+  const modCamelId = modCamel + 'Id';
+
+  // ================================================================
+  // Build imports array
+  // ================================================================
+  let importsArray = [
+    {
+      items: ['ChangeDetectionStrategy', 'Component', 'signal', 'ViewEncapsulation', 'WritableSignal'],
+      path: '@angular/core',
+    },
+    { items: 'Validators', path: '@angular/forms' },
+    {
+      items: ['Action', 'ActionScope', 'Crumb', 'defaultDetailImports', 'gridQueryHandler', 'log', 'mapActions', 'SnackBarInvalidFormComponent', 'uuid', 'ViewDetailComponent'],
+      path: '@aurora',
+    },
+    { items: ['lastValueFrom', 'takeUntil'], path: 'rxjs' },
+    {
+      items: it.schema.aggregateName,
+      path: it.config.frontTypesPath,
+    },
+    {
+      items: modPascal + 'Service',
+      path: it.config.frontAppsContainer + '/' + bcKebab + '/' + modKebab,
+    },
+  ];
+
+  // i18n imports
+  if (hasI18n) {
+    importsArray.push(
+      { items: ['CoreCurrentLangService', 'CoreLang', 'FlagLangComponent'], path: '@aurora' },
+    );
+  }
+
+  // Web components: add Observable
+  if (hasWebComponents) {
+    importsArray.push({ items: 'Observable', path: 'rxjs' });
+  }
+
+  // Async-search-multiple-select imports
+  if (hasAsyncSearch) {
+    importsArray.push(
+      { items: ['HasValidatorPipe', 'initAsyncMatSelectSearch', 'initAsyncMatSelectSearchState', 'manageAsyncMatSelectSearch', 'MatSelectAddSelectedDirective', 'ScrollEndDirective'], path: '@aurora' },
+      { items: ['Operator'], path: it.config.auroraCoreCommon },
+      { items: 'MatSelectModule', path: '@angular/material/select' },
+      { items: 'NgxMatSelectSearchModule', path: 'ngx-mat-select-search' },
+    );
+  }
+
+  // Grid-select-element imports
+  if (countGridSelect > 0) {
+    importsArray.push(
+      { items: 'ViewChild', path: '@angular/core' },
+      { items: ['ColumnConfig', 'ColumnDataType', 'exportRows', 'GridColumnsConfigStorageService', 'GridData', 'GridFiltersStorageService', 'GridSelectElementComponent', 'GridSelectElementModule', 'GridStateService'], path: '@aurora' },
+    );
+  }
+
+  // Grid-select-multiple-elements imports
+  if (countGridSelectMultiple > 0) {
+    importsArray.push(
+      { items: 'ViewChild', path: '@angular/core' },
+      { items: ['ColumnConfig', 'ColumnDataType', 'exportRows', 'GridColumnsConfigStorageService', 'GridData', 'GridFiltersStorageService', 'GridSelectMultipleElementsComponent', 'GridSelectMultipleElementsModule', 'GridState', 'GridStateService', 'SelectionChange', 'SelectionModel'], path: '@aurora' },
+      { items: ['Operator'], path: it.config.auroraCoreCommon },
+    );
+  }
+
+  // Grid-elements-manager imports
+  if (countGridElementsManager > 0) {
+    importsArray.push(
+      { items: 'ViewChild', path: '@angular/core' },
+      { items: 'FormGroup', path: '@angular/forms' },
+      { items: ['ColumnConfig', 'ColumnDataType', 'exportRows', 'GridColumnsConfigStorageService', 'GridData', 'GridElementsManagerComponent', 'GridElementsManagerModule', 'GridFiltersStorageService', 'GridState', 'GridStateService'], path: '@aurora' },
+    );
+  }
+
+  // Per web component: import related aggregate + service
+  for (const prop of webComponentProps) {
+    const relBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModKebab = it.fmt.toKebabCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModPascal = it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+
+    importsArray.push(
+      { items: relAggregate, path: it.config.frontTypesPath },
+      { items: relModPascal + 'Service', path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab },
+    );
+  }
+
+  // Grid-select-element columnsConfig imports
+  for (const prop of gridSelectElementProps) {
+    const relBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModKebab = it.fmt.toKebabCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    importsArray.push({
+      items: relModCamel + 'ColumnsConfig',
+      path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab,
+    });
+  }
+
+  // Grid-elements-manager columnsConfig imports
+  for (const prop of gridElementsManagerProps) {
+    const relBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModKebab = it.fmt.toKebabCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    importsArray.push({
+      items: relModCamel + 'ColumnsConfig',
+      path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab,
+    });
+  }
+
+  // Grid-select-multiple-elements: pivot aggregate, columnsConfigs, pivot service, getQuery
+  for (const prop of gridSelectMultipleProps) {
+    const relBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModKebab = it.fmt.toKebabCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const pivotBcKebab = it.fmt.toKebabCase(prop.relationship.pivot.boundedContextName);
+    const pivotModKebab = it.fmt.toKebabCase(prop.relationship.pivot.moduleName);
+    const pivotModCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleName);
+    const pivotModPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleName);
+    const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames);
+
+    importsArray.push(
+      { items: prop.relationship.pivot.aggregateName, path: it.config.frontTypesPath },
+      { items: relModCamel + 'ColumnsConfig', path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab },
+      { items: [pivotModCamel + 'ColumnsConfig', pivotModPascal + 'Service', 'getQuery as getQueryExport' + pivotModNamesPascal], path: it.config.frontAppsContainer + '/' + pivotBcKebab + '/' + pivotModKebab },
+    );
+  }
+
+  // Boolean checkbox import
+  if (hasBooleans) {
+    importsArray.push({ items: 'MatCheckboxModule', path: '@angular/material/checkbox' });
+  }
+
+  // Enum / select import
+  if (hasAnyEnums) {
+    importsArray.push(
+      { items: 'KeyValuePipe', path: '@angular/common' },
+      { items: 'MatSelectModule', path: '@angular/material/select' },
+    );
+    for (const ep of enumProps) {
+      const epPascal = it.fmt.toPascalCase(ep.name);
+      importsArray.push({
+        items: bcPascal + modPascal + epPascal + 'Enum',
+        path: it.config.frontTypesPath,
+      });
+    }
+  }
+  if (hasSelectWebComponents) {
+    importsArray.push({ items: 'MatSelectModule', path: '@angular/material/select' });
+  }
+
+  // Date imports
+  if (hasDates) {
+    importsArray.push(
+      { items: 'DatepickerSqlFormatDirective', path: '@aurora' },
+    );
+  }
+
+  // Timestamp imports
+  if (hasTimestamps) {
+    importsArray.push(
+      { items: 'DatetimepickerSqlFormatDirective', path: '@aurora' },
+      { items: 'MtxDatetimepickerModule', path: '@ng-matero/extensions/datetimepicker' },
+    );
+  }
+
+  // ================================================================
+  // Build component imports array
+  // ================================================================
+  const componentImports = ['...defaultDetailImports'];
+  const wcManagerImports = it.filters.getImportWebComponentsManagerProperties(it.schema.aggregateProperties, true);
+  if (wcManagerImports && wcManagerImports.length > 0) {
+    for (const wcImp of wcManagerImports) {
+      componentImports.push(wcImp);
+    }
+  }
+  if (hasDates) componentImports.push('DatepickerSqlFormatDirective');
+  if (hasTimestamps) componentImports.push('DatetimepickerSqlFormatDirective');
+  if (hasAnyEnums) componentImports.push('KeyValuePipe');
+  if (hasBooleans) componentImports.push('MatCheckboxModule');
+  if (hasAnyEnums || hasSelectWebComponents) componentImports.push('MatSelectModule');
+  if (hasTimestamps) componentImports.push('MtxDatetimepickerModule');
+
+  // ================================================================
+  // Build constructor injections
+  // ================================================================
+  let injectionsArray = [
+    { variableName: modCamel + 'Service', className: modPascal + 'Service' },
+  ];
+
+  if (hasI18n) {
+    injectionsArray.push({ variableName: 'coreCurrentLangService', className: 'CoreCurrentLangService' });
+  }
+
+  if (countGridSelect > 0 || countGridSelectMultiple > 0 || countGridElementsManager > 0) {
+    injectionsArray.push(
+      { variableName: 'gridColumnsConfigStorageService', className: 'GridColumnsConfigStorageService' },
+      { variableName: 'gridFiltersStorageService', className: 'GridFiltersStorageService' },
+      { variableName: 'gridStateService', className: 'GridStateService' },
+    );
+  }
+
+  for (const prop of webComponentProps) {
+    const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModPascal = it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+    injectionsArray.push({
+      variableName: relModCamel + 'Service',
+      className: relModPascal + 'Service',
+    });
+
+    if (prop.webComponent.type === 'grid-select-multiple-elements') {
+      injectionsArray.push({
+        variableName: it.fmt.toCamelCase(prop.relationship.pivot.moduleName) + 'Service',
+        className: it.fmt.toPascalCase(prop.relationship.pivot.moduleName) + 'Service',
+      });
+    }
+  }
+
+  // ================================================================
+  // Build form group fields
+  // ================================================================
+  const formFields = it.filters.getFormGroupFieldsProperties(it.schema.aggregateProperties);
+  const formFieldsNotI18n = it.filters.getFormGroupFieldsIsNotI18nProperties(it.schema.aggregateProperties);
+-%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+<% for (const prop of gridSelectMultipleProps) {
+  const pivotModCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleName);
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath)); -%>
+export const <%= pivotModCamel %>GridId = '<%= bcCamel %>::<%= modCamel %>.detail.<%= pivotModCamel %>GridList';
+export const <%= relModNamesCamel %>GridId = '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>GridList';
+<% } -%>
+<% if (gridSelectMultipleProps.length > 0) { %>
+<% } -%>
+@Component({
+  selector: '<%= bcKebab %>-<%= modKebab %>-detail',
+  templateUrl: './<%= modKebab %>-detail.component.html',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+<% for (const imp of componentImports) { -%>
+    <%= imp %>,
+<% } -%>
+  ],
+})
+@ActionScope('<%= bcCamel %>::<%= modCamel %>.detail')
+export class <%= modPascal %>DetailComponent extends ViewDetailComponent
+{
+  // ---- customizations ----
+<% if (hasAnyEnums) { -%>
+<% for (const ep of enumProps) {
+  const epPascal = it.fmt.toPascalCase(ep.name);
+  const enumClassName = bcPascal + modPascal + epPascal + 'Enum';
+  const enumVarName = bcCamel + modPascal + epPascal + 'Enum'; -%>
+  <%= enumVarName %> = <%= enumClassName %>;
+<% } -%>
+<% } else { -%>
+  // ..
+<% } -%>
+
+  // Object retrieved from the database request,
+  // it should only be used to obtain uninitialized
+  // data in the form, such as relations, etc.
+  // It should not be used habitually, since the source of truth is the form.
+  managedObject: WritableSignal<<%= it.schema.aggregateName %>> = signal(null);
+<% if (hasI18n) { -%>
+  currentLang: CoreLang;
+  fallbackLang: CoreLang;
+<% } -%>
+<% if (hasWebComponents) { -%>
+
+  // relationships
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModPascal = it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+
+  if (wcType === 'select' || wcType === 'multiple-select') { -%>
+  <%= relModNamesCamel %>$: Observable<<%= relAggregate %>[]>;
+<%  } else if (wcType === 'grid-select-element') { -%>
+  /* #region variables to manage grid-select-element <%= relModCamel %> */
+  @ViewChild('<%= relModCamel %>GridElementSelector') <%= relModNamesCamel %>Component: GridSelectElementComponent;
+  <%= relModCamel %>Selected: WritableSignal<<%= relAggregate %>> = signal(null);
+  <%= relModNamesCamel %>GridId: string = '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>GridList';
+  <%= relModNamesCamel %>GridData$: Observable<GridData<<%= relAggregate %>>>;
+  <%= relModNamesCamel %>ColumnsConfig$: Observable<ColumnConfig[]>;
+  <%= relModNamesCamel %>OriginColumnsConfig: ColumnConfig[] = [
+    {
+      type: ColumnDataType.ACTIONS,
+      field: 'Actions',
+      sticky: true,
+      actions: row =>
+      {
+        return [
+          {
+            id: '<%= bcCamel %>::<%= modCamel %>.detail.select<%= it.fmt.toPascalCase(prop.relationship.field) %>',
+            isViewAction: false,
+            translation: 'select',
+            icon: 'add_link',
+          },
+        ];
+      },
+    },
+    ...<%= relModCamel %>ColumnsConfig({ translator: this.translocoService }),
+  ];
+  /* #endregion variables to manage grid-select-element <%= relModCamel %> */
+<%  } else if (wcType === 'grid-select-multiple-elements') {
+    const pivotBcCamel = it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName);
+    const pivotModCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleName);
+    const pivotModPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleName);
+    const pivotModNamesCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleNames);
+    const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames);
+    const pivotAggregate = prop.relationship.pivot.aggregateName;
+    const relSingularCamel = it.fmt.toCamelCase(prop.relationship.singularName); -%>
+  /* #region variables to manage grid-select-multiple-elements <%= modsCamel %>-<%= relModNamesCamel %> */
+  // <%= modsCamel %>-<%= relModNamesCamel %> grid-select-multiple-elements
+  @ViewChild('<%= relModNamesCamel %>GridSelectMultipleElements') <%= relModNamesCamel %>Component: GridSelectMultipleElementsComponent;
+  <%= pivotModNamesCamel %>Ids: string[];
+  <%= pivotModCamel %>GridState: GridState = {};
+  <%= pivotModCamel %>SelectedRows: <%= pivotAggregate %>[] = [];
+  <%= pivotModCamel %>GridId = <%= pivotModCamel %>GridId;
+  <%= pivotModCamel %>GridData$: Observable<GridData<<%= pivotAggregate %>>>;
+  <%= pivotModCamel %>ColumnsConfig$: Observable<ColumnConfig[]>;
+  selectedCheckboxRowModel = new SelectionModel<any>(true, [], true, (a: <%= pivotAggregate %>, b: <%= pivotAggregate %>) => a.<%= relSingularCamel %>Id === b.<%= relSingularCamel %>Id);
+  origin<%= pivotModPascal %>ColumnsConfig: ColumnConfig[] = [
+    {
+      type: ColumnDataType.ACTIONS,
+      field: 'actions',
+      sticky: true,
+      actions: row =>
+      {
+        const actions = [];
+
+        actions.push({
+          id: '<%= bcCamel %>::<%= modCamel %>.detail.remove<%= pivotModPascal %>',
+          isViewAction: false,
+          translation: 'unlink',
+          icon: 'link_off',
+        });
+
+        return actions;
+      },
+    },
+    {
+      type: ColumnDataType.CHECKBOX,
+      field: 'select',
+      translation: 'Selects',
+      sticky: true,
+    },
+    ...<%= pivotModCamel %>ColumnsConfig({ translator: this.translocoService }),
+  ];
+
+  // <%= relModNamesCamel %> dialog
+  <%= relModNamesCamel %>SelectedRows: <%= prop.relationship.aggregateName %>[] = [];
+  <%= relModNamesCamel %>GridId = <%= relModNamesCamel %>GridId;
+  <%= relModNamesCamel %>GridData$: Observable<GridData<<%= relAggregate %>>>;
+  <%= relModNamesCamel %>ColumnsConfig$: Observable<ColumnConfig[]>;
+  origin<%= relModNamesPascal %>ColumnsConfig: ColumnConfig[] = [
+    {
+      type: ColumnDataType.ACTIONS,
+      field: 'Actions',
+      sticky: true,
+      actions: row =>
+      {
+        const actions = [];
+
+        if (this.<%= pivotModNamesCamel %>Ids.includes(row.id))
+        {
+          actions.push({
+            id: '<%= bcCamel %>::<%= modCamel %>.detail.noAction',
+            isViewAction: false,
+            translation: 'select',
+            icon: 'done',
+          });
+        }
+        else
+        {
+          actions.push({
+            id: '<%= bcCamel %>::<%= modCamel %>.detail.add<%= relModPascal %>',
+            isViewAction: false,
+            translation: 'select',
+            icon: 'add_link',
+          });
+        }
+
+        return actions;
+      },
+    },
+    {
+      type: ColumnDataType.CHECKBOX,
+      field: 'select',
+      translation: 'Selects',
+      sticky: true,
+    },
+    ...<%= relModCamel %>ColumnsConfig({ translator: this.translocoService }),
+  ];
+  /* #endregion variables to manage grid-select-multiple-elements <%= relModCamel %> }} */
+<%  } else if (wcType === 'grid-elements-manager') { -%>
+  /* #region variables to manage grid-elements-manager <%= relModNamesCamel %> */
+  @ViewChild('<%= relModNamesCamel %>GridElementsManager') <%= relModNamesCamel %>Component: GridElementsManagerComponent;
+  <%= relModCamel %>DialogFg: FormGroup;
+  <%= relModNamesCamel %>GridId: string = '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>GridList';
+  <%= relModNamesCamel %>GridData$: Observable<GridData<<%= relAggregate %>>>;
+  <%= relModNamesCamel %>GridState: GridState = {};
+  <%= relModNamesCamel %>ColumnsConfig$: Observable<ColumnConfig[]>;
+  origin<%= relModNamesPascal %>ColumnsConfig: ColumnConfig[] = [
+    {
+      type: ColumnDataType.ACTIONS,
+      field: 'Actions',
+      sticky: true,
+      actions: row =>
+      {
+        const actions = [
+          {
+            id: '<%= bcCamel %>::<%= modCamel %>.detail.edit<%= relModPascal %>',
+            isViewAction: false,
+            translation: 'edit',
+            icon: 'mode_edit',
+          },
+          {
+            id: '<%= bcCamel %>::<%= modCamel %>.detail.delete<%= relModPascal %>',
+            isViewAction: false,
+            translation: 'delete',
+            icon: 'delete',
+          },
+        ];
+
+        return actions;
+      },
+    },
+    ...<%= relModCamel %>ColumnsConfig({ translator: this.translocoService }),
+  ];
+  /* #endregion variables to manage grid-elements-manager <%= relModCamel %> */
+<%  } else if (wcType === 'async-search-multiple-select') { -%>
+  /* #region variables to manage async-search-multiple-select <%= relModNamesCamel %> */
+  <%= relModNamesCamel %>AsyncMatSelectSearchState = initAsyncMatSelectSearchState<<%= relAggregate %>>();
+  <%= relModNamesCamel %>ManageAsyncMatSelectSearch = manageAsyncMatSelectSearch({
+    columnFilter: {
+      id: uuid(),
+      field: '<%= bcPascal %><%= relModPascal %>.name::unaccent',
+      type: ColumnDataType.STRING,
+      operator: Operator.iLike,
+      value: null,
+    },
+    paginationService   : this.<%= relModCamel %>Service,
+    paginationConstraint: {},
+  });
+  /* #endregion variables to manage async-search-multiple-select <%= relModCamel %> */
+<%  } } -%>
+<% } -%>
+
+  // breadcrumb component definition
+  breadcrumb: Crumb[] = [
+    { translation: 'App' },
+    { translation: '<%= bcCamel %>.<%= modsPascal %>', routerLink: ['/<%= bcKebab %>/<%= modKebab %>']},
+    { translation: '<%= bcCamel %>.<%= modPascal %>' },
+  ];
+
+  constructor(
+<%~ it.gen.constructorInjectorManager({ injections: injectionsArray }) %>
+  )
+  {
+    super();
+<% for (const prop of webComponentProps) {
+  if (prop.webComponent.type === 'async-search-multiple-select') {
+    const relBcCamel = it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath));
+    const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+    const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+    const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath); -%>
+
+    /* #region constructor to manage async-search-multiple-select <%= relModNamesCamel %> */
+    initAsyncMatSelectSearch<<%= relAggregate %>>({
+      asyncMatSelectSearchState: this.<%= relModNamesCamel %>AsyncMatSelectSearchState,
+      manageAsyncMatSelectSearch: this.<%= relModNamesCamel %>ManageAsyncMatSelectSearch,
+      itemPagination: this.routeData.<%= relBcCamel %>Paginate<%= relModNamesPascal %>,
+      initSelectedItems: this.routeData.object?.<%= relModNamesCamel %>,
+    });
+    /* #endregion constructor to manage async-search-multiple-select <%= relModNamesCamel %> */
+<%  } } -%>
+  }
+
+  // this method will be called after the ngOnInit of
+  // the parent class you can use instead of ngOnInit
+  init(): void
+  {
+<% for (const prop of webComponentProps) {
+  const wcType = prop.webComponent.type;
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+
+  if (wcType === 'select' || wcType === 'multiple-select') { -%>
+    this.<%= relModNamesCamel %>$ = this.<%= relModCamel %>Service.<%= relModNamesCamel %>$;
+<%  } else if (wcType === 'grid-select-element') { -%>
+    /* #region constructor to manage grid-select-element <%= relModCamel %> */
+    this.<%= relModNamesCamel %>ColumnsConfig$ = this.gridColumnsConfigStorageService
+      .getColumnsConfig(this.<%= relModNamesCamel %>GridId, this.<%= relModNamesCamel %>OriginColumnsConfig)
+      .pipe(takeUntil(this.unsubscribeAll$));
+    this.<%= relModNamesCamel %>GridData$ = this.<%= relModCamel %>Service.pagination$;
+    /* #endregion constructor to manage grid-select-element <%= relModCamel %> */
+<%  } } -%>
+  }
+
+  onSubmit($event): void
+  {
+    // we have two nested forms, we check that the submit comes from the button
+    // that corresponds to the main form to the main form
+    if ($event.submitter.getAttribute('form') !== $event.submitter.form.getAttribute('id'))
+    {
+      $event.preventDefault();
+      $event.stopPropagation();
+      return;
+    }
+
+    // manage validations before execute actions
+    if (this.fg.invalid)
+    {
+      log('[DEBUG] Error to validate form: ', this.fg);
+      this.validationMessagesService.validate();
+
+      this.snackBar.openFromComponent(
+        SnackBarInvalidFormComponent,
+        {
+          data: {
+            message: `${this.translocoService.translate('InvalidForm')}`,
+            textButton: `${this.translocoService.translate('InvalidFormOk')}`,
+          },
+          panelClass: 'error-snackbar',
+          verticalPosition: 'top',
+          duration: 10000,
+        },
+      );
+      return;
+    }
+
+    this.actionService.action({
+      id: mapActions(
+        this.currentViewAction.id,
+        {
+          '<%= bcCamel %>::<%= modCamel %>.detail.new' : '<%= bcCamel %>::<%= modCamel %>.detail.create',
+          '<%= bcCamel %>::<%= modCamel %>.detail.edit': '<%= bcCamel %>::<%= modCamel %>.detail.update',
+        },
+      ),
+      isViewAction: false,
+    });
+  }
+
+  createForm(): void
+  {
+    /* eslint-disable key-spacing */
+    this.fg = this.fb.group({
+<% for (const property of formFields) {
+  if (!it.mappers.isAllowProperty(it.schema.moduleName, property)) continue;
+
+  // Determine the form control name
+  const controlName = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+
+  // Build validators array
+  const validators = [];
+  if (!property.nullable && property.type !== 'boolean') {
+    validators.push('Validators.required');
+  }
+  if (property.length) {
+    validators.push('Validators.minLength(' + property.length + ')');
+    validators.push('Validators.maxLength(' + property.length + ')');
+  } else {
+    if (property.minLength) {
+      validators.push('Validators.minLength(' + property.minLength + ')');
+    }
+    if (property.maxLength) {
+      validators.push('Validators.maxLength(' + property.maxLength + ')');
+    }
+  }
+
+  // Determine default value
+  let defaultValue = "''";
+  if (property.type === 'boolean') {
+    defaultValue = 'false';
+    validators.push('Validators.required');
+  } else if (property.relationship && property.relationship.type === 'many-to-many') {
+    defaultValue = '';
+  }
+
+  // Format the form control line
+  let controlLine;
+  if (property.relationship && property.relationship.type === 'many-to-many') {
+    controlLine = controlName + ': []';
+  } else if (validators.length > 0) {
+    controlLine = controlName + ': [' + defaultValue + ', [' + validators.join(', ') + ']]';
+  } else {
+    controlLine = controlName + ': ' + defaultValue;
+  }
+-%>
+      <%= controlLine %>,
+<% } -%>
+    });
+    /* eslint-enable key-spacing */
+  }
+<% if (hasI18n) { -%>
+
+  // disable fields when manage object
+  // that language is not APP_FALLBACK_LANG
+  disabledNotI18nFields(): void
+  {
+<% for (const prop of formFieldsNotI18n) { -%>
+    this.fg.get('<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>').disable();
+<% } -%>
+  }
+<% } -%>
+<% for (const prop of gridSelectMultipleProps) {
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModPascal = it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const pivotModCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleName);
+  const pivotModPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleName);
+  const pivotModNamesCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleNames);
+  const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames);
+  const pivotAggregate = prop.relationship.pivot.aggregateName; -%>
+
+  /* #region methods to manage <%= pivotModNamesPascal %> grid */
+  handle<%= relModNamesPascal %>RowsSectionChange($event: SelectionChange<<%= pivotAggregate %>>): void
+  {
+    this.<%= pivotModCamel %>SelectedRows = $event.source.selected;
+  }
+
+  handleRemove<%= relModNamesPascal %>Selected(): void
+  {
+    if (this.<%= pivotModCamel %>SelectedRows.length > 0)
+    {
+      this.actionService.action({
+        id: '<%= bcCamel %>::<%= modCamel %>.detail.remove<%= pivotModNamesPascal %>',
+        isViewAction: false,
+        meta: {
+          rows: this.<%= pivotModCamel %>SelectedRows,
+        },
+      });
+    }
+  }
+  /* #endregion methods to manage <%= pivotModNamesPascal %> grid */
+
+  /* #region methods to manage <%= it.fmt.toPascalCase(prop.name) %> dialog */
+  handleOpen<%= it.fmt.toPascalCase(prop.name) %>Dialog(): void
+  {
+    this.actionService.action({
+      id: '<%= bcCamel %>::<%= modCamel %>.detail.<%= it.fmt.toCamelCase(prop.name) %>Pagination',
+      isViewAction: false,
+      meta: {
+        query: gridQueryHandler({
+          gridFiltersStorageService: this.gridFiltersStorageService,
+          gridStateService: this.gridStateService,
+          gridId: this.<%= it.fmt.toCamelCase(prop.name) %>GridId,
+          columnsConfig: <%= relModCamel %>ColumnsConfig()
+        }),
+      },
+      afterRunAction: () =>
+      {
+        this.gridStateService.setPaginationActionId(this.<%= it.fmt.toCamelCase(prop.name) %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.<%= it.fmt.toCamelCase(prop.name) %>Pagination');
+        this.gridStateService.setExportActionId(this.<%= it.fmt.toCamelCase(prop.name) %>GridId, '<%= bcCamel %>::<%= modCamel %>.detail.export<%= relModNamesPascal %>');
+        this.<%= it.fmt.toCamelCase(prop.name) %>Component.handleElementsDialog({
+          data: {
+            gridId: this.<%= it.fmt.toCamelCase(prop.name) %>GridId,
+            gridState: {
+              columnFilters: this.gridFiltersStorageService.getColumnFilterState(this.<%= it.fmt.toCamelCase(prop.name) %>GridId),
+              page: this.gridStateService.getPage(this.<%= it.fmt.toCamelCase(prop.name) %>GridId),
+              sort: this.gridStateService.getSort(this.<%= it.fmt.toCamelCase(prop.name) %>GridId),
+              search: this.gridStateService.getSearchState(this.<%= it.fmt.toCamelCase(prop.name) %>GridId),
+            },
+          },
+        });
+      },
+    });
+  }
+
+  handleDialog<%= it.fmt.toPascalCase(prop.name) %>RowsSectionChange($event: SelectionChange<<%= prop.relationship.aggregateName %>>): void
+  {
+    this.<%= it.fmt.toCamelCase(prop.name) %>SelectedRows = $event.source.selected;
+  }
+
+  handleAdd<%= it.fmt.toPascalCase(prop.name) %>Selected(): void
+  {
+    if (this.<%= it.fmt.toCamelCase(prop.name) %>SelectedRows.length > 0)
+    {
+      this.actionService.action({
+        id: '<%= bcCamel %>::<%= modCamel %>.detail.add<%= pivotModNamesPascal %>',
+        isViewAction: false,
+        meta: {
+          rows: this.<%= it.fmt.toCamelCase(prop.name) %>SelectedRows,
+        },
+      });
+
+      this.<%= it.fmt.toCamelCase(prop.name) %>Component.elementsDialogRef.close();
+    }
+  }
+  /* #endregion methods to manage <%= it.fmt.toPascalCase(prop.name) %> dialog */
+<% } -%>
+<% for (const prop of gridElementsManagerProps) {
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModPascal = it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+  const relProperties = it.mappers.getPropertiesFromPropertyRelationship(prop.relationship.modulePath);
+  const relModName = it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath); -%>
+
+  /* #region methods to manage <%= relModNamesPascal %> */
+  create<%= relModPascal %>DialogForm(): void
+  {
+    /* eslint-disable key-spacing */
+    this.<%= relModCamel %>DialogFg = this.fb.group({
+<% if (relProperties) {
+  const relFormFields = it.filters.getFormGroupFieldsProperties(relProperties);
+  for (const relProp of relFormFields) {
+    if (!it.mappers.isAllowProperty(relModName, relProp)) continue;
+    const relControlName = it.fmt.toCamelCase(it.mappers.getPropertyName(relProp));
+    const relValidators = [];
+    if (!relProp.nullable && relProp.type !== 'boolean') {
+      relValidators.push('Validators.required');
+    }
+    if (relProp.length) {
+      relValidators.push('Validators.minLength(' + relProp.length + ')');
+      relValidators.push('Validators.maxLength(' + relProp.length + ')');
+    } else {
+      if (relProp.minLength) relValidators.push('Validators.minLength(' + relProp.minLength + ')');
+      if (relProp.maxLength) relValidators.push('Validators.maxLength(' + relProp.maxLength + ')');
+    }
+    let relDefault = "''";
+    if (relProp.type === 'boolean') {
+      relDefault = 'false';
+      relValidators.push('Validators.required');
+    } else if (relProp.relationship && relProp.relationship.type === 'many-to-many') {
+      relDefault = '';
+    }
+    let relLine;
+    if (relProp.relationship && relProp.relationship.type === 'many-to-many') {
+      relLine = relControlName + ': []';
+    } else if (relValidators.length > 0) {
+      relLine = relControlName + ': [' + relDefault + ', [' + relValidators.join(', ') + ']]';
+    } else {
+      relLine = relControlName + ': ' + relDefault;
+    }
+-%>
+      <%= relLine %>,
+<%  } } -%>
+    });
+    /* eslint-enable key-spacing */
+  }
+
+  handleSubmit<%= relModPascal %>Form($event, dialog): void
+  {
+    // manage validations before execute actions
+    if (this.<%= relModCamel %>DialogFg.invalid)
+    {
+      log('[DEBUG] Error to validate form: ', this.<%= relModCamel %>DialogFg);
+      this.validationMessagesService.validate();
+      return;
+    }
+
+    // depending on the dialog action we invoke a create<%= relModPascal %> or update<%= relModPascal %> action
+    this.actionService.action({
+      id: mapActions(
+        dialog.componentInstance.data.options.action.id,
+        {
+          '<%= bcCamel %>::<%= modCamel %>.detail.new<%= relModPascal %>' : '<%= bcCamel %>::<%= modCamel %>.detail.create<%= relModPascal %>',
+          '<%= bcCamel %>::<%= modCamel %>.detail.edit<%= relModPascal %>': '<%= bcCamel %>::<%= modCamel %>.detail.update<%= relModPascal %>',
+        },
+      ),
+      isViewAction: false,
+    });
+
+    dialog.close();
+  }
+  /* #endregion methods to manage <%= relModNamesPascal %> */
+<% } -%>
+
+  async handleAction(action: Action): Promise<void>
+  {
+    // add optional chaining (?.) to avoid first call where behaviour subject is undefined
+    switch (action?.id)
+    {
+      /* #region common actions */
+      case '<%= bcCamel %>::<%= modCamel %>.detail.new':
+<% if (!hasI18n) { -%>
+        this.fg.get('id').setValue(uuid());
+<% } else { -%>
+        this.currentLang = this.coreCurrentLangService.currentLang;
+
+        // only when hasta id param, we are creating
+        // a record with an alternative language
+        if (this.activatedRoute.snapshot.paramMap.get('id'))
+        {
+          this.<%= modCamel %>Service
+            .<%= modCamel %>$
+            .pipe(takeUntil(this.unsubscribeAll$))
+            .subscribe(item =>
+            {
+              this.managedObject.set(item);
+              this.fg.patchValue(item);
+              this.disabledNotI18nFields();
+            });
+        }
+        else
+        {
+          // only when we create a record
+          // with default language
+          this.fg.get('id').setValue(uuid());
+        }
+
+        this.fg.get('langId').setValue(this.currentLang.id);
+<% } -%>
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.edit':
+<% if (hasI18n) { -%>
+        this.currentLang = this.coreCurrentLangService.currentLang;
+        this.fallbackLang = this.sessionService.get('fallbackLang');
+
+<% } -%>
+        this.<%= modCamel %>Service
+          .<%= modCamel %>$
+          .pipe(takeUntil(this.unsubscribeAll$))
+          .subscribe(item =>
+          {
+            this.managedObject.set(item);
+            this.fg.patchValue(item);
+<% if (hasI18n) { -%>
+            if (this.fallbackLang.id !== this.currentLang.id) this.disabledNotI18nFields();
+<% } -%>
+<% for (const prop of gridSelectElementProps) {
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath)); -%>
+            this.<%= relModCamel %>Selected.set(item.<%= relModCamel %>);
+<% } -%>
+<% for (const prop of multipleSelectProps) { -%>
+
+            // set many to many <%= prop.name %> associations
+            this.fg.get('<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>').setValue(item.<%= prop.name %>.map(<%= it.fmt.toCamelCase(prop.relationship.singularName) %> => <%= it.fmt.toCamelCase(prop.relationship.singularName) %>.id));
+<% } -%>
+          });
+<% for (const prop of gridSelectMultipleProps) {
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const pivotModCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleName);
+  const pivotModPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleName);
+  const pivotModNamesCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleNames);
+  const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames); -%>
+
+        /* #region edit action to manage <%= pivotModNamesPascal %> grid-select-multiple-elements */
+        // we need to get the <%= prop.name %> of the <%= modCamel %> to be able to
+        // marked <%= prop.name %> as selected in the dialog
+        this.<%= pivotModCamel %>Service
+          .<%= pivotModNamesCamel %>$
+          .pipe(takeUntil(this.unsubscribeAll$))
+          .subscribe(<%= pivotModNamesCamel %> =>
+          {
+            this.<%= pivotModNamesCamel %>Ids = <%= pivotModNamesCamel %>.map(<%= pivotModCamel %> => <%= pivotModCamel %>.<%= relModCamel %>Id);
+          });
+
+        // <%= prop.name %> grid
+        this.<%= pivotModCamel %>ColumnsConfig$ = this.gridColumnsConfigStorageService
+          .getColumnsConfig(this.<%= pivotModCamel %>GridId, this.origin<%= pivotModPascal %>ColumnsConfig)
+          .pipe(takeUntil(this.unsubscribeAll$));
+
+        this.<%= pivotModCamel %>GridState = {
+          columnFilters: this.gridFiltersStorageService.getColumnFilterState(this.<%= pivotModCamel %>GridId),
+          page: this.gridStateService.getPage(this.<%= pivotModCamel %>GridId),
+          sort: this.gridStateService.getSort(this.<%= pivotModCamel %>GridId),
+          search: this.gridStateService.getSearchState(this.<%= pivotModCamel %>GridId),
+        };
+
+        this.<%= pivotModCamel %>GridData$ = this.<%= pivotModCamel %>Service.pagination$;
+
+        // <%= prop.name %> grid
+        this.<%= it.fmt.toCamelCase(prop.name) %>ColumnsConfig$ = this.gridColumnsConfigStorageService
+          .getColumnsConfig(this.<%= it.fmt.toCamelCase(prop.name) %>GridId, this.origin<%= it.fmt.toPascalCase(prop.name) %>ColumnsConfig)
+          .pipe(takeUntil(this.unsubscribeAll$));
+        this.<%= it.fmt.toCamelCase(prop.name) %>GridData$ = this.<%= relModCamel %>Service.pagination$;
+        /* #endregion edit action to manage <%= pivotModNamesPascal %> grid-select-multiple-elements */
+<% } -%>
+<% for (const prop of gridElementsManagerProps) {
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModPascal = it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath); -%>
+
+        /* #region edit action to manage <%= relModNamesCamel %> grid-elements-manager */
+        this.<%= relModNamesCamel %>ColumnsConfig$ = this.gridColumnsConfigStorageService
+          .getColumnsConfig(this.<%= relModNamesCamel %>GridId, this.origin<%= relModNamesPascal %>ColumnsConfig)
+          .pipe(takeUntil(this.unsubscribeAll$));
+
+        this.<%= relModNamesCamel %>GridState = {
+          columnFilters: this.gridFiltersStorageService.getColumnFilterState(this.<%= relModNamesCamel %>GridId),
+          page: this.gridStateService.getPage(this.<%= relModNamesCamel %>GridId),
+          sort: this.gridStateService.getSort(this.<%= relModNamesCamel %>GridId),
+          search: this.gridStateService.getSearchState(this.<%= relModNamesCamel %>GridId),
+        };
+
+        this.<%= relModNamesCamel %>GridData$ = this.<%= relModCamel %>Service.pagination$;
+
+        // subscription to get <%= relModCamel %> in edit <%= modCamel %> action
+        this.<%= relModCamel %>Service
+          .<%= relModCamel %>$
+          .pipe(takeUntil(this.unsubscribeAll$))
+          .subscribe((<%= relModCamel %>: <%= relAggregate %>) =>
+          {
+            if (<%= relModCamel %> && this.currentAction.id === '<%= bcCamel %>::<%= modCamel %>.detail.edit<%= relModPascal %>')
+            {
+              this.<%= relModCamel %>DialogFg.patchValue(<%= relModCamel %>);
+            }
+          });
+        /* #endregion edit action to manage <%= relModNamesCamel %> grid-elements-manager */
+<% } -%>
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.create':
+        try
+        {
+          await lastValueFrom(
+            this.<%= modCamel %>Service
+              .create<<%= it.schema.aggregateName %>>({
+<% if (!hasI18n) { -%>
+                object: this.fg.value,
+<% } else { -%>
+                // getRawValue to send disabled values
+                object: this.fg.getRawValue(),
+                headers: {
+                  'Content-Language': this.currentLang[this.sessionService.get('searchKeyLang')],
+                },
+<% } -%>
+              }),
+          );
+
+          this.snackBar.open(
+            `${this.translocoService.translate('<%= bcCamel %>.<%= modPascal %>')} ${this.translocoService.translate('Created.M')}`,
+            undefined,
+            {
+              verticalPosition: 'top',
+              duration: 3000,
+            },
+          );
+
+          this.router.navigate(['<%= bcKebab %>/<%= modKebab %>']);
+        }
+        catch(error)
+        {
+          log(`[DEBUG] Catch error in ${action.id} action:`, error);
+        }
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.update':
+        try
+        {
+          await lastValueFrom(
+            this.<%= modCamel %>Service
+              .updateById<<%= it.schema.aggregateName %>>({
+<% if (!hasI18n) { -%>
+                object: this.fg.value,
+<% } else { -%>
+                // getRawValue to send disabled values
+                object: this.fg.getRawValue(),
+                headers: {
+                  'Content-Language': this.currentLang[this.sessionService.get('searchKeyLang')],
+                },
+<% } -%>
+              }),
+          );
+
+          this.snackBar.open(
+            `${this.translocoService.translate('<%= bcCamel %>.<%= modPascal %>')} ${this.translocoService.translate('Saved.M')}`,
+            undefined,
+            {
+              verticalPosition: 'top',
+              duration: 3000,
+            },
+          );
+
+          this.router.navigate(['<%= bcKebab %>/<%= modKebab %>']);
+        }
+        catch(error)
+        {
+          log(`[DEBUG] Catch error in ${action.id} action:`, error);
+        }
+        break;
+<% if (hasI18n) { -%>
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.delete':
+        const deleteDialogRef = this.confirmationService.open({
+          title: `${this.translocoService.translate('DeleteTranslation')} ${this.translocoService.translate('Of').toLowerCase()} ${this.translocoService.translate('<%= bcCamel %>.<%= modPascal %>').toLowerCase()}`,
+          message: this.translocoService.translate('DeletionWarning', { entity: this.translocoService.translate('<%= bcCamel %>.<%= modPascal %>') }),
+          icon: {
+            show: true,
+            name: 'heroicons_outline:exclamation-triangle',
+            color: 'warn',
+          },
+          actions: {
+            confirm: {
+              show: true,
+              label: this.translocoService.translate('Remove'),
+              color: 'warn',
+            },
+            cancel: {
+              show: true,
+              label: this.translocoService.translate('Cancel'),
+            },
+          },
+          dismissible: true,
+        });
+
+        deleteDialogRef.afterClosed()
+          .subscribe(async result =>
+          {
+            if (result === 'confirmed')
+            {
+              try
+              {
+                await lastValueFrom(
+                  this.<%= modCamel %>Service
+                    .deleteById<<%= it.schema.aggregateName %>>({
+                      id: this.managedObject().id,
+                      headers: {
+                        'Content-Language': this.currentLang[this.sessionService.get('searchKeyLang')],
+                      },
+                    }),
+                );
+
+                this.router.navigate(['<%= bcKebab %>/<%= modKebab %>']);
+              }
+              catch(error)
+              {
+                log(`[DEBUG] Catch error in ${action.id} action:`, error);
+              }
+            }
+          });
+        break;
+<% } -%>
+        /* #endregion common actions */
+<% for (const prop of gridSelectElementProps) {
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModPascal = it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath); -%>
+
+      /* #region actions to manage <%= relModNamesCamel %> grid-select-element */
+      case '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>OpenDialog':
+        this.<%= relModNamesCamel %>Component.gridState = {
+          columnFilters: this.gridFiltersStorageService.getColumnFilterState(this.<%= relModNamesCamel %>GridId),
+          page: this.gridStateService.getPage(this.<%= relModNamesCamel %>GridId),
+          sort: this.gridStateService.getSort(this.<%= relModNamesCamel %>GridId),
+          search: this.gridStateService.getSearchState(this.<%= relModNamesCamel %>GridId),
+        };
+        this.<%= relModNamesCamel %>Component.openDialog();
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>Pagination':
+        await lastValueFrom(
+          this.<%= relModCamel %>Service
+            .pagination({
+              query: gridQueryHandler({
+                gridFiltersStorageService: this.gridFiltersStorageService,
+                gridStateService: this.gridStateService,
+                gridId: this.<%= relModNamesCamel %>GridId,
+                columnsConfig: <%= relModCamel %>ColumnsConfig(),
+                query: action.meta.query,
+              }),
+            }),
+        );
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.select<%= it.fmt.toPascalCase(prop.relationship.field) %>':
+        const <%= relModCamel %> = action.meta.row as <%= relAggregate %>;
+        this.<%= relModCamel %>Selected.set(<%= relModCamel %>);
+
+        this.fg.get('<%= it.fmt.toCamelCase(prop.relationship.field) %>Id').setValue(<%= relModCamel %>.id);
+        this.fg.markAsDirty();
+
+        this.<%= relModNamesCamel %>Component.closeDialog();
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.export<%= relModNamesPascal %>':
+        const <%= relModCamel %>Rows = await lastValueFrom(
+          this.<%= relModCamel %>Service
+            .get({
+              query     : action.meta.query,
+              constraint: { /**/ },
+            }),
+        );
+
+        const <%= relModCamel %>Columns: string[] = <%= relModCamel %>ColumnsConfig().map(<%= relModCamel %>ColumnConfig => <%= relModCamel %>ColumnConfig.field);
+        const <%= relModCamel %>Headers: string[] = <%= relModCamel %>ColumnsConfig().map(<%= relModCamel %>ColumnConfig => this.translocoService.translate(<%= relModCamel %>ColumnConfig.translation));
+
+        exportRows(
+          <%= relModCamel %>Rows.objects,
+          'order<%= relModNamesPascal %>.' + action.meta.format,
+          <%= relModCamel %>Columns,
+          <%= relModCamel %>Headers,
+          action.meta.format,
+        );
+        break;
+        /* #endregion actions to manage <%= relModNamesCamel %> grid-select-element */
+<% } -%>
+<% for (const prop of gridSelectMultipleProps) {
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModPascal = it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+  const pivotModCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleName);
+  const pivotModPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleName);
+  const pivotModNamesCamel = it.fmt.toCamelCase(prop.relationship.pivot.moduleNames);
+  const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames); -%>
+
+      /* #region actions to manage <%= pivotModNamesPascal %> grid-select-multiple-elements grid */
+      case '<%= bcCamel %>::<%= modCamel %>.detail.add<%= relModPascal %>':
+        await lastValueFrom(this.<%= pivotModCamel %>Service.create({
+          object: {
+            <%= modCamel %>Id: this.managedObject().id,
+            <%= relModCamel %>Id: action.meta.row.id,
+          },
+        }));
+
+        this.actionService.action({
+          id: '<%= bcCamel %>::<%= modCamel %>.detail.<%= pivotModNamesCamel %>Pagination',
+          isViewAction: false,
+        });
+
+        // get all <%= pivotModNamesPascal %> from the <%= modCamel %>, to mark the <%= relModNamesCamel %> as selected when open <%= relModNamesCamel %> dialog
+        this.actionService.action({
+          id: '<%= bcCamel %>::<%= modCamel %>.detail.get<%= pivotModNamesPascal %>',
+          isViewAction: false,
+          afterRunAction: () =>
+          {
+            this.actionService.action({
+              id: '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>Pagination',
+              isViewAction: false,
+            });
+          },
+        });
+
+        this.snackBar.open(
+          `${this.translocoService.translate('<%= bcCamel %>.<%= relModPascal %>')} ${this.translocoService.translate('Saved.M')}`,
+          undefined,
+          {
+            verticalPosition: 'top',
+            duration: 3000,
+          },
+        );
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.add<%= pivotModNamesPascal %>':
+        try
+        {
+          await lastValueFrom(
+            this.<%= pivotModCamel %>Service
+              .insert({
+                objects: action.meta.rows
+                  // avoid insert rows already inserted
+                  .filter(row => this.<%= pivotModNamesCamel %>Ids.indexOf(row.id) === -1)
+                  .map(row => ({
+                    <%= modCamel %>Id: this.managedObject().id,
+                    <%= relModCamel %>Id: row.id,
+                  })),
+              }),
+          );
+
+          this.actionService.action({
+            id: '<%= bcCamel %>::<%= modCamel %>.detail.<%= pivotModNamesCamel %>Pagination',
+            isViewAction: false,
+          });
+
+          // get all <%= pivotModNamesPascal %> from the <%= modCamel %>, to mark the <%= relModNamesCamel %> as selected when open <%= relModNamesCamel %> dialog
+          this.actionService.action({
+            id: '<%= bcCamel %>::<%= modCamel %>.detail.get<%= pivotModNamesPascal %>',
+            isViewAction: false,
+          });
+
+          this.snackBar.open(
+            `${this.translocoService.translate('<%= bcCamel %>.<%= relModPascal %>')} ${this.translocoService.translate('Saved.M.P')}`,
+            undefined,
+            {
+              verticalPosition: 'top',
+              duration: 3000,
+            },
+          );
+        }
+        catch(error)
+        {
+          log(`[DEBUG] Catch error in ${action.id} action:`, error);
+        }
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.remove<%= pivotModPascal %>':
+        await lastValueFrom(
+          this.<%= pivotModCamel %>Service
+            .deleteById({
+              <%= modCamel %>Id: this.managedObject().id,
+              <%= relModCamel %>Id: action.meta.row.<%= relModCamel %>Id,
+            }),
+        );
+
+        this.actionService.action({
+          id: '<%= bcCamel %>::<%= modCamel %>.detail.<%= pivotModNamesCamel %>Pagination',
+          isViewAction: false,
+        });
+
+        this.actionService.action({
+          id: '<%= bcCamel %>::<%= modCamel %>.detail.get<%= pivotModNamesPascal %>',
+          isViewAction: false,
+        });
+
+        this.snackBar.open(
+          `${this.translocoService.translate('<%= bcCamel %>.<%= relModPascal %>')} ${this.translocoService.translate('Deleted.M')}`,
+          undefined,
+          {
+            verticalPosition: 'top',
+            duration: 3000,
+          },
+        );
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.<%= pivotModNamesCamel %>Pagination':
+        await lastValueFrom(
+          this.<%= pivotModCamel %>Service
+            .pagination({
+              query: gridQueryHandler({
+                gridFiltersStorageService: this.gridFiltersStorageService,
+                gridStateService: this.gridStateService,
+                gridId: this.<%= pivotModCamel %>GridId,
+                columnsConfig: <%= pivotModCamel %>ColumnsConfig(),
+                query: action.meta.query,
+              }),
+              constraint: {
+                where: {
+                  <%= modCamel %>Id: this.managedObject().id,
+                },
+                include: [
+                  {
+                    association: '<%= relModCamel %>',
+                  },
+                ],
+              },
+            }),
+        );
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.get<%= pivotModNamesPascal %>':
+        await lastValueFrom(
+          this.<%= pivotModCamel %>Service
+            .get({
+              query: {
+                where: {
+                  <%= modCamel %>Id: this.managedObject().id,
+                },
+              },
+            }),
+        );
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.export<%= pivotModNamesPascal %>':
+        const <%= pivotModCamel %>Rows = await lastValueFrom(
+          this.<%= pivotModCamel %>Service
+            .get({
+              graphqlStatement: getQueryExport<%= pivotModNamesPascal %>,
+              query: action.meta.query,
+              constraint: {
+                where: {
+                  <%= modCamel %>Id: this.managedObject().id,
+                },
+                include: [
+                  {
+                    association: '<%= modCamel %>',
+                  },
+                  {
+                    association: '<%= relModCamel %>',
+                  },
+                ],
+              },
+            }),
+        );
+
+        const <%= pivotModCamel %>Columns: string[] = ['<%= modCamel %>', '<%= relModCamel %>'];
+        const <%= pivotModCamel %>Headers: string[] = [
+          this.translocoService.translate('<%= bcCamel %>.<%= modCamel %>'),
+          this.translocoService.translate('<%= bcCamel %>.<%= relModCamel %>'),
+        ];
+
+        exportRows(
+          <%= pivotModCamel %>Rows.objects.map(row => ({
+            <%= modCamel %>: row.<%= modCamel %>.name,
+            <%= relModCamel %>: row.<%= relModCamel %>.name,
+          })),
+          '<%= pivotModNamesCamel %>.' + action.meta.format,
+          <%= pivotModCamel %>Columns,
+          <%= pivotModCamel %>Headers,
+          action.meta.format,
+        );
+        break;
+        /* #endregion actions to manage <%= pivotModNamesPascal %> grid-select-multiple-elements grid */
+
+      /* #region actions to manage <%= pivotModNamesPascal %> grid-select-multiple-elements dialog */
+      case '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>Pagination':
+        await lastValueFrom(
+          this.<%= relModCamel %>Service
+            .pagination({
+              query: gridQueryHandler({
+                gridFiltersStorageService: this.gridFiltersStorageService,
+                gridStateService: this.gridStateService,
+                gridId: this.<%= relModNamesCamel %>GridId,
+                columnsConfig: <%= relModCamel %>ColumnsConfig(),
+                query: action.meta.query,
+              }),
+            }),
+        );
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.remove<%= pivotModNamesPascal %>':
+        try
+        {
+          await lastValueFrom(
+            this.<%= pivotModCamel %>Service
+              .delete({
+                query: {
+                  where: {
+                    [Operator.or]: action.meta.rows
+                      .map(row => ({
+                        <%= modCamel %>Id: this.managedObject().id,
+                        <%= relModCamel %>Id: row.<%= relModCamel %>Id,
+                      })),
+                  },
+                },
+              }),
+          );
+
+          this.selectedCheckboxRowModel.clear();
+
+          this.actionService.action({
+            id: '<%= bcCamel %>::<%= modCamel %>.detail.<%= pivotModNamesCamel %>Pagination',
+            isViewAction: false,
+          });
+
+          // get all <%= pivotModNamesPascal %> from the <%= modCamel %>, to mark the <%= relModNamesCamel %> as selected when open <%= relModNamesCamel %> dialog
+          this.actionService.action({
+            id: '<%= bcCamel %>::<%= modCamel %>.detail.get<%= pivotModNamesPascal %>',
+            isViewAction: false,
+          });
+
+          this.snackBar.open(
+            `${this.translocoService.translate('<%= bcCamel %>.<%= relModPascal %>')} ${this.translocoService.translate('Deleted.M.P')}`,
+            undefined,
+            {
+              verticalPosition: 'top',
+              duration: 3000,
+            },
+          );
+        }
+        catch(error)
+        {
+          log(`[DEBUG] Catch error in ${action.id} action:`, error);
+        }
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.export<%= relModNamesPascal %>':
+        const <%= relModCamel %>Rows = await lastValueFrom(
+          this.<%= relModCamel %>Service
+            .get({
+              query: action.meta.query,
+            }),
+        );
+
+        const <%= relModCamel %>Columns: string[] = <%= relModCamel %>ColumnsConfig().map(<%= relModCamel %>ColumnConfig => <%= relModCamel %>ColumnConfig.field);
+        const <%= relModCamel %>Headers = <%= relModCamel %>ColumnConfig().map(<%= relModCamel %>ColumnConfig => this.translocoService.translate(<%= relModCamel %>ColumnConfig.translation));
+
+        exportRows(
+          <%= relModCamel %>Rows.objects,
+          '<%= relModNamesCamel %>.' + action.meta.format,
+          <%= relModCamel %>Columns,
+          <%= relModCamel %>Headers,
+          action.meta.format,
+        );
+        break;
+        /* #endregion actions to manage <%= pivotModNamesPascal %> grid-select-multiple-elements dialog */
+<% } -%>
+<% for (const prop of gridElementsManagerProps) {
+  const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModPascal = it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesCamel = it.fmt.toCamelCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relModNamesPascal = it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath));
+  const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
+  // FK convention: parentModuleCamel + 'Id'
+  const foreignKey = modCamel + 'Id'; -%>
+
+      /* #region actions to manage <%= relModNamesCamel %> grid-elements-manager */
+      case '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>Pagination':
+        await lastValueFrom(
+          this.<%= relModCamel %>Service
+            .pagination({
+              query: gridQueryHandler({
+                gridFiltersStorageService: this.gridFiltersStorageService,
+                gridStateService: this.gridStateService,
+                gridId: this.<%= relModNamesCamel %>GridId,
+                columnsConfig: <%= relModCamel %>ColumnsConfig(),
+                query: action.meta.query,
+              }),
+              constraint: {
+                where: {
+                  <%= foreignKey %>: this.managedObject().id,
+                },
+              },
+            }),
+        );
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.new<%= relModPascal %>':
+        this.create<%= relModPascal %>DialogForm();
+        this.<%= relModNamesCamel %>Component.handleElementDetailDialog({ action });
+        this.<%= relModCamel %>DialogFg.get('id').setValue(uuid());
+        this.<%= relModCamel %>DialogFg.get('<%= foreignKey %>').setValue(this.managedObject().id);
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.create<%= relModPascal %>':
+        await lastValueFrom(
+          this.<%= relModCamel %>Service
+            .create<<%= relAggregate %>>({
+              object: this.<%= relModCamel %>DialogFg.value,
+            }),
+        );
+
+        this.actionService.action({
+          id: '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>Pagination',
+          isViewAction: false,
+        });
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.edit<%= relModPascal %>':
+        this.create<%= relModPascal %>DialogForm();
+        await lastValueFrom(
+          this.<%= relModCamel %>Service
+            .findById({
+              id: action.meta.row.id,
+              constraint: {
+                where: {
+                  <%= foreignKey %>: this.managedObject().id,
+                },
+              },
+            }),
+        );
+        this.<%= relModNamesCamel %>Component.handleElementDetailDialog({ action });
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.update<%= relModPascal %>':
+        this.<%= relModCamel %>DialogFg.removeControl('<%= foreignKey %>');
+
+        await lastValueFrom(
+          this.<%= relModCamel %>Service
+            .updateById<<%= relAggregate %>>({
+              object: this.<%= relModCamel %>DialogFg.value,
+            }),
+        );
+        this.actionService.action({
+          id: '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>Pagination',
+          isViewAction: false,
+        });
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.delete<%= relModPascal %>':
+        const delete<%= relModPascal %>DialogRef = this.confirmationService.open({
+          title: `${this.translocoService.translate('Delete')} ${this.translocoService.translate('<%= bcCamel %>.<%= relModPascal %>')}`,
+          message: this.translocoService.translate('DeletionWarning', { entity: this.translocoService.translate('<%= bcCamel %>.<%= relModPascal %>') }),
+          icon: {
+            show: true,
+            name: 'heroicons_outline:exclamation-triangle',
+            color: 'warn',
+          },
+          actions: {
+            confirm: {
+              show: true,
+              label: this.translocoService.translate('Remove'),
+              color: 'warn',
+            },
+            cancel: {
+              show: true,
+              label: this.translocoService.translate('Cancel'),
+            },
+          },
+          dismissible: true,
+        });
+
+        delete<%= relModPascal %>DialogRef
+          .afterClosed()
+          .subscribe(async result =>
+          {
+            if (result === 'confirmed')
+            {
+              try
+              {
+                await lastValueFrom(
+                  this.<%= relModCamel %>Service
+                    .deleteById<<%= relAggregate %>>({
+                      id: action.meta.row.id,
+                    }),
+                );
+
+                this.actionService.action({
+                  id: '<%= bcCamel %>::<%= modCamel %>.detail.<%= relModNamesCamel %>Pagination',
+                  isViewAction: false,
+                });
+              }
+              catch(error)
+              {
+                log(`[DEBUG] Catch error in ${action.id} action:`, error);
+              }
+            }
+          });
+        break;
+
+      case '<%= bcCamel %>::<%= modCamel %>.detail.export<%= relModPascal %>s':
+        const <%= relModCamel %>Rows = await lastValueFrom(
+          this.<%= relModCamel %>Service
+            .get({
+              query: action.meta.query,
+              constraint: {
+                where: {
+                  <%= foreignKey %>: this.managedObject().id,
+                },
+              },
+            }),
+        );
+
+        const <%= relModCamel %>Columns: string[] = <%= relModCamel %>ColumnsConfig().map(<%= relModCamel %>ColumnConfig => <%= relModCamel %>ColumnConfig.field);
+        const <%= relModCamel %>Headers: string[] = <%= relModCamel %>ColumnsConfig().map(<%= relModCamel %>ColumnConfig => this.translocoService.translate(<%= relModCamel %>ColumnConfig.translation));
+
+        exportRows(
+          <%= relModCamel %>Rows.objects,
+          '<%= relModNamesCamel %>.' + action.meta.format,
+          <%= relModCamel %>Columns,
+          <%= relModCamel %>Headers,
+          action.meta.format,
+        );
+        break;
+        /* #endregion actions to manage <%= relModNamesCamel %> grid-elements-manager */
+<% } -%>
+    }
+  }
+}

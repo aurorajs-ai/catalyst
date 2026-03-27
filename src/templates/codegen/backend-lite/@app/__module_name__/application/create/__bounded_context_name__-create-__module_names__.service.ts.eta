@@ -1,0 +1,61 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: 'Injectable', path: '@nestjs/common' },
+  { items: 'CQMetadata', path: it.config.auroraCoreBack },
+  {
+    items: [
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push({
+  items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}I18nRepository`,
+  path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+}); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
+{
+  constructor(
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    <%~ include('/partials/declare-i18n-repository', { ...it }) %>
+  ) {}
+
+  async main(
+    payload: any[],
+    cQMetadata?: CQMetadata,
+  ): Promise<void>
+  {
+    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    // delete duplicate elements from multiple languages
+    await this.repository.insert(
+      <%= it.fmt.toCamelCase(it.schema.moduleNames) %>.filter((country, index, self) => index === self.findIndex(t => t.id.value === country.id.value)),
+      {
+        insertOptions: cQMetadata?.repositoryOptions,
+      },
+    );
+
+    await this.repositoryI18n.insert(
+      payload,
+      {
+        dataFactory  : aggregate => aggregate.toI18nRepository(),
+        insertOptions: cQMetadata?.repositoryOptions,
+      },
+    );
+    <% } else { -%>
+    await this.repository.insert(
+      payload,
+      {
+        insertOptions: cQMetadata?.repositoryOptions,
+      },
+    );
+    <% } -%>
+  }
+}

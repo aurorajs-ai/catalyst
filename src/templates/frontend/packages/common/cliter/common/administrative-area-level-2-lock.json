@@ -1,0 +1,53 @@
+{
+    "version": "0.0.1",
+    "files": [
+        {
+            "path": "src/app/modules/admin/apps/common/common.component.html",
+            "integrity": "sha1:a345f4ebb2dc6b452480945780d063d177b50c72"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/common.component.ts",
+            "integrity": "sha1:59157d6ffec23f351b6273accb9921c4f12744d5"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/administrative-area-level-2/administrative-area-level-2-detail.component.html",
+            "integrity": "sha1:f00c83515ad6c131d147794b6e04a82758dcfb1a"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/administrative-area-level-2/administrative-area-level-2-detail.component.ts",
+            "integrity": "sha1:a71d389c7ca28514923254d1689298e0682b6c1c"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/administrative-area-level-2/administrative-area-level-2-list.component.html",
+            "integrity": "sha1:03867863b523a555863f7d9fb91f33d0a78d456c"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/administrative-area-level-2/administrative-area-level-2-list.component.ts",
+            "integrity": "sha1:e12d268b51a4dbaa416ca60787df8719afdb8900"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/administrative-area-level-2/administrative-area-level-2.columns-config.ts",
+            "integrity": "sha1:1924b7fa22d7972926e9f8b893f7858de8e6baa1"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/administrative-area-level-2/administrative-area-level-2.graphql.ts",
+            "integrity": "sha1:dc6afcff69a66b888bc6dffafc8cd21cd1971df3"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/administrative-area-level-2/administrative-area-level-2.resolvers.ts",
+            "integrity": "sha1:3bb0a99a646ae20939145b1bace8d11aeaafa6f8"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/administrative-area-level-2/administrative-area-level-2.service.ts",
+            "integrity": "sha1:990670401389fcea80ce7fff2dcb4b2a2a8a33b0"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/administrative-area-level-2/index.ts",
+            "integrity": "sha1:8b53a33b4e38dcdd6e457f107775fc037845b131"
+        },
+        {
+            "path": "src/app/modules/admin/apps/common/administrative-area-level-2/public-api.ts",
+            "integrity": "sha1:b22e0f6e3d2f5186a536b0e9632dd64be65db14d"
+        }
+    ]
+}

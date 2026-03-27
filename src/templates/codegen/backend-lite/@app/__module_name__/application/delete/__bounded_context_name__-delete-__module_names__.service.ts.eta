@@ -1,0 +1,96 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: 'Injectable', path: '@nestjs/common' },
+  { items: ['CQMetadata'], path: it.config.auroraCoreBack },
+  { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+  {
+    items: [
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ importsArray.push(
+  { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}I18nRepository`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+  { items: 'Operator', path: it.config.auroraCoreBack },
+); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
+{
+  constructor(
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    <%~ include('/partials/declare-i18n-repository', { ...it }) %>
+  ) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): Promise<void>
+  {
+    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    const fallbackLang = cQMetadata.meta.fallbackLang;
+    const contentLanguage = cQMetadata.meta.contentLanguage;
+
+    <% } -%>
+    const <%= it.fmt.toCamelCase(it.schema.moduleNames) %> = await this.repository.get({
+      queryStatement,
+      constraint,
+      cQMetadata,
+    });
+
+    if (<%= it.fmt.toCamelCase(it.schema.moduleNames) %>.length === 0) return;
+
+    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    if (<%= it.fmt.toCamelCase(it.schema.moduleNames) %>[0].langId.value === fallbackLang.id)
+    {
+      // delete all translations if delete fallback language
+      await this.repository.delete({
+        queryStatement,
+        constraint,
+        cQMetadata,
+        deleteOptions: cQMetadata?.repositoryOptions,
+      });
+
+      await this.repositoryI18n.delete({
+        queryStatement: {
+          where: {
+            <%= it.fmt.toCamelCase(it.schema.moduleName) %>Id: {
+              [Operator.in]: <%= it.fmt.toCamelCase(it.schema.moduleNames) %>.map(item => item.id),
+            },
+          },
+        },
+        deleteOptions: cQMetadata?.repositoryOptions,
+      });
+    }
+    else
+    {
+      await this.repositoryI18n.delete({
+        queryStatement: {
+          where: {
+            <%= it.fmt.toCamelCase(it.schema.moduleName) %>Id: {
+              [Operator.in]: <%= it.fmt.toCamelCase(it.schema.moduleNames) %>.map(item => item.id),
+            },
+            langId: contentLanguage.id,
+          },
+        },
+        deleteOptions: cQMetadata?.repositoryOptions,
+      });
+    }
+    <% } else { -%>
+    await this.repository.delete({
+      queryStatement,
+      constraint,
+      cQMetadata,
+      deleteOptions: cQMetadata?.repositoryOptions,
+    });
+    <% } -%>
+  }
+}

@@ -1,0 +1,665 @@
+{
+    "version": "0.0.1",
+    "files": [
+        {
+            "path": "src/@app/auditing/auditing.seed.ts",
+            "integrity": "sha1:601cc4d91b0cc4aba5ed1c3f36910be9d7298b57"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/create/auditing-create-http-communication.command-handler.spec.ts",
+            "integrity": "sha1:f7c98a2e30ed479f8dad1d4a8596fb7cec35ee73"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/create/auditing-create-http-communication.command-handler.ts",
+            "integrity": "sha1:812a6b5daafd721f27c096e2d315095c282fc0d2"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/create/auditing-create-http-communication.command.ts",
+            "integrity": "sha1:d6bfaab63ccc4eca10899c56a302a27ce6a2f398"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/create/auditing-create-http-communication.service.spec.ts",
+            "integrity": "sha1:44f7487a141cb50f1442dc884e464a2884f54a3b"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/create/auditing-create-http-communication.service.ts",
+            "integrity": "sha1:f7e40f98a352f2cdeb6be6d817af9ae299bbd5e6"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/create/auditing-create-http-communications.command-handler.spec.ts",
+            "integrity": "sha1:fef8e0df93f651ea0a844704b4bd50869939609c"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/create/auditing-create-http-communications.command-handler.ts",
+            "integrity": "sha1:865419b1680546f7e3cadbf6fb6ac0e8d191832e"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/create/auditing-create-http-communications.command.ts",
+            "integrity": "sha1:e4e0518587b9f3febfc4a571c07c32a12823bc9e"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/create/auditing-create-http-communications.service.spec.ts",
+            "integrity": "sha1:c6682dfdcd7f94b12567c4ab4f4f7d8429e073ae"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/create/auditing-create-http-communications.service.ts",
+            "integrity": "sha1:c07de8a0042cd40f228678751bd5d68b008a3790"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/delete/auditing-delete-http-communication-by-id.command-handler.spec.ts",
+            "integrity": "sha1:a4c07acc7ccbde214a3f0607e4b4ab8fda8797ab"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/delete/auditing-delete-http-communication-by-id.command-handler.ts",
+            "integrity": "sha1:3b0abd55f4e50f72b3fa440ee30253644c002036"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/delete/auditing-delete-http-communication-by-id.command.ts",
+            "integrity": "sha1:72218ab7c94fce2f2ddc79f02f801a7cab2620b5"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/delete/auditing-delete-http-communication-by-id.service.spec.ts",
+            "integrity": "sha1:e298f966bd3c932b99dbbe57d8ad36d73cee28ac"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/delete/auditing-delete-http-communication-by-id.service.ts",
+            "integrity": "sha1:9aec5d7f58d611d6e870fef787c3dd793aba709e"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/delete/auditing-delete-http-communications.command-handler.spec.ts",
+            "integrity": "sha1:0aeea60dce89ecf6682ed068670b224a633e7032"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/delete/auditing-delete-http-communications.command-handler.ts",
+            "integrity": "sha1:14b79c0c8539a455779a7132b815c07fcf6322da"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/delete/auditing-delete-http-communications.command.ts",
+            "integrity": "sha1:bc8dcf350803d3c6cc73eb486b6ee20fc8ba7104"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/delete/auditing-delete-http-communications.service.spec.ts",
+            "integrity": "sha1:db8bbf1c88e933808974860ae2c612ded8ebaa64"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/delete/auditing-delete-http-communications.service.ts",
+            "integrity": "sha1:1b0aeb6a9a4282462368f95eede4da4656d2c206"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-add-http-communications-context.event.ts",
+            "integrity": "sha1:afce53d8fe20c5cb4e85f4e09805fd06def2ceb8"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-created-http-communication.event-handler.ts",
+            "integrity": "sha1:e87ec459e55c49d9033acbe46f38ca22be4aa5a4"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-created-http-communication.event.ts",
+            "integrity": "sha1:11db9f8d737d84316b57edfc6dda7ef44d293ceb"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-created-http-communications.event-handler.ts",
+            "integrity": "sha1:02fbf694edd4cdd2688090b977573127591295e1"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-created-http-communications.event.ts",
+            "integrity": "sha1:dd618090e685ebde038be631c3704319957543de"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-deleted-http-communication.event-handler.ts",
+            "integrity": "sha1:193072abf83ea6256278bde7049a1a9c03ecb1a3"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-deleted-http-communication.event.ts",
+            "integrity": "sha1:b84f1526b5041d9881942e17c2186581f0497218"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-deleted-http-communications.event-handler.ts",
+            "integrity": "sha1:5b17a60f09d1eedd44a63a8539b4d2cdeed9b8f1"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-deleted-http-communications.event.ts",
+            "integrity": "sha1:72ae1d02cc3cd09d9d54870fd53b5dd6ffab26eb"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-updated-http-communication.event-handler.ts",
+            "integrity": "sha1:c70fd9e31a554557e9322cb3a309ad813c6da533"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-updated-http-communication.event.ts",
+            "integrity": "sha1:435c4d6e13ae526e301bd2dbf8b85f0305ce957b"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-updated-http-communications.event-handler.ts",
+            "integrity": "sha1:4eaa45f571588ad30eefb4bf117fe55b9fc7ec43"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/events/auditing-updated-http-communications.event.ts",
+            "integrity": "sha1:3ea32cc50fee1649f9e23a50e931be638fb47806"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/find/auditing-find-http-communication-by-id.query-handler.spec.ts",
+            "integrity": "sha1:02f547f986f8299bf39709ec293051dd4f123898"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/find/auditing-find-http-communication-by-id.query-handler.ts",
+            "integrity": "sha1:bf5264e6665fb8109963ecb687d715fff2aefd56"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/find/auditing-find-http-communication-by-id.query.ts",
+            "integrity": "sha1:722a385dffd5ba936b5bde8bd988c157c982ce63"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/find/auditing-find-http-communication-by-id.service.spec.ts",
+            "integrity": "sha1:5224b0b17181696c06c3eb3c0497b1c30550be67"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/find/auditing-find-http-communication-by-id.service.ts",
+            "integrity": "sha1:b45946d39fbdf97299c0c276f2dbf13ae8ae9143"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/find/auditing-find-http-communication.query-handler.spec.ts",
+            "integrity": "sha1:5cc4bbff473014c6047e631a2ae9f1a752b166e2"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/find/auditing-find-http-communication.query-handler.ts",
+            "integrity": "sha1:394d0a4ab351a37d5a977f95f9a8516618a0e912"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/find/auditing-find-http-communication.query.ts",
+            "integrity": "sha1:e9c9ebb77898bef447b2de9b1e8b44932c3d2022"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/find/auditing-find-http-communication.service.spec.ts",
+            "integrity": "sha1:ee78ce9a689ee5580383b0b0bf7a50fb25d7761f"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/find/auditing-find-http-communication.service.ts",
+            "integrity": "sha1:4d29e8520a68dc7ed276a025ae244b114eead33c"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/get/auditing-get-http-communications.query-handler.spec.ts",
+            "integrity": "sha1:06c98b04b81504646ba041cc4c12905a0bbb558d"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/get/auditing-get-http-communications.query-handler.ts",
+            "integrity": "sha1:d8dd5488468e44838b3c99ab3ced5c0efa4af2cc"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/get/auditing-get-http-communications.query.ts",
+            "integrity": "sha1:88487964823b7972170b3209673167f476bc81e0"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/get/auditing-get-http-communications.service.spec.ts",
+            "integrity": "sha1:bb39da8c547e4036074e636267d8aa8162f5cad6"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/get/auditing-get-http-communications.service.ts",
+            "integrity": "sha1:0028ec9ef20c882fa5137806ca00858ab6158f79"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/paginate/auditing-paginate-http-communications.query-handler.spec.ts",
+            "integrity": "sha1:aa26e6b6a07b21ae0295857220293e33d64f259f"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/paginate/auditing-paginate-http-communications.query-handler.ts",
+            "integrity": "sha1:641b0a4e518e8c0dde27a24286363ee155facce0"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/paginate/auditing-paginate-http-communications.query.ts",
+            "integrity": "sha1:553e0e6a5cb401a615d42f8f3b2b4cc5684c7750"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/paginate/auditing-paginate-http-communications.service.spec.ts",
+            "integrity": "sha1:c74af95fe0a8ec56503f9a3605c9a4898e089fb7"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/paginate/auditing-paginate-http-communications.service.ts",
+            "integrity": "sha1:9e3ba75db7f2373ee113b2df221bff2389914510"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/sagas/auditing-http-communication.sagas.ts",
+            "integrity": "sha1:cc0237043cad4c86daae40fa4975e88a2b0e51af"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/update/auditing-update-http-communication-by-id.command-handler.spec.ts",
+            "integrity": "sha1:eb102014eeb8cdfcd0af9137d4004275feb5cca1"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/update/auditing-update-http-communication-by-id.command-handler.ts",
+            "integrity": "sha1:48e693f998905fdb7f9f5586469321e50c2a28ad"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/update/auditing-update-http-communication-by-id.command.ts",
+            "integrity": "sha1:34ed2cf3201a13196af76f7b8a1ed0fe5f4fd908"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/update/auditing-update-http-communication-by-id.service.spec.ts",
+            "integrity": "sha1:37f610b93514fe6a675d7f8291baf1607727fe1f"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/update/auditing-update-http-communication-by-id.service.ts",
+            "integrity": "sha1:223b788465dda66aaf128201d29e2be788413084"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/update/auditing-update-http-communications.command-handler.spec.ts",
+            "integrity": "sha1:cd89d7527d1684d983f174c47b8674bef8a21157"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/update/auditing-update-http-communications.command-handler.ts",
+            "integrity": "sha1:5c902f03a8c52d6a518f76ef671d08a2c945e7e6"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/update/auditing-update-http-communications.command.ts",
+            "integrity": "sha1:15f9f39e88e47cb4f1b3c267acafdc7291d0a8f3"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/update/auditing-update-http-communications.service.spec.ts",
+            "integrity": "sha1:dd72d07896dd119b9235e17b4b2b7725656d1a9a"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/application/update/auditing-update-http-communications.service.ts",
+            "integrity": "sha1:1af6e03015de9f35e91d554b00e1ea7d4e60caa1"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/auditing-http-communication.aggregate.ts",
+            "integrity": "sha1:1617d249cd5651debb104ad36e62905f3a254c1c"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/auditing-http-communication.mapper.ts",
+            "integrity": "sha1:381b0b29805e19ccc48bdb26d6b9b4d4c227b747"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/auditing-http-communication.repository.ts",
+            "integrity": "sha1:b46d2f5f71718c018ebf13adb586a059a37b8a9b"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/auditing-http-communication.response.ts",
+            "integrity": "sha1:7e43d08d64ec120cfbe387be3c979a5116c92db4"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/index.ts",
+            "integrity": "sha1:1e4e57a68ea55d94b10ca67872fba90d5d5ea6ea"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/index.ts",
+            "integrity": "sha1:56ecda02233482f11031b7f7a260372e99ff707c"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/infrastructure/mock/auditing-mock-http-communication.data.ts",
+            "integrity": "sha1:f69f69538467a1e224ad4966cc63c21221f48854"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/infrastructure/mock/auditing-mock-http-communication.repository.ts",
+            "integrity": "sha1:c5ea90f381acd6ee4097e3c3d284f12421d2b6bc"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/infrastructure/mock/auditing-mock-http-communication.seeder.ts",
+            "integrity": "sha1:3d2fc41567b357c69de929dbfaf1880bdd1cd6b0"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/infrastructure/sequelize/auditing-sequelize-http-communication.model.ts",
+            "integrity": "sha1:1a56dda91573ab2216185419ea5b242daa066266"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/infrastructure/sequelize/auditing-sequelize-http-communication.repository.ts",
+            "integrity": "sha1:9e0c2e42cb9e362e4da12ef61a14a179ceb38a1a"
+        },
+        {
+            "path": "src/@app/auditing/public-api.ts",
+            "integrity": "sha1:2b3b1b1345a233e371bf6f7083b9fbf533554f6b"
+        },
+        {
+            "path": "src/@api/auditing/auditing.seeder.ts",
+            "integrity": "sha1:a07e522132a85a1091d2c759bb249039b97e0813"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-id.ts",
+            "integrity": "sha1:7f7f9f43e4c58f10d6be74b0bf77a29b7f072bb5"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-tags.ts",
+            "integrity": "sha1:1aef13d2105a1b40a6666287e47f0a6fc93ec688"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-row-id.ts",
+            "integrity": "sha1:b646a22d079d19d8ff0cef43c5df9478c8a8eb77"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-event.ts",
+            "integrity": "sha1:45130ffaf6bafc6cc4b868f5cab88c3ad23910ee"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-status.ts",
+            "integrity": "sha1:55cf95294ceb519eda8693e16388b193577bdb3e"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-method.ts",
+            "integrity": "sha1:f18cb117dbc4e4bc219dc3576d96b5fb8fcc2b11"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-url.ts",
+            "integrity": "sha1:91599e8cecd2d02804c29aef60e5d77cd43d3bd9"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-http-request.ts",
+            "integrity": "sha1:d96da06d6a1484ceb1e44b7719d4ad6942f4a3f0"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-reprocessing-http-communication-id.ts",
+            "integrity": "sha1:ac9ba1e7be591bfd71dc110b85a0f3e6e3959d27"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-http-request-rejected.ts",
+            "integrity": "sha1:fc80ef944b03957712267103a051bfbe15aea1ab"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-http-response.ts",
+            "integrity": "sha1:4f6c9877dae682fcbba0adb85af4e59489fad7c7"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-http-response-rejected.ts",
+            "integrity": "sha1:9e12e03178db79a8dd5ba20c6aa99401b2e269b2"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-created-at.ts",
+            "integrity": "sha1:b6f2afbeca9dc03629eab52b69ebe44d6ef5d345"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-is-reprocessing.ts",
+            "integrity": "sha1:b04a18cffb0cc3fa435b81b29499397764145bd4"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-deleted-at.ts",
+            "integrity": "sha1:9a24474ff037a7be7796282f3a812df904d50a29"
+        },
+        {
+            "path": "src/@app/auditing/http-communication/domain/value-objects/auditing-http-communication-updated-at.ts",
+            "integrity": "sha1:ec9774b18b7d0bdb527254261bb3a29f83453a2f"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-create-http-communication.controller.spec.ts",
+            "integrity": "sha1:875f9c020bff6f69c8bc752e2581ad67be41878f"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-create-http-communication.controller.ts",
+            "integrity": "sha1:e54ac95e7054fae1bdf0bd5acdeaf3bb830c54af"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-create-http-communications.controller.spec.ts",
+            "integrity": "sha1:d45e3b394af25698ff2b083170f9a72a0bec6e8c"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-create-http-communications.controller.ts",
+            "integrity": "sha1:f05cdfb0bd18722a337e11b3bd97a751eb52d34b"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-delete-http-communication-by-id.controller.spec.ts",
+            "integrity": "sha1:16ebf63dec6eaa2935dcf622179120b9fb280541"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-delete-http-communication-by-id.controller.ts",
+            "integrity": "sha1:fc76595587928a4b8087f6e3c9da6b30a8d6bf4b"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-delete-http-communications.controller.spec.ts",
+            "integrity": "sha1:fad8f250f73e9db8152500ce3a000361f473e574"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-delete-http-communications.controller.ts",
+            "integrity": "sha1:6b7cebb900263bbfc19ec2d86c86b13e4d7abb43"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-find-http-communication-by-id.controller.spec.ts",
+            "integrity": "sha1:7c3631f5dcaa4c919fbe4001bea24fde38339aad"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-find-http-communication-by-id.controller.ts",
+            "integrity": "sha1:f00cec1c7b35b6f7e1688ac03ea12990db931869"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-find-http-communication.controller.spec.ts",
+            "integrity": "sha1:e6ebd018d5a889945ad82afc8d462b1181c83ad0"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-find-http-communication.controller.ts",
+            "integrity": "sha1:de4972ab06f4119aac35f1da621d5c3caa635444"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-get-http-communications.controller.spec.ts",
+            "integrity": "sha1:1bb27cfa5ebef9a1b786a38ae19855800128b033"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-get-http-communications.controller.ts",
+            "integrity": "sha1:6aa193beba92af87e1e72f0c55330f291f669de9"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-paginate-http-communications.controller.spec.ts",
+            "integrity": "sha1:c78545e49f86e850cd74fbb71f50dfbea958fb53"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-paginate-http-communications.controller.ts",
+            "integrity": "sha1:bb001ac5d265257072032b1fde74a1b47835e3df"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-update-http-communication-by-id.controller.spec.ts",
+            "integrity": "sha1:843b9ced133fea395857fba73e14711fee1ba5c5"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-update-http-communication-by-id.controller.ts",
+            "integrity": "sha1:c018896e37791692745322131554bcd00e92edf9"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-update-http-communications.controller.spec.ts",
+            "integrity": "sha1:23d38a9fa1b66c9a6ff8a7fe0b91a1c1a727dd29"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/controllers/auditing-update-http-communications.controller.ts",
+            "integrity": "sha1:461aff901b7f278838a856f37c64de1eab172bd6"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/dto/auditing-http-communication.dto.ts",
+            "integrity": "sha1:991afe606e68fefd20d51e942d4f4d5fb425a1c1"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/dto/auditing-create-http-communication.dto.ts",
+            "integrity": "sha1:7494720283edc7125f263bb57017f9b905050fe4"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/dto/auditing-update-http-communication-by-id.dto.ts",
+            "integrity": "sha1:8170a3aaf398f13dbd554790f98e00b43bc7f69b"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/dto/auditing-update-http-communications.dto.ts",
+            "integrity": "sha1:1de5ae16df143e846a68c9d88ad2eded2108b2e3"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/dto/index.ts",
+            "integrity": "sha1:0668bfe7d206f064143571f4c397ca726db8cdaf"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/dto/public-api.ts",
+            "integrity": "sha1:9b60185ea13858171c447380d0ff8c30d02c859e"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/graphql/auditing-http-communication.graphql",
+            "integrity": "sha1:cbb91bc3c7573d4d698d0c215e73125d4f183385"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-create-http-communication.handler.spec.ts",
+            "integrity": "sha1:8f748d67a91c77c02b3c6a08acea7676a27b5c21"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-create-http-communication.handler.ts",
+            "integrity": "sha1:26ea8dc54270530d6c8d6933aa938d67a97e3d2f"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-create-http-communications.handler.spec.ts",
+            "integrity": "sha1:a31ff68950a52f8e2c719d44035c3088d7aa2a4c"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-create-http-communications.handler.ts",
+            "integrity": "sha1:c5177fee25a80a865dd78abbf35358bdf70e360f"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-delete-http-communication-by-id.handler.spec.ts",
+            "integrity": "sha1:2e18fcfb63ba4045be75952d69de92492d6d230d"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-delete-http-communication-by-id.handler.ts",
+            "integrity": "sha1:6e13eacef7a179eac3cd366d8d64a00640283516"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-delete-http-communications.handler.spec.ts",
+            "integrity": "sha1:8ac7204981c37d0379adec9bc9c45cebc8e4b5aa"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-delete-http-communications.handler.ts",
+            "integrity": "sha1:c6731c077cdb1850f10e6d118a3f3f6cf1a40813"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-find-http-communication-by-id.handler.spec.ts",
+            "integrity": "sha1:073af1bc2a948e8238f7ffc64e1d265e4dfcef41"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-find-http-communication-by-id.handler.ts",
+            "integrity": "sha1:c1d79128dae9d90e637d4c13f732fb6d7aebd3e6"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-find-http-communication.handler.spec.ts",
+            "integrity": "sha1:9211c504fada1df638deed6a2f976a647c668ad5"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-find-http-communication.handler.ts",
+            "integrity": "sha1:dfd5f28887cdb498b91f6726e5a63966b334187e"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-get-http-communications.handler.spec.ts",
+            "integrity": "sha1:56a2b47183e3cc6a1ab94e7daf69081e21fec209"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-get-http-communications.handler.ts",
+            "integrity": "sha1:22e1372a3617601297722e1946cf497e8790c8a3"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-paginate-http-communications.handler.spec.ts",
+            "integrity": "sha1:7ef42add3bb735e2318b4c0416d47426e58ee4f2"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-paginate-http-communications.handler.ts",
+            "integrity": "sha1:b1b535cb5c1fe336cba4b4107ac408079f2af37a"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-update-http-communication-by-id.handler.spec.ts",
+            "integrity": "sha1:60dd9100884642c11399e1da5a128bf9739bd6b9"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-update-http-communication-by-id.handler.ts",
+            "integrity": "sha1:24ba502f514d1e7f9f59bbd228ccba38343b91ee"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-update-http-communications.handler.spec.ts",
+            "integrity": "sha1:84b223bd14c3d9f53893efe135763a949da8ebbc"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/handlers/auditing-update-http-communications.handler.ts",
+            "integrity": "sha1:5e606d771e79ab595572d26f6c0938de678172d2"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/index.ts",
+            "integrity": "sha1:d0d59375bd1381d3bf670f9bf12d96917f1b7715"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-create-http-communication.resolver.spec.ts",
+            "integrity": "sha1:4f4208106f63e282baa8c58897017ecdce5d25e3"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-create-http-communication.resolver.ts",
+            "integrity": "sha1:98f507a7b7065561d35360677cb898bac8447ce8"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-create-http-communications.resolver.spec.ts",
+            "integrity": "sha1:01bd9a2e43ca562fce9d97acf94fc0f7478acdd0"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-create-http-communications.resolver.ts",
+            "integrity": "sha1:c307d8fc0f2c4bdf82bd0490e0bf2a478abd2e22"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-delete-http-communication-by-id.resolver.spec.ts",
+            "integrity": "sha1:919ebfebe9593dd5dda98e5c728670908d69e7fb"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-delete-http-communication-by-id.resolver.ts",
+            "integrity": "sha1:c3bc26bd7285425fb99cade8f9380a693c58c355"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-delete-http-communications.resolver.spec.ts",
+            "integrity": "sha1:f9ed31ee2cb916c983f386ff21f97d055e1af03c"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-delete-http-communications.resolver.ts",
+            "integrity": "sha1:fdb64b9dcd51aeb6e249c1cc0d91e059717578e6"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-find-http-communication-by-id.resolver.spec.ts",
+            "integrity": "sha1:f3d39e8644596784c01883bff45ae438f9538655"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-find-http-communication-by-id.resolver.ts",
+            "integrity": "sha1:8688c664f006cbcfbed86a9211b3e98e97d48348"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-find-http-communication.resolver.spec.ts",
+            "integrity": "sha1:cacf7bc20cbacbbdef5280c2bb55bda0b4607cbf"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-find-http-communication.resolver.ts",
+            "integrity": "sha1:b896b16267b1be9ddde1c353f18a789e8a65d579"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-get-http-communications.resolver.spec.ts",
+            "integrity": "sha1:7b6256a1193acae9ba333a5cc7c91130e9a21d1c"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-get-http-communications.resolver.ts",
+            "integrity": "sha1:14227037a4236db5315a10003e9eec831f2c5b4f"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-paginate-http-communications.resolver.spec.ts",
+            "integrity": "sha1:49f6354e9395eaa3cca93a7f236a86effdacb402"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-paginate-http-communications.resolver.ts",
+            "integrity": "sha1:ee7d6c01f233be22397c084c6d72c1196af7daf1"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-update-http-communication-by-id.resolver.spec.ts",
+            "integrity": "sha1:984aa6f480d7084fb36c2b1e5c4cb03b0b0c3aa4"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-update-http-communication-by-id.resolver.ts",
+            "integrity": "sha1:d3ee3da7fb9cc9a34cf650c8b02716fbafe92d64"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-update-http-communications.resolver.spec.ts",
+            "integrity": "sha1:3a51d6cea3a5e6d19af38fb35d21c174a039c30c"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/resolvers/auditing-update-http-communications.resolver.ts",
+            "integrity": "sha1:4a5e15c154351d0aa4dae55629b995cf9e5fd572"
+        },
+        {
+            "path": "src/@api/auditing/http-communication/seeder/auditing-http-communication.seeder.ts",
+            "integrity": "sha1:90c7bc6633e84e395d8c997bf2e9cd0df1ae1822"
+        },
+        {
+            "path": "test/acceptance/auditing/http-communication.e2e-spec.ts",
+            "integrity": "sha1:fa7a110eba0315ada38000c24bd21d3bde1bfd2d"
+        },
+        {
+            "path": "postman/auditing/auditing.http-communication.postman.json",
+            "integrity": "sha1:2b0cbe38de1a05b723722a2cad6019273f1dd20c"
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+*/
+import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'au-<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>',
+  templateUrl: './<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.component.html',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterOutlet],
+})
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Component { }

@@ -1,0 +1,21 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: 'CQMetadata', path: it.config.auroraCoreBack },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Command
+{
+  constructor(
+    public readonly payload: {
+      <% for (const prop of it.filters.getCreateCommandProperties(it.schema.aggregateProperties)) { -%>
+      <% if (it.mappers.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false })) { -%>
+      <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %><%= prop.nullable ? '?' : '' %>: <%= it.mappers.getPropertyJavascriptCreateType(prop, it.config) %>;
+      <% } -%>
+      <% } -%>
+    } [],
+    public readonly cQMetadata?: CQMetadata,
+  ) {}
+}
