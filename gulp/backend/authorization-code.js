@@ -14,32 +14,25 @@ function cleanSourceDirectory(cb) {
  */
 function copyAuthorizationCode() {
   return Promise.all([
-    fse.copy(
-      'backend-lite/src/@api/authorization-code',
-      'publish/backend-lite/src/@api/authorization-code',
-      { overwrite: true },
-    ),
-    fse.copy(
-      'backend-lite/src/@app/authorization-code',
-      'publish/backend-lite/src/@app/authorization-code',
-      { overwrite: true },
-    ),
+    fse.copy('backend/src/@api/authorization-code', 'publish/backend/src/@api/authorization-code', {
+      overwrite: true,
+    }),
+    fse.copy('backend/src/@app/authorization-code', 'publish/backend/src/@app/authorization-code', {
+      overwrite: true,
+    }),
   ]);
 }
 
 function copyToCLI() {
   // remove old cli authorization code files
-  fs.rmSync(
-    '../aurora-cli/src/templates/backend-lite/packages/authorization-code',
-    {
-      recursive: true,
-      force: true,
-    },
-  );
+  fs.rmSync('../aurora-catalyst-cli/src/templates/backend/packages/authorization-code', {
+    recursive: true,
+    force: true,
+  });
   // copy new cli authorization code files
   return fse.copy(
     'publish',
-    '../aurora-cli/src/templates/backend-lite/packages/authorization-code',
+    '../aurora-catalyst-cli/src/templates/backend/packages/authorization-code',
     {
       overwrite: true,
     },

@@ -66,11 +66,11 @@ function editPackageJson() {
 }
 
 function copyToCLI() {
-  fs.rmSync('../aurora-cli/src/templates/monorepo', {
+  fs.rmSync('../aurora-catalyst-cli/src/templates/monorepo', {
     recursive: true,
     force: true,
   });
-  return fse.copy('publish', '../aurora-cli/src/templates/monorepo', {
+  return fse.copy('publish', '../aurora-catalyst-cli/src/templates/monorepo', {
     overwrite: true,
   });
 }

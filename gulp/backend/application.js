@@ -34,22 +34,22 @@ function copyApplication() {
       '!src/assets/**',
       '!test/acceptance/**',
     ],
-    { cwd: 'backend-lite', base: '.' },
+    { cwd: 'backend', base: '.' },
   ).pipe(dest('publish/'));
 }
 
 async function createDirectories() {
-  fs.mkdirSync('publish/backend-lite/src/@api');
-  fs.openSync('publish/backend-lite/src/@api/.gitkeep', 'w');
-  fs.mkdirSync('publish/backend-lite/src/@app');
-  fs.openSync('publish/backend-lite/src/@app/.gitkeep', 'w');
+  fs.mkdirSync('publish/backend/src/@api');
+  fs.openSync('publish/backend/src/@api/.gitkeep', 'w');
+  fs.mkdirSync('publish/backend/src/@app');
+  fs.openSync('publish/backend/src/@app/.gitkeep', 'w');
 }
 
 /**
  * Clean dependencies that will not used in application
  */
 function editPackageJson() {
-  return src(['backend-lite/package.json'], { base: '.' })
+  return src(['backend/package.json'], { base: '.' })
     .pipe(
       jeditor(function (json) {
         // modify @aurorajs.dev/core-back and @aurorajs.dev/core-common version
@@ -74,7 +74,7 @@ function editPackageJson() {
  * Delete nest-cli.json configuration that will not used in application
  */
 function editNestCli() {
-  return src(['backend-lite/nest-cli.json'], { base: '.' })
+  return src(['backend/nest-cli.json'], { base: '.' })
     .pipe(
       jeditor(function (json) {
         // modify here nest-cli.json
@@ -88,14 +88,10 @@ function editNestCli() {
 }
 
 async function cleanAppModule() {
-  const project = codeWriter.createProject([
-    'publish',
-    'backend-lite',
-    'tsconfig.json',
-  ]);
+  const project = codeWriter.createProject(['publish', 'backend', 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     'publish',
-    'backend-lite',
+    'backend',
     'src',
     'app.module.ts',
   ]);
@@ -104,14 +100,10 @@ async function cleanAppModule() {
 }
 
 async function cleanShareModule() {
-  const project = codeWriter.createProject([
-    'publish',
-    'backend-lite',
-    'tsconfig.json',
-  ]);
+  const project = codeWriter.createProject(['publish', 'backend', 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     'publish',
-    'backend-lite',
+    'backend',
     'src',
     '@aurora',
     'shared.module.ts',
@@ -119,20 +111,8 @@ async function cleanShareModule() {
 
   // remove HttpModule
   codeWriter.removeImport(sourceFile, '@nestjs/axios');
-  codeWriter.removeDecoratorProperty(
-    sourceFile,
-    'SharedModule',
-    'Module',
-    'imports',
-    'HttpModule',
-  );
-  codeWriter.removeDecoratorProperty(
-    sourceFile,
-    'SharedModule',
-    'Module',
-    'exports',
-    'HttpModule',
-  );
+  codeWriter.removeDecoratorProperty(sourceFile, 'SharedModule', 'Module', 'imports', 'HttpModule');
+  codeWriter.removeDecoratorProperty(sourceFile, 'SharedModule', 'Module', 'exports', 'HttpModule');
 
   // disabled auditing runner implementation
   ImportDriver.createImportItems(sourceFile, '@aurorajs.dev/core-back', [
@@ -171,14 +151,10 @@ async function cleanShareModule() {
 }
 
 async function cleanAuthGuard() {
-  const project = codeWriter.createProject([
-    'publish',
-    'backend-lite',
-    'tsconfig.json',
-  ]);
+  const project = codeWriter.createProject(['publish', 'backend', 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     'publish',
-    'backend-lite',
+    'backend',
     'src',
     '@aurora',
     'decorators',
@@ -191,16 +167,8 @@ async function cleanAuthGuard() {
   ]);
 
   codeWriter.removeImport(sourceFile, '@app/authorization-code');
-  codeWriter.removeCallExpressionArgument(
-    sourceFile,
-    'UseGuards',
-    'AuthenticationJwtGuard',
-  );
-  codeWriter.removeCallExpressionArgument(
-    sourceFile,
-    'UseGuards',
-    'AuthorizationPermissionsGuard',
-  );
+  codeWriter.removeCallExpressionArgument(sourceFile, 'UseGuards', 'AuthenticationJwtGuard');
+  codeWriter.removeCallExpressionArgument(sourceFile, 'UseGuards', 'AuthorizationPermissionsGuard');
   codeWriter.addCallExpressionArgument(
     sourceFile,
     'UseGuards',
@@ -217,18 +185,14 @@ async function cleanAuthGuard() {
 
 function copyToCLI() {
   // remove old cli application files
-  fs.rmSync('../aurora-cli/src/templates/backend-lite/application', {
+  fs.rmSync('../aurora-catalyst-cli/src/templates/backend/application', {
     recursive: true,
     force: true,
   });
   // copy new cli application files
-  return fse.copy(
-    'publish/backend-lite',
-    '../aurora-cli/src/templates/backend-lite/application',
-    {
-      overwrite: true,
-    },
-  );
+  return fse.copy('publish/backend', '../aurora-catalyst-cli/src/templates/backend/application', {
+    overwrite: true,
+  });
 }
 
 async function clean() {
@@ -236,7 +200,7 @@ async function clean() {
   fs.rmSync('publish', { recursive: true, force: true });
 }
 
-exports.publishBackendLite = series(
+exports.publishBackend = series(
   cleanSourceDirectory,
   copyApplication,
   createDirectories,

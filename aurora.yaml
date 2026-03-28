@@ -58,17 +58,3 @@ environments:
       dns_record_type: CNAME
       dns_value: s14.beopen.cloud
       ftp_login: aurora-app-dev-tympay
-
-ai:
-  providers:
-    - claude
-    - opencode
-  targets:
-    backend:
-      dir: backend
-    backend-lite:
-      dir: backend-lite
-    frontend:
-      dir: frontend
-    frontend-lite:
-      dir: frontend-lite
