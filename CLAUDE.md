@@ -144,8 +144,7 @@ BEFORE writing any code. These are your coding standards.
 
 | Context                                                           | Read this file                                     |
 | ----------------------------------------------------------------- | -------------------------------------------------- |
-| Aurora CLI commands (load, add, new, provision, deploy, env, etc) | `.claude/skills/aurora-cli/SKILL.md`               |
-| Sync Aurora schemas with Google Sheets (push, pull, diff)         | `.claude/skills/aurora-cli/SKILL.md`               |
+| Aurora CLI commands (load, add, new, provision, deploy, env, etc) | `.claude/skills/aurora-catalyst-cli/SKILL.md`      |
 | Analyzing or editing \*.aurora.yaml files, schema validation      | `.claude/skills/aurora-schema/SKILL.md`            |
 | QueryStatement, filters, searches, pagination, Operator enum      | `.claude/skills/aurora-criteria/SKILL.md`          |
 | Project structure, folder organization, navigating codebase       | `.claude/skills/aurora-project-structure/SKILL.md` |
