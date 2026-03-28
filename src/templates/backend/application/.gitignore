@@ -7,9 +7,6 @@
 *.key
 /.keys
 
-# pglite
-/data
-
 # files uploaded
 /public
 
