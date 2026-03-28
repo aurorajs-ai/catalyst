@@ -22,18 +22,26 @@
   ],
   "bracketSameLine": false,
   "bracketSpacing": true,
+  "htmlWhitespaceSensitivity": "ignore",
+  "overrides": [
+    {
+      "files": "*.html",
+      "options": {
+        "parser": "angular"
+      }
+    }
+  ],
   "plugins": [
     "prettier-plugin-organize-attributes",
     "prettier-plugin-organize-imports",
     "prettier-plugin-tailwindcss"
   ],
-  "htmlWhitespaceSensitivity": "ignore",
-  "printWidth": 80,
+  "printWidth": 100,
+  "proseWrap": "always",
   "semi": true,
   "singleAttributePerLine": true,
   "singleQuote": true,
   "tabWidth": 2,
-  "useTabs": false,
   "trailingComma": "all",
-  "proseWrap": "always"
+  "useTabs": false
 }
