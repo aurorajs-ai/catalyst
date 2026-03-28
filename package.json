@@ -1,12 +1,12 @@
 {
-  "name": "@aurorajs.dev/cli",
-  "description": "A new CLI generated with oclif",
+  "name": "@aurorajs.dev/catalyst-cli",
+  "description": "A CLI tool to manage Aurora Catalyst projects",
   "version": "5.0.1",
   "author": "José Carlos Rodríguez Palacín",
   "bin": {
     "aurora": "./bin/run.js"
   },
-  "bugs": "https://github.com/avvale/aurora-cli/issues",
+  "bugs": "https://github.com/avvale/aurora-catalyst-cli/issues",
   "dependencies": {
     "@faker-js/faker": "^10.3.0",
     "@inquirer/checkbox": "^5.1.0",
@@ -56,7 +56,7 @@
     "./dist",
     "./oclif.manifest.json"
   ],
-  "homepage": "https://github.com/avvale/aurora-cli",
+  "homepage": "https://github.com/avvale/aurora-catalyst-cli",
   "keywords": [
     "oclif"
   ],
@@ -94,7 +94,7 @@
       }
     }
   },
-  "repository": "aurora/aurora-cli2",
+  "repository": "https://github.com/avvale/aurora-catalyst-cli",
   "scripts": {
     "build": "shx rm -rf dist && tsc -b && shx cp -r src/templates dist/",
     "lint": "eslint",
