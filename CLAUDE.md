@@ -160,9 +160,5 @@ BEFORE writing any code. These are your coding standards.
 | Creating new skills, documenting AI patterns                      | `.claude/skills/skill-creator/SKILL.md`            |
 
 <!-- SKILLS-INDEX-START -->
-
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read
-SKILL.md first,then related
-files.|skills/aurora-additional-apis:{SKILL.md,business-process.md,tenant-apis.md}|skills/aurora-cli:{SKILL.md}|skills/aurora-context-generator:{SKILL.md,CONTEXT-template.md}|skills/aurora-criteria:{SKILL.md,examples.md,operators.md}|skills/aurora-origin-merge:{SKILL.md,merge-rules.md}|skills/aurora-project-structure:{SKILL.md}|skills/aurora-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/commit:{SKILL.md}|skills/commit-pr:{SKILL.md}|skills/conventional-commits:{SKILL.md}|skills/logger:{SKILL.md}|skills/prettier:{SKILL.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/typescript:{SKILL.md}|commands:{create-schema.md,create-skill.md,sync-contexts.md}|agents:{aurora-schema-manager.md}|agents/assets:{address-patterns.md,field-patterns.md,phone-patterns.md}|output-styles:{gentleman.md}
-
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/typescript:{SKILL.md}|commands:{create-schema.md,create-skill.md}|agents:{aurora-schema-manager.md}|output-styles:{gentleman.md}
 <!-- SKILLS-INDEX-END -->

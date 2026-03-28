@@ -14,11 +14,7 @@ import {
   SequelizeConfigModule,
 } from '@aurorajs.dev/core-back';
 import { Module } from '@nestjs/common';
-import {
-  CriteriaConfigModule,
-  GraphQLConfigModule,
-  MailerCLientModule,
-} from './modules';
+import { CriteriaConfigModule, GraphQLConfigModule, MailerCLientModule } from './modules';
 import { BootstrapService } from './services/bootstrap.service';
 import { SharedModule } from './shared.module';
 
