@@ -1,4 +1,3 @@
-
 scalar JSON
 scalar Any
 scalar Upload
@@ -12,35 +11,32 @@ scalar GraphQLTimestamp
 ##############
 # Lang types #
 ##############
-type CoreLang
-{
-    id: GraphQLString!
-    name: GraphQLString!
-    image: GraphQLString
-    iso6392: GraphQLString!
-    iso6393: GraphQLString!
-    ietf: GraphQLString!
-    customCode: GraphQLString
-    dir: CoreLangDir!
-    sort: GraphQLInt
-    isActive: GraphQLBoolean!
-    createdAt: GraphQLString
-    updatedAt: GraphQLString
-    deletedAt: GraphQLString
+type CoreLang {
+  id: GraphQLString!
+  name: GraphQLString!
+  image: GraphQLString
+  iso6392: GraphQLString!
+  iso6393: GraphQLString!
+  ietf: GraphQLString!
+  customCode: GraphQLString
+  dir: CoreLangDir!
+  sort: GraphQLInt
+  isActive: GraphQLBoolean!
+  createdAt: GraphQLString
+  updatedAt: GraphQLString
+  deletedAt: GraphQLString
 }
 
-enum CoreLangDir
-{
-    LTR
-    RTL
+enum CoreLangDir {
+  LTR
+  RTL
 }
 
-enum CoreSearchKeyLang
-{
-    id
-    iso6392
-    iso6393
-    ietf
+enum CoreSearchKeyLang {
+  id
+  iso6392
+  iso6393
+  ietf
 }
 
 #############
@@ -422,47 +418,50 @@ Notes
 - **Column ref**:   [col]
 - **Arrays**:       [overlap], [contains], [contained], [any]
 """
-input QueryStatement
-{
-    where: JSON
-    attributes: JSON
-    include: JSON
-    order: JSON
-    group: JSON
-    limit: GraphQLInt
-    offset: GraphQLInt
-    lock: Any
-    skipLocked: GraphQLBoolean
-    raw: GraphQLBoolean
-    having: Any
-    subQuery: GraphQLBoolean
-    indexHints: JSON
-    distinct: GraphQLBoolean
-    col: GraphQLString
+input QueryStatement {
+  where: JSON
+  attributes: JSON
+  include: JSON
+  order: JSON
+  group: JSON
+  limit: GraphQLInt
+  offset: GraphQLInt
+  lock: Any
+  skipLocked: GraphQLBoolean
+  raw: GraphQLBoolean
+  having: Any
+  subQuery: GraphQLBoolean
+  indexHints: JSON
+  distinct: GraphQLBoolean
+  col: GraphQLString
 }
 
-type Pagination
-{
-    """Total possible objects displayed"""
-    total: GraphQLInt!
-    """Number of items filtered according to query"""
-    count: GraphQLInt!
-    """Query object data"""
-    rows: [JSON]!
+type Pagination {
+  """
+  Total possible objects displayed
+  """
+  total: GraphQLInt!
+  """
+  Number of items filtered according to query
+  """
+  count: GraphQLInt!
+  """
+  Query object data
+  """
+  rows: [JSON]!
 }
 
-type Query
-{
-    coreGetLangs: [CoreLang]!
+type Query {
+  coreGetLangs: [CoreLang]!
 
-    coreGetFallbackLang: CoreLang
+  coreGetFallbackLang: CoreLang
 
-    coreGetSearchKeyLang: CoreSearchKeyLang
+  coreGetSearchKeyLang: CoreSearchKeyLang
 
-    coreGetBase64FromFile (
-        relativePathSegments: [GraphQLString!]!
-        filename: GraphQLString!
-    ): GraphQLString
+  coreGetBase64FromFile(
+    relativePathSegments: [GraphQLString!]!
+    filename: GraphQLString!
+  ): GraphQLString
 
-    hello: String
+  hello: String
 }

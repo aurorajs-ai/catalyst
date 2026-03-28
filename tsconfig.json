@@ -17,8 +17,6 @@
     "./src/templates/backend/packages",
     "./src/templates/frontend/application",
     "./src/templates/frontend/packages",
-    "./src/templates/backend-lite/application",
-    "./src/templates/backend-lite/packages",
   ],
   "ts-node": {
     "esm": true

@@ -1,1 +1,1 @@
-export * from './public-api';
+export { ServerStaticModule } from './server-static.module';

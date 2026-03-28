@@ -12,12 +12,13 @@ export class SchemaStoreService {
   }
 
   getSchema(): GraphQLSchema {
-    if (!this.schema) throw new Error('GraphQL schema aún no disponible');
+    if (!this.schema)
+      throw new Error('The GraphQL schema is not yet available');
     return this.schema;
   }
 
   getSDL(): string {
-    if (!this.sdl) throw new Error('GraphQL SDL aún no disponible');
+    if (!this.sdl) throw new Error('The GraphQL SDL is not yet available');
     return this.sdl;
   }
 }

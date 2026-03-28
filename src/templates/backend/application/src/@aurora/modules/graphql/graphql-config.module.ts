@@ -1,4 +1,4 @@
-import { AnyScalar, JsonScalar, UploadScalar } from '@aurorajs.dev/core';
+import { AnyScalar, JsonScalar, UploadScalar } from '@aurorajs.dev/core-back';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';

@@ -1,10 +1,10 @@
 {
   "name": "@aurorajs.dev/catalyst-cli",
   "description": "A CLI tool to manage Aurora Catalyst projects",
-  "version": "5.0.1",
+  "version": "1.0.0",
   "author": "José Carlos Rodríguez Palacín",
   "bin": {
-    "aurora": "./bin/run.js"
+    "catalyst": "./bin/run.js"
   },
   "bugs": "https://github.com/avvale/aurora-catalyst-cli/issues",
   "dependencies": {
@@ -64,8 +64,8 @@
   "main": "dist/index.js",
   "type": "module",
   "oclif": {
-    "bin": "aurora",
-    "dirname": "aurora",
+    "bin": "catalyst",
+    "dirname": "catalyst",
     "commands": "./dist/commands",
     "plugins": [
       "@oclif/plugin-autocomplete",

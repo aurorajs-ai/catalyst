@@ -1,7 +1,7 @@
 import { LoggerService } from '@nestjs/common';
-import * as chalk from 'chalk';
+import chalk from 'chalk';
 import { WinstonModule } from 'nest-winston';
-import * as winston from 'winston';
+import winston from 'winston';
 
 export const logger = (): LoggerService => {
   return WinstonModule.createLogger({

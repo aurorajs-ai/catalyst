@@ -51,8 +51,6 @@ export const ALLOWED_RENDER_EXTENSIONS = [
 export const AVOID_OVERWRITING_FILES = [
   'backend/@app/index.ts',
   'backend/@api/__bounded_context_name__.module.ts',
-  'backend-lite/@app/index.ts',
-  'backend-lite/@api/__bounded_context_name__.module.ts',
   'frontend/module/__bounded_context_name__.navigation.ts',
   'frontend/module/__bounded_context_name__.module.ts',
   'frontend/module/__bounded_context_name__.routes.ts',
@@ -340,39 +338,10 @@ export interface PackageDefinition {
 }
 
 export const BACK_PACKAGES: PackageDefinition[] = [
-  { name: 'Auditing', packageFolder: 'auditing' },
-  { name: 'Common', packageFolder: 'common' },
-  { name: 'IAM', packageFolder: 'iam' },
-  { name: 'MCP', packageFolder: 'mcp' },
-  { name: 'Message', packageFolder: 'message' },
-  { name: 'MS Email', packageFolder: 'ms-email' },
-  { name: 'MS Entra ID', packageFolder: 'ms-entra-id' },
-  { name: 'O-Auth', packageFolder: 'o-auth' },
-  { name: 'Queue Manager', packageFolder: 'queue-manager' },
-  { name: 'Storage Account', packageFolder: 'storage-account' },
-  { name: 'Storage Account Azure', packageFolder: 'storage-account-azure' },
-  { name: 'Support', packageFolder: 'support' },
-  { name: 'Tools', packageFolder: 'tools' },
-  { name: 'WhatsApp', packageFolder: 'whatsapp' },
-];
-
-export const FRONT_PACKAGES: PackageDefinition[] = [
-  { name: 'Auditing', packageFolder: 'auditing' },
-  { name: 'Common', packageFolder: 'common' },
-  { name: 'IAM', packageFolder: 'iam' },
-  { name: 'Message', packageFolder: 'message' },
-  { name: 'O-Auth', packageFolder: 'o-auth' },
-  { name: 'Queue Manager', packageFolder: 'queue-manager' },
-  { name: 'Screen Recording', packageFolder: 'screen-recording' },
-  { name: 'Search Engine', packageFolder: 'search-engine' },
-  { name: 'Settings', packageFolder: 'settings' },
-  { name: 'Support', packageFolder: 'support' },
-  { name: 'Tools', packageFolder: 'tools' },
-];
-
-export const BACK_LITE_PACKAGES: PackageDefinition[] = [
   { name: 'Authorization Code', packageFolder: 'authorization-code' },
 ];
+
+export const FRONT_PACKAGES: PackageDefinition[] = [];
 
 // ─── Type Constants (for template comparisons) ──────────────────────
 

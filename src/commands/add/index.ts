@@ -3,22 +3,18 @@ import { Args, Command, Flags } from '@oclif/core';
 import ora from 'ora';
 
 import {
-  BACK_LITE_PACKAGES,
   BACK_PACKAGES,
   FRONT_PACKAGES,
   type PackageDefinition,
 } from '../../generator/domain/config.js';
-import {
-  addBackLitePackage,
-  addBackPackage,
-} from '../../generator/handlers/back.handler.js';
+import { addBackPackage } from '../../generator/handlers/back.handler.js';
 import { addFrontPackage } from '../../generator/handlers/front.handler.js';
 
 export default class Add extends Command {
   static override args = {
     scope: Args.string({
       description: 'Scope where the command will act.',
-      options: ['backend', 'frontend', 'backend-lite'],
+      options: ['backend', 'frontend'],
       required: true,
     }),
   };
@@ -26,7 +22,6 @@ export default class Add extends Command {
   static override examples = [
     '<%= config.bin %> add back',
     '<%= config.bin %> add front',
-    '<%= config.bin %> add backend-lite',
     '<%= config.bin %> add back --force',
   ];
   static override flags = {
@@ -51,14 +46,6 @@ export default class Add extends Command {
         const spinner = ora(`Installing ${packageFolder} package...`).start();
         await addBackPackage(packageFolder, flags);
         spinner.succeed(`Backend package "${packageFolder}" added.`);
-        break;
-      }
-
-      case 'backend-lite': {
-        const packageFolder = await this.selectPackage(BACK_LITE_PACKAGES);
-        const spinner = ora(`Installing ${packageFolder} package...`).start();
-        await addBackLitePackage(packageFolder, flags);
-        spinner.succeed(`Backend-lite package "${packageFolder}" added.`);
         break;
       }
 

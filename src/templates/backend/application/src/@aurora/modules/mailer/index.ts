@@ -1,1 +1,1 @@
-export * from './public-api';
+export { MailerCLientModule } from './mailer-client.module';

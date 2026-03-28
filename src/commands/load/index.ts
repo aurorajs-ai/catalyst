@@ -3,7 +3,6 @@ import { execFileSync } from 'node:child_process';
 
 import type { GenerationContext, Scope } from '../../generator/domain/model.js';
 
-import { loadProjectType } from '../../generator/domain/project-config.js';
 import { loadSchema } from '../../generator/domain/schema-loader.js';
 import { loadLockFiles } from '../../generator/engine/lock-file.js';
 import { reviewOverwrites } from '../../generator/engine/review-overwrites.js';
@@ -79,13 +78,7 @@ export default class Load extends Command {
     if (args.element !== 'module') return;
 
     const scope = args.scope as Scope;
-    const projectType = loadProjectType();
-    const defaultDir =
-      scope === 'back'
-        ? projectType === 'lite'
-          ? 'backend-lite'
-          : 'backend'
-        : 'frontend';
+    const defaultDir = scope === 'back' ? 'backend' : 'frontend';
     const baseDir = flags.target ?? defaultDir;
 
     const { boundedContextName, moduleName } = this.parseName(flags.name);
@@ -104,7 +97,6 @@ export default class Load extends Command {
       },
       lockFiles,
       overwrittenFiles: [],
-      projectType,
       schema,
       scope,
     };
@@ -122,16 +114,12 @@ export default class Load extends Command {
       );
 
       if (!flags.noGraphQLTypes) {
-        const graphqlScript =
-          projectType === 'lite'
-            ? 'back-lite:graphql:types'
-            : 'back:graphql:types';
         this.log('Generating GraphQL types...');
         try {
-          execFileSync('pnpm', [graphqlScript], { stdio: 'inherit' });
+          execFileSync('pnpm', ['back:graphql:types'], { stdio: 'inherit' });
         } catch {
           this.warn(
-            `GraphQL type generation failed. Run "pnpm ${graphqlScript}" manually.`,
+            'GraphQL type generation failed. Run "pnpm back:graphql:types" manually.',
           );
         }
       }

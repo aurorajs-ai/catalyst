@@ -6,8 +6,8 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: "1.0"
-  auto_invoke: "Writing .eta templates, editing templates, reviewing template output, code generation templates"
+  version: '1.0'
+  auto_invoke: 'Writing .eta templates, editing templates, reviewing template output, code generation templates'
 ---
 
 ## When to Use
@@ -28,22 +28,22 @@ The **#1 priority** is that generated code has ZERO unnecessary blank lines or w
 
 ## Eta Tag Reference
 
-| Tag | Name | Purpose | Whitespace Effect |
-|-----|------|---------|-------------------|
-| `<%= expr %>` | Interpolate | Output expression (escaped) | Preserves surrounding whitespace |
-| `<%~ expr %>` | Raw output | Output without escaping / render helpers | Preserves surrounding whitespace |
-| `<% code %>` | Execute | Run JS (if/for/let) | **Leaves the line it occupies as a blank line** |
-| `<%_ code _%>` | Slurp | Run JS, trim ALL surrounding whitespace | **Removes the entire line** |
-| `<% code -%>` | Newline-trim right | Run JS, trim trailing newline | Removes newline after tag |
-| `<%- code %>` | Newline-trim left | Run JS, trim preceding newline | Removes newline before tag |
-| `<%/* comment */%>` | Comment | Ignored by engine | **Leaves a blank line** |
+| Tag                 | Name               | Purpose                                  | Whitespace Effect                               |
+| ------------------- | ------------------ | ---------------------------------------- | ----------------------------------------------- |
+| `<%= expr %>`       | Interpolate        | Output expression (escaped)              | Preserves surrounding whitespace                |
+| `<%~ expr %>`       | Raw output         | Output without escaping / render helpers | Preserves surrounding whitespace                |
+| `<% code %>`        | Execute            | Run JS (if/for/let)                      | **Leaves the line it occupies as a blank line** |
+| `<%_ code _%>`      | Slurp              | Run JS, trim ALL surrounding whitespace  | **Removes the entire line**                     |
+| `<% code -%>`       | Newline-trim right | Run JS, trim trailing newline            | Removes newline after tag                       |
+| `<%- code %>`       | Newline-trim left  | Run JS, trim preceding newline           | Removes newline before tag                      |
+| `<%/* comment */%>` | Comment            | Ignored by engine                        | **Leaves a blank line**                         |
 
 ### Aurora Eta Configuration
 
 ```typescript
 const eta = new Eta({
-  autoEscape: false,   // generating code, not HTML
-  autoTrim: false,     // ALL whitespace preserved — you control it manually
+  autoEscape: false, // generating code, not HTML
+  autoTrim: false, // ALL whitespace preserved — you control it manually
   views: TEMPLATES_DIR,
 });
 ```
@@ -168,22 +168,22 @@ A blank line in the template between two OUTPUT lines produces a blank line in t
 
 Templates receive data via the `it` variable with these namespaces:
 
-| Namespace | Purpose | Example |
-|-----------|---------|---------|
-| `it.schema` | Module schema (properties, names, config) | `it.schema.aggregateProperties` |
-| `it.filters` | Property filtering functions | `it.filters.getEnumProperties(props)` |
-| `it.mappers` | Type mapping functions | `it.mappers.getSequelizeType(prop)` |
-| `it.predicates` | Boolean checks on properties | `it.predicates.isRelationship(prop)` |
-| `it.fmt` | String formatting utilities | `it.fmt.toPascalCase(name)` |
-| `it.config` | Constants and configuration | `it.config.APP_CONTAINER` |
-| `it.gen` | Code generation helpers (closures) | `it.gen.importManager({ imports })` |
-| `it.mock` | Mock data generator | `it.mock.mocker({ property, type })` |
-| `it.allow` | Path/operation allowlist checks | `it.allow.isAllowPath(...)` |
-| `it.additionalApi` | Additional API helpers | `it.additionalApi.*` |
-| `it.uuid` | UUID generator (v4 random / v5 deterministic) | `it.uuid()` or `it.uuid(bc, mod, label)` |
-| `it.isI18n` | Whether module has i18n properties | `it.isI18n` |
-| `it.propertyType` | Property type enum | `it.propertyType.ENUM` |
-| `it.relationshipType` | Relationship type enum | `it.relationshipType.MANY_TO_MANY` |
+| Namespace             | Purpose                                       | Example                                  |
+| --------------------- | --------------------------------------------- | ---------------------------------------- |
+| `it.schema`           | Module schema (properties, names, config)     | `it.schema.aggregateProperties`          |
+| `it.filters`          | Property filtering functions                  | `it.filters.getEnumProperties(props)`    |
+| `it.mappers`          | Type mapping functions                        | `it.mappers.getSequelizeType(prop)`      |
+| `it.predicates`       | Boolean checks on properties                  | `it.predicates.isRelationship(prop)`     |
+| `it.fmt`              | String formatting utilities                   | `it.fmt.toPascalCase(name)`              |
+| `it.config`           | Constants and configuration                   | `it.config.APP_CONTAINER`                |
+| `it.gen`              | Code generation helpers (closures)            | `it.gen.importManager({ imports })`      |
+| `it.mock`             | Mock data generator                           | `it.mock.mocker({ property, type })`     |
+| `it.allow`            | Path/operation allowlist checks               | `it.allow.isAllowPath(...)`              |
+| `it.additionalApi`    | Additional API helpers                        | `it.additionalApi.*`                     |
+| `it.uuid`             | UUID generator (v4 random / v5 deterministic) | `it.uuid()` or `it.uuid(bc, mod, label)` |
+| `it.isI18n`           | Whether module has i18n properties            | `it.isI18n`                              |
+| `it.propertyType`     | Property type enum                            | `it.propertyType.ENUM`                   |
+| `it.relationshipType` | Relationship type enum                        | `it.relationshipType.MANY_TO_MANY`       |
 
 ---
 
@@ -208,6 +208,7 @@ The standard pattern for generating TypeScript imports:
 ```
 
 Key points:
+
 - `<%_ _%>` for array declaration and `.push()` calls
 - `<% -%>` for `for`/`if` control lines
 - `<%~ %>` for `importManager` (renders raw multi-line output)
@@ -276,7 +277,6 @@ src/templates/codegen/
     test/acceptance/               # E2E test templates
     types/enum/                    # GraphQL enum type templates
     postman/                       # Postman collection templates
-  backend-lite/                    # Lightweight backend variant
   frontend/
     module/__module_name__/        # Angular components, services, GraphQL
     module-translations/           # i18n JSON files

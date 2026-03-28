@@ -1,10 +1,10 @@
-import { MailerTransportService } from '@aurorajs.dev/core';
+import { MailerTransportService } from '@aurorajs.dev/core-back';
 import { MailerTransportModule } from '@config/mailer';
 import { MailerModule } from '@nestjs-modules/mailer';
-import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
+import { HandlebarsAdapter } from '@nestjs-modules/mailer/adapters/handlebars.adapter';
 import { DynamicModule, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import * as handlebarsHelpers from 'handlebars-helpers';
+import handlebarsHelpers from 'handlebars-helpers';
 import {
   AcceptLanguageResolver,
   I18nModule,
