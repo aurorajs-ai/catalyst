@@ -109,23 +109,6 @@ When `aurora-back-architect` requests changes:
 4. Execution of the change
 5. Summary of the change made
 
-## TRACKING PROTOCOL
-
-After completing your execution (analysis or YAML modifications), you MUST invoke the skill
-`agent-logger`:
-
-```
-useSkill('agent-logger', {
-  action: 'log',
-  agentName: 'aurora-schema-manager',
-  skillsUsed: [],
-  subAgents: [],
-  filesModified: [{list-of-modified-yaml-files}],
-  summary: '{one-sentence-summary}',
-  status: 'completed'
-});
-```
-
 **What to include:**
 
 - **skillsUsed:** Typically `[]`
