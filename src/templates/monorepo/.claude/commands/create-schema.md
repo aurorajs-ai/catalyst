@@ -30,8 +30,8 @@ If $ARGUMENTS is "all":
 
 ## Mode 4: Generate New Schema Proposal
 
-If $ARGUMENTS describes an application or domain (e.g., "una aplicación de
-gestión de biblioteca", "e-commerce platform", "CRM system"):
+If $ARGUMENTS describes an application or domain (e.g., "una aplicación de gestión de biblioteca",
+"e-commerce platform", "CRM system"):
 
 1. **Analyze the domain** - Identify the main entities and their relationships
 2. **Propose modules** - Create a list of suggested modules with:
@@ -78,8 +78,7 @@ gestión de biblioteca", "e-commerce platform", "CRM system"):
 ### Guidelines for Schema Generation
 
 - Use English for all field names and descriptions
-- Follow naming conventions (camelCase, is*/has* for booleans, \*At for
-  timestamps)
+- Follow naming conventions (camelCase, is*/has* for booleans, \*At for timestamps)
 - Include comprehensive descriptions that explain the WHY, not the WHAT
 - Use byte-optimized varchar lengths (64, 128, 255, 510, 1022, 2046)
 - Define proper relationships (many-to-one with FK, one-to-many as navigation)
@@ -89,7 +88,7 @@ gestión de biblioteca", "e-commerce platform", "CRM system"):
 
 ### Example Request
 
-User: `/create-schema sistema de gestión de inventario para una tienda`
+User: `/create-schema inventory management system for a store`
 
 Response should propose:
 
