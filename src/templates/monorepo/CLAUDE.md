@@ -13,10 +13,8 @@ Aurora meta-framework. Aurora generates both backend (NestJS) and frontend
 
 ```
 aurora-app/
-├── backend/          # NestJS 11 API (standard)
-├── backend-lite/     # NestJS 11 API (lite)
-├── frontend/         # Angular 19 admin panel (standard)
-├── frontend-lite/    # Angular 21 admin panel (lite)
+├── backend/          # NestJS 11 API
+├── frontend/         # Angular 21 admin panel
 ├── .claude/          # Root shared skills, agents, commands, output styles
 │   ├── skills/       # Coding standards - READ BEFORE WRITING CODE
 │   ├── agents/       # Agent configurations (aurora-schema-manager)
@@ -35,62 +33,39 @@ aurora-app/
 This is a **single git repository**. Each project has its own CLAUDE.md with
 project-specific instructions.
 
-## Work Environments
-
-This is Aurora's workbench. Two environments coexist:
-
-| Environment | Backend dir     | Frontend dir     | Start command   |
-| ----------- | --------------- | ---------------- | --------------- |
-| Standard    | `backend/`      | `frontend/`      | `pnpm dev`      |
-| Lite        | `backend-lite/` | `frontend-lite/` | `pnpm dev:lite` |
-
-CRITICAL: You can ONLY work in ONE environment per task — standard OR lite,
-NEVER both. If the user does not specify which environment, ASK before writing
-any code. Do not assume or guess.
-
 ## Before Working in Any Project
 
 ALWAYS read the CLAUDE.md of the target project directory before modifying its
 code:
 
 - Working in `backend/` → Read `backend/CLAUDE.md`
-- Working in `backend-lite/` → Read `backend-lite/CLAUDE.md`
 - Working in `frontend/` → Read `frontend/CLAUDE.md`
-- Working in `frontend-lite/` → Read `frontend-lite/CLAUDE.md`
 
 ## Technology Stack
 
-| Layer             | Stack                                                              |
-| ----------------- | ------------------------------------------------------------------ |
-| Backend           | NestJS 11, Sequelize, PostgreSQL, GraphQL + REST, Jest, Supertest  |
-| Frontend Standard | Angular 19, Material 19, Tailwind 3, Apollo GraphQL, Fuse template |
-| Frontend Lite     | Angular 21, Material 21, Tailwind v4, Spark template, SSR          |
-| Shared            | TypeScript, Prettier, Conventional Commits                         |
-| Tooling           | pnpm workspaces, Husky, Commitlint                                 |
-| Infra             | IONOS hosting, Plesk, SOPS for secrets                             |
+| Layer    | Stack                                                              |
+| -------- | ------------------------------------------------------------------ |
+| Backend  | NestJS 11, Sequelize, PostgreSQL, GraphQL + REST, Jest, Supertest  |
+| Frontend | Angular 19, Material 19, Tailwind 3, Apollo GraphQL, Fuse template |
+| Shared   | TypeScript, Prettier, Conventional Commits                         |
+| Tooling  | pnpm workspaces, Husky, Commitlint                                 |
+| Infra    | IONOS hosting, Plesk, SOPS for secrets                             |
 
 ## Common Commands
 
 ```bash
-# Standard environment
-pnpm dev               # Start standard backend + frontend
-pnpm back:dev          # Start standard backend in watch mode
+# Development
+pnpm dev               # Start backend + frontend
+pnpm back:dev          # Start backend in watch mode
 pnpm front:dev         # Start frontend on localhost:4200
 
-# Lite environment
-pnpm dev:lite          # Start lite backend + frontend
-pnpm back-lite:dev     # Start lite backend in watch mode
-
 # Testing
-pnpm back:test         # Standard backend unit tests
-pnpm back:test:e2e     # Standard backend e2e tests
-pnpm back-lite:test    # Lite backend unit tests
-pnpm back-lite:test:e2e # Lite backend e2e tests
+pnpm back:test         # Backend unit tests
+pnpm back:test:e2e     # Backend e2e tests
 pnpm front:test        # Frontend tests
 
 # Code quality
-pnpm back:lint         # Lint standard backend
-pnpm back-lite:lint    # Lint lite backend
+pnpm back:lint         # Lint backend
 pnpm format            # Format all projects with Prettier
 
 # Build
@@ -98,8 +73,7 @@ pnpm front:build       # Build frontend for production
 
 # Dependencies
 pnpm install                               # Install all workspace dependencies
-pnpm --filter aurora-back add <pkg>        # Add dep to standard backend
-pnpm --filter aurora-lite-back add <pkg>   # Add dep to lite backend
+pnpm --filter aurora-back add <pkg>        # Add dep to backend
 pnpm --filter aurora-front add <pkg>       # Add dep to frontend
 ```
 
@@ -152,7 +126,7 @@ guidelines.
 
 ## Working Across Projects
 
-When a task spans both backend and frontend (within the SAME environment):
+When a task spans both backend and frontend:
 
 1. Read BOTH project CLAUDE.md files
 2. Schema changes start in `cliter/*.aurora.yaml` files (present in both
@@ -197,6 +171,4 @@ standards.
 | Session logging and reporting                                     | `.claude/skills/logger/SKILL.md`                   |
 | Creating new skills, documenting AI patterns                      | `.claude/skills/skill-creator/SKILL.md`            |
 
-<!-- SKILLS-INDEX-START -->
 [Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/aurora-additional-apis:{SKILL.md,business-process.md,tenant-apis.md}|skills/aurora-cli:{SKILL.md}|skills/aurora-context-generator:{SKILL.md,CONTEXT-template.md}|skills/aurora-criteria:{SKILL.md,examples.md,operators.md}|skills/aurora-origin-merge:{SKILL.md,merge-rules.md}|skills/aurora-project-structure:{SKILL.md}|skills/aurora-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/commit:{SKILL.md}|skills/commit-pr:{SKILL.md}|skills/conventional-commits:{SKILL.md}|skills/logger:{SKILL.md}|skills/prettier:{SKILL.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/typescript:{SKILL.md}|commands:{create-schema.md,create-skill.md,sync-contexts.md}|agents:{aurora-schema-manager.md}|agents/assets:{address-patterns.md,field-patterns.md,phone-patterns.md}|output-styles:{gentleman.md}
-<!-- SKILLS-INDEX-END -->

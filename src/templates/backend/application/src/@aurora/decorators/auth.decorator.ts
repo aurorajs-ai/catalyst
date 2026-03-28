@@ -1,4 +1,4 @@
-import { Permissions, AuthenticationDisabledAdapterGuard, AuthorizationDisabledAdapterGuard } from '@aurorajs.dev/core';
+import { Permissions, AuthenticationDisabledAdapterGuard, AuthorizationDisabledAdapterGuard } from '@aurorajs.dev/core-back';
 import { applyDecorators, UseGuards } from '@nestjs/common';
 
 export function Auth(

@@ -1,23 +1,19 @@
 {
   "compilerOptions": {
-    "module": "commonjs",
-    "declaration": true,
-    "removeComments": false,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
-    "target": "ES2023",
-    "sourceMap": true,
-    "outDir": "./dist",
     "baseUrl": "./",
-    "incremental": true,
-    "skipLibCheck": true,
-    "strictNullChecks": false,
+    "declaration": true,
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
     "forceConsistentCasingInFileNames": false,
-    "noImplicitAny": false,
-    "strictBindCallApply": false,
+    "incremental": true,
+    "isolatedModules": false,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "noFallthroughCasesInSwitch": false,
-    "useDefineForClassFields": false,
+    "noImplicitAny": false,
+    "outDir": "./dist",
     "paths": {
       "@api/*": [
         "src/@api/*"
@@ -31,6 +27,15 @@
       "@config/*": [
         "src/@config/*"
       ]
-    }
+    },
+    "removeComments": false,
+    "resolvePackageJsonExports": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "strict": false,
+    "strictNullChecks": false,
+    "strictPropertyInitialization": false,
+    "target": "ES2023",
+    "useDefineForClassFields": false
   }
 }

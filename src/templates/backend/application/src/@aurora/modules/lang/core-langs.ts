@@ -49,4 +49,16 @@ export const coreLangs: CoreLang[] = [
     sort: 0,
     isActive: false,
   },
+  {
+    id: 'dbf8a12d-70af-4a83-adb7-209daf56ab64',
+    name: 'Português',
+    image: 'pt',
+    iso6392: 'pt',
+    iso6393: 'por',
+    ietf: 'pt-PT',
+    customCode: null,
+    dir: CoreLangDir.RTL,
+    sort: 0,
+    isActive: false,
+  },
 ];

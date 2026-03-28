@@ -74,8 +74,6 @@ export type ScopeElement = 'bounded-context' | 'module';
 // ─── Template Elements ──────────────────────────────────────────────
 
 export type TemplateElement =
-  | 'backend-lite/@api'
-  | 'backend-lite/@app'
   | 'backend/@api'
   | 'backend/@app'
   | 'backend/additional-@api'
@@ -202,7 +200,9 @@ export interface ModuleDefinitionSchema {
  * Every field is explicit — if ModuleDefinitionSchema gains a new required field,
  * TypeScript will force it to be added here.
  */
-export function buildPivotSchema(pivot: RelationshipPivot): ModuleDefinitionSchema {
+export function buildPivotSchema(
+  pivot: RelationshipPivot,
+): ModuleDefinitionSchema {
   return {
     additionalApis: pivot.additionalApis ?? [],
     aggregateName: pivot.aggregateName,

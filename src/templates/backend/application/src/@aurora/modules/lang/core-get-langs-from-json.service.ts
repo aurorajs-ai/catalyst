@@ -1,5 +1,5 @@
 import { CoreLang } from '@api/graphql';
-import { CoreGetLangsService } from '@aurorajs.dev/core';
+import { CoreGetLangsService } from '@aurorajs.dev/core-back';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable } from '@nestjs/common';
 import { Cache } from 'cache-manager';
@@ -27,7 +27,7 @@ export class CoreGetLangsFromJsonService implements CoreGetLangsService {
     return coreLangs;
   }
 
-  async onApplicationBootstrap(): Promise<void> {
-    await this.init();
+  onApplicationBootstrap(): void {
+    void this.init();
   }
 }

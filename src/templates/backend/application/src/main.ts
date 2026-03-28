@@ -1,14 +1,14 @@
-import { memoryWatcher, setTimeZoneApplication } from '@aurorajs.dev/core';
+import { System, setTimeZoneApplication } from '@aurorajs.dev/core-back';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as dayjs from 'dayjs';
-import * as advancedFormat from 'dayjs/plugin/advancedFormat';
-import * as dayOfYear from 'dayjs/plugin/dayOfYear';
-import * as isoWeek from 'dayjs/plugin/isoWeek';
-import * as timezone from 'dayjs/plugin/timezone';
-import * as utc from 'dayjs/plugin/utc';
-import * as weekOfYear from 'dayjs/plugin/weekOfYear';
+import dayjs from 'dayjs';
+import advancedFormat from 'dayjs/plugin/advancedFormat';
+import dayOfYear from 'dayjs/plugin/dayOfYear';
+import isoWeek from 'dayjs/plugin/isoWeek';
+import timezone from 'dayjs/plugin/timezone';
+import utc from 'dayjs/plugin/utc';
+import weekOfYear from 'dayjs/plugin/weekOfYear';
 import { json, urlencoded } from 'express';
 import { env } from 'node:process';
 import { logger } from './@aurora/services';
@@ -61,11 +61,15 @@ async function bootstrap(): Promise<void> {
   // set timezone application from .env APP_TIMEZONE on dayjs
   setTimeZoneApplication(configService, dayjs);
 
+  app.setGlobalPrefix('api', {
+    exclude: ['graphql'],
+  });
+
   app.enableCors();
   await app.listen(configService.get<number>('APP_PORT') ?? 3000);
 
   if (env.NODE_ENV !== 'production') {
-    memoryWatcher();
+    System.memoryWatcher();
   }
 }
 

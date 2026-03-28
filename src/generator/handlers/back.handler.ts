@@ -48,13 +48,6 @@ import {
   logger,
 } from './handler-utils.js';
 
-// ─── Helpers ───────────────────────────────────────────────────────
-
-/** Resolve the template directory prefix based on project type. */
-function backendPrefix(ctx: GenerationContext): string {
-  return ctx.projectType === 'lite' ? 'backend-lite' : 'backend';
-}
-
 // ─── Public API ────────────────────────────────────────────────────
 
 export async function generateBackModule(
@@ -133,30 +126,15 @@ export async function addBackPackage(
 
   const src = join(getBaseTemplatesDir(), 'backend', 'packages', packageFolder);
   if (!fs.existsSync(src)) {
-    throw new Error(`Back package folder "${packageFolder}" not found at ${src}`);
+    throw new Error(
+      `Back package folder "${packageFolder}" not found at ${src}`,
+    );
   }
 
   copyDirRecursive(src, '.');
 
   // Run install script if it exists
   await runPackageInstaller(packageFolder, 'backend', 'aurora-back');
-}
-
-export async function addBackLitePackage(
-  packageFolder: string,
-  _flags: GenerationContext['flags'],
-): Promise<void> {
-  if (!packageFolder) throw new Error('Package folder is required');
-
-  const src = join(getBaseTemplatesDir(), 'backend-lite', 'packages', packageFolder);
-  if (!fs.existsSync(src)) {
-    throw new Error(`Backend-lite package folder "${packageFolder}" not found at ${src}`);
-  }
-
-  copyDirRecursive(src, '.');
-
-  // Run install script if it exists
-  await runPackageInstaller(packageFolder, 'backend-lite', 'aurora-lite-back');
 }
 
 const execFileAsync = promisify(execFile);
@@ -237,12 +215,10 @@ async function generateAppFiles(
 
   const options = buildOptions(ctx.schema, ctx);
 
-  const prefix = backendPrefix(ctx);
-
   // Generate @app module structure
   await generateFromTemplate(
     logger,
-    `${prefix}/@app` as TemplateElement,
+    'backend/@app' as TemplateElement,
     outputBase,
     '',
     options,
@@ -254,7 +230,12 @@ async function generateAppFiles(
   for (const property of getValueObjectsProperties(
     schema.aggregateProperties,
   )) {
-    const typePath = join(templatesDir, prefix, 'value-object', property.type);
+    const typePath = join(
+      templatesDir,
+      'backend',
+      'value-object',
+      property.type,
+    );
     if (!fs.existsSync(typePath)) continue;
     // eslint-disable-next-line no-await-in-loop
     await generateContents(
@@ -269,7 +250,7 @@ async function generateAppFiles(
 
   // Generate enum types per enum property
   for (const property of getEnumProperties(schema.aggregateProperties)) {
-    const enumPath = join(templatesDir, prefix, 'types', 'enum');
+    const enumPath = join(templatesDir, 'backend', 'types', 'enum');
     if (!fs.existsSync(enumPath)) continue;
     // eslint-disable-next-line no-await-in-loop
     await generateContents(
@@ -290,7 +271,6 @@ async function generateAppPivotFiles(
   const { schema } = ctx;
   if (!Array.isArray(schema.aggregateProperties)) return;
 
-  const prefix = backendPrefix(ctx);
   const templatesDir = getTemplatesDir();
 
   for (const property of getManyToManyRelationshipProperties(
@@ -314,7 +294,7 @@ async function generateAppPivotFiles(
     // eslint-disable-next-line no-await-in-loop
     await generateFromTemplate(
       logger,
-      `${prefix}/@app` as TemplateElement,
+      'backend/@app' as TemplateElement,
       pivotOutputBase,
       '',
       pivotOpts,
@@ -327,7 +307,7 @@ async function generateAppPivotFiles(
     )) {
       const typePath = join(
         templatesDir,
-        prefix,
+        'backend',
         'value-object',
         pivotProp.type,
       );
@@ -345,7 +325,7 @@ async function generateAppPivotFiles(
 
     // Enum types for pivot properties
     for (const pivotProp of getEnumProperties(pivot.aggregateProperties)) {
-      const enumPath = join(templatesDir, prefix, 'types', 'enum');
+      const enumPath = join(templatesDir, 'backend', 'types', 'enum');
       if (!fs.existsSync(enumPath)) continue;
       // eslint-disable-next-line no-await-in-loop
       await generateContents(
@@ -369,9 +349,8 @@ async function generateAppI18nFiles(
 
   const bcKebab = toKebabCase(schema.boundedContextName);
   const outputBase = join(ctx.baseDir, 'src', APP_CONTAINER, bcKebab);
-  const prefix = backendPrefix(ctx);
   const templatesDir = getTemplatesDir();
-  const i18nPath = join(templatesDir, prefix, 'i18n-@app');
+  const i18nPath = join(templatesDir, 'backend', 'i18n-@app');
   if (!fs.existsSync(i18nPath)) return;
 
   const options = buildOptions(ctx.schema, ctx);
@@ -392,7 +371,7 @@ async function generateApiFiles(
   const options = buildOptions(ctx.schema, ctx);
   await generateFromTemplate(
     logger,
-    `${backendPrefix(ctx)}/@api` as TemplateElement,
+    'backend/@api' as TemplateElement,
     outputBase,
     '',
     options,
@@ -427,7 +406,7 @@ async function generateApiPivotFiles(
     // eslint-disable-next-line no-await-in-loop
     await generateFromTemplate(
       logger,
-      `${backendPrefix(ctx)}/@api` as TemplateElement,
+      'backend/@api' as TemplateElement,
       pivotOutputBase,
       '',
       pivotOpts,
@@ -445,9 +424,8 @@ async function generateAdditionalApiFiles(
 
   const bcKebab = toKebabCase(schema.boundedContextName);
   const outputBase = join(ctx.baseDir, 'src', API_CONTAINER, bcKebab);
-  const prefix = backendPrefix(ctx);
   const templatesDir = getTemplatesDir();
-  const additionalPath = join(templatesDir, prefix, 'additional-@api');
+  const additionalPath = join(templatesDir, 'backend', 'additional-@api');
   if (!fs.existsSync(additionalPath)) return;
 
   const baseOpts = buildOptions(ctx.schema, ctx);
@@ -474,9 +452,8 @@ async function generateTestingFiles(
   ctx: GenerationContext,
   result: GenerationResult,
 ): Promise<void> {
-  const prefix = backendPrefix(ctx);
   const templatesDir = getTemplatesDir();
-  const testPath = join(templatesDir, prefix, 'test');
+  const testPath = join(templatesDir, 'backend', 'test');
   if (!fs.existsSync(testPath)) return;
 
   const options = buildOptions(ctx.schema, ctx);
@@ -502,7 +479,7 @@ async function generatePostmanFiles(
   const options = buildOptions(ctx.schema, ctx);
   await generateFromTemplate(
     logger,
-    `${backendPrefix(ctx)}/postman` as TemplateElement,
+    'backend/postman' as TemplateElement,
     postmanDir,
     '',
     options,
@@ -524,7 +501,6 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
     hasI18n: hasI18nProperties(schema.aggregateProperties),
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),
-    projectType: ctx.projectType,
     srcDirectory: srcDir,
   });
 
@@ -564,7 +540,6 @@ async function addPivotReferences(ctx: GenerationContext): Promise<void> {
       hasI18n: hasI18nProperties(pivot.aggregateProperties),
       moduleName: pivot.moduleName.toLowerCase(),
       moduleNames: pivot.moduleNames.toLowerCase(),
-      projectType: ctx.projectType,
       srcDirectory: srcDir,
     });
 

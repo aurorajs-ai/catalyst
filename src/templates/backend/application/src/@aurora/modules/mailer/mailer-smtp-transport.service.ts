@@ -1,5 +1,5 @@
-import { MailerTransportService } from '@aurorajs.dev/core';
-import { TransportType } from '@nestjs-modules/mailer/dist/interfaces/mailer-options.interface';
+import { MailerTransportService } from '@aurorajs.dev/core-back';
+import { MailerOptions } from '@nestjs-modules/mailer';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
@@ -9,7 +9,7 @@ export class MailerSMTPTransportService extends MailerTransportService {
     super();
   }
 
-  getTransport(): TransportType {
+  getTransport(): MailerOptions['transport'] {
     return {
       host: this.configService.get<string>('MAILER_HOST'),
       port: +this.configService.get<number>('MAILER_PORT'),

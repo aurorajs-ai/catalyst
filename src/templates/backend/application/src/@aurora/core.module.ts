@@ -12,14 +12,19 @@ import {
   CorePreparationRequestController,
   CoreStatusController,
   SequelizeConfigModule,
-} from '@aurorajs.dev/core';
+} from '@aurorajs.dev/core-back';
 import { Module } from '@nestjs/common';
-import { GraphQLConfigModule, MailerCLientModule } from './modules';
+import {
+  CriteriaConfigModule,
+  GraphQLConfigModule,
+  MailerCLientModule,
+} from './modules';
 import { BootstrapService } from './services/bootstrap.service';
 import { SharedModule } from './shared.module';
 
 @Module({
   imports: [
+    CriteriaConfigModule,
     GraphQLConfigModule,
     MailerCLientModule.forRootAsync(),
     SequelizeConfigModule,
