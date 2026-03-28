@@ -1,9 +1,5 @@
 import { Api } from '@aurorajs.dev/core-back';
-import {
-  ExecutionContext,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 
 @Injectable()
@@ -14,11 +10,7 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
   }
 
   // Account returned by jwt.strategy in validate method (JwtStrategy)
-  handleRequest<AccountResponse>(
-    err: any,
-    user: AccountResponse,
-    info: any,
-  ): AccountResponse {
+  handleRequest<AccountResponse>(err: any, user: AccountResponse, info: any): AccountResponse {
     // You can throw an exception based on either "info" or "err" arguments
     if (err || !user)
       throw (
