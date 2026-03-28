@@ -98,8 +98,8 @@ export abstract class MockRepository<
     return this.collectionSource;
   }
 
-  // done rawSQL statement
-  async rawSQL({
+  // done getRaw statement
+  async getRaw({
     rawSQL = undefined,
     cQMetadata = undefined,
   }: {

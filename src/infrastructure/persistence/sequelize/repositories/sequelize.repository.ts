@@ -294,8 +294,8 @@ export abstract class SequelizeRepository<
     return { queryStatement, cQMetadata };
   }
 
-  // done rawSQL statement
-  async rawSQL({
+  // done getRaw statement
+  async getRaw({
     rawSQL = undefined,
     cQMetadata = undefined,
   }: {
@@ -303,7 +303,7 @@ export abstract class SequelizeRepository<
     cQMetadata?: CQMetadata;
   } = {}): Promise<Aggregate[]> {
     const models = await this.repository.sequelize.query(
-      this.composeStatementRawSQLHook(rawSQL!, cQMetadata),
+      this.composeStatementGetRawHook(rawSQL!, cQMetadata),
       {
         ...cQMetadata?.repositoryOptions,
         type: QueryTypes.SELECT, // can't be overwrite this value, always will be SELECTs for raw sql
@@ -318,7 +318,7 @@ export abstract class SequelizeRepository<
   }
 
   // hook when raw sql is done
-  composeStatementRawSQLHook(rawSQL: string, cQMetadata?: CQMetadata): string {
+  composeStatementGetRawHook(rawSQL: string, cQMetadata?: CQMetadata): string {
     return rawSQL;
   }
 
