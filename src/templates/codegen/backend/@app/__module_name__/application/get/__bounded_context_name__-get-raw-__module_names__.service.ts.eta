@@ -5,10 +5,10 @@
 <%_ let importsArray = [
   { items: ['Injectable'], path: '@nestjs/common' },
   { items: ['CQMetadata'], path: it.config.auroraCoreBack },
+  { items: it.schema.aggregateName, path: '@api/graphql' },
   {
     items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
-      it.schema.aggregateName,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
@@ -18,7 +18,7 @@
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
 {
   constructor(
-    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
   ) {}
 
   async main(

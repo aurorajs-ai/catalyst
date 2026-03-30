@@ -4,25 +4,15 @@
 */
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
-  { items: 'EventPublisher', path: '@nestjs/cqrs' },
   { items: ['CQMetadata', 'Utils'], path: it.config.auroraCoreBack },
   {
     items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
       it.schema.aggregateName,
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
 ]; _%>
-<% for (const prop of it.filters.getValueObjectsProperties(it.schema.aggregateProperties)) { -%>
-<% if (it.mappers.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false })) { -%>
-<%_ importsArray.push({
-  items: `${it.schema.aggregateName}${it.mappers.addI18nPropertySignature(prop)}${it.fmt.toPascalCase(it.mappers.getPropertyName(prop))}`,
-  path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/value-objects`,
-  oneRowByItem: true,
-}); _%>
-<% } -%>
-<% } -%>
 <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
 <%_ importsArray.push(
   { items: ['ConflictException', 'NotFoundException'], path: '@nestjs/common' },
@@ -35,21 +25,11 @@
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service
 {
   constructor(
-    private readonly publisher: EventPublisher,
-    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
-    <%~ include('/partials/declare-i18n-repository', { ...it }) %>
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,<%~ include('/partials/declare-i18n-repository', { ...it }) %>
   ) {}
 
   async main(
-    payload: {
-      <% for (const prop of it.filters.getUpsertServiceProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%>
-      <% if (it.mappers.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false })) { -%>
-      <% if (!it.predicates.isI18nAvailableLangsProperty(prop, it.schema.aggregateProperties)) { -%>
-      <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><% if (prop.isI18n) { -%>I18n<% } -%><%= it.fmt.toPascalCase(it.mappers.getPropertyName(prop)) %>;
-      <% } -%>
-      <% } -%>
-      <% } -%>
-    },
+    payload: any,
     cQMetadata?: CQMetadata,
   ): Promise<void>
   {
@@ -60,33 +40,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
     payload.langId = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nLangId(contentLanguage.id);
 
     <% } -%>
-    // upsert aggregate with factory pattern
-    const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = <%= it.schema.aggregateName %>.register(
-      <% for (const prop of it.filters.getAggregateProperties(it.schema.aggregateProperties)) { -%>
-      <% if (!prop.isI18n) { -%>
-<% if (it.mappers.getPropertyName(prop) === 'createdAt') { -%>
-      new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>CreatedAt({ currentTimestamp: true }),
-<% } else if (it.mappers.getPropertyName(prop) === 'updatedAt') { -%>
-      new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>UpdatedAt({ currentTimestamp: true }),
-<% } else if (it.mappers.getPropertyName(prop) === 'deletedAt') { -%>
-      null, // deletedAt
-<% } else if (prop.autoIncrement) { -%>
-      undefined, // <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>
-<% } else if (prop.readonly) { -%>
-      undefined, // <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>
-<% } else { -%>
-<% if (it.predicates.isI18nAvailableLangsProperty(prop, it.schema.aggregateProperties)) { -%>
-      null, // availableLangs
-<% } else { -%>
-      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
-<% } -%>
-<% } -%>
-      <% } -%>
-      <% if (prop.isI18n && it.mappers.isAllowProperty(it.schema.moduleName, prop)) { -%>
-      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
-      <% } -%>
-      <% } -%>
-    );
 
     <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
     try
@@ -138,40 +91,10 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
         },
       });
 
-    // upsert i18n aggregate with factory pattern for upsert repository method
-    const <%= it.fmt.toCamelCase(it.schema.moduleName) %>I18n = <%= it.schema.aggregateName %>.register(
-      <% for (const prop of it.filters.getAggregateProperties(it.schema.aggregateProperties)) { -%>
-      <% if (!prop.isI18n) { -%>
-<% if (it.mappers.getPropertyName(prop) === 'createdAt') { -%>
-      new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>CreatedAt({ currentTimestamp: true }),
-<% } else if (it.mappers.getPropertyName(prop) === 'updatedAt') { -%>
-      new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>UpdatedAt({ currentTimestamp: true }),
-<% } else if (it.mappers.getPropertyName(prop) === 'deletedAt') { -%>
-      null, // deletedAt
-<% } else if (prop.autoIncrement) { -%>
-      undefined, // <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>
-<% } else if (prop.readonly) { -%>
-      undefined, // <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>
-<% } else { -%>
-<% if (it.predicates.isI18nAvailableLangsProperty(prop, it.schema.aggregateProperties)) { -%>
-      <%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs,
-<% } else if (it.mappers.getPropertyName(prop) === 'id') { -%>
-      new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Id(modelInDB ? modelInDB.id.value : Utils.uuid()),
-<% } else { -%>
-      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
-<% } -%>
-<% } -%>
-      <% } -%>
-      <% if (prop.isI18n && it.mappers.isAllowProperty(it.schema.moduleName, prop)) { -%>
-      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
-      <% } -%>
-      <% } -%>
-    );
-
     // save new i18n record
     await this.repositoryI18n
       .upsert(
-        <%= it.fmt.toCamelCase(it.schema.moduleName) %>I18n,
+        payload,
         {
           dataFactory  : (aggregate: <%= it.schema.aggregateName %> ) => aggregate.toI18nDTO(),
           upsertOptions: cQMetadata?.repositoryOptions,
@@ -180,22 +103,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
     <% } else { -%>
     await this.repository
       .upsert(
-        <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
+        payload,
         {
           upsertOptions: cQMetadata?.repositoryOptions,
         },
       );
     <% } -%>
-
-    // merge EventBus methods with object returned by the repository, to be able to apply and commit events
-    const <%= it.fmt.toCamelCase(it.schema.moduleName) %>Register = this.publisher.mergeObjectContext(
-      <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
-    );
-
-    <%= it.fmt.toCamelCase(it.schema.moduleName) %>Register.created({
-      payload: <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
-      cQMetadata,
-    }); // apply event to model events
-    <%= it.fmt.toCamelCase(it.schema.moduleName) %>Register.commit(); // commit all events of model
   }
 }

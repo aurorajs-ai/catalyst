@@ -6,13 +6,12 @@
   let importsArray = [
     { items: ['Resolver', 'Args', 'Query'], path: '@nestjs/graphql' },
     { items: ['Timezone'], path: it.config.auroraCoreBack },
-    { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
     { items: it.schema.aggregateName, path: '@api/graphql' },
     {
       items: [
         `${it.fmt.toPascalCase(it.schema.boundedContextName)}GetRaw${it.fmt.toPascalCase(it.schema.moduleNames)}Handler`,
       ],
-      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
     },
   ];
 _%>
@@ -48,8 +47,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= i
     <% if (it.schema.hasTenant) { -%>
     @CurrentAccount() account: IamAccountResponse,
     <% } -%>
-    @Args('query') queryStatement?: QueryStatement,
-    @Args('constraint') constraint?: QueryStatement,
+    @Args('sql') sql?: string,
     @Timezone() timezone?: string,
     <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
     @ContentLanguage() contentLanguage?: string,
@@ -60,8 +58,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= i
       <% if (it.schema.hasTenant) { -%>
       account,
       <% } -%>
-      queryStatement,
-      constraint,
+      sql,
       timezone,
       <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
       contentLanguage,

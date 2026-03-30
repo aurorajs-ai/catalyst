@@ -5,13 +5,11 @@
 <%_ let importsArray = [
   { items: ['Injectable'], path: '@nestjs/common' },
   { items: ['InjectModel'], path: '@nestjs/sequelize' },
-  { items: ['AuditingRunner', 'ICriteria', 'SequelizeRepository'], path: it.config.auroraCoreBack },
+  { items: ['AuditingRunner', 'ICriteria', 'SequelizeLiteRepository'], path: it.config.auroraCoreBack },
+  { items: it.schema.aggregateName, path: '@api/graphql' },
   {
     items: [
-      it.schema.aggregateName,
-      `${it.schema.aggregateName}Mapper`,
       `${it.schema.aggregateName}Model`,
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
@@ -21,15 +19,10 @@
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
-export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository extends SequelizeRepository<
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository extends SequelizeLiteRepository<
   <%= it.schema.aggregateName %>Model,
   <%= it.schema.aggregateName %>
->
-  implements <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository
-{
-  public readonly aggregateName: string = '<%= it.schema.aggregateName %>';
-  public readonly mapper: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Mapper = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Mapper();
-
+> {
   constructor(
     @InjectModel(<%= it.schema.aggregateName %>Model)
     public readonly repository: typeof <%= it.schema.aggregateName %>Model,

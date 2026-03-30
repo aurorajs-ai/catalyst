@@ -6,4 +6,3 @@ export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Handlers = 
 export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Services = [];
 export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Models = [];
 export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Repositories = [];
-export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sagas = [];

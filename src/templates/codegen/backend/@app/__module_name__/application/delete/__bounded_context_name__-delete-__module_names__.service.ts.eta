@@ -4,12 +4,11 @@
 */
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
-  { items: 'EventPublisher', path: '@nestjs/cqrs' },
   { items: ['CQMetadata'], path: it.config.auroraCoreBack },
   { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
   {
     items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
       `${it.fmt.toPascalCase(it.schema.boundedContextName)}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`,
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
@@ -26,8 +25,7 @@
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
 {
   constructor(
-    private readonly publisher: EventPublisher,
-    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
     <%~ include('/partials/declare-i18n-repository', { ...it }) %>
   ) {}
 
@@ -42,7 +40,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
     const contentLanguage = cQMetadata.meta.contentLanguage;
 
     <% } -%>
-    // get objects to delete
     const <%= it.fmt.toCamelCase(it.schema.moduleNames) %> = await this.repository.get({
       queryStatement,
       constraint,
@@ -95,17 +92,5 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
       deleteOptions: cQMetadata?.repositoryOptions,
     });
     <% } -%>
-
-    // create Add<%= it.fmt.toPascalCase(it.schema.moduleNames) %>ContextEvent to have object wrapper to add event publisher functionality
-    // insert EventBus in object, to be able to apply and commit events
-    const <%= it.fmt.toCamelCase(it.schema.moduleNames) %>Registered = this.publisher.mergeObjectContext(
-      new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Add<%= it.fmt.toPascalCase(it.schema.moduleNames) %>ContextEvent(
-        <%= it.fmt.toCamelCase(it.schema.moduleNames) %>,
-        cQMetadata,
-      ),
-    );
-
-    <%= it.fmt.toCamelCase(it.schema.moduleNames) %>Registered.deleted(); // apply event to model events
-    <%= it.fmt.toCamelCase(it.schema.moduleNames) %>Registered.commit(); // commit all events of model
   }
 }
