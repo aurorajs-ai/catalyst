@@ -20,6 +20,21 @@ export enum CoreSearchKeyLang {
     ietf = "ietf"
 }
 
+export interface IamCreateTagInput {
+    id: string;
+    name: GraphQLString;
+}
+
+export interface IamUpdateTagByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface IamUpdateTagsInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+}
+
 export interface LibraryCreateBookInput {
     id: string;
     name: GraphQLString;
@@ -53,7 +68,7 @@ export interface QueryStatement {
     col?: Nullable<GraphQLString>;
 }
 
-export interface LibraryBook {
+export interface IamTag {
     id: string;
     rowId: GraphQLInt;
     name: GraphQLString;
@@ -63,6 +78,10 @@ export interface LibraryBook {
 }
 
 export interface IQuery {
+    iamFindTag(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
+    iamFindTagById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
+    iamGetTags(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTag>[] | Promise<Nullable<IamTag>[]>;
+    iamPaginateTags(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     libraryFindBook(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
     libraryFindBookById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
     libraryGetBooks(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook>[] | Promise<Nullable<LibraryBook>[]>;
@@ -76,6 +95,9 @@ export interface IQuery {
 }
 
 export interface IMutation {
+    iamCreateTag(payload: IamCreateTagInput): Nullable<IamTag> | Promise<Nullable<IamTag>>;
+    iamUpdateTagById(payload: IamUpdateTagByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
+    iamDeleteTagById(id: string, constraint?: Nullable<QueryStatement>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     libraryCreateBook(payload: LibraryCreateBookInput): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
     libraryCreateBooks(payload: Nullable<LibraryCreateBookInput>[]): boolean | Promise<boolean>;
     libraryUpdateBookById(payload: LibraryUpdateBookByIdInput, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
@@ -83,6 +105,15 @@ export interface IMutation {
     libraryUpsertBook(payload: LibraryUpdateBookByIdInput): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
     libraryDeleteBookById(id: string, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
     libraryDeleteBooks(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook>[] | Promise<Nullable<LibraryBook>[]>;
+}
+
+export interface LibraryBook {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    createdAt?: Nullable<GraphQLTimestamp>;
+    updatedAt?: Nullable<GraphQLTimestamp>;
+    deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface CoreLang {

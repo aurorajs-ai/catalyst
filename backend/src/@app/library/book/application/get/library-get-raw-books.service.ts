@@ -12,7 +12,7 @@ export class LibraryGetRawBooksService {
   constructor(private readonly repository: LibrarySequelizeBookRepository) {}
 
   async main(rawSQL?: string, cQMetadata?: CQMetadata): Promise<LibraryBook[]> {
-    return await this.repository.rawSQL({
+    return await this.repository.getRaw({
       rawSQL,
       cQMetadata,
     });
