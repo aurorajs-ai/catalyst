@@ -5,6 +5,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideTransloco } from '@jsverse/transloco';
 import { availableLangs } from '../../transloco.config';
 import { routes } from './app.routes';
+import { provideAurora } from './aurora.provider';
 import { TranslocoHttpLoader } from './transloco-loader';
 
 export const appConfig: ApplicationConfig = {
@@ -16,11 +17,14 @@ export const appConfig: ApplicationConfig = {
       config: {
         availableLangs: [...availableLangs],
         defaultLang: 'en',
-        // Remove this option if your application doesn't support changing language in runtime.
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),
       },
       loader: TranslocoHttpLoader,
     }),
+
+    /* #region customizations */
+    provideAurora(),
+    /* #endregion customizations */
   ],
 };
