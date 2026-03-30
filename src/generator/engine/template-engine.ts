@@ -18,7 +18,6 @@ import * as predicates from '../domain/property-predicates.js';
 import * as additionalApi from '../utils/additional-api.js';
 import * as gen from '../utils/code-gen.js';
 import * as mock from '../utils/mocker.js';
-import * as allow from '../utils/path-allowed.js';
 import * as fmt from '../utils/string-utils.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -73,7 +72,6 @@ function buildTemplateContext(data: TemplateData): Record<string, unknown> {
   return {
     ...data,
     additionalApi,
-    allow,
     config,
     filters,
     fmt,
@@ -96,8 +94,7 @@ function buildTemplateContext(data: TemplateData): Record<string, unknown> {
  *   - `it.config.GRAPHQL_TYPES`
  *   - `it.gen.importManager({ imports })`
  *   - `it.mock.mocker({ property, type: 'seed' })`
- *   - `it.allow.isPathAllowedByExclusions(excluded, ops, bc, mod, mods, op, ...path)`
- *   - `it.allow.notInArray(items, file)`
+ *   - `it.filters.isAllowPath(schema, operation, ...pathSegments)`
  */
 export function render(templatePath: string, data: TemplateData): string {
   // Eta prepends the views dir, so convert absolute paths to relative

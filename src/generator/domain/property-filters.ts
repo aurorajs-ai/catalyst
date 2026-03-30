@@ -621,14 +621,11 @@ export {
   getResolverNameAdditionalApi,
 } from '../utils/additional-api.js';
 
-// ─── Cross-Namespace Re-exports (property-predicates.ts) ────────────
-
-export { notInArray } from '../utils/path-allowed.js';
-
 /**
- * Schema-aware wrapper for isAllowPath.
- * Templates call: it.filters.isAllowPath(it.schema, operation, ...pathSegments)
- * matching the old Handlebars helper convention that received the full schema object.
+ * Unified path exclusion check for templates.
+ * Evaluates both `excludedFiles` and `excludedOperations` from the schema.
+ * Templates call: `it.filters.isAllowPath(it.schema, operation, ...pathSegments)`
+ * Pass `''` as operation to check only excludedFiles.
  */
 export function isAllowPath(
   schema: {
