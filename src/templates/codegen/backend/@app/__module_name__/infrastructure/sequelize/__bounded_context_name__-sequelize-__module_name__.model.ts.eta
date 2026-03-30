@@ -8,7 +8,7 @@
 ]; _%>
 <% if (it.schema.hasAuditing) { -%>
 <%_ importsArray.push(
-  { items: ['Auditable'], path: it.config.auroraCoreBack },
+  { items: ['Auditable'], path: it.config.AURORA_CORE_BACK },
 ); _%>
 <% } -%>
 <% if (it.predicates.hasBelongsToDecoratorProperties(it.filters.getNotI18nProperties(it.schema.aggregateProperties)) || it.predicates.hasPivotProperties(it.filters.getNotI18nProperties(it.schema.aggregateProperties))) { -%>

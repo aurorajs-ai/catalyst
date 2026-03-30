@@ -6,8 +6,8 @@
  let importsArray = [
   { items: ['Body', 'Controller', 'Param', 'Delete'], path: '@nestjs/common' },
   { items: ['ApiTags', 'ApiOkResponse', 'ApiOperation'], path: '@nestjs/swagger' },
-  { items: ['Timezone'], path: it.config.auroraCoreBack },
-  { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+  { items: ['Timezone'], path: it.config.AURORA_CORE_BACK },
+  { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
   {
    items: [
     `${it.schema.aggregateName}Dto`,
@@ -23,19 +23,19 @@
  ];
 _%>
 <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push({ items: 'ContentLanguage', path: it.config.auroraCoreBack }); _%>
+<%_ importsArray.push({ items: 'ContentLanguage', path: it.config.AURORA_CORE_BACK }); _%>
 <% } -%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
 <% } -%>
 <% if (it.schema.hasAuditing) { -%>
-<%_ importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.auroraCoreBack }); _%>
+<%_ importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.AURORA_CORE_BACK }); _%>
 <% } -%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push(
  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
  { items: 'TenantConstraint', path: `${it.config.API_CONTAINER}/iam/shared` },
- { items: 'CurrentAccount', path: it.config.auroraCoreBack },
+ { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
 ); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>

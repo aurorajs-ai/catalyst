@@ -51,14 +51,14 @@
     },
     {
       items: it.schema.aggregateName,
-      path: it.config.frontTypesPath,
+      path: it.config.FRONT_TYPES_PATH,
     },
     {
       items: [
         modPascal + 'Service',
         modCamel + 'ColumnsConfig',
       ],
-      path: it.config.frontAppsContainer + '/' + bcKebab + '/' + modKebab,
+      path: it.config.FRONT_APPS_CONTAINER + '/' + bcKebab + '/' + modKebab,
     },
   ];
 
@@ -73,7 +73,7 @@
   for (const prop of webComponentProps) {
     importsArray.push({
       items: it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath),
-      path: it.config.frontTypesPath,
+      path: it.config.FRONT_TYPES_PATH,
     });
   }
 
@@ -135,7 +135,7 @@
     importsArray.push(
       {
         items: relModCamel + 'ColumnsConfig',
-        path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab,
+        path: it.config.FRONT_APPS_CONTAINER + '/' + relBcKebab + '/' + relModKebab,
       },
       {
         items: [
@@ -146,7 +146,7 @@
       },
       {
         items: prop.relationship.pivot.aggregateName,
-        path: it.config.frontTypesPath,
+        path: it.config.FRONT_TYPES_PATH,
       },
     );
   }

@@ -5,14 +5,14 @@
 <%_
   let importsArray = [
     { items: ['Args', 'Query', 'Resolver'], path: '@nestjs/graphql' },
-    { items: ['Timezone'], path: it.config.auroraCoreBack },
-    { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+    { items: ['Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
     { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}ByIdHandler`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
     { items: it.schema.aggregateName, path: '@api/graphql' },
   ];
 _%>
 <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push({ items: 'ContentLanguage', path: it.config.auroraCoreBack }); _%>
+<%_ importsArray.push({ items: 'ContentLanguage', path: it.config.AURORA_CORE_BACK }); _%>
 <% } -%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
@@ -21,7 +21,7 @@ _%>
 <%_ importsArray.push(
   { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
   { items: 'TenantConstraint', path: `${it.config.API_CONTAINER}/iam/shared` },
-  { items: 'CurrentAccount', path: it.config.auroraCoreBack },
+  { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
 ); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
