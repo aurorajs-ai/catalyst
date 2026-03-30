@@ -217,11 +217,6 @@ export function isPathAllowedByExclusions(
 }
 
 /**
- * Alias exposed as `it.allow.isAllowPath` in Eta templates.
- */
-export const isAllowPath = isPathAllowedByExclusions;
-
-/**
  * Check if a target path should be allowed during file generation.
  * Used by file-manager.ts to filter excluded files/operations.
  */
