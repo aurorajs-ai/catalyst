@@ -96,7 +96,7 @@ function buildTemplateContext(data: TemplateData): Record<string, unknown> {
  *   - `it.config.GRAPHQL_TYPES`
  *   - `it.gen.importManager({ imports })`
  *   - `it.mock.mocker({ property, type: 'seed' })`
- *   - `it.allow.isAllowPath(excluded, ops, bc, mod, mods, op, ...path)`
+ *   - `it.allow.isAllowPath(excluded, ops, bc, mod, mods, op, ...path)` (alias for isPathAllowedByExclusions)
  *   - `it.allow.notInArray(items, file)`
  */
 export function render(templatePath: string, data: TemplateData): string {

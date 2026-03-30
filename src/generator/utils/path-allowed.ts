@@ -124,15 +124,10 @@ const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
     upsert: [
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-upsert-__module_name__.controller.spec.ts'],
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-upsert-__module_name__.controller.ts'],
-        ['src', '@api', '__bounded_context_name__', '__module_name__', 'handlers', '__bounded_context_name__-upsert-__module_name__.handler.spec.ts'],
-        ['src', '@api', '__bounded_context_name__', '__module_name__', 'handlers', '__bounded_context_name__-upsert-__module_name__.handler.ts'],
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-upsert-__module_name__.resolver.spec.ts'],
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-upsert-__module_name__.resolver.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'upsert'],
-        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'upsert', '__bounded_context_name__-upsert-__module_name__.command-handler.spec.ts'],
-        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'upsert', '__bounded_context_name__-upsert-__module_name__.command-handler.ts'],
-        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'upsert', '__bounded_context_name__-upsert-__module_name__.command.ts'],
-        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'upsert', '__bounded_context_name__-upsert-__module_name__.service.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'upsert', '__bounded_context_name__-upsert-__module_name__.handler.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'upsert', '__bounded_context_name__-upsert-__module_name__.service.ts'],
     ],
 };
@@ -181,9 +176,9 @@ export function notInArray(
 
 /**
  * Check if a path is allowed based on excluded files and excluded operations.
- * Port of `isAllowPath` block helper.
+ * Port of `isAllowPath` block helper. Low-level implementation used by property-filters wrapper.
  */
-export function isAllowPath(
+export function isPathAllowedByExclusions(
   excludedFiles: string[] | undefined,
   excludedOperations: string[] | undefined,
   boundedContextName: string,
@@ -220,6 +215,11 @@ export function isAllowPath(
 
   return true;
 }
+
+/**
+ * Alias exposed as `it.allow.isAllowPath` in Eta templates.
+ */
+export const isAllowPath = isPathAllowedByExclusions;
 
 /**
  * Check if a target path should be allowed during file generation.
