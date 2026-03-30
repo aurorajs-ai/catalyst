@@ -1,4 +1,4 @@
-import type { NavItem } from '../../../../layout/sidebar/sidebar-data';
+import type { NavItem } from '../../layout/sidebar/sidebar-data';
 
 export const iamNavigation: NavItem[] = [
   {

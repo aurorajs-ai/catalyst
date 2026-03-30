@@ -25,12 +25,14 @@ metadata:
 
 Aurora Catalyst frontend follows a **Domain-Driven** architecture with three main layers:
 
-| Layer         | Path               | Responsibility                                              | Modify?                     |
-| ------------- | ------------------ | ----------------------------------------------------------- | --------------------------- |
-| **App Shell** | `src/app/`         | Bootstrap, root config, global routes                       | Rarely                      |
-| **Layout**    | `src/app/layout/`  | Shared layout components (sidebar, header)                  | When adding layout features |
-| **Domains**   | `src/app/domains/` | Feature domains with their own layouts and bounded contexts | YES — primary work area     |
-| **UI Lib**    | `libs/ui/`         | Spartan Helm components (auto-generated, local)             | NO — managed by Spartan CLI |
+| Layer         | Path               | Responsibility                                                 | Modify?                     |
+| ------------- | ------------------ | -------------------------------------------------------------- | --------------------------- |
+| **App Shell** | `src/app/`         | Bootstrap, root config, global routes                          | Rarely                      |
+| **Domains**   | `src/app/domains/` | Feature domains, each with its own layout and bounded contexts | YES — primary work area     |
+| **UI Lib**    | `libs/ui/`         | Spartan Helm components (auto-generated, local)                | NO — managed by Spartan CLI |
+
+Each domain owns its layout. There is no shared `src/app/layout/` folder — layouts live inside their
+domain.
 
 ---
 
@@ -48,32 +50,32 @@ frontend/
 │   │   ├── app.config.ts                  # Application providers
 │   │   ├── app.routes.ts                  # Root routes (lazy-loads domains)
 │   │   │
-│   │   ├── layout/                        # Shared Layout Components
-│   │   │   ├── sidebar/
-│   │   │   │   ├── app-sidebar.ts         # Main sidebar shell (Spartan sidebar-inset)
-│   │   │   │   ├── nav-main.ts            # Primary nav with collapsibles
-│   │   │   │   ├── nav-projects.ts        # Projects section with dropdown menus
-│   │   │   │   ├── nav-secondary.ts       # Secondary links (support, feedback)
-│   │   │   │   ├── nav-user.ts            # User avatar + dropdown menu
-│   │   │   │   └── sidebar-data.ts        # Nav interfaces + data configuration
-│   │   │   └── site-header.ts             # Header with breadcrumbs + sidebar trigger
-│   │   │
 │   │   ├── core/                          # Singleton Services (future)
 │   │   │   └── (auth, theming, etc.)
 │   │   │
 │   │   └── domains/                       # Feature Domains
 │   │       ├── admin/                     # Admin domain
 │   │       │   ├── layout/
-│   │       │   │   └── layout.component.ts       # Admin shell: sidebar + header + outlet
+│   │       │   │   ├── layout.component.ts       # Admin shell: sidebar + header + outlet
+│   │       │   │   ├── site-header.ts            # Header with breadcrumbs + sidebar trigger
+│   │       │   │   └── sidebar/
+│   │       │   │       ├── app-sidebar.ts        # Sidebar shell (Spartan sidebar-inset)
+│   │       │   │       ├── nav-main.ts           # Primary nav with collapsibles
+│   │       │   │       ├── nav-projects.ts       # Projects section with dropdown menus
+│   │       │   │       ├── nav-secondary.ts      # Secondary links (support, feedback)
+│   │       │   │       ├── nav-user.ts           # User avatar + dropdown menu
+│   │       │   │       └── sidebar-data.ts       # Nav interfaces + data configuration
 │   │       │   ├── bounded-contexts/
 │   │       │   │   ├── index.ts                  # Re-exports all navigations
 │   │       │   │   └── [context-name]/           # See "Bounded Context Structure"
 │   │       │   └── routes.ts                     # Admin routes (lazy-loads contexts)
 │   │       │
-│   │       └── auth/                      # Auth domain (future)
+│   │       └── auth/                      # Auth domain
 │   │           ├── layout.ts              # Minimal layout (no sidebar)
 │   │           ├── routes.ts
 │   │           └── sign-in/
+│   │               ├── sign-in.component.ts      # Two-column login page
+│   │               └── login-form.ts             # Reactive login form
 │   │
 │   ├── styles.css                         # Global styles (Tailwind v4 + Spartan theme)
 │   ├── main.ts                            # Bootstrap entry point

@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 
-import { AppSidebar } from '../../../layout/sidebar/app-sidebar';
-import { SiteHeader } from '../../../layout/site-header';
+import { AppSidebar } from './sidebar/app-sidebar';
+import { SiteHeader } from './site-header';
 
 @Component({
   selector: 'admin-layout',
