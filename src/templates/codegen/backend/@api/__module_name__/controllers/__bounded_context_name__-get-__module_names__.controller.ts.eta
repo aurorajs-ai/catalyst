@@ -11,9 +11,14 @@
     {
       items: [
         `${it.schema.aggregateName}Dto`,
-        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Get${it.fmt.toPascalCase(it.schema.moduleNames)}Handler`,
       ],
       path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+    {
+      items: [
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Get${it.fmt.toPascalCase(it.schema.moduleNames)}Handler`,
+      ],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
     },
   ];
 _%>

@@ -4,26 +4,15 @@
 */
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
-  { items: 'EventPublisher', path: '@nestjs/cqrs' },
   { items: 'CQMetadata', path: it.config.auroraCoreBack },
   {
     items: [
-      it.schema.aggregateName,
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
       `${it.fmt.toPascalCase(it.schema.boundedContextName)}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`,
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
 ]; _%>
-<% for (const prop of it.filters.getValueObjectsProperties(it.schema.aggregateProperties)) { -%>
-<% if (it.mappers.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false })) { -%>
-<%_ importsArray.push({
-  items: `${it.schema.aggregateName}${it.mappers.addI18nPropertySignature(prop)}${it.fmt.toPascalCase(it.mappers.getPropertyName(prop))}`,
-  path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/value-objects`,
-  oneRowByItem: true,
-}); _%>
-<% } -%>
-<% } -%>
 <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
 <%_ importsArray.push({
   items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}I18nRepository`,
@@ -35,47 +24,15 @@
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
 {
   constructor(
-    private readonly publisher: EventPublisher,
-    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
     <%~ include('/partials/declare-i18n-repository', { ...it }) %>
   ) {}
 
   async main(
-    payload: {
-      <% for (const prop of it.filters.getCreateItemsServiceProperties(it.schema.aggregateProperties, it.schema.moduleName)) { -%>
-      <% if (it.mappers.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false })) { -%>
-      <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><% if (prop.isI18n) { -%>I18n<% } -%><%= it.fmt.toPascalCase(it.mappers.getPropertyName(prop)) %>;
-      <% } -%>
-      <% } -%>
-    } [],
+    payload: any[],
     cQMetadata?: CQMetadata,
   ): Promise<void>
   {
-    // create aggregate with factory pattern
-    const <%= it.fmt.toCamelCase(it.schema.moduleNames) %> = payload.map(<%= it.fmt.toCamelCase(it.schema.moduleName) %> => <%= it.schema.aggregateName %>.register(
-      <% for (const prop of it.filters.getAggregateProperties(it.schema.aggregateProperties)) { -%>
-      <% if (!prop.isI18n) { -%>
-<% if (it.mappers.getPropertyName(prop) === 'createdAt') { -%>
-      new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>CreatedAt({ currentTimestamp: true }),
-<% } else if (it.mappers.getPropertyName(prop) === 'updatedAt') { -%>
-      new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>UpdatedAt({ currentTimestamp: true }),
-<% } else if (it.mappers.getPropertyName(prop) === 'deletedAt') { -%>
-      null, // deleteAt
-<% } else if (prop.autoIncrement) { -%>
-      undefined, // <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>
-<% } else if (prop.readonly) { -%>
-      undefined, // <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>
-<% } else { -%>
-      <%= it.fmt.toCamelCase(it.schema.moduleName) %>.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
-<% } -%>
-      <% } -%>
-      <% if (prop.isI18n && it.mappers.isAllowProperty(it.schema.moduleName, prop)) { -%>
-      <%= it.fmt.toCamelCase(it.schema.moduleName) %>.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
-      <% } -%>
-      <% } -%>
-    ));
-
-    // insert
     <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
     // delete duplicate elements from multiple languages
     await this.repository.insert(
@@ -86,7 +43,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     );
 
     await this.repositoryI18n.insert(
-      <%= it.fmt.toCamelCase(it.schema.moduleNames) %>,
+      payload,
       {
         dataFactory  : aggregate => aggregate.toI18nRepository(),
         insertOptions: cQMetadata?.repositoryOptions,
@@ -94,23 +51,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     );
     <% } else { -%>
     await this.repository.insert(
-      <%= it.fmt.toCamelCase(it.schema.moduleNames) %>,
+      payload,
       {
         insertOptions: cQMetadata?.repositoryOptions,
       },
     );
     <% } -%>
-
-    // create Add<%= it.fmt.toPascalCase(it.schema.moduleNames) %>ContextEvent to have object wrapper to add event publisher functionality
-    // insert EventBus in object, to be able to apply and commit events
-    const <%= it.fmt.toCamelCase(it.schema.moduleNames) %>Registered = this.publisher.mergeObjectContext(
-      new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Add<%= it.fmt.toPascalCase(it.schema.moduleNames) %>ContextEvent(
-        <%= it.fmt.toCamelCase(it.schema.moduleNames) %>,
-        cQMetadata,
-      ),
-    );
-
-    <%= it.fmt.toCamelCase(it.schema.moduleNames) %>Registered.created(); // apply event to model events
-    <%= it.fmt.toCamelCase(it.schema.moduleNames) %>Registered.commit(); // commit all events of model
   }
 }

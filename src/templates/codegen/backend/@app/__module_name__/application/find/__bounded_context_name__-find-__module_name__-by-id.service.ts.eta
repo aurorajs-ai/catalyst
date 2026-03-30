@@ -6,31 +6,26 @@
   { items: ['Injectable'], path: '@nestjs/common' },
   { items: ['CQMetadata'], path: it.config.auroraCoreBack },
   { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+  { items: [it.schema.aggregateName], path: '@api/graphql' },
   {
     items: [
       it.schema.aggregateName,
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
 ]; _%>
-<% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push({
-  items: `${it.schema.aggregateName}${it.fmt.toPascalCase(it.mappers.getPropertyName(prop))}`,
-  path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/value-objects`,
-}); _%>
-<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService
 {
   constructor(
-    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
   ) {}
 
   async main(
     <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
-    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(prop)) %>,
+    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: string,
     <% } -%>
     constraint?: QueryStatement,
     cQMetadata?: CQMetadata,

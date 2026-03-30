@@ -7,7 +7,7 @@
     { items: ['Args', 'Mutation', 'Resolver'], path: '@nestjs/graphql' },
     { items: ['Timezone'], path: it.config.auroraCoreBack },
     { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
-    { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdHandler`, path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+    { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdHandler`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
     {
       items: [
         it.schema.aggregateName,

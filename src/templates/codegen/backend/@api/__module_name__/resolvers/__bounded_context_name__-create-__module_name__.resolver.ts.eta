@@ -6,7 +6,7 @@
   let importsArray = [
     { items: ['Args', 'Mutation', 'Resolver'], path: '@nestjs/graphql' },
     { items: ['Timezone'], path: it.config.auroraCoreBack },
-    { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Handler`, path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+    { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Handler`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
     {
       items: [
         it.schema.aggregateName,

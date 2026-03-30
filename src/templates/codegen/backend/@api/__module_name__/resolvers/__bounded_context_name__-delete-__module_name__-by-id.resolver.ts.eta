@@ -9,7 +9,7 @@
     { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
     {
       items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Delete${it.fmt.toPascalCase(it.schema.moduleName)}ByIdHandler`,
-      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
     },
     { items: it.schema.aggregateName, path: '@api/graphql' },
   ];

@@ -1,9 +1,0 @@
-/**
-* @aurora-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
-*/
-export enum <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.moduleNamePrefix) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.replaceI18n(it.fmt.toPascalCase(it.moduleNameSuffix)) %><%= it.fmt.toPascalCase(it.mappers.getPropertyName(it.currentProperty)) %>Enum {
-<% for (const option of it.mappers.getPropertyEnumOptions(it.currentProperty)) { -%>
-  <%= option %> = '<%= option %>',
-<% } -%>
-}
