@@ -15,16 +15,9 @@ export default class New extends Command {
   static override examples = [
     '<%= config.bin %> new my-project',
     '<%= config.bin %> new my-project --force',
-    '<%= config.bin %> new my-project -c lite',
   ];
 
   static override flags = {
-    context: Flags.string({
-      char: 'c',
-      default: 'standard',
-      description: 'Project context type.',
-      options: ['standard', 'lite'],
-    }),
     force: Flags.boolean({
       char: 'f',
       default: false,

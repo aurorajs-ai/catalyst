@@ -1,5 +1,3 @@
-import type { ProjectType } from './project-config.js';
-
 // ─── Property Types ─────────────────────────────────────────────────
 
 export type PropertyType =
@@ -264,7 +262,6 @@ export interface GenerationContext {
   };
   lockFiles: LockFile[];
   overwrittenFiles: string[];
-  projectType: ProjectType;
   schema: ModuleDefinitionSchema;
   scope: Scope;
 }
