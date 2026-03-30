@@ -1,6 +1,6 @@
 /**
  * Path exclusion utilities.
- * Ports isAllowPath, notInArray, excludeFiles, and excludeOperations
+ * Ports isAllowPath, excludeFiles, and excludeOperations
  * from the original aurora-cli Handlebars helpers.
  */
 
@@ -161,18 +161,6 @@ function resolvePatternPaths(
 }
 
 // --- Public API ---
-
-/**
- * Check if a file path is not in the excluded files list.
- * Port of `notInArray` helper — concatenates path segments and checks membership.
- */
-export function notInArray(
-  items: null | string[] | undefined,
-  file: string,
-): boolean {
-  if (!Array.isArray(items)) return true;
-  return !items.includes(file);
-}
 
 /**
  * Check if a path is allowed based on excluded files and excluded operations.

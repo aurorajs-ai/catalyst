@@ -144,14 +144,14 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.t
 
 <% if (it.filters.hasProperties(it.schema.aggregateProperties) || it.filters.hasAdditionalApiQueries(it.schema.additionalApis)) { -%>
 type Query {
-<% if (it.filters.notInArray(it.schema.excludedFiles, `src/${it.config.apiContainer}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/resolvers/${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
+<% if (it.filters.isAllowPath(it.schema, 'find', 'src', it.config.apiContainer, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
   <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>(
     query: QueryStatement
     constraint: QueryStatement
   ): <%= it.schema.aggregateName %>
 
 <% } -%>
-<% if (it.filters.notInArray(it.schema.excludedFiles, `src/${it.config.apiContainer}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/resolvers/${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
+<% if (it.filters.isAllowPath(it.schema, 'findById', 'src', it.config.apiContainer, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
   <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById(
 <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
     <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: ID
@@ -160,7 +160,7 @@ type Query {
   ): <%= it.schema.aggregateName %>
 
 <% } -%>
-<% if (it.filters.notInArray(it.schema.excludedFiles, `src/${it.config.apiContainer}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/resolvers/${it.fmt.toKebabCase(it.schema.boundedContextName)}-get-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
+<% if (it.filters.isAllowPath(it.schema, 'get', 'src', it.config.apiContainer, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-get-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
   <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>(
     query: QueryStatement
     constraint: QueryStatement
@@ -174,7 +174,7 @@ type Query {
   ): Any
 
 <% } -%>
-<% if (it.filters.notInArray(it.schema.excludedFiles, `src/${it.config.apiContainer}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/resolvers/${it.fmt.toKebabCase(it.schema.boundedContextName)}-paginate-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
+<% if (it.filters.isAllowPath(it.schema, 'paginate', 'src', it.config.apiContainer, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-paginate-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
   <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>(
     query: QueryStatement
     constraint: QueryStatement
@@ -197,13 +197,11 @@ type Query {
 
 <% if (it.filters.hasProperties(it.schema.aggregateProperties) || it.filters.hasAdditionalApiMutations(it.schema.additionalApis)) { -%>
 type Mutation {
-<% if (it.filters.notInArray(it.schema.excludedFiles, `src/${it.config.apiContainer}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/resolvers/${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
 <% if (it.filters.isAllowPath(it.schema, 'create', 'src', it.config.apiContainer, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
   <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>(
     payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input!
   ): <%= it.schema.aggregateName %>
 
-<% } -%>
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'createBatch', 'src', it.config.apiContainer, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
   <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>(
@@ -211,7 +209,7 @@ type Mutation {
   ): Boolean!
 
 <% } -%>
-<% if (it.filters.notInArray(it.schema.excludedFiles, `src/${it.config.apiContainer}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/resolvers/${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
+<% if (it.filters.isAllowPath(it.schema, 'updateById', 'src', it.config.apiContainer, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
   <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById(
     payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!
     constraint: QueryStatement
@@ -232,7 +230,7 @@ type Mutation {
   ): <%= it.schema.aggregateName %>
 
 <% } -%>
-<% if (it.filters.notInArray(it.schema.excludedFiles, `src/${it.config.apiContainer}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/resolvers/${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
+<% if (it.filters.isAllowPath(it.schema, 'deleteById', 'src', it.config.apiContainer, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
   <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById(
 <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
     <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: ID!
