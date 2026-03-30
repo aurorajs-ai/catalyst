@@ -46,7 +46,6 @@ export interface CodeWriterOptions {
   hasI18n: boolean;
   moduleName: string;
   moduleNames: string;
-  projectType?: 'lite' | 'standard';
   srcDirectory: string;
 }
 
@@ -58,7 +57,6 @@ export class CodeWriter {
   public readonly hasI18n: boolean;
   public readonly moduleName: string;
   public readonly moduleNames: string;
-  public readonly projectType: 'lite' | 'standard';
   public readonly srcDirectory: string;
   private project: Project;
   private savedFiles: Set<string> = new Set();
@@ -71,7 +69,6 @@ export class CodeWriter {
     this.hasI18n = opts.hasI18n;
     this.moduleName = opts.moduleName;
     this.moduleNames = opts.moduleNames;
-    this.projectType = opts.projectType ?? 'standard';
     this.srcDirectory = opts.srcDirectory;
 
     this.project = new Project({
@@ -210,10 +207,6 @@ export class CodeWriter {
       `${bcPascal}Repositories`,
     ];
 
-    if (this.projectType !== 'lite') {
-      appImports.push(`${bcPascal}Sagas`);
-    }
-
     ImportDriver.createImportItems(
       sourceFile,
       `${APP_CONTAINER}/${bcKebab}`,
@@ -225,13 +218,6 @@ export class CodeWriter {
       `${bcPascal}${modPascal}ApiControllers`,
       `${bcPascal}${modPascal}ApiResolvers`,
     ];
-
-    if (this.projectType !== 'lite') {
-      apiImports.push(
-        `${bcPascal}${modPascal}ApiHandlers`,
-        `${bcPascal}${modPascal}ApiServices`,
-      );
-    }
 
     ImportDriver.createImportItems(sourceFile, `./${modKebab}`, apiImports);
 
@@ -250,18 +236,7 @@ export class CodeWriter {
       `...${bcPascal}Repositories`,
     ];
 
-    if (this.projectType !== 'lite') {
-      providerItems.push(`...${bcPascal}Sagas`);
-    }
-
     providerItems.push(`...${bcPascal}${modPascal}ApiResolvers`);
-
-    if (this.projectType !== 'lite') {
-      providerItems.push(
-        `...${bcPascal}${modPascal}ApiHandlers`,
-        `...${bcPascal}${modPascal}ApiServices`,
-      );
-    }
 
     ArrayDriver.addArrayItems(sourceFile, providerItems, providersArray);
 
@@ -433,13 +408,6 @@ export class CodeWriter {
       `${bcPascal}Sequelize${modPascal}Repository`,
     ];
 
-    if (this.projectType !== 'lite') {
-      imports.push(
-        `${bcPascal}I${modPascal}Repository`,
-        `${bcPascal}${modPascal}Sagas`,
-      );
-    }
-
     ImportDriver.createImportItems(sourceFile, `./${modKebab}`, imports);
 
     // handlers
@@ -464,28 +432,11 @@ export class CodeWriter {
     );
 
     // repositories
-    if (this.projectType === 'lite') {
-      ArrayDriver.addArrayItem(
-        sourceFile,
-        `${bcPascal}Sequelize${modPascal}Repository`,
-        `${bcPascal}Repositories`,
-      );
-    } else {
-      ArrayDriver.addArrayItem(
-        sourceFile,
-        `\n{\n  provide : ${bcPascal}I${modPascal}Repository,\n  useClass: ${bcPascal}Sequelize${modPascal}Repository,\n}`,
-        `${bcPascal}Repositories`,
-      );
-    }
-
-    // sagas
-    if (this.projectType !== 'lite') {
-      ArrayDriver.addArrayItem(
-        sourceFile,
-        `${bcPascal}${modPascal}Sagas`,
-        `${bcPascal}Sagas`,
-      );
-    }
+    ArrayDriver.addArrayItem(
+      sourceFile,
+      `${bcPascal}Sequelize${modPascal}Repository`,
+      `${bcPascal}Repositories`,
+    );
 
     // add i18n registers
     if (hasI18nProperties(properties)) {
@@ -493,10 +444,6 @@ export class CodeWriter {
         `${bcPascal}${modPascal}I18nModel`,
         `${bcPascal}Sequelize${modPascal}I18nRepository`,
       ];
-
-      if (this.projectType !== 'lite') {
-        i18nImports.push(`${bcPascal}I${modPascal}I18nRepository`);
-      }
 
       ImportDriver.createImportItems(sourceFile, `./${modKebab}`, i18nImports);
 
@@ -506,19 +453,11 @@ export class CodeWriter {
         `${bcPascal}Models`,
       );
 
-      if (this.projectType === 'lite') {
-        ArrayDriver.addArrayItem(
-          sourceFile,
-          `${bcPascal}Sequelize${modPascal}I18nRepository`,
-          `${bcPascal}Repositories`,
-        );
-      } else {
-        ArrayDriver.addArrayItem(
-          sourceFile,
-          `\n{\n  provide : ${bcPascal}I${modPascal}I18nRepository,\n  useClass: ${bcPascal}Sequelize${modPascal}I18nRepository\n}`,
-          `${bcPascal}Repositories`,
-        );
-      }
+      ArrayDriver.addArrayItem(
+        sourceFile,
+        `${bcPascal}Sequelize${modPascal}I18nRepository`,
+        `${bcPascal}Repositories`,
+      );
     }
 
     this.saveAndTrack(sourceFile);

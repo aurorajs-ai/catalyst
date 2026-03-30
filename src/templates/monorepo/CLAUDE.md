@@ -59,9 +59,9 @@ ALWAYS read the CLAUDE.md of the target project directory before modifying its c
 ## Common Commands
 
 ```bash
-# Standard environment
-pnpm dev               # Start standard backend + frontend
-pnpm back:dev          # Start standard backend in watch mode
+# environment
+pnpm dev               # Start backend + frontend
+pnpm back:dev          # Start backend in watch mode
 pnpm front:dev         # Start frontend on localhost:4200
 
 # Testing
