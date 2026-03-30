@@ -9,7 +9,7 @@ import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
 import type { AdditionalApi, Property, WebComponentType } from './model.js';
 
-import { isAllowPath as isAllowPathFlat } from '../utils/path-allowed.js';
+import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
 import { toCamelCase } from '../utils/string-utils.js';
 import { DELETED_AT_FIELD, TIMESTAMP_FIELDS } from './config.js';
 import {
@@ -641,7 +641,7 @@ export function isAllowPath(
   operation: string,
   ...pathSegments: string[]
 ): boolean {
-  return isAllowPathFlat(
+  return isPathAllowedByExclusions(
     schema.excludedFiles,
     schema.excludedOperations,
     schema.boundedContextName,
