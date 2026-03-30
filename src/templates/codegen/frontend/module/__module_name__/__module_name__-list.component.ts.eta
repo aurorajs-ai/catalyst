@@ -7,13 +7,13 @@
     { items: ['ChangeDetectionStrategy', 'Component', 'ViewEncapsulation'], path: '@angular/core' },
     { items: ['Action', 'ActionScope', 'ColumnConfig', 'ColumnDataType', 'Crumb', 'defaultListImports', 'exportRows', 'GridColumnsConfigStorageService', 'GridData', 'GridFiltersStorageService', 'gridQueryHandler', 'GridState', 'GridStateService', 'log', 'ViewBaseComponent'], path: '@aurora' },
     { items: ['lastValueFrom', 'Observable', 'takeUntil'], path: 'rxjs' },
-    { items: it.schema.aggregateName, path: it.config.frontTypesPath },
+    { items: it.schema.aggregateName, path: it.config.FRONT_TYPES_PATH },
     {
       items: [
         it.fmt.toPascalCase(it.schema.moduleName) + 'Service',
         it.fmt.toCamelCase(it.schema.moduleName) + 'ColumnsConfig',
       ],
-      path: it.config.frontAppsContainer + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName),
+      path: it.config.FRONT_APPS_CONTAINER + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName),
     },
   ];
 -%>

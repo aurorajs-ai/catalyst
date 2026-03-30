@@ -376,13 +376,3 @@ export const relationshipType = {
   ONE_TO_ONE: 'one-to-one' as const,
 };
 
-// ─── Template Aliases (camelCase) ────────────────────────────────────
-
-export const frontAppsContainer = FRONT_APPS_CONTAINER;
-export const frontTypesPath = FRONT_TYPES_PATH;
-export const apiContainer = API_CONTAINER;
-export const appContainer = APP_CONTAINER;
-export const auroraCoreCommon = AURORA_CORE_COMMON;
-export const auroraCoreBack = AURORA_CORE_BACK;
-export const auroraCoreFront = AURORA_CORE_FRONT;
-export const auroraLocalPackage = AURORA_LOCAL_PACKAGE;

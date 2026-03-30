@@ -4,8 +4,8 @@
 */
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
-  { items: ['CQMetadata'], path: it.config.auroraCoreBack },
-  { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+  { items: ['CQMetadata'], path: it.config.AURORA_CORE_BACK },
+  { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
   {
     items: [
       `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
@@ -17,7 +17,7 @@
 <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
 <%_ importsArray.push(
   { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}I18nRepository`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
-  { items: 'Operator', path: it.config.auroraCoreBack },
+  { items: 'Operator', path: it.config.AURORA_CORE_BACK },
 ); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>

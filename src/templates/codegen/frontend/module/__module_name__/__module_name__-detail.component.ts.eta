@@ -55,11 +55,11 @@
     { items: ['lastValueFrom', 'takeUntil'], path: 'rxjs' },
     {
       items: it.schema.aggregateName,
-      path: it.config.frontTypesPath,
+      path: it.config.FRONT_TYPES_PATH,
     },
     {
       items: modPascal + 'Service',
-      path: it.config.frontAppsContainer + '/' + bcKebab + '/' + modKebab,
+      path: it.config.FRONT_APPS_CONTAINER + '/' + bcKebab + '/' + modKebab,
     },
   ];
 
@@ -79,7 +79,7 @@
   if (hasAsyncSearch) {
     importsArray.push(
       { items: ['HasValidatorPipe', 'initAsyncMatSelectSearch', 'initAsyncMatSelectSearchState', 'manageAsyncMatSelectSearch', 'MatSelectAddSelectedDirective', 'ScrollEndDirective'], path: '@aurora' },
-      { items: ['Operator'], path: it.config.auroraCoreCommon },
+      { items: ['Operator'], path: it.config.AURORA_CORE_COMMON },
       { items: 'MatSelectModule', path: '@angular/material/select' },
       { items: 'NgxMatSelectSearchModule', path: 'ngx-mat-select-search' },
     );
@@ -98,7 +98,7 @@
     importsArray.push(
       { items: 'ViewChild', path: '@angular/core' },
       { items: ['ColumnConfig', 'ColumnDataType', 'exportRows', 'GridColumnsConfigStorageService', 'GridData', 'GridFiltersStorageService', 'GridSelectMultipleElementsComponent', 'GridSelectMultipleElementsModule', 'GridState', 'GridStateService', 'SelectionChange', 'SelectionModel'], path: '@aurora' },
-      { items: ['Operator'], path: it.config.auroraCoreCommon },
+      { items: ['Operator'], path: it.config.AURORA_CORE_COMMON },
     );
   }
 
@@ -119,8 +119,8 @@
     const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
 
     importsArray.push(
-      { items: relAggregate, path: it.config.frontTypesPath },
-      { items: relModPascal + 'Service', path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab },
+      { items: relAggregate, path: it.config.FRONT_TYPES_PATH },
+      { items: relModPascal + 'Service', path: it.config.FRONT_APPS_CONTAINER + '/' + relBcKebab + '/' + relModKebab },
     );
   }
 
@@ -131,7 +131,7 @@
     const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
     importsArray.push({
       items: relModCamel + 'ColumnsConfig',
-      path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab,
+      path: it.config.FRONT_APPS_CONTAINER + '/' + relBcKebab + '/' + relModKebab,
     });
   }
 
@@ -142,7 +142,7 @@
     const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
     importsArray.push({
       items: relModCamel + 'ColumnsConfig',
-      path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab,
+      path: it.config.FRONT_APPS_CONTAINER + '/' + relBcKebab + '/' + relModKebab,
     });
   }
 
@@ -158,9 +158,9 @@
     const pivotModNamesPascal = it.fmt.toPascalCase(prop.relationship.pivot.moduleNames);
 
     importsArray.push(
-      { items: prop.relationship.pivot.aggregateName, path: it.config.frontTypesPath },
-      { items: relModCamel + 'ColumnsConfig', path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab },
-      { items: [pivotModCamel + 'ColumnsConfig', pivotModPascal + 'Service', 'getQuery as getQueryExport' + pivotModNamesPascal], path: it.config.frontAppsContainer + '/' + pivotBcKebab + '/' + pivotModKebab },
+      { items: prop.relationship.pivot.aggregateName, path: it.config.FRONT_TYPES_PATH },
+      { items: relModCamel + 'ColumnsConfig', path: it.config.FRONT_APPS_CONTAINER + '/' + relBcKebab + '/' + relModKebab },
+      { items: [pivotModCamel + 'ColumnsConfig', pivotModPascal + 'Service', 'getQuery as getQueryExport' + pivotModNamesPascal], path: it.config.FRONT_APPS_CONTAINER + '/' + pivotBcKebab + '/' + pivotModKebab },
     );
   }
 
@@ -179,7 +179,7 @@
       const epPascal = it.fmt.toPascalCase(ep.name);
       importsArray.push({
         items: bcPascal + modPascal + epPascal + 'Enum',
-        path: it.config.frontTypesPath,
+        path: it.config.FRONT_TYPES_PATH,
       });
     }
   }

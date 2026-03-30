@@ -4,7 +4,7 @@
 */
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
-  { items: ['CQMetadata', 'Utils'], path: it.config.auroraCoreBack },
+  { items: ['CQMetadata', 'Utils'], path: it.config.AURORA_CORE_BACK },
   {
     items: [
       `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,

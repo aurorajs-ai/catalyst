@@ -5,7 +5,7 @@
 <%_
   let importsArray = [
     { items: ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
-    { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+    { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
     { items: it.schema.aggregateName, path: '@api/graphql' },
     {
       items: [
@@ -19,11 +19,11 @@ _%>
 <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
 <%_ importsArray.push(
   { items: ['BadRequestException'], path: '@nestjs/common' },
-  { items: ['CoreAddI18nConstraintService', 'CoreGetSearchKeyLangService', 'CoreGetFallbackLangService', 'CoreGetContentLanguageObjectService'], path: it.config.auroraCoreBack },
+  { items: ['CoreAddI18nConstraintService', 'CoreGetSearchKeyLangService', 'CoreGetFallbackLangService', 'CoreGetContentLanguageObjectService'], path: it.config.AURORA_CORE_BACK },
 ); _%>
 <% } -%>
 <% if (it.schema.hasAuditing) { -%>
-<%_ importsArray.push({ items: ['AuditingMeta'], path: it.config.auroraCoreBack }); _%>
+<%_ importsArray.push({ items: ['AuditingMeta'], path: it.config.AURORA_CORE_BACK }); _%>
 <% } -%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>

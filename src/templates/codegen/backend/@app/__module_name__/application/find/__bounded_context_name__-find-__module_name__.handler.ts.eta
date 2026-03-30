@@ -5,7 +5,7 @@
 <%_
   let importsArray = [
     { items: ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
-    { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+    { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
     { items: it.schema.aggregateName, path: '@api/graphql' },
     {
       items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}Service`,
@@ -16,7 +16,7 @@ _%>
 <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
 <%_ importsArray.push(
   { items: ['BadRequestException'], path: '@nestjs/common' },
-  { items: ['CoreAddI18nConstraintService', 'CoreGetSearchKeyLangService', 'Utils'], path: it.config.auroraCoreBack },
+  { items: ['CoreAddI18nConstraintService', 'CoreGetSearchKeyLangService', 'Utils'], path: it.config.AURORA_CORE_BACK },
 ); _%>
 <% } -%>
 <% if (it.schema.hasTenant) { -%>

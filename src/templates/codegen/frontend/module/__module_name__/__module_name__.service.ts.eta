@@ -68,17 +68,17 @@
         bcPascal + 'Update' + modPascal + 'ByIdInput',
         bcPascal + 'Update' + modsPascal + 'Input',
       ],
-      path: it.config.frontTypesPath,
+      path: it.config.FRONT_TYPES_PATH,
     },
     {
       items: graphqlImportItems,
-      path: it.config.frontAppsContainer + '/' + bcKebab + '/' + modKebab,
+      path: it.config.FRONT_APPS_CONTAINER + '/' + bcKebab + '/' + modKebab,
     },
     {
       items: ['GraphQLHeaders', 'GraphQLService', 'GridData', 'parseGqlFields'],
       path: '@aurora',
     },
-    { items: ['QueryStatement'], path: it.config.auroraCoreCommon },
+    { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
     { items: ['BehaviorSubject', 'first', 'map', 'Observable', 'tap'], path: 'rxjs' },
   ];
 
@@ -90,16 +90,16 @@
     const relAggregate = it.mappers.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath);
 
     importsArray.push(
-      { items: relAggregate, path: it.config.frontTypesPath },
-      { items: relModPascal + 'Service', path: it.config.frontAppsContainer + '/' + relBcKebab + '/' + relModKebab },
+      { items: relAggregate, path: it.config.FRONT_TYPES_PATH },
+      { items: relModPascal + 'Service', path: it.config.FRONT_APPS_CONTAINER + '/' + relBcKebab + '/' + relModKebab },
     );
   }
 
   // Grid-select-multiple-elements pivot imports
   for (const prop of gridSelectMultipleProps) {
     importsArray.push(
-      { items: prop.relationship.pivot.aggregateName, path: it.config.frontTypesPath },
-      { items: it.fmt.toPascalCase(prop.relationship.pivot.moduleName) + 'Service', path: it.config.frontAppsContainer + '/' + it.fmt.toKebabCase(prop.relationship.pivot.boundedContextName) + '/' + it.fmt.toKebabCase(prop.relationship.pivot.moduleName) },
+      { items: prop.relationship.pivot.aggregateName, path: it.config.FRONT_TYPES_PATH },
+      { items: it.fmt.toPascalCase(prop.relationship.pivot.moduleName) + 'Service', path: it.config.FRONT_APPS_CONTAINER + '/' + it.fmt.toKebabCase(prop.relationship.pivot.boundedContextName) + '/' + it.fmt.toKebabCase(prop.relationship.pivot.moduleName) },
     );
   }
 
@@ -110,7 +110,7 @@
       const suffix = it.fmt.toPascalCase(api.resolverType);
       importsArray.push({
         items: varName + suffix,
-        path: it.config.frontAppsContainer + '/' + bcKebab + '/' + modKebab,
+        path: it.config.FRONT_APPS_CONTAINER + '/' + bcKebab + '/' + modKebab,
       });
     }
   }

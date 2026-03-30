@@ -5,7 +5,7 @@
 <%_ let importsArray = [
   { items: ['Injectable'], path: '@nestjs/common' },
   { items: ['InjectModel'], path: '@nestjs/sequelize' },
-  { items: ['AuditingRunner', 'ICriteria', 'SequelizeLiteRepository'], path: it.config.auroraCoreBack },
+  { items: ['AuditingRunner', 'ICriteria', 'SequelizeLiteRepository'], path: it.config.AURORA_CORE_BACK },
   { items: it.schema.aggregateName, path: '@api/graphql' },
   {
     items: [
@@ -15,7 +15,7 @@
   },
 ]; _%>
 <% if (it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties).length > 0) { -%>
-<%_ importsArray.push({ items: 'LiteralObject', path: it.config.auroraCoreCommon }); _%>
+<%_ importsArray.push({ items: 'LiteralObject', path: it.config.AURORA_CORE_COMMON }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
