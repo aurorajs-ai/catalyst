@@ -64,8 +64,5 @@ practices.
 | Project structure, folder organization, "where to put X" | `.claude/skills/catalyst-project-structure/SKILL.md` |
 
 <!-- SKILLS-INDEX-START -->
-
-[Project Skills Index]|root:.claude|frontend:.claude|IMPORTANT:Prefer retrieval-led reasoning over
-pre-training.Read SKILL.md first,then related files.|skills/catalyst-project-structure:{SKILL.md}
-
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-project-structure:{SKILL.md}
 <!-- SKILLS-INDEX-END -->
