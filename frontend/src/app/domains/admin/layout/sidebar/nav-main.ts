@@ -7,6 +7,7 @@ import {
   lucideChevronRight,
   lucideLayoutDashboard,
   lucideSettings2,
+  lucideShield,
   lucideSquareTerminal,
 } from '@ng-icons/lucide';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
@@ -23,6 +24,7 @@ import type { NavItem } from './sidebar-data';
       lucideBot,
       lucideBookOpen,
       lucideSettings2,
+      lucideShield,
       lucideChevronRight,
       lucideLayoutDashboard,
     }),

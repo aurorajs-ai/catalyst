@@ -45,6 +45,12 @@ export const sidebarData = {
         { title: 'Billing', url: '/settings/billing' },
       ],
     },
+    {
+      title: 'IAM',
+      url: '/iam',
+      icon: 'lucideShield',
+      items: [{ title: 'Tags', url: '/iam/tag' }],
+    },
   ] satisfies NavItem[],
   navSecondary: [
     { title: 'Support', url: '/support', icon: 'lucideLifeBuoy' },
