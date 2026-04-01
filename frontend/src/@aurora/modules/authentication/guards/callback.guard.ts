@@ -18,14 +18,15 @@ export const callbackGuard: CanActivateFn = (route) => {
     return of(router.createUrlTree(['/']));
   }
 
-  return http
-    .post<Credentials>(`${environment.api.rest}/api/auth/token`, { code, state })
-    .pipe(
-      map((credentials) => {
-        authenticationService.setCredentials(credentials);
-        const redirectURL = route.queryParamMap.get('redirectURL') ?? '/';
-        return router.createUrlTree([redirectURL]);
+  return http.post<Credentials>(`${environment.api.rest}/auth/token`, { code, state }).pipe(
+    map((credentials) => {
+      authenticationService.setCredentials(credentials);
+      const redirectURL = route.queryParamMap.get('redirectURL') ?? '/';
+      return router.createUrlTree([redirectURL]);
+    }),
+    catchError(() => {
+        window.location.href = `${environment.api.rest}/auth/login`;
+        return of(false);
       }),
-      catchError(() => of(router.createUrlTree(['/']))),
-    );
+  );
 };
