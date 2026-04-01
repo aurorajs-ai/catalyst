@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { email, form, FormField, minLength, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { AuthenticationService } from '@aurora';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGithub } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -9,21 +10,11 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 
 @Component({
   selector: 'app-login-form',
-  imports: [
-    ReactiveFormsModule,
-    RouterLink,
-    HlmFieldImports,
-    HlmInputImports,
-    HlmButtonImports,
-    NgIcon,
-  ],
+  imports: [FormField, RouterLink, HlmFieldImports, HlmInputImports, HlmButtonImports, NgIcon],
   providers: [provideIcons({ lucideGithub })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form
-      [formGroup]="form"
-      (ngSubmit)="login()"
-    >
+    <form (submit)="login($event)">
       <hlm-field-group>
         <div class="flex flex-col items-center gap-1 text-center">
           <h1 class="text-2xl font-bold">Login to your account</h1>
@@ -41,19 +32,14 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
           <input
             id="email"
             type="email"
+            [formField]="loginForm.email"
             hlmInput
             autocomplete="email"
-            placeholder="m&#64;example.com"
-            formControlName="email"
+            placeholder="admin&#64;example.com"
           />
-          @if (form.controls.email.touched && form.controls.email.invalid) {
+          @if (loginForm.email().touched() && loginForm.email().invalid()) {
             <hlm-field-error>
-              @if (form.controls.email.errors?.['required']) {
-                Email is required.
-              }
-              @if (form.controls.email.errors?.['email']) {
-                Enter a valid email address.
-              }
+              {{ loginForm.email().errors()[0].message }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -76,25 +62,20 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
           <input
             id="password"
             type="password"
+            [formField]="loginForm.password"
             hlmInput
             autocomplete="current-password"
-            formControlName="password"
           />
-          @if (form.controls.password.touched && form.controls.password.invalid) {
+          @if (loginForm.password().touched() && loginForm.password().invalid()) {
             <hlm-field-error>
-              @if (form.controls.password.errors?.['required']) {
-                Password is required.
-              }
-              @if (form.controls.password.errors?.['minlength']) {
-                Password must be at least 8 characters long.
-              }
+              {{ loginForm.password().errors()[0].message }}
             </hlm-field-error>
           }
         </hlm-field>
         <hlm-field>
           <button
             type="submit"
-            [disabled]="form.invalid"
+            [disabled]="loginForm().invalid()"
             hlmBtn
           >
             Login
@@ -126,16 +107,32 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
   `,
 })
 export class LoginForm {
-  private readonly _fb = inject(FormBuilder);
+  private readonly authenticationService = inject(AuthenticationService);
 
-  readonly form = this._fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+  readonly loginModel = signal({
+    email: '',
+    password: '',
   });
 
-  login() {
-    if (this.form.valid) {
-      console.log(this.form.value);
+  readonly loginForm = form(this.loginModel, (f) => {
+    required(f.email, { message: 'Email is required.' });
+    email(f.email, { message: 'Enter a valid email address.' });
+    required(f.password, { message: 'Password is required.' });
+    minLength(f.password, 8, { message: 'Password must be at least 8 characters long.' });
+  });
+
+  login(event: Event) {
+    event.preventDefault();
+    if (this.loginForm().valid()) {
+      console.log('Login model:', this.loginModel());
+      this.authenticationService.signIn(this.loginModel()).subscribe({
+        next: (resp) => {
+          console.log('Login successful', resp);
+        },
+        error: (err) => {
+          console.error('Login failed', err);
+        },
+      });
     }
   }
 }

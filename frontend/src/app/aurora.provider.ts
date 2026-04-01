@@ -2,7 +2,7 @@ import type { EnvironmentProviders, Provider } from '@angular/core';
 import {
   AUTH_GUARD,
   authDisabledGuard,
-  AuthenticationDisabledService,
+  AuthenticationAuroraAdapterService,
   AuthenticationService,
   provideApollo,
   provideApolloErrorTranslations,
@@ -11,6 +11,6 @@ import {
 export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   ...provideApollo(),
   ...provideApolloErrorTranslations(),
-  { provide: AuthenticationService, useClass: AuthenticationDisabledService },
+  { provide: AuthenticationService, useClass: AuthenticationAuroraAdapterService },
   { provide: AUTH_GUARD, useValue: authDisabledGuard },
 ];

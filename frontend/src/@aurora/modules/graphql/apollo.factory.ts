@@ -6,10 +6,9 @@ import { ErrorLink } from '@apollo/client/link/error';
 import { TranslocoService } from '@jsverse/transloco';
 import { HttpLink } from 'apollo-angular/http';
 import { environment } from 'environments/environment';
-
 import { extractGraphqlErrorTranslations } from './graphql.functions';
-import { GRAPHQL_AUTH_HANDLER, GRAPHQL_ERROR_HANDLER } from './graphql.tokens';
 import type { GraphQLOriginalError } from './graphql.types';
+import { GRAPHQL_AUTH_HANDLER, GRAPHQL_ERROR_HANDLER } from './handlers/graphql.tokens';
 
 export const apolloFactory = (): ApolloClient.Options => {
   const httpLink = inject(HttpLink);
