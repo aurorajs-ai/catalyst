@@ -2,9 +2,9 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Apollo } from 'apollo-angular';
 import { first, Observable, of, switchMap, throwError } from 'rxjs';
-import { AuthenticationService } from './authentication.service';
-import { ClientGrantType, type Credentials } from './authentication.types';
-import { oAuthCreateCredentials } from './data-access/authentication.graphql';
+import { ClientGrantType, type Credentials } from '../../authentication.types';
+import { oAuthCreateCredentials } from '../../data-access/authentication.graphql';
+import { AuthenticationService } from '../authentication.service';
 
 const CREDENTIALS_KEY = 'credentials';
 

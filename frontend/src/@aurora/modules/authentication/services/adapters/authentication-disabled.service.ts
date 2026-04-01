@@ -1,8 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
-import { AuthenticationService } from './authentication.service';
-import type { Credentials } from './authentication.types';
+import type { Credentials } from '../../authentication.types';
+import { AuthenticationService } from '../authentication.service';
 
 @Injectable()
 export class AuthenticationDisabledService extends AuthenticationService {
