@@ -42,6 +42,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
             id="email"
             type="email"
             hlmInput
+            autocomplete="email"
             placeholder="m&#64;example.com"
             formControlName="email"
           />
@@ -76,6 +77,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
             id="password"
             type="password"
             hlmInput
+            autocomplete="current-password"
             formControlName="password"
           />
           @if (form.controls.password.touched && form.controls.password.invalid) {
