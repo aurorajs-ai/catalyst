@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { callbackGuard } from '../@aurora/modules/authentication/guards/callback.guard';
+import { authenticationCodeCallbackGuard } from '@aurora';
 
 export const routes: Routes = [
   {
@@ -8,7 +8,7 @@ export const routes: Routes = [
   },
   {
     path: 'callback',
-    canActivate: [callbackGuard],
+    canActivate: [authenticationCodeCallbackGuard],
     children: [],
   },
   {

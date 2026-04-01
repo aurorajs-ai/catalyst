@@ -7,7 +7,7 @@ import { catchError, map, of } from 'rxjs';
 import { AuthenticationService } from '../shared/authentication.service';
 import type { Credentials } from '../shared/authentication.types';
 
-export const callbackGuard: CanActivateFn = (route) => {
+export const authenticationCodeCallbackGuard: CanActivateFn = (route) => {
   const http = inject(HttpClient);
   const router = inject(Router);
   const authenticationService = inject(AuthenticationService);

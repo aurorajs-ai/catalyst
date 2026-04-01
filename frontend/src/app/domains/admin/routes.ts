@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
-import { AuthGuard } from '@aurora';
+import { authenticationGuard } from '@aurora';
 
 export default [
   {
     path: '',
-    canActivate: [AuthGuard],
-    canActivateChild: [AuthGuard],
+    canActivate: [authenticationGuard],
+    canActivateChild: [authenticationGuard],
     loadComponent: () => import('./layout/layout.component'),
     children: [
       { path: '', redirectTo: 'iam/users', pathMatch: 'full' as const },
