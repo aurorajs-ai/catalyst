@@ -49,7 +49,10 @@ export const sidebarData = {
       title: 'IAM',
       url: '/iam',
       icon: 'lucideShield',
-      items: [{ title: 'Tags', url: '/iam/tag' }],
+      items: [
+        { title: 'Tags', url: '/iam/tag' },
+        { title: 'Users', url: '/iam/users' },
+      ],
     },
   ] satisfies NavItem[],
   navSecondary: [
