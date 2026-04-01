@@ -87,7 +87,7 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
         variables: {
           payload: {
             refreshToken: this.refreshToken(),
-            grantType: 'REFRESH_TOKEN',
+            grantType: ClientGrantType.REFRESH_TOKEN,
           },
         },
       })
