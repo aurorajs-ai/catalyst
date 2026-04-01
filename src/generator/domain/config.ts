@@ -7,8 +7,8 @@ export const FRONT_TYPES_PATH = '@src/app/aurora.types';
 
 export const APP_CONTAINER = '@app';
 export const API_CONTAINER = '@api';
-export const DASHBOARD_CONTAINER = 'app/modules/admin/apps';
-export const ADMIN_CONTAINER = 'app/modules/admin';
+export const DASHBOARD_CONTAINER = 'app/domains/admin/bounded-contexts';
+export const ADMIN_CONTAINER = 'app/domains/admin';
 export const DASHBOARD_TRANSLATIONS = 'public/i18n';
 export const AURORA_CORE_COMMON = '@aurorajs.dev/core-common';
 export const AURORA_CORE_BACK = '@aurorajs.dev/core-back';
@@ -375,4 +375,3 @@ export const relationshipType = {
   ONE_TO_MANY: 'one-to-many' as const,
   ONE_TO_ONE: 'one-to-one' as const,
 };
-
