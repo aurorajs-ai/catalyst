@@ -1,4 +1,4 @@
-export { provideApollo, provideApolloErrorTranslations } from './apollo.provider';
+export { provideApollo } from './apollo.provider';
 export {
   useGraphqlCreate,
   useGraphqlDeleteById,

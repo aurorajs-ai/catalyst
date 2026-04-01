@@ -1,6 +1,5 @@
 import type { Signal } from '@angular/core';
 import type { Observable } from 'rxjs';
-
 import type { Credentials } from './authentication.types';
 
 export abstract class AuthenticationService {

@@ -1,3 +1,4 @@
+export * from './guards/adapters/authentication-code.guard';
 export * from './guards/adapters/authentication-disabled.guard';
 export * from './guards/authentication-code-callback.guard';
 export * from './guards/authentication.guard';
