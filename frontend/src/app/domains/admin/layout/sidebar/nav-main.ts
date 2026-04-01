@@ -35,22 +35,22 @@ import type { NavItem } from './sidebar-data';
       <div hlmSidebarGroupLabel>Platform</div>
       <ul hlmSidebarMenu>
         @for (item of items(); track item.title) {
-          <hlm-collapsible [expanded]="item.isActive ?? false">
-            <li hlmSidebarMenuItem>
-              <a
-                [routerLink]="item.url"
-                hlmSidebarMenuButton
-              >
-                <ng-icon [name]="item.icon" />
-                {{ item.title }}
-              </a>
-              @if (item.items; as subItems) {
+          @if (item.items; as subItems) {
+            <hlm-collapsible
+              class="group/collapsible"
+              [expanded]="item.isActive ?? false"
+            >
+              <li hlmSidebarMenuItem>
                 <button
-                  class="data-[state=open]:rotate-90"
                   hlmCollapsibleTrigger
-                  hlmSidebarMenuAction
+                  hlmSidebarMenuButton
                 >
-                  <ng-icon name="lucideChevronRight" />
+                  <ng-icon [name]="item.icon" />
+                  {{ item.title }}
+                  <ng-icon
+                    name="lucideChevronRight"
+                    class="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90"
+                  />
                 </button>
                 <hlm-collapsible-content>
                   <ul hlmSidebarMenuSub>
@@ -66,9 +66,19 @@ import type { NavItem } from './sidebar-data';
                     }
                   </ul>
                 </hlm-collapsible-content>
-              }
+              </li>
+            </hlm-collapsible>
+          } @else {
+            <li hlmSidebarMenuItem>
+              <a
+                [routerLink]="item.url"
+                hlmSidebarMenuButton
+              >
+                <ng-icon [name]="item.icon" />
+                {{ item.title }}
+              </a>
             </li>
-          </hlm-collapsible>
+          }
         }
       </ul>
     </hlm-sidebar-group>
