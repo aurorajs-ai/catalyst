@@ -4,8 +4,8 @@ import type { CanActivateFn } from '@angular/router';
 import { Router } from '@angular/router';
 import { environment } from 'environments/environment';
 import { catchError, map, of } from 'rxjs';
-import type { Credentials } from '../authentication.types';
-import { AuthenticationService } from '../services/authentication.service';
+import { AuthenticationService } from '../shared/authentication.service';
+import type { Credentials } from '../shared/authentication.types';
 
 export const callbackGuard: CanActivateFn = (route) => {
   const http = inject(HttpClient);
@@ -25,8 +25,8 @@ export const callbackGuard: CanActivateFn = (route) => {
       return router.createUrlTree([redirectURL]);
     }),
     catchError(() => {
-        window.location.href = `${environment.api.rest}/auth/login`;
-        return of(false);
-      }),
+      window.location.href = `${environment.api.rest}/auth/login`;
+      return of(false);
+    }),
   );
 };

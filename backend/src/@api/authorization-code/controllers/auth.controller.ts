@@ -57,7 +57,7 @@ export class AuthController {
 
     const response = await lastValueFrom(
       this.httpService.post(
-        `${this.hubApiUrl}/o-auth/credentials`,
+        `${this.hubApiUrl}/api/o-auth/credentials`,
         {
           grantType: 'AUTHORIZATION_CODE',
           code: body.code,
