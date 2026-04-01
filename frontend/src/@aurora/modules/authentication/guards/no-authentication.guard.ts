@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
 import { CanActivateChildFn, CanActivateFn, Router } from '@angular/router';
 import { of, switchMap } from 'rxjs';
-import { AuthenticationService } from '../services/authentication.service';
+import { AuthenticationService } from '../shared/authentication.service';
 
-export const NoAuthGuard: CanActivateFn | CanActivateChildFn = (route, state) => {
+export const noAuthenticationGuard: CanActivateFn | CanActivateChildFn = (route, state) => {
   const router: Router = inject(Router);
   const authenticationService: AuthenticationService = inject(AuthenticationService);
 

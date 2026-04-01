@@ -8,7 +8,11 @@ export default [
     canActivateChild: [authenticationGuard],
     loadComponent: () => import('./layout/layout.component'),
     children: [
-      { path: '', redirectTo: 'iam/users', pathMatch: 'full' as const },
+      {
+        path: 'dashboard',
+        loadChildren: () =>
+          import('./bounded-contexts/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
+      },
       {
         path: 'iam',
         loadChildren: () => import('./bounded-contexts/iam/iam.routes').then((m) => m.iamRoutes),
