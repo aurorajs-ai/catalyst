@@ -1,3 +1,5 @@
+import type { ValueOf } from '../../shared';
+
 export interface GridData<T = any> {
   // The total number of records filtered.
   count: number;
@@ -8,8 +10,6 @@ export interface GridData<T = any> {
   // The data that will be rendered by the Grid as an array.
   rows: T[];
 }
-
-import type { ValueOf } from '@aurora';
 
 export const ColumnDataType = {
   ACTIONS: 'ACTIONS',

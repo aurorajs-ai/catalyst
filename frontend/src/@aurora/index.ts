@@ -1,3 +1,3 @@
 export * from './components';
 export * from './modules';
-export * from './types';
+export * from './shared';
