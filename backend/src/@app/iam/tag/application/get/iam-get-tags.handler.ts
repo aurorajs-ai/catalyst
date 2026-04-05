@@ -4,6 +4,8 @@
  */
 import { IamTag } from '@api/graphql';
 import { IamGetTagsService } from '@app/iam/tag';
+import { IamTagFieldSchema } from '@app/iam/tag/domain/iam-tag.field-schema';
+import { Format, HandlerMeta } from '@aurora/services/type-handlers';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
 
@@ -11,13 +13,12 @@ import { Injectable } from '@nestjs/common';
 export class IamGetTagsHandler {
   constructor(private readonly getService: IamGetTagsService) {}
 
+  @Format(IamTagFieldSchema)
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    timezone?: string,
+    meta?: HandlerMeta,
   ): Promise<IamTag[]> {
-    return await this.getService.main(queryStatement, constraint, {
-      timezone,
-    });
+    return await this.getService.main(queryStatement, constraint, meta);
   }
 }

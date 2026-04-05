@@ -11,10 +11,7 @@ import { HttpModule } from '@nestjs/axios';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import {
-  CoreGetFallbackLangFromJsonService,
-  CoreGetLangsFromJsonService,
-} from './modules';
+import { CoreGetFallbackLangFromJsonService, CoreGetLangsFromJsonService } from './modules';
 
 @Module({
   imports: [

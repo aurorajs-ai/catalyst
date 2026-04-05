@@ -4,7 +4,8 @@
  */
 import { IamTag, IamUpdateTagByIdInput } from '@api/graphql';
 import { IamFindTagByIdService, IamUpdateTagByIdService } from '@app/iam/tag';
-import { AuditingMeta } from '@aurorajs.dev/core-back';
+import { IamTagFieldSchema } from '@app/iam/tag/domain/iam-tag.field-schema';
+import { ApplySchema, HandlerMeta } from '@aurora/services/type-handlers';
 import { Obj, QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -15,21 +16,22 @@ export class IamUpdateTagByIdHandler {
     private readonly findByIdService: IamFindTagByIdService,
   ) {}
 
+  @ApplySchema(IamTagFieldSchema)
   async main(
     payload: IamUpdateTagByIdInput,
     constraint?: QueryStatement,
-    timezone?: string,
-    auditing?: AuditingMeta,
+    meta?: HandlerMeta,
   ): Promise<IamTag> {
-    const tag = await this.findByIdService.main(payload.id, constraint, {
-      timezone,
-    });
+    const tag = await this.findByIdService.main(payload.id, constraint, meta);
 
     if (!tag) {
       throw new NotFoundException(`IamTag with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, tag);
+    const dataToUpdate = Obj.diff(
+      payload as unknown as Record<string, unknown>,
+      tag as unknown as Record<string, unknown>,
+    );
 
     await this.updateByIdService.main(
       {
@@ -37,16 +39,9 @@ export class IamUpdateTagByIdHandler {
         id: payload.id,
       },
       constraint,
-      {
-        timezone,
-        repositoryOptions: {
-          auditing,
-        },
-      },
+      meta,
     );
 
-    return await this.findByIdService.main(payload.id, constraint, {
-      timezone,
-    });
+    return await this.findByIdService.main(payload.id, constraint, meta);
   }
 }
