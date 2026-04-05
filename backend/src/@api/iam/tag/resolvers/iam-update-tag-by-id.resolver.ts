@@ -21,6 +21,9 @@ export class IamUpdateTagByIdResolver {
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<IamTag> {
-    return await this.handler.main(payload, constraint, timezone, auditing);
+    return await this.handler.main(payload, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
   }
 }

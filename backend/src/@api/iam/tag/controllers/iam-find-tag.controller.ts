@@ -27,6 +27,6 @@ export class IamFindTagController {
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ) {
-    return await this.handler.main(queryStatement, constraint, timezone);
+    return await this.handler.main(queryStatement, constraint, { timezone });
   }
 }

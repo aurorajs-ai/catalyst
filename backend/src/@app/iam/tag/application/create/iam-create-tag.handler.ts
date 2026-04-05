@@ -4,7 +4,8 @@
  */
 import { IamCreateTagInput, IamTag } from '@api/graphql';
 import { IamCreateTagService, IamFindTagByIdService } from '@app/iam/tag';
-import { AuditingMeta } from '@aurorajs.dev/core-back';
+import { IamTagFieldSchema } from '@app/iam/tag/domain/iam-tag.field-schema';
+import { ApplySchema, HandlerMeta } from '@aurora/services/type-handlers';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -14,24 +15,10 @@ export class IamCreateTagHandler {
     private readonly findByIdService: IamFindTagByIdService,
   ) {}
 
-  async main(
-    payload: IamCreateTagInput,
-    timezone?: string,
-    auditing?: AuditingMeta,
-  ): Promise<IamTag> {
-    await this.createService.main(payload, {
-      timezone,
-      repositoryOptions: {
-        auditing,
-      },
-    });
+  @ApplySchema(IamTagFieldSchema)
+  async main(payload: IamCreateTagInput, meta?: HandlerMeta): Promise<IamTag> {
+    await this.createService.main(payload, meta);
 
-    return await this.findByIdService.main(
-      payload.id,
-      {},
-      {
-        timezone,
-      },
-    );
+    return await this.findByIdService.main(payload.id, {}, meta);
   }
 }

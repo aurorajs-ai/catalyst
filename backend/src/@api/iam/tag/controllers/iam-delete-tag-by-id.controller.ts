@@ -25,6 +25,9 @@ export class IamDeleteTagByIdController {
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(id, constraint, timezone, auditing);
+    return await this.handler.main(id, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
   }
 }

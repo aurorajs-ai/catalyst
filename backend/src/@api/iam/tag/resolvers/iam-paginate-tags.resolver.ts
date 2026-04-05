@@ -20,6 +20,6 @@ export class IamPaginateTagsResolver {
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ): Promise<Pagination> {
-    return await this.handler.main(queryStatement, constraint, timezone);
+    return await this.handler.main(queryStatement, constraint, { timezone });
   }
 }

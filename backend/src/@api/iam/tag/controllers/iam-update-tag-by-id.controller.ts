@@ -25,6 +25,9 @@ export class IamUpdateTagByIdController {
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(payload, constraint, timezone, auditing);
+    return await this.handler.main(payload, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
   }
 }
