@@ -11,6 +11,7 @@ import { HttpModule } from '@nestjs/axios';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { CoreGetFallbackLangFromJsonService, CoreGetLangsFromJsonService } from './modules';
 
 @Module({
@@ -20,6 +21,7 @@ import { CoreGetFallbackLangFromJsonService, CoreGetLangsFromJsonService } from 
       isGlobal: true,
       envFilePath: ['.env'],
     }),
+    EventEmitterModule.forRoot(),
     HttpModule,
   ],
   providers: [
