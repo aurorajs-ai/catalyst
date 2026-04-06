@@ -19,9 +19,9 @@ export class IamCreateTagHandler {
 
   @EmitEvent('iam.tag.created')
   @ApplySchema(IamTagFieldSchema)
-  async main(payload: IamCreateTagInput, meta?: HandlerMeta): Promise<IamTag> {
-    await this.createService.main(payload, meta);
+  async main(payload: IamCreateTagInput, handlerMeta?: HandlerMeta): Promise<IamTag> {
+    await this.createService.main(payload, handlerMeta);
 
-    return await this.findByIdService.main(payload.id, {}, meta);
+    return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }
 }

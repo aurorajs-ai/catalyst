@@ -4,7 +4,7 @@
  */
 import { IamTag } from '@api/graphql';
 import { IamDeleteTagByIdService, IamFindTagByIdService } from '@app/iam/tag';
-import { IamTagFieldSchema } from '@app/iam/tag/domain/iam-tag.field-schema';
+import { IamTagFieldSchema } from '@app/iam/tag/domain';
 import { EmitEvent, Format, HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -18,16 +18,16 @@ export class IamDeleteTagByIdHandler {
     private readonly findByIdService: IamFindTagByIdService,
   ) {}
 
-  @EmitEvent('iam.tag.deletedById')
+  @EmitEvent('iam.tag.deleted')
   @Format(IamTagFieldSchema)
-  async main(id: string, constraint?: QueryStatement, meta?: HandlerMeta): Promise<IamTag> {
-    const tag = await this.findByIdService.main(id, constraint, meta);
+  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<IamTag> {
+    const tag = await this.findByIdService.main(id, constraint, handlerMeta);
 
     if (!tag) {
       throw new NotFoundException(`IamTag with id: ${id}, not found`);
     }
 
-    await this.deleteByIdService.main(id, constraint, meta);
+    await this.deleteByIdService.main(id, constraint, handlerMeta);
 
     return tag;
   }

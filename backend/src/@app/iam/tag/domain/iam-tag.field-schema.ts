@@ -1,3 +1,7 @@
+/**
+ * @aurora-generated
+ * @source cliter/iam/tag.aurora.yaml
+ */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -9,12 +13,13 @@ export const IamTagFieldSchema: FieldSchema[] = [
     name: 'id',
     type: 'id',
     nullable: false,
+    maxLength: 36,
   },
   {
     name: 'name',
     type: 'varchar',
-    maxLength: 64,
     nullable: false,
+    maxLength: 64,
     rules: { minLength: 1 },
   },
   {

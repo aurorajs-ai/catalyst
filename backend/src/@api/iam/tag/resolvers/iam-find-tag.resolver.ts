@@ -20,6 +20,8 @@ export class IamFindTagResolver {
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ): Promise<IamTag> {
-    return await this.handler.main(queryStatement, constraint, { timezone });
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
   }
 }

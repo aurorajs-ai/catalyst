@@ -4,7 +4,7 @@
  */
 import { IamTag } from '@api/graphql';
 import { IamGetTagsService } from '@app/iam/tag';
-import { IamTagFieldSchema } from '@app/iam/tag/domain/iam-tag.field-schema';
+import { IamTagFieldSchema } from '@app/iam/tag/domain';
 import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
@@ -17,8 +17,8 @@ export class IamGetTagsHandler {
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    meta?: HandlerMeta,
+    handlerMeta?: HandlerMeta,
   ): Promise<IamTag[]> {
-    return await this.getService.main(queryStatement, constraint, meta);
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
   }
 }

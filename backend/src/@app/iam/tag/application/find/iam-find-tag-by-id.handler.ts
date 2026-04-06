@@ -4,7 +4,7 @@
  */
 import { IamTag } from '@api/graphql';
 import { IamFindTagByIdService } from '@app/iam/tag';
-import { IamTagFieldSchema } from '@app/iam/tag/domain/iam-tag.field-schema';
+import { IamTagFieldSchema } from '@app/iam/tag/domain';
 import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -14,8 +14,8 @@ export class IamFindTagByIdHandler {
   constructor(private readonly findByIdService: IamFindTagByIdService) {}
 
   @Format(IamTagFieldSchema)
-  async main(id: string, constraint?: QueryStatement, meta?: HandlerMeta): Promise<IamTag> {
-    const tag = await this.findByIdService.main(id, constraint, meta);
+  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<IamTag> {
+    const tag = await this.findByIdService.main(id, constraint, handlerMeta);
 
     if (!tag) {
       throw new NotFoundException(`IamTag with id: ${id}, not found`);
