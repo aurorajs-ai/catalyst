@@ -8,13 +8,7 @@ import { Auth } from '@aurora/decorators';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Body, Controller, Delete } from '@nestjs/common';
-import {
-  ApiBody,
-  ApiOkResponse,
-  ApiOperation,
-  ApiQuery,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[library] book')
 @Controller('library/books/delete')
@@ -36,11 +30,9 @@ export class LibraryDeleteBooksController {
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(
-      queryStatement,
-      constraint,
+    return await this.handler.main(queryStatement, constraint, {
       timezone,
-      auditing,
-    );
+      repositoryOptions: { auditing },
+    });
   }
 }

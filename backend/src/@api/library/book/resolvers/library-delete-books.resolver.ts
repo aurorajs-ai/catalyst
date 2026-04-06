@@ -21,11 +21,9 @@ export class LibraryDeleteBooksResolver {
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<LibraryBook[]> {
-    return await this.handler.main(
-      queryStatement,
-      constraint,
+    return await this.handler.main(queryStatement, constraint, {
       timezone,
-      auditing,
-    );
+      repositoryOptions: { auditing },
+    });
   }
 }

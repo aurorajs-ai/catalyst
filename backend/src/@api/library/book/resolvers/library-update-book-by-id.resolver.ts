@@ -21,6 +21,9 @@ export class LibraryUpdateBookByIdResolver {
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<LibraryBook> {
-    return await this.handler.main(payload, constraint, timezone, auditing);
+    return await this.handler.main(payload, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
   }
 }

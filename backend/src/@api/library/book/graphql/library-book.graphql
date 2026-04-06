@@ -43,24 +43,15 @@ input LibraryUpdateBooksInput {
   name: GraphQLString
 }
 type Query {
-  libraryFindBook(
-    query: QueryStatement
-    constraint: QueryStatement
-  ): LibraryBook
+  libraryFindBook(query: QueryStatement, constraint: QueryStatement): LibraryBook
 
   libraryFindBookById(id: ID, constraint: QueryStatement): LibraryBook
 
-  libraryGetBooks(
-    query: QueryStatement
-    constraint: QueryStatement
-  ): [LibraryBook]!
+  libraryGetBooks(query: QueryStatement, constraint: QueryStatement): [LibraryBook]!
 
   libraryGetRawBooks(query: QueryStatement, constraint: QueryStatement): Any
 
-  libraryPaginateBooks(
-    query: QueryStatement
-    constraint: QueryStatement
-  ): Pagination!
+  libraryPaginateBooks(query: QueryStatement, constraint: QueryStatement): Pagination!
 }
 
 type Mutation {
@@ -83,8 +74,5 @@ type Mutation {
 
   libraryDeleteBookById(id: ID!, constraint: QueryStatement): LibraryBook
 
-  libraryDeleteBooks(
-    query: QueryStatement
-    constraint: QueryStatement
-  ): [LibraryBook]!
+  libraryDeleteBooks(query: QueryStatement, constraint: QueryStatement): [LibraryBook]!
 }

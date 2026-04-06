@@ -14,10 +14,9 @@ export class LibraryGetRawBooksResolver {
   constructor(private readonly handler: LibraryGetRawBooksHandler) {}
 
   @Query('libraryGetRawBooks')
-  async main(
-    @Args('sql') sql?: string,
-    @Timezone() timezone?: string,
-  ): Promise<LibraryBook[]> {
-    return await this.handler.main(sql, timezone);
+  async main(@Args('sql') sql?: string, @Timezone() timezone?: string): Promise<LibraryBook[]> {
+    return await this.handler.main(sql, {
+      timezone,
+    });
   }
 }

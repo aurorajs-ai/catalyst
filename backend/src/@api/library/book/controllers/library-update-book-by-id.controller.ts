@@ -18,16 +18,16 @@ export class LibraryUpdateBookByIdController {
 
   @Put()
   @ApiOperation({ summary: 'Update book by id' })
-  @ApiOkResponse({
-    description: 'The record has been successfully updated.',
-    type: LibraryBookDto,
-  })
+  @ApiOkResponse({ description: 'The record has been successfully updated.', type: LibraryBookDto })
   async main(
     @Body() payload: LibraryUpdateBookByIdDto,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(payload, constraint, timezone, auditing);
+    return await this.handler.main(payload, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
   }
 }

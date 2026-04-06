@@ -2,41 +2,45 @@
  * @aurora-generated
  * @source cliter/library/book.aurora.yaml
  */
-// export DTOs
+// 1 - export DTOs
 export { LibraryBookDto } from './dto/library-book.dto';
 export { LibraryCreateBookDto } from './dto/library-create-book.dto';
 export { LibraryUpdateBookByIdDto } from './dto/library-update-book-by-id.dto';
 export { LibraryUpdateBooksDto } from './dto/library-update-books.dto';
 
-// export controllers
-export { LibraryCreateBookController } from './controllers/library-create-book.controller';
-export { LibraryCreateBooksController } from './controllers/library-create-books.controller';
-export { LibraryDeleteBookByIdController } from './controllers/library-delete-book-by-id.controller';
-export { LibraryDeleteBooksController } from './controllers/library-delete-books.controller';
-export { LibraryFindBookByIdController } from './controllers/library-find-book-by-id.controller';
-export { LibraryFindBookController } from './controllers/library-find-book.controller';
-export { LibraryGetBooksController } from './controllers/library-get-books.controller';
-export { LibraryGetRawBooksController } from './controllers/library-get-raw-books.controller';
-export { LibraryPaginateBooksController } from './controllers/library-paginate-books.controller';
-export { LibraryUpdateBookByIdController } from './controllers/library-update-book-by-id.controller';
-export { LibraryUpdateBooksController } from './controllers/library-update-books.controller';
-export { LibraryUpsertBookController } from './controllers/library-upsert-book.controller';
+// 2 - export controllers
+export {
+  LibraryCreateBookController,
+  LibraryCreateBooksController,
+  LibraryDeleteBookByIdController,
+  LibraryDeleteBooksController,
+  LibraryFindBookByIdController,
+  LibraryFindBookController,
+  LibraryGetBooksController,
+  LibraryGetRawBooksController,
+  LibraryPaginateBooksController,
+  LibraryUpdateBookByIdController,
+  LibraryUpdateBooksController,
+  LibraryUpsertBookController,
+};
 
-// export resolvers
-export { LibraryCreateBookResolver } from './resolvers/library-create-book.resolver';
-export { LibraryCreateBooksResolver } from './resolvers/library-create-books.resolver';
-export { LibraryDeleteBookByIdResolver } from './resolvers/library-delete-book-by-id.resolver';
-export { LibraryDeleteBooksResolver } from './resolvers/library-delete-books.resolver';
-export { LibraryFindBookByIdResolver } from './resolvers/library-find-book-by-id.resolver';
-export { LibraryFindBookResolver } from './resolvers/library-find-book.resolver';
-export { LibraryGetBooksResolver } from './resolvers/library-get-books.resolver';
-export { LibraryGetRawBooksResolver } from './resolvers/library-get-raw-books.resolver';
-export { LibraryPaginateBooksResolver } from './resolvers/library-paginate-books.resolver';
-export { LibraryUpdateBookByIdResolver } from './resolvers/library-update-book-by-id.resolver';
-export { LibraryUpdateBooksResolver } from './resolvers/library-update-books.resolver';
-export { LibraryUpsertBookResolver } from './resolvers/library-upsert-book.resolver';
+// 3 - export resolvers
+export {
+  LibraryCreateBookResolver,
+  LibraryCreateBooksResolver,
+  LibraryDeleteBookByIdResolver,
+  LibraryDeleteBooksResolver,
+  LibraryFindBookByIdResolver,
+  LibraryFindBookResolver,
+  LibraryGetBooksResolver,
+  LibraryGetRawBooksResolver,
+  LibraryPaginateBooksResolver,
+  LibraryUpdateBookByIdResolver,
+  LibraryUpdateBooksResolver,
+  LibraryUpsertBookResolver,
+};
 
-// import controllers
+// 5 - import controllers
 import { LibraryCreateBookController } from './controllers/library-create-book.controller';
 import { LibraryCreateBooksController } from './controllers/library-create-books.controller';
 import { LibraryDeleteBookByIdController } from './controllers/library-delete-book-by-id.controller';
@@ -50,7 +54,7 @@ import { LibraryUpdateBookByIdController } from './controllers/library-update-bo
 import { LibraryUpdateBooksController } from './controllers/library-update-books.controller';
 import { LibraryUpsertBookController } from './controllers/library-upsert-book.controller';
 
-// import resolvers
+// 6 - import resolvers
 import { LibraryCreateBookResolver } from './resolvers/library-create-book.resolver';
 import { LibraryCreateBooksResolver } from './resolvers/library-create-books.resolver';
 import { LibraryDeleteBookByIdResolver } from './resolvers/library-delete-book-by-id.resolver';

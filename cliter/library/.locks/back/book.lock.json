@@ -1,135 +1,143 @@
 {
   "files": [
     {
-      "integrity": "sha1:6c39e7753de9504cc26784aec1937af0b1793f8f",
+      "integrity": "sha1:ce0d41cbe63d9b1d16953957a87d91636ff7de31",
       "path": "backend/src/@app/library/library.seed.ts"
     },
     {
-      "integrity": "sha1:1f633a1a9fec1cf95965fb24de28f816342ffe81",
+      "integrity": "sha1:bf521fdec5bb7fef894a6e180c50ca6c0c88d7cd",
       "path": "backend/src/@app/library/book/application/count/library-count-book.handler.ts"
     },
     {
-      "integrity": "sha1:16c7658a2bb695b8826d8b074e60b6a0607d890a",
+      "integrity": "sha1:d8bd483008e82f6f52788d08f41314389bb2f1ea",
       "path": "backend/src/@app/library/book/application/count/library-count-book.service.ts"
     },
     {
-      "integrity": "sha1:db8df2f52844d8d7bf4da7e521a5a8c2743f3092",
+      "integrity": "sha1:51852c65e502ab7c9c8fce66bb5b00c5c1761e64",
       "path": "backend/src/@app/library/book/application/create/library-create-book.handler.ts"
     },
     {
-      "integrity": "sha1:ad4d8a47ee05ffa3ac72ef3ccdc24a90f0ae1e1d",
+      "integrity": "sha1:f3ed079d75dd5a42f7790534c8cf80ebcf39cdef",
       "path": "backend/src/@app/library/book/application/create/library-create-book.service.ts"
     },
     {
-      "integrity": "sha1:abd580b46f2fb756b743b1f71153ae6dddd7c902",
+      "integrity": "sha1:4a2e7e13421af1e8ccccd792272a81868f36d28f",
       "path": "backend/src/@app/library/book/application/create/library-create-books.handler.ts"
     },
     {
-      "integrity": "sha1:7864826572758c8af9e8390080aaa470880acd68",
+      "integrity": "sha1:2ccc49c1f120056f0e07111e7475e68cde0f13f7",
       "path": "backend/src/@app/library/book/application/create/library-create-books.service.ts"
     },
     {
-      "integrity": "sha1:df806e7f8e23a7742a0f61a98f11356895623164",
+      "integrity": "sha1:0b22cfa66916746bf2cbb3dffbd3cc405676dfd1",
       "path": "backend/src/@app/library/book/application/delete/library-delete-book-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:03c864178246276baf343bcef6274a41f78c7228",
+      "integrity": "sha1:ffc359cafad3a92fc35637b72579b6ab3958da62",
       "path": "backend/src/@app/library/book/application/delete/library-delete-book-by-id.service.ts"
     },
     {
-      "integrity": "sha1:588141faf64ba5db37f07a83fa86e071275e9324",
+      "integrity": "sha1:2d19062d562cfcc9aef28b5eb7a765190da51d25",
       "path": "backend/src/@app/library/book/application/delete/library-delete-books.handler.ts"
     },
     {
-      "integrity": "sha1:d30c86f81df96fcf33efe3a6ca7d46acc2434baf",
+      "integrity": "sha1:8cf014dbbbc7b51e884b891e95949c13053ade21",
       "path": "backend/src/@app/library/book/application/delete/library-delete-books.service.ts"
     },
     {
-      "integrity": "sha1:bd84b0bc22acf62098654e4f74cb85d75a857db9",
+      "integrity": "sha1:358fc48729ac434fe3344125f25414f308b7c115",
       "path": "backend/src/@app/library/book/application/find/library-find-book-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:a0c04182f7d0d6caca61030fe2ecf78db2ca1a33",
+      "integrity": "sha1:bccb5e5987f05e24f5e5434ebe3e73edf97277d0",
       "path": "backend/src/@app/library/book/application/find/library-find-book-by-id.service.ts"
     },
     {
-      "integrity": "sha1:d72e928fd19c465645b65f17c021900a0bd0d83f",
+      "integrity": "sha1:9a3694bde1b870a910b135c1bbed123f82859bda",
       "path": "backend/src/@app/library/book/application/find/library-find-book.handler.ts"
     },
     {
-      "integrity": "sha1:169a7dbb8603351e4a6e3066f9d3b1d1196a93df",
+      "integrity": "sha1:1eb0457402b50e8c07df439360c9059d8eedbc3a",
       "path": "backend/src/@app/library/book/application/find/library-find-book.service.ts"
     },
     {
-      "integrity": "sha1:aadaccbadec7897a2b70ca20ee727ac11e372288",
+      "integrity": "sha1:53ddb90398ade893be3244758ba266a95e96c40f",
       "path": "backend/src/@app/library/book/application/get/library-get-books.handler.ts"
     },
     {
-      "integrity": "sha1:8bd387a76a4fc482430655df6b457a02f51ce350",
+      "integrity": "sha1:c4a13aa81b55da539f805f5df7e1336199a64c61",
       "path": "backend/src/@app/library/book/application/get/library-get-books.service.ts"
     },
     {
-      "integrity": "sha1:58846bfb9ce0ce85b43abdb89abeef2d913eeb33",
+      "integrity": "sha1:33eca8a34433fa4dc9f138f4df3ef75f089bd87b",
       "path": "backend/src/@app/library/book/application/get/library-get-raw-books.handler.ts"
     },
     {
-      "integrity": "sha1:4e3c5511e77ae24bdba884c17d3f91743ba32af0",
+      "integrity": "sha1:564e31179c2b47445083393d1ce60fac9dd3222b",
       "path": "backend/src/@app/library/book/application/get/library-get-raw-books.service.ts"
     },
     {
-      "integrity": "sha1:6e09e662365f2ade9a1b71daefc9f3463d15a467",
+      "integrity": "sha1:4650dfa9ab807938cdb7e9e5a99a7b87a256906e",
       "path": "backend/src/@app/library/book/application/max/library-max-book.service.ts"
     },
     {
-      "integrity": "sha1:de2764efab048da829785e0279bbe424a726b042",
+      "integrity": "sha1:250443467fee3893486884899f5dfd74a30dd4dc",
       "path": "backend/src/@app/library/book/application/min/library-min-book.service.ts"
     },
     {
-      "integrity": "sha1:65dc322e561b922f94042e38170752210041ccb4",
+      "integrity": "sha1:a26e353bb1f1915c16bbd7181df06361a72e9802",
       "path": "backend/src/@app/library/book/application/paginate/library-paginate-books.handler.ts"
     },
     {
-      "integrity": "sha1:95c575842b9d668c71b44cf9507bfc4cb2199e95",
+      "integrity": "sha1:870d1f2c8e6a6c449248b3e5068154eaf2882c19",
       "path": "backend/src/@app/library/book/application/paginate/library-paginate-books.service.ts"
     },
     {
-      "integrity": "sha1:19e589d876be48811f39e7f5b0324320035493db",
+      "integrity": "sha1:f35ffd3084b6bc232ef57a1d4f15dda7bac23087",
       "path": "backend/src/@app/library/book/application/sum/library-sum-book.service.ts"
     },
     {
-      "integrity": "sha1:e2110863e70238a8b7a7ccb16499f55af86ae43d",
+      "integrity": "sha1:8932278c56afed6a4bdabd16f0943ef6ea1ffbef",
       "path": "backend/src/@app/library/book/application/update/library-update-book-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:c1a3bd081cb1ed3ab1f97dc15bd6693ae03561f4",
+      "integrity": "sha1:e70d0176797ce84156479c1607643036b47f810d",
       "path": "backend/src/@app/library/book/application/update/library-update-book-by-id.service.ts"
     },
     {
-      "integrity": "sha1:7a0e86dfdd43ad414b1df2aedde35a692456d141",
+      "integrity": "sha1:e5a120833444c403462c9b087ff43bd8c2415757",
       "path": "backend/src/@app/library/book/application/update/library-update-books.handler.ts"
     },
     {
-      "integrity": "sha1:49735d0c354b7b8113f914461edcd95dc73d7856",
+      "integrity": "sha1:6fe7779804fafa0c69759a215e9d61af573d6f26",
       "path": "backend/src/@app/library/book/application/update/library-update-books.service.ts"
     },
     {
-      "integrity": "sha1:92e1f126c19a0d7ac39cc5edc4eb3cd8abffe136",
+      "integrity": "sha1:4181f3aa8d310ec0670af4e606e6804f28b033ea",
       "path": "backend/src/@app/library/book/application/update/library-update-and-increment-books.service.ts"
     },
     {
-      "integrity": "sha1:998c7a3f96a9bc0ac9a8058e0b9a22689d42d904",
+      "integrity": "sha1:a197eb6011376279aedcb2659160e784cff9d62b",
       "path": "backend/src/@app/library/book/application/upsert/library-upsert-book.handler.ts"
     },
     {
-      "integrity": "sha1:db7a45dc7b5698e2d2eb7fbb9e19206a8fb6d490",
+      "integrity": "sha1:8f16e0c277924c60d03c4888e04cf8f27c497ec4",
       "path": "backend/src/@app/library/book/application/upsert/library-upsert-book.service.ts"
+    },
+    {
+      "integrity": "sha1:31748ca31947b10d23e1265691a37e115cf35e00",
+      "path": "backend/src/@app/library/book/domain/library-book.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:4b7e92696c61eff6ec51f2c4b1cc283ce8e1f63c",
+      "path": "backend/src/@app/library/book/domain/index.ts"
     },
     {
       "integrity": "sha1:724ad2c9ed5c8a6a61ab59a5b22881f82a814781",
       "path": "backend/src/@app/library/book/domain/types/index.ts"
     },
     {
-      "integrity": "sha1:c9f3a3b788e6710efd2fe9bff79bd887f5f2e6cb",
+      "integrity": "sha1:91bfe3c524fa19f3b42d9c4c67b9a897f6bc7a78",
       "path": "backend/src/@app/library/book/index.ts"
     },
     {
@@ -137,55 +145,59 @@
       "path": "backend/src/@app/library/book/infrastructure/sequelize/library-sequelize-book.model.ts"
     },
     {
-      "integrity": "sha1:6a48b57a707eb4b3d553a16aaa8638acbdcc2016",
+      "integrity": "sha1:a7a0ca3094ab9a5fe879f88fbedafde984a9821c",
       "path": "backend/src/@app/library/book/infrastructure/sequelize/library-sequelize-book.repository.ts"
     },
     {
-      "integrity": "sha1:741da499d58de2018bce2d4803320a0ac59e755c",
+      "integrity": "sha1:91b373c212d87adb587537673e90382beaf47562",
+      "path": "backend/src/@api/library/library.seeder.ts"
+    },
+    {
+      "integrity": "sha1:707746b657f91d913c4291fd3327a882f306a55a",
       "path": "backend/src/@api/library/book/controllers/library-create-book.controller.ts"
     },
     {
-      "integrity": "sha1:1a17f39edf464b687f9bcea4e592cd07bbbb27f0",
+      "integrity": "sha1:754327ae7d30a1bd611e267f01acc0d40903c015",
       "path": "backend/src/@api/library/book/controllers/library-create-books.controller.ts"
     },
     {
-      "integrity": "sha1:021335997778937db4399907ffc352418696e566",
+      "integrity": "sha1:cfa70ca5cc6a26054c22ccf7a8ecf644479fbc45",
       "path": "backend/src/@api/library/book/controllers/library-delete-book-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:e1fcf81aca6ab73e15d636832b2aee2597e72e82",
+      "integrity": "sha1:f6aa761c70b3c205d7b06fc81c66cb16ab3cd697",
       "path": "backend/src/@api/library/book/controllers/library-delete-books.controller.ts"
     },
     {
-      "integrity": "sha1:94294b38dbe8895fce0cba00f5d4ea5b5a311bd2",
+      "integrity": "sha1:84fa469c70b80e8a5197223716282596d0f3c7ff",
       "path": "backend/src/@api/library/book/controllers/library-find-book-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:f6473868744e9291069b20bd12c94f8aef46dec6",
+      "integrity": "sha1:4b11f4bc2b262cfbb3355335a641a86fe25b07d3",
       "path": "backend/src/@api/library/book/controllers/library-find-book.controller.ts"
     },
     {
-      "integrity": "sha1:c7d8eef6fb4b10ae567e58032174f3103cd16f49",
+      "integrity": "sha1:c1a5e427946d4117975c3bacc7fb27f335a0e430",
       "path": "backend/src/@api/library/book/controllers/library-get-books.controller.ts"
     },
     {
-      "integrity": "sha1:5d34e8306737c846d62a2c01068f420e577056f3",
+      "integrity": "sha1:1e82c71bf9766cfe4f9de11eea30c8f63d06b7cd",
       "path": "backend/src/@api/library/book/controllers/library-get-raw-books.controller.ts"
     },
     {
-      "integrity": "sha1:5bd382d5a2b4d5b4136e5c3c4d41e7cfaed3b81c",
+      "integrity": "sha1:65acc45488d3b2024417f9825a10bf154b2211f7",
       "path": "backend/src/@api/library/book/controllers/library-paginate-books.controller.ts"
     },
     {
-      "integrity": "sha1:5f8ca1be99b9d97519fe85efe8d60f90f30997f9",
+      "integrity": "sha1:9e4e667ef8839ac22c5ab55a7d4bcd7a8b8252b7",
       "path": "backend/src/@api/library/book/controllers/library-update-book-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:b2afc530da67a4a95df1756040663171857fadd5",
+      "integrity": "sha1:364e2f0bece973b0f560dac7ad3cda31f1b82ea0",
       "path": "backend/src/@api/library/book/controllers/library-update-books.controller.ts"
     },
     {
-      "integrity": "sha1:c6b81a0a9879e264b24db2f5a35f864f8b0c9a2c",
+      "integrity": "sha1:3b0087bf00d709c25321512a23685017cfa1df1b",
       "path": "backend/src/@api/library/book/controllers/library-upsert-book.controller.ts"
     },
     {
@@ -209,59 +221,59 @@
       "path": "backend/src/@api/library/book/dto/index.ts"
     },
     {
-      "integrity": "sha1:800d36728c3e40f284b66f93c202de363e9d5586",
+      "integrity": "sha1:60a99522df4b1fbc9ede05522f6a5323404d1cda",
       "path": "backend/src/@api/library/book/graphql/library-book.graphql"
     },
     {
-      "integrity": "sha1:1f7f3daeac3d4eecce5fa1c7238d5e8eea5fb044",
+      "integrity": "sha1:f84f64332380ffd11ea7da7376e918ebd27ab1ef",
       "path": "backend/src/@api/library/book/index.ts"
     },
     {
-      "integrity": "sha1:1d98704eeb16c120555d55eee24d7721fedfddda",
+      "integrity": "sha1:77b271f374e8d17338d43cc9e881c40aae40e081",
       "path": "backend/src/@api/library/book/resolvers/library-create-book.resolver.ts"
     },
     {
-      "integrity": "sha1:a8a10d6b48a962dfaf84dafa99a3e22d1721fe05",
+      "integrity": "sha1:61139e9e6f5e2bd7b777d1b5fcaf49a253bf9cac",
       "path": "backend/src/@api/library/book/resolvers/library-create-books.resolver.ts"
     },
     {
-      "integrity": "sha1:98fd313cb8d6b2c11e062e783a966545e8f16bc3",
+      "integrity": "sha1:b21aea42d36e45d3ac8bed76a5dad9fcb87a3f49",
       "path": "backend/src/@api/library/book/resolvers/library-delete-book-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:5cecc460b261aae492072627d1e99e4ef6d3894b",
+      "integrity": "sha1:642ef62fd37dd1fc077c431a717024d199067e4c",
       "path": "backend/src/@api/library/book/resolvers/library-delete-books.resolver.ts"
     },
     {
-      "integrity": "sha1:7d7e6712512047f9e0ce350ab69e39498b121902",
+      "integrity": "sha1:bd273d0ed76060c6ed093a4f478485fc232592e0",
       "path": "backend/src/@api/library/book/resolvers/library-find-book-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:ed09504ab50765696e7fc89c8a1721ce688ced4a",
+      "integrity": "sha1:a8fa06ad351df1172817d75056a50e6a6979c973",
       "path": "backend/src/@api/library/book/resolvers/library-find-book.resolver.ts"
     },
     {
-      "integrity": "sha1:db17a4012476850aa683ed7030da03bff935c405",
+      "integrity": "sha1:97aefbc2efec2db5693f6cb22c5c22c1e03b3979",
       "path": "backend/src/@api/library/book/resolvers/library-get-books.resolver.ts"
     },
     {
-      "integrity": "sha1:5da358e34e0358cbb84da9bf48da4356539d540d",
+      "integrity": "sha1:364d3813c996759d64fa620b126aac920ab949ab",
       "path": "backend/src/@api/library/book/resolvers/library-get-raw-books.resolver.ts"
     },
     {
-      "integrity": "sha1:dfce561e21a872b6a62ac4ec5c4688d04e006741",
+      "integrity": "sha1:5e34cd883688b819ec5b672c5888a215fc5a6a0d",
       "path": "backend/src/@api/library/book/resolvers/library-paginate-books.resolver.ts"
     },
     {
-      "integrity": "sha1:7afc651f1bddac40cdd6b48314729a696d43f91b",
+      "integrity": "sha1:82fd77f7bc3c92286f2375e286e8d5cd7b4d1bbf",
       "path": "backend/src/@api/library/book/resolvers/library-update-book-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:272961f137f009331a8cf386ea9b5aa635f9a4e8",
+      "integrity": "sha1:774397b72e15f38dea13517c4fb989defe677807",
       "path": "backend/src/@api/library/book/resolvers/library-update-books.resolver.ts"
     },
     {
-      "integrity": "sha1:9fe13e9677d22b4c6d8bfbdd5b94f17c9d285218",
+      "integrity": "sha1:5acad09b38b8472f45c13b3c76b648fd1605b73f",
       "path": "backend/src/@api/library/book/resolvers/library-upsert-book.resolver.ts"
     }
   ],

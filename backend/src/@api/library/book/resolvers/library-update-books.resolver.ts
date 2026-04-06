@@ -22,12 +22,9 @@ export class LibraryUpdateBooksResolver {
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<LibraryBook[]> {
-    return await this.handler.main(
-      payload,
-      queryStatement,
-      constraint,
+    return await this.handler.main(payload, queryStatement, constraint, {
       timezone,
-      auditing,
-    );
+      repositoryOptions: { auditing },
+    });
   }
 }

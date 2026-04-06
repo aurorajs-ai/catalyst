@@ -7,12 +7,7 @@ import { Auth } from '@aurora/decorators';
 import { Pagination, Timezone } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
-import {
-  ApiOkResponse,
-  ApiOperation,
-  ApiQuery,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[library] book')
 @Controller('library/books/paginate')
@@ -23,10 +18,7 @@ export class LibraryPaginateBooksController {
   @Post()
   @HttpCode(200)
   @ApiOperation({ summary: 'Paginate books' })
-  @ApiOkResponse({
-    description: 'The records has been paginated successfully.',
-    type: Pagination,
-  })
+  @ApiOkResponse({ description: 'The records has been paginated successfully.', type: Pagination })
   @ApiQuery({ name: 'queryStatement', type: QueryStatement })
   @ApiQuery({ name: 'constraint', type: QueryStatement })
   async main(
@@ -34,6 +26,8 @@ export class LibraryPaginateBooksController {
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ) {
-    return await this.handler.main(queryStatement, constraint, timezone);
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
   }
 }

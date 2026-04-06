@@ -20,6 +20,8 @@ export class LibraryGetBooksResolver {
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ): Promise<LibraryBook[]> {
-    return await this.handler.main(queryStatement, constraint, timezone);
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
   }
 }

@@ -4,6 +4,8 @@
  */
 import { LibraryBook } from '@api/graphql';
 import { LibraryFindBookByIdService } from '@app/library/book';
+import { LibraryBookFieldSchema } from '@app/library/book/domain';
+import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -11,14 +13,13 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 export class LibraryFindBookByIdHandler {
   constructor(private readonly findByIdService: LibraryFindBookByIdService) {}
 
+  @Format(LibraryBookFieldSchema)
   async main(
     id: string,
     constraint?: QueryStatement,
-    timezone?: string,
+    handlerMeta?: HandlerMeta,
   ): Promise<LibraryBook> {
-    const book = await this.findByIdService.main(id, constraint, {
-      timezone,
-    });
+    const book = await this.findByIdService.main(id, constraint, handlerMeta);
 
     if (!book) {
       throw new NotFoundException(`LibraryBook with id: ${id}, not found`);

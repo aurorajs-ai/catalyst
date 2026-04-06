@@ -4,6 +4,8 @@
  */
 import { LibraryBook } from '@api/graphql';
 import { LibraryGetBooksService } from '@app/library/book';
+import { LibraryBookFieldSchema } from '@app/library/book/domain';
+import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
 
@@ -11,13 +13,12 @@ import { Injectable } from '@nestjs/common';
 export class LibraryGetBooksHandler {
   constructor(private readonly getService: LibraryGetBooksService) {}
 
+  @Format(LibraryBookFieldSchema)
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    timezone?: string,
+    handlerMeta?: HandlerMeta,
   ): Promise<LibraryBook[]> {
-    return await this.getService.main(queryStatement, constraint, {
-      timezone,
-    });
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
   }
 }

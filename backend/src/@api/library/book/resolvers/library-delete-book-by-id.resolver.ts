@@ -21,6 +21,9 @@ export class LibraryDeleteBookByIdResolver {
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<LibraryBook> {
-    return await this.handler.main(id, constraint, timezone, auditing);
+    return await this.handler.main(id, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
   }
 }

@@ -3,7 +3,7 @@
  * @source cliter/library/book.aurora.yaml
  */
 import { LibrarySequelizeBookRepository } from '@app/library/book';
-import { CQMetadata } from '@aurorajs.dev/core-back';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
 
@@ -15,12 +15,12 @@ export class LibrarySumBookService {
     column: string,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): Promise<number> {
     return await this.repository.sum(column, {
       queryStatement,
       constraint,
-      cQMetadata,
+      handlerMeta,
     });
   }
 }

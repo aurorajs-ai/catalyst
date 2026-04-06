@@ -3,7 +3,7 @@
  * @source cliter/library/book.aurora.yaml
  */
 import { LibrarySequelizeBookRepository } from '@app/library/book';
-import { CQMetadata } from '@aurorajs.dev/core-back';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
 
@@ -14,12 +14,12 @@ export class LibraryDeleteBooksService {
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): Promise<void> {
     const books = await this.repository.get({
       queryStatement,
       constraint,
-      cQMetadata,
+      handlerMeta,
     });
 
     if (books.length === 0) return;
@@ -27,8 +27,8 @@ export class LibraryDeleteBooksService {
     await this.repository.delete({
       queryStatement,
       constraint,
-      cQMetadata,
-      deleteOptions: cQMetadata?.repositoryOptions,
+      handlerMeta,
+      deleteOptions: handlerMeta?.repositoryOptions,
     });
   }
 }

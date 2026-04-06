@@ -4,7 +4,7 @@
  */
 import { LibraryBook } from '@api/graphql';
 import { LibrarySequelizeBookRepository } from '@app/library/book';
-import { CQMetadata } from '@aurorajs.dev/core-back';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
 
@@ -15,12 +15,12 @@ export class LibraryGetBooksService {
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): Promise<LibraryBook[]> {
     return await this.repository.get({
       queryStatement,
       constraint,
-      cQMetadata,
+      handlerMeta,
     });
   }
 }

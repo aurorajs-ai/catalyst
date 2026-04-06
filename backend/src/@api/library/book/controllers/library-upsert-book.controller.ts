@@ -26,6 +26,9 @@ export class LibraryUpsertBookController {
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(payload, timezone, auditing);
+    return await this.handler.main(payload, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
   }
 }

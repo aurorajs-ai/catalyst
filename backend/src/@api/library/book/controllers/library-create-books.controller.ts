@@ -7,12 +7,7 @@ import { LibraryCreateBooksHandler } from '@app/library/book';
 import { Auth } from '@aurora/decorators';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
-import {
-  ApiBody,
-  ApiCreatedResponse,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[library] book')
 @Controller('library/books/create')
@@ -32,6 +27,9 @@ export class LibraryCreateBooksController {
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(payload, timezone, auditing);
+    return await this.handler.main(payload, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
   }
 }

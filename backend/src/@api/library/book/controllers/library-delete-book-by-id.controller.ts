@@ -18,16 +18,16 @@ export class LibraryDeleteBookByIdController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete book by id' })
-  @ApiOkResponse({
-    description: 'The record has been deleted successfully.',
-    type: LibraryBookDto,
-  })
+  @ApiOkResponse({ description: 'The record has been deleted successfully.', type: LibraryBookDto })
   async main(
     @Param('id') id: string,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(id, constraint, timezone, auditing);
+    return await this.handler.main(id, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
   }
 }
