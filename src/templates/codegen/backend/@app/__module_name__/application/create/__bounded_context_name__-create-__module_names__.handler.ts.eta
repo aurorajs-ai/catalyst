@@ -16,14 +16,11 @@
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain`,
     },
     {
-      items: ['ApplySchema'],
+      items: ['ApplySchema', 'HandlerMeta'],
       path: it.config.AURORA_CORE_BACK,
     },
   ];
 _%>
-<% if (it.schema.hasAuditing) { -%>
-<%_ importsArray.push({ items: ['AuditingMeta'], path: it.config.AURORA_CORE_BACK }); _%>
-<% } -%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>
 <% } -%>
@@ -43,25 +40,12 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     account: IamAccountResponse,
     <% } -%>
     payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input[],
-    timezone?: string,
-    <% if (it.schema.hasAuditing) { -%>
-    auditing?: AuditingMeta,
-    <% } -%>
+    handlerMeta?: HandlerMeta,
   ): Promise<boolean>
   {
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    // no content-language header is required.
-    <% } -%>
     await this.createService.main(
       payload,
-      {
-        timezone,
-        <% if (it.schema.hasAuditing) { -%>
-        repositoryOptions: {
-          auditing,
-        },
-        <% } -%>
-      },
+      handlerMeta,
     );
 
     return true;

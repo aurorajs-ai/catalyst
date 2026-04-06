@@ -25,13 +25,13 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%=
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): Promise<Pagination<<%= it.schema.aggregateName %>>>
   {
     return await this.repository.paginate({
       queryStatement,
       constraint,
-      cQMetadata,
+      handlerMeta,
     });
   }
 }

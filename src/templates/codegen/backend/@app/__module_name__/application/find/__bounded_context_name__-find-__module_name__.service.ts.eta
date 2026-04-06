@@ -4,7 +4,7 @@
 */
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
-  { items: ['CQMetadata'], path: it.config.AURORA_CORE_BACK },
+  { items: ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
   { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
   { items: it.schema.aggregateName, path: '@api/graphql' },
   {
@@ -25,14 +25,14 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): Promise<<%= it.schema.aggregateName %>>
   {
     return await this.repository.find(
       {
         queryStatement,
         constraint,
-        cQMetadata,
+        handlerMeta,
       },
     );
   }

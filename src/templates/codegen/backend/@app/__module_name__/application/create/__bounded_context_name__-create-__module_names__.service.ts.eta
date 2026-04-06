@@ -30,7 +30,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
 
   async main(
     payload: any[],
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): Promise<void>
   {
     <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
@@ -38,7 +38,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     await this.repository.insert(
       <%= it.fmt.toCamelCase(it.schema.moduleNames) %>.filter((country, index, self) => index === self.findIndex(t => t.id.value === country.id.value)),
       {
-        insertOptions: cQMetadata?.repositoryOptions,
+        insertOptions: handlerMeta?.repositoryOptions,
       },
     );
 
@@ -46,14 +46,14 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       payload,
       {
         dataFactory  : aggregate => aggregate.toI18nRepository(),
-        insertOptions: cQMetadata?.repositoryOptions,
+        insertOptions: handlerMeta?.repositoryOptions,
       },
     );
     <% } else { -%>
     await this.repository.insert(
       payload,
       {
-        insertOptions: cQMetadata?.repositoryOptions,
+        insertOptions: handlerMeta?.repositoryOptions,
       },
     );
     <% } -%>

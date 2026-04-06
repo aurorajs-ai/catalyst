@@ -16,7 +16,7 @@
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain`,
     },
     {
-      items: ['Format'],
+      items: ['Format', 'HandlerMeta'],
       path: it.config.AURORA_CORE_BACK,
     },
   ];
@@ -57,13 +57,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.
     <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.mappers.getPropertyJavascriptType(prop, it.config) %>,
     <% } -%>
     constraint?: QueryStatement,
-    timezone?: string,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    contentLanguage?: string,
-    <% } -%>
+    handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
     <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
     if (!contentLanguage) throw new BadRequestException('To find a multi-language object, the content-language header must be defined.');
 
     constraint = await this.coreAddI18nConstraintService.add(
@@ -84,9 +82,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.
       <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
       <% } -%>
       constraint,
-      {
-        timezone,
-      },
+      handlerMeta,
     );
 
     if (!<%= it.fmt.toCamelCase(it.schema.moduleName) %>) {

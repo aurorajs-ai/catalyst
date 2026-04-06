@@ -5,7 +5,7 @@
 <%_ let importsArray = [
   { items: ['Injectable'], path: '@nestjs/common' },
   { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
-  { items: ['CQMetadata'], path: it.config.AURORA_CORE_BACK },
+  { items: ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
   {
     items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
@@ -23,7 +23,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.f
     column: string,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): Promise<number>
   {
     return await this.repository.max(
@@ -31,7 +31,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.f
       {
         queryStatement,
         constraint,
-        cQMetadata,
+        handlerMeta,
       },
     );
   }
