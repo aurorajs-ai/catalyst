@@ -1,0 +1,49 @@
+/**
+* @aurora-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for <%= it.schema.aggregateName %>, derived from cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const <%= it.schema.aggregateName %>FieldSchema: FieldSchema[] = [
+<% for (const prop of it.schema.aggregateProperties) { -%>
+<%_   /* Skip autoIncrement fields (e.g. rowId) — auto-generated, not user input */ -%>
+<%   if (prop.autoIncrement) continue; -%>
+<%_   /* Skip non-column relationships: one-to-many, many-to-many, one-to-one without field */ -%>
+<%   if (prop.relationship?.type === 'one-to-many') continue; -%>
+<%   if (prop.relationship?.type === 'many-to-many') continue; -%>
+<%   if (prop.relationship?.type === 'one-to-one' && !prop.relationship.field) continue; -%>
+<%_
+    const fieldType = prop.type === 'relationship' ? 'id' : prop.type;
+    const hasMaxLength = prop.maxLength != null;
+    const hasLength = prop.length != null;
+    const hasEnumOptions = prop.type === 'enum' && Array.isArray(prop.enumOptions) && prop.enumOptions.length > 0;
+    const hasDecimals = Array.isArray(prop.decimals) && prop.decimals.length === 2;
+    const needsMinLengthRule = ['varchar', 'text', 'char'].includes(prop.type) && !prop.nullable;
+_%>
+  {
+    name: '<%= prop.name %>',
+    type: '<%= fieldType %>',
+<% if (prop.nullable != null) { -%>
+    nullable: <%= prop.nullable %>,
+<% } -%>
+<% if (hasMaxLength) { -%>
+    maxLength: <%= prop.maxLength %>,
+<% } else if (hasLength) { -%>
+    maxLength: <%= prop.length %>,
+<% } -%>
+<% if (hasEnumOptions) { -%>
+    enumOptions: [<%= prop.enumOptions.map(o => `'${o}'`).join(', ') %>],
+<% } -%>
+<% if (hasDecimals) { -%>
+    decimals: [<%= prop.decimals[0] %>, <%= prop.decimals[1] %>],
+<% } -%>
+<% if (needsMinLengthRule) { -%>
+    rules: { minLength: 1 },
+<% } -%>
+  },
+<% } -%>
+];

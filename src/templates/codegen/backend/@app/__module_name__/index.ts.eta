@@ -3,7 +3,7 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 // 1 - export domain
-export * from './domain/types';
+export * from './domain';
 
 // 2 - export infrastructure
 export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Model } from './infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.model';
