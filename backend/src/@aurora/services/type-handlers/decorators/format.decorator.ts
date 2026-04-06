@@ -1,6 +1,6 @@
-import { HandlerMeta } from './handler-meta.interface';
-import { formatRecord } from './type-handler.functions';
-import { FieldSchema } from './type-handler.interface';
+import { formatRecord } from '../functions/format-record.functions';
+import { HandlerMeta } from '../handler-meta.interface';
+import { FieldSchema } from '../shared/type-handler.types';
 
 /**
  * Method decorator that formats the return value through the

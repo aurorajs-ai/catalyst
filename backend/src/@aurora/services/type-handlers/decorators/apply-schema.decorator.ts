@@ -1,7 +1,7 @@
 import { applyDecorators } from '@nestjs/common';
+import { FieldSchema } from '../shared/type-handler.types';
 import { Format } from './format.decorator';
 import { Sanitize } from './sanitize.decorator';
-import { FieldSchema } from './type-handler.interface';
 
 export interface ApplySchemaOptions {
   schema: FieldSchema[];

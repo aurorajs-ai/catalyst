@@ -2,7 +2,7 @@ import { FieldSchema } from '@aurora/services/type-handlers';
 
 /**
  * Field schema for IamTag, derived from cliter/iam/tag.aurora.yaml.
- * This is the only per-module artifact needed for the DataPipeline.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const IamTagFieldSchema: FieldSchema[] = [
   {

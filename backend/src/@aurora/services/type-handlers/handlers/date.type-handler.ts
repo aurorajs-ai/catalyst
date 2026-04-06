@@ -1,4 +1,4 @@
-import { TypeHandler, TypeHandlerOptions } from '../type-handler.interface';
+import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 

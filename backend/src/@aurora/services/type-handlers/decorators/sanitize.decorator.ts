@@ -1,6 +1,6 @@
-import { HandlerMeta } from './handler-meta.interface';
-import { sanitizeRecord } from './type-handler.functions';
-import { FieldSchema } from './type-handler.interface';
+import { sanitizeRecord } from '../functions/sanitize-record.function';
+import { HandlerMeta } from '../handler-meta.interface';
+import { FieldSchema } from '../shared/type-handler.types';
 
 export interface SanitizeOptions {
   schema: FieldSchema[];

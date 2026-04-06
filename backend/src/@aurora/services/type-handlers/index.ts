@@ -1,15 +1,15 @@
 // interfaces
-export { HandlerMeta } from './handler-meta.interface';
-export { FieldSchema, TypeHandler, TypeHandlerOptions } from './type-handler.interface';
+export { FieldSchema, TypeHandler, TypeHandlerOptions } from './shared/type-handler.types';
 
 // decorators and functions
-export { Format } from './format.decorator';
-export { ApplySchema } from './pipeline.decorator';
-export { Sanitize } from './sanitize.decorator';
-export { formatRecord, sanitizeRecord } from './type-handler.functions';
+export { ApplySchema } from './decorators/apply-schema.decorator';
+export { Format } from './decorators/format.decorator';
+export { Sanitize } from './decorators/sanitize.decorator';
+export { formatRecord } from './functions/format-record.functions';
+export { sanitizeRecord } from './functions/sanitize-record.function';
 
 // type → handler map
-export { typeHandlers } from './type-handlers';
+export { typeHandlers } from './shared/type-handler.mapper';
 
 // individual handlers (for custom overrides or testing)
 export { ArrayTypeHandler } from './handlers/array.type-handler';

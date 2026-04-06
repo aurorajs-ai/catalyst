@@ -1,4 +1,4 @@
-import { TypeHandler, TypeHandlerOptions } from '../type-handler.interface';
+import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
 
 export const JsonTypeHandler: TypeHandler = {
   validate(value: unknown, options?: TypeHandlerOptions): void {
