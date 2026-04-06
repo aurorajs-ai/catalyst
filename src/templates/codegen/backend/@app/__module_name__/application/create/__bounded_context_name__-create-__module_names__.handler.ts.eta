@@ -16,7 +16,7 @@
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain`,
     },
     {
-      items: ['ApplySchema', 'HandlerMeta'],
+      items: ['ApplySchema', 'EmitEvent', 'HandlerMeta'],
       path: it.config.AURORA_CORE_BACK,
     },
   ];
