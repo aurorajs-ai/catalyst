@@ -11,6 +11,14 @@
       items: ['EventEmitter2'],
       path: `@nestjs/event-emitter`,
     },
+    {
+      items: [`${it.schema.aggregateName}FieldSchema`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain`,
+    },
+    {
+      items: ['ApplySchema'],
+      path: it.config.AURORA_CORE_BACK,
+    },
   ];
 _%>
 <% if (it.schema.hasAuditing) { -%>
@@ -29,6 +37,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
   ) {}
 
   @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.created', { returnInputPayload: true })
+  @ApplySchema(<%= it.schema.aggregateName %>FieldSchema)
   async main(
     <% if (it.schema.hasTenant) { -%>
     account: IamAccountResponse,

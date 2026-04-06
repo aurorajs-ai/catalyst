@@ -8,6 +8,14 @@
     { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
     { items: it.schema.aggregateName, path: '@api/graphql' },
     { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Get${it.fmt.toPascalCase(it.schema.moduleNames)}Service`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+    {
+      items: [`${it.schema.aggregateName}FieldSchema`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain`,
+    },
+    {
+      items: ['Format'],
+      path: it.config.AURORA_CORE_BACK,
+    },
   ];
 _%>
 <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
@@ -37,6 +45,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
     <% } -%>
   ) {}
 
+  @Format(<%= it.schema.aggregateName %>FieldSchema)
   async main(
     <% if (it.schema.hasTenant) { -%>
     account: IamAccountResponse,
