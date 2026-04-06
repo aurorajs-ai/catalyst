@@ -10,7 +10,10 @@ export function formatRecord(
   schema: FieldSchema[],
   timezone?: string,
 ): Record<string, unknown> {
-  const result = { ...record };
+  // Serialize to strip ORM internals (e.g. Sequelize instances expose
+  // dataValues, _previousDataValues, etc. on spread). JSON.stringify
+  // triggers .toJSON(), producing a plain object with only data fields.
+  const result = JSON.parse(JSON.stringify(record));
 
   for (const field of schema) {
     if (!(field.name in result)) continue;
