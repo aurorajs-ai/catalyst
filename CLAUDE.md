@@ -175,7 +175,5 @@ Parsed in `config.ts` as `SheetsConfig` with `boundedContexts` (camelCase). Each
 GitHub Actions workflows handle testing (matrix: Ubuntu/Windows, multiple Node versions), automatic release creation on push to main (with version checking), and npm publishing on GitHub release.
 
 <!-- SKILLS-INDEX-START -->
-
 [Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/commit:{SKILL.md}|skills/commit-pr:{SKILL.md}|skills/conventional-commits:{SKILL.md}|skills/eta-templating:{SKILL.md}|skills/hbs-to-eta:{SKILL.md}|skills/prettier:{SKILL.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}
-
 <!-- SKILLS-INDEX-END -->

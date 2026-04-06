@@ -10,10 +10,8 @@ import {
 import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import {
-  CoreGetFallbackLangFromJsonService,
-  CoreGetLangsFromJsonService,
-} from './modules';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { CoreGetFallbackLangFromJsonService, CoreGetLangsFromJsonService } from './modules';
 
 @Module({
   imports: [
@@ -21,7 +19,8 @@ import {
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env'],
-    })
+    }),
+    EventEmitterModule.forRoot()
   ],
   providers: [
     CoreAddI18nConstraintService,
