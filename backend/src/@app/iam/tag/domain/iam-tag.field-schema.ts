@@ -1,4 +1,4 @@
-import { FieldSchema } from '@aurora/services/type-handlers';
+import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
  * Field schema for IamTag, derived from cliter/iam/tag.aurora.yaml.
