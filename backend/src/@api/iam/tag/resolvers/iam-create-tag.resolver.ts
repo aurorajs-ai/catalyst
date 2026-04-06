@@ -4,11 +4,12 @@
  */
 import { IamCreateTagInput, IamTag } from '@api/graphql';
 import { IamCreateTagHandler } from '@app/iam/tag';
+import { Auth } from '@aurora/decorators';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
-// @Auth('iam.tag.create')
+@Auth('iam.tag.create')
 export class IamCreateTagResolver {
   constructor(private readonly handler: IamCreateTagHandler) {}
 

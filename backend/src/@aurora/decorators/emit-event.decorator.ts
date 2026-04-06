@@ -1,10 +1,16 @@
 export interface EmitEventOptions {
   /**
-   * When true, emits the first argument of the method (input payload)
+   * When true, emits the argument at `payloadIndex` position
    * instead of the return value. Useful for bulk operations where the
    * return value is not the entity data (e.g., returns `true`).
    */
-  inputPayload?: boolean;
+  returnInputPayload?: boolean;
+
+  /**
+   * Index of the method argument to use as payload when `returnInputPayload`
+   * is true. Defaults to `0` (first argument).
+   */
+  payloadIndex?: number;
 }
 
 /**
@@ -31,7 +37,7 @@ export function EmitEvent(eventName: string, options?: EmitEventOptions): Method
 
       if (this.eventEmitter) {
         this.eventEmitter.emit(eventName, {
-          payload: options?.inputPayload ? args[0] : result,
+          payload: options?.returnInputPayload ? args[options?.payloadIndex ?? 0] : result,
           meta: { timestamp: new Date().toISOString() },
         });
       }
