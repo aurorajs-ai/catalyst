@@ -3,7 +3,7 @@
  * @source cliter/iam/tag.aurora.yaml
  */
 // 1 - export domain
-export * from './domain/types';
+export * from './domain';
 
 // 2 - export infrastructure
 export { IamTagModel } from './infrastructure/sequelize/iam-sequelize-tag.model';
