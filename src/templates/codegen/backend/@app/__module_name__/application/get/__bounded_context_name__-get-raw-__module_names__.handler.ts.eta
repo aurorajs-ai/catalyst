@@ -8,6 +8,10 @@
     { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
     { items: it.schema.aggregateName, path: '@api/graphql' },
     { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}GetRaw${it.fmt.toPascalCase(it.schema.moduleNames)}Service`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+    {
+      items: ['HandlerMeta'],
+      path: it.config.AURORA_CORE_BACK,
+    },
   ];
 _%>
 <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
@@ -42,13 +46,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= i
     account: IamAccountResponse,
     <% } -%>
     rawSQL?: string,
-    timezone?: string,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    contentLanguage?: string,
-    <% } -%>
+    handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>[]>
   {
     <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
     if (!contentLanguage) throw new BadRequestException('To get a multi-language objects, the content-language header must be defined.');
 
     constraint = await this.coreAddI18nConstraintService.add(
@@ -68,9 +70,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= i
     <% } -%>
     return await this.getRawService.main(
       rawSQL,
-      {
-        timezone,
-      },
+      handlerMeta,
     );
   }
 }

@@ -11,6 +11,10 @@
       items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Count${it.fmt.toPascalCase(it.schema.moduleName)}Service`,
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
     },
+    {
+      items: ['HandlerMeta'],
+      path: it.config.AURORA_CORE_BACK,
+    },
   ];
 _%>
 <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
@@ -46,13 +50,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it
     <% } -%>
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    timezone?: string,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    contentLanguage?: string,
-    <% } -%>
+    handlerMeta?: HandlerMeta,
   ): Promise<number>
   {
     <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
     if (!contentLanguage) throw new BadRequestException('To find a multi-language object, the content-language header must be defined.');
 
     constraint = await this.coreAddI18nConstraintService.add(
@@ -72,9 +74,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it
     return await this.countService.main(
       queryStatement,
       constraint,
-      {
-        timezone,
-      },
+      handlerMeta,
     );
   }
 }

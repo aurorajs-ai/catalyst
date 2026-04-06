@@ -3,24 +3,24 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 <%_
- let importsArray = [
-  { items: ['Body', 'Controller', 'Post'], path: '@nestjs/common' },
-  { items: ['ApiTags', 'ApiCreatedResponse', 'ApiBody', 'ApiOperation'], path: '@nestjs/swagger' },
-  { items: ['Timezone'], path: it.config.AURORA_CORE_BACK },
-  {
-   items: [
-    `${it.schema.aggregateName}Dto`,
-    `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Dto`,
-   ],
-   path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
-  },
-  {
-   items: [
-    `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleNames)}Handler`,
-   ],
-   path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
-  },
- ];
+  let importsArray = [
+    { items: ['Body', 'Controller', 'Post'], path: '@nestjs/common' },
+    { items: ['ApiTags', 'ApiCreatedResponse', 'ApiBody', 'ApiOperation'], path: '@nestjs/swagger' },
+    { items: ['Timezone'], path: it.config.AURORA_CORE_BACK },
+    {
+      items: [
+        `${it.schema.aggregateName}Dto`,
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Dto`,
+      ],
+      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+    {
+      items: [
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleNames)}Handler`,
+      ],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+  ];
 _%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
@@ -30,9 +30,9 @@ _%>
 <% } -%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push(
- { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
- { items: 'TenantPolicy', path: `${it.config.API_CONTAINER}/iam/shared` },
- { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
+  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
+  { items: 'TenantPolicy', path: `${it.config.API_CONTAINER}/iam/shared` },
+  { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
 ); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
@@ -43,37 +43,38 @@ _%>
 <% } -%>
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller
 {
- constructor(
-  private readonly handler: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler,
- ) {}
+  constructor(
+    private readonly handler: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler,
+  ) {}
 
- @Post()
- @ApiOperation({ summary: 'Create <%= it.fmt.toKebabCase(it.schema.moduleNames) %> in batch' })
- @ApiCreatedResponse({ description: 'The records has been created successfully.' , type: [<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto]})
- @ApiBody({ type: [<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto]})
- <% if (it.schema.hasTenant) { -%>
- @TenantPolicy()
- <% } -%>
- async main(
+  @Post()
+  @ApiOperation({ summary: 'Create <%= it.fmt.toKebabCase(it.schema.moduleNames) %> in batch' })
+  @ApiCreatedResponse({ description: 'The records has been created successfully.' , type: [<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto]})
+  @ApiBody({ type: [<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto]})
   <% if (it.schema.hasTenant) { -%>
-  @CurrentAccount() account: IamAccountResponse,
+  @TenantPolicy()
   <% } -%>
-  @Body() payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto[],
-  @Timezone() timezone?: string,
-  <% if (it.schema.hasAuditing) { -%>
-  @Auditing() auditing?: AuditingMeta,
-  <% } -%>
- )
- {
-  return await this.handler.main(
-   <% if (it.schema.hasTenant) { -%>
-   account,
-   <% } -%>
-   payload,
-   timezone,
-   <% if (it.schema.hasAuditing) { -%>
-   auditing,
-   <% } -%>
-  );
- }
+  async main(
+    <% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+    <% } -%>
+    @Body() payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto[],
+    @Timezone() timezone?: string,
+    <% if (it.schema.hasAuditing) { -%>
+    @Auditing() auditing?: AuditingMeta,
+    <% } -%>
+  ) {
+    return await this.handler.main(
+      <% if (it.schema.hasTenant) { -%>
+      account,
+      <% } -%>
+      payload,
+      {
+        timezone,
+        <% if (it.schema.hasAuditing) { -%>
+        repositoryOptions: { auditing },
+        <% } -%>
+      },
+    );
+  }
 }

@@ -4,7 +4,7 @@
 */
 <%_ let importsArray = [
   { items: ['Injectable'], path: '@nestjs/common' },
-  { items: ['CQMetadata'], path: it.config.AURORA_CORE_BACK },
+  { items: ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
   { items: it.schema.aggregateName, path: '@api/graphql' },
   {
     items: [
@@ -23,12 +23,12 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= i
 
   async main(
     rawSQL?: string,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): Promise<<%= it.schema.aggregateName %>[]>
   {
     return await this.repository.getRaw({
       rawSQL,
-      cQMetadata,
+      handlerMeta,
     });
   }
 }

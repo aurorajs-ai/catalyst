@@ -6,13 +6,14 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: "1.0"
-  auto_invoke: "After editing files, before commits, formatting code"
+  version: '1.0'
+  auto_invoke: 'After editing files, before commits, formatting code'
 ---
 
 ## When to Use
 
 Use this skill when:
+
 - After creating or modifying ANY TypeScript file
 - After generating code with Aurora CLI
 - Before creating a git commit
@@ -42,12 +43,14 @@ npm run format -- src/@app/tesla/model/**/*.ts
 ```
 
 **Workflow:**
+
 1. ✅ Read/edit file
 2. ✅ **IMMEDIATELY** run prettier on that file
 3. ✅ Verify no formatting errors
 4. ✅ Move to next file
 
 **❌ NEVER:**
+
 - Skip formatting
 - Format "later" or "at the end"
 - Leave unformatted code
@@ -58,6 +61,7 @@ npm run format -- src/@app/tesla/model/**/*.ts
 ## Commands
 
 ### Format Single File
+
 ```bash
 npm run format -- <file-path>
 
@@ -66,6 +70,7 @@ npm run format -- src/@app/tesla/model/application/create/tesla-create-model.han
 ```
 
 ### Format Multiple Files
+
 ```bash
 npm run format -- <file1> <file2> <file3>
 
@@ -74,6 +79,7 @@ npm run format -- src/@app/tesla/model/application/create/*.ts
 ```
 
 ### Format Specific Directory
+
 ```bash
 npm run format -- <directory>/**/*.ts
 
@@ -82,6 +88,7 @@ npm run format -- src/@app/tesla/model/**/*.ts
 ```
 
 ### Check Formatting (Without Writing)
+
 ```bash
 npm run format:check -- <file-path>
 
@@ -94,6 +101,7 @@ npm run format:check -- src/@app/tesla/model/**/*.ts
 ## Usage Patterns
 
 ### Pattern 1: After Editing Handler
+
 ```typescript
 // 1. Edit the file
 /* #region AI-generated code */
@@ -101,7 +109,7 @@ async execute(command: CreateTeslaModelCommand): Promise<void> {
     if (command.payload.price <= 0) {
         throw new InvalidPriceException();
     }
-    await this.service.main(command.payload, command.cQMetadata);
+    await this.service.main(command.payload, command.handlerMeta);
 }
 /* #endregion */
 
@@ -110,6 +118,7 @@ npm run format -- src/@app/tesla/model/application/create/tesla-create-model.han
 ```
 
 ### Pattern 2: After Creating New File
+
 ```bash
 # 1. Create exception file
 # 2. Write content
@@ -118,6 +127,7 @@ npm run format -- src/@app/tesla/model/domain/exceptions/tesla-invalid-price.exc
 ```
 
 ### Pattern 3: After Aurora CLI Regeneration
+
 ```bash
 # 1. Regenerate module
 aurora load back module -n=tesla/model -t
@@ -128,6 +138,7 @@ npm run format -- src/@api/tesla/model/**/*.ts
 ```
 
 ### Pattern 4: Before Git Commit
+
 ```bash
 # 1. Check which files were modified
 git status
@@ -147,7 +158,9 @@ git commit -m "feat(tesla/model): add price validation"
 ## Integration with Other Skills
 
 ### From `aurora-development`
+
 After implementing business logic:
+
 ```markdown
 1. Edit handler/service/guard
 2. Use **prettier** skill to format immediately
@@ -155,7 +168,9 @@ After implementing business logic:
 ```
 
 ### From `aurora-cli`
+
 After regenerating code:
+
 ```markdown
 1. Run aurora load command
 2. Use **prettier** skill to format all generated files
@@ -163,7 +178,9 @@ After regenerating code:
 ```
 
 ### From `jest-nestjs`
+
 After writing tests:
+
 ```markdown
 1. Write test file
 2. Use **prettier** skill to format test file
@@ -171,7 +188,9 @@ After writing tests:
 ```
 
 ### From `conventional-commits`
+
 Before creating commit:
+
 ```markdown
 1. Format all modified files with **prettier** skill
 2. Verify git diff shows only logical changes (not formatting)
@@ -193,6 +212,7 @@ Prettier configuration is in project root:
 ```
 
 **Common Aurora/NestJS Configuration:**
+
 ```json
 {
   "singleQuote": true,
@@ -211,6 +231,7 @@ Prettier configuration is in project root:
 ## Troubleshooting
 
 ### Error: "No files matching pattern"
+
 ```bash
 # Check file path is correct
 ls -la src/@app/tesla/model/application/create/
@@ -220,6 +241,7 @@ npm run format -- $(pwd)/src/@app/tesla/model/application/create/tesla-create-mo
 ```
 
 ### Error: "Parsing error"
+
 ```bash
 # File has syntax errors - fix them first
 # Check for:
@@ -229,6 +251,7 @@ npm run format -- $(pwd)/src/@app/tesla/model/application/create/tesla-create-mo
 ```
 
 ### Pre-commit Hook Fails
+
 ```bash
 # Format all staged files
 npm run format -- $(git diff --cached --name-only --diff-filter=ACM | grep '\.ts$')
@@ -241,19 +264,20 @@ npm run format -- $(git diff --name-only --diff-filter=ACM | grep '\.ts$')
 
 ## Quick Reference
 
-| When | Command |
-|------|---------|
-| After editing file | `npm run format -- <file>` |
-| Multiple files | `npm run format -- <file1> <file2>` |
-| Entire directory | `npm run format -- <dir>/**/*.ts` |
-| Check only | `npm run format:check -- <file>` |
-| Before commit | Format all modified files |
+| When               | Command                             |
+| ------------------ | ----------------------------------- |
+| After editing file | `npm run format -- <file>`          |
+| Multiple files     | `npm run format -- <file1> <file2>` |
+| Entire directory   | `npm run format -- <dir>/**/*.ts`   |
+| Check only         | `npm run format:check -- <file>`    |
+| Before commit      | Format all modified files           |
 
 ---
 
 ## Best Practices
 
 ### ✅ DO
+
 - Format immediately after editing
 - Format one file at a time during development
 - Verify formatting succeeded (no errors)
@@ -262,6 +286,7 @@ npm run format -- $(git diff --name-only --diff-filter=ACM | grep '\.ts$')
 - Run format:check in CI/CD
 
 ### ❌ DON'T
+
 - Wait until end of session to format
 - Skip formatting "unimportant" files
 - Ignore prettier errors
@@ -274,6 +299,7 @@ npm run format -- $(git diff --name-only --diff-filter=ACM | grep '\.ts$')
 ## Editor Integration (Optional but Recommended)
 
 ### VS Code
+
 ```json
 // .vscode/settings.json
 {
@@ -286,6 +312,7 @@ npm run format -- $(git diff --name-only --diff-filter=ACM | grep '\.ts$')
 ```
 
 ### Benefits:
+
 - ✅ Automatic formatting on save
 - ✅ Less manual npm commands
 - ✅ Consistent style while coding
@@ -305,6 +332,7 @@ npm run format -- $(git diff --name-only --diff-filter=ACM | grep '\.ts$')
 - ✅ Pre-commit hooks will enforce formatting
 
 **Integration:**
+
 - Other skills reference this skill for formatting
 - This skill is invoked AFTER file modifications
 - This skill is invoked BEFORE git commits

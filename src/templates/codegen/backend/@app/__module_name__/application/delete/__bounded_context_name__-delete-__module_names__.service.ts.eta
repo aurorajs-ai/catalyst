@@ -4,7 +4,7 @@
 */
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
-  { items: ['CQMetadata'], path: it.config.AURORA_CORE_BACK },
+  { items: ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
   { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
   {
     items: [
@@ -32,18 +32,18 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): Promise<void>
   {
     <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    const fallbackLang = cQMetadata.meta.fallbackLang;
-    const contentLanguage = cQMetadata.meta.contentLanguage;
+    const fallbackLang = handlerMeta.meta.fallbackLang;
+    const contentLanguage = handlerMeta.meta.contentLanguage;
 
     <% } -%>
     const <%= it.fmt.toCamelCase(it.schema.moduleNames) %> = await this.repository.get({
       queryStatement,
       constraint,
-      cQMetadata,
+      handlerMeta,
     });
 
     if (<%= it.fmt.toCamelCase(it.schema.moduleNames) %>.length === 0) return;
@@ -55,8 +55,8 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
       await this.repository.delete({
         queryStatement,
         constraint,
-        cQMetadata,
-        deleteOptions: cQMetadata?.repositoryOptions,
+        handlerMeta,
+        deleteOptions: handlerMeta?.repositoryOptions,
       });
 
       await this.repositoryI18n.delete({
@@ -67,7 +67,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
             },
           },
         },
-        deleteOptions: cQMetadata?.repositoryOptions,
+        deleteOptions: handlerMeta?.repositoryOptions,
       });
     }
     else
@@ -81,15 +81,15 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
             langId: contentLanguage.id,
           },
         },
-        deleteOptions: cQMetadata?.repositoryOptions,
+        deleteOptions: handlerMeta?.repositoryOptions,
       });
     }
     <% } else { -%>
     await this.repository.delete({
       queryStatement,
       constraint,
-      cQMetadata,
-      deleteOptions: cQMetadata?.repositoryOptions,
+      handlerMeta,
+      deleteOptions: handlerMeta?.repositoryOptions,
     });
     <% } -%>
   }

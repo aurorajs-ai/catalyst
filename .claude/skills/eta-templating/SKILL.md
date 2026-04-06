@@ -196,7 +196,7 @@ The standard pattern for generating TypeScript imports:
 ```eta
 <%_ let importsArray = [
     { items: 'Injectable', path: '@nestjs/common' },
-    { items: ['QueryStatement', 'CQMetadata'], path: it.config.auroraCorePackage },
+    { items: ['QueryStatement'], path: it.config.auroraCorePackage },
 ]; _%>
 <% for (const prop of it.filters.getEnumProperties(it.schema.aggregateProperties)) { -%>
 <%_ importsArray.push({

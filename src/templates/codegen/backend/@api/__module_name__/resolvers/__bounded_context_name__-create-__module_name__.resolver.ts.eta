@@ -66,13 +66,15 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       account,
       <% } -%>
       payload,
-      timezone,
-      <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-      contentLanguage,
-      <% } -%>
-      <% if (it.schema.hasAuditing) { -%>
-      auditing,
-      <% } -%>
+      {
+        timezone,
+        <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+        meta: { contentLanguage },
+        <% } -%>
+        <% if (it.schema.hasAuditing) { -%>
+        repositoryOptions: { auditing },
+        <% } -%>
+      },
     );
   }
 }

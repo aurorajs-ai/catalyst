@@ -74,10 +74,12 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
       <% } -%>
       queryStatement,
       constraint,
-      timezone,
-      <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-      contentLanguage,
-      <% } -%>
+      {
+        timezone,
+        <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+        meta: { contentLanguage },
+        <% } -%>
+      },
     );
   }
 }

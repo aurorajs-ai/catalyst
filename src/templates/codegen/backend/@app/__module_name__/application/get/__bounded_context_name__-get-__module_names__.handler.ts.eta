@@ -13,7 +13,7 @@
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain`,
     },
     {
-      items: ['Format'],
+      items: ['Format', 'HandlerMeta'],
       path: it.config.AURORA_CORE_BACK,
     },
   ];
@@ -52,13 +52,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
     <% } -%>
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    timezone?: string,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    contentLanguage?: string,
-    <% } -%>
+    handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>[]>
   {
     <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
     if (!contentLanguage) throw new BadRequestException('To get a multi-language objects, the content-language header must be defined.');
 
     constraint = await this.coreAddI18nConstraintService.add(
@@ -79,9 +77,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
     return await this.getService.main(
       queryStatement,
       constraint,
-      {
-        timezone,
-      },
+      handlerMeta,
     );
   }
 }

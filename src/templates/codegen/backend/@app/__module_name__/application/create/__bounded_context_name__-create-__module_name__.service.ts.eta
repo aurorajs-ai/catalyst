@@ -4,7 +4,7 @@
 */
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
-  { items: 'CQMetadata', path: it.config.AURORA_CORE_BACK },
+  { items: 'HandlerMeta', path: it.config.AURORA_CORE_BACK },
   {
     items: [
       `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
@@ -31,12 +31,12 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
 
   async main(
     payload: any,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): Promise<void>
   {
     <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    const fallbackLang = cQMetadata.meta.fallbackLang;
-    const contentLanguage = cQMetadata.meta.contentLanguage;
+    const fallbackLang = handlerMeta.meta.fallbackLang;
+    const contentLanguage = handlerMeta.meta.contentLanguage;
 
     // override langId value object with header content-language value
     payload.langId = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nLangId(contentLanguage.id);
@@ -75,7 +75,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
         <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
         {
           dataFactory: aggregate => _.pick(aggregate.toRepository(), 'id', 'availableLangs'),
-          updateOptions: cQMetadata?.repositoryOptions,
+          updateOptions: handlerMeta?.repositoryOptions,
           queryStatement: {
             where: {
               id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id.value,
@@ -91,7 +91,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       .create(
        <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
        {
-         createOptions: cQMetadata?.repositoryOptions,
+         createOptions: handlerMeta?.repositoryOptions,
        },
       );
     }
@@ -107,13 +107,13 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
             langId: aggregate['langId']['value'],
           },
         }),
-        createOptions: cQMetadata?.repositoryOptions,
+        createOptions: handlerMeta?.repositoryOptions,
       },
     );
     <% } else { -%>
     await this.repository.create(
       payload, {
-        createOptions: cQMetadata?.repositoryOptions,
+        createOptions: handlerMeta?.repositoryOptions,
         <% if (it.predicates.hasCompositePrimaryKeys(it.schema.aggregateProperties)) { -%>
         finderQueryStatement: (aggregate: <%= it.schema.aggregateName %>) => ({
           where: {

@@ -5,7 +5,7 @@
 <%_ let importsArray = [
   { items: ['Injectable'], path: '@nestjs/common' },
   { items: ['InjectModel'], path: '@nestjs/sequelize' },
-  { items: ['AuditingRunner', 'ICriteria', 'SequelizeLiteRepository'], path: it.config.AURORA_CORE_BACK },
+  { items: ['AuditingRunner', 'ICriteria', 'SequelizeCatalystRepository'], path: it.config.AURORA_CORE_BACK },
   { items: it.schema.aggregateName, path: '@api/graphql' },
   {
     items: [
@@ -19,7 +19,7 @@
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
-export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository extends SequelizeLiteRepository<
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository extends SequelizeCatalystRepository<
   <%= it.schema.aggregateName %>Model,
   <%= it.schema.aggregateName %>
 > {
