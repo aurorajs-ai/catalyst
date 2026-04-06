@@ -13,6 +13,10 @@
       ],
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
     },
+    {
+      items: ['EventEmitter2'],
+      path: `@nestjs/event-emitter`,
+    },
   ];
 _%>
 <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
@@ -32,6 +36,7 @@ _%>
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler
 {
   constructor(
+    private readonly eventEmitter: EventEmitter2,
     private readonly upsertService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service,
     private readonly findByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
     <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
@@ -41,6 +46,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
     <% } -%>
   ) {}
 
+  @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.upserted')
   async main(
     <% if (it.schema.hasTenant) { -%>
     account: IamAccountResponse,

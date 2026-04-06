@@ -7,6 +7,10 @@
     { items: 'Injectable', path: '@nestjs/common' },
     { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleNames)}Service`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
     { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Input`, path: '@api/graphql' },
+    {
+      items: ['EventEmitter2'],
+      path: `@nestjs/event-emitter`,
+    },
   ];
 _%>
 <% if (it.schema.hasAuditing) { -%>
@@ -20,9 +24,11 @@ _%>
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler
 {
   constructor(
+    private readonly eventEmitter: EventEmitter2,
     private readonly createService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
   ) {}
 
+  @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.created', { returnInputPayload: true })
   async main(
     <% if (it.schema.hasTenant) { -%>
     account: IamAccountResponse,

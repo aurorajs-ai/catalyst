@@ -14,6 +14,10 @@
       ],
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
     },
+    {
+      items: ['EventEmitter2'],
+      path: `@nestjs/event-emitter`,
+    },
   ];
 _%>
 <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
@@ -33,6 +37,7 @@ _%>
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler
 {
   constructor(
+    private readonly eventEmitter: EventEmitter2,
     private readonly updateService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
     private readonly getService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
     <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
@@ -42,6 +47,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     <% } -%>
   ) {}
 
+  @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.updated')
   async main(
     <% if (it.schema.hasTenant) { -%>
     account: IamAccountResponse,
