@@ -62,6 +62,12 @@ export interface DataValueObject {
   applyTimezone?: string;
 }
 
+export interface HandlerMeta {
+  timezone?: string;
+  repositoryOptions?: RepositoryOptions;
+  meta?: Record<string, unknown>;
+}
+
 export interface HookResponse {
   queryStatement?: QueryStatement;
   cQMetadata?: CQMetadata;
@@ -84,6 +90,16 @@ export interface MapperOptions {
 export enum PromiseSettledResultStatus {
   FULFILLED = 'fulfilled',
   REJECTED = 'rejected',
+}
+
+/**
+ * Metadata passed to handler methods.
+ * Replaces scattered timezone/auditing args with a single object.
+ * Always the LAST argument in handler signatures.
+ */
+export interface RepositoryOptions {
+  auditing?: AuditingMeta;
+  [key: string]: unknown;
 }
 
 export interface SeederBoundedContext {

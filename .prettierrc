@@ -28,7 +28,7 @@
     "prettier-plugin-tailwindcss"
   ],
   "htmlWhitespaceSensitivity": "ignore",
-  "printWidth": 80,
+  "printWidth": 100,
   "semi": true,
   "singleAttributePerLine": true,
   "singleQuote": true,
