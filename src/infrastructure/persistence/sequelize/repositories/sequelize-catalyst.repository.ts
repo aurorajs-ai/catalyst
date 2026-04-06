@@ -1,22 +1,14 @@
 /* eslint-disable max-len */
 import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
-import {
-  BadRequestException,
-  ConflictException,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
 import { Model } from 'sequelize-typescript';
 import { setSequelizeIncrementFunction } from '../..';
-import {
-  AuditingRunner,
-  ICriteria,
-  IRepository,
-} from '../../../../domain/persistence';
+import { AuditingRunner, ICriteria, IRepository } from '../../../../domain/persistence';
 import { Pagination } from '../../../../domain/shared';
-import { CQMetadata, HookResponse } from '../../../../domain/types';
+import { HandlerMeta, HookResponse } from '../../../../domain/types';
 
-export abstract class SequelizeLiteRepository<
+export abstract class SequelizeCatalystRepository<
   ModelClass extends object,
   Aggregate extends Record<string, any> = Record<string, any>,
 > implements IRepository {
@@ -28,46 +20,37 @@ export abstract class SequelizeLiteRepository<
   async paginate({
     queryStatement = {},
     constraint = {},
-    cQMetadata = undefined,
+    handlerMeta = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
-    cQMetadata?: CQMetadata;
+    handlerMeta?: HandlerMeta;
   } = {}): Promise<Pagination<Aggregate>> {
-    // manage hook count paginate, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
+    // manage hook count paginate, merge timezone columns with handlerMeta to overwrite timezone columns, if are defined un handlerMeta
     // we clone constraint to break the reference and to be able to delete attributes later on
-    const hookCountResponse = this.countStatementPaginateHook(
-      { ...constraint },
-      cQMetadata,
-    );
+    const hookCountResponse = this.countStatementPaginateHook({ ...constraint }, handlerMeta);
 
     // remove attributes to count all records, otherwise we will get a SQL error
     delete hookCountResponse.queryStatement!.attributes;
 
     // get count total records from sql service library
     const total = await this.repository.count(
-      // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookCountResponse.queryStatement,
-        hookCountResponse.cQMetadata,
-      ),
-      cQMetadata?.repositoryOptions,
+      // pass queryStatement and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
+      this.criteria.implements(hookCountResponse.queryStatement, hookCountResponse.handlerMeta),
+      handlerMeta?.repositoryOptions,
     );
 
-    // manage hook compose paginate, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
+    // manage hook compose paginate, merge timezone columns with handlerMeta to overwrite timezone columns, if are defined un handlerMeta
     const hookComposeResponse = this.composeStatementPaginateHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
-      cQMetadata,
+      handlerMeta,
     );
 
     // get records
     const { count, rows } = await this.repository.findAndCountAll(
-      // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookComposeResponse.queryStatement,
-        hookComposeResponse.cQMetadata,
-      ),
-      cQMetadata?.repositoryOptions,
+      // pass queryStatement and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
+      this.criteria.implements(hookComposeResponse.queryStatement, hookComposeResponse.handlerMeta),
+      handlerMeta?.repositoryOptions,
     );
 
     return {
@@ -80,41 +63,38 @@ export abstract class SequelizeLiteRepository<
   // hook when pagination count is done
   countStatementPaginateHook(
     queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): HookResponse {
-    return { queryStatement, cQMetadata };
+    return { queryStatement, handlerMeta };
   }
 
   // hook when compose pagination statement
   composeStatementPaginateHook(
     queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): HookResponse {
-    return { queryStatement, cQMetadata };
+    return { queryStatement, handlerMeta };
   }
 
   async find({
     queryStatement = {},
     constraint = {},
-    cQMetadata = undefined,
+    handlerMeta = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
-    cQMetadata?: CQMetadata;
+    handlerMeta?: HandlerMeta;
   } = {}): Promise<Aggregate | null> {
-    // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
+    // manage hook, merge timezone columns with handlerMeta to overwrite timezone columns, if are defined un handlerMeta
     const hookResponse = this.composeStatementFindHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
-      cQMetadata,
+      handlerMeta,
     );
 
     const model = await this.repository.findOne(
-      // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
-      cQMetadata?.repositoryOptions,
+      // pass queryStatement and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.handlerMeta),
+      handlerMeta?.repositoryOptions,
     );
 
     if (!model) return null;
@@ -125,24 +105,24 @@ export abstract class SequelizeLiteRepository<
   // hook when compose find statement
   composeStatementFindHook(
     queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): HookResponse {
-    return { queryStatement, cQMetadata };
+    return { queryStatement, handlerMeta };
   }
 
   async findById(
     id: string | undefined,
     {
       constraint = {},
-      cQMetadata = undefined,
+      handlerMeta = undefined,
       findArguments = undefined,
     }: {
       constraint?: QueryStatement;
-      cQMetadata?: CQMetadata;
+      handlerMeta?: HandlerMeta;
       findArguments?: LiteralObject;
     } = {},
   ): Promise<Aggregate | null> {
-    // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
+    // manage hook, merge timezone columns with handlerMeta to overwrite timezone columns, if are defined un handlerMeta
     const hookResponse = this.composeStatementFindByIdHook(
       this.criteria.mergeQueryConstraintStatement(
         {
@@ -150,17 +130,14 @@ export abstract class SequelizeLiteRepository<
         },
         constraint,
       ),
-      cQMetadata,
+      handlerMeta,
     );
 
     // value is already mapped
     const model = await this.repository.findOne(
-      // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
-      cQMetadata?.repositoryOptions,
+      // pass queryStatement and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.handlerMeta),
+      handlerMeta?.repositoryOptions,
     );
 
     if (!model) return null;
@@ -171,34 +148,31 @@ export abstract class SequelizeLiteRepository<
   // hook when compose find by id statement
   composeStatementFindByIdHook(
     queryStatement: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): HookResponse {
-    return { queryStatement, cQMetadata };
+    return { queryStatement, handlerMeta };
   }
 
   // get multiple records
   async get({
     queryStatement = {},
     constraint = {},
-    cQMetadata = undefined,
+    handlerMeta = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
-    cQMetadata?: CQMetadata;
+    handlerMeta?: HandlerMeta;
   } = {}): Promise<Aggregate[]> {
-    // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
+    // manage hook, merge timezone columns with handlerMeta to overwrite timezone columns, if are defined un handlerMeta
     const hookResponse = this.composeStatementGetHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
-      cQMetadata,
+      handlerMeta,
     );
 
     const models = await this.repository.findAll(
-      // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
-      cQMetadata?.repositoryOptions,
+      // pass queryStatement and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.handlerMeta),
+      handlerMeta?.repositoryOptions,
     );
 
     return models;
@@ -207,23 +181,23 @@ export abstract class SequelizeLiteRepository<
   // hook when compose get statement
   composeStatementGetHook(
     queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): HookResponse {
-    return { queryStatement, cQMetadata };
+    return { queryStatement, handlerMeta };
   }
 
   // done getRaw statement
   async getRaw({
     rawSQL = undefined,
-    cQMetadata = undefined,
+    handlerMeta = undefined,
   }: {
     rawSQL?: string;
-    cQMetadata?: CQMetadata;
+    handlerMeta?: HandlerMeta;
   } = {}): Promise<Aggregate[]> {
     const models = await this.repository.sequelize.query(
-      this.composeStatementGetRawHook(rawSQL!, cQMetadata),
+      this.composeStatementGetRawHook(rawSQL!, handlerMeta),
       {
-        ...cQMetadata?.repositoryOptions,
+        ...handlerMeta?.repositoryOptions,
         type: QueryTypes.SELECT, // can't be overwrite this value, always will be SELECTs for raw sql
       },
     );
@@ -232,7 +206,7 @@ export abstract class SequelizeLiteRepository<
   }
 
   // hook when raw sql is done
-  composeStatementGetRawHook(rawSQL: string, cQMetadata?: CQMetadata): string {
+  composeStatementGetRawHook(rawSQL: string, handlerMeta?: HandlerMeta): string {
     return rawSQL;
   }
 
@@ -240,25 +214,22 @@ export abstract class SequelizeLiteRepository<
   async count({
     queryStatement = {},
     constraint = {},
-    cQMetadata = undefined,
+    handlerMeta = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
-    cQMetadata?: CQMetadata;
+    handlerMeta?: HandlerMeta;
   } = {}): Promise<number> {
-    // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
+    // manage hook, merge timezone columns with handlerMeta to overwrite timezone columns, if are defined un handlerMeta
     const hookResponse = this.composeStatementCountHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
-      cQMetadata,
+      handlerMeta,
     );
 
     const nRecords = await this.repository.count(
-      // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
-      cQMetadata?.repositoryOptions,
+      // pass queryStatement and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.handlerMeta),
+      handlerMeta?.repositoryOptions,
     );
 
     return nRecords;
@@ -267,9 +238,9 @@ export abstract class SequelizeLiteRepository<
   // hook to add count
   composeStatementCountHook(
     queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): HookResponse {
-    return { queryStatement, cQMetadata };
+    return { queryStatement, handlerMeta };
   }
 
   // max records
@@ -278,27 +249,24 @@ export abstract class SequelizeLiteRepository<
     {
       queryStatement = {},
       constraint = {},
-      cQMetadata = undefined,
+      handlerMeta = undefined,
     }: {
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
-      cQMetadata?: CQMetadata;
+      handlerMeta?: HandlerMeta;
     } = {},
   ): Promise<number> {
-    // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
+    // manage hook, merge timezone columns with handlerMeta to overwrite timezone columns, if are defined un handlerMeta
     const hookResponse = this.composeStatementMaxHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
-      cQMetadata,
+      handlerMeta,
     );
 
     const nMaxRecord = await this.repository.max(
       column,
-      // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
-      cQMetadata?.repositoryOptions,
+      // pass queryStatement and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.handlerMeta),
+      handlerMeta?.repositoryOptions,
     );
 
     return nMaxRecord;
@@ -307,9 +275,9 @@ export abstract class SequelizeLiteRepository<
   // hook to add max
   composeStatementMaxHook(
     queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): HookResponse {
-    return { queryStatement, cQMetadata };
+    return { queryStatement, handlerMeta };
   }
 
   // min records
@@ -318,27 +286,24 @@ export abstract class SequelizeLiteRepository<
     {
       queryStatement = {},
       constraint = {},
-      cQMetadata = undefined,
+      handlerMeta = undefined,
     }: {
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
-      cQMetadata?: CQMetadata;
+      handlerMeta?: HandlerMeta;
     } = {},
   ): Promise<number> {
-    // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
+    // manage hook, merge timezone columns with handlerMeta to overwrite timezone columns, if are defined un handlerMeta
     const hookResponse = this.composeStatementMinHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
-      cQMetadata,
+      handlerMeta,
     );
 
     const nMinRecord = await this.repository.min(
       column,
-      // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
-      cQMetadata?.repositoryOptions,
+      // pass queryStatement and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.handlerMeta),
+      handlerMeta?.repositoryOptions,
     );
 
     return nMinRecord;
@@ -347,9 +312,9 @@ export abstract class SequelizeLiteRepository<
   // hook to add max
   composeStatementMinHook(
     queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): HookResponse {
-    return { queryStatement, cQMetadata };
+    return { queryStatement, handlerMeta };
   }
 
   // sum records
@@ -358,27 +323,24 @@ export abstract class SequelizeLiteRepository<
     {
       queryStatement = {},
       constraint = {},
-      cQMetadata = undefined,
+      handlerMeta = undefined,
     }: {
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
-      cQMetadata?: CQMetadata;
+      handlerMeta?: HandlerMeta;
     } = {},
   ): Promise<number> {
-    // manage hook, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
+    // manage hook, merge timezone columns with handlerMeta to overwrite timezone columns, if are defined un handlerMeta
     const hookResponse = this.composeStatementSumHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
-      cQMetadata,
+      handlerMeta,
     );
 
     const nMinRecord = await this.repository.sum(
       column,
-      // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
-      cQMetadata?.repositoryOptions,
+      // pass queryStatement and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.handlerMeta),
+      handlerMeta?.repositoryOptions,
     );
 
     return nMinRecord;
@@ -387,9 +349,9 @@ export abstract class SequelizeLiteRepository<
   // hook to add sum
   composeStatementSumHook(
     queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): HookResponse {
-    return { queryStatement, cQMetadata };
+    return { queryStatement, handlerMeta };
   }
 
   // ******************
@@ -413,9 +375,7 @@ export abstract class SequelizeLiteRepository<
     } = {},
   ): Promise<void> {
     // check if exist object in database, if allow save aggregate with the same uuid, update this aggregate in database instead of create it
-    const modelInDB = await this.repository.findOne(
-      finderQueryStatement(aggregate),
-    );
+    const modelInDB = await this.repository.findOne(finderQueryStatement(aggregate));
 
     if (modelInDB)
       throw new ConflictException(
@@ -427,10 +387,7 @@ export abstract class SequelizeLiteRepository<
       if (createOptions?.auditing)
         (createOptions.auditing as any).auditingRunner = this.auditingRunner;
 
-      const model = await this.repository.create(
-        dataFactory(aggregate),
-        createOptions,
-      );
+      const model = await this.repository.create(dataFactory(aggregate), createOptions);
 
       await this.createdAggregateHook(aggregate, model, createOptions);
     } catch (error) {
@@ -494,21 +451,21 @@ export abstract class SequelizeLiteRepository<
     {
       updateByIdOptions = undefined,
       constraint = {},
-      cQMetadata = undefined,
+      handlerMeta = undefined,
       dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
       // arguments to find object to update, with i18n we use langId and id relationship with parent entity
       findArguments = { id: aggregate.id },
     }: {
       updateByIdOptions?: LiteralObject;
       constraint?: QueryStatement;
-      cQMetadata?: CQMetadata;
+      handlerMeta?: HandlerMeta;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
       findArguments?: LiteralObject;
     } = {},
   ): Promise<void> {
     // check that model exist
     const modelInDB = await this.repository.findOne(
-      // pass constraint and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
+      // pass constraint and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
       this.criteria.implements(
         this.criteria.mergeQueryConstraintStatement(
           {
@@ -516,12 +473,11 @@ export abstract class SequelizeLiteRepository<
           },
           constraint,
         ),
-        cQMetadata,
+        handlerMeta,
       ),
     );
 
-    if (!modelInDB)
-      throw new NotFoundException(`${this.aggregateName} not found`);
+    if (!modelInDB) throw new NotFoundException(`${this.aggregateName} not found`);
 
     // clean undefined fields, to avoid update undefined fields
     const payload = Obj.removeUndefined(dataFactory(aggregate));
@@ -550,13 +506,13 @@ export abstract class SequelizeLiteRepository<
       updateOptions = undefined,
       queryStatement = {},
       constraint = {},
-      cQMetadata = undefined,
+      handlerMeta = undefined,
       dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
     }: {
       updateOptions?: LiteralObject;
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
-      cQMetadata?: CQMetadata;
+      handlerMeta?: HandlerMeta;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
     } = {},
   ): Promise<void> {
@@ -576,14 +532,11 @@ export abstract class SequelizeLiteRepository<
     // execute update statement
     const model = await this.repository.update(
       payload,
-      // pass query, constraint and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
+      // pass query, constraint and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
       {
         ...this.criteria.implements(
-          this.criteria.mergeQueryConstraintStatement(
-            queryStatement,
-            constraint,
-          ),
-          cQMetadata,
+          this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
+          handlerMeta,
         ),
         ...updateOptions,
       },
@@ -607,22 +560,18 @@ export abstract class SequelizeLiteRepository<
       updateAndIncrementOptions = undefined,
       queryStatement = {},
       constraint = {},
-      cQMetadata = undefined,
+      handlerMeta = undefined,
       dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
     }: {
       updateAndIncrementOptions?: LiteralObject;
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
-      cQMetadata?: CQMetadata;
+      handlerMeta?: HandlerMeta;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
     } = {},
   ): Promise<void> {
     // check allRows variable to allow update all rows
-    if (
-      !queryStatement ||
-      !queryStatement.where ||
-      updateAndIncrementOptions?.allRows
-    )
+    if (!queryStatement || !queryStatement.where || updateAndIncrementOptions?.allRows)
       throw new BadRequestException(
         'To update and increment multiple records, you must define a where statement else use allRows: true, property in updateAndIncrementOptions',
       );
@@ -632,30 +581,22 @@ export abstract class SequelizeLiteRepository<
 
     // set auditingRunner to implement DI in model
     if (updateAndIncrementOptions?.auditing)
-      (updateAndIncrementOptions.auditing as any).auditingRunner =
-        this.auditingRunner;
+      (updateAndIncrementOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     // execute update statement
     const model = await this.repository.update(
       setSequelizeIncrementFunction(payload),
-      // pass query, constraint and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
+      // pass query, constraint and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
       {
         ...this.criteria.implements(
-          this.criteria.mergeQueryConstraintStatement(
-            queryStatement,
-            constraint,
-          ),
-          cQMetadata,
+          this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
+          handlerMeta,
         ),
         ...updateAndIncrementOptions,
       },
     );
 
-    await this.updateAndIncrementAggregateHook(
-      aggregate,
-      model,
-      updateAndIncrementOptions,
-    );
+    await this.updateAndIncrementAggregateHook(aggregate, model, updateAndIncrementOptions);
   }
 
   // hook called after increment aggregate
@@ -688,10 +629,7 @@ export abstract class SequelizeLiteRepository<
   }
 
   // hook called after upsert aggregates
-  async upsertedAggregateHook(
-    aggregates: Aggregate,
-    upsertOptions?: LiteralObject,
-  ): Promise<void> {
+  async upsertedAggregateHook(aggregates: Aggregate, upsertOptions?: LiteralObject): Promise<void> {
     /**/
   }
 
@@ -700,18 +638,18 @@ export abstract class SequelizeLiteRepository<
     {
       deleteOptions = undefined,
       constraint = {},
-      cQMetadata = undefined,
+      handlerMeta = undefined,
       findArguments = undefined,
     }: {
       deleteOptions?: LiteralObject;
       constraint?: QueryStatement;
-      cQMetadata?: CQMetadata;
+      handlerMeta?: HandlerMeta;
       findArguments?: LiteralObject;
     } = {},
   ): Promise<void> {
     // check that aggregate exist
     const model = await this.repository.findOne(
-      // pass constraint and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
+      // pass constraint and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
       this.criteria.implements(
         this.criteria.mergeQueryConstraintStatement(
           {
@@ -719,7 +657,7 @@ export abstract class SequelizeLiteRepository<
           },
           constraint,
         ),
-        cQMetadata,
+        handlerMeta,
       ),
     );
 
@@ -736,12 +674,12 @@ export abstract class SequelizeLiteRepository<
     deleteOptions = undefined,
     queryStatement = {},
     constraint = {},
-    cQMetadata = undefined,
+    handlerMeta = undefined,
   }: {
     deleteOptions?: LiteralObject;
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
-    cQMetadata?: CQMetadata;
+    handlerMeta?: HandlerMeta;
   } = {}): Promise<void> {
     // check allRows variable to allow delete all rows
     if (!queryStatement || !queryStatement.where || deleteOptions?.allRows)
@@ -755,14 +693,11 @@ export abstract class SequelizeLiteRepository<
 
     // check that aggregate exist
     await this.repository.destroy(
-      // pass query, constraint and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
+      // pass query, constraint and handlerMeta to criteria, where will use handlerMeta for manage dates or other data
       {
         ...this.criteria.implements(
-          this.criteria.mergeQueryConstraintStatement(
-            queryStatement,
-            constraint,
-          ),
-          cQMetadata,
+          this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
+          handlerMeta,
         ),
         ...deleteOptions,
       },
