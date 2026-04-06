@@ -4,12 +4,12 @@
  */
 import { LibraryBook } from '@api/graphql';
 import { LibraryBookModel } from '@app/library/book';
-import { AuditingRunner, ICriteria, SequelizeLiteRepository } from '@aurorajs.dev/core-back';
+import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 
 @Injectable()
-export class LibrarySequelizeBookRepository extends SequelizeLiteRepository<
+export class LibrarySequelizeBookRepository extends SequelizeCatalystRepository<
   LibraryBookModel,
   LibraryBook
 > {

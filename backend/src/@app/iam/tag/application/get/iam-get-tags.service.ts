@@ -4,7 +4,7 @@
  */
 import { IamTag } from '@api/graphql';
 import { IamSequelizeTagRepository } from '@app/iam/tag';
-import { CQMetadata } from '@aurorajs.dev/core-back';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
 
@@ -15,12 +15,12 @@ export class IamGetTagsService {
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    cQMetadata?: CQMetadata,
+    handlerMeta?: HandlerMeta,
   ): Promise<IamTag[]> {
     return await this.repository.get({
       queryStatement,
       constraint,
-      cQMetadata,
+      handlerMeta,
     });
   }
 }

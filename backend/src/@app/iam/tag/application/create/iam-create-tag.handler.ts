@@ -4,7 +4,7 @@
  */
 import { IamCreateTagInput, IamTag } from '@api/graphql';
 import { IamCreateTagService, IamFindTagByIdService } from '@app/iam/tag';
-import { IamTagFieldSchema } from '@app/iam/tag/domain/iam-tag.field-schema';
+import { IamTagFieldSchema } from '@app/iam/tag/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
