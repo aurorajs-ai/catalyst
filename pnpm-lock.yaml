@@ -260,7 +260,13 @@ importers:
         version: 21.2.6(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@angular/platform-browser@21.2.6(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@apollo/client':
         specifier: ^4.0.1
-        version: 4.1.6(graphql-ws@6.0.7(graphql@16.13.2)(ws@8.18.0))(graphql@16.13.2)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.13.2))
+        version: 4.1.6(graphql-ws@6.0.7(graphql@16.13.2)(ws@8.19.0))(graphql@16.13.2)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.13.2))
+      '@aurorajs.dev/core-common':
+        specifier: link:../../aurora-core-common
+        version: 1.0.19(dayjs@1.11.20)(lodash@4.17.23)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@11.1.0)
+      '@aurorajs.dev/core-front':
+        specifier: file:../../aurora-core-front
+        version: file:../aurora-core-front(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@21.2.6)(@aurorajs.dev/core-common@1.0.19(dayjs@1.11.20)(lodash@4.17.23)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@11.1.0))
       '@jsverse/transloco':
         specifier: ^8.2.1
         version: 8.2.1(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2)(typescript@5.9.3)
@@ -271,14 +277,14 @@ importers:
         specifier: '>=32.0.0 <34.0.0'
         version: 33.2.0
       '@spartan-ng/brain':
-        specifier: 0.0.1-alpha.656
-        version: 0.0.1-alpha.656(@angular/cdk@21.0.0(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@angular/forms@21.2.6(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@angular/platform-browser@21.2.6(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2)))(rxjs@7.8.2))(clsx@2.1.1)(luxon@3.7.2)(rxjs@7.8.2)(tailwindcss@4.2.2)
+        specifier: 0.0.1-alpha.664
+        version: 0.0.1-alpha.664(@angular/cdk@21.0.0(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@angular/forms@21.2.6(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@angular/platform-browser@21.2.6(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2)))(rxjs@7.8.2))(clsx@2.1.1)(luxon@3.7.2)(rxjs@7.8.2)(tailwindcss@4.2.2)
       '@tanstack/angular-table':
         specifier: ^8.21.3
         version: 8.21.3(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))
       apollo-angular:
         specifier: ^13.0.0
-        version: 13.0.0(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@apollo/client@4.1.6(graphql-ws@6.0.7(graphql@16.13.2)(ws@8.18.0))(graphql@16.13.2)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.13.2)))(graphql@16.13.2)(rxjs@7.8.2)
+        version: 13.0.0(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@apollo/client@4.1.6(graphql-ws@6.0.7(graphql@16.13.2)(ws@8.19.0))(graphql@16.13.2)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.13.2)))(graphql@16.13.2)(rxjs@7.8.2)
       class-variance-authority:
         specifier: ^0.7.0
         version: 0.7.1
@@ -317,8 +323,8 @@ importers:
         specifier: ^5.0.9
         version: 5.0.9(graphql@16.13.2)
       '@spartan-ng/cli':
-        specifier: 0.0.1-alpha.656
-        version: 0.0.1-alpha.656(2ac07977de7737b54fbc5fe617e7416a)
+        specifier: 0.0.1-alpha.664
+        version: 0.0.1-alpha.664(2ac07977de7737b54fbc5fe617e7416a)
       '@tailwindcss/postcss':
         specifier: ^4.1.12
         version: 4.2.2
@@ -761,6 +767,13 @@ packages:
       mime: ^4.1.0
       uuid: ^13.0.0
       uuid-validate: ^0.0.3
+
+  '@aurorajs.dev/core-front@file:../aurora-core-front':
+    resolution: {directory: ../aurora-core-front, type: directory}
+    peerDependencies:
+      '@angular/common': '>=19.0.0'
+      '@angular/compiler': '>=19.0.0'
+      '@aurorajs.dev/core-common': ^1.0.3
 
   '@babel/code-frame@7.29.0':
     resolution: {integrity: sha512-9NhCeYjq9+3uxgdtp20LSiJXJvN0FeCtNGpJxuMFZ1Kv3cWUNb6DOhJwUvcVCzKGR66cw4njwM6hrJLqgOwbcw==}
@@ -3999,8 +4012,8 @@ packages:
   '@so-ric/colorspace@1.1.6':
     resolution: {integrity: sha512-/KiKkpHNOBgkFJwu9sh48LkHSMYGyuTcSFK/qMBdnOAlrRJzRSXAOFB5qwzaVQuDl8wAvHVMkaASQDReTahxuw==}
 
-  '@spartan-ng/brain@0.0.1-alpha.656':
-    resolution: {integrity: sha512-RK+eT+O64ML/e70WpSbcuzKyELpK1+7BDI/QCpoYzni3M01t2PWf2TA4P3u6CVJnY5z8T9zU4t812VTKACrcIw==}
+  '@spartan-ng/brain@0.0.1-alpha.664':
+    resolution: {integrity: sha512-3yIlzbmmmYXSmh3vJB2Znf9hPjwR802tmjKoiyGXxhFhS63J3PzdCYrFEnieUwh00U+dV6T9cHI0l3fhiSTYcw==}
     peerDependencies:
       '@angular/cdk': '>=20.0.0 <22.0.0'
       '@angular/common': '>=20.0.0 <22.0.0'
@@ -4014,8 +4027,8 @@ packages:
       luxon:
         optional: true
 
-  '@spartan-ng/cli@0.0.1-alpha.656':
-    resolution: {integrity: sha512-g1m6eVSQtd63mkyOIZ9kdVfqF4J01gY56qru5XlxvnNEIUnfAiRuR26sVH88zIW9AQWshKzWG/wCQ2GuQr3UuA==}
+  '@spartan-ng/cli@0.0.1-alpha.664':
+    resolution: {integrity: sha512-G/TuyjY9GxefxyCjzX6Lak8Y/CscWRP3Z8UsrFNd2th6em0hjJCMI26ZuoHTBZNFNGqxv8nV0FrjiJQrZM2N5Q==}
     peerDependencies:
       tslib: ^2.3.0
 
@@ -11898,7 +11911,7 @@ snapshots:
     dependencies:
       graphql: 16.13.2
 
-  '@apollo/client@4.1.6(graphql-ws@6.0.7(graphql@16.13.2)(ws@8.18.0))(graphql@16.13.2)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.13.2))':
+  '@apollo/client@4.1.6(graphql-ws@6.0.7(graphql@16.13.2)(ws@8.19.0))(graphql@16.13.2)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.13.2))':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@16.13.2)
       '@wry/caches': 1.0.1
@@ -11910,7 +11923,7 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.8.1
     optionalDependencies:
-      graphql-ws: 6.0.7(graphql@16.13.2)(ws@8.18.0)
+      graphql-ws: 6.0.7(graphql@16.13.2)(ws@8.19.0)
       subscriptions-transport-ws: 0.11.0(graphql@16.13.2)
 
   '@apollo/protobufjs@1.2.7':
@@ -12083,6 +12096,12 @@ snapshots:
       mime: 2.6.0
       uuid: 11.1.0
       uuid-validate: 0.0.3
+
+  '@aurorajs.dev/core-front@file:../aurora-core-front(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@21.2.6)(@aurorajs.dev/core-common@1.0.19(dayjs@1.11.20)(lodash@4.17.23)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@11.1.0))':
+    dependencies:
+      '@angular/common': 21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/compiler': 21.2.6
+      '@aurorajs.dev/core-common': 1.0.19(dayjs@1.11.20)(lodash@4.17.23)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@11.1.0)
 
   '@babel/code-frame@7.29.0':
     dependencies:
@@ -15326,9 +15345,9 @@ snapshots:
       postcss: 8.5.8
       postcss-import: 14.1.0(postcss@8.5.8)
       postcss-loader: 8.2.1(@rspack/core@1.6.8)(postcss@8.5.8)(typescript@5.9.3)(webpack@5.104.1)
-      sass: 1.97.3
+      sass: 1.98.0
       sass-embedded: 1.98.0
-      sass-loader: 16.0.7(@rspack/core@1.6.8)(sass-embedded@1.98.0)(sass@1.97.3)(webpack@5.104.1)
+      sass-loader: 16.0.7(@rspack/core@1.6.8)(sass-embedded@1.98.0)(sass@1.98.0)(webpack@5.104.1)
       source-map-loader: 5.0.0(webpack@5.104.1)
       style-loader: 3.3.4(webpack@5.104.1)
       ts-checker-rspack-plugin: 1.3.0(@rspack/core@1.6.8)(tslib@2.8.1)(typescript@5.9.3)
@@ -15401,9 +15420,9 @@ snapshots:
       postcss-import: 14.1.0(postcss@8.5.8)
       postcss-loader: 6.2.1(postcss@8.5.8)(webpack@5.104.1)
       rxjs: 7.8.2
-      sass: 1.97.3
+      sass: 1.98.0
       sass-embedded: 1.98.0
-      sass-loader: 16.0.7(@rspack/core@1.6.8)(sass-embedded@1.98.0)(sass@1.97.3)(webpack@5.104.1)
+      sass-loader: 16.0.7(@rspack/core@1.6.8)(sass-embedded@1.98.0)(sass@1.98.0)(webpack@5.104.1)
       source-map-loader: 5.0.0(webpack@5.104.1)
       style-loader: 3.3.4(webpack@5.104.1)
       terser-webpack-plugin: 5.4.0(webpack@5.104.1)
@@ -15941,7 +15960,7 @@ snapshots:
       color: 5.0.3
       text-hex: 1.0.0
 
-  '@spartan-ng/brain@0.0.1-alpha.656(@angular/cdk@21.0.0(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@angular/forms@21.2.6(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@angular/platform-browser@21.2.6(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2)))(rxjs@7.8.2))(clsx@2.1.1)(luxon@3.7.2)(rxjs@7.8.2)(tailwindcss@4.2.2)':
+  '@spartan-ng/brain@0.0.1-alpha.664(@angular/cdk@21.0.0(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@angular/forms@21.2.6(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@angular/platform-browser@21.2.6(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2)))(rxjs@7.8.2))(clsx@2.1.1)(luxon@3.7.2)(rxjs@7.8.2)(tailwindcss@4.2.2)':
     dependencies:
       '@angular/cdk': 21.0.0(@angular/common@21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/common': 21.2.6(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -15954,7 +15973,7 @@ snapshots:
     optionalDependencies:
       luxon: 3.7.2
 
-  '@spartan-ng/cli@0.0.1-alpha.656(2ac07977de7737b54fbc5fe617e7416a)':
+  '@spartan-ng/cli@0.0.1-alpha.664(2ac07977de7737b54fbc5fe617e7416a)':
     dependencies:
       '@angular/core': 21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2)
       '@nx/angular': 22.6.3(ce1f4ce116e56395bcf78ac9a21ad19c)
@@ -17001,10 +17020,10 @@ snapshots:
       normalize-path: 3.0.0
       picomatch: 2.3.2
 
-  apollo-angular@13.0.0(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@apollo/client@4.1.6(graphql-ws@6.0.7(graphql@16.13.2)(ws@8.18.0))(graphql@16.13.2)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.13.2)))(graphql@16.13.2)(rxjs@7.8.2):
+  apollo-angular@13.0.0(@angular/core@21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2))(@apollo/client@4.1.6(graphql-ws@6.0.7(graphql@16.13.2)(ws@8.19.0))(graphql@16.13.2)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.13.2)))(graphql@16.13.2)(rxjs@7.8.2):
     dependencies:
       '@angular/core': 21.2.6(@angular/compiler@21.2.6)(rxjs@7.8.2)
-      '@apollo/client': 4.1.6(graphql-ws@6.0.7(graphql@16.13.2)(ws@8.18.0))(graphql@16.13.2)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.13.2))
+      '@apollo/client': 4.1.6(graphql-ws@6.0.7(graphql@16.13.2)(ws@8.19.0))(graphql@16.13.2)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.13.2))
       graphql: 16.13.2
       rxjs: 7.8.2
       tslib: 2.8.1
@@ -19346,13 +19365,6 @@ snapshots:
       object-path: 0.11.8
     optionalDependencies:
       '@types/express': 5.0.6
-
-  graphql-ws@6.0.7(graphql@16.13.2)(ws@8.18.0):
-    dependencies:
-      graphql: 16.13.2
-    optionalDependencies:
-      ws: 8.18.0
-    optional: true
 
   graphql-ws@6.0.7(graphql@16.13.2)(ws@8.19.0):
     dependencies:
@@ -23144,12 +23156,12 @@ snapshots:
       sass-embedded-win32-arm64: 1.98.0
       sass-embedded-win32-x64: 1.98.0
 
-  sass-loader@16.0.7(@rspack/core@1.6.8)(sass-embedded@1.98.0)(sass@1.97.3)(webpack@5.104.1):
+  sass-loader@16.0.7(@rspack/core@1.6.8)(sass-embedded@1.98.0)(sass@1.98.0)(webpack@5.104.1):
     dependencies:
       neo-async: 2.6.2
     optionalDependencies:
       '@rspack/core': 1.6.8
-      sass: 1.97.3
+      sass: 1.98.0
       sass-embedded: 1.98.0
       webpack: 5.104.1
 
@@ -23168,7 +23180,6 @@ snapshots:
       source-map-js: 1.2.1
     optionalDependencies:
       '@parcel/watcher': 2.5.6
-    optional: true
 
   sax@1.6.0: {}
 

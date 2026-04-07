@@ -5,6 +5,15 @@
 
 /* You can add global styles to this file, and also import other style files */
 
+/* All interactive elements should show pointer cursor */
+button:not(:disabled),
+a[href],
+[role='button']:not(:disabled),
+select,
+summary {
+  cursor: pointer;
+}
+
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 
 :root .theme-neutral {
