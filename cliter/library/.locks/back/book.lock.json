@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:ce0d41cbe63d9b1d16953957a87d91636ff7de31",
+      "integrity": "sha1:2b75e9a4b4b6e9d0ebfc5d5e35f1a0bfd6a37d55",
       "path": "backend/src/@app/library/library.seed.ts"
     },
     {
