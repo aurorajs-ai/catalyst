@@ -3,6 +3,9 @@
 .env.*
 !.env.*.enc
 
+# dev mode (per-developer preference)
+.aurora-dev-mode
+
 # aurora Sheets Sync
 /backups
 

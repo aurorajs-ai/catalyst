@@ -82,6 +82,41 @@ pnpm --filter aurora-back add <pkg>        # Add dep to backend
 pnpm --filter aurora-front add <pkg>       # Add dep to frontend
 ```
 
+## Development Modes
+
+This project operates in two mutually exclusive modes. The user declares the mode at the start of
+each session. Switch with the `/dev-mode` command:
+
+```
+/dev-mode framework    # Switch to Framework mode
+/dev-mode solution     # Switch to Solution mode
+/dev-mode              # Show current mode
+```
+
+The current mode is visible in the Claude Code status line.
+
+### Framework Mode
+
+Building reusable tools, patterns, and architecture for developers + AI to consume later.
+
+- **Mindset**: "Who else might need this?" — generalize, extract, document.
+- Plan and prepare code for future uses even if not needed right now (unless cost is high).
+- Extract composables, shared components, and utilities to `@aurora/`.
+- Create and update skills to document patterns.
+- Write code that is easy for AI to read, understand, and reuse.
+- Prioritize clarity and reusability over speed.
+
+### Solution Mode
+
+Implementing concrete requirements using the existing architecture.
+
+- **Mindset**: "What's the shortest path?" — consume, don't build.
+- Use existing tools, composables, and components from `@aurora/`.
+- Use the Aurora CLI first (`aurora load`, `aurora add`, etc.). Code manually only as last resort.
+- Stay within the established architecture. Only add new architecture if imperatively required.
+- Optimize for delivering the requirement, not for future flexibility.
+- Follow the patterns documented in skills — don't invent new ones.
+
 ## Rules
 
 - **IMPORTANT!!** When completing a workflow, provide a summary table with two columns: Skills Used
@@ -160,5 +195,9 @@ BEFORE writing any code. These are your coding standards.
 | Creating new skills, documenting AI patterns                      | `.claude/skills/skill-creator/SKILL.md`            |
 
 <!-- SKILLS-INDEX-START -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/aurora-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/typescript:{SKILL.md}|commands:{create-schema.md,create-skill.md}|agents:{aurora-schema-manager.md}|output-styles:{gentleman.md}
+
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read
+SKILL.md first,then related
+files.|skills/aurora-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/typescript:{SKILL.md}|commands:{create-schema.md,create-skill.md}|agents:{aurora-schema-manager.md}|output-styles:{gentleman.md}
+
 <!-- SKILLS-INDEX-END -->

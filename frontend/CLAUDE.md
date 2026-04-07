@@ -65,9 +65,5 @@ practices.
 | Layout spacing, visual balance, dashboard/form design    | `.claude/skills/layout-design-system/SKILL.md`       |
 
 <!-- SKILLS-INDEX-START -->
-
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read
-SKILL.md first,then related
-files.|skills/catalyst-project-structure:{SKILL.md}|skills/layout-design-system:{SKILL.md}
-
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-project-structure:{SKILL.md}|skills/layout-design-system:{SKILL.md}
 <!-- SKILLS-INDEX-END -->
