@@ -1,1 +1,18 @@
-{}
+{
+  "tag": {
+    "Created": "Created",
+    "CreateTag": "Create Tag",
+    "DeleteConfirmation": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+    "DeleteTag": "Delete tag",
+    "EditTag": "Edit Tag",
+    "FilterPlaceholder": "Filter by name...",
+    "Name": "Name",
+    "NameRequired": "Name is required.",
+    "NewTag": "New Tag",
+    "NoTagsFound": "No tags found.",
+    "TagDetails": "Tag details",
+    "TagDetailsDescription": "Fill in the tag information.",
+    "TagName": "Tag name",
+    "Title": "Tags"
+  }
+}
