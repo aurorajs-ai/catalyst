@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   forwardRef,
+  inject,
   input,
   linkedSignal,
   numberAttribute,
@@ -15,8 +16,12 @@ import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
+import {
+  BrnFieldControl,
+  BrnFieldControlDescribedBy,
+  provideBrnLabelable,
+} from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
-
 import { HlmCalendarMulti } from '@spartan-ng/helm/calendar';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
@@ -34,9 +39,14 @@ let nextId = 0;
 
 @Component({
   selector: 'hlm-date-picker-multi',
-  imports: [HlmIconImports, HlmPopoverImports, HlmCalendarMulti],
-  providers: [HLM_DATE_PICKER_MUTLI_VALUE_ACCESSOR, provideIcons({ lucideChevronDown })],
+  imports: [HlmIconImports, HlmPopoverImports, HlmCalendarMulti, BrnFieldControlDescribedBy],
+  providers: [
+    HLM_DATE_PICKER_MUTLI_VALUE_ACCESSOR,
+    provideIcons({ lucideChevronDown }),
+    provideBrnLabelable(HlmDatePickerMulti),
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [BrnFieldControl],
   host: {
     class: 'block',
   },
@@ -45,13 +55,20 @@ let nextId = 0;
       [state]="_popoverState()"
       sideOffset="5"
       (stateChanged)="_popoverState.set($event)"
+      (closed)="_onTouched?.()"
     >
       <button
         type="button"
+        [attr.aria-invalid]="_ariaInvalid()"
+        [attr.data-invalid]="_ariaInvalid()"
+        [attr.data-dirty]="_dirty?.() ? 'true' : null"
+        [attr.data-touched]="_touched?.() ? 'true' : null"
+        [attr.data-matches-spartan-invalid]="_spartanInvalid?.() ? 'true' : null"
         [id]="buttonId()"
         [class]="_computedClass()"
         [disabled]="_mutableDisabled()"
         hlmPopoverTrigger
+        brnFieldControlDescribedBy
       >
         <span class="truncate">
           @if (_formattedDate(); as formattedDate) {
@@ -89,14 +106,28 @@ let nextId = 0;
 })
 export class HlmDatePickerMulti<T> implements ControlValueAccessor {
   private readonly _config = injectHlmDatePickerMultiConfig<T>();
+  private readonly _fieldControl = inject(BrnFieldControl, { optional: true });
+
+  protected readonly _spartanInvalid = this._fieldControl?.spartanInvalid;
+  protected readonly _dirty = this._fieldControl?.dirty;
+  protected readonly _touched = this._fieldControl?.touched;
+  private readonly _invalid = this._fieldControl?.invalid;
+
+  protected readonly _errorStateClass = computed(() =>
+    this._spartanInvalid?.()
+      ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40'
+      : '',
+  );
+  protected readonly _ariaInvalid = computed(() => (this._invalid?.() ? 'true' : null));
 
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   protected readonly _computedClass = computed(() =>
     hlm(
-      'ring-offset-background border-input bg-background hover:bg-accent dark:bg-input/30 dark:hover:bg-input/50 hover:text-accent-foreground inline-flex h-9 w-[280px] cursor-default items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm font-normal whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50',
+      'ring-offset-background border-input bg-background hover:bg-accent dark:bg-input/30 dark:hover:bg-input/50 inline-flex h-9 w-[280px] cursor-default items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm font-normal whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50',
       'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
       'disabled:pointer-events-none disabled:opacity-50',
       '[&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+      this._errorStateClass(),
       this.userClass(),
     ),
   );
@@ -159,6 +190,8 @@ export class HlmDatePickerMulti<T> implements ControlValueAccessor {
   });
 
   public readonly dateChange = output<T[]>();
+
+  public readonly labelableId = this.buttonId;
 
   protected _onChange?: ChangeFn<T[]>;
   protected _onTouched?: TouchFn;

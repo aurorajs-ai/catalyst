@@ -22,8 +22,9 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
     >
       <input
         #comboboxInput="brnComboboxInput"
-        [attr.aria-invalid]="ariaInvalid() ? 'true' : null"
+        [id]="inputId()"
         [placeholder]="placeholder()"
+        [aria-invalid]="ariaInvalidOverride()"
         brnComboboxInput
         brnComboboxPopoverTrigger
         hlmInputGroupInput
@@ -63,14 +64,17 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
   `,
 })
 export class HlmComboboxInput {
+  private static _id = 0;
+
+  public readonly inputId = input<string>(`hlm-combobox-input-${HlmComboboxInput._id++}`);
   public readonly placeholder = input<string>('');
 
   public readonly showTrigger = input<boolean, BooleanInput>(true, { transform: booleanAttribute });
   public readonly showClear = input<boolean, BooleanInput>(false, { transform: booleanAttribute });
 
-  // TODO input and input-group styles need to support aria-invalid directly
-  public readonly ariaInvalid = input<boolean, BooleanInput>(false, {
-    transform: booleanAttribute,
+  /** Manual override for aria-invalid. When not set, auto-detects from the parent combobox error state. */
+  public readonly ariaInvalidOverride = input<boolean | undefined, BooleanInput>(undefined, {
+    transform: (v: BooleanInput) => (v === '' || v === undefined ? undefined : booleanAttribute(v)),
     alias: 'aria-invalid',
   });
 }
