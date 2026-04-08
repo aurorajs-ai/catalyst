@@ -1,5 +1,4 @@
 import { DestroyRef, inject, Injectable, Signal, signal } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
 
 export interface Breadcrumb {
   label: string;
@@ -21,36 +20,24 @@ export class BreadcrumbService {
 
 /**
  * Sets the breadcrumb for the current component.
- * Accepts a factory that returns breadcrumbs with already-translated labels.
- * Re-evaluates the factory when translations are loaded or language changes.
- * Clears automatically when the component is destroyed.
+ * Pass already-translated labels. Clears automatically on destroy.
  * Must be called in an injection context (constructor or field initializer).
  *
  * @example
  * ```ts
  * export default class TagListComponent {
- *   private readonly transloco = inject(TranslocoService);
- *
- *   private readonly breadcrumb = useBreadcrumbs(() => [
- *     { label: this.transloco.translate('iam.tag.Title'), link: '/iam/tag' },
- *     { label: this.transloco.translate('Create') },
+ *   private readonly breadcrumb = useBreadcrumbs([
+ *     { label: 'Tags', link: '/iam/tag' },
  *   ]);
  * }
  * ```
  */
-export function useBreadcrumbs(factory: () => Breadcrumb[]): Signal<Breadcrumb[]> {
+export function useBreadcrumbs(breadcrumbs: Breadcrumb[]): Signal<Breadcrumb[]> {
   const service = inject(BreadcrumbService);
   const destroyRef = inject(DestroyRef);
-  const transloco = inject(TranslocoService);
 
-  const sub = transloco.events$.subscribe(() => {
-    service.set(factory());
-  });
-
-  destroyRef.onDestroy(() => {
-    sub.unsubscribe();
-    service.clear();
-  });
+  service.set(breadcrumbs);
+  destroyRef.onDestroy(() => service.clear());
 
   return service.items.asReadonly();
 }
