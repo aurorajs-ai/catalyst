@@ -6,6 +6,7 @@
   "Columns": "Columns",
   "Contains": "Contains",
   "Create": "Create",
+  "CreatedSuccessfully": "Created successfully.",
   "Delete": "Delete",
   "DownloadCSV": "Download CSV",
   "DownloadExcel": "Download Excel",
@@ -23,6 +24,8 @@
   "RowsPerPage": "Rows per page:",
   "RowsSelected": "row(s) selected",
   "Save": "Save",
+  "SavedSuccessfully": "Saved successfully.",
+  "SomethingWentWrong": "Something went wrong.",
   "SelectColumn": "Select column",
   "StartsWith": "Starts with",
   "Validations": {

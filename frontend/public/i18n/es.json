@@ -6,6 +6,7 @@
   "Columns": "Columnas",
   "Contains": "Contiene",
   "Create": "Crear",
+  "CreatedSuccessfully": "Creado correctamente.",
   "Delete": "Eliminar",
   "DownloadCSV": "Descargar CSV",
   "DownloadExcel": "Descargar Excel",
@@ -23,6 +24,8 @@
   "RowsPerPage": "Filas por página:",
   "RowsSelected": "fila(s) seleccionada(s)",
   "Save": "Guardar",
+  "SavedSuccessfully": "Guardado correctamente.",
+  "SomethingWentWrong": "Algo salió mal.",
   "SelectColumn": "Seleccionar columna",
   "StartsWith": "Empieza por",
   "Validations": {
