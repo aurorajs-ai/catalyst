@@ -43,8 +43,6 @@ export function useBreadcrumbs(factory: () => Breadcrumb[]): Signal<Breadcrumb[]
   const destroyRef = inject(DestroyRef);
   const transloco = inject(TranslocoService);
 
-  service.set(factory());
-
   const sub = transloco.events$.subscribe(() => {
     service.set(factory());
   });

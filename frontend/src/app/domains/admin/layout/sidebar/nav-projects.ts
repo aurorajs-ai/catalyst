@@ -12,8 +12,7 @@ import {
 } from '@ng-icons/lucide';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
-
-import type { NavProject } from './types';
+import type { NavItem } from './types';
 
 @Component({
   selector: 'app-nav-projects',
@@ -32,16 +31,16 @@ import type { NavProject } from './types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <hlm-sidebar-group>
-      <div hlmSidebarGroupLabel>Projects</div>
+      <div hlmSidebarGroupLabel>{{ label() }}</div>
       <ul hlmSidebarMenu>
-        @for (project of projects(); track project.name) {
+        @for (project of projects(); track project.title) {
           <li hlmSidebarMenuItem>
             <a
               [routerLink]="project.url"
               hlmSidebarMenuButton
             >
               <ng-icon [name]="project.icon" />
-              {{ project.name }}
+              {{ project.title }}
             </a>
             <button
               [hlmDropdownMenuTrigger]="menu"
@@ -71,7 +70,7 @@ import type { NavProject } from './types';
     >
       <hlm-dropdown-menu class="w-48">
         <hlm-dropdown-menu-group>
-          <hlm-dropdown-menu-label>{{ ctx.project.name }}</hlm-dropdown-menu-label>
+          <hlm-dropdown-menu-label>{{ ctx.project.title }}</hlm-dropdown-menu-label>
         </hlm-dropdown-menu-group>
         <hlm-dropdown-menu-separator />
         <button hlmDropdownMenuItem>
@@ -100,5 +99,7 @@ export class NavProjects {
     this._sidebarService.isMobile() ? 'end' : 'start',
   );
 
-  readonly projects = input.required<NavProject[]>();
+  // inputs
+  readonly label = input.required<string>();
+  readonly projects = input.required<NavItem[]>();
 }

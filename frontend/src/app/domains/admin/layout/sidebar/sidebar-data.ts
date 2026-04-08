@@ -1,5 +1,5 @@
 import { iamNavigation } from '../../bounded-contexts/iam';
-import type { NavItem, NavProject, NavUser } from './types';
+import type { NavItem, NavUser } from './types';
 
 export const sidebarData = {
   user: {
@@ -10,45 +10,38 @@ export const sidebarData = {
   navMain: [
     {
       title: 'Dashboard',
+      translation: 'navigation.Dashboard',
       url: '/dashboard',
       icon: 'lucideLayoutDashboard',
       items: [
-        { title: 'Overview', url: '/dashboard' },
-        { title: 'Analytics', url: '/dashboard/analytics' },
-      ],
-    },
-    {
-      title: 'Settings',
-      url: '/settings',
-      icon: 'lucideSettings2',
-      items: [
-        { title: 'General', url: '/settings' },
-        {
-          title: 'Team',
-          url: '/settings/team',
-          items: [
-            {
-              title: 'Members',
-              url: '/settings/team/members',
-              items: [
-                { title: 'Active', url: '/settings/team/members/active' },
-                { title: 'Inactive', url: '/settings/team/members/inactive' },
-              ],
-            },
-            { title: 'Invitations', url: '/settings/team/invitations' },
-          ],
-        },
-        { title: 'Billing', url: '/settings/billing' },
+        { title: 'Overview', translation: 'navigation.Overview', url: '/dashboard' },
+        { title: 'Analytics', translation: 'navigation.Analytics', url: '/dashboard/analytics' },
       ],
     },
     ...iamNavigation,
   ] satisfies NavItem[],
   navSecondary: [
-    { title: 'Support', url: '/support', icon: 'lucideLifeBuoy' },
-    { title: 'Feedback', url: '/feedback', icon: 'lucideSend' },
+    {
+      title: 'Support',
+      translation: 'navigation.Support',
+      url: '/support',
+      icon: 'lucideLifeBuoy',
+    },
+    { title: 'Feedback', translation: 'navigation.Feedback', url: '/feedback', icon: 'lucideSend' },
   ] satisfies NavItem[],
+  packages: [] satisfies NavItem[],
   projects: [
-    { name: 'Design Engineering', url: '/projects/design', icon: 'lucideFrame' },
-    { name: 'Sales & Marketing', url: '/projects/sales', icon: 'lucideChartPie' },
-  ] satisfies NavProject[],
+    {
+      title: 'Design Engineering',
+      translation: 'navigation.DesignEngineering',
+      url: '/projects/design',
+      icon: 'lucideFrame',
+    },
+    {
+      title: 'Sales & Marketing',
+      translation: 'navigation.SalesAndMarketing',
+      url: '/projects/sales',
+      icon: 'lucideChartPie',
+    },
+  ] satisfies NavItem[],
 };

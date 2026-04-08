@@ -15,7 +15,6 @@ import {
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map } from 'rxjs';
-
 import { NavSubItems } from './nav-sub-items';
 import type { NavItem, NavSubItem } from './types';
 
@@ -37,7 +36,7 @@ import type { NavItem, NavSubItem } from './types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <hlm-sidebar-group>
-      <div hlmSidebarGroupLabel>Platform</div>
+      <div hlmSidebarGroupLabel>{{ label() }}</div>
       <ul hlmSidebarMenu>
         @for (item of items(); track item.title) {
           @if (item.items; as subItems) {
@@ -85,6 +84,7 @@ export class NavMain {
   private readonly router = inject(Router);
 
   // inputs
+  readonly label = input.required<string>();
   readonly items = input.required<NavItem[]>();
 
   // signals

@@ -125,7 +125,7 @@ export default class TagDetailComponent {
 
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs(() => [
-    { label: this.transloco.translate('iam.tag.Title'), link: '/iam/tag' },
+    { label: this.transloco.translate('navigation.Tags'), link: '/iam/tag' },
     { label: this.transloco.translate(this.mode() === 'new' ? 'Create' : 'Edit') },
   ]);
 
