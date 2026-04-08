@@ -2,113 +2,320 @@
  * @aurora-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { type GridData, useGraphqlList } from '@aurora';
+import {
+  buildFilterWhere,
+  buildSearchWhere,
+  buildSortOrder,
+  type ColumnFilter,
+  ColumnToggleComponent,
+  type GridData,
+  HeadSelectionComponent,
+  RowSelectionComponent,
+  TableExportComponent,
+  TableFiltersComponent,
+  TablePaginationComponent,
+  TableSearchComponent,
+  useDataTable,
+  useGraphqlList,
+} from '@aurora';
+import { Operator } from '@aurorajs.dev/core-common';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideTag } from '@ng-icons/lucide';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import type { IamTag } from '@src/src/app/aurora.types';
+import {
+  type ColumnDef,
+  flexRenderComponent,
+  FlexRenderDirective,
+  type SortingState,
+} from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
+import { TAG_DEFAULT_PAGE_SIZE } from '../data-access/tag.resolvers';
+import { getTagBaseColumns } from '../tag.columns';
+import { TagListActionsCell } from './tag-list-actions-cell.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, HlmTableImports, HlmButtonImports],
+  imports: [
+    RouterLink,
+    FlexRenderDirective,
+    TranslocoDirective,
+    NgIcon,
+    ColumnToggleComponent,
+    TableExportComponent,
+    TableFiltersComponent,
+    TablePaginationComponent,
+    TableSearchComponent,
+    HlmAlertDialogImports,
+    HlmButtonImports,
+    HlmTableImports,
+  ],
+  providers: [provideIcons({ lucideTag }), provideTranslocoScope('iam')],
+  host: { class: 'block' },
   template: `
-    <div class="space-y-6 p-6">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-2xl font-bold tracking-tight">Tags</h1>
-          <p class="text-muted-foreground text-sm">Manage your tags.</p>
-        </div>
-        <a
-          hlmBtn
-          routerLink="new"
-        >
-          New Tag
-        </a>
+    <div
+      *transloco="let t; scope: 'iam'"
+      class="space-y-3 px-6 pt-2 pb-6"
+    >
+      <div class="mb-2 flex items-center justify-between">
+        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+          <ng-icon
+            name="lucideTag"
+            class="text-[1em]"
+          />
+          {{ t('iam.tag.Title') }}
+        </h1>
       </div>
 
-      @if (page(); as p) {
-        @if (p.rows.length > 0) {
-          <div hlmTableContainer>
-            <table hlmTable>
-              <thead hlmTHead>
+      <!-- Toolbar -->
+      <div class="flex items-center justify-between gap-2">
+        <au-table-search
+          [placeholder]="t('FilterPlaceholder')"
+          (search)="onSearch($event)"
+        />
+        <div class="flex items-center gap-2">
+          <a
+            hlmBtn
+            size="sm"
+            routerLink="new"
+          >
+            {{ t('iam.tag.NewTag') }}
+          </a>
+          <au-table-filters
+            [columns]="filterableColumns"
+            (filtersChange)="onFiltersChange($event)"
+          />
+          <au-column-toggle [table]="table" />
+          <au-table-export
+            [table]="table"
+            [columns]="exportColumns"
+            filename="tags"
+          />
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="max-h-[700px] w-full overflow-auto rounded-md border">
+        <div hlmTableContainer>
+          <table hlmTable>
+            <thead
+              class="bg-muted sticky top-0 z-10"
+              hlmTHead
+            >
+              @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
                 <tr hlmTr>
-                  <th hlmTh>Name</th>
-                  <th
-                    class="w-[120px] text-right"
-                    hlmTh
-                  >
-                    Actions
-                  </th>
+                  @for (header of headerGroup.headers; track header.id) {
+                    <th
+                      [style.width.px]="header.getSize() !== 150 ? header.getSize() : null"
+                      [attr.colSpan]="header.colSpan"
+                      hlmTh
+                    >
+                      @if (!header.isPlaceholder) {
+                        <ng-container
+                          *flexRender="
+                            header.column.columnDef.header;
+                            props: header.getContext();
+                            let headerText
+                          "
+                        >
+                          <div [innerHTML]="headerText"></div>
+                        </ng-container>
+                      }
+                    </th>
+                  }
                 </tr>
-              </thead>
-              <tbody hlmTBody>
-                @for (tag of p.rows; track tag.id) {
-                  <tr hlmTr>
+              }
+            </thead>
+            <tbody hlmTBody>
+              @for (row of table.getRowModel().rows; track row.id) {
+                <tr hlmTr>
+                  @for (cell of row.getVisibleCells(); track cell.id) {
                     <td
-                      class="font-medium"
+                      class="py-2 pr-0 pl-2"
                       hlmTd
                     >
-                      {{ tag.name }}
+                      <ng-container
+                        *flexRender="
+                          cell.column.columnDef.cell;
+                          props: cell.getContext();
+                          let cellText
+                        "
+                      >
+                        <div [innerHTML]="cellText"></div>
+                      </ng-container>
                     </td>
-                    <td
-                      class="text-right"
-                      hlmTd
-                    >
-                      <div class="flex justify-end gap-1">
-                        <a
-                          [routerLink]="['edit', tag.id]"
-                          hlmBtn
-                          variant="ghost"
-                          size="sm"
-                        >
-                          Edit
-                        </a>
-                        <button
-                          class="text-destructive"
-                          hlmBtn
-                          variant="ghost"
-                          size="sm"
-                          (click)="onDelete(tag)"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-              <tfoot hlmTFoot>
+                  }
+                </tr>
+              } @empty {
                 <tr hlmTr>
                   <td
-                    [attr.colSpan]="2"
+                    class="h-24 text-center"
+                    [attr.colspan]="columns.length"
                     hlmTd
                   >
-                    {{ p.count }} of {{ p.total }} tags
+                    {{ t('iam.tag.NoTagsFound') }}
                   </td>
                 </tr>
-              </tfoot>
-            </table>
-          </div>
-        } @else {
-          <div class="text-muted-foreground py-8 text-center text-sm">No tags found.</div>
-        }
-      }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <au-table-pagination [table]="table" />
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <button
+          #deleteDialogTrigger
+          class="hidden"
+          hlmAlertDialogTrigger
+        >
+          trigger
+        </button>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>{{ t('iam.tag.DeleteTag') }}</h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: tagToDelete()?.name }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="confirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
 export default class TagListComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly transloco = inject(TranslocoService);
   private readonly list = useGraphqlList<IamTag>(TAG_LIST_CONFIG);
+  private readonly deleteDialogTrigger =
+    viewChild<ElementRef<HTMLButtonElement>>('deleteDialogTrigger');
+
+  private readonly searchColumns = ['name'];
+  private readonly searchValue = signal('');
+  private readonly columnFilters = signal<ColumnFilter[]>([]);
+
+  protected readonly filterableColumns = [
+    { key: 'name', label: 'Name' },
+    { key: 'createdAt', label: 'Created' },
+  ];
+
+  protected readonly exportColumns = [
+    { key: 'name', label: 'Name' },
+    { key: 'createdAt', label: 'Created' },
+  ];
 
   readonly page = signal<GridData<IamTag>>(this.route.snapshot.data['pagination']);
+  readonly tagToDelete = signal<IamTag | null>(null);
 
-  async onDelete(tag: IamTag) {
-    if (!confirm(`Delete "${tag.name}"?`)) return;
-    await lastValueFrom(this.list.deleteById(tag.id));
-    const fresh = await lastValueFrom(this.list.paginate());
+  protected readonly columns: ColumnDef<IamTag>[] = [
+    {
+      id: 'actions',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () =>
+        flexRenderComponent(TagListActionsCell, {
+          inputs: { onRequestDelete: (tag: IamTag) => this.requestDelete(tag) },
+        }),
+    },
+    {
+      id: 'select',
+      size: 40,
+      enableHiding: false,
+      enableSorting: false,
+      header: () => flexRenderComponent(HeadSelectionComponent),
+      cell: () => flexRenderComponent(RowSelectionComponent),
+    },
+    ...getTagBaseColumns({ translator: this.transloco }),
+  ];
+
+  private readonly dataTable = useDataTable<IamTag>({
+    data: () => this.page()?.rows ?? [],
+    columns: this.columns,
+    totalRows: () => this.page()?.total ?? 0,
+    pageSize: TAG_DEFAULT_PAGE_SIZE,
+    manualSorting: true,
+    manualPagination: true,
+    onSortingChange: (sorting) => this.fetchPage({ sorting }),
+    onPaginationChange: (pagination) =>
+      this.fetchPage({
+        offset: pagination.pageIndex * pagination.pageSize,
+        limit: pagination.pageSize,
+      }),
+  });
+
+  protected readonly table = this.dataTable.table;
+
+  onSearch(value: string) {
+    this.searchValue.set(value);
+    this.fetchPage({ offset: 0 });
+  }
+
+  onFiltersChange(filters: ColumnFilter[]) {
+    this.columnFilters.set(filters);
+    this.fetchPage({ offset: 0 });
+  }
+
+  private async fetchPage(
+    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
+  ) {
+    const state = this.table.getState();
+    const order = buildSortOrder(params.sorting ?? state.sorting);
+    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
+    const limit = params.limit ?? state.pagination.pageSize;
+    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
+    const filterWhere = buildFilterWhere(this.columnFilters());
+    const where =
+      searchWhere && filterWhere
+        ? { [Operator.and]: [searchWhere, filterWhere] }
+        : (searchWhere ?? filterWhere);
+    const fresh = await lastValueFrom(
+      this.list.paginate({ query: { where, order, offset, limit } }),
+    );
     this.page.set(fresh);
+  }
+
+  requestDelete(tag: IamTag) {
+    this.tagToDelete.set(tag);
+    this.deleteDialogTrigger()?.nativeElement.click();
+  }
+
+  async confirmDelete() {
+    const tag = this.tagToDelete();
+    if (!tag) return;
+    await lastValueFrom(this.list.deleteById(tag.id));
+    await this.fetchPage();
+    this.tagToDelete.set(null);
   }
 }

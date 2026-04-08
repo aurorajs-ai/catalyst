@@ -15,6 +15,7 @@
   "EndsWith": "Ends with",
   "Equals": "Equals",
   "Export": "Export",
+  "FilterPlaceholder": "Filter by all columns...",
   "Filters": "Filters",
   "GreaterThan": "Greater than",
   "LessThan": "Less than",
