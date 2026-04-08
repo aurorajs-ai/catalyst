@@ -1,13 +1,9 @@
 {
   "tag": {
-    "CreateTag": "Create Tag",
-    "DeleteTag": "Delete tag",
-    "EditTag": "Edit Tag",
-    "NewTag": "New Tag",
     "NoTagsFound": "No tags found.",
+    "Tag": "Tag",
     "TagDetails": "Tag details",
     "TagDetailsDescription": "Fill in the tag information.",
-    "TagName": "Tag name",
     "Title": "Tags"
   }
 }

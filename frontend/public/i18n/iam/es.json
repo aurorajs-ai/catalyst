@@ -1,13 +1,9 @@
 {
   "tag": {
-    "CreateTag": "Crear Tag",
-    "DeleteTag": "Eliminar tag",
-    "EditTag": "Editar Tag",
-    "NewTag": "Nuevo Tag",
     "NoTagsFound": "No se encontraron tags.",
-    "TagDetails": "Detalles del tag",
-    "TagDetailsDescription": "Rellena la información del tag.",
-    "TagName": "Nombre del tag",
-    "Title": "Tags"
+    "Tag": "Etiqueta",
+    "TagDetails": "Detalles de la etiqueta",
+    "TagDetailsDescription": "Rellena la información de la etiqueta.",
+    "Title": "Etiquetas"
   }
 }

@@ -46,7 +46,7 @@ import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
               name="lucideTag"
               class="text-[1em]"
             />
-            {{ mode() === 'new' ? t('iam.tag.CreateTag') : t('iam.tag.EditTag') }}
+            {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('iam.tag.Tag') }}
           </h1>
         </div>
 
@@ -97,7 +97,6 @@ import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
                 </label>
                 <input
                   id="name"
-                  [placeholder]="t('iam.tag.TagName')"
                   hlmInput
                   formControlName="name"
                   maxlength="64"

@@ -28,6 +28,10 @@
   "LessThan": "Less than",
   "ManageColumns": "Manage columns",
   "Name": "Name",
+  "New": {
+    "F": "New",
+    "M": "New"
+  },
   "Of": "of",
   "OpenMenu": "Open menu",
   "Page": "Page",

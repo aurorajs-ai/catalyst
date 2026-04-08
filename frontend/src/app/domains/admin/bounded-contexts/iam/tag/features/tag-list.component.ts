@@ -93,7 +93,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
             size="sm"
             routerLink="new"
           >
-            {{ t('iam.tag.NewTag') }}
+            {{ t('New.F') }} {{ t('iam.tag.Tag') }}
           </a>
           <au-table-filters
             [columns]="filterableColumns"
@@ -190,7 +190,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
         </button>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
           <hlm-alert-dialog-header>
-            <h2 hlmAlertDialogTitle>{{ t('iam.tag.DeleteTag') }}</h2>
+            <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.tag.Tag') }}</h2>
             <p hlmAlertDialogDescription>
               {{ t('DeleteConfirmation', { name: tagToDelete()?.name }) }}
             </p>
