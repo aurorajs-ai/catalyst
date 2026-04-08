@@ -85,14 +85,17 @@ export class AppSidebar {
   readonly projects = signal(this.translateItems(this.data.projects));
 
   constructor() {
-    // Re-evaluate on language change
-    this.transloco.langChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.platformLabel.set(this.transloco.translate('navigation.Platform'));
-      this.projectsLabel.set(this.transloco.translate('navigation.Projects'));
-      this.navMain.set(this.translateItems(this.data.navMain));
-      this.navSecondary.set(this.translateItems(this.data.navSecondary));
-      this.projects.set(this.translateItems(this.data.projects));
-    });
+    // Re-evaluate when navigation translations are ready (initial load + language change)
+    this.transloco
+      .selectTranslation('navigation')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.platformLabel.set(this.transloco.translate('navigation.Platform'));
+        this.projectsLabel.set(this.transloco.translate('navigation.Projects'));
+        this.navMain.set(this.translateItems(this.data.navMain));
+        this.navSecondary.set(this.translateItems(this.data.navSecondary));
+        this.projects.set(this.translateItems(this.data.projects));
+      });
   }
 
   private translateItems(items: NavItem[]): NavItem[];

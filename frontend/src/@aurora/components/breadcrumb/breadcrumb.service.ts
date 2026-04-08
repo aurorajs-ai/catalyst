@@ -20,7 +20,7 @@ export class BreadcrumbService {
 
 /**
  * Sets the breadcrumb for the current component.
- * Accepts translation keys — the BreadcrumbComponent handles translation.
+ * Accepts translation keys — the site-header translates them via *transloco.
  * Clears automatically on destroy.
  * Must be called in an injection context (constructor or field initializer).
  *
