@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BreadcrumbService } from '@aurora';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCheck,
@@ -27,6 +27,7 @@ type Theme = 'light' | 'dark' | 'system';
   selector: 'app-site-header',
   imports: [
     RouterLink,
+    TranslocoDirective,
     NgIcon,
     HlmSidebarImports,
     HlmSeparatorImports,
@@ -57,7 +58,10 @@ type Theme = 'light' | 'dark' | 'system';
           orientation="vertical"
         />
         @if (breadcrumbs().length) {
-          <nav hlmBreadcrumb>
+          <nav
+            *transloco="let t"
+            hlmBreadcrumb
+          >
             <ol hlmBreadcrumbList>
               @for (crumb of breadcrumbs(); track $index; let last = $last) {
                 <li
@@ -65,13 +69,13 @@ type Theme = 'light' | 'dark' | 'system';
                   hlmBreadcrumbItem
                 >
                   @if (last) {
-                    <a hlmBreadcrumbPage>{{ crumb.label }}</a>
+                    <a hlmBreadcrumbPage>{{ t(crumb.translation) }}</a>
                   } @else {
                     <a
                       [link]="crumb.link ?? '.'"
                       hlmBreadcrumbLink
                     >
-                      {{ crumb.label }}
+                      {{ t(crumb.translation) }}
                     </a>
                   }
                 </li>

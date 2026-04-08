@@ -1,7 +1,7 @@
 import { DestroyRef, inject, Injectable, Signal, signal } from '@angular/core';
 
 export interface Breadcrumb {
-  label: string;
+  translation: string;
   link?: string;
 }
 
@@ -20,14 +20,15 @@ export class BreadcrumbService {
 
 /**
  * Sets the breadcrumb for the current component.
- * Pass already-translated labels. Clears automatically on destroy.
+ * Accepts translation keys — the BreadcrumbComponent handles translation.
+ * Clears automatically on destroy.
  * Must be called in an injection context (constructor or field initializer).
  *
  * @example
  * ```ts
  * export default class TagListComponent {
  *   private readonly breadcrumb = useBreadcrumbs([
- *     { label: 'Tags', link: '/iam/tag' },
+ *     { translation: 'navigation.Tags' },
  *   ]);
  * }
  * ```
