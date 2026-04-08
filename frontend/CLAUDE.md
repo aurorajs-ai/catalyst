@@ -63,7 +63,8 @@ practices.
 | -------------------------------------------------------- | ---------------------------------------------------- |
 | Project structure, folder organization, "where to put X" | `.claude/skills/catalyst-project-structure/SKILL.md` |
 | Layout spacing, visual balance, dashboard/form design    | `.claude/skills/layout-design-system/SKILL.md`       |
+| Transloco i18n, scopes, translations, language switching | `.claude/skills/transloco-i18n/SKILL.md`             |
 
 <!-- SKILLS-INDEX-START -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-project-structure:{SKILL.md}|skills/layout-design-system:{SKILL.md}
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-project-structure:{SKILL.md}|skills/layout-design-system:{SKILL.md}|skills/transloco-i18n:{SKILL.md}
 <!-- SKILLS-INDEX-END -->
