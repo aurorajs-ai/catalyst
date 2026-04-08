@@ -13,7 +13,7 @@ import {
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 
-import type { NavProject } from './sidebar-data';
+import type { NavProject } from './types';
 
 @Component({
   selector: 'app-nav-projects',

@@ -12,7 +12,7 @@ import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 
-import type { NavUser as NavUserData } from './sidebar-data';
+import type { NavUser as NavUserData } from './types';
 
 @Component({
   selector: 'app-nav-user',

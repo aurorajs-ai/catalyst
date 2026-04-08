@@ -1,22 +1,4 @@
-export interface NavItem {
-  title: string;
-  url: string;
-  icon: string;
-  isActive?: boolean;
-  items?: { title: string; url: string }[];
-}
-
-export interface NavProject {
-  name: string;
-  url: string;
-  icon: string;
-}
-
-export interface NavUser {
-  name: string;
-  email: string;
-  avatar: string;
-}
+import type { NavItem, NavProject, NavUser } from './types';
 
 export const sidebarData = {
   user: {
@@ -29,7 +11,6 @@ export const sidebarData = {
       title: 'Dashboard',
       url: '/dashboard',
       icon: 'lucideLayoutDashboard',
-      isActive: true,
       items: [
         { title: 'Overview', url: '/dashboard' },
         { title: 'Analytics', url: '/dashboard/analytics' },
@@ -41,7 +22,21 @@ export const sidebarData = {
       icon: 'lucideSettings2',
       items: [
         { title: 'General', url: '/settings' },
-        { title: 'Team', url: '/settings/team' },
+        {
+          title: 'Team',
+          url: '/settings/team',
+          items: [
+            {
+              title: 'Members',
+              url: '/settings/team/members',
+              items: [
+                { title: 'Active', url: '/settings/team/members/active' },
+                { title: 'Inactive', url: '/settings/team/members/inactive' },
+              ],
+            },
+            { title: 'Invitations', url: '/settings/team/invitations' },
+          ],
+        },
         { title: 'Billing', url: '/settings/billing' },
       ],
     },
@@ -50,7 +45,7 @@ export const sidebarData = {
       url: '/iam',
       icon: 'lucideShield',
       items: [
-        { title: 'Tags', url: '/iam/tag' },
+        { title: 'Tags', url: '/iam/tag', icon: 'lucideTag' },
         { title: 'Users', url: '/iam/users' },
       ],
     },

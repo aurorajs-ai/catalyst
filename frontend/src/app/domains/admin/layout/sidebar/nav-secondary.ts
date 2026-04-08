@@ -4,7 +4,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLifeBuoy, lucideSend } from '@ng-icons/lucide';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 
-import type { NavItem } from './sidebar-data';
+import type { NavItem } from './types';
 
 @Component({
   selector: 'app-nav-secondary',

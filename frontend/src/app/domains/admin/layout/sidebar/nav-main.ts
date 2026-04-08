@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBookOpen,
@@ -9,15 +10,18 @@ import {
   lucideSettings2,
   lucideShield,
   lucideSquareTerminal,
+  lucideTag,
 } from '@ng-icons/lucide';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { filter, map } from 'rxjs';
 
-import type { NavItem } from './sidebar-data';
+import { NavSubItems } from './nav-sub-items';
+import type { NavItem, NavSubItem } from './types';
 
 @Component({
   selector: 'app-nav-main',
-  imports: [HlmSidebarImports, NgIcon, HlmCollapsibleImports, RouterLink],
+  imports: [HlmSidebarImports, NgIcon, HlmCollapsibleImports, RouterLink, NavSubItems],
   providers: [
     provideIcons({
       lucideSquareTerminal,
@@ -27,6 +31,7 @@ import type { NavItem } from './sidebar-data';
       lucideShield,
       lucideChevronRight,
       lucideLayoutDashboard,
+      lucideTag,
     }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +43,7 @@ import type { NavItem } from './sidebar-data';
           @if (item.items; as subItems) {
             <hlm-collapsible
               class="group/collapsible"
-              [expanded]="item.isActive ?? false"
+              [expanded]="isExpanded(item)"
             >
               <li hlmSidebarMenuItem>
                 <button
@@ -54,16 +59,7 @@ import type { NavItem } from './sidebar-data';
                 </button>
                 <hlm-collapsible-content>
                   <ul hlmSidebarMenuSub>
-                    @for (subItem of subItems; track subItem.title) {
-                      <li hlmSidebarMenuSubItem>
-                        <a
-                          [routerLink]="subItem.url"
-                          hlmSidebarMenuSubButton
-                        >
-                          {{ subItem.title }}
-                        </a>
-                      </li>
-                    }
+                    <app-nav-sub-items [items]="subItems" />
                   </ul>
                 </hlm-collapsible-content>
               </li>
@@ -85,5 +81,27 @@ import type { NavItem } from './sidebar-data';
   `,
 })
 export class NavMain {
+  // injections
+  private readonly router = inject(Router);
+
+  // inputs
   readonly items = input.required<NavItem[]>();
+
+  // signals
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  isExpanded(item: NavItem): boolean {
+    return this.hasActiveChild(item);
+  }
+
+  private hasActiveChild(item: NavItem | NavSubItem): boolean {
+    if (this.url().startsWith(item.url)) return true;
+    return item.items?.some((child) => this.hasActiveChild(child)) ?? false;
+  }
 }
