@@ -2,12 +2,9 @@
   "tag": {
     "Created": "Creado",
     "CreateTag": "Crear Tag",
-    "DeleteConfirmation": "¿Estás seguro de que deseas eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
     "DeleteTag": "Eliminar tag",
     "EditTag": "Editar Tag",
     "FilterPlaceholder": "Filtrar por nombre...",
-    "Name": "Nombre",
-    "NameRequired": "El nombre es obligatorio.",
     "NewTag": "Nuevo Tag",
     "NoTagsFound": "No se encontraron tags.",
     "TagDetails": "Detalles del tag",
