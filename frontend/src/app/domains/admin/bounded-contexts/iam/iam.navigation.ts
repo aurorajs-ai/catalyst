@@ -1,14 +1,13 @@
-import type { NavItem } from '../../layout/sidebar/sidebar-data';
+import type { NavItem } from '../../layout/sidebar/types';
 
 export const iamNavigation: NavItem[] = [
   {
     title: 'IAM',
     url: '/iam',
     icon: 'lucideShield',
-    isActive: true,
     items: [
+      { title: 'Tags', url: '/iam/tag', icon: 'lucideTag' },
       { title: 'Users', url: '/iam/users' },
-      { title: 'Roles', url: '/iam/roles' },
     ],
   },
 ];

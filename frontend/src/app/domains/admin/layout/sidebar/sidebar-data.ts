@@ -1,3 +1,4 @@
+import { iamNavigation } from '../../bounded-contexts/iam';
 import type { NavItem, NavProject, NavUser } from './types';
 
 export const sidebarData = {
@@ -40,15 +41,7 @@ export const sidebarData = {
         { title: 'Billing', url: '/settings/billing' },
       ],
     },
-    {
-      title: 'IAM',
-      url: '/iam',
-      icon: 'lucideShield',
-      items: [
-        { title: 'Tags', url: '/iam/tag', icon: 'lucideTag' },
-        { title: 'Users', url: '/iam/users' },
-      ],
-    },
+    ...iamNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     { title: 'Support', url: '/support', icon: 'lucideLifeBuoy' },

@@ -16,7 +16,8 @@ export const appConfig: ApplicationConfig = {
     provideTransloco({
       config: {
         availableLangs: [...availableLangs],
-        defaultLang: 'en',
+        // TODO: set to en when we have iam account management ready
+        defaultLang: 'es',
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),
       },
