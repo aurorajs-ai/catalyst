@@ -124,9 +124,9 @@ export default class TagDetailComponent {
   readonly detail = useGraphqlDetail<IamTag>(TAG_DETAIL_CONFIG);
 
   // breadcrumb
-  private readonly breadcrumb = useBreadcrumbs(() => [
-    { label: this.transloco.translate('navigation.Tags'), link: '/iam/tag' },
-    { label: this.transloco.translate(this.mode() === 'new' ? 'Create' : 'Edit') },
+  private readonly breadcrumb = useBreadcrumbs([
+    { translation: 'navigation.Tags', link: '/iam/tag' },
+    { translation: this.mode() === 'new' ? 'Create' : 'Edit' },
   ]);
 
   // forms

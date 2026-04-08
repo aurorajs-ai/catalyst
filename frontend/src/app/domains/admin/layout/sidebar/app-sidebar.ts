@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { provideTranslocoScope, TranslocoService } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCommand } from '@ng-icons/lucide';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
@@ -15,7 +15,7 @@ import type { NavItem, NavSubItem } from './types';
 @Component({
   selector: 'app-sidebar',
   imports: [HlmSidebarImports, NgIcon, NavMain, NavProjects, NavUser, NavSecondary],
-  providers: [provideIcons({ lucideCommand }), provideTranslocoScope('navigation')],
+  providers: [provideIcons({ lucideCommand })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div hlmSidebarWrapper>
@@ -75,28 +75,24 @@ export class AppSidebar {
 
   readonly data = sidebarData;
 
-  // Reactive translated data — updated when translations load or language changes.
-  // Cannot use *transloco directive (blocks ng-content render)
-  // or TranslocoPipe (infers non-existent scopes causing 404s).
-  readonly platformLabel = signal('');
-  readonly projectsLabel = signal('');
-  readonly navMain = signal<NavItem[]>([]);
-  readonly navSecondary = signal<NavItem[]>([]);
-  readonly projects = signal<NavItem[]>([]);
+  // Reactive translated data — updated on language change.
+  // Global and navigation scopes are loaded eagerly in provideAppInitializer.
+  // Cannot use *transloco directive here (blocks ng-content render).
+  readonly platformLabel = signal(this.transloco.translate('navigation.Platform'));
+  readonly projectsLabel = signal(this.transloco.translate('navigation.Projects'));
+  readonly navMain = signal(this.translateItems(this.data.navMain));
+  readonly navSecondary = signal(this.translateItems(this.data.navSecondary));
+  readonly projects = signal(this.translateItems(this.data.projects));
 
   constructor() {
-    // Load the navigation scope explicitly — *transloco directive and TranslocoPipe
-    // cannot be used here (see comment above), so the scope won't load automatically.
-    this.transloco
-      .selectTranslation('navigation')
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.platformLabel.set(this.transloco.translate('navigation.Platform'));
-        this.projectsLabel.set(this.transloco.translate('navigation.Projects'));
-        this.navMain.set(this.translateItems(this.data.navMain));
-        this.navSecondary.set(this.translateItems(this.data.navSecondary));
-        this.projects.set(this.translateItems(this.data.projects));
-      });
+    // Re-evaluate on language change
+    this.transloco.langChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.platformLabel.set(this.transloco.translate('navigation.Platform'));
+      this.projectsLabel.set(this.transloco.translate('navigation.Projects'));
+      this.navMain.set(this.translateItems(this.data.navMain));
+      this.navSecondary.set(this.translateItems(this.data.navSecondary));
+      this.projects.set(this.translateItems(this.data.projects));
+    });
   }
 
   private translateItems(items: NavItem[]): NavItem[];

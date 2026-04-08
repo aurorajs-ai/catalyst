@@ -1,8 +1,14 @@
-import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
-
 import { provideHttpClient } from '@angular/common/http';
-import { provideTransloco } from '@jsverse/transloco';
+import {
+  ApplicationConfig,
+  inject,
+  isDevMode,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideTransloco, TranslocoService } from '@jsverse/transloco';
+import { forkJoin, lastValueFrom } from 'rxjs';
 import { availableLangs } from '../../transloco.config';
 import { routes } from './app.routes';
 import { provideAurora } from './aurora.provider';
@@ -22,6 +28,13 @@ export const appConfig: ApplicationConfig = {
         prodMode: !isDevMode(),
       },
       loader: TranslocoHttpLoader,
+    }),
+
+    // Eagerly load the default language and navigation scope at app startup
+    provideAppInitializer(() => {
+      const transloco = inject(TranslocoService);
+      const lang = transloco.getDefaultLang();
+      return lastValueFrom(forkJoin([transloco.load(lang), transloco.load(`navigation/${lang}`)]));
     }),
 
     /* #region customizations */

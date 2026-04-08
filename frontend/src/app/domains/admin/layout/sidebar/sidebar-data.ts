@@ -13,10 +13,6 @@ export const sidebarData = {
       translation: 'navigation.Dashboard',
       url: '/dashboard',
       icon: 'lucideLayoutDashboard',
-      items: [
-        { title: 'Overview', translation: 'navigation.Overview', url: '/dashboard' },
-        { title: 'Analytics', translation: 'navigation.Analytics', url: '/dashboard/analytics' },
-      ],
     },
     ...iamNavigation,
   ] satisfies NavItem[],

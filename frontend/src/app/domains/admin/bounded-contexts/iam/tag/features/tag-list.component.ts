@@ -222,9 +222,7 @@ export default class TagListComponent {
 
   private readonly list = useGraphqlList<IamTag>(TAG_LIST_CONFIG);
 
-  private readonly breadcrumb = useBreadcrumbs(() => [
-    { label: this.transloco.translate('navigation.Tags') },
-  ]);
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Tags' }]);
   private readonly deleteDialogTrigger =
     viewChild<ElementRef<HTMLButtonElement>>('deleteDialogTrigger');
 
