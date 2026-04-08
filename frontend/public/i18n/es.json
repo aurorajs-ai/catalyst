@@ -16,6 +16,7 @@
   "GreaterThan": "Mayor que",
   "LessThan": "Menor que",
   "ManageColumns": "Gestionar columnas",
+  "Name": "Nombre",
   "Of": "de",
   "Page": "Página",
   "ResetToDefault": "Restablecer",
@@ -24,5 +25,15 @@
   "Save": "Guardar",
   "SelectColumn": "Seleccionar columna",
   "StartsWith": "Empieza por",
+  "Validations": {
+    "Default": "Este campo no es válido.",
+    "Email": "Introduce un email válido.",
+    "Max": "El valor debe ser como máximo {{max}}.",
+    "MaxLength": "Debe tener como máximo {{max}} caracteres.",
+    "Min": "El valor debe ser como mínimo {{min}}.",
+    "MinLength": "Debe tener como mínimo {{min}} caracteres.",
+    "Pattern": "Formato no válido.",
+    "Required": "Este campo es obligatorio."
+  },
   "Value": "Valor..."
 }

@@ -16,6 +16,7 @@
   "GreaterThan": "Greater than",
   "LessThan": "Less than",
   "ManageColumns": "Manage columns",
+  "Name": "Name",
   "Of": "of",
   "Page": "Page",
   "ResetToDefault": "Reset to default",
@@ -24,5 +25,15 @@
   "Save": "Save",
   "SelectColumn": "Select column",
   "StartsWith": "Starts with",
+  "Validations": {
+    "Default": "This field is invalid.",
+    "Email": "Enter a valid email address.",
+    "Max": "Value must be at most {{max}}.",
+    "MaxLength": "Must be at most {{max}} characters.",
+    "Min": "Value must be at least {{min}}.",
+    "MinLength": "Must be at least {{min}} characters.",
+    "Pattern": "Invalid format.",
+    "Required": "This field is required."
+  },
   "Value": "Value..."
 }
