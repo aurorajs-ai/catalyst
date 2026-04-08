@@ -24,6 +24,7 @@ import {
   TableFiltersComponent,
   TablePaginationComponent,
   TableSearchComponent,
+  useBreadcrumbs,
   useDataTable,
   useGraphqlList,
 } from '@aurora';
@@ -215,9 +216,15 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
   `,
 })
 export default class TagListComponent {
+  // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+
   private readonly list = useGraphqlList<IamTag>(TAG_LIST_CONFIG);
+
+  private readonly breadcrumb = useBreadcrumbs(() => [
+    { label: this.transloco.translate('iam.tag.Title') },
+  ]);
   private readonly deleteDialogTrigger =
     viewChild<ElementRef<HTMLButtonElement>>('deleteDialogTrigger');
 
