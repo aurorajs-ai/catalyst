@@ -51,6 +51,7 @@ import type { NavSubItem } from './types';
           <a
             [routerLink]="subItem.url"
             hlmSidebarMenuSubButton
+            closeMobileSidebarOnClick
           >
             @if (subItem.icon) {
               <ng-icon

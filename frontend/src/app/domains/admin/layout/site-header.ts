@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BreadcrumbService } from '@aurora';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCheck,
@@ -38,6 +38,7 @@ type Theme = 'light' | 'dark' | 'system';
     HlmTooltipImports,
   ],
   providers: [
+    provideTranslocoScope('navigation'),
     provideIcons({
       lucideCheck,
       lucideLanguages,

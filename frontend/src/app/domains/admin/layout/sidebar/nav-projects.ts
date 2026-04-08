@@ -38,6 +38,7 @@ import type { NavItem } from './types';
             <a
               [routerLink]="project.url"
               hlmSidebarMenuButton
+              closeMobileSidebarOnClick
             >
               <ng-icon [name]="project.icon" />
               {{ project.title }}
