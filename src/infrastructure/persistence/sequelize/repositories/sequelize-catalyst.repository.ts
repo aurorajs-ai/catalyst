@@ -387,7 +387,10 @@ export abstract class SequelizeCatalystRepository<
       if (createOptions?.auditing)
         (createOptions.auditing as any).auditingRunner = this.auditingRunner;
 
-      const model = await this.repository.create(dataFactory(aggregate), createOptions);
+      const data = dataFactory(aggregate);
+      this.stampTimestamps(data, 'create');
+
+      const model = await this.repository.create(data, createOptions);
 
       await this.createdAggregateHook(aggregate, model, createOptions);
     } catch (error) {
@@ -431,7 +434,11 @@ export abstract class SequelizeCatalystRepository<
       (insertOptions.auditing as any).auditingRunner = this.auditingRunner;
 
     await this.repository.bulkCreate(
-      aggregates.map((item) => dataFactory(item)),
+      aggregates.map((item) => {
+        const data = dataFactory(item);
+        this.stampTimestamps(data, 'create');
+        return data;
+      }),
       insertOptions,
     );
 
@@ -481,6 +488,7 @@ export abstract class SequelizeCatalystRepository<
 
     // clean undefined fields, to avoid update undefined fields
     const payload = Obj.removeUndefined(dataFactory(aggregate));
+    this.stampTimestamps(payload, 'update');
 
     // set auditingRunner to implement DI in model
     if (updateByIdOptions?.auditing)
@@ -524,6 +532,7 @@ export abstract class SequelizeCatalystRepository<
 
     // clean undefined fields, to avoid update undefined fields
     const payload = Obj.removeUndefined(dataFactory(aggregate));
+    this.stampTimestamps(payload, 'update');
 
     // set auditingRunner to implement DI in model
     if (updateOptions?.auditing)
@@ -578,6 +587,7 @@ export abstract class SequelizeCatalystRepository<
 
     // clean undefined fields, to avoid update undefined fields
     const payload = Obj.removeUndefined(dataFactory(aggregate));
+    this.stampTimestamps(payload, 'update');
 
     // set auditingRunner to implement DI in model
     if (updateAndIncrementOptions?.auditing)
@@ -622,8 +632,11 @@ export abstract class SequelizeCatalystRepository<
     if (upsertOptions?.auditing)
       (upsertOptions.auditing as any).auditingRunner = this.auditingRunner;
 
-    // execute update statement
-    await this.repository.upsert(dataFactory(aggregate), upsertOptions);
+    const data = dataFactory(aggregate);
+    this.stampTimestamps(data, 'upsert');
+
+    // execute upsert statement
+    await this.repository.upsert(data, upsertOptions);
 
     await this.upsertedAggregateHook(aggregate, upsertOptions);
   }
@@ -702,5 +715,25 @@ export abstract class SequelizeCatalystRepository<
         ...deleteOptions,
       },
     );
+  }
+
+  /**
+   * Stamps createdAt/updatedAt timestamps on the data object
+   * only if the model defines those columns.
+   */
+  private stampTimestamps(data: LiteralObject, operation: 'create' | 'update' | 'upsert'): void {
+    const attributes = this.repository.getAttributes();
+    const now = new Date().toISOString();
+
+    if ('createdAt' in attributes && (operation === 'create' || operation === 'upsert')) {
+      // on upsert, only set createdAt if not already provided — avoids overwriting on update path
+      if (operation === 'create' || !data.createdAt) {
+        data.createdAt = now;
+      }
+    }
+
+    if ('updatedAt' in attributes) {
+      data.updatedAt = now;
+    }
   }
 }
