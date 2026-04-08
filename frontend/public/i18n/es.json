@@ -6,8 +6,15 @@
   "Columns": "Columnas",
   "Contains": "Contiene",
   "Create": "Crear",
-  "CreatedSuccessfully": "Creado correctamente.",
+  "Created": {
+    "F": "Creada",
+    "M": "Creado"
+  },
   "Delete": "Eliminar",
+  "Deleted": {
+    "F": "Eliminada",
+    "M": "Eliminado"
+  },
   "DeleteConfirmation": "¿Estás seguro de que deseas eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
   "Edit": "Editar",
   "DownloadCSV": "Descargar CSV",
@@ -28,8 +35,12 @@
   "RowsPerPage": "Filas por página:",
   "RowsSelected": "fila(s) seleccionada(s)",
   "Save": "Guardar",
-  "SavedSuccessfully": "Guardado correctamente.",
+  "Saved": {
+    "F": "Guardada",
+    "M": "Guardado"
+  },
   "SomethingWentWrong": "Algo salió mal.",
+  "Successfully": "correctamente",
   "SelectColumn": "Seleccionar columna",
   "StartsWith": "Empieza por",
   "Validations": {
