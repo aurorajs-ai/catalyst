@@ -5,7 +5,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { pickModel, useGraphqlDetail, ValidationMessagePipe } from '@aurora';
+import { pickModel, useBreadcrumbs, useGraphqlDetail, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTag } from '@ng-icons/lucide';
@@ -122,6 +122,12 @@ export default class TagDetailComponent {
   // signals
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
   readonly detail = useGraphqlDetail<IamTag>(TAG_DETAIL_CONFIG);
+
+  // breadcrumb
+  private readonly breadcrumb = useBreadcrumbs(() => [
+    { label: this.transloco.translate('iam.tag.Title'), link: '/iam/tag' },
+    { label: this.transloco.translate(this.mode() === 'new' ? 'Create' : 'Edit') },
+  ]);
 
   // forms
   readonly signalModel = pickModel(this.route.snapshot.data['item'], {
