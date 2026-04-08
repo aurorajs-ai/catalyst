@@ -66,9 +66,11 @@ import { injectFlexRenderContext } from '@tanstack/angular-table';
   `,
 })
 export class TagListActionsCell {
+  // injections
   private readonly context = injectFlexRenderContext<CellContext<IamTag, unknown>>();
   private readonly router = inject(Router);
 
+  // inputs
   readonly onRequestDelete = input.required<(tag: IamTag) => void>();
 
   onEdit() {

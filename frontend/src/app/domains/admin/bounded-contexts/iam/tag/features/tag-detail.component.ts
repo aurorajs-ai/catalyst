@@ -141,10 +141,14 @@ export default class TagDetailComponent {
     try {
       if (this.mode() === 'new') {
         await lastValueFrom(this.detail.create(this.signalForm.value as Record<string, unknown>));
-        toast.success(this.transloco.translate('CreatedSuccessfully'));
+        toast.success(
+          `${this.transloco.translate('Created.F')} ${this.transloco.translate('Successfully')}`,
+        );
       } else {
         await lastValueFrom(this.detail.update(this.signalForm.value as Record<string, unknown>));
-        toast.success(this.transloco.translate('SavedSuccessfully'));
+        toast.success(
+          `${this.transloco.translate('Saved.F')} ${this.transloco.translate('Successfully')}`,
+        );
       }
 
       this.router.navigate(['/iam/tag']);

@@ -31,6 +31,7 @@ import { Operator } from '@aurorajs.dev/core-common';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTag } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
@@ -224,15 +225,19 @@ export default class TagListComponent {
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
 
-  protected readonly filterableColumns = [
-    { key: 'name', label: 'Name' },
-    { key: 'createdAt', label: 'Created' },
-  ];
+  protected get filterableColumns() {
+    return [
+      { key: 'name', label: this.transloco.translate('Name') },
+      { key: 'createdAt', label: this.transloco.translate('Created.F') },
+    ];
+  }
 
-  protected readonly exportColumns = [
-    { key: 'name', label: 'Name' },
-    { key: 'createdAt', label: 'Created' },
-  ];
+  protected get exportColumns() {
+    return [
+      { key: 'name', label: this.transloco.translate('Name') },
+      { key: 'createdAt', label: this.transloco.translate('Created.F') },
+    ];
+  }
 
   readonly page = signal<GridData<IamTag>>(this.route.snapshot.data['pagination']);
   readonly tagToDelete = signal<IamTag | null>(null);
@@ -314,8 +319,17 @@ export default class TagListComponent {
   async confirmDelete() {
     const tag = this.tagToDelete();
     if (!tag) return;
-    await lastValueFrom(this.list.deleteById(tag.id));
-    await this.fetchPage();
-    this.tagToDelete.set(null);
+
+    try {
+      await lastValueFrom(this.list.deleteById(tag.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.fetchPage();
+    } catch {
+      toast.error(this.transloco.translate('SomethingWentWrong'));
+    } finally {
+      this.tagToDelete.set(null);
+    }
   }
 }
