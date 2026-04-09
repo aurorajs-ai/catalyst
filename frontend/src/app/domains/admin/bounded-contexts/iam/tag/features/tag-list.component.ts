@@ -29,10 +29,11 @@ import {
 import { Operator } from '@aurorajs.dev/core-common';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideTag } from '@ng-icons/lucide';
+import { lucidePlus, lucideTag } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import type { IamTag } from '@src/src/app/aurora.types';
 import {
@@ -59,14 +60,15 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
     TableSearchComponent,
     HlmAlertDialogImports,
     HlmButtonImports,
+    HlmIconImports,
     HlmTableImports,
   ],
-  providers: [provideIcons({ lucideTag }), provideTranslocoScope('iam')],
+  providers: [provideIcons({ lucidePlus, lucideTag }), provideTranslocoScope('iam')],
   host: { class: 'block' },
   template: `
     <div
       *transloco="let t; scope: 'iam'"
-      class="space-y-3 px-6 pt-2 pb-6"
+      class="space-y-3 px-4 pt-2 pb-6 sm:px-6"
     >
       <div class="mb-2 flex items-center justify-between">
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
@@ -79,7 +81,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
       </div>
 
       <!-- Toolbar -->
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
           (search)="onSearch($event)"
@@ -90,7 +92,13 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
             size="sm"
             routerLink="new"
           >
-            {{ t('New.F') }} {{ t('iam.tag.Tag') }}
+            <ng-icon
+              name="lucidePlus"
+              class="sm:mr-1"
+              hlm
+              size="sm"
+            />
+            <span class="hidden sm:inline">{{ t('New.F') }} {{ t('iam.tag.Tag') }}</span>
           </a>
           <au-table-filters
             [columns]="filterableColumns"

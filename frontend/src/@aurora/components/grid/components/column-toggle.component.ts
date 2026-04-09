@@ -44,11 +44,11 @@ interface ColumnOrderItem {
       >
         <ng-icon
           name="lucideColumns3"
-          class="mr-1"
+          class="sm:mr-1"
           hlm
           size="sm"
         />
-        {{ t('Columns') }}
+        <span class="hidden sm:inline">{{ t('Columns') }}</span>
       </button>
       <hlm-popover-content
         *hlmPopoverPortal

@@ -31,11 +31,11 @@ export interface ExportColumn {
       >
         <ng-icon
           name="lucideDownload"
-          class="mr-1"
+          class="sm:mr-1"
           hlm
           size="sm"
         />
-        {{ t('Export') }}
+        <span class="hidden sm:inline">{{ t('Export') }}</span>
       </button>
       <hlm-popover-content
         *hlmPopoverPortal

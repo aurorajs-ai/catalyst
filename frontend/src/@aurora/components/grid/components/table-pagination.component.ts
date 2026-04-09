@@ -39,15 +39,20 @@ import type { Table } from '@tanstack/angular-table';
   template: `
     <div
       *transloco="let t"
-      class="mt-1 flex flex-col justify-between sm:flex-row sm:items-center"
+      class="mt-1 flex items-center justify-between"
     >
-      <span class="${hlmMuted}">
+      <span class="${hlmMuted} hidden sm:inline">
         {{ table().getSelectedRowModel().rows.length }} {{ t('Of') }} {{ table().getRowCount() }}
         {{ t('RowsSelected') }}
       </span>
-      <div class="mt-2 flex gap-8 sm:mt-0">
+      <div class="flex w-full items-center gap-2 sm:w-auto sm:gap-8">
         <div class="flex items-center gap-2">
-          <span hlmLabel>{{ t('RowsPerPage') }}</span>
+          <span
+            class="hidden sm:inline"
+            hlmLabel
+          >
+            {{ t('RowsPerPage') }}
+          </span>
           <hlm-select
             class="inline-block"
             [ngModel]="table().getState().pagination.pageSize"
@@ -76,8 +81,9 @@ import type { Table } from '@tanstack/angular-table';
           {{ table().getPageCount() }}
         </span>
 
-        <div class="flex space-x-1">
+        <div class="ml-auto flex space-x-1 sm:ml-0">
           <button
+            class="hidden sm:inline-flex"
             [disabled]="!table().getCanPreviousPage()"
             hlmBtn
             variant="outline"
@@ -117,6 +123,7 @@ import type { Table } from '@tanstack/angular-table';
             />
           </button>
           <button
+            class="hidden sm:inline-flex"
             [disabled]="!table().getCanNextPage()"
             hlmBtn
             variant="outline"

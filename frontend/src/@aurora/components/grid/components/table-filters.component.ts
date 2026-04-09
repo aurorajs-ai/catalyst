@@ -61,11 +61,11 @@ const OPERATOR_LABELS: Record<string, string> = {
       >
         <ng-icon
           name="lucideFilter"
-          class="mr-1"
+          class="sm:mr-1"
           hlm
           size="sm"
         />
-        {{ t('Filters') }}
+        <span class="hidden sm:inline">{{ t('Filters') }}</span>
         @if (activeFilters().length) {
           <span
             class="bg-primary text-primary-foreground ml-1.5 inline-flex size-5 items-center justify-center rounded-full text-[10px] font-bold"
