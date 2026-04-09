@@ -11,7 +11,7 @@ export {
 } from './composables';
 export type { GraphqlDetail } from './composables/use-graphql-detail';
 export type { GraphqlList } from './composables/use-graphql-list';
-export { extractGraphqlErrorTranslations } from './graphql.functions';
+export { extractGraphqlErrorTranslations } from './graphql';
 export type {
   GraphQLAuthHandler,
   GraphQLErrorHandler,

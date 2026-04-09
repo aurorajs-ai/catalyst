@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
-import { isTokenExpired } from './authentication.functions';
+import { isTokenExpired } from './authentication';
 import { AuthenticationService } from './authentication.service';
 
 /**

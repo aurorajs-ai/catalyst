@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Apollo } from 'apollo-angular';
 import { catchError, first, Observable, of, switchMap, throwError } from 'rxjs';
 import { oAuthCreateCredentials } from '../../data-access/authentication.graphql';
-import { CREDENTIALS_KEY, isTokenExpired, readCredentials } from '../authentication.functions';
+import { CREDENTIALS_KEY, isTokenExpired, readCredentials } from '../authentication';
 import { AuthenticationService } from '../authentication.service';
 import { ClientGrantType, type Credentials } from '../authentication.types';
 
