@@ -10,6 +10,6 @@ export * from './composables/build-filter-where';
 export * from './composables/build-search-where';
 export * from './composables/build-sort-order';
 export * from './composables/use-data-table';
-export * from './grid.types';
 export * from './services/column-config-storage';
 export * from './services/in-memory-column-config-storage';
+export * from './types';

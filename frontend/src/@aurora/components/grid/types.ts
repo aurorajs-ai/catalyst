@@ -1,4 +1,4 @@
-import type { ValueOf } from '../../shared';
+import type { ValueOf } from '../../types';
 
 export interface GridData<T = any> {
   // The total number of records filtered.
