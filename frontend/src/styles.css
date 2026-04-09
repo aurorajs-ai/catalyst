@@ -79,15 +79,6 @@
 }
 
 @layer base {
-  /* All interactive elements should show pointer cursor */
-  button:not(:disabled),
-  a[href],
-  [role='button']:not(:disabled),
-  select,
-  summary {
-    cursor: pointer;
-  }
-
   * {
     @apply border-border outline-ring/50;
   }
