@@ -8,6 +8,8 @@ export type GridColumnDef<T> = ColumnDef<T> & {
   readonly searchable?: boolean;
 };
 
+export const DEFAULT_PAGE_SIZE = 10;
+
 export interface GridData<T = any> {
   // The total number of records filtered.
   count: number;

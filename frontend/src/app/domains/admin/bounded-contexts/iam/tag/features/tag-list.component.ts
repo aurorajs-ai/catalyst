@@ -2,14 +2,7 @@
  * @aurora-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   buildFilterWhere,
@@ -17,6 +10,11 @@ import {
   buildSortOrder,
   type ColumnFilter,
   ColumnToggleComponent,
+  DEFAULT_PAGE_SIZE,
+  getExportColumns,
+  getFilterableColumns,
+  getSearchableColumnIds,
+  type GridColumnDef,
   type GridData,
   HeadSelectionComponent,
   RowSelectionComponent,
@@ -33,19 +31,17 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTag } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
-import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import type { IamTag } from '@src/src/app/aurora.types';
 import {
-  type ColumnDef,
   flexRenderComponent,
   FlexRenderDirective,
   type SortingState,
 } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
-import { TAG_DEFAULT_PAGE_SIZE } from '../data-access/tag.resolvers';
 import { getTagBaseColumns } from '../tag.columns';
 import { TagListActionsCell } from './tag-list-actions-cell.component';
 
@@ -182,13 +178,6 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
 
       <!-- Delete confirmation dialog -->
       <hlm-alert-dialog>
-        <button
-          #deleteDialogTrigger
-          class="hidden"
-          hlmAlertDialogTrigger
-        >
-          trigger
-        </button>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.tag.Tag') }}</h2>
@@ -220,34 +209,25 @@ export default class TagListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
 
+  // composables
   private readonly list = useGraphqlList<IamTag>(TAG_LIST_CONFIG);
-
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Tags' }]);
-  private readonly deleteDialogTrigger =
-    viewChild<ElementRef<HTMLButtonElement>>('deleteDialogTrigger');
 
-  private readonly searchColumns = ['name'];
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
+
+  // columns variables
+  private readonly baseColumns = getTagBaseColumns({ translator: this.transloco });
+  protected readonly filterableColumns = getFilterableColumns(this.baseColumns);
+  protected readonly exportColumns = getExportColumns(this.baseColumns);
+  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
+
+  // signals
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
-
-  protected get filterableColumns() {
-    return [
-      { key: 'name', label: this.transloco.translate('Name') },
-      { key: 'createdAt', label: this.transloco.translate('Created.F') },
-    ];
-  }
-
-  protected get exportColumns() {
-    return [
-      { key: 'name', label: this.transloco.translate('Name') },
-      { key: 'createdAt', label: this.transloco.translate('Created.F') },
-    ];
-  }
-
   readonly page = signal<GridData<IamTag>>(this.route.snapshot.data['pagination']);
   readonly tagToDelete = signal<IamTag | null>(null);
 
-  protected readonly columns: ColumnDef<IamTag>[] = [
+  protected readonly columns: GridColumnDef<IamTag>[] = [
     {
       id: 'actions',
       size: 50,
@@ -267,14 +247,14 @@ export default class TagListComponent {
       header: () => flexRenderComponent(HeadSelectionComponent),
       cell: () => flexRenderComponent(RowSelectionComponent),
     },
-    ...getTagBaseColumns({ translator: this.transloco }),
+    ...this.baseColumns,
   ];
 
   private readonly dataTable = useDataTable<IamTag>({
     data: () => this.page()?.rows ?? [],
     columns: this.columns,
     totalRows: () => this.page()?.total ?? 0,
-    pageSize: TAG_DEFAULT_PAGE_SIZE,
+    pageSize: DEFAULT_PAGE_SIZE,
     manualSorting: true,
     manualPagination: true,
     onSortingChange: (sorting) => this.fetchPage({ sorting }),
@@ -318,7 +298,7 @@ export default class TagListComponent {
 
   requestDelete(tag: IamTag) {
     this.tagToDelete.set(tag);
-    this.deleteDialogTrigger()?.nativeElement.click();
+    this.deleteDialog()?.open();
   }
 
   async confirmDelete() {
