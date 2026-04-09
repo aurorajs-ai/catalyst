@@ -18,20 +18,14 @@ export class AuthController {
     private readonly configService: ConfigService,
     private readonly httpService: HttpService,
   ) {
-    this.hubApiUrl = this.configService.get(
-      'HUB_API_URL',
-      'http://localhost:8080',
-    );
+    this.hubApiUrl = this.configService.get('HUB_API_URL', 'http://localhost:8080');
     this.clientId = this.configService.get('OAUTH_CLIENT_ID', '');
     this.clientSecret = this.configService.get('OAUTH_CLIENT_SECRET', '');
     this.redirectUri = this.configService.get(
       'OAUTH_REDIRECT_URI',
       'http://localhost:4200/callback',
     );
-    this.frontendUrl = this.configService.get(
-      'FRONTEND_URL',
-      'http://localhost:4200',
-    );
+    this.frontendUrl = this.configService.get('FRONTEND_URL', 'http://localhost:4200');
   }
 
   /**
@@ -47,9 +41,7 @@ export class AuthController {
     authorizeUrl.searchParams.set('response_type', 'code');
     authorizeUrl.searchParams.set('state', state);
 
-    console.log(
-      `[AUTH] Redirecting to HUB authorize: ${authorizeUrl.toString()}`,
-    );
+    console.log(`[AUTH] Redirecting to HUB authorize: ${authorizeUrl.toString()}`);
     res.redirect(authorizeUrl.toString());
   }
 
@@ -185,9 +177,7 @@ export class AuthController {
     );
 
     if (response.data.errors) {
-      throw new Error(
-        response.data.errors[0]?.message || 'Failed to fetch user data.',
-      );
+      throw new Error(response.data.errors[0]?.message || 'Failed to fetch user data.');
     }
 
     return response.data.data.iamMeAccount;
