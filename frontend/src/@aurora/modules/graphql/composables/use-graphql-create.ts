@@ -7,11 +7,13 @@ import { tap } from 'rxjs';
 export function useGraphqlCreate(mutation: DocumentNode) {
   const apollo = inject(Apollo);
   const loading = signal(false);
+  const lastPayload = signal<Record<string, unknown> | null>(null);
 
   function create(payload: Record<string, unknown>, headers?: Record<string, string>) {
     if ('id' in payload && !payload['id']) {
       payload = { ...payload, id: crypto.randomUUID() };
     }
+    lastPayload.set(payload);
     loading.set(true);
     return apollo
       .mutate<Record<string, unknown>>({
@@ -25,5 +27,6 @@ export function useGraphqlCreate(mutation: DocumentNode) {
   return {
     create,
     loading: loading.asReadonly(),
+    lastPayload: lastPayload.asReadonly(),
   };
 }

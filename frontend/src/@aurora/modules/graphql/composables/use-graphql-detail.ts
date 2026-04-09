@@ -30,6 +30,9 @@ export function useGraphqlDetail<T>(config: GraphqlDetailConfig) {
     findById: findByIdComposable.findById,
     item: findByIdComposable.item,
     create: createComposable.create,
+    // Enriched payload from last create call (includes generated UUID).
+    // Usage: this.detail.lastPayload()?.id
+    lastPayload: createComposable.lastPayload,
     update: updateComposable.update,
     loading,
   };
