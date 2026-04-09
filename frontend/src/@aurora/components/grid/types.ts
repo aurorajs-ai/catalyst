@@ -1,4 +1,12 @@
+import type { ColumnDef } from '@tanstack/angular-table';
 import type { ValueOf } from '../../types';
+
+export type GridColumnDef<T> = ColumnDef<T> & {
+  readonly label?: string;
+  readonly filterable?: boolean;
+  readonly exportable?: boolean;
+  readonly searchable?: boolean;
+};
 
 export interface GridData<T = any> {
   // The total number of records filtered.
