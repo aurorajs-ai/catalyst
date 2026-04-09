@@ -195,5 +195,5 @@ BEFORE writing any code. These are your coding standards.
 | Creating new skills, documenting AI patterns                      | `.claude/skills/skill-creator/SKILL.md`            |
 
 <!-- SKILLS-INDEX-START -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/aurora-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/typescript:{SKILL.md}|commands:{create-schema.md,create-skill.md,dev-mode.md,skill.md}|agents:{aurora-schema-manager.md}|output-styles:{gentleman.md}
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/aurora-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/typescript:{SKILL.md}|commands:{create-schema.md,create-skill.md,dev-mode.md,load-skill.md}|agents:{aurora-schema-manager.md}|output-styles:{gentleman.md}
 <!-- SKILLS-INDEX-END -->
