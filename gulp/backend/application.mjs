@@ -83,6 +83,20 @@ function cleanAppModule() {
     'app.module.ts',
   ]);
 
+  // remove AuthorizationCodeModule
+  codeWriter.removeImport(sourceFile, '@api/authorization-code/authorization-code.module');
+  codeWriter.removeDecoratorProperty(
+    sourceFile,
+    'AppModule',
+    'Module',
+    'imports',
+    'AuthorizationCodeModule',
+  );
+
+  // remove IamModule
+  codeWriter.removeImport(sourceFile, '@api/iam/iam.module');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'IamModule');
+
   // Currently no modules to remove in catalyst — placeholder for future use
   sourceFile.saveSync();
   console.log('✓ Cleaned app.module.ts');
