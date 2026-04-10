@@ -13,14 +13,13 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/backend/packages/authoriz
 
 async function copyAuthorizationCode() {
   await Promise.all([
+    fse.copy('backend/src/@api/authorization-code', `${PUBLISH}/src/@api/authorization-code`),
+    fse.copy('backend/src/@app/authorization-code', `${PUBLISH}/src/@app/authorization-code`),
     fse.copy(
-      'backend/src/@api/authorization-code',
-      `${PUBLISH}/backend/src/@api/authorization-code`,
+      'backend/test/acceptance/authorization-code',
+      `${PUBLISH}/test/acceptance/authorization-code`,
     ),
-    fse.copy(
-      'backend/src/@app/authorization-code',
-      `${PUBLISH}/backend/src/@app/authorization-code`,
-    ),
+    fse.copy('backend/postman/authorization-code', `${PUBLISH}/postman/authorization-code`),
   ]);
   console.log('✓ Copied authorization-code files');
 }

@@ -2,12 +2,11 @@
  * Publish monorepo root template to aurora-catalyst-cli.
  *
  * Standalone ESM script — run with: node packager/monorepo.mjs
- * Replaces the previous Gulp-based task (monorepo._old.js).
  */
-import globby from 'globby';
 import fse from 'fs-extra';
+import globby from 'globby';
 import fs from 'node:fs';
-import { cleanPublish, cleanSourceDirectory } from './lib/index.mjs';
+import { cleanPublish, cleanSourceDirectory, copyToCLI } from './lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = '../aurora-catalyst-cli/src/templates/monorepo';
@@ -55,19 +54,13 @@ async function editPackageJson() {
   console.log('✓ Edited package.json');
 }
 
-async function copyToCLI() {
-  fs.rmSync(CLI_DEST, { recursive: true, force: true });
-  await fse.copy(PUBLISH, CLI_DEST);
-  console.log(`✓ Copied to ${CLI_DEST}`);
-}
-
 // ── Execute pipeline ────────────────────────────────────────
 
 cleanSourceDirectory();
 await copyMonorepo();
 createDirectories();
 await editPackageJson();
-await copyToCLI();
+await copyToCLI(PUBLISH, CLI_DEST);
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Monorepo template published successfully');

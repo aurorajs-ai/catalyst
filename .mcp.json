@@ -5,10 +5,7 @@
       "args": [
         "-y",
         "spartan-ng-mcp"
-      ],
-      "env": {
-        "GITHUB_TOKEN": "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"
-      }
+      ]
     },
     "angular-cli": {
       "command": "npx",

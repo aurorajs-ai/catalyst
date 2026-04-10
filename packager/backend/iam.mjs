@@ -1,0 +1,31 @@
+/**
+ * Publish backend IAM package to aurora-catalyst-cli.
+ *
+ * Standalone ESM script — run with: node packager/backend/iam.mjs
+ */
+import fse from 'fs-extra';
+import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
+
+const PUBLISH = 'publish';
+const CLI_DEST = '../aurora-catalyst-cli/src/templates/backend/packages/iam';
+
+// ── Reusable functions ──────────────────────────────────────
+
+async function copyIam() {
+  await Promise.all([
+    fse.copy('backend/src/@api/iam', `${PUBLISH}/src/@api/iam`),
+    fse.copy('backend/src/@app/iam', `${PUBLISH}/src/@app/iam`),
+    fse.copy('backend/test/acceptance/iam', `${PUBLISH}/test/acceptance/iam`),
+    fse.copy('backend/postman/iam', `${PUBLISH}/postman/iam`),
+  ]);
+  console.log('✓ Copied iam files');
+}
+
+// ── Execute pipeline ────────────────────────────────────────
+
+cleanSourceDirectory();
+await copyIam();
+await copyToCLI(PUBLISH, CLI_DEST);
+cleanPublish(PUBLISH);
+
+console.log('\n🏁 Backend IAM package published successfully');
