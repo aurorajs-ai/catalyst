@@ -4,12 +4,11 @@ import { TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCommand } from '@ng-icons/lucide';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
-
+import { navigationData } from '../../navigation-data';
 import { NavMain } from './nav-main';
 import { NavProjects } from './nav-projects';
 import { NavSecondary } from './nav-secondary';
 import { NavUser } from './nav-user';
-import { sidebarData } from './sidebar-data';
 import type { NavItem, NavSubItem } from './types';
 
 @Component({
@@ -73,7 +72,7 @@ export class AppSidebar {
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly data = sidebarData;
+  readonly data = navigationData();
 
   // Reactive translated data — updated on language change.
   // Global and navigation scopes are loaded eagerly in provideAppInitializer.

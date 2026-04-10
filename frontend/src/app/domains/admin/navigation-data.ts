@@ -1,7 +1,7 @@
-import { iamNavigation } from '../../bounded-contexts/iam';
-import type { NavItem, NavUser } from './types';
+import { iamNavigation } from './bounded-contexts/iam';
+import type { NavItem, NavUser } from './layout/sidebar/types';
 
-export const sidebarData = {
+export const navigationData = () => ({
   user: {
     name: 'Carlos',
     email: 'carlos@aurora.dev',
@@ -40,4 +40,4 @@ export const sidebarData = {
       icon: 'lucideChartPie',
     },
   ] satisfies NavItem[],
-};
+});
