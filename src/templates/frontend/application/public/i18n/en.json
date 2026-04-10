@@ -1,0 +1,61 @@
+{
+  "ActiveFilters": "Active filters",
+  "AddFilter": "Add filter",
+  "Cancel": "Cancel",
+  "ClearFilters": "Clear filters",
+  "Columns": "Columns",
+  "Contains": "Contains",
+  "Create": "Create",
+  "Created": {
+    "F": "Created",
+    "M": "Created"
+  },
+  "Delete": "Delete",
+  "Deleted": {
+    "F": "Deleted",
+    "M": "Deleted"
+  },
+  "DeleteConfirmation": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+  "Edit": "Edit",
+  "DownloadCSV": "Download CSV",
+  "DownloadExcel": "Download Excel",
+  "EndsWith": "Ends with",
+  "Equals": "Equals",
+  "Export": "Export",
+  "FilterPlaceholder": "Filter by all columns...",
+  "Filters": "Filters",
+  "GreaterThan": "Greater than",
+  "LessThan": "Less than",
+  "ManageColumns": "Manage columns",
+  "Name": "Name",
+  "New": {
+    "F": "New",
+    "M": "New"
+  },
+  "Of": "of",
+  "OpenMenu": "Open menu",
+  "Page": "Page",
+  "ResetToDefault": "Reset to default",
+  "RowsPerPage": "Rows per page:",
+  "RowsSelected": "row(s) selected",
+  "Save": "Save",
+  "Saved": {
+    "F": "Saved",
+    "M": "Saved"
+  },
+  "SomethingWentWrong": "Something went wrong.",
+  "Successfully": "successfully",
+  "SelectColumn": "Select column",
+  "StartsWith": "Starts with",
+  "Validations": {
+    "Default": "This field is invalid.",
+    "Email": "Enter a valid email address.",
+    "Max": "Value must be at most {{max}}.",
+    "MaxLength": "Must be at most {{max}} characters.",
+    "Min": "Value must be at least {{min}}.",
+    "MinLength": "Must be at least {{min}} characters.",
+    "Pattern": "Invalid format.",
+    "Required": "This field is required."
+  },
+  "Value": "Value..."
+}
