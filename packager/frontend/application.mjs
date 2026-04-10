@@ -17,6 +17,7 @@ async function copyApplication() {
   const files = await globby(
     [
       '**/*',
+      '!.angular/**',
       '.claude/**',
       '.vscode/**',
       '!coverage/**',
@@ -28,11 +29,11 @@ async function copyApplication() {
       '.gitignore',
       '.postcssrc.json',
     ],
-    { cwd: '.', dot: true },
+    { cwd: 'frontend', dot: true },
   );
 
   for (const file of files) {
-    await fse.copy(file, `${PUBLISH}/${file}`);
+    await fse.copy(`frontend/${file}`, `${PUBLISH}/${file}`);
   }
   console.log(`✓ Copied ${files.length} application files`);
 }
@@ -61,9 +62,14 @@ function cleanAppRoutes(pathsToRemove) {
     'routes.ts',
   ]);
 
-  // export default [...] — get the default export array
+  // export default [...] satisfies Routes — unwrap the satisfies expression
   const defaultExport = sourceFile.getExportAssignment((e) => !e.isExportEquals());
-  const routesArray = defaultExport.getExpression();
+  const expression = defaultExport.getExpression();
+  // If wrapped in `satisfies`, get the inner expression; otherwise use directly
+  const routesArray =
+    expression.getKind() === SyntaxKind.SatisfiesExpression
+      ? expression.getExpression()
+      : expression;
 
   // First element is the root route object { path: '', children: [...] }
   const rootRoute = routesArray.getElements()[0];
@@ -107,7 +113,12 @@ function cleanAdminNavigation(navigations) {
   const arrowFn = navigationData.getInitializerIfKindOrThrow(SyntaxKind.ArrowFunction);
   const returnObj = arrowFn.getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)[0];
   const navMainProp = returnObj.getPropertyOrThrow('navMain');
-  const navMainArray = navMainProp.getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+  // navMain: [...] satisfies NavItem[] — the initializer is a SatisfiesExpression, not an array
+  const navMainInitializer = navMainProp.getInitializer();
+  const navMainArray =
+    navMainInitializer.getKind() === SyntaxKind.SatisfiesExpression
+      ? navMainInitializer.getExpression()
+      : navMainInitializer;
 
   // Remove spread elements (e.g. ...iamNavigation)
   codeWriter.removeArrayItemsAccordValue(
@@ -150,7 +161,6 @@ await copyApplication();
 await editPackageJson();
 cleanAppRoutes(['iam']);
 cleanAdminNavigation([{ importPath: './bounded-contexts/iam', spreadName: 'iamNavigation' }]);
-cleanAppResolvers();
 cleanEnvironments();
 await copyToCLI(PUBLISH, CLI_DEST);
 cleanPublish(PUBLISH);
