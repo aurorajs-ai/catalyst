@@ -7,7 +7,6 @@ import fse from 'fs-extra';
 import globby from 'globby';
 import { SyntaxKind } from 'ts-morph';
 import * as codeWriter from '../lib/code-writer.mjs';
-import { ImportDriver } from '../lib/import-driver.mjs';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -39,7 +38,7 @@ async function copyApplication() {
 }
 
 async function editPackageJson() {
-  const pkg = await fse.readJson('package.json');
+  const pkg = await fse.readJson('frontend/package.json');
 
   pkg.dependencies['@aurorajs.dev/core-front'] = '^1.0.09';
   pkg.dependencies['@aurorajs.dev/core-common'] = '^1.0.19';
@@ -123,68 +122,6 @@ function cleanAdminNavigation(navigations) {
   );
 }
 
-function cleanAuroraProvider() {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    'app',
-    'aurora.provider.ts',
-  ]);
-
-  const provideAurora = sourceFile.getVariableDeclarationOrThrow('provideAurora');
-  const provideAuroraFunction = provideAurora.getInitializerIfKindOrThrow(SyntaxKind.ArrowFunction);
-  const returnFunction = provideAuroraFunction.getDescendantsOfKind(SyntaxKind.ReturnStatement)[0];
-  const returnArray = returnFunction.getDescendantsOfKind(SyntaxKind.ArrayLiteralExpression)[0];
-
-  // change source of UserMetaStorageService
-  codeWriter.removeImport(sourceFile, 'app/modules/admin/apps/iam');
-  codeWriter.changeProviderArray(
-    returnArray,
-    'UserMetaStorageService',
-    'UserMetaStorageLocalStorageAdapterService',
-  );
-
-  // change IamService
-  codeWriter.removeImport(sourceFile, './modules/azure-ad/iam-azure-ad-adapter.service');
-  codeWriter.changeProviderArray(returnArray, 'IamService', 'IamMockAdapterService');
-
-  // add EnvironmentsInformationMockAdapterService
-  codeWriter.addArrayItem(
-    returnArray,
-    `
-{
-    provide : EnvironmentsInformationService,
-    useClass: EnvironmentsInformationMockAdapterService
-}`,
-  );
-
-  ImportDriver.createImportItems(sourceFile, '@core/auth', ['AuthGuard']);
-
-  // add AuthenticationDisabledAdapterGuard
-  codeWriter.addArrayItem(
-    returnArray,
-    `
-{
-    provide : AuthGuard,
-    useClass: AuthenticationDisabledAdapterGuard
-}`,
-  );
-
-  // add AuthorizationDisabledService
-  codeWriter.addArrayItem(
-    returnArray,
-    `
-{
-    provide : AuthorizationService,
-    useClass: AuthorizationDisabledService
-}`,
-  );
-
-  sourceFile.saveSync();
-  console.log('✓ Cleaned aurora.provider.ts');
-}
-
 function cleanEnvironments() {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
 
@@ -214,7 +151,6 @@ await editPackageJson();
 cleanAppRoutes(['iam']);
 cleanAdminNavigation([{ importPath: './bounded-contexts/iam', spreadName: 'iamNavigation' }]);
 cleanAppResolvers();
-cleanAuroraProvider();
 cleanEnvironments();
 await copyToCLI(PUBLISH, CLI_DEST);
 cleanPublish(PUBLISH);
