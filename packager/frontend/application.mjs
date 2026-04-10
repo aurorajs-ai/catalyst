@@ -55,32 +55,32 @@ async function editPackageJson() {
 
 function cleanAppRoutes() {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [PUBLISH, 'src', 'app', 'app.routes.ts']);
+  const sourceFile = codeWriter.createSourceFile(project, [
+    PUBLISH,
+    'src',
+    'app',
+    'domains',
+    'admin',
+    'routes.ts',
+  ]);
 
-  const appRoutes = sourceFile.getVariableDeclarationOrThrow('appRoutes');
-  const appRoutesArray = appRoutes.getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
-  const objectRoute = appRoutesArray.getElements()[5]; // Admin routes
-  const childrenRoutes = objectRoute.getPropertyOrThrow('children');
-  const childrenRoutesArray = childrenRoutes?.getInitializerIfKindOrThrow(
+  // export default [...] — get the default export array
+  const defaultExport = sourceFile.getExportAssignment((e) => !e.isExportEquals());
+  const routesArray = defaultExport.getExpression();
+
+  // First element is the root route object { path: '', children: [...] }
+  const rootRoute = routesArray.getElements()[0];
+  const childrenRoutes = rootRoute.getPropertyOrThrow('children');
+  const childrenArray = childrenRoutes.getInitializerIfKindOrThrow(
     SyntaxKind.ArrayLiteralExpression,
   );
 
-  codeWriter.removeItemsFromObjectArrayAccordPropertyValue(childrenRoutesArray, 'path', [
-    'auditing',
-    'business-partner-portal',
-    'common',
-    'iam',
-    'kitchen-sink',
-    'message',
-    'o-auth',
-    'queue-manager',
-    'settings',
-    'support',
-    'tools',
-  ]);
+  const pathsToRemove = ['iam'];
+
+  codeWriter.removeItemsFromObjectArrayAccordPropertyValue(childrenArray, 'path', pathsToRemove);
 
   sourceFile.saveSync();
-  console.log('✓ Cleaned app.routes.ts');
+  console.log('✓ Cleaned routes.ts — removed paths:', pathsToRemove.join(', '));
 }
 
 function cleanAdminNavigation() {
