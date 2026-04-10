@@ -23,7 +23,7 @@ async function copyApplication() {
       '!coverage/**',
       '!dist/**',
       '!node_modules/**',
-      '!src/public/i18n/iam/**',
+      '!public/i18n/iam/**',
       '!src/app/domains/admin/bounded-contexts/iam/**',
       '.editorconfig',
       '.gitignore',
