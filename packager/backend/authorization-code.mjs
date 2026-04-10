@@ -4,8 +4,7 @@
  * Standalone ESM script — run with: node packager/backend/authorization-code.mjs
  */
 import fse from 'fs-extra';
-import fs from 'node:fs';
-import { cleanPublish, cleanSourceDirectory } from '../lib/index.mjs';
+import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = '../aurora-catalyst-cli/src/templates/backend/packages/authorization-code';
@@ -26,17 +25,11 @@ async function copyAuthorizationCode() {
   console.log('✓ Copied authorization-code files');
 }
 
-async function copyToCLI() {
-  fs.rmSync(CLI_DEST, { recursive: true, force: true });
-  await fse.copy(PUBLISH, CLI_DEST);
-  console.log(`✓ Copied to ${CLI_DEST}`);
-}
-
 // ── Execute pipeline ────────────────────────────────────────
 
 cleanSourceDirectory();
 await copyAuthorizationCode();
-await copyToCLI();
+await copyToCLI(PUBLISH, CLI_DEST);
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Authorization-code package published successfully');

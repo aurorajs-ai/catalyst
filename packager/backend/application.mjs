@@ -8,7 +8,7 @@ import globby from 'globby';
 import fs from 'node:fs';
 import * as codeWriter from '../lib/code-writer.mjs';
 import { ImportDriver } from '../lib/import-driver.mjs';
-import { cleanPublish, cleanSourceDirectory } from '../lib/index.mjs';
+import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = '../aurora-catalyst-cli/src/templates/backend/application';
@@ -37,16 +37,16 @@ async function copyApplication() {
   );
 
   for (const file of files) {
-    await fse.copy(`backend/${file}`, `${PUBLISH}/backend/${file}`);
+    await fse.copy(`backend/${file}`, `${PUBLISH}/${file}`);
   }
   console.log(`✓ Copied ${files.length} application files`);
 }
 
 function createDirectories() {
-  fs.mkdirSync(`${PUBLISH}/backend/src/@api`, { recursive: true });
-  fs.openSync(`${PUBLISH}/backend/src/@api/.gitkeep`, 'w');
-  fs.mkdirSync(`${PUBLISH}/backend/src/@app`, { recursive: true });
-  fs.openSync(`${PUBLISH}/backend/src/@app/.gitkeep`, 'w');
+  fs.mkdirSync(`${PUBLISH}/src/@api`, { recursive: true });
+  fs.openSync(`${PUBLISH}/src/@api/.gitkeep`, 'w');
+  fs.mkdirSync(`${PUBLISH}/src/@app`, { recursive: true });
+  fs.openSync(`${PUBLISH}/src/@app/.gitkeep`, 'w');
   console.log('✓ Created @api and @app placeholder directories');
 }
 
@@ -66,13 +66,13 @@ async function editPackageJson() {
   // Remove auth-related devDependencies
   delete pkg.devDependencies['@types/passport-jwt'];
 
-  await fse.writeJson(`${PUBLISH}/backend/package.json`, pkg, { spaces: 2 });
+  await fse.writeJson(`${PUBLISH}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');
 }
 
 async function editNestCli() {
   const nestCli = await fse.readJson('backend/nest-cli.json');
-  await fse.writeJson(`${PUBLISH}/backend/nest-cli.json`, nestCli, { spaces: 2 });
+  await fse.writeJson(`${PUBLISH}/nest-cli.json`, nestCli, { spaces: 2 });
   console.log('✓ Edited nest-cli.json');
 }
 
@@ -190,12 +190,6 @@ function cleanAuthGuard() {
   console.log('✓ Cleaned auth.decorator.ts');
 }
 
-async function copyToCLI() {
-  fs.rmSync(CLI_DEST, { recursive: true, force: true });
-  await fse.copy(`${PUBLISH}/backend`, CLI_DEST);
-  console.log(`✓ Copied to ${CLI_DEST}`);
-}
-
 // ── Execute pipeline ────────────────────────────────────────
 
 cleanSourceDirectory();
@@ -206,7 +200,7 @@ await editNestCli();
 cleanAppModule();
 cleanSharedModule();
 cleanAuthGuard();
-await copyToCLI();
+await copyToCLI(PUBLISH, CLI_DEST);
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend application published successfully');

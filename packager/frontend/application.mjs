@@ -5,12 +5,10 @@
  */
 import fse from 'fs-extra';
 import globby from 'globby';
-import fs from 'node:fs';
-import path from 'node:path';
 import { SyntaxKind } from 'ts-morph';
 import * as codeWriter from '../lib/code-writer.mjs';
 import { ImportDriver } from '../lib/import-driver.mjs';
-import { cleanPublish, cleanSourceDirectory } from '../lib/index.mjs';
+import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/application';
@@ -53,7 +51,7 @@ async function editPackageJson() {
   console.log('✓ Edited package.json');
 }
 
-function cleanAppRoutes() {
+function cleanAppRoutes(pathsToRemove) {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
@@ -75,166 +73,54 @@ function cleanAppRoutes() {
     SyntaxKind.ArrayLiteralExpression,
   );
 
-  // define paths to remove
-  const pathsToRemove = ['iam'];
-
   codeWriter.removeItemsFromObjectArrayAccordPropertyValue(childrenArray, 'path', pathsToRemove);
 
   sourceFile.saveSync();
   console.log('✓ Cleaned routes.ts — removed paths:', pathsToRemove.join(', '));
 }
 
-function cleanAdminNavigation() {
+/**
+ * Remove navigation imports and spread entries from navigation-data.ts.
+ * Each entry has an import like: import { iamNavigation } from './bounded-contexts/iam';
+ * and a spread in navMain like: ...iamNavigation,
+ *
+ * @param navigations Array of objects with { importPath, spreadName }
+ *   e.g. [{ importPath: './bounded-contexts/iam', spreadName: 'iamNavigation' }]
+ */
+function cleanAdminNavigation(navigations) {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
     'src',
     'app',
-    'modules',
+    'domains',
     'admin',
-    'admin.navigation.ts',
+    'navigation-data.ts',
   ]);
 
-  codeWriter.removeImport(sourceFile, '@apps/auditing/auditing.navigation');
-  codeWriter.removeImport(
-    sourceFile,
-    '@apps/business-partner-portal/business-partner-portal.navigation',
-  );
-  codeWriter.removeImport(sourceFile, '@apps/common/common.navigation');
-  codeWriter.removeImport(sourceFile, '@apps/iam/iam.navigation');
-  codeWriter.removeImport(sourceFile, '@apps/message/message.navigation');
-  codeWriter.removeImport(sourceFile, '@apps/o-auth/o-auth.navigation');
-  codeWriter.removeImport(sourceFile, '@apps/queue-manager/queue-manager.navigation');
-  codeWriter.removeImport(sourceFile, '@apps/support/support.navigation');
-  codeWriter.removeImport(sourceFile, '@apps/tools/tools.navigation');
-  codeWriter.removeImport(sourceFile, './kitchen-sink/kitchen-sink.navigation');
-
-  const adminNavigation = sourceFile.getVariableDeclarationOrThrow('adminNavigation');
-  const adminNavigationArray = adminNavigation.getInitializerIfKindOrThrow(
-    SyntaxKind.ArrayLiteralExpression,
-  );
-
-  codeWriter.removeArrayItemsAccordValue(adminNavigationArray, [
-    'auditingNavigation',
-    'businessPartnerPortalNavigation',
-    'commonNavigation',
-    'iamNavigation',
-    'oAuthNavigation',
-    'queueManagerNavigation',
-    'searchEngineNavigation',
-    'kitchenSinkNavigation',
-    'messageNavigation',
-    'supportNavigation',
-    'toolsNavigation',
-  ]);
-
-  sourceFile.saveSync();
-  console.log('✓ Cleaned admin.navigation.ts');
-}
-
-function cleanAppResolvers() {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    'app',
-    'app.resolvers.ts',
-  ]);
-
-  codeWriter.removeImport(sourceFile, '@apps/message/inbox');
-
-  const variableThatContainsAnonymousFunction =
-    sourceFile.getVariableDeclarationOrThrow('initialDataResolver');
-  const anonymousFunction = variableThatContainsAnonymousFunction.getInitializerIfKindOrThrow(
-    SyntaxKind.ArrowFunction,
-  );
-  const variableToDelete = anonymousFunction.getVariableDeclarationOrThrow('inboxService');
-  variableToDelete.remove();
-
-  const returnStatement = variableThatContainsAnonymousFunction.getDescendantsOfKind(
-    SyntaxKind.ReturnStatement,
-  )[0];
-
-  const pipeCall = returnStatement
-    .getDescendantsOfKind(SyntaxKind.CallExpression)
-    .find((call) => call.getExpression().getText().includes('pipe'));
-
-  const forkJoinCall = pipeCall
-    .getDescendantsOfKind(SyntaxKind.CallExpression)
-    .find((call) => call.getExpression().getText().includes('forkJoin'));
-
-  const argumentsForkJoinArray = forkJoinCall.getArguments()[0];
-  for (const argument of argumentsForkJoinArray.getElements()) {
-    if (argument.getText().includes('inboxService.checkMessagesInbox()')) {
-      argumentsForkJoinArray.removeElement(argument);
-    }
+  // Remove imports
+  for (const { importPath } of navigations) {
+    codeWriter.removeImport(sourceFile, importPath);
   }
 
-  sourceFile.saveSync();
-  console.log('✓ Cleaned app.resolvers.ts');
-}
+  // Get navMain array: navigationData = () => ({ navMain: [...] })
+  const navigationData = sourceFile.getVariableDeclarationOrThrow('navigationData');
+  const arrowFn = navigationData.getInitializerIfKindOrThrow(SyntaxKind.ArrowFunction);
+  const returnObj = arrowFn.getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)[0];
+  const navMainProp = returnObj.getPropertyOrThrow('navMain');
+  const navMainArray = navMainProp.getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
 
-function cleanClassyComponent() {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    'app',
-    'layout',
-    'layouts',
-    'vertical',
-    'classy',
-    'classy.component.ts',
-  ]);
-
-  codeWriter.removeImport(sourceFile, '@apps/message');
-  codeWriter.removeDecoratorProperty(
-    sourceFile,
-    'ClassyLayoutComponent',
-    'Component',
-    'imports',
-    'MessageQuickViewComponent',
+  // Remove spread elements (e.g. ...iamNavigation)
+  codeWriter.removeArrayItemsAccordValue(
+    navMainArray,
+    navigations.map(({ spreadName }) => `...${spreadName}`),
   );
 
   sourceFile.saveSync();
-  console.log('✓ Cleaned classy.component.ts');
-}
-
-function cleanClassyTemplate() {
-  const filePath = path.join(
-    PUBLISH,
-    'src',
-    'app',
-    'layout',
-    'layouts',
-    'vertical',
-    'classy',
-    'classy.component.html',
+  console.log(
+    '✓ Cleaned navigation-data.ts — removed:',
+    navigations.map((n) => n.spreadName).join(', '),
   );
-  let html = fs.readFileSync(filePath, 'utf8');
-  const tag = 'au-message-quick-view';
-  const regex = new RegExp(`<${tag}[^>]*>(.*?)</${tag}>`, 'gs');
-  html = html.replace(regex, '');
-  fs.writeFileSync(filePath, html);
-  console.log('✓ Cleaned classy.component.html');
-}
-
-function cleanUserComponent() {
-  const filePath = path.join(
-    PUBLISH,
-    'src',
-    'app',
-    'layout',
-    'common',
-    'user',
-    'user.component.html',
-  );
-  let html = fs.readFileSync(filePath, 'utf8');
-  const regex =
-    /<button\s+mat-menu-item\s+\[routerLink\]="\['settings', 'account'\]"\s*>\s*<mat-icon svgIcon="heroicons_outline:cog-8-tooth"><\/mat-icon>\s*<span>{{ t\('Settings'\) }}<\/span>\s*<\/button>/gi;
-  html = html.replace(regex, '');
-  fs.writeFileSync(filePath, html);
-  console.log('✓ Cleaned user.component.html');
 }
 
 function cleanAuroraProvider() {
@@ -257,24 +143,6 @@ function cleanAuroraProvider() {
     returnArray,
     'UserMetaStorageService',
     'UserMetaStorageLocalStorageAdapterService',
-  );
-
-  // remove AzureModule
-  codeWriter.removeImport(sourceFile, './modules/azure-ad/azure-ad.module');
-
-  // remove MsalGuard
-  codeWriter.removeImport(sourceFile, '@azure/msal-angular');
-
-  // remove Azure AuthorizationService
-  codeWriter.removeImport(sourceFile, './modules/azure-ad/authorization-azure-ad-adapter.service');
-  codeWriter.deleteProviderArray(returnArray, 'AuthorizationService');
-
-  // remove Azure AuthenticationService
-  codeWriter.removeImport(sourceFile, './modules/azure-ad/authentication-azure-ad-adapter.service');
-  codeWriter.changeProviderArray(
-    returnArray,
-    'AuthenticationService',
-    'AuthenticationMockAdapterService',
   );
 
   // change IamService
@@ -332,16 +200,10 @@ function cleanEnvironments() {
       'environments',
       envFile,
     ]);
-    codeWriter.removeObjectProperty(sourceFile, 'environment', 'azureAd');
+    codeWriter.removeObjectProperty(sourceFile, 'environment', 'msEntraId');
     sourceFile.saveSync();
   }
   console.log('✓ Cleaned environment files');
-}
-
-async function copyToCLI() {
-  fs.rmSync(CLI_DEST, { recursive: true, force: true });
-  await fse.copy(PUBLISH, CLI_DEST);
-  console.log(`✓ Copied to ${CLI_DEST}`);
 }
 
 // ── Execute pipeline ────────────────────────────────────────
@@ -349,15 +211,12 @@ async function copyToCLI() {
 cleanSourceDirectory();
 await copyApplication();
 await editPackageJson();
-cleanAppRoutes();
-cleanAdminNavigation();
+cleanAppRoutes(['iam']);
+cleanAdminNavigation([{ importPath: './bounded-contexts/iam', spreadName: 'iamNavigation' }]);
 cleanAppResolvers();
-cleanClassyComponent();
-cleanClassyTemplate();
-cleanUserComponent();
 cleanAuroraProvider();
 cleanEnvironments();
-await copyToCLI();
+await copyToCLI(PUBLISH, CLI_DEST);
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Frontend application published successfully');
