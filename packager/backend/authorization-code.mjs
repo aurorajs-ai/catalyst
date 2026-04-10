@@ -1,7 +1,7 @@
 /**
  * Publish backend authorization-code package to aurora-catalyst-cli.
  *
- * Standalone ESM script — run with: node gulp/backend/authorization-code.mjs
+ * Standalone ESM script — run with: node packager/backend/authorization-code.mjs
  */
 import fse from 'fs-extra';
 import fs from 'node:fs';

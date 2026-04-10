@@ -1,7 +1,7 @@
 /**
  * Publish backend application template to aurora-catalyst-cli.
  *
- * Standalone ESM script — run with: node gulp/backend/application.mjs
+ * Standalone ESM script — run with: node packager/backend/application.mjs
  */
 import fse from 'fs-extra';
 import globby from 'globby';
@@ -56,12 +56,14 @@ async function editPackageJson() {
   pkg.dependencies['@aurorajs.dev/core-back'] = '^1.0.10';
   pkg.dependencies['@aurorajs.dev/core-common'] = '^1.0.19';
 
+  // remove auth-related dependencies
   delete pkg.dependencies['@nestjs/jwt'];
   delete pkg.dependencies['@nestjs/passport'];
   delete pkg.dependencies['jwks-rsa'];
   delete pkg.dependencies['passport'];
   delete pkg.dependencies['passport-jwt'];
 
+  // Remove auth-related devDependencies
   delete pkg.devDependencies['@types/passport-jwt'];
 
   await fse.writeJson(`${PUBLISH}/backend/package.json`, pkg, { spaces: 2 });
