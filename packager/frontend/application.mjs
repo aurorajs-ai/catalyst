@@ -75,6 +75,7 @@ function cleanAppRoutes() {
     SyntaxKind.ArrayLiteralExpression,
   );
 
+  // define paths to remove
   const pathsToRemove = ['iam'];
 
   codeWriter.removeItemsFromObjectArrayAccordPropertyValue(childrenArray, 'path', pathsToRemove);
