@@ -29,7 +29,7 @@ export const get<%= it.fmt.toPascalCase(it.schema.moduleName) %>BaseColumns = (p
         flexRenderComponent(SortButtonComponent, {
           inputs: { label: translator?.translate('<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>' },
         }),
-      cell: (info) => `<span class="font-medium">${info.getValue<string>()}</span>`,
+      cell: (info) => `${info.getValue<string>()}`,
     },
 <% } -%>
 <% } -%>

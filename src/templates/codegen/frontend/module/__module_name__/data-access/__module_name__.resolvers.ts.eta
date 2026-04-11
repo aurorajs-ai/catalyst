@@ -7,18 +7,18 @@
   const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
 
   const importsArray = [
-    { items: ['ResolveFn'], path: '@angular/router', isTypeImport: true },
+    { items: ['type ResolveFn'], path: '@angular/router' },
     {
       items: [
         'buildSortOrder',
         'DEFAULT_PAGE_SIZE',
-        { name: 'GridData', isType: true },
+        'type GridData',
         'useGraphqlFindById',
         'useGraphqlPaginate',
       ],
       path: '@aurora',
     },
-    { items: [it.schema.aggregateName], path: '@src/src/app/aurora.types', isTypeImport: true },
+    { items: ['type ' + it.schema.aggregateName], path: '@src/src/app/aurora.types' },
     { items: ['fields', 'findByIdQuery', 'paginationQuery'], path: './' + modKebab + '.graphql' },
   ];
 _%>

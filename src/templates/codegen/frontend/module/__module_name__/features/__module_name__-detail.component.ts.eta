@@ -52,7 +52,7 @@
     { items: ['HlmInputImports'], path: '@spartan-ng/helm/input' },
     { items: ['HlmLabelImports'], path: '@spartan-ng/helm/label' },
     { items: ['HlmSpinnerImports'], path: '@spartan-ng/helm/spinner' },
-    { items: [aggregate], path: '@src/src/app/aurora.types', isTypeImport: true },
+    { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
     { items: ['lastValueFrom'], path: 'rxjs' },
     { items: [modUpperSnake + '_DETAIL_CONFIG'], path: '../data-access/' + modKebab + '.detail-config' },
   ];
