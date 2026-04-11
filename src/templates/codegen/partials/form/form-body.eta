@@ -1,0 +1,141 @@
+<%_
+  // ================================================================
+  // form-body.eta — Shared form rendering partial
+  // Included by both view and dialog wrappers
+  // ================================================================
+
+  // ── Grid mode & col-span calculation ─────────────────────────────
+  const SPAN_TABLE = {
+    compact:  { third: 1, half: 1, twoThirds: 1, full: 2 },
+    medium:   { third: 2, half: 3, twoThirds: 4, full: 6 },
+    full:     { third: 4, half: 6, twoThirds: 8, full: 12 },
+  };
+
+  function lengthToProportion(length) {
+    if (!length) return 'full';
+    if (length <= 30) return 'third';
+    if (length <= 60) return 'half';
+    if (length <= 90) return 'twoThirds';
+    return 'full';
+  }
+
+  function calculateFieldColSpan(property, gridMode) {
+    const spans = SPAN_TABLE[gridMode];
+    switch (property.type) {
+      case 'boolean':
+      case 'date':
+      case 'timestamp':
+      case 'enum':
+        return 'col-span-' + spans.third;
+      case 'password':
+        return 'col-span-' + spans.half;
+      case 'char':
+        return 'col-span-' + spans[lengthToProportion(property.length)];
+      case 'varchar':
+      case 'int':
+      case 'smallint':
+      case 'bigint':
+        return 'col-span-' + spans[lengthToProportion(property.maxLength)];
+      case 'decimal':
+      case 'float':
+        return 'col-span-' + spans[lengthToProportion(property.decimals?.[0])];
+      case 'text':
+        return 'col-span-' + spans.full;
+      case 'id':
+      case 'relationship':
+        if (property.webComponent?.type?.includes('grid')) return 'col-span-' + spans.full;
+        return 'col-span-' + spans.half;
+      default:
+        return 'col-span-' + spans.full;
+    }
+  }
+
+  // ── Resolve fields & grid mode ───────────────────────────────────
+  const formFields = it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties);
+  const fieldCount = formFields.length;
+  const isDialog = it.schema.front?.detailMode === 'dialog';
+  const gridMode = fieldCount <= 5
+    ? 'compact'
+    : fieldCount <= 10
+      ? 'medium'
+      : isDialog ? 'medium' : 'full';
+
+  // ── Grid CSS classes ─────────────────────────────────────────────
+  const gridClasses = {
+    compact: 'grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5',
+    medium:  'grid grid-cols-2 md:grid-cols-6 gap-x-4 gap-y-5',
+    full:    'grid grid-cols-6 md:grid-cols-12 gap-x-4 gap-y-5',
+  };
+  const formGridClass = gridClasses[gridMode];
+
+  // ── Group fields by `group` property ─────────────────────────────
+  // Preserve insertion order: groups appear in order of first field
+  const groupedFields = new Map();
+  const NO_GROUP = '__no_group__';
+  for (const field of formFields) {
+    if (!it.predicates.isAllowProperty(it.schema.moduleName, field)) continue;
+    if (field.type === it.propertyType.ID) continue;
+    const groupKey = field.webComponent?.group ?? NO_GROUP;
+    if (!groupedFields.has(groupKey)) groupedFields.set(groupKey, []);
+    groupedFields.get(groupKey).push(field);
+  }
+  const hasGroups = groupedFields.size > 1 || !groupedFields.has(NO_GROUP);
+
+  // ── Short aliases ────────────────────────────────────────────────
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+
+  function fieldCtx(property) {
+    const propCamel = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+    return {
+      ...it,
+      property,
+      propCamel,
+      propLabel: bcKebab + '.' + modKebab + '.' + it.fmt.toPascalCase(it.mappers.getPropertyName(property)),
+      colSpan: calculateFieldColSpan(property, gridMode),
+      bcKebab,
+      modKebab,
+    };
+  }
+_%>
+            <form
+              class="<%= formGridClass %>"
+              [formGroup]="signalForm"
+              (ngSubmit)="onSubmit()"
+            >
+<% let isFirstGroup = true; -%>
+<% for (const [groupKey, fields] of groupedFields) { -%>
+<% if (hasGroups && groupKey !== NO_GROUP) { -%>
+<% if (!isFirstGroup) { -%>
+              <hlm-field-separator class="col-span-full" />
+<% } -%>
+              <h4 class="col-span-full text-sm font-semibold">{{ t('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(groupKey) %>') }}</h4>
+<% } -%>
+<% for (const property of fields) { -%>
+<%_ /* ── Relationship dispatch (by webComponent.type) ─── */ -%>
+<% if (property.webComponent?.type === 'select') { -%>
+<%~ include('/partials/relationships/select-field', fieldCtx(property)) %>
+<% } else if (property.webComponent?.type === 'multiple-select') { -%>
+<%~ include('/partials/relationships/multiple-select-field', fieldCtx(property)) %>
+<%_ /* ── Basic field dispatch (by property.type) ──────── */ -%>
+<% } else if (property.type === 'varchar' || property.type === 'char') { -%>
+<%~ include('/partials/fields/varchar-field', fieldCtx(property)) %>
+<% } else if (property.type === 'text') { -%>
+<%~ include('/partials/fields/text-field', fieldCtx(property)) %>
+<% } else if (property.type === 'int' || property.type === 'smallint' || property.type === 'bigint' || property.type === 'decimal' || property.type === 'float') { -%>
+<%~ include('/partials/fields/number-field', fieldCtx(property)) %>
+<% } else if (property.type === 'boolean') { -%>
+<%~ include('/partials/fields/boolean-field', fieldCtx(property)) %>
+<% } else if (property.type === 'enum') { -%>
+<%~ include('/partials/fields/enum-field', fieldCtx(property)) %>
+<% } else if (property.type === 'array' && property.arrayOptions?.type === 'enum') { -%>
+<%~ include('/partials/fields/enum-field', fieldCtx(property)) %>
+<% } else if (property.type === 'password') { -%>
+<%~ include('/partials/fields/password-field', fieldCtx(property)) %>
+<% } else if (property.type === 'date' || property.type === 'timestamp') { -%>
+<%~ include('/partials/fields/date-field', fieldCtx(property)) %>
+<% } -%>
+<% } -%>
+<% isFirstGroup = false; -%>
+<% } -%>
+            </form>
