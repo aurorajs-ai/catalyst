@@ -88,24 +88,6 @@ import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
               [formGroup]="signalForm"
               (ngSubmit)="onSubmit()"
             >
-              <hlm-field class="col-span-2">
-                <label
-                  hlmLabel
-                  for="rowId"
-                >
-                  {{ t('iam.tag.RowId') }}
-                </label>
-                <input
-                  id="rowId"
-                  type="number"
-                  step="1"
-                  hlmInput
-                  formControlName="rowId"
-                />
-                <hlm-field-error>
-                  {{ signalForm.get('rowId')?.errors | validationMessage }}
-                </hlm-field-error>
-              </hlm-field>
               <hlm-field class="col-span-1">
                 <label
                   hlmLabel
