@@ -673,6 +673,7 @@ export class CodeWriter {
 
   generateFrontTranslations(properties: Property[], langCode: string): void {
     const bcKebab = toKebabCase(this.boundedContextName);
+    const modKebab = toKebabCase(this.moduleName);
     const translationPath = join(
       process.cwd(),
       this.srcDirectory,
@@ -684,22 +685,28 @@ export class CodeWriter {
 
     const translationObject = JSON.parse(
       fs.readFileSync(translationPath, 'utf8'),
-    ) as Record<string, string>;
+    ) as Record<string, unknown>;
+
+    // Ensure module key exists as nested object
+    if (!translationObject[modKebab] || typeof translationObject[modKebab] !== 'object') {
+      translationObject[modKebab] = {};
+    }
+
+    const moduleTranslations = translationObject[modKebab] as Record<string, string>;
 
     const names = getWithoutTimestampsProperties(properties)
       .filter((p) => p.name !== 'id')
       .map((p) => p.name);
 
-    names.push(this.moduleName, this.moduleNames);
-
     for (const name of names) {
       const pascalName = toPascalCase(name);
-      if (translationObject[pascalName] === undefined) {
-        translationObject[pascalName] = pascalName;
+      if (moduleTranslations[pascalName] === undefined) {
+        moduleTranslations[pascalName] = pascalName;
       }
     }
 
-    const sorted = sortObjectByKeys(translationObject);
+    translationObject[modKebab] = sortObjectByKeys(moduleTranslations);
+    const sorted = sortObjectByKeys(translationObject as Record<string, string>);
     fs.writeFileSync(translationPath, JSON.stringify(sorted, null, 2));
   }
 
