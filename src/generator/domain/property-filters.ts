@@ -397,6 +397,7 @@ export const getFormDetailFieldsProperties = (props: Property[]): Property[] =>
   props
     ?.filter((p) => excludeTimestamps(p))
     .filter((p) => p.name !== 'id')
+    .filter((p) => p.name !== 'rowId')
     .filter((p) => !p.webComponent?.isDetailHidden)
     .sort((a, b) => {
       const va = a.webComponent?.detailSort ?? Number.POSITIVE_INFINITY;

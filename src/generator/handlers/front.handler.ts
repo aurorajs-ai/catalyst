@@ -203,23 +203,30 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
     srcDirectory: srcDir,
   });
 
-  codeWriter.generateFrontRoutes();
-  codeWriter.declareFrontBoundedContext();
+  const safeRun = (label: string, fn: () => void): void => {
+    try {
+      fn();
+    } catch (error) {
+      logger.log(`[code-writer] ${label} skipped: ${(error as Error).message}`);
+    }
+  };
 
-  codeWriter.generateFrontNavigation(
-    srcDir,
-    schema.boundedContextName,
-    schema.moduleName,
-    schema.moduleNames,
-    schema.front?.outlineIcon,
+  safeRun('generateFrontRoutes', () => codeWriter.generateFrontRoutes());
+  safeRun('declareFrontBoundedContext', () => codeWriter.declareFrontBoundedContext());
+  safeRun('generateFrontNavigation', () =>
+    codeWriter.generateFrontNavigation(
+      srcDir,
+      schema.boundedContextName,
+      schema.moduleName,
+      schema.moduleNames,
+      schema.front?.outlineIcon,
+    ),
   );
-
-  codeWriter.registerFrontNavigation();
-
-  codeWriter.generateFrontTranslations(schema.aggregateProperties, 'en');
-  codeWriter.generateFrontTranslations(schema.aggregateProperties, 'es');
-  codeWriter.generateFrontNavigationTranslation('en');
-  codeWriter.generateFrontNavigationTranslation('es');
+  safeRun('registerFrontNavigation', () => codeWriter.registerFrontNavigation());
+  safeRun('generateFrontTranslations(en)', () => codeWriter.generateFrontTranslations(schema.aggregateProperties, 'en'));
+  safeRun('generateFrontTranslations(es)', () => codeWriter.generateFrontTranslations(schema.aggregateProperties, 'es'));
+  safeRun('generateFrontNavigationTranslation(en)', () => codeWriter.generateFrontNavigationTranslation('en'));
+  safeRun('generateFrontNavigationTranslation(es)', () => codeWriter.generateFrontNavigationTranslation('es'));
 
   await codeWriter.formatSavedFiles();
 }
