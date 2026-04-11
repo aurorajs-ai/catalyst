@@ -14,6 +14,18 @@ export const getTagBaseColumns = (properties?: {
 
   return [
     {
+      accessorKey: 'rowId',
+      id: 'rowId',
+      label: translator?.translate('RowId') ?? 'RowId',
+      filterable: true,
+      exportable: true,
+      header: () =>
+        flexRenderComponent(SortButtonComponent, {
+          inputs: { label: translator?.translate('RowId') ?? 'RowId' },
+        }),
+      cell: (info) => `<span class="font-medium">${info.getValue<string>()}</span>`,
+    },
+    {
       accessorKey: 'name',
       id: 'name',
       label: translator?.translate('Name') ?? 'Name',
@@ -25,27 +37,6 @@ export const getTagBaseColumns = (properties?: {
           inputs: { label: translator?.translate('Name') ?? 'Name' },
         }),
       cell: (info) => `<span class="font-medium">${info.getValue<string>()}</span>`,
-    },
-    {
-      accessorKey: 'createdAt',
-      id: 'createdAt',
-      label: translator?.translate('Created.F') ?? 'Created',
-      filterable: true,
-      exportable: true,
-      size: 160,
-      header: () =>
-        flexRenderComponent(SortButtonComponent, {
-          inputs: { label: translator?.translate('Created.F') ?? 'Created' },
-        }),
-      cell: (info) => {
-        const value = info.getValue<string>();
-        if (!value) return '—';
-        return new Date(value).toLocaleDateString('es-ES', {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        });
-      },
     },
   ];
 };
