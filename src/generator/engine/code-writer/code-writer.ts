@@ -284,35 +284,57 @@ export class CodeWriter {
     this.saveAndTrack(sourceFile);
   }
 
-  declareFrontBoundedContext(index = 5): void {
+  declareFrontBoundedContext(): void {
     const bcKebab = toKebabCase(this.boundedContextName);
 
-    const sourceFile = this.project.addSourceFileAtPath(
-      join(process.cwd(), this.srcDirectory, 'app', 'app.routes.ts'),
+    const routesPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      ADMIN_CONTAINER,
+      'routes.ts',
     );
 
-    const appRoutes = sourceFile.getVariableDeclarationOrThrow('appRoutes');
-    const appRoutesArray = getInitializer(appRoutes) as ArrayLiteralExpression;
-    const objectRoute = appRoutesArray.getElements()[
-      index
-    ] as ObjectLiteralExpression;
-    const childrenRoutesArray = getInitializer(
-      objectRoute.getPropertyOrThrow(
-        'children',
-      ) as InitializerExpressionGetableNode,
-    ) as ArrayLiteralExpression;
+    if (!fs.existsSync(routesPath)) return;
 
-    // avoid duplicates
-    for (const element of childrenRoutesArray.getElements() as ObjectLiteralExpression[]) {
-      const pathString = getInitializer(
-        element.getPropertyOrThrow('path') as InitializerExpressionGetableNode,
-      ) as unknown as StringLiteral;
+    const sourceFile = this.project.addSourceFileAtPath(routesPath);
 
-      if (pathString.getText() === `'${bcKebab}'`) return;
+    // Find the children array inside the default-exported route object.
+    // Structure: export default [{ path: '', children: [ ... ] }]
+    const defaultExport = sourceFile.getExportAssignment(
+      (d) => !d.isExportEquals(),
+    );
+    if (!defaultExport) return;
+
+    // Handle both `export default [...]` and `export default [...] satisfies Routes`
+    let expr = defaultExport.getExpression();
+    // If wrapped in SatisfiesExpression, unwrap it
+    if (expr && 'getExpression' in expr && expr.getKindName() === 'SatisfiesExpression') {
+      expr = (expr as unknown as { getExpression(): typeof expr }).getExpression();
+    }
+    const routesArray = expr as ArrayLiteralExpression;
+    if (!routesArray?.getElements) return;
+
+    // The first element should be the layout route with `children`
+    const layoutRoute = routesArray.getElements()[0] as ObjectLiteralExpression | undefined;
+    if (!layoutRoute) return;
+
+    const childrenProp = layoutRoute.getProperty('children') as InitializerExpressionGetableNode | undefined;
+    if (!childrenProp) return;
+
+    const childrenArray = getInitializer(childrenProp) as ArrayLiteralExpression;
+
+    // Check if the bounded context route already exists
+    for (const element of childrenArray.getElements() as ObjectLiteralExpression[]) {
+      const pathProp = element.getProperty('path') as InitializerExpressionGetableNode | undefined;
+      if (!pathProp) continue;
+
+      const pathValue = getInitializer(pathProp) as unknown as StringLiteral;
+      if (pathValue.getText() === `'${bcKebab}'`) return;
     }
 
-    childrenRoutesArray.addElement(
-      `{ path: '${bcKebab}', loadChildren: () => import('app/modules/admin/apps/${bcKebab}/${bcKebab}.routes') },`,
+    // Add the new bounded context route
+    childrenArray.addElement(
+      `{\n  path: '${bcKebab}',\n  loadChildren: () => import('./bounded-contexts/${bcKebab}/${bcKebab}.routes').then((m) => m.${toCamelCase(this.boundedContextName)}Routes),\n}`,
       { useNewLines: true },
     );
 
@@ -507,53 +529,52 @@ export class CodeWriter {
     boundedContextName: string,
     moduleName: string,
     moduleNames: string,
-    outlineIcon?: string,
+    _outlineIcon?: string,
   ): void {
     const bcKebab = toKebabCase(boundedContextName);
     const bcCamel = toCamelCase(boundedContextName);
     const modKebab = toKebabCase(moduleName);
-    const modPascal = toPascalCase(moduleName);
-    const modsCamel = toCamelCase(moduleNames);
+    const modNamesPascal = toPascalCase(moduleNames);
 
-    const sourceFile = this.project.addSourceFileAtPath(
-      join(
-        process.cwd(),
-        srcDirectory,
-        DASHBOARD_CONTAINER,
-        bcKebab,
-        `${bcKebab}.navigation.ts`,
-      ),
+    const navFilePath = join(
+      process.cwd(),
+      srcDirectory,
+      DASHBOARD_CONTAINER,
+      bcKebab,
+      `${bcKebab}.navigation.ts`,
     );
 
-    const navigation = sourceFile.getVariableDeclarationOrThrow(
-      `${bcCamel}Navigation`,
-    );
-    const navigationObject = getInitializer(
-      navigation,
-    ) as unknown as ObjectLiteralExpression;
-    const childrenArrayNavigation = getInitializer(
-      navigationObject.getPropertyOrThrow(
-        'children',
-      ) as InitializerExpressionGetableNode,
-    ) as ArrayLiteralExpression;
+    if (!fs.existsSync(navFilePath)) return;
 
-    // avoid duplicates — search recursively through all nested children
-    const targetId = `'${modsCamel}'`;
-    if (hasNavigationId(childrenArrayNavigation, targetId)) return;
+    const sourceFile = this.project.addSourceFileAtPath(navFilePath);
 
-    ArrayDriver.addArrayItem(
-      sourceFile,
-      `{
-  id: '${modsCamel}',
-  title: '${modPascal}',
-  type: 'basic',
-  icon: '${outlineIcon || 'heroicons_outline:tag'}',
-  link: '/${bcKebab}/${modKebab}',
-  meta: {
-    permission: '${bcCamel}.${toCamelCase(moduleName)}.access'
-  },
-},`,
-      childrenArrayNavigation,
+    // Find: export const iamNavigation: NavItem[] = [{ ..., items: [] }]
+    const navigation = sourceFile.getVariableDeclaration(`${bcCamel}Navigation`);
+    if (!navigation) return;
+
+    const navArray = getInitializer(navigation) as ArrayLiteralExpression;
+    if (!navArray?.getElements) return;
+
+    // Get the first NavItem (the BC root) and its `items` array
+    const bcNavItem = navArray.getElements()[0] as ObjectLiteralExpression | undefined;
+    if (!bcNavItem) return;
+
+    const itemsProp = bcNavItem.getProperty('items') as InitializerExpressionGetableNode | undefined;
+    if (!itemsProp) return;
+
+    const itemsArray = getInitializer(itemsProp) as ArrayLiteralExpression;
+
+    // Avoid duplicates — check if a nav item with this url already exists
+    const targetUrl = `'/${bcKebab}/${modKebab}'`;
+    for (const element of itemsArray.getElements() as ObjectLiteralExpression[]) {
+      const urlProp = element.getProperty('url') as InitializerExpressionGetableNode | undefined;
+      if (!urlProp) continue;
+      const urlValue = getInitializer(urlProp) as unknown as StringLiteral;
+      if (urlValue.getText() === targetUrl) return;
+    }
+
+    itemsArray.addElement(
+      `{ title: '${modNamesPascal}', translation: 'navigation.${modNamesPascal}', url: '/${bcKebab}/${modKebab}' }`,
     );
 
     this.saveAndTrack(sourceFile);
@@ -582,119 +603,69 @@ export class CodeWriter {
     fs.writeFileSync(translationPath, JSON.stringify(sorted, null, 2));
   }
 
-  generateFrontRoutes(index = 0): void {
+  generateFrontRoutes(): void {
     const bcKebab = toKebabCase(this.boundedContextName);
-    const bcCamel = toCamelCase(this.boundedContextName);
     const modKebab = toKebabCase(this.moduleName);
-    const modPascal = toPascalCase(this.moduleName);
     const modCamel = toCamelCase(this.moduleName);
 
-    const sourceFile = this.project.addSourceFileAtPath(
-      join(
-        process.cwd(),
-        this.srcDirectory,
-        DASHBOARD_CONTAINER,
-        bcKebab,
-        `${bcKebab}.routes.ts`,
-      ),
+    const routesFilePath = join(
+      process.cwd(),
+      this.srcDirectory,
+      DASHBOARD_CONTAINER,
+      bcKebab,
+      `${bcKebab}.routes.ts`,
     );
 
-    const defaultExportDeclarations = sourceFile.getExportedDeclarations();
-    const routesArray = (
-      defaultExportDeclarations.get('default') as ArrayLiteralExpression[]
-    )[0];
-    const objectRoute = routesArray.getElements()[
-      index
-    ] as ObjectLiteralExpression;
-    const childrenRoutesArray = getInitializer(
-      objectRoute.getPropertyOrThrow(
-        'children',
-      ) as InitializerExpressionGetableNode,
-    ) as ArrayLiteralExpression;
+    if (!fs.existsSync(routesFilePath)) return;
 
-    // import components
-    ImportDriver.createImportItems(
-      sourceFile,
-      `./${modKebab}/${modKebab}-list.component`,
-      [`${modPascal}ListComponent`],
-    );
-    ImportDriver.createImportItems(
-      sourceFile,
-      `./${modKebab}/${modKebab}-detail.component`,
-      [`${modPascal}DetailComponent`],
-    );
+    const sourceFile = this.project.addSourceFileAtPath(routesFilePath);
 
-    // import resolvers
+    // Find the named routes array: export const iamRoutes: Routes = [...]
+    const bcCamel = toCamelCase(this.boundedContextName);
+    const routesVarName = `${bcCamel}Routes`;
+    const routesDecl = sourceFile.getVariableDeclaration(routesVarName);
+    if (!routesDecl) return;
+
+    const routesArray = getInitializer(routesDecl) as ArrayLiteralExpression;
+    if (!routesArray) return;
+
+    // Check if this module's routes already exist
+    for (const element of routesArray.getElements() as ObjectLiteralExpression[]) {
+      const pathProp = element.getProperty('path') as InitializerExpressionGetableNode | undefined;
+      if (!pathProp) continue;
+      const pathValue = getInitializer(pathProp) as unknown as StringLiteral;
+      if (pathValue.getText() === `'${modKebab}'`) return;
+    }
+
+    // Import resolvers
     ImportDriver.createImportItems(
       sourceFile,
-      `./${modKebab}/${modKebab}.resolvers`,
+      `./${modKebab}/data-access/${modKebab}.resolvers`,
       [
-        `${modCamel}EditResolver`,
+        `${modCamel}DetailResolver`,
+        `${modCamel}ListResolver`,
         `${modCamel}NewResolver`,
-        `${modCamel}PaginationResolver`,
       ],
     );
 
-    const routeFinder =
-      (routePath: string) =>
-      (_item: string, array: ArrayLiteralExpression | undefined) => {
-        const found = (array?.getElements() as ObjectLiteralExpression[]).find(
-          (el) =>
-            `'${routePath}'` ===
-            (
-              getInitializer(
-                el.getPropertyOrThrow(
-                  'path',
-                ) as InitializerExpressionGetableNode,
-              ) as unknown as StringLiteral
-            ).getText(),
-        );
-        return Boolean(found);
-      };
-
-    // list route
-    ArrayDriver.addArrayItem(
-      sourceFile,
-      `{ path: '${modKebab}', component: ${modPascal}ListComponent, resolve: { data: ${modCamel}PaginationResolver }, data: { permission: '${bcCamel}.${modCamel}.get' }}`,
-      childrenRoutesArray,
-      routeFinder(modKebab),
+    // Add routes: list, new, edit
+    routesArray.addElement(
+      `{\n  path: '${modKebab}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-list.component'),\n  resolve: { pagination: ${modCamel}ListResolver },\n}`,
+      { useNewLines: true },
     );
 
-    // new route
-    ArrayDriver.addArrayItem(
-      sourceFile,
-      `{ path: '${modKebab}/new', component: ${modPascal}DetailComponent, resolve: { data: ${modCamel}NewResolver }, data: { permission: '${bcCamel}.${modCamel}.create' }},`,
-      childrenRoutesArray,
-      routeFinder(`${modKebab}/new`),
+    routesArray.addElement(
+      `{\n  path: '${modKebab}/new',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
+      { useNewLines: true },
     );
 
-    if (this.hasI18n) {
-      // new i18n route
-      ArrayDriver.addArrayItem(
-        sourceFile,
-        `{ path: '${modKebab}/new/:id/:langId', component: ${modPascal}DetailComponent, resolve: { data: ${modCamel}NewResolver }, data: { permission: '${bcCamel}.${modCamel}.create' }},`,
-        childrenRoutesArray,
-        routeFinder(`${modKebab}/new/:id/:langId`),
-      );
+    const editPath = this.hasI18n
+      ? `${modKebab}/edit/:id/:langId`
+      : `${modKebab}/edit/:id`;
 
-      // edit i18n route
-      ArrayDriver.addArrayItem(
-        sourceFile,
-        `{ path: '${modKebab}/edit/:id/:langId', component: ${modPascal}DetailComponent, resolve: { data: ${modCamel}EditResolver }, data: { permission: '${bcCamel}.${modCamel}.get' }},`,
-        childrenRoutesArray,
-        routeFinder(`${modKebab}/edit/:id/:langId`),
-      );
-
-      this.saveAndTrack(sourceFile);
-      return;
-    }
-
-    // edit route (no i18n)
-    ArrayDriver.addArrayItem(
-      sourceFile,
-      `{ path: '${modKebab}/edit/:id', component: ${modPascal}DetailComponent, resolve: { data: ${modCamel}EditResolver }, data: { permission: '${bcCamel}.${modCamel}.get' }},`,
-      childrenRoutesArray,
-      routeFinder(`${modKebab}/edit/:id`),
+    routesArray.addElement(
+      `{\n  path: '${editPath}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
+      { useNewLines: true },
     );
 
     this.saveAndTrack(sourceFile);
@@ -738,26 +709,44 @@ export class CodeWriter {
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcCamel = toCamelCase(this.boundedContextName);
 
-    const sourceFile = this.project.addSourceFileAtPath(
-      join(
-        process.cwd(),
-        this.srcDirectory,
-        ADMIN_CONTAINER,
-        'admin.navigation.ts',
-      ),
+    const navDataPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      ADMIN_CONTAINER,
+      'navigation-data.ts',
     );
 
+    if (!fs.existsSync(navDataPath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(navDataPath);
+
+    // Check if import already exists
+    const existingImport = sourceFile.getImportDeclaration(
+      (d) => d.getModuleSpecifierValue().includes(`bounded-contexts/${bcKebab}`),
+    );
+    if (existingImport) return;
+
+    // Add import from bounded context index
     ImportDriver.createImportItems(
       sourceFile,
-      `./apps/${bcKebab}/${bcKebab}.navigation`,
+      `./bounded-contexts/${bcKebab}`,
       [`${bcCamel}Navigation`],
     );
 
-    ArrayDriver.addArrayItem(
-      sourceFile,
-      `${bcCamel}Navigation`,
-      'adminNavigation',
-    );
+    // Add ...bcNavigation to the navMain array
+    // Find the navigationData function and the navMain property
+    const navMainText = sourceFile.getText();
+    if (navMainText.includes(`...${bcCamel}Navigation`)) return;
+
+    // Insert the spread before the closing ] of navMain
+    const navMainMatch = navMainText.match(/navMain:\s*\[([^]*?)\]\s*satisfies/);
+    if (navMainMatch) {
+      const insertPos = navMainText.indexOf(navMainMatch[0]) + navMainMatch[0].indexOf('] satisfies');
+      sourceFile.replaceText(
+        [insertPos, insertPos],
+        `    ...${bcCamel}Navigation,\n  `,
+      );
+    }
 
     this.saveAndTrack(sourceFile);
   }
