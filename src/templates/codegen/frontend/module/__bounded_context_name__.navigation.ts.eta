@@ -1,13 +1,15 @@
 /**
-* @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
-*/
-import { FuseNavigationItem } from '@fuse/components/navigation';
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
+import type { NavItem } from '../../layout/sidebar/types';
 
-export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Navigation: FuseNavigationItem = {
-  id: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>',
-  title: '<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>',
-  type: 'collapsable',
-  icon: 'heroicons_outline:tag',
-  children: [],
-};
+export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Navigation: NavItem[] = [
+  {
+    title: '<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>',
+    translation: 'navigation.<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>',
+    url: '/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>',
+    icon: '<%= it.schema.front?.outlineIcon ?? '' %>',
+    items: [],
+  },
+];
