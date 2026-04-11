@@ -1,0 +1,95 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
+<%_
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+
+  const importsArray = [
+    { items: ['ChangeDetectionStrategy', 'Component', 'inject', 'input'], path: '@angular/core' },
+    { items: ['Router'], path: '@angular/router' },
+    { items: ['TranslocoDirective'], path: '@jsverse/transloco' },
+    { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
+    { items: ['lucideMoreHorizontal', 'lucidePencil', 'lucideTrash2'], path: '@ng-icons/lucide' },
+    { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
+    { items: ['HlmDropdownMenuImports'], path: '@spartan-ng/helm/dropdown-menu' },
+    { items: ['HlmIconImports'], path: '@spartan-ng/helm/icon' },
+    { items: [it.schema.aggregateName], path: '@src/src/app/aurora.types', isTypeImport: true },
+    { items: [{ name: 'CellContext', isType: true }, 'injectFlexRenderContext'], path: '@tanstack/angular-table' },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Component({
+  selector: 'au-<%= modKebab %>-list-actions-cell',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports, HlmIconImports],
+  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
+  template: `
+    <ng-container *transloco="let t">
+      <div class="flex">
+        <button
+          class="h-6 w-6 p-0.5"
+          [hlmDropdownMenuTrigger]="menu"
+          align="start"
+          hlmBtn
+          variant="ghost"
+        >
+          <ng-icon
+            name="lucideMoreHorizontal"
+            hlm
+            size="sm"
+          />
+          <span class="sr-only">{{ t('OpenMenu') }}</span>
+        </button>
+        <ng-template #menu>
+          <hlm-dropdown-menu class="w-40">
+            <button
+              hlmDropdownMenuItem
+              (click)="onEdit()"
+            >
+              <ng-icon
+                name="lucidePencil"
+                class="mr-2"
+                hlm
+                size="sm"
+              />
+              {{ t('Edit') }}
+            </button>
+            <button
+              class="text-destructive"
+              hlmDropdownMenuItem
+              (click)="onDelete()"
+            >
+              <ng-icon
+                name="lucideTrash2"
+                class="mr-2"
+                hlm
+                size="sm"
+              />
+              {{ t('Delete') }}
+            </button>
+          </hlm-dropdown-menu>
+        </ng-template>
+      </div>
+    </ng-container>
+  `,
+})
+export class <%= modPascal %>ListActionsCell {
+  // injections
+  private readonly context = injectFlexRenderContext<CellContext<<%= it.schema.aggregateName %>, unknown>>();
+  private readonly router = inject(Router);
+
+  // inputs
+  readonly onRequestDelete = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
+
+  onEdit() {
+    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>/edit', this.context.row.original.id]);
+  }
+
+  onDelete() {
+    this.onRequestDelete()(this.context.row.original);
+  }
+}

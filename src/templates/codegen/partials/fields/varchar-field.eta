@@ -1,0 +1,19 @@
+<hlm-field class="<%= it.colSpan %>">
+  <label
+    hlmLabel
+    for="<%= it.propCamel %>"
+  >
+    {{ t('<%= it.propLabel %>') }}
+  </label>
+  <input
+    id="<%= it.propCamel %>"
+    hlmInput
+    formControlName="<%= it.propCamel %>"
+<% if (it.property.maxLength) { -%>
+    maxlength="<%= it.property.maxLength %>"
+<% } -%>
+  />
+  <hlm-field-error>
+    {{ signalForm.get('<%= it.propCamel %>')?.errors | validationMessage }}
+  </hlm-field-error>
+</hlm-field>

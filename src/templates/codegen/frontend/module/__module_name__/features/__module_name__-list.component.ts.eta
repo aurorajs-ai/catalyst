@@ -1,296 +1,353 @@
 /**
-* @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
-*/
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
 <%_
-  let importsArray = [
-    { items: ['ChangeDetectionStrategy', 'Component', 'ViewEncapsulation'], path: '@angular/core' },
-    { items: ['Action', 'ActionScope', 'ColumnConfig', 'ColumnDataType', 'Crumb', 'defaultListImports', 'exportRows', 'GridColumnsConfigStorageService', 'GridData', 'GridFiltersStorageService', 'gridQueryHandler', 'GridState', 'GridStateService', 'log', 'ViewBaseComponent'], path: '@aurora' },
-    { items: ['lastValueFrom', 'Observable', 'takeUntil'], path: 'rxjs' },
-    { items: it.schema.aggregateName, path: it.config.FRONT_TYPES_PATH },
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modNamesPascal = it.fmt.toPascalCase(it.schema.moduleNames);
+  const modNamesKebab = it.fmt.toKebabCase(it.schema.moduleNames);
+  const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
+  const aggregate = it.schema.aggregateName;
+
+  // derive lucide icon name from front.outlineIcon (e.g. "mat_outline:tag" → "lucideTag")
+  const rawIcon = it.schema.front?.outlineIcon?.split(':').pop() ?? '';
+  const lucideModuleIcon = rawIcon ? 'lucide' + it.fmt.toPascalCase(rawIcon) : '';
+
+  const importsArray = [
+    { items: ['ChangeDetectionStrategy', 'Component', 'inject', 'signal', 'viewChild'], path: '@angular/core' },
+    { items: ['ActivatedRoute', 'RouterLink'], path: '@angular/router' },
     {
       items: [
-        it.fmt.toPascalCase(it.schema.moduleName) + 'Service',
-        it.fmt.toCamelCase(it.schema.moduleName) + 'ColumnsConfig',
+        'buildFilterWhere',
+        'buildSearchWhere',
+        'buildSortOrder',
+        { name: 'ColumnFilter', isType: true },
+        'ColumnToggleComponent',
+        'DEFAULT_PAGE_SIZE',
+        'getExportColumns',
+        'getFilterableColumns',
+        'getSearchableColumnIds',
+        { name: 'GridColumnDef', isType: true },
+        { name: 'GridData', isType: true },
+        'HeadSelectionComponent',
+        'RowSelectionComponent',
+        'TableExportComponent',
+        'TableFiltersComponent',
+        'TablePaginationComponent',
+        'TableSearchComponent',
+        'useBreadcrumbs',
+        'useDataTable',
+        'useGraphqlList',
       ],
-      path: it.config.FRONT_APPS_CONTAINER + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName),
+      path: '@aurora',
     },
+    { items: ['Operator'], path: '@aurorajs.dev/core-common' },
+    { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
+    { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
+    { items: ['lucidePlus'].concat(lucideModuleIcon ? [lucideModuleIcon] : []), path: '@ng-icons/lucide' },
+    { items: ['toast'], path: '@spartan-ng/brain/sonner' },
+    { items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' },
+    { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
+    { items: ['HlmIconImports'], path: '@spartan-ng/helm/icon' },
+    { items: ['HlmTableImports'], path: '@spartan-ng/helm/table' },
+    { items: [aggregate], path: '@src/src/app/aurora.types', isTypeImport: true },
+    {
+      items: [
+        'flexRenderComponent',
+        'FlexRenderDirective',
+        { name: 'SortingState', isType: true },
+      ],
+      path: '@tanstack/angular-table',
+    },
+    { items: ['lastValueFrom'], path: 'rxjs' },
+    { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
+    { items: ['get' + modPascal + 'BaseColumns'], path: '../' + modKebab + '.columns' },
+    { items: [modPascal + 'ListActionsCell'], path: './' + modKebab + '-list-actions-cell.component' },
   ];
--%>
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%
-  importsArray.push(
-    { items: ['ColumnConfigAction', 'CoreLang'], path: '@aurora' },
-  );
--%>
-<% } -%>
+_%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
-export const <%= it.fmt.toCamelCase(it.schema.moduleName) %>MainGridListId = '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.mainGridList';
-
 @Component({
-  selector: '<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-list',
-  templateUrl: './<%= it.fmt.toKebabCase(it.schema.moduleName) %>-list.component.html',
-  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ...defaultListImports,
+    RouterLink,
+    FlexRenderDirective,
+    TranslocoDirective,
+    NgIcon,
+    ColumnToggleComponent,
+    TableExportComponent,
+    TableFiltersComponent,
+    TablePaginationComponent,
+    TableSearchComponent,
+    HlmAlertDialogImports,
+    HlmButtonImports,
+    HlmIconImports,
+    HlmTableImports,
   ],
+  providers: [provideIcons({ lucidePlus<% if (lucideModuleIcon) { %>, <%= lucideModuleIcon %><% } %> }), provideTranslocoScope('<%= bcKebab %>')],
+  host: { class: 'block' },
+  template: `
+    <div
+      *transloco="let t; scope: '<%= bcKebab %>'"
+      class="space-y-3 px-4 pt-2 pb-6 sm:px-6"
+    >
+      <div class="mb-2 flex items-center justify-between">
+        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+<% if (lucideModuleIcon) { -%>
+          <ng-icon
+            name="<%= lucideModuleIcon %>"
+            class="text-[1em]"
+          />
+<% } -%>
+          {{ t('<%= bcKebab %>.<%= modKebab %>.Title') }}
+        </h1>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <au-table-search
+          [placeholder]="t('FilterPlaceholder')"
+          (search)="onSearch($event)"
+        />
+        <div class="flex items-center gap-2">
+          <a
+            hlmBtn
+            size="sm"
+            routerLink="new"
+          >
+            <ng-icon
+              name="lucidePlus"
+              class="sm:mr-1"
+              hlm
+              size="sm"
+            />
+            <span class="hidden sm:inline">{{ t('New.F') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</span>
+          </a>
+          <au-table-filters
+            [columns]="filterableColumns"
+            (filtersChange)="onFiltersChange($event)"
+          />
+          <au-column-toggle [table]="table" />
+          <au-table-export
+            [table]="table"
+            [columns]="exportColumns"
+            filename="<%= modNamesKebab %>"
+          />
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="max-h-[700px] w-full overflow-auto rounded-md border">
+        <div hlmTableContainer>
+          <table hlmTable>
+            <thead
+              class="bg-muted sticky top-0 z-10"
+              hlmTHead
+            >
+              @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+                <tr hlmTr>
+                  @for (header of headerGroup.headers; track header.id) {
+                    <th
+                      [style.width.px]="header.getSize() !== 150 ? header.getSize() : null"
+                      [attr.colSpan]="header.colSpan"
+                      hlmTh
+                    >
+                      @if (!header.isPlaceholder) {
+                        <ng-container
+                          *flexRender="
+                            header.column.columnDef.header;
+                            props: header.getContext();
+                            let headerText
+                          "
+                        >
+                          <div [innerHTML]="headerText"></div>
+                        </ng-container>
+                      }
+                    </th>
+                  }
+                </tr>
+              }
+            </thead>
+            <tbody hlmTBody>
+              @for (row of table.getRowModel().rows; track row.id) {
+                <tr hlmTr>
+                  @for (cell of row.getVisibleCells(); track cell.id) {
+                    <td
+                      class="py-2 pr-0 pl-2"
+                      hlmTd
+                    >
+                      <ng-container
+                        *flexRender="
+                          cell.column.columnDef.cell;
+                          props: cell.getContext();
+                          let cellText
+                        "
+                      >
+                        <div [innerHTML]="cellText"></div>
+                      </ng-container>
+                    </td>
+                  }
+                </tr>
+              } @empty {
+                <tr hlmTr>
+                  <td
+                    class="h-24 text-center"
+                    [attr.colspan]="columns.length"
+                    hlmTd
+                  >
+                    {{ t('<%= bcKebab %>.<%= modKebab %>.No<%= modNamesPascal %>Found') }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <au-table-pagination [table]="table" />
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: <%= modCamel %>ToDelete()?.name }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="confirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
+    </div>
+  `,
 })
-@ActionScope('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list')
-export class <%= it.fmt.toPascalCase(it.schema.moduleName) %>ListComponent extends ViewBaseComponent
-{
-  // ---- customizations ----
-  // ..
+export default class <%= modPascal %>ListComponent {
+  // injections
+  private readonly route = inject(ActivatedRoute);
+  private readonly transloco = inject(TranslocoService);
 
-  breadcrumb: Crumb[] = [
-    { translation: 'App', routerLink: ['/']},
-    { translation: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toPascalCase(it.schema.moduleNames) %>' },
-  ];
-  gridId: string = <%= it.fmt.toCamelCase(it.schema.moduleName) %>MainGridListId;
-  gridData$: Observable<GridData<<%= it.schema.aggregateName %>>>;
-  gridState: GridState = {};
-  columnsConfig$: Observable<ColumnConfig[]>;
-  originColumnsConfig: ColumnConfig[] = [
+  // composables
+  private readonly list = useGraphqlList<<%= aggregate %>>(<%= modUpperSnake %>_LIST_CONFIG);
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.<%= modNamesPascal %>' }]);
+
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
+
+  // columns variables
+  private readonly baseColumns = get<%= modPascal %>BaseColumns({ translator: this.transloco });
+  protected readonly filterableColumns = getFilterableColumns(this.baseColumns);
+  protected readonly exportColumns = getExportColumns(this.baseColumns);
+  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
+
+  // signals
+  private readonly searchValue = signal('');
+  private readonly columnFilters = signal<ColumnFilter[]>([]);
+  readonly page = signal<GridData<<%= aggregate %>>>(this.route.snapshot.data['pagination']);
+  readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
+
+  protected readonly columns: GridColumnDef<<%= aggregate %>>[] = [
     {
-      type: ColumnDataType.ACTIONS,
-      field: 'Actions',
-      sticky: true,
-      actions: row =>
-      {
-        return [
-          {
-            id: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.edit',
-            translation: 'edit',
-            icon: 'mode_edit',
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-            meta: { lang: this.sessionService.get<CoreLang>('fallbackLang') },
-<% } -%>
-          },
-          {
-            id: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.delete',
-            translation: 'delete',
-            icon: 'delete',
-          },
-        ];
-      },
+      id: 'actions',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () =>
+        flexRenderComponent(<%= modPascal %>ListActionsCell, {
+          inputs: { onRequestDelete: (<%= modCamel %>: <%= aggregate %>) => this.requestDelete(<%= modCamel %>) },
+        }),
     },
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
     {
-      type: ColumnDataType.TRANSLATIONS_MENU,
-      field: 'translations',
-      translation: 'Translations',
-      sticky: true,
-      translationIconColor: row =>
-      {
-        const langs = this.sessionService.get('langs');
-
-        for (const lang of langs.filter(lang => lang.isActive))
-        {
-          if (!row.availableLangs.includes(lang.id)) return 'warn';
-        }
-        return 'primary';
-      },
-      actions: row =>
-      {
-        const langs = this.sessionService.get('langs');
-        const transitionActions: ColumnConfigAction[] = [];
-
-        for (const lang of langs.filter(lang => lang.isActive))
-        {
-          if (row.availableLangs.includes(lang.id))
-          {
-            transitionActions.push({
-              id: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.edit',
-              translation: 'edit',
-              isViewAction: true,
-              meta: { lang },
-            });
-          }
-          else
-          {
-            transitionActions.push({
-              id: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.new',
-              translation: 'new',
-              isViewAction: true,
-              meta: { lang },
-            });
-          }
-        }
-
-        return transitionActions;
-      },
+      id: 'select',
+      size: 40,
+      enableHiding: false,
+      enableSorting: false,
+      header: () => flexRenderComponent(HeadSelectionComponent),
+      cell: () => flexRenderComponent(RowSelectionComponent),
     },
-<% } -%>
-    {
-      type       : ColumnDataType.CHECKBOX,
-      field      : 'select',
-      translation: 'Selects',
-      sticky     : true,
-    },
-    ...<%= it.fmt.toCamelCase(it.schema.moduleName) %>ColumnsConfig({ translator: this.translocoService }),
+    ...this.baseColumns,
   ];
 
-  constructor(
-    private readonly gridColumnsConfigStorageService: GridColumnsConfigStorageService,
-    private readonly gridFiltersStorageService: GridFiltersStorageService,
-    private readonly gridStateService: GridStateService,
-    private readonly <%= it.fmt.toCamelCase(it.schema.moduleName) %>Service: <%= it.fmt.toPascalCase(it.schema.moduleName) %>Service,
-  )
-  {
-    super();
+  private readonly dataTable = useDataTable<<%= aggregate %>>({
+    data: () => this.page()?.rows ?? [],
+    columns: this.columns,
+    totalRows: () => this.page()?.total ?? 0,
+    pageSize: DEFAULT_PAGE_SIZE,
+    manualSorting: true,
+    manualPagination: true,
+    onSortingChange: (sorting) => this.fetchPage({ sorting }),
+    onPaginationChange: (pagination) =>
+      this.fetchPage({
+        offset: pagination.pageIndex * pagination.pageSize,
+        limit: pagination.pageSize,
+      }),
+  });
+
+  protected readonly table = this.dataTable.table;
+
+  onSearch(value: string) {
+    this.searchValue.set(value);
+    this.fetchPage({ offset: 0 });
   }
 
-  // this method will be called after the ngOnInit of
-  // the parent class you can use instead of ngOnInit
-  init(): void
-  { }
+  onFiltersChange(filters: ColumnFilter[]) {
+    this.columnFilters.set(filters);
+    this.fetchPage({ offset: 0 });
+  }
 
-  async handleAction(action: Action): Promise<void>
-  {
-    // add optional chaining (?.) to avoid first call where behaviour subject is undefined
-    switch (action?.id)
-    {
-      /* #region common actions */
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-      case '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.new':
-        this.router
-          .navigate([
-            '<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/new',
-            action.meta.row.id,
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-            action.meta.lang && action.meta.lang[this.sessionService.get<string>('searchKeyLang')],
-<% } -%>
-          ]);
-        break;
+  private async fetchPage(
+    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
+  ) {
+    const state = this.table.getState();
+    const order = buildSortOrder(params.sorting ?? state.sorting);
+    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
+    const limit = params.limit ?? state.pagination.pageSize;
+    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
+    const filterWhere = buildFilterWhere(this.columnFilters());
+    const where =
+      searchWhere && filterWhere
+        ? { [Operator.and]: [searchWhere, filterWhere] }
+        : (searchWhere ?? filterWhere);
+    const fresh = await lastValueFrom(
+      this.list.paginate({ query: { where, order, offset, limit } }),
+    );
+    this.page.set(fresh);
+  }
 
-<% } -%>
-      case '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.view':
-        this.columnsConfig$ = this.gridColumnsConfigStorageService
-          .getColumnsConfig(this.gridId, this.originColumnsConfig)
-          .pipe(takeUntil(this.unsubscribeAll$));
+  requestDelete(<%= modCamel %>: <%= aggregate %>) {
+    this.<%= modCamel %>ToDelete.set(<%= modCamel %>);
+    this.deleteDialog()?.open();
+  }
 
-        this.gridState = {
-          columnFilters: this.gridFiltersStorageService.getColumnFilterState(this.gridId),
-          page         : this.gridStateService.getPage(this.gridId),
-          sort         : this.gridStateService.getSort(this.gridId),
-          search       : this.gridStateService.getSearchState(this.gridId),
-        };
+  async confirmDelete() {
+    const <%= modCamel %> = this.<%= modCamel %>ToDelete();
+    if (!<%= modCamel %>) return;
 
-        this.gridData$ = this.<%= it.fmt.toCamelCase(it.schema.moduleName) %>Service.pagination$;
-        break;
-
-      case '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.pagination':
-        await lastValueFrom(
-          this.<%= it.fmt.toCamelCase(it.schema.moduleName) %>Service.pagination({
-            query: gridQueryHandler({
-              gridFiltersStorageService: this.gridFiltersStorageService,
-              gridStateService: this.gridStateService,
-              gridId: this.gridId,
-              columnsConfig: <%= it.fmt.toCamelCase(it.schema.moduleName) %>ColumnsConfig(),
-              query: action.meta.query,
-            }),
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-            headers: {
-              'Content-Language': this.sessionService.get('fallbackLang')[this.sessionService.get('searchKeyLang')],
-            },
-<% } -%>
-          }),
-        );
-        break;
-
-      case '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.edit':
-        this.router
-          .navigate([
-            '<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/edit',
-            action.meta.row.id,
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-            action.meta.lang ?
-              action.meta.lang[this.sessionService.get('searchKeyLang')] :
-              this.sessionService.get<CoreLang>('fallbackLang')[this.sessionService.get<string>('searchKeyLang')],
-<% } -%>
-          ]);
-        break;
-
-      case '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.delete':
-        const deleteDialogRef = this.confirmationService.open({
-          title  : `${this.translocoService.translate('Delete')} ${this.translocoService.translate('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toPascalCase(it.schema.moduleName) %>')}`,
-          message: this.translocoService.translate('DeletionWarning', { entity: this.translocoService.translate('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toPascalCase(it.schema.moduleName) %>') }),
-          icon   : {
-            show : true,
-            name : 'heroicons_outline:exclamation-triangle',
-            color: 'warn',
-          },
-          actions: {
-            confirm: {
-              show : true,
-              label: this.translocoService.translate('Remove'),
-              color: 'warn',
-            },
-            cancel: {
-              show : true,
-              label: this.translocoService.translate('Cancel'),
-            },
-          },
-          dismissible: true,
-        });
-
-        deleteDialogRef.afterClosed()
-          .subscribe(async result =>
-          {
-            if (result === 'confirmed')
-            {
-              try
-              {
-                await lastValueFrom(
-                  this.<%= it.fmt.toCamelCase(it.schema.moduleName) %>Service
-                    .deleteById<<%= it.schema.aggregateName %>>({
-                      id: action.meta.row.id,
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-                      headers: {
-                        'Content-Language': this.sessionService.get('fallbackLang')[this.sessionService.get('searchKeyLang')],
-                      },
-<% } -%>
-                    }),
-                );
-
-                this.actionService.action({
-                  id: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.pagination',
-                  isViewAction: false,
-                });
-              }
-              catch(error)
-              {
-                log(`[DEBUG] Catch error in ${action.id} action:`, error);
-              }
-            }
-          });
-        break;
-
-      case '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.list.export':
-        const rows = await lastValueFrom(
-          this.<%= it.fmt.toCamelCase(it.schema.moduleName) %>Service
-            .get({
-              query: action.meta.query,
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-              headers: {
-                'Content-Language': '*',
-              },
-<% } -%>
-            }),
-        );
-
-        const columns: string[] = <%= it.fmt.toCamelCase(it.schema.moduleName) %>ColumnsConfig().map(<%= it.fmt.toCamelCase(it.schema.moduleName) %>ColumnConfig => <%= it.fmt.toCamelCase(it.schema.moduleName) %>ColumnConfig.field);
-        const headers: string[] = <%= it.fmt.toCamelCase(it.schema.moduleName) %>ColumnsConfig().map(<%= it.fmt.toCamelCase(it.schema.moduleName) %>ColumnConfig => this.translocoService.translate(<%= it.fmt.toCamelCase(it.schema.moduleName) %>ColumnConfig.translation));
-
-        exportRows(
-          rows.objects,
-          '<%= it.fmt.toCamelCase(it.schema.moduleNames) %>.' + action.meta.format,
-          columns,
-          headers,
-          action.meta.format,
-        );
-        break;
-        /* #endregion common actions */
+    try {
+      await lastValueFrom(this.list.deleteById(<%= modCamel %>.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.fetchPage();
+    } catch {
+      toast.error(this.transloco.translate('SomethingWentWrong'));
+    } finally {
+      this.<%= modCamel %>ToDelete.set(null);
     }
   }
 }
