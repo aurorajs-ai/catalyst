@@ -23,7 +23,7 @@ export const getTagBaseColumns = (properties?: {
         flexRenderComponent(SortButtonComponent, {
           inputs: { label: translator?.translate('RowId') ?? 'RowId' },
         }),
-      cell: (info) => `<span class="font-medium">${info.getValue<string>()}</span>`,
+      cell: (info) => `${info.getValue<string>()}`,
     },
     {
       accessorKey: 'name',
@@ -36,7 +36,7 @@ export const getTagBaseColumns = (properties?: {
         flexRenderComponent(SortButtonComponent, {
           inputs: { label: translator?.translate('Name') ?? 'Name' },
         }),
-      cell: (info) => `<span class="font-medium">${info.getValue<string>()}</span>`,
+      cell: (info) => `${info.getValue<string>()}`,
     },
   ];
 };
