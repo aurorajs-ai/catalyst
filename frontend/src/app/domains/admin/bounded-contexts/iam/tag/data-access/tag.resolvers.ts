@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import type { ResolveFn } from '@angular/router';
+import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
@@ -10,7 +10,7 @@ import {
   useGraphqlFindById,
   useGraphqlPaginate,
 } from '@aurora';
-import type { IamTag } from '@src/src/app/aurora.types';
+import { type IamTag } from '@src/src/app/aurora.types';
 import { fields, findByIdQuery, paginationQuery } from './tag.graphql';
 
 export const tagListResolver: ResolveFn<GridData<IamTag>> = () => {

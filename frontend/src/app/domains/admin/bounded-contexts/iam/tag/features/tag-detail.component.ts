@@ -16,7 +16,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import type { IamTag } from '@src/src/app/aurora.types';
+import { type IamTag } from '@src/src/app/aurora.types';
 import { lastValueFrom } from 'rxjs';
 import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
 
@@ -84,16 +84,34 @@ import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
           </div>
           <div hlmCardContent>
             <form
-              class="space-y-4"
+              class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2"
               [formGroup]="signalForm"
               (ngSubmit)="onSubmit()"
             >
-              <hlm-field>
+              <hlm-field class="col-span-2">
+                <label
+                  hlmLabel
+                  for="rowId"
+                >
+                  {{ t('iam.tag.RowId') }}
+                </label>
+                <input
+                  id="rowId"
+                  type="number"
+                  step="1"
+                  hlmInput
+                  formControlName="rowId"
+                />
+                <hlm-field-error>
+                  {{ signalForm.get('rowId')?.errors | validationMessage }}
+                </hlm-field-error>
+              </hlm-field>
+              <hlm-field class="col-span-1">
                 <label
                   hlmLabel
                   for="name"
                 >
-                  {{ t('Name') }}
+                  {{ t('iam.tag.Name') }}
                 </label>
                 <input
                   id="name"
@@ -136,7 +154,10 @@ export default class TagDetailComponent {
   });
 
   readonly signalForm = this.fb.group({
-    id: [this.signalModel.id],
+    id: [
+      this.signalModel.id,
+      [Validators.required, Validators.minLength(36), Validators.maxLength(36)],
+    ],
     name: [this.signalModel.name, [Validators.required, Validators.maxLength(64)]],
   });
 

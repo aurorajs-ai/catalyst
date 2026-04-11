@@ -1,3 +1,7 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/tag.aurora.yaml
+ */
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -6,9 +10,8 @@ import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/luci
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import type { IamTag } from '@src/src/app/aurora.types';
-import type { CellContext } from '@tanstack/angular-table';
-import { injectFlexRenderContext } from '@tanstack/angular-table';
+import { type IamTag } from '@src/src/app/aurora.types';
+import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-tag-list-actions-cell',

@@ -8,14 +8,11 @@ import {
   buildFilterWhere,
   buildSearchWhere,
   buildSortOrder,
-  type ColumnFilter,
   ColumnToggleComponent,
   DEFAULT_PAGE_SIZE,
   getExportColumns,
   getFilterableColumns,
   getSearchableColumnIds,
-  type GridColumnDef,
-  type GridData,
   HeadSelectionComponent,
   RowSelectionComponent,
   TableExportComponent,
@@ -25,6 +22,9 @@ import {
   useBreadcrumbs,
   useDataTable,
   useGraphqlList,
+  type ColumnFilter,
+  type GridColumnDef,
+  type GridData,
 } from '@aurora';
 import { Operator } from '@aurorajs.dev/core-common';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -35,7 +35,7 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-import type { IamTag } from '@src/src/app/aurora.types';
+import { type IamTag } from '@src/src/app/aurora.types';
 import {
   flexRenderComponent,
   FlexRenderDirective,
