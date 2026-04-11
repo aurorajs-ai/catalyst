@@ -1,4 +1,8 @@
 {
+  "Name": "Name",
+  "RowId": "RowId",
+  "Tag": "Tag",
+  "Tags": "Tags",
   "tag": {
     "NoTagsFound": "No se encontraron tags.",
     "Tag": "Etiqueta",
