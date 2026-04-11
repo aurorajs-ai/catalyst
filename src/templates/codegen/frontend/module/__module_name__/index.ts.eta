@@ -2,6 +2,6 @@
 * @aurora-catalyst-generated
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
-export * from './<%= it.fmt.toKebabCase(it.schema.moduleName) %>.columns-config';
-export * from './<%= it.fmt.toKebabCase(it.schema.moduleName) %>.graphql';
-export * from './<%= it.fmt.toKebabCase(it.schema.moduleName) %>.service';
+export * from './data-access/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.graphql';
+export * from './data-access/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolvers';
+export * from './<%= it.fmt.toKebabCase(it.schema.moduleName) %>.columns';
