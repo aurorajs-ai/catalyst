@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/library
  */
 // import { IamCreateBoundedContextsHandler } from '@app/iam/bounded-context';
@@ -8,9 +8,10 @@ import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()
 export class LibrarySeeder implements OnApplicationBootstrap {
-  constructor() // private readonly iamCreateBoundedContextsHandler: IamCreateBoundedContextsHandler,
-  // private readonly iamCreatePermissionsHandler: IamCreatePermissionsHandler,
-  {}
+  constructor() {
+    // private readonly iamCreateBoundedContextsHandler: IamCreateBoundedContextsHandler,
+    // private readonly iamCreatePermissionsHandler: IamCreatePermissionsHandler,
+  }
 
   async onApplicationBootstrap(): Promise<void> {
     /**

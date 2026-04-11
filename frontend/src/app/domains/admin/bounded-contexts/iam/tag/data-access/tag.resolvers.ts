@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
 import type { ResolveFn } from '@angular/router';

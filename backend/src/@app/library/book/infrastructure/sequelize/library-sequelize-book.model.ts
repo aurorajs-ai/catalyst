@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/library/book.aurora.yaml
  */
 import { Auditable } from '@aurorajs.dev/core-back';

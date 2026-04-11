@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';

@@ -6,7 +6,7 @@ import {
 } from './book';
 
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/library
  */
 export const LibraryHandlers = [...LibraryBookHandlers];

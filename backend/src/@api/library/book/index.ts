@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/library/book.aurora.yaml
  */
 // 1 - export DTOs

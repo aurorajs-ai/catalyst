@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/library/book.aurora.yaml
  */
 import { LibraryBookDto, LibraryUpdateBookByIdDto } from '@api/library/book';

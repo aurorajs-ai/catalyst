@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/library
  */
 import { LibraryHandlers, LibraryModels, LibraryRepositories, LibraryServices } from '@app/library';

@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam
  */
 import { IamHandlers, IamModels, IamRepositories, IamServices } from '@app/iam';

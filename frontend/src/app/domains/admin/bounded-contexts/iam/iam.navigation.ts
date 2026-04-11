@@ -1,3 +1,7 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/tag.aurora.yaml
+ */
 import type { NavItem } from '../../layout/sidebar/types';
 
 export const iamNavigation: NavItem[] = [
