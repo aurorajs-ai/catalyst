@@ -1,21 +1,7 @@
 /**
-* @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
-*/
-import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Component } from './<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.component';
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
+import type { Routes } from '@angular/router';
 
-export default [
- {
-  path     : '',
-  component: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Component,
-  children : [],
-  providers: [
-   {
-    provide : TRANSLOCO_SCOPE,
-    useValue: '<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>',
-    multi   : true,
-   },
-  ],
- },
-];
+export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Routes: Routes = [];
