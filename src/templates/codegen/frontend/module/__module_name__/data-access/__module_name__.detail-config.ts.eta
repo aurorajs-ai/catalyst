@@ -1,0 +1,20 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
+<%_
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
+
+  const importsArray = [
+    { items: ['createMutation', 'fields', 'findByIdQuery', 'updateByIdMutation'], path: './' + modKebab + '.graphql' },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export const <%= modUpperSnake %>_DETAIL_CONFIG = {
+  queryObject: findByIdQuery,
+  objectKey: 'object',
+  mutationCreateObject: createMutation,
+  mutationUpdateObject: updateByIdMutation,
+  fields,
+} as const;

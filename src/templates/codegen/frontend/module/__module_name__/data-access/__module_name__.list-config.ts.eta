@@ -1,0 +1,19 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
+<%_
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
+
+  const importsArray = [
+    { items: ['deleteByIdMutation', 'fields', 'paginationQuery'], path: './' + modKebab + '.graphql' },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export const <%= modUpperSnake %>_LIST_CONFIG = {
+  queryPagination: paginationQuery,
+  paginationKey: 'pagination',
+  mutationDeleteObjectById: deleteByIdMutation,
+  fields,
+} as const;
