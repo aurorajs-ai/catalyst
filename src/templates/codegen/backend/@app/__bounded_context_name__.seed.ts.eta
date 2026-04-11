@@ -1,6 +1,6 @@
 <% const bcId = it.uuid(); %>
 /**
-* @aurora-generated
+* @aurora-catalyst-generated
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
 */
 export const boundedContexts = [

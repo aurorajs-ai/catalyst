@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
 import { type GridColumnDef, SortButtonComponent } from '@aurora';
@@ -24,7 +24,8 @@ export const getTagBaseColumns = (properties?: {
         flexRenderComponent(SortButtonComponent, {
           inputs: { label: translator?.translate('Name') ?? 'Name' },
         }),
-      cell: (info) => `<span class="font-medium">${info.getValue<string>()}</span>`,
+      cell: (info) =>
+        `<span class="font-medium">${info.getValue<string>()}</span>`,
     },
     {
       accessorKey: 'createdAt',

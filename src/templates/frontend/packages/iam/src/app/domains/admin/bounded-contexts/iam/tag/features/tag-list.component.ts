@@ -1,8 +1,14 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   buildFilterWhere,
@@ -27,11 +33,18 @@ import {
   useGraphqlList,
 } from '@aurora';
 import { Operator } from '@aurorajs.dev/core-common';
-import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import {
+  provideTranslocoScope,
+  TranslocoDirective,
+  TranslocoService,
+} from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideTag } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
-import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import {
+  HlmAlertDialog,
+  HlmAlertDialogImports,
+} from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmTableImports } from '@spartan-ng/helm/table';
@@ -63,7 +76,10 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
     HlmIconImports,
     HlmTableImports,
   ],
-  providers: [provideIcons({ lucidePlus, lucideTag }), provideTranslocoScope('iam')],
+  providers: [
+    provideIcons({ lucidePlus, lucideTag }),
+    provideTranslocoScope('iam'),
+  ],
   host: { class: 'block' },
   template: `
     <div
@@ -72,33 +88,25 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
     >
       <div class="mb-2 flex items-center justify-between">
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <ng-icon
-            name="lucideTag"
-            class="text-[1em]"
-          />
+          <ng-icon name="lucideTag" class="text-[1em]" />
           {{ t('iam.tag.Title') }}
         </h1>
       </div>
 
       <!-- Toolbar -->
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+      >
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
           (search)="onSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
-            hlmBtn
-            size="sm"
-            routerLink="new"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-              hlm
-              size="sm"
-            />
-            <span class="hidden sm:inline">{{ t('New.F') }} {{ t('iam.tag.Tag') }}</span>
+          <a hlmBtn size="sm" routerLink="new">
+            <ng-icon name="lucidePlus" class="sm:mr-1" hlm size="sm" />
+            <span class="hidden sm:inline"
+              >{{ t('New.F') }} {{ t('iam.tag.Tag') }}</span
+            >
           </a>
           <au-table-filters
             [columns]="filterableColumns"
@@ -117,15 +125,17 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
       <div class="max-h-[700px] w-full overflow-auto rounded-md border">
         <div hlmTableContainer>
           <table hlmTable>
-            <thead
-              class="bg-muted sticky top-0 z-10"
-              hlmTHead
-            >
-              @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+            <thead class="bg-muted sticky top-0 z-10" hlmTHead>
+              @for (
+                headerGroup of table.getHeaderGroups();
+                track headerGroup.id
+              ) {
                 <tr hlmTr>
                   @for (header of headerGroup.headers; track header.id) {
                     <th
-                      [style.width.px]="header.getSize() !== 150 ? header.getSize() : null"
+                      [style.width.px]="
+                        header.getSize() !== 150 ? header.getSize() : null
+                      "
                       [attr.colSpan]="header.colSpan"
                       hlmTh
                     >
@@ -149,10 +159,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
               @for (row of table.getRowModel().rows; track row.id) {
                 <tr hlmTr>
                   @for (cell of row.getVisibleCells(); track cell.id) {
-                    <td
-                      class="py-2 pr-0 pl-2"
-                      hlmTd
-                    >
+                    <td class="py-2 pr-0 pl-2" hlmTd>
                       <ng-container
                         *flexRender="
                           cell.column.columnDef.cell;
@@ -188,22 +195,18 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
       <hlm-alert-dialog>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
           <hlm-alert-dialog-header>
-            <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.tag.Tag') }}</h2>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }} {{ t('iam.tag.Tag') }}
+            </h2>
             <p hlmAlertDialogDescription>
               {{ t('DeleteConfirmation', { name: tagToDelete()?.name }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
-            <button
-              hlmAlertDialogCancel
-              (click)="ctx.close()"
-            >
+            <button hlmAlertDialogCancel (click)="ctx.close()">
               {{ t('Cancel') }}
             </button>
-            <button
-              hlmAlertDialogAction
-              (click)="confirmDelete(); ctx.close()"
-            >
+            <button hlmAlertDialogAction (click)="confirmDelete(); ctx.close()">
               {{ t('Delete') }}
             </button>
           </hlm-alert-dialog-footer>
@@ -219,12 +222,16 @@ export default class TagListComponent {
 
   // composables
   private readonly list = useGraphqlList<IamTag>(TAG_LIST_CONFIG);
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Tags' }]);
+  private readonly breadcrumb = useBreadcrumbs([
+    { translation: 'navigation.Tags' },
+  ]);
 
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // columns variables
-  private readonly baseColumns = getTagBaseColumns({ translator: this.transloco });
+  private readonly baseColumns = getTagBaseColumns({
+    translator: this.transloco,
+  });
   protected readonly filterableColumns = getFilterableColumns(this.baseColumns);
   protected readonly exportColumns = getExportColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
@@ -232,7 +239,9 @@ export default class TagListComponent {
   // signals
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
-  readonly page = signal<GridData<IamTag>>(this.route.snapshot.data['pagination']);
+  readonly page = signal<GridData<IamTag>>(
+    this.route.snapshot.data['pagination'],
+  );
   readonly tagToDelete = signal<IamTag | null>(null);
 
   protected readonly columns: GridColumnDef<IamTag>[] = [
@@ -290,9 +299,13 @@ export default class TagListComponent {
   ) {
     const state = this.table.getState();
     const order = buildSortOrder(params.sorting ?? state.sorting);
-    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
+    const offset =
+      params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
     const limit = params.limit ?? state.pagination.pageSize;
-    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
+    const searchWhere = buildSearchWhere(
+      this.searchValue(),
+      this.searchColumns,
+    );
     const filterWhere = buildFilterWhere(this.columnFilters());
     const where =
       searchWhere && filterWhere

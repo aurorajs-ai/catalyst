@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
 import { IamTag } from '@api/graphql';
@@ -20,7 +20,11 @@ export class IamDeleteTagByIdHandler {
 
   @EmitEvent('iam.tag.deleted')
   @Format(IamTagFieldSchema)
-  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<IamTag> {
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<IamTag> {
     const tag = await this.findByIdService.main(id, constraint, handlerMeta);
 
     if (!tag) {

@@ -1,4 +1,4 @@
-# @aurora-generated
+# @aurora-catalyst-generated
 # @source cliter/iam/tag.aurora.yaml
 
 type IamTag {
@@ -49,13 +49,19 @@ type Query {
 
   iamGetTags(query: QueryStatement, constraint: QueryStatement): [IamTag]!
 
-  iamPaginateTags(query: QueryStatement, constraint: QueryStatement): Pagination!
+  iamPaginateTags(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): Pagination!
 }
 
 type Mutation {
   iamCreateTag(payload: IamCreateTagInput!): IamTag
 
-  iamUpdateTagById(payload: IamUpdateTagByIdInput!, constraint: QueryStatement): IamTag
+  iamUpdateTagById(
+    payload: IamUpdateTagByIdInput!
+    constraint: QueryStatement
+  ): IamTag
 
   iamDeleteTagById(id: ID!, constraint: QueryStatement): IamTag
 }
