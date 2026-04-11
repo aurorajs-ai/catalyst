@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
 import { IamSequelizeTagRepository } from '@app/iam/tag';
@@ -11,7 +11,11 @@ import { Injectable } from '@nestjs/common';
 export class IamDeleteTagByIdService {
   constructor(private readonly repository: IamSequelizeTagRepository) {}
 
-  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
     const tag = await this.repository.findById(id, {
       constraint,
       handlerMeta,

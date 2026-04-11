@@ -1,5 +1,5 @@
 <!--
- @aurora-generated
+ @aurora-catalyst-generated
  @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 -->
 <div class="absolute inset-0 flex flex-col min-w-0 overflow-hidden" *transloco="let t">

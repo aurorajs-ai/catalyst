@@ -1,5 +1,5 @@
 /**
-* @aurora-generated
+* @aurora-catalyst-generated
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
 */
 export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Handlers = [];

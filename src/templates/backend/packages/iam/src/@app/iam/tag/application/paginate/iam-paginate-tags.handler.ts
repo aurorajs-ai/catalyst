@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
@@ -19,6 +19,10 @@ export class IamPaginateTagsHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<Pagination> {
-    return await this.paginateService.main(queryStatement, constraint, handlerMeta);
+    return await this.paginateService.main(
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
   }
 }

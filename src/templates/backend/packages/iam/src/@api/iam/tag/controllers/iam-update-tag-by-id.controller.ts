@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
 import { IamTagDto, IamUpdateTagByIdDto } from '@api/iam/tag';
@@ -18,7 +18,10 @@ export class IamUpdateTagByIdController {
 
   @Put()
   @ApiOperation({ summary: 'Update tag by id' })
-  @ApiOkResponse({ description: 'The record has been successfully updated.', type: IamTagDto })
+  @ApiOkResponse({
+    description: 'The record has been successfully updated.',
+    type: IamTagDto,
+  })
   async main(
     @Body() payload: IamUpdateTagByIdDto,
     @Body('constraint') constraint?: QueryStatement,

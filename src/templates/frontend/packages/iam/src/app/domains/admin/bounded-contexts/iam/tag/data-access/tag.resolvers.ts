@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
 import type { ResolveFn } from '@angular/router';
@@ -14,7 +14,11 @@ import type { IamTag } from '@src/src/app/aurora.types';
 import { fields, findByIdQuery, paginationQuery } from './tag.graphql';
 
 export const tagListResolver: ResolveFn<GridData<IamTag>> = () => {
-  return useGraphqlPaginate<IamTag>(paginationQuery, 'pagination', fields).paginate({
+  return useGraphqlPaginate<IamTag>(
+    paginationQuery,
+    'pagination',
+    fields,
+  ).paginate({
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -31,5 +35,7 @@ export const tagNewResolver: ResolveFn<boolean> = () => {
 export const tagDetailResolver: ResolveFn<IamTag | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  return useGraphqlFindById<IamTag>(findByIdQuery, 'object', fields).findById(id);
+  return useGraphqlFindById<IamTag>(findByIdQuery, 'object', fields).findById(
+    id,
+  );
 };

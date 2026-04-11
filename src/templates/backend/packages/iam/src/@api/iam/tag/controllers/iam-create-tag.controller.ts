@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
 import { IamCreateTagDto, IamTagDto } from '@api/iam/tag';
@@ -17,7 +17,10 @@ export class IamCreateTagController {
 
   @Post()
   @ApiOperation({ summary: 'Create tag' })
-  @ApiCreatedResponse({ description: 'The record has been successfully created.', type: IamTagDto })
+  @ApiCreatedResponse({
+    description: 'The record has been successfully created.',
+    type: IamTagDto,
+  })
   async main(
     @Body() payload: IamCreateTagDto,
     @Timezone() timezone?: string,

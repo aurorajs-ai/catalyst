@@ -1,7 +1,12 @@
-import { IamSequelizeTagRepository, IamTagHandlers, IamTagModel, IamTagServices } from './tag';
+import {
+  IamSequelizeTagRepository,
+  IamTagHandlers,
+  IamTagModel,
+  IamTagServices,
+} from './tag';
 
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam
  */
 export const IamHandlers = [...IamTagHandlers];

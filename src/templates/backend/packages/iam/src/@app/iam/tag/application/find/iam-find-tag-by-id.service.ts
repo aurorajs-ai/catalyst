@@ -1,5 +1,5 @@
 /**
- * @aurora-generated
+ * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
 import { IamTag } from '@api/graphql';
@@ -12,7 +12,11 @@ import { Injectable } from '@nestjs/common';
 export class IamFindTagByIdService {
   constructor(private readonly repository: IamSequelizeTagRepository) {}
 
-  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<IamTag> {
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<IamTag> {
     return await this.repository.findById(id, {
       constraint,
       handlerMeta,
