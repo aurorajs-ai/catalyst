@@ -17,8 +17,8 @@
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
     { items: ['HlmDropdownMenuImports'], path: '@spartan-ng/helm/dropdown-menu' },
     { items: ['HlmIconImports'], path: '@spartan-ng/helm/icon' },
-    { items: [it.schema.aggregateName], path: '@src/src/app/aurora.types', isTypeImport: true },
-    { items: [{ name: 'CellContext', isType: true }, 'injectFlexRenderContext'], path: '@tanstack/angular-table' },
+    { items: ['type ' + it.schema.aggregateName], path: '@src/src/app/aurora.types' },
+    { items: ['type CellContext', 'injectFlexRenderContext'], path: '@tanstack/angular-table' },
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
