@@ -75,7 +75,7 @@ aggregateProperties:
       (system should display default placeholder). Should reference secure storage
       (cloud storage bucket, CDN, or protected local path). For security, validate
       file type and size before storage. Used in UI headers, comments, and user listings.
-      Example formats: /storage/avatars/uuid.jpg or https://cdn.example.com/avatars/uuid.png.
+      Example formats: "/storage/avatars/uuid.jpg" or "https://cdn.example.com/avatars/uuid.png"
   - name: mobile
     type: varchar
     maxLength: 64
@@ -199,7 +199,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - updateAndIncrement
   - upsert

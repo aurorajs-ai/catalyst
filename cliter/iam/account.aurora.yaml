@@ -211,7 +211,6 @@ aggregateProperties:
           - getRaw
           - max
           - min
-          - rawSql
           - sum
           - updateAndIncrement
           - upsert
@@ -265,7 +264,6 @@ aggregateProperties:
           - getRaw
           - max
           - min
-          - rawSql
           - sum
           - updateAndIncrement
           - upsert
@@ -332,7 +330,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - updateAndIncrement
   - upsert
