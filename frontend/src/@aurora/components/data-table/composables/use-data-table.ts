@@ -14,11 +14,11 @@ import {
   getSortedRowModel,
 } from '@tanstack/angular-table';
 import { applySortHeaders } from '../lib/column-helpers';
-import type { GridColumnDef } from '../types';
+import type { DataTableColumnDef } from '../types';
 
 export interface DataTableConfig<T> {
   data: () => T[];
-  columns: GridColumnDef<T>[];
+  columns: DataTableColumnDef<T>[];
   totalRows?: () => number;
   pageSize?: number;
   manualSorting?: boolean;

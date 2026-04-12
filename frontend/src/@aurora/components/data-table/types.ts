@@ -21,7 +21,7 @@ export const ColumnDataType = {
 
 export type ColumnDataType = ValueOf<typeof ColumnDataType>;
 
-export type GridColumnDef<T> = ColumnDef<T> & {
+export type DataTableColumnDef<T> = ColumnDef<T> & {
   readonly label?: string | (() => string);
   readonly sortable?: boolean;
   readonly filterable?: boolean;

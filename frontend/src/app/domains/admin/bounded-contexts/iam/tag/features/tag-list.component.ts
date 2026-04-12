@@ -24,7 +24,7 @@ import {
   useDataTable,
   useGraphqlList,
   type ColumnFilter,
-  type GridColumnDef,
+  type DataTableColumnDef,
   type GridData,
 } from '@aurora';
 import { Operator } from '@aurorajs.dev/core-common';
@@ -240,7 +240,7 @@ export default class TagListComponent {
   readonly page = signal<GridData<IamTag>>(this.route.snapshot.data['pagination']);
   readonly tagToDelete = signal<IamTag | null>(null);
 
-  protected readonly columns: GridColumnDef<IamTag>[] = [
+  protected readonly columns: DataTableColumnDef<IamTag>[] = [
     {
       id: 'actions',
       size: 50,
