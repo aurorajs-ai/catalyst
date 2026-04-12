@@ -47,7 +47,7 @@ aggregateProperties:
       will be redirected to this path after login. Must be a valid relative or absolute URL
       (max 2046 characters per RFC 3986 recommendations). NULL indicates system default
       redirection will be used. Used to create role-specific workflows and user experiences.
-      Example values: "/dashboard", "/reports/overview", "https://external-app.com/portal"
+      Example values: /dashboard, /reports/overview, https://external-app.com/portal.
     type: varchar
     maxLength: 2046
     nullable: true
@@ -125,7 +125,6 @@ aggregateProperties:
           - getRaw
           - max
           - min
-          - rawSql
           - sum
           - updateAndIncrement
           - upsert
@@ -179,7 +178,6 @@ aggregateProperties:
           - getRaw
           - max
           - min
-          - rawSql
           - sum
           - updateAndIncrement
           - upsert
@@ -218,7 +216,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - updateAndIncrement
   - upsert
