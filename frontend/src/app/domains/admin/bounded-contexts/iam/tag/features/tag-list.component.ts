@@ -25,7 +25,7 @@ import {
   useGraphqlList,
   type ColumnFilter,
   type DataTableColumnDef,
-  type GridData,
+  type DataTableData,
 } from '@aurora';
 import { Operator } from '@aurorajs.dev/core-common';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -237,7 +237,7 @@ export default class TagListComponent {
   // signals
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
-  readonly page = signal<GridData<IamTag>>(this.route.snapshot.data['pagination']);
+  readonly page = signal<DataTableData<IamTag>>(this.route.snapshot.data['pagination']);
   readonly tagToDelete = signal<IamTag | null>(null);
 
   protected readonly columns: DataTableColumnDef<IamTag>[] = [

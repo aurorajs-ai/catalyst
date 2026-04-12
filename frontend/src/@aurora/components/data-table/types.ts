@@ -29,7 +29,7 @@ export type DataTableColumnDef<T> = ColumnDef<T> & {
   readonly searchable?: boolean;
 };
 
-export interface GridData<T = any> {
+export interface DataTableData<T = any> {
   // The total number of records filtered.
   count: number;
 
