@@ -1,8 +1,6 @@
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { SortButtonComponent } from '../components/sort-button.component';
-import type { ExportColumn } from '../components/table-export.component';
-import type { FilterableColumn } from '../components/table-filters.component';
-import type { GridColumnDef } from '../types';
+import type { GridColumnDef, LabeledColumn } from '../types';
 
 /**
  * Resolves a label that can be either a static string or a function returning a string.
@@ -28,7 +26,7 @@ export function applySortHeaders<T>(columns: GridColumnDef<T>[]): GridColumnDef<
   });
 }
 
-export function getFilterableColumns<T>(columns: GridColumnDef<T>[]): FilterableColumn[] {
+export function getFilterableColumns<T>(columns: GridColumnDef<T>[]): LabeledColumn[] {
   return columns
     .filter(
       (col): col is GridColumnDef<T> & { id: string; label: string | (() => string) } =>
@@ -37,11 +35,20 @@ export function getFilterableColumns<T>(columns: GridColumnDef<T>[]): Filterable
     .map((col) => ({ key: col.id, label: resolveLabel(col.label) }));
 }
 
-export function getExportColumns<T>(columns: GridColumnDef<T>[]): ExportColumn[] {
+export function getExportableColumns<T>(columns: GridColumnDef<T>[]): LabeledColumn[] {
   return columns
     .filter(
       (col): col is GridColumnDef<T> & { id: string; label: string | (() => string) } =>
         !!col.exportable && !!col.id && !!col.label,
+    )
+    .map((col) => ({ key: col.id, label: resolveLabel(col.label) }));
+}
+
+export function getToggleableColumns<T>(columns: GridColumnDef<T>[]): LabeledColumn[] {
+  return columns
+    .filter(
+      (col): col is GridColumnDef<T> & { id: string; label: string | (() => string) } =>
+        !!col.id && !!col.label,
     )
     .map((col) => ({ key: col.id, label: resolveLabel(col.label) }));
 }
@@ -61,7 +68,7 @@ export function getSearchableColumnIds<T>(columns: GridColumnDef<T>[]): string[]
  * <au-table-filters [columns]="translateColumns(filterableColumns, t)" />
  * ```
  */
-export function translateColumns<T extends { key: string; label: string }>(
+export function translateColumns<T extends LabeledColumn>(
   columns: T[],
   t: (key: string) => string,
 ): T[] {
