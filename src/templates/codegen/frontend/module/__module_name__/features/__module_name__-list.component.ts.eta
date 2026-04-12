@@ -24,14 +24,12 @@
         'buildFilterWhere',
         'buildSearchWhere',
         'buildSortOrder',
-        'type ColumnFilter',
         'ColumnToggleComponent',
         'DEFAULT_PAGE_SIZE',
-        'getExportColumns',
+        'getExportableColumns',
         'getFilterableColumns',
         'getSearchableColumnIds',
-        'type GridColumnDef',
-        'type GridData',
+        'getToggleableColumns',
         'HeadSelectionComponent',
         'RowSelectionComponent',
         'TableExportComponent',
@@ -41,6 +39,9 @@
         'useBreadcrumbs',
         'useDataTable',
         'useGraphqlList',
+        'type ColumnFilter',
+        'type DataTableColumnDef',
+        'type DataTableData',
       ],
       path: '@aurora',
     },
@@ -126,13 +127,16 @@ _%>
             <span class="hidden sm:inline">{{ t('New.F') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</span>
           </a>
           <au-table-filters
-            [columns]="filterableColumns"
+            [columns]="filterableColumns()"
             (filtersChange)="onFiltersChange($event)"
           />
-          <au-column-toggle [table]="table" />
+          <au-column-toggle
+            [table]="table"
+            [columns]="toggleableColumns()"
+          />
           <au-table-export
             [table]="table"
-            [columns]="exportColumns"
+            [columns]="exportableColumns()"
             filename="<%= modNamesKebab %>"
           />
         </div>
@@ -248,19 +252,20 @@ export default class <%= modPascal %>ListComponent {
 
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
-  // columns variables
+  // columns
   private readonly baseColumns = get<%= modPascal %>BaseColumns({ translator: this.transloco });
-  protected readonly filterableColumns = getFilterableColumns(this.baseColumns);
-  protected readonly exportColumns = getExportColumns(this.baseColumns);
+  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
+  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
+  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
 
   // signals
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
-  readonly page = signal<GridData<<%= aggregate %>>>(this.route.snapshot.data['pagination']);
+  readonly page = signal<DataTableData<<%= aggregate %>>>(this.route.snapshot.data['pagination']);
   readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
 
-  protected readonly columns: GridColumnDef<<%= aggregate %>>[] = [
+  protected readonly columns: DataTableColumnDef<<%= aggregate %>>[] = [
     {
       id: 'actions',
       size: 50,

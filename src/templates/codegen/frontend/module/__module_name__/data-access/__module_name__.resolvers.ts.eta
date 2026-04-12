@@ -12,7 +12,7 @@
       items: [
         'buildSortOrder',
         'DEFAULT_PAGE_SIZE',
-        'type GridData',
+        'type DataTableData',
         'useGraphqlFindById',
         'useGraphqlPaginate',
       ],
@@ -23,7 +23,7 @@
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
-export const <%= modCamel %>ListResolver: ResolveFn<GridData<<%= it.schema.aggregateName %>>> = () => {
+export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= it.schema.aggregateName %>>> = () => {
   return useGraphqlPaginate<<%= it.schema.aggregateName %>>(paginationQuery, 'pagination', fields).paginate({
     query: {
       offset: 0,
