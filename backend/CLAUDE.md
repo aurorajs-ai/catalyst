@@ -1,8 +1,9 @@
 ## Skills (Auto-invoke based on context)
 
-| Context                                                 | Read this file                          |
-| ------------------------------------------------------- | --------------------------------------- |
-| Module coherence audit, /review-module on backend paths | `.claude/skills/review-module/SKILL.md` |
+| Context                                                  | Read this file                                       |
+| -------------------------------------------------------- | ---------------------------------------------------- |
+| Project structure, folder organization, "where to put X" | `.claude/skills/catalyst-project-structure/SKILL.md` |
+| Module coherence audit, /review-module on backend paths  | `.claude/skills/catalyst-review-module/SKILL.md`     |
 
 <!-- SKILLS-INDEX-START -->
 

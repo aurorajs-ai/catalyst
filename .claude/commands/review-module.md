@@ -19,8 +19,8 @@ If $ARGUMENTS contains a module path or name:
      disambiguate if found in both
 
 2. **Load the correct skill**:
-   - Frontend → Read `frontend/.claude/skills/review-module/SKILL.md`
-   - Backend → Read `backend/.claude/skills/review-module/SKILL.md`
+   - Frontend → Read `frontend/.claude/skills/catalyst-review-module/SKILL.md`
+   - Backend → Read `backend/.claude/skills/catalyst-review-module/SKILL.md`
 
 3. **Execute the full review process** defined in the loaded skill against the target module
 
