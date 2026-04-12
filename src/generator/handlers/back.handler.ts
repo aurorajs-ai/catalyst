@@ -289,13 +289,17 @@ async function generateAppPivotFiles(
     );
     ensureDir(ctx.baseDir, join('src', APP_CONTAINER, pivotBcKebab));
 
-    const pivotOpts = buildOptions(buildPivotSchema(pivot), ctx);
+    const pivotSchema = buildPivotSchema(pivot);
+    const pivotOpts = buildOptions(pivotSchema, ctx);
 
+    // Pivots only need module-level files, skip BC-level templates
+    // to avoid duplicating seed/index for the same bounded context.
+    // Use the module subdirectory directly instead of the full @app dir.
     // eslint-disable-next-line no-await-in-loop
     await generateFromTemplate(
       logger,
-      'backend/@app' as TemplateElement,
-      pivotOutputBase,
+      'backend/@app/__module_name__' as TemplateElement,
+      join(pivotOutputBase, toKebabCase(pivot.moduleName)),
       '',
       pivotOpts,
       result,
