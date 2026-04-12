@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:a1b2a44af57b9856bf31f9f1057cab95b2525cb1",
+      "integrity": "sha1:347e230dbe7cd6179da2a6420cd21449bd37ca4e",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {

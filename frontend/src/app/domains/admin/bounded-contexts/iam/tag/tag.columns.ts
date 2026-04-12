@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import type { DataTableColumnDef } from '@aurora';
+import { type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
-import type { IamTag } from '@src/src/app/aurora.types';
+import { type IamTag } from '@src/src/app/aurora.types';
 
 export const getTagBaseColumns = (properties?: {
   translator?: TranslocoService;

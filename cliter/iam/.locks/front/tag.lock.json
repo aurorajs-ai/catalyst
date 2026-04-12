@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:3c4e17f1dd98fbbb500f8c5c2407d2b9aa2d19ce",
+      "integrity": "sha1:d2724285a10538e4c0775cbf5dcb46f0b12f0353",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/tag.columns.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.list-config.ts"
     },
     {
-      "integrity": "sha1:696a3a9def581dc971adf8ef2dc666eab61ee023",
+      "integrity": "sha1:79579f2faca3bbadd69d80077f500971d5fbf556",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.resolvers.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:2f467bbc11121786382476fbf4e1ae7e03adf04c",
+      "integrity": "sha1:6d9f3955ecd8d831c9800f7d3d98279e90484ab1",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-list.component.ts"
     },
     {

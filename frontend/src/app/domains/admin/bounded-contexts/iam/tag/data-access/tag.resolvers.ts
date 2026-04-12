@@ -6,9 +6,9 @@ import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
-  type DataTableData,
   useGraphqlFindById,
   useGraphqlPaginate,
+  type DataTableData,
 } from '@aurora';
 import { type IamTag } from '@src/src/app/aurora.types';
 import { fields, findByIdQuery, paginationQuery } from './tag.graphql';
