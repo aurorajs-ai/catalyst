@@ -19,7 +19,7 @@ export const get<%= it.fmt.toPascalCase(it.schema.moduleName) %>BaseColumns = (p
     {
       accessorKey: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
       id: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
-      label: translator?.translate('<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>',
+      label: translator?.translate('<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.<%= it.fmt.toKebabCase(it.schema.moduleName) %>.<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>',
 <% if (it.predicates.isUnaccentProperty(property, it.config)) { -%>
       searchable: true,
 <% } -%>
@@ -27,7 +27,7 @@ export const get<%= it.fmt.toPascalCase(it.schema.moduleName) %>BaseColumns = (p
       exportable: true,
       header: () =>
         flexRenderComponent(SortButtonComponent, {
-          inputs: { label: translator?.translate('<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>' },
+          inputs: { label: translator?.translate('<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.<%= it.fmt.toKebabCase(it.schema.moduleName) %>.<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>' },
         }),
       cell: (info) => `${info.getValue<string>()}`,
     },
