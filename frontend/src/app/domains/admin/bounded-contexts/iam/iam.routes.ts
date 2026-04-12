@@ -12,14 +12,6 @@ import {
 
 export const iamRoutes: Routes = [
   {
-    path: 'users',
-    loadComponent: () => import('./users/features/users-list.component'),
-  },
-  {
-    path: 'users/:id',
-    loadComponent: () => import('./users/features/users-detail.component'),
-  },
-  {
     path: 'tag',
     loadComponent: () => import('./tag/features/tag-list.component'),
     resolve: { pagination: tagListResolver },

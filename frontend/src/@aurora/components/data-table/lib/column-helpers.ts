@@ -58,19 +58,3 @@ export function getSearchableColumnIds<T>(columns: GridColumnDef<T>[]): string[]
     .filter((col): col is GridColumnDef<T> & { id: string } => !!col.searchable && !!col.id)
     .map((col) => col.id);
 }
-
-/**
- * Translates column labels using a translation function.
- * Use inside `*transloco="let t"` blocks to make labels reactive to language changes.
- *
- * @example
- * ```html
- * <au-table-filters [columns]="translateColumns(filterableColumns, t)" />
- * ```
- */
-export function translateColumns<T extends LabeledColumn>(
-  columns: T[],
-  t: (key: string) => string,
-): T[] {
-  return columns.map((col) => ({ ...col, label: t(col.label) }));
-}

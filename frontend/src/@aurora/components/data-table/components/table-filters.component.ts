@@ -10,16 +10,9 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 
-import type { LabeledColumn } from '../types';
+import type { ColumnFilter, LabeledColumn } from '../types';
 
-export interface ColumnFilter {
-  column: string;
-  columnLabel: string;
-  operator: string;
-  value: string;
-}
-
-const OPERATOR_KEYS: Record<string, string> = {
+const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
   contains: 'Contains',
   equals: 'Equals',
   startsWith: 'StartsWith',
@@ -146,7 +139,7 @@ const OPERATOR_KEYS: Record<string, string> = {
                 >
                   <span class="truncate">
                     <span class="font-medium">{{ filter.columnLabel }}</span>
-                    {{ t(operatorLabel(filter.operator)) }}
+                    {{ t(operatorTranslationKey(filter.operator)) }}
                     <span class="font-medium">{{ filter.value }}</span>
                   </span>
                   <button
@@ -192,10 +185,11 @@ export class TableFiltersComponent {
   readonly filterOperator = signal('contains');
   readonly filterValue = signal('');
 
-  readonly operatorKey = () => OPERATOR_KEYS[this.filterOperator()] ?? this.filterOperator();
+  readonly operatorKey = () =>
+    OPERATOR_TRANSLATION_KEYS[this.filterOperator()] ?? this.filterOperator();
 
-  operatorLabel(op: string): string {
-    return OPERATOR_KEYS[op] ?? op;
+  operatorTranslationKey(op: string): string {
+    return OPERATOR_TRANSLATION_KEYS[op] ?? op;
   }
 
   addFilter() {

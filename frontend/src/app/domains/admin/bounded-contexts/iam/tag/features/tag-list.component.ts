@@ -10,7 +10,7 @@ import {
   buildSortOrder,
   ColumnToggleComponent,
   DEFAULT_PAGE_SIZE,
-  getExportColumns,
+  getExportableColumns,
   getFilterableColumns,
   getSearchableColumnIds,
   getToggleableColumns,
@@ -230,7 +230,7 @@ export default class TagListComponent {
   // columns
   private readonly baseColumns = getTagBaseColumns({ translator: this.transloco });
   protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
-  protected readonly exportableColumns = () => getExportColumns(this.baseColumns);
+  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
 

@@ -1,2 +1,2 @@
 export * from './breadcrumb';
-export * from './grid';
+export * from './data-table';

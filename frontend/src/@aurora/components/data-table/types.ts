@@ -3,16 +3,6 @@ import type { ValueOf } from '../../types';
 
 export const DEFAULT_PAGE_SIZE = 10;
 
-export interface ColumnConfig {
-  readonly type?: ColumnDataType;
-  readonly field: string;
-  readonly sort?: string;
-  readonly translation?: string;
-  readonly label?: string;
-  readonly sortable?: boolean;
-  readonly isUnaccent?: boolean;
-}
-
 export const ColumnDataType = {
   ACTIONS: 'ACTIONS',
   ARRAY: 'ARRAY',
@@ -53,4 +43,11 @@ export interface GridData<T = any> {
 export interface LabeledColumn {
   key: string;
   label: string;
+}
+
+export interface ColumnFilter {
+  column: string;
+  columnLabel: string;
+  operator: string;
+  value: string;
 }
