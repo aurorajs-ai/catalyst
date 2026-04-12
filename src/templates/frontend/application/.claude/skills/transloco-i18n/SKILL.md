@@ -1,14 +1,14 @@
 ---
 name: transloco-i18n
 description: >
-  Transloco internationalization patterns for Aurora Catalyst. Covers scope loading (eager vs lazy),
-  translation in wrapper vs leaf components, breadcrumb/sidebar patterns, and common pitfalls.
-  Trigger: When adding translations, creating i18n files, using transloco in components, or
-  debugging missing translation errors.
+  Transloco internationalization patterns for Aurora Catalyst. Covers file loading strategy (eager vs
+  lazy), scope configuration, translation in wrapper vs leaf components, breadcrumb/sidebar patterns,
+  and common pitfalls. Trigger: When adding translations, creating i18n files, using transloco in
+  components, or debugging missing translation errors.
 license: MIT
 metadata:
   author: aurora
-  version: '1.0'
+  version: '2.0'
 ---
 
 ## When to Use
@@ -22,52 +22,76 @@ metadata:
 
 ---
 
-## Scope Loading Strategy
+## Translation File Loading
 
-### Eager Scopes (loaded at app startup)
+### How it works
 
-Defined in `src/app/app.config.ts` via `provideAppInitializer`:
+`TranslocoHttpLoader` fetches JSON files from `/i18n/{lang}.json` at runtime via HTTP.
+
+- **Config**: `transloco.config.ts` defines available langs (`['en', 'es']`) and root path
+  (`public/i18n/`)
+- **Loader**: `src/app/transloco-loader.ts` — `TranslocoHttpLoader` implements `TranslocoLoader`
+- **Provider**: `app.config.ts` — `provideTransloco()` with `reRenderOnLangChange: true`
+- **Default language**: `'es'` (Spanish)
+
+### File structure
+
+```
+public/i18n/
+├── en.json, es.json              <- Global scope (eager) — Cancel, Delete, Create, etc.
+├── navigation/                   <- Navigation scope (eager) — sidebar items, breadcrumbs
+│   ├── en.json, es.json
+├── iam/                          <- Bounded context scope (lazy) — entity-specific labels
+│   ├── en.json, es.json
+```
+
+### Eager vs Lazy loading
+
+| Strategy | When loaded | Where configured | Use case |
+|---|---|---|---|
+| **Eager** | App startup (blocks rendering) | `provideAppInitializer` in `app.config.ts` | Global UI + navigation |
+| **Lazy** | When component renders | `provideTranslocoScope('scope')` in component | Bounded context entities |
+
+### Eager scopes (loaded at app startup)
 
 ```typescript
+// app.config.ts
 provideAppInitializer(() => {
   const transloco = inject(TranslocoService);
   const lang = transloco.getDefaultLang();
   return lastValueFrom(forkJoin([
-    transloco.load(lang),
-    transloco.load(`navigation/${lang}`),
+    transloco.load(lang),                    // global scope
+    transloco.load(`navigation/${lang}`),     // navigation scope
   ]));
 })
 ```
 
-- **Global scope** (`public/i18n/en.json`, `es.json`) — UI labels shared across all views
-- **Navigation scope** (`public/i18n/navigation/`) — sidebar menu items, breadcrumb labels
+**CRITICAL**: `transloco.load()` returns an Observable. Must use `forkJoin` + `lastValueFrom` for
+the initializer.
 
-**CRITICAL**: `transloco.load()` returns an Observable, NOT a Promise. Must use `forkJoin` +
-`lastValueFrom` to convert for the initializer.
+### Lazy scopes (loaded on demand)
 
-### Lazy Scopes (loaded on demand)
-
-Each bounded context loads its scope via `provideTranslocoScope` in the component:
+Each bounded context loads its scope via `provideTranslocoScope` in the component. The `*transloco`
+directive waits for the scope to load before rendering:
 
 ```typescript
 @Component({
   providers: [provideTranslocoScope('iam')],
-  template: `<ng-container *transloco="let t; scope: 'iam'">...</ng-container>`,
+  template: `
+    <div *transloco="let t; scope: 'iam'">
+      {{ t('iam.tag.Title') }}
+    </div>
+  `,
 })
 ```
 
----
+The HTTP loader resolves scope paths automatically: scope `'iam'` loads `/i18n/iam/{lang}.json`.
 
-## File Structure
+### Adding a new scope
 
-```
-public/i18n/
-├── en.json, es.json              ← Global (eager) — Cancel, Delete, Create, Validations, etc.
-├── navigation/                   ← Navigation (eager) — sidebar items, breadcrumb labels
-│   ├── en.json, es.json
-├── iam/                          ← Bounded context (lazy) — entity-specific labels
-│   ├── en.json, es.json
-```
+1. Create `public/i18n/{scope}/en.json` and `es.json`
+2. If needed at app startup → add to `provideAppInitializer` in `app.config.ts`
+3. If needed only in specific views → use `provideTranslocoScope('{scope}')` in the component
 
 ---
 
@@ -79,6 +103,7 @@ The `*transloco` structural directive delays rendering until translations load. 
 wrapper element, it blocks ALL child content from rendering.
 
 **BAD** — blocks entire sidebar including `<ng-content>`:
+
 ```html
 <div *transloco="let t" hlmSidebarWrapper>
   ...
@@ -87,6 +112,7 @@ wrapper element, it blocks ALL child content from rendering.
 ```
 
 **GOOD** — use `inject(TranslocoService)` + `translate()` in the class:
+
 ```typescript
 export class AppSidebar {
   private readonly transloco = inject(TranslocoService);
@@ -97,6 +123,7 @@ export class AppSidebar {
 ### RULE 2: Never use `TranslocoPipe` without explicit scope
 
 The pipe infers scope from dot-separated keys, causing 404 errors:
+
 ```html
 <!-- BAD — tries to load /i18n/error/es.json -->
 [label]="'Platform' | transloco"
@@ -104,8 +131,8 @@ The pipe infers scope from dot-separated keys, causing 404 errors:
 
 ### RULE 3: Use `selectTranslation()` to react to language changes in wrapper components
 
-`langChanges$` emits BEFORE new language JSONs are loaded. `selectTranslation('scope')` emits
-AFTER translations are available:
+`langChanges$` emits BEFORE new language JSONs are loaded. `selectTranslation('scope')` emits AFTER
+translations are available:
 
 ```typescript
 // BAD — translates before new JSONs loaded
@@ -122,6 +149,7 @@ this.transloco.selectTranslation('navigation').subscribe(() => {
 ### RULE 4: Leaf components use `*transloco` directive normally
 
 Components that don't wrap `<ng-content>` can use the directive safely:
+
 ```html
 <ng-container *transloco="let t; scope: 'iam'">
   <h1>{{ t('iam.tag.Title') }}</h1>
@@ -168,6 +196,7 @@ The sidebar data stores `translation` keys:
 ```
 
 `app-sidebar` translates them:
+
 - **Initial render**: `translate()` synchronous (scopes loaded eagerly)
 - **Language change**: `selectTranslation('navigation')` re-evaluates
 
@@ -185,18 +214,22 @@ Spanish requires gender agreement. Use nested keys:
 ```
 
 Usage with composed translations:
+
 ```typescript
 toast.success(`${t('Created.F')} ${t('Successfully')}`);
-// → "Creada correctamente"
+// -> "Creada correctamente"
 ```
 
 ---
 
-## Adding a New Scope
+## Data Table Column Translations
 
-1. Create `public/i18n/{scope}/en.json` and `es.json`
-2. If needed at app startup → add to `provideAppInitializer` in `app.config.ts`
-3. If needed only in specific views → use `provideTranslocoScope('{scope}')` in the component
+For reactive translations in data-table components, see the **catalyst-data-table-management** skill
+which covers:
+
+- `label` as `string | (() => string)` in `GridColumnDef`
+- Lazy functions in template for reactive language switching
+- Entity data via `input()` vs component UI via `*transloco`
 
 ---
 
@@ -204,7 +237,8 @@ toast.success(`${t('Created.F')} ${t('Successfully')}`);
 
 | Error | Cause | Fix |
 |---|---|---|
-| `Missing translation for 'X'` | Scope not loaded when `translate()` called | Use `selectTranslation('scope')` or load eagerly |
+| `Missing translation for 'X'` | Scope not loaded when `translate()` called | Use `*transloco` directive or `label: () => translate(...)` pattern |
 | `GET /i18n/error/es.json 404` | `TranslocoPipe` inferring scope from key | Don't use `TranslocoPipe` — use directive or `translate()` |
 | Sidebar/layout not rendering | `*transloco` on element with `<ng-content>` | Use `translate()` in class instead |
 | Translations not updating on lang change | Using `langChanges$` | Use `selectTranslation('scope')` instead |
+| Grid columns not updating on lang change | Static column labels resolved at init | Use `label: () => translator?.translate(...) ?? fallback` |

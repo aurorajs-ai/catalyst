@@ -1,5 +1,5 @@
 import { Operator } from '@aurorajs.dev/core-common';
-import type { ColumnFilter } from '../components/table-filters.component';
+import type { ColumnFilter } from '../types';
 
 const OPERATOR_MAP: Record<string, string> = {
   contains: Operator.iLike,

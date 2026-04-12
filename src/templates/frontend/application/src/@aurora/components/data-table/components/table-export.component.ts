@@ -6,11 +6,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import type { Table } from '@tanstack/angular-table';
-
-export interface ExportColumn {
-  key: string;
-  label: string;
-}
+import type { LabeledColumn } from '../types';
 
 @Component({
   selector: 'au-table-export',
@@ -59,7 +55,7 @@ export interface ExportColumn {
 })
 export class TableExportComponent<T> {
   readonly table = input.required<Table<T>>();
-  readonly columns = input.required<ExportColumn[]>();
+  readonly columns = input.required<LabeledColumn[]>();
   readonly filename = input('export');
 
   exportCSV() {

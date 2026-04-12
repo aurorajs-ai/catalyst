@@ -4,13 +4,8 @@ import { Apollo } from 'apollo-angular';
 import type { DocumentNode } from 'graphql';
 import { map, tap } from 'rxjs';
 
+import type { DataTableData } from '../../../components/data-table/types';
 import { parseGqlFields } from '../parse-gql-fields';
-
-export interface GridData<T> {
-  readonly count: number;
-  readonly total: number;
-  readonly rows: T[];
-}
 
 interface PaginateVariables {
   readonly query?: Record<string, unknown>;
@@ -20,7 +15,7 @@ interface PaginateVariables {
 
 export function useGraphqlPaginate<T>(statement: DocumentNode, key: string, fields?: string) {
   const apollo = inject(Apollo);
-  const pagination = signal<GridData<T> | null>(null);
+  const pagination = signal<DataTableData<T> | null>(null);
   const loading = signal(false);
 
   function paginate(variables?: PaginateVariables) {
@@ -30,7 +25,7 @@ export function useGraphqlPaginate<T>(statement: DocumentNode, key: string, fiel
 
     loading.set(true);
     return apollo
-      .query<Record<string, GridData<T>>>({
+      .query<Record<string, DataTableData<T>>>({
         query,
         variables,
         context: { headers: variables?.headers } as DefaultContext,
