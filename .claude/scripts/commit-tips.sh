@@ -4,6 +4,9 @@
 #
 # Receives JSON input from Claude Code with tool_input containing the command.
 # Only triggers on successful "git commit" commands.
+#
+# Tips are loaded from commit-tips.txt (one tip per line).
+# Use {count} as placeholder for the current commit count.
 
 set -euo pipefail
 
@@ -15,8 +18,9 @@ if ! echo "$tool_input" | grep -q "git commit"; then
   exit 0
 fi
 
-# Counter file
-COUNTER_FILE="$CLAUDE_PROJECT_DIR/.claude/hooks/.commit-count"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+COUNTER_FILE="$SCRIPT_DIR/.commit-count"
+TIPS_FILE="$SCRIPT_DIR/commit-tips.txt"
 TIPS_INTERVAL=5
 
 # Read or initialize counter
@@ -35,18 +39,24 @@ if [ $((count % TIPS_INTERVAL)) -ne 0 ]; then
   exit 0
 fi
 
-# Rotating tips
-tips=(
-  "Has completado $count commits en esta sesión. ¿Has usado /review-module recientemente? Te ayuda a asegurar que tu código mantiene coherencia con el resto de la aplicación."
-  "Llevas $count commits. Recuerda: /review-module analiza naming, estructura y patrones de un módulo completo. Ideal antes de dar por cerrado un módulo."
-  "¡$count commits! Buen ritmo. Tip: ejecuta /review-module <modulo> para una auditoría de coherencia antes de pasar al siguiente módulo."
-  "Checkpoint: $count commits. ¿El módulo en el que trabajas sigue alineado con los patrones del proyecto? /review-module te da una respuesta objetiva."
-  "Has acumulado $count commits. Un buen momento para ejecutar /review-module y verificar que todas las piezas encajan entre sí."
-)
+# Load tips from file
+if [ ! -f "$TIPS_FILE" ]; then
+  exit 0
+fi
+
+mapfile -t tips < "$TIPS_FILE"
+total=${#tips[@]}
+
+if [ "$total" -eq 0 ]; then
+  exit 0
+fi
 
 # Pick tip based on counter (rotate through array)
-tip_index=$(( (count / TIPS_INTERVAL - 1) % ${#tips[@]} ))
+tip_index=$(( (count / TIPS_INTERVAL - 1) % total ))
 tip="${tips[$tip_index]}"
+
+# Replace {count} placeholder
+tip="${tip//\{count\}/$count}"
 
 # Output as JSON systemMessage so Claude shows it to the user
 echo "{\"continue\": true, \"systemMessage\": \"💡 $tip\"}"

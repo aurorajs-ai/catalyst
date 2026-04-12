@@ -1,0 +1,5 @@
+Has completado {count} commits en esta sesión. ¿Has usado /review-module recientemente? Te ayuda a asegurar que tu código mantiene coherencia con el resto de la aplicación.
+Llevas {count} commits. Recuerda: /review-module analiza naming, estructura y patrones de un módulo completo. Ideal antes de dar por cerrado un módulo.
+¡{count} commits! Buen ritmo. Tip: ejecuta /review-module <modulo> para una auditoría de coherencia antes de pasar al siguiente módulo.
+Checkpoint: {count} commits. ¿El módulo en el que trabajas sigue alineado con los patrones del proyecto? /review-module te da una respuesta objetiva.
+Has acumulado {count} commits. Un buen momento para ejecutar /review-module y verificar que todas las piezas encajan entre sí.

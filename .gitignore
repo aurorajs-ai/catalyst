@@ -6,6 +6,9 @@
 # dev mode (per-developer preference)
 .aurora-dev-mode
 
+# claude hooks state (per-session)
+.claude/scripts/.commit-count
+
 # aurora Sheets Sync
 /backups
 
