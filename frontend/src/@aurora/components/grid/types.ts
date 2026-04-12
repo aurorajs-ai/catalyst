@@ -3,6 +3,7 @@ import type { ValueOf } from '../../types';
 
 export type GridColumnDef<T> = ColumnDef<T> & {
   readonly label?: string | (() => string);
+  readonly sortable?: boolean;
   readonly filterable?: boolean;
   readonly exportable?: boolean;
   readonly searchable?: boolean;
