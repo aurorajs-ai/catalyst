@@ -13,6 +13,7 @@ import {
   getExportColumns,
   getFilterableColumns,
   getSearchableColumnIds,
+  getToggleableColumns,
   HeadSelectionComponent,
   RowSelectionComponent,
   TableExportComponent,
@@ -101,13 +102,16 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
             <span class="hidden sm:inline">{{ t('New.F') }} {{ t('iam.tag.Tag') }}</span>
           </a>
           <au-table-filters
-            [columns]="filterableColumns"
+            [columns]="filterableColumns()"
             (filtersChange)="onFiltersChange($event)"
           />
-          <au-column-toggle [table]="table" />
+          <au-column-toggle
+            [table]="table"
+            [columns]="toggleableColumns()"
+          />
           <au-table-export
             [table]="table"
-            [columns]="exportColumns"
+            [columns]="exportableColumns()"
             filename="tags"
           />
         </div>
@@ -223,10 +227,11 @@ export default class TagListComponent {
 
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
-  // columns variables
+  // columns
   private readonly baseColumns = getTagBaseColumns({ translator: this.transloco });
-  protected readonly filterableColumns = getFilterableColumns(this.baseColumns);
-  protected readonly exportColumns = getExportColumns(this.baseColumns);
+  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
+  protected readonly exportableColumns = () => getExportColumns(this.baseColumns);
+  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
 
   // signals
