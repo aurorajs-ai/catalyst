@@ -12,7 +12,10 @@ import { SiteHeader } from './site-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-sidebar>
-      <main hlmSidebarInset>
+      <main
+        class="min-w-0 overflow-x-hidden"
+        hlmSidebarInset
+      >
         <app-site-header />
         <div class="flex flex-1 flex-col px-4 pb-4">
           <router-outlet />

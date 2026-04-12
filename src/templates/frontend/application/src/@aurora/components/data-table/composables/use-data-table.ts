@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import {
-  type ColumnDef,
   type ColumnFiltersState,
   type ColumnOrderState,
   type PaginationState,
@@ -14,10 +13,12 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
 } from '@tanstack/angular-table';
+import { applySortHeaders } from '../lib/column-helpers';
+import type { DataTableColumnDef } from '../types';
 
 export interface DataTableConfig<T> {
   data: () => T[];
-  columns: ColumnDef<T>[];
+  columns: DataTableColumnDef<T>[];
   totalRows?: () => number;
   pageSize?: number;
   manualSorting?: boolean;
@@ -42,9 +43,11 @@ export function useDataTable<T>(config: DataTableConfig<T>): DataTableResult<T> 
     pageIndex: 0,
   });
 
+  const columns = applySortHeaders(config.columns);
+
   const table = createAngularTable<T>(() => ({
     data: config.data(),
-    columns: config.columns,
+    columns,
     manualSorting: config.manualSorting ?? false,
     manualPagination: config.manualPagination ?? false,
     rowCount: config.totalRows?.() ?? undefined,

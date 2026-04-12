@@ -10,25 +10,15 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 
-export interface FilterableColumn {
-  key: string;
-  label: string;
-}
+import type { ColumnFilter, LabeledColumn } from '../types';
 
-export interface ColumnFilter {
-  column: string;
-  columnLabel: string;
-  operator: string;
-  value: string;
-}
-
-const OPERATOR_LABELS: Record<string, string> = {
-  contains: 'contains',
-  equals: 'equals',
-  startsWith: 'starts with',
-  endsWith: 'ends with',
-  greaterThan: 'greater than',
-  lessThan: 'less than',
+const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
+  contains: 'Contains',
+  equals: 'Equals',
+  startsWith: 'StartsWith',
+  endsWith: 'EndsWith',
+  greaterThan: 'GreaterThan',
+  lessThan: 'LessThan',
 };
 
 @Component({
@@ -109,7 +99,7 @@ const OPERATOR_LABELS: Record<string, string> = {
                 class="h-9 w-full"
                 size="sm"
               >
-                <hlm-select-value />
+                <span class="truncate">{{ t(operatorKey()) }}</span>
               </hlm-select-trigger>
               <hlm-select-content *hlmSelectPortal>
                 <hlm-select-group>
@@ -149,7 +139,7 @@ const OPERATOR_LABELS: Record<string, string> = {
                 >
                   <span class="truncate">
                     <span class="font-medium">{{ filter.columnLabel }}</span>
-                    {{ operatorLabel(filter.operator) }}
+                    {{ t(operatorTranslationKey(filter.operator)) }}
                     <span class="font-medium">{{ filter.value }}</span>
                   </span>
                   <button
@@ -183,16 +173,23 @@ const OPERATOR_LABELS: Record<string, string> = {
   `,
 })
 export class TableFiltersComponent {
-  readonly columns = input.required<FilterableColumn[]>();
+  // inputs
+  readonly columns = input.required<LabeledColumn[]>();
+
+  // outputs
   readonly filtersChange = output<ColumnFilter[]>();
 
+  // signals
   readonly activeFilters = signal<ColumnFilter[]>([]);
   readonly filterColumn = signal('');
   readonly filterOperator = signal('contains');
   readonly filterValue = signal('');
 
-  operatorLabel(op: string): string {
-    return OPERATOR_LABELS[op] ?? op;
+  readonly operatorKey = () =>
+    OPERATOR_TRANSLATION_KEYS[this.filterOperator()] ?? this.filterOperator();
+
+  operatorTranslationKey(op: string): string {
+    return OPERATOR_TRANSLATION_KEYS[op] ?? op;
   }
 
   addFilter() {
