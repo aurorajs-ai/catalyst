@@ -2,8 +2,8 @@ export const environment = {
   production: false,
   debug: true,
   api: {
-    graphql: 'http://localhost:8080/graphql',
-    rest: 'http://localhost:8080/api',
+    graphql: 'http://localhost:9080/graphql',
+    rest: 'http://localhost:9080/api',
   },
   lang: {
     base: 'es',

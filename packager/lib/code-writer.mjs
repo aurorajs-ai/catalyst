@@ -1,5 +1,12 @@
 import path from 'node:path';
-import { IndentationText, NewLineKind, ObjectLiteralExpression, Project, QuoteKind, SyntaxKind } from 'ts-morph';
+import {
+  IndentationText,
+  NewLineKind,
+  ObjectLiteralExpression,
+  Project,
+  QuoteKind,
+  SyntaxKind,
+} from 'ts-morph';
 
 export function addArrayItem(arrayToManage, item, finder) {
   if (!isDuplicateArrayValue(arrayToManage, item, finder)) {
@@ -29,7 +36,13 @@ export function addDecoratorPropertyAdapter(sourceFile, moduleName, propertyName
   addArrayItem(decoratorArrayProperty, item);
 }
 
-export function changeDecoratorPropertyAdapter(sourceFile, moduleName, propertyName, provide, adapter) {
+export function changeDecoratorPropertyAdapter(
+  sourceFile,
+  moduleName,
+  propertyName,
+  provide,
+  adapter,
+) {
   const moduleClass = sourceFile.getClass(moduleName);
   const moduleDecorator = moduleClass.getDecorator('Module');
   const moduleDecoratorArguments = moduleDecorator.getArguments()[0];
@@ -108,7 +121,13 @@ export function removeArrayItemsAccordValue(arrayToManage, valuesToDelete) {
   }
 }
 
-export function removeDecoratorProperty(sourceFile, moduleName, decoratorNameName, propertyName, valueName) {
+export function removeDecoratorProperty(
+  sourceFile,
+  moduleName,
+  decoratorNameName,
+  propertyName,
+  valueName,
+) {
   const moduleClass = sourceFile.getClass(moduleName);
   const moduleDecorator = moduleClass.getDecorator(decoratorNameName);
   const moduleDecoratorArguments = moduleDecorator.getArguments()[0];
@@ -140,7 +159,13 @@ export function removeCallExpressionArgument(sourceFile, functionName, argumentN
   }
 }
 
-export function removeDecoratorPropertyAdapter(sourceFile, moduleName, decoratorName, propertyName, provide) {
+export function removeDecoratorPropertyAdapter(
+  sourceFile,
+  moduleName,
+  decoratorName,
+  propertyName,
+  provide,
+) {
   const moduleClass = sourceFile.getClass(moduleName);
   const moduleDecorator = moduleClass.getDecorator(decoratorName);
   const moduleDecoratorArguments = moduleDecorator.getArguments()[0];
@@ -167,7 +192,11 @@ export function removeImport(sourceFile, importPath) {
   if (someModuleImport) someModuleImport.remove();
 }
 
-export function removeItemsFromObjectArrayAccordPropertyValue(arrayToManage, propertyName, valuesToDelete) {
+export function removeItemsFromObjectArrayAccordPropertyValue(
+  arrayToManage,
+  propertyName,
+  valuesToDelete,
+) {
   for (const [index, value] of arrayToManage.getElements().entries()) {
     const valueName = value
       .getPropertyOrThrow(propertyName)
@@ -180,6 +209,18 @@ export function removeItemsFromObjectArrayAccordPropertyValue(arrayToManage, pro
       break;
     }
   }
+}
+
+export function setNestedObjectProperty(sourceFile, variableInitializer, propertyPath, value) {
+  const variable = sourceFile.getVariableDeclarationOrThrow(variableInitializer);
+  let obj = variable.getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression);
+  for (let i = 0; i < propertyPath.length - 1; i++) {
+    obj = obj
+      .getPropertyOrThrow(propertyPath[i])
+      .getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression);
+  }
+  const targetProp = obj.getPropertyOrThrow(propertyPath[propertyPath.length - 1]);
+  targetProp.setInitializer(value);
 }
 
 export function removeObjectProperty(sourceFile, variableInitializer, propertyName) {

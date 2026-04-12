@@ -149,6 +149,18 @@ function cleanEnvironments() {
       envFile,
     ]);
     codeWriter.removeObjectProperty(sourceFile, 'environment', 'msEntraId');
+    codeWriter.setNestedObjectProperty(
+      sourceFile,
+      'environment',
+      ['api', 'graphql'],
+      "'http://localhost:8080/graphql'",
+    );
+    codeWriter.setNestedObjectProperty(
+      sourceFile,
+      'environment',
+      ['api', 'rest'],
+      "'http://localhost:8080/api'",
+    );
     sourceFile.saveSync();
   }
   console.log('✓ Cleaned environment files');
