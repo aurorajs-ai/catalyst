@@ -2,14 +2,22 @@
  * @aurora-catalyst-generated
  * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
  */
-import { type GridColumnDef, SortButtonComponent } from '@aurora';
-import { TranslocoService } from '@jsverse/transloco';
-import type { <%= it.schema.aggregateName %> } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
+<%_
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const aggregate = it.schema.aggregateName;
 
-export const get<%= it.fmt.toPascalCase(it.schema.moduleName) %>BaseColumns = (properties?: {
+  const importsArray = [
+    { items: ['type DataTableColumnDef'], path: '@aurora' },
+    { items: ['TranslocoService'], path: '@jsverse/transloco' },
+    { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export const get<%= modPascal %>BaseColumns = (properties?: {
   translator?: TranslocoService;
-}): GridColumnDef<<%= it.schema.aggregateName %>>[] => {
+}): DataTableColumnDef<<%= aggregate %>>[] => {
   const { translator = null } = properties ?? {};
 
   return [
@@ -19,16 +27,13 @@ export const get<%= it.fmt.toPascalCase(it.schema.moduleName) %>BaseColumns = (p
     {
       accessorKey: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
       id: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
-      label: translator?.translate('<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.<%= it.fmt.toKebabCase(it.schema.moduleName) %>.<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>',
+      label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>',
+      sortable: true,
 <% if (it.predicates.isUnaccentProperty(property, it.config)) { -%>
       searchable: true,
 <% } -%>
       filterable: true,
       exportable: true,
-      header: () =>
-        flexRenderComponent(SortButtonComponent, {
-          inputs: { label: translator?.translate('<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.<%= it.fmt.toKebabCase(it.schema.moduleName) %>.<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>' },
-        }),
       cell: (info) => `${info.getValue<string>()}`,
     },
 <% } -%>
