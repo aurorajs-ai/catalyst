@@ -65,7 +65,7 @@ practices.
 | Layout spacing, visual balance, dashboard/form design       | `.claude/skills/layout-design-system/SKILL.md`           |
 | Transloco i18n, scopes, translations, language switching    | `.claude/skills/transloco-i18n/SKILL.md`                 |
 | Data table columns, cells, translations, sort/filter/export | `.claude/skills/catalyst-data-table-management/SKILL.md` |
-| Module coherence audit, /review-module on frontend paths    | `.claude/skills/review-module/SKILL.md`                  |
+| Module coherence audit, /review-module on frontend paths    | `.claude/skills/catalyst-review-module/SKILL.md`         |
 
 <!-- SKILLS-INDEX-START -->
 

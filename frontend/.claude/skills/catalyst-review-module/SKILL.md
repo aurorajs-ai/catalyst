@@ -1,5 +1,5 @@
 ---
-name: review-module
+name: catalyst-review-module
 description: >
   Deep coherence review of a complete frontend module's component tree, services, and patterns.
   Audits naming, structure, consistency, and alignment with project skills. Trigger: When reviewing
@@ -31,22 +31,12 @@ This is NOT a code simplification pass. It is a **structural and semantic audit*
 
 ### 1. Map the Module Tree
 
-Read the full directory structure of the target module:
+Read `frontend/.claude/skills/catalyst-project-structure/SKILL.md` to understand the expected
+directory structure for the module type (infrastructure vs domain feature).
 
-```
-modules/{module-name}/
-├── components/
-├── services/
-├── models/
-├── pipes/
-├── resolvers/
-├── guards/
-├── pages/
-├── i18n/
-└── {module-name}.routes.ts
-```
-
-List every file. Understand the hierarchy before analyzing anything.
+Then read the full directory tree of the target module and list every file. Understand the hierarchy
+before analyzing anything. Do NOT assume a fixed structure — read the actual directory first and
+compare against the project structure skill.
 
 ### 2. Load Applicable Skills
 
