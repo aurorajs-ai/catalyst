@@ -10,10 +10,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 
-export interface FilterableColumn {
-  key: string;
-  label: string;
-}
+import type { LabeledColumn } from '../types';
 
 export interface ColumnFilter {
   column: string;
@@ -183,7 +180,7 @@ const OPERATOR_LABELS: Record<string, string> = {
   `,
 })
 export class TableFiltersComponent {
-  readonly columns = input.required<FilterableColumn[]>();
+  readonly columns = input.required<LabeledColumn[]>();
   readonly filtersChange = output<ColumnFilter[]>();
 
   readonly activeFilters = signal<ColumnFilter[]>([]);

@@ -1,25 +1,16 @@
 import type { ColumnDef } from '@tanstack/angular-table';
 import type { ValueOf } from '../../types';
 
-export type GridColumnDef<T> = ColumnDef<T> & {
-  readonly label?: string | (() => string);
-  readonly sortable?: boolean;
-  readonly filterable?: boolean;
-  readonly exportable?: boolean;
-  readonly searchable?: boolean;
-};
-
 export const DEFAULT_PAGE_SIZE = 10;
 
-export interface GridData<T = any> {
-  // The total number of records filtered.
-  count: number;
-
-  // The total number of records that are available.
-  total: number;
-
-  // The data that will be rendered by the Grid as an array.
-  rows: T[];
+export interface ColumnConfig {
+  readonly type?: ColumnDataType;
+  readonly field: string;
+  readonly sort?: string;
+  readonly translation?: string;
+  readonly label?: string;
+  readonly sortable?: boolean;
+  readonly isUnaccent?: boolean;
 }
 
 export const ColumnDataType = {
@@ -40,12 +31,26 @@ export const ColumnDataType = {
 
 export type ColumnDataType = ValueOf<typeof ColumnDataType>;
 
-export interface ColumnConfig {
-  readonly type?: ColumnDataType;
-  readonly field: string;
-  readonly sort?: string;
-  readonly translation?: string;
-  readonly label?: string;
+export type GridColumnDef<T> = ColumnDef<T> & {
+  readonly label?: string | (() => string);
   readonly sortable?: boolean;
-  readonly isUnaccent?: boolean;
+  readonly filterable?: boolean;
+  readonly exportable?: boolean;
+  readonly searchable?: boolean;
+};
+
+export interface GridData<T = any> {
+  // The total number of records filtered.
+  count: number;
+
+  // The total number of records that are available.
+  total: number;
+
+  // The data that will be rendered by the Grid as an array.
+  rows: T[];
+}
+
+export interface LabeledColumn {
+  key: string;
+  label: string;
 }
