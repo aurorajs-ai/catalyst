@@ -1,5 +1,12 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, Component, effect, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideColumns3, lucideGripVertical, lucideLock, lucideLockOpen } from '@ng-icons/lucide';
@@ -8,10 +15,9 @@ import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import type { Table, VisibilityState } from '@tanstack/angular-table';
+import type { LabeledColumn } from '../types';
 
-interface ColumnOrderItem {
-  key: string;
-  label: string;
+interface ColumnToggleItem extends LabeledColumn {
   visible: boolean;
   sticky: boolean;
   canHide: boolean;
@@ -61,7 +67,7 @@ interface ColumnOrderItem {
             cdkDropList
             (cdkDropListDropped)="onDrop($event)"
           >
-            @for (col of columnOrder(); track col.key) {
+            @for (item of toggleItems(); track item.key) {
               <div
                 class="hover:bg-accent flex items-center gap-1.5 rounded-md px-2 py-1.5 transition-colors"
                 cdkDrag
@@ -73,22 +79,22 @@ interface ColumnOrderItem {
                   size="xs"
                 />
                 <hlm-checkbox
-                  [checked]="col.visible"
-                  [disabled]="!col.canHide"
-                  (checkedChange)="toggleVisibility(col.key)"
+                  [checked]="item.visible"
+                  [disabled]="!item.canHide"
+                  (checkedChange)="toggleVisibility(item.key)"
                 />
-                <span class="flex-1 truncate text-sm">{{ col.label }}</span>
+                <span class="flex-1 truncate text-sm">{{ item.label }}</span>
                 <button
                   class="inline-flex size-6 items-center justify-center rounded-full transition-colors"
                   [class]="
-                    col.sticky
+                    item.sticky
                       ? 'bg-foreground/8 text-foreground hover:bg-foreground/15'
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   "
-                  (click)="toggleSticky(col.key)"
+                  (click)="toggleSticky(item.key)"
                 >
                   <ng-icon
-                    [name]="col.sticky ? 'lucideLock' : 'lucideLockOpen'"
+                    [name]="item.sticky ? 'lucideLock' : 'lucideLockOpen'"
                     hlm
                     size="xs"
                   />
@@ -101,7 +107,7 @@ interface ColumnOrderItem {
             hlmBtn
             variant="ghost"
             size="sm"
-            (click)="resetColumns()"
+            (click)="reset()"
           >
             {{ t('ResetToDefault') }}
           </button>
@@ -111,64 +117,86 @@ interface ColumnOrderItem {
   `,
 })
 export class ColumnToggleComponent<T> {
+  // inputs
   readonly table = input.required<Table<T>>();
+  readonly columns = input.required<LabeledColumn[]>();
 
-  readonly columnOrder = signal<ColumnOrderItem[]>([]);
-  private defaultColumnOrder: ColumnOrderItem[] = [];
+  // signals
+  readonly toggleItems = signal<ColumnToggleItem[]>([]);
+
+  // variables
+  private defaultItems: ColumnToggleItem[] = [];
 
   constructor() {
     effect(() => {
       const table = this.table();
-      if (this.columnOrder().length === 0) {
-        const columns = table.getAllColumns().map((col) => ({
-          key: col.id,
-          label: col.columnDef.id ?? col.id,
-          visible: col.getIsVisible(),
-          canHide: col.getCanHide(),
-          sticky: false,
-        }));
-        this.defaultColumnOrder = columns.map((c) => ({ ...c }));
-        this.columnOrder.set(columns);
-      }
+      const labelMap = new Map(this.columns().map((c) => [c.key, c.label]));
+
+      untracked(() => {
+        const current = this.toggleItems();
+
+        // initialize toggle items if empty or if column labels have changed
+        if (current.length === 0) {
+          const items = table.getAllColumns().map((col) => ({
+            key: col.id,
+            label: labelMap.get(col.id) ?? col.id,
+            visible: col.getIsVisible(),
+            canHide: col.getCanHide(),
+            sticky: false,
+          }));
+          this.defaultItems = items.map((item) => ({ ...item }));
+          this.toggleItems.set(items);
+        } else {
+          const needsUpdate = current.some((item) => {
+            const newLabel = labelMap.get(item.key);
+            return newLabel && newLabel !== item.label;
+          });
+          if (needsUpdate) {
+            this.toggleItems.set(
+              current.map((item) => ({ ...item, label: labelMap.get(item.key) ?? item.label })),
+            );
+          }
+        }
+      });
     });
   }
 
-  onDrop(event: CdkDragDrop<ColumnOrderItem[]>) {
-    const items = [...this.columnOrder()];
+  onDrop(event: CdkDragDrop<ColumnToggleItem[]>) {
+    const items = [...this.toggleItems()];
     moveItemInArray(items, event.previousIndex, event.currentIndex);
-    this.columnOrder.set(items);
+    this.toggleItems.set(items);
     this.applyToTable();
   }
 
   toggleVisibility(key: string) {
-    this.columnOrder.update((cols) =>
-      cols.map((c) => (c.key === key ? { ...c, visible: !c.visible } : c)),
+    this.toggleItems.update((items) =>
+      items.map((item) => (item.key === key ? { ...item, visible: !item.visible } : item)),
     );
     this.applyToTable();
   }
 
   toggleSticky(key: string) {
-    this.columnOrder.update((cols) =>
-      cols.map((c) => (c.key === key ? { ...c, sticky: !c.sticky } : c)),
+    this.toggleItems.update((items) =>
+      items.map((item) => (item.key === key ? { ...item, sticky: !item.sticky } : item)),
     );
   }
 
-  resetColumns() {
-    this.columnOrder.set(this.defaultColumnOrder.map((c) => ({ ...c })));
+  reset() {
+    this.toggleItems.set(this.defaultItems.map((item) => ({ ...item })));
     this.applyToTable();
   }
 
   private applyToTable() {
-    const cols = this.columnOrder();
+    const items = this.toggleItems();
 
     const visibility: VisibilityState = {};
-    for (const col of cols) {
-      if (col.canHide) {
-        visibility[col.key] = col.visible;
+    for (const item of items) {
+      if (item.canHide) {
+        visibility[item.key] = item.visible;
       }
     }
     this.table().setColumnVisibility(visibility);
 
-    this.table().setColumnOrder(cols.map((c) => c.key));
+    this.table().setColumnOrder(items.map((item) => item.key));
   }
 }
