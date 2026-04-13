@@ -1,0 +1,5 @@
+Buen día. Antes de cerrar un módulo hoy, pásale /review-module para detectar inconsistencias de naming, estructura o patrones.
+Tip del día: /review-module te da una auditoría objetiva de coherencia con el resto del proyecto.
+Recuerda: /review-module analiza el árbol completo de componentes, servicios y alineación con las skills del proyecto.
+Hoy es buen día para ejecutar /review-module sobre el último módulo que cerraste y validar que sigue alineado.
+Checkpoint de jornada: si hoy vas a cerrar un módulo, /review-module antes del commit ahorra revisiones posteriores.
