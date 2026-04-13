@@ -113,6 +113,13 @@ export {
   <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.handler.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler,
   <% } -%>
+  <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
+  <% const _apiAction = it.additionalApi.getAdditionalApiPaths(additionalApi).pathAction; -%>
+  <% const _apiFile = it.additionalApi.getAdditionalApiFileName(additionalApi); -%>
+  <% if (it.filters.isAllowPath(it.schema, _apiAction, 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', _apiAction, `${_apiFile}.handler.ts`)) { -%>
+  <%= it.additionalApi.getClassNameAdditionalApi(additionalApi) %>Handler,
+  <% } -%>
+  <% } -%>
 };
 
 // 5 - import services
@@ -210,6 +217,13 @@ import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fm
 <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.handler.ts`)) { -%>
 import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler } from './application/delete/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.handler';
 <% } -%>
+<% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
+<% const _apiAction = it.additionalApi.getAdditionalApiPaths(additionalApi).pathAction; -%>
+<% const _apiFile = it.additionalApi.getAdditionalApiFileName(additionalApi); -%>
+<% if (it.filters.isAllowPath(it.schema, _apiAction, 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', _apiAction, `${_apiFile}.handler.ts`)) { -%>
+import { <%= it.additionalApi.getClassNameAdditionalApi(additionalApi) %>Handler } from './application/<%= _apiAction %>/<%= _apiFile %>.handler';
+<% } -%>
+<% } -%>
 
 export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Handlers = [
   <% if (it.filters.isAllowPath(it.schema, 'create', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'create', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
@@ -247,6 +261,13 @@ export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   <% } -%>
   <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.handler.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler,
+  <% } -%>
+  <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
+  <% const _apiAction = it.additionalApi.getAdditionalApiPaths(additionalApi).pathAction; -%>
+  <% const _apiFile = it.additionalApi.getAdditionalApiFileName(additionalApi); -%>
+  <% if (it.filters.isAllowPath(it.schema, _apiAction, 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', _apiAction, `${_apiFile}.handler.ts`)) { -%>
+  <%= it.additionalApi.getClassNameAdditionalApi(additionalApi) %>Handler,
+  <% } -%>
   <% } -%>
 ];
 
