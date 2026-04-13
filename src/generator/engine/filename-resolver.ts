@@ -5,7 +5,10 @@
 
 import type { AdditionalApi, Property } from '../domain/model.js';
 
-import { getAdditionalApiFileName } from '../utils/additional-api.js';
+import {
+  getAdditionalApiFileName,
+  getAdditionalApiPaths,
+} from '../utils/additional-api.js';
 import { toKebabCase } from '../utils/string-utils.js';
 
 // ─── Options ────────────────────────────────────────────────────────
@@ -107,6 +110,11 @@ export function replaceFilename(
       '__additional_api_name__',
       getAdditionalApiFileName(opts.currentAdditionalApi),
     );
+  }
+
+  if (name.includes('__additional_api_action__') && opts.currentAdditionalApi) {
+    const { pathAction } = getAdditionalApiPaths(opts.currentAdditionalApi);
+    name = name.replaceAll('__additional_api_action__', pathAction);
   }
 
   return name;

@@ -427,10 +427,11 @@ async function generateAdditionalApiFiles(
   if (!schema.additionalApis?.length) return;
 
   const bcKebab = toKebabCase(schema.boundedContextName);
-  const outputBase = join(ctx.baseDir, 'src', API_CONTAINER, bcKebab);
+  const apiOutputBase = join(ctx.baseDir, 'src', API_CONTAINER, bcKebab);
+  const appOutputBase = join(ctx.baseDir, 'src', APP_CONTAINER, bcKebab);
   const templatesDir = getTemplatesDir();
-  const additionalPath = join(templatesDir, 'backend', 'additional-@api');
-  if (!fs.existsSync(additionalPath)) return;
+  const additionalApiPath = join(templatesDir, 'backend', 'additional-@api');
+  const additionalAppPath = join(templatesDir, 'backend', 'additional-@app');
 
   const baseOpts = buildOptions(ctx.schema, ctx);
 
@@ -440,15 +441,31 @@ async function generateAdditionalApiFiles(
       currentAdditionalApi: api,
     };
 
-    // eslint-disable-next-line no-await-in-loop
-    await generateContents(
-      logger,
-      additionalPath,
-      outputBase,
-      '',
-      options,
-      result,
-    );
+    // Controllers & resolvers → @api
+    if (fs.existsSync(additionalApiPath)) {
+      // eslint-disable-next-line no-await-in-loop
+      await generateContents(
+        logger,
+        additionalApiPath,
+        apiOutputBase,
+        '',
+        options,
+        result,
+      );
+    }
+
+    // Handler → @app
+    if (fs.existsSync(additionalAppPath)) {
+      // eslint-disable-next-line no-await-in-loop
+      await generateContents(
+        logger,
+        additionalAppPath,
+        appOutputBase,
+        '',
+        options,
+        result,
+      );
+    }
   }
 }
 

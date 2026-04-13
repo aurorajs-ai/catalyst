@@ -1,0 +1,129 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const bcCamel = it.fmt.toCamelCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
+  const api = it.currentAdditionalApi;
+  const apiClass = it.additionalApi.getClassNameAdditionalApi(api);
+  const apiFile = it.additionalApi.getAdditionalApiFileName(api);
+  const apiAction = it.additionalApi.getAdditionalApiPaths(api).pathAction;
+  const isQuery = api.resolverType === 'query';
+  const httpMethod = it.fmt.toPascalCase(api.httpMethod);
+
+  let importsArray = [
+    { items: ['Body', 'Controller', 'HttpCode', httpMethod], path: '@nestjs/common' },
+    { items: ['ApiTags', 'ApiOperation', isQuery ? 'ApiOkResponse' : 'ApiCreatedResponse'], path: '@nestjs/swagger' },
+    { items: ['Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
+    {
+      items: [apiClass + 'Handler'],
+      path: it.config.APP_CONTAINER + '/' + bcKebab + '/' + modKebab,
+    },
+  ];
+
+  if (isQuery) {
+    importsArray.push({
+      items: [it.schema.aggregateName + 'Dto'],
+      path: it.config.API_CONTAINER + '/' + bcKebab + '/' + modKebab,
+    });
+  } else {
+    importsArray.push({
+      items: [bcPascal + 'Update' + modPascal + 'ByIdDto'],
+      path: it.config.API_CONTAINER + '/' + bcKebab + '/' + modKebab,
+    });
+  }
+
+  if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) {
+    importsArray.push({ items: ['ContentLanguage'], path: it.config.AURORA_CORE_BACK });
+  }
+
+  if (it.schema.hasOAuth) {
+    importsArray.push({ items: 'Auth', path: '@aurora/decorators' });
+  }
+
+  if (it.schema.hasAuditing && !isQuery) {
+    importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.AURORA_CORE_BACK });
+  }
+
+  if (it.schema.hasTenant) {
+    importsArray.push(
+      { items: 'IamAccountResponse', path: it.config.APP_CONTAINER + '/iam/account' },
+      { items: isQuery ? 'TenantConstraint' : 'TenantPolicy', path: it.config.API_CONTAINER + '/iam/shared' },
+      { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
+    );
+  }
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@ApiTags('[<%= bcKebab %>] <%= modKebab %>')
+@Controller('<%= api.path %>')
+<% if (it.schema.hasOAuth) { -%>
+@Auth('<%= bcCamel %>.<%= modCamel %>.<%= isQuery ? 'get' : 'update' %>')
+<% } -%>
+export class <%= apiClass %>Controller
+{
+  constructor(
+    private readonly handler: <%= apiClass %>Handler,
+  ) {}
+
+  @<%= httpMethod %>()
+<% if (isQuery) { -%>
+  @HttpCode(200)
+<% } -%>
+  @ApiOperation({ summary: '<%= apiAction %> <%= modKebab %>' })
+<% if (isQuery) { -%>
+  @ApiOkResponse({ description: 'The operation has been successfully executed.', type: <%= it.schema.aggregateName %>Dto })
+<% } else { -%>
+  @ApiCreatedResponse({ description: 'The operation has been successfully executed.', type: Boolean })
+<% } -%>
+<% if (it.schema.hasTenant) { -%>
+  @<%= isQuery ? 'TenantConstraint' : 'TenantPolicy' %>()
+<% } -%>
+  async main(
+<% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+<% } -%>
+<% if (isQuery) { -%>
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+<% } else { -%>
+    @Body() payload: <%= bcPascal %>Update<%= modPascal %>ByIdDto,
+    @Body('constraint') constraint?: QueryStatement,
+<% } -%>
+    @Timezone() timezone?: string,
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+    @ContentLanguage() contentLanguage?: string,
+<% } -%>
+<% if (it.schema.hasAuditing && !isQuery) { -%>
+    @Auditing() auditing?: AuditingMeta,
+<% } -%>
+  )
+  {
+    return await this.handler.main(
+<% if (it.schema.hasTenant) { -%>
+      account,
+<% } -%>
+<% if (isQuery) { -%>
+      queryStatement,
+      constraint,
+<% } else { -%>
+      payload,
+      constraint,
+<% } -%>
+      {
+        timezone,
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+        meta: { contentLanguage },
+<% } -%>
+<% if (it.schema.hasAuditing && !isQuery) { -%>
+        repositoryOptions: { auditing },
+<% } -%>
+      },
+    );
+  }
+}
