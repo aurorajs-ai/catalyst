@@ -6,8 +6,5 @@
 | Module coherence audit, /review-module on backend paths  | `.claude/skills/catalyst-review-module/SKILL.md`     |
 
 <!-- SKILLS-INDEX-START -->
-
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read
-SKILL.md first,then related files.
-
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-project-structure:{SKILL.md}|skills/catalyst-review-module:{SKILL.md}
 <!-- SKILLS-INDEX-END -->

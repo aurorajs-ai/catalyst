@@ -68,9 +68,5 @@ practices.
 | Module coherence audit, /review-module on frontend paths    | `.claude/skills/catalyst-review-module/SKILL.md`         |
 
 <!-- SKILLS-INDEX-START -->
-
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read
-SKILL.md first,then related
-files.|skills/catalyst-project-structure:{SKILL.md}|skills/layout-design-system:{SKILL.md}|skills/transloco-i18n:{SKILL.md}|skills/catalyst-data-table-management:{SKILL.md}
-
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-data-table-management:{SKILL.md}|skills/catalyst-project-structure:{SKILL.md}|skills/catalyst-review-module:{SKILL.md}|skills/layout-design-system:{SKILL.md}|skills/transloco-i18n:{SKILL.md}
 <!-- SKILLS-INDEX-END -->
