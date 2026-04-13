@@ -1,0 +1,139 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/o-auth
+ */
+export const boundedContexts = [
+  {
+    id: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    name: 'OAuth',
+    root: 'o-auth',
+    sort: 0,
+    isActive: true,
+  },
+];
+
+export const permissions = [
+  {
+    id: '9a9d8ba4-2f65-4dee-980d-0bf1a363f4e4',
+    name: 'oAuth.access',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+
+  /* #region oAuth.scope */
+  {
+    id: '55d9bfb7-3d8c-5d30-ac4a-7063114865f3',
+    name: 'oAuth.scope.access',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '0f59bac8-dc51-5b06-ac5b-f05f6521eed6',
+    name: 'oAuth.scope.get',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '72437d86-3b41-53b1-b338-d2504dcf4fb5',
+    name: 'oAuth.scope.create',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '45bf0f38-e75f-57ea-b1e3-70eace76497c',
+    name: 'oAuth.scope.update',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'dcca9682-253a-585d-be4a-a4b5fca010ee',
+    name: 'oAuth.scope.upsert',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'e6e9aef4-25e2-5087-8d3d-6689e990dd0f',
+    name: 'oAuth.scope.delete',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  /* #endregion oAuth.scope */
+
+  /* #region oAuth.refreshToken */
+  {
+    id: 'be2ce2dd-bdf0-5e7d-843f-114c9d21b756',
+    name: 'oAuth.refreshToken.access',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '372c80be-3ed3-5d42-b3d8-98208af346f0',
+    name: 'oAuth.refreshToken.get',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '116c9060-fb31-5ebe-9d29-5edbd4df0c60',
+    name: 'oAuth.refreshToken.create',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '9eae88e5-0f34-5f11-b76e-aebd4168e6fc',
+    name: 'oAuth.refreshToken.update',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'f7edec96-1b8b-5ec1-aa7c-73e505e82293',
+    name: 'oAuth.refreshToken.upsert',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '6aeac69e-9544-5d2d-b14b-dface2d12e25',
+    name: 'oAuth.refreshToken.delete',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  /* #endregion oAuth.refreshToken */
+
+  /* #region oAuth.application */
+  {
+    id: 'f58e95cf-8430-5a16-bd2b-df077cb8c956',
+    name: 'oAuth.application.access',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '9d72dd19-0df4-5019-b607-2a366fca432d',
+    name: 'oAuth.application.get',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'dbfd54f6-4705-5b7c-b3d3-4f5d9c8c41a3',
+    name: 'oAuth.application.create',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'ed736a7e-d142-5f70-b2bb-d84aed6688ec',
+    name: 'oAuth.application.update',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '6e14b3af-7449-5e4e-94f8-06b0eaf774de',
+    name: 'oAuth.application.upsert',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '61fd4d9b-3c36-5582-94b6-382fb04ea356',
+    name: 'oAuth.application.delete',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  /* #endregion oAuth.application */
+];
