@@ -2,7 +2,7 @@
   "tag": {
     "Name": "Nombre",
     "NoTagsFound": "No se encontraron tags.",
-    "RowId": "RowId",
+    "RowId": "Row Id",
     "Tag": "Etiqueta",
     "TagDetails": "Detalles de la etiqueta",
     "TagDetailsDescription": "Rellena la información de la etiqueta.",
