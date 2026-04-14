@@ -37,7 +37,9 @@ export class IamDeletePermissionRoleByIdHandler {
     );
 
     if (!permissionRole) {
-      throw new NotFoundException(`IamPermissionRole with id: ${id}, not found`);
+      throw new NotFoundException(
+        `IamPermissionRole with permissionId: ${permissionId}, roleId: ${roleId}, not found`,
+      );
     }
 
     await this.deleteByIdService.main(permissionId, roleId, constraint, handlerMeta);
