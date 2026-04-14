@@ -14,9 +14,9 @@
   const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
   const aggregate = it.schema.aggregateName;
 
-  // Lucide icon derived from front.outlineIcon (e.g. "mat_outline:tag" → "lucideTag")
-  const rawIcon = it.schema.front?.outlineIcon?.split(':').pop() ?? '';
-  const lucideModuleIcon = rawIcon ? 'lucide' + it.fmt.toPascalCase(rawIcon) : '';
+  // Icon: direct ng-icons name from front.outlineIcon (e.g. "lucideTag")
+  const moduleIcon = it.schema.front?.outlineIcon ?? '';
+  const iconModule = it.schema.front?.iconModule ?? '@ng-icons/lucide';
 
   // ================================================================
   // Detect which field types are present (for conditional imports)
@@ -58,8 +58,8 @@
   ];
 
   // Conditional icon import
-  if (lucideModuleIcon) {
-    importsArray.push({ items: [lucideModuleIcon], path: '@ng-icons/lucide' });
+  if (moduleIcon) {
+    importsArray.push({ items: [moduleIcon], path: iconModule });
   }
 
   // Conditional Spartan imports based on field types
@@ -151,16 +151,16 @@ _%>
     <%= imp %>,
 <% } -%>
   ],
-  providers: [<% if (lucideModuleIcon) { %>provideIcons({ <%= lucideModuleIcon %> }), <% } %>provideTranslocoScope('<%= bcKebab %>')],
+  providers: [<% if (moduleIcon) { %>provideIcons({ <%= moduleIcon %> }), <% } %>provideTranslocoScope('<%= bcKebab %>')],
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
       <div class="space-y-3 px-6 pt-2 pb-6">
         <!-- Header -->
         <div class="mb-2 flex items-center justify-between">
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-<% if (lucideModuleIcon) { -%>
+<% if (moduleIcon) { -%>
             <ng-icon
-              name="<%= lucideModuleIcon %>"
+              name="<%= moduleIcon %>"
               class="text-[1em]"
             />
 <% } -%>
