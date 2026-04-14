@@ -28,7 +28,9 @@ export class OAuthFindApplicationClientByIdHandler {
     );
 
     if (!applicationClient) {
-      throw new NotFoundException(`OAuthApplicationClient with id: ${id}, not found`);
+      throw new NotFoundException(
+        `OAuthApplicationClient with applicationId: ${applicationId}, clientId: ${clientId}, not found`,
+      );
     }
 
     return applicationClient;

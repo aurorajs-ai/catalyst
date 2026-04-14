@@ -37,7 +37,9 @@ export class OAuthDeleteApplicationClientByIdHandler {
     );
 
     if (!applicationClient) {
-      throw new NotFoundException(`OAuthApplicationClient with id: ${id}, not found`);
+      throw new NotFoundException(
+        `OAuthApplicationClient with applicationId: ${applicationId}, clientId: ${clientId}, not found`,
+      );
     }
 
     await this.deleteByIdService.main(applicationId, clientId, constraint, handlerMeta);

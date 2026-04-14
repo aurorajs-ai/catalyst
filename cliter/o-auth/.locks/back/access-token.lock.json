@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:8fcb7e3423f1f53530dbb7011d5880089aa33d5a",
+      "integrity": "sha1:3edd8e1484cc171a506b2c5ec71499100cb2e872",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
@@ -61,10 +61,6 @@
       "path": "backend/src/@app/o-auth/access-token/application/paginate/o-auth-paginate-access-tokens.service.ts"
     },
     {
-      "integrity": "sha1:61634810fe72416970da97fe8fbc2edab9682f49",
-      "path": "backend/src/@app/o-auth/access-token/application/update/o-auth-update-access-token-by-id.handler.ts"
-    },
-    {
       "integrity": "sha1:62222bbc36b7b04a44e95664fa873701fcf3ec0a",
       "path": "backend/src/@app/o-auth/access-token/domain/o-auth-access-token.field-schema.ts"
     },
@@ -73,7 +69,7 @@
       "path": "backend/src/@app/o-auth/access-token/domain/index.ts"
     },
     {
-      "integrity": "sha1:cf939a2d49a72bf8ff27b753d35d920a4474c956",
+      "integrity": "sha1:b8ac023c3d85e5760a9465bdbc2bcd1b34639a91",
       "path": "backend/src/@app/o-auth/access-token/index.ts"
     },
     {

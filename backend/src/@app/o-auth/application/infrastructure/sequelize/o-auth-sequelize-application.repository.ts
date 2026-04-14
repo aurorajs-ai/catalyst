@@ -2,7 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application.aurora.yaml
  */
-import { OAuthApplication } from '@api/graphql';
+import {
+  OAuthApplication,
+  OAuthCreateApplicationInput,
+  OAuthUpdateApplicationByIdInput,
+} from '@api/graphql';
 import { OAuthApplicationModel } from '@app/o-auth/application';
 import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
 import { LiteralObject } from '@aurorajs.dev/core-common';
@@ -25,14 +29,14 @@ export class OAuthSequelizeApplicationRepository extends SequelizeCatalystReposi
 
   // hook called after create aggregate
   async createdAggregateHook(
-    aggregate: OAuthApplication,
+    aggregate: OAuthCreateApplicationInput,
     model: OAuthApplicationModel,
     createOptions: LiteralObject,
   ): Promise<void> {
     // add many to many relation
     if (aggregate?.clientIds.length > 0) {
       try {
-        await model.$add('clients', aggregate.clientIds.value, createOptions);
+        await model.$add('clients', aggregate.clientIds, createOptions);
       } catch (error) {
         console.error('[Error] OAuthSequelizeApplicationRepository:', error);
       }
@@ -41,14 +45,14 @@ export class OAuthSequelizeApplicationRepository extends SequelizeCatalystReposi
 
   // hook called after create aggregate
   async updatedByIdAggregateHook(
-    aggregate: OAuthApplication,
+    aggregate: OAuthUpdateApplicationByIdInput,
     model: OAuthApplicationModel,
     updateByIdOptions: LiteralObject,
   ): Promise<void> {
     // set many to many relation
-    if (aggregate?.clientIds.isArray()) {
+    if (Array.isArray(aggregate?.clientIds)) {
       try {
-        await model.$set('clients', aggregate.clientIds.value, updateByIdOptions);
+        await model.$set('clients', aggregate.clientIds, updateByIdOptions);
       } catch (error) {
         console.error('[Error] OAuthSequelizeApplicationRepository:', error);
       }

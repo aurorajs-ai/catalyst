@@ -22,8 +22,8 @@ export class OAuthFindApplicationClientByIdService {
       constraint,
       handlerMeta,
       findArguments: {
-        applicationId: applicationId.value,
-        clientId: clientId.value,
+        applicationId: applicationId,
+        clientId: clientId,
       },
     });
   }

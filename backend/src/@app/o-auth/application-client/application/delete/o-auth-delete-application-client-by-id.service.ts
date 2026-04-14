@@ -21,8 +21,8 @@ export class OAuthDeleteApplicationClientByIdService {
       constraint,
       handlerMeta,
       findArguments: {
-        applicationId: applicationId.value,
-        clientId: clientId.value,
+        applicationId: applicationId,
+        clientId: clientId,
       },
     });
 
@@ -30,8 +30,8 @@ export class OAuthDeleteApplicationClientByIdService {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
       findArguments: {
-        applicationId: applicationClient.applicationId.value,
-        clientId: applicationClient.clientId.value,
+        applicationId: applicationClient.applicationId,
+        clientId: applicationClient.clientId,
       },
     });
   }

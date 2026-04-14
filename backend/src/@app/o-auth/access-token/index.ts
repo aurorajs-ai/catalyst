@@ -29,7 +29,6 @@ export {
   OAuthFindAccessTokenHandler,
   OAuthGetAccessTokensHandler,
   OAuthPaginateAccessTokensHandler,
-  OAuthUpdateAccessTokenByIdHandler,
 };
 
 // 5 - import services
@@ -49,7 +48,6 @@ import { OAuthFindAccessTokenByIdHandler } from './application/find/o-auth-find-
 import { OAuthFindAccessTokenHandler } from './application/find/o-auth-find-access-token.handler';
 import { OAuthGetAccessTokensHandler } from './application/get/o-auth-get-access-tokens.handler';
 import { OAuthPaginateAccessTokensHandler } from './application/paginate/o-auth-paginate-access-tokens.handler';
-import { OAuthUpdateAccessTokenByIdHandler } from './application/update/o-auth-update-access-token-by-id.handler';
 
 export const OAuthAccessTokenHandlers = [
   OAuthCreateAccessTokenHandler,
@@ -57,7 +55,6 @@ export const OAuthAccessTokenHandlers = [
   OAuthGetAccessTokensHandler,
   OAuthFindAccessTokenByIdHandler,
   OAuthFindAccessTokenHandler,
-  OAuthUpdateAccessTokenByIdHandler,
   OAuthDeleteAccessTokenByIdHandler,
   OAuthDeleteAccessTokensHandler,
 ];

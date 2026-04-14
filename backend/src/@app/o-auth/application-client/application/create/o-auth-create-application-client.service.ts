@@ -2,10 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application-client.aurora.yaml
  */
-import {
-  OAuthApplicationClient,
-  OAuthSequelizeApplicationClientRepository,
-} from '@app/o-auth/application-client';
+import { OAuthApplicationClient } from '@api/graphql';
+import { OAuthSequelizeApplicationClientRepository } from '@app/o-auth/application-client';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -18,8 +16,8 @@ export class OAuthCreateApplicationClientService {
       createOptions: handlerMeta?.repositoryOptions,
       finderQueryStatement: (aggregate: OAuthApplicationClient) => ({
         where: {
-          applicationId: aggregate['applicationId']['value'],
-          clientId: aggregate['clientId']['value'],
+          applicationId: aggregate.applicationId,
+          clientId: aggregate.clientId,
         },
       }),
     });

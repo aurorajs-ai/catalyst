@@ -36,7 +36,9 @@ export class OAuthUpdateApplicationClientByIdHandler {
     );
 
     if (!applicationClient) {
-      throw new NotFoundException(`OAuthApplicationClient with id: ${payload.id}, not found`);
+      throw new NotFoundException(
+        `OAuthApplicationClient with applicationId: ${payload.applicationId}, clientId: ${payload.clientId}, not found`,
+      );
     }
 
     const dataToUpdate = Obj.diff(payload, applicationClient);
