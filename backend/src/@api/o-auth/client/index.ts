@@ -34,7 +34,7 @@ export {
   OAuthUpdateClientByIdResolver,
 };
 
-// 5 - import controllers
+// 4 - import controllers
 import { OAuthCreateClientController } from './controllers/o-auth-create-client.controller';
 import { OAuthCreateClientsController } from './controllers/o-auth-create-clients.controller';
 import { OAuthDeleteClientByIdController } from './controllers/o-auth-delete-client-by-id.controller';
@@ -45,7 +45,7 @@ import { OAuthGetClientsController } from './controllers/o-auth-get-clients.cont
 import { OAuthPaginateClientsController } from './controllers/o-auth-paginate-clients.controller';
 import { OAuthUpdateClientByIdController } from './controllers/o-auth-update-client-by-id.controller';
 
-// 6 - import resolvers
+// 5 - import resolvers
 import { OAuthCreateClientResolver } from './resolvers/o-auth-create-client.resolver';
 import { OAuthCreateClientsResolver } from './resolvers/o-auth-create-clients.resolver';
 import { OAuthDeleteClientByIdResolver } from './resolvers/o-auth-delete-client-by-id.resolver';
