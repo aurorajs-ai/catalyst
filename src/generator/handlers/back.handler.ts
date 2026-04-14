@@ -289,8 +289,7 @@ async function generateAppPivotFiles(
     );
     ensureDir(ctx.baseDir, join('src', APP_CONTAINER, pivotBcKebab));
 
-    const pivotSchema = buildPivotSchema(pivot);
-    const pivotOpts = buildOptions(pivotSchema, ctx);
+    const pivotOpts = buildOptions(buildPivotSchema(pivot), ctx);
 
     // Pivots only need module-level files, skip BC-level templates
     // to avoid duplicating seed/index for the same bounded context.

@@ -529,7 +529,7 @@ export class CodeWriter {
     boundedContextName: string,
     moduleName: string,
     moduleNames: string,
-    _outlineIcon?: string,
+    outlineIcon?: string,
   ): void {
     const bcKebab = toKebabCase(boundedContextName);
     const bcCamel = toCamelCase(boundedContextName);
@@ -573,8 +573,9 @@ export class CodeWriter {
       if (urlValue.getText() === targetUrl) return;
     }
 
+    const iconPart = outlineIcon ? `, icon: '${outlineIcon}'` : '';
     itemsArray.addElement(
-      `{ title: '${modNamesPascal}', translation: 'navigation.${modNamesPascal}', url: '/${bcKebab}/${modKebab}' }`,
+      `{ title: '${modNamesPascal}', translation: 'navigation.${modNamesPascal}', url: '/${bcKebab}/${modKebab}'${iconPart} }`,
     );
 
     this.saveAndTrack(sourceFile);
@@ -594,9 +595,9 @@ export class CodeWriter {
       fs.readFileSync(translationPath, 'utf8'),
     ) as Record<string, string>;
 
-    const modsCamel = toCamelCase(this.moduleNames);
-    if (translationObject[modsCamel] === undefined) {
-      translationObject[modsCamel] = toPascalCase(this.moduleNames);
+    const modsPascal = toPascalCase(this.moduleNames);
+    if (translationObject[modsPascal] === undefined) {
+      translationObject[modsPascal] = modsPascal;
     }
 
     const sorted = sortObjectByKeys(translationObject);

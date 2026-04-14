@@ -12,9 +12,9 @@
   const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
   const aggregate = it.schema.aggregateName;
 
-  // derive lucide icon name from front.outlineIcon (e.g. "mat_outline:tag" → "lucideTag")
-  const rawIcon = it.schema.front?.outlineIcon?.split(':').pop() ?? '';
-  const lucideModuleIcon = rawIcon ? 'lucide' + it.fmt.toPascalCase(rawIcon) : '';
+  // Icon: direct ng-icons name from front.outlineIcon (e.g. "lucideTag")
+  const moduleIcon = it.schema.front?.outlineIcon ?? '';
+  const iconModule = it.schema.front?.iconModule ?? '@ng-icons/lucide';
 
   const importsArray = [
     { items: ['ChangeDetectionStrategy', 'Component', 'inject', 'signal', 'viewChild'], path: '@angular/core' },
@@ -48,7 +48,7 @@
     { items: ['Operator'], path: '@aurorajs.dev/core-common' },
     { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
     { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
-    { items: ['lucidePlus'].concat(lucideModuleIcon ? [lucideModuleIcon] : []), path: '@ng-icons/lucide' },
+    { items: ['lucidePlus'], path: '@ng-icons/lucide' },
     { items: ['toast'], path: '@spartan-ng/brain/sonner' },
     { items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' },
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
@@ -68,6 +68,11 @@
     { items: ['get' + modPascal + 'BaseColumns'], path: '../' + modKebab + '.columns' },
     { items: [modPascal + 'ListActionsCell'], path: './' + modKebab + '-list-actions-cell.component' },
   ];
+
+  // Conditional module icon import (may be lucide or another icon library)
+  if (moduleIcon) {
+    importsArray.push({ items: [moduleIcon], path: iconModule });
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -87,7 +92,7 @@ _%>
     HlmIconImports,
     HlmTableImports,
   ],
-  providers: [provideIcons({ lucidePlus<% if (lucideModuleIcon) { %>, <%= lucideModuleIcon %><% } %> }), provideTranslocoScope('<%= bcKebab %>')],
+  providers: [provideIcons({ lucidePlus<% if (moduleIcon) { %>, <%= moduleIcon %><% } %> }), provideTranslocoScope('<%= bcKebab %>')],
   host: { class: 'block' },
   template: `
     <div
@@ -96,9 +101,9 @@ _%>
     >
       <div class="mb-2 flex items-center justify-between">
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-<% if (lucideModuleIcon) { -%>
+<% if (moduleIcon) { -%>
           <ng-icon
-            name="<%= lucideModuleIcon %>"
+            name="<%= moduleIcon %>"
             class="text-[1em]"
           />
 <% } -%>
