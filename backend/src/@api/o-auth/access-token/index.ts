@@ -28,7 +28,7 @@ export {
   OAuthPaginateAccessTokensResolver,
 };
 
-// 5 - import controllers
+// 4 - import controllers
 import { OAuthDeleteAccessTokenByIdController } from './controllers/o-auth-delete-access-token-by-id.controller';
 import { OAuthDeleteAccessTokensController } from './controllers/o-auth-delete-access-tokens.controller';
 import { OAuthFindAccessTokenByIdController } from './controllers/o-auth-find-access-token-by-id.controller';
@@ -36,7 +36,7 @@ import { OAuthFindAccessTokenController } from './controllers/o-auth-find-access
 import { OAuthGetAccessTokensController } from './controllers/o-auth-get-access-tokens.controller';
 import { OAuthPaginateAccessTokensController } from './controllers/o-auth-paginate-access-tokens.controller';
 
-// 6 - import resolvers
+// 5 - import resolvers
 import { OAuthDeleteAccessTokenByIdResolver } from './resolvers/o-auth-delete-access-token-by-id.resolver';
 import { OAuthDeleteAccessTokensResolver } from './resolvers/o-auth-delete-access-tokens.resolver';
 import { OAuthFindAccessTokenByIdResolver } from './resolvers/o-auth-find-access-token-by-id.resolver';

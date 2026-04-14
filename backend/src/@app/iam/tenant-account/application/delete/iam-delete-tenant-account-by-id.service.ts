@@ -21,8 +21,8 @@ export class IamDeleteTenantAccountByIdService {
       constraint,
       handlerMeta,
       findArguments: {
-        tenantId: tenantId.value,
-        accountId: accountId.value,
+        tenantId: tenantId,
+        accountId: accountId,
       },
     });
 
@@ -30,8 +30,8 @@ export class IamDeleteTenantAccountByIdService {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
       findArguments: {
-        tenantId: tenantAccount.tenantId.value,
-        accountId: tenantAccount.accountId.value,
+        tenantId: tenantAccount.tenantId,
+        accountId: tenantAccount.accountId,
       },
     });
   }

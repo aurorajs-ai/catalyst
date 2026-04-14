@@ -32,7 +32,9 @@ export class IamDeleteRoleAccountByIdHandler {
     const roleAccount = await this.findByIdService.main(roleId, accountId, constraint, handlerMeta);
 
     if (!roleAccount) {
-      throw new NotFoundException(`IamRoleAccount with id: ${id}, not found`);
+      throw new NotFoundException(
+        `IamRoleAccount with roleId: ${roleId}, accountId: ${accountId}, not found`,
+      );
     }
 
     await this.deleteByIdService.main(roleId, accountId, constraint, handlerMeta);

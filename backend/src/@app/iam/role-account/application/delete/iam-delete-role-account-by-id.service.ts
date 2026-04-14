@@ -21,8 +21,8 @@ export class IamDeleteRoleAccountByIdService {
       constraint,
       handlerMeta,
       findArguments: {
-        roleId: roleId.value,
-        accountId: accountId.value,
+        roleId: roleId,
+        accountId: accountId,
       },
     });
 
@@ -30,8 +30,8 @@ export class IamDeleteRoleAccountByIdService {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
       findArguments: {
-        roleId: roleAccount.roleId.value,
-        accountId: roleAccount.accountId.value,
+        roleId: roleAccount.roleId,
+        accountId: roleAccount.accountId,
       },
     });
   }

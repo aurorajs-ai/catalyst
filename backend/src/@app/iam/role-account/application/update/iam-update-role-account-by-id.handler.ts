@@ -36,7 +36,9 @@ export class IamUpdateRoleAccountByIdHandler {
     );
 
     if (!roleAccount) {
-      throw new NotFoundException(`IamRoleAccount with id: ${payload.id}, not found`);
+      throw new NotFoundException(
+        `IamRoleAccount with roleId: ${payload.roleId}, accountId: ${payload.accountId}, not found`,
+      );
     }
 
     const dataToUpdate = Obj.diff(payload, roleAccount);

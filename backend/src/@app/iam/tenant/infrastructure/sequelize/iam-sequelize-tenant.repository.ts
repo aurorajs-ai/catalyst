@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { IamTenant } from '@api/graphql';
+import { IamCreateTenantInput, IamTenant, IamUpdateTenantByIdInput } from '@api/graphql';
 import { IamTenantModel } from '@app/iam/tenant';
 import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
 import { LiteralObject } from '@aurorajs.dev/core-common';
@@ -25,14 +25,14 @@ export class IamSequelizeTenantRepository extends SequelizeCatalystRepository<
 
   // hook called after create aggregate
   async createdAggregateHook(
-    aggregate: IamTenant,
+    aggregate: IamCreateTenantInput,
     model: IamTenantModel,
     createOptions: LiteralObject,
   ): Promise<void> {
     // add many to many relation
     if (aggregate?.accountIds.length > 0) {
       try {
-        await model.$add('accounts', aggregate.accountIds.value, createOptions);
+        await model.$add('accounts', aggregate.accountIds, createOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeTenantRepository:', error);
       }
@@ -41,14 +41,14 @@ export class IamSequelizeTenantRepository extends SequelizeCatalystRepository<
 
   // hook called after create aggregate
   async updatedByIdAggregateHook(
-    aggregate: IamTenant,
+    aggregate: IamUpdateTenantByIdInput,
     model: IamTenantModel,
     updateByIdOptions: LiteralObject,
   ): Promise<void> {
     // set many to many relation
-    if (aggregate?.accountIds.isArray()) {
+    if (Array.isArray(aggregate?.accountIds)) {
       try {
-        await model.$set('accounts', aggregate.accountIds.value, updateByIdOptions);
+        await model.$set('accounts', aggregate.accountIds, updateByIdOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeTenantRepository:', error);
       }

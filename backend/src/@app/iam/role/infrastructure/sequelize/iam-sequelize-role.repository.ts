@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { IamRole } from '@api/graphql';
+import { IamCreateRoleInput, IamRole, IamUpdateRoleByIdInput } from '@api/graphql';
 import { IamRoleModel } from '@app/iam/role';
 import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
 import { LiteralObject } from '@aurorajs.dev/core-common';
@@ -22,21 +22,21 @@ export class IamSequelizeRoleRepository extends SequelizeCatalystRepository<IamR
 
   // hook called after create aggregate
   async createdAggregateHook(
-    aggregate: IamRole,
+    aggregate: IamCreateRoleInput,
     model: IamRoleModel,
     createOptions: LiteralObject,
   ): Promise<void> {
     // add many to many relation
     if (aggregate?.permissionIds.length > 0) {
       try {
-        await model.$add('permissions', aggregate.permissionIds.value, createOptions);
+        await model.$add('permissions', aggregate.permissionIds, createOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeRoleRepository:', error);
       }
     }
     if (aggregate?.accountIds.length > 0) {
       try {
-        await model.$add('accounts', aggregate.accountIds.value, createOptions);
+        await model.$add('accounts', aggregate.accountIds, createOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeRoleRepository:', error);
       }
@@ -45,21 +45,21 @@ export class IamSequelizeRoleRepository extends SequelizeCatalystRepository<IamR
 
   // hook called after create aggregate
   async updatedByIdAggregateHook(
-    aggregate: IamRole,
+    aggregate: IamUpdateRoleByIdInput,
     model: IamRoleModel,
     updateByIdOptions: LiteralObject,
   ): Promise<void> {
     // set many to many relation
-    if (aggregate?.permissionIds.isArray()) {
+    if (Array.isArray(aggregate?.permissionIds)) {
       try {
-        await model.$set('permissions', aggregate.permissionIds.value, updateByIdOptions);
+        await model.$set('permissions', aggregate.permissionIds, updateByIdOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeRoleRepository:', error);
       }
     }
-    if (aggregate?.accountIds.isArray()) {
+    if (Array.isArray(aggregate?.accountIds)) {
       try {
-        await model.$set('accounts', aggregate.accountIds.value, updateByIdOptions);
+        await model.$set('accounts', aggregate.accountIds, updateByIdOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeRoleRepository:', error);
       }

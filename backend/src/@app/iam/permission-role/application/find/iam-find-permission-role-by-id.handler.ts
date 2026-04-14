@@ -28,7 +28,9 @@ export class IamFindPermissionRoleByIdHandler {
     );
 
     if (!permissionRole) {
-      throw new NotFoundException(`IamPermissionRole with id: ${id}, not found`);
+      throw new NotFoundException(
+        `IamPermissionRole with permissionId: ${permissionId}, roleId: ${roleId}, not found`,
+      );
     }
 
     return permissionRole;

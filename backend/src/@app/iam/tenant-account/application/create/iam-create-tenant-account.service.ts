@@ -2,7 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant-account.aurora.yaml
  */
-import { IamSequelizeTenantAccountRepository, IamTenantAccount } from '@app/iam/tenant-account';
+import { IamTenantAccount } from '@api/graphql';
+import { IamSequelizeTenantAccountRepository } from '@app/iam/tenant-account';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -15,8 +16,8 @@ export class IamCreateTenantAccountService {
       createOptions: handlerMeta?.repositoryOptions,
       finderQueryStatement: (aggregate: IamTenantAccount) => ({
         where: {
-          tenantId: aggregate['tenantId']['value'],
-          accountId: aggregate['accountId']['value'],
+          tenantId: aggregate.tenantId,
+          accountId: aggregate.accountId,
         },
       }),
     });

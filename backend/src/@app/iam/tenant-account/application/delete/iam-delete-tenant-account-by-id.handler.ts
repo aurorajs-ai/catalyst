@@ -37,7 +37,9 @@ export class IamDeleteTenantAccountByIdHandler {
     );
 
     if (!tenantAccount) {
-      throw new NotFoundException(`IamTenantAccount with id: ${id}, not found`);
+      throw new NotFoundException(
+        `IamTenantAccount with tenantId: ${tenantId}, accountId: ${accountId}, not found`,
+      );
     }
 
     await this.deleteByIdService.main(tenantId, accountId, constraint, handlerMeta);

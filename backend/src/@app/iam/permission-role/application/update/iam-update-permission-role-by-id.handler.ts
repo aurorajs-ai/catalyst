@@ -36,7 +36,9 @@ export class IamUpdatePermissionRoleByIdHandler {
     );
 
     if (!permissionRole) {
-      throw new NotFoundException(`IamPermissionRole with id: ${payload.id}, not found`);
+      throw new NotFoundException(
+        `IamPermissionRole with permissionId: ${payload.permissionId}, roleId: ${payload.roleId}, not found`,
+      );
     }
 
     const dataToUpdate = Obj.diff(payload, permissionRole);

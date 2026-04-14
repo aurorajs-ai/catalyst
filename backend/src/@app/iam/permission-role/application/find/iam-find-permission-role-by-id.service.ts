@@ -22,8 +22,8 @@ export class IamFindPermissionRoleByIdService {
       constraint,
       handlerMeta,
       findArguments: {
-        permissionId: permissionId.value,
-        roleId: roleId.value,
+        permissionId: permissionId,
+        roleId: roleId,
       },
     });
   }

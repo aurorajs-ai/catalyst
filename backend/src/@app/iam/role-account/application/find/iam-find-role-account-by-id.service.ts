@@ -22,8 +22,8 @@ export class IamFindRoleAccountByIdService {
       constraint,
       handlerMeta,
       findArguments: {
-        roleId: roleId.value,
-        accountId: accountId.value,
+        roleId: roleId,
+        accountId: accountId,
       },
     });
   }

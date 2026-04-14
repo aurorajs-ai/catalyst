@@ -23,7 +23,9 @@ export class IamFindRoleAccountByIdHandler {
     const roleAccount = await this.findByIdService.main(roleId, accountId, constraint, handlerMeta);
 
     if (!roleAccount) {
-      throw new NotFoundException(`IamRoleAccount with id: ${id}, not found`);
+      throw new NotFoundException(
+        `IamRoleAccount with roleId: ${roleId}, accountId: ${accountId}, not found`,
+      );
     }
 
     return roleAccount;

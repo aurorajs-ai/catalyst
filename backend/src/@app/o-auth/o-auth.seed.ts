@@ -136,4 +136,43 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion oAuth.application */
+
+  /* #region oAuth.accessToken */
+  {
+    id: 'df60ac99-1aad-5467-90e1-71972444d676',
+    name: 'oAuth.accessToken.access',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '9ced98b1-27d3-5dfb-bfb7-a2f8ee212c66',
+    name: 'oAuth.accessToken.get',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'b72d0c3e-e45d-57e6-8b1c-709c0a578e73',
+    name: 'oAuth.accessToken.create',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'd1bfa84a-c901-550c-b48d-ae60cdf55d7b',
+    name: 'oAuth.accessToken.update',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'c9c30f08-46d6-56a7-9376-f506e766b25a',
+    name: 'oAuth.accessToken.upsert',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'df531fec-b55d-573c-938d-e4a07ce455da',
+    name: 'oAuth.accessToken.delete',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  /* #endregion oAuth.accessToken */
 ];

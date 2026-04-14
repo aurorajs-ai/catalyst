@@ -28,7 +28,9 @@ export class IamFindTenantAccountByIdHandler {
     );
 
     if (!tenantAccount) {
-      throw new NotFoundException(`IamTenantAccount with id: ${id}, not found`);
+      throw new NotFoundException(
+        `IamTenantAccount with tenantId: ${tenantId}, accountId: ${accountId}, not found`,
+      );
     }
 
     return tenantAccount;

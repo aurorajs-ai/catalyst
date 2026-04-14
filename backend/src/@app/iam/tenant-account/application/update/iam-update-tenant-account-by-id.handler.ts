@@ -36,7 +36,9 @@ export class IamUpdateTenantAccountByIdHandler {
     );
 
     if (!tenantAccount) {
-      throw new NotFoundException(`IamTenantAccount with id: ${payload.id}, not found`);
+      throw new NotFoundException(
+        `IamTenantAccount with tenantId: ${payload.tenantId}, accountId: ${payload.accountId}, not found`,
+      );
     }
 
     const dataToUpdate = Obj.diff(payload, tenantAccount);

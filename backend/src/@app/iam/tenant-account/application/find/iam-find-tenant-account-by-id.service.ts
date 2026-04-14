@@ -22,8 +22,8 @@ export class IamFindTenantAccountByIdService {
       constraint,
       handlerMeta,
       findArguments: {
-        tenantId: tenantId.value,
-        accountId: accountId.value,
+        tenantId: tenantId,
+        accountId: accountId,
       },
     });
   }
