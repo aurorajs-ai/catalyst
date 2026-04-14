@@ -21,8 +21,8 @@ export class IamDeletePermissionRoleByIdService {
       constraint,
       handlerMeta,
       findArguments: {
-        permissionId: permissionId.value,
-        roleId: roleId.value,
+        permissionId: permissionId,
+        roleId: roleId,
       },
     });
 
@@ -30,8 +30,8 @@ export class IamDeletePermissionRoleByIdService {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
       findArguments: {
-        permissionId: permissionRole.permissionId.value,
-        roleId: permissionRole.roleId.value,
+        permissionId: permissionRole.permissionId,
+        roleId: permissionRole.roleId,
       },
     });
   }

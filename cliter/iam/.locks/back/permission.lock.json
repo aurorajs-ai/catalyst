@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:c913c0260c4636d83db44108b104714935532afa",
+      "integrity": "sha1:3410e245419ea649953bd0b3cd3e584422db7793",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -125,7 +125,7 @@
       "path": "backend/src/@app/iam/permission-role/application/delete/iam-delete-permission-role-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:d098f5203dcfdba29510e7ca43a4ca1b57f8a440",
+      "integrity": "sha1:4846593e55c741b1c86368c89ebdcd265d57c8c8",
       "path": "backend/src/@app/iam/permission-role/application/delete/iam-delete-permission-role-by-id.service.ts"
     },
     {
