@@ -8,9 +8,14 @@
   {
     items: [
       `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
-      it.schema.aggregateName,
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: [
+      it.schema.aggregateName,
+    ],
+    path: '@api/graphql',
   },
 ]; _%>
 <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
@@ -118,7 +123,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
         finderQueryStatement: (aggregate: <%= it.schema.aggregateName %>) => ({
           where: {
             <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
-            <%= prop.name %>: aggregate['<%= prop.name %>']['value'],
+            <%= prop.name %>: aggregate.<%= prop.name %>,
             <% } -%>
           },
         }),

@@ -50,7 +50,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
           <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length > 1) { -%>
           findArguments: {
             <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
-            <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>.value,
+            <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
             <% } -%>
           },
           <% } -%>
@@ -58,7 +58,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
       );
 
     <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    if (<%= it.fmt.toCamelCase(it.schema.moduleName) %>.langId.value === fallbackLang.id)
+    if (<%= it.fmt.toCamelCase(it.schema.moduleName) %>.langId === fallbackLang.id)
     {
       // delete all translations if delete fallback language
       await this.repository
@@ -75,7 +75,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
           {
             queryStatement: {
               where: {
-                <%= it.fmt.toCamelCase(it.schema.moduleName) %>Id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id.value,
+                <%= it.fmt.toCamelCase(it.schema.moduleName) %>Id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id,
               },
             },
             deleteOptions: handlerMeta?.repositoryOptions,
@@ -90,7 +90,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
           {
             queryStatement: {
               where: {
-                <%= it.fmt.toCamelCase(it.schema.moduleName) %>Id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id.value,
+                <%= it.fmt.toCamelCase(it.schema.moduleName) %>Id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id,
                 langId: contentLanguage.id,
               },
             },
@@ -99,7 +99,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
         );
 
       // update available langs when delete translation
-      <%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>AvailableLangs(<%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs.value.removeItem(contentLanguage.id));
+      <%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>AvailableLangs(<%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs.removeItem(contentLanguage.id));
 
       await this.repository
         .update(
@@ -109,7 +109,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
             updateOptions : handlerMeta?.repositoryOptions,
             queryStatement: {
               where: {
-                id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id.value,
+                id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id,
               },
             },
           },
@@ -129,7 +129,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
           <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length > 1) { -%>
           findArguments: {
             <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
-            <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>.value,
+            <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
             <% } -%>
           },
           <% } -%>

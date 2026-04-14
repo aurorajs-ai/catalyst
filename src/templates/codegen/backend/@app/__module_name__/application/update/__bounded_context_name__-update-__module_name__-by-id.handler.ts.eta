@@ -91,7 +91,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
 
     if (!<%= it.fmt.toCamelCase(it.schema.moduleName) %>) {
       throw new NotFoundException(
-        `<%= it.fmt.toPascalCase(it.schema.aggregateName) %> with id: ${payload.id}, not found`,
+        `<%= it.fmt.toPascalCase(it.schema.aggregateName) %> with <%= it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).map(prop => `${it.fmt.toCamelCase(it.mappers.getPropertyName(prop))}: \${payload.${it.fmt.toCamelCase(it.mappers.getPropertyName(prop))}}`).join(', ') %>, not found`,
       );
     }
 
