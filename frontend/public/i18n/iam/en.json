@@ -1,4 +1,10 @@
 {
+  "permission": {
+    "BoundedContextId": "BoundedContextId",
+    "Name": "Name",
+    "Roles": "Roles",
+    "RowId": "RowId"
+  },
   "tag": {
     "Name": "Name",
     "NoTagsFound": "No tags found.",

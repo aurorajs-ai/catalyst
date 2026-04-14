@@ -5,6 +5,11 @@
 import type { Routes } from '@angular/router';
 
 import {
+  permissionDetailResolver,
+  permissionListResolver,
+  permissionNewResolver,
+} from './permission/data-access/permission.resolvers';
+import {
   tagDetailResolver,
   tagListResolver,
   tagNewResolver,
@@ -27,5 +32,22 @@ export const iamRoutes: Routes = [
     loadComponent: () => import('./tag/features/tag-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: tagDetailResolver },
+  },
+  {
+    path: 'permission',
+    loadComponent: () => import('./permission/features/permission-list.component'),
+    resolve: { pagination: permissionListResolver },
+  },
+  {
+    path: 'permission/new',
+    loadComponent: () => import('./permission/features/permission-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: permissionNewResolver },
+  },
+  {
+    path: 'permission/edit/:id',
+    loadComponent: () => import('./permission/features/permission-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: permissionDetailResolver },
   },
 ];

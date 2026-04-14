@@ -13,6 +13,7 @@ export const iamNavigation: NavItem[] = [
     items: [
       { title: 'Tags', translation: 'navigation.Tags', url: '/iam/tag', icon: 'lucideTag' },
       { title: 'Users', translation: 'navigation.Users', url: '/iam/users' },
+      { title: 'Permissions', translation: 'navigation.Permissions', url: '/iam/permission' },
     ],
   },
 ];

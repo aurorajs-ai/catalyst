@@ -1,5 +1,5 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source cliter/iam/permission-role.aurora.yaml
  */
 export {};

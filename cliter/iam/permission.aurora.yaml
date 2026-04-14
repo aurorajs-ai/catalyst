@@ -7,8 +7,8 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:local_police
-  solidIcon: mat_solid:local_police
+  outlineIcon: lucideShield
+  solidIcon: lucideShield
 description: |
   Module containing the permissions associated with each bounded context, to be used to manage access to each API. Each permission represents a specific capability that can be granted to roles, enabling fine-grained access control across the system.
 aggregateProperties:
@@ -94,6 +94,10 @@ aggregateProperties:
           - sum
           - updateAndIncrement
           - upsert
+        excludedFiles:
+          - src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-detail.component.ts
+          - src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-list-actions-cell.component.ts
+          - src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-list.component.ts
   - name: createdAt
     description: |
       Timestamp when the permission was created. Automatically set on record creation. Part of the audit trail for tracking permission lifecycle.
