@@ -11,6 +11,7 @@
   "Invitations": "Invitations",
   "Members": "Members",
   "Overview": "Overview",
+  "Permissions": "Permissions",
   "Platform": "Platform",
   "Projects": "Projects",
   "SalesAndMarketing": "Sales & Marketing",
@@ -18,7 +19,5 @@
   "Support": "Support",
   "Tags": "Tags",
   "Team": "Team",
-  "Users": "Users",
-  "permissions": "Permissions",
-  "tags": "Tags"
+  "Users": "Users"
 }
