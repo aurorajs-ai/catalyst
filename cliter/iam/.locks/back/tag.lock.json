@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:347e230dbe7cd6179da2a6420cd21449bd37ca4e",
+      "integrity": "sha1:0a6f969442b5be91987f4bed36a3fe8d06d9500f",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -65,12 +65,8 @@
       "path": "backend/src/@app/iam/tag/domain/iam-tag.field-schema.ts"
     },
     {
-      "integrity": "sha1:10ff1c44a33c79ab32a16e725789a19b51b987ad",
+      "integrity": "sha1:7700757b37129228ca67f65fd714b6e6a4e3cdbe",
       "path": "backend/src/@app/iam/tag/domain/index.ts"
-    },
-    {
-      "integrity": "sha1:39bf9cb9380881d31438351d927fbab909f10f2b",
-      "path": "backend/src/@app/iam/tag/domain/types/index.ts"
     },
     {
       "integrity": "sha1:eebac82112756f004d84f7fc86d9fa4be595cb73",
@@ -141,7 +137,7 @@
       "path": "backend/src/@api/iam/tag/graphql/iam-tag.graphql"
     },
     {
-      "integrity": "sha1:77699c88bfb941494c5c4f8f81146c7c4e382c56",
+      "integrity": "sha1:acb8bf6675d179b768a23d73bab011e50dceb629",
       "path": "backend/src/@api/iam/tag/index.ts"
     },
     {

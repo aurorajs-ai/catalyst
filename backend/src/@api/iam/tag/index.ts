@@ -30,7 +30,7 @@ export {
   IamUpdateTagByIdResolver,
 };
 
-// 5 - import controllers
+// 4 - import controllers
 import { IamCreateTagController } from './controllers/iam-create-tag.controller';
 import { IamDeleteTagByIdController } from './controllers/iam-delete-tag-by-id.controller';
 import { IamFindTagByIdController } from './controllers/iam-find-tag-by-id.controller';
@@ -39,7 +39,7 @@ import { IamGetTagsController } from './controllers/iam-get-tags.controller';
 import { IamPaginateTagsController } from './controllers/iam-paginate-tags.controller';
 import { IamUpdateTagByIdController } from './controllers/iam-update-tag-by-id.controller';
 
-// 6 - import resolvers
+// 5 - import resolvers
 import { IamCreateTagResolver } from './resolvers/iam-create-tag.resolver';
 import { IamDeleteTagByIdResolver } from './resolvers/iam-delete-tag-by-id.resolver';
 import { IamFindTagByIdResolver } from './resolvers/iam-find-tag-by-id.resolver';

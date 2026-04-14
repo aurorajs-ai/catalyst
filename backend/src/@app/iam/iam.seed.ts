@@ -253,4 +253,43 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion iam.tenant */
+
+  /* #region iam.tag */
+  {
+    id: '7d4783dc-f608-5bbd-bd40-ebeb0c748680',
+    name: 'iam.tag.access',
+    boundedContextId: '54eff2a1-2d28-4dfa-846f-de84a171df4e',
+    roleIds: [],
+  },
+  {
+    id: 'bebccab8-9fe6-5267-8b7a-044905c850e7',
+    name: 'iam.tag.get',
+    boundedContextId: '54eff2a1-2d28-4dfa-846f-de84a171df4e',
+    roleIds: [],
+  },
+  {
+    id: 'e22418b4-e7a5-58da-a6ec-73a04d73f84c',
+    name: 'iam.tag.create',
+    boundedContextId: '54eff2a1-2d28-4dfa-846f-de84a171df4e',
+    roleIds: [],
+  },
+  {
+    id: 'd7f1c2c0-297c-561f-9abc-9c0302f3bcd8',
+    name: 'iam.tag.update',
+    boundedContextId: '54eff2a1-2d28-4dfa-846f-de84a171df4e',
+    roleIds: [],
+  },
+  {
+    id: 'beb612c1-e5a0-5893-9d1c-f0860222d552',
+    name: 'iam.tag.upsert',
+    boundedContextId: '54eff2a1-2d28-4dfa-846f-de84a171df4e',
+    roleIds: [],
+  },
+  {
+    id: '8e1b67b9-1ab1-5b25-870e-8382316a5b4e',
+    name: 'iam.tag.delete',
+    boundedContextId: '54eff2a1-2d28-4dfa-846f-de84a171df4e',
+    roleIds: [],
+  },
+  /* #endregion iam.tag */
 ];
