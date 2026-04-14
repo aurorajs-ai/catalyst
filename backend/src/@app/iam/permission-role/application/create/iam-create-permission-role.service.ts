@@ -2,7 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission-role.aurora.yaml
  */
-import { IamPermissionRole, IamSequelizePermissionRoleRepository } from '@app/iam/permission-role';
+import { IamPermissionRole } from '@api/graphql';
+import { IamSequelizePermissionRoleRepository } from '@app/iam/permission-role';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -15,8 +16,8 @@ export class IamCreatePermissionRoleService {
       createOptions: handlerMeta?.repositoryOptions,
       finderQueryStatement: (aggregate: IamPermissionRole) => ({
         where: {
-          permissionId: aggregate['permissionId']['value'],
-          roleId: aggregate['roleId']['value'],
+          permissionId: aggregate.permissionId,
+          roleId: aggregate.roleId,
         },
       }),
     });

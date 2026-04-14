@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:34472f1eb2aa69e2ba15bb5c485945a6b9f8feea",
+      "integrity": "sha1:85c5fc611d2a55f0412b12472f00b098dec23c8f",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -89,12 +89,8 @@
       "path": "backend/src/@app/iam/permission/domain/iam-permission.field-schema.ts"
     },
     {
-      "integrity": "sha1:230d7f0a32fc42a9d57391fb318e79cd7800a1b4",
+      "integrity": "sha1:b47853d937bce5094b37cb30c2dea4f1115dc0c5",
       "path": "backend/src/@app/iam/permission/domain/index.ts"
-    },
-    {
-      "integrity": "sha1:7e415076ab13b063d73f827018baf0ef26fd3876",
-      "path": "backend/src/@app/iam/permission/domain/types/index.ts"
     },
     {
       "integrity": "sha1:bdeb4d8c28f1aa04f588e5f8bc483cf13edf9bf3",
@@ -105,7 +101,7 @@
       "path": "backend/src/@app/iam/permission/infrastructure/sequelize/iam-sequelize-permission.model.ts"
     },
     {
-      "integrity": "sha1:2ed8a9777a140da08d5e615ba175dded42153d57",
+      "integrity": "sha1:9ccd7e0111f0777ce2c14177f2959a0ea5a6d0e2",
       "path": "backend/src/@app/iam/permission/infrastructure/sequelize/iam-sequelize-permission.repository.ts"
     },
     {
@@ -113,7 +109,7 @@
       "path": "backend/src/@app/iam/permission-role/application/create/iam-create-permission-role.handler.ts"
     },
     {
-      "integrity": "sha1:51efc042ef3fe65eee93c187d4c76e4949683fe2",
+      "integrity": "sha1:749b20cc55cc1b7f0185d8b911dc80d56b3ec7ad",
       "path": "backend/src/@app/iam/permission-role/application/create/iam-create-permission-role.service.ts"
     },
     {
@@ -193,12 +189,8 @@
       "path": "backend/src/@app/iam/permission-role/domain/iam-permission-role.field-schema.ts"
     },
     {
-      "integrity": "sha1:7f0fb92e3cbbd8d5751048e779aa61fb510430ef",
+      "integrity": "sha1:87d9f44e9d9bae067c88c409ae0193246b505f82",
       "path": "backend/src/@app/iam/permission-role/domain/index.ts"
-    },
-    {
-      "integrity": "sha1:d416f03d7e6dfd6a1181f568147893cf562c0af1",
-      "path": "backend/src/@app/iam/permission-role/domain/types/index.ts"
     },
     {
       "integrity": "sha1:8a6f74cfc08048520bdd403e78317ce242c3db23",
@@ -281,7 +273,7 @@
       "path": "backend/src/@api/iam/permission/graphql/iam-permission.graphql"
     },
     {
-      "integrity": "sha1:f85e715f68036b005050208c697d3d3cea3c9a51",
+      "integrity": "sha1:a721f549eda57b4b8cab7a23a44da0ab2542dc83",
       "path": "backend/src/@api/iam/permission/index.ts"
     },
     {
@@ -393,7 +385,7 @@
       "path": "backend/src/@api/iam/permission-role/graphql/iam-permission-role.graphql"
     },
     {
-      "integrity": "sha1:47090454df31437d98e0d5e147cb7086d3fac61e",
+      "integrity": "sha1:3a30e66e42d98f608406958502675d2539d6455f",
       "path": "backend/src/@api/iam/permission-role/index.ts"
     },
     {

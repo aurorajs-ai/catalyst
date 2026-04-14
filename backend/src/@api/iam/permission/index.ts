@@ -36,7 +36,7 @@ export {
   IamUpdatePermissionsResolver,
 };
 
-// 5 - import controllers
+// 4 - import controllers
 import { IamCreatePermissionController } from './controllers/iam-create-permission.controller';
 import { IamCreatePermissionsController } from './controllers/iam-create-permissions.controller';
 import { IamDeletePermissionByIdController } from './controllers/iam-delete-permission-by-id.controller';
@@ -48,7 +48,7 @@ import { IamPaginatePermissionsController } from './controllers/iam-paginate-per
 import { IamUpdatePermissionByIdController } from './controllers/iam-update-permission-by-id.controller';
 import { IamUpdatePermissionsController } from './controllers/iam-update-permissions.controller';
 
-// 6 - import resolvers
+// 5 - import resolvers
 import { IamCreatePermissionResolver } from './resolvers/iam-create-permission.resolver';
 import { IamCreatePermissionsResolver } from './resolvers/iam-create-permissions.resolver';
 import { IamDeletePermissionByIdResolver } from './resolvers/iam-delete-permission-by-id.resolver';

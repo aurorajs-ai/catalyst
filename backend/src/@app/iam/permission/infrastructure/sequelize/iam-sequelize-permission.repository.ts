@@ -2,7 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { IamPermission } from '@api/graphql';
+import {
+  IamCreatePermissionInput,
+  IamPermission,
+  IamUpdatePermissionByIdInput,
+} from '@api/graphql';
 import { IamPermissionModel } from '@app/iam/permission';
 import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
 import { LiteralObject } from '@aurorajs.dev/core-common';
@@ -25,14 +29,14 @@ export class IamSequelizePermissionRepository extends SequelizeCatalystRepositor
 
   // hook called after create aggregate
   async createdAggregateHook(
-    aggregate: IamPermission,
+    aggregate: IamCreatePermissionInput,
     model: IamPermissionModel,
     createOptions: LiteralObject,
   ): Promise<void> {
     // add many to many relation
     if (aggregate?.roleIds.length > 0) {
       try {
-        await model.$add('roles', aggregate.roleIds.value, createOptions);
+        await model.$add('roles', aggregate.roleIds, createOptions);
       } catch (error) {
         console.error('[Error] IamSequelizePermissionRepository:', error);
       }
@@ -41,14 +45,14 @@ export class IamSequelizePermissionRepository extends SequelizeCatalystRepositor
 
   // hook called after create aggregate
   async updatedByIdAggregateHook(
-    aggregate: IamPermission,
+    aggregate: IamUpdatePermissionByIdInput,
     model: IamPermissionModel,
     updateByIdOptions: LiteralObject,
   ): Promise<void> {
     // set many to many relation
-    if (aggregate?.roleIds.isArray()) {
+    if (Array.isArray(aggregate?.roleIds)) {
       try {
-        await model.$set('roles', aggregate.roleIds.value, updateByIdOptions);
+        await model.$set('roles', aggregate.roleIds, updateByIdOptions);
       } catch (error) {
         console.error('[Error] IamSequelizePermissionRepository:', error);
       }

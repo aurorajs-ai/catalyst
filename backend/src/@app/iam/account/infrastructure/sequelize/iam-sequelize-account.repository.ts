@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount, IamCreateAccountInput } from '@api/graphql';
+import { IamAccount, IamCreateAccountInput, IamUpdateAccountByIdInput } from '@api/graphql';
 import { IamAccountModel } from '@app/iam/account';
 import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
 import { LiteralObject } from '@aurorajs.dev/core-common';
@@ -32,14 +32,14 @@ export class IamSequelizeAccountRepository extends SequelizeCatalystRepository<
     // add many to many relation
     if (aggregate?.roleIds.length > 0) {
       try {
-        await model.$add('roles', aggregate.roleIds.value, createOptions);
+        await model.$add('roles', aggregate.roleIds, createOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeAccountRepository:', error);
       }
     }
     if (aggregate?.tenantIds.length > 0) {
       try {
-        await model.$add('tenants', aggregate.tenantIds.value, createOptions);
+        await model.$add('tenants', aggregate.tenantIds, createOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeAccountRepository:', error);
       }
@@ -48,21 +48,21 @@ export class IamSequelizeAccountRepository extends SequelizeCatalystRepository<
 
   // hook called after create aggregate
   async updatedByIdAggregateHook(
-    aggregate: IamAccount,
+    aggregate: IamUpdateAccountByIdInput,
     model: IamAccountModel,
     updateByIdOptions: LiteralObject,
   ): Promise<void> {
     // set many to many relation
-    if (aggregate?.roleIds.isArray()) {
+    if (Array.isArray(aggregate?.roleIds)) {
       try {
-        await model.$set('roles', aggregate.roleIds.value, updateByIdOptions);
+        await model.$set('roles', aggregate.roleIds, updateByIdOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeAccountRepository:', error);
       }
     }
-    if (aggregate?.tenantIds.isArray()) {
+    if (Array.isArray(aggregate?.tenantIds)) {
       try {
-        await model.$set('tenants', aggregate.tenantIds.value, updateByIdOptions);
+        await model.$set('tenants', aggregate.tenantIds, updateByIdOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeAccountRepository:', error);
       }
