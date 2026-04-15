@@ -10,6 +10,7 @@ import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
 import {
   DASHBOARD_COLUMN_TYPES,
   DTO_TYPES,
+  gender,
   GRAPHQL_TYPES,
   JAVASCRIPT_MODEL_TYPES,
   JAVASCRIPT_TYPES,
@@ -302,6 +303,19 @@ export function getAggregateNameFromPropertyRelationship(modulePath: string): nu
 /** Get bounded context name from a relationship modulePath. */
 export function getBoundedContextNameFromPropertyRelationship(modulePath: string): null | string {
   return loadRelationshipSchema(modulePath)?.boundedContextName ?? null;
+}
+
+/**
+ * Get the gendered i18n key suffix (`'F'` | `'M'`) for the module referenced
+ * by a relationship modulePath. Used by partials that render buttons/toasts
+ * about the RELATED module (e.g. "New Tag" inside the User detail page) —
+ * the gender must match that module's `front.gender`, not the host module's.
+ *
+ * Defaults to `'M'` (masculine) when the related schema cannot be loaded or
+ * declares no explicit gender.
+ */
+export function getGenderKeyFromPropertyRelationship(modulePath: string): 'F' | 'M' {
+  return loadRelationshipSchema(modulePath)?.front?.gender === gender.FEMININE ? 'F' : 'M';
 }
 
 /** Get aggregate properties from a relationship modulePath. */

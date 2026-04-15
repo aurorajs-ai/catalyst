@@ -57,6 +57,17 @@ export interface AuroraProperty {
 }
 
 export interface AuroraFront {
+  /**
+   * Grammatical gender of the module's singular noun, used by the code
+   * generator when composing gendered translation strings (e.g. Spanish
+   * "Nueva etiqueta" vs "Nuevo permiso"). The global i18n JSON exposes
+   * variants under `F`/`M` keys (e.g. `"New": { "F": "Nueva", "M": "Nuevo" }`);
+   * this field tells the generator which variant to pick.
+   *
+   * Applies only to languages with grammatical gender; languages without
+   * it (English, Turkish, etc.) ignore this field.
+   */
+  gender?: 'feminine' | 'masculine';
   outlineIcon?: string;
   solidIcon?: string;
 }

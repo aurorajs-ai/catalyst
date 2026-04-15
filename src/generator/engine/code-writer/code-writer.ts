@@ -736,17 +736,21 @@ export class CodeWriter {
    * Target file:
    * `{srcDirectory}/../{DASHBOARD_TRANSLATIONS}/{bcKebab}/{langCode}.json`
    *
-   * Structure of the JSON:
+   * Structure of the JSON (example for module `tag` in BC `iam`):
    * ```json
    * {
-   *   "user": {
-   *     "Email": "Email",
+   *   "tag": {
+   *     "Tag": "Tag",
+   *     "TagDetails": "Tag details",
+   *     "TagDetailsDescription": "Fill in the tag information.",
+   *     "Title": "Tags",
    *     "Name": "Name"
    *   }
    * }
    * ```
    * The outer key is the module in kebab-case; the inner object holds one
-   * entry per aggregate property, keyed by its PascalCase name.
+   * entry per aggregate property (PascalCase) plus a fixed set of
+   * module-level keys described below.
    *
    * Behavior:
    * - Reads the translation JSON; if the module entry is missing or not an
@@ -754,9 +758,21 @@ export class CodeWriter {
    * - Iterates over the aggregate properties, skipping timestamp fields
    *   (via `getWithoutTimestampsProperties`) and the `id` property, since
    *   those are not user-facing.
-   * - Adds missing keys in PascalCase with the PascalCase value as a
-   *   default placeholder — keeps the file translatable without breaking
+   * - Adds missing property keys in PascalCase with the PascalCase value as
+   *   a default placeholder — keeps the file translatable without breaking
    *   the UI.
+   * - Adds (when missing) the fixed module-level keys:
+   *   - `Title` → plural module name in PascalCase (e.g. `Tags`).
+   *   - `{ModulePascal}` → singular module name in PascalCase (e.g. `Tag`).
+   *   - `{ModulePascal}Details` → card heading. English template
+   *     `"${ModulePascal} details"` (e.g. `"Tag details"`).
+   *   - `{ModulePascal}DetailsDescription` → card helper text. English
+   *     template `"Fill in the ${module} information."`
+   *     (e.g. `"Fill in the tag information."`).
+   *   The English template is written for every language and then replaced
+   *   manually by translators — see
+   *   `src/templates/frontend/packages/iam/public/i18n/iam/en.json` and
+   *   `es.json` for the canonical example of the translated result.
    * - Entries are alphabetically sorted (both the module object and the
    *   root object) before writing to keep diffs stable.
    *
@@ -814,6 +830,22 @@ export class CodeWriter {
     const singularPascal = toPascalCase(this.moduleName);
     if (moduleTranslations[singularPascal] === undefined) {
       moduleTranslations[singularPascal] = singularPascal;
+    }
+
+    // Card heading + helper text used on the detail view.
+    // The same English template is written for every language and is replaced
+    // manually by translators afterwards.
+    const singularLower = modKebab.replaceAll('-', ' ');
+
+    const detailsKey = `${singularPascal}Details`;
+    if (moduleTranslations[detailsKey] === undefined) {
+      moduleTranslations[detailsKey] = `${singularPascal} details`;
+    }
+
+    const detailsDescriptionKey = `${singularPascal}DetailsDescription`;
+    if (moduleTranslations[detailsDescriptionKey] === undefined) {
+      moduleTranslations[detailsDescriptionKey] =
+        `Fill in the ${singularLower} information.`;
     }
 
     translationObject[modKebab] = sortObjectByKeys(moduleTranslations);

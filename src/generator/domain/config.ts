@@ -375,3 +375,8 @@ export const relationshipType = {
   ONE_TO_MANY: 'one-to-many' as const,
   ONE_TO_ONE: 'one-to-one' as const,
 };
+
+export const gender = {
+  FEMININE: 'feminine' as const,
+  MASCULINE: 'masculine' as const,
+};

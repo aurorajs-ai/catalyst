@@ -363,4 +363,106 @@ describe('schema-loader', () => {
       expect(props[0].length).to.be.undefined;
     });
   });
+
+  describe('front.gender defaults', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-${Date.now()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function writeRaw(raw: Record<string, unknown>): void {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify(raw),
+        'utf8',
+      );
+    }
+
+    it('defaults front.gender to "masculine" when YAML has no front block', () => {
+      writeRaw({ ...validSchema });
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.front?.gender).to.equal('masculine');
+    });
+
+    it('defaults front.gender to "masculine" when front exists without gender', () => {
+      writeRaw({ ...validSchema, front: { outlineIcon: 'user' } });
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.front?.gender).to.equal('masculine');
+      // Other front fields preserved
+      expect(loaded.front?.outlineIcon).to.equal('user');
+    });
+
+    it('preserves explicit front.gender: feminine', () => {
+      writeRaw({ ...validSchema, front: { gender: 'feminine' } });
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.front?.gender).to.equal('feminine');
+    });
+
+    it('preserves explicit front.gender: masculine', () => {
+      writeRaw({ ...validSchema, front: { gender: 'masculine' } });
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.front?.gender).to.equal('masculine');
+    });
+
+    it('strips implied "masculine" from saved YAML (round-trip clean)', () => {
+      // Write YAML with no front block — load materializes default masculine
+      writeRaw({ ...validSchema });
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.front?.gender).to.equal('masculine');
+
+      // Save back — implied default should NOT be persisted
+      saveSchema(loaded, tempDir);
+      const raw = readFileSync(
+        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        'utf8',
+      );
+      const parsed = YAML.parse(raw) as Record<string, unknown>;
+
+      // `front` should be absent entirely (no sibling fields, no implied gender)
+      expect(parsed.front).to.be.undefined;
+    });
+
+    it('preserves "feminine" in saved YAML (non-default)', () => {
+      saveSchema(
+        { ...validSchema, front: { gender: 'feminine' } },
+        tempDir,
+      );
+      const raw = readFileSync(
+        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        'utf8',
+      );
+      const parsed = YAML.parse(raw) as Record<string, unknown>;
+      const front = parsed.front as Record<string, unknown>;
+      expect(front.gender).to.equal('feminine');
+    });
+
+    it('keeps other front fields when stripping "masculine" on save', () => {
+      saveSchema(
+        {
+          ...validSchema,
+          front: { gender: 'masculine', outlineIcon: 'user' },
+        },
+        tempDir,
+      );
+      const raw = readFileSync(
+        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        'utf8',
+      );
+      const parsed = YAML.parse(raw) as Record<string, unknown>;
+      const front = parsed.front as Record<string, unknown>;
+
+      // gender stripped (implied default)
+      expect(front.gender).to.be.undefined;
+      // other fields preserved
+      expect(front.outlineIcon).to.equal('user');
+    });
+  });
 });

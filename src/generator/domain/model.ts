@@ -27,6 +27,8 @@ export type PropertyType =
 
 export type PropertyIndex = 'index' | 'unique';
 
+export type Gender = 'feminine' | 'masculine';
+
 export type PropertyIndexUsing =
   | 'BRIN'
   | 'Btree'
@@ -181,6 +183,13 @@ export interface ModuleDefinitionSchema {
   excludedFiles?: string[];
   excludedOperations?: string[];
   front?: {
+    /**
+     * Grammatical gender of the module's singular noun. Used by the
+     * generator to pick `F`/`M` variants from the global i18n JSON
+     * (e.g. `New.F` → "Nueva", `New.M` → "Nuevo"). Ignored by languages
+     * without grammatical gender.
+     */
+    gender?: Gender;
     outlineFontSetIcon?: string;
     outlineIcon?: string;
     solidFontSetIcon?: string;
