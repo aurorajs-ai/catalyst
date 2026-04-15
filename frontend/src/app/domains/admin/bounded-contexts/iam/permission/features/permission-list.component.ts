@@ -100,7 +100,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
               size="sm"
             />
             <span class="hidden sm:inline">
-              {{ t('New.F') }} {{ t('iam.permission.Permission') }}
+              {{ t('New.M') }} {{ t('iam.permission.Permission') }}
             </span>
           </a>
           <au-table-filters
@@ -325,7 +325,7 @@ export default class PermissionListComponent {
     try {
       await lastValueFrom(this.list.deleteById(permission.id));
       toast.success(
-        `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );
       await this.fetchPage();
     } catch {

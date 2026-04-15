@@ -155,12 +155,12 @@ export default class PermissionDetailComponent {
       if (this.mode() === 'new') {
         await lastValueFrom(this.detail.create(this.signalForm.value as Record<string, unknown>));
         toast.success(
-          `${this.transloco.translate('Created.F')} ${this.transloco.translate('Successfully')}`,
+          `${this.transloco.translate('Created.M')} ${this.transloco.translate('Successfully')}`,
         );
       } else {
         await lastValueFrom(this.detail.update(this.signalForm.value as Record<string, unknown>));
         toast.success(
-          `${this.transloco.translate('Saved.F')} ${this.transloco.translate('Successfully')}`,
+          `${this.transloco.translate('Saved.M')} ${this.transloco.translate('Successfully')}`,
         );
       }
 

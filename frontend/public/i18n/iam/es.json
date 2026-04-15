@@ -3,6 +3,8 @@
     "BoundedContextId": "BoundedContextId",
     "Name": "Nombre",
     "Permission": "Permiso",
+    "PermissionDetails": "Detalles del permiso",
+    "PermissionDetailsDescription": "Rellena la información del permiso.",
     "Roles": "Roles",
     "RowId": "Row Id",
     "Title": "Permisos"
