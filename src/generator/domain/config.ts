@@ -345,7 +345,7 @@ export const FRONT_PACKAGES: PackageDefinition[] = [];
 
 // ─── Type Constants (for template comparisons) ──────────────────────
 
-export const propertyType = {
+export const PROPERTY_TYPE = {
   ARRAY: 'array' as const,
   BIGINT: 'bigint' as const,
   BLOB: 'blob' as const,
@@ -368,7 +368,7 @@ export const propertyType = {
   VARCHAR: 'varchar' as const,
 };
 
-export const relationshipType = {
+export const RELATIONSHIP_TYPE = {
   MANY_TO_MANY: 'many-to-many' as const,
   MANY_TO_ONE: 'many-to-one' as const,
   NONE: 'none' as const,
@@ -376,7 +376,7 @@ export const relationshipType = {
   ONE_TO_ONE: 'one-to-one' as const,
 };
 
-export const gender = {
+export const GENDER = {
   FEMININE: 'feminine' as const,
   MASCULINE: 'masculine' as const,
 };

@@ -12,7 +12,7 @@ import type {
 } from '../domain/model.js';
 import type { FileLogger, GenerateOptions } from '../engine/file-manager.js';
 
-import { gender, propertyType, relationshipType } from '../domain/config.js';
+import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../domain/config.js';
 import { hasI18nProperties } from '../domain/property-filters.js';
 
 // ─── Shared Logger ──────────────────────────────────────────────────
@@ -61,15 +61,15 @@ export function buildOptions(
     moduleName: schema.moduleName,
     moduleNames: schema.moduleNames,
     templateData: {
-      gender,
+      gender: GENDER,
       // Pre-resolved key into the global i18n gendered entries
       // (`{ "F": "Nueva", "M": "Nuevo" }`). Templates concatenate as
       // `t('New.<%= it.genderKey %>')` instead of re-deriving the mapping.
       // Falls back to `'M'` when the schema has no `front` (e.g. pivots).
-      genderKey: schema.front?.gender === gender.FEMININE ? 'F' : 'M',
+      genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
       isI18n: hasI18nProperties(schema.aggregateProperties),
-      propertyType,
-      relationshipType,
+      propertyType: PROPERTY_TYPE,
+      relationshipType: RELATIONSHIP_TYPE,
       schema,
     },
     verbose: ctx.flags.verbose,
