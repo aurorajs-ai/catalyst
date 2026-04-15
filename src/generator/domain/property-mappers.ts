@@ -10,7 +10,7 @@ import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
 import {
   DASHBOARD_COLUMN_TYPES,
   DTO_TYPES,
-  gender,
+  GENDER,
   GRAPHQL_TYPES,
   JAVASCRIPT_MODEL_TYPES,
   JAVASCRIPT_TYPES,
@@ -315,7 +315,7 @@ export function getBoundedContextNameFromPropertyRelationship(modulePath: string
  * declares no explicit gender.
  */
 export function getGenderKeyFromPropertyRelationship(modulePath: string): 'F' | 'M' {
-  return loadRelationshipSchema(modulePath)?.front?.gender === gender.FEMININE ? 'F' : 'M';
+  return loadRelationshipSchema(modulePath)?.front?.gender === GENDER.FEMININE ? 'F' : 'M';
 }
 
 /** Get aggregate properties from a relationship modulePath. */
