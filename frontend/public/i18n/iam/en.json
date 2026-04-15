@@ -2,8 +2,10 @@
   "permission": {
     "BoundedContextId": "BoundedContextId",
     "Name": "Name",
+    "Permission": "Permission",
     "Roles": "Roles",
-    "RowId": "Row Id"
+    "RowId": "Row Id",
+    "Title": "Permissions"
   },
   "tag": {
     "Name": "Name",
