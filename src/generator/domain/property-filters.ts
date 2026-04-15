@@ -568,7 +568,7 @@ export function singleLine(text: string): string {
 /** Escapes single quotes and backslashes for use in single-quoted string literals. */
 export function escapeSingleQuotes(text: string): string {
   // eslint-disable-next-line unicorn/prefer-string-replace-all
-  return text.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  return text.replace(/\\/g, String.raw`\\`).replace(/'/g, String.raw`\'`);
 }
 
 /** Generates a random UUID v4. */
