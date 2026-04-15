@@ -479,6 +479,67 @@ export const countAsyncSearchMultipleSelectWebComponentProperty = (
 
 // ─── Import Web Components Manager ─────────────────────────────────
 
+function getIdPropertyImports(p: Property): string[] {
+  const webType = p.webComponent?.type;
+  if (webType === 'select') return ['MatSelectModule'];
+  if (webType === 'grid-select-element') return ['GridSelectElementModule'];
+  return [];
+}
+
+function getRelationshipPropertyImports(p: Property): string[] {
+  const webType = p.webComponent?.type;
+  if (webType === 'async-search-multiple-select') {
+    return [
+      'HasValidatorPipe',
+      'MatSelectAddSelectedDirective',
+      'MatSelectModule',
+      'NgxMatSelectSearchModule',
+      'ScrollEndDirective',
+    ];
+  }
+
+  if (webType === 'grid-elements-manager') return ['GridElementsManagerModule'];
+  if (webType === 'grid-select-multiple-elements')
+    return ['GridSelectMultipleElementsModule'];
+  return [];
+}
+
+function getPropertyImports(p: Property): string[] {
+  switch (p.type) {
+    case 'array': {
+      return p.arrayOptions?.type === 'enum' ? ['MatSelectModule'] : [];
+    }
+
+    case 'boolean': {
+      return ['MatCheckboxModule'];
+    }
+
+    case 'date': {
+      return ['MatDatepickerModule'];
+    }
+
+    case 'enum': {
+      return ['MatSelectModule'];
+    }
+
+    case 'id': {
+      return getIdPropertyImports(p);
+    }
+
+    case 'relationship': {
+      return getRelationshipPropertyImports(p);
+    }
+
+    case 'timestamp': {
+      return ['MtxDatetimepickerModule'];
+    }
+
+    default: {
+      return [];
+    }
+  }
+}
+
 export function getImportWebComponentsManagerProperties(
   props: Property[],
   sortImports: boolean,
@@ -489,59 +550,7 @@ export function getImportWebComponentsManagerProperties(
 
   for (const p of props) {
     if (TIMESTAMP_FIELDS.includes(p.name)) continue;
-
-    switch (p.type) {
-      case 'array': {
-        if (p.arrayOptions?.type === 'enum') {
-          imports.add('MatSelectModule');
-        }
-
-        break;
-      }
-
-      case 'boolean': {
-        imports.add('MatCheckboxModule');
-        break;
-      }
-
-      case 'date': {
-        imports.add('MatDatepickerModule');
-        break;
-      }
-
-      case 'enum': {
-        imports.add('MatSelectModule');
-        break;
-      }
-
-      case 'id': {
-        if (p.webComponent?.type === 'select') imports.add('MatSelectModule');
-        if (p.webComponent?.type === 'grid-select-element')
-          imports.add('GridSelectElementModule');
-        break;
-      }
-
-      case 'relationship': {
-        if (p.webComponent?.type === 'async-search-multiple-select') {
-          imports.add('HasValidatorPipe');
-          imports.add('MatSelectAddSelectedDirective');
-          imports.add('MatSelectModule');
-          imports.add('NgxMatSelectSearchModule');
-          imports.add('ScrollEndDirective');
-        }
-
-        if (p.webComponent?.type === 'grid-elements-manager')
-          imports.add('GridElementsManagerModule');
-        if (p.webComponent?.type === 'grid-select-multiple-elements')
-          imports.add('GridSelectMultipleElementsModule');
-        break;
-      }
-
-      case 'timestamp': {
-        imports.add('MtxDatetimepickerModule');
-        break;
-      }
-    }
+    for (const imp of getPropertyImports(p)) imports.add(imp);
   }
 
   const arr = [...imports];
