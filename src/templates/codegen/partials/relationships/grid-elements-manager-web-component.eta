@@ -1,5 +1,6 @@
 <% const _modName = it.mappers.getModuleNameFromPropertyRelationship(it.property.relationship.modulePath); %>
 <% const _modNames = it.mappers.getModuleNamesFromPropertyRelationship(it.property.relationship.modulePath); %>
+<%_ const _modGenderKey = it.mappers.getGenderKeyFromPropertyRelationship(it.property.relationship.modulePath); _%>
 <!-- #region component to manage <%= it.fmt.toCamelCase(_modNames) %> -->
 @if (currentViewAction.id === '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>::<%= it.fmt.toCamelCase(it.schema.moduleName) %>.detail.edit')
 {
@@ -29,7 +30,7 @@
         "
       >
         <mat-icon class="mr-2">add</mat-icon>
-        {{ t('New.M') }}
+        {{ t('New.<%= _modGenderKey %>') }}
       </button>
     </ng-template>
     <ng-template

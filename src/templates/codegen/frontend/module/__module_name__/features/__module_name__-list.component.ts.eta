@@ -129,7 +129,7 @@ _%>
               hlm
               size="sm"
             />
-            <span class="hidden sm:inline">{{ t('New.F') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</span>
+            <span class="hidden sm:inline">{{ t('New.<%= it.genderKey %>') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</span>
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
@@ -351,7 +351,7 @@ export default class <%= modPascal %>ListComponent {
     try {
       await lastValueFrom(this.list.deleteById(<%= modCamel %>.id));
       toast.success(
-        `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
+        `${this.transloco.translate('Deleted.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
       );
       await this.fetchPage();
     } catch {

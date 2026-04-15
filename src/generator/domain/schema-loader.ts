@@ -9,7 +9,7 @@ import YAML from 'yaml';
 
 import type { ModuleDefinitionSchema, Property } from './model.js';
 
-import { SCHEMA_DEFINITION_EXTENSION } from './config.js';
+import { gender, SCHEMA_DEFINITION_EXTENSION } from './config.js';
 
 /**
  * Load a module definition schema from a YAML file.
@@ -132,6 +132,13 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
     additionalApis: schema.additionalApis ?? [],
     excludedFiles: schema.excludedFiles ?? [],
     excludedOperations: schema.excludedOperations ?? [],
+    front: {
+      ...schema.front,
+      // Default grammatical gender to `masculine` when unspecified, so
+      // generators can always read `schema.front.gender` without a nullish
+      // fallback. Stripped back out by `stripDefaults` before persisting.
+      gender: schema.front?.gender ?? gender.MASCULINE,
+    },
   };
 }
 
@@ -174,6 +181,20 @@ function stripDefaults(
 
   if (Array.isArray(result.excludedOperations) && (result.excludedOperations as unknown[]).length === 0) {
     delete result.excludedOperations;
+  }
+
+  // Strip implied `front.gender: masculine` — it's the default.
+  // If `front` becomes empty afterwards, drop it entirely so round-trip
+  // (load → save) produces the same YAML for modules that never declared it.
+  if (result.front && typeof result.front === 'object') {
+    const front = result.front as Record<string, unknown>;
+    if (front.gender === gender.MASCULINE) {
+      delete front.gender;
+    }
+
+    if (Object.keys(front).length === 0) {
+      delete result.front;
+    }
   }
 
   return result;
