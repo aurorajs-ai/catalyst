@@ -311,6 +311,7 @@ export class CodeWriter {
     if (expr && 'getExpression' in expr && expr.getKindName() === 'SatisfiesExpression') {
       expr = (expr as unknown as { getExpression(): typeof expr }).getExpression();
     }
+
     const routesArray = expr as ArrayLiteralExpression;
     if (!routesArray?.getElements) return;
 
@@ -523,6 +524,36 @@ export class CodeWriter {
     }
   }
 
+  /**
+   * Registers a new module entry inside the bounded context navigation file
+   * (`{bc}.navigation.ts`) of the admin dashboard.
+   *
+   * The function locates the exported `{bcCamel}Navigation` constant —
+   * which holds the BC root NavItem and its nested `items` array — and
+   * appends a new NavItem pointing at the generated module:
+   *
+   * ```ts
+   * { title: 'Users', translation: 'navigation.Users', url: '/iam/user' }
+   * ```
+   *
+   * Behavior:
+   * - Silently returns when the navigation file, the navigation variable,
+   *   or the `items` array cannot be resolved (the BC may not use the
+   *   dashboard).
+   * - Idempotent: if an entry with the same `url` already exists, it skips
+   *   the insertion so regeneration does not produce duplicates.
+   * - If an `outlineIcon` is provided, it is added as the `icon` property
+   *   of the NavItem.
+   *
+   * @param srcDirectory      Project source directory (e.g. `src`).
+   * @param boundedContextName Raw bounded context name; normalized to kebab
+   *                           and camelCase internally.
+   * @param moduleName        Raw module name in singular form; used for the URL.
+   * @param moduleNames       Raw module name in plural form; used for the
+   *                          visible title and the translation key.
+   * @param outlineIcon       Optional icon identifier rendered next to the
+   *                          entry in the sidebar.
+   */
   // eslint-disable-next-line max-params
   generateFrontNavigation(
     srcDirectory: string,
@@ -581,6 +612,31 @@ export class CodeWriter {
     this.saveAndTrack(sourceFile);
   }
 
+  /**
+   * Ensures the sidebar-navigation i18n JSON for a given language contains
+   * a translation key for the current module.
+   *
+   * Target file:
+   * `{srcDirectory}/../{DASHBOARD_TRANSLATIONS}/navigation/{langCode}.json`
+   *
+   * Behavior:
+   * - Reads the translation JSON as a flat `Record<string, string>`.
+   * - Derives the key from `this.moduleNames` converted to PascalCase
+   *   (e.g. `users` → `Users`). This key must match the one used in
+   *   `generateFrontNavigation` under `translation: 'navigation.{key}'`.
+   * - If the key is missing, it is added with the PascalCase value as a
+   *   default placeholder — keeping the file translatable without breaking
+   *   the UI.
+   * - Entries are alphabetically sorted before writing to keep diffs stable.
+   *
+   * Unlike `generateFrontNavigation`, this method writes the file
+   * directly (it is plain JSON, not a TypeScript AST), so it does not go
+   * through `saveAndTrack` and is therefore not reformatted by Prettier
+   * during `formatSavedFiles`.
+   *
+   * @param langCode ISO language code matching the filename
+   *                 (e.g. `en`, `es`, `fr`).
+   */
   generateFrontNavigationTranslation(langCode: string): void {
     const translationPath = join(
       process.cwd(),
@@ -672,6 +728,48 @@ export class CodeWriter {
     this.saveAndTrack(sourceFile);
   }
 
+  /**
+   * Ensures the bounded-context i18n JSON for a given language contains
+   * translation keys for every non-timestamp property of the current
+   * module's aggregate.
+   *
+   * Target file:
+   * `{srcDirectory}/../{DASHBOARD_TRANSLATIONS}/{bcKebab}/{langCode}.json`
+   *
+   * Structure of the JSON:
+   * ```json
+   * {
+   *   "user": {
+   *     "Email": "Email",
+   *     "Name": "Name"
+   *   }
+   * }
+   * ```
+   * The outer key is the module in kebab-case; the inner object holds one
+   * entry per aggregate property, keyed by its PascalCase name.
+   *
+   * Behavior:
+   * - Reads the translation JSON; if the module entry is missing or not an
+   *   object, it is (re)initialized as an empty object.
+   * - Iterates over the aggregate properties, skipping timestamp fields
+   *   (via `getWithoutTimestampsProperties`) and the `id` property, since
+   *   those are not user-facing.
+   * - Adds missing keys in PascalCase with the PascalCase value as a
+   *   default placeholder — keeps the file translatable without breaking
+   *   the UI.
+   * - Entries are alphabetically sorted (both the module object and the
+   *   root object) before writing to keep diffs stable.
+   *
+   * Unlike `generateFrontNavigation`, this method writes the file
+   * directly (it is plain JSON, not a TypeScript AST), so it does not go
+   * through `saveAndTrack` and is therefore not reformatted by Prettier
+   * during `formatSavedFiles`.
+   *
+   * @param properties Aggregate properties used to derive the translation
+   *                   keys. Timestamps and `id` are filtered out.
+   * @param langCode   ISO language code matching the filename
+   *                   (e.g. `en`, `es`, `fr`).
+   */
   generateFrontTranslations(properties: Property[], langCode: string): void {
     const bcKebab = toKebabCase(this.boundedContextName);
     const modKebab = toKebabCase(this.moduleName);
@@ -704,6 +802,18 @@ export class CodeWriter {
       if (moduleTranslations[pascalName] === undefined) {
         moduleTranslations[pascalName] = pascalName;
       }
+    }
+
+    // Title key holds the plural module name in PascalCase
+    const pluralPascal = toPascalCase(this.moduleNames);
+    if (moduleTranslations.Title === undefined) {
+      moduleTranslations.Title = pluralPascal;
+    }
+
+    // Singular module name key maps to itself in PascalCase
+    const singularPascal = toPascalCase(this.moduleName);
+    if (moduleTranslations[singularPascal] === undefined) {
+      moduleTranslations[singularPascal] = singularPascal;
     }
 
     translationObject[modKebab] = sortObjectByKeys(moduleTranslations);
@@ -800,39 +910,6 @@ export class CodeWriter {
 }
 
 // ─── Utility ─────────────────────────────────────────────────────────
-
-/**
- * Recursively search for a navigation entry by its `id` field
- * through all levels of nested `children` arrays.
- */
-function hasNavigationId(
-  array: ArrayLiteralExpression,
-  targetId: string,
-): boolean {
-  for (const element of array.getElements() as ObjectLiteralExpression[]) {
-    // check id on current element
-    const idProp = element.getProperty('id') as
-      | InitializerExpressionGetableNode
-      | undefined;
-    if (idProp) {
-      const idValue = getInitializer(idProp) as unknown as StringLiteral;
-      if (idValue?.getText() === targetId) return true;
-    }
-
-    // recurse into nested children
-    const childrenProp = element.getProperty('children') as
-      | InitializerExpressionGetableNode
-      | undefined;
-    if (childrenProp) {
-      const nested = getInitializer(childrenProp) as
-        | ArrayLiteralExpression
-        | undefined;
-      if (nested && hasNavigationId(nested, targetId)) return true;
-    }
-  }
-
-  return false;
-}
 
 function sortObjectByKeys<T>(obj: Record<string, T>): Record<string, T> {
   const sorted: Record<string, T> = {};
