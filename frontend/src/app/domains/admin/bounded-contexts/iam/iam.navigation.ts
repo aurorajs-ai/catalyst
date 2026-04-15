@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source cliter/iam
  */
 import type { NavItem } from '../../layout/sidebar/types';
 

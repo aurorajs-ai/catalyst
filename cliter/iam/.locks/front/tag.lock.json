@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:39bf9cb9380881d31438351d927fbab909f10f2b",
+      "integrity": "sha1:a83ce8f0224023ab6a509eb4df4f718e8c979e25",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {

@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:7e415076ab13b063d73f827018baf0ef26fd3876",
+      "integrity": "sha1:a83ce8f0224023ab6a509eb4df4f718e8c979e25",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/index.ts"
     },
     {
-      "integrity": "sha1:d416f03d7e6dfd6a1181f568147893cf562c0af1",
+      "integrity": "sha1:a83ce8f0224023ab6a509eb4df4f718e8c979e25",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
