@@ -14,7 +14,12 @@ import type { LockFile, Scope } from '../domain/model.js';
 
 import { LOCK_JSON_VERSION } from '../domain/config.js';
 
-/** Compute SHA-1 hash of a string. */
+/**
+ * Compute the SHA-1 hash of a string as a lowercase hex digest.
+ *
+ * Used as the integrity primitive for the lockfile. Not cryptographically
+ * strong — the purpose is change detection, not security.
+ */
 export function sha1(content: string): string {
   return crypto.createHash('sha1').update(content).digest('hex');
 }
@@ -190,10 +195,21 @@ export function hashRegionBodies(content: string): Record<string, string> {
   return out;
 }
 
+/**
+ * Outcome of {@link mergePreservationRegions}.
+ *
+ * The three name arrays are disjoint and together describe what happened to
+ * every region present in either input. Useful for emitting per-region log
+ * lines (`[REGION UPDATED]`, `[REGION PRESERVED]`, `[REGION DROPPED]`).
+ */
 export interface MergeResult {
+  /** The merged file contents, ready to be written to disk. */
   content: string;
+  /** Regions present in `existingContent` but not in `newContent`. Their body was lost. */
   dropped: string[];
+  /** Regions kept byte-for-byte from `existingContent` because the user had modified them. */
   preserved: string[];
+  /** Regions whose body was refreshed from `newContent` because `priorHashes` indicated no user edits. */
   updated: string[];
 }
 
