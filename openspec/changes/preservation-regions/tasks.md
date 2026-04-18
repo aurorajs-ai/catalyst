@@ -88,7 +88,7 @@
 
 - [x] 8.1 Ejecutar `npm run test` y confirmar que todos los tests (nuevos y existentes) pasan
 - [x] 8.2 Ejecutar `npm run lint` y resolver cualquier warning nuevo
-- [ ] 8.3 Probar manualmente en un proyecto consumidor: generar un módulo con region `FORM-FIELDS` en un fichero HTML, añadir contenido dentro, regenerar, verificar que sobrevive (REGION PRESERVED)
-- [ ] 8.4 Probar manualmente: no tocar la region del paso anterior, cambiar el body de la region en el template, regenerar, verificar que se actualiza (REGION UPDATED)
-- [ ] 8.5 Probar manualmente: modificar skeleton a mano + region con contenido custom, regenerar, verificar que `.origin` contiene el body custom preservado
-- [ ] 8.6 Probar manualmente: quitar la declaración de region del template, regenerar, verificar `[REGION DROPPED]` siempre visible
+- [x] 8.3 Probar manualmente en un proyecto consumidor: generar un módulo con region `FORM-FIELDS` en un fichero HTML, añadir contenido dentro, regenerar, verificar que sobrevive (REGION PRESERVED)
+- [x] 8.4 Probar manualmente: no tocar la region del paso anterior, cambiar el body de la region en el template, regenerar, verificar que se actualiza (REGION UPDATED)
+- [x] 8.5 Probar manualmente: modificar skeleton a mano + region con contenido custom, regenerar, verificar que `.origin` contiene el body custom preservado
+- [x] 8.6 Probar manualmente: quitar la declaración de region del template, regenerar, verificar `[REGION DROPPED]` siempre visible
