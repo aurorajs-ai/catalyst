@@ -20,6 +20,8 @@ personalizacion.
 
 ## SPEC-01: Preservation Regions en el engine de generacion
 
+**Estado:** EN IMPLEMENTACION (openspec/changes/preservation-regions). Scope v1 = sólo HTML; se añade per-region hash tracking con fallback "preservar todo" para lockfiles legacy. El formato `#region AI-generated code` mencionado en SPEC-04 queda DESCARTADO en favor del canónico `AURORA:<NAME>-START/END`. El soporte de `/* */` para TS/JS/CSS queda para un change futuro.
+
 **Prioridad:** P0 — bloquea todo lo demas
 **Dependencias:** ninguna
 
@@ -163,166 +165,72 @@ ctx.result.lockFiles.push({
 
 ---
 
-## SPEC-02: Component Registry (JSONC)
+## SPEC-02: Storybook Component Catalog
 
 **Prioridad:** P1
 **Dependencias:** ninguna (independiente de SPEC-01)
 **Proyecto destino:** aurora-catalyst (NO aurora-catalyst-cli)
+**Spec detallado:** `aurora-catalyst/openspec/changes/adopt-storybook-component-catalog/`
+**Actualizado:** 2026-04-18 (refactor desde el enfoque original "Component Registry JSONC")
 
 ### Objetivo
 
-Crear un catalogo estructurado de componentes reutilizables del frontend para que
-la IA (Claude Code) consulte ANTES de componer pantallas. Evita que la IA
-reinvente componentes que ya existen.
+Catalogar los componentes reutilizables de `frontend/src/@aurora/components/**` con una unica fuente de verdad consumida simultaneamente por dos audiencias:
 
-### Contexto
+- **Humanos** — Storybook 10 UI (catalogo interactivo con variantes, theme toggle, Transloco)
+- **Claude Code** — `*.stories.ts` via glob + Read (CSF3 es estaticamente introspectable)
 
-En el prototype se detecto que la IA genera KPI cards, tablas y badges
-repetidamente sin extraer composiciones reutilizables. El registry es el
-"catalogo" que la IA lee para preferir reuso.
+Reemplaza el enfoque original de registry JSONC manual, descartado por drift entre codigo y catalogo, falta de enforcement tipado, y duplicacion con info derivable del propio componente.
 
-**Ubicacion:** `aurora-catalyst/frontend/.claude/skills/component-registry/`
+### Decision arquitectonica: Camino C (sin MCP por ahora)
 
-### Ficheros a crear
+Investigacion del ecosistema MCP oficial de Storybook (`@storybook/mcp` standalone + `@storybook/addon-mcp`):
 
-#### `SKILL.md`
+- Generacion de manifests es **React-only en v10.2**. Cita literal de los docs oficiales: *"Storybook's AI capabilities ... are currently only supported for React projects."*
+- `@storybook/mcp` standalone es framework-agnostic en el server, pero requiere manifests JSON que ninguna herramienta genera hoy desde Angular.
+- **Camino C adoptado**: instalar Storybook sin addon MCP. Claude consume `*.stories.ts` directamente via glob + Read. Cuando Angular sea soportado upstream — o cuando aurora-catalyst-cli emita `components.json` como escape hatch — el switch es aditivo, sin reescribir stories.
 
-```markdown
----
-name: component-registry
-description: >
-  Catalogo de componentes reutilizables del proyecto. OBLIGATORIO consultarlo
-  antes de componer cualquier pantalla, formulario o vista custom. Preferir
-  componentes existentes sobre crear nuevos.
----
+### Pilares tecnicos
 
-## Instrucciones
+- **Framework:** Storybook 10.x + `@storybook/angular` (soporte nativo Angular 21.2)
+- **Testing:** `@storybook/addon-vitest` — cada story corre como smoke test sobre el Vitest 4 existente, sin infra paralela
+- **Theming:** `@storybook/addon-themes` con `parentSelector: 'html'` para matchear el dark-mode de la app (`html.dark`)
+- **Tailwind 4:** `@source "./src/**/*.stories.ts"` en el entry CSS para que utilities solo usadas en stories se generen
+- **Providers:** `applicationConfig` decorator en `preview.ts` para Transloco (scope `default`), Router y spartan-ng primitives
+- **Skill Claude:** `frontend/.claude/skills/component-catalog/` con protocolo de discovery + `STORIES.md` con convencion de autoria
 
-1. Antes de crear cualquier componente de UI, lee `registry.jsonc`
-2. Busca por `category` y `when` para encontrar componentes aplicables
-3. Si existe un componente que resuelve tu necesidad, USALO
-4. Si no existe, crea el componente y REGISTRALO en el JSONC
-5. Nunca dupliques funcionalidad que ya esta en el registry
+### Convenciones
 
-## Formato del registry
+- **Co-located stories** — `foo.component.ts` al lado de `foo.stories.ts`. Nada de `stories/` tree centralizado
+- **Title path convention** — `@aurora/<area>/<name>` (ej. `@aurora/components/data-table/column-toggle`)
+- **CSF3 obligatorio** — `Meta<T>` default export + `StoryObj<T>` named exports
+- **Composables via host component** — `useGraphqlList` y similares se catalogan con un host component minimo que los consume, quedando visibles en el Storybook UI igual que cualquier otro componente
+- **Cero React en `dependencies`** — audit task explicito (`pnpm ls react` debe retornar vacio). `react-docgen` es devDep de tests del propio Storybook, no aterriza en runtime
 
-Ver `registry.jsonc` — cada entry tiene: name, selector, path, category,
-when (cuando usarlo), inputs, outputs, dependencies, example.
-```
+### Orden de rollout
 
-#### `registry.jsonc`
+1. **Setup PR** (single commit) — deps + `.storybook/` + preview wiring + seed story del componente mas chico (`breadcrumb`)
+2. **Rollout PRs** — stories para `data-table/*` (8 componentes) en tandas, prioridad por reuso
+3. **Skill activation** — `component-catalog/SKILL.md` + entry en `frontend/CLAUDE.md` (puede landear con el Setup PR si aporta desde el dia 1)
 
-Estructura inicial con los componentes que YA existen en `@aurora/`:
+### Criterios de aceptacion (nivel indice)
 
-```jsonc
-{
-  "$schema": "./registry.schema.json",
-  "version": "1.0.0",
-  "components": [
-    // --- Data Table Toolkit (ya existen en @aurora/) ---
-    {
-      "name": "TableSearchComponent",
-      "selector": "aurora-table-search",
-      "path": "@aurora/components/data-table/table-search",
-      "category": "data-table",
-      "when": "Busqueda por texto en cualquier listado con DataTable",
-      "inputs": [
-        { "name": "placeholder", "type": "string", "default": "'Buscar...'" },
-      ],
-      "outputs": [{ "name": "search", "type": "EventEmitter<string>" }],
-      "dependencies": ["@spartan-ng/helm/input"],
-      "example": "<aurora-table-search (search)=\"onSearch($event)\" />",
-    },
-    {
-      "name": "TableFiltersComponent",
-      "selector": "aurora-table-filters",
-      "path": "@aurora/components/data-table/table-filters",
-      "category": "data-table",
-      "when": "Filtros dropdown multi-select en listados",
-      "inputs": [],
-      "outputs": [],
-      "dependencies": ["@spartan-ng/helm/select"],
-      "example": "<aurora-table-filters />",
-    },
-    {
-      "name": "ColumnToggleComponent",
-      "selector": "aurora-column-toggle",
-      "path": "@aurora/components/data-table/column-toggle",
-      "category": "data-table",
-      "when": "Toggle de visibilidad de columnas en listados",
-      "inputs": [],
-      "outputs": [],
-      "dependencies": [],
-      "example": "<aurora-column-toggle />",
-    },
-    {
-      "name": "TableExportComponent",
-      "selector": "aurora-table-export",
-      "path": "@aurora/components/data-table/table-export",
-      "category": "data-table",
-      "when": "Exportar datos de tabla a CSV/Excel",
-      "inputs": [],
-      "outputs": [],
-      "dependencies": [],
-      "example": "<aurora-table-export />",
-    },
-    {
-      "name": "TablePaginationComponent",
-      "selector": "aurora-table-pagination",
-      "path": "@aurora/components/data-table/table-pagination",
-      "category": "data-table",
-      "when": "Paginacion de listados con DataTable",
-      "inputs": [],
-      "outputs": [],
-      "dependencies": [],
-      "example": "<aurora-table-pagination />",
-    },
+- [ ] `pnpm front:storybook` arranca en `:6006` sin errores
+- [ ] `pnpm front:storybook:build` emite `storybook-static/` hosteable
+- [ ] `pnpm front:test` corre stories como tests; prop rename rompe la suite
+- [ ] Toggle light/dark en Storybook alterna `.dark` en `<html>`
+- [ ] Transloco pipes resuelven en stories (no keys crudas)
+- [ ] `frontend/package.json` `dependencies` sin React/Vue/Svelte
+- [ ] Skill auto-invoca en prompts de composicion de UI con `@aurora/components`
+- [ ] Seed story (breadcrumb) incluye variantes y al menos un `play` de interaccion
 
-    // --- Relationship Components (POR CREAR — ver SPEC-06) ---
-    // aurora-async-search — many-to-one con dataset grande
-    // aurora-grid-select-multiple — many-to-many con tabla seleccionable
-    // aurora-grid-elements-manager — CRUD anidado para pivots con campos extra
-    // aurora-select-element — many-to-one con dropdown
+> Requirements completos, scenarios y tasks en:
+> `aurora-catalyst/openspec/changes/adopt-storybook-component-catalog/`
 
-    // --- Display Components (POR CREAR cuando se necesiten) ---
-    // aurora-kpi-card — numero destacado con label + trend
-    // aurora-badge-status — badge coloreado por estado (enum → color map)
-  ],
-  "composables": [
-    {
-      "name": "useGraphqlList",
-      "path": "@aurora/modules/graphql/composables/use-graphql-list",
-      "category": "data-access",
-      "when": "Listados paginados con GraphQL",
-      "returns": "{ data, loading, error, refetch, page }",
-      "example": "const list = useGraphqlList<IamTag>(TAG_LIST_CONFIG);",
-    },
-    {
-      "name": "useGraphqlDetail",
-      "path": "@aurora/modules/graphql/composables/use-graphql-detail",
-      "category": "data-access",
-      "when": "Detalle de entidad con create/update/delete",
-      "returns": "{ entity, loading, create, update, delete }",
-      "example": "const detail = useGraphqlDetail<IamTag>(TAG_DETAIL_CONFIG);",
-    },
-    {
-      "name": "useDataTable",
-      "path": "@aurora/modules/data-table/use-data-table",
-      "category": "data-table",
-      "when": "Estado de TanStack Table (sorting, paging, filters)",
-      "returns": "{ table, sorting, pagination, columnVisibility }",
-      "example": "const dt = useDataTable({ columns, data });",
-    },
-  ],
-}
-```
+### Relacion con otras specs
 
-### Criterios de aceptacion
-
-- [ ] `registry.jsonc` parsea sin errores
-- [ ] `SKILL.md` referencia al JSONC y explica el flujo
-- [ ] Los componentes listados coinciden con los que realmente existen en `@aurora/`
-- [ ] Los que estan marcados "POR CREAR" estan comentados, no como entries activas
+- **SPEC-03 (Data-Layer Wire-up Skill)** — los composables de `@aurora/modules/graphql/` se catalogan via host-component stories bajo este SPEC. La skill de SPEC-03 cubre patrones de uso, no documentacion per-composable
+- **SPEC-06 (Relationship Components)** — cada nuevo componente creado alli SIGUE la convencion de co-located story establecida aca. La dep es arquitectonica: SPEC-02 define el contrato, SPEC-06 lo cumple
 
 ---
 
@@ -610,7 +518,7 @@ front:
 ## SPEC-06: Relationship components en @aurora/
 
 **Prioridad:** P2
-**Dependencias:** SPEC-02 (registry), SPEC-03 (data-layer wire-up skill)
+**Dependencias:** SPEC-02 (Storybook catalog — cada componente nuevo debe traer su story), SPEC-03 (data-layer wire-up skill)
 **Proyecto destino:** aurora-catalyst (frontend/)
 
 ### Objetivo
@@ -674,7 +582,7 @@ aurora-catalyst/frontend/src/@aurora/components/relationships/
 
 - [ ] Cada componente es standalone, usa signals (no BehaviorSubjects)
 - [ ] Cada componente usa spartan-ng (Helm + Brain) para UI
-- [ ] Cada componente esta registrado en el component registry (SPEC-02)
+- [ ] Cada componente tiene su `*.stories.ts` co-located siguiendo la convencion de SPEC-02
 - [ ] Se puede usar dentro del form-body generado por template O dentro de una composicion IA
 - [ ] Al menos `aurora-select-element` tiene test unitario
 
@@ -685,7 +593,7 @@ aurora-catalyst/frontend/src/@aurora/components/relationships/
 ```
 SPEC-01 (Preservation Regions) ─────┐
                                      ├──→ SPEC-05 (YAML Extension)
-SPEC-02 (Component Registry) ───────┤
+SPEC-02 (Storybook Catalog) ────────┤
                                      ├──→ SPEC-06 (Relationship Components)
 SPEC-03 (Data-Layer Skill) ─────────┘
 

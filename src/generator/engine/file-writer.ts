@@ -1,6 +1,10 @@
 /**
  * File writer — handles writing a single template file with
  * overwrite/lock logic, binary copy, and .origin file creation.
+ *
+ * Preservation regions: when a file has AURORA:<NAME>-START/END markers,
+ * per-region hashes in the lockfile decide (on regeneration) whether to
+ * propagate template improvements or to preserve the user's custom body.
  */
 
 import chalk from 'chalk';
@@ -15,7 +19,14 @@ import {
   FILE_TAGS,
 } from '../domain/config.js';
 import { replaceFilename } from './filename-resolver.js';
-import { findLockFile, sha1 } from './lock-file.js';
+import {
+  findLockFile,
+  hashRegionBodies,
+  mergePreservationRegions,
+  type MergeResult,
+  sha1,
+  sha1WithPreservation,
+} from './lock-file.js';
 import { formatCode } from './prettier-engine.js';
 import { render } from './template-engine.js';
 
@@ -66,7 +77,9 @@ export async function writeFile(
     });
   }
 
-  // Format with consumer project's Prettier before writing & hashing
+  // Format with consumer project's Prettier before writing & hashing.
+  // Region bodies are never reformatted — the merge below copies preserved
+  // bodies byte-for-byte after Prettier has run on the full newContent.
   contents = await formatCode(contents, writePath);
 
   if (existFile && !options.force) {
@@ -83,21 +96,33 @@ export async function writeFile(
       writePath,
     });
   } else {
-    // New file
+    // New file — no merge, template body is canonical
     const dir = path.dirname(writePath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(writePath, contents, 'utf8');
     logger.log('%s %s', chalk.green.bold('[FILE CREATED]'), nameReplaced);
   }
 
-  // Track in lock files
+  // Track in lock files — integrity and region hashes reflect the TEMPLATE
+  // output (`contents`), NOT the merged on-disk content. This is critical:
+  // priorHashes must represent "what the template last produced" so that
+  // the next regeneration can detect user edits (disk ≠ last template body).
+  // Hashing the merged disk content would corrupt priorHashes when a user
+  // body is preserved — on the next template change the preserved body
+  // would look unchanged and be silently overwritten.
   const posixPath =
     path.sep === '\\' ? relativeFilePath.replaceAll('\\', '/') : relativeFilePath;
 
-  ctx.result.lockFiles.push({
-    integrity: `sha1:${sha1(contents)}`,
+  const regions = hashRegionBodies(contents);
+  const lockEntry: LockFile = {
+    integrity: `sha1:${sha1WithPreservation(contents)}`,
     path: posixPath,
-  });
+  };
+  if (Object.keys(regions).length > 0) {
+    lockEntry.regions = regions;
+  }
+
+  ctx.result.lockFiles.push(lockEntry);
 }
 
 // ─── Internal ───────────────────────────────────────────────────────
@@ -113,16 +138,54 @@ interface ExistingFileParams {
   writePath: string;
 }
 
+function logRegionOutcomes(
+  logger: FileLogger,
+  params: ExistingFileParams,
+  merge: MergeResult,
+): void {
+  if (params.verbose) {
+    for (const name of merge.updated) {
+      logger.log(
+        '%s %s: %s',
+        chalk.magenta.bold('[REGION UPDATED]'),
+        params.nameReplaced,
+        name,
+      );
+    }
+
+    for (const name of merge.preserved) {
+      logger.log(
+        '%s %s: %s',
+        chalk.cyan.bold('[REGION PRESERVED]'),
+        params.nameReplaced,
+        name,
+      );
+    }
+  }
+
+  // Dropped is always shown, regardless of --verbose
+  for (const name of merge.dropped) {
+    logger.log(
+      '%s %s: %s',
+      chalk.redBright.bold('[REGION DROPPED]'),
+      params.nameReplaced,
+      name,
+    );
+  }
+}
+
 function handleExistingFile(
   logger: FileLogger,
   params: ExistingFileParams,
 ): void {
   const currentFile = fs.readFileSync(params.writePath, 'utf8');
+
+  // FILE_TAGS sentinels are static full-file hashes — not region-aware.
+  // Ignored files skip the entire pipeline (no merge, no .origin).
   const currentFileHash = sha1(currentFile);
   const firstLine = currentFile.split(/\r?\n/)[0] ?? '';
   const firstLineHash = sha1(firstLine);
 
-  // Check if file is marked as ignored
   const ignoredHashes = [
     FILE_TAGS.ignoredFile,
     FILE_TAGS.ignoredGraphQLFile,
@@ -141,12 +204,22 @@ function handleExistingFile(
     return;
   }
 
-  // Check lock file integrity
+  // Region-aware merge: decide per-region body (template vs disk) using
+  // priorHashes from the lockfile. If priorHashes is absent (legacy lockfile
+  // or no entry), mergePreservationRegions falls back to "preserve all".
   const lockEntry = findLockFile(params.lockFiles, params.relativeFilePath);
+  const merge = mergePreservationRegions(
+    params.contents,
+    currentFile,
+    lockEntry?.regions,
+  );
 
-  if (!lockEntry || lockEntry.integrity === `sha1:${currentFileHash}`) {
-    // File unmodified or no lock entry → safe to overwrite
-    fs.writeFileSync(params.writePath, params.contents, 'utf8');
+  const currentSkeletonHash = sha1WithPreservation(currentFile);
+  const skeletonUnchanged =
+    !lockEntry || lockEntry.integrity === `sha1:${currentSkeletonHash}`;
+
+  if (skeletonUnchanged) {
+    fs.writeFileSync(params.writePath, merge.content, 'utf8');
     if (params.verbose) {
       logger.log(
         '%s %s',
@@ -154,20 +227,25 @@ function handleExistingFile(
         params.nameReplaced,
       );
     }
-  } else {
-    // File was modified by user → create .origin file
-    const originPath = params.writePath.replace(/\.(?=[^.]*$)/, '.origin.');
-    fs.writeFileSync(originPath, params.contents, 'utf8');
 
-    const originFileName = params.nameReplaced.replace(/\.(?=[^.]*$)/, '.origin.');
-    params.result.originFiles.push(
-      path.join(params.targetRelativePath, originFileName),
-    );
-
-    logger.log(
-      '%s %s',
-      chalk.redBright.bold('[ORIGIN FILE CREATED]'),
-      originFileName,
-    );
+    logRegionOutcomes(logger, params, merge);
+    return;
   }
+
+  // Skeleton was modified by user → create .origin with merged regions so
+  // the manual merge already carries the user's custom bodies.
+  const originPath = params.writePath.replace(/\.(?=[^.]*$)/, '.origin.');
+  fs.writeFileSync(originPath, merge.content, 'utf8');
+
+  const originFileName = params.nameReplaced.replace(/\.(?=[^.]*$)/, '.origin.');
+  params.result.originFiles.push(
+    path.join(params.targetRelativePath, originFileName),
+  );
+
+  logger.log(
+    '%s %s',
+    chalk.redBright.bold('[ORIGIN FILE CREATED]'),
+    originFileName,
+  );
+  logRegionOutcomes(logger, params, merge);
 }

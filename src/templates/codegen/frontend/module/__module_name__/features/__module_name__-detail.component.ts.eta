@@ -203,7 +203,9 @@ _%>
             <p hlmCardDescription>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>DetailsDescription') }}</p>
           </div>
           <div hlmCardContent>
+          <!-- #region AURORA:FORM-FIELDS-START -->
 <%~ include('/partials/form/form-body', it) %>
+          <!-- #endregion AURORA:FORM-FIELDS-END -->
           </div>
         </section>
       </div>
