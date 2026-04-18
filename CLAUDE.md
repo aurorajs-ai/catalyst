@@ -170,6 +170,45 @@ Parsed in `config.ts` as `SheetsConfig` with `boundedContexts` (camelCase). Each
 - Property rows include hyperlinks for `master` column (relationship references)
 - Pivot sections use Unicode separator rows (`══════ PIVOT: name ══════`)
 
+## Preservation Regions
+
+Generated files can declare **preservation regions** — bodies that survive regeneration so users (and AI) can customize HTML forms without losing their changes each time the CLI runs.
+
+**Marker format (HTML only, scope v1):**
+
+```html
+<!-- #region AURORA:FORM-FIELDS-START -->
+...custom body...
+<!-- #endregion AURORA:FORM-FIELDS-END -->
+```
+
+The marker is also recognized inside HTML template strings embedded in `.ts` (e.g. `@Component({ template: \`...\` })`). Other delimiters (`/* */` for TS/JS/CSS, `#` for GraphQL/YAML) are out of scope and can be added later without architectural changes.
+
+**Name grammar:** `[A-Z][A-Z0-9]*(-[A-Z0-9]+)*`. Uppercase letters and digits, dashes only between non-empty groups. Lowercase, underscores, double dashes, and names starting or ending with a dash are rejected.
+
+**Per-region hash semantics** (decided at regeneration time):
+
+- If the body hash in disk matches the hash saved in the lockfile → user did NOT modify → template body is written (improvements propagate).
+- If it does NOT match → user modified → body is preserved byte-for-byte from disk.
+- If the lockfile has no `regions` field (legacy `0.0.1`) → fallback: preserve all bodies.
+
+**Lockfile version:** `LOCK_JSON_VERSION = '0.1.0'`. Legacy `0.0.1` lockfiles still validate files without regions (same hash). Bodies are hashed after normalization (`\r\n` → `\n`, trim trailing whitespace) to avoid false positives from editor noise.
+
+**Constraints:**
+
+- Nested regions are NOT supported — parser fails with line number.
+- Multi-line markers are NOT recognized (must fit on a single line).
+- Renaming a region in the template is a DISRUPTIVE operation (the old region is reported as `[REGION DROPPED]`; the user loses its body unless they recover from git). Template authors should document renames in changelogs.
+- Ignored files (`FILE_TAGS.ignoredFile/...`) skip the merge pipeline entirely — the sentinel check uses plain `sha1`, not region-aware.
+
+**CLI logs (consistent with existing `[FILE OVERWRITE]` etc.):**
+
+- `[REGION UPDATED] <file>: <name>` — template body propagated (only with `--verbose`).
+- `[REGION PRESERVED] <file>: <name>` — user body kept (only with `--verbose`).
+- `[REGION DROPPED] <file>: <name>` — template dropped the region, body lost (ALWAYS visible).
+
+**Key files:** `src/generator/engine/lock-file.ts` (functions: `extractPreservationRegions`, `stripPreservationRegions`, `sha1WithPreservation`, `normalizeRegionBody`, `hashRegionBodies`, `mergePreservationRegions`) and `src/generator/engine/file-writer.ts` (wires merge + per-region hashes into write/`.origin` flow).
+
 ## CI/CD
 
 GitHub Actions workflows handle testing (matrix: Ubuntu/Windows, multiple Node versions), automatic release creation on push to main (with version checking), and npm publishing on GitHub release.

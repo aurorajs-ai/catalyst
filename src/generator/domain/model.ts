@@ -230,6 +230,7 @@ export function buildPivotSchema(
 export interface LockFile {
   integrity: string;
   path: string;
+  regions?: Record<string, string>;
 }
 
 // ─── Code Generation ────────────────────────────────────────────────
