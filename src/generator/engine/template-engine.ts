@@ -30,6 +30,12 @@ const eta = new Eta({
   views: TEMPLATES_DIR,
 });
 
+/**
+ * Bag of values passed to an Eta template as `it`. Templates access both
+ * user-provided data (schema, moduleName, etc.) and injected helper
+ * namespaces (`it.filters`, `it.mappers`, `it.fmt`, `it.gen`, `it.mock`,
+ * `it.predicates`, `it.config`, `it.uuid`) — see {@link render}.
+ */
 export interface TemplateData {
   [key: string]: unknown;
 }
@@ -84,17 +90,24 @@ function buildTemplateContext(data: TemplateData): Record<string, unknown> {
 }
 
 /**
- * Render a template file with injected utility namespaces.
+ * Render an `.eta` template file found under the codegen templates directory
+ * with injected utility namespaces. Returns the rendered source as a string.
  *
- * In templates:
- *   - `it.filters.getEnumProperties(it.schema.aggregateProperties)`
- *   - `it.mappers.getSequelizeType(prop)`
- *   - `it.predicates.isRelationship(prop)`
- *   - `it.fmt.pascal(it.moduleName)`
- *   - `it.config.GRAPHQL_TYPES`
- *   - `it.gen.importManager({ imports })`
- *   - `it.mock.mocker({ property, type: 'seed' })`
- *   - `it.filters.isAllowPath(schema, operation, ...pathSegments)`
+ * @param templatePath - Absolute or templates-dir-relative path to the `.eta`
+ *   file. Absolute paths under the codegen templates dir are accepted and
+ *   stripped to the relative form Eta expects.
+ * @param data - Values passed to the template. They appear as `it.<key>`
+ *   inside the template, together with the injected helper namespaces.
+ * @throws {TypeError} If the template renders to a non-string value (e.g. an
+ *   Eta compile error swallowed by an async helper).
+ *
+ * @example Inside a template:
+ * ```eta
+ * <%~ it.gen.importManager({ imports }) %>
+ * <% it.filters.getEnumProperties(it.schema.aggregateProperties).forEach((p) => { -%>
+ *   export const <%= it.fmt.pascal(p.name) %> = '<%= p.name %>';
+ * <% }) -%>
+ * ```
  */
 export function render(templatePath: string, data: TemplateData): string {
   // Eta prepends the views dir, so convert absolute paths to relative
@@ -112,8 +125,13 @@ export function render(templatePath: string, data: TemplateData): string {
 }
 
 /**
- * Render a template string (not a file).
- * Useful for inline template rendering.
+ * Render a raw template string (not a file) with the same helper namespaces
+ * as {@link render}.
+ *
+ * Used for on-the-fly rendering of snippets stored outside the templates dir
+ * (e.g. a fragment taken from a YAML schema or assembled in memory).
+ *
+ * @throws {TypeError} If the template renders to a non-string value.
  */
 export function renderString(template: string, data: TemplateData): string {
   const result = eta.renderString(template, buildTemplateContext(data));

@@ -46,6 +46,8 @@
     "oclif": "^4",
     "shx": "^0.3.3",
     "ts-node": "^10",
+    "typedoc": "^0.28.19",
+    "typedoc-plugin-markdown": "^4.11.0",
     "typescript": "^5"
   },
   "engines": {
@@ -97,6 +99,7 @@
   "repository": "https://github.com/avvale/aurora-catalyst-cli",
   "scripts": {
     "build": "shx rm -rf dist && tsc -b && shx cp -r src/templates dist/",
+    "docs:api": "typedoc",
     "lint": "eslint",
     "postpack": "shx rm -f oclif.manifest.json",
     "posttest": "npm run lint",

@@ -25,31 +25,64 @@ import { getTemplatesDir, type TemplateData } from './template-engine.js';
 
 // ─── Logging Interface ──────────────────────────────────────────────
 
+/**
+ * Minimal logging surface used by the file manager and file writer.
+ *
+ * Matches `oclif.Command.log` so commands can be passed directly; tests and
+ * programmatic callers can pass any object with a `log` method.
+ */
 export interface FileLogger {
   log(message: string, ...args: unknown[]): void;
 }
 
 // ─── Options ────────────────────────────────────────────────────────
 
+/**
+ * Options accepted by {@link generateFromTemplate} and {@link generateContents}.
+ *
+ * All fields are optional. The ones related to filtering (`excludedFiles`,
+ * `excludedOperations`) and iteration context (`currentProperty`,
+ * `currentAdditionalApi`) are set internally when the generator expands a
+ * template group; callers typically only set `force`, `lockFiles`,
+ * `templateData`, `verbose` and the bounded-context/module identifiers.
+ */
 export interface GenerateOptions {
+  /** Bounded context name used for filename substitution (e.g. `__bounded_context_name__`). */
   boundedContextName?: string;
+  /** Currently iterated additional API when expanding additional-@api templates. */
   currentAdditionalApi?: AdditionalApi;
+  /** Currently iterated property when expanding per-property templates. */
   currentProperty?: Property;
+  /** File path globs excluded from generation for this module. */
   excludedFiles?: string[];
+  /** CRUD operations excluded for this module (e.g. `delete`, `update`). */
   excludedOperations?: string[];
+  /** If true, overwrite existing files respecting the lockfile integrity check. */
   force?: boolean;
+  /** Existing lockfile entries consulted when a file already exists on disk. */
   lockFiles?: LockFile[];
+  /** Module name used for filename substitution (`__module_name__`). */
   moduleName?: string;
+  /** Plural form of the module name (`__module_names__`). */
   moduleNames?: string;
+  /** Data passed into the Eta renderer as `it`. */
   templateData?: TemplateData;
+  /** If false, skip Eta rendering and copy the template contents verbatim. */
   useTemplateEngine?: boolean;
+  /** If true, log per-file and per-region detail under INFO/OVERWRITE/REGION tags. */
   verbose?: boolean;
 }
 
 // ─── Accumulated State ──────────────────────────────────────────────
 
+/**
+ * Accumulated state of a generation run. Mutated across recursive calls so
+ * callers can inspect what was produced.
+ */
 export interface GenerationResult {
+  /** Lockfile entries captured during the run. Persisted by the caller. */
   lockFiles: LockFile[];
+  /** Paths of `.origin.*` files written because the skeleton was user-modified. */
   originFiles: string[];
 }
 
@@ -60,8 +93,22 @@ function createGenerationResult(): GenerationResult {
 // ─── Public API ─────────────────────────────────────────────────────
 
 /**
- * Generate all files from a template element.
- * This is the main entry point — equivalent to TemplateGenerator.generateStaticContents().
+ * Generate every file under a template element into the consumer project.
+ *
+ * Main programmatic entry point of the generator engine. Commands in
+ * `src/commands/generate/` call this for each element they need to render.
+ *
+ * @param logger - Sink for `[FILE CREATED]`, `[FILE OVERWRITE]`, `[REGION ...]` logs.
+ * @param templateElement - Which template tree to expand. Known values are
+ *   declared in {@link TemplateElement}.
+ * @param relativeTargetBasePath - Where the output tree lives, relative to
+ *   `process.cwd()` (e.g. `backend`, `frontend`).
+ * @param relativeTargetPath - Subdirectory under the base (often derived from
+ *   the aggregate or module being generated).
+ * @param options - See {@link GenerateOptions}.
+ * @param result - Accumulator. Pass an existing `GenerationResult` across
+ *   multiple calls to collect the combined lockfile/origin list in one run.
+ * @returns The (possibly pre-existing) `result` object, for chaining.
  */
 export async function generateFromTemplate(
   logger: FileLogger,
@@ -90,7 +137,13 @@ export async function generateFromTemplate(
 }
 
 /**
- * Recursively walk a template directory and generate output files.
+ * Recursively walk a template directory on disk and generate every file
+ * within it into the target location. Applies filename substitution,
+ * exclusion filters (`excludedFiles`, `excludedOperations`) and the
+ * overwrite rules defined in {@link GenerateOptions}.
+ *
+ * Use {@link generateFromTemplate} unless you need to generate from a custom
+ * directory outside the bundled template tree.
  */
 export async function generateContents(
   logger: FileLogger,
