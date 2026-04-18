@@ -83,6 +83,7 @@ import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
             <p hlmCardDescription>{{ t('iam.tag.TagDetailsDescription') }}</p>
           </div>
           <div hlmCardContent>
+            <!-- #region AURORA:FORM-FIELDS-START -->
             <form
               class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2"
               [formGroup]="signalForm"
@@ -106,6 +107,7 @@ import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
                 </hlm-field-error>
               </hlm-field>
             </form>
+            <!-- #endregion AURORA:FORM-FIELDS-END -->
           </div>
         </section>
       </div>
