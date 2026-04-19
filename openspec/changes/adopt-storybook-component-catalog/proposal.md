@@ -1,6 +1,6 @@
 ## Why
 
-The `frontend/src/@aurora/` layer holds platform-level, reusable infrastructure (composables, components like `data-table`, `breadcrumb`, and directives) that every generated module consumes. Today, there is no executable catalog documenting how these building blocks look, behave, or compose — humans explore them by grepping and reading code, and Claude Code does the same with no structured source of truth. This causes duplicated invention in generated modules, drift between intended and actual usage, and a high onboarding cost each time someone (or an AI agent) needs to pick a component.
+The `frontend/src/@aurora/` layer holds platform-level, reusable infrastructure (composables, components like `data-table` and its sub-components, and directives) that every generated module consumes. Today, there is no executable catalog documenting how these building blocks look, behave, or compose — humans explore them by grepping and reading code, and Claude Code does the same with no structured source of truth. This causes duplicated invention in generated modules, drift between intended and actual usage, and a high onboarding cost each time someone (or an AI agent) needs to pick a component.
 
 Storybook 10 solves this for both audiences at once: humans get an interactive, visual catalog served locally; Claude gets `*.stories.ts` files it can glob and read as a deterministic, canonical source of truth for component APIs, variants, and composition patterns — no MCP bridge required until the Angular ecosystem supports it.
 

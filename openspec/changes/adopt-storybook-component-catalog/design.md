@@ -2,7 +2,7 @@
 
 The Aurora frontend (`frontend/`, Angular 21.2, Tailwind 4, spartan-ng alpha.664, Vitest 4) centralizes reusable UI/behavior at `frontend/src/@aurora/`. This layer is consumed by every generated module and by hand-written screens in framework mode. Today:
 
-- No interactive catalog exists. Developers open `data-table`, `breadcrumb`, etc., by grepping and reading source.
+- No interactive catalog exists. Developers open `data-table` and its sub-components by grepping and reading source.
 - Claude Code composes UI by reading existing screen files and guessing at component APIs — there is no canonical, AI-parseable spec for each component.
 - Variants and composition recipes (e.g., data-table + filters + export + pagination) are re-derived each time, risking drift.
 - Previous investigation (engram observation #43, 2026-04-17) mapped the Storybook MCP ecosystem and concluded that **manifest generation is React-only in v10.2**, so any MCP bridge for Angular is deferred.
@@ -118,7 +118,7 @@ The project already has every dependency that makes Storybook 10 cheap to adopt:
 
 ## Migration Plan
 
-1. **Setup** (single PR): install deps, generate `.storybook/` config, wire preview decorators (themes, Tailwind, spartan-ng providers, Transloco), add pnpm scripts, commit seed story for one component (likely `breadcrumb` — smallest surface).
+1. **Setup** (single PR): install deps, generate `.storybook/` config, wire preview decorators (themes, Tailwind, spartan-ng providers, Transloco), add pnpm scripts, commit seed story for `TableSearchComponent` (smallest @aurora surface that renders standalone — `data-table/components/table-search.component.ts`). Note: `breadcrumb` was the prior candidate but `@aurora/components/breadcrumb/` is a service + composable, not a component, and is slated for relocation out of `@aurora/components/`.
 2. **Rollout** (follow-up PRs): add stories for remaining `@aurora/components/**` exports, prioritizing `data-table` and its sub-components (highest reuse).
 3. **Skill activation**: publish the `component-catalog` skill and add it to `frontend/CLAUDE.md`. This can land in step 1 — the skill is useful even with a single story.
 4. **Rollback**: removing Storybook means deleting `frontend/.storybook/`, uninstalling the new devDependencies, dropping the pnpm scripts, and removing the `angular.json` targets. Stories themselves are isolated and can remain (plain TS) or be deleted. No runtime code touches this, so rollback is low-risk.
