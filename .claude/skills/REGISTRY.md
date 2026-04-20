@@ -44,7 +44,7 @@ Apply to the whole project, stack-agnostic.
 
 | Skill | Trigger | Path |
 | --- | --- | --- |
-| `skill-creator` | Create new skills following the Agent Skills spec, document AI patterns | `.claude/skills/skill-creator/SKILL.md` |
+| `catalyst-skill-creator` | Create new skills following the Agent Skills spec, document AI patterns | `.claude/skills/catalyst-skill-creator/SKILL.md` |
 | `update-registry` | Regenerate this `REGISTRY.md` after creating/editing/deleting/renaming any skill | `.claude/skills/update-registry/SKILL.md` |
 
 ---

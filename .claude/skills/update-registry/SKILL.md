@@ -93,7 +93,7 @@ For each skill:
    - aurora-\* that operate on schemas/DDD → `Aurora Domain`
    - typescript, prettier, eslint → `Code Quality`
    - openspec-\*, sdd-\* → `Workflow — OpenSpec SDD`
-   - skill-creator, update-registry → `Meta`
+   - catalyst-skill-creator, update-registry → `Meta`
    - catalyst-component-\*, catalyst-data-table-\*, catalyst-form-\* → `UI & Components`
    - layout-\*, design-\* → `Layout & Design`
    - transloco-\*, i18n-\* → `i18n`

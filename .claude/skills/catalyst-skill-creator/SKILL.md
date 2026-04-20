@@ -1,5 +1,5 @@
 ---
-name: skill-creator
+name: catalyst-skill-creator
 description: >
   Creates new AI agent skills following the Agent Skills spec. Trigger: When user asks to create a
   new skill, add agent instructions, or document patterns for AI.
@@ -186,7 +186,7 @@ description must explicitly state **when it does NOT apply**. Without that, Clau
 | Generic skill | `{technology}` | `typescript`, `prettier`, `playwright` |
 | Aurora-specific | `aurora-{component}` | `aurora-schema`, `aurora-criteria`, `aurora-origin-merge` |
 | Testing skill | `aurora-test-{component}` | `aurora-test-api`, `aurora-test-e2e` |
-| Workflow skill | `{action}-{target}` | `skill-creator`, `commit-pr` |
+| Workflow skill | `{action}-{target}` | `catalyst-skill-creator`, `commit-pr` |
 
 ---
 
