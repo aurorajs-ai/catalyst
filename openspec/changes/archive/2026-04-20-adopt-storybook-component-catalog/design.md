@@ -1,3 +1,13 @@
+## Scope reduction — 2026-04-20
+
+> **The Storybook 10 runtime was removed after installation.** The decisions below (1, 2, 3, 4, 7) describe the Storybook-specific approach that was trialled and reverted. Decisions 5 and 6 (colocated stories, Claude skill as canonical reader) remain in effect and are the lasting outcome of this change. The trial validated that:
+>
+> - Storybook 10 + Angular 21 works, but requires a `pnpm.overrides.webpack: 5.105.2` to resolve the webpack-version conflict between `@angular/build` and `@storybook/builder-webpack5`.
+> - `@storybook/addon-vitest` + Angular 21 + Vitest 4 is blocked until the pre-existing TS4111 errors in `use-graphql-*.spec.ts` are fixed.
+> - The seed `.stories.ts` file is valid CSF3 and renders correctly when Storybook is present.
+>
+> Decisions 1–4, 7 are retained verbatim below as historical record. When the catalog grows past ~15 components or a dedicated visual review workflow becomes necessary, a new change can reintroduce Storybook — the stories authored under the current convention will work unchanged.
+
 ## Context
 
 The Aurora frontend (`frontend/`, Angular 21.2, Tailwind 4, spartan-ng alpha.664, Vitest 4) centralizes reusable UI/behavior at `frontend/src/@aurora/`. This layer is consumed by every generated module and by hand-written screens in framework mode. Today:
@@ -90,13 +100,13 @@ The project already has every dependency that makes Storybook 10 cheap to adopt:
 
 - Refactor safety: moving a component moves its story in the same diff.
 - Discoverability: both humans and Claude find stories by path convention — if `data-table/components/column-toggle.component.ts` exists, `data-table/components/column-toggle.stories.ts` is the canonical story.
-- The Claude skill `component-catalog` relies on this locality to resolve component ↔ story mappings with a single glob.
+- The Claude skill `catalyst-component-catalog` relies on this locality to resolve component ↔ story mappings with a single glob.
 
 **Alternatives considered:** centralized `frontend/stories/` tree — rejected, it creates two independent file hierarchies that drift.
 
-### Decision 6: Claude skill `component-catalog` teaches "read, don't regenerate"
+### Decision 6: Claude skill `catalyst-component-catalog` teaches "read, don't regenerate"
 
-**Choice:** Add `frontend/.claude/skills/component-catalog/SKILL.md` that instructs agents to (a) glob `*.stories.ts`, (b) Read the story files, and (c) compose UI by lifting variants and args, not by re-inventing them.
+**Choice:** Add `frontend/.claude/skills/catalyst-component-catalog/SKILL.md` that instructs agents to (a) glob `*.stories.ts`, (b) Read the story files, and (c) compose UI by lifting variants and args, not by re-inventing them.
 
 **Why:** Without a skill, agents will ignore Storybook entirely and keep re-deriving component usage from screen files. The skill closes the loop between "stories exist" and "agents actually consult them". This mirrors existing skills like `layout-design-system` and `transloco-i18n` that already shape frontend agent behavior.
 
@@ -120,7 +130,7 @@ The project already has every dependency that makes Storybook 10 cheap to adopt:
 
 1. **Setup** (single PR): install deps, generate `.storybook/` config, wire preview decorators (themes, Tailwind, spartan-ng providers, Transloco), add pnpm scripts, commit seed story for `TableSearchComponent` (smallest @aurora surface that renders standalone — `data-table/components/table-search.component.ts`). Note: `breadcrumb` was the prior candidate but `@aurora/components/breadcrumb/` is a service + composable, not a component, and is slated for relocation out of `@aurora/components/`.
 2. **Rollout** (follow-up PRs): add stories for remaining `@aurora/components/**` exports, prioritizing `data-table` and its sub-components (highest reuse).
-3. **Skill activation**: publish the `component-catalog` skill and add it to `frontend/CLAUDE.md`. This can land in step 1 — the skill is useful even with a single story.
+3. **Skill activation**: publish the `catalyst-component-catalog` skill and add it to `frontend/CLAUDE.md`. This can land in step 1 — the skill is useful even with a single story.
 4. **Rollback**: removing Storybook means deleting `frontend/.storybook/`, uninstalling the new devDependencies, dropping the pnpm scripts, and removing the `angular.json` targets. Stories themselves are isolated and can remain (plain TS) or be deleted. No runtime code touches this, so rollback is low-risk.
 
 ## Open Questions

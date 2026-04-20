@@ -174,25 +174,26 @@ documentation specific to each installed bounded context.
 
 ## Skills (Auto-invoke based on context)
 
-IMPORTANT: When you detect any of these contexts, IMMEDIATELY read the corresponding skill file
-BEFORE writing any code. These are your coding standards.
+Project skills live in `.claude/skills/`, `frontend/.claude/skills/`, and
+`backend/.claude/skills/`. The navigable catalog with triggers, descriptions, and categories is at:
 
-| Context                                                           | Read this file                                     |
-| ----------------------------------------------------------------- | -------------------------------------------------- |
-| Aurora CLI commands (load, add, new, provision, deploy, env, etc) | `.claude/skills/aurora-catalyst-cli/SKILL.md`      |
-| Analyzing or editing \*.aurora.yaml files, schema validation      | `.claude/skills/aurora-schema/SKILL.md`            |
-| QueryStatement, filters, searches, pagination, Operator enum      | `.claude/skills/aurora-criteria/SKILL.md`          |
-| Project structure, folder organization, navigating codebase       | `.claude/skills/aurora-project-structure/SKILL.md` |
-| Merge .origin.ts files after Aurora CLI regeneration              | `.claude/skills/aurora-origin-merge/SKILL.md`      |
-| Generate CONTEXT.md for bounded contexts from code exploration    | `.claude/skills/aurora-context-generator/SKILL.md` |
-| Git commits, commit messages, conventional commits                | `.claude/skills/conventional-commits/SKILL.md`     |
-| Commit and push changes (/commit command)                         | `.claude/skills/commit/SKILL.md`                   |
-| Commit, push and create PR (/commit-pr command)                   | `.claude/skills/commit-pr/SKILL.md`                |
-| Code formatting with Prettier (MANDATORY after edits)             | `.claude/skills/prettier/SKILL.md`                 |
-| TypeScript strict patterns (types, interfaces, generics)          | `.claude/skills/typescript/SKILL.md`               |
-| Additional APIs: custom endpoints, tenant filtering, domain ops   | `.claude/skills/aurora-additional-apis/SKILL.md`   |
-| Session logging and reporting                                     | `.claude/skills/logger/SKILL.md`                   |
-| Creating new skills, documenting AI patterns                      | `.claude/skills/skill-creator/SKILL.md`            |
+**`.claude/skills/REGISTRY.md`** — source of truth for the skill index.
+
+### How to use the skills
+
+1. Detect context in the request (files, domain, type of task).
+2. Consult `REGISTRY.md` to locate the applicable skills.
+3. Read each relevant `SKILL.md` BEFORE writing code.
+4. Multiple skills may apply at once — read them all and combine their rules.
+
+### Sync rule (MANDATORY)
+
+After **creating, editing, deleting, or renaming** any skill, invoke the
+[`update-registry`](.claude/skills/update-registry/SKILL.md) skill — it encapsulates the full
+regeneration procedure for `REGISTRY.md` (scan, classify, detect duplicates, format).
+
+`REGISTRY.md` must always match the existing `SKILL.md` files — if it drifts, it lies to the next
+Claude.
 
 <!-- SKILLS-INDEX-START -->
 [Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/aurora-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,create-schema.md,create-skill.md,dev-mode.md,explore.md,load-skill.md,propose.md,review-module.md}|agents:{aurora-schema-manager.md}

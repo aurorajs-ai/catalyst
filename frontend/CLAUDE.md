@@ -59,14 +59,16 @@ practices.
 
 ## Skills (Auto-invoke based on context)
 
-| Context                                                     | Read this file                                           |
-| ----------------------------------------------------------- | -------------------------------------------------------- |
-| Project structure, folder organization, "where to put X"    | `.claude/skills/catalyst-project-structure/SKILL.md`     |
-| Layout spacing, visual balance, dashboard/form design       | `.claude/skills/layout-design-system/SKILL.md`           |
-| Transloco i18n, scopes, translations, language switching    | `.claude/skills/transloco-i18n/SKILL.md`                 |
-| Data table columns, cells, translations, sort/filter/export | `.claude/skills/catalyst-data-table-management/SKILL.md` |
-| Module coherence audit, /review-module on frontend paths    | `.claude/skills/catalyst-review-module/SKILL.md`         |
+| Context                                                         | Read this file                                              |
+| --------------------------------------------------------------- | ----------------------------------------------------------- |
+| Project structure, folder organization, "where to put X"        | `.claude/skills/catalyst-project-structure/SKILL.md`        |
+| Layout spacing, visual balance, dashboard/form design           | `.claude/skills/layout-design-system/SKILL.md`              |
+| Transloco i18n, scopes, translations, language switching        | `.claude/skills/transloco-i18n/SKILL.md`                    |
+| Data table columns, cells, translations, sort/filter/export     | `.claude/skills/catalyst-data-table-management/SKILL.md`    |
+| Module coherence audit, /review-module on frontend paths        | `.claude/skills/catalyst-review-module/SKILL.md`            |
+| Composing UI with `@aurora/components`, picking between options | `.claude/skills/catalyst-component-catalog/SKILL.md`        |
+| Authoring stories for `@aurora/components` (framework mode)     | `.claude/skills/catalyst-component-story-composer/SKILL.md` |
 
 <!-- SKILLS-INDEX-START -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-data-table-management:{SKILL.md}|skills/catalyst-form-composer-auditor:{SKILL.md,catalyst-detail-form-rules.md}|skills/catalyst-project-structure:{SKILL.md}|skills/catalyst-review-module:{SKILL.md}|skills/layout-design-system:{SKILL.md}|skills/transloco-i18n:{SKILL.md}
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-component-catalog:{SKILL.md}|skills/catalyst-component-story-composer:{SKILL.md,STORIES.md}|skills/catalyst-data-table-management:{SKILL.md}|skills/catalyst-form-composer-auditor:{SKILL.md,catalyst-detail-form-rules.md}|skills/catalyst-project-structure:{SKILL.md}|skills/catalyst-review-module:{SKILL.md}|skills/layout-design-system:{SKILL.md}|skills/transloco-i18n:{SKILL.md}
 <!-- SKILLS-INDEX-END -->

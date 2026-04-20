@@ -6,7 +6,7 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: '1.0'
+  version: '1.1'
   auto_invoke: 'Creating new skills, documenting patterns, adding AI instructions'
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task
 ---
@@ -65,15 +65,40 @@ Create a skill when:
 ```
 {base-path}/skills/{skill-name}/
 ├── SKILL.md              # Required - main skill file
-├── assets/               # Optional - templates, schemas, examples
-│   ├── template.py
-│   └── schema.json
-└── references/           # Optional - links to local docs
-    └── docs.md           # Points to local documentation
+├── scripts/              # Optional - executable code for deterministic/repetitive tasks
+├── references/           # Optional - docs loaded into context as needed
+└── assets/               # Optional - files used in output (templates, schemas, icons)
 ```
 
 Where `{base-path}` is `.claude`, `backend/.claude`, or `frontend/.claude` depending on the resolved
 scope.
+
+### Progressive Disclosure (core principle)
+
+Skills load in three levels:
+
+1. **Metadata** (`name` + `description`) — ALWAYS in context (~100 words). This is what determines
+   whether Claude invokes the skill.
+2. **SKILL.md body** — loaded when the skill triggers. **Keep it under 500 lines**.
+3. **Bundled resources** (`scripts/`, `references/`, `assets/`) — loaded only when the SKILL.md body
+   explicitly references them.
+
+If your SKILL.md approaches 500 lines, **move depth into `references/`** with clear pointers from
+SKILL.md (e.g., "for case X, read `references/X.md`"). The body should hold the essential rules;
+depth loads on demand.
+
+For skills with variants, organize by variant in `references/`:
+
+```
+cloud-deploy/
+├── SKILL.md             # General workflow + variant selector
+└── references/
+    ├── aws.md
+    ├── gcp.md
+    └── azure.md
+```
+
+Claude reads only the relevant reference — not all three.
 
 ---
 
@@ -115,6 +140,42 @@ metadata:
 - **Documentation**: See [references/](references/) for local docs
 
 ```
+
+---
+
+## Writing the description (trigger optimization)
+
+The `description` field in the frontmatter is the primary mechanism that decides whether Claude
+invokes the skill. Invest disproportionate care here — a skill with a perfect body but an ambiguous
+description will NEVER be invoked.
+
+### "Pushy" pattern
+
+Claude tends to **undertrigger** — it fails to invoke skills when it should. To counter this,
+descriptions must be assertive and mention **explicit contexts** where the skill applies, even if
+the user doesn't ask for them literally.
+
+**Weak** (undertriggers):
+
+> "How to build a simple dashboard."
+
+**Strong** (pushy):
+
+> "How to build a simple dashboard. Make sure to use this skill whenever the user mentions
+> dashboards, data visualization, internal metrics, or wants to display any kind of company data,
+> EVEN IF they don't explicitly ask for a 'dashboard'."
+
+### Recommended structure
+
+```
+{What the skill does, one line}. Trigger: {specific contexts, files, verbs, domain terms}.
+{Optional: cases where it should NOT trigger, to disambiguate from competing skills}.
+```
+
+### Resolving ambiguity between competing skills
+
+If two skills can fire in the same context (e.g., consuming vs authoring components), each
+description must explicitly state **when it does NOT apply**. Without that, Claude picks at random.
 
 ---
 
@@ -163,6 +224,41 @@ to Aurora docs
 | `license` | Yes | `MIT` |
 | `metadata.author` | Yes | `aurora` |
 | `metadata.version` | Yes | Semantic version as string |
+
+---
+
+## Writing Style Principles
+
+### Explain the WHY, not just the WHAT
+
+Modern LLMs are intelligent — with good context, they reason through edge cases. Rather than
+imposing rigid rules, explain the **reasoning**.
+
+**Weak**:
+
+> "ALWAYS use TypeScript strict mode. NEVER use `any`."
+
+**Strong**:
+
+> "We use strict mode because the codegen produces precise types, and `any` propagates errors to
+> the client. If you find an `any` in legacy code, preserve the behavior but leave a TODO to type
+> it progressively."
+
+### Avoid all-caps MUSTs as your first tool
+
+If you catch yourself writing `ALWAYS`, `NEVER`, or `MUST` in caps, that's a **yellow flag**.
+Reframing as explanation + reasoning is more humane and more effective. Reserve absolute MUSTs for
+rules that literally admit no exception (e.g., "NEVER commit secrets").
+
+### Imperative form + theory of mind
+
+Use the imperative ("read X before writing") instead of the descriptive ("X should be read"). Write
+as if addressing an intelligent model that wants to help, not a machine that must be forced.
+
+### Reread with fresh eyes
+
+After drafting, step away and reread. Look for redundancies, rules that don't pull their weight,
+examples that aren't needed. A lean skill beats an exhaustive one.
 
 ---
 
