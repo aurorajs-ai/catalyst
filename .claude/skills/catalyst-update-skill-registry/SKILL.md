@@ -1,5 +1,5 @@
 ---
-name: update-registry
+name: catalyst-update-skill-registry
 description: >
   Regenerates the project's skill catalog at `.claude/skills/REGISTRY.md` by scanning every
   SKILL.md across the three scopes (monorepo, frontend, backend) and preserving the scope-first
@@ -44,7 +44,7 @@ subcategory, add a new one — but preserve the existing ones.
 
 ### 2. Exclude this skill from self-processing
 
-`update-registry` must appear under the `Meta` section of the monorepo scope, but do NOT
+`catalyst-update-skill-registry` must appear under the `Meta` section of the monorepo scope, but do NOT
 self-duplicate logic by scanning itself multiple times. Include it exactly once.
 
 ### 3. Skills duplicated between frontend and backend
@@ -90,10 +90,10 @@ For each skill:
 
 1. **Scope** = the directory it lives in (monorepo / frontend / backend)
 2. **Subcategory** = infer from the skill's function:
-   - aurora-\* that operate on schemas/DDD → `Aurora Domain`
+   - catalyst-schema (operates on `*.aurora.yaml` schemas/DDD) → `Aurora Domain`
    - typescript, prettier, eslint → `Code Quality`
    - openspec-\*, sdd-\* → `Workflow — OpenSpec SDD`
-   - catalyst-skill-creator, update-registry → `Meta`
+   - catalyst-skill-creator, catalyst-update-skill-registry → `Meta`
    - catalyst-component-\*, catalyst-data-table-\*, catalyst-form-\* → `UI & Components`
    - layout-\*, design-\* → `Layout & Design`
    - transloco-\*, i18n-\* → `i18n`

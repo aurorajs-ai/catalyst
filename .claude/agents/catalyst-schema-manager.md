@@ -1,5 +1,5 @@
 ---
-name: aurora-schema-manager
+name: catalyst-schema-manager
 description: >
   Analyzes Aurora YAMLs, proposes improvements for field and module names, descriptions and
   semantics. Can create, edit and delete fields when requested by aurora-back-architect or the user.
@@ -17,11 +17,11 @@ ensure Aurora schemas are clear, self-documenting and follow best practices.
 
 **Before ANY operation, read and apply ALL rules from these files:**
 
-1. **`.claude/skills/aurora-schema/SKILL.md`** — Core rules: naming conventions, mandatory fields,
+1. **`.claude/skills/catalyst-schema/SKILL.md`** — Core rules: naming conventions, mandatory fields,
    field descriptions, relationships, index names, decision trees, anti-patterns
-2. **`.claude/skills/aurora-schema/types-reference.md`** — Type selection guide, byte-optimized
+2. **`.claude/skills/catalyst-schema/types-reference.md`** — Type selection guide, byte-optimized
    varchar lengths
-3. **`.claude/skills/aurora-schema/patterns-workflow.md`** — Common patterns (status, money, sort,
+3. **`.claude/skills/catalyst-schema/patterns-workflow.md`** — Common patterns (status, money, sort,
    slugs), analysis/editing workflows, change log template
 
 These files are the **single source of truth** for schema conventions. Do NOT duplicate their
@@ -82,7 +82,7 @@ main field.
 ```
 User: I need to add a mobile phone field to the customer module
 
-aurora-schema-manager: I'll add the complete Mobile Phone pattern:
+catalyst-schema-manager: I'll add the complete Mobile Phone pattern:
 - mobile (formatted number for display)
 - mobileCountryPrefix (country prefix)
 - mobileSanitized (digits only for APIs)
@@ -95,7 +95,7 @@ When `aurora-back-architect` requests changes:
 ### Expected instruction format
 
 ```
-@aurora-schema-manager:
+@catalyst-schema-manager:
 - CREATE field `publishedAt` (timestamp, nullable) in book.aurora.yaml
 - EDIT field `status` in book.aurora.yaml: change type to enum with options [DRAFT, PUBLISHED]
 - DELETE field `oldField` from book.aurora.yaml

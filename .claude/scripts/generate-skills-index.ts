@@ -117,7 +117,7 @@ function groupFiles(files: string[]): SkillGroup[] {
       groupKey = 'agents/assets';
     } else {
       // commands/create-skill.md → "commands"
-      // agents/aurora-schema-manager.md → "agents"
+      // agents/catalyst-schema-manager.md → "agents"
       groupKey = parts[0];
     }
 

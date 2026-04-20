@@ -1,6 +1,6 @@
 Analyze or create Aurora YAML schemas: $ARGUMENTS
 
-Use the aurora-schema-manager agent to handle the request based on $ARGUMENTS:
+Use the catalyst-schema-manager agent to handle the request based on $ARGUMENTS:
 
 ## Mode 1: Analyze Existing Schema
 

@@ -17,7 +17,7 @@ aurora-app/
 ├── frontend/         # Angular 21 admin panel
 ├── .claude/          # Root shared skills, agents, commands, output styles
 │   ├── skills/       # Coding standards - READ BEFORE WRITING CODE
-│   ├── agents/       # Agent configurations (aurora-schema-manager)
+│   ├── agents/       # Agent configurations (catalyst-schema-manager)
 │   ├── commands/     # Slash commands (create-schema, create-skill)
 │   └── output-styles/
 ├── .husky/           # Git hooks (commitlint)
@@ -164,7 +164,7 @@ When a task spans both backend and frontend (within the SAME environment):
 ## Aurora YAML Schemas
 
 Files in `cliter/` (in both projects) define entity schemas used for code generation. These are the
-source of truth for the domain model. Use the `aurora-schema` skill when editing them.
+source of truth for the domain model. Use the `catalyst-schema` skill when editing them.
 
 ## Bounded Context Documentation
 
@@ -189,12 +189,12 @@ Project skills live in `.claude/skills/`, `frontend/.claude/skills/`, and
 ### Sync rule (MANDATORY)
 
 After **creating, editing, deleting, or renaming** any skill, invoke the
-[`update-registry`](.claude/skills/update-registry/SKILL.md) skill — it encapsulates the full
+[`catalyst-update-skill-registry`](.claude/skills/catalyst-update-skill-registry/SKILL.md) skill — it encapsulates the full
 regeneration procedure for `REGISTRY.md` (scan, classify, detect duplicates, format).
 
 `REGISTRY.md` must always match the existing `SKILL.md` files — if it drifts, it lies to the next
 Claude.
 
 <!-- SKILLS-INDEX-START -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/aurora-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/typescript:{SKILL.md}|skills/update-registry:{SKILL.md}|commands:{apply.md,archive.md,create-schema.md,dev-mode.md,explore.md,load-skill.md,propose.md,review-module.md}|agents:{aurora-schema-manager.md}|skills:{REGISTRY.md}
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,create-schema.md,dev-mode.md,explore.md,load-skill.md,propose.md,review-module.md}|agents:{catalyst-schema-manager.md}|skills:{REGISTRY.md}
 <!-- SKILLS-INDEX-END -->

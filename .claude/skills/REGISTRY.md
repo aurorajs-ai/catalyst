@@ -23,7 +23,7 @@ Apply to the whole project, stack-agnostic.
 
 | Skill | Trigger | Path |
 | --- | --- | --- |
-| `aurora-schema` | Analyzing or editing `*.aurora.yaml` files, validating naming, descriptions, and DDD semantics | `.claude/skills/aurora-schema/SKILL.md` |
+| `catalyst-schema` | Analyzing or editing `*.aurora.yaml` files, validating naming, descriptions, and DDD semantics | `.claude/skills/catalyst-schema/SKILL.md` |
 
 ### Code Quality
 
@@ -45,7 +45,7 @@ Apply to the whole project, stack-agnostic.
 | Skill | Trigger | Path |
 | --- | --- | --- |
 | `catalyst-skill-creator` | Create new skills following the Agent Skills spec, document AI patterns | `.claude/skills/catalyst-skill-creator/SKILL.md` |
-| `update-registry` | Regenerate this `REGISTRY.md` after creating/editing/deleting/renaming any skill | `.claude/skills/update-registry/SKILL.md` |
+| `catalyst-update-skill-registry` | Regenerate this `REGISTRY.md` after creating/editing/deleting/renaming any skill | `.claude/skills/catalyst-update-skill-registry/SKILL.md` |
 
 ---
 

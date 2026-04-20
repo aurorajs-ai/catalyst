@@ -184,7 +184,7 @@ description must explicitly state **when it does NOT apply**. Without that, Clau
 | Type | Pattern | Examples |
 |------|---------|----------|
 | Generic skill | `{technology}` | `typescript`, `prettier`, `playwright` |
-| Aurora-specific | `aurora-{component}` | `aurora-schema`, `aurora-criteria`, `aurora-origin-merge` |
+| Aurora-specific | `catalyst-{component}` | `catalyst-schema`, `catalyst-component-catalog`, `catalyst-data-table-management` |
 | Testing skill | `aurora-test-{component}` | `aurora-test-api`, `aurora-test-e2e` |
 | Workflow skill | `{action}-{target}` | `catalyst-skill-creator`, `commit-pr` |
 

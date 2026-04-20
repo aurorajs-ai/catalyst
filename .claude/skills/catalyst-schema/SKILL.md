@@ -1,5 +1,5 @@
 ---
-name: aurora-schema
+name: catalyst-schema
 description: >
   Aurora YAML schema analysis and editing. Validates field names, descriptions,
   types, and module semantics following DDD best practices. Trigger: When
