@@ -47,7 +47,7 @@
 - [x] 7.1 `pnpm front:test` — all tests green (87/87 graphql-related tests pass; one pre-existing unrelated failure in `app/app.spec.ts`)
 - [x] 7.2 Grep the codebase: no `signal(` or `computed(` call exists inside any `fetchers/*.ts`
 - [x] 7.3 Grep the `tag.resolvers.ts`: no `useGraphql` import remains
-- [ ] 7.4 Manual smoke: `pnpm front:dev`, navigate to `/iam/tag` list and to a tag detail — both load without console errors
+- [x] 7.4 Manual smoke: `pnpm front:dev`, navigate to `/iam/tag` list and to a tag detail — both load without console errors
 - [x] 7.5 Run `openspec validate query-mutate-layer-separation --strict`
 
 ## 8. Handoff note (out of scope for this change)

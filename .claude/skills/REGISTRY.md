@@ -62,6 +62,12 @@ Angular-specific.
 | `catalyst-data-table-management` | Define columns, render cells, reactive translations, table infrastructure (TanStack + Spartan) | `frontend/.claude/skills/catalyst-data-table-management/SKILL.md` |
 | `catalyst-form-composer-auditor` | Compose or audit `*-detail.component.ts` / `*-form.component.ts` components (COMPOSE or AUDIT mode) | `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md` |
 
+### Data Access
+
+| Skill | Trigger | Path |
+| --- | --- | --- |
+| `catalyst-data-layer` | Wire components / resolvers / ad-hoc code to `@aurora/modules/graphql` (fetchers vs composables, query/mutate, resolver pattern, `pickModel`, escape hatch) | `frontend/.claude/skills/catalyst-data-layer/SKILL.md` |
+
 ### Layout & Design
 
 | Skill | Trigger | Path |
