@@ -25,7 +25,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.resolvers.ts"
     },
     {
-      "integrity": "sha1:0dc4ef12d12a7ece4705c1b7ddbebc0ee0d5b26f",
+      "integrity": "sha1:3978bfdc848cb3b02aa9387c2499f60d2dc85414",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-detail.component.ts",
       "regions": {
         "FORM-FIELDS": "e2ac9c2fa55fe1a48841f73eee342b804787664d"
