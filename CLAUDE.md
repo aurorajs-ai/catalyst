@@ -20,15 +20,18 @@ aurora-catalyst is a TypeScript CLI application built on the [oclif](https://ocl
 
 ## Common Commands
 
-| Task              | Command                                                          |
-| ----------------- | ---------------------------------------------------------------- |
-| Build             | `npm run build` (cleans `dist/` then compiles with `tsc`)        |
-| Test              | `npm run test` (Mocha + Chai, also runs lint via `posttest`)     |
-| Run single test   | `npx mocha --forbid-only "test/commands/hello/index.test.ts"`    |
-| Lint              | `npm run lint` (ESLint with oclif + prettier configs)            |
-| Run CLI (dev)     | `./bin/dev.js <command>` (uses ts-node, no build needed)         |
-| Run CLI (prod)    | `./bin/run.js <command>` (requires build first)                  |
-| Generate manifest | `npm run prepack` (creates oclif.manifest.json + updates README) |
+Package manager: **pnpm** (pinned via `packageManager` in `package.json`). Enable once with `corepack enable`.
+
+| Task              | Command                                                             |
+| ----------------- | ------------------------------------------------------------------- |
+| Install deps      | `pnpm install` (use `--frozen-lockfile` in CI)                      |
+| Build             | `pnpm build` (cleans `dist/` then compiles with `tsc`)              |
+| Test              | `pnpm test` (Mocha + Chai, also runs lint via `posttest`)           |
+| Run single test   | `pnpm exec mocha --forbid-only "test/commands/hello/index.test.ts"` |
+| Lint              | `pnpm lint` (ESLint with oclif + prettier configs)                  |
+| Run CLI (dev)     | `./bin/dev.js <command>` (uses ts-node, no build needed)            |
+| Run CLI (prod)    | `./bin/run.js <command>` (requires build first)                     |
+| Generate manifest | `pnpm prepack` (creates oclif.manifest.json + updates README)       |
 
 ## Architecture
 
