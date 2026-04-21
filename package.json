@@ -64,6 +64,7 @@
   ],
   "license": "MIT",
   "main": "dist/index.js",
+  "packageManager": "pnpm@10.32.1",
   "type": "module",
   "oclif": {
     "bin": "catalyst",
@@ -102,7 +103,7 @@
     "docs:api": "typedoc",
     "lint": "eslint",
     "postpack": "shx rm -f oclif.manifest.json",
-    "posttest": "npm run lint",
+    "posttest": "pnpm lint",
     "prepack": "oclif manifest && oclif readme --multi",
     "test": "mocha --forbid-only \"test/**/*.test.ts\"",
     "version": "oclif readme && git add README.md"
