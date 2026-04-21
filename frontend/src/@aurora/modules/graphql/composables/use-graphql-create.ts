@@ -1,11 +1,10 @@
-import { inject, signal } from '@angular/core';
-import type { DefaultContext } from '@apollo/client/core';
-import { Apollo } from 'apollo-angular';
+import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
 import { tap } from 'rxjs';
+import { mutateCreate } from '../fetchers/mutate-create';
 
 export function useGraphqlCreate(mutation: DocumentNode) {
-  const apollo = inject(Apollo);
+  const injector = inject(Injector);
   const loading = signal(false);
   const lastPayload = signal<Record<string, unknown> | null>(null);
 
@@ -15,13 +14,9 @@ export function useGraphqlCreate(mutation: DocumentNode) {
     }
     lastPayload.set(payload);
     loading.set(true);
-    return apollo
-      .mutate<Record<string, unknown>>({
-        mutation,
-        variables: { payload },
-        context: { headers } as DefaultContext,
-      })
-      .pipe(tap(() => loading.set(false)));
+    return runInInjectionContext(injector, () => mutateCreate(mutation, payload, headers)).pipe(
+      tap(() => loading.set(false)),
+    );
   }
 
   return {

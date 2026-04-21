@@ -145,8 +145,8 @@ describe('useGraphqlDetail', () => {
     it('should update lastPayload signal', () => {
       const detail = setup();
       detail.create({ id: 'abc', name: 'New Tag' }).subscribe();
-      expect(detail.lastPayload()?.id).toBe('abc');
-      expect(detail.lastPayload()?.name).toBe('New Tag');
+      expect(detail.lastPayload()?.['id']).toBe('abc');
+      expect(detail.lastPayload()?.['name']).toBe('New Tag');
     });
 
     it('should set loading to false after completion', () => {

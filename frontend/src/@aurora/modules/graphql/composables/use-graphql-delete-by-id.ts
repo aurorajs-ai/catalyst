@@ -1,22 +1,17 @@
-import { inject, signal } from '@angular/core';
-import type { DefaultContext } from '@apollo/client/core';
-import { Apollo } from 'apollo-angular';
+import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
 import { tap } from 'rxjs';
+import { mutateDeleteById } from '../fetchers/mutate-delete-by-id';
 
 export function useGraphqlDeleteById(mutation: DocumentNode) {
-  const apollo = inject(Apollo);
+  const injector = inject(Injector);
   const loading = signal(false);
 
   function deleteById(id: string, headers?: Record<string, string>) {
     loading.set(true);
-    return apollo
-      .mutate<Record<string, unknown>>({
-        mutation,
-        variables: { id },
-        context: { headers } as DefaultContext,
-      })
-      .pipe(tap(() => loading.set(false)));
+    return runInInjectionContext(injector, () => mutateDeleteById(mutation, id, headers)).pipe(
+      tap(() => loading.set(false)),
+    );
   }
 
   return {

@@ -55,28 +55,28 @@ describe('useGraphqlCreate', () => {
     it('should generate a UUID when id is empty string', () => {
       const { create, lastPayload } = setup();
       create({ id: '', name: 'Tag' }).subscribe();
-      expect(lastPayload()?.id).toBeDefined();
-      expect(lastPayload()?.id).not.toBe('');
+      expect(lastPayload()?.['id']).toBeDefined();
+      expect(lastPayload()?.['id']).not.toBe('');
     });
 
     it('should generate a valid UUID v4 format', () => {
       const { create, lastPayload } = setup();
       create({ id: '', name: 'Tag' }).subscribe();
-      const id = lastPayload()?.id as string;
+      const id = lastPayload()?.['id'] as string;
       expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
     });
 
     it('should preserve existing id when provided', () => {
       const { create, lastPayload } = setup();
       create({ id: 'existing-id', name: 'Tag' }).subscribe();
-      expect(lastPayload()?.id).toBe('existing-id');
+      expect(lastPayload()?.['id']).toBe('existing-id');
     });
 
     it('should not add id when payload has no id property', () => {
       const { create, lastPayload } = setup();
       create({ name: 'Tag' }).subscribe();
       expect('id' in (lastPayload() ?? {})).toBe(false);
-      expect(lastPayload()?.name).toBe('Tag');
+      expect(lastPayload()?.['name']).toBe('Tag');
     });
 
     it('should not mutate the original payload', () => {
@@ -93,16 +93,16 @@ describe('useGraphqlCreate', () => {
       const { create, lastPayload } = setup();
       create({ id: '', name: 'Tag' }).subscribe();
       expect(lastPayload()).not.toBeNull();
-      expect(lastPayload()?.name).toBe('Tag');
+      expect(lastPayload()?.['name']).toBe('Tag');
     });
 
     it('should update on each create call', () => {
       const { create, lastPayload } = setup();
       create({ id: 'a', name: 'First' }).subscribe();
-      expect(lastPayload()?.name).toBe('First');
+      expect(lastPayload()?.['name']).toBe('First');
 
       create({ id: 'b', name: 'Second' }).subscribe();
-      expect(lastPayload()?.name).toBe('Second');
+      expect(lastPayload()?.['name']).toBe('Second');
     });
 
     it('should be set before the mutation executes', () => {

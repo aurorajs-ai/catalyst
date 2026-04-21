@@ -6,15 +6,17 @@ import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
-  useGraphqlFindById,
-  useGraphqlPaginate,
+  queryFindById,
+  queryPaginate,
   type DataTableData,
 } from '@aurora';
 import { type IamTag } from '@src/src/app/aurora.types';
-import { fields, findByIdQuery, paginationQuery } from './tag.graphql';
+import { TAG_DETAIL_CONFIG } from './tag.detail-config';
+import { TAG_LIST_CONFIG } from './tag.list-config';
 
 export const tagListResolver: ResolveFn<DataTableData<IamTag>> = () => {
-  return useGraphqlPaginate<IamTag>(paginationQuery, 'pagination', fields).paginate({
+  const { queryPagination, paginationKey, fields } = TAG_LIST_CONFIG;
+  return queryPaginate<IamTag>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -31,5 +33,6 @@ export const tagNewResolver: ResolveFn<boolean> = () => {
 export const tagDetailResolver: ResolveFn<IamTag | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  return useGraphqlFindById<IamTag>(findByIdQuery, 'object', fields).findById(id);
+  const { queryObject, objectKey, fields } = TAG_DETAIL_CONFIG;
+  return queryFindById<IamTag>(queryObject, objectKey, id, fields);
 };

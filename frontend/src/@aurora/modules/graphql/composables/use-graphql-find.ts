@@ -1,46 +1,29 @@
-import { inject, signal } from '@angular/core';
-import type { DefaultContext } from '@apollo/client/core';
-import { Apollo } from 'apollo-angular';
+import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
-import { map, tap } from 'rxjs';
-
-import { parseGqlFields } from '../parse-gql-fields';
-
-interface FindVariables {
-  readonly query?: Record<string, unknown>;
-  readonly constraint?: Record<string, unknown>;
-  readonly headers?: Record<string, string>;
-}
+import { tap } from 'rxjs';
+import { queryFind } from '../fetchers/query-find';
+import type { FetchVariables } from '../fetchers/types';
 
 export function useGraphqlFind<T>(statement: DocumentNode, key: string, fields?: string) {
-  const apollo = inject(Apollo);
-  const items = signal<T[]>([]);
+  const injector = inject(Injector);
+  const item = signal<T | null>(null);
   const loading = signal(false);
 
-  function findAll(variables?: FindVariables) {
-    const query = fields
-      ? parseGqlFields(statement, fields, variables?.query ?? {}, variables?.constraint ?? {})
-      : statement;
-
+  function find(variables?: FetchVariables) {
     loading.set(true);
-    return apollo
-      .query<Record<string, T[]>>({
-        query,
-        variables,
-        context: { headers: variables?.headers } as DefaultContext,
-      })
-      .pipe(
-        map((result) => result.data?.[key] ?? []),
-        tap((data) => {
-          items.set(data);
-          loading.set(false);
-        }),
-      );
+    return runInInjectionContext(injector, () =>
+      queryFind<T>(statement, key, fields, variables),
+    ).pipe(
+      tap((data) => {
+        item.set(data);
+        loading.set(false);
+      }),
+    );
   }
 
   return {
-    findAll,
-    items: items.asReadonly(),
+    find,
+    item: item.asReadonly(),
     loading: loading.asReadonly(),
   };
 }

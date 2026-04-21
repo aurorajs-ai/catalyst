@@ -5,12 +5,23 @@ export {
   useGraphqlDetail,
   useGraphqlFind,
   useGraphqlFindById,
+  useGraphqlGet,
   useGraphqlList,
   useGraphqlPaginate,
   useGraphqlUpdate,
 } from './composables';
 export type { GraphqlDetail } from './composables/use-graphql-detail';
 export type { GraphqlList } from './composables/use-graphql-list';
+export {
+  mutateCreate,
+  mutateDeleteById,
+  mutateUpdate,
+  queryFind,
+  queryFindById,
+  queryGet,
+  queryPaginate,
+} from './fetchers';
+export type { FetchVariables, FindByIdVariables } from './fetchers';
 export { extractGraphqlErrorTranslations } from './graphql';
 export type {
   GraphQLAuthHandler,
