@@ -186,7 +186,7 @@ Reemplaza el enfoque original de registry JSONC manual, descartado por drift ent
 
 Investigacion del ecosistema MCP oficial de Storybook (`@storybook/mcp` standalone + `@storybook/addon-mcp`):
 
-- Generacion de manifests es **React-only en v10.2**. Cita literal de los docs oficiales: *"Storybook's AI capabilities ... are currently only supported for React projects."*
+- Generacion de manifests es **React-only en v10.2**. Cita literal de los docs oficiales: _"Storybook's AI capabilities ... are currently only supported for React projects."_
 - `@storybook/mcp` standalone es framework-agnostic en el server, pero requiere manifests JSON que ninguna herramienta genera hoy desde Angular.
 - **Camino C adoptado**: instalar Storybook sin addon MCP. Claude consume `*.stories.ts` directamente via glob + Read. Cuando Angular sea soportado upstream — o cuando aurora-catalyst-cli emita `components.json` como escape hatch — el switch es aditivo, sin reescribir stories.
 
@@ -229,72 +229,139 @@ Investigacion del ecosistema MCP oficial de Storybook (`@storybook/mcp` standalo
 
 ### Relacion con otras specs
 
-- **SPEC-03 (Data-Layer Wire-up Skill)** — los composables de `@aurora/modules/graphql/` se catalogan via host-component stories bajo este SPEC. La skill de SPEC-03 cubre patrones de uso, no documentacion per-composable
+- **SPEC-03b (Skill catalyst-data-layer)** — los composables y fetchers de `@aurora/modules/graphql/` se catalogan via host-component stories bajo SPEC-02. La skill de SPEC-03b cubre patrones de uso, no documentacion per-composable
 - **SPEC-06 (Relationship Components)** — cada nuevo componente creado alli SIGUE la convencion de co-located story establecida aca. La dep es arquitectonica: SPEC-02 define el contrato, SPEC-06 lo cumple
 
 ---
 
-## SPEC-03: Data-Layer Wire-up Skill
+## SPEC-03: Data-Layer (split en 03a + 03b)
+
+**Estado:** DISEÑADA — dividida en dos specs por SRP tras el analisis de 2026-04-20.
+La idea original ("skill que explique como consumir la capa de datos") destapó un
+code smell estructural: los composables `useGraphqlX` mezclan la llamada al servidor
+con estado de componente, y los resolvers los consumen "por accidente" porque hoy
+solo dependen de `inject(Apollo)` + `signal()`. Cualquier refactor futuro que
+añada `effect()` / `DestroyRef` / `afterNextRender()` a un composable rompería
+silenciosamente los resolvers. Con el generador a punto de propagar el patron a
+N modulos, arreglar la capa PRIMERO y documentar DESPUES es la decision.
+
+**Proyecto destino:** aurora-catalyst (ambos)
+**Proposals OpenSpec:** `aurora-catalyst/openspec/changes/{query-mutate-layer-separation, catalyst-data-layer-skill}`
+
+---
+
+### SPEC-03a · Query/Mutate Layer Separation
 
 **Prioridad:** P1
 **Dependencias:** ninguna
-**Proyecto destino:** aurora-catalyst (frontend/.claude/skills/)
+**Repo:** aurora-catalyst (+ aurora-catalyst-cli como downstream)
 
-### Objetivo
+#### Objetivo
 
-Crear una skill que explique a la IA como conectar componentes a la capa de datos
-del proyecto. Cubre el gap entre "la IA sabe maquetar" y "la IA sabe consumir
-datos reales via GraphQL + composables".
+Separar la capa de llamada al servidor (fetchers puros, `Observable<T>`) de la
+capa de composables con estado (`useGraphqlX`, con signals). Refactor interno;
+cero breaking change para los componentes consumidores.
 
-### Fichero a crear
+#### Estructura resultante
 
-`aurora-catalyst/frontend/.claude/skills/data-layer-wire-up/SKILL.md`
+```
+frontend/src/@aurora/modules/graphql/
+├── fetchers/                       ← NUEVO (capa pura, sin signals)
+│   ├── query-paginated.ts          → queryPaginated<T>()
+│   ├── query-by-id.ts              → queryById<T>()
+│   ├── query-many.ts               → queryMany<T>()
+│   ├── mutate-create.ts            → mutateCreate()
+│   ├── mutate-update.ts            → mutateUpdate()
+│   ├── mutate-delete-by-id.ts      → mutateDeleteById()
+│   └── index.ts
+└── composables/                    ← REFACTOR (API pública intacta)
+    └── use-graphql-*.ts            → delegan internamente a fetchers
+```
 
-### Contenido de la skill
+#### Mapa mental
 
-La skill debe cubrir:
+- Carpeta `fetchers/` = "llamada al servidor" (rol técnico, como `fetch()` JS)
+- Funciones `queryX / mutateX` = vocabulario GraphQL (query = read, mutate = write)
+- Composables `useGraphqlX` = estado + consumo de llamadas (convencion Angular)
 
-1. **Composables disponibles** — useGraphqlList, useGraphqlDetail, useGraphqlCreate,
-   useGraphqlPaginate, useGraphqlDeleteById. Para cada uno: import path, parametros,
-   signals que expone, ejemplo.
+#### Migracion iam/tag
 
-2. **Config objects** — como crear un `LIST_CONFIG` y `DETAIL_CONFIG`. Estructura:
-   query GraphQL, variables, mappers. Referencia a ficheros generados por el CLI
-   (`{module}.list-config.ts`, `{module}.detail-config.ts`).
+Los resolvers pasan a usar fetchers destructurando el config:
 
-3. **QueryStatement builders** — buildSearchWhere(), buildFilterWhere(),
-   buildSortOrder(). Cuando usar cada uno.
+```typescript
+// tag.resolvers.ts (post-SPEC-03a)
+const { queryPagination, paginationKey, fields } = TAG_LIST_CONFIG;
+return queryPaginated<IamTag>(queryPagination, paginationKey, fields, {
+  query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) },
+});
+```
 
-4. **Patron de listado** (generated):
+#### Impacto aurora-catalyst-cli (downstream)
 
-   ```
-   useGraphqlList(CONFIG) → signals → useDataTable(columns, data) → template
-   ```
+En commit separado tras aplicar 03a, el template `*.resolvers.ts.eta` debe emitir
+imports `queryPaginated` / `queryById` en vez de `useGraphqlPaginate` /
+`useGraphqlFindById`, con el patron de destructuring del config.
 
-5. **Patron de detalle** (generated skeleton + custom form body):
+#### Criterios de aceptacion
 
-   ```
-   useGraphqlDetail(CONFIG) → pickModel() → FormBuilder → signalForm → template
-   ```
+- [ ] 6 fetchers puros en `@aurora/modules/graphql/fetchers/`
+- [ ] 8 composables refactorizados delegando internamente a fetchers
+- [ ] iam/tag resolvers migrado con config destructurado
+- [ ] Cero signals creados en el codepath del resolver
+- [ ] API publica de composables intacta
+- [ ] `pnpm front:test` verde
+- [ ] Template `*.resolvers.ts.eta` del CLI actualizado (commit separado)
 
-6. **Patron custom** (no-generated, para modulos complejos):
+---
 
-   ```
-   inject(Apollo) → watchQuery/mutate → signal/computed → template
-   ```
+### SPEC-03b · Skill catalyst-data-layer
 
-   Explicar cuando usar composables vs Apollo directo.
+**Prioridad:** P1
+**Dependencias:** SPEC-03a (la skill documenta el contrato ya limpio)
+**Repo:** aurora-catalyst (frontend/.claude/skills/)
 
+#### Objetivo
+
+Crear la skill que enseña a la IA como conectar componentes, resolvers, o codigo
+ad-hoc a la capa de datos. La skill se diseña como **protocolo de discovery**
+(no catalogo manual) para que no envejezca al añadir composables/fetchers nuevos.
+
+#### Fichero a crear
+
+`aurora-catalyst/frontend/.claude/skills/catalyst-data-layer/SKILL.md`
+`aurora-catalyst/frontend/.claude/skills/catalyst-data-layer/references/known-patterns.md`
+
+#### Contenido
+
+1. **Jerarquia conceptual** — fetchers (pure) vs composables (stateful)
+2. **Protocolo de discovery** — lee `composables/index.ts` y `fetchers/index.ts`;
+   para cada export, abre el fichero para la signature. NO catalogo inline.
+3. **Patron list** — componente con fachada `useGraphqlList` + `useDataTable`
+4. **Patron detail** — componente con `useGraphqlDetail` + `pickModel` + `signalForm`
+5. **Patron resolver** — `ResolveFn` con fetchers + config destructurado +
+   `buildSortOrder([])` para order por defecto
+6. **Escape hatch** — `inject(Apollo)` directo (seccion breve, 1% de casos)
 7. **Anti-patrones**:
-   - No usar HttpClient (siempre Apollo/GraphQL)
-   - No crear BehaviorSubjects (usar signals)
-   - No duplicar queries que el CLI ya genero
+   - NO `HttpClient` (usar Apollo)
+   - NO `BehaviorSubject` (usar signals)
+   - USAR `Operator.iLike` del `@aurorajs.dev/core-common`
+     (NO strings literales como `'[iLike]'`)
+8. **Referencia cruzada** a `catalyst-data-table-management` para
+   `buildSearchWhere / buildFilterWhere / buildSortOrder` en contexto tabla
 
-### Criterios de aceptacion
+#### Registro
 
-- [ ] La skill tiene ejemplos ejecutables basados en modulos reales (iam/tag)
-- [ ] Cubre los 3 patrones (list, detail, custom)
-- [ ] Referencia ficheros generados por el CLI con paths relativos
+- Entrada en `frontend/CLAUDE.md` bajo "Skills (Auto-invoke based on context)"
+- `.claude/skills/REGISTRY.md` regenerado via `catalyst-update-skill-registry`
+
+#### Criterios de aceptacion
+
+- [ ] Skill en `frontend/.claude/skills/catalyst-data-layer/`
+- [ ] Protocolo de discovery (no catalogo manual)
+- [ ] 5 patrones cubiertos: list, detail, resolver, escape hatch, anti-patterns
+- [ ] Ejemplos anclados en `iam/tag` dentro de `references/known-patterns.md`
+- [ ] Referencia cruzada a `catalyst-data-table-management` para los builders
+- [ ] Registrada en `frontend/CLAUDE.md` y `.claude/skills/REGISTRY.md`
 
 ---
 
@@ -518,7 +585,7 @@ front:
 ## SPEC-06: Relationship components en @aurora/
 
 **Prioridad:** P2
-**Dependencias:** SPEC-02 (Storybook catalog — cada componente nuevo debe traer su story), SPEC-03 (data-layer wire-up skill)
+**Dependencias:** SPEC-02 (Storybook catalog — cada componente nuevo debe traer su story), SPEC-03b (skill catalyst-data-layer)
 **Proyecto destino:** aurora-catalyst (frontend/)
 
 ### Objetivo
@@ -529,12 +596,12 @@ signals) de los componentes del aurora viejo (Angular 19 + Angular Material).
 
 ### Componentes a crear
 
-| Componente                     | Caso de uso                                    | webComponent.type en YAML       |
-| ------------------------------ | ---------------------------------------------- | ------------------------------- |
-| `aurora-select-element`        | Many-to-one con dropdown (< 50 opciones)       | `select`                        |
-| `aurora-async-search`          | Many-to-one con busqueda async (> 50 opciones) | `async-search-select`           |
-| `aurora-grid-select-multiple`  | Many-to-many con tabla seleccionable           | `grid-select-multiple-elements` |
-| `aurora-grid-elements-manager` | CRUD anidado para pivots con campos extra      | `grid-elements-manager`         |
+| Componente                     | Caso de uso                                               | webComponent.type en YAML       |
+| ------------------------------ | --------------------------------------------------------- | ------------------------------- |
+| `aurora-select-element`        | Many-to-one con dropdown (< 50 opciones)                  | `select`                        |
+| `aurora-async-search`          | Many-to-one con busqueda async (> 50 opciones)            | `async-search-select`           |
+| `aurora-grid-select-multiple`  | Many-to-many con tabla seleccionable                      | `grid-select-multiple-elements` |
+| `aurora-grid-elements-manager` | one-to-many con CRUD anidado para pivots con campos extra | `grid-elements-manager`         |
 
 ### Patron funcional (referencia del viejo aurora)
 
@@ -591,17 +658,18 @@ aurora-catalyst/frontend/src/@aurora/components/relationships/
 ## Orden de ejecucion recomendado
 
 ```
-SPEC-01 (Preservation Regions) ─────┐
-                                     ├──→ SPEC-05 (YAML Extension)
-SPEC-02 (Storybook Catalog) ────────┤
-                                     ├──→ SPEC-06 (Relationship Components)
-SPEC-03 (Data-Layer Skill) ─────────┘
-
+SPEC-01 (Preservation Regions) ──────┐
+                                      ├──→ SPEC-05 (YAML Extension)
+SPEC-02 (Storybook Catalog) ─────────┤
+                                      │
+SPEC-03a (Query/Mutate Layer) ──→ SPEC-03b (Data-Layer Skill) ──┼──→ SPEC-06 (Relationship Components)
+                                                                 │
 SPEC-04 (Port aurora-development) ──── independiente, puede ir en paralelo
 ```
 
-**Fase 1 (base):** SPEC-01 + SPEC-02 + SPEC-03 en paralelo
-**Fase 2 (sobre la base):** SPEC-04 + SPEC-05 + SPEC-06
+**Fase 1 (base):** SPEC-01 + SPEC-02 + SPEC-03a en paralelo
+**Fase 2 (documentacion y extension):** SPEC-03b (tras 03a) + SPEC-04 + SPEC-05
+**Fase 3 (componentes relacionales):** SPEC-06 (tras 02 y 03b)
 
 ---
 
