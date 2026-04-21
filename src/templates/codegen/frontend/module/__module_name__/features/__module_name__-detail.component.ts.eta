@@ -102,6 +102,13 @@
   }
 
   function getValidators(property) {
+    // PK fields (type: 'id') are opaque to the user — never editable in the form.
+    // In 'new' mode the useGraphqlCreate composable auto-generates the UUID when
+    // the payload ships an empty id; in 'edit' mode the id comes intact from the
+    // resolver. Validators on id would only fight the framework, never guard real
+    // input, so we skip them entirely.
+    if (property.type === 'id') return [];
+
     const validators = [];
     if (!property.nullable && property.type !== 'boolean') {
       validators.push('Validators.required');
