@@ -78,55 +78,6 @@
   }
 
   // ================================================================
-  // Build pickModel defaults & FormGroup validators
-  // ================================================================
-  function getPickModelDefault(property) {
-    switch (property.type) {
-      case 'varchar': case 'char': case 'text': case 'password':
-        return "''";
-      case 'boolean':
-        return 'false';
-      case 'enum':
-        return 'null';
-      case 'int': case 'smallint': case 'bigint': case 'decimal': case 'float':
-        return 'null';
-      case 'date': case 'timestamp':
-        return 'null';
-      case 'array':
-        return '[]';
-      case 'id':
-        return "''";
-      default:
-        return 'null';
-    }
-  }
-
-  function getValidators(property) {
-    // PK fields (type: 'id') are opaque to the user — never editable in the form.
-    // In 'new' mode the useGraphqlCreate composable auto-generates the UUID when
-    // the payload ships an empty id; in 'edit' mode the id comes intact from the
-    // resolver. Validators on id would only fight the framework, never guard real
-    // input, so we skip them entirely.
-    if (property.type === 'id') return [];
-
-    const validators = [];
-    if (!property.nullable && property.type !== 'boolean') {
-      validators.push('Validators.required');
-    }
-    if (property.maxLength) {
-      validators.push('Validators.maxLength(' + property.maxLength + ')');
-    }
-    if (property.minLength) {
-      validators.push('Validators.minLength(' + property.minLength + ')');
-    }
-    if (property.length) {
-      validators.push('Validators.minLength(' + property.length + ')');
-      validators.push('Validators.maxLength(' + property.length + ')');
-    }
-    return validators;
-  }
-
-  // ================================================================
   // Build component imports list for @Component.imports
   // ================================================================
   const componentImports = [
@@ -240,7 +191,7 @@ export default class <%= modPascal %>DetailComponent {
   readonly signalModel = pickModel(this.route.snapshot.data['item'], {
 <% for (const property of formGroupFields) { -%>
 <% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
-    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>: <%= getPickModelDefault(property) %>,
+    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>: <%= it.pickModel.getPickModelDefault(property) %>,
 <% } -%>
 <% } -%>
   });
@@ -250,7 +201,7 @@ export default class <%= modPascal %>DetailComponent {
 <% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
 <%
   const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
-  const validators = getValidators(property);
+  const validators = it.validators.getValidators(property);
 -%>
 <% if (validators.length > 0) { -%>
     <%= propName %>: [this.signalModel.<%= propName %>, [<%= validators.join(', ') %>]],

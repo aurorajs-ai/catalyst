@@ -14,7 +14,9 @@ import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 import * as config from '../domain/config.js';
 import * as filters from '../domain/property-filters.js';
 import * as mappers from '../domain/property-mappers.js';
+import * as pickModel from '../domain/property-pick-model.js';
 import * as predicates from '../domain/property-predicates.js';
+import * as validators from '../domain/property-validators.js';
 import * as additionalApi from '../utils/additional-api.js';
 import * as gen from '../utils/code-gen.js';
 import * as mock from '../utils/mocker.js';
@@ -22,11 +24,17 @@ import * as fmt from '../utils/string-utils.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const TEMPLATES_DIR = path.resolve(__dirname, '..', '..', 'templates', 'codegen');
+const TEMPLATES_DIR = path.resolve(
+  __dirname,
+  '..',
+  '..',
+  'templates',
+  'codegen',
+);
 
 const eta = new Eta({
-  autoEscape: false,   // generating code, not HTML
-  autoTrim: false,     // preserve exact whitespace
+  autoEscape: false, // generating code, not HTML
+  autoTrim: false, // preserve exact whitespace
   views: TEMPLATES_DIR,
 });
 
@@ -34,7 +42,8 @@ const eta = new Eta({
  * Bag of values passed to an Eta template as `it`. Templates access both
  * user-provided data (schema, moduleName, etc.) and injected helper
  * namespaces (`it.filters`, `it.mappers`, `it.fmt`, `it.gen`, `it.mock`,
- * `it.predicates`, `it.config`, `it.uuid`) — see {@link render}.
+ * `it.predicates`, `it.validators`, `it.pickModel`, `it.config`, `it.uuid`)
+ * — see {@link render}.
  */
 export interface TemplateData {
   [key: string]: unknown;
@@ -46,11 +55,12 @@ export interface TemplateData {
  */
 function buildGen(data: TemplateData): Record<string, unknown> {
   const schema = data.schema as Record<string, unknown> | undefined;
-  const properties = (schema?.aggregateProperties ?? []) as import('../domain/model.js').Property[];
+  const properties = (schema?.aggregateProperties ??
+    []) as import('../domain/model.js').Property[];
 
   return {
     ...gen,
-    i18n: () => data.isI18n ? 'I18n' : '',
+    i18n: () => (data.isI18n ? 'I18n' : ''),
     manyToManyArrayItems() {
       const m2m = filters.getManyToManyRelationshipProperties(properties);
       if (m2m.length === 0) return '';
@@ -84,8 +94,10 @@ function buildTemplateContext(data: TemplateData): Record<string, unknown> {
     gen: buildGen(data),
     mappers,
     mock,
+    pickModel,
     predicates,
     uuid,
+    validators,
   };
 }
 
@@ -118,7 +130,9 @@ export function render(templatePath: string, data: TemplateData): string {
   const result = eta.render(relativePath, buildTemplateContext(data));
 
   if (typeof result !== 'string') {
-    throw new TypeError(`Template render returned non-string for ${templatePath}`);
+    throw new TypeError(
+      `Template render returned non-string for ${templatePath}`,
+    );
   }
 
   return result;
