@@ -5,6 +5,7 @@
 <%_
   const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
   const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
 
   const importsArray = [
     { items: ['type ResolveFn'], path: '@angular/router' },
@@ -12,19 +13,21 @@
       items: [
         'buildSortOrder',
         'DEFAULT_PAGE_SIZE',
+        'queryFindById',
+        'queryPaginate',
         'type DataTableData',
-        'useGraphqlFindById',
-        'useGraphqlPaginate',
       ],
       path: '@aurora',
     },
     { items: ['type ' + it.schema.aggregateName], path: '@src/src/app/aurora.types' },
-    { items: ['fields', 'findByIdQuery', 'paginationQuery'], path: './' + modKebab + '.graphql' },
+    { items: [modUpperSnake + '_DETAIL_CONFIG'], path: './' + modKebab + '.detail-config' },
+    { items: [modUpperSnake + '_LIST_CONFIG'], path: './' + modKebab + '.list-config' },
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= it.schema.aggregateName %>>> = () => {
-  return useGraphqlPaginate<<%= it.schema.aggregateName %>>(paginationQuery, 'pagination', fields).paginate({
+  const { queryPagination, paginationKey, fields } = TAG_LIST_CONFIG;
+  return queryPaginate<<%= it.schema.aggregateName %>>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -41,5 +44,6 @@ export const <%= modCamel %>NewResolver: ResolveFn<boolean> = () => {
 export const <%= modCamel %>DetailResolver: ResolveFn<<%= it.schema.aggregateName %> | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  return useGraphqlFindById<<%= it.schema.aggregateName %>>(findByIdQuery, 'object', fields).findById(id);
+  const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  return queryFindById<<%= it.schema.aggregateName %>>(queryObject, objectKey, id, fields);
 };
