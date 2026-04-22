@@ -8,7 +8,8 @@ the real state.
 
 ## How to use this registry
 
-1. Detect the **scope** of your task (monorepo, frontend, backend) — usually the first thing you know
+1. Detect the **scope** of your task (monorepo, frontend, backend) — usually the first thing you
+   know
 2. Go to the matching section and locate the applicable skill type
 3. Read the `SKILL.md` BEFORE writing code
 4. Multiple skills may apply at once — read them all and combine their rules
@@ -21,30 +22,30 @@ Apply to the whole project, stack-agnostic.
 
 ### Aurora Domain
 
-| Skill | Trigger | Path |
-| --- | --- | --- |
+| Skill             | Trigger                                                                                        | Path                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | `catalyst-schema` | Analyzing or editing `*.aurora.yaml` files, validating naming, descriptions, and DDD semantics | `.claude/skills/catalyst-schema/SKILL.md` |
 
 ### Code Quality
 
-| Skill | Trigger | Path |
-| --- | --- | --- |
+| Skill        | Trigger                                                                                                   | Path                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `typescript` | Implementing or refactoring TS in `.ts`/`.tsx` (types, interfaces, generics, type guards, removing `any`) | `.claude/skills/typescript/SKILL.md` |
 
 ### Workflow — OpenSpec SDD
 
-| Skill | Trigger | Path |
-| --- | --- | --- |
-| `openspec-propose` | Create a new change proposal with all artifacts in one step | `.claude/skills/openspec-propose/SKILL.md` |
-| `openspec-explore` | Think through an idea or investigate before committing to a change | `.claude/skills/openspec-explore/SKILL.md` |
-| `openspec-apply-change` | Implement the tasks of an existing change | `.claude/skills/openspec-apply-change/SKILL.md` |
-| `openspec-archive-change` | Finalize and archive a change after implementation | `.claude/skills/openspec-archive-change/SKILL.md` |
+| Skill                     | Trigger                                                            | Path                                              |
+| ------------------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
+| `openspec-propose`        | Create a new change proposal with all artifacts in one step        | `.claude/skills/openspec-propose/SKILL.md`        |
+| `openspec-explore`        | Think through an idea or investigate before committing to a change | `.claude/skills/openspec-explore/SKILL.md`        |
+| `openspec-apply-change`   | Implement the tasks of an existing change                          | `.claude/skills/openspec-apply-change/SKILL.md`   |
+| `openspec-archive-change` | Finalize and archive a change after implementation                 | `.claude/skills/openspec-archive-change/SKILL.md` |
 
 ### Meta
 
-| Skill | Trigger | Path |
-| --- | --- | --- |
-| `catalyst-skill-creator` | Create new skills following the Agent Skills spec, document AI patterns | `.claude/skills/catalyst-skill-creator/SKILL.md` |
+| Skill                            | Trigger                                                                          | Path                                                     |
+| -------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `catalyst-skill-creator`         | Create new skills following the Agent Skills spec, document AI patterns          | `.claude/skills/catalyst-skill-creator/SKILL.md`         |
 | `catalyst-update-skill-registry` | Regenerate this `REGISTRY.md` after creating/editing/deleting/renaming any skill | `.claude/skills/catalyst-update-skill-registry/SKILL.md` |
 
 ---
@@ -55,40 +56,40 @@ Angular-specific.
 
 ### UI & Components
 
-| Skill | Trigger | Path |
-| --- | --- | --- |
-| `catalyst-component-catalog` | **Consume** `@aurora/components`: compose UI, generate screens, pick between existing components by reading `*.stories.ts`. Solution mode. | `frontend/.claude/skills/catalyst-component-catalog/SKILL.md` |
+| Skill                               | Trigger                                                                                                                                                                                                                     | Path                                                                 |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `catalyst-component-catalog`        | **Consume** `@aurora/components`: compose UI, generate screens, pick between existing components by reading `*.stories.ts`. Solution mode.                                                                                  | `frontend/.claude/skills/catalyst-component-catalog/SKILL.md`        |
 | `catalyst-component-story-composer` | **Author** stories for `@aurora/components`: add a new component, update a stale story, batch-document. Three-phase procedure (extract facts from `.ts` → demand intent from dev → write + `tsc --noEmit`). Framework mode. | `frontend/.claude/skills/catalyst-component-story-composer/SKILL.md` |
-| `catalyst-data-table-management` | Define columns, render cells, reactive translations, table infrastructure (TanStack + Spartan) | `frontend/.claude/skills/catalyst-data-table-management/SKILL.md` |
-| `catalyst-form-composer-auditor` | Compose or audit `*-detail.component.ts` / `*-form.component.ts` components (COMPOSE or AUDIT mode) | `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md` |
+| `catalyst-data-table-management`    | Define columns, render cells, reactive translations, table infrastructure (TanStack + Spartan)                                                                                                                              | `frontend/.claude/skills/catalyst-data-table-management/SKILL.md`    |
+| `catalyst-form-composer-auditor`    | Compose or audit `*-detail.component.ts` / `*-form.component.ts` components (COMPOSE or AUDIT mode)                                                                                                                         | `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md`    |
 
 ### Data Access
 
-| Skill | Trigger | Path |
-| --- | --- | --- |
+| Skill                 | Trigger                                                                                                                                                     | Path                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `catalyst-data-layer` | Wire components / resolvers / ad-hoc code to `@aurora/modules/graphql` (fetchers vs composables, query/mutate, resolver pattern, `pickModel`, escape hatch) | `frontend/.claude/skills/catalyst-data-layer/SKILL.md` |
 
 ### Layout & Design
 
-| Skill | Trigger | Path |
-| --- | --- | --- |
+| Skill                  | Trigger                                                                            | Path                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `layout-design-system` | Review layout, adjust spacing, density, visual hierarchy, compose dashboards/forms | `frontend/.claude/skills/layout-design-system/SKILL.md` |
 
 ### i18n
 
-| Skill | Trigger | Path |
-| --- | --- | --- |
+| Skill            | Trigger                                                                          | Path                                              |
+| ---------------- | -------------------------------------------------------------------------------- | ------------------------------------------------- |
 | `transloco-i18n` | Add translations, create i18n files, configure scope, debug missing translations | `frontend/.claude/skills/transloco-i18n/SKILL.md` |
 
 ### Structure & Review
 
-Skills marked with `*` also exist in `backend/.claude/skills/`. When modifying one version,
-evaluate whether the change applies to the other.
+Skills marked with `*` also exist in `backend/.claude/skills/`. When modifying one version, evaluate
+whether the change applies to the other.
 
-| Skill | Trigger | Path |
-| --- | --- | --- |
-| `catalyst-project-structure` \* | Navigate the frontend codebase, "where is X", plan where to place new files | `frontend/.claude/skills/catalyst-project-structure/SKILL.md` |
-| `catalyst-review-module` \* | Coherence review of a complete frontend module (tree, naming, alignment with other skills) | `frontend/.claude/skills/catalyst-review-module/SKILL.md` |
+| Skill                           | Trigger                                                                                    | Path                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `catalyst-project-structure` \* | Navigate the frontend codebase, "where is X", plan where to place new files                | `frontend/.claude/skills/catalyst-project-structure/SKILL.md` |
+| `catalyst-review-module` \*     | Coherence review of a complete frontend module (tree, naming, alignment with other skills) | `frontend/.claude/skills/catalyst-review-module/SKILL.md`     |
 
 ---
 
@@ -96,12 +97,18 @@ evaluate whether the change applies to the other.
 
 NestJS-specific.
 
+### Application Layer
+
+| Skill                       | Trigger                                                                                                                                                                                                                                                                                             | Path                                                        |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `catalyst-handler-composer` | Fill in business logic inside CLI-generated handlers in `@app/*/application/*/` (CRUD archetypes + `additionalApis` scaffolds); wire `@EmitEvent` / `@ApplySchema` / `@Format`; decide handler-vs-service split. Step 0 routes through the CLI before any hand edit — no file creation from scratch | `backend/.claude/skills/catalyst-handler-composer/SKILL.md` |
+
 ### Structure & Review
 
 Skills marked with `*` also exist in `frontend/.claude/skills/`. When modifying one version,
 evaluate whether the change applies to the other.
 
-| Skill | Trigger | Path |
-| --- | --- | --- |
-| `catalyst-project-structure` \* | Navigate the backend codebase, "where is X", plan where to place new files | `backend/.claude/skills/catalyst-project-structure/SKILL.md` |
-| `catalyst-review-module` \* | Coherence review of a complete backend module (tree, naming, alignment with other skills) | `backend/.claude/skills/catalyst-review-module/SKILL.md` |
+| Skill                           | Trigger                                                                                   | Path                                                         |
+| ------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `catalyst-project-structure` \* | Navigate the backend codebase, "where is X", plan where to place new files                | `backend/.claude/skills/catalyst-project-structure/SKILL.md` |
+| `catalyst-review-module` \*     | Coherence review of a complete backend module (tree, naming, alignment with other skills) | `backend/.claude/skills/catalyst-review-module/SKILL.md`     |

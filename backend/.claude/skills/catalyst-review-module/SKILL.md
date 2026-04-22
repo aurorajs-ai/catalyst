@@ -43,8 +43,9 @@ compare against the project structure skill.
 Before reviewing, read ALL skills that apply to the module's code:
 
 - `.claude/skills/typescript/SKILL.md` — TypeScript patterns (always applies)
-- `.claude/skills/aurora-criteria/SKILL.md` — if module uses QueryStatement or filters
-- `.claude/skills/aurora-additional-apis/SKILL.md` — if module has custom endpoints
+- `backend/.claude/skills/catalyst-handler-composer/SKILL.md` — when the module has handlers (every
+  standard module does); source of truth for handler shape, decorator wiring, and the
+  handler-vs-service split
 - `backend/CLAUDE.md` — backend-specific conventions
 
 These skills define the **expected patterns**. The review compares reality against them.

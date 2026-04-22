@@ -40,7 +40,7 @@ export {
   LibraryUpsertBookResolver,
 };
 
-// 5 - import controllers
+// 4 - import controllers
 import { LibraryCreateBookController } from './controllers/library-create-book.controller';
 import { LibraryCreateBooksController } from './controllers/library-create-books.controller';
 import { LibraryDeleteBookByIdController } from './controllers/library-delete-book-by-id.controller';
@@ -54,7 +54,7 @@ import { LibraryUpdateBookByIdController } from './controllers/library-update-bo
 import { LibraryUpdateBooksController } from './controllers/library-update-books.controller';
 import { LibraryUpsertBookController } from './controllers/library-upsert-book.controller';
 
-// 6 - import resolvers
+// 5 - import resolvers
 import { LibraryCreateBookResolver } from './resolvers/library-create-book.resolver';
 import { LibraryCreateBooksResolver } from './resolvers/library-create-books.resolver';
 import { LibraryDeleteBookByIdResolver } from './resolvers/library-delete-book-by-id.resolver';
