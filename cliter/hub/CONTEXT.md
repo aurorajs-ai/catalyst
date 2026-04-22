@@ -2,9 +2,13 @@
 
 ## Purpose
 
-Registro centralizado de aplicaciones construidas con Aurora Lite. El HUB proporciona visibilidad, control y acceso SSO a todas las apps lite desplegadas en el ecosistema. Funciona como un "app launcher" donde los usuarios autenticados en Aurora pueden saltar a cualquier app lite registrada sin volver a autenticarse.
+Registro centralizado de aplicaciones construidas con Aurora Lite. El HUB proporciona visibilidad,
+control y acceso SSO a todas las apps lite desplegadas en el ecosistema. Funciona como un "app
+launcher" donde los usuarios autenticados en Aurora pueden saltar a cualquier app lite registrada
+sin volver a autenticarse.
 
 **Casos de uso principales:**
+
 - Registro y catalogo de apps lite en el ecosistema
 - SSO (Single Sign-On) entre Aurora y apps lite via OAuth 2.0 Authorization Code Flow (RS256 + JWKS)
 - Aprovisionamiento automatizado de infraestructura via CLI (DNS + Plesk + DB)
@@ -12,27 +16,29 @@ Registro centralizado de aplicaciones construidas con Aurora Lite. El HUB propor
 
 ## Aurora Lite Architecture
 
-Aurora Lite es una version simplificada del meta-framework Aurora, pensada para aplicaciones monoliticas de baja/media complejidad donde la prioridad es velocidad de desarrollo y simplicidad. Optimizada para vibe coding con LLMs.
+Aurora Lite es una version simplificada del meta-framework Aurora, pensada para aplicaciones
+monoliticas de baja/media complejidad donde la prioridad es velocidad de desarrollo y simplicidad.
+Optimizada para vibe coding con LLMs.
 
 ### Que se ELIMINA respecto a Aurora Full
 
-| Componente | Aurora Full | Aurora Lite | Razon |
-|---|---|---|---|
-| CQRS Bus | CommandBus, QueryBus, Command/Query classes | Eliminado | Mayor fuente de complejidad. Controller/Resolver delegan a Handlers directamente |
-| Value Objects | Wrappers tipados para cada campo (CommonCountryId, etc.) | Eliminado | Boilerplate excesivo para apps simples. Se usan tipos primitivos |
-| Domain Events | EventBus, EventHandlers, Sagas | Eliminado | Sin CQRS los eventos pierden sentido. Si se necesitan, usar Aurora Full |
-| Capas de aplicacion | @api -> Handler -> CommandBus -> CommandHandler -> Service -> Repository | Controller/Resolver -> Handler -> Repository | 3 capas en vez de 6 |
+| Componente          | Aurora Full                                                              | Aurora Lite                                  | Razon                                                                            |
+| ------------------- | ------------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------- |
+| CQRS Bus            | CommandBus, QueryBus, Command/Query classes                              | Eliminado                                    | Mayor fuente de complejidad. Controller/Resolver delegan a Handlers directamente |
+| Value Objects       | Wrappers tipados para cada campo (CommonCountryId, etc.)                 | Eliminado                                    | Boilerplate excesivo para apps simples. Se usan tipos primitivos                 |
+| Domain Events       | EventBus, EventHandlers, Sagas                                           | Eliminado                                    | Sin CQRS los eventos pierden sentido. Si se necesitan, usar Aurora Full          |
+| Capas de aplicacion | @api -> Handler -> CommandBus -> CommandHandler -> Service -> Repository | Controller/Resolver -> Handler -> Repository | 3 capas en vez de 6                                                              |
 
 ### Que se MANTIENE
 
-| Componente | Por que |
-|---|---|
-| Generacion desde YAML | Es el diferencial de Aurora. YAML -> app funcional con estructura limpia |
-| Repository pattern | Abstraccion minima sobre Sequelize. Permite testear y cambiar ORM |
-| DTOs con class-validator | Validacion de input en controllers. Minimo indispensable para seguridad |
-| Estructura modular | Cada modulo autocontenido con handlers, controllers, resolvers, repository, model, DTOs |
-| Guards / Interceptors | OAuth, tenant, auditing siguen siendo necesarios como decorators |
-| Criteria Pattern (opcional) | Para apps que necesiten filtros complejos sin escribir queries raw |
+| Componente                  | Por que                                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| Generacion desde YAML       | Es el diferencial de Aurora. YAML -> app funcional con estructura limpia                |
+| Repository pattern          | Abstraccion minima sobre Sequelize. Permite testear y cambiar ORM                       |
+| DTOs con class-validator    | Validacion de input en controllers. Minimo indispensable para seguridad                 |
+| Estructura modular          | Cada modulo autocontenido con handlers, controllers, resolvers, repository, model, DTOs |
+| Guards / Interceptors       | OAuth, tenant, auditing siguen siendo necesarios como decorators                        |
+| Criteria Pattern (opcional) | Para apps que necesiten filtros complejos sin escribir queries raw                      |
 
 ### Estructura de un modulo Aurora Lite
 
@@ -66,7 +72,8 @@ src/
         update-{module}.dto.ts              # DTO de actualizacion
 ```
 
-**~18 archivos por modulo** — mas que la version monolitica pero cada fichero tiene una sola responsabilidad. Comparable a Aurora Full (~30+) pero sin CQRS bus, Value Objects ni Domain Events.
+**~18 archivos por modulo** — mas que la version monolitica pero cada fichero tiene una sola
+responsabilidad. Comparable a Aurora Full (~30+) pero sin CQRS bus, Value Objects ni Domain Events.
 
 ### Flujo de datos Aurora Lite
 
@@ -76,28 +83,34 @@ REST Request ──→ Controller ──┐
 GraphQL      ──→ Resolver   ──┘
 ```
 
-**Handler** = punto de convergencia. Controller y Resolver son wrappers finos que delegan al Handler. El Handler usa el Repository para acceder a datos.
+**Handler** = punto de convergencia. Controller y Resolver son wrappers finos que delegan al
+Handler. El Handler usa el Repository para acceder a datos.
 
 ### Extensibilidad sin eventos
 
-Aurora Lite NO incluye un sistema de eventos de dominio. La extensibilidad se logra con mecanismos nativos de NestJS:
+Aurora Lite NO incluye un sistema de eventos de dominio. La extensibilidad se logra con mecanismos
+nativos de NestJS:
 
-| Mecanismo | Uso |
-|---|---|
+| Mecanismo    | Uso                                             |
+| ------------ | ----------------------------------------------- |
 | Interceptors | Before/after de cualquier accion del controller |
-| Guards | Autenticacion, permisos, validaciones de acceso |
-| Pipes | Transformacion y validacion de input |
-| Middleware | Procesamiento de request/response |
+| Guards       | Autenticacion, permisos, validaciones de acceso |
+| Pipes        | Transformacion y validacion de input            |
+| Middleware   | Procesamiento de request/response               |
 
-Si una app necesita pub/sub ligero, puede agregar `@nestjs/event-emitter` manualmente. Si necesita eventos de dominio, sagas, o CQRS, deberia usar Aurora Full.
+Si una app necesita pub/sub ligero, puede agregar `@nestjs/event-emitter` manualmente. Si necesita
+eventos de dominio, sagas, o CQRS, deberia usar Aurora Full.
 
 ## SSO Architecture (HUB <-> Aurora Lite Apps)
 
 ### Por que Authorization Code Flow
 
-El JWT nunca debe viajar en query params (URLs). Queda expuesto en historial del navegador, logs del servidor y headers Referer. Ademas, el flujo por redirect con token en URL se rompe con apps en dominios diferentes por restricciones de third-party cookies y CORS.
+El JWT nunca debe viajar en query params (URLs). Queda expuesto en historial del navegador, logs del
+servidor y headers Referer. Ademas, el flujo por redirect con token en URL se rompe con apps en
+dominios diferentes por restricciones de third-party cookies y CORS.
 
 **OAuth 2.0 Authorization Code Flow** resuelve todo esto:
+
 - El token viaja server-to-server (POST), nunca en la URL
 - Funciona entre cualquier dominio (subdominios o dominios completamente distintos)
 - Es el estandar de la industria (Auth0, Keycloak, Google, etc.)
@@ -215,14 +228,14 @@ Opcion B: Re-authorization (fallback si refresh_token expiro)
 
 ### Consideraciones cross-domain
 
-| Aspecto | Mismo dominio (subdominios) | Dominios diferentes | Solucion |
-|---|---|---|---|
-| Authorization Code Flow | Funciona | Funciona | Estandar, no depende del dominio |
-| Token exchange | Server-to-server POST | Server-to-server POST | Sin restriccion CORS (es backend) |
-| Refresh token | httpOnly cookie en `.dominio.com` | httpOnly cookie en el dominio de la lite app | Cada app maneja su propio refresh |
-| CORS en APIs | No necesario | No necesario | El exchange es server-to-server |
-| Third-party cookies | No aplica | No aplica | No se usan cookies cross-domain |
-| Seguridad del code | Corta vida (30-60 seg), un solo uso | Igual | PKCE opcional para extra seguridad |
+| Aspecto                 | Mismo dominio (subdominios)         | Dominios diferentes                          | Solucion                           |
+| ----------------------- | ----------------------------------- | -------------------------------------------- | ---------------------------------- |
+| Authorization Code Flow | Funciona                            | Funciona                                     | Estandar, no depende del dominio   |
+| Token exchange          | Server-to-server POST               | Server-to-server POST                        | Sin restriccion CORS (es backend)  |
+| Refresh token           | httpOnly cookie en `.dominio.com`   | httpOnly cookie en el dominio de la lite app | Cada app maneja su propio refresh  |
+| CORS en APIs            | No necesario                        | No necesario                                 | El exchange es server-to-server    |
+| Third-party cookies     | No aplica                           | No aplica                                    | No se usan cookies cross-domain    |
+| Seguridad del code      | Corta vida (30-60 seg), un solo uso | Igual                                        | PKCE opcional para extra seguridad |
 
 ### PKCE (Proof Key for Code Exchange) — Recomendado
 
@@ -280,7 +293,8 @@ $ aurora deploy --name facturacion --bc billing
 
 ### OpenID Connect Discovery
 
-Las lite apps NO necesitan conocer URLs individuales de endpoints OAuth. Solo necesitan `OAUTH_ISSUER_URL`. Al arrancar, la app hace:
+Las lite apps NO necesitan conocer URLs individuales de endpoints OAuth. Solo necesitan
+`OAUTH_ISSUER_URL`. Al arrancar, la app hace:
 
 ```
 GET {OAUTH_ISSUER_URL}/.well-known/openid-configuration
@@ -299,17 +313,19 @@ Response:
 ```
 
 La app cachea esta configuracion al iniciar. Todos los endpoints se descubren automaticamente:
+
 - `authorization_endpoint` → donde redirigir al usuario para login
 - `token_endpoint` → donde intercambiar code por tokens Y donde renovar con refresh_token
 - `jwks_uri` → donde obtener las claves publicas para validar JWT
 
-**Ventaja**: si se cambia la estructura de URLs del Authorization Server, las lite apps no necesitan actualizar su .env. Solo `OAUTH_ISSUER_URL` es inmutable.
+**Ventaja**: si se cambia la estructura de URLs del Authorization Server, las lite apps no necesitan
+actualizar su .env. Solo `OAUTH_ISSUER_URL` es inmutable.
 
 ## Modules
 
-| Module | Aggregate | Responsibility |
-|---|---|---|
-| `app` | HubApp | Registro de aplicaciones Aurora Lite. Almacena metadatos (code, name, url, subdomain), referencias de infraestructura (pleskSubscriptionId, databaseName), OAuth client reference (oauthClientId), y estado de provisioning. |
+| Module | Aggregate | Responsibility                                                                                                                                                                                                               |
+| ------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app`  | HubApp    | Registro de aplicaciones Aurora Lite. Almacena metadatos (code, name, url, subdomain), referencias de infraestructura (pleskSubscriptionId, databaseName), OAuth client reference (oauthClientId), y estado de provisioning. |
 
 ## Entity Relationships
 
@@ -337,22 +353,29 @@ La app cachea esta configuracion al iniciar. Todos los endpoints se descubren au
 ## Key Business Rules
 
 ### App Registration
+
 - **Unicidad de code**: Cada app tiene un `code` unico, inmutable despues del provisioning
 - **Unicidad de subdomain**: No pueden existir dos apps con el mismo subdominio
 - **oauthClientId unico**: Relacion 1:1 entre app y OAuth client
 - **Soft delete**: `deletedAt` preserva historial. Deprovisionar infra ANTES de soft delete
 
 ### Provisioning Lifecycle
+
 - **Registro previo**: Una app puede registrarse en HUB antes de provisionar (provisionedAt = NULL)
 - **Provisioning completo**: `provisionedAt` se setea cuando DNS + Plesk + DB estan listos
 - **Desactivacion**: `isActive = false` oculta la app del dashboard y bloquea SSO redirects
 - **Deprovisioning**: Eliminar infra (DNS, Plesk, DB) es operacion separada del soft delete
 
 ### SSO Rules
-- **Sin oauthClientId, sin SSO**: Apps sin OAuth client registrado no participan del flujo de autorizacion
-- **Apps inactivas**: El Authorization Server rechaza requests con `client_id` de apps con `isActive = false`
-- **Token validation**: Las lite apps DEBEN validar JWT via JWKS (RS256), nunca con shared secret (HS256)
-- **Redirect URI whitelist**: Cada OAuth client tiene redirect_uris permitidas. El Authorization Server rechaza redirect_uri no registradas
+
+- **Sin oauthClientId, sin SSO**: Apps sin OAuth client registrado no participan del flujo de
+  autorizacion
+- **Apps inactivas**: El Authorization Server rechaza requests con `client_id` de apps con
+  `isActive = false`
+- **Token validation**: Las lite apps DEBEN validar JWT via JWKS (RS256), nunca con shared secret
+  (HS256)
+- **Redirect URI whitelist**: Cada OAuth client tiene redirect_uris permitidas. El Authorization
+  Server rechaza redirect_uri no registradas
 - **Authorization code**: Vida maxima 30-60 segundos, un solo uso, vinculado al client_id
 - **Refresh token rotation**: Cada uso del refresh_token emite uno nuevo e invalida el anterior
 - **PKCE recomendado**: Para SPAs y apps sin backend confidencial
@@ -360,9 +383,12 @@ La app cachea esta configuracion al iniciar. Todos los endpoints se descubren au
 ## Dependencies
 
 ### Uses (imports from)
-- **iam** (reference only): OAuth client registration para SSO. Sin FK constraint para evitar acoplamiento cross-bounded-context.
+
+- **iam** (reference only): OAuth client registration para SSO. Sin FK constraint para evitar
+  acoplamiento cross-bounded-context.
 
 ### Used by (consumers)
+
 - **Aurora CLI**: Provisioning automatizado (DNS + Plesk + DB + registro)
 - **Aurora Frontend**: Dashboard HUB que muestra las apps registradas
 - **Aurora Lite Apps**: Handshake endpoint para SSO redirect
@@ -370,22 +396,26 @@ La app cachea esta configuracion al iniciar. Todos los endpoints se descubren au
 ## Technical Notes
 
 ### Aggregate Roots
+
 - `HubApp` - Unico aggregate, simple CRUD con logica de provisioning
 
 ### Indices
-| Campo | Tipo | Proposito |
-|---|---|---|
-| code | unique | Busqueda por codigo, referencia CLI |
-| subdomain | unique | Validacion unicidad DNS |
-| oauthClientId | unique | Relacion 1:1 con OAuth client |
+
+| Campo         | Tipo   | Proposito                           |
+| ------------- | ------ | ----------------------------------- |
+| code          | unique | Busqueda por codigo, referencia CLI |
+| subdomain     | unique | Validacion unicidad DNS             |
+| oauthClientId | unique | Relacion 1:1 con OAuth client       |
 
 ### Security
+
 - OAuth habilitado (`hasOAuth: true`)
 - Auditing habilitado (`hasAuditing: true`)
 - Sin multi-tenancy (`hasTenant: false`) — HUB es central
 
 ### Excluded Operations
-- `count`, `getRaw`, `max`, `min`, `rawSql`, `sum`, `updateAndIncrement`
+
+- `count`, `getRaw`, `max`, `min`, `sum`, `updateAndIncrement`
 
 ## Future Considerations
 
