@@ -183,9 +183,12 @@ within the module tree — are covered by `catalyst-project-structure`.
 - **`catalyst-schema`** (monorepo root scope) — YAML `aggregateProperties` authoring, including
   `relationship` metadata that does NOT flow into the generated field-schema. Go there when you need
   to edit the YAML to change what the field-schema generator produces.
-- **`catalyst-nestjs-primitives`** _(planned — not yet on disk)_ — guards, interceptors, pipes,
-  filters, custom decorators. Until it exists, consult source under
-  `backend/src/@aurora/decorators/` and the `@aurorajs.dev/core-back` package.
+- **`catalyst-nestjs-primitives`** — catalyst's NestJS primitives: `@Auth` composite +
+  `AuthenticationJwtGuard` + `AuthorizationPermissionsGuard`, upstream decorator catalog
+  (`@Timezone`, `@Auditing`, `@CurrentAccount`, `@ContentLanguage`, `@TenantPolicy`,
+  `@TenantConstraint`), the dual REST/GraphQL context pattern, and the `dPermissions.all`
+  convention. Read this when writing or reasoning about guards, interceptors, pipes, filters, or
+  custom decorators.
 - **`catalyst-backend-testing`** _(planned — not yet on disk)_ — unit testing handlers with
   TestingModule, mocking field-schema + decorator interactions. Until it exists, read an existing
   `*.spec.ts` under `backend/src/@app/`.

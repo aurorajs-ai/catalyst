@@ -12,8 +12,8 @@ description: >
   between handler and service for where logic belongs. Fires even when the user says only "write a
   handler" or "implement the business logic for X" — Step 0 of SKILL.md routes the task through the
   CLI if the target file does not yet exist. Does NOT apply to guards, interceptors, pipes, or
-  filters (those belong to catalyst-nestjs-primitives when it lands) and does NOT replace
-  full-module audits (use catalyst-review-module for that).
+  filters (use `catalyst-nestjs-primitives`) and does NOT replace full-module audits (use
+  `catalyst-review-module`).
 license: MIT
 metadata:
   author: aurora
@@ -246,9 +246,12 @@ hand-written handlers match it to keep diffs clean on regeneration.
   `QueryStatement` shape, `Operator` enum, and the current `include` + `formatRecord` security gap
   with its workaround. Read this whenever you wire a decorator on `main()` or reach for a custom
   `where` / `include` clause.
-- **`catalyst-nestjs-primitives`** _(planned — not yet on disk)_ — guards, interceptors, pipes,
-  filters, custom decorators (`@Auth`, `@Timezone`, `@Auditing`). Until it exists, consult the
-  source under `backend/src/@aurora/decorators/` and the `@aurorajs.dev/core-back` package.
+- **`catalyst-nestjs-primitives`** — catalyst-authored primitives (`@Auth`,
+  `AuthenticationJwtGuard`, `AuthorizationPermissionsGuard`), upstream catalog (`@Timezone`,
+  `@Auditing`, `@CurrentAccount`, `@ContentLanguage`, `@TenantPolicy`, `@TenantConstraint`), the
+  dual REST/GraphQL context pattern via `Api.getRequestFromExecutionContext()`, and the
+  `dPermissions.all` convention. Read this when writing or reasoning about any guard, interceptor,
+  pipe, filter, or custom decorator.
 - **`catalyst-backend-testing`** _(planned — not yet on disk)_ — unit testing handlers with
   `TestingModule`, mocking services/repositories, e2e with supertest. Until it exists, read an
   existing `*.spec.ts` under `backend/src/@app/`.
