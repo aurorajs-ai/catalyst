@@ -4,10 +4,7 @@ import { BigintValueObject } from './bigint.value-object';
 class MockBigintValueObject extends BigintValueObject {
   public readonly type: string = 'MockBigintValueObject';
 
-  constructor(
-    value: number | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: number | null | undefined, validationRules: ValidationRules = {}) {
     super(value, validationRules);
   }
 }
@@ -59,9 +56,7 @@ describe('BigintValueObject', () => {
             name: 'MockBigintValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockBigintValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockBigintValueObject must be defined, can not be null');
     });
 
     test('MockBigintValueObject should catch error: can not be undefined', () => {
@@ -71,9 +66,7 @@ describe('BigintValueObject', () => {
             name: 'MockBigintValueObject',
             undefinable: false,
           }),
-      ).toThrow(
-        'Value for MockBigintValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockBigintValueObject must be defined, can not be undefined');
     });
   });
 });

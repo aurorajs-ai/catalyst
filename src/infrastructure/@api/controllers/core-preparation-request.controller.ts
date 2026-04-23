@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 import { Controller, Get } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -13,7 +12,7 @@ export class CorePreparationRequestController {
   @ApiCreatedResponse({
     description: 'Request called by GCP to keep the instance alive.',
   })
-  async main() {
+  main() {
     // request called by GCP to keep the instance alive
     return { status: true };
   }

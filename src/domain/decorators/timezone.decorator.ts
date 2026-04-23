@@ -1,18 +1,14 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
 
-export const Timezone = createParamDecorator(
-  (data: unknown, context: ExecutionContext) => {
-    let request;
+export const Timezone = createParamDecorator((_data: unknown, context: ExecutionContext) => {
+  let request;
 
-    if (context.getType<string>() === 'graphql') {
-      request = GqlExecutionContext.create(context).getContext().req;
-    } else if (context.getType() === 'http') {
-      request = context.switchToHttp().getRequest();
-    }
+  if (context.getType<string>() === 'graphql') {
+    request = GqlExecutionContext.create(context).getContext().req;
+  } else if (context.getType() === 'http') {
+    request = context.switchToHttp().getRequest();
+  }
 
-    return request.header('X-Timezone')
-      ? request.header('X-Timezone')
-      : process.env.TZ;
-  },
-);
+  return request.header('X-Timezone') ? request.header('X-Timezone') : process.env.TZ;
+});

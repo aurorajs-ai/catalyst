@@ -77,7 +77,7 @@ describe('ImageManager', () => {
       const tmpPath = '/tmp/test-load.png';
       await fs.writeFile(tmpPath, buffer);
 
-      const image = await ImageManager.loadImage(tmpPath);
+      const image = ImageManager.loadImage(tmpPath);
       const metadata = await image.metadata();
       expect(metadata.width).toBe(10);
       expect(metadata.height).toBe(10);
@@ -140,9 +140,7 @@ describe('ImageManager', () => {
         height: 30,
       });
 
-      const metadata = await cropped
-        .toBuffer()
-        .then((b) => sharp(b).metadata());
+      const metadata = await cropped.toBuffer().then((b) => sharp(b).metadata());
       expect(metadata.width).toBe(50);
       expect(metadata.height).toBe(30);
     });
@@ -155,9 +153,7 @@ describe('ImageManager', () => {
       }).png();
 
       const resized = ImageManager.resize(image, 50, 25);
-      const metadata = await resized
-        .toBuffer()
-        .then((b) => sharp(b).metadata());
+      const metadata = await resized.toBuffer().then((b) => sharp(b).metadata());
       expect(metadata.width).toBe(50);
       expect(metadata.height).toBe(25);
     });
@@ -168,9 +164,7 @@ describe('ImageManager', () => {
       }).png();
 
       const resized = ImageManager.resize(image, 100, null);
-      const metadata = await resized
-        .toBuffer()
-        .then((b) => sharp(b).metadata());
+      const metadata = await resized.toBuffer().then((b) => sharp(b).metadata());
       expect(metadata.width).toBe(100);
       expect(metadata.height).toBe(50);
     });
@@ -181,9 +175,7 @@ describe('ImageManager', () => {
       }).png();
 
       const resized = ImageManager.resize(image, null, 50);
-      const metadata = await resized
-        .toBuffer()
-        .then((b) => sharp(b).metadata());
+      const metadata = await resized.toBuffer().then((b) => sharp(b).metadata());
       expect(metadata.width).toBe(100);
       expect(metadata.height).toBe(50);
     });

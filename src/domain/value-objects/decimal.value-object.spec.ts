@@ -6,10 +6,7 @@ import { DecimalValueObject } from './decimal.value-object';
 class MockDecimalValueObject extends DecimalValueObject {
   public readonly type: string = 'MockDecimalValueObject';
 
-  constructor(
-    value: number | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: number | null | undefined, validationRules: ValidationRules = {}) {
     super(value, validationRules);
   }
 }
@@ -66,9 +63,7 @@ describe('DecimalValueObject', () => {
             nullable: false,
             decimals: [11, 2],
           }),
-      ).toThrow(
-        'Value for MockDecimalValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockDecimalValueObject must be defined, can not be null');
     });
 
     test('MockDecimalValueObject should catch error: must be defined, BadRequestException: can not be undefined', () => {
@@ -79,9 +74,7 @@ describe('DecimalValueObject', () => {
             undefinable: false,
             decimals: [11, 2],
           }),
-      ).toThrow(
-        'Value for MockDecimalValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockDecimalValueObject must be defined, can not be undefined');
     });
 
     test('MockDecimalValueObject should catch error: must be defined, BadRequestException: can not be empty value', () => {
@@ -92,9 +85,7 @@ describe('DecimalValueObject', () => {
             nullable: false,
             decimals: [11, 2],
           }),
-      ).toThrow(
-        'Value for MockDecimalValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockDecimalValueObject must be defined, can not be null');
     });
 
     test('MockDecimalValueObject should catch error: must be defined, BadRequestException: integers too large', () => {

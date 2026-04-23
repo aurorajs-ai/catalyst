@@ -10,8 +10,6 @@ export abstract class MockSeeder<Aggregate extends AggregateBase> {
   deletedAtInstance!: TimestampValueObject;
 
   get collectionResponse(): any[] {
-    return this.collectionSource.map((item) =>
-      Obj.removeUndefined(item.toDTO()),
-    );
+    return this.collectionSource.map((item) => Obj.removeUndefined(item.toDTO()));
   }
 }

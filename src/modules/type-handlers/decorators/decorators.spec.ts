@@ -17,7 +17,7 @@ describe('decorators with nested schemas (integration)', () => {
 
     class AccountHandler {
       @Format(accountSchema)
-      async main(): Promise<Record<string, unknown>> {
+      main(): Record<string, unknown> {
         return {
           id: 'a1',
           user: { id: 'u1', password: '$2b$10$hash' },
@@ -49,8 +49,7 @@ describe('decorators with nested schemas (integration)', () => {
       public received?: Record<string, unknown>;
 
       @ApplySchema(accountSchema)
-      async main(payload: Record<string, unknown>): Promise<Record<string, unknown>> {
-        // capture the sanitized payload and echo it back so @Format runs on the response
+      main(payload: Record<string, unknown>): Record<string, unknown> {
         this.received = payload;
         return {
           email: payload.email,
@@ -92,8 +91,8 @@ describe('decorators with nested schemas (integration)', () => {
 
     class AccountHandler {
       @Sanitize(accountSchema)
-      async main(_payload: Record<string, unknown>): Promise<void> {
-        // body should never run when sanitize fails
+      main(payload: Record<string, unknown>): Record<string, unknown> {
+        return payload;
       }
     }
 

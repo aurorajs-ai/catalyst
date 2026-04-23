@@ -3,8 +3,7 @@ import { ApiProperty } from '@nestjs/swagger';
 export class KeysetPagination<Aggregate> {
   @ApiProperty({
     type: Number,
-    description:
-      'Info about the pagination, if has next page and the cursor to get the next page',
+    description: 'Info about the pagination, if has next page and the cursor to get the next page',
     example: { hasNext: true, nextCursor: 'cursor_value' },
   })
   pageInfo!: { hasNext: boolean; nextCursor: string | null };

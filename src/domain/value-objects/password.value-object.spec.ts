@@ -69,9 +69,7 @@ describe('PasswordValueObject', () => {
             name: 'MockPasswordValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockPasswordValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockPasswordValueObject must be defined, can not be null');
     });
 
     test('MockPasswordValueObject should catch error: can not be undefined', () => {
@@ -81,9 +79,7 @@ describe('PasswordValueObject', () => {
             name: 'MockPasswordValueObject',
             undefinable: false,
           }),
-      ).toThrow(
-        'Value for MockPasswordValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockPasswordValueObject must be defined, can not be undefined');
     });
   });
 });

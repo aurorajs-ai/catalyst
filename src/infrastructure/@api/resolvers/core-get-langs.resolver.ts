@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 import { Query, Resolver } from '@nestjs/graphql';
 import { CoreGetLangsHandler } from '../handlers';
 

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 import { Controller, Get } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CoreGetSearchKeyLangHandler } from '../handlers';
@@ -13,7 +12,7 @@ export class CoreGetSearchKeyLangController {
   @ApiCreatedResponse({
     description: 'The record has been successfully returned.',
   })
-  async main() {
-    return await this.handler.main();
+  main() {
+    return this.handler.main();
   }
 }

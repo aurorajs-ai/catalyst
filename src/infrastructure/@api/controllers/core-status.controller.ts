@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 import { Controller, Get } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -12,7 +11,7 @@ export class CoreStatusController {
   @ApiCreatedResponse({
     description: 'The record has been successfully created.',
   })
-  async main() {
+  main() {
     const mu = memoryUsage();
 
     return {

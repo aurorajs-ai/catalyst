@@ -1,9 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { ValueObject } from './value-object';
 
-export abstract class BooleanValueObject extends ValueObject<
-  boolean | null | undefined
-> {
+export abstract class BooleanValueObject extends ValueObject<boolean | null | undefined> {
   set value(value: boolean | null | undefined) {
     if (value === <boolean>(<unknown>'')) value = null;
     if (value !== undefined && value !== null && typeof value !== 'boolean')

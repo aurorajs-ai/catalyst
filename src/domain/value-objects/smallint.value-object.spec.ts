@@ -6,10 +6,7 @@ import { SmallintValueObject } from './smallint.value-object';
 class MockSmallintValueObject extends SmallintValueObject {
   public readonly type: string = 'MockSmallintValueObject';
 
-  constructor(
-    value: number | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: number | null | undefined, validationRules: ValidationRules = {}) {
     super(value, validationRules);
   }
 }
@@ -47,9 +44,7 @@ describe('SmallintValueObject', () => {
             maxLength: 5,
             unsigned: true,
           }),
-      ).toThrow(
-        'Value for MockSmallintValueObject is too large, has a maximum length of 5',
-      );
+      ).toThrow('Value for MockSmallintValueObject is too large, has a maximum length of 5');
     });
   });
 });

@@ -90,10 +90,7 @@ describe('setSequelizeFunctions', () => {
   test('should work within Op.or array combining multiple where(col(...))', () => {
     const input = {
       where: {
-        [Op.or]: [
-          { name: { [Op.like]: '%carl%' } },
-          { '$Order.total$': { [Op.gt]: 500 } },
-        ],
+        [Op.or]: [{ name: { [Op.like]: '%carl%' } }, { '$Order.total$': { [Op.gt]: 500 } }],
       },
     };
 
@@ -119,9 +116,7 @@ describe('setSequelizeFunctions', () => {
     const [w1, w2] = result.where[Op.or];
     expect(w1).toEqual({ name: { [Op.like]: '%carl%' } });
     expect(w2['$territorial.country$'].attribute.fn).toBe('unaccent');
-    expect(w2['$territorial.country$'].attribute.args[0].col).toBe(
-      'territorial.country',
-    );
+    expect(w2['$territorial.country$'].attribute.args[0].col).toBe('territorial.country');
     expect(w2['$territorial.country$'].logic[Op.like].fn).toBe('unaccent');
     expect(w2['$territorial.country$'].logic[Op.like].args[0]).toBe('%Aragon%');
   });

@@ -4,10 +4,7 @@ import { BooleanValueObject } from './boolean.value-object';
 class MockBooleanValueObject extends BooleanValueObject {
   public readonly type: string = 'MockBooleanValueObject';
 
-  constructor(
-    value: boolean | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: boolean | null | undefined, validationRules: ValidationRules = {}) {
     super(value as boolean, validationRules);
   }
 }
@@ -75,9 +72,7 @@ describe('BooleanValueObject', () => {
             name: 'MockBooleanValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockBooleanValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockBooleanValueObject must be defined, can not be null');
     });
 
     test('MockBooleanValueObject should catch error: can not be undefined', () => {
@@ -87,9 +82,7 @@ describe('BooleanValueObject', () => {
             name: 'MockBooleanValueObject',
             undefinable: false,
           }),
-      ).toThrow(
-        'Value for MockBooleanValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockBooleanValueObject must be defined, can not be undefined');
     });
   });
 });

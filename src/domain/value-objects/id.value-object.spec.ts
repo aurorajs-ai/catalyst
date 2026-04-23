@@ -4,10 +4,7 @@ import { IdValueObject } from './id.value-object';
 class MockIdValueObject extends IdValueObject {
   public readonly type: string = 'MockIdValueObject';
 
-  constructor(
-    value: string | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: string | null | undefined, validationRules: ValidationRules = {}) {
     super(value as string, validationRules);
   }
 }
@@ -45,9 +42,7 @@ describe('IdValueObject', () => {
           new MockIdValueObject('short', {
             name: 'MockIdValueObject',
           }),
-      ).toThrow(
-        'Value for MockIdValueObject has value: short, not allowed for id, has length: 5',
-      );
+      ).toThrow('Value for MockIdValueObject has value: short, not allowed for id, has length: 5');
     });
 
     test('MockIdValueObject should catch error: invalid id length (too long)', () => {
@@ -79,9 +74,7 @@ describe('IdValueObject', () => {
             name: 'MockIdValueObject',
             undefinable: false,
           }),
-      ).toThrow(
-        'Value for MockIdValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockIdValueObject must be defined, can not be undefined');
     });
   });
 });

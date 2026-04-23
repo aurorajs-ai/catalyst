@@ -1,9 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { StringValueObject } from './string.value-object';
 
-export abstract class EnumValueObject<
-  T extends string = string,
-> extends StringValueObject {
+export abstract class EnumValueObject<T extends string = string> extends StringValueObject {
   set value(value: T) {
     if (value && !this.validationRules.enumOptions!.includes(value))
       throw new BadRequestException(

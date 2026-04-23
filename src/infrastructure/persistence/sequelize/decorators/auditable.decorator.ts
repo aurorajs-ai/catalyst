@@ -26,40 +26,15 @@ export function Auditable(modelPath?: string): ClassDecorator {
     const modelName: string = target.name;
     const path: string = modelPath ?? modelName;
 
-    const hookConfigs: [
-      (...args: any[]) => void,
-      string,
-      AuditingSideEffectEvent,
-      boolean,
-    ][] = [
+    const hookConfigs: [(...args: any[]) => void, string, AuditingSideEffectEvent, boolean][] = [
       [AfterCreate, 'auditingCreate', AuditingSideEffectEvent.CREATED, true],
-      [
-        AfterBulkCreate,
-        'auditingBulkCreate',
-        AuditingSideEffectEvent.BULK_CREATED,
-        true,
-      ],
+      [AfterBulkCreate, 'auditingBulkCreate', AuditingSideEffectEvent.BULK_CREATED, true],
       [AfterUpdate, 'auditingUpdate', AuditingSideEffectEvent.UPDATED, true],
-      [
-        AfterBulkUpdate,
-        'auditingBulkUpdate',
-        AuditingSideEffectEvent.BULK_UPDATED,
-        false,
-      ],
+      [AfterBulkUpdate, 'auditingBulkUpdate', AuditingSideEffectEvent.BULK_UPDATED, false],
       [AfterDestroy, 'auditingDestroy', AuditingSideEffectEvent.DELETED, true],
-      [
-        AfterBulkDestroy,
-        'auditingBulkDestroy',
-        AuditingSideEffectEvent.BULK_DELETED,
-        false,
-      ],
+      [AfterBulkDestroy, 'auditingBulkDestroy', AuditingSideEffectEvent.BULK_DELETED, false],
       [AfterRestore, 'auditingRestore', AuditingSideEffectEvent.RESTORED, true],
-      [
-        AfterBulkRestore,
-        'auditingBulkRestore',
-        AuditingSideEffectEvent.BULK_RESTORED,
-        false,
-      ],
+      [AfterBulkRestore, 'auditingBulkRestore', AuditingSideEffectEvent.BULK_RESTORED, false],
       [AfterUpsert, 'auditingUpsert', AuditingSideEffectEvent.UPSERTED, true],
     ];
 

@@ -8,7 +8,7 @@ export const DateTypeHandler: TypeHandler = {
 
     if (typeof value !== 'string' || !DATE_REGEX.test(value) || isNaN(Date.parse(value))) {
       throw new Error(
-        `${options?.fieldName ?? 'Field'}: "${value}" is not a valid date (expected YYYY-MM-DD)`,
+        `${options?.fieldName ?? 'Field'}: "${String(value)}" is not a valid date (expected YYYY-MM-DD)`,
       );
     }
   },

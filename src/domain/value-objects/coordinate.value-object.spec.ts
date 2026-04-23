@@ -4,10 +4,7 @@ import { CoordinateValueObject } from './coordinate.value-object';
 class MockCoordinateValueObject extends CoordinateValueObject {
   public readonly type: string = 'MockCoordinateValueObject';
 
-  constructor(
-    value: number | string | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: number | string | null | undefined, validationRules: ValidationRules = {}) {
     super(value as number, validationRules);
   }
 }
@@ -21,9 +18,7 @@ describe('CoordinateValueObject', () => {
             name: 'MockCoordinateValueObject',
             decimals: [20, 10],
           }),
-      ).toThrow(
-        'Value for MockCoordinateValueObject has to be a coordinate value',
-      );
+      ).toThrow('Value for MockCoordinateValueObject has to be a coordinate value');
     });
 
     test('MockCoordinateValueObject should catch error: invalid coordinate string', () => {

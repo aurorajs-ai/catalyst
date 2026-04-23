@@ -59,9 +59,7 @@ export abstract class ValueObject<T> implements IValueObject<T> {
     if (
       dataValue &&
       typeof dataValue === 'object' &&
-      ('haveToEncrypt' in dataValue ||
-        'currentTimestamp' in dataValue ||
-        'timezone' in dataValue)
+      ('haveToEncrypt' in dataValue || 'currentTimestamp' in dataValue || 'timezone' in dataValue)
     ) {
       data = dataValue;
     } else {

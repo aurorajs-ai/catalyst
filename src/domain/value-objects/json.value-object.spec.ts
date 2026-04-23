@@ -108,9 +108,7 @@ describe('JsonValueObject', () => {
             name: 'MockJsonValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockJsonValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockJsonValueObject must be defined, can not be null');
     });
   });
 });

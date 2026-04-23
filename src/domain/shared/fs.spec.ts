@@ -36,13 +36,8 @@ describe('Fs', () => {
 
   describe('storagePublicAbsoluteDirectoryPath', () => {
     test('joins base path with relative segments', () => {
-      const result = Fs.storagePublicAbsoluteDirectoryPath([
-        'images',
-        'avatars',
-      ]);
-      expect(result).toBe(
-        join(process.cwd(), 'public/storage', 'images', 'avatars'),
-      );
+      const result = Fs.storagePublicAbsoluteDirectoryPath(['images', 'avatars']);
+      expect(result).toBe(join(process.cwd(), 'public/storage', 'images', 'avatars'));
     });
 
     test('handles single segment', () => {
@@ -58,13 +53,8 @@ describe('Fs', () => {
 
   describe('storagePublicAbsoluteDirectoryURL', () => {
     test('joins base URL with relative segments using /', () => {
-      const result = Fs.storagePublicAbsoluteDirectoryURL([
-        'images',
-        'avatars',
-      ]);
-      expect(result).toBe(
-        'https://cdn.example.com/public/storage/images/avatars',
-      );
+      const result = Fs.storagePublicAbsoluteDirectoryURL(['images', 'avatars']);
+      expect(result).toBe('https://cdn.example.com/public/storage/images/avatars');
     });
 
     test('handles single segment', () => {
@@ -75,13 +65,8 @@ describe('Fs', () => {
 
   describe('storagePublicAbsolutePath', () => {
     test('returns absolute file path with segments and filename', () => {
-      const result = Fs.storagePublicAbsolutePath(
-        ['images', 'avatars'],
-        'photo.jpg',
-      );
-      expect(result).toBe(
-        join(process.cwd(), 'public/storage', 'images', 'avatars', 'photo.jpg'),
-      );
+      const result = Fs.storagePublicAbsolutePath(['images', 'avatars'], 'photo.jpg');
+      expect(result).toBe(join(process.cwd(), 'public/storage', 'images', 'avatars', 'photo.jpg'));
     });
 
     test('handles empty segments with just filename', () => {
@@ -92,29 +77,19 @@ describe('Fs', () => {
 
   describe('storagePublicAbsoluteURL', () => {
     test('returns absolute URL with segments and filename', () => {
-      const result = Fs.storagePublicAbsoluteURL(
-        ['images', 'avatars'],
-        'photo.jpg',
-      );
-      expect(result).toBe(
-        'https://cdn.example.com/public/storage/images/avatars/photo.jpg',
-      );
+      const result = Fs.storagePublicAbsoluteURL(['images', 'avatars'], 'photo.jpg');
+      expect(result).toBe('https://cdn.example.com/public/storage/images/avatars/photo.jpg');
     });
 
     test('handles single segment', () => {
       const result = Fs.storagePublicAbsoluteURL(['docs'], 'readme.pdf');
-      expect(result).toBe(
-        'https://cdn.example.com/public/storage/docs/readme.pdf',
-      );
+      expect(result).toBe('https://cdn.example.com/public/storage/docs/readme.pdf');
     });
   });
 
   describe('storagePublicRelativeURL', () => {
     test('returns relative URL with segments and filename', () => {
-      const result = Fs.storagePublicRelativeURL(
-        ['images', 'avatars'],
-        'photo.jpg',
-      );
+      const result = Fs.storagePublicRelativeURL(['images', 'avatars'], 'photo.jpg');
       expect(result).toBe('images/avatars/photo.jpg');
     });
 
@@ -184,10 +159,7 @@ describe('Fs', () => {
       writeStream.emit('error', error);
 
       await expect(promise).rejects.toBe(error);
-      expect(unlink).toHaveBeenCalledWith(
-        '/tmp/test.txt',
-        expect.any(Function),
-      );
+      expect(unlink).toHaveBeenCalledWith('/tmp/test.txt', expect.any(Function));
     });
 
     test('destroys write stream on readable stream error', () => {
@@ -200,7 +172,7 @@ describe('Fs', () => {
       const readable = new EventEmitter() as EventEmitter & { pipe: jest.Mock };
       readable.pipe = jest.fn();
 
-      Fs.storageStream('/tmp/test.txt', readable);
+      void Fs.storageStream('/tmp/test.txt', readable);
 
       const error = new Error('upstream failure');
       readable.emit('error', error);

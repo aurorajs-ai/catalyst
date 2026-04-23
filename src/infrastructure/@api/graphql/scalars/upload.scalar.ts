@@ -1,6 +1,6 @@
 import { CustomScalar, Scalar } from '@nestjs/graphql';
 
-@Scalar('Upload', (type) => UploadScalar)
+@Scalar('Upload', (_type) => UploadScalar)
 export class UploadScalar implements CustomScalar<any, any> {
   description = 'Upload custom scalar type';
 
@@ -20,10 +20,9 @@ export class UploadScalar implements CustomScalar<any, any> {
   }
 
   private async importGraphQLUpload(): Promise<any> {
-    const { default: GraphQLUpload } = await new Function(
-      "return import('graphql-upload/GraphQLUpload.mjs')",
-    )();
-
-    return GraphQLUpload;
+    const mod = (await import('graphql-upload/GraphQLUpload.mjs')) as unknown as {
+      default: any;
+    };
+    return mod.default;
   }
 }

@@ -28,10 +28,7 @@ export interface EmitEventOptions {
  * async main(payload, meta?) { ... }
  * ```
  */
-export function EmitEvent(
-  eventName: string,
-  options?: EmitEventOptions,
-): MethodDecorator {
+export function EmitEvent(eventName: string, options?: EmitEventOptions): MethodDecorator {
   return function (_target, _propertyKey, descriptor: PropertyDescriptor) {
     const originalMethod = descriptor.value;
 
@@ -40,9 +37,7 @@ export function EmitEvent(
 
       if (this.eventEmitter) {
         this.eventEmitter.emit(eventName, {
-          payload: options?.returnInputPayload
-            ? args[options?.payloadIndex ?? 0]
-            : result,
+          payload: options?.returnInputPayload ? args[options?.payloadIndex ?? 0] : result,
           meta: { timestamp: new Date().toISOString() },
         });
       }

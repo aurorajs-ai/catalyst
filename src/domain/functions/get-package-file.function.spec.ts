@@ -15,10 +15,7 @@ describe('getPackageFile', () => {
 
     getPackageFile();
 
-    expect(mockedReadFileSync).toHaveBeenCalledWith(
-      process.cwd() + '/package.json',
-      'utf8',
-    );
+    expect(mockedReadFileSync).toHaveBeenCalledWith(process.cwd() + '/package.json', 'utf8');
   });
 
   test('should parse and return the JSON content of package.json', () => {

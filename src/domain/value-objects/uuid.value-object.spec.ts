@@ -1,9 +1,7 @@
 jest.mock('@aurorajs.dev/core-common', () => ({
   Uuid: {
     validate: (uuid: string): boolean =>
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-        uuid,
-      ),
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid),
   },
 }));
 
@@ -13,10 +11,7 @@ import { UuidValueObject } from './uuid.value-object';
 class MockUuidValueObject extends UuidValueObject {
   public readonly type: string = 'MockUuidValueObject';
 
-  constructor(
-    value: string | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: string | null | undefined, validationRules: ValidationRules = {}) {
     super(value as string, validationRules);
   }
 }
@@ -67,9 +62,7 @@ describe('UuidValueObject', () => {
             name: 'MockUuidValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockUuidValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockUuidValueObject must be defined, can not be null');
     });
 
     test('MockUuidValueObject should catch error: can not be undefined', () => {
@@ -79,9 +72,7 @@ describe('UuidValueObject', () => {
             name: 'MockUuidValueObject',
             undefinable: false,
           }),
-      ).toThrow(
-        'Value for MockUuidValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockUuidValueObject must be defined, can not be undefined');
     });
   });
 });

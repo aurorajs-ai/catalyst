@@ -1,4 +1,3 @@
-/* eslint-disable max-len */
 import { CACHE_MANAGER, CacheModule } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -79,9 +78,7 @@ describe('CoreAddI18nConstraintService', () => {
       ],
     }).compile();
 
-    service = module.get<CoreAddI18nConstraintService>(
-      CoreAddI18nConstraintService,
-    );
+    service = module.get<CoreAddI18nConstraintService>(CoreAddI18nConstraintService);
   });
 
   describe('main', () => {
@@ -91,12 +88,9 @@ describe('CoreAddI18nConstraintService', () => {
 
     test('should return a QueryStatement with uuid lang pass by parameter', async () => {
       expect(
-        await service.add(
-          {},
-          'i18NRelation',
-          '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a',
-          { searchKeyLang: CoreSearchKeyLang.ID },
-        ),
+        await service.add({}, 'i18NRelation', '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a', {
+          searchKeyLang: CoreSearchKeyLang.ID,
+        }),
       ).toEqual({
         include: [
           {

@@ -1,10 +1,7 @@
 import { InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-export function setTimeZoneApplication(
-  configService: ConfigService,
-  dayjs: any,
-): void {
+export function setTimeZoneApplication(configService: ConfigService, dayjs: any): void {
   // check that exist timezone in environment file
   if (!configService.get<string>('APP_TIMEZONE'))
     throw new InternalServerErrorException(

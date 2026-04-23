@@ -30,9 +30,6 @@ export class CoreGetContentLanguageObjectService {
     }[] = (await this.cacheManager.get('common/langs')) || [];
 
     // try get lang from content-language header
-    return langs.find(
-      (lang) =>
-        lang[this.coreGetSearchKeyLangService.get()] === contentLanguage,
-    );
+    return langs.find((lang) => lang[this.coreGetSearchKeyLangService.get()] === contentLanguage);
   }
 }

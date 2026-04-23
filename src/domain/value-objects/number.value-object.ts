@@ -1,9 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { ValueObject } from './value-object';
 
-export abstract class NumberValueObject extends ValueObject<
-  number | null | undefined
-> {
+export abstract class NumberValueObject extends ValueObject<number | null | undefined> {
   set value(value: number | null | undefined) {
     if (value !== undefined && value !== null && isNaN(value))
       throw new BadRequestException(
@@ -22,12 +20,7 @@ export abstract class NumberValueObject extends ValueObject<
       );
     }
 
-    if (
-      this.validationRules.unsigned &&
-      value != null &&
-      Math.sign(value) === -1
-    ) {
-      // eslint-disable-next-line max-len
+    if (this.validationRules.unsigned && value != null && Math.sign(value) === -1) {
       throw new BadRequestException(
         `The numerical value for ${this.validationRules.name} must have a positive sign, this field does not accept negative values, the received value is ${value}`,
       );

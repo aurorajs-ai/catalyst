@@ -6,10 +6,7 @@ import { NumberValueObject } from './number.value-object';
 class MockNumberValueObject extends NumberValueObject {
   public readonly type: string = 'MockNumberValueObject';
 
-  constructor(
-    value: number | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: number | null | undefined, validationRules: ValidationRules = {}) {
     super(value, validationRules);
   }
 }
@@ -37,9 +34,7 @@ describe('NumberValueObject', () => {
             name: 'MockNumberValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockNumberValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockNumberValueObject must be defined, can not be null');
     });
 
     test('MockNumberValueObject should catch error: must be defined, BadRequestException: can not be undefined', () => {
@@ -49,9 +44,7 @@ describe('NumberValueObject', () => {
             name: 'MockNumberValueObject',
             undefinable: false,
           }),
-      ).toThrow(
-        'Value for MockNumberValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockNumberValueObject must be defined, can not be undefined');
     });
 
     test('MockNumberValueObject should catch error: must be defined, BadRequestException: can not be empty value', () => {
@@ -61,9 +54,7 @@ describe('NumberValueObject', () => {
             name: 'MockNumberValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockNumberValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockNumberValueObject must be defined, can not be null');
     });
 
     test('MockNumberValueObject should catch error: must be defined, BadRequestException: has a maximum length', () => {
@@ -73,9 +64,7 @@ describe('NumberValueObject', () => {
             name: 'MockNumberValueObject',
             maxLength: 5,
           }),
-      ).toThrow(
-        'Value for MockNumberValueObject is too large, has a maximum length of 5',
-      );
+      ).toThrow('Value for MockNumberValueObject is too large, has a maximum length of 5');
     });
 
     test('MockNumberValueObject should catch error: must be defined, BadRequestException: must have a positive sign', () => {

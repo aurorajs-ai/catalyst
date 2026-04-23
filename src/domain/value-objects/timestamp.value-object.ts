@@ -20,11 +20,7 @@ export abstract class TimestampValueObject extends StringValueObject {
     // avoid manage null and undefined values, return a invalid date string
     if (value === null || value === undefined) return;
 
-    if (
-      value !== null &&
-      value !== undefined &&
-      !(new Date(value).getTime() > 0)
-    )
+    if (value !== null && value !== undefined && !(new Date(value).getTime() > 0))
       throw new BadRequestException(
         `Value for ${this.validationRules.name} has to be a timestamp value, value ${value} is a not valid timestamp, format YYYY-MM-DD HH:mm:ss expected`,
       );
@@ -43,9 +39,7 @@ export abstract class TimestampValueObject extends StringValueObject {
         .format('YYYY-MM-DD HH:mm:ss');
     } else {
       // crate value according to default timezone application
-      super.value = dayjs(value, 'YYYY-MM-DD HH:mm:ss').format(
-        'YYYY-MM-DD HH:mm:ss',
-      );
+      super.value = dayjs(value, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss');
     }
   }
 

@@ -8,9 +8,7 @@ describe('Encrypt', () => {
     });
 
     test('produces known SHA-1 digest for "hello"', () => {
-      expect(Encrypt.sha1('hello')).toBe(
-        'aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d',
-      );
+      expect(Encrypt.sha1('hello')).toBe('aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d');
     });
 
     test('is deterministic for the same input', () => {
@@ -69,23 +67,17 @@ describe('Encrypt', () => {
   describe('base64 round-trip', () => {
     test('encode then decode returns original string', () => {
       const original = 'Hello World 123!@#';
-      expect(Encrypt.base64Decode(Encrypt.base64Encode(original))).toBe(
-        original,
-      );
+      expect(Encrypt.base64Decode(Encrypt.base64Encode(original))).toBe(original);
     });
 
     test('round-trip preserves unicode', () => {
       const original = '日本語テスト 🌍';
-      expect(Encrypt.base64Decode(Encrypt.base64Encode(original))).toBe(
-        original,
-      );
+      expect(Encrypt.base64Decode(Encrypt.base64Encode(original))).toBe(original);
     });
 
     test('round-trip preserves multiline content', () => {
       const original = 'line1\nline2\nline3';
-      expect(Encrypt.base64Decode(Encrypt.base64Encode(original))).toBe(
-        original,
-      );
+      expect(Encrypt.base64Decode(Encrypt.base64Encode(original))).toBe(original);
     });
   });
 });

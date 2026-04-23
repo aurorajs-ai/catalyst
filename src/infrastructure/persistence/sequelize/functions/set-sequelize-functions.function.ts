@@ -1,8 +1,4 @@
-import {
-  DateTime,
-  LiteralObject,
-  QueryStatement,
-} from '@aurorajs.dev/core-common';
+import { DateTime, LiteralObject, QueryStatement } from '@aurorajs.dev/core-common';
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
@@ -26,11 +22,7 @@ export const setSequelizeFunctions = (
   // propagate options through arrays as well
   if (Array.isArray(currentStatement)) {
     return currentStatement.map((val) =>
-      setSequelizeFunctions(
-        val as unknown as QueryStatement,
-        cQMetadata,
-        options,
-      ),
+      setSequelizeFunctions(val as unknown as QueryStatement, cQMetadata, options),
     ) as unknown as LiteralObject;
   }
 
@@ -45,9 +37,7 @@ export const setSequelizeFunctions = (
     if (typeof key === 'string' && key.includes('::')) {
       const [rawColumn, ...functions] = key.split('::');
       const parsedColumn =
-        rawColumn.startsWith('$') && rawColumn.endsWith('$')
-          ? rawColumn.slice(1, -1)
-          : rawColumn;
+        rawColumn.startsWith('$') && rawColumn.endsWith('$') ? rawColumn.slice(1, -1) : rawColumn;
 
       // iterate over functions to apply them in sequence
       for (const [index, fn] of functions.entries()) {
@@ -73,16 +63,12 @@ export const setSequelizeFunctions = (
             return currentStatement;
 
           // casts to the specified type
-          case 'cast':
+          case 'cast': {
             const castType = functions[index + 1];
             if (isPlainObject(value) || Array.isArray(value)) {
               currentStatement[rawColumn] = Sequelize.where(
                 Sequelize.cast(Sequelize.col(parsedColumn), castType as any),
-                setSequelizeFunctions(
-                  value as QueryStatement,
-                  cQMetadata,
-                  options,
-                ),
+                setSequelizeFunctions(value as QueryStatement, cQMetadata, options),
               );
             } else {
               currentStatement[rawColumn] = Sequelize.where(
@@ -92,6 +78,7 @@ export const setSequelizeFunctions = (
             }
             delete currentStatement[key];
             return currentStatement;
+          }
 
           case 'timestamp':
             if (isPlainObject(value) || Array.isArray(value)) {
@@ -112,8 +99,7 @@ export const setSequelizeFunctions = (
 
     // sequelize function application zone by value
     if (!isPlainObject(value) && !Array.isArray(value)) {
-      if (options.setUnaccentValues)
-        currentStatement[key] = Sequelize.fn('unaccent', value);
+      if (options.setUnaccentValues) currentStatement[key] = Sequelize.fn('unaccent', value);
       if (options.setTimestamp) currentStatement[key] = value;
       if (DateTime.isTimestamp(value) && cQMetadata?.timezone)
         currentStatement[key] = dayjs

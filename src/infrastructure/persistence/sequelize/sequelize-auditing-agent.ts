@@ -45,11 +45,7 @@ export class SequelizeAuditingAgent {
           `The instance for hook with event ${event} ane model ${modelName} does not defined.`,
         );
 
-      dataValues = omit(instance.dataValues, [
-        'createdAt',
-        'updatedAt',
-        'deletedAt',
-      ]);
+      dataValues = omit(instance.dataValues, ['createdAt', 'updatedAt', 'deletedAt']);
       previousDataValues = omit(instance._previousDataValues, [
         'createdAt',
         'updatedAt',
@@ -59,9 +55,7 @@ export class SequelizeAuditingAgent {
 
     if (event === AuditingSideEffectEvent.BULK_CREATED) {
       if (
-        (Array.isArray(instance) &&
-          instance.length > 0 &&
-          !('dataValues' in instance[0])) ||
+        (Array.isArray(instance) && instance.length > 0 && !('dataValues' in instance[0])) ||
         !('_previousDataValues' in instance[0])
       )
         throw new BadRequestException(

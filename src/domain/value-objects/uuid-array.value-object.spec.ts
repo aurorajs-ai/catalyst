@@ -40,10 +40,9 @@ describe('UuidArrayValueObject', () => {
     });
 
     test('MockUuidArrayValueObject should parse JSON string array', () => {
-      const vo = new MockUuidArrayValueObject(
-        '["550e8400-e29b-41d4-a716-446655440000"]',
-        { name: 'MockUuidArrayValueObject' },
-      );
+      const vo = new MockUuidArrayValueObject('["550e8400-e29b-41d4-a716-446655440000"]', {
+        name: 'MockUuidArrayValueObject',
+      });
       expect(vo.value).toEqual(['550e8400-e29b-41d4-a716-446655440000']);
     });
 
@@ -59,18 +58,16 @@ describe('UuidArrayValueObject', () => {
     });
 
     test('MockUuidArrayValueObject should return true for isArray', () => {
-      const vo = new MockUuidArrayValueObject(
-        ['550e8400-e29b-41d4-a716-446655440000'],
-        { name: 'MockUuidArrayValueObject' },
-      );
+      const vo = new MockUuidArrayValueObject(['550e8400-e29b-41d4-a716-446655440000'], {
+        name: 'MockUuidArrayValueObject',
+      });
       expect(vo.isArray()).toBe(true);
     });
 
     test('MockUuidArrayValueObject should return false for isArray with JSON string value', () => {
-      const vo = new MockUuidArrayValueObject(
-        '"550e8400-e29b-41d4-a716-446655440000"',
-        { name: 'MockUuidArrayValueObject' },
-      );
+      const vo = new MockUuidArrayValueObject('"550e8400-e29b-41d4-a716-446655440000"', {
+        name: 'MockUuidArrayValueObject',
+      });
       expect(vo.isArray()).toBe(false);
     });
 

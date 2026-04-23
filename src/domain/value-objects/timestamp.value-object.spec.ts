@@ -66,9 +66,7 @@ describe('TimestampValueObject', () => {
           new MockTimestampValueObject('not-a-timestamp', {
             name: 'MockTimestampValueObject',
           }),
-      ).toThrow(
-        'Value for MockTimestampValueObject has to be a timestamp value',
-      );
+      ).toThrow('Value for MockTimestampValueObject has to be a timestamp value');
     });
 
     test('MockTimestampValueObject should catch error: can not be null', () => {
@@ -78,9 +76,7 @@ describe('TimestampValueObject', () => {
             name: 'MockTimestampValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockTimestampValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockTimestampValueObject must be defined, can not be null');
     });
 
     test('MockTimestampValueObject should catch error: can not be undefined', () => {
@@ -90,9 +86,7 @@ describe('TimestampValueObject', () => {
             name: 'MockTimestampValueObject',
             undefinable: false,
           }),
-      ).toThrow(
-        'Value for MockTimestampValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockTimestampValueObject must be defined, can not be undefined');
     });
   });
 });

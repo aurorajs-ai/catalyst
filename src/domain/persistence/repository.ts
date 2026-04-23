@@ -38,10 +38,7 @@ export interface IRepository<Aggregate = LiteralObject> {
   }): Promise<Aggregate[]>;
 
   // get records with rawSQL
-  rawSQL?(options?: {
-    rawSQL?: string;
-    cQMetadata?: CQMetadata;
-  }): Promise<Aggregate[]>;
+  rawSQL?(options?: { rawSQL?: string; cQMetadata?: CQMetadata }): Promise<Aggregate[]>;
 
   // count records
   count(options?: {

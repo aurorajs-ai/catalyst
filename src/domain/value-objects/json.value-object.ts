@@ -2,9 +2,7 @@ import { Json } from '@aurorajs.dev/core-common';
 import { BadRequestException } from '@nestjs/common';
 import { ValueObject } from './value-object';
 
-export abstract class JsonValueObject<
-  T = string | object,
-> extends ValueObject<T> {
+export abstract class JsonValueObject<T = string | object> extends ValueObject<T> {
   set value(value: any) {
     if (value === '') value = null; // avoid empty value, throw a error to parse
 

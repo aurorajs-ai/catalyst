@@ -3,11 +3,7 @@ import { transformAttributes } from './set-sequelize-attributes-functions.functi
 
 describe('transformAttributes', () => {
   it('transforms simple array aggregations and keeps other entries untouched', () => {
-    const attributes = [
-      'modelId',
-      { as: 'ids', col: 'id', fn: 'count' },
-      ['name', 'newName'],
-    ];
+    const attributes = ['modelId', { as: 'ids', col: 'id', fn: 'count' }, ['name', 'newName']];
 
     const result = transformAttributes(attributes);
 
@@ -33,33 +29,21 @@ describe('transformAttributes', () => {
   });
 
   it('supports COUNT DISTINCT over a column', () => {
-    const attributes = [
-      { as: 'uniqueUsers', col: 'userId', fn: 'count', distinct: true },
-    ];
+    const attributes = [{ as: 'uniqueUsers', col: 'userId', fn: 'count', distinct: true }];
 
     const result = transformAttributes(attributes);
 
     expect(result).toEqual([
-      [
-        Sequelize.fn(
-          'COUNT',
-          Sequelize.fn('DISTINCT', Sequelize.col('userId')),
-        ),
-        'uniqueUsers',
-      ],
+      [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT', Sequelize.col('userId'))), 'uniqueUsers'],
     ]);
   });
 
   it('supports functions with custom arguments', () => {
-    const attributes = [
-      { as: 'nameOrNA', fn: 'coalesce', args: [{ col: 'name' }, 'N/A'] },
-    ];
+    const attributes = [{ as: 'nameOrNA', fn: 'coalesce', args: [{ col: 'name' }, 'N/A'] }];
 
     const result = transformAttributes(attributes);
 
-    expect(result).toEqual([
-      [Sequelize.fn('COALESCE', Sequelize.col('name'), 'N/A'), 'nameOrNA'],
-    ]);
+    expect(result).toEqual([[Sequelize.fn('COALESCE', Sequelize.col('name'), 'N/A'), 'nameOrNA']]);
   });
 
   it('wraps DISTINCT around the first argument when args array is provided', () => {
@@ -85,12 +69,7 @@ describe('transformAttributes', () => {
           'COUNT',
           Sequelize.fn(
             'DISTINCT',
-            Sequelize.fn(
-              'CONCAT',
-              Sequelize.col('firstName'),
-              ' ',
-              Sequelize.col('lastName'),
-            ),
+            Sequelize.fn('CONCAT', Sequelize.col('firstName'), ' ', Sequelize.col('lastName')),
           ),
         ),
         'distinctFullNameCount',

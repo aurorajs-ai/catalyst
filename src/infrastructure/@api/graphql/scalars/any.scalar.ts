@@ -1,7 +1,7 @@
 import { CustomScalar, Scalar } from '@nestjs/graphql';
 import { Kind, ValueNode } from 'graphql';
 
-@Scalar('Any', (type) => AnyScalar)
+@Scalar('Any', (_type) => AnyScalar)
 export class AnyScalar implements CustomScalar<any, any> {
   description = 'Any custom scalar type';
 

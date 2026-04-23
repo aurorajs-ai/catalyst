@@ -7,10 +7,7 @@ import { transformAttributes } from './functions/set-sequelize-attributes-functi
 import { setSequelizeFunctions } from './functions/set-sequelize-functions.function';
 
 export class SequelizeCriteria implements ICriteria {
-  implements(
-    queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
-  ): QueryStatement {
+  implements(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): QueryStatement {
     // get all keys from Operator enum
     const availableOperators: string[] = [];
     for (const operator in Operator) {
@@ -20,17 +17,13 @@ export class SequelizeCriteria implements ICriteria {
 
     // replace key string by sequelize symbols
     queryStatement = Obj.deepMapKeysOperators(queryStatement, (key: string) =>
-      key.startsWith('[') &&
-      key.endsWith(']') &&
-      availableOperators.includes(key.slice(1, -1))
+      key.startsWith('[') && key.endsWith(']') && availableOperators.includes(key.slice(1, -1))
         ? (Op as any)[key.slice(1, -1)]
         : key,
     ) as QueryStatement | undefined;
 
     if (queryStatement?.attributes)
-      queryStatement.attributes = transformAttributes(
-        queryStatement.attributes,
-      );
+      queryStatement.attributes = transformAttributes(queryStatement.attributes);
 
     // set sequelize functions to query statement
     queryStatement = setSequelizeFunctions(queryStatement, cQMetadata!);

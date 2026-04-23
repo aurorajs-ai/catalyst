@@ -20,9 +20,7 @@ export interface SanitizeOptions {
  * @Sanitize({ schema: IamTagFieldSchema, payloadIndex: 1 })
  * async main(otherArg, payload, meta?) { }
  */
-export function Sanitize(
-  schemaOrOptions: FieldSchema[] | SanitizeOptions,
-): MethodDecorator {
+export function Sanitize(schemaOrOptions: FieldSchema[] | SanitizeOptions): MethodDecorator {
   const { schema, payloadIndex } = Array.isArray(schemaOrOptions)
     ? { schema: schemaOrOptions, payloadIndex: 0 }
     : {
@@ -30,11 +28,7 @@ export function Sanitize(
         payloadIndex: schemaOrOptions.payloadIndex ?? 0,
       };
 
-  return function (
-    _target: object,
-    _propertyKey: string | symbol,
-    descriptor: PropertyDescriptor,
-  ) {
+  return function (_target: object, _propertyKey: string | symbol, descriptor: PropertyDescriptor) {
     const originalMethod = descriptor.value;
 
     descriptor.value = function (...args: unknown[]) {

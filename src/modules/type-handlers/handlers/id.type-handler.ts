@@ -7,7 +7,9 @@ export const IdTypeHandler: TypeHandler = {
     if (options?.nullable && (value === null || value === undefined)) return;
 
     if (typeof value !== 'string' || !UUID_V4_REGEX.test(value)) {
-      throw new Error(`${options?.fieldName ?? 'Field'}: value "${value}" is not a valid UUID v4`);
+      throw new Error(
+        `${options?.fieldName ?? 'Field'}: value "${String(value)}" is not a valid UUID v4`,
+      );
     }
   },
 

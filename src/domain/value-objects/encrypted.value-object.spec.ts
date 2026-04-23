@@ -1,8 +1,6 @@
 jest.mock('../shared', () => ({
   Crypt: {
-    encryptWithAuroraPublicKey: jest.fn(
-      (value: string) => `encrypted_${value}`,
-    ),
+    encryptWithAuroraPublicKey: jest.fn((value: string) => `encrypted_${value}`),
     decryptWithAuroraPrivateKey: jest.fn((value: string) =>
       value.startsWith('encrypted_') ? value.replace('encrypted_', '') : value,
     ),
@@ -75,9 +73,7 @@ describe('EncryptedValueObject', () => {
             name: 'MockEncryptedValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockEncryptedValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockEncryptedValueObject must be defined, can not be null');
     });
 
     test('MockEncryptedValueObject should catch error: can not be undefined', () => {
@@ -87,9 +83,7 @@ describe('EncryptedValueObject', () => {
             name: 'MockEncryptedValueObject',
             undefinable: false,
           }),
-      ).toThrow(
-        'Value for MockEncryptedValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockEncryptedValueObject must be defined, can not be undefined');
     });
   });
 });

@@ -3,9 +3,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 
 export class ImageManager {
-  static async dimensions(
-    path: string,
-  ): Promise<{ width: number; height: number }> {
+  static async dimensions(path: string): Promise<{ width: number; height: number }> {
     const metadata = await sharp(path).metadata();
 
     return {
@@ -16,14 +14,13 @@ export class ImageManager {
 
   // allow read exif from absolute file path or exif buffer
   static async exif(prop: string | Buffer) {
-    const buffer =
-      prop instanceof Buffer ? prop : (await sharp(prop).metadata()).exif;
+    const buffer = prop instanceof Buffer ? prop : (await sharp(prop).metadata()).exif;
 
     if (!buffer) return null;
 
     try {
       return exifReader(buffer);
-    } catch (error) {
+    } catch (_error) {
       return null;
     }
   }
@@ -42,8 +39,8 @@ export class ImageManager {
     }
   }
 
-  static async loadImage(path: string): Promise<sharp.Sharp> {
-    return await sharp(path);
+  static loadImage(path: string): sharp.Sharp {
+    return sharp(path);
   }
 
   static changeFormat(
@@ -76,9 +73,7 @@ export class ImageManager {
   }
 
   static cropAttachment(attachment: any, attachmentFamily: any, crop: any) {
-    const image = sharp(
-      join(attachment.library.pathname, attachment.library.filename),
-    );
+    const image = sharp(join(attachment.library.pathname, attachment.library.filename));
 
     // TODO IGUALAR TIPOS SERGÚN MIME
     // set image format from attachment family (jpg, png, gif, etc.)
@@ -109,7 +104,7 @@ export class ImageManager {
     }
 
     // salvamos la imagen
-    image.toFile('output.webp', (err, info) => {
+    image.toFile('output.webp', (_err, _info) => {
       /**/
     });
 

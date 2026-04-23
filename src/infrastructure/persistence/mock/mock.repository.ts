@@ -1,10 +1,8 @@
-/* eslint-disable max-len */
+// Mock implementations deliberately match the async `IRepository` interface even when
+// no `await` is needed inside the body.
+/* eslint-disable @typescript-eslint/require-await */
 import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import {
   AggregateBase,
   CQMetadata,
@@ -25,24 +23,20 @@ export abstract class MockRepository<
 
   get collectionResponse(): any[] {
     // to match objects, the http output excludes undefined values
-    return this.collectionSource.map((item) =>
-      Obj.removeUndefined(item.toDTO()),
-    );
+    return this.collectionSource.map((item) => Obj.removeUndefined(item.toDTO()));
   }
 
   async paginate({
     queryStatement = {},
-    constraint = {},
-    cQMetadata = undefined,
+    constraint: _constraint = {},
+    cQMetadata: _cQMetadata = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
     cQMetadata?: CQMetadata;
   } = {}): Promise<Pagination<Aggregate>> {
     const offset = queryStatement.offset ? queryStatement.offset : 0;
-    const limit = queryStatement.limit
-      ? queryStatement.limit
-      : this.collectionSource.length;
+    const limit = queryStatement.limit ? queryStatement.limit : this.collectionSource.length;
 
     return {
       total: this.collectionSource.length,
@@ -53,8 +47,8 @@ export abstract class MockRepository<
 
   async find({
     queryStatement = {},
-    constraint = {},
-    cQMetadata = undefined,
+    constraint: _constraint = {},
+    cQMetadata: _cQMetadata = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
@@ -70,16 +64,14 @@ export abstract class MockRepository<
   async findById(
     id: UuidValueObject,
     {
-      constraint = {},
-      cQMetadata = undefined,
+      constraint: _constraint = {},
+      cQMetadata: _cQMetadata = undefined,
     }: {
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
     } = {},
   ): Promise<Aggregate | null> {
-    const aggregate = this.collectionSource.find(
-      (item) => item?.id?.value === id.value,
-    );
+    const aggregate = this.collectionSource.find((item) => item?.id?.value === id.value);
 
     if (!aggregate) return null;
 
@@ -87,9 +79,9 @@ export abstract class MockRepository<
   }
 
   async get({
-    queryStatement = {},
-    constraint = {},
-    cQMetadata = undefined,
+    queryStatement: _queryStatement = {},
+    constraint: _constraint = {},
+    cQMetadata: _cQMetadata = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
@@ -100,8 +92,8 @@ export abstract class MockRepository<
 
   // done getRaw statement
   async getRaw({
-    rawSQL = undefined,
-    cQMetadata = undefined,
+    rawSQL: _rawSQL = undefined,
+    cQMetadata: _cQMetadata = undefined,
   }: {
     rawSQL?: string;
     cQMetadata?: CQMetadata;
@@ -110,9 +102,9 @@ export abstract class MockRepository<
   }
 
   async count({
-    queryStatement = {},
-    constraint = {},
-    cQMetadata = undefined,
+    queryStatement: _queryStatement = {},
+    constraint: _constraint = {},
+    cQMetadata: _cQMetadata = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
@@ -124,9 +116,9 @@ export abstract class MockRepository<
   async max(
     column: string,
     {
-      queryStatement = {},
-      constraint = {},
-      cQMetadata = undefined,
+      queryStatement: _queryStatement = {},
+      constraint: _constraint = {},
+      cQMetadata: _cQMetadata = undefined,
     }: {
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
@@ -134,8 +126,7 @@ export abstract class MockRepository<
     } = {},
   ): Promise<number> {
     return this.collectionSource.reduce(
-      (max, item) =>
-        (item as any)[column] > max ? (item as any)[column] : max,
+      (max, item) => ((item as any)[column] > max ? (item as any)[column] : max),
       0,
     );
   }
@@ -143,9 +134,9 @@ export abstract class MockRepository<
   async min(
     column: string,
     {
-      queryStatement = {},
-      constraint = {},
-      cQMetadata = undefined,
+      queryStatement: _queryStatement = {},
+      constraint: _constraint = {},
+      cQMetadata: _cQMetadata = undefined,
     }: {
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
@@ -153,8 +144,7 @@ export abstract class MockRepository<
     } = {},
   ): Promise<number> {
     return this.collectionSource.reduce(
-      (min, item) =>
-        (item as any)[column] < min ? (item as any)[column] : min,
+      (min, item) => ((item as any)[column] < min ? (item as any)[column] : min),
       0,
     );
   }
@@ -162,19 +152,16 @@ export abstract class MockRepository<
   async sum(
     column: string,
     {
-      queryStatement = {},
-      constraint = {},
-      cQMetadata = undefined,
+      queryStatement: _queryStatement = {},
+      constraint: _constraint = {},
+      cQMetadata: _cQMetadata = undefined,
     }: {
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
     } = {},
   ): Promise<number> {
-    return this.collectionSource.reduce(
-      (sum, item) => sum + (item as any)[column],
-      0,
-    );
+    return this.collectionSource.reduce((sum, item) => sum + (item as any)[column], 0);
   }
 
   // ******************
@@ -184,10 +171,10 @@ export abstract class MockRepository<
   async create(
     aggregate: Aggregate,
     {
-      createOptions = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
+      createOptions: _createOptions = undefined,
+      dataFactory: _dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
       // arguments to find object and check if object is duplicated
-      finderQueryStatement = (aggregate: Aggregate) => ({
+      finderQueryStatement: _finderQueryStatement = (aggregate: Aggregate) => ({
         where: { id: aggregate.id?.value },
       }),
     }: {
@@ -196,11 +183,7 @@ export abstract class MockRepository<
       finderQueryStatement?: (aggregate: Aggregate) => QueryStatement;
     } = {},
   ): Promise<void> {
-    if (
-      this.collectionSource.find(
-        (item) => item.id?.value === aggregate.id?.value,
-      )
-    )
+    if (this.collectionSource.find((item) => item.id?.value === aggregate.id?.value))
       throw new ConflictException(
         `Error to create ${this.aggregateName}, the id ${aggregate.id?.value} already exist in database`,
       );
@@ -212,10 +195,10 @@ export abstract class MockRepository<
   }
 
   async insert(
-    aggregates: Aggregate[],
+    _aggregates: Aggregate[],
     {
-      insertOptions = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
+      insertOptions: _insertOptions = undefined,
+      dataFactory: _dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
     }: {
       insertOptions?: LiteralObject;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
@@ -227,12 +210,12 @@ export abstract class MockRepository<
   async updateById(
     aggregate: Aggregate,
     {
-      updateByIdOptions = undefined,
-      constraint = {},
-      cQMetadata = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
+      updateByIdOptions: _updateByIdOptions = undefined,
+      constraint: _constraint = {},
+      cQMetadata: _cQMetadata = undefined,
+      dataFactory: _dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
       // arguments to find object to update, with i18n we use langId and id relationship with parent entity
-      findArguments = { id: aggregate.id?.value },
+      findArguments: _findArguments = { id: aggregate.id?.value },
     }: {
       updateByIdOptions?: LiteralObject;
       constraint?: QueryStatement;
@@ -251,13 +234,13 @@ export abstract class MockRepository<
   }
 
   async update(
-    aggregate: Aggregate,
+    _aggregate: Aggregate,
     {
       updateOptions = undefined,
       queryStatement = {},
-      constraint = {},
-      cQMetadata = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
+      constraint: _constraint = {},
+      cQMetadata: _cQMetadata = undefined,
+      dataFactory: _dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
     }: {
       updateOptions?: LiteralObject;
       queryStatement?: QueryStatement;
@@ -274,13 +257,13 @@ export abstract class MockRepository<
   }
 
   async updateAndIncrement(
-    aggregate: Aggregate,
+    _aggregate: Aggregate,
     {
       updateAndIncrementOptions = undefined,
       queryStatement = {},
-      constraint = {},
-      cQMetadata = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
+      constraint: _constraint = {},
+      cQMetadata: _cQMetadata = undefined,
+      dataFactory: _dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
     }: {
       updateAndIncrementOptions?: LiteralObject;
       queryStatement?: QueryStatement;
@@ -290,21 +273,17 @@ export abstract class MockRepository<
     } = {},
   ): Promise<void> {
     // check allRows variable to allow increment all rows
-    if (
-      !queryStatement ||
-      !queryStatement.where ||
-      updateAndIncrementOptions?.allRows
-    )
+    if (!queryStatement || !queryStatement.where || updateAndIncrementOptions?.allRows)
       throw new BadRequestException(
         'To update and increment multiple records, you must define a where statement',
       );
   }
 
   async upsert(
-    aggregate: Aggregate,
+    _aggregate: Aggregate,
     {
-      upsertOptions = undefined,
-      dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
+      upsertOptions: _upsertOptions = undefined,
+      dataFactory: _dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
     }: {
       upsertOptions?: LiteralObject;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
@@ -316,9 +295,9 @@ export abstract class MockRepository<
   async deleteById(
     id: UuidValueObject,
     {
-      constraint = {},
-      cQMetadata = undefined,
-      deleteOptions = undefined,
+      constraint: _constraint = {},
+      cQMetadata: _cQMetadata = undefined,
+      deleteOptions: _deleteOptions = undefined,
     }: {
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
@@ -333,8 +312,8 @@ export abstract class MockRepository<
 
   async delete({
     queryStatement = {},
-    constraint = {},
-    cQMetadata = undefined,
+    constraint: _constraint = {},
+    cQMetadata: _cQMetadata = undefined,
     deleteOptions = undefined,
   }: {
     queryStatement?: QueryStatement;
@@ -342,12 +321,7 @@ export abstract class MockRepository<
     cQMetadata?: CQMetadata;
     deleteOptions?: LiteralObject;
   } = {}): Promise<void> {
-    // eslint-disable-next-line max-len
-    if (
-      !Array.isArray(queryStatement) ||
-      queryStatement.length === 0 ||
-      deleteOptions?.allRows
-    )
+    if (!Array.isArray(queryStatement) || queryStatement.length === 0 || deleteOptions?.allRows)
       throw new BadRequestException(
         'To delete multiple records, you must define a query statement',
       );

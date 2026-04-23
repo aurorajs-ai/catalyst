@@ -76,9 +76,7 @@ describe('DateValueObject', () => {
             name: 'MockDateValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockDateValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockDateValueObject must be defined, can not be null');
     });
 
     test('MockDateValueObject should catch error: can not be undefined', () => {
@@ -88,9 +86,7 @@ describe('DateValueObject', () => {
             name: 'MockDateValueObject',
             undefinable: false,
           }),
-      ).toThrow(
-        'Value for MockDateValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockDateValueObject must be defined, can not be undefined');
     });
   });
 });

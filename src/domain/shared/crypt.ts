@@ -22,10 +22,7 @@ export class Crypt {
 
     // 2) encrypt data with AES-GCM
     const cipher = createCipheriv('aes-256-gcm', aesKey, iv);
-    const cipherText = Buffer.concat([
-      cipher.update(plaintext, 'utf8'),
-      cipher.final(),
-    ]);
+    const cipherText = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
     const authTag = cipher.getAuthTag();
 
     // 3) wrap the AES key with RSA-OAEP (SHA-256)
@@ -67,11 +64,7 @@ export class Crypt {
       Buffer.from(wrappedKey, 'base64'),
     );
 
-    const decipher = createDecipheriv(
-      'aes-256-gcm',
-      aesKey,
-      Buffer.from(iv, 'base64'),
-    );
+    const decipher = createDecipheriv('aes-256-gcm', aesKey, Buffer.from(iv, 'base64'));
     decipher.setAuthTag(Buffer.from(authTag, 'base64'));
     const plaintext = Buffer.concat([
       decipher.update(Buffer.from(cipherText, 'base64')),
@@ -84,10 +77,7 @@ export class Crypt {
   static decryptWithAuroraPrivateKey(payload: string): string | null {
     if (typeof payload !== 'string') return null;
 
-    const privateKey = readFileSync(
-      process.env.OAUTH_PRIVATE_KEY_PATH!,
-      'utf8',
-    );
+    const privateKey = readFileSync(process.env.OAUTH_PRIVATE_KEY_PATH!, 'utf8');
     return Crypt.decrypt(payload, privateKey);
   }
 
@@ -107,11 +97,7 @@ export class Crypt {
   }
 
   // Verification: with public
-  static verifySignature(
-    message: string,
-    signatureB64: string,
-    senderPublicPem: string,
-  ): boolean {
+  static verifySignature(message: string, signatureB64: string, senderPublicPem: string): boolean {
     const verify = createVerify('sha256');
     verify.update(message);
     verify.end();

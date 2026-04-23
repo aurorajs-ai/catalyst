@@ -14,7 +14,7 @@ export abstract class EncryptedValueObject extends StringValueObject {
 
   get value(): string | null | undefined {
     if (super.value && this.data.haveToDecrypt) {
-      return Crypt.decryptWithAuroraPrivateKey(super.value as string);
+      return Crypt.decryptWithAuroraPrivateKey(super.value);
     }
     return super.value;
   }

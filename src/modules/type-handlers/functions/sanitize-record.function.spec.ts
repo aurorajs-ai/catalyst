@@ -1,10 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { typeHandlers } from '../shared/type-handler.mapper';
-import {
-  FieldSchema,
-  TypeHandler,
-  TypeHandlerOptions,
-} from '../shared/type-handler.types';
+import { FieldSchema, TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
 import { sanitizeRecord } from './sanitize-record.function';
 
 describe('sanitizeRecord', () => {
@@ -157,10 +153,7 @@ describe('sanitizeRecord', () => {
     it('builds dot-path for nested scalar errors', () => {
       expect.assertions(3);
       try {
-        sanitizeRecord(
-          { email: 'x@y.z', user: { password: 'short' } },
-          accountSchema,
-        );
+        sanitizeRecord({ email: 'x@y.z', user: { password: 'short' } }, accountSchema);
       } catch (error) {
         expect(error).toBeInstanceOf(BadRequestException);
         const response = (error as BadRequestException).getResponse() as {
@@ -181,10 +174,7 @@ describe('sanitizeRecord', () => {
 
       expect.assertions(1);
       try {
-        sanitizeRecord(
-          { roles: [{ name: 'admin' }, { name: '' }] },
-          schema,
-        );
+        sanitizeRecord({ roles: [{ name: 'admin' }, { name: '' }] }, schema);
       } catch (error) {
         const response = (error as BadRequestException).getResponse() as {
           message: string[];
@@ -201,10 +191,7 @@ describe('sanitizeRecord', () => {
 
       expect.assertions(3);
       try {
-        sanitizeRecord(
-          { email: 'short', user: { password: 'tiny' } },
-          schema,
-        );
+        sanitizeRecord({ email: 'short', user: { password: 'tiny' } }, schema);
       } catch (error) {
         const response = (error as BadRequestException).getResponse() as {
           message: string[];
@@ -228,10 +215,7 @@ describe('sanitizeRecord', () => {
     ];
 
     it('does not loop because the bidirectional key is not repeated in the payload', () => {
-      const result = sanitizeRecord(
-        { name: '  A  ', b: { title: '  B  ' } },
-        aSchema,
-      );
+      const result = sanitizeRecord({ name: '  A  ', b: { title: '  B  ' } }, aSchema);
 
       expect(result.name).toBe('A');
       expect((result.b as Record<string, unknown>).title).toBe('B');
@@ -247,11 +231,11 @@ describe('sanitizeRecord', () => {
     };
 
     beforeAll(() => {
-      (typeHandlers as Record<string, TypeHandler>)[TIMEZONE_PROBE_KEY] = probe;
+      typeHandlers[TIMEZONE_PROBE_KEY] = probe;
     });
 
     afterAll(() => {
-      delete (typeHandlers as Record<string, TypeHandler>)[TIMEZONE_PROBE_KEY];
+      delete typeHandlers[TIMEZONE_PROBE_KEY];
     });
 
     it('propagates the timezone unchanged into nested handler options', () => {
@@ -260,11 +244,7 @@ describe('sanitizeRecord', () => {
         { name: 'inner', type: 'relation', cardinality: 'one', target: () => innerSchema },
       ];
 
-      const result = sanitizeRecord(
-        { inner: { ts: 'raw' } },
-        outerSchema,
-        'America/Mexico_City',
-      );
+      const result = sanitizeRecord({ inner: { ts: 'raw' } }, outerSchema, 'America/Mexico_City');
 
       const inner = result.inner as { ts: { timezone?: string; fieldName?: string } };
       expect(inner.ts.timezone).toBe('America/Mexico_City');

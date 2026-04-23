@@ -6,10 +6,7 @@ import { IntValueObject } from './int.value-object';
 class MockIntValueObject extends IntValueObject {
   public readonly type: string = 'MockIntValueObject';
 
-  constructor(
-    value: number | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: number | null | undefined, validationRules: ValidationRules = {}) {
     super(value, validationRules);
   }
 }
@@ -37,9 +34,7 @@ describe('IntValueObject', () => {
             name: 'MockIntValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockIntValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockIntValueObject must be defined, can not be null');
     });
 
     test('MockIntValueObject should catch error: must be defined, BadRequestException: can not be undefined', () => {
@@ -49,9 +44,7 @@ describe('IntValueObject', () => {
             name: 'MockIntValueObject',
             undefinable: false,
           }),
-      ).toThrow(
-        'Value for MockIntValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockIntValueObject must be defined, can not be undefined');
     });
 
     test('MockIntValueObject should catch error: must be defined, BadRequestException: can not be empty value', () => {
@@ -71,9 +64,7 @@ describe('IntValueObject', () => {
             name: 'MockIntValueObject',
             maxLength: 5,
           }),
-      ).toThrow(
-        'Value for MockIntValueObject is too large, has a maximum length of 5',
-      );
+      ).toThrow('Value for MockIntValueObject is too large, has a maximum length of 5');
     });
 
     test('MockIntValueObject should catch error: must be defined, BadRequestException: must have a positive sign', () => {

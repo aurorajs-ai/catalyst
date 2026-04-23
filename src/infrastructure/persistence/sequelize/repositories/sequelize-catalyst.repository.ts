@@ -1,4 +1,3 @@
-/* eslint-disable max-len */
 import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
@@ -206,7 +205,7 @@ export abstract class SequelizeCatalystRepository<
   }
 
   // hook when raw sql is done
-  composeStatementGetRawHook(rawSQL: string, handlerMeta?: HandlerMeta): string {
+  composeStatementGetRawHook(rawSQL: string, _handlerMeta?: HandlerMeta): string {
     return rawSQL;
   }
 
@@ -358,7 +357,6 @@ export abstract class SequelizeCatalystRepository<
   // ** side effects **
   // ******************
 
-  // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
   async create(
     aggregate: Aggregate,
     {
@@ -384,8 +382,7 @@ export abstract class SequelizeCatalystRepository<
 
     try {
       // set auditingRunner to implement DI in model
-      if (createOptions?.auditing)
-        (createOptions.auditing as any).auditingRunner = this.auditingRunner;
+      if (createOptions?.auditing) createOptions.auditing.auditingRunner = this.auditingRunner;
 
       const data = dataFactory(aggregate);
       this.stampTimestamps(data, 'create');
@@ -400,9 +397,9 @@ export abstract class SequelizeCatalystRepository<
 
   // hook called after create aggregate
   async createdAggregateHook(
-    aggregate: Aggregate,
-    model: Model<ModelClass>,
-    createOptions?: LiteralObject,
+    _aggregate: Aggregate,
+    _model: Model<ModelClass>,
+    _createOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -430,8 +427,7 @@ export abstract class SequelizeCatalystRepository<
      */
 
     // set auditingRunner to implement DI in model
-    if (insertOptions?.auditing)
-      (insertOptions.auditing as any).auditingRunner = this.auditingRunner;
+    if (insertOptions?.auditing) insertOptions.auditing.auditingRunner = this.auditingRunner;
 
     await this.repository.bulkCreate(
       aggregates.map((item) => {
@@ -447,8 +443,8 @@ export abstract class SequelizeCatalystRepository<
 
   // hook called after insert aggregates
   async insertedAggregateHook(
-    aggregates: Aggregate[],
-    insertOptions?: LiteralObject,
+    _aggregates: Aggregate[],
+    _insertOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -492,7 +488,7 @@ export abstract class SequelizeCatalystRepository<
 
     // set auditingRunner to implement DI in model
     if (updateByIdOptions?.auditing)
-      (updateByIdOptions.auditing as any).auditingRunner = this.auditingRunner;
+      updateByIdOptions.auditing.auditingRunner = this.auditingRunner;
 
     const model = await modelInDB.update(payload, updateByIdOptions);
 
@@ -501,9 +497,9 @@ export abstract class SequelizeCatalystRepository<
 
   // hook called after update by id aggregate
   async updatedByIdAggregateHook(
-    aggregate: Aggregate,
-    model: Model<ModelClass>,
-    updateByIdOptions?: LiteralObject,
+    _aggregate: Aggregate,
+    _model: Model<ModelClass>,
+    _updateByIdOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -535,8 +531,7 @@ export abstract class SequelizeCatalystRepository<
     this.stampTimestamps(payload, 'update');
 
     // set auditingRunner to implement DI in model
-    if (updateOptions?.auditing)
-      (updateOptions.auditing as any).auditingRunner = this.auditingRunner;
+    if (updateOptions?.auditing) updateOptions.auditing.auditingRunner = this.auditingRunner;
 
     // execute update statement
     const model = await this.repository.update(
@@ -556,9 +551,9 @@ export abstract class SequelizeCatalystRepository<
 
   // hook called after update by id aggregate
   async updatedAggregateHook(
-    aggregate: Aggregate,
-    model: Model<ModelClass>,
-    updateOptions?: LiteralObject,
+    _aggregate: Aggregate,
+    _model: Model<ModelClass>,
+    _updateOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -591,7 +586,7 @@ export abstract class SequelizeCatalystRepository<
 
     // set auditingRunner to implement DI in model
     if (updateAndIncrementOptions?.auditing)
-      (updateAndIncrementOptions.auditing as any).auditingRunner = this.auditingRunner;
+      updateAndIncrementOptions.auditing.auditingRunner = this.auditingRunner;
 
     // execute update statement
     const model = await this.repository.update(
@@ -611,9 +606,9 @@ export abstract class SequelizeCatalystRepository<
 
   // hook called after increment aggregate
   async updateAndIncrementAggregateHook(
-    aggregate: Aggregate,
-    model: Model<ModelClass>,
-    updateAndIncrementOptions?: LiteralObject,
+    _aggregate: Aggregate,
+    _model: Model<ModelClass>,
+    _updateAndIncrementOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -629,8 +624,7 @@ export abstract class SequelizeCatalystRepository<
     } = {},
   ): Promise<void> {
     // set auditingRunner to implement DI in model
-    if (upsertOptions?.auditing)
-      (upsertOptions.auditing as any).auditingRunner = this.auditingRunner;
+    if (upsertOptions?.auditing) upsertOptions.auditing.auditingRunner = this.auditingRunner;
 
     const data = dataFactory(aggregate);
     this.stampTimestamps(data, 'upsert');
@@ -642,7 +636,10 @@ export abstract class SequelizeCatalystRepository<
   }
 
   // hook called after upsert aggregates
-  async upsertedAggregateHook(aggregates: Aggregate, upsertOptions?: LiteralObject): Promise<void> {
+  async upsertedAggregateHook(
+    _aggregates: Aggregate,
+    _upsertOptions?: LiteralObject,
+  ): Promise<void> {
     /**/
   }
 
@@ -677,8 +674,7 @@ export abstract class SequelizeCatalystRepository<
     if (!model) throw new NotFoundException(`${this.aggregateName} not found`);
 
     // set auditingRunner to implement DI in model
-    if (deleteOptions?.auditing)
-      (deleteOptions.auditing as any).auditingRunner = this.auditingRunner;
+    if (deleteOptions?.auditing) deleteOptions.auditing.auditingRunner = this.auditingRunner;
 
     await model.destroy(deleteOptions);
   }
@@ -701,8 +697,7 @@ export abstract class SequelizeCatalystRepository<
       );
 
     // set auditingRunner to implement DI in model
-    if (deleteOptions?.auditing)
-      (deleteOptions.auditing as any).auditingRunner = this.auditingRunner;
+    if (deleteOptions?.auditing) deleteOptions.auditing.auditingRunner = this.auditingRunner;
 
     // check that aggregate exist
     await this.repository.destroy(

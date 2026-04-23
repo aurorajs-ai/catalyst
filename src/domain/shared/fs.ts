@@ -13,9 +13,7 @@ export class Fs {
    * @param relativePathSegments - Path segments relative to the public storage root.
    * @returns Absolute filesystem path.
    */
-  static storagePublicAbsoluteDirectoryPath(
-    relativePathSegments: string[],
-  ): string {
+  static storagePublicAbsoluteDirectoryPath(relativePathSegments: string[]): string {
     return join(Fs.storagePublicBasePath(), ...relativePathSegments);
   }
 
@@ -25,9 +23,7 @@ export class Fs {
    * @param relativePathSegments - Path segments relative to the public storage root.
    * @returns Absolute URL string.
    */
-  static storagePublicAbsoluteDirectoryURL(
-    relativePathSegments: string[],
-  ): string {
+  static storagePublicAbsoluteDirectoryURL(relativePathSegments: string[]): string {
     return `${Fs.storagePublicBaseURL()}/${relativePathSegments.join('/')}`;
   }
 
@@ -38,10 +34,7 @@ export class Fs {
    * @param filename - Target filename.
    * @returns Absolute filesystem path including the filename.
    */
-  static storagePublicAbsolutePath(
-    relativePathSegments: string[],
-    filename: string,
-  ): string {
+  static storagePublicAbsolutePath(relativePathSegments: string[], filename: string): string {
     return join(Fs.storagePublicBasePath(), ...relativePathSegments, filename);
   }
 
@@ -52,13 +45,8 @@ export class Fs {
    * @param filename - Target filename.
    * @returns Absolute URL string including the filename.
    */
-  static storagePublicAbsoluteURL(
-    relativePathSegments: string[],
-    filename: string,
-  ): string {
-    return `${Fs.storagePublicAbsoluteDirectoryURL(
-      relativePathSegments,
-    )}/${filename}`;
+  static storagePublicAbsoluteURL(relativePathSegments: string[], filename: string): string {
+    return `${Fs.storagePublicAbsoluteDirectoryURL(relativePathSegments)}/${filename}`;
   }
 
   /**
@@ -84,10 +72,7 @@ export class Fs {
    * @param filename - Target filename.
    * @returns Relative URL string.
    */
-  static storagePublicRelativeURL(
-    relativePathSegments: string[],
-    filename: string,
-  ): string {
+  static storagePublicRelativeURL(relativePathSegments: string[], filename: string): string {
     return `${relativePathSegments.join('/')}/${filename}`;
   }
 
@@ -103,8 +88,7 @@ export class Fs {
     relativePathSegments: string[],
     defaultRelativePathSegments: string[] = ['tmp'],
   ): string[] {
-    return Array.isArray(relativePathSegments) &&
-      relativePathSegments.length > 0
+    return Array.isArray(relativePathSegments) && relativePathSegments.length > 0
       ? relativePathSegments
       : defaultRelativePathSegments;
   }

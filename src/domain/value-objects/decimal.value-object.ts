@@ -3,14 +3,10 @@ import { NumberValueObject } from './number.value-object';
 
 export abstract class DecimalValueObject extends NumberValueObject {
   set value(value: number | null | undefined) {
-    if (
-      value != null &&
-      !(this.validationRules.undefinable && value === undefined)
-    ) {
+    if (value != null && !(this.validationRules.undefinable && value === undefined)) {
       // get integers and decimals length
-      const decimalCounter = this.decimalCount(value as number);
-      const integersLimit =
-        this.validationRules.decimals![0] - this.validationRules.decimals![1];
+      const decimalCounter = this.decimalCount(value);
+      const integersLimit = this.validationRules.decimals![0] - this.validationRules.decimals![1];
       const decimalsLimit = this.validationRules.decimals![1];
 
       if (decimalCounter.integers > integersLimit)

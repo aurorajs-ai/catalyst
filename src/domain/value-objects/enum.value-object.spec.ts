@@ -4,10 +4,7 @@ import { EnumValueObject } from './enum.value-object';
 class MockEnumValueObject extends EnumValueObject {
   public readonly type: string = 'MockEnumValueObject';
 
-  constructor(
-    value: string | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: string | null | undefined, validationRules: ValidationRules = {}) {
     super(value as string, validationRules);
   }
 }
@@ -72,9 +69,7 @@ describe('EnumValueObject', () => {
             nullable: false,
             enumOptions,
           }),
-      ).toThrow(
-        'Value for MockEnumValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockEnumValueObject must be defined, can not be null');
     });
 
     test('MockEnumValueObject should catch error: can not be undefined', () => {
@@ -85,9 +80,7 @@ describe('EnumValueObject', () => {
             undefinable: false,
             enumOptions,
           }),
-      ).toThrow(
-        'Value for MockEnumValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockEnumValueObject must be defined, can not be undefined');
     });
   });
 });

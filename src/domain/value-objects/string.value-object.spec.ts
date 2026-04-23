@@ -6,10 +6,7 @@ import { StringValueObject } from './string.value-object';
 class MockStringValueObject extends StringValueObject {
   public readonly type: string = 'MockStringValueObject';
 
-  constructor(
-    value: string | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: string | null | undefined, validationRules: ValidationRules = {}) {
     super(value as string, validationRules);
   }
 }
@@ -76,9 +73,7 @@ describe('StringValueObject', () => {
             name: 'MockStringValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockStringValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockStringValueObject must be defined, can not be null');
     });
 
     test('MockStringValueObject should catch error: must be defined, BadRequestException: can not be null', () => {
@@ -88,9 +83,7 @@ describe('StringValueObject', () => {
             name: 'MockStringValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockStringValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockStringValueObject must be defined, can not be null');
     });
 
     test('MockStringValueObject should catch error: must be defined, BadRequestException: can not be undefined', () => {
@@ -101,9 +94,7 @@ describe('StringValueObject', () => {
             nullable: false,
             undefinable: false,
           }),
-      ).toThrow(
-        'Value for MockStringValueObject must be defined, can not be undefined',
-      );
+      ).toThrow('Value for MockStringValueObject must be defined, can not be undefined');
     });
 
     test('MockStringValueObject should catch error: must be defined, BadRequestException: has a minimum length', () => {
@@ -114,9 +105,7 @@ describe('StringValueObject', () => {
             nullable: false,
             minLength: 5,
           }),
-      ).toThrow(
-        'Value for MockStringValueObject is too short, has a minimum length of 5',
-      );
+      ).toThrow('Value for MockStringValueObject is too short, has a minimum length of 5');
     });
 
     test('MockStringValueObject should catch error: must be defined, BadRequestException: has a maximum length', () => {
@@ -127,9 +116,7 @@ describe('StringValueObject', () => {
             nullable: false,
             maxLength: 5,
           }),
-      ).toThrow(
-        'Value for MockStringValueObject is too large, has a maximum length of 5',
-      );
+      ).toThrow('Value for MockStringValueObject is too large, has a maximum length of 5');
     });
 
     test('MockStringValueObject should catch error: must be defined, BadRequestException: has a length, pass more characters', () => {
@@ -140,9 +127,7 @@ describe('StringValueObject', () => {
             nullable: false,
             length: 5,
           }),
-      ).toThrow(
-        'Value for MockStringValueObject is not allowed, must be a length of 5',
-      );
+      ).toThrow('Value for MockStringValueObject is not allowed, must be a length of 5');
     });
 
     test('MockStringValueObject should catch error: must be defined, BadRequestException: has a length, pass less characters', () => {
@@ -153,9 +138,7 @@ describe('StringValueObject', () => {
             nullable: false,
             length: 5,
           }),
-      ).toThrow(
-        'Value for MockStringValueObject is not allowed, must be a length of 5',
-      );
+      ).toThrow('Value for MockStringValueObject is not allowed, must be a length of 5');
     });
   });
 });

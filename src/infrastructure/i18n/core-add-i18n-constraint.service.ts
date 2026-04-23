@@ -1,10 +1,6 @@
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import {
-  Inject,
-  Injectable,
-  InternalServerErrorException,
-} from '@nestjs/common';
+import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cache } from 'cache-manager';
 import { CoreSearchKeyLang } from '../../domain/types';
@@ -37,9 +33,7 @@ export class CoreAddI18nConstraintService {
     // value from content-language header
     if (contentLanguage === '*') {
       // if i18n relation is already included, don't include again
-      if (
-        !include.some((include: any) => include.association === i18NRelation)
-      ) {
+      if (!include.some((include: any) => include.association === i18NRelation)) {
         constraint.include = [
           ...include,
           {
@@ -69,8 +63,7 @@ export class CoreAddI18nConstraintService {
     if (!lang && defineDefaultLanguage) {
       lang = langs.find(
         (lang) =>
-          lang[CoreSearchKeyLang.ISO6392] ===
-          this.configService.get<string>('APP_FALLBACK_LANG'),
+          lang[CoreSearchKeyLang.ISO6392] === this.configService.get<string>('APP_FALLBACK_LANG'),
       );
     }
 

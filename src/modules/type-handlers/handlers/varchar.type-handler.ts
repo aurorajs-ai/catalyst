@@ -14,9 +14,10 @@ export const VarcharTypeHandler: TypeHandler = {
       );
     }
 
-    if (options?.rules?.minLength && value.length < (options.rules.minLength as number)) {
+    const minLength = options?.rules?.minLength as number | undefined;
+    if (minLength !== undefined && value.length < minLength) {
       throw new Error(
-        `${options?.fieldName ?? 'Field'}: min length is ${options.rules.minLength}, got ${value.length}`,
+        `${options?.fieldName ?? 'Field'}: min length is ${minLength}, got ${value.length}`,
       );
     }
   },

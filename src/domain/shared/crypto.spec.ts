@@ -65,9 +65,7 @@ describe('Crypt', () => {
       const payloadParts = payload.split(':');
       payloadParts[3] = Buffer.from('tampered', 'utf8').toString('base64');
 
-      expect(() =>
-        Crypt.decrypt(payloadParts.join(':'), recipientPrivateKey),
-      ).toThrow();
+      expect(() => Crypt.decrypt(payloadParts.join(':'), recipientPrivateKey)).toThrow();
     });
 
     test('fails to decrypt with wrong private key', () => {
@@ -88,27 +86,21 @@ describe('Crypt', () => {
       const signature = Crypt.sign(message, recipientPrivateKey);
       expect(signature).toMatch(/^[A-Za-z0-9+/=]+$/);
 
-      expect(
-        Crypt.verifySignature(message, signature, recipientPublicKey),
-      ).toBe(true);
+      expect(Crypt.verifySignature(message, signature, recipientPublicKey)).toBe(true);
     });
 
     test('rejects a signature if message changes', () => {
       const message = 'Authenticity is key';
       const signature = Crypt.sign(message, recipientPrivateKey);
 
-      expect(
-        Crypt.verifySignature('Altered message', signature, recipientPublicKey),
-      ).toBe(false);
+      expect(Crypt.verifySignature('Altered message', signature, recipientPublicKey)).toBe(false);
     });
 
     test('rejects signatures produced by a different key pair', () => {
       const message = 'Check signer identity';
       const signature = Crypt.sign(message, recipientPrivateKey);
 
-      expect(Crypt.verifySignature(message, signature, otherPublicKey)).toBe(
-        false,
-      );
+      expect(Crypt.verifySignature(message, signature, otherPublicKey)).toBe(false);
     });
   });
 
@@ -119,9 +111,7 @@ describe('Crypt', () => {
     });
 
     test('produces known SHA-1 digest for "hello"', () => {
-      expect(Crypt.sha1('hello')).toBe(
-        'aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d',
-      );
+      expect(Crypt.sha1('hello')).toBe('aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d');
     });
 
     test('produces different hashes for different inputs', () => {

@@ -4,10 +4,7 @@ import { BlobValueObject } from './blob.value-object';
 class MockBlobValueObject extends BlobValueObject {
   public readonly type: string = 'MockBlobValueObject';
 
-  constructor(
-    value: string | Buffer | null | undefined,
-    validationRules: ValidationRules = {},
-  ) {
+  constructor(value: string | Buffer | null | undefined, validationRules: ValidationRules = {}) {
     super(value as string | Buffer, validationRules);
   }
 }
@@ -78,9 +75,7 @@ describe('BlobValueObject', () => {
             name: 'MockBlobValueObject',
             nullable: false,
           }),
-      ).toThrow(
-        'Value for MockBlobValueObject must be defined, can not be null',
-      );
+      ).toThrow('Value for MockBlobValueObject must be defined, can not be null');
     });
   });
 });

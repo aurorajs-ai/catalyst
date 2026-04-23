@@ -1,23 +1,10 @@
 import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
-import {
-  BadRequestException,
-  ConflictException,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
 import { Model } from 'sequelize-typescript';
 import { setSequelizeIncrementFunction } from '../..';
-import {
-  AuditingRunner,
-  ICriteria,
-  IRepository,
-} from '../../../../domain/persistence';
-import {
-  AggregateBase,
-  IMapper,
-  KeysetPagination,
-  Pagination,
-} from '../../../../domain/shared';
+import { AuditingRunner, ICriteria, IRepository } from '../../../../domain/persistence';
+import { AggregateBase, IMapper, KeysetPagination, Pagination } from '../../../../domain/shared';
 import { CQMetadata, HookResponse } from '../../../../domain/types';
 import { UuidValueObject } from '../../../../domain/value-objects';
 
@@ -57,10 +44,7 @@ export abstract class SequelizeRepository<
     */
     const models = await this.repository.findAll(
       // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.cQMetadata),
       cQMetadata?.repositoryOptions,
     );
 
@@ -104,10 +88,7 @@ export abstract class SequelizeRepository<
   } = {}): Promise<Pagination<Aggregate>> {
     // manage hook count paginate, merge timezone columns with cQMetadata to overwrite timezone columns, if are defined un cQMetadata
     // we clone constraint to break the reference and to be able to delete attributes later on
-    const hookCountResponse = this.countStatementPaginateHook(
-      { ...constraint },
-      cQMetadata,
-    );
+    const hookCountResponse = this.countStatementPaginateHook({ ...constraint }, cQMetadata);
 
     // remove attributes to count all records, otherwise we will get a SQL error
     delete hookCountResponse.queryStatement!.attributes;
@@ -115,10 +96,7 @@ export abstract class SequelizeRepository<
     // get count total records from sql service library
     const total = await this.repository.count(
       // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookCountResponse.queryStatement,
-        hookCountResponse.cQMetadata,
-      ),
+      this.criteria.implements(hookCountResponse.queryStatement, hookCountResponse.cQMetadata),
       cQMetadata?.repositoryOptions,
     );
 
@@ -131,10 +109,7 @@ export abstract class SequelizeRepository<
     // get records
     const { count, rows } = await this.repository.findAndCountAll(
       // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookComposeResponse.queryStatement,
-        hookComposeResponse.cQMetadata,
-      ),
+      this.criteria.implements(hookComposeResponse.queryStatement, hookComposeResponse.cQMetadata),
       cQMetadata?.repositoryOptions,
     );
 
@@ -181,10 +156,7 @@ export abstract class SequelizeRepository<
 
     const model = await this.repository.findOne(
       // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.cQMetadata),
       cQMetadata?.repositoryOptions,
     );
 
@@ -198,10 +170,7 @@ export abstract class SequelizeRepository<
   }
 
   // hook when compose find statement
-  composeStatementFindHook(
-    queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
-  ): HookResponse {
+  composeStatementFindHook(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): HookResponse {
     return { queryStatement, cQMetadata };
   }
 
@@ -231,10 +200,7 @@ export abstract class SequelizeRepository<
     // value is already mapped
     const model = await this.repository.findOne(
       // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.cQMetadata),
       cQMetadata?.repositoryOptions,
     );
 
@@ -272,10 +238,7 @@ export abstract class SequelizeRepository<
 
     const models = await this.repository.findAll(
       // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.cQMetadata),
       cQMetadata?.repositoryOptions,
     );
 
@@ -287,10 +250,7 @@ export abstract class SequelizeRepository<
   }
 
   // hook when compose get statement
-  composeStatementGetHook(
-    queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
-  ): HookResponse {
+  composeStatementGetHook(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): HookResponse {
     return { queryStatement, cQMetadata };
   }
 
@@ -318,7 +278,7 @@ export abstract class SequelizeRepository<
   }
 
   // hook when raw sql is done
-  composeStatementGetRawHook(rawSQL: string, cQMetadata?: CQMetadata): string {
+  composeStatementGetRawHook(rawSQL: string, _cQMetadata?: CQMetadata): string {
     return rawSQL;
   }
 
@@ -340,10 +300,7 @@ export abstract class SequelizeRepository<
 
     const nRecords = await this.repository.count(
       // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.cQMetadata),
       cQMetadata?.repositoryOptions,
     );
 
@@ -380,10 +337,7 @@ export abstract class SequelizeRepository<
     const nMaxRecord = await this.repository.max(
       column,
       // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.cQMetadata),
       cQMetadata?.repositoryOptions,
     );
 
@@ -391,10 +345,7 @@ export abstract class SequelizeRepository<
   }
 
   // hook to add max
-  composeStatementMaxHook(
-    queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
-  ): HookResponse {
+  composeStatementMaxHook(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): HookResponse {
     return { queryStatement, cQMetadata };
   }
 
@@ -420,10 +371,7 @@ export abstract class SequelizeRepository<
     const nMinRecord = await this.repository.min(
       column,
       // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.cQMetadata),
       cQMetadata?.repositoryOptions,
     );
 
@@ -431,10 +379,7 @@ export abstract class SequelizeRepository<
   }
 
   // hook to add max
-  composeStatementMinHook(
-    queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
-  ): HookResponse {
+  composeStatementMinHook(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): HookResponse {
     return { queryStatement, cQMetadata };
   }
 
@@ -460,10 +405,7 @@ export abstract class SequelizeRepository<
     const nMinRecord = await this.repository.sum(
       column,
       // pass queryStatement and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
-      this.criteria.implements(
-        hookResponse.queryStatement,
-        hookResponse.cQMetadata,
-      ),
+      this.criteria.implements(hookResponse.queryStatement, hookResponse.cQMetadata),
       cQMetadata?.repositoryOptions,
     );
 
@@ -471,10 +413,7 @@ export abstract class SequelizeRepository<
   }
 
   // hook to add sum
-  composeStatementSumHook(
-    queryStatement?: QueryStatement,
-    cQMetadata?: CQMetadata,
-  ): HookResponse {
+  composeStatementSumHook(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): HookResponse {
     return { queryStatement, cQMetadata };
   }
 
@@ -482,7 +421,6 @@ export abstract class SequelizeRepository<
   // ** side effects **
   // ******************
 
-  // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
   async create(
     aggregate: Aggregate,
     {
@@ -499,9 +437,7 @@ export abstract class SequelizeRepository<
     } = {},
   ): Promise<void> {
     // check if exist object in database, if allow save aggregate with the same uuid, update this aggregate in database instead of create it
-    const modelInDB = await this.repository.findOne(
-      finderQueryStatement(aggregate),
-    );
+    const modelInDB = await this.repository.findOne(finderQueryStatement(aggregate));
 
     if (modelInDB)
       throw new ConflictException(
@@ -510,13 +446,9 @@ export abstract class SequelizeRepository<
 
     try {
       // set auditingRunner to implement DI in model
-      if (createOptions?.auditing)
-        (createOptions.auditing as any).auditingRunner = this.auditingRunner;
+      if (createOptions?.auditing) createOptions.auditing.auditingRunner = this.auditingRunner;
 
-      const model = await this.repository.create(
-        dataFactory(aggregate),
-        createOptions,
-      );
+      const model = await this.repository.create(dataFactory(aggregate), createOptions);
 
       await this.createdAggregateHook(aggregate, model, createOptions);
     } catch (error) {
@@ -526,9 +458,9 @@ export abstract class SequelizeRepository<
 
   // hook called after create aggregate
   async createdAggregateHook(
-    aggregate: Aggregate,
-    model: Model<ModelClass>,
-    createOptions?: LiteralObject,
+    _aggregate: Aggregate,
+    _model: Model<ModelClass>,
+    _createOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -556,8 +488,7 @@ export abstract class SequelizeRepository<
      */
 
     // set auditingRunner to implement DI in model
-    if (insertOptions?.auditing)
-      (insertOptions.auditing as any).auditingRunner = this.auditingRunner;
+    if (insertOptions?.auditing) insertOptions.auditing.auditingRunner = this.auditingRunner;
 
     await this.repository.bulkCreate(
       aggregates.map((item) => dataFactory(item)),
@@ -569,8 +500,8 @@ export abstract class SequelizeRepository<
 
   // hook called after insert aggregates
   async insertedAggregateHook(
-    aggregates: Aggregate[],
-    insertOptions?: LiteralObject,
+    _aggregates: Aggregate[],
+    _insertOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -606,15 +537,14 @@ export abstract class SequelizeRepository<
       ),
     );
 
-    if (!modelInDB)
-      throw new NotFoundException(`${this.aggregateName} not found`);
+    if (!modelInDB) throw new NotFoundException(`${this.aggregateName} not found`);
 
     // clean undefined fields, to avoid update undefined fields
     const payload = Obj.removeUndefined(dataFactory(aggregate));
 
     // set auditingRunner to implement DI in model
     if (updateByIdOptions?.auditing)
-      (updateByIdOptions.auditing as any).auditingRunner = this.auditingRunner;
+      updateByIdOptions.auditing.auditingRunner = this.auditingRunner;
 
     const model = await modelInDB.update(payload, updateByIdOptions);
 
@@ -623,9 +553,9 @@ export abstract class SequelizeRepository<
 
   // hook called after update by id aggregate
   async updatedByIdAggregateHook(
-    aggregate: Aggregate,
-    model: Model<ModelClass>,
-    updateByIdOptions?: LiteralObject,
+    _aggregate: Aggregate,
+    _model: Model<ModelClass>,
+    _updateByIdOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -656,8 +586,7 @@ export abstract class SequelizeRepository<
     const payload = Obj.removeUndefined(dataFactory(aggregate));
 
     // set auditingRunner to implement DI in model
-    if (updateOptions?.auditing)
-      (updateOptions.auditing as any).auditingRunner = this.auditingRunner;
+    if (updateOptions?.auditing) updateOptions.auditing.auditingRunner = this.auditingRunner;
 
     // execute update statement
     const model = await this.repository.update(
@@ -665,10 +594,7 @@ export abstract class SequelizeRepository<
       // pass query, constraint and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
       {
         ...this.criteria.implements(
-          this.criteria.mergeQueryConstraintStatement(
-            queryStatement,
-            constraint,
-          ),
+          this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
           cQMetadata,
         ),
         ...updateOptions,
@@ -680,9 +606,9 @@ export abstract class SequelizeRepository<
 
   // hook called after update by id aggregate
   async updatedAggregateHook(
-    aggregate: Aggregate,
-    model: Model<ModelClass>,
-    updateOptions?: LiteralObject,
+    _aggregate: Aggregate,
+    _model: Model<ModelClass>,
+    _updateOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -704,11 +630,7 @@ export abstract class SequelizeRepository<
     } = {},
   ): Promise<void> {
     // check allRows variable to allow update all rows
-    if (
-      !queryStatement ||
-      !queryStatement.where ||
-      updateAndIncrementOptions?.allRows
-    )
+    if (!queryStatement || !queryStatement.where || updateAndIncrementOptions?.allRows)
       throw new BadRequestException(
         'To update and increment multiple records, you must define a where statement else use allRows: true, property in updateAndIncrementOptions',
       );
@@ -718,8 +640,7 @@ export abstract class SequelizeRepository<
 
     // set auditingRunner to implement DI in model
     if (updateAndIncrementOptions?.auditing)
-      (updateAndIncrementOptions.auditing as any).auditingRunner =
-        this.auditingRunner;
+      updateAndIncrementOptions.auditing.auditingRunner = this.auditingRunner;
 
     // execute update statement
     const model = await this.repository.update(
@@ -727,28 +648,21 @@ export abstract class SequelizeRepository<
       // pass query, constraint and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
       {
         ...this.criteria.implements(
-          this.criteria.mergeQueryConstraintStatement(
-            queryStatement,
-            constraint,
-          ),
+          this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
           cQMetadata,
         ),
         ...updateAndIncrementOptions,
       },
     );
 
-    await this.updateAndIncrementAggregateHook(
-      aggregate,
-      model,
-      updateAndIncrementOptions,
-    );
+    await this.updateAndIncrementAggregateHook(aggregate, model, updateAndIncrementOptions);
   }
 
   // hook called after increment aggregate
   async updateAndIncrementAggregateHook(
-    aggregate: Aggregate,
-    model: Model<ModelClass>,
-    updateAndIncrementOptions?: LiteralObject,
+    _aggregate: Aggregate,
+    _model: Model<ModelClass>,
+    _updateAndIncrementOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -764,8 +678,7 @@ export abstract class SequelizeRepository<
     } = {},
   ): Promise<void> {
     // set auditingRunner to implement DI in model
-    if (upsertOptions?.auditing)
-      (upsertOptions.auditing as any).auditingRunner = this.auditingRunner;
+    if (upsertOptions?.auditing) upsertOptions.auditing.auditingRunner = this.auditingRunner;
 
     // execute update statement
     await this.repository.upsert(dataFactory(aggregate), upsertOptions);
@@ -775,8 +688,8 @@ export abstract class SequelizeRepository<
 
   // hook called after upsert aggregates
   async upsertedAggregateHook(
-    aggregates: Aggregate,
-    upsertOptions?: LiteralObject,
+    _aggregates: Aggregate,
+    _upsertOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
@@ -812,8 +725,7 @@ export abstract class SequelizeRepository<
     if (!model) throw new NotFoundException(`${this.aggregateName} not found`);
 
     // set auditingRunner to implement DI in model
-    if (deleteOptions?.auditing)
-      (deleteOptions.auditing as any).auditingRunner = this.auditingRunner;
+    if (deleteOptions?.auditing) deleteOptions.auditing.auditingRunner = this.auditingRunner;
 
     await model.destroy(deleteOptions);
   }
@@ -836,18 +748,14 @@ export abstract class SequelizeRepository<
       );
 
     // set auditingRunner to implement DI in model
-    if (deleteOptions?.auditing)
-      (deleteOptions.auditing as any).auditingRunner = this.auditingRunner;
+    if (deleteOptions?.auditing) deleteOptions.auditing.auditingRunner = this.auditingRunner;
 
     // check that aggregate exist
     await this.repository.destroy(
       // pass query, constraint and cQMetadata to criteria, where will use cQMetadata for manage dates or other data
       {
         ...this.criteria.implements(
-          this.criteria.mergeQueryConstraintStatement(
-            queryStatement,
-            constraint,
-          ),
+          this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
           cQMetadata,
         ),
         ...deleteOptions,

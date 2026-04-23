@@ -1,4 +1,3 @@
-/* eslint-disable max-len */
 jest.mock('@aurorajs.dev/core-common', () => ({
   Obj: {
     removeUndefined: jest.fn((obj: Record<string, any>) => {
@@ -15,8 +14,8 @@ jest.mock('../..', () => ({
   setSequelizeIncrementFunction: jest.fn((payload: Record<string, any>) => payload),
 }));
 
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Obj } from '@aurorajs.dev/core-common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { setSequelizeIncrementFunction } from '../..';
 import { SequelizeCatalystRepository } from './sequelize-catalyst.repository';
 
@@ -62,12 +61,11 @@ const createMockRepository = () => ({
 });
 
 const createMockCriteria = () => ({
-  implements: jest.fn(
-    (queryStatement: any, _handlerMeta?: any) => queryStatement ?? {},
-  ),
-  mergeQueryConstraintStatement: jest.fn(
-    (query: any, constraint: any) => ({ ...query, ...constraint }),
-  ),
+  implements: jest.fn((queryStatement: any, _handlerMeta?: any) => queryStatement ?? {}),
+  mergeQueryConstraintStatement: jest.fn((query: any, constraint: any) => ({
+    ...query,
+    ...constraint,
+  })),
 });
 
 const createRepo = () => {
@@ -322,11 +320,7 @@ describe('SequelizeCatalystRepository', () => {
       const result = await repo.max('price');
 
       expect(result).toBe(100);
-      expect(mockRepository.max).toHaveBeenCalledWith(
-        'price',
-        expect.anything(),
-        undefined,
-      );
+      expect(mockRepository.max).toHaveBeenCalledWith('price', expect.anything(), undefined);
     });
   });
 
@@ -338,11 +332,7 @@ describe('SequelizeCatalystRepository', () => {
       const result = await repo.min('price');
 
       expect(result).toBe(1);
-      expect(mockRepository.min).toHaveBeenCalledWith(
-        'price',
-        expect.anything(),
-        undefined,
-      );
+      expect(mockRepository.min).toHaveBeenCalledWith('price', expect.anything(), undefined);
     });
   });
 
@@ -354,11 +344,7 @@ describe('SequelizeCatalystRepository', () => {
       const result = await repo.sum('amount');
 
       expect(result).toBe(500);
-      expect(mockRepository.sum).toHaveBeenCalledWith(
-        'amount',
-        expect.anything(),
-        undefined,
-      );
+      expect(mockRepository.sum).toHaveBeenCalledWith('amount', expect.anything(), undefined);
     });
   });
 
@@ -574,15 +560,13 @@ describe('SequelizeCatalystRepository', () => {
     });
 
     test('should throw BadRequestException when no where clause', async () => {
-      await expect(
-        repo.update(aggregate, { queryStatement: {} }),
-      ).rejects.toThrow(BadRequestException);
+      await expect(repo.update(aggregate, { queryStatement: {} })).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     test('should throw BadRequestException when queryStatement is undefined-like', async () => {
-      await expect(
-        repo.update(aggregate),
-      ).rejects.toThrow(BadRequestException);
+      await expect(repo.update(aggregate)).rejects.toThrow(BadRequestException);
     });
 
     test('should set auditingRunner on updateOptions when auditing is present', async () => {
@@ -625,15 +609,13 @@ describe('SequelizeCatalystRepository', () => {
     });
 
     test('should throw BadRequestException when no where clause', async () => {
-      await expect(
-        repo.updateAndIncrement(aggregate, { queryStatement: {} }),
-      ).rejects.toThrow(BadRequestException);
+      await expect(repo.updateAndIncrement(aggregate, { queryStatement: {} })).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     test('should throw BadRequestException when queryStatement is undefined-like', async () => {
-      await expect(
-        repo.updateAndIncrement(aggregate),
-      ).rejects.toThrow(BadRequestException);
+      await expect(repo.updateAndIncrement(aggregate)).rejects.toThrow(BadRequestException);
     });
 
     test('should set auditingRunner on updateAndIncrementOptions when auditing is present', async () => {
@@ -766,9 +748,7 @@ describe('SequelizeCatalystRepository', () => {
     });
 
     test('should throw BadRequestException when no where clause', async () => {
-      await expect(
-        repo.delete({ queryStatement: {} }),
-      ).rejects.toThrow(BadRequestException);
+      await expect(repo.delete({ queryStatement: {} })).rejects.toThrow(BadRequestException);
     });
 
     test('should throw BadRequestException with default arguments', async () => {
