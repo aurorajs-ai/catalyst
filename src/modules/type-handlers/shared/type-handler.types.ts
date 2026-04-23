@@ -24,7 +24,7 @@ export interface TypeHandler {
 }
 
 export interface TypeHandlerOptions {
-  /** Field name being processed, for error messages */
+  /** Field name (or dot-path for nested entries) being processed, for error messages */
   fieldName?: string;
   /** Max length constraint from schema */
   maxLength?: number;
@@ -41,10 +41,10 @@ export interface TypeHandlerOptions {
 }
 
 /**
- * Schema definition for a single field.
+ * Scalar schema entry: processed by a type handler from the `typeHandlers` registry.
  * Maps directly to aggregateProperties in *.aurora.yaml.
  */
-export interface FieldSchema {
+export interface FieldSchemaScalar {
   name: string;
   type: string;
   nullable?: boolean;
@@ -52,4 +52,31 @@ export interface FieldSchema {
   enumOptions?: string[];
   decimals?: [number, number];
   rules?: Record<string, unknown>;
+}
+
+/**
+ * Relation schema entry: triggers recursion over a target schema resolved via a thunk.
+ * The pipeline does NOT look up `typeHandlers['relation']` — this is a control-flow trigger.
+ */
+export interface FieldSchemaRelation {
+  name: string;
+  type: 'relation';
+  cardinality: 'one' | 'many';
+  target: () => FieldSchema[];
+}
+
+/**
+ * Schema definition for a single field.
+ * Discriminated by `type`: anything other than `'relation'` is scalar.
+ */
+export type FieldSchema = FieldSchemaScalar | FieldSchemaRelation;
+
+/**
+ * Type guard: narrows a FieldSchema to its relation variant.
+ * Needed because `FieldSchemaScalar.type` is `string`, which syntactically
+ * overlaps with the `'relation'` literal and prevents TS from narrowing
+ * on `field.type === 'relation'` alone.
+ */
+export function isFieldSchemaRelation(field: FieldSchema): field is FieldSchemaRelation {
+  return field.type === 'relation';
 }

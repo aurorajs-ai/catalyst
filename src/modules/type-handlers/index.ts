@@ -1,5 +1,11 @@
 // interfaces
-export { FieldSchema, TypeHandler, TypeHandlerOptions } from './shared/type-handler.types';
+export {
+  FieldSchema,
+  FieldSchemaRelation,
+  FieldSchemaScalar,
+  TypeHandler,
+  TypeHandlerOptions,
+} from './shared/type-handler.types';
 
 // decorators and functions
 export { ApplySchema } from './decorators/apply-schema.decorator';

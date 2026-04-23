@@ -203,6 +203,11 @@ The decorators automatically read `timezone` from the last argument and pass it 
 | `json`      | -                    | -                     | -                   |
 | `jsonb`     | -                    | -                     | -                   |
 | `array`     | is array             | -                     | -                   |
+| `relation`  | — (control-flow)     | — (control-flow)      | — (control-flow)    |
+
+> `relation` is not looked up in the `typeHandlers` registry — it is a control-flow trigger
+> that causes the pipeline to recurse over a nested schema. See "Nested schemas via relation entries"
+> below.
 
 ## Usage in handlers
 
@@ -262,3 +267,86 @@ async main(otherArg, payload, meta?: HandlerMeta) { }
 2. Import `FieldSchema` from `@aurora/services/type-handlers`
 3. Define the array with the fields and their types according to the `*.aurora.yaml`
 4. Use the `@Format`, `@Sanitize`, or `@ApplySchema` decorators in the module's handlers
+
+## Nested schemas via relation entries
+
+`FieldSchema` is a discriminated union of two variants:
+
+- `FieldSchemaScalar` — a field processed by a handler in the `typeHandlers` registry
+  (`id`, `varchar`, `password`, `timestamp`, etc.). The shape is identical to the legacy
+  `FieldSchema` interface.
+- `FieldSchemaRelation` — a field that triggers recursion over a nested schema. It is
+  NOT resolved against the handler registry; no `validate` / `sanitize` / `format` is
+  called for the entry itself.
+
+```typescript
+interface FieldSchemaRelation {
+  name: string;
+  type: 'relation';
+  cardinality: 'one' | 'many';
+  target: () => FieldSchema[];
+}
+```
+
+### Canonical form
+
+```typescript
+export const IamAccountFieldSchema: FieldSchema[] = [
+  { name: 'id',        type: 'id',        nullable: false },
+  { name: 'email',     type: 'varchar',   maxLength: 128 },
+  { name: 'user',      type: 'relation',  cardinality: 'one',  target: () => IamUserFieldSchema },
+  { name: 'roles',     type: 'relation',  cardinality: 'many', target: () => IamRoleFieldSchema },
+];
+```
+
+### Why `target` is a thunk
+
+Bidirectional relations are common: `IamAccount` references `IamUser`, and `IamUser`
+references `IamAccount`. Declaring `target` as a function defers resolution until
+runtime, so both modules can declare the relation without an import cycle.
+
+### How recursion works
+
+`sanitizeRecord` and `formatRecord` iterate the schema top-down. For every
+`relation` entry whose key exists in the payload (and is not `null` / `undefined`):
+
+- `cardinality: 'one'` → recurse once on the nested object, replacing it in place.
+- `cardinality: 'many'` → recurse per element of the array, replacing each in place.
+
+`timezone` propagates unchanged through every level.
+
+### Error paths
+
+Validation errors from nested sanitize carry a dot-path so clients can map errors
+to nested form fields:
+
+- Simple nesting: `user.password: password must be at least 8 characters`
+- Array element: `roles[2].name: min length is 1, got 0`
+
+All errors across the entire recursive tree accumulate into the same sink and are
+thrown as a single `BadRequestException` at the root call.
+
+### Decorator surface (unchanged)
+
+`@Format`, `@Sanitize`, and `@ApplySchema` keep their original signatures — the
+recursion is transparent to handler code. A handler that already uses
+`@ApplySchema(IamAccountFieldSchema)` starts applying recursion automatically the
+moment `IamAccountFieldSchema` gains `relation` entries (typically emitted by
+catalyst-cli from the YAML).
+
+### Out of scope
+
+- **Pivot columns in many-to-many.** When Sequelize exposes a pivot inline
+  (`result.roles[i].IamRoleAccount.assignedAt`), the recursion processes the
+  aggregate target (`IamRole`) only. Validating the pivot, if ever needed, lives
+  outside this pipeline.
+- **Cycle guards.** The one-shot `JSON.parse(JSON.stringify(record))` at the root
+  of `formatRecord` breaks circular references before the loop begins.
+  `sanitizeRecord` receives HTTP-deserialized payloads, which cannot contain
+  cycles by construction.
+
+## How catalyst-cli generates these
+
+`catalyst generate` emits `relation` entries automatically from YAML association
+declarations — you do not need to hand-author them. See the `catalyst-cli`
+`emit-relation-field-schema-entries` change for the emission contract.

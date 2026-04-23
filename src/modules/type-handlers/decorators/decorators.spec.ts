@@ -1,0 +1,119 @@
+import { BadRequestException } from '@nestjs/common';
+import { FieldSchema } from '../shared/type-handler.types';
+import { ApplySchema } from './apply-schema.decorator';
+import { Format } from './format.decorator';
+import { Sanitize } from './sanitize.decorator';
+
+describe('decorators with nested schemas (integration)', () => {
+  describe('@Format with a relation entry', () => {
+    const userSchema: FieldSchema[] = [
+      { name: 'id', type: 'id' },
+      { name: 'password', type: 'password' },
+    ];
+    const accountSchema: FieldSchema[] = [
+      { name: 'id', type: 'id' },
+      { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+    ];
+
+    class AccountHandler {
+      @Format(accountSchema)
+      async main(): Promise<Record<string, unknown>> {
+        return {
+          id: 'a1',
+          user: { id: 'u1', password: '$2b$10$hash' },
+        };
+      }
+    }
+
+    it('masks the nested password in the return value', async () => {
+      const handler = new AccountHandler();
+      const result = await handler.main();
+
+      const user = result.user as Record<string, unknown>;
+      expect(user.id).toBe('u1');
+      expect(user.password).toBeUndefined();
+    });
+  });
+
+  describe('@ApplySchema with nested payload', () => {
+    const userSchema: FieldSchema[] = [
+      { name: 'name', type: 'varchar' },
+      { name: 'password', type: 'password' },
+    ];
+    const accountSchema: FieldSchema[] = [
+      { name: 'email', type: 'varchar' },
+      { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+    ];
+
+    class AccountHandler {
+      public received?: Record<string, unknown>;
+
+      @ApplySchema(accountSchema)
+      async main(payload: Record<string, unknown>): Promise<Record<string, unknown>> {
+        // capture the sanitized payload and echo it back so @Format runs on the response
+        this.received = payload;
+        return {
+          email: payload.email,
+          user: payload.user,
+        };
+      }
+    }
+
+    it('sanitizes both levels on the way in and formats both levels on the way out', async () => {
+      const handler = new AccountHandler();
+
+      const result = await handler.main({
+        email: '  root@example.com  ',
+        user: { name: '  Bob  ', password: 'super-secret' },
+      });
+
+      // in-bound: varchar trimmed at both levels, password hashed at nested level
+      const captured = handler.received!;
+      expect(captured.email).toBe('root@example.com');
+      const capturedUser = captured.user as Record<string, unknown>;
+      expect(capturedUser.name).toBe('Bob');
+      expect(typeof capturedUser.password).toBe('string');
+      expect((capturedUser.password as string).startsWith('$2')).toBe(true);
+
+      // out-bound: password masked on the response
+      const responseUser = result.user as Record<string, unknown>;
+      expect(responseUser.password).toBeUndefined();
+    });
+  });
+
+  describe('@Sanitize with a nested validation error', () => {
+    const userSchema: FieldSchema[] = [
+      { name: 'password', type: 'password', rules: { minLength: 8 } },
+    ];
+    const accountSchema: FieldSchema[] = [
+      { name: 'email', type: 'varchar' },
+      { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+    ];
+
+    class AccountHandler {
+      @Sanitize(accountSchema)
+      async main(_payload: Record<string, unknown>): Promise<void> {
+        // body should never run when sanitize fails
+      }
+    }
+
+    it('throws a BadRequestException from the decorator with a dot-path message', async () => {
+      const handler = new AccountHandler();
+
+      expect.assertions(3);
+      try {
+        await handler.main({
+          email: 'x@y.z',
+          user: { password: 'short' },
+        });
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as {
+          message: string[];
+        };
+        expect(response.message).toHaveLength(1);
+        expect(response.message[0]).toMatch(/^user\.password: /);
+      }
+    });
+  });
+});

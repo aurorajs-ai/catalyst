@@ -1,0 +1,274 @@
+import { BadRequestException } from '@nestjs/common';
+import { typeHandlers } from '../shared/type-handler.mapper';
+import {
+  FieldSchema,
+  TypeHandler,
+  TypeHandlerOptions,
+} from '../shared/type-handler.types';
+import { sanitizeRecord } from './sanitize-record.function';
+
+describe('sanitizeRecord', () => {
+  describe('baseline (scalar-only schemas)', () => {
+    it('trims varchar and hashes password on a flat payload — identical to previous behaviour', () => {
+      const schema: FieldSchema[] = [
+        { name: 'id', type: 'id', nullable: false },
+        { name: 'name', type: 'varchar', maxLength: 64 },
+        { name: 'password', type: 'password' },
+      ];
+
+      const result = sanitizeRecord(
+        {
+          id: '7D2E30C8-1DF1-4D90-AF44-5E5E9D5E7D11',
+          name: '  Alice  ',
+          password: 'super-secret',
+        },
+        schema,
+      );
+
+      expect(result.id).toBe('7d2e30c8-1df1-4d90-af44-5e5e9d5e7d11');
+      expect(result.name).toBe('Alice');
+      expect(typeof result.password).toBe('string');
+      expect(result.password).not.toBe('super-secret');
+      expect((result.password as string).startsWith('$2')).toBe(true);
+    });
+
+    it('does not mutate the input payload', () => {
+      const schema: FieldSchema[] = [{ name: 'name', type: 'varchar' }];
+      const input = { name: '  x  ' };
+
+      sanitizeRecord(input, schema);
+
+      expect(input).toEqual({ name: '  x  ' });
+    });
+  });
+
+  describe('one-to-one relations', () => {
+    const userSchema: FieldSchema[] = [
+      { name: 'name', type: 'varchar' },
+      { name: 'password', type: 'password' },
+    ];
+    const accountSchema: FieldSchema[] = [
+      { name: 'email', type: 'varchar' },
+      { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+    ];
+
+    it('sanitizes fields inside the nested sub-object', () => {
+      const result = sanitizeRecord(
+        {
+          email: '  root@example.com  ',
+          user: { name: '  Bob  ', password: 'raw-password' },
+        },
+        accountSchema,
+      );
+
+      expect(result.email).toBe('root@example.com');
+      const user = result.user as Record<string, unknown>;
+      expect(user.name).toBe('Bob');
+      expect(typeof user.password).toBe('string');
+      expect(user.password).not.toBe('raw-password');
+      expect((user.password as string).startsWith('$2')).toBe(true);
+    });
+  });
+
+  describe('one-to-many relations', () => {
+    const roleSchema: FieldSchema[] = [{ name: 'name', type: 'varchar', rules: { minLength: 1 } }];
+    const accountSchema: FieldSchema[] = [
+      { name: 'roles', type: 'relation', cardinality: 'many', target: () => roleSchema },
+    ];
+
+    it('sanitizes each element of the array', () => {
+      const result = sanitizeRecord(
+        { roles: [{ name: '  admin  ' }, { name: '  user  ' }] },
+        accountSchema,
+      );
+
+      const roles = result.roles as Record<string, unknown>[];
+      expect(roles[0].name).toBe('admin');
+      expect(roles[1].name).toBe('user');
+    });
+
+    it('handles an empty array without errors', () => {
+      expect(() => sanitizeRecord({ roles: [] }, accountSchema)).not.toThrow();
+    });
+  });
+
+  describe('nested relation chains A → B → C', () => {
+    const cSchema: FieldSchema[] = [{ name: 'label', type: 'varchar' }];
+    const bSchema: FieldSchema[] = [
+      { name: 'name', type: 'varchar' },
+      { name: 'c', type: 'relation', cardinality: 'one', target: () => cSchema },
+    ];
+    const aSchema: FieldSchema[] = [
+      { name: 'title', type: 'varchar' },
+      { name: 'b', type: 'relation', cardinality: 'one', target: () => bSchema },
+    ];
+
+    it('sanitizes all three levels', () => {
+      const result = sanitizeRecord(
+        {
+          title: '  A  ',
+          b: { name: '  B  ', c: { label: '  C  ' } },
+        },
+        aSchema,
+      );
+
+      expect(result.title).toBe('A');
+      const b = result.b as Record<string, unknown>;
+      expect(b.name).toBe('B');
+      const c = b.c as Record<string, unknown>;
+      expect(c.label).toBe('C');
+    });
+  });
+
+  describe('absent and null relation keys', () => {
+    const userSchema: FieldSchema[] = [{ name: 'name', type: 'varchar' }];
+    const accountSchema: FieldSchema[] = [
+      { name: 'email', type: 'varchar' },
+      { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+    ];
+
+    it('does nothing when the relation key is absent from the payload', () => {
+      const result = sanitizeRecord({ email: 'x@y.z' }, accountSchema);
+
+      expect(result).toEqual({ email: 'x@y.z' });
+      expect('user' in result).toBe(false);
+    });
+
+    it('leaves null relation values untouched', () => {
+      const result = sanitizeRecord({ email: 'x@y.z', user: null }, accountSchema);
+
+      expect(result.user).toBeNull();
+    });
+  });
+
+  describe('error accumulation and path-aware messages', () => {
+    const userSchema: FieldSchema[] = [
+      {
+        name: 'password',
+        type: 'password',
+        rules: { minLength: 8 },
+      },
+    ];
+    const accountSchema: FieldSchema[] = [
+      { name: 'email', type: 'varchar' },
+      { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+    ];
+
+    it('builds dot-path for nested scalar errors', () => {
+      expect.assertions(3);
+      try {
+        sanitizeRecord(
+          { email: 'x@y.z', user: { password: 'short' } },
+          accountSchema,
+        );
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as {
+          message: string[];
+        };
+        expect(response.message).toHaveLength(1);
+        expect(response.message[0]).toMatch(/^user\.password: /);
+      }
+    });
+
+    it('includes array index in the path for many relations', () => {
+      const roleSchema: FieldSchema[] = [
+        { name: 'name', type: 'varchar', rules: { minLength: 1 } },
+      ];
+      const schema: FieldSchema[] = [
+        { name: 'roles', type: 'relation', cardinality: 'many', target: () => roleSchema },
+      ];
+
+      expect.assertions(1);
+      try {
+        sanitizeRecord(
+          { roles: [{ name: 'admin' }, { name: '' }] },
+          schema,
+        );
+      } catch (error) {
+        const response = (error as BadRequestException).getResponse() as {
+          message: string[];
+        };
+        expect(response.message[0]).toMatch(/^roles\[1\]\.name: /);
+      }
+    });
+
+    it('accumulates errors from multiple nesting levels into a single exception', () => {
+      const schema: FieldSchema[] = [
+        { name: 'email', type: 'varchar', rules: { minLength: 50 } },
+        { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+      ];
+
+      expect.assertions(3);
+      try {
+        sanitizeRecord(
+          { email: 'short', user: { password: 'tiny' } },
+          schema,
+        );
+      } catch (error) {
+        const response = (error as BadRequestException).getResponse() as {
+          message: string[];
+        };
+        expect(response.message).toHaveLength(2);
+        expect(response.message.some((m) => m.startsWith('email: '))).toBe(true);
+        expect(response.message.some((m) => m.startsWith('user.password: '))).toBe(true);
+      }
+    });
+  });
+
+  describe('bidirectional thunk targets', () => {
+    // A references B, B references A. Thunks break the module-level import cycle.
+    const aSchema: FieldSchema[] = [
+      { name: 'name', type: 'varchar' },
+      { name: 'b', type: 'relation', cardinality: 'one', target: () => bSchema },
+    ];
+    const bSchema: FieldSchema[] = [
+      { name: 'title', type: 'varchar' },
+      { name: 'a', type: 'relation', cardinality: 'one', target: () => aSchema },
+    ];
+
+    it('does not loop because the bidirectional key is not repeated in the payload', () => {
+      const result = sanitizeRecord(
+        { name: '  A  ', b: { title: '  B  ' } },
+        aSchema,
+      );
+
+      expect(result.name).toBe('A');
+      expect((result.b as Record<string, unknown>).title).toBe('B');
+    });
+  });
+
+  describe('timezone propagation to nested levels', () => {
+    const TIMEZONE_PROBE_KEY = '__test_timezone_probe__';
+    const probe: TypeHandler = {
+      sanitize(value: unknown, options?: TypeHandlerOptions) {
+        return { value, timezone: options?.timezone, fieldName: options?.fieldName };
+      },
+    };
+
+    beforeAll(() => {
+      (typeHandlers as Record<string, TypeHandler>)[TIMEZONE_PROBE_KEY] = probe;
+    });
+
+    afterAll(() => {
+      delete (typeHandlers as Record<string, TypeHandler>)[TIMEZONE_PROBE_KEY];
+    });
+
+    it('propagates the timezone unchanged into nested handler options', () => {
+      const innerSchema: FieldSchema[] = [{ name: 'ts', type: TIMEZONE_PROBE_KEY }];
+      const outerSchema: FieldSchema[] = [
+        { name: 'inner', type: 'relation', cardinality: 'one', target: () => innerSchema },
+      ];
+
+      const result = sanitizeRecord(
+        { inner: { ts: 'raw' } },
+        outerSchema,
+        'America/Mexico_City',
+      );
+
+      const inner = result.inner as { ts: { timezone?: string; fieldName?: string } };
+      expect(inner.ts.timezone).toBe('America/Mexico_City');
+      expect(inner.ts.fieldName).toBe('inner.ts');
+    });
+  });
+});
