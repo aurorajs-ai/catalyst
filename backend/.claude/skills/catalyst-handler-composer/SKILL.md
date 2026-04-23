@@ -252,6 +252,8 @@ hand-written handlers match it to keep diffs clean on regeneration.
   dual REST/GraphQL context pattern via `Api.getRequestFromExecutionContext()`, and the
   `dPermissions.all` convention. Read this when writing or reasoning about any guard, interceptor,
   pipe, filter, or custom decorator.
-- **`catalyst-backend-testing`** _(planned — not yet on disk)_ — unit testing handlers with
-  `TestingModule`, mocking services/repositories, e2e with supertest. Until it exists, read an
-  existing `*.spec.ts` under `backend/src/@app/`.
+- **`catalyst-backend-testing`** — testing conventions for catalyst backend: `TestingModule` setup
+  for handlers, the decorator-fires-in-TestingModule gotcha (`@ApplySchema`, `@EmitEvent`, `@Format`
+  all run during `handler.main()` calls in tests), write- and read-handler templates, dual-context
+  guard tests, e2e with supertest (REST + GraphQL), and the `dPermissions.all` seed pattern for
+  `@Auth`-protected endpoint tests.

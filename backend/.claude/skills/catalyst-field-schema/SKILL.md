@@ -189,9 +189,10 @@ within the module tree — are covered by `catalyst-project-structure`.
   `@TenantConstraint`), the dual REST/GraphQL context pattern, and the `dPermissions.all`
   convention. Read this when writing or reasoning about guards, interceptors, pipes, filters, or
   custom decorators.
-- **`catalyst-backend-testing`** _(planned — not yet on disk)_ — unit testing handlers with
-  TestingModule, mocking field-schema + decorator interactions. Until it exists, read an existing
-  `*.spec.ts` under `backend/src/@app/`.
+- **`catalyst-backend-testing`** — testing conventions for catalyst backend, including the critical
+  gotcha that `@ApplySchema` / `@Format` / `@Sanitize` fire in `TestingModule` (a test's payload
+  gets bcrypt-hashed before reaching the service mock; `@Format` masks return values). Required
+  reading before writing any test that touches a handler decorated with these.
 - **SPEC-07** in `aurora-catalyst-cli/ROADMAP.md` — the pending upstream fix for recursive
   `formatRecord` on `include` relations. Cross-referenced from the Security gap section of
   `references/query-statement.md`.

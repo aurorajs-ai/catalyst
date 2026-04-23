@@ -226,7 +226,8 @@ naming coherence.
   the task is about a field's `maxLength`, `nullable`, `enumOptions`, or `rules`, go there.
 - **`catalyst-project-structure`** — where new primitive files go physically (`@aurora/decorators/`
   for cross-cutting composites, `@app/<bc>/<mod>/guards/` for module-scoped guards, etc.).
-- **`catalyst-backend-testing`** _(planned — not yet on disk)_ — testing guards and interceptors
-  with `TestingModule`, mocking the execution context and request shape. Until it exists, read
-  existing `*.spec.ts` files under `backend/src/@app/` for patterns, and note that test doubles for
-  guards must fake both REST and GraphQL contexts to exercise the dual-context override.
+- **`catalyst-backend-testing`** — testing guards and interceptors including the dual-context
+  pattern: test doubles MUST fake both `'http'` and `'graphql'` execution context types to exercise
+  the `Api.getRequestFromExecutionContext()` override in both branches. Covers `TestingModule`
+  setup, mocking request shape, and the e2e supertest + seeded `dPermissions.all` pattern for
+  `@Auth`-protected endpoint tests.
