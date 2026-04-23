@@ -178,7 +178,9 @@ matches the filter" is a valid, expected outcome — not an error.
 
 ## Cross-reference
 
-The internals of `QueryStatement` (available operators, `Operator.iLike` vs string literals,
-`include` semantics) belong to a future `catalyst-field-schema` skill. Until it ships, read the
-source under `@aurorajs.dev/core-common` and existing services under `backend/src/@app/` for
-patterns.
+The internals of `QueryStatement` (full shape, the 40+ `Operator` enum values, `include` semantics,
+and the current security gap where `formatRecord` does NOT recurse into included relations) are
+documented in
+[`catalyst-field-schema/references/query-statement.md`](../../catalyst-field-schema/references/query-statement.md).
+Read it whenever composing a custom `where`, reaching for an `Operator`, or loading a relation via
+`include` — especially when the relation loads an entity with masked fields (passwords, tokens).

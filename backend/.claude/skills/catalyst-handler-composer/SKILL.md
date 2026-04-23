@@ -174,9 +174,10 @@ training-memory instincts, reach for the alternative instead.
 
 3. **Constructing Value Objects inside the handler.** → Use `@ApplySchema(FieldSchema)` and let the
    `FieldSchema` declare validation (nullable, maxLength, rules, etc.). The decorator validates the
-   payload before `main()` runs. Details of `FieldSchema` belong to a future `catalyst-field-schema`
-   skill; until it exists, read the domain file
-   `@app/<pkg>/<module>/domain/<module>.field-schema.ts` for the canonical shape.
+   payload before `main()` runs. See
+   [`catalyst-field-schema/references/field-schema-and-decorators.md`](../catalyst-field-schema/references/field-schema-and-decorators.md)
+   for the full `FieldSchema` interface, the 16 type handlers, and the `@Sanitize` / `@Format` /
+   `@ApplySchema` decision tree.
 
 4. **`aggregate.commit()` for event emission.** → Use `@EmitEvent('pkg.entity.action')` on the
    handler. The decorator publishes to the `EventEmitter2` after a successful `main()`. The handler
@@ -240,9 +241,11 @@ hand-written handlers match it to keep diffs clean on regeneration.
   `@app` boundaries. Read this before creating a new handler directory.
 - **`catalyst-review-module`** — coherence audit of a whole module, including handlers. This
   composer skill and the review skill are complementary: compose here, audit there.
-- **`catalyst-field-schema`** _(planned — not yet on disk)_ — decorative validation (`@ApplySchema`,
-  `@Format`) and `FieldSchema` authoring. Until it exists, read the domain file
-  `@app/<pkg>/<module>/domain/<module>.field-schema.ts` for the canonical shape.
+- **`catalyst-field-schema`** — the declarative data-access layer: `FieldSchema` type, 16 type
+  handlers, the three decorators (`@ApplySchema` / `@Format` / `@Sanitize`), `Obj.diff` helper,
+  `QueryStatement` shape, `Operator` enum, and the current `include` + `formatRecord` security gap
+  with its workaround. Read this whenever you wire a decorator on `main()` or reach for a custom
+  `where` / `include` clause.
 - **`catalyst-nestjs-primitives`** _(planned — not yet on disk)_ — guards, interceptors, pipes,
   filters, custom decorators (`@Auth`, `@Timezone`, `@Auditing`). Until it exists, consult the
   source under `backend/src/@aurora/decorators/` and the `@aurorajs.dev/core-back` package.
