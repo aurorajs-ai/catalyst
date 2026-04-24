@@ -1,0 +1,176 @@
+# field-schema-generator Specification
+
+## Purpose
+TBD - created by archiving change emit-relation-field-schema-entries. Update Purpose after archive.
+## Requirements
+### Requirement: Scalar entry emission preserved
+
+El generador SHALL seguir emitiendo cada property del YAML cuyo `type` NO sea `relationship` como una entry scalar del `FieldSchema`, con los campos canónicos (`name`, `type`, `nullable`, `maxLength`, `enumOptions`, `decimals`, `rules`) según ya hace hoy. Las properties que declaren un bloque `relationship` de tipo `many-to-one` (shape 1) también preservan su entry scalar del FK en el output — la entry de relación se emite ADEMÁS, no EN LUGAR de.
+
+#### Scenario: Simple scalar property emits single scalar entry
+
+- **WHEN** un YAML declara `{ name: 'email', type: 'varchar', maxLength: 128, nullable: true }` sin bloque `relationship`
+- **THEN** el `FieldSchema` generado contiene exactamente una entry `{ name: 'email', type: 'varchar', maxLength: 128, nullable: true }`
+
+#### Scenario: Many-to-one property keeps its FK entry
+
+- **WHEN** un YAML declara `{ name: 'clientId', type: 'id', nullable: false, relationship: { type: 'many-to-one', aggregateName: 'OAuthClient', modulePath: 'o-auth/client', field: 'client' } }`
+- **THEN** el `FieldSchema` generado contiene la entry scalar `{ name: 'clientId', type: 'id', nullable: false, maxLength: 36 }` (la derivación de `maxLength` para `id` ya existe; no cambia)
+
+### Requirement: Relation entry emission for FK scalar with relationship (dual emission)
+
+El generador SHALL emitir una entry `relation` adicional por cada property cuyo `type` NO sea `'relationship'` pero declare un bloque `relationship`. Esa entry SHALL tener `type: 'relation'`, `name` igual al alias de la asociación (ver reglas de resolución de `name` abajo), `cardinality` derivada del `relationship.type`, y `target: () => <AggregateName>FieldSchema` como thunk. La entry de relación SHALL posicionarse inmediatamente después de su scalar correspondiente en el array.
+
+Mapping de cardinalidad en shape 1:
+
+- `relationship.type === 'many-to-one'` → `cardinality: 'one'`
+- `relationship.type === 'one-to-one'` → `cardinality: 'one'` (owning side: la tabla posee la FK)
+- `relationship.type === 'one-to-many'` en shape 1 → YAML inválido (un FK escalar no puede apuntar a una colección); el generador SHALL fallar con error descriptivo
+- `relationship.type === 'many-to-many'` en shape 1 → YAML inválido (many-to-many requiere pivot, no FK escalar directa); el generador SHALL fallar con error descriptivo
+
+El `name` de la entry de relación SHALL resolverse con esta prioridad:
+
+1. Si `relationship.field` está presente, usarlo.
+2. Si el nombre de la property termina en `Id` (case-insensitive), el `name` de la relación es la property sin el sufijo `Id` (p. ej. `clientId` → `client`, `ownerAccountId` → `ownerAccount`).
+3. En cualquier otro caso, el generador SHALL fallar con un error que mencione el aggregate, la property, y la instrucción explícita de añadir `relationship.field`.
+
+#### Scenario: Many-to-one with explicit field emits relation entry with that alias
+
+- **WHEN** un YAML declara `{ name: 'clientId', type: 'id', relationship: { type: 'many-to-one', aggregateName: 'OAuthClient', modulePath: 'o-auth/client', field: 'client' } }`
+- **THEN** el output contiene (inmediatamente después de la entry scalar de `clientId`) la entry `{ name: 'client', type: 'relation', cardinality: 'one', target: () => OAuthClientFieldSchema }`
+
+#### Scenario: Many-to-one without field falls back to name minus Id
+
+- **WHEN** un YAML declara `{ name: 'accountId', type: 'id', relationship: { type: 'many-to-one', aggregateName: 'IamAccount', modulePath: 'iam/account' } }` sin `relationship.field`
+- **THEN** el output contiene la entry `{ name: 'account', type: 'relation', cardinality: 'one', target: () => IamAccountFieldSchema }`
+
+#### Scenario: Many-to-one without field and without Id suffix fails
+
+- **WHEN** un YAML declara `{ name: 'owner', type: 'id', relationship: { type: 'many-to-one', aggregateName: 'IamUser', modulePath: 'iam/user' } }` sin `relationship.field` y `owner` no termina en `Id`
+- **THEN** el generador lanza error con mensaje que incluye el aggregate, la property, y pide añadir `relationship.field`
+
+#### Scenario: One-to-one owning side with FK scalar emits dual entries
+
+- **WHEN** un YAML declara `{ name: 'accountId', type: 'id', nullable: false, relationship: { type: 'one-to-one', aggregateName: 'IamAccount', modulePath: 'iam/account', field: 'account' } }` (caso real: `IamUser.accountId`)
+- **THEN** el output contiene la entry scalar `{ name: 'accountId', type: 'id', nullable: false, maxLength: 36 }` seguida inmediatamente de `{ name: 'account', type: 'relation', cardinality: 'one', target: () => IamAccountFieldSchema }`
+
+#### Scenario: One-to-many with FK scalar fails generation
+
+- **WHEN** un YAML declara una property con `type: 'id'` y `relationship: { type: 'one-to-many', ... }` (combinación inválida)
+- **THEN** el generador lanza error explicando que `one-to-many` no puede convivir con un FK escalar y que la relación debe declararse como shape 2 (`type: 'relationship'`)
+
+#### Scenario: Many-to-many with FK scalar fails generation
+
+- **WHEN** un YAML declara una property con `type: 'id'` y `relationship: { type: 'many-to-many', ... }` (combinación inválida)
+- **THEN** el generador lanza error explicando que `many-to-many` requiere pivot y debe declararse como shape 2 con bloque `pivot`
+
+### Requirement: Relation entry emission for type relationship (single emission)
+
+El generador SHALL emitir UNA entry `relation` por cada property con `type: 'relationship'` (shape 2). La entry SHALL tener `name` igual al nombre de la property, `type: 'relation'`, `cardinality` derivada del `relationship.type`, y `target` como thunk al schema del aggregate target.
+
+Mapping de cardinalidad en shape 2:
+- `relationship.type === 'one-to-one'` → `cardinality: 'one'` (inverse side: la tabla NO posee la FK; la misma cardinalidad `one-to-one` también puede aparecer en shape 1 como owning side — el generador discrimina por `prop.type`)
+- `relationship.type === 'one-to-many'` → `cardinality: 'many'`
+- `relationship.type === 'many-to-many'` → `cardinality: 'many'`
+- `relationship.type === 'many-to-one'` en una property con `type: 'relationship'` es un YAML inválido (la "owning side" de many-to-one siempre tiene FK escalar, debe declararse como shape 1) — el generador SHALL fallar con error descriptivo
+
+#### Scenario: One-to-one emits relation with cardinality one
+
+- **WHEN** un YAML declara `{ name: 'user', type: 'relationship', relationship: { type: 'one-to-one', aggregateName: 'IamUser', modulePath: 'iam/user' } }`
+- **THEN** el output contiene la entry `{ name: 'user', type: 'relation', cardinality: 'one', target: () => IamUserFieldSchema }`
+
+#### Scenario: One-to-many emits relation with cardinality many
+
+- **WHEN** un YAML declara `{ name: 'fields', type: 'relationship', relationship: { type: 'one-to-many', singularName: 'field', aggregateName: 'KitchenSinkField', modulePath: 'kitchen-sink/field' } }`
+- **THEN** el output contiene la entry `{ name: 'fields', type: 'relation', cardinality: 'many', target: () => KitchenSinkFieldFieldSchema }`
+
+#### Scenario: Many-to-many emits relation with cardinality many
+
+- **WHEN** un YAML declara `{ name: 'roles', type: 'relationship', relationship: { type: 'many-to-many', singularName: 'role', aggregateName: 'IamRole', modulePath: 'iam/role', pivot: { ... } } }`
+- **THEN** el output contiene la entry `{ name: 'roles', type: 'relation', cardinality: 'many', target: () => IamRoleFieldSchema }`
+
+### Requirement: Pivot ignored in parent aggregate emission
+
+El generador SHALL IGNORAR el bloque `relationship.pivot` al emitir el `FieldSchema` del aggregate padre en relaciones many-to-many. Ninguna entry del padre apunta al aggregate pivot. El pivot se emite como módulo independiente cuando su propio `*.aurora.yaml` se genera; sus entries `relation` shape 1 hacia los dos extremos siguen las reglas normales de many-to-one.
+
+#### Scenario: Parent aggregate has no entry pointing to pivot
+
+- **WHEN** un YAML many-to-many tiene `pivot: { aggregateName: 'IamRoleAccount', ... }`
+- **THEN** el `FieldSchema` del padre NO contiene ninguna entry `target: () => IamRoleAccountFieldSchema`
+
+#### Scenario: Pivot module generates its own FieldSchema independently
+
+- **WHEN** el generador procesa el pivot (como módulo independiente con su propio `aggregateProperties`)
+- **THEN** el `FieldSchema` del pivot contiene las entries scalar de `roleId` y `accountId` + las entries `relation` derivadas de sus bloques `relationship` many-to-one (shape 1)
+
+### Requirement: Import path derivation and deduplication
+
+Por cada aggregate target referenciado por una entry `relation`, el fichero generado SHALL incluir un import top-level `import { <AggregateName>FieldSchema } from '@app/<modulePath>';` (alias "closest-to-root": el barrel top-level del módulo consumer, no el sub-barrel `/domain`). Los imports SHALL deduplicarse: si dos entries `relation` del mismo fichero apuntan al mismo aggregate, el import aparece una sola vez. La deduplicación y el orden alfabético SHALL delegarse al helper estándar `it.gen.importManager()`.
+
+Los imports SHALL ser `import` normales (no `import type`) porque el thunk `target: () => Schema` necesita la referencia runtime.
+
+#### Scenario: Single target generates single import
+
+- **WHEN** un aggregate tiene una sola entry `relation` apuntando a `IamUser`
+- **THEN** el fichero contiene una línea `import { IamUserFieldSchema } from '@app/iam/user';`
+
+#### Scenario: Multiple entries to same target dedupe imports
+
+- **WHEN** un aggregate tiene dos entries `relation` apuntando ambas a `IamAccount` (p. ej. `owner` y `assignee`)
+- **THEN** el fichero contiene exactamente un import de `IamAccountFieldSchema`
+
+#### Scenario: Type-only import not used
+
+- **WHEN** el generador emite un import para un target de relación
+- **THEN** el import es `import { X } from '...'`, NO `import type { X } from '...'`
+
+### Requirement: Target thunk wraps the schema reference
+
+Cada entry `relation` SHALL serializar su campo `target` como una función arrow sin parámetros que retorna el identificador importado: `target: () => <AggregateName>FieldSchema`. El generador NO SHALL emitir referencia directa (`target: <AggregateName>FieldSchema`).
+
+#### Scenario: Target is always a thunk in emitted output
+
+- **WHEN** cualquier entry `relation` se emite
+- **THEN** el campo `target` en el código serializado es `() => <Identifier>`, nunca una referencia desnuda
+
+#### Scenario: Thunk enables bidirectional schemas
+
+- **WHEN** dos aggregates A y B se referencian mutuamente vía entries `relation`
+- **THEN** ambos ficheros compilan sin error de import cíclico; en runtime, los thunks se invocan tras el bootstrap y ambos schemas están disponibles
+
+### Requirement: Name collision between shape 1 alias and shape 2 name fails generation
+
+Si la expansión shape 1 (FK + relation con alias) produce un `name` que colisiona con otra property shape 2 del mismo aggregate (o con otro alias de otra shape 1), el generador SHALL fallar con error que cite ambos orígenes y la property a renombrar.
+
+#### Scenario: Collision between computed alias and existing property
+
+- **WHEN** un YAML tiene `{ name: 'clientId', type: 'id', relationship: { type: 'many-to-one', field: 'client', ... } }` Y además `{ name: 'client', type: 'relationship', relationship: { type: 'one-to-one', ... } }`
+- **THEN** el generador falla con error identificando ambas properties y el nombre duplicado `client`
+
+### Requirement: Header and source trace preserved in generated output
+
+El generador SHALL mantener el header `@aurora-catalyst-generated` + `@source cliter/<path>.aurora.yaml` al inicio del fichero generado. Las entries `relation` añadidas NO SHALL alterar la presencia ni el formato de este header.
+
+#### Scenario: Header remains at top of file
+
+- **WHEN** se regenera un `*.field-schema.ts` que ahora incluye entries `relation`
+- **THEN** las primeras líneas del fichero siguen siendo el comment block con `@aurora-catalyst-generated` y `@source ...`
+
+### Requirement: Upstream dependency bump to core-back with schema-pipeline
+
+El `package.json` del CLI SHALL requerir una versión mínima de `@aurorajs.dev/core-back` que incluya la capability `schema-pipeline` (esto es, el change `recursive-schema-pipeline` archivado). Versiones previas ignoran las entries `relation`, dejando el fix inerte.
+
+#### Scenario: Fresh install of CLI resolves compatible core-back
+
+- **WHEN** un proyecto instala la nueva versión del CLI desde cero
+- **THEN** npm/pnpm instala una versión de `@aurorajs.dev/core-back` que soporta `FieldSchema` con variant `relation`
+
+### Requirement: Roadmap entry closed for SPEC-07
+
+`ROADMAP.md` del repositorio SHALL actualizarse para marcar SPEC-07 (formatRecord recursivo) como completado tras la landing combinada del change upstream y este. La sección "Mitigación mientras no este listo" SHALL eliminarse porque el workaround deja de aplicar.
+
+#### Scenario: Roadmap reflects closure
+
+- **WHEN** se inspecciona `ROADMAP.md` tras el merge de este change
+- **THEN** SPEC-07 aparece marcado como completo, con referencia a la versión del CLI + core-back que cierra el fix
+
