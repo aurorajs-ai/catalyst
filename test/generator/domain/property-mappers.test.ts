@@ -3,6 +3,8 @@ import { expect } from 'chai';
 import type { Property } from '../../../src/generator/domain/model.js';
 
 import {
+  buildFieldSchemaEntries,
+  buildFieldSchemaImports,
   getColumnDataType,
   getDefaultValue,
   getDtoType,
@@ -319,6 +321,384 @@ describe('property-mappers', () => {
         type: 'relationship',
       });
       expect(isAllowProperty('user', prop, { allowManyToManyRelationShip: false })).to.be.false;
+    });
+  });
+
+  describe('buildFieldSchemaEntries', () => {
+    it('emits a single scalar entry for a simple property without relationship', () => {
+      const properties: Property[] = [
+        makeProperty({ maxLength: 128, name: 'email', nullable: true, type: 'varchar' }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.deep.equal([
+        { kind: 'scalar', maxLength: 128, name: 'email', nullable: true, type: 'varchar' },
+      ]);
+    });
+
+    it('emits dual entries for many-to-one FK with explicit field', () => {
+      const properties: Property[] = [
+        makeProperty({
+          name: 'clientId',
+          nullable: false,
+          relationship: {
+            aggregateName: 'OAuthClient',
+            avoidConstraint: true,
+            field: 'client',
+            modulePath: 'o-auth/client',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.deep.equal([
+        { kind: 'scalar', name: 'clientId', nullable: false, type: 'id' },
+        {
+          cardinality: 'one',
+          kind: 'relation',
+          name: 'client',
+          targetAggregate: 'OAuthClient',
+          targetModulePath: 'o-auth/client',
+        },
+      ]);
+    });
+
+    it('falls back to name minus Id when relationship.field is missing', () => {
+      const properties: Property[] = [
+        makeProperty({
+          name: 'accountId',
+          relationship: {
+            aggregateName: 'IamAccount',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'iam/account',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      const relation = entries.find((e) => e.kind === 'relation');
+      expect(relation).to.not.be.undefined;
+      expect(relation && relation.kind === 'relation' && relation.name).to.equal('account');
+    });
+
+    it('throws when relationship is missing field and property does not end in Id', () => {
+      const properties: Property[] = [
+        makeProperty({
+          aggregateName: 'IamUser',
+          name: 'owner',
+          relationship: {
+            aggregateName: 'IamAccount',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'iam/account',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        }),
+      ];
+      expect(() => buildFieldSchemaEntries(properties)).to.throw(/owner/);
+      expect(() => buildFieldSchemaEntries(properties)).to.throw(/relationship\.field/);
+    });
+
+    it('emits dual entries for one-to-one FK owning side', () => {
+      const properties: Property[] = [
+        makeProperty({
+          name: 'accountId',
+          nullable: false,
+          relationship: {
+            aggregateName: 'IamAccount',
+            avoidConstraint: false,
+            field: 'account',
+            modulePath: 'iam/account',
+            type: 'one-to-one',
+          },
+          type: 'id',
+        }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.deep.equal([
+        { kind: 'scalar', name: 'accountId', nullable: false, type: 'id' },
+        {
+          cardinality: 'one',
+          kind: 'relation',
+          name: 'account',
+          targetAggregate: 'IamAccount',
+          targetModulePath: 'iam/account',
+        },
+      ]);
+    });
+
+    it('emits single relation entry for shape 2 one-to-one (inverse side)', () => {
+      const properties: Property[] = [
+        makeProperty({
+          name: 'user',
+          nullable: true,
+          relationship: {
+            aggregateName: 'IamUser',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'iam/user',
+            type: 'one-to-one',
+          },
+          type: 'relationship',
+        }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.deep.equal([
+        {
+          cardinality: 'one',
+          kind: 'relation',
+          name: 'user',
+          targetAggregate: 'IamUser',
+          targetModulePath: 'iam/user',
+        },
+      ]);
+    });
+
+    it('emits single relation entry for shape 2 one-to-many with cardinality many', () => {
+      const properties: Property[] = [
+        makeProperty({
+          name: 'fields',
+          relationship: {
+            aggregateName: 'KitchenSinkField',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'kitchen-sink/field',
+            singularName: 'field',
+            type: 'one-to-many',
+          },
+          type: 'relationship',
+        }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.deep.equal([
+        {
+          cardinality: 'many',
+          kind: 'relation',
+          name: 'fields',
+          targetAggregate: 'KitchenSinkField',
+          targetModulePath: 'kitchen-sink/field',
+        },
+      ]);
+    });
+
+    it('throws when shape 1 declares relationship.type: one-to-many', () => {
+      const properties: Property[] = [
+        makeProperty({
+          aggregateName: 'Foo',
+          name: 'barId',
+          relationship: {
+            aggregateName: 'Bar',
+            avoidConstraint: false,
+            field: 'bar',
+            modulePath: 'foo/bar',
+            type: 'one-to-many',
+          },
+          type: 'id',
+        }),
+      ];
+      expect(() => buildFieldSchemaEntries(properties)).to.throw(/one-to-many/);
+    });
+
+    it('throws when shape 1 declares relationship.type: many-to-many', () => {
+      const properties: Property[] = [
+        makeProperty({
+          aggregateName: 'Foo',
+          name: 'barId',
+          relationship: {
+            aggregateName: 'Bar',
+            avoidConstraint: false,
+            field: 'bar',
+            modulePath: 'foo/bar',
+            type: 'many-to-many',
+          },
+          type: 'id',
+        }),
+      ];
+      expect(() => buildFieldSchemaEntries(properties)).to.throw(/many-to-many/);
+    });
+
+    it('throws when shape 2 declares relationship.type: many-to-one', () => {
+      const properties: Property[] = [
+        makeProperty({
+          aggregateName: 'Foo',
+          name: 'bar',
+          relationship: {
+            aggregateName: 'Bar',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'foo/bar',
+            type: 'many-to-one',
+          },
+          type: 'relationship',
+        }),
+      ];
+      expect(() => buildFieldSchemaEntries(properties)).to.throw(/many-to-one/);
+    });
+
+    it('throws when shape 1 alias collides with an existing shape 2 property', () => {
+      const properties: Property[] = [
+        makeProperty({
+          aggregateName: 'Foo',
+          name: 'clientId',
+          relationship: {
+            aggregateName: 'OAuthClient',
+            avoidConstraint: false,
+            field: 'client',
+            modulePath: 'o-auth/client',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        }),
+        makeProperty({
+          aggregateName: 'Foo',
+          name: 'client',
+          relationship: {
+            aggregateName: 'OAuthClient',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'o-auth/client',
+            type: 'one-to-one',
+          },
+          type: 'relationship',
+        }),
+      ];
+      expect(() => buildFieldSchemaEntries(properties)).to.throw(/client/);
+    });
+
+    it('skips autoIncrement properties (e.g. rowId)', () => {
+      const properties: Property[] = [
+        makeProperty({ autoIncrement: true, name: 'rowId', type: 'bigint' }),
+        makeProperty({ name: 'email', type: 'varchar' }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.have.lengthOf(1);
+      expect(entries[0].name).to.equal('email');
+    });
+
+    it('emits enumOptions for enum scalar properties', () => {
+      const properties: Property[] = [
+        makeProperty({ enumOptions: ['ACTIVE', 'INACTIVE'], name: 'status', nullable: false, type: 'enum' }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries[0]).to.deep.equal({
+        enumOptions: ['ACTIVE', 'INACTIVE'],
+        kind: 'scalar',
+        name: 'status',
+        nullable: false,
+        type: 'enum',
+      });
+    });
+
+    it('emits decimals for decimal scalar properties', () => {
+      const properties: Property[] = [
+        makeProperty({ decimals: [10, 2], name: 'price', nullable: false, type: 'decimal' }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries[0]).to.deep.equal({
+        decimals: [10, 2],
+        kind: 'scalar',
+        name: 'price',
+        nullable: false,
+        type: 'decimal',
+      });
+    });
+
+    it('maps length to maxLength when maxLength is absent', () => {
+      const properties: Property[] = [
+        makeProperty({ length: 64, name: 'code', nullable: false, type: 'char' }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries[0]).to.include({ maxLength: 64 });
+    });
+
+    it('adds rules.minLength for non-nullable string types', () => {
+      const properties: Property[] = [
+        makeProperty({ maxLength: 64, name: 'title', nullable: false, type: 'varchar' }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries[0]).to.deep.equal({
+        kind: 'scalar',
+        maxLength: 64,
+        name: 'title',
+        nullable: false,
+        rules: { minLength: 1 },
+        type: 'varchar',
+      });
+    });
+
+    it('emits import with closest-to-root @app/<modulePath> (no /domain suffix)', () => {
+      const entries: ReturnType<typeof buildFieldSchemaEntries> = [
+        {
+          cardinality: 'one',
+          kind: 'relation',
+          name: 'account',
+          targetAggregate: 'IamAccount',
+          targetModulePath: 'iam/account',
+        },
+      ];
+      const imports = buildFieldSchemaImports(entries);
+      expect(imports).to.deep.equal([
+        { items: ['IamAccountFieldSchema'], path: '@app/iam/account' },
+      ]);
+    });
+
+    it('dedupes imports when multiple relation entries point to the same target', () => {
+      const entries: ReturnType<typeof buildFieldSchemaEntries> = [
+        {
+          cardinality: 'one',
+          kind: 'relation',
+          name: 'owner',
+          targetAggregate: 'IamAccount',
+          targetModulePath: 'iam/account',
+        },
+        {
+          cardinality: 'one',
+          kind: 'relation',
+          name: 'assignee',
+          targetAggregate: 'IamAccount',
+          targetModulePath: 'iam/account',
+        },
+      ];
+      const imports = buildFieldSchemaImports(entries);
+      expect(imports).to.have.lengthOf(1);
+      expect(imports[0].path).to.equal('@app/iam/account');
+    });
+
+    it('emits single relation entry for shape 2 many-to-many with pivot ignored', () => {
+      const properties: Property[] = [
+        makeProperty({
+          name: 'roles',
+          relationship: {
+            aggregateName: 'IamRole',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'iam/role',
+            pivot: {
+              aggregateName: 'IamRoleAccount',
+              aggregateProperties: [],
+              boundedContextName: 'iam',
+              moduleName: 'role-account',
+              moduleNames: 'role-accounts',
+            },
+            singularName: 'role',
+            type: 'many-to-many',
+          },
+          type: 'relationship',
+        }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.deep.equal([
+        {
+          cardinality: 'many',
+          kind: 'relation',
+          name: 'roles',
+          targetAggregate: 'IamRole',
+          targetModulePath: 'iam/role',
+        },
+      ]);
     });
   });
 });
