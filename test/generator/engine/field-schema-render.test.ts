@@ -1,0 +1,266 @@
+import { expect } from 'chai';
+import path from 'node:path';
+
+import {
+  getTemplatesDir,
+  render,
+} from '../../../src/generator/engine/template-engine.js';
+
+const TEMPLATE = path.join(
+  getTemplatesDir(),
+  'backend',
+  '@app',
+  '__module_name__',
+  'domain',
+  '__bounded_context_name__-__module_name__.field-schema.ts.eta',
+);
+
+describe('field-schema .eta render', () => {
+  it('emits scalar-only output for an aggregate without relationships', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'IamTag',
+        aggregateProperties: [
+          { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+          {
+            maxLength: 64,
+            name: 'name',
+            nullable: false,
+            type: 'varchar',
+          },
+        ],
+        boundedContextName: 'iam',
+        moduleName: 'tag',
+      },
+    });
+
+    expect(output).to.include(
+      "import { FieldSchema } from '@aurorajs.dev/core-back';",
+    );
+    expect(output).to.include(
+      'export const IamTagFieldSchema: FieldSchema[] = [',
+    );
+    expect(output).to.include("name: 'id'");
+    expect(output).to.include("name: 'name'");
+    expect(output).to.not.include("type: 'relation'");
+  });
+
+  it('emits dual entries for shape 1 many-to-one with @app closest-to-root import', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'OAuthAccessToken',
+        aggregateProperties: [
+          { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+          {
+            name: 'clientId',
+            nullable: false,
+            relationship: {
+              aggregateName: 'OAuthClient',
+              avoidConstraint: true,
+              field: 'client',
+              modulePath: 'o-auth/client',
+              type: 'many-to-one',
+            },
+            type: 'id',
+          },
+        ],
+        boundedContextName: 'o-auth',
+        moduleName: 'access-token',
+      },
+    });
+
+    expect(output).to.include(
+      "import { OAuthClientFieldSchema } from '@app/o-auth/client';",
+    );
+    expect(output).to.not.include("from '@app/o-auth/client/domain'");
+    expect(output).to.include("name: 'clientId'");
+    expect(output).to.include("name: 'client'");
+    expect(output).to.include("type: 'relation'");
+    expect(output).to.include("cardinality: 'one'");
+    expect(output).to.include('target: () => OAuthClientFieldSchema');
+  });
+
+  it('emits dual entries for shape 1 one-to-one owning side (hybrid case)', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'IamUser',
+        aggregateProperties: [
+          {
+            name: 'accountId',
+            nullable: false,
+            relationship: {
+              aggregateName: 'IamAccount',
+              avoidConstraint: false,
+              field: 'account',
+              modulePath: 'iam/account',
+              type: 'one-to-one',
+            },
+            type: 'id',
+          },
+        ],
+        boundedContextName: 'iam',
+        moduleName: 'user',
+      },
+    });
+
+    expect(output).to.include(
+      "import { IamAccountFieldSchema } from '@app/iam/account';",
+    );
+    expect(output).to.include("name: 'accountId'");
+    expect(output).to.include("name: 'account'");
+    expect(output).to.include("cardinality: 'one'");
+    expect(output).to.include('target: () => IamAccountFieldSchema');
+  });
+
+  it('emits single relation entries for shape 2 many-to-many and one-to-many, ignoring pivot', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'IamAccount',
+        aggregateProperties: [
+          { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+          {
+            name: 'roles',
+            relationship: {
+              aggregateName: 'IamRole',
+              avoidConstraint: false,
+              field: '',
+              modulePath: 'iam/role',
+              pivot: {
+                aggregateName: 'IamRoleAccount',
+                aggregateProperties: [],
+                boundedContextName: 'iam',
+                moduleName: 'role-account',
+                moduleNames: 'role-accounts',
+              },
+              singularName: 'role',
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+          {
+            name: 'tenants',
+            relationship: {
+              aggregateName: 'IamTenant',
+              avoidConstraint: false,
+              field: '',
+              modulePath: 'iam/tenant',
+              singularName: 'tenant',
+              type: 'one-to-many',
+            },
+            type: 'relationship',
+          },
+        ],
+        boundedContextName: 'iam',
+        moduleName: 'account',
+      },
+    });
+
+    expect(output).to.include(
+      "import { IamRoleFieldSchema } from '@app/iam/role';",
+    );
+    expect(output).to.include(
+      "import { IamTenantFieldSchema } from '@app/iam/tenant';",
+    );
+    expect(output).to.not.include('IamRoleAccountFieldSchema');
+    expect(output).to.include("name: 'roles'");
+    expect(output).to.include("cardinality: 'many'");
+    expect(output).to.include('target: () => IamRoleFieldSchema');
+    expect(output).to.include("name: 'tenants'");
+    expect(output).to.include('target: () => IamTenantFieldSchema');
+  });
+
+  it('skips autoIncrement properties and preserves enum/decimal/rules enrichment', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'KitchenSinkMyModule',
+        aggregateProperties: [
+          {
+            autoIncrement: true,
+            name: 'rowId',
+            nullable: false,
+            type: 'bigint',
+          },
+          { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+          {
+            enumOptions: ['ACTIVE', 'INACTIVE'],
+            name: 'status',
+            nullable: false,
+            type: 'enum',
+          },
+          {
+            decimals: [10, 2],
+            name: 'price',
+            nullable: true,
+            type: 'decimal',
+          },
+          {
+            maxLength: 128,
+            name: 'title',
+            nullable: false,
+            type: 'varchar',
+          },
+        ],
+        boundedContextName: 'kitchen-sink',
+        moduleName: 'my-module',
+      },
+    });
+
+    expect(output).to.not.include("name: 'rowId'");
+    expect(output).to.include("enumOptions: ['ACTIVE', 'INACTIVE']");
+    expect(output).to.include('decimals: [10, 2]');
+    expect(output).to.include('rules: { minLength: 1 }');
+  });
+
+  it('preserves the header comment block with @aurora-catalyst-generated and @source', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'IamTag',
+        aggregateProperties: [],
+        boundedContextName: 'iam',
+        moduleName: 'tag',
+      },
+    });
+
+    expect(output).to.match(/^\/\*\*/);
+    expect(output).to.include('@aurora-catalyst-generated');
+    expect(output).to.include('@source cliter/iam/tag.aurora.yaml');
+  });
+
+  it('dedupes imports when multiple relation entries point to the same target', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'Foo',
+        aggregateProperties: [
+          {
+            name: 'ownerId',
+            relationship: {
+              aggregateName: 'IamAccount',
+              avoidConstraint: false,
+              field: 'owner',
+              modulePath: 'iam/account',
+              type: 'many-to-one',
+            },
+            type: 'id',
+          },
+          {
+            name: 'assigneeId',
+            relationship: {
+              aggregateName: 'IamAccount',
+              avoidConstraint: false,
+              field: 'assignee',
+              modulePath: 'iam/account',
+              type: 'many-to-one',
+            },
+            type: 'id',
+          },
+        ],
+        boundedContextName: 'demo',
+        moduleName: 'foo',
+      },
+    });
+
+    const imports = output.match(/import \{ IamAccountFieldSchema \}/g) ?? [];
+    expect(imports).to.have.lengthOf(1);
+    expect(output).to.include('target: () => IamAccountFieldSchema');
+  });
+});

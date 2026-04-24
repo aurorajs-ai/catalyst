@@ -4,7 +4,7 @@
  * (Sequelize, GraphQL, JavaScript, DTO, Swagger, etc.).
  */
 
-import type { ModuleDefinitionSchema, Property } from './model.js';
+import type { ImportStatement, ModuleDefinitionSchema, Property } from './model.js';
 
 import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
 import {
@@ -457,6 +457,137 @@ export function addI18nPropertySignature(property: Property, kebab = false): str
 /** Wrapper for getSequelizeType that accepts an optional config argument (ignored). */
 export function getPropertySequelizeType(property: Property, _config?: unknown): string {
   return getSequelizeType(property);
+}
+
+// ─── Field Schema Entries ───────────────────────────────────────────
+
+export type FieldSchemaEntry =
+  | {
+      cardinality: 'many' | 'one';
+      kind: 'relation';
+      name: string;
+      targetAggregate: string;
+      targetModulePath: string;
+    }
+  | {
+      decimals?: [number, number];
+      enumOptions?: string[];
+      kind: 'scalar';
+      maxLength?: number;
+      name: string;
+      nullable?: boolean;
+      rules?: { minLength: number };
+      type: string;
+    };
+
+const STRING_TYPES_REQUIRING_MIN_LENGTH = new Set(['char', 'text', 'varchar']);
+
+export function buildFieldSchemaEntries(properties: Property[]): FieldSchemaEntry[] {
+  const out: FieldSchemaEntry[] = [];
+  for (const prop of properties) {
+    if (prop.autoIncrement) continue;
+    const isShape2 = prop.type === 'relationship' && prop.relationship !== undefined;
+    const isShape1 = prop.type !== 'relationship' && prop.relationship !== undefined;
+
+    if (isShape2 && prop.relationship) {
+      out.push({
+        cardinality: cardinalityOfShape2(prop.relationship.type, prop),
+        kind: 'relation',
+        name: prop.name,
+        targetAggregate: prop.relationship.aggregateName,
+        targetModulePath: prop.relationship.modulePath,
+      });
+      continue;
+    }
+
+    out.push(makeScalarEntry(prop));
+    if (isShape1 && prop.relationship) {
+      out.push({
+        cardinality: cardinalityOfShape1(prop.relationship.type),
+        kind: 'relation',
+        name: resolveFieldName(prop),
+        targetAggregate: prop.relationship.aggregateName,
+        targetModulePath: prop.relationship.modulePath,
+      });
+    }
+  }
+
+  assertNoNameCollisions(out);
+
+  return out;
+}
+
+function assertNoNameCollisions(entries: FieldSchemaEntry[]): void {
+  const seen = new Map<string, FieldSchemaEntry>();
+  for (const entry of entries) {
+    const existing = seen.get(entry.name);
+    if (existing) {
+      throw new Error(
+        `Field schema name collision: "${entry.name}" is emitted by both a ${existing.kind} entry and a ${entry.kind} entry. Rename one of the contributing properties (e.g. via relationship.field).`,
+      );
+    }
+
+    seen.set(entry.name, entry);
+  }
+}
+
+function cardinalityOfShape1(type: string): 'many' | 'one' {
+  if (type === 'many-to-one' || type === 'one-to-one') return 'one';
+  throw new Error(`Unsupported shape 1 relationship type: ${type}`);
+}
+
+function cardinalityOfShape2(type: string, _prop: Property): 'many' | 'one' {
+  if (type === 'one-to-one') return 'one';
+  if (type === 'one-to-many' || type === 'many-to-many') return 'many';
+  throw new Error(`Unsupported shape 2 relationship type: ${type}`);
+}
+
+function resolveFieldName(prop: Property): string {
+  if (prop.relationship?.field) return prop.relationship.field;
+  if (/Id$/i.test(prop.name)) return prop.name.replace(/Id$/i, '');
+  const aggregate = prop.aggregateName ?? '<unknown>';
+  throw new Error(
+    `Property "${prop.name}" in aggregate "${aggregate}" declares a relationship but omits relationship.field and does not end in "Id". Add relationship.field explicitly.`,
+  );
+}
+
+function makeScalarEntry(prop: Property): FieldSchemaEntry {
+  const entry: FieldSchemaEntry = {
+    kind: 'scalar',
+    name: prop.name,
+    type: prop.type,
+  };
+  if (prop.nullable !== undefined) entry.nullable = prop.nullable;
+
+  const maxLength = prop.maxLength ?? prop.length;
+  if (maxLength !== undefined) entry.maxLength = maxLength;
+
+  if (prop.type === 'enum' && Array.isArray(prop.enumOptions) && prop.enumOptions.length > 0) {
+    entry.enumOptions = prop.enumOptions;
+  }
+
+  if (Array.isArray(prop.decimals) && prop.decimals.length === 2) {
+    entry.decimals = [prop.decimals[0], prop.decimals[1]];
+  }
+
+  if (STRING_TYPES_REQUIRING_MIN_LENGTH.has(prop.type) && prop.nullable === false) {
+    entry.rules = { minLength: 1 };
+  }
+
+  return entry;
+}
+
+export function buildFieldSchemaImports(entries: FieldSchemaEntry[]): ImportStatement[] {
+  const byPath = new Map<string, string>();
+  for (const entry of entries) {
+    if (entry.kind !== 'relation') continue;
+    byPath.set(`@app/${entry.targetModulePath}`, `${entry.targetAggregate}FieldSchema`);
+  }
+
+  return [...byPath.entries()].map(([path, identifier]) => ({
+    items: [identifier],
+    path,
+  }));
 }
 
 // ─── Template Aliases ───────────────────────────────────────────────

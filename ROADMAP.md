@@ -655,21 +655,162 @@ aurora-catalyst/frontend/src/@aurora/components/relationships/
 
 ---
 
+## SPEC-07: formatRecord recursivo para relaciones via include — ✅ COMPLETADO
+
+**Prioridad:** P0 — Seguridad (exposicion de datos sensibles)
+**Estado:** Completo. Requiere `@aurorajs.dev/core-back@>=1.1.0` + regeneracion
+del codigo con `catalyst generate` tras el upgrade del CLI.
+**Proyectos implicados:** `@aurorajs.dev/core-back` (upstream) y
+`aurora-catalyst-cli` (codegen).
+
+### Resolucion
+
+El fix requirio dos changes coordinados:
+
+1. **Upstream — `@aurorajs.dev/core-back@1.1.0`** (capability
+   `schema-pipeline`, change `recursive-schema-pipeline`, archivado
+   2026-04-24): extiende `formatRecord()` y `sanitizeRecord()` para recursar
+   por las relaciones cargadas via `QueryStatement.include`. El contrato
+   `FieldSchema` pasa a ser una union discriminada: `scalar | relation`. La
+   variante `relation` lleva `{ type: 'relation', cardinality, target }` con
+   `target` como thunk lazy para romper ciclos de import.
+
+2. **CLI — `aurora-catalyst-cli`** (change `emit-relation-field-schema-entries`):
+   el generador de `*.field-schema.ts` emite las entries `relation`
+   derivadas del bloque `relationship` del YAML. Dual emission para FK
+   escalares (many-to-one y one-to-one owning-side), single emission para
+   properties con `type: 'relationship'` (one-to-one inverse, one-to-many,
+   many-to-many). El pivot se omite en el padre. Ver
+   `openspec/changes/archive/<fecha>-emit-relation-field-schema-entries/`.
+
+Tras el upgrade del CLI y la regeneracion, un `findByIdService.main` con
+`include: [{ association: 'user' }]` sobre un `IamAccount` devuelve
+`result.user.password === undefined` — el pipeline recursa y aplica el
+`PasswordTypeHandler.format` al nivel anidado.
+
+### Criterios de aceptacion cumplidos
+
+- [x] `formatRecord` / `sanitizeRecord` recursan en sub-trees usando el
+      schema target resuelto via thunk.
+- [x] `PasswordTypeHandler.format` aplica a `result.<relation>.password` y
+      devuelve `undefined` en los niveles anidados.
+- [x] Retrocompatible: queries sin `include` y schemas sin entries `relation`
+      siguen funcionando identico (el pipeline solo recursa cuando el schema
+      declara la variante `relation`).
+- [x] Tests unitarios cubren todas las cardinalidades validas, los YAML
+      invalidos, colision de nombres, pivot ignorado, dedup de imports.
+
+---
+
+## SPEC-08: Emit standalone `*-form.component.ts` per aggregate
+
+**Prioridad:** P2
+**Dependencias:** ninguna (bloquea SPEC-09 en la parte de `grid-elements-manager`)
+**Proyecto destino:** `aurora-catalyst-cli`
+
+### Objetivo
+
+Refactor de `form-body.eta` para emitir el form-body como componente standalone
+reutilizable, ademas de su uso actual como include dentro de `*-detail.component.ts`.
+Hoy el `<form>` con `[formGroup]="signalForm"` vive inlined dentro del detail;
+esto impide embeberlo en dialogs o en composiciones anidadas donde el scope
+(signalForm, onSubmit) pertenece a otro componente.
+
+### Motivacion concreta
+
+`aurora-grid-elements-manager` del SPEC-06 necesita renderizar el form del
+aggregate child dentro de su dialog. Con la arquitectura actual, ese form NO
+existe como componente embebible — solo como fragmento dentro del detail
+routed page. Resultado: el consumer del manager tiene que componer el form a
+mano (inline o via skill `catalyst-form-composer-auditor`). Fricciona la
+adopcion y duplica trabajo entre proyectos consumidores.
+
+### Propuesta
+
+1. Generar `*-form.component.ts` por cada aggregate que hoy tenga detail.
+2. Ese componente expone `initial` (input), `save` (output), `cancel` (output).
+3. Refactor de `*-detail.component.ts` para delegar al nuevo form component
+   en vez de inlinear el `<form>`.
+4. Preservation regions: si habia region en el detail, se traslada al form
+   component (es donde vive el trabajo custom del user).
+
+### Criterios de aceptacion
+
+- [ ] `catalyst generate` emite `*-form.component.ts` por cada aggregate
+- [ ] Contract: `initial: T | null` + `save: EventEmitter<T>` + `cancel: EventEmitter<void>`
+- [ ] `*-detail.component.ts` usa `<bc-module-form [initial]="..." (save)="..." (cancel)="..." />`
+- [ ] Preservation region `AURORA:FORM-FIELDS-START` vive ahora en el form component
+- [ ] Regresion zero: proyectos consumidores ven solo el refactor, no cambios funcionales
+
+---
+
+## SPEC-09: Dispatch de webComponent.types relacionales en form-body.eta
+
+**Prioridad:** P2
+**Dependencias:** SPEC-06 (los 4 componentes `@aurora/components/*` deben existir),
+                    SPEC-08 (el manager embebe `*-form.component.ts` del child)
+**Proyecto destino:** `aurora-catalyst-cli` + `aurora-catalyst/frontend` (skill)
+
+### Objetivo
+
+Completar el dispatch en `form-body.eta` para emitir los componentes
+relacionales del SPEC-06 cuando el YAML declare el `webComponent.type`
+correspondiente. Hoy `form-body.eta` solo dispatcha `select` y `multiple-select`
+a partials de relationship — el resto de tipos (async-search-select,
+grid-select-element, grid-select-multiple-elements, grid-elements-manager)
+no se emiten aunque el YAML los declare.
+
+### Trabajo en dos frentes
+
+**CLI (dispatch + partials):**
+- `webComponent.type: async-search-select` → `partials/relationships/async-search-select-field.eta`
+  que emite `<aurora-async-select-search ...>` + wiring del fetcher externo
+  (el consumer pone el `useGraphqlPaginate(...)` + `searchChange`)
+- `webComponent.type: grid-select-element` → `partials/relationships/grid-select-element-field.eta`
+- `webComponent.type: grid-select-multiple-elements` → `partials/relationships/grid-select-multiple-elements-field.eta`
+- `webComponent.type: grid-elements-manager` → `partials/relationships/grid-elements-manager-field.eta`
+  que ademas embebe el `*-form.component.ts` del child dentro de un `hlm-dialog`
+  (requiere SPEC-08)
+
+**Skill `catalyst-form-composer-auditor`:**
+- Actualizar `references/catalyst-detail-form-rules.md` con reglas de col-span
+  para los 4 nuevos types, dispatch esperado, y ejemplos de emision
+- Permite que el modo COMPOSE de la skill los reconozca y los emita en forms
+  custom (no generados desde YAML)
+
+### Criterios de aceptacion
+
+- [ ] Cada tipo tiene su partial en `partials/relationships/*-field.eta`
+- [ ] Tests de integracion: YAMLs reales de cliter (iam, kitchen-sink, business-partner-portal)
+      regeneran output valido que incluye los 4 componentes en los sitios correctos
+- [ ] Ruleset de skill incluye entradas para los 4 types con su col-span rule y
+      ejemplo de emision
+- [ ] Modo COMPOSE de la skill emite correctamente un form custom que incluye al menos
+      uno de cada type
+- [ ] Modo AUDIT de la skill detecta violaciones en los nuevos types (dispatch
+      incorrecto, col-span mismatch, etc.)
+
+---
+
 ## Orden de ejecucion recomendado
 
 ```
+SPEC-07 (formatRecord recursivo) ─── ✅ COMPLETADO (core-back@1.1.0 + CLI)
+
 SPEC-01 (Preservation Regions) ──────┐
                                       ├──→ SPEC-05 (YAML Extension)
 SPEC-02 (Storybook Catalog) ─────────┤
                                       │
-SPEC-03a (Query/Mutate Layer) ──→ SPEC-03b (Data-Layer Skill) ──┼──→ SPEC-06 (Relationship Components)
-                                                                 │
+SPEC-03a (Query/Mutate Layer) ──→ SPEC-03b (Data-Layer Skill) ──┼──→ SPEC-06 ──→ SPEC-08 ──→ SPEC-09
+                                                                 │   (comps)    (form comp) (dispatch)
 SPEC-04 (Port aurora-development) ──── independiente, puede ir en paralelo
 ```
 
+**Fase 0 (seguridad):** SPEC-07 — ✅ resuelto
 **Fase 1 (base):** SPEC-01 + SPEC-02 + SPEC-03a en paralelo
 **Fase 2 (documentacion y extension):** SPEC-03b (tras 03a) + SPEC-04 + SPEC-05
 **Fase 3 (componentes relacionales):** SPEC-06 (tras 02 y 03b)
+**Fase 4 (adopcion del generador):** SPEC-08 (refactor form-body) → SPEC-09 (dispatch + skill update)
 
 ---
 
