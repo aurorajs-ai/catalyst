@@ -9,7 +9,7 @@ MODE_FILE=".aurora-dev-mode"
 if [ -f "$MODE_FILE" ]; then
   MODE=$(tr -d '[:space:]' < "$MODE_FILE")
 else
-  MODE="Framework"
+  MODE="Solution"
 fi
 
 echo "[$MODEL] 📁 $DIR | 🧠 ${PERCENT}% | ⚙️ $MODE"
