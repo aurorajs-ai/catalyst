@@ -8,6 +8,7 @@ hasTenant: false
 hasAuditing: true
 front:
   detailMode: dialog
+  gender: masculine
   outlineIcon: lucideShield
   solidIcon: lucideShield
 description: |
