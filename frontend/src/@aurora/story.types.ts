@@ -43,7 +43,11 @@ export interface StoryParameters {
 }
 
 export interface StoryArgType {
-  control?: string | { type: string; [key: string]: unknown };
+  /**
+   * Storybook control spec. `false` disables the control UI (useful for
+   * complex inputs like functions that cannot be edited through form widgets).
+   */
+  control?: string | { type: string; [key: string]: unknown } | false;
   description?: string;
   /** Shortcut for declaring an output as an action; preserved for Storybook parity. */
   action?: string;
