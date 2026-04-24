@@ -46,7 +46,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%
   {
     // add many to many relation
     <% for (const prop of it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties)) { -%>
-    if (aggregate?.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>.length > 0)
+    if (Array.isArray(aggregate?.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>) && aggregate.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>.length > 0)
     {
       try
       {

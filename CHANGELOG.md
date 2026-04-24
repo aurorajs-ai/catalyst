@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Sequelize repository generator: `createdAggregateHook` now guards
+  many-to-many payload fields with `Array.isArray()` before accessing
+  `.length`. Previously, POST/create requests that omitted optional m2m
+  arrays (e.g. `roleIds`, `tenantIds`) crashed the post-insert hook with
+  `TypeError: Cannot read properties of undefined (reading 'length')`,
+  surfacing as HTTP 409 Conflict with a misleading message despite the
+  aggregate being persisted. The fix aligns the guard style with the
+  already-correct `updatedByIdAggregateHook` in the same file. Regenerate
+  all aggregates that declare `relationship.type: many-to-many` in their
+  YAML (`catalyst load back module --name=<bc>/<mod> --force`) to pick up
+  the fix — affects `iam/account`, `iam/role`, `iam/permission`,
+  `iam/tenant`, `kitchen-sink/my-module`, `o-auth/application`,
+  `o-auth/client`, and any other aggregate with m2m relationships.
+
 - **[SECURITY / P0]** Generated `*.field-schema.ts` now emits `relation`
   entries derived from the `relationship` blocks declared in
   `*.aurora.yaml`. These entries activate the recursive pipeline introduced
