@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:ba25dd409e886fdb4c1740b58af61a8781c252cb",
+      "integrity": "sha1:842168a801534cdcb053a818dd9cb46f2af7d9bc",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -85,7 +85,7 @@
       "path": "backend/src/@app/iam/permission/application/update/iam-update-permissions.service.ts"
     },
     {
-      "integrity": "sha1:f445efd0bb3480b0e73d5017b8d97bfb229a394e",
+      "integrity": "sha1:cda16d7a10cad5ab0f7f309ddeb337fc4114a044",
       "path": "backend/src/@app/iam/permission/domain/iam-permission.field-schema.ts"
     },
     {
@@ -185,7 +185,7 @@
       "path": "backend/src/@app/iam/permission-role/application/update/iam-update-permissions-roles.service.ts"
     },
     {
-      "integrity": "sha1:b224c7b99dbc671c8d2a54504ff8c19e878e0954",
+      "integrity": "sha1:38206e69ffe86181980db6858f7fbfe816bda2b9",
       "path": "backend/src/@app/iam/permission-role/domain/iam-permission-role.field-schema.ts"
     },
     {
@@ -429,5 +429,5 @@
       "path": "backend/src/@api/iam/permission-role/resolvers/iam-update-permissions-roles.resolver.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.1.0"
 }

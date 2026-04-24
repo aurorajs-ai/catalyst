@@ -2,6 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission-role.aurora.yaml
  */
+import { IamPermissionFieldSchema } from '@app/iam/permission';
+import { IamRoleFieldSchema } from '@app/iam/role';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -16,9 +18,21 @@ export const IamPermissionRoleFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'permission',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamPermissionFieldSchema,
+  },
+  {
     name: 'roleId',
     type: 'id',
     nullable: false,
     maxLength: 36,
+  },
+  {
+    name: 'role',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamRoleFieldSchema,
   },
 ];

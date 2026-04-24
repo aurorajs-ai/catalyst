@@ -2,6 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
+import { IamBoundedContextFieldSchema } from '@app/iam/bounded-context';
+import { IamRoleFieldSchema } from '@app/iam/role';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -27,6 +29,18 @@ export const IamPermissionFieldSchema: FieldSchema[] = [
     type: 'id',
     nullable: false,
     maxLength: 36,
+  },
+  {
+    name: 'boundedContext',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamBoundedContextFieldSchema,
+  },
+  {
+    name: 'roles',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => IamRoleFieldSchema,
   },
   {
     name: 'createdAt',

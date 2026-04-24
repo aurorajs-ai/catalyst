@@ -30,14 +30,14 @@ export class IamSequelizeAccountRepository extends SequelizeCatalystRepository<
     createOptions: LiteralObject,
   ): Promise<void> {
     // add many to many relation
-    if (aggregate?.roleIds.length > 0) {
+    if (Array.isArray(aggregate?.roleIds) && aggregate.roleIds.length > 0) {
       try {
         await model.$add('roles', aggregate.roleIds, createOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeAccountRepository:', error);
       }
     }
-    if (aggregate?.tenantIds.length > 0) {
+    if (Array.isArray(aggregate?.tenantIds) && aggregate.tenantIds.length > 0) {
       try {
         await model.$add('tenants', aggregate.tenantIds, createOptions);
       } catch (error) {
