@@ -10,9 +10,5 @@
 | Module coherence audit, /review-module on backend paths                                                                                                                            | `.claude/skills/catalyst-review-module/SKILL.md`     |
 
 <!-- SKILLS-INDEX-START -->
-
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read
-SKILL.md first,then related
-files.|skills/catalyst-backend-testing:{SKILL.md}|skills/catalyst-field-schema:{SKILL.md,references/field-schema-and-decorators.md,references/query-statement.md}|skills/catalyst-handler-composer:{SKILL.md,references/cli-first-workflow.md,references/additional-apis-workflow.md,references/create-handler.md,references/update-handler.md,references/read-handler.md,references/delete-handler.md}|skills/catalyst-nestjs-primitives:{SKILL.md,references/minimum-templates.md}|skills/catalyst-project-structure:{SKILL.md}|skills/catalyst-review-module:{SKILL.md}
-
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-backend-testing:{SKILL.md}|skills/catalyst-field-schema:{SKILL.md,field-schema-and-decorators.md,query-statement.md}|skills/catalyst-handler-composer:{SKILL.md,additional-apis-workflow.md,cli-first-workflow.md,create-handler.md,delete-handler.md,read-handler.md,update-handler.md}|skills/catalyst-nestjs-primitives:{SKILL.md,minimum-templates.md}|skills/catalyst-project-structure:{SKILL.md}|skills/catalyst-review-module:{SKILL.md}
 <!-- SKILLS-INDEX-END -->

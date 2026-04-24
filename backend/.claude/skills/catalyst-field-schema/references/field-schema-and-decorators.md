@@ -171,8 +171,11 @@ This is what makes FieldSchema the **validation + modification layer that replac
 domain-specific behavior (bcrypt, masking) is declarative via `type: 'password'`, not imperative via
 a `Password` VO you construct in the handler.
 
-Caveat — this protection DOES NOT extend to relations loaded via `include`. See the security gap in
-[`query-statement.md`](query-statement.md).
+Note — this protection extends to relations loaded via `include` since
+`@aurorajs.dev/core-back@1.1.0`: the pipeline recurses through `relation` entries in the
+generated schema and applies `PasswordTypeHandler.format()` to every nested password field. See
+the "Relation formatting" section in [`query-statement.md`](query-statement.md) for the contract
+and requirements.
 
 ## The three decorators
 
