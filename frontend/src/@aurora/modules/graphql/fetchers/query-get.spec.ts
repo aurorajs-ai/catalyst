@@ -24,9 +24,9 @@ describe('queryGet', () => {
   let injector: Injector;
 
   beforeEach(() => {
-    apolloQuerySpy = vi.fn().mockReturnValue(
-      of({ data: { objects: [{ id: '1', name: 'Tag A' }] } }),
-    );
+    apolloQuerySpy = vi
+      .fn()
+      .mockReturnValue(of({ data: { objects: [{ id: '1', name: 'Tag A' }] } }));
 
     injector = Injector.create({
       providers: [{ provide: Apollo, useValue: { query: apolloQuerySpy } }],
