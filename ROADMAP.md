@@ -18,9 +18,9 @@ personalizacion.
 
 ---
 
-## SPEC-01: Preservation Regions en el engine de generacion
+## SPEC-01: Preservation Regions en el engine de generacion — ✅ COMPLETADO
 
-**Estado:** EN IMPLEMENTACION (openspec/changes/preservation-regions). Scope v1 = sólo HTML; se añade per-region hash tracking con fallback "preservar todo" para lockfiles legacy. El formato `#region AI-generated code` mencionado en SPEC-04 queda DESCARTADO en favor del canónico `AURORA:<NAME>-START/END`. El soporte de `/* */` para TS/JS/CSS queda para un change futuro.
+**Estado:** Completo (archivado `2026-04-18-preservation-regions`). Scope v1 = sólo HTML; per-region hash tracking con fallback "preservar todo" para lockfiles legacy. El formato `#region AI-generated code` mencionado en SPEC-04 queda DESCARTADO en favor del canónico `AURORA:<NAME>-START/END`. El soporte de `/* */` para TS/JS/CSS queda para un change futuro.
 
 **Prioridad:** P0 — bloquea todo lo demas
 **Dependencias:** ninguna
@@ -157,21 +157,21 @@ ctx.result.lockFiles.push({
 
 ### Criterios de aceptacion
 
-- [ ] `sha1WithPreservation` produce hash identico para ficheros con distinto contenido en regions pero mismo skeleton
-- [ ] `mergePreservationRegions` inyecta regions del fichero existente en el nuevo
-- [ ] Regenerar un modulo NO destruye codigo entre marcadores
-- [ ] Ficheros sin marcadores funcionan exactamente igual que antes (backward compatible)
-- [ ] Tests unitarios para las 3 nuevas funciones
+- [x] `sha1WithPreservation` produce hash identico para ficheros con distinto contenido en regions pero mismo skeleton
+- [x] `mergePreservationRegions` inyecta regions del fichero existente en el nuevo
+- [x] Regenerar un modulo NO destruye codigo entre marcadores
+- [x] Ficheros sin marcadores funcionan exactamente igual que antes (backward compatible)
+- [x] Tests unitarios para las 3 nuevas funciones (5 funciones finales: `stripPreservationRegions`, `extractPreservationRegions`, `hashRegionBodies`, `mergePreservationRegions`, `sha1WithPreservation`)
 
 ---
 
-## SPEC-02: Storybook Component Catalog
+## SPEC-02: Storybook Component Catalog — ✅ COMPLETADO (scope morphed)
 
 **Prioridad:** P1
 **Dependencias:** ninguna (independiente de SPEC-01)
 **Proyecto destino:** aurora-catalyst (NO aurora-catalyst-cli)
-**Spec detallado:** `aurora-catalyst/openspec/changes/adopt-storybook-component-catalog/`
-**Actualizado:** 2026-04-18 (refactor desde el enfoque original "Component Registry JSONC")
+**Spec detallado:** archivado en `aurora-catalyst/openspec/changes/archive/2026-04-20-adopt-storybook-component-catalog/` — capability `component-catalog` activa
+**Actualizado:** 2026-04-20 (segundo refactor: Storybook **runtime descartado**; stories quedan como documentación estructurada, consumidas por humanos en editor y por Claude vía `Glob` + `Read`)
 
 ### Objetivo
 
@@ -215,17 +215,22 @@ Investigacion del ecosistema MCP oficial de Storybook (`@storybook/mcp` standalo
 
 ### Criterios de aceptacion (nivel indice)
 
-- [ ] `pnpm front:storybook` arranca en `:6006` sin errores
-- [ ] `pnpm front:storybook:build` emite `storybook-static/` hosteable
-- [ ] `pnpm front:test` corre stories como tests; prop rename rompe la suite
-- [ ] Toggle light/dark en Storybook alterna `.dark` en `<html>`
-- [ ] Transloco pipes resuelven en stories (no keys crudas)
-- [ ] `frontend/package.json` `dependencies` sin React/Vue/Svelte
-- [ ] Skill auto-invoca en prompts de composicion de UI con `@aurora/components`
-- [ ] Seed story (breadcrumb) incluye variantes y al menos un `play` de interaccion
+Tras el segundo pivote (2026-04-20), Storybook runtime quedó descartado por complejidad (no MCP oficial para Angular). El catálogo se consume estáticamente vía `Glob`+`Read` sobre `*.stories.ts`. Los criterios originales se actualizan así:
 
-> Requirements completos, scenarios y tasks en:
-> `aurora-catalyst/openspec/changes/adopt-storybook-component-catalog/`
+- [~] ~~`pnpm front:storybook` arranca en `:6006`~~ — **scope descartado**, no hay runtime
+- [~] ~~`pnpm front:storybook:build` emite `storybook-static/`~~ — **scope descartado**
+- [~] ~~`pnpm front:test` corre stories como tests~~ — **scope descartado** (stories son doc, no tests)
+- [~] ~~Toggle light/dark en Storybook~~ — **scope descartado**
+- [~] ~~Transloco pipes resuelven en stories~~ — **scope descartado** (stories no renderizan)
+- [x] `frontend/package.json` `dependencies` sin React/Vue/Svelte (verificado)
+- [x] Skill auto-invoca en prompts de composicion de UI con `@aurora/components` (skill `catalyst-component-catalog` activa)
+- [x] Seed story — `frontend/src/@aurora/components/data-table/components/table-search.stories.ts` (patrón pionero del shim CSF3 local)
+- [x] `frontend/src/@aurora/story.types.ts` shim CSF3 local — sin dependencia de `@storybook/angular`
+- [x] Convención documentada en `frontend/.claude/skills/catalyst-component-story-composer/STORIES.md`
+- [x] `parameters.aurora` metadata (`category` / `when` / `whenNot`) declarada como opcional pero recomendada
+
+> Capability vigente: `aurora-catalyst/openspec/specs/component-catalog/spec.md`
+> Cuando/si se reintroduzca Storybook como runtime, la migración es aditiva: borrar el shim y redirigir imports a `@storybook/angular`.
 
 ### Relacion con otras specs
 
@@ -234,9 +239,9 @@ Investigacion del ecosistema MCP oficial de Storybook (`@storybook/mcp` standalo
 
 ---
 
-## SPEC-03: Data-Layer (split en 03a + 03b)
+## SPEC-03: Data-Layer (split en 03a + 03b) — ✅ COMPLETADO (ambos sub-specs)
 
-**Estado:** DISEÑADA — dividida en dos specs por SRP tras el analisis de 2026-04-20.
+**Estado:** Completo — ambas sub-specs archivadas. 03a (Query/Mutate Layer Separation) y 03b (Skill catalyst-data-layer) shipped el 2026-04-22. Dividida en dos specs por SRP tras el analisis de 2026-04-20.
 La idea original ("skill que explique como consumir la capa de datos") destapó un
 code smell estructural: los composables `useGraphqlX` mezclan la llamada al servidor
 con estado de componente, y los resolvers los consumen "por accidente" porque hoy
@@ -250,11 +255,12 @@ N modulos, arreglar la capa PRIMERO y documentar DESPUES es la decision.
 
 ---
 
-### SPEC-03a · Query/Mutate Layer Separation
+### SPEC-03a · Query/Mutate Layer Separation — ✅ COMPLETADO
 
 **Prioridad:** P1
 **Dependencias:** ninguna
 **Repo:** aurora-catalyst (+ aurora-catalyst-cli como downstream)
+**Estado:** Completo (archivado `2026-04-22-query-mutate-layer-separation`, capability `graphql-data-access`)
 
 #### Objetivo
 
@@ -304,21 +310,22 @@ imports `queryPaginated` / `queryById` en vez de `useGraphqlPaginate` /
 
 #### Criterios de aceptacion
 
-- [ ] 6 fetchers puros en `@aurora/modules/graphql/fetchers/`
-- [ ] 8 composables refactorizados delegando internamente a fetchers
-- [ ] iam/tag resolvers migrado con config destructurado
-- [ ] Cero signals creados en el codepath del resolver
-- [ ] API publica de composables intacta
-- [ ] `pnpm front:test` verde
-- [ ] Template `*.resolvers.ts.eta` del CLI actualizado (commit separado)
+- [x] 6 fetchers puros en `@aurora/modules/graphql/fetchers/` (7 emitidos: `query-find-by-id`, `query-find`, `query-get`, `query-paginate`, `mutate-create`, `mutate-update`, `mutate-delete-by-id`)
+- [x] 8 composables refactorizados delegando internamente a fetchers
+- [x] iam/tag resolvers migrado con config destructurado
+- [x] Cero signals creados en el codepath del resolver
+- [x] API publica de composables intacta
+- [x] `pnpm front:test` verde
+- [x] Template `*.resolvers.ts.eta` del CLI actualizado (commit separado)
 
 ---
 
-### SPEC-03b · Skill catalyst-data-layer
+### SPEC-03b · Skill catalyst-data-layer — ✅ COMPLETADO
 
 **Prioridad:** P1
 **Dependencias:** SPEC-03a (la skill documenta el contrato ya limpio)
 **Repo:** aurora-catalyst (frontend/.claude/skills/)
+**Estado:** Completo (archivado `2026-04-22-catalyst-data-layer-skill`, capability `catalyst-data-layer-skill`)
 
 #### Objetivo
 
@@ -356,20 +363,21 @@ ad-hoc a la capa de datos. La skill se diseña como **protocolo de discovery**
 
 #### Criterios de aceptacion
 
-- [ ] Skill en `frontend/.claude/skills/catalyst-data-layer/`
-- [ ] Protocolo de discovery (no catalogo manual)
-- [ ] 5 patrones cubiertos: list, detail, resolver, escape hatch, anti-patterns
-- [ ] Ejemplos anclados en `iam/tag` dentro de `references/known-patterns.md`
-- [ ] Referencia cruzada a `catalyst-data-table-management` para los builders
-- [ ] Registrada en `frontend/CLAUDE.md` y `.claude/skills/REGISTRY.md`
+- [x] Skill en `frontend/.claude/skills/catalyst-data-layer/`
+- [x] Protocolo de discovery (no catalogo manual)
+- [x] 5 patrones cubiertos: list, detail, resolver, escape hatch, anti-patterns
+- [x] Ejemplos anclados en `iam/tag` dentro de `references/known-patterns.md`
+- [x] Referencia cruzada a `catalyst-data-table-management` para los builders
+- [x] Registrada en `frontend/CLAUDE.md` y `.claude/skills/REGISTRY.md`
 
 ---
 
-## SPEC-04: Port skill aurora-development al backend de catalyst
+## SPEC-04: Port skill aurora-development al backend de catalyst — ✅ COMPLETADO (scope descompuesto)
 
 **Prioridad:** P2
 **Dependencias:** ninguna
 **Proyecto destino:** aurora-catalyst (backend/.claude/skills/)
+**Estado:** Completo. En vez de un único port de la skill monolítica `aurora-development`, el backend se decompuso en 4 skills independientes + 2 skills pre-existentes. Todas archivadas entre 2026-04-22 y 2026-04-23.
 
 ### Objetivo
 
@@ -451,17 +459,28 @@ CQRS CommandHandler con execute()).
 
 ### Criterios de aceptacion
 
-- [ ] Skill funciona en `aurora-catalyst/backend/.claude/skills/aurora-development/`
-- [ ] Todos los ejemplos usan el modelo de handler de catalyst (no CQRS)
-- [ ] Decision trees actualizados
-- [ ] Marcadores `#region AI-generated code` documentados
+- [~] ~~Skill única en `backend/.claude/skills/aurora-development/`~~ — **scope cambiado**: decomposición en 4 skills (ver memoria `project_backend_skills_decomposition`)
+- [x] Modelo de handler de catalyst (no CQRS) en todos los ejemplos — vía `catalyst-handler-composer` (archivado `2026-04-22-catalyst-handler-composer-skill`)
+- [x] Decision trees actualizados — distribuidos entre las 4 skills según contexto
+- [x] Marcadores de preservation region documentados — cubiertos por `preservation-regions` capability (SPEC-01)
+- [x] `catalyst-handler-composer` — handlers + additionalApis (archivado)
+- [x] `catalyst-field-schema` — `@ApplySchema`/`@Format`/`@Sanitize` + `QueryStatement` + `Operator` (archivado `2026-04-23-catalyst-field-schema`)
+- [x] `catalyst-nestjs-primitives` — guards / interceptors / pipes / filters (archivado `2026-04-23-catalyst-nestjs-primitives`)
+- [x] `catalyst-backend-testing` — unit + e2e + seeds (archivado `2026-04-23-catalyst-backend-testing`)
+- [x] `catalyst-project-structure` — layout del backend (pre-existente)
+- [x] `catalyst-review-module` — auditoría de módulos (pre-existente)
 
 ---
 
-## SPEC-05: Extension del YAML front metadata
+## SPEC-05: Extension del YAML front metadata — 🟡 PARCIAL (scope redistribuido)
 
 **Prioridad:** P2
 **Dependencias:** SPEC-01 (preservation regions necesarias para `formMode: composed`)
+**Estado:** Parcial con scope redistribuido tras SPEC-08.
+- **Shipped:** `front.detailMode` como hint de grid tier, `webComponent.isDetailHidden` (per-property), `webComponent.group`.
+- **Absorbido por SPEC-08:** `formMode: 'composed' | 'generated'`, `detailMode: 'dialog'` como variant real de componente.
+- **Queda pendiente independiente:** `moduleType: 'crud' | 'custom'`, tabs (`webComponent.tab` / `front.groups[].asTab`).
+- **Rechazado por alternativa landed:** `front.hideInDetail` module-level (en su lugar `webComponent.isDetailHidden` per-property); `front.groups` module-level (en su lugar `webComponent.group` per-property).
 
 ### Objetivo
 
@@ -573,20 +592,25 @@ front:
 
 ### Criterios de aceptacion
 
-- [ ] `ModuleDefinitionSchema` acepta los nuevos campos sin romper schemas existentes
-- [ ] YAMLs existentes (sin los campos nuevos) siguen funcionando identico
-- [ ] `formMode: composed` genera marcadores vacios en el detail
-- [ ] `formMode: generated` (o ausencia) mantiene comportamiento actual
-- [ ] `hideInDetail` filtra campos en form-body.eta
+- [x] `ModuleDefinitionSchema` acepta `front.detailMode` y `webComponent.isDetailHidden` sin romper schemas existentes
+- [x] YAMLs existentes (sin los campos nuevos) siguen funcionando identico
+- [→ SPEC-08] `formMode: composed` genera marcadores vacios (ubicación depende de detailMode)
+- [→ SPEC-08] `formMode: generated` (o ausencia) mantiene comportamiento actual
+- [x] `isDetailHidden` (per-property, en `webComponent`) filtra campos en form-body.eta — alternativa landed al `hideInDetail` module-level original
 - [ ] `moduleType: custom` es reconocido (aunque la logica que lo usa sea de otra spec)
+- [x] `webComponent.group` agrupa campos en `form-body.eta` — alternativa landed al `front.groups` module-level original
+- [x] `front.detailMode: 'dialog' | 'view'` condiciona grid tier en `form-body.eta` (density hint)
+- [→ SPEC-08] `front.detailMode: 'dialog'` como variant real: dialog embebido en list, NO emite detail component
+- [ ] Tabs: `webComponent.tab` per-property o `front.groups[].asTab` module-level (nada shipped; la skill `catalyst-form-composer-auditor` los referencia prematuramente)
 
 ---
 
-## SPEC-06: Relationship components en @aurora/
+## SPEC-06: Relationship components en @aurora/ — ✅ COMPLETADO (implementación)
 
 **Prioridad:** P2
-**Dependencias:** SPEC-02 (Storybook catalog — cada componente nuevo debe traer su story), SPEC-03b (skill catalyst-data-layer)
+**Dependencias:** SPEC-02 (convención stories co-located — cumplida), SPEC-03b (skill catalyst-data-layer — archivada)
 **Proyecto destino:** aurora-catalyst (frontend/)
+**Estado:** Implementación completa en change activo `add-relationship-components` (aurora-catalyst/openspec/changes/). Pendiente archive tras merge. Adopción en generador queda para SPEC-08 + SPEC-09.
 
 ### Objetivo
 
@@ -647,11 +671,11 @@ aurora-catalyst/frontend/src/@aurora/components/relationships/
 
 ### Criterios de aceptacion
 
-- [ ] Cada componente es standalone, usa signals (no BehaviorSubjects)
-- [ ] Cada componente usa spartan-ng (Helm + Brain) para UI
-- [ ] Cada componente tiene su `*.stories.ts` co-located siguiendo la convencion de SPEC-02
-- [ ] Se puede usar dentro del form-body generado por template O dentro de una composicion IA
-- [ ] Al menos `aurora-select-element` tiene test unitario
+- [x] Cada componente es standalone, usa signals (no BehaviorSubjects)
+- [x] Cada componente usa spartan-ng (Helm + Brain) para UI
+- [x] Cada componente tiene su `*.stories.ts` co-located siguiendo la convencion de SPEC-02
+- [~] Se puede usar dentro del form-body generado por template O dentro de una composicion IA — **parcial**: composicion IA funciona ya (skill `catalyst-form-composer-auditor`); adopción en `form-body.eta` pendiente en SPEC-09
+- [x] Al menos `grid-select-element` tiene test unitario (9 casos; el ROADMAP decía `aurora-select-element` — el slug final tras alineación legacy es `grid-select-element`). **Bonus**: async-select-search (7), grid-select-multiple-elements (10), grid-elements-manager (11) también tienen spec — 37 test cases totales
 
 ---
 
@@ -702,45 +726,66 @@ Tras el upgrade del CLI y la regeneracion, un `findByIdService.main` con
 
 ---
 
-## SPEC-08: Emit standalone `*-form.component.ts` per aggregate
+## SPEC-08: Form component extraction + detailMode/formMode full implementation
 
 **Prioridad:** P2
 **Dependencias:** ninguna (bloquea SPEC-09 en la parte de `grid-elements-manager`)
 **Proyecto destino:** `aurora-catalyst-cli`
+**Absorbe de SPEC-05:** `formMode: 'composed' | 'generated'` y `detailMode: 'dialog' | 'view'` como variant real de componente (no solo hint de grid tier).
 
 ### Objetivo
 
-Refactor de `form-body.eta` para emitir el form-body como componente standalone
-reutilizable, ademas de su uso actual como include dentro de `*-detail.component.ts`.
-Hoy el `<form>` con `[formGroup]="signalForm"` vive inlined dentro del detail;
-esto impide embeberlo en dialogs o en composiciones anidadas donde el scope
-(signalForm, onSubmit) pertenece a otro componente.
+Refactor coherente del pipeline de generación de UI que cubre tres cambios
+relacionados en los mismos templates:
+
+1. **Extracción:** `form-body.eta` emite un `*-form.component.ts` standalone
+   reutilizable, además de su uso actual como include. Hoy el `<form>` con
+   `[formGroup]="signalForm"` vive inlined dentro del detail; esto impide
+   embeberlo en dialogs o composiciones anidadas.
+2. **detailMode: 'dialog'** pasa de ser solo un hint de grid tier a ser un
+   variant de componente real: en modo dialog NO se emite `*-detail.component.ts`,
+   el list embebe `<hlm-dialog>` con `<bc-module-form />` + handlers open/close.
+3. **formMode: 'composed' | 'generated'** decide si el form se autogenera
+   desde el YAML (default) o se deja como markers vacíos para composición IA.
 
 ### Motivacion concreta
 
-`aurora-grid-elements-manager` del SPEC-06 necesita renderizar el form del
-aggregate child dentro de su dialog. Con la arquitectura actual, ese form NO
-existe como componente embebible — solo como fragmento dentro del detail
-routed page. Resultado: el consumer del manager tiene que componer el form a
-mano (inline o via skill `catalyst-form-composer-auditor`). Fricciona la
-adopcion y duplica trabajo entre proyectos consumidores.
+- **SPEC-06 `aurora-grid-elements-manager`** necesita renderizar el form del
+  aggregate child dentro de su dialog. Con la arquitectura actual, ese form NO
+  existe como componente embebible — solo como fragmento dentro del detail
+  routed page.
+- **SPEC-05 `detailMode: 'dialog'`** está a medio hacer: el YAML lo declara,
+  `form-body.eta` lo lee para ajustar grid tier, pero sigue generando el
+  detail como routed page (contradictorio con la semántica "dialog lives
+  inside list").
+- **SPEC-05 `formMode: 'composed'`** no existe. Módulos con forms 100% custom
+  no tienen forma de decir "no me generes el form"; tienen que editar
+  post-generación y vivir con `.origin` en regeneraciones.
 
-### Propuesta
+### Matriz de emisión (detailMode × formMode)
 
-1. Generar `*-form.component.ts` por cada aggregate que hoy tenga detail.
-2. Ese componente expone `initial` (input), `save` (output), `cancel` (output).
-3. Refactor de `*-detail.component.ts` para delegar al nuevo form component
-   en vez de inlinear el `<form>`.
-4. Preservation regions: si habia region en el detail, se traslada al form
-   component (es donde vive el trabajo custom del user).
+| detailMode | formMode | `*-form.component.ts` | `*-detail.component.ts` | `*-list.component.ts` |
+| --- | --- | --- | --- | --- |
+| `view` (default) | `generated` (default) | ✅ emite | ✅ emite shell con `<bc-form />` | ✅ emite con routerLinks a /new y /:id/edit |
+| `view` | `composed` | ❌ skip | ✅ emite shell con AURORA markers vacíos | ✅ emite con routerLinks |
+| `dialog` | `generated` | ✅ emite | ❌ skip | ✅ emite con `<hlm-dialog>` + `<bc-form />` + handlers |
+| `dialog` | `composed` | ❌ skip | ❌ skip | ✅ emite con `<hlm-dialog>` + AURORA markers vacíos |
+
+Rutas en `*.routes.ts.eta`:
+- `view`: `/new` + `/:id/edit` apuntando al detail component
+- `dialog`: solo `/` apuntando al list (abre/cierra dialog en estado local)
 
 ### Criterios de aceptacion
 
-- [ ] `catalyst generate` emite `*-form.component.ts` por cada aggregate
+- [ ] `*-form.component.ts` emitido por aggregate cuando `formMode !== 'composed'`
 - [ ] Contract: `initial: T | null` + `save: EventEmitter<T>` + `cancel: EventEmitter<void>`
-- [ ] `*-detail.component.ts` usa `<bc-module-form [initial]="..." (save)="..." (cancel)="..." />`
-- [ ] Preservation region `AURORA:FORM-FIELDS-START` vive ahora en el form component
-- [ ] Regresion zero: proyectos consumidores ven solo el refactor, no cambios funcionales
+- [ ] `detailMode: 'view'` (default) → emite `*-detail.component.ts` con `<bc-module-form />`
+- [ ] `detailMode: 'dialog'` → NO emite `*-detail.component.ts`
+- [ ] `detailMode: 'dialog'` → `*-list.component.ts` embebe `<hlm-dialog>` + `<bc-module-form />` con handlers open/close + binding de row para edit
+- [ ] `*.routes.ts.eta` — view emite /new + /:id/edit ; dialog emite solo /
+- [ ] `formMode: 'composed'` → skip emisión de `*-form.component.ts` y emite AURORA markers vacíos en su lugar (ubicación: detail si view, list si dialog)
+- [ ] Preservation region vive donde esté el form (form-component / detail / list según modo)
+- [ ] Regresion zero: proyectos con `detailMode: 'view'` (o ausencia del campo) y sin `formMode` funcionan idénticos al pre-SPEC-08
 
 ---
 
@@ -797,20 +842,20 @@ no se emiten aunque el YAML los declare.
 ```
 SPEC-07 (formatRecord recursivo) ─── ✅ COMPLETADO (core-back@1.1.0 + CLI)
 
-SPEC-01 (Preservation Regions) ──────┐
-                                      ├──→ SPEC-05 (YAML Extension)
-SPEC-02 (Storybook Catalog) ─────────┤
+SPEC-01 (Preservation Regions)  ✅ ──┐
+                                      ├──→ SPEC-05 (YAML Extension) 🟡 parcial
+SPEC-02 (Storybook Catalog)     ✅ ──┤
                                       │
-SPEC-03a (Query/Mutate Layer) ──→ SPEC-03b (Data-Layer Skill) ──┼──→ SPEC-06 ──→ SPEC-08 ──→ SPEC-09
-                                                                 │   (comps)    (form comp) (dispatch)
-SPEC-04 (Port aurora-development) ──── independiente, puede ir en paralelo
+SPEC-03a (Query/Mutate Layer) ✅ ──→ SPEC-03b (Data-Layer Skill) ✅ ──┼──→ SPEC-06 ✅ ──→ SPEC-08 ──→ SPEC-09
+                                                                       │   (comps)      (form comp) (dispatch)
+SPEC-04 (Backend skills decomposition) ✅ ── independiente
 ```
 
 **Fase 0 (seguridad):** SPEC-07 — ✅ resuelto
-**Fase 1 (base):** SPEC-01 + SPEC-02 + SPEC-03a en paralelo
-**Fase 2 (documentacion y extension):** SPEC-03b (tras 03a) + SPEC-04 + SPEC-05
-**Fase 3 (componentes relacionales):** SPEC-06 (tras 02 y 03b)
-**Fase 4 (adopcion del generador):** SPEC-08 (refactor form-body) → SPEC-09 (dispatch + skill update)
+**Fase 1 (base):** SPEC-01 + SPEC-02 + SPEC-03a — ✅ resueltos
+**Fase 2 (documentacion y extension):** SPEC-03b ✅ + SPEC-04 ✅ + SPEC-05 🟡 parcial
+**Fase 3 (componentes relacionales):** SPEC-06 — ✅ implementación lista (pendiente merge + archive)
+**Fase 4 (adopcion del generador):** SPEC-08 (refactor form-body) → SPEC-09 (dispatch + skill update) — pendiente
 
 ---
 
