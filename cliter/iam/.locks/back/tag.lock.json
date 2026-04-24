@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:0a6f969442b5be91987f4bed36a3fe8d06d9500f",
+      "integrity": "sha1:34287e8090e4369da882c7496e57de983ce83f78",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -169,5 +169,5 @@
       "path": "backend/src/@api/iam/tag/resolvers/iam-update-tag-by-id.resolver.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.1.0"
 }
