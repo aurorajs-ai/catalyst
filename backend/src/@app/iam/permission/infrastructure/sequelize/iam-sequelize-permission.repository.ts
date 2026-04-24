@@ -34,7 +34,7 @@ export class IamSequelizePermissionRepository extends SequelizeCatalystRepositor
     createOptions: LiteralObject,
   ): Promise<void> {
     // add many to many relation
-    if (aggregate?.roleIds.length > 0) {
+    if (Array.isArray(aggregate?.roleIds) && aggregate.roleIds.length > 0) {
       try {
         await model.$add('roles', aggregate.roleIds, createOptions);
       } catch (error) {
