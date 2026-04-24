@@ -1,0 +1,161 @@
+# schema-pipeline Specification
+
+## Purpose
+TBD - created by archiving change recursive-schema-pipeline. Update Purpose after archive.
+## Requirements
+### Requirement: FieldSchema with discriminated scalar and relation variants
+
+El pipeline SHALL exponer `FieldSchema` como unión discriminada de dos variantes: `FieldSchemaScalar` (entries procesados por un type handler del registro `typeHandlers`) y `FieldSchemaRelation` (entries que disparan recursión sobre un schema target). El discriminante SHALL ser el campo `type`: cualquier valor distinto de `'relation'` corresponde a scalar; `'relation'` corresponde a relation.
+
+`FieldSchemaScalar` mantiene los campos actuales (`name`, `type`, `nullable?`, `maxLength?`, `enumOptions?`, `decimals?`, `rules?`) sin cambios. `FieldSchemaRelation` añade los campos `cardinality: 'one' | 'many'` y `target: () => FieldSchema[]`.
+
+`target` SHALL ser un thunk (función que retorna el schema), no una referencia directa, para permitir schemas bidireccionales sin ciclos de import a nivel de módulo.
+
+#### Scenario: Scalar entry matches an existing handler
+
+- **WHEN** un `FieldSchema` contiene `{ name: 'email', type: 'varchar', maxLength: 128, nullable: true }`
+- **THEN** el pipeline lo trata como entry scalar y lo procesa mediante `typeHandlers['varchar']`
+
+#### Scenario: Relation entry does not hit the handler registry
+
+- **WHEN** un `FieldSchema` contiene `{ name: 'user', type: 'relation', cardinality: 'one', target: () => IamUserFieldSchema }`
+- **THEN** el pipeline NO busca `typeHandlers['relation']`; dispara recursión con el schema retornado por `target()`
+
+#### Scenario: Thunk resolves bidirectional schemas
+
+- **WHEN** `IamAccountFieldSchema` declara `relation` a `IamUserFieldSchema` y `IamUserFieldSchema` declara `relation` a `IamAccountFieldSchema` usando thunks
+- **THEN** ambos módulos se importan sin ciclo; los thunks se resuelven en runtime cuando la recursión efectivamente los invoca
+
+### Requirement: Recursive format pipeline
+
+`formatRecord` SHALL iterar las entries del schema y, para cada entry de tipo `'relation'` cuya key exista en el record y no sea `null`/`undefined`, recursar aplicando el schema target. Para `cardinality: 'one'` SHALL recursar una vez sobre el objeto; para `cardinality: 'many'` SHALL recursar por cada elemento del array reemplazando in-place.
+
+La serialización `JSON.parse(JSON.stringify(record))` SHALL ejecutarse una sola vez en la llamada raíz; las recursiones SHALL operar sobre sub-árboles del clon ya plano sin re-clonar.
+
+El parámetro `timezone` SHALL propagarse idéntico a todas las llamadas recursivas.
+
+#### Scenario: One-to-one relation formats nested password as undefined
+
+- **WHEN** un record `{ id: '...', user: { id: '...', password: '$2b$10$...' } }` se pasa a `formatRecord(record, schema)` con schema que declara `{ name: 'user', type: 'relation', cardinality: 'one', target: () => IamUserFieldSchema }` y `IamUserFieldSchema` contiene `{ name: 'password', type: 'password' }`
+- **THEN** el resultado es `{ id: '...', user: { id: '...', password: undefined } }` porque `PasswordTypeHandler.format()` aplica al sub-objeto
+
+#### Scenario: One-to-many relation formats each element
+
+- **WHEN** un record `{ roles: [{ id: '...', createdAt: '2026-01-01T00:00:00Z' }, ...] }` se pasa con schema que declara `{ name: 'roles', type: 'relation', cardinality: 'many', target: () => IamRoleFieldSchema }` y timezone `'America/Mexico_City'`
+- **THEN** cada `roles[i].createdAt` recibe la conversión de `TimestampTypeHandler.format` con la timezone dada
+
+#### Scenario: Nested relation chain A→B→C
+
+- **WHEN** un record tiene `account.user.tenant` (tres niveles) y cada schema declara la relation al siguiente
+- **THEN** los tres niveles son formateados (cada timestamp recibe timezone, cada password se enmascara, etc.)
+
+#### Scenario: Relation key absent from record is a no-op
+
+- **WHEN** un record no incluye la key de una relation declarada en el schema
+- **THEN** el pipeline no recursa, no falla, y la key simplemente no aparece en el resultado
+
+#### Scenario: Relation key is null is a no-op
+
+- **WHEN** un record tiene `{ user: null }` y el schema declara `user` como `relation cardinality: 'one'`
+- **THEN** el pipeline no recursa y el resultado mantiene `user: null`
+
+#### Scenario: Schema without relation entries behaves identically to previous pipeline
+
+- **WHEN** un `FieldSchema` contiene sólo entries scalar
+- **THEN** `formatRecord` produce el mismo output byte-a-byte que antes del change
+
+### Requirement: Recursive sanitize pipeline with path-aware errors
+
+`sanitizeRecord` SHALL aceptar parámetros opcionales adicionales `pathPrefix: string` (default `''`) y `errorSink: string[]` (default nuevo array). Para entries scalar, el campo `options.fieldName` pasado al handler SHALL ser el path completo (`pathPrefix` concatenado con `field.name` vía `.` cuando el prefix no es vacío). Para entries de tipo `'relation'`, si la key existe y no es `null`/`undefined`, el pipeline SHALL recursar con el mismo `errorSink` y un `pathPrefix` actualizado (`${fieldPath}` para one, `${fieldPath}[${i}]` para cada elemento de many).
+
+La `BadRequestException` SHALL lanzarse sólo en la llamada raíz (`pathPrefix === ''`) al final del loop, con el acumulador completo — de modo que una sola petición reporte todos los errores del árbol en una única respuesta.
+
+#### Scenario: Nested password validation error carries dot-path
+
+- **WHEN** un payload `{ email: 'x@y', user: { password: 'abc' } }` se sanitiza con schema que declara `user` como `relation cardinality: 'one'` apuntando a un schema cuyo `password` tiene `rules: { minLength: 8 }`
+- **THEN** la `BadRequestException` incluye el mensaje `user.password: password must be at least 8 characters`
+
+#### Scenario: Many relation error carries array index in path
+
+- **WHEN** un payload `{ roles: [{ name: 'admin' }, { name: '' }] }` se sanitiza con `roles` como `relation cardinality: 'many'` y el schema target valida `name` con `minLength: 1`
+- **THEN** el mensaje de error incluye `roles[1].name: ...`
+
+#### Scenario: Multiple nested errors surface together
+
+- **WHEN** un payload tiene errores en dos niveles distintos (p. ej. `email` inválido en root y `user.password` inválido en nested)
+- **THEN** la `BadRequestException` lanzada en la raíz incluye AMBOS mensajes en el array de errores
+
+#### Scenario: Nested sanitization mutates payload in-place at deep levels
+
+- **WHEN** un payload `{ username: '  Alice  ', user: { name: '  Bob  ' } }` pasa por sanitize con schemas que aplican trim varchar en ambos niveles
+- **THEN** el resultado es `{ username: 'Alice', user: { name: 'Bob' } }`
+
+#### Scenario: Nested password hashed by sanitize
+
+- **WHEN** un payload `{ user: { password: 'raw-password' } }` se sanitiza con schema que declara `user` como relation y el target declara `password` de tipo `password`
+- **THEN** el payload post-sanitize contiene `user.password` con el hash bcrypt — una relación anidada nunca persiste una contraseña en claro
+
+### Requirement: Timezone propagation through nested recursion
+
+`formatRecord` SHALL propagar el argumento `timezone` sin modificación a todas las llamadas recursivas; `sanitizeRecord` SHALL hacer lo mismo al llamar a handlers en niveles anidados (p. ej. `TimestampTypeHandler.sanitize` que normaliza a UTC ISO).
+
+#### Scenario: Nested timestamp receives same timezone on format
+
+- **WHEN** un record `{ createdAt: '...', user: { createdAt: '...' } }` se formatea con `timezone: 'America/Mexico_City'`
+- **THEN** ambos `createdAt` reciben la misma conversión aplicada por `TimestampTypeHandler.format`
+
+### Requirement: Cardinality-aware recursion without runtime heuristics
+
+El pipeline SHALL decidir cómo recursar exclusivamente con el campo `cardinality` declarado en la entry, NO mediante inspección runtime del valor (como `Array.isArray`). Una relation declarada `cardinality: 'one'` cuyo valor en el record es inesperadamente un array es un bug del emisor del schema, no algo que el pipeline deba tolerar.
+
+#### Scenario: Cardinality one with array value is not silently handled
+
+- **WHEN** un record tiene `{ user: [{ ... }] }` y el schema declara `user` como `relation cardinality: 'one'`
+- **THEN** el pipeline recursa tratando el array como si fuera un objeto (posible error runtime del handler al encontrar un array donde esperaba campos escalares); el pipeline NO silencia el problema "autodetectando" many
+
+### Requirement: Pivot columns are out of scope for recursion
+
+En relaciones `cardinality: 'many'` que corresponden a many-to-many, el pipeline SHALL recursar únicamente sobre los aggregates target (p. ej. cada `IamRole` en `account.roles`). Cualquier sub-estructura expuesta por el ORM con columnas específicas del pivot (p. ej. `account.roles[i].IamRoleAccount.assignedAt`) NO SHALL ser procesada por la recursión de este pipeline. Validar pivots queda como responsabilidad separada (query directa al módulo pivot con su propio `@Format`).
+
+#### Scenario: Pivot inline metadata is not recursed
+
+- **WHEN** un record tiene `{ roles: [{ id: '...', name: '...', IamRoleAccount: { assignedAt: '...' } }] }` y el schema declara `roles` como `relation cardinality: 'many'` apuntando a `IamRoleFieldSchema`
+- **THEN** el pipeline formatea `roles[i].id` y `roles[i].name` según `IamRoleFieldSchema`, pero NO toca `roles[i].IamRoleAccount.*`
+
+### Requirement: Decorators surface remains unchanged
+
+Los decoradores `@Format`, `@Sanitize` y `@ApplySchema` SHALL mantener firmas idénticas a las previas al change. La recursión es transparente al código que usa decoradores — ningún handler existente requiere modificación. `@ApplySchema` SHALL seguir componiéndose como `applyDecorators(Format(schema), Sanitize({ schema, payloadIndex }))`.
+
+#### Scenario: Existing handler with @Format recursa automáticamente al incluir relation entries en el schema
+
+- **WHEN** un handler existente usa `@Format(IamAccountFieldSchema)` y el `IamAccountFieldSchema` es actualizado para incluir entries `relation` (emitidas por catalyst-cli)
+- **THEN** el handler no requiere cambios de código; la recursión aplica automáticamente a cualquier record que venga con las keys de relación cargadas
+
+#### Scenario: @ApplySchema continues composing sanitize and format as before
+
+- **WHEN** un handler usa `@ApplySchema(schema)` sobre un payload con relación anidada
+- **THEN** el decorador sanitiza el payload entero (root + nested) antes del método y formatea la respuesta entera (root + nested) después, sin cambios en la firma del decorador
+
+### Requirement: Backward compatibility for schemas without relation entries
+
+Un `FieldSchema` compuesto exclusivamente por entries scalar SHALL producir output byte-a-byte idéntico al producido por el pipeline previo al change. Ningún consumer existente que no actualice sus schemas SHALL observar diferencias de comportamiento.
+
+#### Scenario: Existing project without regenerating schemas sees no change
+
+- **WHEN** un proyecto consume `@aurorajs.dev/core-back` con el change aplicado pero sus `*.field-schema.ts` aún son los previos (sin entries `relation`)
+- **THEN** todos los handlers siguen ejecutándose idénticos; ninguna respuesta cambia; ninguna validación cambia
+
+#### Scenario: Serialization of FieldSchema JSON shape stays compatible
+
+- **WHEN** un consumer serializa un `FieldSchema` legacy (sólo entries scalar) a JSON para debugging o logging
+- **THEN** la forma serializada no contiene campos nuevos inesperados
+
+### Requirement: Documentation updated in TYPE-HANDLERS.md
+
+La documentación del módulo (`src/modules/type-handlers/TYPE-HANDLERS.md`) SHALL incluir una sección "Nested schemas via relation entries" que describa: la forma canónica de la entry, por qué `target` es un thunk, la semántica de path en errores, cómo se combina con los decoradores (sin cambios de firma), y qué queda fuera de scope (columnas del pivot).
+
+#### Scenario: Onboarding developer finds the recursion contract in docs
+
+- **WHEN** un desarrollador abre `TYPE-HANDLERS.md` buscando cómo validar datos anidados
+- **THEN** encuentra la sección dedicada con ejemplo de entry `relation` y advertencia explícita sobre pivot
+
