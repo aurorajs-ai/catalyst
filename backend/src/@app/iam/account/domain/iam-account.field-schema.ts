@@ -2,6 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
+import { IamRoleFieldSchema } from '@app/iam/role';
+import { IamTenantFieldSchema } from '@app/iam/tenant';
+import { IamUserFieldSchema } from '@app/iam/user';
+import { OAuthClientFieldSchema } from '@app/o-auth/client';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -52,6 +56,12 @@ export const IamAccountFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'client',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => OAuthClientFieldSchema,
+  },
+  {
     name: 'tags',
     type: 'array',
     nullable: true,
@@ -80,6 +90,24 @@ export const IamAccountFieldSchema: FieldSchema[] = [
     name: 'meta',
     type: 'jsonb',
     nullable: true,
+  },
+  {
+    name: 'roles',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => IamRoleFieldSchema,
+  },
+  {
+    name: 'tenants',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => IamTenantFieldSchema,
+  },
+  {
+    name: 'user',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamUserFieldSchema,
   },
   {
     name: 'createdAt',
