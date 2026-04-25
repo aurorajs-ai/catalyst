@@ -105,7 +105,10 @@ export class PermissionFormComponent {
   readonly signalForm = this.fb.group({
     id: [this.signalModel.id],
     name: [this.signalModel.name, [Validators.required, Validators.maxLength(128)]],
-    boundedContextId: [this.signalModel.boundedContextId],
+    boundedContextId: [
+      this.signalModel.boundedContextId,
+      [Validators.required, Validators.minLength(36), Validators.maxLength(36)],
+    ],
   });
 
   /**

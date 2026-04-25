@@ -9,11 +9,7 @@ import {
   boundedContextListResolver,
   boundedContextNewResolver,
 } from './bounded-context/data-access/bounded-context.resolvers';
-import {
-  permissionDetailResolver,
-  permissionListResolver,
-  permissionNewResolver,
-} from './permission/data-access/permission.resolvers';
+import { permissionListResolver } from './permission/data-access/permission.resolvers';
 import {
   tagDetailResolver,
   tagListResolver,
@@ -42,18 +38,6 @@ export const iamRoutes: Routes = [
     path: 'permission',
     loadComponent: () => import('./permission/features/permission-list.component'),
     resolve: { pagination: permissionListResolver },
-  },
-  {
-    path: 'permission/new',
-    loadComponent: () => import('./permission/features/permission-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: permissionNewResolver },
-  },
-  {
-    path: 'permission/edit/:id',
-    loadComponent: () => import('./permission/features/permission-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: permissionDetailResolver },
   },
   {
     path: 'bounded-context',
