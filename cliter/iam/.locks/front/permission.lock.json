@@ -21,22 +21,22 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/data-access/permission.list-config.ts"
     },
     {
-      "integrity": "sha1:1a27c14659aac603fb208485f2e58a935e8d31f1",
+      "integrity": "sha1:971adde77c11d3e82e225f571bcaad69a95772d6",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/data-access/permission.resolvers.ts"
     },
     {
-      "integrity": "sha1:ca71072c83138be6338cbe028736a69fc9a7600a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-detail.component.ts",
+      "integrity": "sha1:2c45f868ffa055888b68d1c74a8b8cc7970857a6",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "e15f805510091bd37970dbdd69f57d629a8a122f"
+        "FORM-FIELDS": "9b078629b9890dda47efa3f617c516d3589698fa"
       }
     },
     {
-      "integrity": "sha1:c3f78d0360e74d9298a1d7cd0b9c6e772067795c",
+      "integrity": "sha1:9084d8cc39bb375161aed590acaa39cecbdc3eee",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:e61c6cfe2d1f55a842855e54128032bf25110652",
+      "integrity": "sha1:45c7ad54aecd3d1f73f6be9ab1d02c81d18b1e3c",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list.component.ts"
     },
     {
@@ -64,7 +64,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.list-config.ts"
     },
     {
-      "integrity": "sha1:7710a3fb9266749141128cd1ccbdeaa7918f8906",
+      "integrity": "sha1:22563e7179fea71c2b0d36e11606c5324307d472",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.resolvers.ts"
     },
     {

@@ -8,7 +8,6 @@ hasTenant: false
 hasAuditing: true
 front:
   detailMode: dialog
-  gender: masculine
   outlineIcon: lucideShield
   solidIcon: lucideShield
 description: |
@@ -100,6 +99,7 @@ aggregateProperties:
           - src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-detail.component.ts
           - src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-list-actions-cell.component.ts
           - src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-list.component.ts
+          - src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-form.component.ts
   - name: createdAt
     description: |
       Timestamp when the permission was created. Automatically set on record creation. Part of the audit trail for tracking permission lifecycle.

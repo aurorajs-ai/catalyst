@@ -18,6 +18,12 @@ export const iamNavigation: NavItem[] = [
         url: '/iam/permission',
         icon: 'lucideShield',
       },
+      {
+        title: 'BoundedContexts',
+        translation: 'navigation.BoundedContexts',
+        url: '/iam/bounded-context',
+        icon: 'lucidePuzzle',
+      },
     ],
   },
 ];

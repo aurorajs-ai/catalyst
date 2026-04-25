@@ -7,8 +7,8 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  solidIcon: mat_solid:extension
-  outlineIcon: mat_outline:extension
+  solidIcon: lucidePuzzle
+  outlineIcon: lucidePuzzle
 description: |
   Core module that defines the bounded contexts of the application. A bounded context represents a logical boundary within the domain, grouping related modules and their permissions. Used by the IAM system to organize and manage access control across different functional areas of the application.
 aggregateProperties:
