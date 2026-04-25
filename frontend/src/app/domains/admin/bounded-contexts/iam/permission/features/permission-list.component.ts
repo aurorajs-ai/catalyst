@@ -3,7 +3,7 @@
  * @source cliter/iam/permission.aurora.yaml
  */
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   buildFilterWhere,
   buildSearchWhere,
@@ -20,6 +20,7 @@ import {
   TableFiltersComponent,
   TablePaginationComponent,
   TableSearchComponent,
+  useAggregateShell,
   useBreadcrumbs,
   useDataTable,
   useGraphqlList,
@@ -34,23 +35,26 @@ import { lucidePlus, lucideShield } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-import { type IamPermission } from '@src/src/app/aurora.types';
+import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
 import {
   flexRenderComponent,
   FlexRenderDirective,
   type SortingState,
 } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from '../data-access/permission.list-config';
 import { getPermissionBaseColumns } from '../permission.columns';
+import { PermissionFormComponent } from './permission-form.component';
 import { PermissionListActionsCell } from './permission-list-actions-cell.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
     FlexRenderDirective,
     TranslocoDirective,
     NgIcon,
@@ -63,6 +67,9 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
     HlmButtonImports,
     HlmIconImports,
     HlmTableImports,
+    HlmDialogImports,
+    HlmSpinnerImports,
+    PermissionFormComponent,
   ],
   providers: [provideIcons({ lucidePlus, lucideShield }), provideTranslocoScope('iam')],
   host: { class: 'block' },
@@ -88,10 +95,10 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
           (search)="onSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
+          <button
             hlmBtn
             size="sm"
-            routerLink="new"
+            (click)="openForNew()"
           >
             <ng-icon
               name="lucidePlus"
@@ -102,7 +109,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
             <span class="hidden sm:inline">
               {{ t('New.M') }} {{ t('iam.permission.Permission') }}
             </span>
-          </a>
+          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="onFiltersChange($event)"
@@ -190,6 +197,54 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       <!-- Pagination -->
       <au-table-pagination [table]="table" />
 
+      <!-- Create / edit dialog -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>
+              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }}
+              {{ t('iam.permission.Permission') }}
+            </h3>
+            <p hlmDialogDescription>{{ t('iam.permission.PermissionDetailsDescription') }}</p>
+          </hlm-dialog-header>
+          <au-permission-form
+            #form
+            [initial]="dialogInitial()"
+            [mode]="dialogMode()"
+            [Options]="Options()"
+            (save)="onDialogSave($event)"
+            (cancel)="ctx.close()"
+          />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="button"
+              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              hlmBtn
+              (click)="form.submit()"
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
+
       <!-- Delete confirmation dialog -->
       <hlm-alert-dialog>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
@@ -221,11 +276,18 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
 export default class PermissionListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   // composables
   private readonly list = useGraphqlList<IamPermission>(PERMISSION_LIST_CONFIG);
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Permissions' }]);
+
+  // Aggregate shell — owns fetchForEdit/save for the embedded dialog form.
+  readonly shell = useAggregateShell<IamPermission>({
+    listConfig: PERMISSION_LIST_CONFIG,
+    detailConfig: PERMISSION_DETAIL_CONFIG,
+  });
 
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
@@ -239,8 +301,20 @@ export default class PermissionListComponent {
   // signals
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
-  readonly page = signal<DataTableData<IamPermission>>(this.route.snapshot.data['pagination']);
+  // Resolver returns `{ pagination, <rel>Options }` when the module has
+  // relational webComponents — extract pagination, capture options.
+  private readonly _resolved = this.route.snapshot.data['pagination'] as {
+    pagination: DataTableData<IamPermission>;
+    Options: IamBoundedContext[];
+  };
+  readonly page = signal<DataTableData<IamPermission>>(this._resolved.pagination);
   readonly permissionToDelete = signal<IamPermission | null>(null);
+  // Dialog state — open/close + mode + initial form value
+  readonly dialogOpen = signal(false);
+  readonly dialogMode = signal<'new' | 'edit'>('new');
+  readonly dialogInitial = signal<IamPermission | null>(null);
+  // Per-relation options/columns forwarded to the embedded form.
+  readonly Options = signal<IamBoundedContext[]>(this._resolved.Options ?? []);
 
   protected readonly columns: DataTableColumnDef<IamPermission>[] = [
     {
@@ -252,6 +326,7 @@ export default class PermissionListComponent {
       cell: () =>
         flexRenderComponent(PermissionListActionsCell, {
           inputs: {
+            onRequestEdit: (permission: IamPermission) => this.requestEdit(permission),
             onRequestDelete: (permission: IamPermission) => this.requestDelete(permission),
           },
         }),
@@ -311,6 +386,36 @@ export default class PermissionListComponent {
       this.list.paginate({ query: { where, order, offset, limit } }),
     );
     this.page.set(fresh);
+  }
+
+  // Dialog-mode handlers — open for new/edit, save delegates to shell.
+  openForNew() {
+    this.dialogMode.set('new');
+    this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+  async requestEdit(permission: IamPermission) {
+    // Fetch the full aggregate (with relational includes) BEFORE opening the
+    // dialog — the list row shape omits relations by design.
+    const full = await this.shell.fetchForEdit(permission.id);
+    this.dialogInitial.set(full);
+    this.dialogMode.set('edit');
+    this.dialogOpen.set(true);
+  }
+
+  async onDialogSave(value: IamPermission) {
+    try {
+      await this.shell.save(value, this.dialogMode());
+      const verb = this.dialogMode() === 'new' ? 'Created.M' : 'Saved.M';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.dialogOpen.set(false);
+      await this.fetchPage();
+    } catch {
+      toast.error(this.transloco.translate('SomethingWentWrong'));
+    }
   }
 
   requestDelete(permission: IamPermission) {

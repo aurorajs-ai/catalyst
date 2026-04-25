@@ -83,6 +83,7 @@ import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-confi
             <p hlmCardDescription>{{ t('iam.permission.PermissionDetailsDescription') }}</p>
           </div>
           <div hlmCardContent>
+            <!-- #region AURORA:FORM-FIELDS-START -->
             <form
               class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2"
               [formGroup]="signalForm"
@@ -106,6 +107,7 @@ import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-confi
                 </hlm-field-error>
               </hlm-field>
             </form>
+            <!-- #endregion AURORA:FORM-FIELDS-END -->
           </div>
         </section>
       </div>
@@ -137,15 +139,9 @@ export default class PermissionDetailComponent {
   });
 
   readonly signalForm = this.fb.group({
-    id: [
-      this.signalModel.id,
-      [Validators.required, Validators.minLength(36), Validators.maxLength(36)],
-    ],
+    id: [this.signalModel.id],
     name: [this.signalModel.name, [Validators.required, Validators.maxLength(128)]],
-    boundedContextId: [
-      this.signalModel.boundedContextId,
-      [Validators.required, Validators.minLength(36), Validators.maxLength(36)],
-    ],
+    boundedContextId: [this.signalModel.boundedContextId],
   });
 
   async onSubmit() {

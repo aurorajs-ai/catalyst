@@ -5,6 +5,11 @@
 import type { Routes } from '@angular/router';
 
 import {
+  boundedContextDetailResolver,
+  boundedContextListResolver,
+  boundedContextNewResolver,
+} from './bounded-context/data-access/bounded-context.resolvers';
+import {
   permissionDetailResolver,
   permissionListResolver,
   permissionNewResolver,
@@ -49,5 +54,22 @@ export const iamRoutes: Routes = [
     loadComponent: () => import('./permission/features/permission-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: permissionDetailResolver },
+  },
+  {
+    path: 'bounded-context',
+    loadComponent: () => import('./bounded-context/features/bounded-context-list.component'),
+    resolve: { pagination: boundedContextListResolver },
+  },
+  {
+    path: 'bounded-context/new',
+    loadComponent: () => import('./bounded-context/features/bounded-context-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: boundedContextNewResolver },
+  },
+  {
+    path: 'bounded-context/edit/:id',
+    loadComponent: () => import('./bounded-context/features/bounded-context-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: boundedContextDetailResolver },
   },
 ];

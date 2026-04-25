@@ -2,8 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
@@ -71,13 +70,14 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 export class PermissionListActionsCell {
   // injections
   private readonly context = injectFlexRenderContext<CellContext<IamPermission, unknown>>();
-  private readonly router = inject(Router);
 
-  // inputs
+  // inputs — the list shell decides HOW edit/delete are handled (route navigate
+  // vs. dialog open). Cell is a dumb leaf that only fires events.
+  readonly onRequestEdit = input.required<(permission: IamPermission) => void>();
   readonly onRequestDelete = input.required<(permission: IamPermission) => void>();
 
   onEdit() {
-    this.router.navigate(['/iam/permission/edit', this.context.row.original.id]);
+    this.onRequestEdit()(this.context.row.original);
   }
 
   onDelete() {

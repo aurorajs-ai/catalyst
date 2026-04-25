@@ -1,0 +1,63 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/bounded-context.aurora.yaml
+ */
+import { type DataTableColumnDef } from '@aurora';
+import { TranslocoService } from '@jsverse/transloco';
+import { type IamBoundedContext } from '@src/src/app/aurora.types';
+
+export const getBoundedContextBaseColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<IamBoundedContext>[] => {
+  const { translator = null } = properties ?? {};
+
+  return [
+    {
+      accessorKey: 'rowId',
+      id: 'rowId',
+      label: () => translator?.translate('iam.bounded-context.RowId') ?? 'RowId',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>()}`,
+    },
+    {
+      accessorKey: 'name',
+      id: 'name',
+      label: () => translator?.translate('iam.bounded-context.Name') ?? 'Name',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>()}`,
+    },
+    {
+      accessorKey: 'root',
+      id: 'root',
+      label: () => translator?.translate('iam.bounded-context.Root') ?? 'Root',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>()}`,
+    },
+    {
+      accessorKey: 'sort',
+      id: 'sort',
+      label: () => translator?.translate('iam.bounded-context.Sort') ?? 'Sort',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>()}`,
+    },
+    {
+      accessorKey: 'isActive',
+      id: 'isActive',
+      label: () => translator?.translate('iam.bounded-context.IsActive') ?? 'IsActive',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>()}`,
+    },
+  ];
+};
