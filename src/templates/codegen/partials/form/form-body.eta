@@ -101,7 +101,7 @@ _%>
             <form
               class="<%= formGridClass %>"
               [formGroup]="signalForm"
-              (ngSubmit)="onSubmit()"
+              (ngSubmit)="submit()"
             >
 <% let isFirstGroup = true; -%>
 <% for (const [groupKey, fields] of groupedFields) { -%>

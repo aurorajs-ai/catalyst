@@ -26,7 +26,7 @@
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= it.schema.aggregateName %>>> = () => {
-  const { queryPagination, paginationKey, fields } = TAG_LIST_CONFIG;
+  const { queryPagination, paginationKey, fields } = <%= modUpperSnake %>_LIST_CONFIG;
   return queryPaginate<<%= it.schema.aggregateName %>>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
