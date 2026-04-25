@@ -16,6 +16,7 @@ import {
   APP_CONTAINER,
   DASHBOARD_CONTAINER,
   DASHBOARD_TRANSLATIONS,
+  DETAIL_MODE,
 } from '../domain/config.js';
 import { buildPivotSchema } from '../domain/model.js';
 import {
@@ -140,6 +141,19 @@ async function generateModuleFiles(
   ensureDir(ctx.baseDir, join('src', DASHBOARD_CONTAINER, bcKebab));
 
   const options = buildOptions(ctx.schema, ctx);
+
+  // Skip the detail component file when the module opts into dialog mode.
+  // `isFilePathAllowed` (in path-allowed.ts) matches via `endsWith`, so the
+  // bare filename is enough; the emission planner does not need to know the
+  // full target path.
+  if (schema.front?.detailMode === DETAIL_MODE.DIALOG) {
+    const modKebab = toKebabCase(schema.moduleName);
+    options.excludedFiles = [
+      ...(options.excludedFiles ?? []),
+      `${modKebab}-detail.component.ts`,
+    ];
+  }
+
   await generateFromTemplate(
     logger,
     'frontend/module',

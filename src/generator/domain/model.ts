@@ -48,6 +48,17 @@ export type PropertyIndex = 'index' | 'unique';
 /** Grammatical gender of the module's singular noun. See {@link ModuleDefinitionSchema.front}. */
 export type Gender = 'feminine' | 'masculine';
 
+/**
+ * How the module's detail surface is presented in the UI.
+ * - `view` (default): detail lives as a routed page (`/new`, `/edit/:id`).
+ * - `dialog`: detail lives inside the list as an `<hlm-dialog>` modal;
+ *   no detail component file is emitted.
+ *
+ * Custom form bodies are supported via the `AURORA:FORM-FIELDS-START/END`
+ * preservation region inside `*-form.component.ts`, independent of detailMode.
+ */
+export type DetailMode = 'dialog' | 'view';
+
 /** PostgreSQL index access method for properties that declare `indexUsing`. */
 export type PropertyIndexUsing =
   | 'BRIN'
@@ -286,6 +297,11 @@ export interface ModuleDefinitionSchema {
   excludedOperations?: string[];
   /** Frontend-only presentation metadata (icon, grammatical gender, ...). */
   front?: {
+    /**
+     * How the detail surface is presented. See {@link DetailMode}.
+     * Default `'view'` (routed page). `'dialog'` embeds the form inside the list.
+     */
+    detailMode?: DetailMode;
     /**
      * Grammatical gender of the module's singular noun. Used by the
      * generator to pick `F`/`M` variants from the global i18n JSON

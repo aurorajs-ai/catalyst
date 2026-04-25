@@ -30,6 +30,26 @@ export function getPropertyName(property: Property): string {
   return property.name;
 }
 
+/**
+ * Get the singular name for a relationship property — used to derive stable
+ * per-relation identifiers in generated code (e.g. `<rel>Options`,
+ * `<rel>Columns` inputs in form components, `<rel>Options$` observables in
+ * resolvers).
+ *
+ * Convention (mirrors what YAML schemas declare):
+ * - Many-to-many: `relationship.singularName` is required (e.g. `role` for a
+ *   `roleIds` array property).
+ * - Many-to-one / one-to-one / one-to-many: `relationship.field` carries the
+ *   singular target name (e.g. `boundedContext` for a `boundedContextId` FK);
+ *   `singularName` is typically NOT declared on these.
+ *
+ * Falls back through both. Returns `''` if the property has no relationship —
+ * callers should only invoke this for relationship properties.
+ */
+export function getRelationshipSingularName(property: Property): string {
+  return property.relationship?.singularName ?? property.relationship?.field ?? '';
+}
+
 /** Get enum options, uppercased and trimmed. */
 export function getPropertyEnumOptions(
   property: Property,

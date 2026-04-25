@@ -7,12 +7,13 @@
   // Setup — Local variables
   //
   // Detail is the VIEW-mode shell only. Dialog-mode modules skip this
-  // file entirely (see emission planner in section 7).
+  // file entirely (see emission planner in front.handler.ts).
   //
   // Responsibilities:
   //   - Route / navigation
   //   - Breadcrumbs
   //   - `useAggregateShell` wiring (save, fetchForEdit, loading)
+  //   - Forward per-relation `<rel>Options` (and `<rel>Columns`) to the form
   //   - Delegating form layout to <au-<mod>-form/> (dumb leaf)
   //   - Delegating chrome to partials/form/card-chrome.eta
   // ================================================================
@@ -26,8 +27,31 @@
   const moduleIcon = it.schema.front?.outlineIcon ?? '';
   const iconModule = it.schema.front?.iconModule ?? '@ng-icons/lucide';
 
+  // Relational webComponent metadata — drives forwarding from route data → form.
+  const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
+  const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
+    p.relationship && RELATIONAL_TYPES.has(p.webComponent?.type)
+  );
+  const relMeta = relationalFields.map(p => {
+    const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(p.relationship.modulePath) ?? p.relationship.aggregateName;
+    const targetMod = it.mappers.getModuleNameFromPropertyRelationship(p.relationship.modulePath) ?? '';
+    const targetPascal = it.fmt.toPascalCase(targetMod);
+    const targetBcName = it.mappers.getBoundedContextNameFromPropertyRelationship(p.relationship.modulePath) ?? '';
+    return {
+      relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      targetAggregate,
+      targetMod,
+      targetModKebab: it.fmt.toKebabCase(targetMod),
+      targetBcKebab: it.fmt.toKebabCase(targetBcName),
+      targetPascal,
+      needsColumns: p.webComponent.type === 'grid-select-element' || p.webComponent.type === 'grid-select-multiple-elements',
+    };
+  });
+  const hasRelational = relMeta.length > 0;
+
+  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'inject', 'signal'];
   const importsArray = [
-    { items: ['ChangeDetectionStrategy', 'Component', 'inject', 'signal'], path: '@angular/core' },
+    { items: angularCoreItems, path: '@angular/core' },
     { items: ['ActivatedRoute', 'Router'], path: '@angular/router' },
     { items: ['useAggregateShell', 'useBreadcrumbs'], path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
@@ -36,11 +60,38 @@
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
     { items: ['HlmCardImports'], path: '@spartan-ng/helm/card' },
     { items: ['HlmSpinnerImports'], path: '@spartan-ng/helm/spinner' },
-    { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
     { items: [modUpperSnake + '_DETAIL_CONFIG'], path: '../data-access/' + modKebab + '.detail-config' },
     { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
     { items: [modPascal + 'FormComponent'], path: './' + modKebab + '-form.component' },
   ];
+
+  // Aggregate type imports — own + relational targets.
+  const aggregateTypeItems = ['type ' + aggregate];
+  for (const meta of relMeta) {
+    if (meta.targetAggregate !== aggregate && !aggregateTypeItems.includes('type ' + meta.targetAggregate)) {
+      aggregateTypeItems.push('type ' + meta.targetAggregate);
+    }
+  }
+  importsArray.push({ items: aggregateTypeItems, path: '@src/src/app/aurora.types' });
+
+  // Per-relation Columns inputs require importing the target module's columns
+  // factory (`get<TargetPascal>BaseColumns`) — relative path mirrors the resolver.
+  if (hasRelational) {
+    importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });
+    const seenCols = new Set();
+    for (const meta of relMeta) {
+      if (!meta.needsColumns) continue;
+      const sameBc = meta.targetBcKebab === bcKebab;
+      const colsImportPath = sameBc
+        ? `../../${meta.targetModKebab}/${meta.targetModKebab}.columns`
+        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}/${meta.targetModKebab}.columns`;
+      const fnName = `get${meta.targetPascal}BaseColumns`;
+      const key = colsImportPath + '::' + fnName;
+      if (seenCols.has(key)) continue;
+      seenCols.add(key);
+      importsArray.push({ items: [fnName], path: colsImportPath });
+    }
+  }
 
   if (moduleIcon) {
     importsArray.push({ items: [moduleIcon], path: iconModule });
@@ -86,6 +137,16 @@ export default class <%= modPascal %>DetailComponent {
     listConfig: <%= modUpperSnake %>_LIST_CONFIG,
     detailConfig: <%= modUpperSnake %>_DETAIL_CONFIG,
   });
+<% if (hasRelational) { -%>
+
+  // Per-relation options (and columns) — fed by the route resolver.
+<% for (const meta of relMeta) { -%>
+  readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>([]);
+<% if (meta.needsColumns) { -%>
+  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>BaseColumns({ translator: this.transloco });
+<% } -%>
+<% } -%>
+<% } -%>
 
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
@@ -94,12 +155,28 @@ export default class <%= modPascal %>DetailComponent {
   ]);
 
   constructor() {
+<% if (hasRelational) { -%>
+    // Resolver returns a structured object: { item, <rel>Options }.
+    const data = this.route.snapshot.data['item'] as {
+      item?: <%= aggregate %> | null;
+<% for (const meta of relMeta) { -%>
+      <%= meta.relSingular %>Options?: <%= meta.targetAggregate %>[];
+<% } -%>
+    } | null | undefined;
+    if (data?.item) {
+      this.shell.setInitial(data.item);
+    }
+<% for (const meta of relMeta) { -%>
+    this.<%= meta.relSingular %>Options.set(data?.<%= meta.relSingular %>Options ?? []);
+<% } -%>
+<% } else { -%>
     // Hydrate `shell.initial` from the route resolver ('item' data) in edit mode.
     // In new mode, `shell.initial` stays null and the form starts from property defaults.
     const item = this.route.snapshot.data['item'] as <%= aggregate %> | null | undefined;
     if (item) {
       this.shell.setInitial(item);
     }
+<% } -%>
   }
 
   async onSave(value: <%= aggregate %>): Promise<void> {

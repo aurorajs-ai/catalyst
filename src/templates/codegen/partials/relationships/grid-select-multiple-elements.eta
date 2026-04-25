@@ -1,0 +1,17 @@
+<%_
+  // Many-to-many selector rendered as a table-dialog with checkbox row
+  // selection. Uses `aurora-grid-select-multiple-elements` (SPEC-06). Same
+  // pattern as `grid-select-element` but value/valueChange are `string[]`.
+  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
+  const optionsName = relSingular + 'Options';
+  const columnsName = relSingular + 'Columns';
+_%>
+<aurora-grid-select-multiple-elements
+  class="<%= it.colSpan %>"
+  [value]="signalForm.controls.<%= it.propCamel %>.value ?? []"
+  [options]="<%= optionsName %>()"
+  [columns]="<%= columnsName %>()"
+  [placeholder]="t('<%= it.propLabel %>')"
+  [dialogTitle]="t('<%= it.propLabel %>')"
+  (valueChange)="signalForm.controls.<%= it.propCamel %>.setValue($event); signalForm.markAsDirty()"
+/>

@@ -1,0 +1,19 @@
+<%_
+  // Many-to-one selector rendered as a table-dialog. Uses
+  // `aurora-grid-select-element` (SPEC-06). Dumb component: NO formControlName.
+  // Requires [columns] (DataTableColumnDef<T>[]) — the form gains a per-relation
+  // input `<relSingularName>Columns` sourced by the shell from the target
+  // aggregate's get<TargetPascal>BaseColumns({ translator }) factory.
+  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
+  const optionsName = relSingular + 'Options';
+  const columnsName = relSingular + 'Columns';
+_%>
+<aurora-grid-select-element
+  class="<%= it.colSpan %>"
+  [value]="signalForm.controls.<%= it.propCamel %>.value"
+  [options]="<%= optionsName %>()"
+  [columns]="<%= columnsName %>()"
+  [placeholder]="t('<%= it.propLabel %>')"
+  [dialogTitle]="t('<%= it.propLabel %>')"
+  (valueChange)="signalForm.controls.<%= it.propCamel %>.setValue($event); signalForm.markAsDirty()"
+/>
