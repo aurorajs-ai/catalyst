@@ -9,7 +9,7 @@ import YAML from 'yaml';
 
 import type { ModuleDefinitionSchema, Property } from './model.js';
 
-import { GENDER, SCHEMA_DEFINITION_EXTENSION } from './config.js';
+import { DETAIL_MODE, GENDER, SCHEMA_DEFINITION_EXTENSION } from './config.js';
 
 /**
  * Load a module definition schema from a YAML file.
@@ -102,6 +102,30 @@ function validateSchema(obj: Record<string, unknown>): void {
       );
     }
   }
+
+  validateFrontBlock(obj);
+}
+
+function validateFrontBlock(obj: Record<string, unknown>): void {
+  const front = obj.front;
+  if (front === undefined || front === null) return;
+
+  if (typeof front !== 'object' || Array.isArray(front)) {
+    throw new TypeError(
+      `YAML schema error in "${String(obj.moduleName)}": "front" must be an object`,
+    );
+  }
+
+  const frontObj = front as Record<string, unknown>;
+  const validDetailModes = [DETAIL_MODE.VIEW, DETAIL_MODE.DIALOG];
+  if (
+    frontObj.detailMode !== undefined &&
+    !validDetailModes.includes(frontObj.detailMode as (typeof validDetailModes)[number])
+  ) {
+    throw new TypeError(
+      `YAML schema error in "${String(obj.moduleName)}": "front.detailMode" must be one of ${validDetailModes.map(v => `'${v}'`).join(' | ')} (got ${JSON.stringify(frontObj.detailMode)})`,
+    );
+  }
 }
 
 function applyPropertyDefaults(properties: Property[]): void {
@@ -134,6 +158,7 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
     excludedOperations: schema.excludedOperations ?? [],
     front: {
       ...schema.front,
+      detailMode: schema.front?.detailMode ?? DETAIL_MODE.VIEW,
       // Default grammatical gender to `masculine` when unspecified, so
       // generators can always read `schema.front.gender` without a nullish
       // fallback. Stripped back out by `stripDefaults` before persisting.
@@ -183,13 +208,17 @@ function stripDefaults(
     delete result.excludedOperations;
   }
 
-  // Strip implied `front.gender: masculine` — it's the default.
-  // If `front` becomes empty afterwards, drop it entirely so round-trip
-  // (load → save) produces the same YAML for modules that never declared it.
+  // Strip implied `front.*` defaults. If `front` becomes empty afterwards,
+  // drop it entirely so round-trip (load → save) produces the same YAML for
+  // modules that never declared any front fields.
   if (result.front && typeof result.front === 'object') {
     const front = result.front as Record<string, unknown>;
     if (front.gender === GENDER.MASCULINE) {
       delete front.gender;
+    }
+
+    if (front.detailMode === DETAIL_MODE.VIEW) {
+      delete front.detailMode;
     }
 
     if (Object.keys(front).length === 0) {

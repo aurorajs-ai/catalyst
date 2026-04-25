@@ -1,0 +1,31 @@
+<%_
+  // Multi-select dropdown (Spartan-ng) for many-to-many FK relations. Same as
+  // `select.eta` but with `multiple` attribute. The bound FormControl accepts
+  // `string[]` (an array of FK ids).
+  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
+  const optionsName = relSingular + 'Options';
+_%>
+<hlm-field class="<%= it.colSpan %>">
+  <label
+    hlmLabel
+    for="<%= it.propCamel %>"
+  >
+    {{ t('<%= it.propLabel %>') }}
+  </label>
+  <hlm-select
+    multiple
+    formControlName="<%= it.propCamel %>"
+  >
+    <hlm-select-trigger id="<%= it.propCamel %>">
+      <hlm-select-value placeholder="{{ t('Select') }}" />
+    </hlm-select-trigger>
+    <hlm-select-content *hlmSelectPortal>
+      @for (option of <%= optionsName %>(); track option.id) {
+        <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+      }
+    </hlm-select-content>
+  </hlm-select>
+  <hlm-field-error>
+    {{ signalForm.get('<%= it.propCamel %>')?.errors | validationMessage }}
+  </hlm-field-error>
+</hlm-field>

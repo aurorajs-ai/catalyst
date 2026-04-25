@@ -6,28 +6,147 @@
   const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
   const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
   const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
+  const aggregate = it.schema.aggregateName;
+  const ownBcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+
+  // Relational webComponent types — pre-load options for each in the resolver.
+  const RELATIONAL_TYPES = new Set([
+    'select',
+    'multiple-select',
+    'async-search-select',
+    'grid-select-element',
+    'grid-select-multiple-elements',
+  ]);
+
+  const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
+    p.relationship && RELATIONAL_TYPES.has(p.webComponent?.type)
+  );
+
+  // Per-relation metadata. The target module's LIST_CONFIG drives the option
+  // query; the import path is computed relative to the resolver location
+  // (`<bcKebab>/<modKebab>/data-access/<modKebab>.resolvers.ts`).
+  const relMeta = relationalFields.map(p => {
+    const targetModulePath = p.relationship.modulePath;
+    const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(targetModulePath) ?? '');
+    const targetMod = it.mappers.getModuleNameFromPropertyRelationship(targetModulePath) ?? '';
+    const targetModKebab = it.fmt.toKebabCase(targetMod);
+    const targetUpperSnake = it.fmt.toUpperSnakeCase(targetMod);
+    const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(targetModulePath) ?? p.relationship.aggregateName;
+    const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p));
+
+    // Path relative from `<ownBc>/<ownMod>/data-access/` to
+    // `<targetBc>/<targetMod>/data-access/<targetMod>.list-config`. When the
+    // target lives in the same BC, we go `../../<targetMod>/...`. When the
+    // target lives in a different BC, `../../../<targetBc>/<targetMod>/...`.
+    const sameBc = targetBcKebab === ownBcKebab;
+    const listConfigPath = sameBc
+      ? `../../${targetModKebab}/data-access/${targetModKebab}.list-config`
+      : `../../../${targetBcKebab}/${targetModKebab}/data-access/${targetModKebab}.list-config`;
+
+    return {
+      relSingular,
+      targetAggregate,
+      targetUpperSnake,
+      listConfigPath,
+    };
+  });
+
+  const hasRelational = relMeta.length > 0;
+
+  // ── Build imports
+  const auroraItems = ['buildSortOrder', 'DEFAULT_PAGE_SIZE', 'queryFindById', 'queryPaginate', 'type DataTableData'];
+
+  const aggregateTypeItems = ['type ' + aggregate];
+  for (const meta of relMeta) {
+    if (meta.targetAggregate !== aggregate && !aggregateTypeItems.includes('type ' + meta.targetAggregate)) {
+      aggregateTypeItems.push('type ' + meta.targetAggregate);
+    }
+  }
 
   const importsArray = [
     { items: ['type ResolveFn'], path: '@angular/router' },
-    {
-      items: [
-        'buildSortOrder',
-        'DEFAULT_PAGE_SIZE',
-        'queryFindById',
-        'queryPaginate',
-        'type DataTableData',
-      ],
-      path: '@aurora',
-    },
-    { items: ['type ' + it.schema.aggregateName], path: '@src/src/app/aurora.types' },
+    { items: auroraItems, path: '@aurora' },
+    { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
     { items: [modUpperSnake + '_DETAIL_CONFIG'], path: './' + modKebab + '.detail-config' },
     { items: [modUpperSnake + '_LIST_CONFIG'], path: './' + modKebab + '.list-config' },
   ];
+
+  if (hasRelational) {
+    importsArray.push({ items: ['forkJoin', 'map'], path: 'rxjs' });
+    // dedup target list-config imports
+    const seen = new Set();
+    for (const meta of relMeta) {
+      const key = meta.listConfigPath + '::' + meta.targetUpperSnake;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      importsArray.push({ items: [meta.targetUpperSnake + '_LIST_CONFIG'], path: meta.listConfigPath });
+    }
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
-export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= it.schema.aggregateName %>>> = () => {
+<%_
+  // Helper to render the option-pre-load fragment for both List and Detail
+  // resolvers. Emits one `<relSingular>Options$` Observable per relation.
+  function emitOptionLoaders(indent) {
+    let out = '';
+    for (const meta of relMeta) {
+      out += `${indent}const ${meta.relSingular}Options$ = queryPaginate<${meta.targetAggregate}>(\n`;
+      out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryPagination,\n`;
+      out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.paginationKey,\n`;
+      out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.fields,\n`;
+      out += `${indent}  { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },\n`;
+      out += `${indent}).pipe(map((d) => d.rows));\n`;
+    }
+    return out;
+  }
+
+  function emitOptionsTypeFields() {
+    return relMeta.map(m => `  ${m.relSingular}Options: ${m.targetAggregate}[];`).join('\n');
+  }
+
+  function emitOptionsForkJoinFields() {
+    return relMeta.map(m => `${m.relSingular}Options: ${m.relSingular}Options$`).join(', ');
+  }
+_%>
+<% if (hasRelational) { -%>
+export const <%= modCamel %>ListResolver: ResolveFn<{
+  pagination: DataTableData<<%= aggregate %>>;
+<%= emitOptionsTypeFields() %>
+}> = () => {
   const { queryPagination, paginationKey, fields } = <%= modUpperSnake %>_LIST_CONFIG;
-  return queryPaginate<<%= it.schema.aggregateName %>>(queryPagination, paginationKey, fields, {
+  const pagination$ = queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, fields, {
+    query: {
+      offset: 0,
+      limit: DEFAULT_PAGE_SIZE,
+      order: buildSortOrder([]),
+    },
+  });
+<%~ emitOptionLoaders('  ') -%>
+  return forkJoin({ pagination: pagination$, <%= emitOptionsForkJoinFields() %> });
+};
+
+export const <%= modCamel %>NewResolver: ResolveFn<{
+<%= emitOptionsTypeFields() %>
+}> = () => {
+<%~ emitOptionLoaders('  ') -%>
+  return forkJoin({ <%= emitOptionsForkJoinFields() %> });
+};
+
+export const <%= modCamel %>DetailResolver: ResolveFn<{
+  item: <%= aggregate %> | null;
+<%= emitOptionsTypeFields() %>
+} | null> = (route) => {
+  const id = route.paramMap.get('id');
+  if (!id) return null;
+  const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields);
+<%~ emitOptionLoaders('  ') -%>
+  return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
+};
+<% } else { -%>
+export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate %>>> = () => {
+  const { queryPagination, paginationKey, fields } = <%= modUpperSnake %>_LIST_CONFIG;
+  return queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -41,9 +160,10 @@ export const <%= modCamel %>NewResolver: ResolveFn<boolean> = () => {
   return true;
 };
 
-export const <%= modCamel %>DetailResolver: ResolveFn<<%= it.schema.aggregateName %> | null> = (route) => {
+export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
-  return queryFindById<<%= it.schema.aggregateName %>>(queryObject, objectKey, id, fields);
+  return queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields);
 };
+<% } -%>

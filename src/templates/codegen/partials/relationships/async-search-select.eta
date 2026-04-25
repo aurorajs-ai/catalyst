@@ -1,0 +1,26 @@
+<%_
+  // Async, debounced searchable single-select for many-to-one FK with many
+  // options. Uses `aurora-async-select-search` (SPEC-06). Pure dumb component:
+  // does NOT support formControlName — bind via [value]/(valueChange) and
+  // mark form dirty manually.
+  //
+  // The component takes `Option[]` ({ value, label }), but the form receives
+  // the raw aggregate `T[]`. The form template emits a `computed` adapter
+  // named `<relSingularName>AsOptions` to convert without re-mapping on every
+  // change detection. The partial consumes that computed.
+  //
+  // (searchChange) is wired to a per-relation handler `onSearch<RelPascal>`
+  // emitted by the form template. Default behavior: client-side filter of the
+  // already-loaded options (acceptable until lists exceed a few thousand).
+  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
+  const relPascal = it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(it.property));
+  const optionsName = relSingular + 'AsOptions';
+_%>
+<aurora-async-select-search
+  class="<%= it.colSpan %>"
+  [value]="signalForm.controls.<%= it.propCamel %>.value"
+  [options]="<%= optionsName %>()"
+  [placeholder]="t('<%= it.propLabel %>')"
+  (valueChange)="signalForm.controls.<%= it.propCamel %>.setValue($event); signalForm.markAsDirty()"
+  (searchChange)="onSearch<%= relPascal %>($event)"
+/>

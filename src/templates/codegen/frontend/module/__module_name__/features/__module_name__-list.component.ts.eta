@@ -18,6 +18,28 @@
 
   const isDialog = it.schema.front?.detailMode === 'dialog';
 
+  // Relational webComponent metadata — only consumed when isDialog (the form
+  // is embedded; the list shell forwards options/columns from route data).
+  const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
+  const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
+    p.relationship && RELATIONAL_TYPES.has(p.webComponent?.type)
+  );
+  const relMeta = relationalFields.map(p => {
+    const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(p.relationship.modulePath) ?? p.relationship.aggregateName;
+    const targetMod = it.mappers.getModuleNameFromPropertyRelationship(p.relationship.modulePath) ?? '';
+    const targetPascal = it.fmt.toPascalCase(targetMod);
+    return {
+      relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      targetAggregate,
+      targetPascal,
+      targetMod,
+      targetModulePath: p.relationship.modulePath,
+      needsColumns: p.webComponent.type === 'grid-select-element' || p.webComponent.type === 'grid-select-multiple-elements',
+    };
+  });
+  const hasRelational = relMeta.length > 0;
+  const dialogNeedsRelational = isDialog && hasRelational;
+
   const importsArray = [
     { items: ['ChangeDetectionStrategy', 'Component', 'inject', 'signal', 'viewChild'], path: '@angular/core' },
     { items: ['ActivatedRoute', 'Router'].concat(isDialog ? [] : ['RouterLink']), path: '@angular/router' },
@@ -77,6 +99,39 @@
     importsArray.push({ items: ['HlmSpinnerImports'], path: '@spartan-ng/helm/spinner' });
     importsArray.push({ items: [modUpperSnake + '_DETAIL_CONFIG'], path: '../data-access/' + modKebab + '.detail-config' });
     importsArray.push({ items: [modPascal + 'FormComponent'], path: './' + modKebab + '-form.component' });
+  }
+
+  // Add target aggregate types + per-relation columns factory imports when
+  // the dialog form needs them. Same logic the resolver uses for path resolution.
+  if (dialogNeedsRelational) {
+    const aggregateTypeAdds = [];
+    for (const meta of relMeta) {
+      if (meta.targetAggregate !== aggregate) {
+        aggregateTypeAdds.push('type ' + meta.targetAggregate);
+      }
+    }
+    if (aggregateTypeAdds.length > 0) {
+      // Append to the aurora.types import already declared above.
+      const existing = importsArray.find(i => i.path === '@src/src/app/aurora.types');
+      for (const t of aggregateTypeAdds) {
+        if (!existing.items.includes(t)) existing.items.push(t);
+      }
+    }
+    const seenCols = new Set();
+    for (const meta of relMeta) {
+      if (!meta.needsColumns) continue;
+      const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(meta.targetModulePath) ?? '');
+      const targetModKebab = it.fmt.toKebabCase(meta.targetMod);
+      const sameBc = targetBcKebab === bcKebab;
+      const colsPath = sameBc
+        ? `../../${targetModKebab}/${targetModKebab}.columns`
+        : `../../../${targetBcKebab}/${targetModKebab}/${targetModKebab}.columns`;
+      const fnName = `get${meta.targetPascal}BaseColumns`;
+      const key = colsPath + '::' + fnName;
+      if (seenCols.has(key)) continue;
+      seenCols.add(key);
+      importsArray.push({ items: [fnName], path: colsPath });
+    }
   }
 
   // Conditional module icon import (may be lucide or another icon library)
@@ -324,13 +379,34 @@ export default class <%= modPascal %>ListComponent {
   // signals
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
+<% if (hasRelational) { -%>
+  // Resolver returns `{ pagination, <rel>Options }` when the module has
+  // relational webComponents — extract pagination, capture options.
+  private readonly _resolved = this.route.snapshot.data['pagination'] as {
+    pagination: DataTableData<<%= aggregate %>>;
+<% for (const meta of relMeta) { -%>
+    <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
+<% } -%>
+  };
+  readonly page = signal<DataTableData<<%= aggregate %>>>(this._resolved.pagination);
+<% } else { -%>
   readonly page = signal<DataTableData<<%= aggregate %>>>(this.route.snapshot.data['pagination']);
+<% } -%>
   readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
 <% if (isDialog) { -%>
   // Dialog state — open/close + mode + initial form value
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<<%= aggregate %> | null>(null);
+<% } -%>
+<% if (dialogNeedsRelational) { -%>
+  // Per-relation options/columns forwarded to the embedded form.
+<% for (const meta of relMeta) { -%>
+  readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>(this._resolved.<%= meta.relSingular %>Options ?? []);
+<% if (meta.needsColumns) { -%>
+  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>BaseColumns({ translator: this.transloco });
+<% } -%>
+<% } -%>
 <% } -%>
 
   protected readonly columns: DataTableColumnDef<<%= aggregate %>>[] = [

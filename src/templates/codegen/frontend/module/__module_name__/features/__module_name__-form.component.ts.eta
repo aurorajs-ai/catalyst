@@ -20,15 +20,53 @@
   const formFields = it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties);
   const formGroupFields = it.filters.getFormGroupFieldsProperties(it.schema.aggregateProperties);
 
-  // form-body.eta filters out `id` properties and dispatches `select` /
-  // `multiple-select` webComponents to relationship partials that do NOT use
-  // the `fields/*` imports below. We mirror that filter here so pivot tables
-  // (whose only properties are FK ids) don't drag in dead imports.
+  // Relational webComponent types (SPEC-09) — dispatched to partials/relationships.
+  const RELATIONAL_TYPES = new Set([
+    'select',
+    'multiple-select',
+    'async-search-select',
+    'grid-select-element',
+    'grid-select-multiple-elements',
+  ]);
+
+  // Properties that render via a basic-type partial (fields directory) — exclude
+  // primary-key ids without webComponent (canonical form-body filter) AND
+  // exclude relational webComponents (those go through relationship partials,
+  // which carry their own imports).
   const renderedFields = formFields.filter(p =>
-    p.type !== it.propertyType.ID &&
-    p.webComponent?.type !== 'select' &&
-    p.webComponent?.type !== 'multiple-select'
+    !(p.type === it.propertyType.ID && !p.webComponent) &&
+    !RELATIONAL_TYPES.has(p.webComponent?.type)
   );
+
+  // Properties that render via a relationship partial (5 SPEC-09 types).
+  const relationalFields = formFields.filter(p =>
+    p.relationship && RELATIONAL_TYPES.has(p.webComponent?.type)
+  );
+
+  // Per-relation metadata used downstream to declare inputs/computeds.
+  const relMeta = relationalFields.map(p => {
+    const relRaw = it.mappers.getRelationshipSingularName(p);
+    const relSingular = it.fmt.toCamelCase(relRaw);
+    const relPascal = it.fmt.toPascalCase(relRaw);
+    const targetAggregate = p.relationship.aggregateName;
+    return {
+      property: p,
+      propCamel: it.fmt.toCamelCase(it.mappers.getPropertyName(p)),
+      relSingular,
+      relPascal,
+      targetAggregate,
+      webComponentType: p.webComponent.type,
+      needsColumns: p.webComponent.type === 'grid-select-element' || p.webComponent.type === 'grid-select-multiple-elements',
+      needsAsOptions: p.webComponent.type === 'async-search-select',
+    };
+  });
+
+  const hasSelectField = relationalFields.some(p => p.webComponent.type === 'select' || p.webComponent.type === 'multiple-select');
+  const hasAsyncSearchField = relationalFields.some(p => p.webComponent.type === 'async-search-select');
+  const hasGridSelectElementField = relationalFields.some(p => p.webComponent.type === 'grid-select-element');
+  const hasGridSelectMultipleField = relationalFields.some(p => p.webComponent.type === 'grid-select-multiple-elements');
+  const hasAnyRelationalField = relationalFields.length > 0;
+  const needsDataTableColumnDef = hasGridSelectElementField || hasGridSelectMultipleField;
 
   const hasAnyRenderedField = renderedFields.length > 0;
   const hasTextField = renderedFields.some(p => p.type === 'text');
@@ -41,15 +79,32 @@
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
+  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'inject', 'input', 'output'];
+  if (hasAsyncSearchField) angularCoreItems.push('computed');
+
   const auroraImports = ['pickModel'];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
+  if (hasAsyncSearchField) {
+    auroraImports.push('AsyncSelectSearchComponent');
+    auroraImports.push('type Option');
+  }
+  if (hasGridSelectElementField) auroraImports.push('GridSelectElementComponent');
+  if (hasGridSelectMultipleField) auroraImports.push('GridSelectMultipleElementsComponent');
+  if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
+
+  const aggregateTypeItems = ['type ' + aggregate];
+  for (const meta of relMeta) {
+    if (meta.targetAggregate !== aggregate && !aggregateTypeItems.includes('type ' + meta.targetAggregate)) {
+      aggregateTypeItems.push('type ' + meta.targetAggregate);
+    }
+  }
 
   const importsArray = [
-    { items: ['ChangeDetectionStrategy', 'Component', 'inject', 'input', 'output'], path: '@angular/core' },
+    { items: angularCoreItems, path: '@angular/core' },
     { items: ['FormBuilder', 'ReactiveFormsModule', 'Validators'], path: '@angular/forms' },
     { items: auroraImports, path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
-    { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
+    { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
   ];
 
   // Conditional Spartan imports — only emit what at least one rendered field uses.
@@ -68,7 +123,7 @@
   if (hasBooleanField) {
     importsArray.push({ items: ['HlmSwitchImports'], path: '@spartan-ng/helm/switch' });
   }
-  if (hasEnumField) {
+  if (hasEnumField || hasSelectField) {
     importsArray.push({ items: ['HlmSelectImports'], path: '@spartan-ng/helm/select' });
     importsArray.push({ items: ['BrnSelectImports'], path: '@spartan-ng/brain/select' });
   }
@@ -89,11 +144,14 @@
   if (hasNonBooleanField) componentImports.push('HlmLabelImports');
   if (hasTextField) componentImports.push('HlmTextareaImports');
   if (hasBooleanField) componentImports.push('HlmSwitchImports');
-  if (hasEnumField) {
+  if (hasEnumField || hasSelectField) {
     componentImports.push('BrnSelectImports');
     componentImports.push('HlmSelectImports');
   }
   if (hasDateField) componentImports.push('HlmDatePickerImports');
+  if (hasAsyncSearchField) componentImports.push('AsyncSelectSearchComponent');
+  if (hasGridSelectElementField) componentImports.push('GridSelectElementComponent');
+  if (hasGridSelectMultipleField) componentImports.push('GridSelectMultipleElementsComponent');
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -126,6 +184,39 @@ export class <%= modPascal %>FormComponent {
   readonly save = output<<%= aggregate %>>();
   readonly cancel = output<void>();
 
+<% if (hasAnyRelationalField) { -%>
+  // relational inputs — populated by the shell from the route resolver. Form
+  // remains dumb regarding data fetching; it only consumes signals.
+<% for (const meta of relMeta) { -%>
+  readonly <%= meta.relSingular %>Options = input<<%= meta.targetAggregate %>[]>([]);
+<% if (meta.needsColumns) { -%>
+  readonly <%= meta.relSingular %>Columns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
+<% } -%>
+<% } -%>
+<% if (hasAsyncSearchField) { -%>
+
+  // async-search-select adapters — convert target aggregates to Option[]
+  // (`{ value, label }`) once per change of the source signal, not per CD cycle.
+<% for (const meta of relMeta) { -%>
+<% if (meta.needsAsOptions) { -%>
+  protected readonly <%= meta.relSingular %>AsOptions = computed<Option[]>(() =>
+    this.<%= meta.relSingular %>Options().map((o) => ({ value: o.id, label: o.name })),
+  );
+<% } -%>
+<% } -%>
+
+  // async-search handlers — default: pass-through (host filters in-memory).
+  // Override per-relation if you need server-side filtering.
+<% for (const meta of relMeta) { -%>
+<% if (meta.needsAsOptions) { -%>
+  onSearch<%= meta.relPascal %>(_query: string): void {
+    /* default: in-memory filter happens upstream; override if needed */
+  }
+<% } -%>
+<% } -%>
+<% } -%>
+
+<% } -%>
   // forms — hydrated from `initial()` when present, falls back to property defaults
   readonly signalModel = pickModel(this.initial() ?? {}, {
 <% for (const property of formGroupFields) { -%>

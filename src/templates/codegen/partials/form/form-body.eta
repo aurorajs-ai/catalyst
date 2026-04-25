@@ -74,7 +74,16 @@
   const NO_GROUP = '__no_group__';
   for (const field of formFields) {
     if (!it.predicates.isAllowProperty(it.schema.moduleName, field)) continue;
-    if (field.type === it.propertyType.ID) continue;
+    // Drop primary-key / FK ids ONLY when they have no webComponent. Ids with
+    // a webComponent (canonical FK with `select`/`grid-select-element`/etc.)
+    // pass through to the relational dispatch.
+    if (field.type === it.propertyType.ID && !field.webComponent) continue;
+    // Warn and skip fields targeting `grid-elements-manager` — deferred to
+    // SPEC-10 (needs nested-write support in core-back).
+    if (field.webComponent?.type === 'grid-elements-manager') {
+      console.warn(`[SPEC-10 deferred] grid-elements-manager dispatch is not implemented yet; skipping field '${field.name}'`);
+      continue;
+    }
     const groupKey = field.webComponent?.group ?? NO_GROUP;
     if (!groupedFields.has(groupKey)) groupedFields.set(groupKey, []);
     groupedFields.get(groupKey).push(field);
@@ -112,11 +121,17 @@ _%>
               <h4 class="col-span-full text-sm font-semibold">{{ t('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(groupKey) %>') }}</h4>
 <% } -%>
 <% for (const property of fields) { -%>
-<%_ /* ── Relationship dispatch (by webComponent.type) ─── */ -%>
+<%_ /* ── Relationship dispatch (by webComponent.type) — runs BEFORE basic types ─── */ -%>
 <% if (property.webComponent?.type === 'select') { -%>
-<%~ include('/partials/relationships/select-field', fieldCtx(property)) %>
+<%~ include('/partials/relationships/select', fieldCtx(property)) %>
 <% } else if (property.webComponent?.type === 'multiple-select') { -%>
-<%~ include('/partials/relationships/multiple-select-field', fieldCtx(property)) %>
+<%~ include('/partials/relationships/multiple-select', fieldCtx(property)) %>
+<% } else if (property.webComponent?.type === 'async-search-select') { -%>
+<%~ include('/partials/relationships/async-search-select', fieldCtx(property)) %>
+<% } else if (property.webComponent?.type === 'grid-select-element') { -%>
+<%~ include('/partials/relationships/grid-select-element', fieldCtx(property)) %>
+<% } else if (property.webComponent?.type === 'grid-select-multiple-elements') { -%>
+<%~ include('/partials/relationships/grid-select-multiple-elements', fieldCtx(property)) %>
 <%_ /* ── Basic field dispatch (by property.type) ──────── */ -%>
 <% } else if (property.type === 'varchar' || property.type === 'char') { -%>
 <%~ include('/partials/fields/varchar-field', fieldCtx(property)) %>

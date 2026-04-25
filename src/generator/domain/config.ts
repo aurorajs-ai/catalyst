@@ -380,3 +380,8 @@ export const GENDER = {
   FEMININE: 'feminine' as const,
   MASCULINE: 'masculine' as const,
 };
+
+export const DETAIL_MODE = {
+  DIALOG: 'dialog' as const,
+  VIEW: 'view' as const,
+};
