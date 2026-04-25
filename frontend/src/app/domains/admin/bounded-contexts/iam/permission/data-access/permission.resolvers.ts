@@ -17,7 +17,7 @@ import { PERMISSION_DETAIL_CONFIG } from './permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from './permission.list-config';
 export const permissionListResolver: ResolveFn<{
   pagination: DataTableData<IamPermission>;
-  Options: IamBoundedContext[];
+  boundedContextOptions: IamBoundedContext[];
 }> = () => {
   const { queryPagination, paginationKey, fields } = PERMISSION_LIST_CONFIG;
   const pagination$ = queryPaginate<IamPermission>(queryPagination, paginationKey, fields, {
@@ -27,42 +27,42 @@ export const permissionListResolver: ResolveFn<{
       order: buildSortOrder([]),
     },
   });
-  const Options$ = queryPaginate<IamBoundedContext>(
+  const boundedContextOptions$ = queryPaginate<IamBoundedContext>(
     BOUNDED_CONTEXT_LIST_CONFIG.queryPagination,
     BOUNDED_CONTEXT_LIST_CONFIG.paginationKey,
     BOUNDED_CONTEXT_LIST_CONFIG.fields,
     { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
   ).pipe(map((d) => d.rows));
-  return forkJoin({ pagination: pagination$, Options: Options$ });
+  return forkJoin({ pagination: pagination$, boundedContextOptions: boundedContextOptions$ });
 };
 
 export const permissionNewResolver: ResolveFn<{
-  Options: IamBoundedContext[];
+  boundedContextOptions: IamBoundedContext[];
 }> = () => {
-  const Options$ = queryPaginate<IamBoundedContext>(
+  const boundedContextOptions$ = queryPaginate<IamBoundedContext>(
     BOUNDED_CONTEXT_LIST_CONFIG.queryPagination,
     BOUNDED_CONTEXT_LIST_CONFIG.paginationKey,
     BOUNDED_CONTEXT_LIST_CONFIG.fields,
     { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
   ).pipe(map((d) => d.rows));
-  return forkJoin({ Options: Options$ });
+  return forkJoin({ boundedContextOptions: boundedContextOptions$ });
 };
 
 export const permissionDetailResolver: ResolveFn<
   {
     item: IamPermission | null;
-    Options: IamBoundedContext[];
+    boundedContextOptions: IamBoundedContext[];
   } | null
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey, fields } = PERMISSION_DETAIL_CONFIG;
   const item$ = queryFindById<IamPermission>(queryObject, objectKey, id, fields);
-  const Options$ = queryPaginate<IamBoundedContext>(
+  const boundedContextOptions$ = queryPaginate<IamBoundedContext>(
     BOUNDED_CONTEXT_LIST_CONFIG.queryPagination,
     BOUNDED_CONTEXT_LIST_CONFIG.paginationKey,
     BOUNDED_CONTEXT_LIST_CONFIG.fields,
     { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
   ).pipe(map((d) => d.rows));
-  return forkJoin({ item: item$, Options: Options$ });
+  return forkJoin({ item: item$, boundedContextOptions: boundedContextOptions$ });
 };

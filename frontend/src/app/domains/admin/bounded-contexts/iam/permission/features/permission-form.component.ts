@@ -64,7 +64,7 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
               <hlm-select-value placeholder="{{ t('Select') }}" />
             </hlm-select-trigger>
             <hlm-select-content *hlmSelectPortal>
-              @for (option of Options(); track option.id) {
+              @for (option of boundedContextOptions(); track option.id) {
                 <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
               }
             </hlm-select-content>
@@ -93,7 +93,7 @@ export class PermissionFormComponent {
 
   // relational inputs — populated by the shell from the route resolver. Form
   // remains dumb regarding data fetching; it only consumes signals.
-  readonly Options = input<IamBoundedContext[]>([]);
+  readonly boundedContextOptions = input<IamBoundedContext[]>([]);
 
   // forms — hydrated from `initial()` when present, falls back to property defaults
   readonly signalModel = pickModel(this.initial() ?? {}, {

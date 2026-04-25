@@ -217,7 +217,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
             #form
             [initial]="dialogInitial()"
             [mode]="dialogMode()"
-            [Options]="Options()"
+            [boundedContextOptions]="boundedContextOptions()"
             (save)="onDialogSave($event)"
             (cancel)="ctx.close()"
           />
@@ -305,7 +305,7 @@ export default class PermissionListComponent {
   // relational webComponents — extract pagination, capture options.
   private readonly _resolved = this.route.snapshot.data['pagination'] as {
     pagination: DataTableData<IamPermission>;
-    Options: IamBoundedContext[];
+    boundedContextOptions: IamBoundedContext[];
   };
   readonly page = signal<DataTableData<IamPermission>>(this._resolved.pagination);
   readonly permissionToDelete = signal<IamPermission | null>(null);
@@ -314,7 +314,9 @@ export default class PermissionListComponent {
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<IamPermission | null>(null);
   // Per-relation options/columns forwarded to the embedded form.
-  readonly Options = signal<IamBoundedContext[]>(this._resolved.Options ?? []);
+  readonly boundedContextOptions = signal<IamBoundedContext[]>(
+    this._resolved.boundedContextOptions ?? [],
+  );
 
   protected readonly columns: DataTableColumnDef<IamPermission>[] = [
     {
