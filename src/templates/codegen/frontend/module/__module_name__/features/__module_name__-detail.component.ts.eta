@@ -5,101 +5,55 @@
 <%_
   // ================================================================
   // Setup — Local variables
+  //
+  // Detail is the VIEW-mode shell only. Dialog-mode modules skip this
+  // file entirely (see emission planner in section 7).
+  //
+  // Responsibilities:
+  //   - Route / navigation
+  //   - Breadcrumbs
+  //   - `useAggregateShell` wiring (save, fetchForEdit, loading)
+  //   - Delegating form layout to <au-<mod>-form/> (dumb leaf)
+  //   - Delegating chrome to partials/form/card-chrome.eta
   // ================================================================
   const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
-  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
   const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
   const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
   const modNamesPascal = it.fmt.toPascalCase(it.schema.moduleNames);
   const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
   const aggregate = it.schema.aggregateName;
 
-  // Icon: direct ng-icons name from front.outlineIcon (e.g. "lucideTag")
   const moduleIcon = it.schema.front?.outlineIcon ?? '';
   const iconModule = it.schema.front?.iconModule ?? '@ng-icons/lucide';
 
-  // ================================================================
-  // Detect which field types are present (for conditional imports)
-  // ================================================================
-  const formFields = it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties);
-  const formGroupFields = it.filters.getFormGroupFieldsProperties(it.schema.aggregateProperties);
-
-  const hasTextField = formFields.some(p => p.type === 'text');
-  const hasBooleanField = formFields.some(p => p.type === 'boolean');
-  const hasEnumField = formFields.some(p => p.type === 'enum' || (p.type === 'array' && p.arrayOptions?.type === 'enum'));
-  const hasDateField = formFields.some(p => p.type === 'date' || p.type === 'timestamp');
-  const hasPasswordField = formFields.some(p => p.type === 'password');
-  const hasGroups = formFields.some(p => p.webComponent?.group);
-
-  // Card max-width based on field count
-  const fieldCount = formFields.length;
-  const cardMaxWidth = fieldCount <= 5 ? 'max-w-lg' : fieldCount <= 10 ? 'max-w-3xl' : '';
-
-  // ================================================================
-  // Build imports array
-  // ================================================================
   const importsArray = [
     { items: ['ChangeDetectionStrategy', 'Component', 'inject', 'signal'], path: '@angular/core' },
-    { items: ['FormBuilder', 'ReactiveFormsModule', 'Validators'], path: '@angular/forms' },
-    { items: ['ActivatedRoute', 'Router', 'RouterLink'], path: '@angular/router' },
-    { items: ['pickModel', 'useBreadcrumbs', 'useGraphqlDetail', 'ValidationMessagePipe'], path: '@aurora' },
+    { items: ['ActivatedRoute', 'Router'], path: '@angular/router' },
+    { items: ['useAggregateShell', 'useBreadcrumbs'], path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
     { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
     { items: ['toast'], path: '@spartan-ng/brain/sonner' },
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
     { items: ['HlmCardImports'], path: '@spartan-ng/helm/card' },
-    { items: ['HlmFieldImports'], path: '@spartan-ng/helm/field' },
-    { items: ['HlmInputImports'], path: '@spartan-ng/helm/input' },
-    { items: ['HlmLabelImports'], path: '@spartan-ng/helm/label' },
     { items: ['HlmSpinnerImports'], path: '@spartan-ng/helm/spinner' },
     { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
-    { items: ['lastValueFrom'], path: 'rxjs' },
     { items: [modUpperSnake + '_DETAIL_CONFIG'], path: '../data-access/' + modKebab + '.detail-config' },
+    { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
+    { items: [modPascal + 'FormComponent'], path: './' + modKebab + '-form.component' },
   ];
 
-  // Conditional icon import
   if (moduleIcon) {
     importsArray.push({ items: [moduleIcon], path: iconModule });
   }
 
-  // Conditional Spartan imports based on field types
-  if (hasTextField) {
-    importsArray.push({ items: ['HlmTextareaImports'], path: '@spartan-ng/helm/textarea' });
-  }
-  if (hasBooleanField) {
-    importsArray.push({ items: ['HlmSwitchImports'], path: '@spartan-ng/helm/switch' });
-  }
-  if (hasEnumField) {
-    importsArray.push({ items: ['HlmSelectImports'], path: '@spartan-ng/helm/select' });
-    importsArray.push({ items: ['BrnSelectImports'], path: '@spartan-ng/brain/select' });
-  }
-  if (hasDateField) {
-    importsArray.push({ items: ['HlmDatePickerImports'], path: '@spartan-ng/helm/date-picker' });
-  }
-
-  // ================================================================
-  // Build component imports list for @Component.imports
-  // ================================================================
   const componentImports = [
-    'ReactiveFormsModule',
     'TranslocoDirective',
-    'ValidationMessagePipe',
-    'RouterLink',
     'NgIcon',
     'HlmButtonImports',
     'HlmCardImports',
-    'HlmFieldImports',
-    'HlmInputImports',
-    'HlmLabelImports',
     'HlmSpinnerImports',
+    modPascal + 'FormComponent',
   ];
-  if (hasTextField) componentImports.push('HlmTextareaImports');
-  if (hasBooleanField) componentImports.push('HlmSwitchImports');
-  if (hasEnumField) {
-    componentImports.push('BrnSelectImports');
-    componentImports.push('HlmSelectImports');
-  }
-  if (hasDateField) componentImports.push('HlmDatePickerImports');
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -113,59 +67,7 @@ _%>
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
       <div class="space-y-3 px-6 pt-2 pb-6">
-        <!-- Header -->
-        <div class="mb-2 flex items-center justify-between">
-          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-<% if (moduleIcon) { -%>
-            <ng-icon
-              name="<%= moduleIcon %>"
-              class="text-[1em]"
-            />
-<% } -%>
-            {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}
-          </h1>
-        </div>
-
-        <!-- Toolbar -->
-        <div class="flex items-center justify-end gap-2">
-          <a
-            hlmBtn
-            variant="outline"
-            size="sm"
-            routerLink="/<%= bcKebab %>/<%= modKebab %>"
-          >
-            {{ t('Cancel') }}
-          </a>
-          <button
-            [disabled]="signalForm.invalid || signalForm.pristine || detail.loading()"
-            hlmBtn
-            size="sm"
-            (click)="onSubmit()"
-          >
-            @if (detail.loading()) {
-              <hlm-spinner class="text-sm" />
-            }
-            {{ mode() === 'new' ? t('Create') : t('Save') }}
-          </button>
-        </div>
-
-        <!-- Form -->
-        <section
-<% if (cardMaxWidth) { -%>
-          class="<%= cardMaxWidth %>"
-<% } -%>
-          hlmCard
-        >
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>Details') }}</h3>
-            <p hlmCardDescription>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>DetailsDescription') }}</p>
-          </div>
-          <div hlmCardContent>
-          <!-- #region AURORA:FORM-FIELDS-START -->
-<%~ include('/partials/form/form-body', it) %>
-          <!-- #endregion AURORA:FORM-FIELDS-END -->
-          </div>
-        </section>
+<%~ include('/partials/form/card-chrome', it) %>
       </div>
     </ng-container>
   `,
@@ -174,12 +76,16 @@ export default class <%= modPascal %>DetailComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly fb = inject(FormBuilder);
   private readonly transloco = inject(TranslocoService);
 
   // signals
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
-  readonly detail = useGraphqlDetail<<%= aggregate %>>(<%= modUpperSnake %>_DETAIL_CONFIG);
+
+  // aggregate shell — owns find/create/update + loading/error state
+  readonly shell = useAggregateShell<<%= aggregate %>>({
+    listConfig: <%= modUpperSnake %>_LIST_CONFIG,
+    detailConfig: <%= modUpperSnake %>_DETAIL_CONFIG,
+  });
 
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
@@ -187,50 +93,29 @@ export default class <%= modPascal %>DetailComponent {
     { translation: this.mode() === 'new' ? 'Create' : 'Edit' },
   ]);
 
-  // forms
-  readonly signalModel = pickModel(this.route.snapshot.data['item'], {
-<% for (const property of formGroupFields) { -%>
-<% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
-    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>: <%= it.pickModel.getPickModelDefault(property) %>,
-<% } -%>
-<% } -%>
-  });
+  constructor() {
+    // Hydrate `shell.initial` from the route resolver ('item' data) in edit mode.
+    // In new mode, `shell.initial` stays null and the form starts from property defaults.
+    const item = this.route.snapshot.data['item'] as <%= aggregate %> | null | undefined;
+    if (item) {
+      this.shell.setInitial(item);
+    }
+  }
 
-  readonly signalForm = this.fb.group({
-<% for (const property of formGroupFields) { -%>
-<% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
-<%
-  const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
-  const validators = it.validators.getValidators(property);
--%>
-<% if (validators.length > 0) { -%>
-    <%= propName %>: [this.signalModel.<%= propName %>, [<%= validators.join(', ') %>]],
-<% } else { -%>
-    <%= propName %>: [this.signalModel.<%= propName %>],
-<% } -%>
-<% } -%>
-<% } -%>
-  });
-
-  async onSubmit() {
-    if (this.signalForm.invalid) return;
-
+  async onSave(value: <%= aggregate %>): Promise<void> {
     try {
-      if (this.mode() === 'new') {
-        await lastValueFrom(this.detail.create(this.signalForm.value as Record<string, unknown>));
-        toast.success(
-          `${this.transloco.translate('Created.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
-        );
-      } else {
-        await lastValueFrom(this.detail.update(this.signalForm.value as Record<string, unknown>));
-        toast.success(
-          `${this.transloco.translate('Saved.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
-        );
-      }
-
+      await this.shell.save(value, this.mode());
+      const verb = this.mode() === 'new' ? 'Created.<%= it.genderKey %>' : 'Saved.<%= it.genderKey %>';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
       this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>']);
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     }
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>']);
   }
 }

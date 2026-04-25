@@ -9,8 +9,7 @@
   const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
 
   const importsArray = [
-    { items: ['ChangeDetectionStrategy', 'Component', 'inject', 'input'], path: '@angular/core' },
-    { items: ['Router'], path: '@angular/router' },
+    { items: ['ChangeDetectionStrategy', 'Component', 'input'], path: '@angular/core' },
     { items: ['TranslocoDirective'], path: '@jsverse/transloco' },
     { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
     { items: ['lucideMoreHorizontal', 'lucidePencil', 'lucideTrash2'], path: '@ng-icons/lucide' },
@@ -80,13 +79,14 @@ _%>
 export class <%= modPascal %>ListActionsCell {
   // injections
   private readonly context = injectFlexRenderContext<CellContext<<%= it.schema.aggregateName %>, unknown>>();
-  private readonly router = inject(Router);
 
-  // inputs
+  // inputs — the list shell decides HOW edit/delete are handled (route navigate
+  // vs. dialog open). Cell is a dumb leaf that only fires events.
+  readonly onRequestEdit = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
   readonly onRequestDelete = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
 
   onEdit() {
-    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>/edit', this.context.row.original.id]);
+    this.onRequestEdit()(this.context.row.original);
   }
 
   onDelete() {

@@ -1,0 +1,166 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
+<%_
+  // ================================================================
+  // Setup — Local variables
+  // ================================================================
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const aggregate = it.schema.aggregateName;
+
+  // ================================================================
+  // Detect which field types are present (for conditional imports).
+  // Custom form bodies are supported via the AURORA:FORM-FIELDS preservation
+  // region below — the dev edits inside the markers and regens preserve it.
+  // ================================================================
+  const formFields = it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties);
+  const formGroupFields = it.filters.getFormGroupFieldsProperties(it.schema.aggregateProperties);
+
+  // form-body.eta filters out `id` properties and dispatches `select` /
+  // `multiple-select` webComponents to relationship partials that do NOT use
+  // the `fields/*` imports below. We mirror that filter here so pivot tables
+  // (whose only properties are FK ids) don't drag in dead imports.
+  const renderedFields = formFields.filter(p =>
+    p.type !== it.propertyType.ID &&
+    p.webComponent?.type !== 'select' &&
+    p.webComponent?.type !== 'multiple-select'
+  );
+
+  const hasAnyRenderedField = renderedFields.length > 0;
+  const hasTextField = renderedFields.some(p => p.type === 'text');
+  const hasBooleanField = renderedFields.some(p => p.type === 'boolean');
+  const hasEnumField = renderedFields.some(p => p.type === 'enum' || (p.type === 'array' && p.arrayOptions?.type === 'enum'));
+  const hasDateField = renderedFields.some(p => p.type === 'date' || p.type === 'timestamp');
+  const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'password'].includes(p.type));
+  const hasNonBooleanField = renderedFields.some(p => p.type !== 'boolean');
+
+  // ================================================================
+  // Build imports array — dumb form, no Apollo / no router / no shell helpers
+  // ================================================================
+  const auroraImports = ['pickModel'];
+  if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
+
+  const importsArray = [
+    { items: ['ChangeDetectionStrategy', 'Component', 'inject', 'input', 'output'], path: '@angular/core' },
+    { items: ['FormBuilder', 'ReactiveFormsModule', 'Validators'], path: '@angular/forms' },
+    { items: auroraImports, path: '@aurora' },
+    { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
+    { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
+  ];
+
+  // Conditional Spartan imports — only emit what at least one rendered field uses.
+  if (hasAnyRenderedField) {
+    importsArray.push({ items: ['HlmFieldImports'], path: '@spartan-ng/helm/field' });
+  }
+  if (hasInputField) {
+    importsArray.push({ items: ['HlmInputImports'], path: '@spartan-ng/helm/input' });
+  }
+  if (hasNonBooleanField) {
+    importsArray.push({ items: ['HlmLabelImports'], path: '@spartan-ng/helm/label' });
+  }
+  if (hasTextField) {
+    importsArray.push({ items: ['HlmTextareaImports'], path: '@spartan-ng/helm/textarea' });
+  }
+  if (hasBooleanField) {
+    importsArray.push({ items: ['HlmSwitchImports'], path: '@spartan-ng/helm/switch' });
+  }
+  if (hasEnumField) {
+    importsArray.push({ items: ['HlmSelectImports'], path: '@spartan-ng/helm/select' });
+    importsArray.push({ items: ['BrnSelectImports'], path: '@spartan-ng/brain/select' });
+  }
+  if (hasDateField) {
+    importsArray.push({ items: ['HlmDatePickerImports'], path: '@spartan-ng/helm/date-picker' });
+  }
+
+  // ================================================================
+  // Build component imports list for @Component.imports — mirrors importsArray
+  // ================================================================
+  const componentImports = [
+    'ReactiveFormsModule',
+    'TranslocoDirective',
+  ];
+  if (hasNonBooleanField) componentImports.push('ValidationMessagePipe');
+  if (hasAnyRenderedField) componentImports.push('HlmFieldImports');
+  if (hasInputField) componentImports.push('HlmInputImports');
+  if (hasNonBooleanField) componentImports.push('HlmLabelImports');
+  if (hasTextField) componentImports.push('HlmTextareaImports');
+  if (hasBooleanField) componentImports.push('HlmSwitchImports');
+  if (hasEnumField) {
+    componentImports.push('BrnSelectImports');
+    componentImports.push('HlmSelectImports');
+  }
+  if (hasDateField) componentImports.push('HlmDatePickerImports');
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Component({
+  selector: 'au-<%= modKebab %>-form',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+<% for (const imp of componentImports) { -%>
+    <%= imp %>,
+<% } -%>
+  ],
+  providers: [provideTranslocoScope('<%= bcKebab %>')],
+  template: `
+    <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
+      <!-- #region AURORA:FORM-FIELDS-START -->
+<%~ include('/partials/form/form-body', it) %>
+      <!-- #endregion AURORA:FORM-FIELDS-END -->
+    </ng-container>
+  `,
+})
+export class <%= modPascal %>FormComponent {
+  // injections
+  private readonly fb = inject(FormBuilder);
+
+  // inputs — explicit, not derived. `mode` is required so shells that forget
+  // it become a compile error (prevents clone-from-existing footguns).
+  readonly initial = input<<%= aggregate %> | null>(null);
+  readonly mode = input.required<'new' | 'edit'>();
+
+  // outputs
+  readonly save = output<<%= aggregate %>>();
+  readonly cancel = output<void>();
+
+  // forms — hydrated from `initial()` when present, falls back to property defaults
+  readonly signalModel = pickModel(this.initial() ?? {}, {
+<% for (const property of formGroupFields) { -%>
+<% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
+    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>: <%= it.pickModel.getPickModelDefault(property) %>,
+<% } -%>
+<% } -%>
+  });
+
+  readonly signalForm = this.fb.group({
+<% for (const property of formGroupFields) { -%>
+<% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
+<%
+  const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+  const validators = it.validators.getValidators(property);
+-%>
+<% if (validators.length > 0) { -%>
+    <%= propName %>: [this.signalModel.<%= propName %>, [<%= validators.join(', ') %>]],
+<% } else { -%>
+    <%= propName %>: [this.signalModel.<%= propName %>],
+<% } -%>
+<% } -%>
+<% } -%>
+  });
+
+  /**
+   * Public submit — shells call this from their own Save button.
+   * Validates the form, emits `save` when valid, otherwise marks controls touched
+   * so field-level validation messages appear.
+   */
+  submit(): void {
+    if (this.signalForm.invalid) {
+      this.signalForm.markAllAsTouched();
+      return;
+    }
+    this.save.emit(this.signalForm.value as <%= aggregate %>);
+  }
+}
