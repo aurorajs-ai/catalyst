@@ -32,7 +32,7 @@ front:
 | **Shareable URL** | Via query param (`?action=edit&id=uuid`) | Via route (`/tag/edit/:id`) |
 | **List context** | Visible behind the dialog | Lost (navigated away) |
 
-**Rule**: `webComponent.tab` is **ignored** in dialog mode. If a schema has tabs but the
+**Rule**: `widget.tab` is **ignored** in dialog mode. If a schema has tabs but the
 detail mode is `dialog`, that is a PRD violation — flag it.
 
 ---
@@ -47,15 +47,15 @@ detail mode is `dialog`, that is a PRD violation — flag it.
 
 ---
 
-## 3. Property-Level Fields (under `webComponent`)
+## 3. Property-Level Fields (under `widget`)
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `webComponent.tab` | `string` | — | Tab identifier. Fields sharing `tab` render in the same tab panel. **View mode only.** |
-| `webComponent.group` | `string` | — | Section identifier. Fields sharing `group` render under a common section title with visual separator. **Both modes.** |
-| `webComponent.detailSort` | `number` | `Infinity` | Ordering within the group (ascending) |
-| `webComponent.isDetailHidden` | `boolean` | `false` | Hides the field from the detail form |
-| `webComponent.type` | `string` | — | Component selector for relationship fields (`select`, `multiple-select`, `grid-select-element`, etc.) |
+| `widget.tab` | `string` | — | Tab identifier. Fields sharing `tab` render in the same tab panel. **View mode only.** |
+| `widget.group` | `string` | — | Section identifier. Fields sharing `group` render under a common section title with visual separator. **Both modes.** |
+| `widget.detailSort` | `number` | `Infinity` | Ordering within the group (ascending) |
+| `widget.isDetailHidden` | `boolean` | `false` | Hides the field from the detail form |
+| `widget.type` | `string` | — | Component selector for relationship fields (`select`, `multiple-select`, `grid-select-element`, etc.) |
 
 Example:
 
@@ -64,13 +64,13 @@ aggregateProperties:
   - name: name
     type: varchar
     maxLength: 64
-    webComponent:
+    widget:
       tab: 'personal-data'
       group: 'general'
       detailSort: 1
   - name: password
     type: password
-    webComponent:
+    widget:
       tab: 'security'
       group: 'credentials'
       detailSort: 1
@@ -84,13 +84,13 @@ Each field is dispatched to exactly one partial:
 
 ```
 for property in getFormDetailFieldsProperties(aggregateProperties):
-  if property.webComponent?.type exists:
-    -> partials/relationships/{webComponent.type}-field
+  if property.widget?.type exists:
+    -> partials/relationships/{widget.type}-field
   else if property.type is a known field type:
     -> partials/fields/{property.type}-field
 ```
 
-The `webComponent.type` acts as the **component selector** — declaring which UI component
+The `widget.type` acts as the **component selector** — declaring which UI component
 handles each relationship. The dispatch is **deterministic**: the same input always produces
 the same partial selection.
 
@@ -256,7 +256,7 @@ function lengthToProportion(length: number | undefined): 'third' | 'half' | 'two
 | `varchar`, `int`, `smallint`, `bigint` | `lengthToProportion(property.maxLength)` |
 | `decimal`, `float` | `lengthToProportion(property.decimals?.[0])` |
 | `text` | full |
-| `id`, `relationship` | half (full if `webComponent.type` includes "grid") |
+| `id`, `relationship` | half (full if `widget.type` includes "grid") |
 
 ### Reference implementation
 
@@ -300,7 +300,7 @@ function calculateFieldColSpan(property: Property, gridMode: GridMode): string {
 
     case 'id':
     case 'relationship':
-      if (property.webComponent?.type?.includes('grid')) return 'col-span-' + spans.full;
+      if (property.widget?.type?.includes('grid')) return 'col-span-' + spans.full;
       return 'col-span-' + spans.half;
 
     default:
@@ -332,7 +332,7 @@ Rules:
 
 - Each partial is self-contained — no cross-dependencies between partials
 - Consistent interface — read one partial, understand them all
-- Discoverable — `webComponent.type: 'select'` maps to `select-field` partial
+- Discoverable — `widget.type: 'select'` maps to `select-field` partial
 - Extensible — copy an existing partial as starting point for a new type
 
 ---
@@ -357,7 +357,7 @@ Rules:
 
 ### Relationship fields (Phase 2+)
 
-| `webComponent.type` | Spartan Control | Phase |
+| `widget.type` | Spartan Control | Phase |
 |---|---|---|
 | `select` | `<brn-select>` with observable data source | 2 |
 | `multiple-select` | `<brn-select multiple>` | 2 |
@@ -411,7 +411,7 @@ Filtered by `getFormGroupFieldsProperties` + `isAllowProperty`:
 - **Always excluded**: `rowId` (auto-increment internal)
 - **Always excluded**: `meta` (jsonb metadata, manual only)
 - **Hidden in form**: `id` — included in FormGroup for submit, **NOT rendered**
-- **Excluded by flag**: `webComponent.isDetailHidden: true`
+- **Excluded by flag**: `widget.isDetailHidden: true`
 - **Excluded by type**: non-enum `array`, `jsonb` (manual only in Phase 1)
 - **Excluded by relationship**: `one-to-many` (rendered elsewhere, not in form)
 
@@ -422,7 +422,7 @@ Filtered by `getFormGroupFieldsProperties` + `isAllowProperty`:
 Fields are rendered in the order returned by `getFormDetailFieldsProperties()`:
 
 1. Filter out hidden/excluded properties
-2. Sort by `webComponent.detailSort` ascending
+2. Sort by `widget.detailSort` ascending
 3. Properties without `detailSort` appear last (sorted by `Infinity`)
 
 Within the form, render order is:
