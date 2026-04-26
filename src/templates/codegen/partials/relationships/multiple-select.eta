@@ -15,6 +15,7 @@ _%>
   <hlm-select
     multiple
     formControlName="<%= it.propCamel %>"
+    [itemToString]="<%= relSingular %>ItemToString"
   >
     <hlm-select-trigger id="<%= it.propCamel %>">
       <hlm-select-value placeholder="{{ t('Select') }}" />

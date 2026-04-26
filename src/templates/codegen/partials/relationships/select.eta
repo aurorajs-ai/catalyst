@@ -12,7 +12,10 @@ _%>
   >
     {{ t('<%= it.propLabel %>') }}
   </label>
-  <hlm-select formControlName="<%= it.propCamel %>">
+  <hlm-select
+    formControlName="<%= it.propCamel %>"
+    [itemToString]="<%= relSingular %>ItemToString"
+  >
     <hlm-select-trigger id="<%= it.propCamel %>">
       <hlm-select-value placeholder="{{ t('Select') }}" />
     </hlm-select-trigger>
