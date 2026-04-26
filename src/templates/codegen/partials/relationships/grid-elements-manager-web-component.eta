@@ -2,11 +2,11 @@
   // ⚠️ DEFERRED to SPEC-10. Material legacy markup kept as historical reference.
   //
   // form-body.eta does NOT include this partial. Modules with
-  // `webComponent.type: 'grid-elements-manager'` are skipped at dispatch time
+  // `widget.type: 'grid-elements-manager'` are skipped at dispatch time
   // (with a console warning) until SPEC-10 lands nested-write support in
   // `aurora-core-back`. When SPEC-10 lands, this file will be rewritten as
-  // `grid-elements-manager.eta` with Spartan markup matching SPEC-06's
-  // `<aurora-grid-elements-manager>` event-driven contract.
+  // grid-elements-manager.eta with Spartan markup matching the SPEC-06
+  // aurora-grid-elements-manager event-driven contract.
   //
   // See ROADMAP.md SPEC-10 for the full rationale and the architectural
   // question (event-driven vs encapsulated dialog) parked for that change.

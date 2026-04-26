@@ -384,7 +384,7 @@ export function calculateFormGroupCol(property: Property): string {
     }
 
     case 'id': {
-      if (property.webComponent?.type === 'grid-select-element') return 'col-start-1 col-6';
+      if (property.widget?.type === 'grid-select-element') return 'col-start-1 col-6';
       return 'col-6';
     }
 
@@ -400,7 +400,7 @@ export function calculateFormGroupCol(property: Property): string {
     }
 
     case 'relationship': {
-      if (property.webComponent?.type === 'multiple-select') return 'col-6';
+      if (property.widget?.type === 'multiple-select') return 'col-6';
       return 'col-12';
     }
 

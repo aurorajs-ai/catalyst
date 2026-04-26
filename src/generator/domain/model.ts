@@ -91,8 +91,8 @@ export type HttpMethod =
   | 'put'
   | 'trace';
 
-/** Frontend widget kind rendered for a property with `webComponent`. */
-export type WebComponentType =
+/** Frontend widget kind rendered for a property with `widget`. */
+export type WidgetType =
   | 'async-search-multiple-select'
   | 'async-search-select'
   | 'grid-elements-manager'
@@ -180,7 +180,7 @@ export interface PropertyRelationship {
  * Frontend widget configuration. Added to a property when the detail/list
  * view should render a specific reusable component.
  */
-export interface PropertyWebComponent {
+export interface PropertyWidget {
   /** Ordinal position in the detail form (ascending). */
   detailSort?: number;
   /** If true, hide the property from the detail form. */
@@ -191,7 +191,7 @@ export interface PropertyWebComponent {
   listSort?: number;
   /** Back-reference to the owning {@link Property}. Used by templates. */
   property: Property;
-  type: WebComponentType;
+  type: WidgetType;
 }
 
 /**
@@ -243,7 +243,7 @@ export interface Property {
   /** Integer-only: unsigned column when true. */
   unsigned?: boolean;
   /** Frontend widget metadata, when the property is rendered in a form. */
-  webComponent?: PropertyWebComponent;
+  widget?: PropertyWidget;
 }
 
 // ─── Schema ─────────────────────────────────────────────────────────

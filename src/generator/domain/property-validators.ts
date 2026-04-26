@@ -12,20 +12,20 @@ import type { Property } from './model.js';
  * Build the list of Angular `Validators.*` expressions that the generated
  * form control for `property` should receive.
  *
- * Primary-key ids (`type === 'id'` with no `webComponent`) are opaque to the
+ * Primary-key ids (`type === 'id'` with no `widget`) are opaque to the
  * user and never editable in the form. In `new` mode the `useGraphqlCreate`
  * composable auto-generates the UUID when the payload ships an empty id; in
  * `edit` mode the id comes intact from the resolver. Validators on PKs would
  * only fight the framework and never guard real user input, so they are
  * skipped entirely.
  *
- * Foreign-key ids (`type === 'id'` WITH a `webComponent`, e.g. `select` /
+ * Foreign-key ids (`type === 'id'` WITH a `widget`, e.g. `select` /
  * `grid-select-element` since SPEC-09) ARE user-editable as dropdowns, so
  * they get the normal validators (`Validators.required` when `nullable: false`,
  * etc.).
  */
 export function getValidators(property: Property): string[] {
-  if (property.type === 'id' && !property.webComponent) return [];
+  if (property.type === 'id' && !property.widget) return [];
 
   const validators: string[] = [];
 

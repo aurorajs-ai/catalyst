@@ -16,7 +16,7 @@ sobreescrituras (preservation regions, SPEC-01 ✅).
   embebible en cualquier shell.
 - detailMode dialog: ✅ — `*-list.component.ts` envuelve `<hlm-dialog>` + form, `*-detail.component.ts`
   no se emite. Composable `useAggregateShell` en `@aurora/lib/` para data-access.
-- **FK selects (`webComponent.type: 'select' / 'multiple-select'`): ❌ rotos** — los partials de relationships
+- **FK selects (`widget.type: 'select' / 'multiple-select'`): ❌ rotos** — los partials de relationships
   todavía emiten Material Design legacy y los include paths apuntan a archivos inexistentes.
   Bug preexistente, no introducido por SPEC-08. **Bloqueante real para CRUDs con relaciones.**
   Resolución en SPEC-09 (siguiente).
@@ -485,11 +485,11 @@ CQRS CommandHandler con execute()).
 **Prioridad:** P2
 **Dependencias:** SPEC-01 (preservation regions necesarias para `formMode: composed`)
 **Estado:** Parcial con scope redistribuido tras SPEC-08 (archivado 2026-04-25).
-- **Shipped:** `front.detailMode` como hint de grid tier, `webComponent.isDetailHidden` (per-property), `webComponent.group`.
+- **Shipped:** `front.detailMode` como hint de grid tier, `widget.isDetailHidden` (per-property), `widget.group`.
 - **Absorbido por SPEC-08 ✅:** `detailMode: 'dialog'` como variant real de componente (no hint).
 - **Rechazado en SPEC-08:** `formMode: 'composed' | 'generated'` — el preservation region `AURORA:FORM-FIELDS-START/END` ya cubre el caso "form custom" byte-a-byte. Un flag de schema duplicaba el mecanismo sin añadir capacidad. Decisión documentada en `archive/2026-04-25-spec-08-.../design.md` Decision 2.
-- **Queda pendiente independiente:** `moduleType: 'crud' | 'custom'`, tabs (`webComponent.tab` / `front.groups[].asTab`).
-- **Rechazado por alternativa landed:** `front.hideInDetail` module-level (en su lugar `webComponent.isDetailHidden` per-property); `front.groups` module-level (en su lugar `webComponent.group` per-property).
+- **Queda pendiente independiente:** `moduleType: 'crud' | 'custom'`, tabs (`widget.tab` / `front.groups[].asTab`).
+- **Rechazado por alternativa landed:** `front.hideInDetail` module-level (en su lugar `widget.isDetailHidden` per-property); `front.groups` module-level (en su lugar `widget.group` per-property).
 
 ### Objetivo
 
@@ -601,16 +601,16 @@ front:
 
 ### Criterios de aceptacion
 
-- [x] `ModuleDefinitionSchema` acepta `front.detailMode` y `webComponent.isDetailHidden` sin romper schemas existentes
+- [x] `ModuleDefinitionSchema` acepta `front.detailMode` y `widget.isDetailHidden` sin romper schemas existentes
 - [x] YAMLs existentes (sin los campos nuevos) siguen funcionando identico
 - [✗ rechazado en SPEC-08] `formMode: composed` genera marcadores vacios — el preservation region ya cubre el caso, flag descartado
 - [✗ rechazado en SPEC-08] `formMode: generated` (o ausencia) mantiene comportamiento actual — N/A, el flag no existe
-- [x] `isDetailHidden` (per-property, en `webComponent`) filtra campos en form-body.eta — alternativa landed al `hideInDetail` module-level original
+- [x] `isDetailHidden` (per-property, en `widget`) filtra campos en form-body.eta — alternativa landed al `hideInDetail` module-level original
 - [ ] `moduleType: custom` es reconocido (aunque la logica que lo usa sea de otra spec)
-- [x] `webComponent.group` agrupa campos en `form-body.eta` — alternativa landed al `front.groups` module-level original
+- [x] `widget.group` agrupa campos en `form-body.eta` — alternativa landed al `front.groups` module-level original
 - [x] `front.detailMode: 'dialog' | 'view'` condiciona grid tier en `form-body.eta` (density hint)
 - [x → SPEC-08 ✅] `front.detailMode: 'dialog'` como variant real: dialog embebido en list, NO emite detail component (shipped en SPEC-08, archivado 2026-04-25)
-- [ ] Tabs: `webComponent.tab` per-property o `front.groups[].asTab` module-level (nada shipped; la skill `catalyst-form-composer-auditor` los referencia prematuramente)
+- [ ] Tabs: `widget.tab` per-property o `front.groups[].asTab` module-level (nada shipped; la skill `catalyst-form-composer-auditor` los referencia prematuramente)
 
 ---
 
@@ -629,7 +629,7 @@ signals) de los componentes del aurora viejo (Angular 19 + Angular Material).
 
 ### Componentes a crear
 
-| Componente                     | Caso de uso                                               | webComponent.type en YAML       |
+| Componente                     | Caso de uso                                               | widget.type en YAML       |
 | ------------------------------ | --------------------------------------------------------- | ------------------------------- |
 | `aurora-select-element`        | Many-to-one con dropdown (< 50 opciones)                  | `select`                        |
 | `aurora-async-search`          | Many-to-one con busqueda async (> 50 opciones)            | `async-search-select`           |
@@ -744,7 +744,7 @@ Tras el upgrade del CLI y la regeneracion, un `findByIdService.main` con
 **Scope ajustado durante apply:**
 - `formMode` **descartado**: el preservation region `AURORA:FORM-FIELDS-START/END` ya cubre formularios 100% custom byte-a-byte. Añadir un flag de schema duplicaba el mecanismo. Matriz pasa de 2×2 a **1×2** (solo `detailMode`).
 - **Routes fuera de scope**: las rutas las genera un codewriter `ts-morph`, no `.eta`. Adaptar el codewriter a `detailMode` queda como follow-up change.
-**Caveat conocido (SPEC-09):** FK selects (`webComponent.type: 'select' | 'multiple-select'`) siguen renderizando markup Material legacy. Bug preexistente — no introducido por SPEC-08; documentado en `CLAUDE.md`.
+**Caveat conocido (SPEC-09):** FK selects (`widget.type: 'select' | 'multiple-select'`) siguen renderizando markup Material legacy. Bug preexistente — no introducido por SPEC-08; documentado en `CLAUDE.md`.
 
 ### Lo que entregó
 
@@ -798,7 +798,7 @@ Tras el upgrade del CLI y la regeneracion, un `findByIdService.main` con
 
 ---
 
-## SPEC-09: Dispatch de webComponent.types relacionales en form-body.eta
+## SPEC-09: Dispatch de widget.types relacionales en form-body.eta
 
 **Prioridad:** P1 (smoke test SPEC-08 destapó que `select` y `multiple-select` también están rotos hoy — el bug es mayor de lo que parecía)
 **Dependencias:** SPEC-06 (los 4 componentes `@aurora/components/*` existen ✅),
@@ -808,13 +808,13 @@ Tras el upgrade del CLI y la regeneracion, un `findByIdService.main` con
 ### Objetivo
 
 Completar el dispatch en `form-body.eta` para emitir los componentes
-relacionales del SPEC-06 cuando el YAML declare el `webComponent.type`
+relacionales del SPEC-06 cuando el YAML declare el `widget.type`
 correspondiente. **SPEC-09 hereda dos bugs preexistentes destapados durante el smoke test de SPEC-08:**
 
 1. **Filter prematuro de `type: 'id'`** en `form-body.eta:77` (`if (field.type === ID) continue;`)
-   descarta FK fields antes del dispatch por `webComponent.type`. Un campo `boundedContextId`
-   declarado como `type: id` + `relationship: many-to-one` + `webComponent.type: select`
-   nunca llega al partial. **Fix:** relajar el filter para aceptar `id` con `webComponent`.
+   descarta FK fields antes del dispatch por `widget.type`. Un campo `boundedContextId`
+   declarado como `type: id` + `relationship: many-to-one` + `widget.type: select`
+   nunca llega al partial. **Fix:** relajar el filter para aceptar `id` con `widget`.
 
 2. **Include paths inexistentes:** `form-body.eta` incluye `/partials/relationships/select-field`
    y `/partials/relationships/multiple-select-field`. Esos partials NO existen en el árbol
@@ -832,25 +832,25 @@ no se emiten aunque el YAML los declare.
 **CLI — fixes preexistentes + nuevos partials:**
 
 - **Fix 1 — id filter:** en `form-body.eta:77` cambiar `if (field.type === ID) continue` por
-  `if (field.type === ID && !field.webComponent) continue`. Permite que FK ids con
-  `webComponent.type` lleguen al dispatch.
+  `if (field.type === ID && !field.widget) continue`. Permite que FK ids con
+  `widget.type` lleguen al dispatch.
 - **Fix 2 — include paths + migración Spartan:** crear `partials/relationships/select-field.eta`
   y `partials/relationships/multiple-select-field.eta` con markup Spartan
   (`<hlm-select>` + `<brn-select>` + `<hlm-option>`) reemplazando el Material legacy
   de los `*-web-component.eta`. Los archivos legacy se borran o se mantienen como
   referencia hasta confirmar que ningún consumer los referencia.
 - **Nuevos partials para SPEC-06:**
-  - `webComponent.type: async-search-select` → `partials/relationships/async-search-select-field.eta`
+  - `widget.type: async-search-select` → `partials/relationships/async-search-select-field.eta`
     que emite `<aurora-async-select-search ...>` + wiring del fetcher externo
     (el consumer pone el `useGraphqlPaginate(...)` + `searchChange`)
-  - `webComponent.type: grid-select-element` → `partials/relationships/grid-select-element-field.eta`
-  - `webComponent.type: grid-select-multiple-elements` → `partials/relationships/grid-select-multiple-elements-field.eta`
-  - `webComponent.type: grid-elements-manager` → `partials/relationships/grid-elements-manager-field.eta`
+  - `widget.type: grid-select-element` → `partials/relationships/grid-select-element-field.eta`
+  - `widget.type: grid-select-multiple-elements` → `partials/relationships/grid-select-multiple-elements-field.eta`
+  - `widget.type: grid-elements-manager` → `partials/relationships/grid-elements-manager-field.eta`
     que ademas embebe el `*-form.component.ts` del child dentro de un `hlm-dialog`
     (SPEC-08 lo deja standalone y embebible — esto ya está disponible)
 
 **Form template imports condicionales:**
-- El form template ya filtra fields con `webComponent.type` de `select`/`multiple-select`
+- El form template ya filtra fields con `widget.type` de `select`/`multiple-select`
   por separado (no contribuyen a `HlmFieldImports`/`HlmInputImports`/etc.). Cuando se
   añadan los nuevos types al dispatch, hay que extender la matriz de imports condicionales
   del form template para que reconozca cada uno y traiga sus dependencias correctas.
@@ -863,7 +863,7 @@ no se emiten aunque el YAML los declare.
 
 ### Criterios de aceptacion
 
-- [ ] **Fix preexistente 1:** filter de `type: id` relajado para FK con `webComponent`
+- [ ] **Fix preexistente 1:** filter de `type: id` relajado para FK con `widget`
 - [ ] **Fix preexistente 2:** `select-field.eta` y `multiple-select-field.eta` creados con markup Spartan; FK dropdowns funcionan en iam/permission tras regenerar
 - [ ] Cada tipo nuevo tiene su partial en `partials/relationships/*-field.eta`
 - [ ] Form template extiende sus imports condicionales para reconocer los 6 tipos relacionales (`select`, `multiple-select` + 4 nuevos)
@@ -953,7 +953,7 @@ SPEC-04 (Backend skills decomposition) ✅ ── independiente
   - El repositorio detecta `cascadeWrite` y aplica el diff dentro de la misma transacción del padre.
 
 - **SPEC-11: Sync de `catalyst-form-composer-auditor` con SPEC-09 dispatch.**
-  La skill (en `aurora-catalyst/frontend/.claude/skills/catalyst-form-composer-auditor/`) ya referencia los 6 `webComponent.types` relacionales prematuramente — mencionados en `references/catalyst-detail-form-rules.md` aunque el dispatch no los emitía. Cuando SPEC-09 aterrice los partials Spartan, hay que actualizar la skill: ruleset con col-span por type, dispatch esperado, ejemplos de emisión, y modos COMPOSE / AUDIT que reconozcan los 6 types. Split en su propio change para que SPEC-09 (CLI) y SPEC-11 (skill) no se mezclen en revisión.
+  La skill (en `aurora-catalyst/frontend/.claude/skills/catalyst-form-composer-auditor/`) ya referencia los 6 `widget.types` relacionales prematuramente — mencionados en `references/catalyst-detail-form-rules.md` aunque el dispatch no los emitía. Cuando SPEC-09 aterrice los partials Spartan, hay que actualizar la skill: ruleset con col-span por type, dispatch esperado, ejemplos de emisión, y modos COMPOSE / AUDIT que reconozcan los 6 types. Split en su propio change para que SPEC-09 (CLI) y SPEC-11 (skill) no se mezclen en revisión.
 
 ---
 

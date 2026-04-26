@@ -9,7 +9,7 @@
   const aggregate = it.schema.aggregateName;
   const ownBcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
 
-  // Relational webComponent types — pre-load options for each in the resolver.
+  // Relational widget types — pre-load options for each in the resolver.
   const RELATIONAL_TYPES = new Set([
     'select',
     'multiple-select',
@@ -19,7 +19,7 @@
   ]);
 
   const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
-    p.relationship && RELATIONAL_TYPES.has(p.webComponent?.type)
+    p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
   );
 
   // Per-relation metadata. The target module's LIST_CONFIG drives the option
