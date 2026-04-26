@@ -92,18 +92,18 @@ submit(): void;                                          // public method; valid
 
 // Per relational property — added by SPEC-09
 readonly <relSingularName>Options = input<TargetAggregate[]>([]);
-// Additionally, when webComponent.type is grid-select-element or
+// Additionally, when widget.type is grid-select-element or
 // grid-select-multiple-elements, the form gains a Columns input:
 readonly <relSingularName>Columns = input<DataTableColumnDef<TargetAggregate>[]>([]);
 ```
 
-For each aggregate property whose `webComponent.type` is one of the 5
+For each aggregate property whose `widget.type` is one of the 5
 relational types (`select`, `multiple-select`, `async-search-select`,
 `grid-select-element`, `grid-select-multiple-elements`), the form component
 SHALL declare an additional `input<T[]>()` named `<relSingularName>Options`
-where `relSingularName` is the camelCase form of `relationship.singularName`.
-The form does NOT load these values — the shell, fed by the route resolver,
-passes them in.
+where `relSingularName` is the camelCase form of `relationship.singularName`
+(or `relationship.field` as fallback for many-to-one). The form does NOT load
+these values — the shell, fed by the route resolver, passes them in.
 
 For relations using `grid-select-element` or `grid-select-multiple-elements`,
 the form SHALL ALSO declare `<relSingularName>Columns: input<DataTableColumnDef<T>[]>([])`
@@ -145,14 +145,14 @@ SPEC-10 in production).
 - **WHEN** the user clicks the cancel button
 - **THEN** the component emits `(cancel)` with no payload; it does NOT navigate or close any dialog
 
-#### Scenario: Form gains options input per relational webComponent
+#### Scenario: Form gains options input per relational widget
 
-- **WHEN** an aggregate has a property with `webComponent.type: 'select'` (or any other relational type) and `relationship.singularName: 'boundedContext'`
+- **WHEN** an aggregate has a property with `widget.type: 'select'` (or any other relational type) and `relationship.singularName: 'boundedContext'` (or `relationship.field` for many-to-one)
 - **THEN** the emitted form component declares `readonly boundedContextOptions = input<IamBoundedContext[]>([])` alongside the other inputs
 
-#### Scenario: Form without relational webComponents has no relation inputs
+#### Scenario: Form without relational widgets has no relation inputs
 
-- **WHEN** an aggregate has no relational `webComponent.type` (e.g. a pivot or a flat aggregate)
+- **WHEN** an aggregate has no relational `widget.type` (e.g. a pivot or a flat aggregate)
 - **THEN** the emitted form component declares ONLY `initial`, `mode`, `save`, `cancel`, `submit` — no `*Options` inputs
 
 ### Requirement: Shell frame partials (`view-frame.eta`, `dialog-frame.eta`)
@@ -348,35 +348,35 @@ difference SHALL be that the form body now lives in a separate
 - **WHEN** comparing the generated routes file for a default-mode bounded context before and after SPEC-08
 - **THEN** the emitted route shapes (`''` → list, `'new'` → detail with `mode: 'new'`, `'edit/:id'` → detail with `mode: 'edit'`) are preserved
 
-### Requirement: Relational `webComponent.type` dispatch in `form-body.eta`
+### Requirement: Relational `widget.type` dispatch in `form-body.eta`
 
-The generator SHALL dispatch each aggregate property whose `webComponent.type`
+The generator SHALL dispatch each aggregate property whose `widget.type`
 is one of `select`, `multiple-select`, `async-search-select`,
 `grid-select-element`, or `grid-select-multiple-elements` to its corresponding
 partial under `partials/relationships/`, via the shared form body partial
-(`src/templates/codegen/partials/form/form-body.eta`). The dispatch SHALL run BEFORE the basic-type
-dispatch (varchar / int / boolean / etc.) so that a relational webComponent
-declared on an `id`-typed FK is rendered as a relationship widget rather than
-as a numeric input.
+(`src/templates/codegen/partials/form/form-body.eta`). The dispatch SHALL run
+BEFORE the basic-type dispatch (varchar / int / boolean / etc.) so that a
+relational widget declared on an `id`-typed FK is rendered as a relationship
+partial rather than as a numeric input.
 
 The id filter that today drops every `type: 'id'` property MUST be relaxed:
-properties with `type: 'id'` AND a non-null `webComponent` SHALL pass through
-to the dispatch. Properties with `type: 'id'` and no `webComponent` continue to
-be filtered out (legacy behavior — the primary key field on most aggregates).
+properties with `type: 'id'` AND a non-null `widget` SHALL pass through to the
+dispatch. Properties with `type: 'id'` and no `widget` continue to be filtered
+out (legacy behavior — the primary key field on most aggregates).
 
-#### Scenario: FK id with `webComponent.type: select` reaches the relationship dispatch
+#### Scenario: FK id with `widget.type: select` reaches the relationship dispatch
 
-- **WHEN** an aggregate property has `type: 'id'`, `relationship: { ... }`, and `webComponent: { type: 'select' }`
+- **WHEN** an aggregate property has `type: 'id'`, `relationship: { ... }`, and `widget: { type: 'select' }`
 - **THEN** `form-body.eta` includes `partials/relationships/select.eta` for that property and emits a Spartan dropdown bound to the FK control
 
-#### Scenario: PK id without webComponent is still filtered out
+#### Scenario: PK id without widget is still filtered out
 
-- **WHEN** an aggregate property has `type: 'id'`, `primaryKey: true`, and no `webComponent`
+- **WHEN** an aggregate property has `type: 'id'`, `primaryKey: true`, and no `widget`
 - **THEN** `form-body.eta` skips the property (legacy filter behavior preserved for primary keys)
 
 #### Scenario: Relational dispatch precedes basic-type dispatch
 
-- **WHEN** a property has `type: 'varchar'` AND `webComponent.type: 'select'` (hypothetical mismatch)
+- **WHEN** a property has `type: 'varchar'` AND `widget.type: 'select'` (hypothetical mismatch)
 - **THEN** the relationship partial wins — `form-body.eta` does NOT fall through to `partials/fields/varchar-field.eta`
 
 ### Requirement: Spartan-migrated `select.eta` partial
@@ -432,13 +432,13 @@ emits a `<rel>Search` handler that filters the in-memory options).
 The partial SHALL be the chosen dispatch for relations with cardinality
 many-to-one and large option sets where a paginated/searchable dropdown is
 preferred over a simple `<hlm-select>`. The choice between `select.eta` and
-`async-search-select.eta` is 100 % manual via the YAML's `webComponent.type`
-field — the generator does NOT decide automatically.
+`async-search-select.eta` is 100 % manual via the YAML's `widget.type` field
+— the generator does NOT decide automatically.
 
 #### Scenario: async-search-select partial emits aurora-async-select-search
 
-- **WHEN** the partial is included for a many-to-one relation with `webComponent.type: 'async-search-select'`
-- **THEN** the rendered output contains `<aurora-async-select-search>` with `formControlName` and the relation's options/search inputs wired
+- **WHEN** the partial is included for a many-to-one relation with `widget.type: 'async-search-select'`
+- **THEN** the rendered output contains `<aurora-async-select-search>` with the relation's options/search inputs wired
 
 ### Requirement: `grid-select-element.eta` partial
 
@@ -452,7 +452,7 @@ On `(valueChange)`, the partial updates the FormControl and calls `markAsDirty()
 
 #### Scenario: grid-select-element partial emits aurora-grid-select-element
 
-- **WHEN** a partial is included for a many-to-one with `webComponent.type: 'grid-select-element'`
+- **WHEN** a partial is included for a many-to-one with `widget.type: 'grid-select-element'`
 - **THEN** the rendered output contains `<aurora-grid-select-element>` with the proper bindings
 
 ### Requirement: `grid-select-multiple-elements.eta` partial
@@ -467,21 +467,22 @@ except `[value]` is `string[]` and `(valueChange)` emits `string[]`. The
 
 #### Scenario: grid-select-multiple-elements partial emits the right component
 
-- **WHEN** a partial is included for a many-to-many with `webComponent.type: 'grid-select-multiple-elements'`
+- **WHEN** a partial is included for a many-to-many with `widget.type: 'grid-select-multiple-elements'`
 - **THEN** the rendered output contains `<aurora-grid-select-multiple-elements>` with the proper bindings
 
 ### Requirement: Form component receives one `<rel>Options` input per relational property
 
 The generator SHALL declare, for every aggregate property with a relational
-`webComponent.type` (one of the 5 listed above), a signal-based input named
+`widget.type` (one of the 5 listed above), a signal-based input named
 `<relSingularName>Options` on the emitted `*-form.component.ts`, typed as
 `<TargetAggregate>[]`, where `relSingularName` is the camelCase form of
-`relationship.singularName`. The shell that embeds the form MUST pass the
+`relationship.singularName` (or `relationship.field` as fallback for
+many-to-one relationships). The shell that embeds the form MUST pass the
 option list (loaded by the route resolver). The form remains dumb regarding
 data fetching — it does NOT call `useGraphqlList` or any Apollo client; it
 only consumes the input signal.
 
-#### Scenario: form gains one input per relational webComponent
+#### Scenario: form gains one input per relational widget
 
 - **WHEN** an aggregate has two relational FKs (e.g. `boundedContextId` with `select` and `roleId` with `select`)
 - **THEN** the emitted `*-form.component.ts` declares `readonly boundedContextOptions = input<IamBoundedContext[]>([])` AND `readonly roleOptions = input<IamRole[]>([])`
@@ -491,15 +492,15 @@ only consumes the input signal.
 - **WHEN** the generator emits a form with relational inputs
 - **THEN** the file does NOT import `useGraphqlList`, `useGraphqlPaginate`, or any list fetcher; it only declares the input signals and lets the shell pass values
 
-#### Scenario: pivot form without relational webComponents has no relation inputs
+#### Scenario: pivot form without relational widgets has no relation inputs
 
-- **WHEN** an aggregate has only basic-type fields and no FK with `webComponent`
+- **WHEN** an aggregate has only basic-type fields and no FK with `widget`
 - **THEN** the emitted `*-form.component.ts` declares NO `<rel>Options` inputs (zero regression for non-relational modules)
 
 ### Requirement: Form template extends conditional imports for relational types
 
 The form component template's conditional imports SHALL recognize each
-relational `webComponent.type` and import only the dependencies that are
+relational `widget.type` and import only the dependencies that are
 actually used:
 
 - `select` or `multiple-select` present → import `HlmSelectImports` from
@@ -510,24 +511,24 @@ actually used:
 - `grid-select-multiple-elements` present → import
   `GridSelectMultipleElementsComponent` from `@aurora`.
 
-A module without any relational `webComponent.type` SHALL NOT import any of
+A module without any relational `widget.type` SHALL NOT import any of
 these symbols (zero regression for non-relational modules; pivot tables stay
 import-clean).
 
 #### Scenario: select-only module imports only select primitives
 
-- **WHEN** a module has one FK with `webComponent.type: 'select'` and no other relational types
+- **WHEN** a module has one FK with `widget.type: 'select'` and no other relational types
 - **THEN** the emitted form imports `HlmSelectImports` and `BrnSelectImports` but does NOT import the SPEC-06 components
 
 #### Scenario: pivot module imports no relational dependencies
 
-- **WHEN** a pivot aggregate has only `id` PKs and FKs without `webComponent`
+- **WHEN** a pivot aggregate has only `id` PKs and FKs without `widget`
 - **THEN** the emitted form imports NO Spartan select primitives and NO SPEC-06 components
 
 ### Requirement: Resolver pre-loads options for each relational property
 
 The generated route resolver SHALL pre-load the option list for every aggregate
-property with a relational `webComponent.type`. The resolver returns these
+property with a relational `widget.type`. The resolver returns these
 under stable keys in `route.snapshot.data` (naming convention:
 `<relSingularName>Options`). The shell reads them and forwards them to the form
 component's matching input signals.
@@ -556,12 +557,16 @@ The generator SHALL use unsuffixed names for the relationship partials in
 `grid-elements-manager-web-component.eta`,
 `async-search-multiple-select-web-component.eta`,
 `grid-select-element-web-component.eta`,
-`grid-select-multiple-elements-web-component.eta`) SHALL be removed during this
-change, with the exception that any partial whose target type is deferred to a
-future SPEC (e.g. `grid-elements-manager`) MAY remain temporarily to avoid
+`grid-select-multiple-elements-web-component.eta`) SHALL be removed during
+SPEC-09, with the exception that any partial whose target type is deferred to
+a future SPEC (e.g. `grid-elements-manager`) MAY remain temporarily to avoid
 losing reference markup, but SHALL NOT be referenced from `form-body.eta`.
+
+The legacy filename suffix `-web-component` is retained ONLY in the deferred
+`grid-elements-manager-web-component.eta` reference file. New partials never
+carry the suffix.
 
 #### Scenario: form-body.eta references unsuffixed partial names
 
-- **WHEN** dispatch fires for a property with `webComponent.type: 'select'`
+- **WHEN** dispatch fires for a property with `widget.type: 'select'`
 - **THEN** the include path is `partials/relationships/select` (not `select-field` and not `select-web-component`)
