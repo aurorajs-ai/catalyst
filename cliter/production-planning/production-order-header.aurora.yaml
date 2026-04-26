@@ -42,7 +42,7 @@ aggregateProperties:
     indexName: pp_prod_order_header_prod_center_id
     description: |
       Reference to the production center where this order will be manufactured. Links to ProductionPlanningProductionCenter entity. Each order belongs to exactly one production center.
-    webComponent:
+    widget:
       type: select
   - name: code
     type: varchar
@@ -80,7 +80,7 @@ aggregateProperties:
     index: index
     description: |
       Reference to the product being manufactured in this production order. Links to ProductionPlanningProduct entity for product specifications.
-    webComponent:
+    widget:
       type: select
   - name: estimatedStartDate
     type: date
@@ -130,7 +130,7 @@ aggregateProperties:
       aggregateName: ProductionPlanningProductionOrderPosition
       modulePath: production-planning/production-order-position
       avoidConstraint: true
-    webComponent:
+    widget:
       type: grid-elements-manager
   - name: createdAt
     type: timestamp

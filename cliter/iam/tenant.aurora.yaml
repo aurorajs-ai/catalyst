@@ -37,7 +37,7 @@ aggregateProperties:
       key: id
       field: parent
       avoidConstraint: true
-    webComponent:
+    widget:
       type: select
     description: |
       Self-referential relationship to parent tenant, enabling hierarchical organizational structures. NULL indicates a root-level tenant with no parent. Non-null values create parent-child relationships for modeling company divisions, subsidiary organizations, or departmental hierarchies. Constraint avoided to prevent circular dependency issues during tenant creation and reorganization. Used for permission inheritance patterns and aggregated reporting across organizational hierarchies.

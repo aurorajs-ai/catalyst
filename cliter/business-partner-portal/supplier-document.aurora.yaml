@@ -53,7 +53,7 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key to the business partner (supplier) who uploaded this document. Required field - every document must be associated with a supplier. Used to filter documents by supplier in the portal view, validate upload permissions, and associate with supplier master data. Partner type should be SUPPLIER or VENDOR.
-    webComponent:
+    widget:
       type: select
   - name: documentNumber
     type: varchar
@@ -165,7 +165,7 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key to the purchase invoice header created from this document after processing. NULL until processing completes and invoice is created in our system. Establishes the link between uploaded document and registered invoice. Allows supplier to navigate from their upload to the resulting invoice record. Set when status transitions to LINKED.
-    webComponent:
+    widget:
       type: select
   - name: ocrConfidenceScore
     type: decimal

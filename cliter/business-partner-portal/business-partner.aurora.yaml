@@ -94,12 +94,12 @@ aggregateProperties:
     type: varchar
     maxLength: 64
     nullable: true
-    webComponent:
+    widget:
       isDetailHidden: true
   - name: contacts
     type: relationship
     nullable: true
-    webComponent:
+    widget:
       type: grid-elements-manager
     relationship:
       type: one-to-many
@@ -114,7 +114,7 @@ aggregateProperties:
   - name: addresses
     type: relationship
     nullable: true
-    webComponent:
+    widget:
       type: grid-elements-manager
     relationship:
       type: one-to-many

@@ -211,7 +211,7 @@ aggregateProperties:
           - sum
           - updateAndIncrement
           - upsert
-    webComponent:
+    widget:
       type: multiple-select
     description: |
       Many-to-many relationship defining which tenants (organizations) this account belongs to. Enables multi-tenancy where one account can access multiple organizations. NULL or empty indicates no tenant associations. When tenants change, denormalizedTenantIds is automatically updated. Used for data isolation and access control in multi-tenant environments.

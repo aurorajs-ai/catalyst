@@ -39,7 +39,7 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key reference to the business partner this payment collection mode belongs to. Each payment collection mode is owned by exactly one partner. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all payment collection modes for a specific partner. Constraint enforced to maintain referential integrity. Partners can have multiple payment collection modes for different payment scenarios.
-    webComponent:
+    widget:
       type: select
   - name: paymentModeId
     type: id
@@ -55,7 +55,7 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key reference to the payment mode catalog defining the type of payment method (credit card, bank transfer, etc.). Required field establishing the many-to-one relationship. Indexed for efficient queries and reporting by payment type. Constraint enforced to ensure valid payment methods. Determines which fields are required (e.g., account number for bank transfer).
-    webComponent:
+    widget:
       type: select
   - name: label
     type: varchar

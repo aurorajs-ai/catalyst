@@ -58,7 +58,7 @@ aggregateProperties:
       aggregateName: KitchenSinkField
       modulePath: kitchen-sink/field
       avoidConstraint: true
-    webComponent:
+    widget:
       type: grid-elements-manager
   - name: tags
     type: array
@@ -66,7 +66,7 @@ aggregateProperties:
     arrayOptions:
       type: varchar
       maxLength: 64
-    webComponent:
+    widget:
       type: multiple-select
   - name: roles
     type: relationship
@@ -114,7 +114,7 @@ aggregateProperties:
           - sum
           - updateAndIncrement
           - upsert
-    webComponent:
+    widget:
       type: async-search-multiple-select
   - name: meta
     type: jsonb

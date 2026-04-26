@@ -109,7 +109,7 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key reference to the country from the common bounded context. Required field specifying which country this address is located in. Used for international shipping, tax calculations, and geographic reporting. Links to common/country module for standardized country data. Constraint avoided to prevent circular dependencies across bounded contexts.
-    webComponent:
+    widget:
       type: select
   - name: administrativeAreaLevel1Id
     type: id
@@ -125,7 +125,7 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key reference to the first-level administrative division (state, province, region) from the common bounded context. NULL indicates not specified or not applicable. Used for regional analysis, shipping zones, and tax calculations. Examples: California (US state), Ontario (Canadian province), Cataluña (Spanish autonomous community). Links to common/administrative-area-level-1 module.
-    webComponent:
+    widget:
       type: select
   - name: administrativeAreaLevel2Id
     type: id
@@ -141,7 +141,7 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key reference to the second-level administrative division (county, district, comarca) from the common bounded context. NULL indicates not specified or not applicable. Used for detailed regional analysis and local regulations. Examples: Los Angeles County (US), Greater London (UK). Links to common/administrative-area-level-2 module.
-    webComponent:
+    widget:
       type: select
   - name: administrativeAreaLevel3Id
     type: id
@@ -157,7 +157,7 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key reference to the third-level administrative division (municipality, township, city district) from the common bounded context. NULL indicates not specified or not applicable. Used for precise local identification and municipal-level regulations. Examples: Manhattan (NYC borough), Coyoacán (Mexico City borough). Links to common/administrative-area-level-3 module.
-    webComponent:
+    widget:
       type: select
   - name: latitude
     type: decimal

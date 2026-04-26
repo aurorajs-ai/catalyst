@@ -61,7 +61,7 @@ aggregateProperties:
       aggregateName: IamPermission
       modulePath: iam/permission
       avoidConstraint: true
-    webComponent:
+    widget:
       type: grid-elements-manager
   - name: createdAt
     description: |

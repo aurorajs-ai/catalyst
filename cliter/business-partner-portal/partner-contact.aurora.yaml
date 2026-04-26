@@ -101,7 +101,7 @@ aggregateProperties:
     type: varchar
     maxLength: 64
     nullable: true
-    webComponent:
+    widget:
       isDetailHidden: true
     description: |
       Landline number stripped of all formatting characters, containing only digits (e.g., 541145678901). Used for telephony API integrations, automated dialing systems, and deduplication checks. Hidden from detail views to avoid displaying redundant phone information. NULL when no landline phone is provided. Automatically derived from the phone field during creation or update.
@@ -121,7 +121,7 @@ aggregateProperties:
     type: varchar
     maxLength: 64
     nullable: true
-    webComponent:
+    widget:
       isDetailHidden: true
     description: |
       Mobile number stripped of all formatting characters, containing only digits (e.g., 5491112345678). Used for SMS gateway integrations, WhatsApp Business API, and deduplication checks. Hidden from detail views to avoid displaying redundant phone information. NULL when no mobile phone is provided. Automatically derived from the mobile field during creation or update.

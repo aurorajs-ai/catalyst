@@ -56,7 +56,7 @@ aggregateProperties:
       Many-to-many relationship defining the permissions granted to this role. Each role can have zero or more permissions representing specific capabilities (e.g., "Iam.CreateUser", "Sales.ViewReports"). Users assigned this role inherit all associated permissions for authorization checks. Managed through the iam_permissions_roles pivot table. Changes to role permissions automatically trigger updates to denormalized permission data in all associated accounts. NULL or empty indicates a role with no permissions (no access granted).
     type: relationship
     nullable: true
-    webComponent:
+    widget:
       type: grid-select-multiple-elements
     relationship:
       type: many-to-many

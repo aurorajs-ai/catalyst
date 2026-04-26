@@ -40,7 +40,7 @@ aggregateProperties:
       description: Production center object relationship to room
       avoidConstraint: true
     index: index
-    webComponent:
+    widget:
       type: select
   - name: createdAt
     description: Timestamp when the room was created

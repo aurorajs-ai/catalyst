@@ -46,7 +46,7 @@ aggregateProperties:
       description: Bounded context object relationship to permission
       avoidConstraint: true
     index: index
-    webComponent:
+    widget:
       type: select
   - name: roles
     description: |

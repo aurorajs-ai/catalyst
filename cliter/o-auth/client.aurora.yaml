@@ -138,7 +138,7 @@ aggregateProperties:
           - update
           - updateAndIncrement
           - upsert
-    webComponent:
+    widget:
       type: multiple-select
   - name: accessTokens
     type: relationship
