@@ -302,7 +302,7 @@ export default class PermissionListComponent {
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
   // Resolver returns `{ pagination, <rel>Options }` when the module has
-  // relational webComponents — extract pagination, capture options.
+  // relational widgets — extract pagination, capture options.
   private readonly _resolved = this.route.snapshot.data['pagination'] as {
     pagination: DataTableData<IamPermission>;
     boundedContextOptions: IamBoundedContext[];

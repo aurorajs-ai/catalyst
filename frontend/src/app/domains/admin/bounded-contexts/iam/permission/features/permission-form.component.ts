@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { pickModel, ValidationMessagePipe } from '@aurora';
+import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { BrnSelectImports } from '@spartan-ng/brain/select';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -59,7 +59,10 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
           >
             {{ t('iam.permission.BoundedContextId') }}
           </label>
-          <hlm-select formControlName="boundedContextId">
+          <hlm-select
+            [itemToString]="boundedContextItemToString"
+            formControlName="boundedContextId"
+          >
             <hlm-select-trigger id="boundedContextId">
               <hlm-select-value placeholder="{{ t('Select') }}" />
             </hlm-select-trigger>
@@ -95,21 +98,27 @@ export class PermissionFormComponent {
   // remains dumb regarding data fetching; it only consumes signals.
   readonly boundedContextOptions = input<IamBoundedContext[]>([]);
 
-  // forms — hydrated from `initial()` when present, falls back to property defaults
-  readonly signalModel = pickModel(this.initial() ?? {}, {
-    id: '',
-    name: '',
-    boundedContextId: '',
-  });
+  // <hlm-select> trigger labels — converts the FormControl value (FK id, or
+  // string[] for multi) to the human-readable name pulled from the options
+  // signal. Stable arrow reference per instance keeps OnPush happy.
+  protected readonly boundedContextItemToString = (id: string | null): string =>
+    id ? (this.boundedContextOptions().find((o) => o.id === id)?.name ?? '') : '';
 
   readonly signalForm = this.fb.group({
-    id: [this.signalModel.id],
-    name: [this.signalModel.name, [Validators.required, Validators.maxLength(128)]],
+    id: [''],
+    name: ['', [Validators.required, Validators.maxLength(128)]],
     boundedContextId: [
-      this.signalModel.boundedContextId,
+      '',
       [Validators.required, Validators.minLength(36), Validators.maxLength(36)],
     ],
   });
+
+  constructor() {
+    // Re-hydrate the form on every `initial()` change (covers dialog reuse).
+    // `reset(value)` applies the aggregate; `reset()` (when value is undefined)
+    // restores the schema defaults declared above.
+    effect(() => this.signalForm.reset(this.initial() ?? undefined));
+  }
 
   /**
    * Public submit — shells call this from their own Save button.

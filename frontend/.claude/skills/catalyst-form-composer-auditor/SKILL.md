@@ -59,21 +59,21 @@ prompts.
 | `front.outlineIcon` | string               | —        | Header icon                                |
 | `front.solidIcon`   | string               | —        | Header icon (solid variant)                |
 
-### Property-level config (under `webComponent`)
+### Property-level config (under `widget`)
 
 | Field                         | Type    | Effect                                                                                              |
 | ----------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
-| `webComponent.tab`            | string  | Tab id. Fields sharing `tab` render in the same tab panel. **View mode only.**                      |
-| `webComponent.group`          | string  | Section id. Fields sharing `group` render under a common section title + separator. **Both modes.** |
-| `webComponent.detailSort`     | number  | Ascending order within group. Default `Infinity`.                                                   |
-| `webComponent.isDetailHidden` | boolean | Hides field from the form.                                                                          |
-| `webComponent.type`           | string  | Relationship selector (`select`, `multiple-select`, `grid-select-element`, etc.)                    |
+| `widget.tab`            | string  | Tab id. Fields sharing `tab` render in the same tab panel. **View mode only.**                      |
+| `widget.group`          | string  | Section id. Fields sharing `group` render under a common section title + separator. **Both modes.** |
+| `widget.detailSort`     | number  | Ascending order within group. Default `Infinity`.                                                   |
+| `widget.isDetailHidden` | boolean | Hides field from the form.                                                                          |
+| `widget.type`           | string  | Relationship selector (`select`, `multiple-select`, `grid-select-element`, etc.)                    |
 
 ### Dispatch (2 levels)
 
 ```
 for property in getFormDetailFieldsProperties(aggregateProperties):
-  if property.webComponent?.type exists:
+  if property.widget?.type exists:
     -> partials/relationships/{type}-field.eta
   else:
     -> partials/fields/{property.type}-field.eta
@@ -118,7 +118,7 @@ Type → proportion:
 | varchar, int, smallint, bigint | `lengthToProportion(maxLength)`                    |
 | decimal, float                 | `lengthToProportion(decimals[0])`                  |
 | text                           | full                                               |
-| id, relationship               | half (full if `webComponent.type` includes "grid") |
+| id, relationship               | half (full if `widget.type` includes "grid") |
 
 ### Rendering hierarchy
 
@@ -159,7 +159,7 @@ Has any field with `tab`?
 
 - Timestamps: `createdAt`, `updatedAt`, `deletedAt`
 - Internal: `rowId`, `meta` (jsonb)
-- Hidden flag: `webComponent.isDetailHidden: true`
+- Hidden flag: `widget.isDetailHidden: true`
 - Excluded types: non-enum `array`, `jsonb`
 - Relationships: `one-to-many` (rendered elsewhere)
 - `id`: included in FormGroup for submit, NOT rendered
@@ -315,7 +315,7 @@ You are an adversarial reviewer specialized in Aurora Catalyst PRD compliance.
 
 ## Your Lens — CHECK ONLY THESE
 1. Dispatch: each field goes to the correct partial type
-   (webComponent.type → relationship; else property.type → field)
+   (widget.type → relationship; else property.type → field)
 2. Col-span: each field's col-span class matches calculateFieldColSpan(type, length, gridMode)
 3. Grid tier: form grid-cols matches visible field count tier
    (≤5 compact, 6-10 medium, >10 full for view / medium-capped for dialog)
