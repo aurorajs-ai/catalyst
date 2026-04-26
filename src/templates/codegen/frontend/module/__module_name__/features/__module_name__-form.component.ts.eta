@@ -58,6 +58,7 @@
       webComponentType: p.webComponent.type,
       needsColumns: p.webComponent.type === 'grid-select-element' || p.webComponent.type === 'grid-select-multiple-elements',
       needsAsOptions: p.webComponent.type === 'async-search-select',
+      needsItemToString: p.webComponent.type === 'select' || p.webComponent.type === 'multiple-select',
     };
   });
 
@@ -212,6 +213,18 @@ export class <%= modPascal %>FormComponent {
   onSearch<%= meta.relPascal %>(_query: string): void {
     /* default: in-memory filter happens upstream; override if needed */
   }
+<% } -%>
+<% } -%>
+<% } -%>
+<% if (hasSelectField) { -%>
+
+  // <hlm-select> trigger labels — converts the FormControl value (FK id, or
+  // string[] for multi) to the human-readable name pulled from the options
+  // signal. Stable arrow reference per instance keeps OnPush happy.
+<% for (const meta of relMeta) { -%>
+<% if (meta.needsItemToString) { -%>
+  protected readonly <%= meta.relSingular %>ItemToString = (id: string | null): string =>
+    id ? this.<%= meta.relSingular %>Options().find((o) => o.id === id)?.name ?? '' : '';
 <% } -%>
 <% } -%>
 <% } -%>
