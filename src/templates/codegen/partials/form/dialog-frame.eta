@@ -24,10 +24,10 @@
   // Per-relation bindings (see view-frame.eta for full convention).
   const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
   const dcRelMeta = (it.schema.aggregateProperties || [])
-    .filter(p => p.relationship && RELATIONAL_TYPES.has(p.webComponent?.type))
+    .filter(p => p.relationship && RELATIONAL_TYPES.has(p.widget?.type))
     .map(p => ({
       relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
-      needsColumns: p.webComponent.type === 'grid-select-element' || p.webComponent.type === 'grid-select-multiple-elements',
+      needsColumns: p.widget.type === 'grid-select-element' || p.widget.type === 'grid-select-multiple-elements',
     }));
 _%>
       <hlm-dialog-content

@@ -9,7 +9,7 @@
   //   - `mode: Signal<'new' | 'edit'>`
   //   - `shell: ReturnType<typeof useAggregateShell>` with `initial`, `loading`
   //   - `onSave(value)`, `onCancel()` methods
-  //   - For each relational webComponent: `<relSingularName>Options` signal
+  //   - For each relational widget: `<relSingularName>Options` signal
   //     and (for grid types) `<relSingularName>Columns` const.
   //
   // The shell owns the frame + action handlers; the form is a dumb leaf.
@@ -26,10 +26,10 @@
   // Per-relation bindings to forward `<rel>Options`/`<rel>Columns` from shell to form.
   const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
   const ccRelMeta = (it.schema.aggregateProperties || [])
-    .filter(p => p.relationship && RELATIONAL_TYPES.has(p.webComponent?.type))
+    .filter(p => p.relationship && RELATIONAL_TYPES.has(p.widget?.type))
     .map(p => ({
       relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
-      needsColumns: p.webComponent.type === 'grid-select-element' || p.webComponent.type === 'grid-select-multiple-elements',
+      needsColumns: p.widget.type === 'grid-select-element' || p.widget.type === 'grid-select-multiple-elements',
     }));
 _%>
       <!-- Header -->

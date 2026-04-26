@@ -7,7 +7,7 @@
  */
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
-import type { AdditionalApi, Property, WebComponentType } from './model.js';
+import type { AdditionalApi, Property, WidgetType } from './model.js';
 
 import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
 import { toCamelCase } from '../utils/string-utils.js';
@@ -398,10 +398,10 @@ export const getFormDetailFieldsProperties = (props: Property[]): Property[] =>
     ?.filter((p) => excludeTimestamps(p))
     .filter((p) => p.name !== 'id')
     .filter((p) => p.name !== 'rowId')
-    .filter((p) => !p.webComponent?.isDetailHidden)
+    .filter((p) => !p.widget?.isDetailHidden)
     .sort((a, b) => {
-      const va = a.webComponent?.detailSort ?? Number.POSITIVE_INFINITY;
-      const vb = b.webComponent?.detailSort ?? Number.POSITIVE_INFINITY;
+      const va = a.widget?.detailSort ?? Number.POSITIVE_INFINITY;
+      const vb = b.widget?.detailSort ?? Number.POSITIVE_INFINITY;
       return va - vb;
     });
 
@@ -419,75 +419,75 @@ export const getFormGroupFieldsIsNotI18nProperties = (
 
 // ─── Web Component Filters ─────────────────────────────────────────
 
-const byWebComponent = (type: WebComponentType) => (props: Property[]) =>
-  props?.filter((p) => p.webComponent?.type === type);
+const byWidget = (type: WidgetType) => (props: Property[]) =>
+  props?.filter((p) => p.widget?.type === type);
 
-export const getSelectWebComponentsProperties = byWebComponent('select');
-export const getMultipleSelectWebComponentsProperties =
-  byWebComponent('multiple-select');
-export const getAsyncSearchMultipleSelectWebComponentsProperties =
-  byWebComponent('async-search-multiple-select');
-export const getAsyncSearchSelectWebComponentsProperties = byWebComponent(
+export const getSelectWidgetsProperties = byWidget('select');
+export const getMultipleSelectWidgetsProperties =
+  byWidget('multiple-select');
+export const getAsyncSearchMultipleSelectWidgetsProperties =
+  byWidget('async-search-multiple-select');
+export const getAsyncSearchSelectWidgetsProperties = byWidget(
   'async-search-select',
 );
-export const getGridSelectElementWebComponentsProperties = byWebComponent(
+export const getGridSelectElementWidgetsProperties = byWidget(
   'grid-select-element',
 );
-export const getGridSelectMultipleElementsWebComponentsProperties =
-  byWebComponent('grid-select-multiple-elements');
-export const getGridElementsManagerWebComponentsProperties = byWebComponent(
+export const getGridSelectMultipleElementsWidgetsProperties =
+  byWidget('grid-select-multiple-elements');
+export const getGridElementsManagerWidgetsProperties = byWidget(
   'grid-elements-manager',
 );
 
-export const getWebComponentsProperties = (props: Property[]): Property[] =>
-  props?.filter((p) => Boolean(p.webComponent?.type));
+export const getWidgetsProperties = (props: Property[]): Property[] =>
+  props?.filter((p) => Boolean(p.widget?.type));
 
-export const hasSelectWebComponentsProperties = (props: Property[]): boolean =>
-  props?.some((p) => p.webComponent?.type === 'select');
+export const hasSelectWidgetsProperties = (props: Property[]): boolean =>
+  props?.some((p) => p.widget?.type === 'select');
 
-export const hasAsyncSearchMultipleSelectWebComponentProperty = (
+export const hasAsyncSearchMultipleSelectWidgetProperty = (
   props: Property[],
 ): boolean =>
-  props?.some((p) => p.webComponent?.type === 'async-search-multiple-select');
+  props?.some((p) => p.widget?.type === 'async-search-multiple-select');
 
-export const countWebComponentsProperties = (props: Property[]): number =>
-  getWebComponentsProperties(props).length;
+export const countWidgetsProperties = (props: Property[]): number =>
+  getWidgetsProperties(props).length;
 
-export const countSelectElementWebComponentsProperties = (
+export const countSelectElementWidgetsProperties = (
   props: Property[],
-): number => getSelectWebComponentsProperties(props).length;
+): number => getSelectWidgetsProperties(props).length;
 
-export const countMultipleSelectElementWebComponentsProperties = (
+export const countMultipleSelectElementWidgetsProperties = (
   props: Property[],
-): number => getMultipleSelectWebComponentsProperties(props).length;
+): number => getMultipleSelectWidgetsProperties(props).length;
 
-export const countGridSelectElementWebComponentsProperties = (
+export const countGridSelectElementWidgetsProperties = (
   props: Property[],
-): number => getGridSelectElementWebComponentsProperties(props).length;
+): number => getGridSelectElementWidgetsProperties(props).length;
 
-export const countGridSelectMultipleElementsWebComponentsProperties = (
+export const countGridSelectMultipleElementsWidgetsProperties = (
   props: Property[],
-): number => getGridSelectMultipleElementsWebComponentsProperties(props).length;
+): number => getGridSelectMultipleElementsWidgetsProperties(props).length;
 
-export const countGridElementsManagerWebComponentsProperties = (
+export const countGridElementsManagerWidgetsProperties = (
   props: Property[],
-): number => getGridElementsManagerWebComponentsProperties(props).length;
+): number => getGridElementsManagerWidgetsProperties(props).length;
 
-export const countAsyncSearchMultipleSelectWebComponentProperty = (
+export const countAsyncSearchMultipleSelectWidgetProperty = (
   props: Property[],
-): number => getAsyncSearchMultipleSelectWebComponentsProperties(props).length;
+): number => getAsyncSearchMultipleSelectWidgetsProperties(props).length;
 
 // ─── Import Web Components Manager ─────────────────────────────────
 
 function getIdPropertyImports(p: Property): string[] {
-  const webType = p.webComponent?.type;
+  const webType = p.widget?.type;
   if (webType === 'select') return ['MatSelectModule'];
   if (webType === 'grid-select-element') return ['GridSelectElementModule'];
   return [];
 }
 
 function getRelationshipPropertyImports(p: Property): string[] {
-  const webType = p.webComponent?.type;
+  const webType = p.widget?.type;
   if (webType === 'async-search-multiple-select') {
     return [
       'HasValidatorPipe',
@@ -540,7 +540,7 @@ function getPropertyImports(p: Property): string[] {
   }
 }
 
-export function getImportWebComponentsManagerProperties(
+export function getImportWidgetsManagerProperties(
   props: Property[],
   sortImports: boolean,
 ): string[] {

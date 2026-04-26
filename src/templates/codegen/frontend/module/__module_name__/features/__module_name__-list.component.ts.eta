@@ -18,11 +18,11 @@
 
   const isDialog = it.schema.front?.detailMode === 'dialog';
 
-  // Relational webComponent metadata — only consumed when isDialog (the form
+  // Relational widget metadata — only consumed when isDialog (the form
   // is embedded; the list shell forwards options/columns from route data).
   const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
   const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
-    p.relationship && RELATIONAL_TYPES.has(p.webComponent?.type)
+    p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
   );
   const relMeta = relationalFields.map(p => {
     const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(p.relationship.modulePath) ?? p.relationship.aggregateName;
@@ -34,7 +34,7 @@
       targetPascal,
       targetMod,
       targetModulePath: p.relationship.modulePath,
-      needsColumns: p.webComponent.type === 'grid-select-element' || p.webComponent.type === 'grid-select-multiple-elements',
+      needsColumns: p.widget.type === 'grid-select-element' || p.widget.type === 'grid-select-multiple-elements',
     };
   });
   const hasRelational = relMeta.length > 0;
@@ -381,7 +381,7 @@ export default class <%= modPascal %>ListComponent {
   private readonly columnFilters = signal<ColumnFilter[]>([]);
 <% if (hasRelational) { -%>
   // Resolver returns `{ pagination, <rel>Options }` when the module has
-  // relational webComponents — extract pagination, capture options.
+  // relational widgets — extract pagination, capture options.
   private readonly _resolved = this.route.snapshot.data['pagination'] as {
     pagination: DataTableData<<%= aggregate %>>;
 <% for (const meta of relMeta) { -%>

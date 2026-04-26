@@ -31,7 +31,7 @@ export interface AuroraArrayOptions {
   type: string;
 }
 
-export interface AuroraWebComponent {
+export interface AuroraWidget {
   type: string;
 }
 
@@ -53,7 +53,7 @@ export interface AuroraProperty {
   primaryKey?: boolean;
   relationship?: AuroraRelationship;
   type: string;
-  webComponent?: AuroraWebComponent;
+  widget?: AuroraWidget;
 }
 
 export interface AuroraFront {

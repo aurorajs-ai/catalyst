@@ -27,10 +27,10 @@
   const moduleIcon = it.schema.front?.outlineIcon ?? '';
   const iconModule = it.schema.front?.iconModule ?? '@ng-icons/lucide';
 
-  // Relational webComponent metadata — drives forwarding from route data → form.
+  // Relational widget metadata — drives forwarding from route data → form.
   const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
   const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
-    p.relationship && RELATIONAL_TYPES.has(p.webComponent?.type)
+    p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
   );
   const relMeta = relationalFields.map(p => {
     const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(p.relationship.modulePath) ?? p.relationship.aggregateName;
@@ -44,7 +44,7 @@
       targetModKebab: it.fmt.toKebabCase(targetMod),
       targetBcKebab: it.fmt.toKebabCase(targetBcName),
       targetPascal,
-      needsColumns: p.webComponent.type === 'grid-select-element' || p.webComponent.type === 'grid-select-multiple-elements',
+      needsColumns: p.widget.type === 'grid-select-element' || p.widget.type === 'grid-select-multiple-elements',
     };
   });
   const hasRelational = relMeta.length > 0;
