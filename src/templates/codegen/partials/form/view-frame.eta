@@ -1,0 +1,97 @@
+<%_
+  // ================================================================
+  // view-frame.eta — View-mode detail frame
+  //
+  // Renders: page header (icon + title) + toolbar (Cancel/Save) + card
+  // wrapping <au-<mod>-form #f>. Called by `*-detail.component.ts.eta`.
+  //
+  // Requires the parent shell to declare, by convention:
+  //   - `mode: Signal<'new' | 'edit'>`
+  //   - `shell: ReturnType<typeof useAggregateShell>` with `initial`, `loading`
+  //   - `onSave(value)`, `onCancel()` methods
+  //   - For each relational webComponent: `<relSingularName>Options` signal
+  //     and (for grid types) `<relSingularName>Columns` const.
+  //
+  // The shell owns the frame + action handlers; the form is a dumb leaf.
+  // ================================================================
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const moduleIcon = it.schema.front?.outlineIcon ?? '';
+
+  // Card max-width mirrors the pre-SPEC-08 sizing rule
+  const formFieldCount = it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties).length;
+  const cardMaxWidth = formFieldCount <= 5 ? 'max-w-lg' : formFieldCount <= 10 ? 'max-w-3xl' : '';
+
+  // Per-relation bindings to forward `<rel>Options`/`<rel>Columns` from shell to form.
+  const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
+  const ccRelMeta = (it.schema.aggregateProperties || [])
+    .filter(p => p.relationship && RELATIONAL_TYPES.has(p.webComponent?.type))
+    .map(p => ({
+      relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      needsColumns: p.webComponent.type === 'grid-select-element' || p.webComponent.type === 'grid-select-multiple-elements',
+    }));
+_%>
+      <!-- Header -->
+      <div class="mb-2 flex items-center justify-between">
+        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+<% if (moduleIcon) { -%>
+          <ng-icon
+            name="<%= moduleIcon %>"
+            class="text-[1em]"
+          />
+<% } -%>
+          {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}
+        </h1>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="flex items-center justify-end gap-2">
+        <button
+          hlmBtn
+          variant="outline"
+          size="sm"
+          (click)="onCancel()"
+        >
+          {{ t('Cancel') }}
+        </button>
+        <button
+          [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+          hlmBtn
+          size="sm"
+          (click)="form.submit()"
+        >
+          @if (shell.loading()) {
+            <hlm-spinner class="text-sm" />
+          }
+          {{ mode() === 'new' ? t('Create') : t('Save') }}
+        </button>
+      </div>
+
+      <!-- Form card -->
+      <section
+<% if (cardMaxWidth) { -%>
+        class="<%= cardMaxWidth %>"
+<% } -%>
+        hlmCard
+      >
+        <div hlmCardHeader>
+          <h3 hlmCardTitle>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>Details') }}</h3>
+          <p hlmCardDescription>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>DetailsDescription') }}</p>
+        </div>
+        <div hlmCardContent>
+          <au-<%= modKebab %>-form
+            #form
+            [initial]="shell.initial()"
+            [mode]="mode()"
+<% for (const meta of ccRelMeta) { -%>
+            [<%= meta.relSingular %>Options]="<%= meta.relSingular %>Options()"
+<% if (meta.needsColumns) { -%>
+            [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
+<% } -%>
+<% } -%>
+            (save)="onSave($event)"
+            (cancel)="onCancel()"
+          />
+        </div>
+      </section>

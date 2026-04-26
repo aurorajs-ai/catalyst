@@ -15,7 +15,7 @@
   //   - `useAggregateShell` wiring (save, fetchForEdit, loading)
   //   - Forward per-relation `<rel>Options` (and `<rel>Columns`) to the form
   //   - Delegating form layout to <au-<mod>-form/> (dumb leaf)
-  //   - Delegating chrome to partials/form/card-chrome.eta
+  //   - Delegating frame (toolbar + card) to partials/form/view-frame.eta
   // ================================================================
   const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
   const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
@@ -118,7 +118,7 @@ _%>
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
       <div class="space-y-3 px-6 pt-2 pb-6">
-<%~ include('/partials/form/card-chrome', it) %>
+<%~ include('/partials/form/view-frame', it) %>
       </div>
     </ng-container>
   `,

@@ -317,7 +317,7 @@ _%>
         [state]="dialogOpen() ? 'open' : 'closed'"
         (closed)="dialogOpen.set(false)"
       >
-<%~ include('/partials/form/dialog-chrome', it) %>
+<%~ include('/partials/form/dialog-frame', it) %>
       </hlm-dialog>
 
 <% } -%>
