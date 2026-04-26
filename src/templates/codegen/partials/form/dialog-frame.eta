@@ -1,0 +1,77 @@
+<%_
+  // ================================================================
+  // dialog-frame.eta — Dialog-mode detail frame
+  //
+  // Renders: <hlm-dialog-content> + <hlm-dialog-header> + <au-<mod>-form #f>
+  // + <hlm-dialog-footer> with Cancel (ctx.close()) + Save (f.submit()).
+  // Called from inside <hlm-dialog> in `*-list.component.ts.eta` when
+  // `detailMode: 'dialog'`.
+  //
+  // Requires the parent shell to declare, by convention:
+  //   - `dialogMode: Signal<'new' | 'edit'>`
+  //   - `dialogInitial: Signal<T | null>`
+  //   - `shell.loading: Signal<boolean>` (useAggregateShell)
+  //   - `onDialogSave(value)` method
+  //
+  // Spartan convention (confirmed in aurora-catalyst-prototype
+  // customer-dialog.ts): `*hlmDialogPortal="let ctx"` exposes `ctx.close()`
+  // for dismissal from inside the portal.
+  // ================================================================
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+
+  // Per-relation bindings (see view-frame.eta for full convention).
+  const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
+  const dcRelMeta = (it.schema.aggregateProperties || [])
+    .filter(p => p.relationship && RELATIONAL_TYPES.has(p.webComponent?.type))
+    .map(p => ({
+      relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      needsColumns: p.webComponent.type === 'grid-select-element' || p.webComponent.type === 'grid-select-multiple-elements',
+    }));
+_%>
+      <hlm-dialog-content
+        *hlmDialogPortal="let ctx"
+        class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+      >
+        <hlm-dialog-header>
+          <h3 hlmDialogTitle>
+            {{ dialogMode() === 'new' ? t('Create') : t('Edit') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}
+          </h3>
+          <p hlmDialogDescription>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>DetailsDescription') }}</p>
+        </hlm-dialog-header>
+        <au-<%= modKebab %>-form
+          #form
+          [initial]="dialogInitial()"
+          [mode]="dialogMode()"
+<% for (const meta of dcRelMeta) { -%>
+          [<%= meta.relSingular %>Options]="<%= meta.relSingular %>Options()"
+<% if (meta.needsColumns) { -%>
+          [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
+<% } -%>
+<% } -%>
+          (save)="onDialogSave($event)"
+          (cancel)="ctx.close()"
+        />
+        <hlm-dialog-footer>
+          <button
+            type="button"
+            hlmBtn
+            variant="outline"
+            (click)="ctx.close()"
+          >
+            {{ t('Cancel') }}
+          </button>
+          <button
+            type="button"
+            hlmBtn
+            [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+            (click)="form.submit()"
+          >
+            @if (shell.loading()) {
+              <hlm-spinner class="text-sm" />
+            }
+            {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+          </button>
+        </hlm-dialog-footer>
+      </hlm-dialog-content>

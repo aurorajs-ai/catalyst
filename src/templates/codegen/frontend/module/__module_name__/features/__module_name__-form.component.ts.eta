@@ -79,10 +79,10 @@
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
-  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'inject', 'input', 'output'];
+  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'inject', 'input', 'output'];
   if (hasAsyncSearchField) angularCoreItems.push('computed');
 
-  const auroraImports = ['pickModel'];
+  const auroraImports = [];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
   if (hasAsyncSearchField) {
     auroraImports.push('AsyncSelectSearchComponent');
@@ -217,30 +217,29 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 
 <% } -%>
-  // forms — hydrated from `initial()` when present, falls back to property defaults
-  readonly signalModel = pickModel(this.initial() ?? {}, {
-<% for (const property of formGroupFields) { -%>
-<% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
-    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>: <%= it.pickModel.getPickModelDefault(property) %>,
-<% } -%>
-<% } -%>
-  });
-
   readonly signalForm = this.fb.group({
 <% for (const property of formGroupFields) { -%>
 <% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
 <%
   const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+  const propDefault = it.pickModel.getPickModelDefault(property);
   const validators = it.validators.getValidators(property);
 -%>
 <% if (validators.length > 0) { -%>
-    <%= propName %>: [this.signalModel.<%= propName %>, [<%= validators.join(', ') %>]],
+    <%= propName %>: [<%= propDefault %>, [<%= validators.join(', ') %>]],
 <% } else { -%>
-    <%= propName %>: [this.signalModel.<%= propName %>],
+    <%= propName %>: [<%= propDefault %>],
 <% } -%>
 <% } -%>
 <% } -%>
   });
+
+  constructor() {
+    // Re-hydrate the form on every `initial()` change (covers dialog reuse).
+    // `reset(value)` applies the aggregate; `reset()` (when value is undefined)
+    // restores the schema defaults declared above.
+    effect(() => this.signalForm.reset(this.initial() ?? undefined));
+  }
 
   /**
    * Public submit — shells call this from their own Save button.
