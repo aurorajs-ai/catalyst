@@ -206,8 +206,7 @@ export class <%= modPascal %>FormComponent {
   // injections
   private readonly fb = inject(FormBuilder);
 
-  // inputs — explicit, not derived. `mode` is required so shells that forget
-  // it become a compile error (prevents clone-from-existing footguns).
+  // inputs
   readonly initial = input<<%= aggregate %> | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
 
@@ -298,21 +297,9 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 
   constructor() {
-    // Re-hydrate the form on every `initial()` change (covers dialog reuse).
-    // `reset(value)` applies the aggregate; `reset()` (when value is undefined)
-    // restores the schema defaults declared above.
     effect(() => this.signalForm.reset(this.initial() ?? undefined));
   }
 
-  /**
-   * Public submit — shells call this from their own Save button.
-   * Validates the form, emits `save` when valid, otherwise marks controls touched
-   * so field-level validation messages appear.
-<% if (useFormTabs) { -%>
-   * SPEC-12: when invalid, also jumps to the first tab containing errors so
-   * the user immediately sees the source of the validation failure.
-<% } -%>
-   */
   submit(): void {
     if (this.signalForm.invalid) {
 <% if (useFormTabs) { -%>
