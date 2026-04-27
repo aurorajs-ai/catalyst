@@ -21,22 +21,22 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.list-config.ts"
     },
     {
-      "integrity": "sha1:1965c38d6435e98935188ea889865946bcd00715",
+      "integrity": "sha1:c539062aac622f588cc6219fa7b240045906733f",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.resolvers.ts"
     },
     {
-      "integrity": "sha1:3978bfdc848cb3b02aa9387c2499f60d2dc85414",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-detail.component.ts",
+      "integrity": "sha1:e9b0be8b5587828da9c4eb3523b858d2f0680f13",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "e2ac9c2fa55fe1a48841f73eee342b804787664d"
+        "FORM-FIELDS": "775faffebbd3e5ebdbf4999c67c9404523b912e6"
       }
     },
     {
-      "integrity": "sha1:d16f1c6b99b5b5b4064ff2d54844ef74fbb2cfb0",
+      "integrity": "sha1:427eaca9f6fc4f632aa1e8f7ed46874f84b6ce26",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:6d9f3955ecd8d831c9800f7d3d98279e90484ab1",
+      "integrity": "sha1:4cbd36631793ef604bd67f9e2c081539dd31bd5e",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-list.component.ts"
     },
     {

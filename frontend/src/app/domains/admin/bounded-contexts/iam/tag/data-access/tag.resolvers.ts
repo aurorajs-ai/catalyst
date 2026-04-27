@@ -13,7 +13,6 @@ import {
 import { type IamTag } from '@src/src/app/aurora.types';
 import { TAG_DETAIL_CONFIG } from './tag.detail-config';
 import { TAG_LIST_CONFIG } from './tag.list-config';
-
 export const tagListResolver: ResolveFn<DataTableData<IamTag>> = () => {
   const { queryPagination, paginationKey, fields } = TAG_LIST_CONFIG;
   return queryPaginate<IamTag>(queryPagination, paginationKey, fields, {

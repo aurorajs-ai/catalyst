@@ -25,10 +25,10 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/data-access/permission.resolvers.ts"
     },
     {
-      "integrity": "sha1:ad24b0ae1477d663904183a41df33874277c9d3b",
+      "integrity": "sha1:dd2eca73f2da697caebbd5c1cfb290058d8a7b61",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "2c1ee18ffd7f057157bcfc76027b2d1b57c6e87e"
+        "FORM-FIELDS": "2accd3a7d9ac85a576ac23dc80975431ec785c95"
       }
     },
     {

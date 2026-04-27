@@ -121,6 +121,21 @@ describe('useAggregateShell', () => {
       expect(typeof shell.error).toBe('function');
       expect(shell.error()).toBeNull();
     });
+
+    it('should re-expose the underlying useGraphqlList instance', () => {
+      const shell = setup();
+      expect(shell.list).toBeDefined();
+      expect(typeof shell.list.paginate).toBe('function');
+      expect(typeof shell.list.deleteById).toBe('function');
+    });
+
+    it('should re-expose the underlying useGraphqlDetail instance', () => {
+      const shell = setup();
+      expect(shell.detail).toBeDefined();
+      expect(typeof shell.detail.findById).toBe('function');
+      expect(typeof shell.detail.create).toBe('function');
+      expect(typeof shell.detail.update).toBe('function');
+    });
   });
 
   // ── fetchForEdit ─────────────────────────────────────────────

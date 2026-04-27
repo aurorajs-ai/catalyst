@@ -34,6 +34,13 @@ export interface UseAggregateShellConfig<T> {
  * - `loading` — composite signal that is `true` while any mutation or fetch
  *   is in flight.
  * - `error` — last error observed; cleared on the next successful operation.
+ * - `list` — the underlying `useGraphqlList` instance, re-exposed so consumers
+ *   (e.g. the dialog-mode list shell) can call `paginate` / `deleteById`
+ *   without instantiating a second `useGraphqlList` (which would duplicate
+ *   loading state and Apollo subscriptions).
+ * - `detail` — the underlying `useGraphqlDetail` instance, re-exposed for
+ *   symmetry with `list`. Useful when a shell needs raw `findById` / `create`
+ *   / `update` semantics without the `fetchForEdit` / `save` wrappers.
  *
  * The composable is hand-authored (not emitted by the CLI) so it can evolve
  * without touching the generator.
@@ -79,6 +86,8 @@ export function useAggregateShell<T>(config: UseAggregateShellConfig<T>) {
   }
 
   return {
+    list,
+    detail,
     fetchForEdit,
     save,
     setInitial,

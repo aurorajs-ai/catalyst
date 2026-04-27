@@ -3,10 +3,9 @@
  * @source cliter/iam/permission.aurora.yaml
  */
 import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { BrnSelectImports } from '@spartan-ng/brain/select';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
@@ -23,7 +22,6 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
-    BrnSelectImports,
     HlmSelectImports,
   ],
   providers: [provideTranslocoScope('iam')],
@@ -63,7 +61,7 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
             [itemToString]="boundedContextItemToString"
             formControlName="boundedContextId"
           >
-            <hlm-select-trigger id="boundedContextId">
+            <hlm-select-trigger buttonId="boundedContextId">
               <hlm-select-value placeholder="{{ t('Select') }}" />
             </hlm-select-trigger>
             <hlm-select-content *hlmSelectPortal>
@@ -77,6 +75,7 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
           </hlm-field-error>
         </hlm-field>
       </form>
+
       <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
@@ -104,11 +103,11 @@ export class PermissionFormComponent {
   protected readonly boundedContextItemToString = (id: string | null): string =>
     id ? (this.boundedContextOptions().find((o) => o.id === id)?.name ?? '') : '';
 
-  readonly signalForm = this.fb.group({
-    id: [''],
+  readonly signalForm: FormGroup = this.fb.group({
+    id: [null],
     name: ['', [Validators.required, Validators.maxLength(128)]],
     boundedContextId: [
-      '',
+      null,
       [Validators.required, Validators.minLength(36), Validators.maxLength(36)],
     ],
   });

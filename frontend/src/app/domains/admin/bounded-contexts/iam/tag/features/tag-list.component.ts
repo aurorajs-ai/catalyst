@@ -3,7 +3,7 @@
  * @source cliter/iam/tag.aurora.yaml
  */
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import {
   buildFilterWhere,
   buildSearchWhere,
@@ -20,9 +20,9 @@ import {
   TableFiltersComponent,
   TablePaginationComponent,
   TableSearchComponent,
+  useAggregateShell,
   useBreadcrumbs,
   useDataTable,
-  useGraphqlList,
   type ColumnFilter,
   type DataTableColumnDef,
   type DataTableData,
@@ -34,7 +34,9 @@ import { lucidePlus, lucideTag } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { type IamTag } from '@src/src/app/aurora.types';
 import {
@@ -43,14 +45,15 @@ import {
   type SortingState,
 } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
 import { getTagBaseColumns } from '../tag.columns';
+import { TagFormComponent } from './tag-form.component';
 import { TagListActionsCell } from './tag-list-actions-cell.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
     FlexRenderDirective,
     TranslocoDirective,
     NgIcon,
@@ -63,6 +66,9 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
     HlmButtonImports,
     HlmIconImports,
     HlmTableImports,
+    HlmDialogImports,
+    HlmSpinnerImports,
+    TagFormComponent,
   ],
   providers: [provideIcons({ lucidePlus, lucideTag }), provideTranslocoScope('iam')],
   host: { class: 'block' },
@@ -85,13 +91,13 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="onSearch($event)"
+          (search)="search($event)"
         />
         <div class="flex items-center gap-2">
-          <a
+          <button
             hlmBtn
             size="sm"
-            routerLink="new"
+            (click)="new()"
           >
             <ng-icon
               name="lucidePlus"
@@ -100,10 +106,10 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
               size="sm"
             />
             <span class="hidden sm:inline">{{ t('New.F') }} {{ t('iam.tag.Tag') }}</span>
-          </a>
+          </button>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="onFiltersChange($event)"
+            (filtersChange)="filtersChange($event)"
           />
           <au-column-toggle
             [table]="table"
@@ -188,6 +194,52 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
       <!-- Pagination -->
       <au-table-pagination [table]="table" />
 
+      <!-- Create / edit dialog -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>
+              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }} {{ t('iam.tag.Tag') }}
+            </h3>
+            <p hlmDialogDescription>{{ t('iam.tag.TagDetailsDescription') }}</p>
+          </hlm-dialog-header>
+          <au-tag-form
+            #form
+            [initial]="dialogInitial()"
+            [mode]="dialogMode()"
+            (save)="dialogSave($event)"
+            (cancel)="ctx.close()"
+          />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="button"
+              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              hlmBtn
+              (click)="form.submit()"
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
+
       <!-- Delete confirmation dialog -->
       <hlm-alert-dialog>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
@@ -221,18 +273,8 @@ export default class TagListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
 
-  // composables
-  private readonly list = useGraphqlList<IamTag>(TAG_LIST_CONFIG);
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Tags' }]);
-
+  // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
-
-  // columns
-  private readonly baseColumns = getTagBaseColumns({ translator: this.transloco });
-  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
-  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
-  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
-  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
 
   // signals
   private readonly searchValue = signal('');
@@ -240,6 +282,17 @@ export default class TagListComponent {
   readonly page = signal<DataTableData<IamTag>>(this.route.snapshot.data['pagination']);
   readonly tagToDelete = signal<IamTag | null>(null);
 
+  // state detail dialog
+  readonly dialogOpen = signal(false);
+  readonly dialogMode = signal<'new' | 'edit'>('new');
+  readonly dialogInitial = signal<IamTag | null>(null);
+
+  // columns
+  private readonly baseColumns = getTagBaseColumns({ translator: this.transloco });
+  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
+  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
+  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
+  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
   protected readonly columns: DataTableColumnDef<IamTag>[] = [
     {
       id: 'actions',
@@ -249,7 +302,10 @@ export default class TagListComponent {
       header: '',
       cell: () =>
         flexRenderComponent(TagListActionsCell, {
-          inputs: { onRequestDelete: (tag: IamTag) => this.requestDelete(tag) },
+          inputs: {
+            onRequestEdit: (tag: IamTag) => this.edit(tag),
+            onRequestDelete: (tag: IamTag) => this.delete(tag),
+          },
         }),
     },
     {
@@ -263,6 +319,13 @@ export default class TagListComponent {
     ...this.baseColumns,
   ];
 
+  // composables
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Tags' }]);
+  readonly shell = useAggregateShell<IamTag>({
+    listConfig: TAG_LIST_CONFIG,
+    detailConfig: TAG_DETAIL_CONFIG,
+  });
+  private readonly list = this.shell.list;
   private readonly dataTable = useDataTable<IamTag>({
     data: () => this.page()?.rows ?? [],
     columns: this.columns,
@@ -270,27 +333,81 @@ export default class TagListComponent {
     pageSize: DEFAULT_PAGE_SIZE,
     manualSorting: true,
     manualPagination: true,
-    onSortingChange: (sorting) => this.fetchPage({ sorting }),
+    onSortingChange: (sorting) => this.fetchData({ sorting }),
     onPaginationChange: (pagination) =>
-      this.fetchPage({
+      this.fetchData({
         offset: pagination.pageIndex * pagination.pageSize,
         limit: pagination.pageSize,
       }),
   });
-
   protected readonly table = this.dataTable.table;
 
-  onSearch(value: string) {
+  // *************
+  // ** methods **
+  // *************
+  search(value: string) {
     this.searchValue.set(value);
-    this.fetchPage({ offset: 0 });
+    this.fetchData({ offset: 0 });
   }
 
-  onFiltersChange(filters: ColumnFilter[]) {
+  filtersChange(filters: ColumnFilter[]) {
     this.columnFilters.set(filters);
-    this.fetchPage({ offset: 0 });
+    this.fetchData({ offset: 0 });
   }
 
-  private async fetchPage(
+  // Dialog-mode handlers — open for new/edit, save delegates to shell.
+  new() {
+    this.dialogMode.set('new');
+    this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+  async edit(tag: IamTag) {
+    // Fetch the full aggregate (with relational includes) BEFORE opening the
+    // dialog — the list row shape omits relations by design.
+    const full = await this.shell.fetchForEdit(tag.id);
+    this.dialogInitial.set(full);
+    this.dialogMode.set('edit');
+    this.dialogOpen.set(true);
+  }
+
+  async dialogSave(value: IamTag) {
+    try {
+      await this.shell.save(value, this.dialogMode());
+      const verb = this.dialogMode() === 'new' ? 'Created.F' : 'Saved.F';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.dialogOpen.set(false);
+      await this.fetchData();
+    } catch {
+      toast.error(this.transloco.translate('SomethingWentWrong'));
+    }
+  }
+
+  delete(tag: IamTag) {
+    this.tagToDelete.set(tag);
+    this.deleteDialog()?.open();
+  }
+
+  async confirmDelete() {
+    const tag = this.tagToDelete();
+    if (!tag) return;
+
+    try {
+      await lastValueFrom(this.list.deleteById(tag.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.fetchData();
+    } catch {
+      toast.error(this.transloco.translate('SomethingWentWrong'));
+    } finally {
+      this.tagToDelete.set(null);
+    }
+  }
+
+  private async fetchData(
     params: { sorting?: SortingState; offset?: number; limit?: number } = {},
   ) {
     const state = this.table.getState();
@@ -307,27 +424,5 @@ export default class TagListComponent {
       this.list.paginate({ query: { where, order, offset, limit } }),
     );
     this.page.set(fresh);
-  }
-
-  requestDelete(tag: IamTag) {
-    this.tagToDelete.set(tag);
-    this.deleteDialog()?.open();
-  }
-
-  async confirmDelete() {
-    const tag = this.tagToDelete();
-    if (!tag) return;
-
-    try {
-      await lastValueFrom(this.list.deleteById(tag.id));
-      toast.success(
-        `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
-      );
-      await this.fetchPage();
-    } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
-    } finally {
-      this.tagToDelete.set(null);
-    }
   }
 }
