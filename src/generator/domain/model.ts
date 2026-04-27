@@ -193,6 +193,12 @@ export interface PropertyWidget {
   listSort?: number;
   /** Back-reference to the owning {@link Property}. Used by templates. */
   property: Property;
+  /**
+   * SPEC-14: per-property column span override on the form's 12-column grid.
+   * Integer 1–12; out-of-range values are clamped at codegen time.
+   * When undefined, `getDefaultSpan(property)` picks a default by type.
+   */
+  span?: number;
   /** SPEC-12: tab identifier — fields sharing a tab render together in a panel. */
   tab?: string;
   type: WidgetType;
