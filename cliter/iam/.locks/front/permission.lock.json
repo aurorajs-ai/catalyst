@@ -64,7 +64,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.list-config.ts"
     },
     {
-      "integrity": "sha1:22563e7179fea71c2b0d36e11606c5324307d472",
+      "integrity": "sha1:82b478a31c3e5885f286580b01a1e6bf46836927",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.resolvers.ts"
     },
     {

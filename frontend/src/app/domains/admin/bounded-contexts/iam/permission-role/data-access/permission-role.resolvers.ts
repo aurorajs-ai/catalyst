@@ -25,7 +25,6 @@ export const permissionRoleListResolver: ResolveFn<DataTableData<IamPermissionRo
 };
 
 export const permissionRoleNewResolver: ResolveFn<boolean> = () => {
-  // placeholder for pre-loading relations, enums, or other data needed to create a permission-role
   return true;
 };
 
