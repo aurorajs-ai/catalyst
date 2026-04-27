@@ -197,7 +197,7 @@ _%>
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
       <!-- #region AURORA:FORM-FIELDS-START -->
-<%~ include('/partials/form/form-body', it) %>
+<%~ include('/partials/form/form-body', it) -%>
       <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
