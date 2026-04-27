@@ -29,11 +29,11 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
     <ng-container *transloco="let t; scope: 'iam'">
       <!-- #region AURORA:FORM-FIELDS-START -->
       <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2"
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
         [formGroup]="signalForm"
         (ngSubmit)="submit()"
       >
-        <hlm-field class="col-span-2">
+        <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
             for="name"
@@ -50,7 +50,7 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
             {{ signalForm.get('name')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
-        <hlm-field class="col-span-1">
+        <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
             for="boundedContextId"
@@ -75,7 +75,6 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
           </hlm-field-error>
         </hlm-field>
       </form>
-
       <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
@@ -84,8 +83,7 @@ export class PermissionFormComponent {
   // injections
   private readonly fb = inject(FormBuilder);
 
-  // inputs — explicit, not derived. `mode` is required so shells that forget
-  // it become a compile error (prevents clone-from-existing footguns).
+  // inputs
   readonly initial = input<IamPermission | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
 
@@ -113,17 +111,9 @@ export class PermissionFormComponent {
   });
 
   constructor() {
-    // Re-hydrate the form on every `initial()` change (covers dialog reuse).
-    // `reset(value)` applies the aggregate; `reset()` (when value is undefined)
-    // restores the schema defaults declared above.
     effect(() => this.signalForm.reset(this.initial() ?? undefined));
   }
 
-  /**
-   * Public submit — shells call this from their own Save button.
-   * Validates the form, emits `save` when valid, otherwise marks controls touched
-   * so field-level validation messages appear.
-   */
   submit(): void {
     if (this.signalForm.invalid) {
       this.signalForm.markAllAsTouched();

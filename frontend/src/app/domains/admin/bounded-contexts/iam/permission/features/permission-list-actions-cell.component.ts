@@ -71,8 +71,7 @@ export class PermissionListActionsCell {
   // injections
   private readonly context = injectFlexRenderContext<CellContext<IamPermission, unknown>>();
 
-  // inputs — the list shell decides HOW edit/delete are handled (route navigate
-  // vs. dialog open). Cell is a dumb leaf that only fires events.
+  // inputs
   readonly onRequestEdit = input.required<(permission: IamPermission) => void>();
   readonly onRequestDelete = input.required<(permission: IamPermission) => void>();
 

@@ -3,7 +3,7 @@
  * @source cliter/iam/permission.aurora.yaml
  */
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import {
   buildFilterWhere,
   buildSearchWhere,
@@ -23,7 +23,6 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   useDataTable,
-  useGraphqlList,
   type ColumnFilter,
   type DataTableColumnDef,
   type DataTableData,
@@ -92,13 +91,13 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="onSearch($event)"
+          (search)="search($event)"
         />
         <div class="flex items-center gap-2">
           <button
             hlmBtn
             size="sm"
-            (click)="openForNew()"
+            (click)="new()"
           >
             <ng-icon
               name="lucidePlus"
@@ -112,7 +111,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="onFiltersChange($event)"
+            (filtersChange)="filtersChange($event)"
           />
           <au-column-toggle
             [table]="table"
@@ -218,7 +217,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
             [initial]="dialogInitial()"
             [mode]="dialogMode()"
             [boundedContextOptions]="boundedContextOptions()"
-            (save)="onDialogSave($event)"
+            (save)="dialogSave($event)"
             (cancel)="ctx.close()"
           />
           <hlm-dialog-footer>
@@ -276,27 +275,10 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
 export default class PermissionListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
-  // composables
-  private readonly list = useGraphqlList<IamPermission>(PERMISSION_LIST_CONFIG);
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Permissions' }]);
-
-  // Aggregate shell — owns fetchForEdit/save for the embedded dialog form.
-  readonly shell = useAggregateShell<IamPermission>({
-    listConfig: PERMISSION_LIST_CONFIG,
-    detailConfig: PERMISSION_DETAIL_CONFIG,
-  });
-
+  // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
-
-  // columns
-  private readonly baseColumns = getPermissionBaseColumns({ translator: this.transloco });
-  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
-  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
-  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
-  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
 
   // signals
   private readonly searchValue = signal('');
@@ -307,9 +289,10 @@ export default class PermissionListComponent {
     pagination: DataTableData<IamPermission>;
     boundedContextOptions: IamBoundedContext[];
   };
-  readonly page = signal<DataTableData<IamPermission>>(this._resolved.pagination);
+  readonly pagination = signal<DataTableData<IamPermission>>(this._resolved.pagination);
   readonly permissionToDelete = signal<IamPermission | null>(null);
-  // Dialog state — open/close + mode + initial form value
+
+  // state detail dialog
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<IamPermission | null>(null);
@@ -318,6 +301,12 @@ export default class PermissionListComponent {
     this._resolved.boundedContextOptions ?? [],
   );
 
+  // columns
+  private readonly baseColumns = getPermissionBaseColumns({ translator: this.transloco });
+  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
+  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
+  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
+  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
   protected readonly columns: DataTableColumnDef<IamPermission>[] = [
     {
       id: 'actions',
@@ -328,8 +317,8 @@ export default class PermissionListComponent {
       cell: () =>
         flexRenderComponent(PermissionListActionsCell, {
           inputs: {
-            onRequestEdit: (permission: IamPermission) => this.requestEdit(permission),
-            onRequestDelete: (permission: IamPermission) => this.requestDelete(permission),
+            onRequestEdit: (permission: IamPermission) => this.edit(permission),
+            onRequestDelete: (permission: IamPermission) => this.delete(permission),
           },
         }),
     },
@@ -344,69 +333,56 @@ export default class PermissionListComponent {
     ...this.baseColumns,
   ];
 
+  // composables
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Permissions' }]);
+  readonly shell = useAggregateShell<IamPermission>({
+    listConfig: PERMISSION_LIST_CONFIG,
+    detailConfig: PERMISSION_DETAIL_CONFIG,
+  });
+  private readonly list = this.shell.list;
   private readonly dataTable = useDataTable<IamPermission>({
-    data: () => this.page()?.rows ?? [],
+    data: () => this.pagination()?.rows ?? [],
     columns: this.columns,
-    totalRows: () => this.page()?.total ?? 0,
+    totalRows: () => this.pagination()?.total ?? 0,
     pageSize: DEFAULT_PAGE_SIZE,
     manualSorting: true,
     manualPagination: true,
-    onSortingChange: (sorting) => this.fetchPage({ sorting }),
+    onSortingChange: (sorting) => this.fetchData({ sorting }),
     onPaginationChange: (pagination) =>
-      this.fetchPage({
+      this.fetchData({
         offset: pagination.pageIndex * pagination.pageSize,
         limit: pagination.pageSize,
       }),
   });
-
   protected readonly table = this.dataTable.table;
 
-  onSearch(value: string) {
+  // *************
+  // ** methods **
+  // *************
+  search(value: string) {
     this.searchValue.set(value);
-    this.fetchPage({ offset: 0 });
+    this.fetchData({ offset: 0 });
   }
 
-  onFiltersChange(filters: ColumnFilter[]) {
+  filtersChange(filters: ColumnFilter[]) {
     this.columnFilters.set(filters);
-    this.fetchPage({ offset: 0 });
+    this.fetchData({ offset: 0 });
   }
 
-  private async fetchPage(
-    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
-  ) {
-    const state = this.table.getState();
-    const order = buildSortOrder(params.sorting ?? state.sorting);
-    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
-    const limit = params.limit ?? state.pagination.pageSize;
-    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
-    const filterWhere = buildFilterWhere(this.columnFilters());
-    const where =
-      searchWhere && filterWhere
-        ? { [Operator.and]: [searchWhere, filterWhere] }
-        : (searchWhere ?? filterWhere);
-    const fresh = await lastValueFrom(
-      this.list.paginate({ query: { where, order, offset, limit } }),
-    );
-    this.page.set(fresh);
-  }
-
-  // Dialog-mode handlers — open for new/edit, save delegates to shell.
-  openForNew() {
+  new() {
     this.dialogMode.set('new');
     this.dialogInitial.set(null);
     this.dialogOpen.set(true);
   }
 
-  async requestEdit(permission: IamPermission) {
-    // Fetch the full aggregate (with relational includes) BEFORE opening the
-    // dialog — the list row shape omits relations by design.
-    const full = await this.shell.fetchForEdit(permission.id);
-    this.dialogInitial.set(full);
+  async edit(permission: IamPermission) {
+    const obj = await this.shell.fetchForEdit(permission.id);
+    this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);
   }
 
-  async onDialogSave(value: IamPermission) {
+  async dialogSave(value: IamPermission) {
     try {
       await this.shell.save(value, this.dialogMode());
       const verb = this.dialogMode() === 'new' ? 'Created.M' : 'Saved.M';
@@ -414,13 +390,13 @@ export default class PermissionListComponent {
         `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
       );
       this.dialogOpen.set(false);
-      await this.fetchPage();
+      await this.fetchData();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     }
   }
 
-  requestDelete(permission: IamPermission) {
+  delete(permission: IamPermission) {
     this.permissionToDelete.set(permission);
     this.deleteDialog()?.open();
   }
@@ -434,11 +410,28 @@ export default class PermissionListComponent {
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );
-      await this.fetchPage();
+      await this.fetchData();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     } finally {
       this.permissionToDelete.set(null);
     }
+  }
+
+  private async fetchData(
+    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
+  ) {
+    const state = this.table.getState();
+    const order = buildSortOrder(params.sorting ?? state.sorting);
+    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
+    const limit = params.limit ?? state.pagination.pageSize;
+    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
+    const filterWhere = buildFilterWhere(this.columnFilters());
+    const where =
+      searchWhere && filterWhere
+        ? { [Operator.and]: [searchWhere, filterWhere] }
+        : (searchWhere ?? filterWhere);
+    const obj = await lastValueFrom(this.list.paginate({ query: { where, order, offset, limit } }));
+    this.pagination.set(obj);
   }
 }

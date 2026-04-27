@@ -27,11 +27,11 @@ import { type IamTag } from '@src/src/app/aurora.types';
     <ng-container *transloco="let t; scope: 'iam'">
       <!-- #region AURORA:FORM-FIELDS-START -->
       <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2"
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
         [formGroup]="signalForm"
         (ngSubmit)="submit()"
       >
-        <hlm-field class="col-span-1">
+        <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
             for="name"

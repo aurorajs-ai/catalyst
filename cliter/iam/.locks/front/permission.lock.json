@@ -25,18 +25,18 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/data-access/permission.resolvers.ts"
     },
     {
-      "integrity": "sha1:dd2eca73f2da697caebbd5c1cfb290058d8a7b61",
+      "integrity": "sha1:2bdb75b9f475d2316d9d3159044591cf650664ad",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "2accd3a7d9ac85a576ac23dc80975431ec785c95"
+        "FORM-FIELDS": "6e610a31052a66a8f19b4fc0bcd6c4d57e1dbc8a"
       }
     },
     {
-      "integrity": "sha1:9084d8cc39bb375161aed590acaa39cecbdc3eee",
+      "integrity": "sha1:7873ec1944e8795e8388406832fbeedb9b21dd10",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:2b5a236364c975e730fd1dd24f24fc1f72d89b3d",
+      "integrity": "sha1:3d03ba7f542b3ad07e949e262631f2b1f12967a1",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list.component.ts"
     },
     {
