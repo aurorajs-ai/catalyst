@@ -1,15 +1,15 @@
 {
   "bounded-context": {
-    "BoundedContext": "BoundedContext",
-    "BoundedContextDetails": "BoundedContext details",
-    "BoundedContextDetailsDescription": "Fill in the bounded context information.",
-    "IsActive": "IsActive",
-    "Name": "Name",
-    "Permissions": "Permissions",
-    "Root": "Root",
-    "RowId": "RowId",
-    "Sort": "Sort",
-    "Title": "BoundedContexts"
+    "BoundedContext": "Bounded Context",
+    "BoundedContextDetails": "Bounded Context detalles",
+    "BoundedContextDetailsDescription": "Rellena la información del bounded context.",
+    "IsActive": "Activo",
+    "Name": "Nombre",
+    "Permissions": "Permisos",
+    "Root": "Raíz",
+    "RowId": "Id de fila",
+    "Sort": "Ordenar",
+    "Title": "Bounded Contexts"
   },
   "permission": {
     "BoundedContextId": "Bounded Context",

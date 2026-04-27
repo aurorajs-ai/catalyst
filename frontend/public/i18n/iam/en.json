@@ -1,7 +1,7 @@
 {
   "bounded-context": {
-    "BoundedContext": "BoundedContext",
-    "BoundedContextDetails": "BoundedContext details",
+    "BoundedContext": "Bounded Context",
+    "BoundedContextDetails": "Bounded Context details",
     "BoundedContextDetailsDescription": "Fill in the bounded context information.",
     "IsActive": "IsActive",
     "Name": "Name",
@@ -9,7 +9,7 @@
     "Root": "Root",
     "RowId": "RowId",
     "Sort": "Sort",
-    "Title": "BoundedContexts"
+    "Title": "Bounded Contexts"
   },
   "permission": {
     "BoundedContextId": "Bounded Context",
