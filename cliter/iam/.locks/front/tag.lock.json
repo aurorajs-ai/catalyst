@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.list-config.ts"
     },
     {
-      "integrity": "sha1:c539062aac622f588cc6219fa7b240045906733f",
+      "integrity": "sha1:ac8df221ec8aefe050a3d031a2f7548e670c5c77",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.resolvers.ts"
     },
     {

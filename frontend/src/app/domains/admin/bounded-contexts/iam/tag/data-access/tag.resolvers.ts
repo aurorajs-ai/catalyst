@@ -25,7 +25,6 @@ export const tagListResolver: ResolveFn<DataTableData<IamTag>> = () => {
 };
 
 export const tagNewResolver: ResolveFn<boolean> = () => {
-  // placeholder for pre-loading relations, enums, or other data needed to create a tag
   return true;
 };
 
