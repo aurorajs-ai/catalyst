@@ -371,9 +371,9 @@ export default class <%= modPascal %>ListComponent {
     <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
 <% } -%>
   };
-  readonly page = signal<DataTableData<<%= aggregate %>>>(this._resolved.pagination);
+  readonly pagination = signal<DataTableData<<%= aggregate %>>>(this._resolved.pagination);
 <% } else { -%>
-  readonly page = signal<DataTableData<<%= aggregate %>>>(this.route.snapshot.data['pagination']);
+  readonly pagination = signal<DataTableData<<%= aggregate %>>>(this.route.snapshot.data['pagination']);
 <% } -%>
   readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
 <% if (isDialog) { -%>
@@ -437,9 +437,9 @@ export default class <%= modPascal %>ListComponent {
   private readonly list = useGraphqlList<<%= aggregate %>>(<%= modUpperSnake %>_LIST_CONFIG);
 <% } -%>
   private readonly dataTable = useDataTable<<%= aggregate %>>({
-    data: () => this.page()?.rows ?? [],
+    data: () => this.pagination()?.rows ?? [],
     columns: this.columns,
-    totalRows: () => this.page()?.total ?? 0,
+    totalRows: () => this.pagination()?.total ?? 0,
     pageSize: DEFAULT_PAGE_SIZE,
     manualSorting: true,
     manualPagination: true,
@@ -466,7 +466,6 @@ export default class <%= modPascal %>ListComponent {
   }
 
 <% if (isDialog) { -%>
-  // Dialog-mode handlers — open for new/edit, save delegates to shell.
   new() {
     this.dialogMode.set('new');
     this.dialogInitial.set(null);
@@ -474,10 +473,8 @@ export default class <%= modPascal %>ListComponent {
   }
 
   async edit(<%= modCamel %>: <%= aggregate %>) {
-    // Fetch the full aggregate (with relational includes) BEFORE opening the
-    // dialog — the list row shape omits relations by design.
-    const full = await this.shell.fetchForEdit(<%= modCamel %>.id);
-    this.dialogInitial.set(full);
+    const obj = await this.shell.fetchForEdit(<%= modCamel %>.id);
+    this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);
   }
@@ -496,7 +493,6 @@ export default class <%= modPascal %>ListComponent {
     }
   }
 <% } else { -%>
-  // View-mode edit — navigate to the routed detail page.
   edit(<%= modCamel %>: <%= aggregate %>) {
     this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>/edit', <%= modCamel %>.id]);
   }
@@ -537,9 +533,9 @@ export default class <%= modPascal %>ListComponent {
       searchWhere && filterWhere
         ? { [Operator.and]: [searchWhere, filterWhere] }
         : (searchWhere ?? filterWhere);
-    const fresh = await lastValueFrom(
+    const obj = await lastValueFrom(
       this.list.paginate({ query: { where, order, offset, limit } }),
     );
-    this.page.set(fresh);
+    this.pagination.set(obj);
   }
 }
