@@ -25,7 +25,6 @@ export const boundedContextListResolver: ResolveFn<DataTableData<IamBoundedConte
 };
 
 export const boundedContextNewResolver: ResolveFn<boolean> = () => {
-  // placeholder for pre-loading relations, enums, or other data needed to create a bounded-context
   return true;
 };
 

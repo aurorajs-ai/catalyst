@@ -71,8 +71,7 @@ export class BoundedContextListActionsCell {
   // injections
   private readonly context = injectFlexRenderContext<CellContext<IamBoundedContext, unknown>>();
 
-  // inputs — the list shell decides HOW edit/delete are handled (route navigate
-  // vs. dialog open). Cell is a dumb leaf that only fires events.
+  // inputs
   readonly onRequestEdit = input.required<(boundedContext: IamBoundedContext) => void>();
   readonly onRequestDelete = input.required<(boundedContext: IamBoundedContext) => void>();
 

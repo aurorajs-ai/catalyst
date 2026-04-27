@@ -85,7 +85,7 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="onSearch($event)"
+          (search)="search($event)"
         />
         <div class="flex items-center gap-2">
           <a
@@ -105,7 +105,7 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="onFiltersChange($event)"
+            (filtersChange)="filtersChange($event)"
           />
           <au-column-toggle
             [table]="table"
@@ -226,11 +226,16 @@ export default class BoundedContextListComponent {
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
-  // composables
-  private readonly list = useGraphqlList<IamBoundedContext>(BOUNDED_CONTEXT_LIST_CONFIG);
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.BoundedContexts' }]);
-
+  // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
+
+  // signals
+  private readonly searchValue = signal('');
+  private readonly columnFilters = signal<ColumnFilter[]>([]);
+  readonly pagination = signal<DataTableData<IamBoundedContext>>(
+    this.route.snapshot.data['pagination'],
+  );
+  readonly boundedContextToDelete = signal<IamBoundedContext | null>(null);
 
   // columns
   private readonly baseColumns = getBoundedContextBaseColumns({ translator: this.transloco });
@@ -238,13 +243,6 @@ export default class BoundedContextListComponent {
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
-
-  // signals
-  private readonly searchValue = signal('');
-  private readonly columnFilters = signal<ColumnFilter[]>([]);
-  readonly page = signal<DataTableData<IamBoundedContext>>(this.route.snapshot.data['pagination']);
-  readonly boundedContextToDelete = signal<IamBoundedContext | null>(null);
-
   protected readonly columns: DataTableColumnDef<IamBoundedContext>[] = [
     {
       id: 'actions',
@@ -255,9 +253,8 @@ export default class BoundedContextListComponent {
       cell: () =>
         flexRenderComponent(BoundedContextListActionsCell, {
           inputs: {
-            onRequestEdit: (boundedContext: IamBoundedContext) => this.requestEdit(boundedContext),
-            onRequestDelete: (boundedContext: IamBoundedContext) =>
-              this.requestDelete(boundedContext),
+            onRequestEdit: (boundedContext: IamBoundedContext) => this.edit(boundedContext),
+            onRequestDelete: (boundedContext: IamBoundedContext) => this.delete(boundedContext),
           },
         }),
     },
@@ -272,58 +269,43 @@ export default class BoundedContextListComponent {
     ...this.baseColumns,
   ];
 
+  // composables
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.BoundedContexts' }]);
+  private readonly list = useGraphqlList<IamBoundedContext>(BOUNDED_CONTEXT_LIST_CONFIG);
   private readonly dataTable = useDataTable<IamBoundedContext>({
-    data: () => this.page()?.rows ?? [],
+    data: () => this.pagination()?.rows ?? [],
     columns: this.columns,
-    totalRows: () => this.page()?.total ?? 0,
+    totalRows: () => this.pagination()?.total ?? 0,
     pageSize: DEFAULT_PAGE_SIZE,
     manualSorting: true,
     manualPagination: true,
-    onSortingChange: (sorting) => this.fetchPage({ sorting }),
+    onSortingChange: (sorting) => this.fetchData({ sorting }),
     onPaginationChange: (pagination) =>
-      this.fetchPage({
+      this.fetchData({
         offset: pagination.pageIndex * pagination.pageSize,
         limit: pagination.pageSize,
       }),
   });
-
   protected readonly table = this.dataTable.table;
 
-  onSearch(value: string) {
+  // *************
+  // ** methods **
+  // *************
+  search(value: string) {
     this.searchValue.set(value);
-    this.fetchPage({ offset: 0 });
+    this.fetchData({ offset: 0 });
   }
 
-  onFiltersChange(filters: ColumnFilter[]) {
+  filtersChange(filters: ColumnFilter[]) {
     this.columnFilters.set(filters);
-    this.fetchPage({ offset: 0 });
+    this.fetchData({ offset: 0 });
   }
 
-  private async fetchPage(
-    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
-  ) {
-    const state = this.table.getState();
-    const order = buildSortOrder(params.sorting ?? state.sorting);
-    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
-    const limit = params.limit ?? state.pagination.pageSize;
-    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
-    const filterWhere = buildFilterWhere(this.columnFilters());
-    const where =
-      searchWhere && filterWhere
-        ? { [Operator.and]: [searchWhere, filterWhere] }
-        : (searchWhere ?? filterWhere);
-    const fresh = await lastValueFrom(
-      this.list.paginate({ query: { where, order, offset, limit } }),
-    );
-    this.page.set(fresh);
-  }
-
-  // View-mode edit — navigate to the routed detail page.
-  requestEdit(boundedContext: IamBoundedContext) {
+  edit(boundedContext: IamBoundedContext) {
     this.router.navigate(['/iam/bounded-context/edit', boundedContext.id]);
   }
 
-  requestDelete(boundedContext: IamBoundedContext) {
+  delete(boundedContext: IamBoundedContext) {
     this.boundedContextToDelete.set(boundedContext);
     this.deleteDialog()?.open();
   }
@@ -337,11 +319,28 @@ export default class BoundedContextListComponent {
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );
-      await this.fetchPage();
+      await this.fetchData();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     } finally {
       this.boundedContextToDelete.set(null);
     }
+  }
+
+  private async fetchData(
+    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
+  ) {
+    const state = this.table.getState();
+    const order = buildSortOrder(params.sorting ?? state.sorting);
+    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
+    const limit = params.limit ?? state.pagination.pageSize;
+    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
+    const filterWhere = buildFilterWhere(this.columnFilters());
+    const where =
+      searchWhere && filterWhere
+        ? { [Operator.and]: [searchWhere, filterWhere] }
+        : (searchWhere ?? filterWhere);
+    const obj = await lastValueFrom(this.list.paginate({ query: { where, order, offset, limit } }));
+    this.pagination.set(obj);
   }
 }
