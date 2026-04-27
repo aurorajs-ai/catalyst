@@ -16,7 +16,7 @@ _%>
     formControlName="<%= it.propCamel %>"
     [itemToString]="<%= relSingular %>ItemToString"
   >
-    <hlm-select-trigger id="<%= it.propCamel %>">
+    <hlm-select-trigger buttonId="<%= it.propCamel %>">
       <hlm-select-value placeholder="{{ t('Select') }}" />
     </hlm-select-trigger>
     <hlm-select-content *hlmSelectPortal>

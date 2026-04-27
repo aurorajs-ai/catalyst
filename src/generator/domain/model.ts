@@ -183,6 +183,8 @@ export interface PropertyRelationship {
 export interface PropertyWidget {
   /** Ordinal position in the detail form (ascending). */
   detailSort?: number;
+  /** Logical group identifier — fields sharing a group render together with a header. */
+  group?: string;
   /** If true, hide the property from the detail form. */
   isDetailHidden?: boolean;
   /** If true, hide the property from the list view. */
@@ -191,6 +193,8 @@ export interface PropertyWidget {
   listSort?: number;
   /** Back-reference to the owning {@link Property}. Used by templates. */
   property: Property;
+  /** SPEC-12: tab identifier — fields sharing a tab render together in a panel. */
+  tab?: string;
   type: WidgetType;
 }
 

@@ -4,7 +4,7 @@
   // Included by both view and dialog wrappers
   // ================================================================
 
-  // ── Grid mode & col-span calculation ─────────────────────────────
+  // ── Grid mode and col-span calculation ───────────────────────────
   const SPAN_TABLE = {
     compact:  { third: 1, half: 1, twoThirds: 1, full: 2 },
     medium:   { third: 2, half: 3, twoThirds: 4, full: 6 },
@@ -50,15 +50,22 @@
     }
   }
 
-  // ── Resolve fields & grid mode ───────────────────────────────────
+  // ── Resolve fields and grid mode ─────────────────────────────────
   const formFields = it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties);
   const fieldCount = formFields.length;
   const isDialog = it.schema.front?.detailMode === 'dialog';
-  const gridMode = fieldCount <= 5
-    ? 'compact'
-    : fieldCount <= 10
-      ? 'medium'
-      : isDialog ? 'medium' : 'full';
+  // SPEC-12: dialog mode ignores tabs (warning emitted in the detail shell).
+  const hasFormTabs = it.filters.hasFormTabsProperties(it.schema.aggregateProperties);
+  const useFormTabs = hasFormTabs && !isDialog;
+  const tabIds = useFormTabs ? it.filters.getTabsFromProperties(it.schema.aggregateProperties) : [];
+
+  function pickGridMode(count) {
+    if (count <= 5) return 'compact';
+    if (count <= 10) return 'medium';
+    return isDialog ? 'medium' : 'full';
+  }
+
+  const gridMode = pickGridMode(fieldCount);
 
   // ── Grid CSS classes ─────────────────────────────────────────────
   const gridClasses = {
@@ -68,45 +75,146 @@
   };
   const formGridClass = gridClasses[gridMode];
 
-  // ── Group fields by `group` property ─────────────────────────────
-  // Preserve insertion order: groups appear in order of first field
-  const groupedFields = new Map();
+  // ── Predicate that survives groupBy and id/widget filters ────────
   const NO_GROUP = '__no_group__';
-  for (const field of formFields) {
-    if (!it.predicates.isAllowProperty(it.schema.moduleName, field)) continue;
-    // Drop primary-key / FK ids ONLY when they have no widget. Ids with
-    // a widget (canonical FK with `select`/`grid-select-element`/etc.)
-    // pass through to the relational dispatch.
-    if (field.type === it.propertyType.ID && !field.widget) continue;
-    // Warn and skip fields targeting `grid-elements-manager` — deferred to
-    // SPEC-10 (needs nested-write support in core-back).
+  function isRenderableField(field) {
+    if (!it.predicates.isAllowProperty(it.schema.moduleName, field)) return false;
+    // Drop primary-key and FK ids ONLY when they have no widget. Ids with
+    // a widget pass through to the relational dispatch.
+    if (field.type === it.propertyType.ID && !field.widget) return false;
     if (field.widget?.type === 'grid-elements-manager') {
-      console.warn(`[SPEC-10 deferred] grid-elements-manager dispatch is not implemented yet; skipping field '${field.name}'`);
-      continue;
+      console.warn('[SPEC-10 deferred] grid-elements-manager dispatch is not implemented yet; skipping field ' + field.name);
+      return false;
     }
-    const groupKey = field.widget?.group ?? NO_GROUP;
-    if (!groupedFields.has(groupKey)) groupedFields.set(groupKey, []);
-    groupedFields.get(groupKey).push(field);
+    return true;
   }
+
+  function groupFieldsByGroup(fields) {
+    const grouped = new Map();
+    for (const field of fields) {
+      if (!isRenderableField(field)) continue;
+      const groupKey = field.widget?.group ?? NO_GROUP;
+      if (!grouped.has(groupKey)) grouped.set(groupKey, []);
+      grouped.get(groupKey).push(field);
+    }
+    return grouped;
+  }
+
+  // ── Build grouped fields for the non-tabbed flow ─────────────────
+  const groupedFields = groupFieldsByGroup(formFields);
   const hasGroups = groupedFields.size > 1 || !groupedFields.has(NO_GROUP);
+
+  // ── Per-tab data for the tabbed flow ─────────────────────────────
+  // Each entry: { id, pascal, camel, fields, fieldCount, gridMode, gridClass, grouped, hasGroups }
+  const tabsData = tabIds.map(tabId => {
+    const tabFields = it.filters.getFormDetailFieldsPropertiesForTab(it.schema.aggregateProperties, tabId);
+    const renderableTabFields = tabFields.filter(isRenderableField);
+    const tabGridMode = pickGridMode(renderableTabFields.length);
+    const tabGrouped = groupFieldsByGroup(tabFields);
+    return {
+      id: tabId,
+      pascal: it.fmt.toPascalCase(tabId),
+      camel: it.fmt.toCamelCase(tabId),
+      fieldCount: renderableTabFields.length,
+      gridMode: tabGridMode,
+      gridClass: gridClasses[tabGridMode],
+      grouped: tabGrouped,
+      hasGroups: tabGrouped.size > 1 || !tabGrouped.has(NO_GROUP),
+    };
+  });
 
   // ── Short aliases ────────────────────────────────────────────────
   const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
   const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
 
-  function fieldCtx(property) {
+  function fieldCtx(property, overrideGridMode) {
+    const gm = overrideGridMode ?? gridMode;
     const propCamel = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
     return {
       ...it,
       property,
       propCamel,
       propLabel: bcKebab + '.' + modKebab + '.' + it.fmt.toPascalCase(it.mappers.getPropertyName(property)),
-      colSpan: calculateFieldColSpan(property, gridMode),
+      colSpan: calculateFieldColSpan(property, gm),
       bcKebab,
       modKebab,
     };
   }
 _%>
+<% if (useFormTabs) { -%>
+            <form
+              [formGroup]="signalForm"
+              (ngSubmit)="submit()"
+            >
+              <div hlmTabs [tab]="activeTab()" (tabChange)="activeTab.set($event)">
+                <hlm-tabs-list class="w-full">
+<% for (const tab of tabsData) { -%>
+                  <button hlmTabsTrigger="<%= tab.id %>" type="button">
+                    {{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>') }}
+                    @if (<%= tab.camel %>HasErrors()) {
+                      <span class="ml-1 text-destructive">!</span>
+                    }
+                  </button>
+<% } -%>
+                </hlm-tabs-list>
+<% for (const tab of tabsData) { -%>
+                <div hlmTabsContent="<%= tab.id %>">
+                  <section hlmCard>
+                    <div hlmCardHeader>
+                      <h3 hlmCardTitle>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>') }}</h3>
+                      <p hlmCardDescription>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>Description') }}</p>
+                    </div>
+                    <div hlmCardContent>
+                      <div class="<%= tab.gridClass %>">
+<% let isFirstGroupInTab = true; -%>
+<% for (const [groupKey, fields] of tab.grouped) { -%>
+<% if (tab.hasGroups && groupKey !== NO_GROUP) { -%>
+<% if (!isFirstGroupInTab) { -%>
+                        <hlm-field-separator class="col-span-full" />
+<% } -%>
+                        <h4 class="col-span-full text-sm font-semibold">{{ t('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(groupKey) %>') }}</h4>
+<% } -%>
+<% for (const property of fields) { -%>
+<%_ /* Relationship dispatch (by widget.type) — runs BEFORE basic types */ -%>
+<% if (property.widget?.type === 'select') { -%>
+<%~ include('/partials/relationships/select', fieldCtx(property, tab.gridMode)) %>
+<% } else if (property.widget?.type === 'multiple-select') { -%>
+<%~ include('/partials/relationships/multiple-select', fieldCtx(property, tab.gridMode)) %>
+<% } else if (property.widget?.type === 'async-search-select') { -%>
+<%~ include('/partials/relationships/async-search-select', fieldCtx(property, tab.gridMode)) %>
+<% } else if (property.widget?.type === 'grid-select-element') { -%>
+<%~ include('/partials/relationships/grid-select-element', fieldCtx(property, tab.gridMode)) %>
+<% } else if (property.widget?.type === 'grid-select-multiple-elements') { -%>
+<%~ include('/partials/relationships/grid-select-multiple-elements', fieldCtx(property, tab.gridMode)) %>
+<%_ /* Basic field dispatch (by property.type) */ -%>
+<% } else if (property.type === 'varchar' || property.type === 'char') { -%>
+<%~ include('/partials/fields/varchar-field', fieldCtx(property, tab.gridMode)) %>
+<% } else if (property.type === 'text') { -%>
+<%~ include('/partials/fields/text-field', fieldCtx(property, tab.gridMode)) %>
+<% } else if (property.type === 'int' || property.type === 'smallint' || property.type === 'bigint' || property.type === 'decimal' || property.type === 'float') { -%>
+<%~ include('/partials/fields/number-field', fieldCtx(property, tab.gridMode)) %>
+<% } else if (property.type === 'boolean') { -%>
+<%~ include('/partials/fields/boolean-field', fieldCtx(property, tab.gridMode)) %>
+<% } else if (property.type === 'enum') { -%>
+<%~ include('/partials/fields/enum-field', fieldCtx(property, tab.gridMode)) %>
+<% } else if (property.type === 'array' && property.arrayOptions?.type === 'enum') { -%>
+<%~ include('/partials/fields/enum-field', fieldCtx(property, tab.gridMode)) %>
+<% } else if (property.type === 'password') { -%>
+<%~ include('/partials/fields/password-field', fieldCtx(property, tab.gridMode)) %>
+<% } else if (property.type === 'date' || property.type === 'timestamp') { -%>
+<%~ include('/partials/fields/date-field', fieldCtx(property, tab.gridMode)) %>
+<% } -%>
+<% } -%>
+<% isFirstGroupInTab = false; -%>
+<% } -%>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+<% } -%>
+              </div>
+            </form>
+<% } else { -%>
             <form
               class="<%= formGridClass %>"
               [formGroup]="signalForm"
@@ -121,7 +229,7 @@ _%>
               <h4 class="col-span-full text-sm font-semibold">{{ t('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(groupKey) %>') }}</h4>
 <% } -%>
 <% for (const property of fields) { -%>
-<%_ /* ── Relationship dispatch (by widget.type) — runs BEFORE basic types ─── */ -%>
+<%_ /* Relationship dispatch (by widget.type) — runs BEFORE basic types */ -%>
 <% if (property.widget?.type === 'select') { -%>
 <%~ include('/partials/relationships/select', fieldCtx(property)) %>
 <% } else if (property.widget?.type === 'multiple-select') { -%>
@@ -132,7 +240,7 @@ _%>
 <%~ include('/partials/relationships/grid-select-element', fieldCtx(property)) %>
 <% } else if (property.widget?.type === 'grid-select-multiple-elements') { -%>
 <%~ include('/partials/relationships/grid-select-multiple-elements', fieldCtx(property)) %>
-<%_ /* ── Basic field dispatch (by property.type) ──────── */ -%>
+<%_ /* Basic field dispatch (by property.type) */ -%>
 <% } else if (property.type === 'varchar' || property.type === 'char') { -%>
 <%~ include('/partials/fields/varchar-field', fieldCtx(property)) %>
 <% } else if (property.type === 'text') { -%>
@@ -154,3 +262,4 @@ _%>
 <% isFirstGroup = false; -%>
 <% } -%>
             </form>
+<% } -%>

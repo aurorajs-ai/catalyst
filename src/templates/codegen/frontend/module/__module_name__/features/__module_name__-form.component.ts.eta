@@ -20,6 +20,29 @@
   const formFields = it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties);
   const formGroupFields = it.filters.getFormGroupFieldsProperties(it.schema.aggregateProperties);
 
+  // SPEC-12: tabs are only honored in view mode. Dialog mode emits a codegen
+  // warning (in front.handler.ts) and renders fields without tabs — keep this
+  // gate symmetric with form-body.eta's `useFormTabs`.
+  const isDialog = it.schema.front?.detailMode === 'dialog';
+  const hasFormTabs = it.filters.hasFormTabsProperties(it.schema.aggregateProperties);
+  const useFormTabs = hasFormTabs && !isDialog;
+  const tabIds = useFormTabs ? it.filters.getTabsFromProperties(it.schema.aggregateProperties) : [];
+
+  // Per-tab metadata used to emit signals, computeds, and findFirstTabWithErrors.
+  const tabMeta = tabIds.map(id => {
+    const fieldNames = it.filters
+      .getFormDetailFieldsPropertiesForTab(it.schema.aggregateProperties, id)
+      .filter(p => it.predicates.isAllowProperty(it.schema.moduleName, p))
+      .filter(p => !(p.type === it.propertyType.ID && !p.widget))
+      .filter(p => p.widget?.type !== 'grid-elements-manager')
+      .map(p => it.fmt.toCamelCase(it.mappers.getPropertyName(p)));
+    return {
+      id,
+      camel: it.fmt.toCamelCase(id),
+      fieldNames,
+    };
+  });
+
   // Relational widget types (SPEC-09) — dispatched to partials/relationships.
   const RELATIONAL_TYPES = new Set([
     'select',
@@ -81,7 +104,8 @@
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
   const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'inject', 'input', 'output'];
-  if (hasAsyncSearchField) angularCoreItems.push('computed');
+  if (hasAsyncSearchField || useFormTabs) angularCoreItems.push('computed');
+  if (useFormTabs) angularCoreItems.push('signal');
 
   const auroraImports = [];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
@@ -126,10 +150,13 @@
   }
   if (hasEnumField || hasSelectField) {
     importsArray.push({ items: ['HlmSelectImports'], path: '@spartan-ng/helm/select' });
-    importsArray.push({ items: ['BrnSelectImports'], path: '@spartan-ng/brain/select' });
   }
   if (hasDateField) {
     importsArray.push({ items: ['HlmDatePickerImports'], path: '@spartan-ng/helm/date-picker' });
+  }
+  if (useFormTabs) {
+    importsArray.push({ items: ['HlmTabsImports'], path: '@spartan-ng/helm/tabs' });
+    importsArray.push({ items: ['HlmCardImports'], path: '@spartan-ng/helm/card' });
   }
 
   // ================================================================
@@ -146,13 +173,16 @@
   if (hasTextField) componentImports.push('HlmTextareaImports');
   if (hasBooleanField) componentImports.push('HlmSwitchImports');
   if (hasEnumField || hasSelectField) {
-    componentImports.push('BrnSelectImports');
     componentImports.push('HlmSelectImports');
   }
   if (hasDateField) componentImports.push('HlmDatePickerImports');
   if (hasAsyncSearchField) componentImports.push('AsyncSelectSearchComponent');
   if (hasGridSelectElementField) componentImports.push('GridSelectElementComponent');
   if (hasGridSelectMultipleField) componentImports.push('GridSelectMultipleElementsComponent');
+  if (useFormTabs) {
+    componentImports.push('HlmTabsImports');
+    componentImports.push('HlmCardImports');
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -246,6 +276,26 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 <% } -%>
   });
+<% if (useFormTabs) { -%>
+
+  // SPEC-12: tab state. `activeTab` initializes to the first tab in render
+  // order. The <hlm-tabs> wrapper binds [tab]="activeTab()" and
+  // (tabChange)="activeTab.set($event)" so user-driven tab switches update it.
+  readonly activeTab = signal<string>('<%= tabMeta[0].id %>');
+
+  // SPEC-12: per-tab error indicators. Each computed returns true when any
+  // FormControl bound to a field of that tab has `invalid && touched` state —
+  // drives the trigger badge AND submit()'s auto-jump to the first errored tab.
+<% for (const tab of tabMeta) { -%>
+  protected readonly <%= tab.camel %>HasErrors = computed<boolean>(() => {
+    const fields = [<%= tab.fieldNames.map(n => `'${n}'`).join(', ') %>];
+    return fields.some((name) => {
+      const c = this.signalForm.get(name);
+      return !!(c && c.invalid && c.touched);
+    });
+  });
+<% } -%>
+<% } -%>
 
   constructor() {
     // Re-hydrate the form on every `initial()` change (covers dialog reuse).
@@ -258,12 +308,31 @@ export class <%= modPascal %>FormComponent {
    * Public submit — shells call this from their own Save button.
    * Validates the form, emits `save` when valid, otherwise marks controls touched
    * so field-level validation messages appear.
+<% if (useFormTabs) { -%>
+   * SPEC-12: when invalid, also jumps to the first tab containing errors so
+   * the user immediately sees the source of the validation failure.
+<% } -%>
    */
   submit(): void {
     if (this.signalForm.invalid) {
+<% if (useFormTabs) { -%>
+      const firstErroredTab = this.findFirstTabWithErrors();
+      if (firstErroredTab !== null) this.activeTab.set(firstErroredTab);
+<% } -%>
       this.signalForm.markAllAsTouched();
       return;
     }
     this.save.emit(this.signalForm.value as <%= aggregate %>);
   }
+<% if (useFormTabs) { -%>
+
+  private findFirstTabWithErrors(): string | null {
+    const tabs: Array<[string, () => boolean]> = [
+<% for (const tab of tabMeta) { -%>
+      ['<%= tab.id %>', () => this.<%= tab.camel %>HasErrors()],
+<% } -%>
+    ];
+    return tabs.find(([, has]) => has())?.[0] ?? null;
+  }
+<% } -%>
 }

@@ -27,6 +27,11 @@
   const moduleIcon = it.schema.front?.outlineIcon ?? '';
   const iconModule = it.schema.front?.iconModule ?? '@ng-icons/lucide';
 
+  // SPEC-12: pick view-frame-tabbed.eta when the module declares any widget.tab.
+  // The detail shell is view-mode only (dialog mode never reaches this template),
+  // so tabs ALWAYS go through the tabbed frame when declared.
+  const hasFormTabs = it.filters.hasFormTabsProperties(it.schema.aggregateProperties);
+
   // Relational widget metadata — drives forwarding from route data → form.
   const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
   const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
@@ -118,7 +123,11 @@ _%>
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
       <div class="space-y-3 px-6 pt-2 pb-6">
+<% if (hasFormTabs) { -%>
+<%~ include('/partials/form/view-frame-tabbed', it) %>
+<% } else { -%>
 <%~ include('/partials/form/view-frame', it) %>
+<% } -%>
       </div>
     </ng-container>
   `,
