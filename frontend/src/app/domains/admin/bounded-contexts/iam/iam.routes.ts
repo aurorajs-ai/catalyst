@@ -10,29 +10,13 @@ import {
   boundedContextNewResolver,
 } from './bounded-context/data-access/bounded-context.resolvers';
 import { permissionListResolver } from './permission/data-access/permission.resolvers';
-import {
-  tagDetailResolver,
-  tagListResolver,
-  tagNewResolver,
-} from './tag/data-access/tag.resolvers';
+import { tagListResolver } from './tag/data-access/tag.resolvers';
 
 export const iamRoutes: Routes = [
   {
     path: 'tag',
     loadComponent: () => import('./tag/features/tag-list.component'),
     resolve: { pagination: tagListResolver },
-  },
-  {
-    path: 'tag/new',
-    loadComponent: () => import('./tag/features/tag-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: tagNewResolver },
-  },
-  {
-    path: 'tag/edit/:id',
-    loadComponent: () => import('./tag/features/tag-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: tagDetailResolver },
   },
   {
     path: 'permission',

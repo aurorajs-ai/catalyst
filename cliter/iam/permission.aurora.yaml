@@ -32,6 +32,8 @@ aggregateProperties:
     type: varchar
     maxLength: 128
     nullable: false
+    widget:
+      span: 12
   - name: boundedContextId
     description: |
       Foreign key reference to the bounded context this permission belongs to. Each permission is scoped to a specific bounded context, grouping all permissions related to a particular business domain. Used to organize permissions by functional areas of the application.
@@ -48,6 +50,7 @@ aggregateProperties:
     index: index
     widget:
       type: select
+      span: 12
   - name: roles
     description: |
       Many-to-many relationship with roles. Represents all roles that have been granted this permission. Used to determine which roles can perform the actions covered by this permission.

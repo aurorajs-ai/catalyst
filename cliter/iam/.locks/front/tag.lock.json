@@ -32,7 +32,7 @@
       }
     },
     {
-      "integrity": "sha1:427eaca9f6fc4f632aa1e8f7ed46874f84b6ce26",
+      "integrity": "sha1:060f7b1b09bc7f8a657f910fef5f2a8ebe619abc",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-list-actions-cell.component.ts"
     },
     {

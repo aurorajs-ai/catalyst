@@ -71,8 +71,7 @@ export class TagListActionsCell {
   // injections
   private readonly context = injectFlexRenderContext<CellContext<IamTag, unknown>>();
 
-  // inputs — the list shell decides HOW edit/delete are handled (route navigate
-  // vs. dialog open). Cell is a dumb leaf that only fires events.
+  // inputs
   readonly onRequestEdit = input.required<(tag: IamTag) => void>();
   readonly onRequestDelete = input.required<(tag: IamTag) => void>();
 
