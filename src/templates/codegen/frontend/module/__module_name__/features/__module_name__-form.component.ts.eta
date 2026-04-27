@@ -126,7 +126,7 @@
 
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
-    { items: ['FormBuilder', 'ReactiveFormsModule', 'Validators'], path: '@angular/forms' },
+    { items: ['FormBuilder', 'FormGroup', 'ReactiveFormsModule', 'Validators'], path: '@angular/forms' },
     { items: auroraImports, path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
     { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
@@ -260,7 +260,7 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 
 <% } -%>
-  readonly signalForm = this.fb.group({
+  readonly signalForm: FormGroup = this.fb.group({
 <% for (const property of formGroupFields) { -%>
 <% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
 <%
