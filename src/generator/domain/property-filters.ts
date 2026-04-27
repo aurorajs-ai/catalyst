@@ -405,6 +405,45 @@ export const getFormDetailFieldsProperties = (props: Property[]): Property[] =>
       return va - vb;
     });
 
+/**
+ * SPEC-12: returns the visible+sorted form fields belonging to a single tab.
+ * Builds on `getFormDetailFieldsProperties` (which already excludes timestamps,
+ * id, rowId, and `widget.isDetailHidden`) and further restricts to fields whose
+ * `widget.tab` matches the given id. Match is exact and case-sensitive.
+ */
+export const getFormDetailFieldsPropertiesForTab = (
+  props: Property[],
+  tabId: string,
+): Property[] =>
+  getFormDetailFieldsProperties(props).filter((p) => p.widget?.tab === tabId);
+
+/**
+ * SPEC-12: returns the ordered list of unique tab ids in first-appearance
+ * order across the visible form fields. Empty when no field declares
+ * `widget.tab`.
+ */
+export const getTabsFromProperties = (props: Property[]): string[] => {
+  const visible = getFormDetailFieldsProperties(props);
+  const seen = new Set<string>();
+  const order: string[] = [];
+  for (const p of visible) {
+    const tabId = p.widget?.tab;
+    if (typeof tabId !== 'string' || tabId.length === 0) continue;
+    if (seen.has(tabId)) continue;
+    seen.add(tabId);
+    order.push(tabId);
+  }
+
+  return order;
+};
+
+/**
+ * SPEC-12: true when at least one visible form field declares a non-empty
+ * `widget.tab`.
+ */
+export const hasFormTabsProperties = (props: Property[]): boolean =>
+  getTabsFromProperties(props).length > 0;
+
 export const getFormGroupFieldsProperties = (props: Property[]): Property[] =>
   props
     ?.filter((p) => excludeTimestamps(p))

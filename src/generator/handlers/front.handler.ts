@@ -21,6 +21,7 @@ import {
 import { buildPivotSchema } from '../domain/model.js';
 import {
   getManyToManyRelationshipProperties,
+  hasFormTabsProperties,
   hasI18nProperties,
 } from '../domain/property-filters.js';
 import { CodeWriter } from '../engine/code-writer/code-writer.js';
@@ -152,6 +153,15 @@ async function generateModuleFiles(
       ...(options.excludedFiles ?? []),
       `${modKebab}-detail.component.ts`,
     ];
+
+    // SPEC-12: dialog mode + widget.tab declared = warn and ignore tabs.
+    // The form template detects `detailMode === 'dialog'` and renders fields
+    // without the <hlm-tabs> wrapper; the warning surfaces the PRD violation.
+    if (hasFormTabsProperties(schema.aggregateProperties)) {
+      console.warn(
+        `[SPEC-12 warning] tabs declared on module ${schema.moduleName} with detailMode: dialog — tabs are ignored in dialog mode (space too limited). Render proceeds without tabs.`,
+      );
+    }
   }
 
   await generateFromTemplate(

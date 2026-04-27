@@ -1,6 +1,14 @@
-<%
+<%_
+  // Enum field — Spartan-ng <hlm-select> for single-value enums and
+  // <hlm-select-multiple> for arrays of enum values.
+  //
+  // The trigger uses <hlm-select-value-template>/<hlm-select-values> to render
+  // the translated label of the selected enum value(s). The template-side
+  // string concatenation `prefix + value` is a valid Angular interpolation,
+  // so the i18n key resolves to the translated label per enum literal.
   const isMultiple = it.property.type === 'array' && it.property.arrayOptions?.type === 'enum';
   const enumOptions = it.property.enumOptions ?? it.property.arrayOptions?.enumOptions ?? [];
+  const enumKeyPrefix = it.bcKebab + '.' + it.modKebab + '.' + it.fmt.toPascalCase(it.property.name);
 -%>
 <hlm-field class="<%= it.colSpan %>">
   <label
@@ -9,24 +17,44 @@
   >
     {{ t('<%= it.propLabel %>') }}
   </label>
-  <brn-select
-    id="<%= it.propCamel %>"
-    formControlName="<%= it.propCamel %>"
 <% if (isMultiple) { -%>
-    multiple
-<% } -%>
-  >
-    <hlm-select-trigger>
-      <hlm-select-value />
+  <hlm-select-multiple formControlName="<%= it.propCamel %>">
+    <hlm-select-trigger buttonId="<%= it.propCamel %>">
+      <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+      <ng-template hlmSelectValues let-values>
+        <hlm-select-values-content>
+          {{ t('<%= enumKeyPrefix %>.' + values[0]) }}
+          @if (values.length > 1) {
+            (+{{ values.length - 1 }})
+          }
+        </hlm-select-values-content>
+      </ng-template>
     </hlm-select-trigger>
-    <hlm-select-content>
+    <hlm-select-content *hlmSelectPortal>
 <% for (const option of enumOptions) { -%>
-      <hlm-option value="<%= option %>">
-        {{ t('<%= it.bcKebab %>.<%= it.modKebab %>.<%= it.fmt.toPascalCase(it.property.name) %>.<%= option %>') }}
-      </hlm-option>
+      <hlm-select-item value="<%= option %>">
+        {{ t('<%= enumKeyPrefix %>.<%= option %>') }}
+      </hlm-select-item>
 <% } -%>
     </hlm-select-content>
-  </brn-select>
+  </hlm-select-multiple>
+<% } else { -%>
+  <hlm-select formControlName="<%= it.propCamel %>">
+    <hlm-select-trigger buttonId="<%= it.propCamel %>">
+      <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+      <ng-template hlmSelectValueTemplate let-value>
+        {{ t('<%= enumKeyPrefix %>.' + value) }}
+      </ng-template>
+    </hlm-select-trigger>
+    <hlm-select-content *hlmSelectPortal>
+<% for (const option of enumOptions) { -%>
+      <hlm-select-item value="<%= option %>">
+        {{ t('<%= enumKeyPrefix %>.<%= option %>') }}
+      </hlm-select-item>
+<% } -%>
+    </hlm-select-content>
+  </hlm-select>
+<% } -%>
   <hlm-field-error>
     {{ signalForm.get('<%= it.propCamel %>')?.errors | validationMessage }}
   </hlm-field-error>

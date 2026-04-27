@@ -1,0 +1,89 @@
+<%_
+  // ================================================================
+  // view-frame-tabbed.eta — View-mode detail frame for forms WITH tabs
+  //
+  // Variant of view-frame.eta for modules where any property declares
+  // `widget.tab`. The tabs wrapper (hlm-tabs + hlm-tabs-list +
+  // hlm-tabs-content panels) lives INSIDE the <au-<mod>-form> component
+  // because the triggers reference activeTab() and <tabId>HasErrors()
+  // computeds which are properties of the form class. This partial
+  // therefore omits the outer <section hlmCard> wrapper that
+  // view-frame.eta emits — each tab panel inside the form already
+  // owns its own <section hlmCard>.
+  //
+  // NOTE: this partial intentionally duplicates the toolbar markup of
+  // view-frame.eta. If the toolbar (Cancel/Save buttons, header) gains
+  // new behavior, BOTH files must be updated. Refactoring the toolbar
+  // into a shared mini-partial is parked as a follow-up to SPEC-12.
+  //
+  // Requires the parent shell to declare, by convention:
+  //   - `mode: Signal<'new' | 'edit'>`
+  //   - `shell: ReturnType<typeof useAggregateShell>` with `initial`, `loading`
+  //   - `onSave(value)`, `onCancel()` methods
+  //   - For each relational widget: `<relSingularName>Options` signal
+  //     and (for grid types) `<relSingularName>Columns` const.
+  // ================================================================
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const moduleIcon = it.schema.front?.outlineIcon ?? '';
+
+  // Per-relation bindings to forward `<rel>Options`/`<rel>Columns` from shell to form.
+  const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
+  const ccRelMeta = (it.schema.aggregateProperties || [])
+    .filter(p => p.relationship && RELATIONAL_TYPES.has(p.widget?.type))
+    .map(p => ({
+      relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      needsColumns: p.widget.type === 'grid-select-element' || p.widget.type === 'grid-select-multiple-elements',
+    }));
+_%>
+      <!-- Header -->
+      <div class="mb-2 flex items-center justify-between">
+        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+<% if (moduleIcon) { -%>
+          <ng-icon
+            name="<%= moduleIcon %>"
+            class="text-[1em]"
+          />
+<% } -%>
+          {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}
+        </h1>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="flex items-center justify-end gap-2">
+        <button
+          hlmBtn
+          variant="outline"
+          size="sm"
+          (click)="onCancel()"
+        >
+          {{ t('Cancel') }}
+        </button>
+        <button
+          [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+          hlmBtn
+          size="sm"
+          (click)="form.submit()"
+        >
+          @if (shell.loading()) {
+            <hlm-spinner class="text-sm" />
+          }
+          {{ mode() === 'new' ? t('Create') : t('Save') }}
+        </button>
+      </div>
+
+      <!-- Tabbed form (each tab panel inside the form owns its own card) -->
+      <au-<%= modKebab %>-form
+        #form
+        [initial]="shell.initial()"
+        [mode]="mode()"
+<% for (const meta of ccRelMeta) { -%>
+        [<%= meta.relSingular %>Options]="<%= meta.relSingular %>Options()"
+<% if (meta.needsColumns) { -%>
+        [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
+<% } -%>
+<% } -%>
+        (save)="onSave($event)"
+        (cancel)="onCancel()"
+      />
