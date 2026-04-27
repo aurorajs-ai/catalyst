@@ -191,14 +191,14 @@ _%>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="onSearch($event)"
+          (search)="search($event)"
         />
         <div class="flex items-center gap-2">
 <% if (isDialog) { -%>
           <button
             hlmBtn
             size="sm"
-            (click)="openForNew()"
+            (click)="new()"
           >
             <ng-icon
               name="lucidePlus"
@@ -225,7 +225,7 @@ _%>
 <% } -%>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="onFiltersChange($event)"
+            (filtersChange)="filtersChange($event)"
           />
           <au-column-toggle
             [table]="table"
@@ -356,14 +356,8 @@ export default class <%= modPascal %>ListComponent {
 <% } -%>
   private readonly transloco = inject(TranslocoService);
 
+  // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
-
-  // columns
-  private readonly baseColumns = get<%= modPascal %>BaseColumns({ translator: this.transloco });
-  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
-  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
-  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
-  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
 
   // signals
   private readonly searchValue = signal('');
@@ -399,6 +393,12 @@ export default class <%= modPascal %>ListComponent {
 <% } -%>
 <% } -%>
 
+  // columns
+  private readonly baseColumns = get<%= modPascal %>BaseColumns({ translator: this.transloco });
+  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
+  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
+  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
+  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
   protected readonly columns: DataTableColumnDef<<%= aggregate %>>[] = [
     {
       id: 'actions',
@@ -409,8 +409,8 @@ export default class <%= modPascal %>ListComponent {
       cell: () =>
         flexRenderComponent(<%= modPascal %>ListActionsCell, {
           inputs: {
-            onRequestEdit: (<%= modCamel %>: <%= aggregate %>) => this.requestEdit(<%= modCamel %>),
-            onRequestDelete: (<%= modCamel %>: <%= aggregate %>) => this.requestDelete(<%= modCamel %>),
+            onRequestEdit: (<%= modCamel %>: <%= aggregate %>) => this.edit(<%= modCamel %>),
+            onRequestDelete: (<%= modCamel %>: <%= aggregate %>) => this.delete(<%= modCamel %>),
           },
         }),
     },
@@ -443,27 +443,88 @@ export default class <%= modPascal %>ListComponent {
     pageSize: DEFAULT_PAGE_SIZE,
     manualSorting: true,
     manualPagination: true,
-    onSortingChange: (sorting) => this.fetchPage({ sorting }),
+    onSortingChange: (sorting) => this.fetchData({ sorting }),
     onPaginationChange: (pagination) =>
-      this.fetchPage({
+      this.fetchData({
         offset: pagination.pageIndex * pagination.pageSize,
         limit: pagination.pageSize,
       }),
   });
-
   protected readonly table = this.dataTable.table;
 
-  onSearch(value: string) {
+  // *************
+  // ** methods **
+  // *************
+  search(value: string) {
     this.searchValue.set(value);
-    this.fetchPage({ offset: 0 });
+    this.fetchData({ offset: 0 });
   }
 
-  onFiltersChange(filters: ColumnFilter[]) {
+  filtersChange(filters: ColumnFilter[]) {
     this.columnFilters.set(filters);
-    this.fetchPage({ offset: 0 });
+    this.fetchData({ offset: 0 });
   }
 
-  private async fetchPage(
+<% if (isDialog) { -%>
+  // Dialog-mode handlers — open for new/edit, save delegates to shell.
+  new() {
+    this.dialogMode.set('new');
+    this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+  async edit(<%= modCamel %>: <%= aggregate %>) {
+    // Fetch the full aggregate (with relational includes) BEFORE opening the
+    // dialog — the list row shape omits relations by design.
+    const full = await this.shell.fetchForEdit(<%= modCamel %>.id);
+    this.dialogInitial.set(full);
+    this.dialogMode.set('edit');
+    this.dialogOpen.set(true);
+  }
+
+  async dialogSave(value: <%= aggregate %>) {
+    try {
+      await this.shell.save(value, this.dialogMode());
+      const verb = this.dialogMode() === 'new' ? 'Created.<%= it.genderKey %>' : 'Saved.<%= it.genderKey %>';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.dialogOpen.set(false);
+      await this.fetchData();
+    } catch {
+      toast.error(this.transloco.translate('SomethingWentWrong'));
+    }
+  }
+<% } else { -%>
+  // View-mode edit — navigate to the routed detail page.
+  edit(<%= modCamel %>: <%= aggregate %>) {
+    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>/edit', <%= modCamel %>.id]);
+  }
+<% } -%>
+
+  delete(<%= modCamel %>: <%= aggregate %>) {
+    this.<%= modCamel %>ToDelete.set(<%= modCamel %>);
+    this.deleteDialog()?.open();
+  }
+
+  async confirmDelete() {
+    const <%= modCamel %> = this.<%= modCamel %>ToDelete();
+    if (!<%= modCamel %>) return;
+
+    try {
+      await lastValueFrom(this.list.deleteById(<%= modCamel %>.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.fetchData();
+    } catch {
+      toast.error(this.transloco.translate('SomethingWentWrong'));
+    } finally {
+      this.<%= modCamel %>ToDelete.set(null);
+    }
+  }
+
+  private async fetchData(
     params: { sorting?: SortingState; offset?: number; limit?: number } = {},
   ) {
     const state = this.table.getState();
@@ -480,64 +541,5 @@ export default class <%= modPascal %>ListComponent {
       this.list.paginate({ query: { where, order, offset, limit } }),
     );
     this.page.set(fresh);
-  }
-
-<% if (isDialog) { -%>
-  // Dialog-mode handlers — open for new/edit, save delegates to shell.
-  openForNew() {
-    this.dialogMode.set('new');
-    this.dialogInitial.set(null);
-    this.dialogOpen.set(true);
-  }
-
-  async requestEdit(<%= modCamel %>: <%= aggregate %>) {
-    // Fetch the full aggregate (with relational includes) BEFORE opening the
-    // dialog — the list row shape omits relations by design.
-    const full = await this.shell.fetchForEdit(<%= modCamel %>.id);
-    this.dialogInitial.set(full);
-    this.dialogMode.set('edit');
-    this.dialogOpen.set(true);
-  }
-
-  async onDialogSave(value: <%= aggregate %>) {
-    try {
-      await this.shell.save(value, this.dialogMode());
-      const verb = this.dialogMode() === 'new' ? 'Created.<%= it.genderKey %>' : 'Saved.<%= it.genderKey %>';
-      toast.success(
-        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
-      );
-      this.dialogOpen.set(false);
-      await this.fetchPage();
-    } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
-    }
-  }
-<% } else { -%>
-  // View-mode edit — navigate to the routed detail page.
-  requestEdit(<%= modCamel %>: <%= aggregate %>) {
-    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>/edit', <%= modCamel %>.id]);
-  }
-<% } -%>
-
-  requestDelete(<%= modCamel %>: <%= aggregate %>) {
-    this.<%= modCamel %>ToDelete.set(<%= modCamel %>);
-    this.deleteDialog()?.open();
-  }
-
-  async confirmDelete() {
-    const <%= modCamel %> = this.<%= modCamel %>ToDelete();
-    if (!<%= modCamel %>) return;
-
-    try {
-      await lastValueFrom(this.list.deleteById(<%= modCamel %>.id));
-      toast.success(
-        `${this.transloco.translate('Deleted.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
-      );
-      await this.fetchPage();
-    } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
-    } finally {
-      this.<%= modCamel %>ToDelete.set(null);
-    }
   }
 }
