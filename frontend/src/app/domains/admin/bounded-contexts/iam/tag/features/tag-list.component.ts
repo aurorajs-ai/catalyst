@@ -279,7 +279,7 @@ export default class TagListComponent {
   // signals
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
-  readonly page = signal<DataTableData<IamTag>>(this.route.snapshot.data['pagination']);
+  readonly pagination = signal<DataTableData<IamTag>>(this.route.snapshot.data['pagination']);
   readonly tagToDelete = signal<IamTag | null>(null);
 
   // state detail dialog
@@ -327,9 +327,9 @@ export default class TagListComponent {
   });
   private readonly list = this.shell.list;
   private readonly dataTable = useDataTable<IamTag>({
-    data: () => this.page()?.rows ?? [],
+    data: () => this.pagination()?.rows ?? [],
     columns: this.columns,
-    totalRows: () => this.page()?.total ?? 0,
+    totalRows: () => this.pagination()?.total ?? 0,
     pageSize: DEFAULT_PAGE_SIZE,
     manualSorting: true,
     manualPagination: true,
@@ -355,7 +355,6 @@ export default class TagListComponent {
     this.fetchData({ offset: 0 });
   }
 
-  // Dialog-mode handlers — open for new/edit, save delegates to shell.
   new() {
     this.dialogMode.set('new');
     this.dialogInitial.set(null);
@@ -363,10 +362,8 @@ export default class TagListComponent {
   }
 
   async edit(tag: IamTag) {
-    // Fetch the full aggregate (with relational includes) BEFORE opening the
-    // dialog — the list row shape omits relations by design.
-    const full = await this.shell.fetchForEdit(tag.id);
-    this.dialogInitial.set(full);
+    const obj = await this.shell.fetchForEdit(tag.id);
+    this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);
   }
@@ -420,9 +417,7 @@ export default class TagListComponent {
       searchWhere && filterWhere
         ? { [Operator.and]: [searchWhere, filterWhere] }
         : (searchWhere ?? filterWhere);
-    const fresh = await lastValueFrom(
-      this.list.paginate({ query: { where, order, offset, limit } }),
-    );
-    this.page.set(fresh);
+    const obj = await lastValueFrom(this.list.paginate({ query: { where, order, offset, limit } }));
+    this.pagination.set(obj);
   }
 }
