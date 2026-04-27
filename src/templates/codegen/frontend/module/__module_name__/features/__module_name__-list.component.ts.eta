@@ -42,7 +42,7 @@
 
   const importsArray = [
     { items: ['ChangeDetectionStrategy', 'Component', 'inject', 'signal', 'viewChild'], path: '@angular/core' },
-    { items: ['ActivatedRoute', 'Router'].concat(isDialog ? [] : ['RouterLink']), path: '@angular/router' },
+    { items: ['ActivatedRoute'].concat(isDialog ? [] : ['Router', 'RouterLink']), path: '@angular/router' },
     {
       items: [
         'buildFilterWhere',
@@ -62,8 +62,7 @@
         'TableSearchComponent',
         'useBreadcrumbs',
         'useDataTable',
-        'useGraphqlList',
-      ].concat(isDialog ? ['useAggregateShell'] : []).concat([
+      ].concat(isDialog ? ['useAggregateShell'] : ['useGraphqlList']).concat([
         'type ColumnFilter',
         'type DataTableColumnDef',
         'type DataTableData',
@@ -352,20 +351,10 @@ _%>
 export default class <%= modPascal %>ListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
+<% if (!isDialog) { -%>
   private readonly router = inject(Router);
-  private readonly transloco = inject(TranslocoService);
-
-  // composables
-  private readonly list = useGraphqlList<<%= aggregate %>>(<%= modUpperSnake %>_LIST_CONFIG);
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.<%= modNamesPascal %>' }]);
-<% if (isDialog) { -%>
-
-  // Aggregate shell — owns fetchForEdit/save for the embedded dialog form.
-  readonly shell = useAggregateShell<<%= aggregate %>>({
-    listConfig: <%= modUpperSnake %>_LIST_CONFIG,
-    detailConfig: <%= modUpperSnake %>_DETAIL_CONFIG,
-  });
 <% } -%>
+  private readonly transloco = inject(TranslocoService);
 
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
@@ -394,7 +383,8 @@ export default class <%= modPascal %>ListComponent {
 <% } -%>
   readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
 <% if (isDialog) { -%>
-  // Dialog state — open/close + mode + initial form value
+
+  // state detail dialog
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<<%= aggregate %> | null>(null);
@@ -435,6 +425,17 @@ export default class <%= modPascal %>ListComponent {
     ...this.baseColumns,
   ];
 
+  // composables
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.<%= modNamesPascal %>' }]);
+<% if (isDialog) { -%>
+  readonly shell = useAggregateShell<<%= aggregate %>>({
+    listConfig: <%= modUpperSnake %>_LIST_CONFIG,
+    detailConfig: <%= modUpperSnake %>_DETAIL_CONFIG,
+  });
+  private readonly list = this.shell.list;
+<% } else { -%>
+  private readonly list = useGraphqlList<<%= aggregate %>>(<%= modUpperSnake %>_LIST_CONFIG);
+<% } -%>
   private readonly dataTable = useDataTable<<%= aggregate %>>({
     data: () => this.page()?.rows ?? [],
     columns: this.columns,
