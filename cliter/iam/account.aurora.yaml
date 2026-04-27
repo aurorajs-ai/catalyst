@@ -9,8 +9,8 @@ hasAuditing: true
 description: |
   Core authentication and authorization module managing user and service accounts. Accounts represent authenticated entities in the system with assigned roles and permissions. Supports multi-tenancy, OAuth 2.0 integration, and denormalized permission structures for fast authorization checks. Each account can be of type USER (person) or SERVICE (API integration) and must be associated with an OAuth client. Related modules: iam/user (personal info), iam/role (permissions), iam/tenant (organizations).
 front:
-  solidIcon: mat_solid:manage_accounts
-  outlineIcon: mat_outline:manage_accounts
+  solidIcon: lucideUserCog2
+  outlineIcon: lucideUserCog2
 aggregateProperties:
   - name: id
     type: id
@@ -162,6 +162,11 @@ aggregateProperties:
           - sum
           - updateAndIncrement
           - upsert
+        excludedFiles:
+          - src/app/domains/admin/bounded-contexts/iam/role-account/features/role-account-detail.component.ts
+          - src/app/domains/admin/bounded-contexts/iam/role-account/features/role-account-form.component.ts
+          - src/app/domains/admin/bounded-contexts/iam/role-account/features/role-account-list-actions-cell.component.ts
+          - src/app/domains/admin/bounded-contexts/iam/role-account/features/role-account-list.component.ts
     description: |
       Many-to-many relationship defining the roles assigned to this account. An account can have zero or more roles. Roles determine the permissions and access levels for the account. NULL or empty indicates no roles assigned (account has no permissions). When roles change, denormalizedPermissions and denormalizedApplicationCodes are automatically updated.
   - name: tenants
@@ -211,6 +216,11 @@ aggregateProperties:
           - sum
           - updateAndIncrement
           - upsert
+        excludedFiles:
+          - src/app/domains/admin/bounded-contexts/iam/tenant-account/features/tenant-account-detail.component.ts
+          - src/app/domains/admin/bounded-contexts/iam/tenant-account/features/tenant-account-form.component.ts
+          - src/app/domains/admin/bounded-contexts/iam/tenant-account/features/tenant-account-list-actions-cell.component.ts
+          - src/app/domains/admin/bounded-contexts/iam/tenant-account/features/tenant-account-list.component.ts
     widget:
       type: multiple-select
     description: |
