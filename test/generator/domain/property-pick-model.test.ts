@@ -28,8 +28,25 @@ describe('property-pick-model', () => {
       });
     }
 
-    it('returns empty string literal for id (PK placeholder, UUID filled on create)', () => {
-      expect(getPickModelDefault(makeProperty('id'))).to.equal("''");
+    it('returns null for id (unset id = null, server assigns PK on create)', () => {
+      expect(getPickModelDefault(makeProperty('id'))).to.equal('null');
+    });
+
+    it('returns null for FK id with a relational widget', () => {
+      const fkWithWidget = makeProperty('id', {
+        relationship: {
+          aggregateName: 'IamClient',
+          avoidConstraint: false,
+          field: 'clientId',
+          modulePath: 'iam/client',
+          type: 'many-to-one',
+        },
+        widget: {
+          property: {} as Property,
+          type: 'select',
+        },
+      });
+      expect(getPickModelDefault(fkWithWidget)).to.equal('null');
     });
 
     it('returns false for boolean', () => {

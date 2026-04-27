@@ -22,11 +22,13 @@ import type { Property } from './model.js';
 export function getPickModelDefault(property: Property): string {
   switch (property.type) {
     case 'char':
-    case 'id':
     case 'password':
     case 'text':
     case 'varchar': {
       return "''";
+    }
+    case 'id': {
+      return 'null';
     }
     case 'boolean': {
       return 'false';
