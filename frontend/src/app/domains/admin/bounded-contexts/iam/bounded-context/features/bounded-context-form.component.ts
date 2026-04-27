@@ -50,7 +50,7 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
             {{ signalForm.get('name')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-8">
           <label
             hlmLabel
             for="root"
@@ -86,12 +86,18 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 pt-5 md:col-span-12">
-          <hlm-switch
-            id="isActive"
-            formControlName="isActive"
+          <label
+            class="flex items-center"
+            hlmLabel
+            for="isActive"
           >
+            <hlm-switch
+              id="isActive"
+              class="mr-2"
+              formControlName="isActive"
+            />
             {{ t('iam.bounded-context.IsActive') }}
-          </hlm-switch>
+          </label>
         </hlm-field>
       </form>
       <!-- #endregion AURORA:FORM-FIELDS-END -->

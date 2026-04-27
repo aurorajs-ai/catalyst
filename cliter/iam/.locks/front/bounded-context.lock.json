@@ -32,7 +32,7 @@
       "integrity": "sha1:fb181f3b5d5c74b9d1515b7142a80264586f93d6",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/features/bounded-context-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "0978d26d3a5311fa618e338dd90726ad6cd831c3"
+        "FORM-FIELDS": "b0bcd284ec4d8aaab876ba6b1236a5473f9e9445"
       }
     },
     {
@@ -40,7 +40,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/features/bounded-context-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:f0c7b684fa692cd1ec599b985a087bc7af146b34",
+      "integrity": "sha1:206540321b06f715cff529eb18cf89d7f40713cb",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/features/bounded-context-list.component.ts"
     },
     {

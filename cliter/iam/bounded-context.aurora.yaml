@@ -31,18 +31,24 @@ aggregateProperties:
     type: varchar
     maxLength: 128
     nullable: false
+    widget:
+      span: 12
   - name: root
     description: |
       Root directory path where the bounded context code is located. Typically matches the module structure (e.g., 'iam', 'library', 'catalog'). Used by code generation tools and for file organization. Must match actual filesystem structure.
     type: varchar
     maxLength: 64
     nullable: false
+    widget:
+      span: 8
   - name: sort
     description: |
       Display order for UI lists and navigation menus. Lower numbers appear first. NULL values are sorted last. Allows manual organization of bounded contexts in administrative interfaces.
     type: smallint
     unsigned: true
     nullable: true
+    widget:
+      span: 4
   - name: isActive
     description: |
       Indicates if the bounded context is currently active and available. Inactive bounded contexts are hidden from UI and their permissions are not enforced. Use for temporary disabling without deletion.

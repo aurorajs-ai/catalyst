@@ -85,7 +85,7 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="search($event)"
+          (search)="onSearch($event)"
         />
         <div class="flex items-center gap-2">
           <a
@@ -105,7 +105,7 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="filtersChange($event)"
+            (filtersChange)="onFiltersChange($event)"
           />
           <au-column-toggle
             [table]="table"
@@ -210,7 +210,7 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
             </button>
             <button
               hlmAlertDialogAction
-              (click)="confirmDelete(); ctx.close()"
+              (click)="onConfirmDelete(); ctx.close()"
             >
               {{ t('Delete') }}
             </button>
@@ -253,8 +253,8 @@ export default class BoundedContextListComponent {
       cell: () =>
         flexRenderComponent(BoundedContextListActionsCell, {
           inputs: {
-            onRequestEdit: (boundedContext: IamBoundedContext) => this.edit(boundedContext),
-            onRequestDelete: (boundedContext: IamBoundedContext) => this.delete(boundedContext),
+            onRequestEdit: (boundedContext: IamBoundedContext) => this.onEdit(boundedContext),
+            onRequestDelete: (boundedContext: IamBoundedContext) => this.onDelete(boundedContext),
           },
         }),
     },
@@ -291,26 +291,26 @@ export default class BoundedContextListComponent {
   // *************
   // ** methods **
   // *************
-  search(value: string) {
+  onSearch(value: string) {
     this.searchValue.set(value);
     this.fetchData({ offset: 0 });
   }
 
-  filtersChange(filters: ColumnFilter[]) {
+  onFiltersChange(filters: ColumnFilter[]) {
     this.columnFilters.set(filters);
     this.fetchData({ offset: 0 });
   }
 
-  edit(boundedContext: IamBoundedContext) {
+  onEdit(boundedContext: IamBoundedContext) {
     this.router.navigate(['/iam/bounded-context/edit', boundedContext.id]);
   }
 
-  delete(boundedContext: IamBoundedContext) {
+  onDelete(boundedContext: IamBoundedContext) {
     this.boundedContextToDelete.set(boundedContext);
     this.deleteDialog()?.open();
   }
 
-  async confirmDelete() {
+  async onConfirmDelete() {
     const boundedContext = this.boundedContextToDelete();
     if (!boundedContext) return;
 
