@@ -50,7 +50,7 @@ _%>
           [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
 <% } -%>
 <% } -%>
-          (save)="dialogSave($event)"
+          (save)="onDialogSave($event)"
           (cancel)="ctx.close()"
         />
         <hlm-dialog-footer>

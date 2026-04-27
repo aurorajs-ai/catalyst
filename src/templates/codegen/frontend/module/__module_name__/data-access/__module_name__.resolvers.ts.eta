@@ -156,7 +156,6 @@ export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate 
 };
 
 export const <%= modCamel %>NewResolver: ResolveFn<boolean> = () => {
-  // placeholder for pre-loading relations, enums, or other data needed to create a <%= modKebab %>
   return true;
 };
 

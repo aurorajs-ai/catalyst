@@ -179,8 +179,6 @@ export default class <%= modPascal %>DetailComponent {
     this.<%= meta.relSingular %>Options.set(data?.<%= meta.relSingular %>Options ?? []);
 <% } -%>
 <% } else { -%>
-    // Hydrate `shell.initial` from the route resolver ('item' data) in edit mode.
-    // In new mode, `shell.initial` stays null and the form starts from property defaults.
     const item = this.route.snapshot.data['item'] as <%= aggregate %> | null | undefined;
     if (item) {
       this.shell.setInitial(item);

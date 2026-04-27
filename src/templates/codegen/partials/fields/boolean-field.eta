@@ -1,8 +1,14 @@
 <hlm-field class="<%= it.colSpan %> pt-5">
-  <hlm-switch
-    id="<%= it.propCamel %>"
-    formControlName="<%= it.propCamel %>"
+  <label
+    hlmLabel
+    class="flex items-center"
+    for="<%= it.propCamel %>"
   >
+    <hlm-switch
+      class="mr-2"
+      id="<%= it.propCamel %>"
+      formControlName="<%= it.propCamel %>"
+    />
     {{ t('<%= it.propLabel %>') }}
-  </hlm-switch>
+  </label>
 </hlm-field>
