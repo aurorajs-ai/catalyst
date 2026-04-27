@@ -25,7 +25,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/data-access/bounded-context.resolvers.ts"
     },
     {
-      "integrity": "sha1:9474d2aebc5f066691a6940c5af26d2d7d8b11c7",
+      "integrity": "sha1:89c3ceafde0e4f8608a7bb698acd6e51b17f2280",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/features/bounded-context-detail.component.ts"
     },
     {

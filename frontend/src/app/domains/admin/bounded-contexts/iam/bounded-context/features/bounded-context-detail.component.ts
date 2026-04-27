@@ -113,8 +113,6 @@ export default class BoundedContextDetailComponent {
   ]);
 
   constructor() {
-    // Hydrate `shell.initial` from the route resolver ('item' data) in edit mode.
-    // In new mode, `shell.initial` stays null and the form starts from property defaults.
     const item = this.route.snapshot.data['item'] as IamBoundedContext | null | undefined;
     if (item) {
       this.shell.setInitial(item);

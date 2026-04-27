@@ -91,13 +91,13 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="search($event)"
+          (search)="onSearch($event)"
         />
         <div class="flex items-center gap-2">
           <button
             hlmBtn
             size="sm"
-            (click)="new()"
+            (click)="onNew()"
           >
             <ng-icon
               name="lucidePlus"
@@ -109,7 +109,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="filtersChange($event)"
+            (filtersChange)="onFiltersChange($event)"
           />
           <au-column-toggle
             [table]="table"
@@ -213,7 +213,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
             #form
             [initial]="dialogInitial()"
             [mode]="dialogMode()"
-            (save)="dialogSave($event)"
+            (save)="onDialogSave($event)"
             (cancel)="ctx.close()"
           />
           <hlm-dialog-footer>
@@ -258,7 +258,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
             </button>
             <button
               hlmAlertDialogAction
-              (click)="confirmDelete(); ctx.close()"
+              (click)="onConfirmDelete(); ctx.close()"
             >
               {{ t('Delete') }}
             </button>
@@ -303,8 +303,8 @@ export default class TagListComponent {
       cell: () =>
         flexRenderComponent(TagListActionsCell, {
           inputs: {
-            onRequestEdit: (tag: IamTag) => this.edit(tag),
-            onRequestDelete: (tag: IamTag) => this.delete(tag),
+            onRequestEdit: (tag: IamTag) => this.onEdit(tag),
+            onRequestDelete: (tag: IamTag) => this.onDelete(tag),
           },
         }),
     },
@@ -345,30 +345,30 @@ export default class TagListComponent {
   // *************
   // ** methods **
   // *************
-  search(value: string) {
+  onSearch(value: string) {
     this.searchValue.set(value);
     this.fetchData({ offset: 0 });
   }
 
-  filtersChange(filters: ColumnFilter[]) {
+  onFiltersChange(filters: ColumnFilter[]) {
     this.columnFilters.set(filters);
     this.fetchData({ offset: 0 });
   }
 
-  new() {
+  onNew() {
     this.dialogMode.set('new');
     this.dialogInitial.set(null);
     this.dialogOpen.set(true);
   }
 
-  async edit(tag: IamTag) {
+  async onEdit(tag: IamTag) {
     const obj = await this.shell.fetchForEdit(tag.id);
     this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);
   }
 
-  async dialogSave(value: IamTag) {
+  async onDialogSave(value: IamTag) {
     try {
       await this.shell.save(value, this.dialogMode());
       const verb = this.dialogMode() === 'new' ? 'Created.F' : 'Saved.F';
@@ -382,12 +382,12 @@ export default class TagListComponent {
     }
   }
 
-  delete(tag: IamTag) {
+  onDelete(tag: IamTag) {
     this.tagToDelete.set(tag);
     this.deleteDialog()?.open();
   }
 
-  async confirmDelete() {
+  async onConfirmDelete() {
     const tag = this.tagToDelete();
     if (!tag) return;
 

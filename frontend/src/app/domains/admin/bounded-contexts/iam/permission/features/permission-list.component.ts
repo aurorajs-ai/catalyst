@@ -91,13 +91,13 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="search($event)"
+          (search)="onSearch($event)"
         />
         <div class="flex items-center gap-2">
           <button
             hlmBtn
             size="sm"
-            (click)="new()"
+            (click)="onNew()"
           >
             <ng-icon
               name="lucidePlus"
@@ -111,7 +111,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="filtersChange($event)"
+            (filtersChange)="onFiltersChange($event)"
           />
           <au-column-toggle
             [table]="table"
@@ -217,7 +217,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
             [initial]="dialogInitial()"
             [mode]="dialogMode()"
             [boundedContextOptions]="boundedContextOptions()"
-            (save)="dialogSave($event)"
+            (save)="onDialogSave($event)"
             (cancel)="ctx.close()"
           />
           <hlm-dialog-footer>
@@ -262,7 +262,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
             </button>
             <button
               hlmAlertDialogAction
-              (click)="confirmDelete(); ctx.close()"
+              (click)="onConfirmDelete(); ctx.close()"
             >
               {{ t('Delete') }}
             </button>
@@ -317,8 +317,8 @@ export default class PermissionListComponent {
       cell: () =>
         flexRenderComponent(PermissionListActionsCell, {
           inputs: {
-            onRequestEdit: (permission: IamPermission) => this.edit(permission),
-            onRequestDelete: (permission: IamPermission) => this.delete(permission),
+            onRequestEdit: (permission: IamPermission) => this.onEdit(permission),
+            onRequestDelete: (permission: IamPermission) => this.onDelete(permission),
           },
         }),
     },
@@ -359,30 +359,30 @@ export default class PermissionListComponent {
   // *************
   // ** methods **
   // *************
-  search(value: string) {
+  onSearch(value: string) {
     this.searchValue.set(value);
     this.fetchData({ offset: 0 });
   }
 
-  filtersChange(filters: ColumnFilter[]) {
+  onFiltersChange(filters: ColumnFilter[]) {
     this.columnFilters.set(filters);
     this.fetchData({ offset: 0 });
   }
 
-  new() {
+  onNew() {
     this.dialogMode.set('new');
     this.dialogInitial.set(null);
     this.dialogOpen.set(true);
   }
 
-  async edit(permission: IamPermission) {
+  async onEdit(permission: IamPermission) {
     const obj = await this.shell.fetchForEdit(permission.id);
     this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);
   }
 
-  async dialogSave(value: IamPermission) {
+  async onDialogSave(value: IamPermission) {
     try {
       await this.shell.save(value, this.dialogMode());
       const verb = this.dialogMode() === 'new' ? 'Created.M' : 'Saved.M';
@@ -396,12 +396,12 @@ export default class PermissionListComponent {
     }
   }
 
-  delete(permission: IamPermission) {
+  onDelete(permission: IamPermission) {
     this.permissionToDelete.set(permission);
     this.deleteDialog()?.open();
   }
 
-  async confirmDelete() {
+  async onConfirmDelete() {
     const permission = this.permissionToDelete();
     if (!permission) return;
 
