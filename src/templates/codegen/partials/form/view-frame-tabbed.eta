@@ -29,12 +29,18 @@
   const moduleIcon = it.schema.front?.outlineIcon ?? '';
 
   // Per-relation bindings to forward `<rel>Options`/`<rel>Columns` from shell to form.
-  const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
+  const RELATIONAL_TYPES = new Set([
+    it.widgetType.SELECT,
+    it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.GRID_SELECT_ELEMENT,
+    it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  ]);
   const ccRelMeta = (it.schema.aggregateProperties || [])
     .filter(p => p.relationship && RELATIONAL_TYPES.has(p.widget?.type))
     .map(p => ({
       relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
-      needsColumns: p.widget.type === 'grid-select-element' || p.widget.type === 'grid-select-multiple-elements',
+      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
     }));
 _%>
       <!-- Header -->

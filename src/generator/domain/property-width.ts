@@ -16,6 +16,8 @@
 
 import type { Property } from './model.js';
 
+import { WidgetType } from './widget-type.js';
+
 const MIN_SPAN = 1;
 const MAX_SPAN = 12;
 
@@ -29,10 +31,10 @@ export function getDefaultSpan(property: Property): number {
   // Relational widgets — dispatched in form-body.eta — have their own
   // sizing intent that overrides the underlying primitive type.
   const widgetType = property.widget?.type;
-  if (widgetType === 'grid-select-element') return 12;
-  if (widgetType === 'grid-select-multiple-elements') return 12;
-  if (widgetType === 'async-search-select') return 6;
-  if (widgetType === 'select' || widgetType === 'multiple-select') return 4;
+  if (widgetType === WidgetType.GRID_SELECT_ELEMENT) return 12;
+  if (widgetType === WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS) return 12;
+  if (widgetType === WidgetType.ASYNC_SEARCH_SELECT) return 6;
+  if (widgetType === WidgetType.SELECT || widgetType === WidgetType.MULTIPLE_SELECT) return 4;
 
   switch (property.type) {
     case 'array': {

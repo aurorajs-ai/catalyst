@@ -7,6 +7,7 @@
 import type { ImportStatement, ModuleDefinitionSchema, Property } from './model.js';
 
 import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
+import { WidgetType } from './widget-type.js';
 import {
   DASHBOARD_COLUMN_TYPES,
   DTO_TYPES,
@@ -384,7 +385,7 @@ export function calculateFormGroupCol(property: Property): string {
     }
 
     case 'id': {
-      if (property.widget?.type === 'grid-select-element') return 'col-start-1 col-6';
+      if (property.widget?.type === WidgetType.GRID_SELECT_ELEMENT) return 'col-start-1 col-6';
       return 'col-6';
     }
 
@@ -400,7 +401,7 @@ export function calculateFormGroupCol(property: Property): string {
     }
 
     case 'relationship': {
-      if (property.widget?.type === 'multiple-select') return 'col-6';
+      if (property.widget?.type === WidgetType.MULTIPLE_SELECT) return 'col-6';
       return 'col-12';
     }
 

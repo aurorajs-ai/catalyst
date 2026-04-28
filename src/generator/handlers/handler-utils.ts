@@ -13,6 +13,7 @@ import type {
 import type { FileLogger, GenerateOptions } from '../engine/file-manager.js';
 
 import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../domain/config.js';
+import { WidgetType } from '../domain/widget-type.js';
 import { hasI18nProperties } from '../domain/property-filters.js';
 
 // ─── Shared Logger ──────────────────────────────────────────────────
@@ -71,6 +72,7 @@ export function buildOptions(
       propertyType: PROPERTY_TYPE,
       relationshipType: RELATIONSHIP_TYPE,
       schema,
+      widgetType: WidgetType,
     },
     verbose: ctx.flags.verbose,
   };

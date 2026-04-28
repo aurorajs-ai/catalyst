@@ -28,7 +28,7 @@
     // Drop primary-key and FK ids ONLY when they have no widget. Ids with
     // a widget pass through to the relational dispatch.
     if (field.type === it.propertyType.ID && !field.widget) return false;
-    if (field.widget?.type === 'grid-elements-manager') {
+    if (field.widget?.type === it.widgetType.GRID_ELEMENTS_MANAGER) {
       console.warn('[SPEC-10 deferred] grid-elements-manager dispatch is not implemented yet; skipping field ' + field.name);
       return false;
     }
@@ -128,15 +128,15 @@ _%>
 <% for (const entry of buildFieldEntries(fields)) { -%>
 <%_ const property = entry.property; _%>
 <%_ /* Relationship dispatch (by widget.type) — runs BEFORE basic types */ -%>
-<% if (property.widget?.type === 'select') { -%>
+<% if (property.widget?.type === it.widgetType.SELECT) { -%>
 <%~ include('/partials/relationships/select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === 'multiple-select') { -%>
+<% } else if (property.widget?.type === it.widgetType.MULTIPLE_SELECT) { -%>
 <%~ include('/partials/relationships/multiple-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === 'async-search-select') { -%>
+<% } else if (property.widget?.type === it.widgetType.ASYNC_SEARCH_SELECT) { -%>
 <%~ include('/partials/relationships/async-search-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === 'grid-select-element') { -%>
+<% } else if (property.widget?.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
 <%~ include('/partials/relationships/grid-select-element', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === 'grid-select-multiple-elements') { -%>
+<% } else if (property.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) { -%>
 <%~ include('/partials/relationships/grid-select-multiple-elements', fieldCtx(property, entry.colSpan)) %>
 <%_ /* Basic field dispatch (by property.type) */ -%>
 <% } else if (property.type === 'varchar' || property.type === 'char') { -%>
@@ -183,15 +183,15 @@ _%>
 <% for (const entry of buildFieldEntries(fields)) { -%>
 <%_ const property = entry.property; _%>
 <%_ /* Relationship dispatch (by widget.type) — runs BEFORE basic types */ -%>
-<% if (property.widget?.type === 'select') { -%>
+<% if (property.widget?.type === it.widgetType.SELECT) { -%>
 <%~ include('/partials/relationships/select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === 'multiple-select') { -%>
+<% } else if (property.widget?.type === it.widgetType.MULTIPLE_SELECT) { -%>
 <%~ include('/partials/relationships/multiple-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === 'async-search-select') { -%>
+<% } else if (property.widget?.type === it.widgetType.ASYNC_SEARCH_SELECT) { -%>
 <%~ include('/partials/relationships/async-search-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === 'grid-select-element') { -%>
+<% } else if (property.widget?.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
 <%~ include('/partials/relationships/grid-select-element', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === 'grid-select-multiple-elements') { -%>
+<% } else if (property.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) { -%>
 <%~ include('/partials/relationships/grid-select-multiple-elements', fieldCtx(property, entry.colSpan)) %>
 <%_ /* Basic field dispatch (by property.type) */ -%>
 <% } else if (property.type === 'varchar' || property.type === 'char') { -%>
