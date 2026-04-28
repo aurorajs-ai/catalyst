@@ -33,7 +33,13 @@
   const hasFormTabs = it.filters.hasFormTabsProperties(it.schema.aggregateProperties);
 
   // Relational widget metadata — drives forwarding from route data → form.
-  const RELATIONAL_TYPES = new Set(['select', 'multiple-select', 'async-search-select', 'grid-select-element', 'grid-select-multiple-elements']);
+  const RELATIONAL_TYPES = new Set([
+    it.widgetType.SELECT,
+    it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.GRID_SELECT_ELEMENT,
+    it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  ]);
   const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
     p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
   );
@@ -49,7 +55,7 @@
       targetModKebab: it.fmt.toKebabCase(targetMod),
       targetBcKebab: it.fmt.toKebabCase(targetBcName),
       targetPascal,
-      needsColumns: p.widget.type === 'grid-select-element' || p.widget.type === 'grid-select-multiple-elements',
+      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
     };
   });
   const hasRelational = relMeta.length > 0;

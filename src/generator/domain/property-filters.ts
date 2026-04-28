@@ -7,7 +7,9 @@
  */
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
-import type { AdditionalApi, Property, WidgetType } from './model.js';
+import type { AdditionalApi, Property } from './model.js';
+
+import { WidgetType } from './widget-type.js';
 
 import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
 import { toCamelCase } from '../utils/string-utils.js';
@@ -461,33 +463,38 @@ export const getFormGroupFieldsIsNotI18nProperties = (
 const byWidget = (type: WidgetType) => (props: Property[]) =>
   props?.filter((p) => p.widget?.type === type);
 
-export const getSelectWidgetsProperties = byWidget('select');
-export const getMultipleSelectWidgetsProperties =
-  byWidget('multiple-select');
-export const getAsyncSearchMultipleSelectWidgetsProperties =
-  byWidget('async-search-multiple-select');
+export const getSelectWidgetsProperties = byWidget(WidgetType.SELECT);
+export const getMultipleSelectWidgetsProperties = byWidget(
+  WidgetType.MULTIPLE_SELECT,
+);
+export const getAsyncSearchMultipleSelectWidgetsProperties = byWidget(
+  WidgetType.ASYNC_SEARCH_MULTIPLE_SELECT,
+);
 export const getAsyncSearchSelectWidgetsProperties = byWidget(
-  'async-search-select',
+  WidgetType.ASYNC_SEARCH_SELECT,
 );
 export const getGridSelectElementWidgetsProperties = byWidget(
-  'grid-select-element',
+  WidgetType.GRID_SELECT_ELEMENT,
 );
-export const getGridSelectMultipleElementsWidgetsProperties =
-  byWidget('grid-select-multiple-elements');
+export const getGridSelectMultipleElementsWidgetsProperties = byWidget(
+  WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+);
 export const getGridElementsManagerWidgetsProperties = byWidget(
-  'grid-elements-manager',
+  WidgetType.GRID_ELEMENTS_MANAGER,
 );
 
 export const getWidgetsProperties = (props: Property[]): Property[] =>
   props?.filter((p) => Boolean(p.widget?.type));
 
 export const hasSelectWidgetsProperties = (props: Property[]): boolean =>
-  props?.some((p) => p.widget?.type === 'select');
+  props?.some((p) => p.widget?.type === WidgetType.SELECT);
 
 export const hasAsyncSearchMultipleSelectWidgetProperty = (
   props: Property[],
 ): boolean =>
-  props?.some((p) => p.widget?.type === 'async-search-multiple-select');
+  props?.some(
+    (p) => p.widget?.type === WidgetType.ASYNC_SEARCH_MULTIPLE_SELECT,
+  );
 
 export const countWidgetsProperties = (props: Property[]): number =>
   getWidgetsProperties(props).length;
@@ -520,14 +527,14 @@ export const countAsyncSearchMultipleSelectWidgetProperty = (
 
 function getIdPropertyImports(p: Property): string[] {
   const webType = p.widget?.type;
-  if (webType === 'select') return ['MatSelectModule'];
-  if (webType === 'grid-select-element') return ['GridSelectElementModule'];
+  if (webType === WidgetType.SELECT) return ['MatSelectModule'];
+  if (webType === WidgetType.GRID_SELECT_ELEMENT) return ['GridSelectElementModule'];
   return [];
 }
 
 function getRelationshipPropertyImports(p: Property): string[] {
   const webType = p.widget?.type;
-  if (webType === 'async-search-multiple-select') {
+  if (webType === WidgetType.ASYNC_SEARCH_MULTIPLE_SELECT) {
     return [
       'HasValidatorPipe',
       'MatSelectAddSelectedDirective',
@@ -537,8 +544,8 @@ function getRelationshipPropertyImports(p: Property): string[] {
     ];
   }
 
-  if (webType === 'grid-elements-manager') return ['GridElementsManagerModule'];
-  if (webType === 'grid-select-multiple-elements')
+  if (webType === WidgetType.GRID_ELEMENTS_MANAGER) return ['GridElementsManagerModule'];
+  if (webType === WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS)
     return ['GridSelectMultipleElementsModule'];
   return [];
 }

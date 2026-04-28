@@ -91,16 +91,10 @@ export type HttpMethod =
   | 'put'
   | 'trace';
 
-/** Frontend widget kind rendered for a property with `widget`. */
-export type WidgetType =
-  | 'async-search-multiple-select'
-  | 'async-search-select'
-  | 'grid-elements-manager'
-  | 'grid-select-element'
-  | 'grid-select-multiple-elements'
-  | 'multiple-select'
-  | 'search-select'
-  | 'select';
+// `WidgetType` (const + type) lives in `widget-type.ts`. Re-exported for
+// backwards-compatible imports from this file.
+import { WidgetType } from './widget-type.js';
+export { WidgetType };
 
 /** Which half of the generated stack a template targets. */
 export type Scope = 'back' | 'front';

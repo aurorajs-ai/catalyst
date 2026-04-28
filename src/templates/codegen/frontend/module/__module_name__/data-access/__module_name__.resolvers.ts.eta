@@ -11,11 +11,11 @@
 
   // Relational widget types — pre-load options for each in the resolver.
   const RELATIONAL_TYPES = new Set([
-    'select',
-    'multiple-select',
-    'async-search-select',
-    'grid-select-element',
-    'grid-select-multiple-elements',
+    it.widgetType.SELECT,
+    it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.GRID_SELECT_ELEMENT,
+    it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
   ]);
 
   const relationalFields = (it.schema.aggregateProperties || []).filter(p =>

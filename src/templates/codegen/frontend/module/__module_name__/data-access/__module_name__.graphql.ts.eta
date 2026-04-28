@@ -34,7 +34,7 @@ export const fields = `
 
 export const relationsFields = `
 <% for (const property of it.filters.getWidgetsProperties(it.schema.aggregateProperties)) { -%>
-<% if (property.widget.type === 'async-search-multiple-select') { -%>
+<% if (property.widget.type === it.widgetType.ASYNC_SEARCH_MULTIPLE_SELECT) { -%>
   <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Paginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
     query:$queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
     constraint:$constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
@@ -44,7 +44,7 @@ export const relationsFields = `
     count
   }
 <% } -%>
-<% if (property.widget.type === 'select') { -%>
+<% if (property.widget.type === it.widgetType.SELECT) { -%>
   <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Get<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
     query: $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
     constraint: $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
@@ -54,7 +54,7 @@ export const relationsFields = `
 <% } -%>
   }
 <% } -%>
-<% if (property.widget.type === 'multiple-select') { -%>
+<% if (property.widget.type === it.widgetType.MULTIPLE_SELECT) { -%>
   <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Get<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
     query: $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
     constraint: $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
@@ -64,7 +64,7 @@ export const relationsFields = `
 <% } -%>
   }
 <% } -%>
-<% if (property.widget.type === 'grid-select-element') { -%>
+<% if (property.widget.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
   <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Paginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
     query:$queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
     constraint:$constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
@@ -119,19 +119,19 @@ export const getQuery = gql`
 export const getRelations = gql`
   query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Relations (
 <% for (const property of it.filters.getWidgetsProperties(it.schema.aggregateProperties)) { -%>
-<% if (property.widget.type === 'async-search-multiple-select') { -%>
+<% if (property.widget.type === it.widgetType.ASYNC_SEARCH_MULTIPLE_SELECT) { -%>
     $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
     $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
 <% } -%>
-<% if (property.widget.type === 'select') { -%>
+<% if (property.widget.type === it.widgetType.SELECT) { -%>
     $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
     $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
 <% } -%>
-<% if (property.widget.type === 'multiple-select') { -%>
+<% if (property.widget.type === it.widgetType.MULTIPLE_SELECT) { -%>
     $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
     $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
 <% } -%>
-<% if (property.widget.type === 'grid-select-element') { -%>
+<% if (property.widget.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
     $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
     $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
 <% } -%>
@@ -169,27 +169,27 @@ export const findByIdWithRelationsQuery = gql`
     $id: ID
     $constraint: QueryStatement
 <% for (const property of it.filters.getWidgetsProperties(it.schema.aggregateProperties)) { -%>
-<% if (property.widget.type === 'async-search-multiple-select') { -%>
+<% if (property.widget.type === it.widgetType.ASYNC_SEARCH_MULTIPLE_SELECT) { -%>
     $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
     $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
 <% } -%>
-<% if (property.widget.type === 'select') { -%>
+<% if (property.widget.type === it.widgetType.SELECT) { -%>
     $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
     $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
 <% } -%>
-<% if (property.widget.type === 'multiple-select') { -%>
+<% if (property.widget.type === it.widgetType.MULTIPLE_SELECT) { -%>
     $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
     $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
 <% } -%>
-<% if (property.widget.type === 'grid-select-element') { -%>
+<% if (property.widget.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
     $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
     $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
 <% } -%>
-<% if (property.widget.type === 'grid-elements-manager') { -%>
+<% if (property.widget.type === it.widgetType.GRID_ELEMENTS_MANAGER) { -%>
     $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
     $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
 <% } -%>
-<% if (property.widget.type === 'grid-select-multiple-elements') { -%>
+<% if (property.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) { -%>
     $queryPaginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>: QueryStatement
     $constraintPaginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>: QueryStatement
     $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
@@ -206,7 +206,7 @@ export const findByIdWithRelationsQuery = gql`
       id
       #FIELDS
 <% for (const property of it.filters.getWidgetsProperties(it.schema.aggregateProperties)) { -%>
-<% if (property.widget.type === 'multiple-select') { -%>
+<% if (property.widget.type === it.widgetType.MULTIPLE_SELECT) { -%>
       <%= property.name %> {
 <% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
         <%= it.mappers.getPropertyName(relProp) %>

@@ -34,7 +34,7 @@
       .getFormDetailFieldsPropertiesForTab(it.schema.aggregateProperties, id)
       .filter(p => it.predicates.isAllowProperty(it.schema.moduleName, p))
       .filter(p => !(p.type === it.propertyType.ID && !p.widget))
-      .filter(p => p.widget?.type !== 'grid-elements-manager')
+      .filter(p => p.widget?.type !== it.widgetType.GRID_ELEMENTS_MANAGER)
       .map(p => it.fmt.toCamelCase(it.mappers.getPropertyName(p)));
     return {
       id,
@@ -45,11 +45,11 @@
 
   // Relational widget types (SPEC-09) — dispatched to partials/relationships.
   const RELATIONAL_TYPES = new Set([
-    'select',
-    'multiple-select',
-    'async-search-select',
-    'grid-select-element',
-    'grid-select-multiple-elements',
+    it.widgetType.SELECT,
+    it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.GRID_SELECT_ELEMENT,
+    it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
   ]);
 
   // Properties that render via a basic-type partial (fields directory) — exclude
@@ -79,16 +79,16 @@
       relPascal,
       targetAggregate,
       widgetType: p.widget.type,
-      needsColumns: p.widget.type === 'grid-select-element' || p.widget.type === 'grid-select-multiple-elements',
-      needsAsOptions: p.widget.type === 'async-search-select',
-      needsItemToString: p.widget.type === 'select' || p.widget.type === 'multiple-select',
+      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      needsAsOptions: p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT,
+      needsItemToString: p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT,
     };
   });
 
-  const hasSelectField = relationalFields.some(p => p.widget.type === 'select' || p.widget.type === 'multiple-select');
-  const hasAsyncSearchField = relationalFields.some(p => p.widget.type === 'async-search-select');
-  const hasGridSelectElementField = relationalFields.some(p => p.widget.type === 'grid-select-element');
-  const hasGridSelectMultipleField = relationalFields.some(p => p.widget.type === 'grid-select-multiple-elements');
+  const hasSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT);
+  const hasAsyncSearchField = relationalFields.some(p => p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT);
+  const hasGridSelectElementField = relationalFields.some(p => p.widget.type === it.widgetType.GRID_SELECT_ELEMENT);
+  const hasGridSelectMultipleField = relationalFields.some(p => p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS);
   const hasAnyRelationalField = relationalFields.length > 0;
   const needsDataTableColumnDef = hasGridSelectElementField || hasGridSelectMultipleField;
 
