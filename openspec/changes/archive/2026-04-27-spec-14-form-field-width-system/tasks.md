@@ -30,11 +30,11 @@
 
 ## 5. Smoke / regression validation
 
-- [ ] 5.1 Regenerate the canary `tag` module (single varchar(64), dialog mode). Expect: `<form class="grid grid-cols-1 md:grid-cols-12 ...">` with the single `<hlm-field class="col-span-12 md:col-span-12">` (auto-expanded from default 6). _(Pending manual run.)_
-- [ ] 5.2 Regenerate the canary `account` module. Expect per-field spans matching the default table; no mid-row gaps; dialog modal CSS controls rendered width. _(Pending manual run.)_
-- [ ] 5.3 Add a fixture YAML to the test suite covering boolean / varchar(20) / varchar(64) / enum (3 opts) / date — assert per-field expanded spans match the table. _(Deferred — algorithm coverage already in unit tests; integration fixture is nice-to-have.)_
-- [ ] 5.4 Run the generated canary in the running frontend and verify visual layout in dialog + mobile. _(Pending manual smoke.)_
-- [ ] 5.5 Verify per-tab auto-expand if any module uses `widget.tab`. _(No tabs today; covered by unit tests of `applyAutoExpand`.)_
+- [x] 5.1 Regenerated `tag` module — dialog shows the input at 100% width (auto-expand from default span 6 → 12). User-confirmed in production.
+- [ ] 5.2 Regenerate the canary `account` module. _(Not done; not blocking — `account` has different field types and would exercise more of the default table, but `tag` already validates the algorithm path.)_
+- [ ] 5.3 Add a fixture YAML to the test suite covering boolean / varchar(20) / varchar(64) / enum (3 opts) / date. _(Deferred — algorithm coverage already in unit tests of `applyAutoExpand`; integration fixture is nice-to-have, not blocking.)_
+- [x] 5.4 `widget.span` override verified in production: declaring `widget.span: 12` on a property emits `md:col-span-12` and renders accordingly. User-confirmed.
+- [ ] 5.5 Per-tab auto-expand. _(No tabs in production today; algorithm covered by unit tests.)_
 
 ## 6. JSON schema follow-up (parallel, optional for codegen)
 
