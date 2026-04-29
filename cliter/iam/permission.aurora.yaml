@@ -8,6 +8,7 @@ hasTenant: false
 hasAuditing: true
 front:
   detailMode: dialog
+  embedSupport: true
   outlineIcon: lucideShield
   solidIcon: lucideShield
 description: |

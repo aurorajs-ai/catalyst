@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:2a8a097aab2fecbf4c961d3f327dce3cf6941c1d",
+      "integrity": "sha1:5df8e77ff3533a79c45290b2f0f546373c99a045",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/permission.columns.ts"
     },
     {
@@ -25,6 +25,13 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/data-access/permission.resolvers.ts"
     },
     {
+      "integrity": "sha1:1d1062875c046718b9a09a5be70ca739915839a7",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form-embed.component.ts",
+      "regions": {
+        "FORM-FIELDS": "d29e6f0115d89f02877f026875eadc6d55f4c053"
+      }
+    },
+    {
       "integrity": "sha1:2bdb75b9f475d2316d9d3159044591cf650664ad",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form.component.ts",
       "regions": {
@@ -36,7 +43,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:25a20e35f063a3a035297856482cc2021809a94f",
+      "integrity": "sha1:88ca4e2f62f7ded9962a0934cd64b609926a4b78",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list.component.ts"
     },
     {
@@ -66,6 +73,13 @@
     {
       "integrity": "sha1:82b478a31c3e5885f286580b01a1e6bf46836927",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:9a3a1e2e566c170f9dc224ef5c9a035c239d6665",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-form-embed.component.ts",
+      "regions": {
+        "FORM-FIELDS": "c5e14e9360e90dba7385e03250451a136d5df479"
+      }
     },
     {
       "integrity": "sha1:e6f1b8d8ebe756e31901be312e96d8f5d74d3ef5",
