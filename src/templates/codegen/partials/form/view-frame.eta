@@ -27,15 +27,24 @@
   const RELATIONAL_TYPES = new Set([
     it.widgetType.SELECT,
     it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
     it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
     it.widgetType.GRID_SELECT_ELEMENT,
     it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  ]);
+  const ASYNC_SEARCH_SELECT_TYPES = new Set([
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
   ]);
   const ccRelMeta = (it.schema.aggregateProperties || [])
     .filter(p => p.relationship && RELATIONAL_TYPES.has(p.widget?.type))
     .map(p => ({
       relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
     }));
 _%>
       <!-- Header -->
@@ -91,9 +100,16 @@ _%>
             [initial]="shell.initial()"
             [mode]="mode()"
 <% for (const meta of ccRelMeta) { -%>
+<% if (meta.isAsync) { -%>
+            [<%= meta.relSingular %>Options]="<%= meta.relSingular %>.options()"
+            [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>.loading()"
+            (<%= meta.relSingular %>Search)="<%= meta.relSingular %>.onSearch($event)"
+            (<%= meta.relSingular %>LoadMore)="<%= meta.relSingular %>.onLoadMore()"
+<% } else { -%>
             [<%= meta.relSingular %>Options]="<%= meta.relSingular %>Options()"
 <% if (meta.needsColumns) { -%>
             [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
+<% } -%>
 <% } -%>
 <% } -%>
             (save)="onSave($event)"

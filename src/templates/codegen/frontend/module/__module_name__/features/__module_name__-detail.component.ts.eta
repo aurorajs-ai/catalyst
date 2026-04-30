@@ -69,9 +69,16 @@
   const RELATIONAL_TYPES = new Set([
     it.widgetType.SELECT,
     it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
     it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
     it.widgetType.GRID_SELECT_ELEMENT,
     it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  ]);
+  const ASYNC_SEARCH_SELECT_TYPES = new Set([
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
   ]);
   const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
     p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
@@ -83,15 +90,19 @@
     const targetBcName = it.mappers.getBoundedContextNameFromPropertyRelationship(p.relationship.modulePath) ?? '';
     return {
       relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
       targetAggregate,
       targetMod,
       targetModKebab: it.fmt.toKebabCase(targetMod),
       targetBcKebab: it.fmt.toKebabCase(targetBcName),
       targetPascal,
+      targetUpperSnake: it.fmt.toUpperSnakeCase(targetMod),
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
     };
   });
   const hasRelational = relMeta.length > 0;
+  const hasAsyncSearchRel = relMeta.some(m => m.isAsync);
 
   const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'inject', 'signal'];
   const importsArray = [
@@ -118,13 +129,15 @@
   }
   importsArray.push({ items: aggregateTypeItems, path: '@src/src/app/aurora.types' });
 
-  // Per-relation Columns inputs require importing the target module's columns
-  // factory (`get<TargetPascal>StandaloneColumns`) — relative path mirrors the resolver.
+  // Per-relation Columns inputs (grid types) AND async search refetch (async types)
+  // both need the target's columns factory. Async also needs the target's LIST_CONFIG.
   if (hasRelational) {
-    importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });
+    if (relMeta.some(m => m.needsColumns)) {
+      importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });
+    }
     const seenCols = new Set();
     for (const meta of relMeta) {
-      if (!meta.needsColumns) continue;
+      if (!meta.needsColumns && !meta.isAsync) continue;
       const sameBc = meta.targetBcKebab === bcKebab;
       const colsImportPath = sameBc
         ? `../../${meta.targetModKebab}/${meta.targetModKebab}.columns`
@@ -134,6 +147,26 @@
       if (seenCols.has(key)) continue;
       seenCols.add(key);
       importsArray.push({ items: [fnName], path: colsImportPath });
+    }
+    // Async search refetch: composable + helpers.
+    if (hasAsyncSearchRel) {
+      importsArray.push({
+        items: ['getSearchableColumnIds', 'useAsyncSearchList'],
+        path: '@aurora',
+      });
+      const seenLc = new Set();
+      for (const meta of relMeta) {
+        if (!meta.isAsync) continue;
+        const sameBc = meta.targetBcKebab === bcKebab;
+        const lcPath = sameBc
+          ? `../../${meta.targetModKebab}/data-access/${meta.targetModKebab}.list-config`
+          : `../../../${meta.targetBcKebab}/${meta.targetModKebab}/data-access/${meta.targetModKebab}.list-config`;
+        const lcName = `${meta.targetUpperSnake}_LIST_CONFIG`;
+        const key = lcPath + '::' + lcName;
+        if (seenLc.has(key)) continue;
+        seenLc.add(key);
+        importsArray.push({ items: [lcName], path: lcPath });
+      }
     }
   }
 
@@ -218,9 +251,17 @@ export default class <%= modPascal %>DetailComponent {
 <% if (hasRelational) { -%>
 
 <% for (const meta of relMeta) { -%>
+<% if (meta.isAsync) { -%>
+  protected readonly <%= meta.relSingular %> = useAsyncSearchList<<%= meta.targetAggregate %>>({
+    listConfig: <%= meta.targetUpperSnake %>_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco })),
+    initial: (this.route.snapshot.data['item'] as { <%= meta.relSingular %>Options?: <%= meta.targetAggregate %>[] } | null | undefined)?.<%= meta.relSingular %>Options ?? [],
+  });
+<% } else { -%>
   readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>([]);
 <% if (meta.needsColumns) { -%>
   readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
+<% } -%>
 <% } -%>
 <% } -%>
 <% } -%>
@@ -243,7 +284,9 @@ export default class <%= modPascal %>DetailComponent {
       this.shell.setInitial(data.item);
     }
 <% for (const meta of relMeta) { -%>
+<% if (!meta.isAsync) { -%>
     this.<%= meta.relSingular %>Options.set(data?.<%= meta.relSingular %>Options ?? []);
+<% } -%>
 <% } -%>
 <% } else { -%>
     const item = this.route.snapshot.data['item'] as <%= aggregate %> | null | undefined;

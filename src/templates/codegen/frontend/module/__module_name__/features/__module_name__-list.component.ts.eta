@@ -26,28 +26,39 @@
   const RELATIONAL_TYPES = new Set([
     it.widgetType.SELECT,
     it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
     it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
     it.widgetType.GRID_SELECT_ELEMENT,
     it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
   ]);
   const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
     p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
   );
+  const ASYNC_SEARCH_SELECT_TYPES = new Set([
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+  ]);
   const relMeta = relationalFields.map(p => {
     const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(p.relationship.modulePath) ?? p.relationship.aggregateName;
     const targetMod = it.mappers.getModuleNameFromPropertyRelationship(p.relationship.modulePath) ?? '';
     const targetPascal = it.fmt.toPascalCase(targetMod);
     return {
       relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
       targetAggregate,
       targetPascal,
       targetMod,
       targetModulePath: p.relationship.modulePath,
+      targetUpperSnake: it.fmt.toUpperSnakeCase(targetMod),
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
     };
   });
   const hasRelational = relMeta.length > 0;
   const dialogNeedsRelational = isDialog && hasRelational;
+  const dialogNeedsAsyncSearch = dialogNeedsRelational && relMeta.some(m => m.isAsync);
 
   const importsArray = [
     { items: ['ChangeDetectionStrategy', 'Component'].concat(supportsEmbed ? ['input'] : []).concat(['inject', supportsEmbed ? 'type OnInit' : ''].filter(Boolean)).concat(['signal', 'viewChild']), path: '@angular/core' },
@@ -71,7 +82,7 @@
         'TableSearchComponent',
         'useBreadcrumbs',
         'useDataTable',
-      ].concat(isDialog ? ['useAggregateShell'] : ['useGraphqlList']).concat([
+      ].concat(isDialog ? ['useAggregateShell'] : ['useGraphqlList']).concat(dialogNeedsAsyncSearch ? ['useAsyncSearchList'] : []).concat([
         'type ColumnFilter',
         'type DataTableColumnDef',
         'type DataTableData',
@@ -133,7 +144,7 @@
     }
     const seenCols = new Set();
     for (const meta of relMeta) {
-      if (!meta.needsColumns) continue;
+      if (!meta.needsColumns && !meta.isAsync) continue;
       const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(meta.targetModulePath) ?? '');
       const targetModKebab = it.fmt.toKebabCase(meta.targetMod);
       const sameBc = targetBcKebab === bcKebab;
@@ -145,6 +156,23 @@
       if (seenCols.has(key)) continue;
       seenCols.add(key);
       importsArray.push({ items: [fnName], path: colsPath });
+    }
+    if (dialogNeedsAsyncSearch) {
+      const seenLc = new Set();
+      for (const meta of relMeta) {
+        if (!meta.isAsync) continue;
+        const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(meta.targetModulePath) ?? '');
+        const targetModKebab = it.fmt.toKebabCase(meta.targetMod);
+        const sameBc = targetBcKebab === bcKebab;
+        const lcPath = sameBc
+          ? `../../${targetModKebab}/data-access/${targetModKebab}.list-config`
+          : `../../../${targetBcKebab}/${targetModKebab}/data-access/${targetModKebab}.list-config`;
+        const lcName = `${meta.targetUpperSnake}_LIST_CONFIG`;
+        const key = lcPath + '::' + lcName;
+        if (seenLc.has(key)) continue;
+        seenLc.add(key);
+        importsArray.push({ items: [lcName], path: lcPath });
+      }
     }
   }
 
@@ -406,13 +434,13 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
 <% if (hasRelational) { -%>
-  private readonly _resolved = <% if (supportsEmbed) { %>this.mode() === 'embed' ? null : <% } %>(this.route.snapshot.data['pagination'] as {
+  private readonly dataResolved = <% if (supportsEmbed) { %>this.mode() === 'embed' ? null : <% } %>(this.route.snapshot.data['pagination'] as {
     pagination: DataTableData<<%= aggregate %>>;
 <% for (const meta of relMeta) { -%>
     <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
 <% } -%>
   });
-  readonly pagination = signal<DataTableData<<%= aggregate %>>>(this._resolved?.pagination ?? { count: 0, rows: [], total: 0 });
+  readonly pagination = signal<DataTableData<<%= aggregate %>>>(this.dataResolved?.pagination ?? { count: 0, rows: [], total: 0 });
 <% } else { -%>
   readonly pagination = signal<DataTableData<<%= aggregate %>>>(<% if (supportsEmbed) { %>this.mode() === 'embed' ? { count: 0, rows: [], total: 0 } : <% } %>this.route.snapshot.data['pagination']);
 <% } -%>
@@ -426,9 +454,17 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
 <% if (dialogNeedsRelational) { -%>
 <% for (const meta of relMeta) { -%>
-  readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>(this._resolved?.<%= meta.relSingular %>Options ?? []);
+<% if (meta.isAsync) { -%>
+  protected readonly <%= meta.relSingular %> = useAsyncSearchList<<%= meta.targetAggregate %>>({
+    listConfig: <%= meta.targetUpperSnake %>_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco })),
+    initial: this.dataResolved?.<%= meta.relSingular %>Options ?? [],
+  });
+<% } else { -%>
+  readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>(this.dataResolved?.<%= meta.relSingular %>Options ?? []);
 <% if (meta.needsColumns) { -%>
   readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
+<% } -%>
 <% } -%>
 <% } -%>
 <% } -%>

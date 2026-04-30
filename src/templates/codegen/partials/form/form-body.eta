@@ -132,8 +132,14 @@ _%>
 <%~ include('/partials/relationships/select', fieldCtx(property, entry.colSpan)) %>
 <% } else if (property.widget?.type === it.widgetType.MULTIPLE_SELECT) { -%>
 <%~ include('/partials/relationships/multiple-select', fieldCtx(property, entry.colSpan)) %>
+<% } else if (property.widget?.type === it.widgetType.SEARCH_SELECT) { -%>
+<%~ include('/partials/relationships/search-select', fieldCtx(property, entry.colSpan)) %>
+<% } else if (property.widget?.type === it.widgetType.MULTIPLE_SEARCH_SELECT) { -%>
+<%~ include('/partials/relationships/multiple-search-select', fieldCtx(property, entry.colSpan)) %>
 <% } else if (property.widget?.type === it.widgetType.ASYNC_SEARCH_SELECT) { -%>
 <%~ include('/partials/relationships/async-search-select', fieldCtx(property, entry.colSpan)) %>
+<% } else if (property.widget?.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT) { -%>
+<%~ include('/partials/relationships/async-multiple-search-select', fieldCtx(property, entry.colSpan)) %>
 <% } else if (property.widget?.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
 <%~ include('/partials/relationships/grid-select-element', fieldCtx(property, entry.colSpan)) %>
 <% } else if (property.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) { -%>
@@ -187,8 +193,14 @@ _%>
 <%~ include('/partials/relationships/select', fieldCtx(property, entry.colSpan)) %>
 <% } else if (property.widget?.type === it.widgetType.MULTIPLE_SELECT) { -%>
 <%~ include('/partials/relationships/multiple-select', fieldCtx(property, entry.colSpan)) %>
+<% } else if (property.widget?.type === it.widgetType.SEARCH_SELECT) { -%>
+<%~ include('/partials/relationships/search-select', fieldCtx(property, entry.colSpan)) %>
+<% } else if (property.widget?.type === it.widgetType.MULTIPLE_SEARCH_SELECT) { -%>
+<%~ include('/partials/relationships/multiple-search-select', fieldCtx(property, entry.colSpan)) %>
 <% } else if (property.widget?.type === it.widgetType.ASYNC_SEARCH_SELECT) { -%>
 <%~ include('/partials/relationships/async-search-select', fieldCtx(property, entry.colSpan)) %>
+<% } else if (property.widget?.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT) { -%>
+<%~ include('/partials/relationships/async-multiple-search-select', fieldCtx(property, entry.colSpan)) %>
 <% } else if (property.widget?.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
 <%~ include('/partials/relationships/grid-select-element', fieldCtx(property, entry.colSpan)) %>
 <% } else if (property.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) { -%>

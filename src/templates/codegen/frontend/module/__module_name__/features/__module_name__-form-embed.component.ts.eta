@@ -63,13 +63,28 @@
     };
   });
 
-  // Relational widget types (SPEC-09) — dispatched to partials/relationships.
+  // Relational widget types — dispatched to partials/relationships.
   const RELATIONAL_TYPES = new Set([
     it.widgetType.SELECT,
     it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
     it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
     it.widgetType.GRID_SELECT_ELEMENT,
     it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  ]);
+
+  const SEARCH_SELECT_TYPES = new Set([
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+  ]);
+
+  const ASYNC_SEARCH_SELECT_TYPES = new Set([
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
   ]);
 
   // Properties that render via a basic-type partial (fields directory) — exclude
@@ -100,13 +115,19 @@
       targetAggregate,
       widgetType: p.widget.type,
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
-      needsAsOptions: p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT,
+      needsAsOptions: SEARCH_SELECT_TYPES.has(p.widget.type),
+      needsOnSearch: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
       needsItemToString: p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT,
     };
   });
 
   const hasSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT);
-  const hasAsyncSearchField = relationalFields.some(p => p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT);
+  const hasSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SEARCH_SELECT);
+  const hasMultipleSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.MULTIPLE_SEARCH_SELECT);
+  const hasAsyncSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT);
+  const hasAsyncMultipleSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT);
+  const hasAnySearchSelectField = relationalFields.some(p => SEARCH_SELECT_TYPES.has(p.widget.type));
+  const hasAnyAsyncSearchField = hasAsyncSearchSelectField || hasAsyncMultipleSearchSelectField;
   const hasGridSelectElementField = relationalFields.some(p => p.widget.type === it.widgetType.GRID_SELECT_ELEMENT);
   const hasGridSelectMultipleField = relationalFields.some(p => p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS);
   const hasAnyRelationalField = relationalFields.length > 0;
@@ -124,15 +145,16 @@
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
   const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'inject', 'input', 'output'];
-  if (hasAsyncSearchField || useFormTabs) angularCoreItems.push('computed');
+  if (hasAnySearchSelectField || useFormTabs) angularCoreItems.push('computed');
   if (useFormTabs) angularCoreItems.push('signal');
 
   const auroraImports = [];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
-  if (hasAsyncSearchField) {
-    auroraImports.push('AsyncSelectSearchComponent');
-    auroraImports.push('type Option');
-  }
+  if (hasAnySearchSelectField) auroraImports.push('type Option');
+  if (hasSearchSelectField) auroraImports.push('SearchSelectComponent');
+  if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelectComponent');
+  if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelectComponent');
+  if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelectComponent');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElementComponent');
   if (hasGridSelectMultipleField) auroraImports.push('GridSelectMultipleElementsComponent');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
@@ -196,7 +218,10 @@
     componentImports.push('HlmSelectImports');
   }
   if (hasDateField) componentImports.push('HlmDatePickerImports');
-  if (hasAsyncSearchField) componentImports.push('AsyncSelectSearchComponent');
+  if (hasSearchSelectField) componentImports.push('SearchSelectComponent');
+  if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelectComponent');
+  if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelectComponent');
+  if (hasAsyncMultipleSearchSelectField) componentImports.push('AsyncMultipleSearchSelectComponent');
   if (hasGridSelectElementField) componentImports.push('GridSelectElementComponent');
   if (hasGridSelectMultipleField) componentImports.push('GridSelectMultipleElementsComponent');
   if (useFormTabs) {
@@ -231,29 +256,32 @@ export class <%= modPascal %>FormEmbedComponent {
 
   readonly save = output<<%= aggregate %>>();
   readonly cancel = output<void>();
+<% if (hasAnyAsyncSearchField) { -%>
+<% for (const meta of relMeta) { -%>
+<% if (meta.needsOnSearch) { -%>
+  readonly <%= meta.relSingular %>Search = output<string>();
+  readonly <%= meta.relSingular %>LoadMore = output<void>();
+<% } -%>
+<% } -%>
+<% } -%>
 
 <% if (hasAnyRelationalField) { -%>
 <% for (const meta of relMeta) { -%>
   readonly <%= meta.relSingular %>Options = input<<%= meta.targetAggregate %>[]>([]);
+<% if (meta.needsOnSearch) { -%>
+  readonly <%= meta.relSingular %>Loading = input<boolean>(false);
+<% } -%>
 <% if (meta.needsColumns) { -%>
   readonly <%= meta.relSingular %>Columns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
 <% } -%>
 <% } -%>
-<% if (hasAsyncSearchField) { -%>
+<% if (hasAnySearchSelectField) { -%>
 
 <% for (const meta of relMeta) { -%>
 <% if (meta.needsAsOptions) { -%>
   protected readonly <%= meta.relSingular %>AsOptions = computed<Option[]>(() =>
     this.<%= meta.relSingular %>Options().map((o) => ({ value: o.id, label: o.name })),
   );
-<% } -%>
-<% } -%>
-
-<% for (const meta of relMeta) { -%>
-<% if (meta.needsAsOptions) { -%>
-  onSearch<%= meta.relPascal %>(_query: string): void {
-    /* default: in-memory filter; override for server-side */
-  }
 <% } -%>
 <% } -%>
 <% } -%>
