@@ -43,7 +43,7 @@ import {
   type SortingState,
 } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { getBoundedContextBaseColumns } from '../bounded-context.columns';
+import { getBoundedContextStandaloneColumns } from '../bounded-context.columns';
 import { BOUNDED_CONTEXT_LIST_CONFIG } from '../data-access/bounded-context.list-config';
 import { BoundedContextListActionsCell } from './bounded-context-list-actions-cell.component';
 
@@ -238,7 +238,7 @@ export default class BoundedContextListComponent {
   readonly boundedContextToDelete = signal<IamBoundedContext | null>(null);
 
   // columns
-  private readonly baseColumns = getBoundedContextBaseColumns({ translator: this.transloco });
+  private readonly baseColumns = getBoundedContextStandaloneColumns({ translator: this.transloco });
   protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
@@ -288,9 +288,8 @@ export default class BoundedContextListComponent {
   });
   protected readonly table = this.dataTable.table;
 
-  // *************
-  // ** methods **
-  // *************
+  // ─── methods ────────────────────────────────────────────────
+
   onSearch(value: string) {
     this.searchValue.set(value);
     this.fetchData({ offset: 0 });

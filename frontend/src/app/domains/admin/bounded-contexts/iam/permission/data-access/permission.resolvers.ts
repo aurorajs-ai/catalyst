@@ -31,7 +31,7 @@ export const permissionListResolver: ResolveFn<{
     BOUNDED_CONTEXT_LIST_CONFIG.queryPagination,
     BOUNDED_CONTEXT_LIST_CONFIG.paginationKey,
     BOUNDED_CONTEXT_LIST_CONFIG.fields,
-    { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
+    { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
   ).pipe(map((d) => d.rows));
   return forkJoin({ pagination: pagination$, boundedContextOptions: boundedContextOptions$ });
 };
@@ -43,7 +43,7 @@ export const permissionNewResolver: ResolveFn<{
     BOUNDED_CONTEXT_LIST_CONFIG.queryPagination,
     BOUNDED_CONTEXT_LIST_CONFIG.paginationKey,
     BOUNDED_CONTEXT_LIST_CONFIG.fields,
-    { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
+    { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
   ).pipe(map((d) => d.rows));
   return forkJoin({ boundedContextOptions: boundedContextOptions$ });
 };
@@ -62,7 +62,7 @@ export const permissionDetailResolver: ResolveFn<
     BOUNDED_CONTEXT_LIST_CONFIG.queryPagination,
     BOUNDED_CONTEXT_LIST_CONFIG.paginationKey,
     BOUNDED_CONTEXT_LIST_CONFIG.fields,
-    { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
+    { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
   ).pipe(map((d) => d.rows));
   return forkJoin({ item: item$, boundedContextOptions: boundedContextOptions$ });
 };

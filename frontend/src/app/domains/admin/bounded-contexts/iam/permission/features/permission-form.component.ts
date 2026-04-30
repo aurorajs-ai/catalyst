@@ -2,14 +2,21 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ValidationMessagePipe } from '@aurora';
+import { AsyncSearchSelectComponent, type Option, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
-import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
 
 @Component({
@@ -22,7 +29,7 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
-    HlmSelectImports,
+    AsyncSearchSelectComponent,
   ],
   providers: [provideTranslocoScope('iam')],
   template: `
@@ -50,30 +57,18 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
             {{ signalForm.get('name')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="boundedContextId"
-          >
-            {{ t('iam.permission.BoundedContextId') }}
-          </label>
-          <hlm-select
-            [itemToString]="boundedContextItemToString"
-            formControlName="boundedContextId"
-          >
-            <hlm-select-trigger buttonId="boundedContextId">
-              <hlm-select-value placeholder="{{ t('Select') }}" />
-            </hlm-select-trigger>
-            <hlm-select-content *hlmSelectPortal>
-              @for (option of boundedContextOptions(); track option.id) {
-                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
-              }
-            </hlm-select-content>
-          </hlm-select>
-          <hlm-field-error>
-            {{ signalForm.get('boundedContextId')?.errors | validationMessage }}
-          </hlm-field-error>
-        </hlm-field>
+        <au-async-search-select
+          class="col-span-12 md:col-span-12"
+          [value]="signalForm.controls['boundedContextId'].value"
+          [options]="boundedContextAsOptions()"
+          [placeholder]="t('iam.permission.BoundedContextId')"
+          [emptyMessage]="t('NoResults')"
+          (valueChange)="
+            signalForm.controls['boundedContextId'].setValue($event); signalForm.markAsDirty()
+          "
+          (searchChange)="boundedContextSearch.emit($event)"
+          (touched)="signalForm.controls['boundedContextId'].markAsTouched()"
+        />
       </form>
       <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
@@ -90,11 +85,13 @@ export class PermissionFormComponent {
   // outputs
   readonly save = output<IamPermission>();
   readonly cancel = output<void>();
+  readonly boundedContextSearch = output<string>();
 
   readonly boundedContextOptions = input<IamBoundedContext[]>([]);
 
-  protected readonly boundedContextItemToString = (id: string | null): string =>
-    id ? (this.boundedContextOptions().find((o) => o.id === id)?.name ?? '') : '';
+  protected readonly boundedContextAsOptions = computed<Option[]>(() =>
+    this.boundedContextOptions().map((o) => ({ value: o.id, label: o.name })),
+  );
 
   readonly signalForm: FormGroup = this.fb.group({
     id: [null],

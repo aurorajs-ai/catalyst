@@ -16,22 +16,25 @@ import type { Option } from '../types';
 
 /**
  * Async, debounced, searchable single-select for many-to-one relationships
- * with many options (>50). Pure input/output — no `ControlValueAccessor`, no
+ * with many options (>500). Pure input/output — no `ControlValueAccessor`, no
  * `FormControl` as input. Host is responsible for loading options in response
  * to `searchChange` (typically via `useGraphqlPaginate` + a fetcher).
  *
+ * For multi-select, see `<au-async-multiple-search-select>`.
+ *
  * @example
- * <aurora-async-select-search
+ * <au-async-search-select
  *   [value]="form.controls.clientId.value"
  *   [options]="clientOptions()"
  *   [loading]="clientsLoading()"
- *   label="Client"
+ *   [emptyMessage]="t('Aurora.NoResults')"
  *   (valueChange)="form.controls.clientId.setValue($event)"
  *   (searchChange)="onClientSearch($event)"
+ *   (touched)="form.controls.clientId.markAsTouched()"
  * />
  */
 @Component({
-  selector: 'aurora-async-select-search',
+  selector: 'au-async-search-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmComboboxImports, HlmSpinnerImports],
   host: { class: 'block' },
@@ -45,6 +48,7 @@ import type { Option } from '../types';
       [isItemEqualToValue]="optionEqual"
       (valueChange)="onComboboxValueChange($event)"
       (searchChange)="onComboboxSearchChange($event)"
+      (closed)="touched.emit()"
     >
       <hlm-combobox-input [placeholder]="placeholder()" />
       <hlm-combobox-content *hlmComboboxPortal>
@@ -73,7 +77,7 @@ import type { Option } from '../types';
     }
   `,
 })
-export class AsyncSelectSearchComponent implements OnInit {
+export class AsyncSearchSelectComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly value = input<string | null>(null);
@@ -87,6 +91,7 @@ export class AsyncSelectSearchComponent implements OnInit {
 
   readonly valueChange = output<string | null>();
   readonly searchChange = output<string>();
+  readonly touched = output<void>();
 
   protected readonly selectedOption = computed<Option | null>(() => {
     const current = this.value();

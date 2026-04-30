@@ -6,7 +6,7 @@ import { type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
 
-export const getBoundedContextBaseColumns = (properties?: {
+export const getBoundedContextStandaloneColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<IamBoundedContext>[] => {
   const { translator = null } = properties ?? {};

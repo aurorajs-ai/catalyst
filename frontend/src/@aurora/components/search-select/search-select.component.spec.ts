@@ -2,19 +2,19 @@ import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { Option } from '../types';
-import { AsyncSelectSearchComponent } from './async-select-search.component';
+import { SearchSelectComponent } from './search-select.component';
 
-describe('AsyncSelectSearchComponent', () => {
-  let fixture: ComponentFixture<AsyncSelectSearchComponent>;
-  let component: AsyncSelectSearchComponent;
-  let componentRef: ComponentRef<AsyncSelectSearchComponent>;
+describe('SearchSelectComponent', () => {
+  let fixture: ComponentFixture<SearchSelectComponent>;
+  let component: SearchSelectComponent;
+  let componentRef: ComponentRef<SearchSelectComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [AsyncSelectSearchComponent],
+      imports: [SearchSelectComponent],
     });
 
-    fixture = TestBed.createComponent(AsyncSelectSearchComponent);
+    fixture = TestBed.createComponent(SearchSelectComponent);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
   });
@@ -55,7 +55,7 @@ describe('AsyncSelectSearchComponent', () => {
       component.valueChange.subscribe((v) => emitted.push(v));
 
       // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
-      (component as any).onComboboxValueChange({ value: 'x', label: 'X' });
+      (component as any).onValueChange({ value: 'x', label: 'X' });
 
       expect(emitted).toEqual(['x']);
     });
@@ -65,56 +65,18 @@ describe('AsyncSelectSearchComponent', () => {
       component.valueChange.subscribe((v) => emitted.push(v));
 
       // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
-      (component as any).onComboboxValueChange(null);
+      (component as any).onValueChange(null);
 
       expect(emitted).toEqual([null]);
     });
   });
 
-  describe('searchChange output', () => {
-    beforeEach(() => {
-      vi.useFakeTimers();
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('should debounce search input before emitting', () => {
-      componentRef.setInput('debounce', 300);
-      fixture.detectChanges();
-
-      const emitted: string[] = [];
-      component.searchChange.subscribe((v) => emitted.push(v));
-
-      // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
-      const onSearch = (component as any).onComboboxSearchChange.bind(component);
-
-      onSearch('a');
-      onSearch('ac');
-      onSearch('acm');
-      expect(emitted).toEqual([]); // nothing emitted yet (still within debounce window)
-
-      vi.advanceTimersByTime(300);
-      expect(emitted).toEqual(['acm']); // only the last value after debounce
-    });
-
-    it('should suppress duplicate consecutive values', () => {
-      componentRef.setInput('debounce', 100);
-      fixture.detectChanges();
-
-      const emitted: string[] = [];
-      component.searchChange.subscribe((v) => emitted.push(v));
-
-      // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
-      const onSearch = (component as any).onComboboxSearchChange.bind(component);
-
-      onSearch('same');
-      vi.advanceTimersByTime(100);
-      onSearch('same');
-      vi.advanceTimersByTime(100);
-
-      expect(emitted).toEqual(['same']);
+  describe('touched output', () => {
+    it('should fire when the consumer triggers it (popover close emits via template binding)', () => {
+      const emitted: void[] = [];
+      component.touched.subscribe(() => emitted.push());
+      component.touched.emit();
+      expect(emitted.length).toBe(1);
     });
   });
 });

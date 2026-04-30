@@ -106,7 +106,7 @@ const meta: Meta<GridSelectMultipleElementsComponent<Role>> = {
       category: 'form',
       when: 'Many-to-many relationship picker for simple pivots (pivot has only the two FKs, no extra columns). Runtime target of the YAML `webComponent.type: grid-select-multiple-elements`. Shows a modal table with checkbox selection and Apply/Cancel footer.',
       whenNot:
-        'For many-to-one (single-pick) use `GridSelectElementComponent` or `AsyncSelectSearchComponent`. For one-to-many with CRUD of child entities, use `GridElementsManagerComponent`. For many-to-many pivots with extra columns (hypothetical — not used in cliter today), a future extension to this component or a new component.',
+        'For many-to-one (single-pick) use `GridSelectElementComponent` or `AsyncSearchSelectComponent`. For one-to-many with CRUD of child entities, use `GridElementsManagerComponent`. For many-to-many pivots with extra columns (hypothetical — not used in cliter today), a future extension to this component or a new component.',
     },
   },
 };

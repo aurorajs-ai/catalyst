@@ -23,6 +23,7 @@ import {
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelectionComponent,
+  queryPaginate,
   RowSelectionComponent,
   TableExportComponent,
   TableFiltersComponent,
@@ -52,7 +53,9 @@ import {
   FlexRenderDirective,
   type SortingState,
 } from '@tanstack/angular-table';
-import { lastValueFrom } from 'rxjs';
+import { firstValueFrom, lastValueFrom, map } from 'rxjs';
+import { getBoundedContextStandaloneColumns } from '../../bounded-context/bounded-context.columns';
+import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context/data-access/bounded-context.list-config';
 import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from '../data-access/permission.list-config';
 import { getPermissionEmbedColumns, getPermissionStandaloneColumns } from '../permission.columns';
@@ -261,6 +264,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
               [initial]="dialogInitial()"
               [mode]="dialogMode()"
               [boundedContextOptions]="boundedContextOptions()"
+              (boundedContextSearch)="onBoundedContextSearch($event)"
               (save)="onDialogSave($event)"
               (cancel)="ctx.close()"
             />
@@ -350,6 +354,9 @@ export default class PermissionListComponent implements OnInit {
   readonly dialogInitial = signal<IamPermission | null>(null);
   readonly boundedContextOptions = signal<IamBoundedContext[]>(
     this._resolved?.boundedContextOptions ?? [],
+  );
+  private readonly boundedContextSearchColumns = getSearchableColumnIds(
+    getBoundedContextStandaloneColumns({ translator: this.transloco }),
   );
 
   // columns
@@ -507,5 +514,18 @@ export default class PermissionListComponent implements OnInit {
       }),
     );
     this.pagination.set(obj);
+  }
+
+  async onBoundedContextSearch(query: string): Promise<void> {
+    const where = query ? buildSearchWhere(query, this.boundedContextSearchColumns) : undefined;
+    const rows = await firstValueFrom(
+      queryPaginate<IamBoundedContext>(
+        BOUNDED_CONTEXT_LIST_CONFIG.queryPagination,
+        BOUNDED_CONTEXT_LIST_CONFIG.paginationKey,
+        BOUNDED_CONTEXT_LIST_CONFIG.fields,
+        { query: { where, offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
+      ).pipe(map((d) => d.rows)),
+    );
+    this.boundedContextOptions.set(rows);
   }
 }

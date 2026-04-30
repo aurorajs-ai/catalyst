@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '../../story.types';
 import type { Option } from '../types';
-import { AsyncSelectSearchComponent } from './async-select-search.component';
+import { AsyncSearchSelectComponent } from './async-search-select.component';
 
-type Story = StoryObj<AsyncSelectSearchComponent>;
+type Story = StoryObj<AsyncSearchSelectComponent>;
 
 const fewOptions: Option[] = [
   { value: 'c1', label: 'Acme Corporation' },
@@ -16,9 +16,9 @@ const longOptions: Option[] = Array.from({ length: 50 }, (_, i) => ({
   label: `User ${String(i + 1).padStart(3, '0')}`,
 }));
 
-const meta: Meta<AsyncSelectSearchComponent> = {
-  title: '@aurora/components/async-select-search',
-  component: AsyncSelectSearchComponent,
+const meta: Meta<AsyncSearchSelectComponent> = {
+  title: '@aurora/components/async-search-select',
+  component: AsyncSearchSelectComponent,
   tags: ['autodocs'],
   argTypes: {
     value: {
@@ -82,9 +82,9 @@ const meta: Meta<AsyncSelectSearchComponent> = {
   parameters: {
     aurora: {
       category: 'form',
-      when: 'Many-to-one relationship picker with server-side search over a potentially large catalog (>50 options). Use as the runtime target of the YAML `webComponent.type: async-search-select`, or by hand inside forms that need lazy-loaded single-select behaviour.',
+      when: 'Many-to-one relationship picker with server-side search over a large catalog (>500 options). Runtime target of the YAML `widget.type: async-search-select`. For multi-select, see `<au-async-multiple-search-select>`.',
       whenNot:
-        'For many-to-one with a small, fully-loaded option set (<50), prefer `<hlm-select>` directly in `form-body.eta` (no wrapper component needed). For many-to-many, use `GridSelectMultipleElementsComponent`.',
+        'For many-to-one with a small set (<20) use `<hlm-select>`. For 20–500 options preloaded in memory use `<au-search-select>` (sync filter, no server roundtrip). For many-to-many, use the multi variants.',
     },
   },
 };

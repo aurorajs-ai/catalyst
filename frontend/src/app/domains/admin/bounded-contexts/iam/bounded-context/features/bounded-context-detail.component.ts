@@ -118,11 +118,8 @@ export default class BoundedContextDetailComponent {
 
   // signals
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
-  // Parent id from route :id — fed to grid-elements-manager widgets as the
-  // parentFilter value. Null in mode 'new'.
   readonly parentId = signal<string | null>(this.route.snapshot.paramMap.get('id'));
 
-  // aggregate shell — owns find/create/update + loading/error state
   readonly shell = useAggregateShell<IamBoundedContext>({
     listConfig: BOUNDED_CONTEXT_LIST_CONFIG,
     detailConfig: BOUNDED_CONTEXT_DETAIL_CONFIG,
