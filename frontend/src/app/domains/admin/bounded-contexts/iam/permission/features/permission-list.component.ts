@@ -29,7 +29,6 @@ import {
   TablePaginationComponent,
   TableSearchComponent,
   useAggregateShell,
-  useAsyncSearchList,
   useBreadcrumbs,
   useDataTable,
   type ColumnFilter,
@@ -54,8 +53,6 @@ import {
   type SortingState,
 } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { getBoundedContextStandaloneColumns } from '../../bounded-context/bounded-context.columns';
-import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context/data-access/bounded-context.list-config';
 import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from '../data-access/permission.list-config';
 import { getPermissionEmbedColumns, getPermissionStandaloneColumns } from '../permission.columns';
@@ -263,10 +260,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
               #form
               [initial]="dialogInitial()"
               [mode]="dialogMode()"
-              [boundedContextOptions]="boundedContext.options()"
-              [boundedContextLoading]="boundedContext.loading()"
-              (boundedContextSearch)="boundedContext.onSearch($event)"
-              (boundedContextLoadMore)="boundedContext.onLoadMore()"
+              [boundedContextOptions]="boundedContextOptions()"
               (save)="onDialogSave($event)"
               (cancel)="ctx.close()"
             />
@@ -354,13 +348,9 @@ export default class PermissionListComponent implements OnInit {
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<IamPermission | null>(null);
-  protected readonly boundedContext = useAsyncSearchList<IamBoundedContext>({
-    listConfig: BOUNDED_CONTEXT_LIST_CONFIG,
-    searchColumns: getSearchableColumnIds(
-      getBoundedContextStandaloneColumns({ translator: this.transloco }),
-    ),
-    initial: this._resolved?.boundedContextOptions ?? [],
-  });
+  readonly boundedContextOptions = signal<IamBoundedContext[]>(
+    this._resolved?.boundedContextOptions ?? [],
+  );
 
   // columns
   // Mode is read at construction time — Aurora does not switch modes dynamically.

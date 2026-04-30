@@ -50,7 +50,7 @@ aggregateProperties:
       avoidConstraint: true
     index: index
     widget:
-      type: async-search-select
+      type: search-select
       span: 12
   - name: roles
     description: |

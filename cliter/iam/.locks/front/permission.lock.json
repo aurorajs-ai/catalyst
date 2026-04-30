@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/data-access/permission.list-config.ts"
     },
     {
-      "integrity": "sha1:806709b3bf6a0225351fb97b7ea6785b9f487cc7",
+      "integrity": "sha1:971adde77c11d3e82e225f571bcaad69a95772d6",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/data-access/permission.resolvers.ts"
     },
     {
@@ -32,10 +32,10 @@
       }
     },
     {
-      "integrity": "sha1:6e5a01c159015fb0872e74678060478c781bb12b",
+      "integrity": "sha1:699a92b876b860dc3d8c180b1c474bd0b6f115b4",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "dd8cbac761862c61b71f3bd28b35afdd86069091"
+        "FORM-FIELDS": "b963a22bf14285ee33e2cc347b890229a20aa782"
       }
     },
     {
@@ -43,7 +43,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:b63404864af8007300f130801a72421e6f2a2da9",
+      "integrity": "sha1:6e7f4c7ca2008655446c96e2fd1b27f9c46bb4a5",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list.component.ts"
     },
     {

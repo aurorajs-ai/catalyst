@@ -12,7 +12,7 @@ import {
   output,
 } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AsyncSearchSelectComponent, type Option, ValidationMessagePipe } from '@aurora';
+import { SearchSelectComponent, ValidationMessagePipe, type Option } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -29,7 +29,7 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
-    AsyncSearchSelectComponent,
+    SearchSelectComponent,
   ],
   providers: [provideTranslocoScope('iam')],
   template: `
@@ -57,18 +57,15 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
             {{ signalForm.get('name')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
-        <au-async-search-select
+        <au-search-select
           class="col-span-12 md:col-span-12"
           [value]="signalForm.controls['boundedContextId'].value"
           [options]="boundedContextAsOptions()"
-          [loading]="boundedContextLoading()"
           [placeholder]="t('iam.permission.BoundedContextId')"
           [emptyMessage]="t('NoResults')"
           (valueChange)="
             signalForm.controls['boundedContextId'].setValue($event); signalForm.markAsDirty()
           "
-          (searchChange)="boundedContextSearch.emit($event)"
-          (loadMore)="boundedContextLoadMore.emit()"
           (touched)="signalForm.controls['boundedContextId'].markAsTouched()"
         />
       </form>
@@ -87,11 +84,8 @@ export class PermissionFormComponent {
   // outputs
   readonly save = output<IamPermission>();
   readonly cancel = output<void>();
-  readonly boundedContextSearch = output<string>();
-  readonly boundedContextLoadMore = output<void>();
 
   readonly boundedContextOptions = input<IamBoundedContext[]>([]);
-  readonly boundedContextLoading = input<boolean>(false);
 
   protected readonly boundedContextAsOptions = computed<Option[]>(() =>
     this.boundedContextOptions().map((o) => ({ value: o.id, label: o.name })),
