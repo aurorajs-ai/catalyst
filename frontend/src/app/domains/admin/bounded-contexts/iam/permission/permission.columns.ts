@@ -35,7 +35,7 @@ export const getPermissionStandaloneColumns = (properties?: {
       accessorKey: 'boundedContext.name',
       id: 'boundedContext.name',
       relation: { association: 'boundedContext' },
-      label: () => translator?.translate('iam.permission.BoundedContext') ?? 'Bounded Context',
+      label: () => translator?.translate('iam.permission.BoundedContext') ?? 'BoundedContext',
       sortable: true,
       searchable: true,
       filterable: true,
@@ -48,6 +48,4 @@ export const getPermissionStandaloneColumns = (properties?: {
 export const getPermissionEmbedColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<IamPermission>[] =>
-  getPermissionStandaloneColumns(properties).filter(
-    (c) => c.id !== 'boundedContextId' && c.id !== 'boundedContext.name',
-  );
+  getPermissionStandaloneColumns(properties).filter((c) => c.id !== 'boundedContext.name');

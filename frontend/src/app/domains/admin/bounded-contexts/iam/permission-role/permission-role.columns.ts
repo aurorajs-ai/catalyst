@@ -11,5 +11,28 @@ export const getPermissionRoleStandaloneColumns = (properties?: {
 }): DataTableColumnDef<IamPermissionRole>[] => {
   const { translator = null } = properties ?? {};
 
-  return [];
+  return [
+    {
+      accessorKey: 'permission.name',
+      id: 'permission.name',
+      relation: { association: 'permission' },
+      label: () => translator?.translate('iam.permission-role.Permission') ?? 'Permission',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'role.name',
+      id: 'role.name',
+      relation: { association: 'role' },
+      label: () => translator?.translate('iam.permission-role.Role') ?? 'Role',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+  ];
 };
