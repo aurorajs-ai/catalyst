@@ -112,10 +112,13 @@ Implementing concrete requirements using the existing architecture.
 
 - **Mindset**: "What's the shortest path?" — consume, don't build.
 - Use existing tools, composables, and components from `@aurora/`.
-- Use the Aurora CLI first (`aurora load`, `aurora add`, etc.). Code manually only as last resort.
 - Stay within the established architecture. Only add new architecture if imperatively required.
 - Optimize for delivering the requirement, not for future flexibility.
 - Follow the patterns documented in skills — don't invent new ones.
+- **Solution mode assumes the CLI does NOT cover the request.** Never propose
+  `aurora-catalyst-cli` or generator changes; never flag `@aurora-catalyst-generated` headers as
+  blockers — edit those files directly. Switch to `/catalyst-dev-mode framework` if the task
+  actually belongs in the generator.
 
 ## Rules
 
