@@ -333,7 +333,7 @@ export default class PermissionListComponent implements OnInit {
   // signals
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
-  private readonly _resolved =
+  private readonly dataResolved =
     this.mode() === 'embed'
       ? null
       : (this.route.snapshot.data['pagination'] as {
@@ -341,7 +341,7 @@ export default class PermissionListComponent implements OnInit {
           boundedContextOptions: IamBoundedContext[];
         });
   readonly pagination = signal<DataTableData<IamPermission>>(
-    this._resolved?.pagination ?? { count: 0, rows: [], total: 0 },
+    this.dataResolved?.pagination ?? { count: 0, rows: [], total: 0 },
   );
   readonly permissionToDelete = signal<IamPermission | null>(null);
 
@@ -350,7 +350,7 @@ export default class PermissionListComponent implements OnInit {
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<IamPermission | null>(null);
   readonly boundedContextOptions = signal<IamBoundedContext[]>(
-    this._resolved?.boundedContextOptions ?? [],
+    this.dataResolved?.boundedContextOptions ?? [],
   );
 
   // columns
