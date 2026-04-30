@@ -3,7 +3,7 @@
   // `aurora-grid-select-element` (SPEC-06). Dumb component: NO formControlName.
   // Requires [columns] (DataTableColumnDef<T>[]) — the form gains a per-relation
   // input `<relSingularName>Columns` sourced by the shell from the target
-  // aggregate's get<TargetPascal>BaseColumns({ translator }) factory.
+  // aggregate's get<TargetPascal>StandaloneColumns({ translator }) factory.
   const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
   const optionsName = relSingular + 'Options';
   const columnsName = relSingular + 'Columns';

@@ -7,7 +7,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import type { IamTag } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 
-export const getTagBaseColumns = (properties?: {
+export const getTagStandaloneColumns = (properties?: {
   translator?: TranslocoService;
 }): GridColumnDef<IamTag>[] => {
   const { translator = null } = properties ?? {};

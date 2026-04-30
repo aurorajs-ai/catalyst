@@ -99,7 +99,7 @@
     { items: ['lastValueFrom'], path: 'rxjs' },
     { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
     {
-      items: ['get' + modPascal + 'BaseColumns'].concat(supportsEmbed ? ['get' + modPascal + 'EmbedColumns'] : []),
+      items: ['get' + modPascal + 'StandaloneColumns'].concat(supportsEmbed ? ['get' + modPascal + 'EmbedColumns'] : []),
       path: '../' + modKebab + '.columns',
     },
     { items: [modPascal + 'ListActionsCell'], path: './' + modKebab + '-list-actions-cell.component' },
@@ -140,7 +140,7 @@
       const colsPath = sameBc
         ? `../../${targetModKebab}/${targetModKebab}.columns`
         : `../../../${targetBcKebab}/${targetModKebab}/${targetModKebab}.columns`;
-      const fnName = `get${meta.targetPascal}BaseColumns`;
+      const fnName = `get${meta.targetPascal}StandaloneColumns`;
       const key = colsPath + '::' + fnName;
       if (seenCols.has(key)) continue;
       seenCols.add(key);
@@ -419,6 +419,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
 <% if (isDialog) { -%>
 
+  // state detail dialog
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<<%= aggregate %> | null>(null);
@@ -427,18 +428,19 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% for (const meta of relMeta) { -%>
   readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>(this._resolved?.<%= meta.relSingular %>Options ?? []);
 <% if (meta.needsColumns) { -%>
-  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>BaseColumns({ translator: this.transloco });
+  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
 <% } -%>
 <% } -%>
 <% } -%>
 
+  // columns
 <% if (supportsEmbed) { -%>
   // Mode is read at construction time — Aurora does not switch modes dynamically.
   private readonly baseColumns = this.mode() === 'embed'
     ? get<%= modPascal %>EmbedColumns({ translator: this.transloco })
-    : get<%= modPascal %>BaseColumns({ translator: this.transloco });
+    : get<%= modPascal %>StandaloneColumns({ translator: this.transloco });
 <% } else { -%>
-  private readonly baseColumns = get<%= modPascal %>BaseColumns({ translator: this.transloco });
+  private readonly baseColumns = get<%= modPascal %>StandaloneColumns({ translator: this.transloco });
 <% } -%>
   protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);

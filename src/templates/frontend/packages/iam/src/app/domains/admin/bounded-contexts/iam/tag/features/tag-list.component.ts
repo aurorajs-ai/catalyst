@@ -56,7 +56,7 @@ import {
 } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
-import { getTagBaseColumns } from '../tag.columns';
+import { getTagStandaloneColumns } from '../tag.columns';
 import { TagListActionsCell } from './tag-list-actions-cell.component';
 
 @Component({
@@ -229,7 +229,7 @@ export default class TagListComponent {
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // columns variables
-  private readonly baseColumns = getTagBaseColumns({
+  private readonly baseColumns = getTagStandaloneColumns({
     translator: this.transloco,
   });
   protected readonly filterableColumns = getFilterableColumns(this.baseColumns);
