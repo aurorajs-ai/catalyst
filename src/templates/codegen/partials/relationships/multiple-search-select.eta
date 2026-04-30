@@ -1,0 +1,16 @@
+<%_
+  // Synchronous, searchable multi-select for many-to-many FK with a medium
+  // catalog (20–500). All options preloaded by the route resolver. Uses
+  // `<au-multiple-search-select>`. FormControl is `string[]`.
+  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
+  const optionsName = relSingular + 'AsOptions';
+_%>
+<au-multiple-search-select
+  class="<%= it.colSpan %>"
+  [value]="signalForm.controls['<%= it.propCamel %>'].value ?? []"
+  [options]="<%= optionsName %>()"
+  [placeholder]="t('<%= it.propLabel %>')"
+  [emptyMessage]="t('NoResults')"
+  (valueChange)="signalForm.controls['<%= it.propCamel %>'].setValue($event); signalForm.markAsDirty()"
+  (touched)="signalForm.controls['<%= it.propCamel %>'].markAsTouched()"
+/>
