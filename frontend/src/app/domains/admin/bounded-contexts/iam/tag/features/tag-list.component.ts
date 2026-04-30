@@ -342,9 +342,8 @@ export default class TagListComponent {
   });
   protected readonly table = this.dataTable.table;
 
-  // *************
-  // ** methods **
-  // *************
+  // ─── methods ────────────────────────────────────────────────
+
   onSearch(value: string) {
     this.searchValue.set(value);
     this.fetchData({ offset: 0 });
