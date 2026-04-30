@@ -1,6 +1,4 @@
-/**
- * Shared utilities for back and front handlers.
- */
+/** Shared utilities for back and front handlers. */
 
 import * as fs from 'node:fs';
 import path, { join } from 'node:path';
@@ -16,11 +14,7 @@ import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../domain/config.js';
 import { WidgetType } from '../domain/widget-type.js';
 import { hasI18nProperties } from '../domain/property-filters.js';
 
-// ─── Shared Logger ──────────────────────────────────────────────────
-
 export const logger: FileLogger = console;
-
-// ─── Directory Helpers ──────────────────────────────────────────────
 
 const SKIP_COPY = new Set(['coverage', 'dist', 'node_modules']);
 
@@ -47,8 +41,6 @@ export function ensureDir(baseDir: string, relativePath: string): void {
   }
 }
 
-// ─── Options Builder ────────────────────────────────────────────────
-
 export function buildOptions(
   schema: ModuleDefinitionSchema,
   ctx: GenerationContext,
@@ -63,10 +55,9 @@ export function buildOptions(
     moduleNames: schema.moduleNames,
     templateData: {
       gender: GENDER,
-      // Pre-resolved key into the global i18n gendered entries
-      // (`{ "F": "Nueva", "M": "Nuevo" }`). Templates concatenate as
-      // `t('New.<%= it.genderKey %>')` instead of re-deriving the mapping.
-      // Falls back to `'M'` when the schema has no `front` (e.g. pivots).
+      // Pre-resolved key into the global i18n gendered entries (`{ F: "Nueva", M: "Nuevo" }`).
+      // Templates concatenate as `t('New.<%= it.genderKey %>')`. Falls back to `'M'` when the
+      // schema has no `front` (e.g. pivots).
       genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
       isI18n: hasI18nProperties(schema.aggregateProperties),
       propertyType: PROPERTY_TYPE,
@@ -77,8 +68,6 @@ export function buildOptions(
     verbose: ctx.flags.verbose,
   };
 }
-
-// ─── Property Options Builder ───────────────────────────────────────
 
 export function buildPropertyOptions(
   baseOptions: GenerateOptions,

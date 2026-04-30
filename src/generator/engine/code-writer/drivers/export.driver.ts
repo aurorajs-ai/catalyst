@@ -13,7 +13,7 @@ export class ExportDriver {
   ): void {
     const existingPaths = ExportDriver.getExportPaths(sourceFile);
 
-    // Wildcard re-export: export * from 'path'
+    // `export * from 'path'`
     if (!items) {
       if (!existingPaths.includes(modulePath)) {
         sourceFile.addExportDeclaration({ moduleSpecifier: modulePath });

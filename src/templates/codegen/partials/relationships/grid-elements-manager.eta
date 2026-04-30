@@ -1,0 +1,39 @@
+<%_
+  // ================================================================
+  // grid-elements-manager.eta — embed widget partial
+  //
+  // Emits the embed widget in the parents detail shell. Renders only in
+  // edit mode (the parent must have an id for children to associate).
+  //
+  // The embed list-component does the heavy lifting (paginate, search,
+  // filters, dialog with form-embed). This partial is a thin wrapper that:
+  //   - Wraps in a section hlmCard with i18n title.
+  //   - Forwards parentFilter (FK field + parent id signal value).
+  //
+  // Expected it.gem (prepared by the detail shell template):
+  //   childBcKebab          kebab of the child bounded-context
+  //   childModKebab         kebab of the child module
+  //   childAggregateNamesPascal  pascal plural for i18n key
+  //   fkField               FK property name on the child
+  //   parentIdExpr          Angular expression for the parent id signal call
+  //
+  // The partial assumes the detail shell already declared parentId as a
+  // signal reachable in the template scope.
+  // ================================================================
+_%>
+      @if (mode() === 'edit') {
+        <section
+          class="mt-4"
+          hlmCard
+        >
+          <div hlmCardHeader>
+            <h3 hlmCardTitle>{{ t('<%= it.gem.childBcKebab %>.<%= it.gem.childModKebab %>.Title') }}</h3>
+          </div>
+          <div hlmCardContent>
+            <au-<%= it.gem.childModKebab %>-list
+              mode="embed"
+              [parentFilter]="{ field: '<%= it.gem.fkField %>', value: <%= it.gem.parentIdExpr %> }"
+            />
+          </div>
+        </section>
+      }

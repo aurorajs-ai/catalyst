@@ -1,17 +1,8 @@
 /**
- * SPEC-14: form field width helpers.
- *
- * Replaces the legacy SPAN_TABLE / pickGridMode / lengthToProportion /
- * calculateFieldColSpan logic in `form-body.eta` with a flat type-based
- * default table, a YAML-level `widget.span` override, and a single-pass
- * auto-expand algorithm that fills the last incomplete row of a container.
- *
- * The grid is uniform 12-column (`grid-cols-1 md:grid-cols-12`) — there
- * are no tiers. `getDefaultSpan` returns an integer in `[1, 12]`;
- * `resolveFieldSpan` honors `widget.span` when declared; `applyAutoExpand`
- * walks a list of spans and expands the last field of any incomplete final
- * row. Containers (form, group, tab) each invoke the auto-expand pass
- * independently.
+ * SPEC-14 form field width helpers.
+ * Uniform 12-column grid (`grid-cols-1 md:grid-cols-12`); no tiers.
+ * `getDefaultSpan` returns 1..12; `resolveFieldSpan` honors `widget.span` when declared;
+ * `applyAutoExpand` expands the last field of any incomplete final row per container.
  */
 
 import type { Property } from './model.js';
@@ -38,7 +29,6 @@ export function getDefaultSpan(property: Property): number {
 
   switch (property.type) {
     case 'array': {
-      // Array of enums — same heuristic as enum.
       if (property.arrayOptions?.type === 'enum') {
         const optionCount = property.arrayOptions.enumOptions?.length ?? 0;
         return optionCount > 5 ? 4 : 3;
@@ -75,9 +65,8 @@ export function getDefaultSpan(property: Property): number {
     }
 
     case 'id': {
-      // FK with a relational widget already handled above; bare id without
-      // widget is not rendered (filtered by form-body.eta), but a defensive
-      // default keeps the helper total.
+      // FK with a relational widget is handled above; bare id without widget
+      // is not rendered (filtered by form-body.eta) — defensive default.
       return 4;
     }
 
@@ -96,11 +85,9 @@ export function getDefaultSpan(property: Property): number {
 }
 
 /**
- * Resolves the final desktop span for a field: honors `widget.span` when
- * declared, falls back to `getDefaultSpan`. Out-of-range explicit overrides
- * are clamped to `[1, 12]` and surfaced via `console.warn` (defense in
- * depth — the JSON schema also validates the range, but this guard catches
- * pre-schema YAMLs and custom loaders).
+ * Resolves final desktop span: honors `widget.span` when declared, else `getDefaultSpan`.
+ * Out-of-range overrides are clamped to [1, 12] with a `console.warn` (defense in depth — the
+ * JSON schema also validates the range, but this catches pre-schema YAMLs and custom loaders).
  */
 export function resolveFieldSpan(property: Property): number {
   const explicit = property.widget?.span;
@@ -120,14 +107,9 @@ export function resolveFieldSpan(property: Property): number {
 }
 
 /**
- * Auto-expand pass over a list of resolved spans for one container (form,
- * group, or tab). Walks left-to-right tracking a row accumulator; wraps
- * when the next span would overflow 12; expands the last field of the
- * container to fill the final row when the row is incomplete (acc < 12
- * after placing the last field).
- *
- * Pure function — invoked once per container, returns a new array of
- * the same length with each entry being the per-field span to emit.
+ * Auto-expand pass for one container (form, group, or tab). Walks left-to-right tracking a row
+ * accumulator, wraps on overflow, and expands the last field to fill any incomplete final row.
+ * Pure — invoked once per container, returns a new array of the same length.
  */
 export function applyAutoExpand(spans: number[]): number[] {
   if (spans.length === 0) return [];

@@ -1,6 +1,5 @@
 /**
- * Type-mapping functions for individual properties.
- * Convert a Property into the appropriate type string for different contexts
+ * Type-mapping functions: convert a Property into the type string for each context
  * (Sequelize, GraphQL, JavaScript, DTO, Swagger, etc.).
  */
 
@@ -19,8 +18,6 @@ import {
   SWAGGER_TYPES,
 } from './config.js';
 import { loadSchema, parseBoundedContextModule } from './schema-loader.js';
-
-// ─── Helpers ────────────────────────────────────────────────────────
 
 /** Get the effective property name (handles many-to-many → singularNameIds). */
 export function getPropertyName(property: Property): string {
@@ -115,8 +112,6 @@ export function getDefaultValue(property: Property): unknown {
   return `'${property.defaultValue}'`;
 }
 
-// ─── Sequelize ──────────────────────────────────────────────────────
-
 export function getSequelizeType(property: Property): string {
   let param: unknown;
   if (property.type === 'char' && property.length !== undefined) param = property.length;
@@ -147,8 +142,6 @@ export function getSequelizeType(property: Property): string {
 
   return SEQUELIZE_TYPES[property.type](param);
 }
-
-// ─── JavaScript / TypeScript ────────────────────────────────────────
 
 export function getJavascriptType(property: Property): string {
   if (property.type === 'relationship') {
@@ -198,8 +191,6 @@ export const getJavascriptCreateType = getJavascriptCrudType;
 export const getJavascriptUpdateType = getJavascriptCrudType;
 export const getJavascriptDeleteType = getJavascriptCrudType;
 export const getJavascriptResponseType = getJavascriptCrudType;
-
-// ─── GraphQL ────────────────────────────────────────────────────────
 
 export function getGraphqlType(
   property: Property,
@@ -279,8 +270,6 @@ export function getGraphqlUpdateType(
   return GRAPHQL_TYPES[property.type];
 }
 
-// ─── REST / DTO ─────────────────────────────────────────────────────
-
 export function getDtoType(property: Property): string {
   return DTO_TYPES[property.type](property);
 }
@@ -289,13 +278,9 @@ export function getSwaggerType(property: Property): string {
   return SWAGGER_TYPES[property.type];
 }
 
-// ─── Front-End ──────────────────────────────────────────────────────
-
 export function getColumnDataType(property: Property): string {
   return DASHBOARD_COLUMN_TYPES[property.type];
 }
-
-// ─── Relationship Schema Loaders ────────────────────────────────────
 
 function loadRelationshipSchema(modulePath: string): ModuleDefinitionSchema | null {
   try {
@@ -349,9 +334,7 @@ export function getSchemaFromPropertyRelationship(modulePath: string): ModuleDef
   return loadRelationshipSchema(modulePath);
 }
 
-// ─── Form / UI Helpers ──────────────────────────────────────────────
-
-/** Calculate the CSS column class for a form group field based on property type/length. */
+/** CSS column class for a form group field based on property type/length. */
 export function calculateFormGroupCol(property: Property): string {
   switch (property.type) {
     case 'boolean': {
@@ -425,9 +408,7 @@ export function calculateFormGroupCol(property: Property): string {
   }
 }
 
-// ─── Property Allowance Check ───────────────────────────────────────
-
-/** Check if a property should be rendered (filters out internal i18n fields, etc.) */
+/** Whether a property should be rendered (filters out internal i18n fields, etc.). */
 export function isAllowProperty(
   moduleName: string,
   property: Property,
@@ -466,21 +447,15 @@ export function isAllowProperty(
   return true;
 }
 
-// ─── I18n Signature ─────────────────────────────────────────────────
-
-/** Returns 'I18n' if the property is i18n, empty string otherwise. With optional kebab flag. */
+/** Returns 'I18n' (or 'i18n-' when `kebab`) if the property is i18n, otherwise empty string. */
 export function addI18nPropertySignature(property: Property, kebab = false): string {
   return property.isI18n ? (kebab ? 'i18n-' : 'I18n') : '';
 }
-
-// ─── Sequelize Wrapper ──────────────────────────────────────────────
 
 /** Wrapper for getSequelizeType that accepts an optional config argument (ignored). */
 export function getPropertySequelizeType(property: Property, _config?: unknown): string {
   return getSequelizeType(property);
 }
-
-// ─── Field Schema Entries ───────────────────────────────────────────
 
 export type FieldSchemaEntry =
   | {
@@ -611,9 +586,7 @@ export function buildFieldSchemaImports(entries: FieldSchemaEntry[]): ImportStat
   }));
 }
 
-// ─── Template Aliases ───────────────────────────────────────────────
-// Templates reference these functions with "Property" prefix/suffix.
-
+// Aliases — templates reference these functions with the "Property" prefix/suffix.
 export const getDefaultValueProperty = getDefaultValue;
 export const getDtoTypeProperty = getDtoType;
 export const getGraphqlTypeProperty = getGraphqlType;

@@ -7,7 +7,7 @@ import { runGraphqlTypes } from '../package-helpers.js';
 export default async function install(ctx: PackageInstallerContext): Promise<void> {
   await ctx.install(['@microsoft/microsoft-graph-client']);
 
-  // mailer-transport.module: change adapter to MsGraphMailerTransportService
+  // Swap MailerTransportService adapter to MsGraphMailerTransportService
   const mailerModule = ctx.sourceFile('app', 'mailer-transport.module.ts');
 
   ImportDriver.createImportItems(

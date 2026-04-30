@@ -1,11 +1,6 @@
 /**
- * Back-end handler — orchestrates code generation for the server side.
- *
- * Responsibilities:
- * 1. Template-based file generation (@app, @api, postman, tests)
- * 2. ts-morph reference wiring (imports, exports, module declarations)
- * 3. Lock file management
- * 4. YAML config persistence
+ * Back-end handler. Orchestrates server-side code generation: template emission (@app, @api,
+ * postman, tests), ts-morph reference wiring, lockfile management, and YAML config persistence.
  */
 import { execFile } from 'node:child_process';
 import * as fs from 'node:fs';
@@ -47,8 +42,6 @@ import {
   ensureDir,
   logger,
 } from './handler-utils.js';
-
-// ─── Public API ────────────────────────────────────────────────────
 
 export async function generateBackModule(
   ctx: GenerationContext,
@@ -133,7 +126,6 @@ export async function addBackPackage(
 
   copyDirRecursive(src, '.');
 
-  // Run install script if it exists
   await runPackageInstaller(packageFolder, 'backend', 'aurora-back');
 }
 
@@ -199,8 +191,6 @@ async function runPackageInstaller(
   await installer({ exec, install, project, sourceFile });
 }
 
-// ─── Template Generation ────────────────────────────────────────────
-
 async function generateAppFiles(
   ctx: GenerationContext,
   result: GenerationResult,
@@ -215,7 +205,6 @@ async function generateAppFiles(
 
   const options = buildOptions(ctx.schema, ctx);
 
-  // Generate @app module structure
   await generateFromTemplate(
     logger,
     'backend/@app' as TemplateElement,
@@ -225,7 +214,7 @@ async function generateAppFiles(
     result,
   );
 
-  // Generate value objects per property
+  // Value objects per property
   const templatesDir = getTemplatesDir();
   for (const property of getValueObjectsProperties(
     schema.aggregateProperties,
@@ -248,7 +237,7 @@ async function generateAppFiles(
     );
   }
 
-  // Generate enum types per enum property
+  // Enum types per enum property
   for (const property of getEnumProperties(schema.aggregateProperties)) {
     const enumPath = join(templatesDir, 'backend', 'types', 'enum');
     if (!fs.existsSync(enumPath)) continue;
@@ -291,9 +280,8 @@ async function generateAppPivotFiles(
 
     const pivotOpts = buildOptions(buildPivotSchema(pivot), ctx);
 
-    // Pivots only need module-level files, skip BC-level templates
-    // to avoid duplicating seed/index for the same bounded context.
-    // Use the module subdirectory directly instead of the full @app dir.
+    // Pivots only need module-level files; targeting the module subdirectory directly
+    // avoids duplicating BC-level seed/index for the same bounded context.
     // eslint-disable-next-line no-await-in-loop
     await generateFromTemplate(
       logger,
@@ -304,7 +292,6 @@ async function generateAppPivotFiles(
       result,
     );
 
-    // Value objects for pivot properties
     for (const pivotProp of getValueObjectsProperties(
       pivot.aggregateProperties,
     )) {
@@ -326,7 +313,6 @@ async function generateAppPivotFiles(
       );
     }
 
-    // Enum types for pivot properties
     for (const pivotProp of getEnumProperties(pivot.aggregateProperties)) {
       const enumPath = join(templatesDir, 'backend', 'types', 'enum');
       if (!fs.existsSync(enumPath)) continue;
@@ -440,7 +426,7 @@ async function generateAdditionalApiFiles(
       currentAdditionalApi: api,
     };
 
-    // Controllers & resolvers → @api
+    // controllers & resolvers → @api
     if (fs.existsSync(additionalApiPath)) {
       // eslint-disable-next-line no-await-in-loop
       await generateContents(
@@ -453,7 +439,7 @@ async function generateAdditionalApiFiles(
       );
     }
 
-    // Handler → @app
+    // handler → @app
     if (fs.existsSync(additionalAppPath)) {
       // eslint-disable-next-line no-await-in-loop
       await generateContents(
@@ -506,8 +492,6 @@ async function generatePostmanFiles(
     result,
   );
 }
-
-// ─── ts-morph Reference Wiring (fully implemented) ─────────────────
 
 async function addReferences(ctx: GenerationContext): Promise<void> {
   const { schema } = ctx;

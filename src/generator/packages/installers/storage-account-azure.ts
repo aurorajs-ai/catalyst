@@ -5,10 +5,8 @@ import { changeSharedModuleAdapter, runGraphqlTypes } from '../package-helpers.j
 export default async function install(ctx: PackageInstallerContext): Promise<void> {
   await ctx.install(['@azure/storage-blob']);
 
-  // shared.module: change 2 adapter implementations
   const sharedModule = ctx.sourceFile('app', 'shared.module.ts');
 
-  // Change FileManagerService adapter to AzureBlobFileManagerService
   changeSharedModuleAdapter(
     sharedModule,
     'providers',
@@ -18,7 +16,6 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     ['AzureBlobFileManagerService'],
   );
 
-  // Change SasService adapter to AzureBlobSasService
   changeSharedModuleAdapter(
     sharedModule,
     'providers',

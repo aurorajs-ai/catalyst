@@ -1,7 +1,5 @@
 import type { Property, PropertyType } from './model.js';
 
-// ─── Container Paths ────────────────────────────────────────────────
-
 export const FRONT_APPS_CONTAINER = '@apps';
 export const FRONT_TYPES_PATH = '@src/app/aurora.types';
 
@@ -18,20 +16,15 @@ export const SCHEMA_DEFINITION_EXTENSION = '.aurora.yaml';
 export const CONFIG_YAML_VERSION = '0.0.1';
 export const LOCK_JSON_VERSION = '0.1.0';
 
-// ─── Well-Known Fields ──────────────────────────────────────────────
-
 export const TIMESTAMP_FIELDS = ['createdAt', 'updatedAt', 'deletedAt'];
 export const DELETED_AT_FIELD = ['deletedAt'];
 
-// ─── File Tags (SHA1 hashes of sentinel lines) ─────────────────────
-
+/** SHA1 hashes of sentinel lines used to mark generator-ignored files. */
 export const FILE_TAGS = {
   ignoredFile: '8ca93fe73cc6e48cde17e74342122d3b86210ff5',
   ignoredGraphQLFile: '03b1aa4e5de61b13327591869a4c96d5f82de70c',
   ignoredHtmlFile: '4e6c548816bc0b2087633182f1e7e0f75ecba428',
 } as const;
-
-// ─── Generation Settings ────────────────────────────────────────────
 
 export const SKIP_DIRECTORIES = ['node_modules', 'dist', 'coverage', 'cliter'];
 
@@ -58,8 +51,6 @@ export const AVOID_OVERWRITING_FILES = [
   'frontend/module-translations/en.json',
   'frontend/module-translations/es.json',
 ];
-
-// ─── Type Equivalence Maps ──────────────────────────────────────────
 
 /** Maps PropertyType → JavaScript/TypeScript type string */
 export const JAVASCRIPT_TYPES: Record<string, string> = {
@@ -258,8 +249,6 @@ export const DEFAULT_TYPE_LENGTH: Partial<Record<PropertyType, number>> = {
   varchar: 255,
 };
 
-// ─── Sequelize Type Builders ────────────────────────────────────────
-
 function getPropertyStringEnumOptions(property: Property): string {
   const options = property.enumOptions ?? property.arrayOptions?.enumOptions;
   return options?.map((o) => `'${o.trim().toUpperCase()}'`).join(',') ?? '';
@@ -300,8 +289,6 @@ export const SEQUELIZE_TYPES: Record<string, SequelizeTypeBuilder> = {
   },
 };
 
-// ─── DTO Type Builders ──────────────────────────────────────────────
-
 type DtoTypeBuilder = (property?: Property) => string;
 
 export const DTO_TYPES: Record<string, DtoTypeBuilder> = {
@@ -330,8 +317,6 @@ export const DTO_TYPES: Record<string, DtoTypeBuilder> = {
   varchar: () => 'string',
 };
 
-// ─── Available Packages ─────────────────────────────────────────────
-
 export interface PackageDefinition {
   name: string;
   packageFolder: string;
@@ -342,8 +327,6 @@ export const BACK_PACKAGES: PackageDefinition[] = [
 ];
 
 export const FRONT_PACKAGES: PackageDefinition[] = [];
-
-// ─── Type Constants (for template comparisons) ──────────────────────
 
 export const PROPERTY_TYPE = {
   ARRAY: 'array' as const,

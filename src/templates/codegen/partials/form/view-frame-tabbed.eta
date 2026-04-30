@@ -79,7 +79,7 @@ _%>
         </button>
       </div>
 
-      <!-- Tabbed form (each tab panel inside the form owns its own card) -->
+      <!-- Tabbed -->
       <au-<%= modKebab %>-form
         #form
         [initial]="shell.initial()"

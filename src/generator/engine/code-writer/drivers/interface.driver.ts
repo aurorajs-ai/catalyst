@@ -21,7 +21,6 @@ export const InterfaceDriver = {
     return declaration;
   },
 
-  /** Add a property to an existing interface declaration. */
   addProperty(
     declaration: InterfaceDeclaration,
     property: { name: string; type: string },
@@ -30,7 +29,6 @@ export const InterfaceDriver = {
     return declaration;
   },
 
-  /** Get an interface by name from a source file. */
   getInterface(
     sourceFile: SourceFile,
     interfaceName: string,

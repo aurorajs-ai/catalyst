@@ -1,9 +1,7 @@
 /**
- * Template engine powered by Eta.
- * Replaces Handlebars — uses <% %> delimiters to avoid Angular {{ }} conflicts.
- *
- * Instead of registering global helpers, utility functions are injected
- * into the template data under namespaced keys (filters, mappers, predicates, fmt).
+ * Eta template engine. Uses `<% %>` delimiters to avoid Angular `{{ }}` conflicts.
+ * Helpers are injected into template data under namespaced keys (filters, mappers,
+ * predicates, fmt, gen, ...) rather than as global Eta helpers.
  */
 
 import { Eta } from 'eta';
@@ -12,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
 import * as config from '../domain/config.js';
+import * as crossSchema from '../domain/cross-schema-resolver.js';
 import * as filters from '../domain/property-filters.js';
 import * as mappers from '../domain/property-mappers.js';
 import * as pickModel from '../domain/property-pick-model.js';
@@ -50,10 +49,7 @@ export interface TemplateData {
   [key: string]: unknown;
 }
 
-/**
- * Build the `gen` namespace with context-aware closures for template helpers
- * that were formerly Handlebars helpers with implicit context access.
- */
+/** Build the `gen` namespace with context-aware closures (former Handlebars helpers with implicit context). */
 function buildGen(data: TemplateData): Record<string, unknown> {
   const schema = data.schema as Record<string, unknown> | undefined;
   const properties = (schema?.aggregateProperties ??
@@ -70,9 +66,6 @@ function buildGen(data: TemplateData): Record<string, unknown> {
   };
 }
 
-/**
- * Build the full data object that Eta templates receive as `it`.
- */
 const UUID_V5_NAMESPACE = '00000000-0000-0000-0000-000000000000';
 
 /**
@@ -97,6 +90,7 @@ function buildTemplateContext(data: TemplateData): Record<string, unknown> {
     mock,
     pickModel,
     predicates,
+    crossSchema,
     uuid,
     validators,
     width,
@@ -124,7 +118,7 @@ function buildTemplateContext(data: TemplateData): Record<string, unknown> {
  * ```
  */
 export function render(templatePath: string, data: TemplateData): string {
-  // Eta prepends the views dir, so convert absolute paths to relative
+  // Eta prepends `views`, so convert absolute paths to relative
   const relativePath = templatePath.startsWith(TEMPLATES_DIR)
     ? templatePath.slice(TEMPLATES_DIR.length)
     : templatePath;

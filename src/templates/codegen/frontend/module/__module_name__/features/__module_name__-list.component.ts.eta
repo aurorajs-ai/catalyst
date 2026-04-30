@@ -17,6 +17,9 @@
   const iconModule = it.schema.front?.iconModule ?? '@ng-icons/lucide';
 
   const isDialog = it.schema.front?.detailMode === 'dialog';
+  // when true, the list-component supports `mode='embed'` polymorphic
+  // rendering for use as a child widget inside another module's detail shell.
+  const supportsEmbed = it.schema.front?.embedSupport === true;
 
   // Relational widget metadata — only consumed when isDialog (the form
   // is embedded; the list shell forwards options/columns from route data).
@@ -47,7 +50,7 @@
   const dialogNeedsRelational = isDialog && hasRelational;
 
   const importsArray = [
-    { items: ['ChangeDetectionStrategy', 'Component', 'inject', 'signal', 'viewChild'], path: '@angular/core' },
+    { items: ['ChangeDetectionStrategy', 'Component'].concat(supportsEmbed ? ['input'] : []).concat(['inject', supportsEmbed ? 'type OnInit' : ''].filter(Boolean)).concat(['signal', 'viewChild']), path: '@angular/core' },
     { items: ['ActivatedRoute'].concat(isDialog ? [] : ['Router', 'RouterLink']), path: '@angular/router' },
     {
       items: [
@@ -95,7 +98,10 @@
     },
     { items: ['lastValueFrom'], path: 'rxjs' },
     { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
-    { items: ['get' + modPascal + 'BaseColumns'], path: '../' + modKebab + '.columns' },
+    {
+      items: ['get' + modPascal + 'BaseColumns'].concat(supportsEmbed ? ['get' + modPascal + 'EmbedColumns'] : []),
+      path: '../' + modKebab + '.columns',
+    },
     { items: [modPascal + 'ListActionsCell'], path: './' + modKebab + '-list-actions-cell.component' },
   ];
 
@@ -104,6 +110,9 @@
     importsArray.push({ items: ['HlmSpinnerImports'], path: '@spartan-ng/helm/spinner' });
     importsArray.push({ items: [modUpperSnake + '_DETAIL_CONFIG'], path: '../data-access/' + modKebab + '.detail-config' });
     importsArray.push({ items: [modPascal + 'FormComponent'], path: './' + modKebab + '-form.component' });
+    if (supportsEmbed) {
+      importsArray.push({ items: [modPascal + 'FormEmbedComponent'], path: './' + modKebab + '-form-embed.component' });
+    }
   }
 
   // Add target aggregate types + per-relation columns factory imports when
@@ -162,12 +171,18 @@
     componentImports.push('HlmDialogImports');
     componentImports.push('HlmSpinnerImports');
     componentImports.push(modPascal + 'FormComponent');
+    if (supportsEmbed) {
+      componentImports.push(modPascal + 'FormEmbedComponent');
+    }
   } else {
     componentImports.unshift('RouterLink');
   }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
+<% if (supportsEmbed) { -%>
+  selector: 'au-<%= modKebab %>-list',
+<% } -%>
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
 <% for (const imp of componentImports) { -%>
@@ -181,6 +196,21 @@ _%>
       *transloco="let t; scope: '<%= bcKebab %>'"
       class="space-y-3 px-4 pt-2 pb-6 sm:px-6"
     >
+<% if (supportsEmbed) { -%>
+      @if (mode() === 'standalone') {
+        <div class="mb-2 flex items-center justify-between">
+          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+<% if (moduleIcon) { -%>
+            <ng-icon
+              name="<%= moduleIcon %>"
+              class="text-[1em]"
+            />
+<% } -%>
+            {{ t('<%= bcKebab %>.<%= modKebab %>.Title') }}
+          </h1>
+        </div>
+      }
+<% } else { -%>
       <div class="mb-2 flex items-center justify-between">
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
 <% if (moduleIcon) { -%>
@@ -192,6 +222,7 @@ _%>
           {{ t('<%= bcKebab %>.<%= modKebab %>.Title') }}
         </h1>
       </div>
+<% } -%>
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -354,7 +385,13 @@ _%>
     </div>
   `,
 })
-export default class <%= modPascal %>ListComponent {
+export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> implements OnInit<% } %> {
+<% if (supportsEmbed) { -%>
+  // inputs
+  readonly mode = input<'standalone' | 'embed'>('standalone');
+  readonly parentFilter = input<{ field: string; value: string } | null>(null);
+
+<% } -%>
   // injections
   private readonly route = inject(ActivatedRoute);
 <% if (!isDialog) { -%>
@@ -369,38 +406,40 @@ export default class <%= modPascal %>ListComponent {
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
 <% if (hasRelational) { -%>
-  // Resolver returns `{ pagination, <rel>Options }` when the module has
-  // relational widgets — extract pagination, capture options.
-  private readonly _resolved = this.route.snapshot.data['pagination'] as {
+  private readonly _resolved = <% if (supportsEmbed) { %>this.mode() === 'embed' ? null : <% } %>(this.route.snapshot.data['pagination'] as {
     pagination: DataTableData<<%= aggregate %>>;
 <% for (const meta of relMeta) { -%>
     <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
 <% } -%>
-  };
-  readonly pagination = signal<DataTableData<<%= aggregate %>>>(this._resolved.pagination);
+  });
+  readonly pagination = signal<DataTableData<<%= aggregate %>>>(this._resolved?.pagination ?? { count: 0, rows: [], total: 0 });
 <% } else { -%>
-  readonly pagination = signal<DataTableData<<%= aggregate %>>>(this.route.snapshot.data['pagination']);
+  readonly pagination = signal<DataTableData<<%= aggregate %>>>(<% if (supportsEmbed) { %>this.mode() === 'embed' ? { count: 0, rows: [], total: 0 } : <% } %>this.route.snapshot.data['pagination']);
 <% } -%>
   readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
 <% if (isDialog) { -%>
 
-  // state detail dialog
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<<%= aggregate %> | null>(null);
 <% } -%>
 <% if (dialogNeedsRelational) { -%>
-  // Per-relation options/columns forwarded to the embedded form.
 <% for (const meta of relMeta) { -%>
-  readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>(this._resolved.<%= meta.relSingular %>Options ?? []);
+  readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>(this._resolved?.<%= meta.relSingular %>Options ?? []);
 <% if (meta.needsColumns) { -%>
   readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>BaseColumns({ translator: this.transloco });
 <% } -%>
 <% } -%>
 <% } -%>
 
-  // columns
+<% if (supportsEmbed) { -%>
+  // Mode is read at construction time — Aurora does not switch modes dynamically.
+  private readonly baseColumns = this.mode() === 'embed'
+    ? get<%= modPascal %>EmbedColumns({ translator: this.transloco })
+    : get<%= modPascal %>BaseColumns({ translator: this.transloco });
+<% } else { -%>
   private readonly baseColumns = get<%= modPascal %>BaseColumns({ translator: this.transloco });
+<% } -%>
   protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
@@ -458,9 +497,17 @@ export default class <%= modPascal %>ListComponent {
   });
   protected readonly table = this.dataTable.table;
 
-  // *************
-  // ** methods **
-  // *************
+  // ─── methods ────────────────────────────────────────────────
+<% if (supportsEmbed) { -%>
+
+  ngOnInit(): void {
+    // Embed mode has no route resolver — fetch on init.
+    if (this.mode() === 'embed') {
+      this.fetchData();
+    }
+  }
+<% } -%>
+
   onSearch(value: string) {
     this.searchValue.set(value);
     this.fetchData({ offset: 0 });
@@ -535,6 +582,25 @@ export default class <%= modPascal %>ListComponent {
     const limit = params.limit ?? state.pagination.pageSize;
     const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
     const filterWhere = buildFilterWhere(this.columnFilters());
+<% if (supportsEmbed) { -%>
+    const userWhere =
+      searchWhere && filterWhere
+        ? { [Operator.and]: [searchWhere, filterWhere] }
+        : (searchWhere ?? filterWhere);
+    const pf = this.parentFilter();
+    const parentWhere = pf ? { [pf.field]: pf.value } : null;
+    const where = parentWhere && userWhere
+      ? { [Operator.and]: [parentWhere, userWhere] }
+      : (parentWhere ?? userWhere);
+    // `constraint` mirrors `where` so total reflects the filtered count;
+    // without it the backend computes total over the full dataset.
+    const obj = await lastValueFrom(
+      this.list.paginate({
+        query: { where, order, offset, limit },
+        constraint: where ? { where } : undefined,
+      }),
+    );
+<% } else { -%>
     const where =
       searchWhere && filterWhere
         ? { [Operator.and]: [searchWhere, filterWhere] }
@@ -542,6 +608,7 @@ export default class <%= modPascal %>ListComponent {
     const obj = await lastValueFrom(
       this.list.paginate({ query: { where, order, offset, limit } }),
     );
+<% } -%>
     this.pagination.set(obj);
   }
 }

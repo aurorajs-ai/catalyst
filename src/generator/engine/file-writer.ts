@@ -30,15 +30,11 @@ import {
 import { formatCode } from './prettier-engine.js';
 import { render } from './template-engine.js';
 
-// ─── Write Context ──────────────────────────────────────────────────
-
 export interface WriteContext {
   result: GenerationResult;
   targetBasePath: string;
   targetRelativePath: string;
 }
-
-// ─── Public API ─────────────────────────────────────────────────────
 
 export async function writeFile(
   logger: FileLogger,
@@ -53,7 +49,7 @@ export async function writeFile(
   const existFile = fs.existsSync(writePath);
   const fileExtension = path.extname(originFilePath.replace(/\.eta$/, ''));
 
-  // Binary files: just copy
+  // Binary file → straight copy
   if (!ALLOWED_RENDER_EXTENSIONS.includes(fileExtension)) {
     if (existFile && !options.force) {
       logger.log('%s %s exist', chalk.yellow.bold('[INFO]'), nameReplaced);
@@ -65,7 +61,6 @@ export async function writeFile(
     return;
   }
 
-  // Render template
   let contents = fs.readFileSync(originFilePath, 'utf8');
 
   if (options.useTemplateEngine !== false) {
@@ -77,9 +72,9 @@ export async function writeFile(
     });
   }
 
-  // Format with consumer project's Prettier before writing & hashing.
-  // Region bodies are never reformatted — the merge below copies preserved
-  // bodies byte-for-byte after Prettier has run on the full newContent.
+  // IMPORTANT: format with the consumer project's Prettier BEFORE writing & hashing.
+  // Region bodies are never reformatted — preserved bodies are copied byte-for-byte
+  // after Prettier has run on the full newContent.
   contents = await formatCode(contents, writePath);
 
   if (existFile && !options.force) {
@@ -96,7 +91,7 @@ export async function writeFile(
       writePath,
     });
   } else {
-    // New file — no merge, template body is canonical
+    // New file — no merge; template body is canonical
     const dir = path.dirname(writePath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(writePath, contents, 'utf8');
@@ -124,8 +119,6 @@ export async function writeFile(
 
   ctx.result.lockFiles.push(lockEntry);
 }
-
-// ─── Internal ───────────────────────────────────────────────────────
 
 interface ExistingFileParams {
   contents: string;

@@ -4,10 +4,7 @@ import { google, sheets_v4 } from 'googleapis';
 
 const SCOPES = ['https://www.googleapis.com/auth/spreadsheets'];
 
-/**
- * Initialize the Google Sheets API client using base64-encoded
- * service account credentials from GOOGLE_SERVICE_ACCOUNT env var.
- */
+/** Initialize the Google Sheets API client from base64-encoded service account credentials in `GOOGLE_SERVICE_ACCOUNT`. */
 export async function initializeSheetsApi(): Promise<sheets_v4.Sheets> {
   dotenvConfig();
 
@@ -32,9 +29,7 @@ export async function initializeSheetsApi(): Promise<sheets_v4.Sheets> {
   return google.sheets({ auth, version: 'v4' });
 }
 
-/**
- * Test connection to a spreadsheet by fetching its title.
- */
+/** Test connection to a spreadsheet by fetching its title. */
 export async function testConnection(
   sheetsApi: sheets_v4.Sheets,
   spreadsheetId: string,

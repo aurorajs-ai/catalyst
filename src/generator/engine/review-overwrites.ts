@@ -1,11 +1,8 @@
 /**
- * ReviewOverwrites — interactive review flow for .origin files after generation.
- *
- * When --force generates .origin files (user-modified files with hash mismatch),
- * this module offers a VS Code diff + action loop to manage each conflict.
- *
- * Non-interactive mode (no TTY or --no-review) logs a warning and exits,
- * leaving .origin files in place for manual review.
+ * Interactive review flow for `.origin` files after generation.
+ * When --force creates `.origin` files (user-modified files with hash mismatch),
+ * this module offers a VS Code diff + action loop. Non-interactive mode (no TTY
+ * or --no-review) leaves `.origin` files in place for manual review.
  */
 
 import confirm from '@inquirer/confirm';
@@ -16,8 +13,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { FileLogger } from './file-manager.js';
-
-// ─── Public API ─────────────────────────────────────────────────────
 
 export interface ReviewOverwritesOptions {
   interactive: boolean;
@@ -32,7 +27,6 @@ export async function reviewOverwrites(
 
   if (originFiles.length === 0) return;
 
-  // WARNING banner
   logger.log('');
   logger.log(chalk.yellow.bold('********************************************'));
   logger.log(chalk.yellow.bold('***              ATTENTION!              ***'));
@@ -52,7 +46,6 @@ export async function reviewOverwrites(
     return;
   }
 
-  // Interactive flow
   const shouldManage = await confirm({
     default: true,
     message: 'Do you want to manage origin files?',
@@ -65,8 +58,6 @@ export async function reviewOverwrites(
 
   await manageOriginFiles(logger, [...originFiles]);
 }
-
-// ─── Internal ───────────────────────────────────────────────────────
 
 async function manageOriginFiles(
   logger: FileLogger,
@@ -189,7 +180,6 @@ function ignoreFile(logger: FileLogger, originFile: string): void {
   const currentFile = originFileToCurrentFile(originFile);
   const absPath = path.resolve(currentFile);
 
-  // Prepend the appropriate ignore tag based on file extension
   if (fs.existsSync(absPath)) {
     const tag = getIgnoreTag(currentFile);
     const content = fs.readFileSync(absPath, 'utf8');

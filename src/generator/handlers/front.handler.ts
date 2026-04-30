@@ -1,10 +1,6 @@
 /**
- * Front-end handler — orchestrates code generation for the client side.
- *
- * Responsibilities:
- * 1. Template-based file generation (modules, translations, pivots)
- * 2. ts-morph reference wiring (interfaces, routes, navigation)
- * 3. Lock file management
+ * Front-end handler. Orchestrates client-side code generation: template-based file emission
+ * (modules, translations, pivots), ts-morph reference wiring, and lockfile management.
  */
 
 import * as fs from 'node:fs';
@@ -18,12 +14,14 @@ import {
   DASHBOARD_TRANSLATIONS,
   DETAIL_MODE,
 } from '../domain/config.js';
+import { loadSchema } from '../domain/schema-loader.js';
 import { buildPivotSchema } from '../domain/model.js';
 import {
   getManyToManyRelationshipProperties,
   hasFormTabsProperties,
   hasI18nProperties,
 } from '../domain/property-filters.js';
+import { WidgetType } from '../domain/widget-type.js';
 import { CodeWriter } from '../engine/code-writer/code-writer.js';
 import {
   generateFromTemplate,
@@ -41,8 +39,6 @@ import {
   ensureDir,
   logger,
 } from './handler-utils.js';
-
-// ─── Public API ────────────────────────────────────────────────────
 
 export async function generateFrontModule(
   ctx: GenerationContext,
@@ -94,15 +90,20 @@ export async function addFrontPackage(
 ): Promise<void> {
   if (!packageFolder) throw new Error('Package folder is required');
 
-  const src = join(getBaseTemplatesDir(), 'frontend', 'packages', packageFolder);
+  const src = join(
+    getBaseTemplatesDir(),
+    'frontend',
+    'packages',
+    packageFolder,
+  );
   if (!fs.existsSync(src)) {
-    throw new Error(`Front package folder "${packageFolder}" not found at ${src}`);
+    throw new Error(
+      `Front package folder "${packageFolder}" not found at ${src}`,
+    );
   }
 
   copyDirRecursive(src, '.');
 }
-
-// ─── Template Generation ────────────────────────────────────────────
 
 async function generateTranslationFiles(
   ctx: GenerationContext,
@@ -137,31 +138,42 @@ async function generateModuleFiles(
   result: GenerationResult,
 ): Promise<void> {
   const { schema } = ctx;
+
+  // SPEC-15: validate grid-elements-manager targets BEFORE any file is written.
+  // cliter dir is `process.cwd()/cliter/`, NOT `ctx.baseDir/cliter/` (baseDir is the output dir).
+  validateGridElementsManagerTargets(schema, process.cwd());
+
   const bcKebab = toKebabCase(schema.boundedContextName);
   const outputBase = join(ctx.baseDir, 'src', DASHBOARD_CONTAINER, bcKebab);
   ensureDir(ctx.baseDir, join('src', DASHBOARD_CONTAINER, bcKebab));
 
   const options = buildOptions(ctx.schema, ctx);
 
-  // Skip the detail component file when the module opts into dialog mode.
-  // `isFilePathAllowed` (in path-allowed.ts) matches via `endsWith`, so the
-  // bare filename is enough; the emission planner does not need to know the
-  // full target path.
+  // Dialog mode: skip the detail component (`isFilePathAllowed` matches via `endsWith`,
+  // so the bare filename is enough — the planner doesn't need the full target path).
+  const modKebab = toKebabCase(schema.moduleName);
   if (schema.front?.detailMode === DETAIL_MODE.DIALOG) {
-    const modKebab = toKebabCase(schema.moduleName);
     options.excludedFiles = [
       ...(options.excludedFiles ?? []),
       `${modKebab}-detail.component.ts`,
     ];
 
-    // SPEC-12: dialog mode + widget.tab declared = warn and ignore tabs.
-    // The form template detects `detailMode === 'dialog'` and renders fields
-    // without the <hlm-tabs> wrapper; the warning surfaces the PRD violation.
+    // SPEC-12: tabs are unsupported in dialog mode (space too limited).
+    // The form template detects `detailMode === 'dialog'` and renders without `<hlm-tabs>`.
     if (hasFormTabsProperties(schema.aggregateProperties)) {
       console.warn(
         `[SPEC-12 warning] tabs declared on module ${schema.moduleName} with detailMode: dialog — tabs are ignored in dialog mode (space too limited). Render proceeds without tabs.`,
       );
     }
+  }
+
+  // SPEC-15: skip form-embed unless `front.embedSupport: true`. The template throws without
+  // the many-to-one back-reference, so excluding it for non-embedable modules avoids errors.
+  if (schema.front?.embedSupport !== true) {
+    options.excludedFiles = [
+      ...(options.excludedFiles ?? []),
+      `${modKebab}-form-embed.component.ts`,
+    ];
   }
 
   await generateFromTemplate(
@@ -210,8 +222,6 @@ async function generateModulePivotFiles(
   }
 }
 
-// ─── ts-morph Reference Wiring (fully implemented) ─────────────────
-
 async function addReferences(ctx: GenerationContext): Promise<void> {
   const { schema } = ctx;
   const srcDir = join(ctx.baseDir, 'src');
@@ -236,7 +246,9 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
   };
 
   safeRun('generateFrontRoutes', () => codeWriter.generateFrontRoutes());
-  safeRun('declareFrontBoundedContext', () => codeWriter.declareFrontBoundedContext());
+  safeRun('declareFrontBoundedContext', () =>
+    codeWriter.declareFrontBoundedContext(),
+  );
   safeRun('generateFrontNavigation', () =>
     codeWriter.generateFrontNavigation(
       srcDir,
@@ -246,12 +258,86 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
       schema.front?.outlineIcon,
     ),
   );
-  safeRun('registerFrontNavigation', () => codeWriter.registerFrontNavigation());
-  safeRun('generateFrontTranslations(en)', () => codeWriter.generateFrontTranslations(schema.aggregateProperties, 'en'));
-  safeRun('generateFrontTranslations(es)', () => codeWriter.generateFrontTranslations(schema.aggregateProperties, 'es'));
-  safeRun('generateFrontNavigationTranslation(en)', () => codeWriter.generateFrontNavigationTranslation('en'));
-  safeRun('generateFrontNavigationTranslation(es)', () => codeWriter.generateFrontNavigationTranslation('es'));
+  safeRun('registerFrontNavigation', () =>
+    codeWriter.registerFrontNavigation(),
+  );
+  safeRun('generateFrontTranslations(en)', () =>
+    codeWriter.generateFrontTranslations(schema.aggregateProperties, 'en'),
+  );
+  safeRun('generateFrontTranslations(es)', () =>
+    codeWriter.generateFrontTranslations(schema.aggregateProperties, 'es'),
+  );
+  safeRun('generateFrontNavigationTranslation(en)', () =>
+    codeWriter.generateFrontNavigationTranslation('en'),
+  );
+  safeRun('generateFrontNavigationTranslation(es)', () =>
+    codeWriter.generateFrontNavigationTranslation('es'),
+  );
 
   await codeWriter.formatSavedFiles();
 }
 
+/**
+ * SPEC-15: walks `aggregateProperties` for any `widget.type: grid-elements-manager`. For each
+ * match, loads the target child YAML and verifies `front.embedSupport: true` (and
+ * `front.detailMode: dialog`). Throws with a corrective-action message otherwise.
+ * Dialog-in-dialog (parent detailMode: dialog + any grid-elements-manager) only warns,
+ * because the detail shell isn't emitted in dialog mode anyway.
+ */
+export function validateGridElementsManagerTargets(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  cwd: string,
+): void {
+  const offenders = (schema.aggregateProperties ?? []).filter(
+    (p) => p.widget?.type === WidgetType.GRID_ELEMENTS_MANAGER,
+  );
+
+  if (offenders.length === 0) return;
+
+  // Dialog-in-dialog: warn but allow regen — the detail shell is excluded anyway.
+  if (schema.front?.detailMode === DETAIL_MODE.DIALOG) {
+    console.warn(
+      `[SPEC-15 warning] Module ${schema.boundedContextName}/${schema.moduleName} declares widget.type: grid-elements-manager but uses detailMode: dialog. Dialog-in-dialog rejected — the widget will be skipped at codegen time.`,
+    );
+    return;
+  }
+
+  for (const prop of offenders) {
+    const targetPath = prop.relationship?.modulePath;
+    if (!targetPath) {
+      throw new Error(
+        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} declares widget.type: grid-elements-manager but has no relationship.modulePath. The widget requires a relationship pointing to the child module.`,
+      );
+    }
+
+    const [childBc, childMod] = targetPath.split('/');
+    if (!childBc || !childMod) {
+      throw new Error(
+        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} references invalid target modulePath '${targetPath}'. Expected format '<bc>/<mod>'.`,
+      );
+    }
+
+    let childSchema: import('../domain/model.js').ModuleDefinitionSchema;
+    try {
+      childSchema = loadSchema(childBc, childMod, cwd);
+    } catch (error) {
+      throw new Error(
+        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} declares widget.type: grid-elements-manager pointing to ${targetPath}, but the target schema could not be loaded: ${(error as Error).message}`,
+      );
+    }
+
+    if (childSchema.front?.embedSupport !== true) {
+      throw new Error(
+        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} declares widget.type: grid-elements-manager but the target module ${targetPath} has not declared front.embedSupport: true. Add it to ${childMod}.aurora.yaml and regenerate the target module first (\`aurora load front module --name=${targetPath}\`).`,
+      );
+    }
+
+    // SPEC-15: embed mode reuses the list-component's dialog machinery (the +New button opens
+    // a dialog containing the form-embed). The child MUST also declare detailMode: dialog.
+    if (childSchema.front?.detailMode !== DETAIL_MODE.DIALOG) {
+      throw new Error(
+        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} targets ${targetPath}, which declares front.embedSupport: true but NOT front.detailMode: dialog. Embed mode reuses dialog wiring; add front.detailMode: dialog to ${childMod}.aurora.yaml and regenerate.`,
+      );
+    }
+  }
+}

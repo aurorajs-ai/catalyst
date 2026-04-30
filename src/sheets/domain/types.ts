@@ -1,6 +1,4 @@
-/**
- * Aurora YAML Schema Types
- */
+/** Aurora YAML schema types — wire format for the Sheets sync. */
 
 export interface AuroraRelationship {
   aggregateName: string;
@@ -95,10 +93,6 @@ export interface AuroraSchema {
   version: string;
 }
 
-/**
- * Sheet Row Types
- */
-
 export interface SheetPropertyRow {
   'arrayOptions.enumOptions': string;
   'arrayOptions.maxLength': string;
@@ -144,9 +138,7 @@ export interface SheetMetadata {
   version: string;
 }
 
-/**
- * Dynamic index row - headers are read from spreadsheet
- */
+/** Dynamic index row — headers are read from the spreadsheet. */
 export type SheetIndexRow = Record<string, string>;
 
 export interface SheetPivotData {
@@ -169,9 +161,6 @@ export interface ModuleSheetData {
   properties: SheetPropertyRow[];
 }
 
-/**
- * Property Headers for the Sheet
- */
 export const PROPERTY_HEADERS: (keyof SheetPropertyRow)[] = [
   'name',
   'type',
@@ -213,28 +202,19 @@ export const METADATA_LABELS = [
   'Outline Icon',
 ];
 
-/**
- * Header to schema path mapping for special cases
- * Headers use ':' as separator for nested paths (e.g., 'front:outlineIcon')
- */
+/** Header \u2192 schema path remap for special cases. Headers use `:` as nested-path separator. */
 export const HEADER_TO_SCHEMA_MAP: Record<string, string> = {
   hasAuth: 'hasOAuth',
 };
 
-/**
- * Get schema path from header name
- */
 export function getSchemaPath(header: string): string {
   return HEADER_TO_SCHEMA_MAP[header] || header;
 }
 
-// Checkmark character used for boolean TRUE in spreadsheet (CHAR 9989)
+// Checkmark used as boolean TRUE in the spreadsheet (CHAR 9989).
 export const CHECKMARK = '\u2713';
 
-/**
- * Parse boolean value from spreadsheet cell
- * Supports both 'TRUE' string and checkmark formats
- */
+/** Parse a boolean cell. Accepts both 'TRUE' (case-insensitive) and the checkmark character. */
 export function parseBooleanValue(value: string | undefined): boolean {
   if (!value) return false;
   const normalized = value.trim().toUpperCase();

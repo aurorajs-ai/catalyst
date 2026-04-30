@@ -17,13 +17,11 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
   declareBackPackageModule(ctx, 'AuditingModule', '@app/modules/auditing/auditing.module');
   addScheduleModule(ctx);
 
-  // shared.module: add HttpModule to imports and exports
   const sharedModule = ctx.sourceFile('app', 'shared.module.ts');
   ImportDriver.createImportItems(sharedModule, '@nestjs/axios', ['HttpModule']);
   addToSharedModule(sharedModule, 'imports', 'HttpModule');
   addToSharedModule(sharedModule, 'exports', 'HttpModule');
 
-  // shared.module: add AuditingAxiosInterceptorService to providers
   ImportDriver.createImportItems(
     sharedModule,
     '@app/modules/auditing/interceptors/auditing-axios-interceptor.service',
@@ -37,7 +35,6 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     'AuditingAxiosInterceptorService',
   );
 
-  // shared.module: change AuditingRunner adapter
   changeSharedModuleAdapter(
     sharedModule,
     'providers',

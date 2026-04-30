@@ -7,17 +7,11 @@ import type {
 import { SyntaxKind } from 'ts-morph';
 
 export const CallExpressionDriver = {
-  /**
-   * Add an argument to a call expression.
-   */
   addArgument(callExpression: CallExpression, text: string): void {
     callExpression.addArgument(text);
   },
 
-  /**
-   * Find a call expression by its expression text (e.g., 'UseGuards' or 'ScheduleModule.forRoot').
-   * Searches all call expressions in the file.
-   */
+  /** Find a call expression by its expression text (e.g., 'UseGuards' or 'ScheduleModule.forRoot'). */
   findCallExpression(
     sourceFile: SourceFile,
     expressionText: string,
@@ -27,9 +21,7 @@ export const CallExpressionDriver = {
       .find((ce) => ce.getExpression().getText() === expressionText);
   },
 
-  /**
-   * Find a call expression inside an array literal (e.g., ScheduleModule.forRoot() in imports array).
-   */
+  /** Find a call expression inside an array literal (e.g., ScheduleModule.forRoot() in imports). */
   findCallExpressionInArray(
     array: ArrayLiteralExpression,
     expressionText: string,
@@ -43,9 +35,6 @@ export const CallExpressionDriver = {
       ) as CallExpression | undefined;
   },
 
-  /**
-   * Find all call expressions matching the given expression text.
-   */
   findCallExpressions(
     sourceFile: SourceFile,
     expressionText: string,
@@ -55,9 +44,6 @@ export const CallExpressionDriver = {
       .filter((ce) => ce.getExpression().getText() === expressionText);
   },
 
-  /**
-   * Remove all arguments from a call expression.
-   */
   removeAllArguments(callExpression: CallExpression): void {
     const args = callExpression.getArguments();
     for (let i = args.length - 1; i >= 0; i--) {
@@ -65,9 +51,6 @@ export const CallExpressionDriver = {
     }
   },
 
-  /**
-   * Replace a specific argument of a call expression by index.
-   */
   replaceArgument(
     callExpression: CallExpression,
     index: number,

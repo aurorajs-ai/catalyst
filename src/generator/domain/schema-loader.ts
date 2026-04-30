@@ -1,7 +1,4 @@
-/**
- * Loads and validates module definition schemas from YAML files.
- * Replaces aurora-cli's YamlManager.
- */
+/** Loads and validates module definition schemas from YAML files. */
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,9 +37,6 @@ export function loadSchema(
   return addDefaults(parsed as unknown as ModuleDefinitionSchema);
 }
 
-/**
- * Save a module definition schema back to a YAML file.
- */
 export function saveSchema(
   schema: ModuleDefinitionSchema,
   cwd: string = process.cwd(),
@@ -64,9 +58,6 @@ export function saveSchema(
   );
 }
 
-/**
- * Parse a "boundedContext/moduleName" flag into its parts.
- */
 export function parseBoundedContextModule(input: string): {
   boundedContextName: string;
   moduleName: string;
@@ -81,8 +72,6 @@ export function parseBoundedContextModule(input: string): {
 
   return { boundedContextName, moduleName };
 }
-
-// ─── Internal ───────────────────────────────────────────────────────
 
 function validateSchema(obj: Record<string, unknown>): void {
   const required: Array<[string, string]> = [
@@ -135,7 +124,6 @@ function applyPropertyDefaults(properties: Property[]): void {
       property.length = 36;
     }
 
-    // Also apply to pivot properties in many-to-many relationships
     if (
       property.type === 'relationship' &&
       property.relationship?.type === 'many-to-many' &&
@@ -159,9 +147,8 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
     front: {
       ...schema.front,
       detailMode: schema.front?.detailMode ?? DETAIL_MODE.VIEW,
-      // Default grammatical gender to `masculine` when unspecified, so
-      // generators can always read `schema.front.gender` without a nullish
-      // fallback. Stripped back out by `stripDefaults` before persisting.
+      // Default `masculine` so generators can read `schema.front.gender` without a nullish
+      // fallback. Stripped by `stripDefaults` before persisting.
       gender: schema.front?.gender ?? GENDER.MASCULINE,
     },
   };
@@ -169,7 +156,7 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
 
 function stripPropertyDefaults(properties: Property[]): void {
   for (const property of properties) {
-    // Remove default length 36 from id properties — it's always implied
+    // Length 36 on `id` is implied — strip before persisting
     if (property.type === 'id' && property.length === 36) {
       delete property.length;
     }
@@ -189,7 +176,6 @@ function stripDefaults(
 ): Record<string, unknown> {
   const { ...rest } = schema;
 
-  // Strip implied id lengths before persisting
   if (Array.isArray(rest.aggregateProperties)) {
     stripPropertyDefaults(rest.aggregateProperties);
   }
@@ -208,9 +194,8 @@ function stripDefaults(
     delete result.excludedOperations;
   }
 
-  // Strip implied `front.*` defaults. If `front` becomes empty afterwards,
-  // drop it entirely so round-trip (load → save) produces the same YAML for
-  // modules that never declared any front fields.
+  // Strip implied `front.*` defaults; drop `front` entirely if empty so load → save round-trips
+  // produce the same YAML for modules that never declared any front fields.
   if (result.front && typeof result.front === 'object') {
     const front = result.front as Record<string, unknown>;
     if (front.gender === GENDER.MASCULINE) {

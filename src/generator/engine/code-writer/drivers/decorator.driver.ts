@@ -98,7 +98,6 @@ export const DecoratorDriver = {
     }
   },
 
-  /** Get the first argument of a class decorator as an ObjectLiteralExpression. */
   getClassDecoratorArguments(
     sourceFile: SourceFile,
     className: string,

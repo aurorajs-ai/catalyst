@@ -1,17 +1,8 @@
 /**
- * Core domain types shared across the code generator.
- *
- * These shapes describe the input of the generator (the aggregate/module
- * schema loaded from a `{bc}.aurora.yaml` file) and the intermediate
- * representations the engine uses while rendering templates (code-generation
- * statements, lockfile entries, generation context).
- *
- * Types here have no behaviour. Helpers that consume them live in sibling
- * domain files (`property-filters.ts`, `property-mappers.ts`,
- * `property-predicates.ts`) and in `utils/code-gen.ts`.
+ * Core domain types for the code generator. Describes the input (module schema loaded from
+ * `{bc}.aurora.yaml`) and intermediate representations used while rendering templates.
+ * Types here have no behaviour — helpers live in sibling files (`property-*.ts`, `utils/code-gen.ts`).
  */
-
-// ─── Property Types ─────────────────────────────────────────────────
 
 /**
  * Logical type of a domain property. Drives Sequelize types, GraphQL scalars,
@@ -91,8 +82,7 @@ export type HttpMethod =
   | 'put'
   | 'trace';
 
-// `WidgetType` (const + type) lives in `widget-type.ts`. Re-exported for
-// backwards-compatible imports from this file.
+// Re-exported from widget-type.ts for backwards-compatible imports.
 import { WidgetType } from './widget-type.js';
 export { WidgetType };
 
@@ -102,12 +92,9 @@ export type Scope = 'back' | 'front';
 /** Granularity of a generation step: an entire bounded context or a single module. */
 export type ScopeElement = 'bounded-context' | 'module';
 
-// ─── Template Elements ──────────────────────────────────────────────
-
 /**
- * Identifier of a bundled template tree. Each value points to a directory
- * under `src/templates/codegen/`. Passed to the generator engine's
- * `generateFromTemplate` (see `src/generator/engine/file-manager.ts`).
+ * Identifier of a bundled template tree. Each value points to a directory under
+ * `src/templates/codegen/`. Passed to the generator engine's `generateFromTemplate`.
  */
 export type TemplateElement =
   | 'backend/@api'
@@ -129,12 +116,7 @@ export type TemplateElement =
   | 'frontend/module-translations'
   | 'frontend/packages';
 
-// ─── Property ───────────────────────────────────────────────────────
-
-/**
- * Options for properties of type `array`. Describes the element type and,
- * when the element is an enum, the allowed values.
- */
+/** Options for `array` properties: element type and (when element is `enum`) allowed values. */
 export interface PropertyArrayOptions {
   /** Values admitted when the array element is `enum`. */
   enumOptions?: string[];
@@ -250,12 +232,7 @@ export interface Property {
   widget?: PropertyWidget;
 }
 
-// ─── Schema ─────────────────────────────────────────────────────────
-
-/**
- * Metadata for an ad-hoc endpoint the generator should emit in addition to
- * the CRUD defaults. Produces a GraphQL resolver or a REST controller route.
- */
+/** Metadata for an ad-hoc endpoint emitted alongside CRUD defaults — GraphQL resolver or REST route. */
 export interface AdditionalApi {
   httpMethod: HttpMethod;
   /** URL path of the endpoint (REST) or operation name (GraphQL). */
@@ -307,6 +284,14 @@ export interface ModuleDefinitionSchema {
      */
     detailMode?: DetailMode;
     /**
+     * SPEC-15: when true, the module generates embed-mode artifacts
+     * (`*-form-embed.component.ts`, `getXEmbedColumns` factory in
+     * `*.columns.ts`, `mode` polymorphic input on the list-component).
+     * Required when another module references this one via
+     * `widget.type: grid-elements-manager`. Default `false`.
+     */
+    embedSupport?: boolean;
+    /**
      * Grammatical gender of the module's singular noun. Used by the
      * generator to pick `F`/`M` variants from the global i18n JSON
      * (e.g. `New.F` → "Nueva", `New.M` → "Nuevo"). Ignored by languages
@@ -348,8 +333,6 @@ export function buildPivotSchema(
   };
 }
 
-// ─── Lock Files ─────────────────────────────────────────────────────
-
 /**
  * Entry persisted in `cliter/<bc>/.locks/<scope>/<module>.lock.json`.
  *
@@ -370,8 +353,6 @@ export interface LockFile {
    */
   regions?: Record<string, string>;
 }
-
-// ─── Code Generation ────────────────────────────────────────────────
 
 /**
  * Declaration of an import statement handled by `code-gen.importManager`.
@@ -417,12 +398,9 @@ export interface ReturnTypeStatement {
   variableName: string;
 }
 
-// ─── Generation Context ─────────────────────────────────────────────
-
 /**
- * Aggregated context passed to the top-level commands and the services they
- * call. Bundles the schema being generated, its scope (back/front), the
- * lockfile slice that applies, and the CLI flags that influence behaviour.
+ * Aggregated context passed to top-level commands. Bundles the schema being generated,
+ * its scope, the applicable lockfile slice, and CLI flags.
  */
 export interface GenerationContext {
   /** Directory that anchors every relative path used during this run. */

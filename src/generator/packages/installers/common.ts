@@ -11,7 +11,6 @@ import {
 export default async function install(ctx: PackageInstallerContext): Promise<void> {
   declareBackPackageModule(ctx, 'CommonModule', '@app/modules/common/common.module');
 
-  // shared.module: change CoreGetLangsService adapter
   const sharedModule = ctx.sourceFile('app', 'shared.module.ts');
   changeSharedModuleAdapter(
     sharedModule,
@@ -22,7 +21,6 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     ['CommonGetLangsService'],
   );
 
-  // shared.module: add CommonAttachmentsService to providers and exports
   ImportDriver.createImportItems(
     sharedModule,
     '@app/modules/common/attachment/application/common-attachments.service',

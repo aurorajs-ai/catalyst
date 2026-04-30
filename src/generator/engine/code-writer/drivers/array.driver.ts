@@ -106,13 +106,10 @@ export class ArrayDriver {
     }
   }
 
-  // ─── Private ────────────────────────────────────────────────────
-
   private static getUniqueArrayItems(
     array: ArrayLiteralExpression,
     items: string[],
   ): string[] {
-
     const existing = new Set(
       array.getElements().map((e) => normalize(e.getText())),
     );
@@ -125,7 +122,6 @@ export class ArrayDriver {
     finder?: DuplicateFinder,
   ): boolean {
     if (finder) return finder(item, array);
-
 
     const existing = array.getElements().map((e) => normalize(e.getText()));
     return existing.includes(normalize(item));

@@ -4,14 +4,10 @@ import { join } from 'node:path';
 
 import type { DeploymentPlan } from './model.js';
 
-// ─── Result ─────────────────────────────────────────────────────────
-
 export interface ResolveResult {
   keysGenerated: boolean;
   warnings: string[];
 }
-
-// ─── Resolver ───────────────────────────────────────────────────────
 
 export function resolvePlanFiles(plan: DeploymentPlan): ResolveResult {
   const warnings: string[] = [];

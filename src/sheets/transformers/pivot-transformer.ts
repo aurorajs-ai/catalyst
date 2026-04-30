@@ -5,9 +5,6 @@ import { propertyToSheetRow, sheetRowToProperty } from './property-transformer.j
 
 const PIVOT_SEPARATOR = '\u2550\u2550\u2550\u2550\u2550\u2550';
 
-/**
- * Creates the pivot separator row for the sheet
- */
 export function createPivotSeparator(pivotName: string): string[] {
   const separator = `${PIVOT_SEPARATOR} PIVOT: ${pivotName} ${PIVOT_SEPARATOR}`;
   const row = Array.from({ length: PROPERTY_HEADERS.length }).fill('') as string[];
@@ -15,25 +12,16 @@ export function createPivotSeparator(pivotName: string): string[] {
   return row;
 }
 
-/**
- * Check if a row is a pivot separator
- */
 export function isPivotSeparator(row: string[]): boolean {
   return row[0]?.includes(PIVOT_SEPARATOR) && row[0]?.includes('PIVOT:');
 }
 
-/**
- * Extract pivot name from separator row
- */
 export function extractPivotNameFromSeparator(row: string[]): null | string {
   if (!isPivotSeparator(row)) return null;
   const match = row[0].match(/PIVOT:\s*([^\s\u2550]+)/);
   return match ? match[1] : null;
 }
 
-/**
- * Creates pivot metadata rows
- */
 export function createPivotMetadataRows(pivot: AuroraPivot): string[][] {
   const rows: string[][] = [];
   const emptyPadding = Array.from({ length: PROPERTY_HEADERS.length - 2 }).fill('') as string[];
@@ -47,9 +35,6 @@ export function createPivotMetadataRows(pivot: AuroraPivot): string[][] {
   return rows;
 }
 
-/**
- * Parse pivot metadata from rows
- */
 export function parsePivotMetadataRows(rows: string[][]): Partial<AuroraPivot> {
   const metadata: Partial<AuroraPivot> = {};
 
@@ -99,7 +84,7 @@ export function parsePivotMetadataRows(rows: string[][]): Partial<AuroraPivot> {
 }
 
 /**
- * Converts a pivot to sheet rows (separator + metadata + header + properties)
+ * Converts a pivot to sheet rows: separator + metadata + header + properties.
  */
 export function pivotToSheetRows(pivot: AuroraPivot): string[][] {
   const emptyRow = Array.from({ length: PROPERTY_HEADERS.length }).fill('') as string[];
@@ -120,9 +105,6 @@ export function pivotToSheetRows(pivot: AuroraPivot): string[][] {
   return rows;
 }
 
-/**
- * Parse pivot section from sheet rows
- */
 export function parsePivotFromSheetRows(
   rows: string[][],
 ): null | SheetPivotData {
@@ -183,9 +165,6 @@ export function parsePivotFromSheetRows(
   };
 }
 
-/**
- * Reconstruct pivot object from sheet data
- */
 export function sheetPivotDataToPivot(data: SheetPivotData): AuroraPivot {
   return {
     aggregateName: data.metadata.aggregateName,
@@ -199,9 +178,6 @@ export function sheetPivotDataToPivot(data: SheetPivotData): AuroraPivot {
   };
 }
 
-/**
- * Find all pivot sections in sheet data
- */
 export function findAllPivotSections(
   rows: string[][],
 ): { name: string; startIdx: number }[] {

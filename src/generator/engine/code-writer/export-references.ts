@@ -1,8 +1,7 @@
 /**
- * Functions to declare exports of generated modules in src/index.ts.
- * These are standalone helpers that complement the CodeWriter class —
- * they update the barrel export file so consumers can import aggregate,
- * model, response, mapper, mock data, module, and DTO from the index.
+ * Functions that declare exports for generated modules in `src/index.ts`.
+ * Updates the barrel so consumers can import aggregate, model, response,
+ * mapper, mock data, module, and DTO from the index.
  */
 
 import { join } from 'node:path';

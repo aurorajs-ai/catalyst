@@ -1,9 +1,6 @@
 /**
- * Array-level property filter functions.
- * Each function takes Property[] and returns a filtered subset.
- *
- * Many original filter chains shared identical patterns.
- * This module consolidates them using composable primitives.
+ * Array-level property filter functions. Each takes Property[] and returns a filtered subset.
+ * Built on composable primitives so identical filter chains share implementation.
  */
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
@@ -22,8 +19,6 @@ import {
   hasHasOneDecorator,
   isPivot,
 } from './property-predicates.js';
-
-// ─── Reusable filter primitives ─────────────────────────────────────
 
 const excludeTimestamps = (p: Property) => !TIMESTAMP_FIELDS.includes(p.name);
 
@@ -70,8 +65,6 @@ function readQueryFilter(props: Property[]): Property[] {
     .filter((p) => excludeManyToMany(p))
     .filter((p) => excludeOneToOneWithoutField(p));
 }
-
-// ─── Existence checks ───────────────────────────────────────────────
 
 export const hasProperties = (props: Property[]): boolean =>
   Array.isArray(props) && props.length > 0;
@@ -126,8 +119,6 @@ export const hasHasOneDecoratorProperties = (props: Property[]): boolean =>
 
 export const hasBelongsToDecoratorProperties = (props: Property[]): boolean =>
   props?.some(hasBelongsToDecorator);
-
-// ─── Property subset getters ────────────────────────────────────────
 
 export const getI18nProperties = (props: Property[]): Property[] =>
   props?.filter((p) => p.isI18n);
@@ -189,9 +180,7 @@ export const getWithoutTimestampsWithoutRelationshipProperties = (
 ): Property[] =>
   props?.filter((p) => excludeTimestamps(p)).filter((p) => !p.relationship);
 
-// ─── Aggregate / Response / Seed / Mapper / Mock ────────────────────
-// These all share the same filter: exclude one-to-many and one-to-one without field.
-
+// Aggregate / Response / Seed / Mapper / Mock all share: exclude one-to-many and one-to-one without field.
 const aggregateBaseFilter = (props: Property[]) =>
   props
     .filter((p) => excludeOneToMany(p))
@@ -207,8 +196,6 @@ export const getSeedProperties = (props: Property[]): Property[] =>
     .filter((p) => excludeTimestamps(p))
     .filter((p) => excludeOneToMany(p))
     .filter((p) => excludeOneToOneWithoutField(p));
-
-// ─── Relationship Filters ───────────────────────────────────────────
 
 export const getPropertiesWithRelationship = (props: Property[]): Property[] =>
   props?.filter((p) => Boolean(p.relationship));
@@ -285,8 +272,6 @@ export const getWithRelationshipOneToManyProperties = (props: Property[]) =>
 export const getPrimaryKeyPropertiesFromPivotTable = (props: Property[]) =>
   hasPivotProperties(props) ? getPrimaryKeyProperties(props) : [];
 
-// ─── CRUD Filters (Controller / Service / Command / Handler) ────────
-
 export const getCreateControllerProperties = crudFilter;
 export const getUpdateControllerProperties = crudFilter;
 export const getCreateServiceProperties = crudFilter;
@@ -333,21 +318,15 @@ export const getCreatedEventProperties = aggregateBaseFilter;
 export const getUpdatedEventProperties = aggregateBaseFilter;
 export const getDeletedEventProperties = aggregateBaseFilter;
 
-// ─── GraphQL Filters ────────────────────────────────────────────────
-
 export const getGraphqlProperties = (props: Property[]): Property[] => props;
 
 export const getGraphqlInputProperties = (props: Property[]): Property[] =>
   props?.filter((p) => excludeTimestamps(p));
 
-// ─── REST / DTO Filters ─────────────────────────────────────────────
-
 export const getDtoProperties = (props: Property[]): Property[] => props;
 
 export const getDtoInputProperties = (props: Property[]): Property[] =>
   props?.filter((p) => excludeTimestamps(p));
-
-// ─── Postman Filters ────────────────────────────────────────────────
 
 export const getPostmanGraphqlCreateMutationProperties = crudFilter;
 export const getPostmanGraphqlCreateVariablesProperties = crudFilter;
@@ -368,8 +347,6 @@ export function getPostmanGraphqlUpdateVariablesProperties(
 export const getPostmanRestCreateProperties = baseWriteFilter;
 export const getPostmanRestUpdateProperties = baseWriteFilter;
 
-// ─── i18n Searchable ────────────────────────────────────────────────
-
 export function getI18nSearchableProperties(
   props: Property[],
   avoid: string[] = [],
@@ -384,8 +361,6 @@ export function getI18nSearchableProperties(
         !avoid.includes(p.name),
     );
 }
-
-// ─── Front-End Filters ──────────────────────────────────────────────
 
 export const getGridFieldsProperties = (props: Property[]): Property[] =>
   props
@@ -458,8 +433,6 @@ export const getFormGroupFieldsIsNotI18nProperties = (
   props: Property[],
 ): Property[] => getFormGroupFieldsProperties(props).filter((p) => !p.isI18n);
 
-// ─── Web Component Filters ─────────────────────────────────────────
-
 const byWidget = (type: WidgetType) => (props: Property[]) =>
   props?.filter((p) => p.widget?.type === type);
 
@@ -522,8 +495,6 @@ export const countGridElementsManagerWidgetsProperties = (
 export const countAsyncSearchMultipleSelectWidgetProperty = (
   props: Property[],
 ): number => getAsyncSearchMultipleSelectWidgetsProperties(props).length;
-
-// ─── Import Web Components Manager ─────────────────────────────────
 
 function getIdPropertyImports(p: Property): string[] {
   const webType = p.widget?.type;
@@ -604,15 +575,11 @@ export function getImportWidgetsManagerProperties(
   return arr;
 }
 
-// ─── Relationship One-to-One Aliases ────────────────────────────────
-// Templates call these with the longer "WithRelationship" / "WithoutRelationship" naming.
-
+// Aliases: templates call these with the longer "WithRelationship" / "WithoutRelationship" naming.
 export const getWithRelationshipOneToOneWithRelationshipFieldProperties =
   getWithRelationshipOneToOneWithFieldProperties;
 export const getWithRelationshipOneToOneWithoutRelationshipFieldProperties =
   getWithRelationshipOneToOneWithoutFieldProperties;
-
-// ─── Utility Functions ──────────────────────────────────────────────
 
 /** Removes newlines and collapses extra spaces into a single line. */
 export function singleLine(text: string): string {
@@ -641,9 +608,6 @@ export function postmanQuotes(value: string): string {
   return String.raw`\"` + value + String.raw`\"`;
 }
 
-// ─── Additional API Filters ─────────────────────────────────────────
-
-/** Filter additional APIs that are queries. */
 export function getAdditionalApiQueries(
   apis: AdditionalApi[],
 ): AdditionalApi[] {
@@ -651,7 +615,6 @@ export function getAdditionalApiQueries(
   return apis.filter((api) => api.resolverType === 'query');
 }
 
-/** Filter additional APIs that are mutations. */
 export function getAdditionalApiMutations(
   apis: AdditionalApi[],
 ): AdditionalApi[] {
@@ -659,17 +622,13 @@ export function getAdditionalApiMutations(
   return apis.filter((api) => api.resolverType === 'mutation');
 }
 
-/** Check if there are any query-type additional APIs. */
 export function hasAdditionalApiQueries(apis: AdditionalApi[]): boolean {
   return getAdditionalApiQueries(apis).length > 0;
 }
 
-/** Check if there are any mutation-type additional APIs. */
 export function hasAdditionalApiMutations(apis: AdditionalApi[]): boolean {
   return getAdditionalApiMutations(apis).length > 0;
 }
-
-// ─── Cross-Namespace Re-exports (property-mappers.ts) ───────────────
 
 export {
   getAdditionalApiFileName,
@@ -705,8 +664,6 @@ export function isAllowPath(
   );
 }
 
-// ─── Cross-Namespace Re-exports (additional-api.ts) ─────────────────
-
 export {
   addI18nPropertySignature,
   getAggregateNameFromPropertyRelationship,
@@ -717,8 +674,6 @@ export {
   getPropertyName,
   isAllowProperty,
 } from './property-mappers.js';
-
-// ─── Cross-Namespace Re-exports (path-allowed.ts) ───────────────────
 
 export {
   hasQuotation as hasQuotationProperty,

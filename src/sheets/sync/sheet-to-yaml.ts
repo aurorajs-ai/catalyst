@@ -37,9 +37,7 @@ export interface PullContext {
   spreadsheetId: string;
 }
 
-/**
- * Pull schemas from Google Sheets to YAML files
- */
+/** Pull schemas from one BC's Google Sheet into local YAML files. */
 export async function pullBoundedContext(
   context: PullContext,
   options: PullOptions = {},
@@ -54,7 +52,6 @@ export async function pullBoundedContext(
   try {
     const bcPath = join(context.cliterPath, context.boundedContextName);
 
-    // Create backup if requested
     if (options.backup !== false) {
       const backupPath = createBackup(
         context.backupsPath,
@@ -176,9 +173,6 @@ export async function pullBoundedContext(
   return result;
 }
 
-/**
- * Read a single module sheet and convert to AuroraSchema
- */
 async function readModuleSheet(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
@@ -272,9 +266,7 @@ async function readModuleSheet(
   return schema;
 }
 
-/**
- * Convert multiline arrays to inline format for specific keys
- */
+/** Convert multiline arrays to inline format for `enumOptions`, `decimals`, `defaultValue`. */
 function convertArraysToInlineFormat(yamlContent: string): string {
   const inlineArrayKeys = ['enumOptions', 'decimals', 'defaultValue'];
 
@@ -329,9 +321,7 @@ function convertArraysToInlineFormat(yamlContent: string): string {
   return result.join('\n');
 }
 
-/**
- * Normalize descriptions in schema to ensure proper YAML folded style
- */
+/** Ensure descriptions end with `\n` so js-yaml emits proper folded style. */
 function normalizeDescriptions(schema: AuroraSchema): void {
   if (schema.description && !schema.description.endsWith('\n')) {
     schema.description += '\n';
@@ -344,9 +334,7 @@ function normalizeDescriptions(schema: AuroraSchema): void {
   }
 }
 
-/**
- * Restore original description blocks from existing YAML if content matches
- */
+/** Restore original description blocks from existing YAML when normalized content matches. */
 function restoreOriginalDescriptions(
   newYaml: string,
   existingYaml: string,
@@ -401,9 +389,6 @@ function restoreOriginalDescriptions(
   return result;
 }
 
-/**
- * Extract all description blocks from YAML content
- */
 function extractDescriptionBlocks(yamlContent: string): Map<string, string> {
   const blocks = new Map<string, string>();
   const lines = yamlContent.split('\n');
@@ -446,9 +431,6 @@ function extractDescriptionBlocks(yamlContent: string): Map<string, string> {
   return blocks;
 }
 
-/**
- * Extract module-level description block from YAML
- */
 function extractModuleDescriptionBlock(yamlContent: string): null | string {
   const lines = yamlContent.split('\n');
 
@@ -479,9 +461,6 @@ function extractModuleDescriptionBlock(yamlContent: string): null | string {
   return null;
 }
 
-/**
- * Extract a specific property's description block from YAML
- */
 function extractPropertyDescriptionBlock(
   yamlContent: string,
   propName: string,
@@ -524,9 +503,6 @@ function extractPropertyDescriptionBlock(
   return null;
 }
 
-/**
- * Convert kebab-case to PascalCase
- */
 function toPascalCase(str: string): string {
   return str
     .split('-')
@@ -534,9 +510,6 @@ function toPascalCase(str: string): string {
     .join('');
 }
 
-/**
- * Map of spreadsheet headers to AuroraProperty field names
- */
 const HEADER_TO_PROPERTY_FIELD: Record<string, keyof AuroraProperty> = {
   'arrayOptions.enumOptions': 'arrayOptions',
   'arrayOptions.maxLength': 'arrayOptions',
@@ -568,17 +541,11 @@ const HEADER_TO_PROPERTY_FIELD: Record<string, keyof AuroraProperty> = {
   values: 'enumOptions',
 };
 
-/**
- * Normalize text for comparison
- */
 function normalizeText(text: string | undefined): string {
   if (!text) return '';
   return text.replaceAll(/\s+/g, ' ').trim();
 }
 
-/**
- * Normalize YAML content for comparison
- */
 function normalizeYamlForComparison(content: string): string {
   try {
     const parsed = jsYaml.load(content);
@@ -593,9 +560,6 @@ function normalizeYamlForComparison(content: string): string {
   }
 }
 
-/**
- * Normalize a defaultValue for comparison
- */
 function normalizeDefaultValue(val: unknown): string {
   if (val === undefined || val === null) return '';
   if (Array.isArray(val)) {
@@ -609,9 +573,6 @@ function normalizeDefaultValue(val: unknown): string {
   return String(val).toUpperCase().trim();
 }
 
-/**
- * Compare two defaultValue values for equivalence
- */
 function areDefaultValuesEquivalent(
   existing: unknown,
   fromSheet: unknown,
@@ -619,9 +580,7 @@ function areDefaultValuesEquivalent(
   return normalizeDefaultValue(existing) === normalizeDefaultValue(fromSheet);
 }
 
-/**
- * Merge existing property with sheet property
- */
+/** Merge a YAML property with the same property pulled from the sheet, honoring sheet-controlled fields. */
 function mergeProperties(
   existing: AuroraProperty,
   fromSheet: AuroraProperty,
@@ -712,9 +671,6 @@ function mergeProperties(
   return merged;
 }
 
-/**
- * Parse a pivot section from rows
- */
 function parsePivotSection(
   rows: string[][],
   startIdx: number,
@@ -784,9 +740,7 @@ function parsePivotSection(
   return { endIdx: i, pivot };
 }
 
-/**
- * Merge pivot data back into many-to-many relationship properties
- */
+/** Merge parsed pivot rows back into the matching many-to-many `relationship.pivot`. */
 function mergePivotsIntoProperties(
   properties: AuroraProperty[],
   pivots: Map<string, AuroraPivot>,
@@ -824,9 +778,6 @@ function mergePivotsIntoProperties(
   }
 }
 
-/**
- * Create a backup of existing YAML files
- */
 function createBackup(
   backupsPath: string,
   cliterPath: string,
@@ -845,9 +796,7 @@ function createBackup(
   return null;
 }
 
-/**
- * Get list of module names from a spreadsheet
- */
+/** List module-sheet names in the spreadsheet (excludes DATA / MODULES / TEMPLATE). */
 export async function listModulesInSheet(
   sheetsApi: sheets_v4.Sheets,
   spreadsheetId: string,

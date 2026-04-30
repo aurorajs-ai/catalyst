@@ -1,28 +1,20 @@
 /**
  * Angular ReactiveForms validator generation from Property metadata.
- *
- * Each helper returns stringified validator expressions (e.g.
- * `Validators.required`, `Validators.maxLength(50)`) ready to be emitted
- * verbatim into generated form components.
+ * Each helper returns stringified validator expressions ready to emit verbatim.
  */
 
 import type { Property } from './model.js';
 
 /**
- * Build the list of Angular `Validators.*` expressions that the generated
- * form control for `property` should receive.
+ * Build the list of Angular `Validators.*` expressions for the generated form control.
  *
- * Primary-key ids (`type === 'id'` with no `widget`) are opaque to the
- * user and never editable in the form. In `new` mode the `useGraphqlCreate`
- * composable auto-generates the UUID when the payload ships an empty id; in
- * `edit` mode the id comes intact from the resolver. Validators on PKs would
- * only fight the framework and never guard real user input, so they are
- * skipped entirely.
+ * Primary-key ids (`type === 'id'` with no `widget`) are opaque and never editable — they
+ * skip validators entirely. In `new` mode `useGraphqlCreate` auto-generates the UUID; in
+ * `edit` mode the id comes intact from the resolver. Validators here would only fight
+ * the framework.
  *
- * Foreign-key ids (`type === 'id'` WITH a `widget`, e.g. `select` /
- * `grid-select-element` since SPEC-09) ARE user-editable as dropdowns, so
- * they get the normal validators (`Validators.required` when `nullable: false`,
- * etc.).
+ * Foreign-key ids (`type === 'id'` WITH a `widget`, e.g. `select` / `grid-select-element`
+ * since SPEC-09) ARE user-editable, so they get the normal validators.
  */
 export function getValidators(property: Property): string[] {
   if (property.type === 'id' && !property.widget) return [];

@@ -2,8 +2,6 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-// ─── Types ─────────────────────────────────────────────────────────
-
 export type SopsOperation = 'decrypt' | 'encrypt';
 
 export interface SopsResult {
@@ -13,8 +11,7 @@ export interface SopsResult {
   status: 'skipped' | 'success';
 }
 
-// ─── Runner abstraction (for testing) ──────────────────────────────
-
+/** Injectable runner for testing. */
 export type SopsRunner = (
   args: string[],
   env: Record<string, string | undefined>,
@@ -23,8 +20,6 @@ export type SopsRunner = (
 const defaultRunner: SopsRunner = (args, env) => {
   execFileSync('sops', args, { env, stdio: 'pipe' });
 };
-
-// ─── Path resolution ───────────────────────────────────────────────
 
 export function resolveSopsFiles(
   environment: string,
@@ -37,8 +32,6 @@ export function resolveSopsFiles(
     ? { inputFile: plain, outputFile: encrypted }
     : { inputFile: encrypted, outputFile: plain };
 }
-
-// ─── Execute sops ──────────────────────────────────────────────────
 
 export function executeSops(options: {
   environment: string;
@@ -93,8 +86,6 @@ export function executeSops(options: {
 
   return { environment, outputFile, status: 'success' };
 }
-
-// ─── Helpers ───────────────────────────────────────────────────────
 
 function isEnoentError(error: unknown): boolean {
   return (

@@ -43,9 +43,7 @@ interface HyperlinkContext {
   sheetsApi: sheets_v4.Sheets;
 }
 
-/**
- * Push YAML schemas to Google Sheets
- */
+/** Push YAML schemas of one bounded context to its Google Sheet. */
 export async function pushBoundedContext(
   context: PushContext,
   options: PushOptions = {},
@@ -64,7 +62,6 @@ export async function pushBoundedContext(
       throw new Error(`Bounded context path not found: ${bcPath}`);
     }
 
-    // Load all YAML files
     const yamlFiles = readdirSync(bcPath);
     const schemas: AuroraSchema[] = [];
 
@@ -99,15 +96,13 @@ export async function pushBoundedContext(
 
     const { sheetsApi, spreadsheetId } = context;
 
-    // Step 1: Ensure all module sheets exist first
+    // Module sheets must exist BEFORE we collect IDs for hyperlinks.
     for (const schema of schemas) {
       await ensureSheetExists(sheetsApi, spreadsheetId, schema.moduleName);
     }
 
-    // Step 2: Get sheet ID map for hyperlinks (master column)
     const moduleSheetIds = await getSheetIdMap(sheetsApi, spreadsheetId);
 
-    // Step 3: Create hyperlink context for external BC references
     const hyperlinkContext: HyperlinkContext = {
       allBcConfigs: context.allBcConfigs,
       currentBcName: context.boundedContextName,
@@ -115,7 +110,6 @@ export async function pushBoundedContext(
       sheetsApi,
     };
 
-    // Step 4: Update each module sheet with data
     for (const schema of schemas) {
       try {
         await updateModuleSheet(
@@ -135,7 +129,7 @@ export async function pushBoundedContext(
       }
     }
 
-    // Update MODULES index sheet AFTER module sheets exist
+    // MODULES index must update AFTER module sheets exist (it references them).
     await updateIndexSheet(sheetsApi, spreadsheetId, schemas);
     result.messages.push(
       `Updated MODULES sheet with ${schemas.length} modules`,
@@ -152,9 +146,6 @@ export async function pushBoundedContext(
   return result;
 }
 
-/**
- * Read headers from the first row of INDEX sheet (MODULES)
- */
 async function readIndexHeaders(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
@@ -166,9 +157,7 @@ async function readIndexHeaders(
   return (response.data.values?.[0] || []) as string[];
 }
 
-/**
- * Get value from schema by path (supports nested paths with ':' separator)
- */
+/** Read a value from `schema` at the given path (uses `:` as nested separator). */
 function getSchemaValue(schema: AuroraSchema, path: string): unknown {
   const schemaPath = getSchemaPath(path);
   const parts = schemaPath.split(':');
@@ -185,17 +174,11 @@ function getSchemaValue(schema: AuroraSchema, path: string): unknown {
   return value;
 }
 
-/**
- * Extract bounded context name from a modulePath
- */
 function getBoundedContextFromPath(modulePath: string): string {
   const parts = modulePath.split('/');
   return parts[0] || '';
 }
 
-/**
- * Format a value for a spreadsheet cell
- */
 function formatCellValue(
   value: unknown,
   header: string,
@@ -213,9 +196,6 @@ function formatCellValue(
   return value?.toString() || '';
 }
 
-/**
- * Update the Index sheet (MODULES) with module summary
- */
 async function updateIndexSheet(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
@@ -305,9 +285,7 @@ async function updateIndexSheet(
   }
 }
 
-/**
- * Reorder sheets: MODULES -> [modules alphabetically] -> TEMPLATE -> DATA
- */
+/** Reorder: MODULES → [modules alphabetically] → TEMPLATE → DATA. */
 async function reorderSheets(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
@@ -350,9 +328,6 @@ async function reorderSheets(
   }
 }
 
-/**
- * Read headers from the first row of a module sheet
- */
 async function readModuleHeaders(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
@@ -365,9 +340,6 @@ async function readModuleHeaders(
   return (response.data.values?.[0] || []) as string[];
 }
 
-/**
- * Map a property to a row based on available headers
- */
 async function mapPropertyToRow(
   prop: AuroraProperty,
   headers: string[],
@@ -380,7 +352,7 @@ async function mapPropertyToRow(
   for (const header of headers) {
     const value = propRow[header as keyof SheetPropertyRow];
 
-    // Special handling for 'master' column - add hyperlink
+    // `master` column → hyperlink (internal `#gid=` or cross-BC external URL)
     if (header === 'master' && value) {
       const internalSheetId = moduleSheetIds.get(value);
       if (internalSheetId !== undefined) {
@@ -429,9 +401,6 @@ async function mapPropertyToRow(
   return row;
 }
 
-/**
- * Get a map of all sheet names to their IDs in the spreadsheet
- */
 async function getSheetIdMap(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
@@ -450,9 +419,6 @@ async function getSheetIdMap(
   return map;
 }
 
-/**
- * Update a single module sheet
- */
 async function updateModuleSheet(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
@@ -528,9 +494,6 @@ async function updateModuleSheet(
   }
 }
 
-/**
- * Get the template sheet ID if it exists
- */
 async function getTemplateSheetId(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
@@ -542,9 +505,7 @@ async function getTemplateSheetId(
   return templateSheet?.properties?.sheetId ?? null;
 }
 
-/**
- * Ensure a sheet with the given name exists.
- */
+/** Ensure a sheet with `sheetName` exists, duplicating TEMPLATE when present, else creating empty. */
 async function ensureSheetExists(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
@@ -588,9 +549,6 @@ async function ensureSheetExists(
     }));
 }
 
-/**
- * Get sheet ID by name
- */
 async function getSheetIdByName(
   api: sheets_v4.Sheets,
   spreadsheetId: string,

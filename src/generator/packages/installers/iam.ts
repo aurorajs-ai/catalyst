@@ -9,7 +9,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
 
   declareBackPackageModule(ctx, 'IamModule', '@app/modules/iam/iam.module');
 
-  // auth.decorator: replace UseGuards argument with AuthorizationPermissionsGuard
+  // Replace UseGuards arg with AuthorizationPermissionsGuard
   const authDecorator = ctx.sourceFile('app', 'shared', 'decorators', 'auth.decorator.ts');
 
   ImportDriver.createImportItems(

@@ -1,8 +1,5 @@
 import type { AuroraProperty, AuroraRelationship } from '../domain/types.js';
 
-/**
- * Checks if a property has a many-to-many relationship with a pivot
- */
 export function hasPivotRelationship(property: AuroraProperty): boolean {
   return (
     property.relationship?.type === 'many-to-many' &&
@@ -10,9 +7,6 @@ export function hasPivotRelationship(property: AuroraProperty): boolean {
   );
 }
 
-/**
- * Extract pivot data from a property's many-to-many relationship
- */
 export function extractPivotFromProperty(property: AuroraProperty): null | {
   pivotName: string;
   relationship: AuroraRelationship;
@@ -30,9 +24,6 @@ export function extractPivotFromProperty(property: AuroraProperty): null | {
   };
 }
 
-/**
- * Separates regular properties from pivot-containing properties
- */
 export function separatePropertiesAndPivots(properties: AuroraProperty[]): {
   pivotProperties: AuroraProperty[];
   regularProperties: AuroraProperty[];
@@ -52,7 +43,8 @@ export function separatePropertiesAndPivots(properties: AuroraProperty[]): {
 }
 
 /**
- * Creates a simplified property (without pivot data) for the main properties section
+ * Strips pivot data from a many-to-many property so it can appear in the main
+ * properties section without duplicating the pivot definition.
  */
 export function createPropertyWithoutPivot(
   property: AuroraProperty,
@@ -78,9 +70,6 @@ export function createPropertyWithoutPivot(
   return simplified;
 }
 
-/**
- * Formats relationship type for display
- */
 export function formatRelationshipType(type?: string): string {
   if (!type) return '';
   const typeMap: Record<string, string> = {
@@ -92,9 +81,6 @@ export function formatRelationshipType(type?: string): string {
   return typeMap[type] || type;
 }
 
-/**
- * Parse relationship type from display format
- */
 export function parseRelationshipType(
   display: string,
 ): AuroraRelationship['type'] | undefined {
@@ -111,9 +97,6 @@ export function parseRelationshipType(
   return typeMap[display];
 }
 
-/**
- * Collect all unique pivot tables from properties
- */
 export function collectUniquePivots(
   properties: AuroraProperty[],
 ): Map<string, AuroraProperty> {

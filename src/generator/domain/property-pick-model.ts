@@ -1,23 +1,15 @@
 /**
- * Default-value helpers for the `pickModel` call emitted in generated
- * frontend form components.
- *
- * Kept as a standalone concern so the upcoming signalforms migration can
- * evolve initial-value semantics without touching validator generation.
- * The function name `getPickModelDefault` marks the migration boundary —
- * do NOT rename it without updating the call site in the detail component
- * template and coordinating the signalforms cutover.
+ * Default-value helpers for the `pickModel` call emitted in generated frontend form components.
+ * Kept standalone so the upcoming signalforms migration can evolve initial-value semantics
+ * without touching validator generation. Renaming `getPickModelDefault` requires updating the
+ * call site in the detail component template (signalforms cutover boundary).
  */
 
 import type { Property } from './model.js';
 
 /**
- * Initial value literal used for `property` inside the `pickModel({...})`
- * call emitted by the generated detail component.
- *
- * The returned string is emitted as code (e.g. `"''"`, `'false'`, `'null'`),
- * not the value itself. The switch lists every type the generator has
- * reasoned about explicitly; unknown/unhandled types fall through to `'null'`.
+ * Initial value literal for `property` inside the emitted `pickModel({...})` call.
+ * Returned as a code string (e.g. `"''"`, `'false'`, `'null'`), not the value itself.
  */
 export function getPickModelDefault(property: Property): string {
   switch (property.type) {
