@@ -55,7 +55,7 @@ import {
 import { lastValueFrom } from 'rxjs';
 import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from '../data-access/permission.list-config';
-import { getPermissionBaseColumns, getPermissionEmbedColumns } from '../permission.columns';
+import { getPermissionEmbedColumns, getPermissionStandaloneColumns } from '../permission.columns';
 import { PermissionFormEmbedComponent } from './permission-form-embed.component';
 import { PermissionFormComponent } from './permission-form.component';
 import { PermissionListActionsCell } from './permission-list-actions-cell.component';
@@ -357,7 +357,7 @@ export default class PermissionListComponent implements OnInit {
   private readonly baseColumns =
     this.mode() === 'embed'
       ? getPermissionEmbedColumns({ translator: this.transloco })
-      : getPermissionBaseColumns({ translator: this.transloco });
+      : getPermissionStandaloneColumns({ translator: this.transloco });
   protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);

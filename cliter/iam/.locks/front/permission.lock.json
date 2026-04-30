@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:f0e21116a24cf5c1669acd1a61ad4ad60cba7173",
+      "integrity": "sha1:406f8391c8a82dc13095e834e814014bb22e5097",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/permission.columns.ts"
     },
     {
@@ -43,7 +43,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:e0638d9daff3a8457be66f4e139965c0b91a82db",
+      "integrity": "sha1:6e7f4c7ca2008655446c96e2fd1b27f9c46bb4a5",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list.component.ts"
     },
     {
@@ -55,7 +55,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:344e7c1c73d518eeb97337e0089311e82e73f551",
+      "integrity": "sha1:691fac9af247b01eb21184582763ed82d8c4bf08",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/permission-role.columns.ts"
     },
     {

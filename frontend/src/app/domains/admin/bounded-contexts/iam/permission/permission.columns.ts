@@ -6,7 +6,7 @@ import { type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type IamPermission } from '@src/src/app/aurora.types';
 
-export const getPermissionBaseColumns = (properties?: {
+export const getPermissionStandaloneColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<IamPermission>[] => {
   const { translator = null } = properties ?? {};
@@ -34,9 +34,7 @@ export const getPermissionBaseColumns = (properties?: {
   ];
 };
 
-export const getPermissionStandaloneColumns = getPermissionBaseColumns;
-
 export const getPermissionEmbedColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<IamPermission>[] =>
-  getPermissionBaseColumns(properties).filter((c) => c.id !== 'boundedContextId');
+  getPermissionStandaloneColumns(properties).filter((c) => c.id !== 'boundedContextId');
