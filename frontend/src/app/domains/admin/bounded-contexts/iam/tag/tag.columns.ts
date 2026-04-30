@@ -6,7 +6,7 @@ import { type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type IamTag } from '@src/src/app/aurora.types';
 
-export const getTagBaseColumns = (properties?: {
+export const getTagStandaloneColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<IamTag>[] => {
   const { translator = null } = properties ?? {};

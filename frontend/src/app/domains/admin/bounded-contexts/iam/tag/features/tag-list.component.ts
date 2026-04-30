@@ -47,7 +47,7 @@ import {
 import { lastValueFrom } from 'rxjs';
 import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
-import { getTagBaseColumns } from '../tag.columns';
+import { getTagStandaloneColumns } from '../tag.columns';
 import { TagFormComponent } from './tag-form.component';
 import { TagListActionsCell } from './tag-list-actions-cell.component';
 
@@ -288,7 +288,7 @@ export default class TagListComponent {
   readonly dialogInitial = signal<IamTag | null>(null);
 
   // columns
-  private readonly baseColumns = getTagBaseColumns({ translator: this.transloco });
+  private readonly baseColumns = getTagStandaloneColumns({ translator: this.transloco });
   protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
