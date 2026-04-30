@@ -13,6 +13,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
+import PermissionListComponent from '../../permission/features/permission-list.component';
 import { BOUNDED_CONTEXT_DETAIL_CONFIG } from '../data-access/bounded-context.detail-config';
 import { BOUNDED_CONTEXT_LIST_CONFIG } from '../data-access/bounded-context.list-config';
 import { BoundedContextFormComponent } from './bounded-context-form.component';
@@ -26,6 +27,7 @@ import { BoundedContextFormComponent } from './bounded-context-form.component';
     HlmCardImports,
     HlmSpinnerImports,
     BoundedContextFormComponent,
+    PermissionListComponent,
   ],
   providers: [provideIcons({ lucidePuzzle }), provideTranslocoScope('iam')],
   template: `
@@ -87,6 +89,23 @@ import { BoundedContextFormComponent } from './bounded-context-form.component';
             />
           </div>
         </section>
+
+        @if (mode() === 'edit') {
+          <section
+            class="mt-4"
+            hlmCard
+          >
+            <div hlmCardHeader>
+              <h3 hlmCardTitle>{{ t('iam.permission.Title') }}</h3>
+            </div>
+            <div hlmCardContent>
+              <au-permission-list
+                [parentFilter]="{ field: 'boundedContextId', value: parentId() ?? '' }"
+                mode="embed"
+              />
+            </div>
+          </section>
+        }
       </div>
     </ng-container>
   `,
@@ -99,6 +118,9 @@ export default class BoundedContextDetailComponent {
 
   // signals
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
+  // Parent id from route :id — fed to grid-elements-manager widgets as the
+  // parentFilter value. Null in mode 'new'.
+  readonly parentId = signal<string | null>(this.route.snapshot.paramMap.get('id'));
 
   // aggregate shell — owns find/create/update + loading/error state
   readonly shell = useAggregateShell<IamBoundedContext>({
