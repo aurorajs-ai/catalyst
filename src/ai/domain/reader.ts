@@ -4,8 +4,7 @@ import { join } from 'node:path';
 import type { AiContext } from './types.js';
 
 /**
- * Discover all contexts with .ai/CONTEXT.md in the project.
- * Scans root .ai/ + immediate child directories.
+ * Discover all contexts with .ai/CONTEXT.md (root + immediate children).
  * Optionally filter by target name.
  */
 export function discoverContexts(
@@ -14,7 +13,6 @@ export function discoverContexts(
 ): AiContext[] {
   const contexts: AiContext[] = [];
 
-  // Root context
   const rootAiDir = join(rootDir, '.ai');
   const rootContextFile = join(rootAiDir, 'CONTEXT.md');
   if (existsSync(rootContextFile) && !targetFilter) {
@@ -30,7 +28,6 @@ export function discoverContexts(
     });
   }
 
-  // Child contexts
   const entries = readdirSync(rootDir, { withFileTypes: true });
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
@@ -59,9 +56,6 @@ export function discoverContexts(
   return contexts;
 }
 
-/**
- * Read the content of a CONTEXT.md file.
- */
 export function readContextFile(context: AiContext): string {
   return readFileSync(context.contextFile, 'utf8');
 }

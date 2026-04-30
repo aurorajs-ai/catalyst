@@ -1,4 +1,3 @@
-// ─── Provider names ─────────────────────────────────────────────
 export type AiProviderName =
   | 'claude'
   | 'codex'
@@ -6,7 +5,6 @@ export type AiProviderName =
   | 'gemini'
   | 'opencode';
 
-// ─── Provider configuration ─────────────────────────────────────
 export interface AiProviderConfig {
   instructionFile: string;
   label: string;
@@ -44,7 +42,6 @@ export const PROVIDER_CONFIGS: Record<AiProviderName, AiProviderConfig> = {
   },
 };
 
-// ─── Context (discovered .ai/ directory) ────────────────────────
 export interface AiContext {
   /** Absolute path to .ai/ directory */
   aiDir: string;
@@ -64,7 +61,6 @@ export interface AiContext {
   name: string;
 }
 
-// ─── Generated output ───────────────────────────────────────────
 export interface GeneratedFile {
   /** Generated content (for instruction files) */
   content?: string;
@@ -76,7 +72,6 @@ export interface GeneratedFile {
   type: 'instruction' | 'symlink';
 }
 
-// ─── Skills scanning ────────────────────────────────────────────
 export interface SkillGroup {
   /** .md files found in this group */
   files: string[];

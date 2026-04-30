@@ -48,7 +48,6 @@ static override flags = {
     const { flags } = await this.parse(AiSetup);
     const rootDir = process.cwd();
 
-    // Discover contexts
     const contexts = discoverContexts(rootDir, flags.target);
 
     if (contexts.length === 0) {
@@ -63,7 +62,6 @@ static override flags = {
       ),
     );
 
-    // Wire up ports and service
     const ports = createAiSetupPorts();
     const service = new AiSetupService(ports);
 
@@ -76,7 +74,6 @@ static override flags = {
       rootDir,
     });
 
-    // Print messages
     for (const msg of result.messages) {
       this.log(msg);
     }

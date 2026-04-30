@@ -11,10 +11,7 @@ import { readContextFile } from '../domain/reader.js';
 import { PROVIDER_CONFIGS } from '../domain/types.js';
 import { BaseAdapter } from './base.adapter.js';
 
-/**
- * Copilot adapter: root-only, no per-context files, no symlinks.
- * Generates `.github/copilot-instructions.md` only for root context.
- */
+/** Copilot adapter: root-only, no symlinks. Emits `.github/copilot-instructions.md` for root context only. */
 export class CopilotAdapter extends BaseAdapter {
   readonly providerName: AiProviderName = 'copilot';
 
@@ -23,12 +20,10 @@ export class CopilotAdapter extends BaseAdapter {
     _rootDir: string,
     _dryRun: boolean,
   ): string[] {
-    // Copilot does not use skills directories
     return [];
   }
 
   override generate(context: AiContext, rootDir: string): GeneratedFile[] {
-    // Copilot only supports root context
     if (!context.isRoot) return [];
 
     const config = PROVIDER_CONFIGS.copilot;

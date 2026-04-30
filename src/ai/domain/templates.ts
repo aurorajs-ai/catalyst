@@ -10,15 +10,12 @@ const __dirname = dirname(__filename);
 /**
  * Resolve the absolute path to a provider's template directory.
  * Templates live in src/templates/ai/{provider}/ (dev) or dist/templates/ai/{provider}/ (prod).
+ * __dirname is src/ai/domain or dist/ai/domain → go up 2 levels to src/ or dist/.
  */
 function getTemplatesDir(providerName: AiProviderName): string {
-  // __dirname is src/ai/domain or dist/ai/domain → go up 2 levels to src/ or dist/
   return join(__dirname, '..', '..', 'templates', 'ai', providerName);
 }
 
-/**
- * Recursively scan a directory for all files, returning paths relative to baseDir.
- */
 function scanFiles(dir: string, baseDir: string): string[] {
   const results: string[] = [];
   if (!existsSync(dir)) return results;
@@ -38,8 +35,7 @@ function scanFiles(dir: string, baseDir: string): string[] {
 
 /**
  * Copy config files from templates to the target directory.
- * Only copies files that do NOT already exist (never overwrites config files).
- * Returns list of messages describing what was done.
+ * Never overwrites — only copies files that do NOT already exist.
  */
 export function copyConfigFiles(
   providerName: AiProviderName,

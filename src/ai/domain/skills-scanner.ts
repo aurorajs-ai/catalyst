@@ -12,10 +12,7 @@ function catOrder(k: string): number {
   return 3;
 }
 
-/**
- * Recursively scan a directory for .md files, ignoring logs/, scripts/, docs/.
- * Returns paths relative to `baseDir`.
- */
+/** Recursively scan a directory for .md files (ignoring logs/, scripts/, docs/). Paths are relative to `baseDir`. */
 export function scanMdFiles(dir: string, baseDir: string): string[] {
   const results: string[] = [];
   if (!existsSync(dir)) return results;
@@ -38,10 +35,7 @@ export function scanMdFiles(dir: string, baseDir: string): string[] {
   return results;
 }
 
-/**
- * Group scanned files by category (skills/name, agents, commands).
- * Sorts: skills → commands → agents.
- */
+/** Group scanned files by category. Sort order: skills → commands → agents. */
 export function groupFiles(files: string[]): SkillGroup[] {
   const groupMap = new Map<string, string[]>();
 
@@ -81,10 +75,7 @@ export function groupFiles(files: string[]): SkillGroup[] {
   });
 }
 
-/**
- * Merge skills from a context-specific dir and root dir.
- * Context wins on name conflict.
- */
+/** Merge context + root skills; context wins on name conflict. */
 export function mergeSkillDirs(
   contextSkillsDir: string,
   rootSkillsDir: string,
@@ -95,23 +86,18 @@ export function mergeSkillDirs(
   const contextGroups = groupFiles(contextFiles);
   const rootGroups = groupFiles(rootFiles);
 
-  // Context wins on conflict
   const contextPaths = new Set(contextGroups.map((g) => g.relativePath));
   const merged = [
     ...contextGroups,
     ...rootGroups.filter((g) => !contextPaths.has(g.relativePath)),
   ];
 
-  // Re-sort after merge
   return merged.sort((a, b) => {
     const diff = catOrder(a.relativePath) - catOrder(b.relativePath);
     return diff === 0 ? a.relativePath.localeCompare(b.relativePath) : diff;
   });
 }
 
-/**
- * Compute statistics from grouped results.
- */
 export function computeStats(groups: SkillGroup[]): SkillStats {
   let totalSkills = 0;
   let totalCommands = 0;
