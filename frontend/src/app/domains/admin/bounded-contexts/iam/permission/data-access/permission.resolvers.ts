@@ -6,6 +6,7 @@ import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
+  getRelationIncludes,
   queryFindById,
   queryPaginate,
   type DataTableData,
@@ -13,6 +14,7 @@ import {
 import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
 import { forkJoin, map } from 'rxjs';
 import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context/data-access/bounded-context.list-config';
+import { getPermissionStandaloneColumns } from '../permission.columns';
 import { PERMISSION_DETAIL_CONFIG } from './permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from './permission.list-config';
 export const permissionListResolver: ResolveFn<{
@@ -20,11 +22,13 @@ export const permissionListResolver: ResolveFn<{
   boundedContextOptions: IamBoundedContext[];
 }> = () => {
   const { queryPagination, paginationKey, fields } = PERMISSION_LIST_CONFIG;
+  const include = getRelationIncludes(getPermissionStandaloneColumns());
   const pagination$ = queryPaginate<IamPermission>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
+      include: include.length > 0 ? include : undefined,
     },
   });
   const boundedContextOptions$ = queryPaginate<IamBoundedContext>(

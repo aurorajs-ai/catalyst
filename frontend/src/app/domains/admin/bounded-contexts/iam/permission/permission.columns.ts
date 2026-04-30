@@ -31,10 +31,23 @@ export const getPermissionStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>()}`,
     },
+    {
+      accessorKey: 'boundedContext.name',
+      id: 'boundedContext.name',
+      relation: { association: 'boundedContext' },
+      label: () => translator?.translate('iam.permission.BoundedContext') ?? 'Bounded Context',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };
 
 export const getPermissionEmbedColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<IamPermission>[] =>
-  getPermissionStandaloneColumns(properties).filter((c) => c.id !== 'boundedContextId');
+  getPermissionStandaloneColumns(properties).filter(
+    (c) => c.id !== 'boundedContextId' && c.id !== 'boundedContext.name',
+  );

@@ -20,6 +20,7 @@ import {
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
+  getRelationIncludes,
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelectionComponent,
@@ -362,6 +363,7 @@ export default class PermissionListComponent implements OnInit {
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
+  private readonly relationIncludes = getRelationIncludes(this.baseColumns);
   protected readonly columns: DataTableColumnDef<IamPermission>[] = [
     {
       id: 'actions',
@@ -498,12 +500,13 @@ export default class PermissionListComponent implements OnInit {
       parentWhere && userWhere
         ? { [Operator.and]: [parentWhere, userWhere] }
         : (parentWhere ?? userWhere);
+    const include = this.relationIncludes.length > 0 ? this.relationIncludes : undefined;
     // `constraint` mirrors `where` so total reflects the filtered count;
     // without it the backend computes total over the full dataset.
     const obj = await lastValueFrom(
       this.list.paginate({
-        query: { where, order, offset, limit },
-        constraint: where ? { where } : undefined,
+        query: { where, order, offset, limit, include },
+        constraint: where ? { where, include } : undefined,
       }),
     );
     this.pagination.set(obj);

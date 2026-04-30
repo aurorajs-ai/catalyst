@@ -12,6 +12,7 @@
     "Title": "Bounded Contexts"
   },
   "permission": {
+    "BoundedContext": "Bounded Context",
     "BoundedContextId": "Bounded Context",
     "Name": "Nombre",
     "Permission": "Permiso",
