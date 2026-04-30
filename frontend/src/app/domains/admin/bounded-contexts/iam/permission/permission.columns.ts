@@ -33,3 +33,10 @@ export const getPermissionBaseColumns = (properties?: {
     },
   ];
 };
+
+export const getPermissionStandaloneColumns = getPermissionBaseColumns;
+
+export const getPermissionEmbedColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<IamPermission>[] =>
+  getPermissionBaseColumns(properties).filter((c) => c.id !== 'boundedContextId');

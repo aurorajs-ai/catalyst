@@ -2,7 +2,15 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   buildFilterWhere,
@@ -47,11 +55,13 @@ import {
 import { lastValueFrom } from 'rxjs';
 import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from '../data-access/permission.list-config';
-import { getPermissionBaseColumns } from '../permission.columns';
+import { getPermissionBaseColumns, getPermissionEmbedColumns } from '../permission.columns';
+import { PermissionFormEmbedComponent } from './permission-form-embed.component';
 import { PermissionFormComponent } from './permission-form.component';
 import { PermissionListActionsCell } from './permission-list-actions-cell.component';
 
 @Component({
+  selector: 'au-permission-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FlexRenderDirective,
@@ -69,6 +79,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
     HlmDialogImports,
     HlmSpinnerImports,
     PermissionFormComponent,
+    PermissionFormEmbedComponent,
   ],
   providers: [provideIcons({ lucidePlus, lucideShield }), provideTranslocoScope('iam')],
   host: { class: 'block' },
@@ -77,15 +88,17 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       *transloco="let t; scope: 'iam'"
       class="space-y-3 px-4 pt-2 pb-6 sm:px-6"
     >
-      <div class="mb-2 flex items-center justify-between">
-        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <ng-icon
-            name="lucideShield"
-            class="text-[1em]"
-          />
-          {{ t('iam.permission.Title') }}
-        </h1>
-      </div>
+      @if (mode() === 'standalone') {
+        <div class="mb-2 flex items-center justify-between">
+          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <ng-icon
+              name="lucideShield"
+              class="text-[1em]"
+            />
+            {{ t('iam.permission.Title') }}
+          </h1>
+        </div>
+      }
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -212,35 +225,67 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
             </h3>
             <p hlmDialogDescription>{{ t('iam.permission.PermissionDetailsDescription') }}</p>
           </hlm-dialog-header>
-          <au-permission-form
-            #form
-            [initial]="dialogInitial()"
-            [mode]="dialogMode()"
-            [boundedContextOptions]="boundedContextOptions()"
-            (save)="onDialogSave($event)"
-            (cancel)="ctx.close()"
-          />
-          <hlm-dialog-footer>
-            <button
-              type="button"
-              hlmBtn
-              variant="outline"
-              (click)="ctx.close()"
-            >
-              {{ t('Cancel') }}
-            </button>
-            <button
-              type="button"
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
-              hlmBtn
-              (click)="form.submit()"
-            >
-              @if (shell.loading()) {
-                <hlm-spinner class="text-sm" />
-              }
-              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
-            </button>
-          </hlm-dialog-footer>
+          @if (mode() === 'embed') {
+            <au-permission-form-embed
+              #form
+              [initial]="dialogInitial()"
+              [mode]="dialogMode()"
+              [parentValue]="parentFilter()?.value ?? ''"
+              (save)="onDialogSave($event)"
+              (cancel)="ctx.close()"
+            />
+            <hlm-dialog-footer>
+              <button
+                type="button"
+                hlmBtn
+                variant="outline"
+                (click)="ctx.close()"
+              >
+                {{ t('Cancel') }}
+              </button>
+              <button
+                type="button"
+                [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+                hlmBtn
+                (click)="form.submit()"
+              >
+                @if (shell.loading()) {
+                  <hlm-spinner class="text-sm" />
+                }
+                {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+              </button>
+            </hlm-dialog-footer>
+          } @else {
+            <au-permission-form
+              #form
+              [initial]="dialogInitial()"
+              [mode]="dialogMode()"
+              [boundedContextOptions]="boundedContextOptions()"
+              (save)="onDialogSave($event)"
+              (cancel)="ctx.close()"
+            />
+            <hlm-dialog-footer>
+              <button
+                type="button"
+                hlmBtn
+                variant="outline"
+                (click)="ctx.close()"
+              >
+                {{ t('Cancel') }}
+              </button>
+              <button
+                type="button"
+                [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+                hlmBtn
+                (click)="form.submit()"
+              >
+                @if (shell.loading()) {
+                  <hlm-spinner class="text-sm" />
+                }
+                {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+              </button>
+            </hlm-dialog-footer>
+          }
         </hlm-dialog-content>
       </hlm-dialog>
 
@@ -272,7 +317,11 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
     </div>
   `,
 })
-export default class PermissionListComponent {
+export default class PermissionListComponent implements OnInit {
+  // inputs
+  readonly mode = input<'standalone' | 'embed'>('standalone');
+  readonly parentFilter = input<{ field: string; value: string } | null>(null);
+
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
@@ -283,26 +332,32 @@ export default class PermissionListComponent {
   // signals
   private readonly searchValue = signal('');
   private readonly columnFilters = signal<ColumnFilter[]>([]);
-  // Resolver returns `{ pagination, <rel>Options }` when the module has
-  // relational widgets — extract pagination, capture options.
-  private readonly _resolved = this.route.snapshot.data['pagination'] as {
-    pagination: DataTableData<IamPermission>;
-    boundedContextOptions: IamBoundedContext[];
-  };
-  readonly pagination = signal<DataTableData<IamPermission>>(this._resolved.pagination);
+  private readonly _resolved =
+    this.mode() === 'embed'
+      ? null
+      : (this.route.snapshot.data['pagination'] as {
+          pagination: DataTableData<IamPermission>;
+          boundedContextOptions: IamBoundedContext[];
+        });
+  readonly pagination = signal<DataTableData<IamPermission>>(
+    this._resolved?.pagination ?? { count: 0, rows: [], total: 0 },
+  );
   readonly permissionToDelete = signal<IamPermission | null>(null);
 
   // state detail dialog
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<IamPermission | null>(null);
-  // Per-relation options/columns forwarded to the embedded form.
   readonly boundedContextOptions = signal<IamBoundedContext[]>(
-    this._resolved.boundedContextOptions ?? [],
+    this._resolved?.boundedContextOptions ?? [],
   );
 
   // columns
-  private readonly baseColumns = getPermissionBaseColumns({ translator: this.transloco });
+  // Mode is read at construction time — Aurora does not switch modes dynamically.
+  private readonly baseColumns =
+    this.mode() === 'embed'
+      ? getPermissionEmbedColumns({ translator: this.transloco })
+      : getPermissionBaseColumns({ translator: this.transloco });
   protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
@@ -356,9 +411,15 @@ export default class PermissionListComponent {
   });
   protected readonly table = this.dataTable.table;
 
-  // *************
-  // ** methods **
-  // *************
+  // ─── methods ────────────────────────────────────────────────
+
+  ngOnInit(): void {
+    // Embed mode has no route resolver — fetch on init.
+    if (this.mode() === 'embed') {
+      this.fetchData();
+    }
+  }
+
   onSearch(value: string) {
     this.searchValue.set(value);
     this.fetchData({ offset: 0 });
@@ -427,11 +488,24 @@ export default class PermissionListComponent {
     const limit = params.limit ?? state.pagination.pageSize;
     const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
     const filterWhere = buildFilterWhere(this.columnFilters());
-    const where =
+    const userWhere =
       searchWhere && filterWhere
         ? { [Operator.and]: [searchWhere, filterWhere] }
         : (searchWhere ?? filterWhere);
-    const obj = await lastValueFrom(this.list.paginate({ query: { where, order, offset, limit } }));
+    const pf = this.parentFilter();
+    const parentWhere = pf ? { [pf.field]: pf.value } : null;
+    const where =
+      parentWhere && userWhere
+        ? { [Operator.and]: [parentWhere, userWhere] }
+        : (parentWhere ?? userWhere);
+    // `constraint` mirrors `where` so total reflects the filtered count;
+    // without it the backend computes total over the full dataset.
+    const obj = await lastValueFrom(
+      this.list.paginate({
+        query: { where, order, offset, limit },
+        constraint: where ? { where } : undefined,
+      }),
+    );
     this.pagination.set(obj);
   }
 }

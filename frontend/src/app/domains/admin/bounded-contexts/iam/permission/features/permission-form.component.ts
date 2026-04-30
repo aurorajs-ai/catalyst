@@ -91,13 +91,8 @@ export class PermissionFormComponent {
   readonly save = output<IamPermission>();
   readonly cancel = output<void>();
 
-  // relational inputs — populated by the shell from the route resolver. Form
-  // remains dumb regarding data fetching; it only consumes signals.
   readonly boundedContextOptions = input<IamBoundedContext[]>([]);
 
-  // <hlm-select> trigger labels — converts the FormControl value (FK id, or
-  // string[] for multi) to the human-readable name pulled from the options
-  // signal. Stable arrow reference per instance keeps OnPush happy.
   protected readonly boundedContextItemToString = (id: string | null): string =>
     id ? (this.boundedContextOptions().find((o) => o.id === id)?.name ?? '') : '';
 
