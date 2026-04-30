@@ -270,6 +270,8 @@ The **shell templates** (detail/list) detect relational fields and forward `<rel
 
 **Migration note:** modules with FK relations regenerated after SPEC-09 will get a new resolver shape (`{ item, <rel>Options }` instead of `item`). Hand-edited resolvers will trigger `.origin` review on first regen — accept the new shape if you want options pre-loaded. The FK-select Material legacy caveat from SPEC-08 is now resolved.
 
+**FK column auto-include (SPEC-17).** For each many-to-one FK property, the list `<mod>.columns.ts` emits an additional column with dot-path id (`<rel>.name`) and `relation: { association: '<rel>' }`. The list-component derives `getRelationIncludes(this.baseColumns)` and passes the resulting tree as `include` to every `paginate()` call. Search/sort/filter on FK columns work automatically via `toSequelizeWhereKey` (translates `'a.b'` to `'$a.b$'` for Sequelize) and `toSequelizeOrderEntry`. Header i18n key: `<bcKebab>.<modKebab>.<TargetPascal>` (e.g. `iam.permission.BoundedContext`). Label hardcoded to target's `name` field — aggregates without `name` or composite labels (`{code} - {name}`) require manual override via `.origin` review until a future SPEC introduces `front.displayField`.
+
 **`grid-elements-manager` deferred to SPEC-10.** When a YAML declares `widget.type: 'grid-elements-manager'`, the dispatch emits a `console.warn` and skips the field (silent fall-through avoided). The legacy Material partial `grid-elements-manager-web-component.eta` is kept as historical reference for SPEC-10 (which will rewrite it as Spartan + nested-writes when `aurora-core-back` supports them).
 
 **Key templates:**
