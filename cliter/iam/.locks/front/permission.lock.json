@@ -32,10 +32,10 @@
       }
     },
     {
-      "integrity": "sha1:fdbede1b4223aabb69babc932fba452db2357e85",
+      "integrity": "sha1:6e5a01c159015fb0872e74678060478c781bb12b",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "77c90c3270d5fe04a5fdf4cb7b373ff42fce2c26"
+        "FORM-FIELDS": "dd8cbac761862c61b71f3bd28b35afdd86069091"
       }
     },
     {
@@ -43,7 +43,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:b15a2553831791fb7d7d48d2bb0f65246a7f3a0a",
+      "integrity": "sha1:b63404864af8007300f130801a72421e6f2a2da9",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list.component.ts"
     },
     {

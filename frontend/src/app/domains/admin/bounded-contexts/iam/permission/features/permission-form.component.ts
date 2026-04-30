@@ -61,12 +61,14 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
           class="col-span-12 md:col-span-12"
           [value]="signalForm.controls['boundedContextId'].value"
           [options]="boundedContextAsOptions()"
+          [loading]="boundedContextLoading()"
           [placeholder]="t('iam.permission.BoundedContextId')"
           [emptyMessage]="t('NoResults')"
           (valueChange)="
             signalForm.controls['boundedContextId'].setValue($event); signalForm.markAsDirty()
           "
           (searchChange)="boundedContextSearch.emit($event)"
+          (loadMore)="boundedContextLoadMore.emit()"
           (touched)="signalForm.controls['boundedContextId'].markAsTouched()"
         />
       </form>
@@ -86,8 +88,10 @@ export class PermissionFormComponent {
   readonly save = output<IamPermission>();
   readonly cancel = output<void>();
   readonly boundedContextSearch = output<string>();
+  readonly boundedContextLoadMore = output<void>();
 
   readonly boundedContextOptions = input<IamBoundedContext[]>([]);
+  readonly boundedContextLoading = input<boolean>(false);
 
   protected readonly boundedContextAsOptions = computed<Option[]>(() =>
     this.boundedContextOptions().map((o) => ({ value: o.id, label: o.name })),

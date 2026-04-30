@@ -23,13 +23,13 @@ import {
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelectionComponent,
-  queryPaginate,
   RowSelectionComponent,
   TableExportComponent,
   TableFiltersComponent,
   TablePaginationComponent,
   TableSearchComponent,
   useAggregateShell,
+  useAsyncSearchList,
   useBreadcrumbs,
   useDataTable,
   type ColumnFilter,
@@ -53,7 +53,7 @@ import {
   FlexRenderDirective,
   type SortingState,
 } from '@tanstack/angular-table';
-import { firstValueFrom, lastValueFrom, map } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { getBoundedContextStandaloneColumns } from '../../bounded-context/bounded-context.columns';
 import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context/data-access/bounded-context.list-config';
 import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
@@ -263,8 +263,10 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
               #form
               [initial]="dialogInitial()"
               [mode]="dialogMode()"
-              [boundedContextOptions]="boundedContextOptions()"
-              (boundedContextSearch)="onBoundedContextSearch($event)"
+              [boundedContextOptions]="boundedContext.options()"
+              [boundedContextLoading]="boundedContext.loading()"
+              (boundedContextSearch)="boundedContext.onSearch($event)"
+              (boundedContextLoadMore)="boundedContext.onLoadMore()"
               (save)="onDialogSave($event)"
               (cancel)="ctx.close()"
             />
@@ -352,12 +354,13 @@ export default class PermissionListComponent implements OnInit {
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<IamPermission | null>(null);
-  readonly boundedContextOptions = signal<IamBoundedContext[]>(
-    this._resolved?.boundedContextOptions ?? [],
-  );
-  private readonly boundedContextSearchColumns = getSearchableColumnIds(
-    getBoundedContextStandaloneColumns({ translator: this.transloco }),
-  );
+  protected readonly boundedContext = useAsyncSearchList<IamBoundedContext>({
+    listConfig: BOUNDED_CONTEXT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getBoundedContextStandaloneColumns({ translator: this.transloco }),
+    ),
+    initial: this._resolved?.boundedContextOptions ?? [],
+  });
 
   // columns
   // Mode is read at construction time — Aurora does not switch modes dynamically.
@@ -514,18 +517,5 @@ export default class PermissionListComponent implements OnInit {
       }),
     );
     this.pagination.set(obj);
-  }
-
-  async onBoundedContextSearch(query: string): Promise<void> {
-    const where = query ? buildSearchWhere(query, this.boundedContextSearchColumns) : undefined;
-    const rows = await firstValueFrom(
-      queryPaginate<IamBoundedContext>(
-        BOUNDED_CONTEXT_LIST_CONFIG.queryPagination,
-        BOUNDED_CONTEXT_LIST_CONFIG.paginationKey,
-        BOUNDED_CONTEXT_LIST_CONFIG.fields,
-        { query: { where, offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
-      ).pipe(map((d) => d.rows)),
-    );
-    this.boundedContextOptions.set(rows);
   }
 }

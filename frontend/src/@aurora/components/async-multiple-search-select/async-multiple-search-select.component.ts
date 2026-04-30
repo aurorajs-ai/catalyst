@@ -3,10 +3,13 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
+  ElementRef,
   inject,
   input,
   OnInit,
   output,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
@@ -43,6 +46,7 @@ import type { Option } from '../types';
       [value]="selectedOptions()"
       [disabled]="disabled()"
       [filter]="noopFilter"
+      [autoHighlight]="false"
       [itemToString]="optionToString"
       [isItemEqualToValue]="optionEqual"
       (valueChange)="onValueChange($event)"
@@ -51,23 +55,30 @@ import type { Option } from '../types';
     >
       <hlm-combobox-input [placeholder]="placeholder()" />
       <hlm-combobox-content *hlmComboboxPortal>
-        @if (loading()) {
-          <hlm-combobox-status>
-            <hlm-spinner class="text-sm" />
-          </hlm-combobox-status>
-        } @else {
-          <hlm-combobox-empty>{{ emptyMessage() }}</hlm-combobox-empty>
-          <div hlmComboboxList>
-            @for (opt of options(); track opt.value) {
-              <hlm-combobox-item
-                [value]="opt"
-                [disabled]="opt.disabled ?? false"
-              >
-                {{ opt.label }}
-              </hlm-combobox-item>
-            }
-          </div>
-        }
+        <hlm-combobox-empty>{{ emptyMessage() }}</hlm-combobox-empty>
+        <div hlmComboboxList>
+          @for (opt of options(); track opt.value) {
+            <hlm-combobox-item
+              [value]="opt"
+              [disabled]="opt.disabled ?? false"
+            >
+              {{ opt.label }}
+            </hlm-combobox-item>
+          }
+          @if (loading()) {
+            <div
+              class="flex justify-center py-2"
+              aria-live="polite"
+            >
+              <hlm-spinner class="text-sm" />
+            </div>
+          }
+          <div
+            #loadMoreSentinel
+            class="h-1 w-full"
+            aria-hidden="true"
+          ></div>
+        </div>
       </hlm-combobox-content>
     </hlm-combobox-multiple>
 
@@ -90,7 +101,10 @@ export class AsyncMultipleSearchSelectComponent implements OnInit {
 
   readonly valueChange = output<string[]>();
   readonly searchChange = output<string>();
+  readonly loadMore = output<void>();
   readonly touched = output<void>();
+
+  protected readonly loadMoreSentinel = viewChild<ElementRef<HTMLElement>>('loadMoreSentinel');
 
   protected readonly selectedOptions = computed<Option[]>(() => {
     const ids = this.value();
@@ -102,6 +116,28 @@ export class AsyncMultipleSearchSelectComponent implements OnInit {
   protected readonly optionEqual = (a: Option | null, b: Option | null) => a?.value === b?.value;
 
   private readonly search$ = new Subject<string>();
+
+  constructor() {
+    // Sentinel is rendered inside the popover portal; it (re)mounts every time
+    // the dropdown opens. The effect re-runs when the viewChild signal changes
+    // and rewires the IntersectionObserver against the new sentinel.
+    effect((onCleanup) => {
+      const sentinel = this.loadMoreSentinel()?.nativeElement;
+      if (!sentinel) return;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && this.options().length > 0) {
+              this.loadMore.emit();
+            }
+          }
+        },
+        { root: sentinel.parentElement, rootMargin: '0px', threshold: 0.1 },
+      );
+      observer.observe(sentinel);
+      onCleanup(() => observer.disconnect());
+    });
+  }
 
   ngOnInit(): void {
     this.search$
