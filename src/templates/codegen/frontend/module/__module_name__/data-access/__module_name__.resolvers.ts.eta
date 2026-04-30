@@ -63,8 +63,14 @@
 
   const hasRelational = relMeta.length > 0;
 
+  // SPEC-17: at least one many-to-one FK → resolver pre-loads with `include` so
+  // the first page already carries the related entity's name (no flicker).
+  const hasManyToOneFk = (it.schema.aggregateProperties || []).some(p => p.relationship?.type === 'many-to-one');
+  const ownModPascal = it.fmt.toPascalCase(it.schema.moduleName);
+
   // ── Build imports
   const auroraItems = ['buildSortOrder', 'DEFAULT_PAGE_SIZE', 'queryFindById', 'queryPaginate', 'type DataTableData'];
+  if (hasManyToOneFk) auroraItems.push('getRelationIncludes');
 
   const aggregateTypeItems = ['type ' + aggregate];
   for (const meta of relMeta) {
@@ -80,6 +86,10 @@
     { items: [modUpperSnake + '_DETAIL_CONFIG'], path: './' + modKebab + '.detail-config' },
     { items: [modUpperSnake + '_LIST_CONFIG'], path: './' + modKebab + '.list-config' },
   ];
+
+  if (hasManyToOneFk) {
+    importsArray.push({ items: ['get' + ownModPascal + 'StandaloneColumns'], path: '../' + modKebab + '.columns' });
+  }
 
   if (hasRelational) {
     importsArray.push({ items: ['forkJoin', 'map'], path: 'rxjs' });
@@ -126,11 +136,17 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
 <%= emitOptionsTypeFields() %>
 }> = () => {
   const { queryPagination, paginationKey, fields } = <%= modUpperSnake %>_LIST_CONFIG;
+<% if (hasManyToOneFk) { -%>
+  const include = getRelationIncludes(get<%= ownModPascal %>StandaloneColumns());
+<% } -%>
   const pagination$ = queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
+<% if (hasManyToOneFk) { -%>
+      include: include.length > 0 ? include : undefined,
+<% } -%>
     },
   });
 <%~ emitOptionLoaders('  ') -%>
@@ -158,11 +174,17 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
 <% } else { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate %>>> = () => {
   const { queryPagination, paginationKey, fields } = <%= modUpperSnake %>_LIST_CONFIG;
+<% if (hasManyToOneFk) { -%>
+  const include = getRelationIncludes(get<%= ownModPascal %>StandaloneColumns());
+<% } -%>
   return queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
+<% if (hasManyToOneFk) { -%>
+      include: include.length > 0 ? include : undefined,
+<% } -%>
     },
   });
 };

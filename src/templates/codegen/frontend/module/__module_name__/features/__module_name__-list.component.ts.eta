@@ -60,6 +60,10 @@
   const dialogNeedsRelational = isDialog && hasRelational;
   const dialogNeedsAsyncSearch = dialogNeedsRelational && relMeta.some(m => m.isAsync);
 
+  // SPEC-17: aggregate has at least one many-to-one FK → list-component imports
+  // getRelationIncludes and passes the resulting include tree to paginate.
+  const hasManyToOneFk = (it.schema.aggregateProperties || []).some(p => p.relationship?.type === 'many-to-one');
+
   const importsArray = [
     { items: ['ChangeDetectionStrategy', 'Component'].concat(supportsEmbed ? ['input'] : []).concat(['inject', supportsEmbed ? 'type OnInit' : ''].filter(Boolean)).concat(['signal', 'viewChild']), path: '@angular/core' },
     { items: ['ActivatedRoute'].concat(isDialog ? [] : ['Router', 'RouterLink']), path: '@angular/router' },
@@ -82,7 +86,7 @@
         'TableSearchComponent',
         'useBreadcrumbs',
         'useDataTable',
-      ].concat(isDialog ? ['useAggregateShell'] : ['useGraphqlList']).concat(dialogNeedsAsyncSearch ? ['useAsyncSearchList'] : []).concat([
+      ].concat(isDialog ? ['useAggregateShell'] : ['useGraphqlList']).concat(dialogNeedsAsyncSearch ? ['useAsyncSearchList'] : []).concat(hasManyToOneFk ? ['getRelationIncludes'] : []).concat([
         'type ColumnFilter',
         'type DataTableColumnDef',
         'type DataTableData',
@@ -482,6 +486,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
+<% if (hasManyToOneFk) { -%>
+  private readonly relationIncludes = getRelationIncludes(this.baseColumns);
+<% } -%>
   protected readonly columns: DataTableColumnDef<<%= aggregate %>>[] = [
     {
       id: 'actions',
@@ -630,12 +637,15 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     const where = parentWhere && userWhere
       ? { [Operator.and]: [parentWhere, userWhere] }
       : (parentWhere ?? userWhere);
+<% if (hasManyToOneFk) { -%>
+    const include = this.relationIncludes.length > 0 ? this.relationIncludes : undefined;
+<% } -%>
     // `constraint` mirrors `where` so total reflects the filtered count;
     // without it the backend computes total over the full dataset.
     const obj = await lastValueFrom(
       this.list.paginate({
-        query: { where, order, offset, limit },
-        constraint: where ? { where } : undefined,
+        query: { where, order, offset, limit<% if (hasManyToOneFk) { %>, include<% } %> },
+        constraint: where ? { where<% if (hasManyToOneFk) { %>, include<% } %> } : undefined,
       }),
     );
 <% } else { -%>
@@ -643,8 +653,11 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       searchWhere && filterWhere
         ? { [Operator.and]: [searchWhere, filterWhere] }
         : (searchWhere ?? filterWhere);
+<% if (hasManyToOneFk) { -%>
+    const include = this.relationIncludes.length > 0 ? this.relationIncludes : undefined;
+<% } -%>
     const obj = await lastValueFrom(
-      this.list.paginate({ query: { where, order, offset, limit } }),
+      this.list.paginate({ query: { where, order, offset, limit<% if (hasManyToOneFk) { %>, include<% } %> } }),
     );
 <% } -%>
     this.pagination.set(obj);
