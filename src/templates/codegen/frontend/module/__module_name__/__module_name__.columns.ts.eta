@@ -20,7 +20,7 @@
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
-export const get<%= modPascal %>BaseColumns = (properties?: {
+export const get<%= modPascal %>StandaloneColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<<%= aggregate %>>[] => {
   const { translator = null } = properties ?? {};
@@ -48,10 +48,8 @@ export const get<%= modPascal %>BaseColumns = (properties?: {
 };
 <% if (supportsEmbed) { -%>
 
-export const get<%= modPascal %>StandaloneColumns = get<%= modPascal %>BaseColumns;
-
 export const get<%= modPascal %>EmbedColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<<%= aggregate %>>[] =>
-  get<%= modPascal %>BaseColumns(properties).filter((c) => c.id !== '<%= embedFkField %>');
+  get<%= modPascal %>StandaloneColumns(properties).filter((c) => c.id !== '<%= embedFkField %>');
 <% } -%>

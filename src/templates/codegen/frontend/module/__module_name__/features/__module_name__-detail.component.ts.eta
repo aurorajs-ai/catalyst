@@ -119,7 +119,7 @@
   importsArray.push({ items: aggregateTypeItems, path: '@src/src/app/aurora.types' });
 
   // Per-relation Columns inputs require importing the target module's columns
-  // factory (`get<TargetPascal>BaseColumns`) — relative path mirrors the resolver.
+  // factory (`get<TargetPascal>StandaloneColumns`) — relative path mirrors the resolver.
   if (hasRelational) {
     importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });
     const seenCols = new Set();
@@ -129,7 +129,7 @@
       const colsImportPath = sameBc
         ? `../../${meta.targetModKebab}/${meta.targetModKebab}.columns`
         : `../../../${meta.targetBcKebab}/${meta.targetModKebab}/${meta.targetModKebab}.columns`;
-      const fnName = `get${meta.targetPascal}BaseColumns`;
+      const fnName = `get${meta.targetPascal}StandaloneColumns`;
       const key = colsImportPath + '::' + fnName;
       if (seenCols.has(key)) continue;
       seenCols.add(key);
@@ -220,7 +220,7 @@ export default class <%= modPascal %>DetailComponent {
 <% for (const meta of relMeta) { -%>
   readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>([]);
 <% if (meta.needsColumns) { -%>
-  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>BaseColumns({ translator: this.transloco });
+  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
 <% } -%>
 <% } -%>
 <% } -%>
