@@ -1,8 +1,6 @@
 import type { AuroraConfig, EnvironmentConfig } from './config.js';
 import type { DeploymentPlan, DeployTarget } from './model.js';
 
-// ─── Environment resolution ─────────────────────────────────────────
-
 export function resolveEnvironments(
   config: AuroraConfig,
   envFlag?: string,
@@ -20,8 +18,6 @@ export function resolveEnvironments(
 
   return [...config.environments.keys()];
 }
-
-// ─── Target resolution ──────────────────────────────────────────────
 
 function resolveTargets(
   env: EnvironmentConfig,
@@ -50,13 +46,9 @@ function resolveTargets(
   return available;
 }
 
-// ─── Secret prefix ──────────────────────────────────────────────────
-
 function buildSecretPrefix(envName: string, target: DeployTarget): string {
   return `${envName.toUpperCase()}_${target.toUpperCase()}_`;
 }
-
-// ─── NODE_ENV derivation ────────────────────────────────────────────
 
 const nodeEnvMapping: Record<string, string> = {
   dev: 'development',
@@ -67,8 +59,6 @@ const nodeEnvMapping: Record<string, string> = {
 export function deriveNodeEnv(envName: string): string {
   return nodeEnvMapping[envName] ?? envName;
 }
-
-// ─── Plan builder ───────────────────────────────────────────────────
 
 export interface PlanBuilderFlags {
   dbPassword?: string;

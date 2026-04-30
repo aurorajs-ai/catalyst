@@ -1,17 +1,11 @@
 /**
- * Prettier integration for code generation.
- * Formats generated code using the consumer project's Prettier installation
- * and configuration, ensuring consistent style and correct lock file hashes.
- *
- * Strategy: load Prettier programmatically once, cache the instance and
- * resolved config, and reuse across all files. Falls back gracefully when
- * Prettier is not installed or plugins crash.
+ * Formats generated code with the consumer project's Prettier so style and lockfile
+ * hashes stay consistent. Loaded programmatically once, cached for the process lifetime.
+ * Falls back gracefully when Prettier is missing or plugins crash.
  */
 
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-
-// ─── Cached state (lives for the process lifetime) ──────────────────
 
 interface PrettierInstance {
   format(source: string, options?: Record<string, unknown>): Promise<string>;
@@ -51,15 +45,11 @@ async function getPrettier(cwd: string): Promise<CachedPrettier | null> {
   }
 }
 
-// ─── Public API ─────────────────────────────────────────────────────
-
 /**
- * Format code using the consumer project's Prettier (loaded once).
- *
- * 1. Tries with plugins from .prettierrc (full formatting).
- * 2. If plugins crash on the first attempt, retries without them and
- *    remembers the decision for all subsequent files.
- * 3. Returns the original code if Prettier is not installed.
+ * Format code with the consumer project's Prettier.
+ * 1. Tries with plugins from `.prettierrc`.
+ * 2. If plugins crash on the first attempt, retries without them and remembers the decision.
+ * 3. Returns the original code unchanged if Prettier is not installed.
  */
 export async function formatCode(
   code: string,
@@ -69,7 +59,7 @@ export async function formatCode(
   const p = await getPrettier(cwd);
   if (!p) return code;
 
-  // Fast path: we already know whether plugins work
+  // Fast path — plugins-decision already cached
   if (p.pluginsWork === true) {
     return p.instance.format(code, { ...p.config, filepath });
   }
@@ -79,7 +69,6 @@ export async function formatCode(
     return p.instance.format(code, { ...safeConfig, filepath });
   }
 
-  // First call: test with plugins
   try {
     const result = await p.instance.format(code, { ...p.config, filepath });
     p.pluginsWork = true;

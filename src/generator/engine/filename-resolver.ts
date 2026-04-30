@@ -1,7 +1,4 @@
-/**
- * Filename resolution — replaces placeholder tokens in template filenames
- * with actual bounded-context / module / property names.
- */
+/** Replaces placeholder tokens in template filenames with bounded-context / module / property names. */
 
 import type { AdditionalApi, Property } from '../domain/model.js';
 
@@ -10,8 +7,6 @@ import {
   getAdditionalApiPaths,
 } from '../utils/additional-api.js';
 import { toKebabCase } from '../utils/string-utils.js';
-
-// ─── Options ────────────────────────────────────────────────────────
 
 export interface FilenameOptions {
   boundedContextName?: string;
@@ -24,8 +19,6 @@ export interface FilenameOptions {
   moduleNames?: string;
   moduleNameSuffix?: string;
 }
-
-// ─── Public API ─────────────────────────────────────────────────────
 
 export function replaceFilename(
   name: string,
@@ -42,7 +35,6 @@ export function replaceFilename(
     moduleNameSuffix = '',
   } = opts;
 
-  // Remove .eta extension
   if (name.endsWith('.eta')) name = name.replace(/\.eta$/, '');
 
   if (name.includes('__bounded_context_name__')) {

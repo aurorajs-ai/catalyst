@@ -29,14 +29,13 @@ export default async function install(
     '@api/authorization-code/authorization-code.module',
   );
 
-  // shared.module: add HttpModule to imports and exports
   const sharedModule = ctx.sourceFile('@aurora', 'shared.module.ts');
   ImportDriver.createImportItems(sharedModule, '@nestjs/axios', ['HttpModule']);
   addToSharedModule(sharedModule, 'imports', 'HttpModule');
   addToSharedModule(sharedModule, 'exports', 'HttpModule');
   sharedModule.saveSync();
 
-  // auth.decorator: replace UseGuards argument with AuthorizationPermissionsGuard
+  // Replace `UseGuards` arg in auth.decorator with the new guards.
   const authDecorator = ctx.sourceFile(
     '@aurora',
     'decorators',

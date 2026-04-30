@@ -6,9 +6,6 @@ import {
   PROPERTY_HEADERS,
 } from '../domain/types.js';
 
-/**
- * Get the value for the "values" column based on property type
- */
 function getValuesField(property: AuroraProperty): string {
   if (property.type === 'enum' && property.enumOptions) {
     return property.enumOptions.join(', ');
@@ -53,18 +50,12 @@ function sheetToRelationshipType(type?: string): string {
   return RELATIONSHIP_TYPE_REVERSE_MAP[type] || type;
 }
 
-/**
- * Extract module name from modulePath (e.g., "business-partner-portal/business-partner" -> "business-partner")
- */
 function getModuleNameFromPath(modulePath?: string): string {
   if (!modulePath) return '';
   const parts = modulePath.split('/');
   return parts.at(-1) || '';
 }
 
-/**
- * Get the value for the "maxLength/length" column based on property type
- */
 function getLengthValue(property: AuroraProperty): string {
   if (property.type === 'char' && property.length !== undefined) {
     return property.length.toString();
@@ -77,9 +68,6 @@ function getLengthValue(property: AuroraProperty): string {
   return '';
 }
 
-/**
- * Converts a YAML property to a Sheet row
- */
 export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
   return {
     'arrayOptions.enumOptions': formatEnumOptions(
@@ -117,9 +105,6 @@ export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
   };
 }
 
-/**
- * Converts a Sheet row back to a YAML property
- */
 export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
   const property: AuroraProperty = {
     name: row.name,
@@ -132,7 +117,6 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
   if (row.index) property.index = row.index;
   if (row.indexUsing) property.indexUsing = row.indexUsing;
 
-  // Handle maxLength/length column based on type
   const lengthValue = row['maxLength/length'];
   if (lengthValue) {
     if (row.type === 'char') {
@@ -142,7 +126,6 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
     }
   }
 
-  // Handle values column based on type
   if (row.type === 'enum' && row.values) {
     property.enumOptions = parseEnumOptions(row.values);
   } else if (row.enumOptions) {
@@ -165,7 +148,6 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
   if (row.example) property.example = parseExample(row.example);
   if (row.description) property.description = row.description;
 
-  // Array options
   const arrayType = row.subtype || row['arrayOptions.type'];
   if (row.type === 'array' && arrayType) {
     property.arrayOptions = {
@@ -187,7 +169,6 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
     }
   }
 
-  // Relationship
   const relType = row.relationship
     ? sheetToRelationshipType(row.relationship)
     : row['rel.type'];
@@ -208,9 +189,6 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
   return property;
 }
 
-/**
- * Convert array of properties to sheet rows (2D array for batch update)
- */
 export function propertiesToSheetValues(
   properties: AuroraProperty[],
 ): string[][] {
@@ -225,9 +203,6 @@ export function propertiesToSheetValues(
   return rows;
 }
 
-/**
- * Convert sheet values (2D array) back to properties
- */
 export function sheetValuesToProperties(values: string[][]): AuroraProperty[] {
   if (values.length < 2) return [];
 
@@ -248,8 +223,6 @@ export function sheetValuesToProperties(values: string[][]): AuroraProperty[] {
 
   return properties;
 }
-
-// Helper functions
 
 function boolToString(value?: boolean): string {
   if (value === true) return CHECKMARK;

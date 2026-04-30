@@ -88,8 +88,6 @@ export class CodeWriter {
     });
   }
 
-  // ─── Back-End ────────────────────────────────────────────────────
-
   addSeedPermissions(): void {
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcCamel = toCamelCase(this.boundedContextName);
@@ -108,12 +106,10 @@ export class CodeWriter {
     const sourceFile = this.project.addSourceFileAtPath(seedFilePath);
     const regionTag = `${bcCamel}.${modCamel}`;
 
-    // Skip if permissions for this module already exist
     if (sourceFile.getFullText().includes(`'${regionTag}.access'`)) {
       return;
     }
 
-    // Get permissions array
     const permissionsDecl = sourceFile.getVariableDeclaration('permissions');
     if (!permissionsDecl) return;
     const permissionsArray = getInitializer(
@@ -121,7 +117,7 @@ export class CodeWriter {
     ) as ArrayLiteralExpression;
     if (!permissionsArray) return;
 
-    // Get boundedContextId from first entry in boundedContexts array
+    // boundedContextId comes from the first entry in `boundedContexts`
     const bcDecl = sourceFile.getVariableDeclaration('boundedContexts');
     if (!bcDecl) return;
     const bcArray = getInitializer(bcDecl) as ArrayLiteralExpression;
@@ -135,7 +131,7 @@ export class CodeWriter {
       ?.getText()
       .slice(1, -1);
 
-    // Build permission entries with deterministic UUIDs
+    // Deterministic UUIDs per (module, action) keep regen idempotent.
     const actions = ['access', 'get', 'create', 'update', 'upsert', 'delete'];
     const entries = actions.map((action) => {
       const permName = `${regionTag}.${action}`;
@@ -156,7 +152,6 @@ export class CodeWriter {
       `  /* #endregion ${regionTag} */`,
     ].join('\n');
 
-    // Insert before the closing bracket of the permissions array
     const arrayEnd = permissionsArray.getEnd() - 1;
     sourceFile.insertText(arrayEnd, block + '\n');
 
@@ -185,21 +180,18 @@ export class CodeWriter {
       'Module',
     );
 
-    // providers array
     const providersArray = getInitializer(
       decoratorArgs.getProperty(
         'providers',
       ) as InitializerExpressionGetableNode,
     ) as ArrayLiteralExpression;
 
-    // controllers array
     const controllersArray = getInitializer(
       decoratorArgs.getProperty(
         'controllers',
       ) as InitializerExpressionGetableNode,
     ) as ArrayLiteralExpression;
 
-    // register imports from bounded context @app
     const appImports = [
       `${bcPascal}Models`,
       `${bcPascal}Handlers`,
@@ -213,7 +205,6 @@ export class CodeWriter {
       appImports,
     );
 
-    // register imports from @api
     const apiImports = [
       `${bcPascal}${modPascal}ApiControllers`,
       `${bcPascal}${modPascal}ApiResolvers`,
@@ -221,7 +212,6 @@ export class CodeWriter {
 
     ImportDriver.createImportItems(sourceFile, `./${modKebab}`, apiImports);
 
-    // add models to ORM array
     const modelArrayArgument = this.getModelArrayArgument(decoratorArgs);
     ArrayDriver.addArrayItem(
       sourceFile,
@@ -229,7 +219,6 @@ export class CodeWriter {
       modelArrayArgument,
     );
 
-    // add to providers
     const providerItems = [
       `...${bcPascal}Handlers`,
       `...${bcPascal}Services`,
@@ -240,7 +229,6 @@ export class CodeWriter {
 
     ArrayDriver.addArrayItems(sourceFile, providerItems, providersArray);
 
-    // add to controllers
     ArrayDriver.addArrayItem(
       sourceFile,
       `...${bcPascal}${modPascal}ApiControllers`,
@@ -267,14 +255,12 @@ export class CodeWriter {
     const modules = ImportDriver.getImportedDeclarations(sourceFile);
     if (modules.includes(`${bcPascal}Module`)) return;
 
-    // import module
     ImportDriver.createImportItems(
       sourceFile,
       `${API_CONTAINER}/${bcKebab}/${bcKebab}.module`,
       [`${bcPascal}Module`],
     );
 
-    // register module
     const importsArray = getInitializer(
       decoratorArgs.getProperty('imports') as InitializerExpressionGetableNode,
     ) as ArrayLiteralExpression;
@@ -307,7 +293,6 @@ export class CodeWriter {
 
     // Handle both `export default [...]` and `export default [...] satisfies Routes`
     let expr = defaultExport.getExpression();
-    // If wrapped in SatisfiesExpression, unwrap it
     if (expr && 'getExpression' in expr && expr.getKindName() === 'SatisfiesExpression') {
       expr = (expr as unknown as { getExpression(): typeof expr }).getExpression();
     }
@@ -315,7 +300,7 @@ export class CodeWriter {
     const routesArray = expr as ArrayLiteralExpression;
     if (!routesArray?.getElements) return;
 
-    // The first element should be the layout route with `children`
+    // First element is the layout route with `children`
     const layoutRoute = routesArray.getElements()[0] as ObjectLiteralExpression | undefined;
     if (!layoutRoute) return;
 
@@ -324,7 +309,6 @@ export class CodeWriter {
 
     const childrenArray = getInitializer(childrenProp) as ArrayLiteralExpression;
 
-    // Check if the bounded context route already exists
     for (const element of childrenArray.getElements() as ObjectLiteralExpression[]) {
       const pathProp = element.getProperty('path') as InitializerExpressionGetableNode | undefined;
       if (!pathProp) continue;
@@ -333,7 +317,6 @@ export class CodeWriter {
       if (pathValue.getText() === `'${bcKebab}'`) return;
     }
 
-    // Add the new bounded context route
     childrenArray.addElement(
       `{\n  path: '${bcKebab}',\n  loadChildren: () => import('./bounded-contexts/${bcKebab}/${bcKebab}.routes').then((m) => m.${toCamelCase(this.boundedContextName)}Routes),\n}`,
       { useNewLines: true },
@@ -423,7 +406,6 @@ export class CodeWriter {
       ),
     );
 
-    // register imports
     const imports = [
       `${bcPascal}${modPascal}Handlers`,
       `${bcPascal}${modPascal}Services`,
@@ -433,35 +415,30 @@ export class CodeWriter {
 
     ImportDriver.createImportItems(sourceFile, `./${modKebab}`, imports);
 
-    // handlers
     ArrayDriver.addArrayItem(
       sourceFile,
       `...${bcPascal}${modPascal}Handlers`,
       `${bcPascal}Handlers`,
     );
 
-    // services
     ArrayDriver.addArrayItem(
       sourceFile,
       `...${bcPascal}${modPascal}Services`,
       `${bcPascal}Services`,
     );
 
-    // models
     ArrayDriver.addArrayItem(
       sourceFile,
       `${bcPascal}${modPascal}Model`,
       `${bcPascal}Models`,
     );
 
-    // repositories
     ArrayDriver.addArrayItem(
       sourceFile,
       `${bcPascal}Sequelize${modPascal}Repository`,
       `${bcPascal}Repositories`,
     );
 
-    // add i18n registers
     if (hasI18nProperties(properties)) {
       const i18nImports = [
         `${bcPascal}${modPascal}I18nModel`,
@@ -525,34 +502,10 @@ export class CodeWriter {
   }
 
   /**
-   * Registers a new module entry inside the bounded context navigation file
-   * (`{bc}.navigation.ts`) of the admin dashboard.
-   *
-   * The function locates the exported `{bcCamel}Navigation` constant —
-   * which holds the BC root NavItem and its nested `items` array — and
-   * appends a new NavItem pointing at the generated module:
-   *
-   * ```ts
-   * { title: 'Users', translation: 'navigation.Users', url: '/iam/user' }
-   * ```
-   *
-   * Behavior:
-   * - Silently returns when the navigation file, the navigation variable,
-   *   or the `items` array cannot be resolved (the BC may not use the
-   *   dashboard).
-   * - Idempotent: if an entry with the same `url` already exists, it skips
-   *   the insertion so regeneration does not produce duplicates.
-   * - If an `outlineIcon` is provided, it is added as the `icon` property
-   *   of the NavItem.
-   *
-   * @param srcDirectory      Project source directory (e.g. `src`).
-   * @param boundedContextName Raw bounded context name; normalized to kebab
-   *                           and camelCase internally.
-   * @param moduleName        Raw module name in singular form; used for the URL.
-   * @param moduleNames       Raw module name in plural form; used for the
-   *                          visible title and the translation key.
-   * @param outlineIcon       Optional icon identifier rendered next to the
-   *                          entry in the sidebar.
+   * Append a NavItem for the current module inside `{bc}.navigation.ts` of the admin dashboard.
+   * Idempotent — silently skips if the entry url already exists. No-op when the BC does not
+   * use the dashboard (file/variable/items array missing). When `outlineIcon` is provided
+   * it becomes the NavItem `icon`.
    */
   // eslint-disable-next-line max-params
   generateFrontNavigation(
@@ -579,14 +532,13 @@ export class CodeWriter {
 
     const sourceFile = this.project.addSourceFileAtPath(navFilePath);
 
-    // Find: export const iamNavigation: NavItem[] = [{ ..., items: [] }]
+    // Locate `export const {bcCamel}Navigation: NavItem[] = [{ ..., items: [] }]`
     const navigation = sourceFile.getVariableDeclaration(`${bcCamel}Navigation`);
     if (!navigation) return;
 
     const navArray = getInitializer(navigation) as ArrayLiteralExpression;
     if (!navArray?.getElements) return;
 
-    // Get the first NavItem (the BC root) and its `items` array
     const bcNavItem = navArray.getElements()[0] as ObjectLiteralExpression | undefined;
     if (!bcNavItem) return;
 
@@ -595,7 +547,7 @@ export class CodeWriter {
 
     const itemsArray = getInitializer(itemsProp) as ArrayLiteralExpression;
 
-    // Avoid duplicates — check if a nav item with this url already exists
+    // Idempotent: skip when a NavItem with this url already exists
     const targetUrl = `'/${bcKebab}/${modKebab}'`;
     for (const element of itemsArray.getElements() as ObjectLiteralExpression[]) {
       const urlProp = element.getProperty('url') as InitializerExpressionGetableNode | undefined;
@@ -613,29 +565,10 @@ export class CodeWriter {
   }
 
   /**
-   * Ensures the sidebar-navigation i18n JSON for a given language contains
-   * a translation key for the current module.
-   *
-   * Target file:
-   * `{srcDirectory}/../{DASHBOARD_TRANSLATIONS}/navigation/{langCode}.json`
-   *
-   * Behavior:
-   * - Reads the translation JSON as a flat `Record<string, string>`.
-   * - Derives the key from `this.moduleNames` converted to PascalCase
-   *   (e.g. `users` → `Users`). This key must match the one used in
-   *   `generateFrontNavigation` under `translation: 'navigation.{key}'`.
-   * - If the key is missing, it is added with the PascalCase value as a
-   *   default placeholder — keeping the file translatable without breaking
-   *   the UI.
-   * - Entries are alphabetically sorted before writing to keep diffs stable.
-   *
-   * Unlike `generateFrontNavigation`, this method writes the file
-   * directly (it is plain JSON, not a TypeScript AST), so it does not go
-   * through `saveAndTrack` and is therefore not reformatted by Prettier
-   * during `formatSavedFiles`.
-   *
-   * @param langCode ISO language code matching the filename
-   *                 (e.g. `en`, `es`, `fr`).
+   * Ensure `{DASHBOARD_TRANSLATIONS}/navigation/{langCode}.json` contains a key for this module.
+   * Key is `toPascalCase(moduleNames)` — must match the `translation: 'navigation.{key}'`
+   * used by `generateFrontNavigation`. Missing keys get the PascalCase default placeholder.
+   * Writes JSON directly (not TS AST), so it does not flow through Prettier.
    */
   generateFrontNavigationTranslation(langCode: string): void {
     const translationPath = join(
@@ -677,7 +610,6 @@ export class CodeWriter {
 
     const sourceFile = this.project.addSourceFileAtPath(routesFilePath);
 
-    // Find the named routes array: export const iamRoutes: Routes = [...]
     const bcCamel = toCamelCase(this.boundedContextName);
     const routesVarName = `${bcCamel}Routes`;
     const routesDecl = sourceFile.getVariableDeclaration(routesVarName);
@@ -686,7 +618,6 @@ export class CodeWriter {
     const routesArray = getInitializer(routesDecl) as ArrayLiteralExpression;
     if (!routesArray) return;
 
-    // Check if this module's routes already exist
     for (const element of routesArray.getElements() as ObjectLiteralExpression[]) {
       const pathProp = element.getProperty('path') as InitializerExpressionGetableNode | undefined;
       if (!pathProp) continue;
@@ -694,7 +625,6 @@ export class CodeWriter {
       if (pathValue.getText() === `'${modKebab}'`) return;
     }
 
-    // Import resolvers
     ImportDriver.createImportItems(
       sourceFile,
       `./${modKebab}/data-access/${modKebab}.resolvers`,
@@ -705,7 +635,7 @@ export class CodeWriter {
       ],
     );
 
-    // Add routes: list, new, edit
+    // list, new, edit
     routesArray.addElement(
       `{\n  path: '${modKebab}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-list.component'),\n  resolve: { pagination: ${modCamel}ListResolver },\n}`,
       { useNewLines: true },
@@ -729,62 +659,14 @@ export class CodeWriter {
   }
 
   /**
-   * Ensures the bounded-context i18n JSON for a given language contains
-   * translation keys for every non-timestamp property of the current
-   * module's aggregate.
-   *
-   * Target file:
-   * `{srcDirectory}/../{DASHBOARD_TRANSLATIONS}/{bcKebab}/{langCode}.json`
-   *
-   * Structure of the JSON (example for module `tag` in BC `iam`):
-   * ```json
-   * {
-   *   "tag": {
-   *     "Tag": "Tag",
-   *     "TagDetails": "Tag details",
-   *     "TagDetailsDescription": "Fill in the tag information.",
-   *     "Title": "Tags",
-   *     "Name": "Name"
-   *   }
-   * }
-   * ```
-   * The outer key is the module in kebab-case; the inner object holds one
-   * entry per aggregate property (PascalCase) plus a fixed set of
-   * module-level keys described below.
-   *
-   * Behavior:
-   * - Reads the translation JSON; if the module entry is missing or not an
-   *   object, it is (re)initialized as an empty object.
-   * - Iterates over the aggregate properties, skipping timestamp fields
-   *   (via `getWithoutTimestampsProperties`) and the `id` property, since
-   *   those are not user-facing.
-   * - Adds missing property keys in PascalCase with the PascalCase value as
-   *   a default placeholder — keeps the file translatable without breaking
-   *   the UI.
-   * - Adds (when missing) the fixed module-level keys:
-   *   - `Title` → plural module name in PascalCase (e.g. `Tags`).
-   *   - `{ModulePascal}` → singular module name in PascalCase (e.g. `Tag`).
-   *   - `{ModulePascal}Details` → card heading. English template
-   *     `"${ModulePascal} details"` (e.g. `"Tag details"`).
-   *   - `{ModulePascal}DetailsDescription` → card helper text. English
-   *     template `"Fill in the ${module} information."`
-   *     (e.g. `"Fill in the tag information."`).
-   *   The English template is written for every language and then replaced
-   *   manually by translators — see
-   *   `src/templates/frontend/packages/iam/public/i18n/iam/en.json` and
-   *   `es.json` for the canonical example of the translated result.
-   * - Entries are alphabetically sorted (both the module object and the
-   *   root object) before writing to keep diffs stable.
-   *
-   * Unlike `generateFrontNavigation`, this method writes the file
-   * directly (it is plain JSON, not a TypeScript AST), so it does not go
-   * through `saveAndTrack` and is therefore not reformatted by Prettier
-   * during `formatSavedFiles`.
-   *
-   * @param properties Aggregate properties used to derive the translation
-   *                   keys. Timestamps and `id` are filtered out.
-   * @param langCode   ISO language code matching the filename
-   *                   (e.g. `en`, `es`, `fr`).
+   * Ensure the bounded-context i18n JSON for `langCode` has keys for every non-timestamp,
+   * non-id property of the aggregate, plus the fixed module-level keys
+   * (`Title`, `{Module}`, `{Module}Details`, `{Module}DetailsDescription`).
+   * Target: `{DASHBOARD_TRANSLATIONS}/{bcKebab}/{langCode}.json`. Outer key is the module
+   * in kebab-case; inner object is `Record<string, string>` (PascalCase keys).
+   * Missing entries get a PascalCase default placeholder; the English helper-text template
+   * is written for every language and translated manually afterwards.
+   * Writes JSON directly (not TS AST), so it does not flow through Prettier.
    */
   generateFrontTranslations(properties: Property[], langCode: string): void {
     const bcKebab = toKebabCase(this.boundedContextName);
@@ -802,7 +684,6 @@ export class CodeWriter {
       fs.readFileSync(translationPath, 'utf8'),
     ) as Record<string, unknown>;
 
-    // Ensure module key exists as nested object
     if (!translationObject[modKebab] || typeof translationObject[modKebab] !== 'object') {
       translationObject[modKebab] = {};
     }
@@ -820,21 +701,17 @@ export class CodeWriter {
       }
     }
 
-    // Title key holds the plural module name in PascalCase
     const pluralPascal = toPascalCase(this.moduleNames);
     if (moduleTranslations.Title === undefined) {
       moduleTranslations.Title = pluralPascal;
     }
 
-    // Singular module name key maps to itself in PascalCase
     const singularPascal = toPascalCase(this.moduleName);
     if (moduleTranslations[singularPascal] === undefined) {
       moduleTranslations[singularPascal] = singularPascal;
     }
 
     // Card heading + helper text used on the detail view.
-    // The same English template is written for every language and is replaced
-    // manually by translators afterwards.
     const singularLower = modKebab.replaceAll('-', ' ');
 
     const detailsKey = `${singularPascal}Details`;
@@ -870,25 +747,21 @@ export class CodeWriter {
 
     const sourceFile = this.project.addSourceFileAtPath(navDataPath);
 
-    // Check if import already exists
     const existingImport = sourceFile.getImportDeclaration(
       (d) => d.getModuleSpecifierValue().includes(`bounded-contexts/${bcKebab}`),
     );
     if (existingImport) return;
 
-    // Add import from bounded context index
     ImportDriver.createImportItems(
       sourceFile,
       `./bounded-contexts/${bcKebab}`,
       [`${bcCamel}Navigation`],
     );
 
-    // Add ...bcNavigation to the navMain array
-    // Find the navigationData function and the navMain property
+    // Insert `...{bcCamel}Navigation` before the closing `]` of `navMain`
     const navMainText = sourceFile.getText();
     if (navMainText.includes(`...${bcCamel}Navigation`)) return;
 
-    // Insert the spread before the closing ] of navMain
     const navMainMatch = navMainText.match(/navMain:\s*\[([^]*?)\]\s*satisfies/);
     if (navMainMatch) {
       const insertPos = navMainText.indexOf(navMainMatch[0]) + navMainMatch[0].indexOf('] satisfies');
@@ -900,8 +773,6 @@ export class CodeWriter {
 
     this.saveAndTrack(sourceFile);
   }
-
-  // ─── Private ─────────────────────────────────────────────────────
 
   private getModelArrayArgument(
     decoratorArgs: ObjectLiteralExpression,
@@ -940,8 +811,6 @@ export class CodeWriter {
     this.savedFiles.add(sourceFile.getFilePath());
   }
 }
-
-// ─── Utility ─────────────────────────────────────────────────────────
 
 function sortObjectByKeys<T>(obj: Record<string, T>): Record<string, T> {
   const sorted: Record<string, T> = {};

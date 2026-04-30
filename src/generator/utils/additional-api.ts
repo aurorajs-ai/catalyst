@@ -9,7 +9,7 @@ interface AdditionalApiPaths {
 }
 
 export function getAdditionalApiPaths(additionalApi: AdditionalApi): AdditionalApiPaths {
-  // Split path like "/iam/accounts/get/from/user" -> filter empty segments
+  // path example: "/iam/accounts/get/from/user"
   const segments = additionalApi.path.split('/').filter(Boolean).map(s => toKebabCase(s));
   if (segments.length < 3) throw new Error(`Invalid additional api path: ${additionalApi.path}`);
   const pathBoundedContext = segments.shift()!;

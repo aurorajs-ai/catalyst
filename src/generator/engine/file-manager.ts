@@ -23,28 +23,18 @@ import { writeFile } from './file-writer.js';
 import { replaceFilename } from './filename-resolver.js';
 import { getTemplatesDir, type TemplateData } from './template-engine.js';
 
-// ─── Logging Interface ──────────────────────────────────────────────
-
 /**
  * Minimal logging surface used by the file manager and file writer.
- *
- * Matches `oclif.Command.log` so commands can be passed directly; tests and
- * programmatic callers can pass any object with a `log` method.
+ * Matches `oclif.Command.log` so commands can be passed directly.
  */
 export interface FileLogger {
   log(message: string, ...args: unknown[]): void;
 }
 
-// ─── Options ────────────────────────────────────────────────────────
-
 /**
- * Options accepted by {@link generateFromTemplate} and {@link generateContents}.
- *
- * All fields are optional. The ones related to filtering (`excludedFiles`,
- * `excludedOperations`) and iteration context (`currentProperty`,
- * `currentAdditionalApi`) are set internally when the generator expands a
- * template group; callers typically only set `force`, `lockFiles`,
- * `templateData`, `verbose` and the bounded-context/module identifiers.
+ * Options for {@link generateFromTemplate} and {@link generateContents}.
+ * Filtering and iteration-context fields are set internally when expanding template groups;
+ * callers typically only set `force`, `lockFiles`, `templateData`, `verbose`, and the BC/module identifiers.
  */
 export interface GenerateOptions {
   /** Bounded context name used for filename substitution (e.g. `__bounded_context_name__`). */
@@ -73,12 +63,7 @@ export interface GenerateOptions {
   verbose?: boolean;
 }
 
-// ─── Accumulated State ──────────────────────────────────────────────
-
-/**
- * Accumulated state of a generation run. Mutated across recursive calls so
- * callers can inspect what was produced.
- */
+/** Accumulated state of a generation run, mutated across recursive calls. */
 export interface GenerationResult {
   /** Lockfile entries captured during the run. Persisted by the caller. */
   lockFiles: LockFile[];
@@ -90,25 +75,17 @@ function createGenerationResult(): GenerationResult {
   return { lockFiles: [], originFiles: [] };
 }
 
-// ─── Public API ─────────────────────────────────────────────────────
-
 /**
  * Generate every file under a template element into the consumer project.
- *
- * Main programmatic entry point of the generator engine. Commands in
- * `src/commands/generate/` call this for each element they need to render.
+ * Main programmatic entry point of the generator engine.
  *
  * @param logger - Sink for `[FILE CREATED]`, `[FILE OVERWRITE]`, `[REGION ...]` logs.
- * @param templateElement - Which template tree to expand. Known values are
- *   declared in {@link TemplateElement}.
- * @param relativeTargetBasePath - Where the output tree lives, relative to
- *   `process.cwd()` (e.g. `backend`, `frontend`).
- * @param relativeTargetPath - Subdirectory under the base (often derived from
- *   the aggregate or module being generated).
+ * @param templateElement - Which template tree to expand (see {@link TemplateElement}).
+ * @param relativeTargetBasePath - Output tree relative to `process.cwd()` (`backend`, `frontend`).
+ * @param relativeTargetPath - Subdirectory under the base.
  * @param options - See {@link GenerateOptions}.
- * @param result - Accumulator. Pass an existing `GenerationResult` across
- *   multiple calls to collect the combined lockfile/origin list in one run.
- * @returns The (possibly pre-existing) `result` object, for chaining.
+ * @param result - Accumulator. Pass across multiple calls to collect combined lockfile/origin lists.
+ * @returns The (possibly pre-existing) `result`, for chaining.
  */
 export async function generateFromTemplate(
   logger: FileLogger,
@@ -137,13 +114,9 @@ export async function generateFromTemplate(
 }
 
 /**
- * Recursively walk a template directory on disk and generate every file
- * within it into the target location. Applies filename substitution,
- * exclusion filters (`excludedFiles`, `excludedOperations`) and the
- * overwrite rules defined in {@link GenerateOptions}.
- *
- * Use {@link generateFromTemplate} unless you need to generate from a custom
- * directory outside the bundled template tree.
+ * Recursively walk a template directory and generate every file into the target.
+ * Applies filename substitution, exclusion filters, and overwrite rules from {@link GenerateOptions}.
+ * Prefer {@link generateFromTemplate} unless you need a custom directory outside the bundled tree.
  */
 export async function generateContents(
   logger: FileLogger,
@@ -168,7 +141,6 @@ export async function generateContents(
     const stats = fs.statSync(originFilePath);
 
     if (stats.isFile()) {
-      // Check avoid-overwrite list
       const templatesDir = getTemplatesDir();
       const templateRelative = path
         .join(
@@ -188,7 +160,6 @@ export async function generateContents(
         continue;
       }
 
-      // Check exclusions
       const targetFilePath = path.join(
         relativeTargetBasePath,
         relativeTargetPath,
@@ -203,11 +174,14 @@ export async function generateContents(
         options.moduleName ?? '',
         options.moduleNames ?? '',
       )) {
-        logger.log(
-          '%s %s excluded',
-          chalk.yellow.inverse.bold('[EXCLUDED]'),
-          targetFilePath,
-        );
+        if (options.verbose) {
+          logger.log(
+            '%s %s excluded',
+            chalk.yellow.inverse.bold('[EXCLUDED]'),
+            targetFilePath,
+          );
+        }
+
         continue;
       }
 
@@ -232,11 +206,14 @@ export async function generateContents(
         options.moduleName ?? '',
         options.moduleNames ?? '',
       )) {
-        logger.log(
-          '%s %s excluded',
-          chalk.yellow.inverse.bold('[EXCLUDED]'),
-          dirTargetPath,
-        );
+        if (options.verbose) {
+          logger.log(
+            '%s %s excluded',
+            chalk.yellow.inverse.bold('[EXCLUDED]'),
+            dirTargetPath,
+          );
+        }
+
         continue;
       }
 

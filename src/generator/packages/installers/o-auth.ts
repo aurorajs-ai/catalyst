@@ -10,7 +10,6 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
 
   declareBackPackageModule(ctx, 'OAuthModule', '@app/modules/o-auth/o-auth.module');
 
-  // shared.module: add AuthJwtStrategyRegistryModule.forRoot() to imports and exports
   const sharedModule = ctx.sourceFile('app', 'shared.module.ts');
   ImportDriver.createImportItems(
     sharedModule,
@@ -33,7 +32,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
   );
   sharedModule.saveSync();
 
-  // auth.decorator: replace UseGuards argument with AuthorizationGuard
+  // Replace UseGuards arg with AuthorizationGuard
   const authDecorator = ctx.sourceFile('app', 'shared', 'decorators', 'auth.decorator.ts');
   ImportDriver.createImportItems(
     authDecorator,

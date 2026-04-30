@@ -14,10 +14,8 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
 
   declareBackPackageModule(ctx, 'StorageAccountModule', '@app/modules/storage-account/storage-account.module');
 
-  // shared.module: add file-manager and SAS adapters
   const sharedModule = ctx.sourceFile('app', 'shared.module.ts');
 
-  // FileManagerService provider with provide/useClass
   addProviderToModule(
     sharedModule,
     'SharedModule',
@@ -29,7 +27,6 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     ['FileManagerService', 'StorageAccountFileManagerService'],
   );
 
-  // Export FileManagerService
   DecoratorDriver.addModuleDecoratorProperty(
     sharedModule,
     'SharedModule',
@@ -38,7 +35,6 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     'FileManagerService',
   );
 
-  // SasService provider with provide/useClass
   ImportDriver.createImportItems(
     sharedModule,
     '@app/modules/storage-account/sas/application/storage-account-sas.service',
@@ -55,7 +51,6 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     ['SasService', 'StorageAccountSasService'],
   );
 
-  // Export SasService
   DecoratorDriver.addModuleDecoratorProperty(
     sharedModule,
     'SharedModule',

@@ -36,21 +36,18 @@ export const ImportDriver = {
     }
   },
 
-  /** Return all named import identifiers. */
   getImportedDeclarations(sourceFile: SourceFile): string[] {
     return sourceFile
       .getImportDeclarations()
       .flatMap((i) => i.getNamedImports().map((ni) => ni.getName()));
   },
 
-  /** Return all module specifier paths from imports. */
   getImportPaths(sourceFile: SourceFile): string[] {
     return sourceFile
       .getImportDeclarations()
       .map((i) => i.getModuleSpecifier().getLiteralValue());
   },
 
-  /** Return items not yet imported in the source file. */
   getUniqueImportItems(
     sourceFile: SourceFile,
     items: string[],
@@ -63,7 +60,6 @@ export const ImportDriver = {
     return items.filter((item) => !imported.has(item));
   },
 
-  /** Check if a specific declaration is already imported. */
   hasImportDeclaration(
     sourceFile: SourceFile,
     declaration: string,

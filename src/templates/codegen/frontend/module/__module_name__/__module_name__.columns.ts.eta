@@ -7,6 +7,11 @@
   const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
   const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
   const aggregate = it.schema.aggregateName;
+  const supportsEmbed = it.schema.front?.embedSupport === true;
+  const ownFkProp = supportsEmbed
+    ? (it.schema.aggregateProperties || []).find(p => p.relationship?.type === 'many-to-one')
+    : null;
+  const embedFkField = ownFkProp?.name;
 
   const importsArray = [
     { items: ['type DataTableColumnDef'], path: '@aurora' },
@@ -41,3 +46,12 @@ export const get<%= modPascal %>BaseColumns = (properties?: {
 <% } -%>
   ];
 };
+<% if (supportsEmbed) { -%>
+
+export const get<%= modPascal %>StandaloneColumns = get<%= modPascal %>BaseColumns;
+
+export const get<%= modPascal %>EmbedColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<<%= aggregate %>>[] =>
+  get<%= modPascal %>BaseColumns(properties).filter((c) => c.id !== '<%= embedFkField %>');
+<% } -%>

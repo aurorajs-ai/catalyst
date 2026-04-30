@@ -20,18 +20,12 @@ export interface SchemaDiff {
   propertiesRemoved: PropertyDiff[];
 }
 
-/**
- * Generate MD5 hash for a property to detect changes
- */
 export function hashProperty(property: AuroraProperty): string {
   const normalized = normalizeProperty(property);
   const json = JSON.stringify(normalized, Object.keys(normalized).sort());
   return createHash('md5').update(json).digest('hex');
 }
 
-/**
- * Normalize a property for comparison
- */
 function normalizeProperty(property: AuroraProperty): Record<string, unknown> {
   const normalized: Record<string, unknown> = {};
 
@@ -61,9 +55,6 @@ function normalizeProperty(property: AuroraProperty): Record<string, unknown> {
   return normalized;
 }
 
-/**
- * Compare two schemas and return the differences
- */
 export function diffSchemas(
   yamlSchema: AuroraSchema,
   sheetSchema: AuroraSchema,
@@ -78,7 +69,6 @@ export function diffSchemas(
     propertiesRemoved: [],
   };
 
-  // Compare metadata
   const metadataKeys: (keyof AuroraSchema)[] = [
     'version',
     'moduleName',
@@ -101,7 +91,6 @@ export function diffSchemas(
     }
   }
 
-  // Compare properties
   const yamlProps = new Map<string, AuroraProperty>();
   const sheetProps = new Map<string, AuroraProperty>();
 
@@ -113,7 +102,7 @@ export function diffSchemas(
     sheetProps.set(prop.name, prop);
   }
 
-  // Find added properties (in sheet but not in YAML)
+  // Added: in sheet, not in YAML
   for (const [name, sheetProp] of sheetProps) {
     if (!yamlProps.has(name)) {
       diff.propertiesAdded.push({
@@ -125,7 +114,7 @@ export function diffSchemas(
     }
   }
 
-  // Find removed properties (in YAML but not in sheet)
+  // Removed: in YAML, not in sheet
   for (const [name, yamlProp] of yamlProps) {
     if (!sheetProps.has(name)) {
       diff.propertiesRemoved.push({
@@ -137,7 +126,6 @@ export function diffSchemas(
     }
   }
 
-  // Find modified properties
   for (const [name, yamlProp] of yamlProps) {
     const sheetProp = sheetProps.get(name);
     if (!sheetProp) continue;
@@ -161,9 +149,6 @@ export function diffSchemas(
   return diff;
 }
 
-/**
- * Find specific changes between two property versions
- */
 function findPropertyChanges(
   yamlProp: AuroraProperty,
   sheetProp: AuroraProperty,
@@ -187,18 +172,12 @@ function findPropertyChanges(
   return changes;
 }
 
-/**
- * Normalize a value for comparison
- */
 function normalizeValue(value: unknown): string {
   if (value === undefined || value === null || value === '') return '';
   if (typeof value === 'object') return JSON.stringify(value);
   return String(value);
 }
 
-/**
- * Format diff for display
- */
 export function formatDiff(diff: SchemaDiff): string {
   const lines: string[] = [];
 
@@ -259,9 +238,6 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-/**
- * Generate summary of all module diffs
- */
 export function formatDiffSummary(diffs: SchemaDiff[]): string {
   const lines: string[] = [];
   const changed = diffs.filter((d) => d.hasChanges);

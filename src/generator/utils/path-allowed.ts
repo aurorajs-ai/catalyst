@@ -1,8 +1,4 @@
-/**
- * Path exclusion utilities.
- * Ports isAllowPath, excludeFiles, and excludeOperations
- * from the original aurora-cli Handlebars helpers.
- */
+/** Path exclusion utilities — ports isAllowPath/excludeFiles/excludeOperations from aurora-cli HBS. */
 
 import path from 'node:path';
 
@@ -107,8 +103,6 @@ const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
     ],
 };
 
-// --- Resolve pattern paths with actual names ---
-
 function resolvePatternPaths(
   patterns: string[][],
   boundedContextName: string,
@@ -135,11 +129,9 @@ function resolvePatternPaths(
   return resolved;
 }
 
-// --- Public API ---
-
 /**
- * Check if a path is allowed based on excluded files and excluded operations.
- * Port of `isAllowPath` block helper. Low-level implementation used by property-filters wrapper.
+ * Check if a path is allowed against `excludedFiles` and `excludedOperations`.
+ * Low-level implementation used by the property-filters wrapper.
  */
 export function isPathAllowedByExclusions(
   excludedFiles: string[] | undefined,
@@ -152,7 +144,6 @@ export function isPathAllowedByExclusions(
 ): boolean {
   const filePath = path.join(...pathSegments);
 
-  // Check excluded files
   if (
     Array.isArray(excludedFiles) &&
     excludedFiles.length > 0 &&
@@ -160,7 +151,6 @@ export function isPathAllowedByExclusions(
   )
     return false;
 
-  // Check excluded operations
   if (Array.isArray(excludedOperations) && excludedOperations.length > 0) {
     const patterns = OPERATIONS_PATTERN_PATHS[operation];
     if (patterns) {
@@ -179,10 +169,7 @@ export function isPathAllowedByExclusions(
   return true;
 }
 
-/**
- * Check if a target path should be allowed during file generation.
- * Used by file-manager.ts to filter excluded files/operations.
- */
+/** Filter target paths against excluded files/operations. Used by file-manager.ts. */
 export function isFilePathAllowed(
   targetPath: string,
   excludedFiles: string[],
@@ -191,17 +178,16 @@ export function isFilePathAllowed(
   moduleName: string,
   moduleNames: string,
 ): boolean {
-  // Normalize to forward slashes for consistent comparison
+  // Normalize to POSIX separators for consistent comparison
   const normalizedPath = targetPath.split(path.sep).join('/');
 
-  // Check excluded files
   if (excludedFiles.length > 0) {
     for (const excluded of excludedFiles) {
       if (normalizedPath === excluded || normalizedPath.endsWith(excluded)) {
         return false;
       }
 
-      // Support glob-like patterns (e.g., 'src/@app/**')
+      // Glob-style suffix: `src/@app/**`
       if (excluded.endsWith('/**')) {
         const prefix = excluded.slice(0, -3);
         if (normalizedPath.startsWith(prefix)) {
@@ -211,7 +197,6 @@ export function isFilePathAllowed(
     }
   }
 
-  // Check excluded operations
   if (excludedOperations.length > 0) {
     for (const operation of excludedOperations) {
       const patterns = OPERATIONS_PATTERN_PATHS[operation];

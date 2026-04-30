@@ -465,4 +465,39 @@ describe('schema-loader', () => {
       expect(front.outlineIcon).to.equal('user');
     });
   });
+
+  describe('SPEC-15 — front.embedSupport', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-embed-${Date.now()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function writeRaw(raw: Record<string, unknown>): void {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify(raw),
+        'utf8',
+      );
+    }
+
+    it('preserves front.embedSupport: true on load', () => {
+      writeRaw({ ...validSchema, front: { embedSupport: true } });
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.front?.embedSupport).to.equal(true);
+    });
+
+    it('leaves front.embedSupport undefined when not declared', () => {
+      writeRaw({ ...validSchema });
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.front?.embedSupport).to.be.undefined;
+    });
+  });
 });

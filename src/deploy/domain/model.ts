@@ -1,12 +1,7 @@
 /**
  * Value objects and deployment plan types used by the deploy module.
- *
- * Business logic (`src/deploy/services/deploy.service.ts`) consumes these
- * types and never references concrete providers. Concrete providers live in
- * `src/deploy/adapters/`.
+ * Business logic in `services/deploy.service.ts` consumes these and never references concrete providers.
  */
-
-// ─── Deploy Target ──────────────────────────────────────────────────
 
 /** Which half of the stack is being deployed. */
 export type DeployTarget = 'back' | 'front';
@@ -16,8 +11,6 @@ export type DatabaseType = 'mysql' | 'postgresql';
 
 /** DNS record variant supported by the DNS adapter. */
 export type DnsRecordType = 'A' | 'CNAME';
-
-// ─── Value Objects ──────────────────────────────────────────────────
 
 /** SSH private + public key material, as text blobs in OpenSSH format. */
 export interface SshKeyPair {
@@ -40,15 +33,10 @@ export interface SubscriptionResult {
   domainId: number;
 }
 
-// ─── Deployment Plan ────────────────────────────────────────────────
-
 /**
  * Fully resolved plan for deploying a single target in a single environment.
- *
- * Built by `src/deploy/domain/plan-builder.ts` from the project's
- * `aurora.yaml`, the active environment, CLI flags, env vars, and file-based
- * secrets (`plan-resolver.ts`). Every provider port receives data derived
- * from one of these plans.
+ * Built by `plan-builder.ts` from `aurora.yaml`, CLI flags, env vars, and file-based
+ * secrets (`plan-resolver.ts`). Every provider port receives data derived from a plan.
  */
 export interface DeploymentPlan {
   /** Database provisioning config. Omitted when the target has no DB. */
@@ -112,8 +100,6 @@ export interface DeploymentPlan {
   startupFile: string;
   target: DeployTarget;
 }
-
-// ─── Credentials ────────────────────────────────────────────────────
 
 /** IONOS API credentials (DNS provider). */
 export interface IonosCredentials {

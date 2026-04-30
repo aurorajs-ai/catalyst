@@ -1,11 +1,9 @@
 import type { ValueOf } from './types.js';
 
 /**
- * Frontend widget kinds rendered for a property with a `widget` block.
- *
- * Single source of truth — the const-as-type pattern lets you reference
- * a widget kind both as a runtime value (`WidgetType.SELECT === 'select'`)
- * and as a TypeScript type (`WidgetType` is the union of literal strings).
+ * Frontend widget kinds for properties with a `widget` block.
+ * Const-as-type: usable as runtime value (`WidgetType.SELECT === 'select'`) and
+ * as a TS type (`WidgetType` is the union of literal strings).
  */
 export const WidgetType = {
   ASYNC_SEARCH_MULTIPLE_SELECT: 'async-search-multiple-select',

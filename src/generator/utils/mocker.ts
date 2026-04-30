@@ -1,7 +1,4 @@
-/**
- * Mock data generator for testing and seeding.
- * Pure TypeScript port of the Handlebars mocker helper.
- */
+/** Mock data generator for testing and seeding. */
 
 import { faker } from '@faker-js/faker';
 import { v5 as uuidv5 } from 'uuid';
@@ -10,8 +7,6 @@ import type { ModuleDefinitionSchema, Property } from '../domain/model.js';
 
 import { getPropertyEnumOptions } from '../domain/property-mappers.js';
 import { toPascalCase } from './string-utils.js';
-
-// --- Types ---
 
 export type MockType = 'fixedData' | 'fixedUuid' | 'postman' | 'seed';
 
@@ -30,13 +25,10 @@ export interface MockerOptions {
   uuidSeed?: string;
 }
 
-// UUID v5 namespace
 const NAMESPACE = '01a94203-63ba-4c07-bb92-bb61cd2b8e41';
 
-// Spanish language UUID for i18n langId
+// i18n langId for Spanish (used by deterministic seeders).
 const SPANISH_LANG_ID = '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a';
-
-// --- Random Number Helpers ---
 
 function randomNumber(maxLength: number): number {
   return Math.floor(
@@ -73,8 +65,6 @@ function randomDecimalDigits(
   );
 }
 
-// --- Mock by Field Name Meaning ---
-
 function mockByFieldNameMeaning(
   fieldType: string,
   fieldName: string,
@@ -97,7 +87,6 @@ function mockByFieldNameMeaning(
   }
 }
 
-// --- Random Mock (non-deterministic) ---
 
 function mockRandom(
   fieldType: string,
@@ -233,7 +222,6 @@ function mockRandom(
   }
 }
 
-// --- Fixed Mock (deterministic) ---
 
 function mockFixed(
   fieldType: string,
@@ -366,7 +354,6 @@ function mockFixed(
   }
 }
 
-// --- Main Mocker Function ---
 
 /**
  * Generate mock data for a property. Used in templates via `it.mock.mocker(opts)`.

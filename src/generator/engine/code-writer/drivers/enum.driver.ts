@@ -1,10 +1,7 @@
 import type { SourceFile } from 'ts-morph';
 
 export const EnumDriver = {
-  /**
-   * Add or update an exported enum in a source file.
-   * If the enum already exists and overwrite is false, skips it.
-   */
+  /** Add or update an exported enum. Skips if enum exists and `overwrite` is false. */
   addEnum(
     sourceFile: SourceFile,
     enumName: string,
@@ -16,15 +13,12 @@ export const EnumDriver = {
     if (existing) {
       if (!options.overwrite) return;
 
-      // Remove existing members and replace
       for (const member of existing.getMembers()) {
         member.remove();
       }
 
       for (const member of members) {
-        if (
-          !existing.getMember(member)
-        ) {
+        if (!existing.getMember(member)) {
           existing.addMember({ name: member, value: member });
         }
       }

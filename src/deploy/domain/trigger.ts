@@ -1,7 +1,5 @@
 import { execFileSync } from 'node:child_process';
 
-// ─── Types ─────────────────────────────────────────────────────────
-
 export type GitRunner = (args: string[]) => string;
 
 export interface TriggerResult {
@@ -12,12 +10,8 @@ export interface TriggerResult {
   status: 'pushed' | 'skipped';
 }
 
-// ─── Default runner ────────────────────────────────────────────────
-
 const defaultRunner: GitRunner = (args) =>
   execFileSync('git', args, { encoding: 'utf8', stdio: 'pipe' });
-
-// ─── Trigger deploy ────────────────────────────────────────────────
 
 export function triggerDeploy(options: {
   dryRun: boolean;

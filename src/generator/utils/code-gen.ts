@@ -1,8 +1,6 @@
 /**
- * Code-generation manager functions.
- * Pure TypeScript ports of the Handlebars helpers:
- * importManager, constructorInjectorManager, returnTypeManager,
- * indexesManager, variablesInjectorManager.
+ * Code-generation manager functions — TypeScript ports of the Handlebars helpers:
+ * importManager, constructorInjectorManager, returnTypeManager, indexesManager, variablesInjectorManager.
  */
 
 import type {
@@ -13,8 +11,6 @@ import type {
     VariableInjectionStatement,
 } from '../domain/model.js';
 
-// --- Import Manager ---
-
 export interface ImportManagerOptions {
     commandType?: 'export' | 'import';
     imports: ImportStatement[];
@@ -22,17 +18,13 @@ export interface ImportManagerOptions {
     sortImports?: boolean;
 }
 
-/**
- * Groups imports by path, deduplicates items, sorts alphabetically,
- * returns formatted import/export statements string.
- */
+/** Group imports by path, deduplicate items, sort, return formatted import/export string. */
 export function importManager({
     commandType = 'import',
     imports = [],
     sortImportedClasses = true,
     sortImports = true,
 }: ImportManagerOptions): string {
-    // Group imports by path
     const grouped = new Map<string, ImportStatement[]>();
     for (const imp of imports) {
         const existing = grouped.get(imp.path);
@@ -43,7 +35,6 @@ export function importManager({
         }
     }
 
-    // Sort paths if requested
     const paths = [...grouped.keys()];
     if (sortImports) {
         paths.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
@@ -54,7 +45,6 @@ export function importManager({
         const pathImports = grouped.get(importPath)!;
         const masterImport = pathImports[0];
 
-        // Collect and deduplicate items
         const importsItems: string[] = [];
         for (const { items } of pathImports) {
             if (Array.isArray(items)) {
@@ -86,12 +76,10 @@ export function importManager({
         }
     }
 
-    // Leading newline separates imports from preceding content (e.g. JSDoc)
-    // when slurp tags (<%_ _%>) consume whitespace in templates.
+    // Leading newline separates imports from preceding content (e.g. JSDoc) when slurp tags
+    // (<%_ _%>) consume whitespace in templates.
     return response ? '\n' + response : response;
 }
-
-// --- Constructor Injector Manager ---
 
 export interface ConstructorInjectorManagerOptions {
     injections: ConstructorInjectionStatement[];
@@ -99,10 +87,7 @@ export interface ConstructorInjectorManagerOptions {
     sortInjections?: boolean;
 }
 
-/**
- * Deduplicates by variableName, sorts, returns formatted
- * constructor parameters string.
- */
+/** Deduplicate by variableName, sort, return formatted constructor parameters string. */
 export function constructorInjectorManager({
     injections = [],
     nTabulations = 2,
@@ -137,17 +122,13 @@ export function constructorInjectorManager({
     return response;
 }
 
-// --- Return Type Manager ---
-
 export interface ReturnTypeManagerOptions {
     nTabulations?: number;
     returnTypes: ReturnTypeStatement[];
     sortReturnTypes?: boolean;
 }
 
-/**
- * Deduplicates, sorts, returns formatted type declarations string.
- */
+/** Deduplicate, sort, return formatted type declarations string. */
 export function returnTypeManager({
     nTabulations = 1,
     returnTypes = [],
@@ -177,23 +158,18 @@ export function returnTypeManager({
     return response;
 }
 
-// --- Indexes Manager ---
-
 export interface IndexesManagerOptions {
     indexProperties: Property[];
     isI18n?: boolean;
 }
 
-/**
- * Generates Sequelize index definitions from Property[].
- */
+/** Generate Sequelize index definitions from Property[]. */
 export function indexesManager({
     indexProperties = [],
     isI18n = false,
 }: IndexesManagerOptions): string {
     let props = indexProperties;
 
-    // Filter index properties based on the isI18n flag
     if (isI18n) {
         props = props.filter((property) => property.isI18n === isI18n);
     }
@@ -228,17 +204,13 @@ export function indexesManager({
     return response;
 }
 
-// --- Variables Injector Manager ---
-
 export interface VariablesInjectorManagerOptions {
     injections: VariableInjectionStatement[];
     nTabulations?: number;
     sortInjections?: boolean;
 }
 
-/**
- * Generates Angular inject() function calls for dependency injection.
- */
+/** Generate Angular `inject()` calls for dependency injection. */
 export function variablesInjectorManager({
     injections = [],
     nTabulations = 1,

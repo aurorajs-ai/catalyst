@@ -1,6 +1,4 @@
-/**
- * Shared helpers used by multiple package install scripts.
- */
+/** Shared helpers used by multiple package install scripts. */
 import type { SourceFile } from 'ts-morph';
 
 import type { PackageInstallerContext } from './package-installer.js';
@@ -10,11 +8,7 @@ import { DecoratorDriver } from '../engine/code-writer/drivers/decorator.driver.
 import { ImportDriver } from '../engine/code-writer/drivers/import.driver.js';
 import { getInitializer } from '../engine/code-writer/helpers.js';
 
-/**
- * Declare a package module in app.module.ts:
- * - Adds import declaration
- * - Adds to @Module({ imports: [...] })
- */
+/** Declare a package module in `app.module.ts`: adds the import and registers it in `@Module({ imports })`. */
 export function declareBackPackageModule(
   ctx: PackageInstallerContext,
   moduleName: string,
@@ -34,9 +28,7 @@ export function declareBackPackageModule(
   appModule.saveSync();
 }
 
-/**
- * Add ScheduleModule.forRoot() to app.module.ts imports if not already present.
- */
+/** Add `ScheduleModule.forRoot()` to `app.module.ts` imports if not already present. */
 export function addScheduleModule(ctx: PackageInstallerContext): void {
   const appModule = ctx.sourceFile('app.module.ts');
 
@@ -54,18 +46,14 @@ export function addScheduleModule(ctx: PackageInstallerContext): void {
   appModule.saveSync();
 }
 
-/**
- * Run `npx graphql:types` to regenerate GraphQL type definitions.
- */
+/** Regenerate GraphQL type definitions via `npx ts-node generate-typings`. */
 export async function runGraphqlTypes(
   ctx: PackageInstallerContext,
 ): Promise<void> {
   await ctx.exec('npx', ['ts-node', 'generate-typings']);
 }
 
-/**
- * Add an import and element to a decorator array property in shared.module.ts.
- */
+/** Add an import and an element to a decorator-array property in `shared.module.ts`. */
 export function addToSharedModule(
   sourceFile: SourceFile,
   propertyName: string,
@@ -86,9 +74,7 @@ export function addToSharedModule(
   );
 }
 
-/**
- * Change the useClass of a provider in a decorator array property.
- */
+/** Change the `useClass` of a provider inside a decorator-array property. */
 export function changeSharedModuleAdapter(
   sourceFile: SourceFile,
   propertyName: string,
@@ -108,9 +94,7 @@ export function changeSharedModuleAdapter(
   );
 }
 
-/**
- * Add a { provide, useClass } provider to a decorator array, with imports.
- */
+/** Add a `{ provide, useClass }` provider to a decorator array, registering imports first. */
 export function addProviderToModule(
   sourceFile: SourceFile,
   moduleName: string,

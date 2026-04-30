@@ -32,6 +32,39 @@
   // so tabs ALWAYS go through the tabbed frame when declared.
   const hasFormTabs = it.filters.hasFormTabsProperties(it.schema.aggregateProperties);
 
+  // SPEC-15: detect grid-elements-manager widgets. Each one renders as a
+  // `<section hlmCard>` outside the form (in mode === 'edit'), embedding the
+  // child module's list-component with mode="embed" + parentFilter.
+  const gemProps = (it.schema.aggregateProperties || []).filter(
+    p => p.widget?.type === it.widgetType.GRID_ELEMENTS_MANAGER && p.relationship?.modulePath
+  );
+  const gemMeta = gemProps.map(p => {
+    const targetModulePath = p.relationship.modulePath;
+    const childBcName = it.mappers.getBoundedContextNameFromPropertyRelationship(targetModulePath) ?? '';
+    const childModName = it.mappers.getModuleNameFromPropertyRelationship(targetModulePath) ?? '';
+    const childBcKebab = it.fmt.toKebabCase(childBcName);
+    const childModKebab = it.fmt.toKebabCase(childModName);
+    const childModPascal = it.fmt.toPascalCase(childModName);
+    // Resolve the FK on the child via cross-schema lookup. The child must
+    // declare a many-to-one back-reference to this parent.
+    const ownModulePath = it.schema.boundedContextName + '/' + it.schema.moduleName;
+    const fkField = it.crossSchema.resolveChildFkField(ownModulePath, targetModulePath);
+    const sameBc = childBcKebab === it.fmt.toKebabCase(it.schema.boundedContextName);
+    const listImportPath = sameBc
+      ? '../../' + childModKebab + '/features/' + childModKebab + '-list.component'
+      : '../../../' + childBcKebab + '/' + childModKebab + '/features/' + childModKebab + '-list.component';
+    return {
+      childBcKebab,
+      childModKebab,
+      childModPascal,
+      fkField,
+      listClassName: childModPascal + 'ListComponent',
+      listImportPath,
+      parentIdExpr: 'parentId() ?? \'\'',
+    };
+  });
+  const hasGem = gemMeta.length > 0;
+
   // Relational widget metadata — drives forwarding from route data → form.
   const RELATIONAL_TYPES = new Set([
     it.widgetType.SELECT,
@@ -108,6 +141,19 @@
     importsArray.push({ items: [moduleIcon], path: iconModule });
   }
 
+  // SPEC-15: each grid-elements-manager widget needs the child list-component
+  // imported as default (the list emits `export default class XListComponent`
+  // for compat with router lazy-loading).
+  if (hasGem) {
+    const seenGemImports = new Set();
+    for (const gem of gemMeta) {
+      const key = gem.listImportPath + '::' + gem.listClassName;
+      if (seenGemImports.has(key)) continue;
+      seenGemImports.add(key);
+      importsArray.push({ defaultImport: true, items: [gem.listClassName], path: gem.listImportPath });
+    }
+  }
+
   const componentImports = [
     'TranslocoDirective',
     'NgIcon',
@@ -116,6 +162,16 @@
     'HlmSpinnerImports',
     modPascal + 'FormComponent',
   ];
+
+  // SPEC-15: include the child list-component class names in @Component.imports.
+  if (hasGem) {
+    const seenGemComp = new Set();
+    for (const gem of gemMeta) {
+      if (seenGemComp.has(gem.listClassName)) continue;
+      seenGemComp.add(gem.listClassName);
+      componentImports.push(gem.listClassName);
+    }
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -134,6 +190,11 @@ _%>
 <% } else { -%>
 <%~ include('/partials/form/view-frame', it) %>
 <% } -%>
+<% if (hasGem) { -%>
+<% for (const gem of gemMeta) { -%>
+<%~ include('/partials/relationships/grid-elements-manager', { ...it, gem }) %>
+<% } -%>
+<% } -%>
       </div>
     </ng-container>
   `,
@@ -146,15 +207,16 @@ export default class <%= modPascal %>DetailComponent {
 
   // signals
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
+<% if (hasGem) { -%>
+  readonly parentId = signal<string | null>(this.route.snapshot.paramMap.get('id'));
+<% } -%>
 
-  // aggregate shell — owns find/create/update + loading/error state
   readonly shell = useAggregateShell<<%= aggregate %>>({
     listConfig: <%= modUpperSnake %>_LIST_CONFIG,
     detailConfig: <%= modUpperSnake %>_DETAIL_CONFIG,
   });
 <% if (hasRelational) { -%>
 
-  // Per-relation options (and columns) — fed by the route resolver.
 <% for (const meta of relMeta) { -%>
   readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>([]);
 <% if (meta.needsColumns) { -%>
@@ -171,7 +233,6 @@ export default class <%= modPascal %>DetailComponent {
 
   constructor() {
 <% if (hasRelational) { -%>
-    // Resolver returns a structured object: { item, <rel>Options }.
     const data = this.route.snapshot.data['item'] as {
       item?: <%= aggregate %> | null;
 <% for (const meta of relMeta) { -%>

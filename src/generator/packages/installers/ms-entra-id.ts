@@ -14,7 +14,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
 
   declareBackPackageModule(ctx, 'MsEntraIdModule', '@app/modules/ms-entra-id/ms-entra-id.module');
 
-  // auth.decorator: replace UseGuards with 2 new guards
+  // Replace UseGuards arg with the two new guards
   const authDecorator = ctx.sourceFile('app', 'shared', 'decorators', 'auth.decorator.ts');
 
   ImportDriver.createImportItems(

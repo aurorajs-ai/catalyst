@@ -1,13 +1,8 @@
-/**
- * Boolean predicates for individual properties.
- * Each function takes a single Property and returns a boolean.
- */
+/** Boolean predicates for individual properties. */
 
 import type { Property } from './model.js';
 
 import { QUOTATION_TYPES, UNACCENT_MAP } from './config.js';
-
-// ─── Type Checks ────────────────────────────────────────────────────
 
 export const isRelationship = (p: Property): boolean =>
   p.type === 'relationship';
@@ -56,8 +51,6 @@ export const isUnaccent = (p: Property): boolean =>
 export const hasQuotation = (p: Property): boolean =>
   QUOTATION_TYPES[p.type] ?? false;
 
-// ─── ORM Decorator Checks ──────────────────────────────────────────
-
 /** Property maps to a @Column in Sequelize. */
 export const hasColumnDecorator = (p: Property): boolean =>
   p.relationship?.type !== 'one-to-many' &&
@@ -81,8 +74,6 @@ export const hasHasManyDecorator = (p: Property): boolean =>
 export const hasBelongsToManyDecorator = (p: Property): boolean =>
   p.relationship?.type === 'many-to-many';
 
-// ─── Single-property aliases (suffixed with "Property") ─────────────
-
 export const hasBelongsToDecoratorProperty = hasBelongsToDecorator;
 export const hasBelongsToManyDecoratorProperty = hasBelongsToManyDecorator;
 export const hasColumnDecoratorProperty = hasColumnDecorator;
@@ -104,8 +95,6 @@ export const isPrimaryKeyProperty = isPrimaryKey;
 export const isTimezoneProperty = isTimezone;
 export const isUnaccentProperty = isUnaccent;
 
-// ─── Cross-namespace re-exports ─────────────────────────────────────
-
 export {
   hasBelongsToDecoratorProperties,
   hasBelongsToManyDecoratorProperties,
@@ -118,7 +107,5 @@ export {
   hasIndexProperties,
   hasPivotProperties,
 } from './property-filters.js';
-
-// ─── Array-level aliases (suffixed with "Properties") ───────────────
 
 export { isAllowProperty } from './property-mappers.js';

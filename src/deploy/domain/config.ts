@@ -3,8 +3,6 @@ import { parse } from 'yaml';
 
 import type { DatabaseType, DnsRecordType } from './model.js';
 
-// ─── Raw YAML shape ─────────────────────────────────────────────────
-
 interface RawTargetConfig {
   database?: { name: string; type: string; user: string };
   dir?: string;
@@ -47,8 +45,6 @@ interface RawConfig {
   sheets?: RawSheetsConfig;
 }
 
-// ─── Typed config ───────────────────────────────────────────────────
-
 export interface TargetConfig {
   database?: { name: string; type: DatabaseType; user: string };
   dir?: string;
@@ -90,8 +86,6 @@ export interface AuroraConfig {
   sheets?: SheetsConfig;
 }
 
-// ─── Helpers ────────────────────────────────────────────────────────
-
 function parseServerConfig(raw: RawServerConfig): ServerConfig {
   return {
     host: raw.host,
@@ -123,8 +117,6 @@ function parseTargetConfig(raw: RawTargetConfig): TargetConfig {
   return target;
 }
 
-// ─── Loader ─────────────────────────────────────────────────────────
-
 export function loadConfig(configPath: string): AuroraConfig {
   if (!existsSync(configPath)) {
     throw new Error(`Config file not found: ${configPath}`);
@@ -150,7 +142,6 @@ export function loadConfig(configPath: string): AuroraConfig {
     server,
   };
 
-  // Parse optional sheets config
   if (raw.sheets?.bounded_contexts) {
     const boundedContexts: Record<string, BoundedContextConfig> = {};
     for (const [name, rawBc] of Object.entries(raw.sheets.bounded_contexts)) {

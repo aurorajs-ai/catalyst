@@ -1,9 +1,7 @@
 /**
- * Lock file management for tracking generated file integrity.
- * Uses SHA-1 hashes to detect user-modified files and avoid accidental overwrites.
- *
- * Preservation regions: markers `AURORA:<NAME>-START/END` in HTML comments
- * allow bodies to survive regeneration (see openspec/changes/preservation-regions).
+ * Lock file management — tracks generated file integrity via SHA-1 to detect user-modified files.
+ * Preservation regions: markers `AURORA:<NAME>-START/END` in HTML comments let bodies survive
+ * regeneration (see openspec/changes/preservation-regions).
  */
 
 import crypto from 'node:crypto';
@@ -15,16 +13,12 @@ import type { LockFile, Scope } from '../domain/model.js';
 import { LOCK_JSON_VERSION } from '../domain/config.js';
 
 /**
- * Compute the SHA-1 hash of a string as a lowercase hex digest.
- *
- * Used as the integrity primitive for the lockfile. Not cryptographically
- * strong — the purpose is change detection, not security.
+ * SHA-1 hex digest. Used as the integrity primitive for the lockfile.
+ * Not cryptographically strong — purpose is change detection, not security.
  */
 export function sha1(content: string): string {
   return crypto.createHash('sha1').update(content).digest('hex');
 }
-
-// ─── Preservation Regions ───────────────────────────────────────────
 
 const NAME_PATTERN = '[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*';
 
@@ -196,11 +190,8 @@ export function hashRegionBodies(content: string): Record<string, string> {
 }
 
 /**
- * Outcome of {@link mergePreservationRegions}.
- *
- * The three name arrays are disjoint and together describe what happened to
- * every region present in either input. Useful for emitting per-region log
- * lines (`[REGION UPDATED]`, `[REGION PRESERVED]`, `[REGION DROPPED]`).
+ * Outcome of {@link mergePreservationRegions}. The three name arrays are disjoint
+ * and describe what happened to every region. Used for per-region log lines.
  */
 export interface MergeResult {
   /** The merged file contents, ready to be written to disk. */
@@ -239,7 +230,7 @@ export function mergePreservationRegions(
   for (const nr of newRegions) {
     const er = existingByName.get(nr.name);
     if (!er) {
-      // Region only in new → keep new body as-is
+      // Region only in new — keep new body as-is
       continue;
     }
 
@@ -248,12 +239,12 @@ export function mergePreservationRegions(
     const priorHash = priorHashes?.[nr.name];
 
     if (priorHash !== undefined && priorHash === existingHash) {
-      // User did not touch → propagate new body (which is already in newContent)
+      // User did not touch → propagate new body (already in newContent)
       updated.push(nr.name);
       continue;
     }
 
-    // Preserve existing body byte-for-byte
+    // User edited → preserve existing body byte-for-byte
     out += newContent.slice(cursor, nr.bodyStart);
     out += existingBody;
     cursor = nr.bodyEnd;
@@ -270,11 +261,7 @@ export function mergePreservationRegions(
   return { content: out, dropped, preserved, updated };
 }
 
-// ─── Lock File IO ───────────────────────────────────────────────────
-
-/**
- * Load lock files from `cliter/{boundedContext}/.locks/{scope}/{moduleName}.lock.json`.
- */
+/** Load lock files from `cliter/{boundedContext}/.locks/{scope}/{moduleName}.lock.json`. */
 export function loadLockFiles(
   boundedContextName: string,
   moduleName: string,
@@ -302,9 +289,7 @@ export function loadLockFiles(
   }
 }
 
-/**
- * Save lock files to `cliter/{boundedContext}/.locks/{scope}/{moduleName}.lock.json`.
- */
+/** Save lock files to `cliter/{boundedContext}/.locks/{scope}/{moduleName}.lock.json`. */
 // eslint-disable-next-line max-params
 export function saveLockFiles(
   boundedContextName: string,
@@ -335,9 +320,6 @@ export function saveLockFiles(
   );
 }
 
-/**
- * Find a lock file entry by relative file path.
- */
 export function findLockFile(
   lockFiles: LockFile[],
   relativePath: string,
@@ -348,17 +330,14 @@ export function findLockFile(
   return lockFiles.find((lf) => lf.path === normalized);
 }
 
-/**
- * Check if a file's current content matches its lock file integrity hash.
- * Returns true if the file has NOT been modified by the user.
- */
+/** True when the file's current content matches its lock entry — i.e. user did NOT modify it. */
 export function isFileUnmodified(
   filePath: string,
   lockFiles: LockFile[],
   relativePath: string,
 ): boolean {
   const entry = findLockFile(lockFiles, relativePath);
-  if (!entry) return true; // No lock entry → treat as unmodified (allow overwrite)
+  if (!entry) return true; // No lock entry → unmodified (allow overwrite)
 
   if (!fs.existsSync(filePath)) return true;
 

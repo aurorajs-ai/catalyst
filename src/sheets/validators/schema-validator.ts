@@ -46,9 +46,6 @@ const VALID_INDEX_TYPES = ['index', 'unique'];
 
 const CAMEL_CASE_REGEX = /^[a-z][a-zA-Z0-9]*$/;
 
-/**
- * Validates an Aurora YAML schema
- */
 export function validateSchema(schema: AuroraSchema): ValidationResult {
   const errors: ValidationError[] = [];
   const warnings: ValidationError[] = [];
@@ -118,9 +115,6 @@ export function validateSchema(schema: AuroraSchema): ValidationResult {
   };
 }
 
-/**
- * Validates a single property
- */
 export function validateProperty(
   prop: AuroraProperty,
   existingProperties?: Map<string, boolean>,
@@ -250,9 +244,6 @@ export function validateProperty(
   return errors;
 }
 
-/**
- * Validates sheet data before converting to YAML
- */
 export function validateSheetData(data: ModuleSheetData): ValidationResult {
   const errors: ValidationError[] = [];
   const warnings: ValidationError[] = [];
@@ -297,9 +288,6 @@ export function validateSheetData(data: ModuleSheetData): ValidationResult {
   };
 }
 
-/**
- * Validates a sheet property row
- */
 export function validatePropertyRow(
   row: SheetPropertyRow,
   existingProperties?: Map<string, boolean>,
@@ -369,9 +357,6 @@ export function validatePropertyRow(
   return errors;
 }
 
-/**
- * Format validation results for display
- */
 export function formatValidationResult(result: ValidationResult): string {
   const lines: string[] = [];
 

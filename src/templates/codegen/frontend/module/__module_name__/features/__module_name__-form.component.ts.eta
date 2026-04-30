@@ -215,8 +215,6 @@ export class <%= modPascal %>FormComponent {
   readonly cancel = output<void>();
 
 <% if (hasAnyRelationalField) { -%>
-  // relational inputs — populated by the shell from the route resolver. Form
-  // remains dumb regarding data fetching; it only consumes signals.
 <% for (const meta of relMeta) { -%>
   readonly <%= meta.relSingular %>Options = input<<%= meta.targetAggregate %>[]>([]);
 <% if (meta.needsColumns) { -%>
@@ -225,8 +223,6 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 <% if (hasAsyncSearchField) { -%>
 
-  // async-search-select adapters — convert target aggregates to Option[]
-  // (`{ value, label }`) once per change of the source signal, not per CD cycle.
 <% for (const meta of relMeta) { -%>
 <% if (meta.needsAsOptions) { -%>
   protected readonly <%= meta.relSingular %>AsOptions = computed<Option[]>(() =>
@@ -235,21 +231,16 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 <% } -%>
 
-  // async-search handlers — default: pass-through (host filters in-memory).
-  // Override per-relation if you need server-side filtering.
 <% for (const meta of relMeta) { -%>
 <% if (meta.needsAsOptions) { -%>
   onSearch<%= meta.relPascal %>(_query: string): void {
-    /* default: in-memory filter happens upstream; override if needed */
+    /* default: in-memory filter; override for server-side */
   }
 <% } -%>
 <% } -%>
 <% } -%>
 <% if (hasSelectField) { -%>
 
-  // <hlm-select> trigger labels — converts the FormControl value (FK id, or
-  // string[] for multi) to the human-readable name pulled from the options
-  // signal. Stable arrow reference per instance keeps OnPush happy.
 <% for (const meta of relMeta) { -%>
 <% if (meta.needsItemToString) { -%>
   protected readonly <%= meta.relSingular %>ItemToString = (id: string | null): string =>
@@ -277,14 +268,8 @@ export class <%= modPascal %>FormComponent {
   });
 <% if (useFormTabs) { -%>
 
-  // SPEC-12: tab state. `activeTab` initializes to the first tab in render
-  // order. The <hlm-tabs> wrapper binds [tab]="activeTab()" and
-  // (tabChange)="activeTab.set($event)" so user-driven tab switches update it.
   readonly activeTab = signal<string>('<%= tabMeta[0].id %>');
 
-  // SPEC-12: per-tab error indicators. Each computed returns true when any
-  // FormControl bound to a field of that tab has `invalid && touched` state —
-  // drives the trigger badge AND submit()'s auto-jump to the first errored tab.
 <% for (const tab of tabMeta) { -%>
   protected readonly <%= tab.camel %>HasErrors = computed<boolean>(() => {
     const fields = [<%= tab.fieldNames.map(n => `'${n}'`).join(', ') %>];

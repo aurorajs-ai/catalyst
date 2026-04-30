@@ -28,10 +28,10 @@
     // Drop primary-key and FK ids ONLY when they have no widget. Ids with
     // a widget pass through to the relational dispatch.
     if (field.type === it.propertyType.ID && !field.widget) return false;
-    if (field.widget?.type === it.widgetType.GRID_ELEMENTS_MANAGER) {
-      console.warn('[SPEC-10 deferred] grid-elements-manager dispatch is not implemented yet; skipping field ' + field.name);
-      return false;
-    }
+    // SPEC-15: grid-elements-manager properties are NOT form fields. They
+    // render as a section in the parent's detail shell (outside the form),
+    // emitted by the detail-component template. Skip silently here.
+    if (field.widget?.type === it.widgetType.GRID_ELEMENTS_MANAGER) return false;
     return true;
   }
 

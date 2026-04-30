@@ -12,7 +12,6 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
 
   declareBackPackageModule(ctx, 'SupportModule', '@app/modules/support/support.module');
 
-  // shared.module: add HttpModule to imports and exports
   const sharedModule = ctx.sourceFile('app', 'shared.module.ts');
   ImportDriver.createImportItems(sharedModule, '@nestjs/axios', ['HttpModule']);
   addToSharedModule(sharedModule, 'imports', 'HttpModule');
