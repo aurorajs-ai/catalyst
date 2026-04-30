@@ -2,7 +2,7 @@
 # Emite el modo de desarrollo activo (Framework o Solution) como additionalContext
 # para el hook SessionStart, de modo que Claude aplique el mindset correcto.
 
-MODE_FILE="${CLAUDE_PROJECT_DIR:-.}/.aurora-dev-mode"
+MODE_FILE="${CLAUDE_PROJECT_DIR:-.}/.catalyst-dev-mode"
 if [ -f "$MODE_FILE" ]; then
   MODE=$(tr -d '[:space:]' < "$MODE_FILE")
 else
@@ -24,7 +24,7 @@ Rules for this mode:
 - Write code that is easy for AI to read, understand, and reuse.
 - Prioritize clarity and reusability over speed.
 
-Switch mode with `/dev-mode solution` if the task is a concrete requirement to deliver fast.
+Switch mode with `/catalyst-dev-mode solution` if the task is a concrete requirement to deliver fast.
 EOF
 else
   read -r -d '' CONTEXT <<'EOF'
@@ -39,7 +39,7 @@ Rules for this mode:
 - Optimize for delivering the requirement, not for future flexibility.
 - Follow the patterns documented in skills — don't invent new ones.
 
-Switch mode with `/dev-mode framework` if the task requires building reusable abstractions.
+Switch mode with `/catalyst-dev-mode framework` if the task requires building reusable abstractions.
 EOF
 fi
 

@@ -85,12 +85,12 @@ pnpm --filter aurora-front add <pkg>       # Add dep to frontend
 ## Development Modes
 
 This project operates in two mutually exclusive modes. The user declares the mode at the start of
-each session. Switch with the `/dev-mode` command:
+each session. Switch with the `/catalyst-dev-mode` command:
 
 ```
-/dev-mode framework    # Switch to Framework mode
-/dev-mode solution     # Switch to Solution mode
-/dev-mode              # Show current mode
+/catalyst-dev-mode framework    # Switch to Framework mode
+/catalyst-dev-mode solution     # Switch to Solution mode
+/catalyst-dev-mode              # Show current mode
 ```
 
 The current mode is visible in the Claude Code status line.
@@ -196,5 +196,5 @@ regeneration procedure for `REGISTRY.md` (scan, classify, detect duplicates, for
 Claude.
 
 <!-- SKILLS-INDEX-START -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,create-schema.md,dev-mode.md,explore.md,load-skill.md,propose.md,review-module.md}|agents:{catalyst-schema-manager.md}|skills:{REGISTRY.md}
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,catalyst-dev-mode.md,create-schema.md,explore.md,load-skill.md,propose.md,review-module.md}|agents:{catalyst-schema-manager.md}|skills:{REGISTRY.md}
 <!-- SKILLS-INDEX-END -->
