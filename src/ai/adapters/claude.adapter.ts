@@ -10,7 +10,12 @@ import type {
 import { composeContent, generateHeader } from '../domain/composer.js';
 import { readContextFile } from '../domain/reader.js';
 import { generateSkillsIndex } from '../domain/skills-indexer.js';
-import { computeStats, groupFiles, mergeSkillDirs, scanMdFiles } from '../domain/skills-scanner.js';
+import {
+  computeStats,
+  groupFiles,
+  mergeSkillDirs,
+  scanMdFiles,
+} from '../domain/skills-scanner.js';
 import { PROVIDER_CONFIGS } from '../domain/types.js';
 import { BaseAdapter } from './base.adapter.js';
 
@@ -28,10 +33,7 @@ export class ClaudeAdapter extends BaseAdapter {
     // Build skills index
     let skillsIndex = '';
     if (context.isRoot && context.hasSkills) {
-      const files = scanMdFiles(
-        join(context.aiDir, 'skills'),
-        context.aiDir,
-      );
+      const files = scanMdFiles(join(context.aiDir, 'skills'), context.aiDir);
       const agentFiles = context.hasAgents
         ? scanMdFiles(join(context.aiDir, 'agents'), context.aiDir)
         : [];
@@ -41,8 +43,7 @@ export class ClaudeAdapter extends BaseAdapter {
       const allFiles = [...files, ...agentFiles, ...commandFiles];
       const groups = groupFiles(allFiles);
       computeStats(groups);
-      skillsIndex =
-        '\n' + generateSkillsIndex(groups, config.skillsDir) + '\n';
+      skillsIndex = '\n' + generateSkillsIndex(groups, config.skillsDir) + '\n';
     } else if (!context.isRoot) {
       const rootAiDir = join(rootDir, '.ai');
       const contextSkillsDir = join(context.aiDir, 'skills');

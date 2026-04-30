@@ -3,10 +3,7 @@ import type { SkillGroup } from './types.js';
 const MARKER_START = '<!-- SKILLS-INDEX-START -->';
 const MARKER_END = '<!-- SKILLS-INDEX-END -->';
 
-/**
- * Generate the Claude-specific skills index block.
- * Format: <!-- SKILLS-INDEX-START -->..<!-- SKILLS-INDEX-END -->
- */
+/** Generate the Claude-specific skills index block (between SKILLS-INDEX-START/END markers). */
 export function generateSkillsIndex(
   groups: SkillGroup[],
   providerSkillsDir: string,

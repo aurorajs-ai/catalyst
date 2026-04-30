@@ -97,7 +97,6 @@ export class AiSetupService {
     const { context, dryRun, force, generator, messages, rootDir } = params;
     let files = 0;
 
-    // Generate instruction files
     for (const file of generator.generate(context, rootDir)) {
       if (file.type !== 'instruction' || !file.content) continue;
 
@@ -124,13 +123,11 @@ export class AiSetupService {
       files++;
     }
 
-    // Create symlinks
     const symlinks = generator.createSymlinks(context, rootDir, dryRun);
     for (const s of symlinks) {
       messages.push(`  ${context.name}: ${s}`);
     }
 
-    // Copy config files (only for root context)
     let configs = 0;
     if (context.isRoot) {
       const configResults = generator.copyConfigFiles(

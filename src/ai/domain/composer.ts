@@ -1,8 +1,8 @@
 import type { AiProviderConfig, AiProviderName } from './types.js';
 
 /**
- * Replace {{PROVIDER_LABEL}}, {{INSTRUCTION_FILE}}, {{SKILLS_DIR}} placeholders
- * in the template with provider-specific values. Unknown placeholders are left intact.
+ * Replace {{PROVIDER_LABEL}}, {{INSTRUCTION_FILE}}, {{SKILLS_DIR}} placeholders with
+ * provider-specific values. Unknown placeholders are left intact.
  */
 export function composeContent(
   template: string,
@@ -14,9 +14,6 @@ export function composeContent(
     .replaceAll('{{SKILLS_DIR}}', config.skillsDir);
 }
 
-/**
- * Generate the auto-generated header prepended to every instruction file.
- */
 export function generateHeader(
   contextPath: string,
   providerName: AiProviderName,

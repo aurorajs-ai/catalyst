@@ -23,10 +23,7 @@ import { PROVIDER_CONFIGS } from '../domain/types.js';
 
 const RESOURCE_DIRS = ['skills', 'agents', 'commands'] as const;
 
-/**
- * Base adapter with shared symlink logic for all providers.
- * Subclasses override `generate()` to customize output (e.g. skills index).
- */
+/** Base adapter with shared symlink logic; subclasses override `generate()` for provider-specific output. */
 export abstract class BaseAdapter implements AiGeneratorPort {
   abstract readonly providerName: AiProviderName;
 

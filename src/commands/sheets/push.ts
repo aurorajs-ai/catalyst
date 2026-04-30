@@ -8,8 +8,7 @@ import { initializeSheetsApi } from '../../sheets/domain/auth.js';
 import { pushBoundedContext } from '../../sheets/sync/yaml-to-sheet.js';
 
 export default class Push extends Command {
-  static override description =
-    'Push Aurora YAML schemas to Google Sheets.';
+  static override description = 'Push Aurora YAML schemas to Google Sheets.';
   static override examples = [
     '<%= config.bin %> sheets push',
     '<%= config.bin %> sheets push --bc iam',
@@ -56,7 +55,6 @@ export default class Push extends Command {
       this.error('No bounded contexts configured in sheets section.');
     }
 
-    // Resolve which BCs to push
     let boundedContexts: string[];
     if (flags.all) {
       boundedContexts = allNames;
@@ -69,7 +67,6 @@ export default class Push extends Command {
 
       boundedContexts = [flags.bc];
     } else {
-      // Interactive selection
       const selected = await select({
         choices: allNames.map((name) => ({
           description: config.sheets!.boundedContexts[name].description,
@@ -86,7 +83,6 @@ export default class Push extends Command {
 
     let hasErrors = false;
 
-     
     for (const bc of boundedContexts) {
       spinner.start(`Pushing: ${bc}`);
 
