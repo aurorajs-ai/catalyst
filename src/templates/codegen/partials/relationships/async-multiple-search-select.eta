@@ -1,0 +1,21 @@
+<%_
+  // Async, debounced searchable multi-select for many-to-many FK with a
+  // large catalog (>500). FormControl is `string[]`.
+  //
+  // (searchChange) bubbles UP to the shell via the form's `<rel>Search`
+  // output — the shell does the server-side refetch.
+  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
+  const optionsName = relSingular + 'AsOptions';
+_%>
+<au-async-multiple-search-select
+  class="<%= it.colSpan %>"
+  [value]="signalForm.controls['<%= it.propCamel %>'].value ?? []"
+  [options]="<%= optionsName %>()"
+  [loading]="<%= relSingular %>Loading()"
+  [placeholder]="t('<%= it.propLabel %>')"
+  [emptyMessage]="t('NoResults')"
+  (valueChange)="signalForm.controls['<%= it.propCamel %>'].setValue($event); signalForm.markAsDirty()"
+  (searchChange)="<%= relSingular %>Search.emit($event)"
+  (loadMore)="<%= relSingular %>LoadMore.emit()"
+  (touched)="signalForm.controls['<%= it.propCamel %>'].markAsTouched()"
+/>

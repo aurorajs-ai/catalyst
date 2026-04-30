@@ -440,8 +440,8 @@ export const getSelectWidgetsProperties = byWidget(WidgetType.SELECT);
 export const getMultipleSelectWidgetsProperties = byWidget(
   WidgetType.MULTIPLE_SELECT,
 );
-export const getAsyncSearchMultipleSelectWidgetsProperties = byWidget(
-  WidgetType.ASYNC_SEARCH_MULTIPLE_SELECT,
+export const getAsyncMultipleSearchSelectWidgetsProperties = byWidget(
+  WidgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
 );
 export const getAsyncSearchSelectWidgetsProperties = byWidget(
   WidgetType.ASYNC_SEARCH_SELECT,
@@ -462,11 +462,11 @@ export const getWidgetsProperties = (props: Property[]): Property[] =>
 export const hasSelectWidgetsProperties = (props: Property[]): boolean =>
   props?.some((p) => p.widget?.type === WidgetType.SELECT);
 
-export const hasAsyncSearchMultipleSelectWidgetProperty = (
+export const hasAsyncMultipleSearchSelectWidgetProperty = (
   props: Property[],
 ): boolean =>
   props?.some(
-    (p) => p.widget?.type === WidgetType.ASYNC_SEARCH_MULTIPLE_SELECT,
+    (p) => p.widget?.type === WidgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
   );
 
 export const countWidgetsProperties = (props: Property[]): number =>
@@ -492,9 +492,9 @@ export const countGridElementsManagerWidgetsProperties = (
   props: Property[],
 ): number => getGridElementsManagerWidgetsProperties(props).length;
 
-export const countAsyncSearchMultipleSelectWidgetProperty = (
+export const countAsyncMultipleSearchSelectWidgetProperty = (
   props: Property[],
-): number => getAsyncSearchMultipleSelectWidgetsProperties(props).length;
+): number => getAsyncMultipleSearchSelectWidgetsProperties(props).length;
 
 function getIdPropertyImports(p: Property): string[] {
   const webType = p.widget?.type;
@@ -505,7 +505,7 @@ function getIdPropertyImports(p: Property): string[] {
 
 function getRelationshipPropertyImports(p: Property): string[] {
   const webType = p.widget?.type;
-  if (webType === WidgetType.ASYNC_SEARCH_MULTIPLE_SELECT) {
+  if (webType === WidgetType.ASYNC_MULTIPLE_SEARCH_SELECT) {
     return [
       'HasValidatorPipe',
       'MatSelectAddSelectedDirective',

@@ -13,9 +13,18 @@
   const RELATIONAL_TYPES = new Set([
     it.widgetType.SELECT,
     it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
     it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
     it.widgetType.GRID_SELECT_ELEMENT,
     it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  ]);
+
+  // Async types fetch the first page only (server-side search via host).
+  const ASYNC_RELATIONAL_TYPES = new Set([
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
   ]);
 
   const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
@@ -48,6 +57,7 @@
       targetAggregate,
       targetUpperSnake,
       listConfigPath,
+      isAsync: ASYNC_RELATIONAL_TYPES.has(p.widget?.type),
     };
   });
 
@@ -85,16 +95,18 @@
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 <%_
-  // Helper to render the option-pre-load fragment for both List and Detail
-  // resolvers. Emits one `<relSingular>Options$` Observable per relation.
+  // Emits one `<relSingular>Options$` Observable per relation. Sync types
+  // preload up to 1000 rows; async types only the first page (host loads more
+  // via searchChange).
   function emitOptionLoaders(indent) {
     let out = '';
     for (const meta of relMeta) {
+      const limit = meta.isAsync ? 'DEFAULT_PAGE_SIZE' : '1000';
       out += `${indent}const ${meta.relSingular}Options$ = queryPaginate<${meta.targetAggregate}>(\n`;
       out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryPagination,\n`;
       out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.paginationKey,\n`;
       out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.fields,\n`;
-      out += `${indent}  { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },\n`;
+      out += `${indent}  { query: { offset: 0, limit: ${limit}, order: buildSortOrder([]) } },\n`;
       out += `${indent}).pipe(map((d) => d.rows));\n`;
     }
     return out;
