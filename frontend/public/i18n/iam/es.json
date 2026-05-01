@@ -30,5 +30,19 @@
     "TagDetails": "Detalles de la etiqueta",
     "TagDetailsDescription": "Rellena la información de la etiqueta.",
     "Title": "Etiquetas"
+  },
+  "tenant": {
+    "Accounts": "Cuentas",
+    "Code": "Código",
+    "IsActive": "Activo",
+    "Logo": "Logo",
+    "Meta": "Meta",
+    "Name": "Nombre",
+    "ParentId": "Tenant padre",
+    "RowId": "Row Id",
+    "Tenant": "Tenant",
+    "TenantDetails": "Detalles del inquilino",
+    "TenantDetailsDescription": "Rellena la información del inquilino.",
+    "Title": "Inquilinos"
   }
 }

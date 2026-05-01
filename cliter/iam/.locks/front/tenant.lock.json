@@ -1,0 +1,83 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:a83ce8f0224023ab6a509eb4df4f718e8c979e25",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:3f1786f8c316b7c535d3ce2976da0a20328cf59d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/tenant.columns.ts"
+    },
+    {
+      "integrity": "sha1:49679b883e65546579e360328024469196a0c522",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/data-access/tenant.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:3375080fc0c4c59f306c423c27f9d0e15e286f18",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/data-access/tenant.graphql.ts"
+    },
+    {
+      "integrity": "sha1:5c4342822b4ca0bca0a39b528f257cc00bb109ec",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/data-access/tenant.list-config.ts"
+    },
+    {
+      "integrity": "sha1:4bfc90600904c0124bf45d710cbce8e09a15596e",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/data-access/tenant.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:629985eb9345c2d32ba6d127429eea562b8ebb53",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/features/tenant-form.component.ts",
+      "regions": {
+        "FORM-FIELDS": "7be0b7d52b19a4ba8b0ef52377ae17f6fdf81576"
+      }
+    },
+    {
+      "integrity": "sha1:d0bd9bf8ebdd00e6c56cbb2dcb874f62b9adf8d0",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/features/tenant-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:e1f033aabc2e6991ce253cbda65e6b099009e134",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/features/tenant-list.component.ts"
+    },
+    {
+      "integrity": "sha1:f241933e9f304e979b87b111a7b17d9f741b097a",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/index.ts"
+    },
+    {
+      "integrity": "sha1:a83ce8f0224023ab6a509eb4df4f718e8c979e25",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:8cb0f835a759a5276cd977293fa8afa4b4a5f3e6",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant-account/tenant-account.columns.ts"
+    },
+    {
+      "integrity": "sha1:7e816e10fd7ed65bfabe35fe3e93505e4646b705",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant-account/data-access/tenant-account.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:d1e0046159acf81c68f3a475028e24781e3e5f0c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant-account/data-access/tenant-account.graphql.ts"
+    },
+    {
+      "integrity": "sha1:12b2b01806ad21e32ef28f8f494e076ca7f21616",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant-account/data-access/tenant-account.list-config.ts"
+    },
+    {
+      "integrity": "sha1:ac96a7dd194a940d653b4a590044e85cc44b8262",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant-account/data-access/tenant-account.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:b7be79e8153e57104c49225f8f64d08be0f331cd",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant-account/features/tenant-account-form-embed.component.ts",
+      "regions": {
+        "FORM-FIELDS": "c5e14e9360e90dba7385e03250451a136d5df479"
+      }
+    },
+    {
+      "integrity": "sha1:95fa4b5860119094d6c1514ec57829bb96507870",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant-account/index.ts"
+    }
+  ],
+  "version": "0.1.0"
+}

@@ -11,6 +11,7 @@ import {
 } from './bounded-context/data-access/bounded-context.resolvers';
 import { permissionListResolver } from './permission/data-access/permission.resolvers';
 import { tagListResolver } from './tag/data-access/tag.resolvers';
+import { tenantListResolver } from './tenant/data-access/tenant.resolvers';
 
 export const iamRoutes: Routes = [
   {
@@ -39,5 +40,10 @@ export const iamRoutes: Routes = [
     loadComponent: () => import('./bounded-context/features/bounded-context-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: boundedContextDetailResolver },
+  },
+  {
+    path: 'tenant',
+    loadComponent: () => import('./tenant/features/tenant-list.component'),
+    resolve: { pagination: tenantListResolver },
   },
 ];

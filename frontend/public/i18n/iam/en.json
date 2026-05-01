@@ -30,5 +30,19 @@
     "TagDetails": "Tag details",
     "TagDetailsDescription": "Fill in the tag information.",
     "Title": "Tags"
+  },
+  "tenant": {
+    "Accounts": "Accounts",
+    "Code": "Code",
+    "IsActive": "Active",
+    "Logo": "Logo",
+    "Meta": "Meta",
+    "Name": "Name",
+    "ParentId": "Parent",
+    "RowId": "Row id",
+    "Tenant": "Tenant",
+    "TenantDetails": "Tenant details",
+    "TenantDetailsDescription": "Fill in the tenant information.",
+    "Title": "Tenants"
   }
 }
