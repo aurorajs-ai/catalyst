@@ -43,6 +43,6 @@
     "Tenant": "Tenant",
     "TenantDetails": "Detalles del inquilino",
     "TenantDetailsDescription": "Rellena la información del inquilino.",
-    "Title": "Inquilinos"
+    "Title": "Tenants"
   }
 }
