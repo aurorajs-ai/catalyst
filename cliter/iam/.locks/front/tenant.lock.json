@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:1553dbd344b243f5759bf78b6562b729cb22132c",
+      "integrity": "sha1:5733a8fcb549c19218198ffec1e89941c0d890fd",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/tenant.columns.ts"
     },
     {
