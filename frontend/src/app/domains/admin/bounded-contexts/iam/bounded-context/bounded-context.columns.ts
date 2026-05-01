@@ -58,7 +58,7 @@ export const getBoundedContextStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell),
+      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
   ];
 };

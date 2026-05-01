@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideMinus } from '@ng-icons/lucide';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
@@ -11,9 +11,9 @@ import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-tab
   providers: [provideIcons({ lucideCheck, lucideMinus })],
   template: `
     <ng-icon
-      [name]="value() ? trueIcon() : falseIcon()"
-      [class]="value() ? trueClass() : falseClass()"
-      [attr.aria-label]="value() ? 'true' : 'false'"
+      [name]="value ? trueIcon() : falseIcon()"
+      [class]="value ? trueClass() : falseClass()"
+      [attr.aria-label]="value ? 'true' : 'false'"
       hlm
       size="sm"
     />
@@ -27,5 +27,7 @@ export class BooleanCell<T = unknown> {
 
   private readonly context = injectFlexRenderContext<CellContext<T, boolean>>();
 
-  protected readonly value = computed(() => this.context.getValue());
+  protected get value(): boolean {
+    return this.context.getValue();
+  }
 }

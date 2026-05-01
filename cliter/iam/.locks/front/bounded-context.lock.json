@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:e02cf462d9eff307003b7d5df63dec998445e304",
+      "integrity": "sha1:384e0df7507433efd2d5e9fce74b91c41d2d4d2e",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/bounded-context.columns.ts"
     },
     {
