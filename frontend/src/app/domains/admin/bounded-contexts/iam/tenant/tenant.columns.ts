@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type IamTenant } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getTenantStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -69,7 +70,7 @@ export const getTenantStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>()}`,
+      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
   ];
 };

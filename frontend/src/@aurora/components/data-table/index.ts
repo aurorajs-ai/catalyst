@@ -1,3 +1,4 @@
+export * from './cells';
 export * from './components/column-toggle.component';
 export * from './components/head-selection.component';
 export * from './components/row-selection.component';
