@@ -14,11 +14,19 @@
   // Id of the column that references the embed parent — excluded in embed mode.
   const embedFkRelationId = ownFkProp ? it.fmt.toCamelCase(ownFkProp.relationship.field) + '.name' : null;
 
+  const hasBooleanProperty = (it.schema.aggregateProperties || []).some(p => p.type === it.propertyType.BOOLEAN);
+
+  const auroraItems = ['type DataTableColumnDef'];
+  if (hasBooleanProperty) auroraItems.push('BooleanCell');
+
   const importsArray = [
-    { items: ['type DataTableColumnDef'], path: '@aurora' },
+    { items: auroraItems, path: '@aurora' },
     { items: ['TranslocoService'], path: '@jsverse/transloco' },
     { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
   ];
+  if (hasBooleanProperty) {
+    importsArray.push({ items: ['flexRenderComponent'], path: '@tanstack/angular-table' });
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 export const get<%= modPascal %>StandaloneColumns = (properties?: {
@@ -45,6 +53,16 @@ _%>
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+<% } else if (property.type === it.propertyType.BOOLEAN) { -%>
+    {
+      accessorKey: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
+      id: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
+      label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
 <% } else if (property.type !== it.propertyType.ID) { -%>
     {
