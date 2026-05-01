@@ -9,23 +9,27 @@ hasAuditing: true
 description: |
   Multi-tenancy module managing organizational structures and data isolation boundaries. Tenants represent isolated organizations (companies, departments, clients) with their own data spaces and user groups. Supports hierarchical tenant structures through parent-child relationships, enabling complex organizational models. Each tenant can have multiple accounts, and accounts can belong to multiple tenants for cross-organizational collaboration. Controls branding (logo), activation status, and custom metadata per organization. Related modules: iam/account (users), iam/user (personal info), iam/role (permissions).
 front:
+  detailMode: dialog
+  gender: masculine
   solidIcon: lucideGitFork
   outlineIcon: lucideGitFork
 aggregateProperties:
   - name: id
+    description: |
+      Unique identifier for the tenant. UUID v4 format, generated automatically on creation. Used as primary key for referencing this tenant across the system and in all tenant-scoped data queries. Critical for data isolation and multi-tenancy enforcement.
     type: id
     primaryKey: true
     nullable: false
-    description: |
-      Unique identifier for the tenant. UUID v4 format, generated automatically on creation. Used as primary key for referencing this tenant across the system and in all tenant-scoped data queries. Critical for data isolation and multi-tenancy enforcement.
   - name: rowId
+    description: |
+      Auto-incrementing sequential identifier for the tenant. Used for internal ordering, reporting, and legacy system compatibility. Unlike the UUID 'id', this provides a human-readable sequential number useful for tenant numbering schemes and administrative reference.
     type: bigint
     index: unique
     autoIncrement: true
     nullable: false
-    description: |
-      Auto-incrementing sequential identifier for the tenant. Used for internal ordering, reporting, and legacy system compatibility. Unlike the UUID 'id', this provides a human-readable sequential number useful for tenant numbering schemes and administrative reference.
   - name: parentId
+    description: |
+      Self-referential relationship to parent tenant, enabling hierarchical organizational structures. NULL indicates a root-level tenant with no parent. Non-null values create parent-child relationships for modeling company divisions, subsidiary organizations, or departmental hierarchies. Constraint avoided to prevent circular dependency issues during tenant creation and reorganization. Used for permission inheritance patterns and aggregated reporting across organizational hierarchies.
     type: id
     nullable: true
     relationship:
@@ -36,39 +40,46 @@ aggregateProperties:
       field: parent
       avoidConstraint: true
     widget:
-      type: select
-    description: |
-      Self-referential relationship to parent tenant, enabling hierarchical organizational structures. NULL indicates a root-level tenant with no parent. Non-null values create parent-child relationships for modeling company divisions, subsidiary organizations, or departmental hierarchies. Constraint avoided to prevent circular dependency issues during tenant creation and reorganization. Used for permission inheritance patterns and aggregated reporting across organizational hierarchies.
+      type: search-select
+      span: 12
   - name: name
+    description: |
+      Display name of the tenant organization (e.g., "Acme Corporation", "Sales Department"). Required field used throughout the UI for identifying the tenant context. Should be meaningful and recognizable to users. Used in tenant selection interfaces, headers, and audit logs. Maximum 128 characters to accommodate full legal names or descriptive departmental identifiers.
     type: varchar
     maxLength: 128
     nullable: false
-    description: |
-      Display name of the tenant organization (e.g., "Acme Corporation", "Sales Department"). Required field used throughout the UI for identifying the tenant context. Should be meaningful and recognizable to users. Used in tenant selection interfaces, headers, and audit logs. Maximum 128 characters to accommodate full legal names or descriptive departmental identifiers.
+    widget:
+      span: 12
   - name: code
+    description: |
+      Optional unique identifier code for the tenant, typically used for short references, URL slugs, or integration identifiers. Must be unique across all tenants when provided. Common formats: uppercase acronyms (e.g., "ACME"), lowercase slugs (e.g., "acme-corp"), or external system IDs. NULL indicates no code assigned. Useful for API integrations, subdomain generation, or customer-facing tenant identification without exposing UUIDs. Maximum 64 characters for flexibility with various coding schemes.
     type: varchar
     maxLength: 64
     nullable: true
     index: unique
-    description: |
-      Optional unique identifier code for the tenant, typically used for short references, URL slugs, or integration identifiers. Must be unique across all tenants when provided. Common formats: uppercase acronyms (e.g., "ACME"), lowercase slugs (e.g., "acme-corp"), or external system IDs. NULL indicates no code assigned. Useful for API integrations, subdomain generation, or customer-facing tenant identification without exposing UUIDs. Maximum 64 characters for flexibility with various coding schemes.
+    widget:
+      span: 12
   - name: logo
-    type: jsonb
-    nullable: true
     description: |
       Optional JSON structure storing tenant branding logo information. Typically contains image metadata such as file paths, URLs, dimensions, or base64 data. Example structure: { "url": "/assets/logos/tenant-123.png", "width": 200, "height": 60 }. Used for white-labeling and customizing the UI per tenant. NULL indicates default system logo should be used. JSONB format allows flexible storage of various image metadata formats while supporting efficient querying in PostgreSQL.
+    type: jsonb
+    nullable: true
+    widget:
+      span: 12
   - name: isActive
+    description: |
+      Indicates whether the tenant is currently active and allowed to access the system. Defaults to false (inactive) for controlled onboarding - tenants must be explicitly activated after setup, typically after subscription verification or configuration completion. Inactive tenants cannot authenticate or access any resources, effectively suspending the entire organization's access. Used for subscription management, payment enforcement, or temporary suspension scenarios. This is separate from soft-delete (deletedAt) - inactive tenants can be reactivated without data restoration.
     type: boolean
     nullable: false
     defaultValue: false
     example: true
-    description: |
-      Indicates whether the tenant is currently active and allowed to access the system. Defaults to false (inactive) for controlled onboarding - tenants must be explicitly activated after setup, typically after subscription verification or configuration completion. Inactive tenants cannot authenticate or access any resources, effectively suspending the entire organization's access. Used for subscription management, payment enforcement, or temporary suspension scenarios. This is separate from soft-delete (deletedAt) - inactive tenants can be reactivated without data restoration.
+    widget:
+      span: 12
   - name: meta
-    type: jsonb
-    nullable: true
     description: |
       Optional JSON field for storing custom tenant metadata and configuration properties. Use for tenant-specific settings that don't warrant dedicated columns. Examples: subscription tier, feature flags, billing information, contact details, time zone preferences, localization settings, custom branding colors, or integration configuration. NULL indicates no custom metadata. No schema validation enforced - use carefully with application-level validation. JSONB format enables efficient querying and indexing of specific metadata keys in PostgreSQL.
+    type: jsonb
+    nullable: true
   - name: accounts
     type: relationship
     nullable: true
@@ -87,6 +98,8 @@ aggregateProperties:
         hasAuditing: true
         aggregateProperties:
           - name: tenantId
+            description: |
+              Reference to the tenant in this tenant-account association. Part of composite primary key ensuring unique account-tenant pairs.
             type: id
             primaryKey: true
             nullable: false
@@ -96,9 +109,9 @@ aggregateProperties:
               modulePath: iam/tenant
               field: tenant
               avoidConstraint: true
-            description: |
-              Reference to the tenant in this tenant-account association. Part of composite primary key ensuring unique account-tenant pairs.
           - name: accountId
+            description: |
+              Reference to the account in this tenant-account association. Part of composite primary key ensuring unique account-tenant pairs.
             type: id
             primaryKey: true
             nullable: false
@@ -108,8 +121,6 @@ aggregateProperties:
               modulePath: iam/account
               field: account
               avoidConstraint: true
-            description: |
-              Reference to the account in this tenant-account association. Part of composite primary key ensuring unique account-tenant pairs.
         excludedOperations:
           - count
           - getRaw
