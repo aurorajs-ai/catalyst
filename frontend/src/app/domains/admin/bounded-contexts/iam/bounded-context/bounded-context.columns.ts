@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getBoundedContextStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -57,7 +58,7 @@ export const getBoundedContextStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>()}`,
+      cell: () => flexRenderComponent(BooleanCell),
     },
   ];
 };
