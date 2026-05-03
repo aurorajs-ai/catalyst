@@ -50,12 +50,14 @@ aggregateProperties:
     description: |
       Primary email address for the account. Used for authentication and notifications. Must be unique across all accounts. Can be NULL for service accounts that don't require email-based communication. Validated against RFC 5322 format.
   - name: username
+    description: |
+      Unique username for account identification and login. Must be unique
+      across all accounts. Required for all account types. Typically follows
+      naming conventions: lowercase, alphanumeric with hyphens/underscores.
     type: varchar
     maxLength: 128
     nullable: false
     index: unique
-    description: |
-      Unique username for account identification and login. Must be unique across all accounts. Required for all account types. Typically follows naming conventions: lowercase, alphanumeric with hyphens/underscores. Cannot be changed after account creation to maintain audit trail integrity.
   - name: isActive
     type: boolean
     nullable: false
