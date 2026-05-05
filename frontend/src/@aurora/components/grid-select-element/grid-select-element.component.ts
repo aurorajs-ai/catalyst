@@ -13,7 +13,8 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { FlexRenderDirective, type Table } from '@tanstack/angular-table';
-import { TableSearchComponent, useDataTable } from '../data-table';
+import { useDataTable } from '../../composables/presets/use-data-table';
+import { TableSearchComponent } from '../data-table';
 import type { DataTableColumnDef } from '../data-table/types';
 
 /**

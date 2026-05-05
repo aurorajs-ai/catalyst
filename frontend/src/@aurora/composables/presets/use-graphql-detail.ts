@@ -1,9 +1,8 @@
 import { computed } from '@angular/core';
 import type { DocumentNode } from 'graphql';
-
-import { useGraphqlCreate } from './use-graphql-create';
-import { useGraphqlFindById } from './use-graphql-find-by-id';
-import { useGraphqlUpdate } from './use-graphql-update';
+import { useGraphqlCreate } from '../atoms/graphql/use-graphql-create';
+import { useGraphqlFindById } from '../atoms/graphql/use-graphql-find-by-id';
+import { useGraphqlUpdate } from '../atoms/graphql/use-graphql-update';
 
 interface GraphqlDetailConfig {
   readonly queryObject: DocumentNode;
@@ -31,7 +30,6 @@ export function useGraphqlDetail<T>(config: GraphqlDetailConfig) {
     item: findByIdComposable.item,
     create: createComposable.create,
     // Enriched payload from last create call (includes generated UUID).
-    // Usage: this.detail.lastPayload()?.id
     lastPayload: createComposable.lastPayload,
     update: updateComposable.update,
     loading,

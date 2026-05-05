@@ -1,8 +1,7 @@
 import { computed } from '@angular/core';
 import type { DocumentNode } from 'graphql';
-
-import { useGraphqlDeleteById } from './use-graphql-delete-by-id';
-import { useGraphqlPaginate } from './use-graphql-paginate';
+import { useGraphqlDeleteById } from '../atoms/graphql/use-graphql-delete-by-id';
+import { useGraphqlPaginate } from '../atoms/graphql/use-graphql-paginate';
 
 interface GraphqlListConfig {
   readonly queryPagination: DocumentNode;

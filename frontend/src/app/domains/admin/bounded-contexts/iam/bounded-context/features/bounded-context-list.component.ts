@@ -5,9 +5,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
-  buildFilterWhere,
-  buildSearchWhere,
-  buildSortOrder,
   ColumnToggleComponent,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
@@ -15,19 +12,18 @@ import {
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelectionComponent,
+  listContainerClass,
   RowSelectionComponent,
   TableExportComponent,
   TableFiltersComponent,
   TablePaginationComponent,
   TableSearchComponent,
   useBreadcrumbs,
-  useDataTable,
   useGraphqlList,
-  type ColumnFilter,
+  usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
 } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-common';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucidePuzzle } from '@ng-icons/lucide';
@@ -37,11 +33,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
-import {
-  flexRenderComponent,
-  FlexRenderDirective,
-  type SortingState,
-} from '@tanstack/angular-table';
+import { flexRenderComponent, FlexRenderDirective } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getBoundedContextStandaloneColumns } from '../bounded-context.columns';
 import { BOUNDED_CONTEXT_LIST_CONFIG } from '../data-access/bounded-context.list-config';
@@ -69,7 +61,7 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
   template: `
     <div
       *transloco="let t; scope: 'iam'"
-      class="space-y-3 px-4 pt-2 pb-6 sm:px-6"
+      [class]="containerClass"
     >
       <div class="mb-2 flex items-center justify-between">
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
@@ -85,7 +77,8 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="onSearch($event)"
+          [value]="paginated.search.value()"
+          (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
           <a
@@ -105,14 +98,14 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="onFiltersChange($event)"
+            (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
-            [table]="table"
+            [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
           <au-table-export
-            [table]="table"
+            [table]="paginated.table"
             [columns]="exportableColumns()"
             filename="bounded-contexts"
           />
@@ -127,7 +120,7 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
               class="bg-muted sticky top-0 z-10"
               hlmTHead
             >
-              @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+              @for (headerGroup of paginated.table.getHeaderGroups(); track headerGroup.id) {
                 <tr hlmTr>
                   @for (header of headerGroup.headers; track header.id) {
                     <th
@@ -152,7 +145,7 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
               }
             </thead>
             <tbody hlmTBody>
-              @for (row of table.getRowModel().rows; track row.id) {
+              @for (row of paginated.table.getRowModel().rows; track row.id) {
                 <tr hlmTr>
                   @for (cell of row.getVisibleCells(); track cell.id) {
                     <td
@@ -188,7 +181,7 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
       </div>
 
       <!-- Pagination -->
-      <au-table-pagination [table]="table" />
+      <au-table-pagination [table]="paginated.table" />
 
       <!-- Delete confirmation dialog -->
       <hlm-alert-dialog>
@@ -229,16 +222,16 @@ export default class BoundedContextListComponent {
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
-  // signals
-  private readonly searchValue = signal('');
-  private readonly columnFilters = signal<ColumnFilter[]>([]);
-  readonly pagination = signal<DataTableData<IamBoundedContext>>(
-    this.route.snapshot.data['pagination'],
-  );
+  // layout
+  protected readonly containerClass = listContainerClass('standalone');
+
+  // state
   readonly boundedContextToDelete = signal<IamBoundedContext | null>(null);
 
   // columns
-  private readonly baseColumns = getBoundedContextStandaloneColumns({ translator: this.transloco });
+  private readonly baseColumns = getBoundedContextStandaloneColumns({
+    translator: this.transloco,
+  });
   protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
@@ -272,33 +265,21 @@ export default class BoundedContextListComponent {
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.BoundedContexts' }]);
   private readonly list = useGraphqlList<IamBoundedContext>(BOUNDED_CONTEXT_LIST_CONFIG);
-  private readonly dataTable = useDataTable<IamBoundedContext>({
-    data: () => this.pagination()?.rows ?? [],
+  protected readonly paginated = usePaginatedDataTable<IamBoundedContext>({
+    paginate: (input) => this.list.paginate(input),
     columns: this.columns,
-    totalRows: () => this.pagination()?.total ?? 0,
-    pageSize: DEFAULT_PAGE_SIZE,
-    manualSorting: true,
-    manualPagination: true,
-    onSortingChange: (sorting) => this.fetchData({ sorting }),
-    onPaginationChange: (pagination) =>
-      this.fetchData({
-        offset: pagination.pageIndex * pagination.pageSize,
-        limit: pagination.pageSize,
-      }),
+    searchableColumnIds: this.searchColumns,
+    defaultPageSize: DEFAULT_PAGE_SIZE,
   });
-  protected readonly table = this.dataTable.table;
+
+  constructor() {
+    const seed = this.route.snapshot.data['pagination'] as
+      | DataTableData<IamBoundedContext>
+      | undefined;
+    if (seed) this.paginated.seed(seed);
+  }
 
   // ─── methods ────────────────────────────────────────────────
-
-  onSearch(value: string) {
-    this.searchValue.set(value);
-    this.fetchData({ offset: 0 });
-  }
-
-  onFiltersChange(filters: ColumnFilter[]) {
-    this.columnFilters.set(filters);
-    this.fetchData({ offset: 0 });
-  }
 
   onEdit(boundedContext: IamBoundedContext) {
     this.router.navigate(['/iam/bounded-context/edit', boundedContext.id]);
@@ -318,28 +299,11 @@ export default class BoundedContextListComponent {
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );
-      await this.fetchData();
+      await this.paginated.refetch();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     } finally {
       this.boundedContextToDelete.set(null);
     }
-  }
-
-  private async fetchData(
-    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
-  ) {
-    const state = this.table.getState();
-    const order = buildSortOrder(params.sorting ?? state.sorting);
-    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
-    const limit = params.limit ?? state.pagination.pageSize;
-    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
-    const filterWhere = buildFilterWhere(this.columnFilters());
-    const where =
-      searchWhere && filterWhere
-        ? { [Operator.and]: [searchWhere, filterWhere] }
-        : (searchWhere ?? filterWhere);
-    const obj = await lastValueFrom(this.list.paginate({ query: { where, order, offset, limit } }));
-    this.pagination.set(obj);
   }
 }

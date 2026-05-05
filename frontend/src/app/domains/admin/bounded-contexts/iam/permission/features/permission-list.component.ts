@@ -5,6 +5,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   signal,
@@ -13,9 +14,6 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
-  buildFilterWhere,
-  buildSearchWhere,
-  buildSortOrder,
   ColumnToggleComponent,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
@@ -24,6 +22,7 @@ import {
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelectionComponent,
+  listContainerClass,
   RowSelectionComponent,
   TableExportComponent,
   TableFiltersComponent,
@@ -31,12 +30,10 @@ import {
   TableSearchComponent,
   useAggregateShell,
   useBreadcrumbs,
-  useDataTable,
-  type ColumnFilter,
+  usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
 } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-common';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideShield } from '@ng-icons/lucide';
@@ -48,11 +45,7 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
-import {
-  flexRenderComponent,
-  FlexRenderDirective,
-  type SortingState,
-} from '@tanstack/angular-table';
+import { flexRenderComponent, FlexRenderDirective } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from '../data-access/permission.list-config';
@@ -87,7 +80,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
   template: `
     <div
       *transloco="let t; scope: 'iam'"
-      class="space-y-3 px-4 pt-2 pb-6 sm:px-6"
+      [class]="containerClass()"
     >
       @if (mode() === 'standalone') {
         <div class="mb-2 flex items-center justify-between">
@@ -105,7 +98,8 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="onSearch($event)"
+          [value]="paginated.search.value()"
+          (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
           <button
@@ -125,14 +119,14 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="onFiltersChange($event)"
+            (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
-            [table]="table"
+            [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
           <au-table-export
-            [table]="table"
+            [table]="paginated.table"
             [columns]="exportableColumns()"
             filename="permissions"
           />
@@ -147,7 +141,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
               class="bg-muted sticky top-0 z-10"
               hlmTHead
             >
-              @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+              @for (headerGroup of paginated.table.getHeaderGroups(); track headerGroup.id) {
                 <tr hlmTr>
                   @for (header of headerGroup.headers; track header.id) {
                     <th
@@ -172,7 +166,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
               }
             </thead>
             <tbody hlmTBody>
-              @for (row of table.getRowModel().rows; track row.id) {
+              @for (row of paginated.table.getRowModel().rows; track row.id) {
                 <tr hlmTr>
                   @for (cell of row.getVisibleCells(); track cell.id) {
                     <td
@@ -208,7 +202,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       </div>
 
       <!-- Pagination -->
-      <au-table-pagination [table]="table" />
+      <au-table-pagination [table]="paginated.table" />
 
       <!-- Create / edit dialog -->
       <hlm-dialog
@@ -323,6 +317,8 @@ export default class PermissionListComponent implements OnInit {
   readonly mode = input<'standalone' | 'embed'>('standalone');
   readonly parentFilter = input<{ field: string; value: string } | null>(null);
 
+  protected readonly containerClass = computed(() => listContainerClass(this.mode()));
+
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
@@ -330,9 +326,7 @@ export default class PermissionListComponent implements OnInit {
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
-  // signals
-  private readonly searchValue = signal('');
-  private readonly columnFilters = signal<ColumnFilter[]>([]);
+  // state
   private readonly dataResolved =
     this.mode() === 'embed'
       ? null
@@ -340,12 +334,7 @@ export default class PermissionListComponent implements OnInit {
           pagination: DataTableData<IamPermission>;
           boundedContextOptions: IamBoundedContext[];
         });
-  readonly pagination = signal<DataTableData<IamPermission>>(
-    this.dataResolved?.pagination ?? { count: 0, rows: [], total: 0 },
-  );
   readonly permissionToDelete = signal<IamPermission | null>(null);
-
-  // state detail dialog
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<IamPermission | null>(null);
@@ -354,7 +343,6 @@ export default class PermissionListComponent implements OnInit {
   );
 
   // columns
-  // Mode is read at construction time — Aurora does not switch modes dynamically.
   private readonly baseColumns =
     this.mode() === 'embed'
       ? getPermissionEmbedColumns({ translator: this.transloco })
@@ -396,40 +384,32 @@ export default class PermissionListComponent implements OnInit {
     listConfig: PERMISSION_LIST_CONFIG,
     detailConfig: PERMISSION_DETAIL_CONFIG,
   });
-  private readonly list = this.shell.list;
-  private readonly dataTable = useDataTable<IamPermission>({
-    data: () => this.pagination()?.rows ?? [],
+  protected readonly paginated = usePaginatedDataTable<IamPermission>({
+    paginate: (input) => this.shell.list.paginate(input),
     columns: this.columns,
-    totalRows: () => this.pagination()?.total ?? 0,
-    pageSize: DEFAULT_PAGE_SIZE,
-    manualSorting: true,
-    manualPagination: true,
-    onSortingChange: (sorting) => this.fetchData({ sorting }),
-    onPaginationChange: (pagination) =>
-      this.fetchData({
-        offset: pagination.pageIndex * pagination.pageSize,
-        limit: pagination.pageSize,
-      }),
+    searchableColumnIds: this.searchColumns,
+    defaultPageSize: DEFAULT_PAGE_SIZE,
+    constraint: () => {
+      const pf = this.parentFilter();
+      return pf ? { [pf.field]: pf.value } : null;
+    },
+    relationIncludes: () =>
+      this.relationIncludes.length > 0 ? this.relationIncludes : [],
   });
-  protected readonly table = this.dataTable.table;
+
+  constructor() {
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
+  }
 
   // ─── methods ────────────────────────────────────────────────
 
   ngOnInit(): void {
     // Embed mode has no route resolver — fetch on init.
     if (this.mode() === 'embed') {
-      this.fetchData();
+      void this.paginated.refetch();
     }
-  }
-
-  onSearch(value: string) {
-    this.searchValue.set(value);
-    this.fetchData({ offset: 0 });
-  }
-
-  onFiltersChange(filters: ColumnFilter[]) {
-    this.columnFilters.set(filters);
-    this.fetchData({ offset: 0 });
   }
 
   onNew() {
@@ -453,7 +433,7 @@ export default class PermissionListComponent implements OnInit {
         `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
       );
       this.dialogOpen.set(false);
-      await this.fetchData();
+      await this.paginated.refetch();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     }
@@ -469,46 +449,15 @@ export default class PermissionListComponent implements OnInit {
     if (!permission) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(permission.id));
+      await lastValueFrom(this.shell.list.deleteById(permission.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );
-      await this.fetchData();
+      await this.paginated.refetch();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     } finally {
       this.permissionToDelete.set(null);
     }
-  }
-
-  private async fetchData(
-    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
-  ) {
-    const state = this.table.getState();
-    const order = buildSortOrder(params.sorting ?? state.sorting);
-    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
-    const limit = params.limit ?? state.pagination.pageSize;
-    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
-    const filterWhere = buildFilterWhere(this.columnFilters());
-    const userWhere =
-      searchWhere && filterWhere
-        ? { [Operator.and]: [searchWhere, filterWhere] }
-        : (searchWhere ?? filterWhere);
-    const pf = this.parentFilter();
-    const parentWhere = pf ? { [pf.field]: pf.value } : null;
-    const where =
-      parentWhere && userWhere
-        ? { [Operator.and]: [parentWhere, userWhere] }
-        : (parentWhere ?? userWhere);
-    const include = this.relationIncludes.length > 0 ? this.relationIncludes : undefined;
-    // `constraint` mirrors `where` so total reflects the filtered count;
-    // without it the backend computes total over the full dataset.
-    const obj = await lastValueFrom(
-      this.list.paginate({
-        query: { where, order, offset, limit, include },
-        constraint: where ? { where, include } : undefined,
-      }),
-    );
-    this.pagination.set(obj);
   }
 }

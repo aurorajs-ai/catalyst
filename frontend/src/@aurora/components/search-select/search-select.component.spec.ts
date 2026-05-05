@@ -73,10 +73,10 @@ describe('SearchSelectComponent', () => {
 
   describe('touched output', () => {
     it('should fire when the consumer triggers it (popover close emits via template binding)', () => {
-      const emitted: void[] = [];
-      component.touched.subscribe(() => emitted.push());
+      let emittedCount = 0;
+      component.touched.subscribe(() => emittedCount++);
       component.touched.emit();
-      expect(emitted.length).toBe(1);
+      expect(emittedCount).toBe(1);
     });
   });
 });

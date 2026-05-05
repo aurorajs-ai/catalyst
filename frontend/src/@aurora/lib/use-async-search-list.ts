@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
 import { firstValueFrom } from 'rxjs';
 import { buildSearchWhere, buildSortOrder, DEFAULT_PAGE_SIZE } from '../components/data-table';
-import { useGraphqlPaginate } from '../modules/graphql/composables/use-graphql-paginate';
+import { useGraphqlPaginate } from '../composables/atoms/graphql/use-graphql-paginate';
 
 export interface UseAsyncSearchListConfig<T> {
   /** GraphQL list config of the target aggregate. */

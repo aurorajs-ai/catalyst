@@ -1,9 +1,29 @@
-export { useGraphqlCreate } from './use-graphql-create';
-export { useGraphqlDeleteById } from './use-graphql-delete-by-id';
-export { useGraphqlDetail } from './use-graphql-detail';
-export { useGraphqlFind } from './use-graphql-find';
-export { useGraphqlFindById } from './use-graphql-find-by-id';
-export { useGraphqlGet } from './use-graphql-get';
-export { useGraphqlList } from './use-graphql-list';
-export { useGraphqlPaginate } from './use-graphql-paginate';
-export { useGraphqlUpdate } from './use-graphql-update';
+/**
+ * @deprecated Import these composables from `@aurora` (alias root) instead.
+ * This barrel exists for transitional backward compatibility — internal
+ * consumers using the deep path `@aurora/modules/graphql/composables` continue
+ * to resolve. New code SHALL use `import { useGraphqlList, useAggregateShell, ... } from '@aurora';`.
+ */
+export {
+  useGraphqlCreate,
+  useGraphqlDelete,
+  useGraphqlDeleteById,
+  useGraphqlDeleteByKeys,
+  useGraphqlFind,
+  useGraphqlFindById,
+  useGraphqlGet,
+  useGraphqlInsert,
+  useGraphqlPaginate,
+  useGraphqlUpdate,
+} from '../../../composables/atoms/graphql';
+export {
+  useAggregateShell,
+  useGraphqlDetail,
+  useGraphqlList,
+} from '../../../composables/presets';
+export type {
+  AggregateShell,
+  GraphqlDetail,
+  GraphqlList,
+  UseAggregateShellConfig,
+} from '../../../composables/presets';

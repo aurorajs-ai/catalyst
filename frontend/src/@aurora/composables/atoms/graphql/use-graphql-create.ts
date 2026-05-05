@@ -1,7 +1,7 @@
 import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
 import { tap } from 'rxjs';
-import { mutateCreate } from '../fetchers/mutate-create';
+import { mutateCreate } from '../../../modules/graphql/fetchers/mutate-create';
 
 export function useGraphqlCreate(mutation: DocumentNode) {
   const injector = inject(Injector);

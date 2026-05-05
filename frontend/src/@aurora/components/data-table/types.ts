@@ -1,4 +1,4 @@
-import type { ColumnDef } from '@tanstack/angular-table';
+import type { ColumnDef, PaginationState, SortingState } from '@tanstack/angular-table';
 import type { ValueOf } from '../../types';
 
 export const DEFAULT_PAGE_SIZE = 10;
@@ -73,4 +73,16 @@ export interface ColumnFilter {
   columnLabel: string;
   operator: string;
   value: string;
+}
+
+/**
+ * Aggregated state of a server-paginated table (sort + pagination + filters +
+ * search). The preset `usePaginatedDataTable` exposes this shape so a host
+ * can persist it or react to it without coupling to internal atom signals.
+ */
+export interface ServerTableState {
+  readonly sorting: SortingState;
+  readonly pagination: PaginationState;
+  readonly columnFilters: ColumnFilter[];
+  readonly search: string;
 }

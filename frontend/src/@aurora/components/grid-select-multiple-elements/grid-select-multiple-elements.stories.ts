@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '../../story.types';
-import type { DataTableColumnDef } from '../data-table/types';
+import type { DataTableColumnDef, DataTableData } from '../data-table/types';
 import { GridSelectMultipleElementsComponent } from './grid-select-multiple-elements.component';
 
-interface Role {
+interface Permission {
   id: string;
   name: string;
   scope: string;
@@ -11,102 +11,103 @@ interface Role {
 // biome-ignore lint/suspicious/noExplicitAny: Story type must be concrete to be rendered by CSF tooling
 type Story = StoryObj<GridSelectMultipleElementsComponent<any>>;
 
-const roles: Role[] = [
-  { id: 'r1', name: 'Administrator', scope: 'Global' },
-  { id: 'r2', name: 'Editor', scope: 'Workspace' },
-  { id: 'r3', name: 'Viewer', scope: 'Workspace' },
-  { id: 'r4', name: 'Billing Manager', scope: 'Workspace' },
-  { id: 'r5', name: 'Guest', scope: 'Workspace' },
+const LINKED_ROWS: Permission[] = [
+  { id: 'p1', name: 'iam.read', scope: 'Iam' },
+  { id: 'p3', name: 'iam.delete', scope: 'Iam' },
 ];
 
-const columns: DataTableColumnDef<Role>[] = [
+const CANDIDATE_ROWS: Permission[] = [
+  { id: 'p1', name: 'iam.read', scope: 'Iam' },
+  { id: 'p2', name: 'iam.write', scope: 'Iam' },
+  { id: 'p3', name: 'iam.delete', scope: 'Iam' },
+  { id: 'p4', name: 'sales.read', scope: 'Sales' },
+  { id: 'p5', name: 'sales.write', scope: 'Sales' },
+];
+
+const COLUMNS: DataTableColumnDef<Permission>[] = [
   { id: 'name', header: 'Name', accessorKey: 'name', size: 240 },
-  { id: 'scope', header: 'Scope', accessorKey: 'scope', size: 180 },
+  { id: 'scope', header: 'Scope', accessorKey: 'scope', size: 140 },
 ];
 
-const meta: Meta<GridSelectMultipleElementsComponent<Role>> = {
+const linkedPage = (rows: Permission[]): DataTableData<Permission> => ({
+  count: rows.length,
+  total: rows.length,
+  rows,
+});
+
+const candidatePage = (rows: Permission[]): DataTableData<Permission> => ({
+  count: rows.length,
+  total: rows.length,
+  rows,
+});
+
+const meta: Meta<GridSelectMultipleElementsComponent<Permission>> = {
   title: '@aurora/components/grid-select-multiple-elements',
-  component: GridSelectMultipleElementsComponent<Role>,
+  component: GridSelectMultipleElementsComponent<Permission>,
   tags: ['autodocs'],
   argTypes: {
-    value: {
+    linkedData: {
       control: 'object',
       description:
-        'Array of committed entity ids. On dialog open, rows whose `id` is in this array are pre-checked. The component does NOT mutate this array while the dialog is open — Apply emits the new array, Cancel discards the intermediate selection.',
+        'Server-paginated `DataTableData<TLinked>` for the outer (linked) table. Host fetches in response to `linkedStateChange`.',
     },
-    options: {
+    linkedColumns: {
       control: 'object',
       description:
-        'All selectable entities. Cliter many-to-many pivots today are simple-FK-only, so the host typically loads the full list from `useGraphqlGet` up front. For large catalogs, the host can paginate via `searchChange`.',
+        'User columns for the linked table. The component prepends an internal action column (single-row unlink) and a selection column.',
     },
-    columns: {
+    candidatesData: {
       control: 'object',
       description:
-        '`DataTableColumnDef<T>[]` describing the columns to render AFTER the internal selection column. The component prepends a `selection` column with a head/row checkbox; the consumer does not need to provide it.',
+        'Server-paginated `DataTableData<TCandidate>` for the inner pick dialog. Host fetches in response to `candidatesStateChange`.',
     },
-    placeholder: {
-      control: 'text',
+    candidatesColumns: { control: 'object' },
+    linkedIds: {
+      control: 'object',
       description:
-        'Trigger label text. Also used as dialog title when `dialogTitle` is empty. The badge with the committed count is appended automatically when `value.length > 0`.',
-    },
-    dialogTitle: {
-      control: 'text',
-      description: 'Title of the dialog header. Defaults to `placeholder` when empty.',
+        'Set of currently-linked entity ids. Forwarded to `<au-grid-pick-dialog>` as `disabledIds`. Host derives via `usePivotMembership`.',
     },
     loading: {
-      control: 'boolean',
-      description: 'Renders a spinner inside the table body while options are being fetched.',
+      control: 'object',
+      description: '`{ linked?: boolean; candidates?: boolean }` per-table loading flags.',
     },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the trigger button.',
-    },
-    searchPlaceholder: {
-      control: 'text',
-      description: 'Placeholder shown inside the internal `au-table-search` input.',
-    },
-    emptyMessage: {
-      control: 'text',
-      description: 'Text shown when `options` is empty and not loading.',
-    },
-    applyLabel: {
-      control: 'text',
-      description: 'Label of the confirmation button in the dialog footer.',
-    },
-    cancelLabel: {
-      control: 'text',
-      description: 'Label of the discard button in the dialog footer.',
-    },
-    valueChange: {
-      action: 'valueChange',
-      description:
-        'Emits the new array of selected ids when the user clicks Apply. Cancel does NOT emit. The emit order reflects `options` order, not the order the user clicked.',
-    },
-    searchChange: {
-      action: 'searchChange',
-      description:
-        'Emits the debounced search string from the internal `au-table-search`. Host filters `options` server-side (or client-side) in response.',
-    },
+    disabled: { control: 'boolean' },
+    title: { control: 'text' },
+    dialogTitle: { control: 'text' },
+    linkButtonLabel: { control: 'text' },
+    bulkUnlinkButtonLabel: { control: 'text' },
+    rowUnlinkActionLabel: { control: 'text' },
+    searchPlaceholder: { control: 'text' },
+    emptyLinkedMessage: { control: 'text' },
+    emptyCandidatesMessage: { control: 'text' },
+    linkedStateChange: { action: 'linkedStateChange' },
+    candidatesStateChange: { action: 'candidatesStateChange' },
+    linkRequested: { action: 'linkRequested' },
+    unlinkRequested: { action: 'unlinkRequested' },
   },
   args: {
-    value: [],
-    options: roles,
-    columns,
-    placeholder: 'Select roles',
-    dialogTitle: 'Assign roles',
-    loading: false,
+    linkedData: linkedPage(LINKED_ROWS),
+    linkedColumns: COLUMNS,
+    candidatesData: candidatePage(CANDIDATE_ROWS),
+    candidatesColumns: COLUMNS,
+    linkedIds: new Set(LINKED_ROWS.map((r) => r.id)),
+    loading: {},
     disabled: false,
-    searchPlaceholder: 'Filter roles...',
-    emptyMessage: 'No roles found',
-    applyLabel: 'Apply',
-    cancelLabel: 'Cancel',
+    title: 'Permissions',
+    dialogTitle: 'Pick permissions',
+    linkButtonLabel: 'Link permission',
+    bulkUnlinkButtonLabel: 'Unlink selected',
+    rowUnlinkActionLabel: 'Unlink',
+    searchPlaceholder: 'Filter permissions...',
+    emptyLinkedMessage: 'No permissions linked',
+    emptyCandidatesMessage: 'No permissions found',
   },
   parameters: {
     aurora: {
       category: 'form',
-      when: 'Many-to-many relationship picker for simple pivots (pivot has only the two FKs, no extra columns). Runtime target of the YAML `webComponent.type: grid-select-multiple-elements`. Shows a modal table with checkbox selection and Apply/Cancel footer.',
+      when: 'Many-to-many relationship manager (linked table + pick dialog) for pivots whose rows have only the two FKs. Live link/unlink — every action emits an event the host turns into a server mutation. Runtime target of the YAML `webComponent.type: grid-select-multiple-elements`.',
       whenNot:
-        'For many-to-one (single-pick) use `GridSelectElementComponent` or `AsyncSearchSelectComponent`. For one-to-many with CRUD of child entities, use `GridElementsManagerComponent`. For many-to-many pivots with extra columns (hypothetical — not used in cliter today), a future extension to this component or a new component.',
+        'For one-to-many child CRUD use `grid-elements-manager`. For many-to-one pick (single result) use `grid-select-element` (or `async-search-select` for very large catalogs). For inline multi-select without a dialog use `multiple-search-select`.',
     },
   },
 };
@@ -115,16 +116,16 @@ export default meta;
 
 export const Default: Story = {};
 
-export const WithPreselection: Story = {
-  name: 'With preselected rows',
+export const Empty: Story = {
   args: {
-    value: ['r1', 'r3'],
+    linkedData: linkedPage([]),
+    linkedIds: new Set<string>(),
   },
   parameters: {
     docs: {
       description: {
         story:
-          'The trigger shows a badge with the committed count (2). Opening the dialog pre-checks rows `r1` and `r3` (derived from `value` via an effect that runs on every dialog `open` transition). The badge updates only after Apply — intermediate ticks inside the dialog do not affect it.',
+          'Empty state — no linked items yet. Toolbar shows "+ Link" enabled and "Unlink selected" disabled.',
       },
     },
   },
@@ -132,64 +133,112 @@ export const WithPreselection: Story = {
 
 export const Loading: Story = {
   args: {
-    loading: true,
-    options: [],
+    loading: { linked: true, candidates: false },
+    linkedData: linkedPage([]),
   },
   parameters: {
     docs: {
       description: {
-        story:
-          'Loading state while options are being fetched. The trigger stays interactive; the dialog body shows a spinner instead of rows.',
+        story: 'Loading state on the outer (linked) table while the host fetches.',
       },
     },
   },
 };
 
-export const Empty: Story = {
-  args: {
-    options: [],
-    emptyMessage: 'No roles available',
-  },
+export const WithLinkedRows: Story = {
+  name: 'With linked rows',
   parameters: {
     docs: {
       description: {
-        story: 'Empty state when the catalog has no entries or the search returns no matches.',
+        story:
+          'Default state with two linked items. The candidate dialog (open via "+") shows the same two rows with a done-icon (already linked) and the rest as selectable candidates.',
+      },
+    },
+  },
+};
+
+export const WithCrossPageSelection: Story = {
+  name: 'Cross-page selection (semantic note)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '**Selection semantics**: the outer-table checkbox column persists selection by id across paginate/sort/filter. If the user selects row "p1" on page 1, navigates to page 2 (the host fetches new `linkedData.rows`), and clicks "Unlink selected", the manager emits `unlinkRequested(["p1", ...])` even though "p1" is not visible. Consumers SHOULD confirm with `hlm-alert-dialog` ("You are about to unlink N items, M of them not visible") before mutating.',
       },
     },
   },
 };
 
 export const Disabled: Story = {
-  args: {
-    disabled: true,
-    value: ['r1'],
-  },
+  args: { disabled: true },
   parameters: {
     docs: {
       description: {
         story:
-          'Disabled trigger blocks the dialog from opening. The badge keeps rendering the committed count — disabled is a state of the control, not a reset.',
+          'Disabled state blocks the "+ Link" button (cannot open the dialog) and the bulk-unlink button.',
       },
     },
   },
 };
 
-export const TranslatedLabels: Story = {
-  name: 'Translated labels (Transloco)',
-  args: {
-    placeholder: 'Seleccionar roles',
-    dialogTitle: 'Asignar roles',
-    searchPlaceholder: 'Filtrar roles...',
-    emptyMessage: 'No se encontraron roles',
-    applyLabel: 'Aplicar',
-    cancelLabel: 'Cancelar',
-    value: ['r2', 'r5'],
-  },
+export const IntegrationExample: Story = {
+  name: 'Integration example (useRelationshipPivot)',
   parameters: {
     docs: {
       description: {
-        story:
-          'All user-facing strings are inputs — the host passes already-translated values (e.g. via the `transloco` pipe or directive). The component does not import Transloco.',
+        story: `Canonical integration with the atomized composables:
+
+\`\`\`ts
+@Component({
+  template: \`
+    <au-grid-select-multiple-elements
+      [linkedData]="rel.linked.data()"
+      [linkedColumns]="permissionColumns"
+      [candidatesData]="rel.candidates.data()"
+      [candidatesColumns]="permissionColumns"
+      [linkedIds]="rel.membership.linkedIds()"
+      [loading]="{ linked: rel.linked.loading(), candidates: rel.candidates.loading() }"
+      (linkedStateChange)="rel.linked.setSearch($event.search); rel.linked.setSort($event.sorting); rel.linked.setPage($event.pagination)"
+      (candidatesStateChange)="rel.candidates.setSearch($event.search); ..."
+      (linkRequested)="rel.membership.link($event)"
+      (unlinkRequested)="rel.membership.unlink($event)"
+    />
+  \`,
+})
+export class RoleDetailComponent {
+  private readonly parentId = signal<string>(this.route.snapshot.params['id']);
+
+  protected readonly rel = useRelationshipPivot<IamPermission, IamPermission, IamPermissionRole>({
+    linkedListConfig: {
+      paginate: input => this.permissionRoleShell.list.paginate(input).pipe(map(toPermissionRow)),
+      searchableColumnIds: ['permission.name'],
+      constraint: () => ({ where: { roleId: this.parentId() } }),
+      relationIncludes: () => [{ association: 'permission' }],
+      columns: this.linkedColumns,
+    },
+    candidatesListConfig: {
+      paginate: input => this.permissionShell.list.paginate(input),
+      searchableColumnIds: ['name'],
+      columns: this.candidateColumns,
+    },
+    pivotMembershipConfig: {
+      pivotConfig: {
+        getQuery: getPermissionsRolesQuery,
+        getKey: 'objects',
+        insertMutation: insertPermissionsRolesMutation,
+        deleteMutation: deletePermissionsRolesMutation,
+      },
+      parentField: 'roleId',
+      childField: 'permissionId',
+      parentId: () => this.parentId(),
+    },
+  });
+
+  ngOnInit() { void this.rel.init(); }
+}
+\`\`\`
+
+The orchestrator triggers \`linked.refetch()\` automatically after \`link\`/\`unlink\` succeeds.`,
       },
     },
   },

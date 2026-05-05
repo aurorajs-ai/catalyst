@@ -5,9 +5,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
-  buildFilterWhere,
-  buildSearchWhere,
-  buildSortOrder,
   ColumnToggleComponent,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
@@ -15,6 +12,7 @@ import {
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelectionComponent,
+  listContainerClass,
   RowSelectionComponent,
   TableExportComponent,
   TableFiltersComponent,
@@ -22,12 +20,10 @@ import {
   TableSearchComponent,
   useAggregateShell,
   useBreadcrumbs,
-  useDataTable,
-  type ColumnFilter,
+  usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
 } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-common';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideTag } from '@ng-icons/lucide';
@@ -39,11 +35,7 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { type IamTag } from '@src/src/app/aurora.types';
-import {
-  flexRenderComponent,
-  FlexRenderDirective,
-  type SortingState,
-} from '@tanstack/angular-table';
+import { flexRenderComponent, FlexRenderDirective } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
@@ -75,7 +67,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
   template: `
     <div
       *transloco="let t; scope: 'iam'"
-      class="space-y-3 px-4 pt-2 pb-6 sm:px-6"
+      [class]="containerClass"
     >
       <div class="mb-2 flex items-center justify-between">
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
@@ -91,7 +83,8 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="onSearch($event)"
+          [value]="paginated.search.value()"
+          (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
           <button
@@ -109,14 +102,14 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="onFiltersChange($event)"
+            (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
-            [table]="table"
+            [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
           <au-table-export
-            [table]="table"
+            [table]="paginated.table"
             [columns]="exportableColumns()"
             filename="tags"
           />
@@ -131,7 +124,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
               class="bg-muted sticky top-0 z-10"
               hlmTHead
             >
-              @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+              @for (headerGroup of paginated.table.getHeaderGroups(); track headerGroup.id) {
                 <tr hlmTr>
                   @for (header of headerGroup.headers; track header.id) {
                     <th
@@ -156,7 +149,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
               }
             </thead>
             <tbody hlmTBody>
-              @for (row of table.getRowModel().rows; track row.id) {
+              @for (row of paginated.table.getRowModel().rows; track row.id) {
                 <tr hlmTr>
                   @for (cell of row.getVisibleCells(); track cell.id) {
                     <td
@@ -192,7 +185,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
       </div>
 
       <!-- Pagination -->
-      <au-table-pagination [table]="table" />
+      <au-table-pagination [table]="paginated.table" />
 
       <!-- Create / edit dialog -->
       <hlm-dialog
@@ -276,13 +269,11 @@ export default class TagListComponent {
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
-  // signals
-  private readonly searchValue = signal('');
-  private readonly columnFilters = signal<ColumnFilter[]>([]);
-  readonly pagination = signal<DataTableData<IamTag>>(this.route.snapshot.data['pagination']);
-  readonly tagToDelete = signal<IamTag | null>(null);
+  // layout
+  protected readonly containerClass = listContainerClass('standalone');
 
-  // state detail dialog
+  // signals
+  readonly tagToDelete = signal<IamTag | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<IamTag | null>(null);
@@ -325,34 +316,19 @@ export default class TagListComponent {
     listConfig: TAG_LIST_CONFIG,
     detailConfig: TAG_DETAIL_CONFIG,
   });
-  private readonly list = this.shell.list;
-  private readonly dataTable = useDataTable<IamTag>({
-    data: () => this.pagination()?.rows ?? [],
+  protected readonly paginated = usePaginatedDataTable<IamTag>({
+    paginate: (input) => this.shell.list.paginate(input),
     columns: this.columns,
-    totalRows: () => this.pagination()?.total ?? 0,
-    pageSize: DEFAULT_PAGE_SIZE,
-    manualSorting: true,
-    manualPagination: true,
-    onSortingChange: (sorting) => this.fetchData({ sorting }),
-    onPaginationChange: (pagination) =>
-      this.fetchData({
-        offset: pagination.pageIndex * pagination.pageSize,
-        limit: pagination.pageSize,
-      }),
+    searchableColumnIds: this.searchColumns,
+    defaultPageSize: DEFAULT_PAGE_SIZE,
   });
-  protected readonly table = this.dataTable.table;
+
+  constructor() {
+    const seed = this.route.snapshot.data['pagination'] as DataTableData<IamTag> | undefined;
+    if (seed) this.paginated.seed(seed);
+  }
 
   // ─── methods ────────────────────────────────────────────────
-
-  onSearch(value: string) {
-    this.searchValue.set(value);
-    this.fetchData({ offset: 0 });
-  }
-
-  onFiltersChange(filters: ColumnFilter[]) {
-    this.columnFilters.set(filters);
-    this.fetchData({ offset: 0 });
-  }
 
   onNew() {
     this.dialogMode.set('new');
@@ -375,7 +351,7 @@ export default class TagListComponent {
         `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
       );
       this.dialogOpen.set(false);
-      await this.fetchData();
+      await this.paginated.refetch();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     }
@@ -391,32 +367,15 @@ export default class TagListComponent {
     if (!tag) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(tag.id));
+      await lastValueFrom(this.shell.list.deleteById(tag.id));
       toast.success(
         `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
       );
-      await this.fetchData();
+      await this.paginated.refetch();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     } finally {
       this.tagToDelete.set(null);
     }
-  }
-
-  private async fetchData(
-    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
-  ) {
-    const state = this.table.getState();
-    const order = buildSortOrder(params.sorting ?? state.sorting);
-    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
-    const limit = params.limit ?? state.pagination.pageSize;
-    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
-    const filterWhere = buildFilterWhere(this.columnFilters());
-    const where =
-      searchWhere && filterWhere
-        ? { [Operator.and]: [searchWhere, filterWhere] }
-        : (searchWhere ?? filterWhere);
-    const obj = await lastValueFrom(this.list.paginate({ query: { where, order, offset, limit } }));
-    this.pagination.set(obj);
   }
 }

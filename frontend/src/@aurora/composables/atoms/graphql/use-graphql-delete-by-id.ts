@@ -1,21 +1,21 @@
 import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
 import { tap } from 'rxjs';
-import { mutateUpdate } from '../fetchers/mutate-update';
+import { mutateDeleteById } from '../../../modules/graphql/fetchers/mutate-delete-by-id';
 
-export function useGraphqlUpdate(mutation: DocumentNode) {
+export function useGraphqlDeleteById(mutation: DocumentNode) {
   const injector = inject(Injector);
   const loading = signal(false);
 
-  function update(payload: Record<string, unknown>, headers?: Record<string, string>) {
+  function deleteById(id: string, headers?: Record<string, string>) {
     loading.set(true);
-    return runInInjectionContext(injector, () => mutateUpdate(mutation, payload, headers)).pipe(
+    return runInInjectionContext(injector, () => mutateDeleteById(mutation, id, headers)).pipe(
       tap(() => loading.set(false)),
     );
   }
 
   return {
-    update,
+    deleteById,
     loading: loading.asReadonly(),
   };
 }

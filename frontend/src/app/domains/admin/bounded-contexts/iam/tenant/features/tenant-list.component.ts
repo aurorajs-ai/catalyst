@@ -5,9 +5,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
-  buildFilterWhere,
-  buildSearchWhere,
-  buildSortOrder,
   ColumnToggleComponent,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
@@ -16,6 +13,7 @@ import {
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelectionComponent,
+  listContainerClass,
   RowSelectionComponent,
   TableExportComponent,
   TableFiltersComponent,
@@ -23,12 +21,10 @@ import {
   TableSearchComponent,
   useAggregateShell,
   useBreadcrumbs,
-  useDataTable,
-  type ColumnFilter,
+  usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
 } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-common';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGitFork, lucidePlus } from '@ng-icons/lucide';
@@ -40,11 +36,7 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { type IamTenant } from '@src/src/app/aurora.types';
-import {
-  flexRenderComponent,
-  FlexRenderDirective,
-  type SortingState,
-} from '@tanstack/angular-table';
+import { flexRenderComponent, FlexRenderDirective } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { TENANT_DETAIL_CONFIG } from '../data-access/tenant.detail-config';
 import { TENANT_LIST_CONFIG } from '../data-access/tenant.list-config';
@@ -76,7 +68,7 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
   template: `
     <div
       *transloco="let t; scope: 'iam'"
-      class="space-y-3 px-4 pt-2 pb-6 sm:px-6"
+      [class]="containerClass"
     >
       <div class="mb-2 flex items-center justify-between">
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
@@ -92,7 +84,8 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="onSearch($event)"
+          [value]="paginated.search.value()"
+          (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
           <button
@@ -110,14 +103,14 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="onFiltersChange($event)"
+            (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
-            [table]="table"
+            [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
           <au-table-export
-            [table]="table"
+            [table]="paginated.table"
             [columns]="exportableColumns()"
             filename="tenants"
           />
@@ -132,7 +125,7 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
               class="bg-muted sticky top-0 z-10"
               hlmTHead
             >
-              @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+              @for (headerGroup of paginated.table.getHeaderGroups(); track headerGroup.id) {
                 <tr hlmTr>
                   @for (header of headerGroup.headers; track header.id) {
                     <th
@@ -157,7 +150,7 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
               }
             </thead>
             <tbody hlmTBody>
-              @for (row of table.getRowModel().rows; track row.id) {
+              @for (row of paginated.table.getRowModel().rows; track row.id) {
                 <tr hlmTr>
                   @for (cell of row.getVisibleCells(); track cell.id) {
                     <td
@@ -193,7 +186,7 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
       </div>
 
       <!-- Pagination -->
-      <au-table-pagination [table]="table" />
+      <au-table-pagination [table]="paginated.table" />
 
       <!-- Create / edit dialog -->
       <hlm-dialog
@@ -278,19 +271,14 @@ export default class TenantListComponent {
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
-  // signals
-  private readonly searchValue = signal('');
-  private readonly columnFilters = signal<ColumnFilter[]>([]);
-  private readonly dataResolved = this.route.snapshot.data['pagination'] as {
-    pagination: DataTableData<IamTenant>;
-    parentOptions: IamTenant[];
-  };
-  readonly pagination = signal<DataTableData<IamTenant>>(
-    this.dataResolved?.pagination ?? { count: 0, rows: [], total: 0 },
-  );
-  readonly tenantToDelete = signal<IamTenant | null>(null);
+  // layout
+  protected readonly containerClass = listContainerClass('standalone');
 
-  // state detail dialog
+  // state
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | { pagination: DataTableData<IamTenant>; parentOptions: IamTenant[] }
+    | undefined;
+  readonly tenantToDelete = signal<IamTenant | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<IamTenant | null>(null);
@@ -335,34 +323,22 @@ export default class TenantListComponent {
     listConfig: TENANT_LIST_CONFIG,
     detailConfig: TENANT_DETAIL_CONFIG,
   });
-  private readonly list = this.shell.list;
-  private readonly dataTable = useDataTable<IamTenant>({
-    data: () => this.pagination()?.rows ?? [],
+  protected readonly paginated = usePaginatedDataTable<IamTenant>({
+    paginate: (input) => this.shell.list.paginate(input),
     columns: this.columns,
-    totalRows: () => this.pagination()?.total ?? 0,
-    pageSize: DEFAULT_PAGE_SIZE,
-    manualSorting: true,
-    manualPagination: true,
-    onSortingChange: (sorting) => this.fetchData({ sorting }),
-    onPaginationChange: (pagination) =>
-      this.fetchData({
-        offset: pagination.pageIndex * pagination.pageSize,
-        limit: pagination.pageSize,
-      }),
+    searchableColumnIds: this.searchColumns,
+    defaultPageSize: DEFAULT_PAGE_SIZE,
+    relationIncludes: () =>
+      this.relationIncludes.length > 0 ? this.relationIncludes : [],
   });
-  protected readonly table = this.dataTable.table;
+
+  constructor() {
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
+  }
 
   // ─── methods ────────────────────────────────────────────────
-
-  onSearch(value: string) {
-    this.searchValue.set(value);
-    this.fetchData({ offset: 0 });
-  }
-
-  onFiltersChange(filters: ColumnFilter[]) {
-    this.columnFilters.set(filters);
-    this.fetchData({ offset: 0 });
-  }
 
   onNew() {
     this.dialogMode.set('new');
@@ -385,7 +361,7 @@ export default class TenantListComponent {
         `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
       );
       this.dialogOpen.set(false);
-      await this.fetchData();
+      await this.paginated.refetch();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     }
@@ -401,35 +377,15 @@ export default class TenantListComponent {
     if (!tenant) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(tenant.id));
+      await lastValueFrom(this.shell.list.deleteById(tenant.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );
-      await this.fetchData();
+      await this.paginated.refetch();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     } finally {
       this.tenantToDelete.set(null);
     }
-  }
-
-  private async fetchData(
-    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
-  ) {
-    const state = this.table.getState();
-    const order = buildSortOrder(params.sorting ?? state.sorting);
-    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
-    const limit = params.limit ?? state.pagination.pageSize;
-    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
-    const filterWhere = buildFilterWhere(this.columnFilters());
-    const where =
-      searchWhere && filterWhere
-        ? { [Operator.and]: [searchWhere, filterWhere] }
-        : (searchWhere ?? filterWhere);
-    const include = this.relationIncludes.length > 0 ? this.relationIncludes : undefined;
-    const obj = await lastValueFrom(
-      this.list.paginate({ query: { where, order, offset, limit, include } }),
-    );
-    this.pagination.set(obj);
   }
 }

@@ -79,10 +79,10 @@ describe('AsyncMultipleSearchSelectComponent', () => {
 
   describe('touched output', () => {
     it('should fire when emitted', () => {
-      const emitted: void[] = [];
-      component.touched.subscribe(() => emitted.push());
+      let emittedCount = 0;
+      component.touched.subscribe(() => emittedCount++);
       component.touched.emit();
-      expect(emitted.length).toBe(1);
+      expect(emittedCount).toBe(1);
     });
   });
 });

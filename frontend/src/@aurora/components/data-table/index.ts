@@ -7,7 +7,6 @@ export * from './components/table-export.component';
 export * from './components/table-filters.component';
 export * from './components/table-pagination.component';
 export * from './components/table-search.component';
-export * from './composables/use-data-table';
 export * from './lib/build-filter-where';
 export * from './lib/build-search-where';
 export * from './lib/build-sort-order';
