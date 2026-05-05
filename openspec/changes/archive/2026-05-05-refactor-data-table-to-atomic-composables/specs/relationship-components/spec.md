@@ -1,6 +1,6 @@
 ## MODIFIED Requirements
 
-### Requirement: Five components delivered under `@aurora/components/`
+### Requirement: Four components delivered under `@aurora/components/`
 
 El catálogo `@aurora/components/` SHALL exponer cinco componentes Angular standalone en las carpetas `async-select-search/`, `grid-select-element/`, `grid-select-multiple-elements/`, `grid-elements-manager/`, y `grid-pick-dialog/`, cada uno con su `index.ts` reexportado desde el barrel raíz `@aurora/components/index.ts`. Cada componente SHALL tener `ChangeDetectionStrategy.OnPush` y usar signals (no `BehaviorSubject`, no estado mutable imperativo).
 
@@ -51,7 +51,7 @@ Cada uno de los cinco componentes SHALL tener un fichero `<slug>.stories.ts` co-
 - **WHEN** el usuario abre la story `WithCrossPageSelection`
 - **THEN** la story documenta que la selección persiste por id a través de paginate/sort/filter y que `unlinkRequested` puede emitir IDs de filas no visibles
 
-### Requirement: Unit test coverage for `grid-select-element` and `grid-pick-dialog`
+### Requirement: Unit test coverage for `grid-select-element`
 
 `grid-select-element` SHALL tener un fichero `grid-select-element.component.spec.ts` que cubra: apertura/cierre del dialog, emisión de `valueChange` al seleccionar una fila, propagación de `searchChange`, visualización del label en el trigger, bloqueo de apertura cuando `disabled` es true.
 

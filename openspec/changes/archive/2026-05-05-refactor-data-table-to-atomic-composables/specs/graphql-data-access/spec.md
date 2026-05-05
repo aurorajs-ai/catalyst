@@ -39,51 +39,7 @@ Fetchers se quedan en `@aurora/modules/graphql/fetchers/` (no migran a `@aurora/
 - **WHEN** a caller invokes `mutateDelete(deleteMutation, { where: { roleId: 'r' } })`
 - **THEN** the call sends `variables: { query: { where: { roleId: 'r' } }, constraint: undefined }`
 
-### Requirement: GraphQL composables relocate to `@aurora/composables/`
-
-Los composables `useGraphqlX` SHALL vivir bajo `@aurora/composables/` siguiendo la separación atom/preset:
-
-- **Atoms** (`@aurora/composables/atoms/graphql/`): un atom por operación graphql, cada uno delega en su fetcher correspondiente. Inventario:
-  - `useGraphqlPaginate` → `queryPaginate`
-  - `useGraphqlGet` → `queryGet`
-  - `useGraphqlFind` → `queryFind`
-  - `useGraphqlFindById` → `queryFindById`
-  - `useGraphqlCreate` → `mutateCreate`
-  - `useGraphqlInsert` → `mutateInsert` (NUEVO — bulk create)
-  - `useGraphqlUpdate` → `mutateUpdate`
-  - `useGraphqlDeleteById` → `mutateDeleteById`
-  - `useGraphqlDeleteByKeys` → `mutateDeleteByKeys` (NUEVO — composite-key delete)
-  - `useGraphqlDelete` → `mutateDelete` (NUEVO — where-based bulk delete)
-
-- **Presets** (`@aurora/composables/presets/`): orquestadores que componen atoms graphql. Inventario:
-  - `useGraphqlList` → compone `useGraphqlPaginate` + `useGraphqlDeleteById`
-  - `useGraphqlDetail` → compone `useGraphqlFindById` + `useGraphqlCreate` + `useGraphqlUpdate`
-  - `useAggregateShell` → compone `useGraphqlList` + `useGraphqlDetail` (movido desde `@aurora/lib/`)
-
-`@aurora/modules/graphql/composables/` SHALL quedar VACÍO de archivos `.ts` propios tras la migración. SHALL mantener un `index.ts` de compatibilidad transitoria que re-exporta desde `@aurora/composables/atoms/graphql/` y `@aurora/composables/presets/`, marcado con un comentario "deprecated: import from `@aurora` directly".
-
-#### Scenario: Atom is importable from the alias root
-
-- **WHEN** a consumer writes `import { useGraphqlPaginate, useGraphqlGet, useGraphqlInsert, useGraphqlDeleteByKeys, useGraphqlDelete } from '@aurora';`
-- **THEN** all imports resolve successfully
-
-#### Scenario: Preset is importable from the alias root
-
-- **WHEN** a consumer writes `import { useGraphqlList, useGraphqlDetail, useAggregateShell } from '@aurora';`
-- **THEN** all imports resolve to the relocated presets without consumer changes
-
-#### Scenario: Each atom delegates to its fetcher without re-implementing the call
-
-- **WHEN** se inspecciona el código de cualquier atom graphql
-- **THEN** el cuerpo del atom solo: (a) crea signals (`loading`), (b) llama al fetcher correspondiente con `runInInjectionContext`, (c) `tap` para apagar `loading`. NO contiene `apollo.query` ni `apollo.mutate` directamente.
-
-#### Scenario: Existing imports continue to work via transitional barrel
-
-- **WHEN** un consumer interno del repo tenía `import { useGraphqlList } from '@aurora/modules/graphql/composables';` (path interno, no alias)
-- **THEN** la import sigue resolviendo via el `index.ts` de compatibilidad
-- **AND** el comentario en ese barrel marca el path como deprecated en favor de `@aurora` (alias root)
-
-### Requirement: Stateful composable layer delegates to fetchers (atoms only)
+### Requirement: Stateful composable layer delegates to fetchers
 
 Cada atom `useGraphqlX` SHALL delegar su llamada GraphQL al fetcher correspondiente. La responsabilidad del atom se limita a state lifecycle (`loading` signal + `tap` para apagarlo) sobre el `Observable` del fetcher. Los atoms NO SHALL re-implementar la llamada (no `apollo.query` / `apollo.mutate` duplicado).
 
@@ -133,3 +89,49 @@ The barrel file `frontend/src/@aurora/modules/graphql/index.ts` SHALL re-export 
 
 - **WHEN** a consumer writes `import { queryPaginate, mutateInsert, mutateDeleteByKeys, mutateDelete } from '@aurora';`
 - **THEN** all four imports resolve successfully to their respective fetcher implementations
+
+## ADDED Requirements
+
+### Requirement: GraphQL composables relocate to `@aurora/composables/`
+
+Los composables `useGraphqlX` SHALL vivir bajo `@aurora/composables/` siguiendo la separación atom/preset:
+
+- **Atoms** (`@aurora/composables/atoms/graphql/`): un atom por operación graphql, cada uno delega en su fetcher correspondiente. Inventario:
+  - `useGraphqlPaginate` → `queryPaginate`
+  - `useGraphqlGet` → `queryGet`
+  - `useGraphqlFind` → `queryFind`
+  - `useGraphqlFindById` → `queryFindById`
+  - `useGraphqlCreate` → `mutateCreate`
+  - `useGraphqlInsert` → `mutateInsert` (NUEVO — bulk create)
+  - `useGraphqlUpdate` → `mutateUpdate`
+  - `useGraphqlDeleteById` → `mutateDeleteById`
+  - `useGraphqlDeleteByKeys` → `mutateDeleteByKeys` (NUEVO — composite-key delete)
+  - `useGraphqlDelete` → `mutateDelete` (NUEVO — where-based bulk delete)
+
+- **Presets** (`@aurora/composables/presets/`): orquestadores que componen atoms graphql. Inventario:
+  - `useGraphqlList` → compone `useGraphqlPaginate` + `useGraphqlDeleteById`
+  - `useGraphqlDetail` → compone `useGraphqlFindById` + `useGraphqlCreate` + `useGraphqlUpdate`
+  - `useAggregateShell` → compone `useGraphqlList` + `useGraphqlDetail` (movido desde `@aurora/lib/`)
+
+`@aurora/modules/graphql/composables/` SHALL quedar VACÍO de archivos `.ts` propios tras la migración. SHALL mantener un `index.ts` de compatibilidad transitoria que re-exporta desde `@aurora/composables/atoms/graphql/` y `@aurora/composables/presets/`, marcado con un comentario "deprecated: import from `@aurora` directly".
+
+#### Scenario: Atom is importable from the alias root
+
+- **WHEN** a consumer writes `import { useGraphqlPaginate, useGraphqlGet, useGraphqlInsert, useGraphqlDeleteByKeys, useGraphqlDelete } from '@aurora';`
+- **THEN** all imports resolve successfully
+
+#### Scenario: Preset is importable from the alias root
+
+- **WHEN** a consumer writes `import { useGraphqlList, useGraphqlDetail, useAggregateShell } from '@aurora';`
+- **THEN** all imports resolve to the relocated presets without consumer changes
+
+#### Scenario: Each atom delegates to its fetcher without re-implementing the call
+
+- **WHEN** se inspecciona el código de cualquier atom graphql
+- **THEN** el cuerpo del atom solo: (a) crea signals (`loading`), (b) llama al fetcher correspondiente con `runInInjectionContext`, (c) `tap` para apagar `loading`. NO contiene `apollo.query` ni `apollo.mutate` directamente.
+
+#### Scenario: Existing imports continue to work via transitional barrel
+
+- **WHEN** un consumer interno del repo tenía `import { useGraphqlList } from '@aurora/modules/graphql/composables';` (path interno, no alias)
+- **THEN** la import sigue resolviendo via el `index.ts` de compatibilidad
+- **AND** el comentario en ese barrel marca el path como deprecated en favor de `@aurora` (alias root)
