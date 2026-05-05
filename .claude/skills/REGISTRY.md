@@ -22,9 +22,10 @@ Apply to the whole project, stack-agnostic.
 
 ### Aurora Domain
 
-| Skill             | Trigger                                                                                        | Path                                      |
-| ----------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `catalyst-schema` | Analyzing or editing `*.aurora.yaml` files, validating naming, descriptions, and DDD semantics | `.claude/skills/catalyst-schema/SKILL.md` |
+| Skill                   | Trigger                                                                                                                                                                                                | Path                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| `business-rules-guard`  | Adding, modifying, or derogating business rules; rule cited or asked about by `BR-<BC>-<AGGREGATE>-<NNN>`; about to touch code of an aggregate with active rules; any `/business-rules:*` command run  | `.claude/skills/business-rules-guard/SKILL.md`  |
+| `catalyst-schema`       | Analyzing or editing `*.aurora.yaml` files, validating naming, descriptions, and DDD semantics                                                                                                         | `.claude/skills/catalyst-schema/SKILL.md`       |
 
 ### Code Quality
 

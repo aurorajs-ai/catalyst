@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aurora/docs/business-rules/_schema.json",
+  "title": "Business Rules File Frontmatter",
+  "description": "Validates the YAML frontmatter at the top of every cliter/<bc>/business-rules/<aggregate>.md file. Per-rule metadata (Tipo, Estado, Severidad, etc.) lives in the body and is parsed separately by tooling.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "bounded_contexts",
+    "aggregates",
+    "last_updated",
+    "keywords",
+    "paths"
+  ],
+  "properties": {
+    "bounded_contexts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Bounded contexts whose rules are documented or referenced in this file. Use kebab-lowercase matching boundedContextName in the corresponding aurora.yaml. Plural deliberately: cross-BC rules list multiple values.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      }
+    },
+    "aggregates": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Aggregates affected by rules in this file, qualified as <bounded-context>/<aggregate>. Plural deliberately: cross-aggregate rules list multiple values.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*/[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      }
+    },
+    "last_updated": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "ISO date YYYY-MM-DD of the last meaningful change to the file."
+    },
+    "keywords": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Search terms (deliberately bilingual). Used by the conflict detector and inject-rules-context hook to find relevant rules from a prompt.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "paths": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Glob patterns covering the code that implements or interacts with rules in this file. Relative to repo root. MUST start with backend/, frontend/, or another top-level project directory.",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(backend|frontend|cliter|scripts|docs)/.+"
+      }
+    }
+  }
+}

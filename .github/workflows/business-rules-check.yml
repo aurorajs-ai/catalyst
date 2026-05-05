@@ -1,0 +1,66 @@
+# Structural checks for the business-rules catalog. Backstop to the local
+# pre-commit hook (.husky/pre-commit). Validates frontmatter, detects
+# duplicate IDs, ensures the committed index is in sync with the source
+# markdown, and reports orphan/zombie citations.
+#
+# Semantic tension detection (pairwise analysis of contradictions between
+# rules) is NOT part of any automated job by design — it lives in the
+# /business-rules:audit slash command (script + LLM continuation) and runs
+# only when invoked from Claude Code. See Decision 12 in
+# openspec/changes/add-business-rules-system/design.md.
+name: Business rules — structural check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - 'cliter/**/business-rules/**'
+      - 'cliter/business-rules-index.json'
+      - 'docs/business-rules/**'
+      - 'scripts/business-rules/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/business-rules-check.yml'
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate catalog (frontmatter, IDs, metadata)
+        run: pnpm br:validate
+
+      - name: Verify index is in sync with source markdown
+        run: |
+          pnpm br:generate
+          if ! git diff --quiet -- cliter/business-rules-index.json docs/business-rules/INDEX.md; then
+            echo ""
+            echo "El indice del catalogo esta desincronizado con los .md fuente."
+            echo "Ejecuta 'pnpm br:generate' localmente y commitea los cambios."
+            echo ""
+            git --no-pager diff -- cliter/business-rules-index.json docs/business-rules/INDEX.md
+            exit 1
+          fi
+          echo "Indice sincronizado."
+
+      - name: Validate code citations (advisory, does not fail the job)
+        run: pnpm br:validate:citations || true
