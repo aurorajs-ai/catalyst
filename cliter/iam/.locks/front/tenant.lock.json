@@ -36,7 +36,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/features/tenant-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:e1f033aabc2e6991ce253cbda65e6b099009e134",
+      "integrity": "sha1:2a0549289f9a0a39e99d50a7002ee2425577ab29",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/features/tenant-list.component.ts"
     },
     {

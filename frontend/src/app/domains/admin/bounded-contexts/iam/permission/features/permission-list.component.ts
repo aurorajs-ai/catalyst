@@ -317,14 +317,15 @@ export default class PermissionListComponent implements OnInit {
   readonly mode = input<'standalone' | 'embed'>('standalone');
   readonly parentFilter = input<{ field: string; value: string } | null>(null);
 
-  protected readonly containerClass = computed(() => listContainerClass(this.mode()));
-
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
+
+  // layout
+  protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
   private readonly dataResolved =
@@ -343,6 +344,7 @@ export default class PermissionListComponent implements OnInit {
   );
 
   // columns
+  // Mode is read at construction time — Aurora does not switch modes dynamically.
   private readonly baseColumns =
     this.mode() === 'embed'
       ? getPermissionEmbedColumns({ translator: this.transloco })
@@ -393,8 +395,7 @@ export default class PermissionListComponent implements OnInit {
       const pf = this.parentFilter();
       return pf ? { [pf.field]: pf.value } : null;
     },
-    relationIncludes: () =>
-      this.relationIncludes.length > 0 ? this.relationIncludes : [],
+    relationIncludes: () => (this.relationIncludes.length > 0 ? this.relationIncludes : []),
   });
 
   constructor() {
@@ -406,7 +407,7 @@ export default class PermissionListComponent implements OnInit {
   // ─── methods ────────────────────────────────────────────────
 
   ngOnInit(): void {
-    // Embed mode has no route resolver — fetch on init.
+    // Embed mode has no route resolver — refetch on init.
     if (this.mode() === 'embed') {
       void this.paginated.refetch();
     }

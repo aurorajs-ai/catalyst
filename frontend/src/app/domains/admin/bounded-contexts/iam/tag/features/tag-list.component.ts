@@ -272,7 +272,7 @@ export default class TagListComponent {
   // layout
   protected readonly containerClass = listContainerClass('standalone');
 
-  // signals
+  // state
   readonly tagToDelete = signal<IamTag | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');

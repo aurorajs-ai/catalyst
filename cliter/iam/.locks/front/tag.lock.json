@@ -36,7 +36,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:4f8d929fa738483081724dd80ceee4d8ba451dc4",
+      "integrity": "sha1:0b180dba6ddc8e1e33c4a45cc1119a3f67d0821e",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-list.component.ts"
     },
     {

@@ -229,9 +229,7 @@ export default class BoundedContextListComponent {
   readonly boundedContextToDelete = signal<IamBoundedContext | null>(null);
 
   // columns
-  private readonly baseColumns = getBoundedContextStandaloneColumns({
-    translator: this.transloco,
-  });
+  private readonly baseColumns = getBoundedContextStandaloneColumns({ translator: this.transloco });
   protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);

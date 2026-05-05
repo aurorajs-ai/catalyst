@@ -276,7 +276,10 @@ export default class TenantListComponent {
 
   // state
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
-    | { pagination: DataTableData<IamTenant>; parentOptions: IamTenant[] }
+    | {
+        pagination: DataTableData<IamTenant>;
+        parentOptions: IamTenant[];
+      }
     | undefined;
   readonly tenantToDelete = signal<IamTenant | null>(null);
   readonly dialogOpen = signal(false);
@@ -328,8 +331,7 @@ export default class TenantListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
-    relationIncludes: () =>
-      this.relationIncludes.length > 0 ? this.relationIncludes : [],
+    relationIncludes: () => (this.relationIncludes.length > 0 ? this.relationIncludes : []),
   });
 
   constructor() {

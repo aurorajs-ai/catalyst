@@ -43,7 +43,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:96b3eefdc68e258dd1f73017ccdb00f3323a74bf",
+      "integrity": "sha1:e06a2d433c14b8a81086e7820a4f646b57b41ab7",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list.component.ts"
     },
     {
