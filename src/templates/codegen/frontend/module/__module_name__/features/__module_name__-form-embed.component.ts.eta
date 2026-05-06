@@ -114,7 +114,10 @@
       relPascal,
       targetAggregate,
       widgetType: p.widget.type,
-      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      // GRID_SELECT_MULTIPLE_ELEMENTS is deferred to SPEC-19 (manager pattern);
+      // the form body filters it out, so the per-relation Columns input would be
+      // dead code and force an unwanted DataTableColumnDef import. Exclude it here.
+      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
       needsAsOptions: SEARCH_SELECT_TYPES.has(p.widget.type),
       needsOnSearch: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
       needsItemToString: p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT,
@@ -129,7 +132,11 @@
   const hasAnySearchSelectField = relationalFields.some(p => SEARCH_SELECT_TYPES.has(p.widget.type));
   const hasAnyAsyncSearchField = hasAsyncSearchSelectField || hasAsyncMultipleSearchSelectField;
   const hasGridSelectElementField = relationalFields.some(p => p.widget.type === it.widgetType.GRID_SELECT_ELEMENT);
-  const hasGridSelectMultipleField = relationalFields.some(p => p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS);
+  // DEFERRED (SPEC-19): grid-select-multiple-elements is filtered out of
+  // form-body rendering until the manager-pattern rewrite lands. Force
+  // the import flag to false so the orphaned `GridSelectMultipleElementsComponent`
+  // import does not appear in the emitted form-embed.
+  const hasGridSelectMultipleField = false;
   const hasAnyRelationalField = relationalFields.length > 0;
   const needsDataTableColumnDef = hasGridSelectElementField || hasGridSelectMultipleField;
 

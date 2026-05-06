@@ -61,39 +61,45 @@
   const dialogNeedsAsyncSearch = dialogNeedsRelational && relMeta.some(m => m.isAsync);
 
   // SPEC-17: aggregate has at least one many-to-one FK → list-component imports
-  // getRelationIncludes and passes the resulting include tree to paginate.
+  // getRelationIncludes and forwards it via the usePaginatedDataTable callback.
   const hasManyToOneFk = (it.schema.aggregateProperties || []).some(p => p.relationship?.type === 'many-to-one');
 
+  // @angular/core imports — `computed` only when the embed-aware containerClass
+  // signal is emitted; `input` and `OnInit` only when the list supports embed.
+  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'inject', 'signal', 'viewChild'];
+  if (supportsEmbed) {
+    angularCoreItems.push('computed', 'input', 'type OnInit');
+  }
+
+  // @aurora barrel: drop pre-composable helpers (buildSortOrder/Search/Filter,
+  // useDataTable) and add the canonical preset (usePaginatedDataTable) plus the
+  // listContainerClass layout helper. Order doesn't matter — importManager sorts.
+  const auroraItems = [
+    'ColumnToggleComponent',
+    'DEFAULT_PAGE_SIZE',
+    'getExportableColumns',
+    'getFilterableColumns',
+    'getSearchableColumnIds',
+    'getToggleableColumns',
+    'HeadSelectionComponent',
+    'listContainerClass',
+    'RowSelectionComponent',
+    'TableExportComponent',
+    'TableFiltersComponent',
+    'TablePaginationComponent',
+    'TableSearchComponent',
+    'useBreadcrumbs',
+    'usePaginatedDataTable',
+  ];
+  auroraItems.push(isDialog ? 'useAggregateShell' : 'useGraphqlList');
+  if (dialogNeedsAsyncSearch) auroraItems.push('useAsyncSearchList');
+  if (hasManyToOneFk) auroraItems.push('getRelationIncludes');
+  auroraItems.push('type DataTableColumnDef', 'type DataTableData');
+
   const importsArray = [
-    { items: ['ChangeDetectionStrategy', 'Component'].concat(supportsEmbed ? ['input'] : []).concat(['inject', supportsEmbed ? 'type OnInit' : ''].filter(Boolean)).concat(['signal', 'viewChild']), path: '@angular/core' },
+    { items: angularCoreItems, path: '@angular/core' },
     { items: ['ActivatedRoute'].concat(isDialog ? [] : ['Router', 'RouterLink']), path: '@angular/router' },
-    {
-      items: [
-        'buildFilterWhere',
-        'buildSearchWhere',
-        'buildSortOrder',
-        'ColumnToggleComponent',
-        'DEFAULT_PAGE_SIZE',
-        'getExportableColumns',
-        'getFilterableColumns',
-        'getSearchableColumnIds',
-        'getToggleableColumns',
-        'HeadSelectionComponent',
-        'RowSelectionComponent',
-        'TableExportComponent',
-        'TableFiltersComponent',
-        'TablePaginationComponent',
-        'TableSearchComponent',
-        'useBreadcrumbs',
-        'useDataTable',
-      ].concat(isDialog ? ['useAggregateShell'] : ['useGraphqlList']).concat(dialogNeedsAsyncSearch ? ['useAsyncSearchList'] : []).concat(hasManyToOneFk ? ['getRelationIncludes'] : []).concat([
-        'type ColumnFilter',
-        'type DataTableColumnDef',
-        'type DataTableData',
-      ]),
-      path: '@aurora',
-    },
-    { items: ['Operator'], path: '@aurorajs.dev/core-common' },
+    { items: auroraItems, path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
     { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
     { items: ['lucidePlus'], path: '@ng-icons/lucide' },
@@ -103,14 +109,7 @@
     { items: ['HlmIconImports'], path: '@spartan-ng/helm/icon' },
     { items: ['HlmTableImports'], path: '@spartan-ng/helm/table' },
     { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
-    {
-      items: [
-        'flexRenderComponent',
-        'FlexRenderDirective',
-        'type SortingState',
-      ],
-      path: '@tanstack/angular-table',
-    },
+    { items: ['flexRenderComponent', 'FlexRenderDirective'], path: '@tanstack/angular-table' },
     { items: ['lastValueFrom'], path: 'rxjs' },
     { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
     {
@@ -130,9 +129,11 @@
     }
   }
 
-  // Add target aggregate types + per-relation columns factory imports when
-  // the dialog form needs them. Same logic the resolver uses for path resolution.
-  if (dialogNeedsRelational) {
+  // Target aggregate types are referenced by the `dataResolved` type alias
+  // emitted whenever `hasRelational` — independent of detailMode. Previously
+  // gated on `dialogNeedsRelational`, which left view-mode + relational
+  // modules failing TS2304 / TS2552 (e.g. account → tenantOptions: IamTenant[]).
+  if (hasRelational) {
     const aggregateTypeAdds = [];
     for (const meta of relMeta) {
       if (meta.targetAggregate !== aggregate) {
@@ -146,6 +147,14 @@
         if (!existing.items.includes(t)) existing.items.push(t);
       }
     }
+  }
+
+  // Column factory + async list-config imports are consumed only by the body
+  // emitted in dialog mode (the list shell embeds the form and feeds it
+  // `<rel>Columns` / `useAsyncSearchList` per relation). View mode delegates
+  // those concerns to the detail shell, so the list-component doesn't need
+  // these imports.
+  if (dialogNeedsRelational) {
     const seenCols = new Set();
     for (const meta of relMeta) {
       if (!meta.needsColumns && !meta.isAsync) continue;
@@ -226,7 +235,7 @@ _%>
   template: `
     <div
       *transloco="let t; scope: '<%= bcKebab %>'"
-      class="space-y-3 px-4 pt-2 pb-6 sm:px-6"
+      [class]="containerClass<% if (supportsEmbed) { %>()<% } %>"
     >
 <% if (supportsEmbed) { -%>
       @if (mode() === 'standalone') {
@@ -260,7 +269,8 @@ _%>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <au-table-search
           [placeholder]="t('FilterPlaceholder')"
-          (search)="onSearch($event)"
+          [value]="paginated.search.value()"
+          (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
 <% if (isDialog) { -%>
@@ -294,14 +304,14 @@ _%>
 <% } -%>
           <au-table-filters
             [columns]="filterableColumns()"
-            (filtersChange)="onFiltersChange($event)"
+            (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
-            [table]="table"
+            [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
           <au-table-export
-            [table]="table"
+            [table]="paginated.table"
             [columns]="exportableColumns()"
             filename="<%= modNamesKebab %>"
           />
@@ -316,7 +326,7 @@ _%>
               class="bg-muted sticky top-0 z-10"
               hlmTHead
             >
-              @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+              @for (headerGroup of paginated.table.getHeaderGroups(); track headerGroup.id) {
                 <tr hlmTr>
                   @for (header of headerGroup.headers; track header.id) {
                     <th
@@ -341,7 +351,7 @@ _%>
               }
             </thead>
             <tbody hlmTBody>
-              @for (row of table.getRowModel().rows; track row.id) {
+              @for (row of paginated.table.getRowModel().rows; track row.id) {
                 <tr hlmTr>
                   @for (cell of row.getVisibleCells(); track cell.id) {
                     <td
@@ -377,7 +387,7 @@ _%>
       </div>
 
       <!-- Pagination -->
-      <au-table-pagination [table]="table" />
+      <au-table-pagination [table]="paginated.table" />
 
 <% if (isDialog) { -%>
       <!-- Create / edit dialog -->
@@ -434,24 +444,38 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
-  // signals
-  private readonly searchValue = signal('');
-  private readonly columnFilters = signal<ColumnFilter[]>([]);
-<% if (hasRelational) { -%>
-  private readonly dataResolved = <% if (supportsEmbed) { %>this.mode() === 'embed' ? null : <% } %>(this.route.snapshot.data['pagination'] as {
-    pagination: DataTableData<<%= aggregate %>>;
-<% for (const meta of relMeta) { -%>
-    <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
-<% } -%>
-  });
-  readonly pagination = signal<DataTableData<<%= aggregate %>>>(this.dataResolved?.pagination ?? { count: 0, rows: [], total: 0 });
+  // layout
+<% if (supportsEmbed) { -%>
+  protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 <% } else { -%>
-  readonly pagination = signal<DataTableData<<%= aggregate %>>>(<% if (supportsEmbed) { %>this.mode() === 'embed' ? { count: 0, rows: [], total: 0 } : <% } %>this.route.snapshot.data['pagination']);
+  protected readonly containerClass = listContainerClass('standalone');
+<% } -%>
+
+  // state
+<% if (hasRelational) { -%>
+<% if (supportsEmbed) { -%>
+  private readonly dataResolved =
+    this.mode() === 'embed'
+      ? null
+      : (this.route.snapshot.data['pagination'] as {
+          pagination: DataTableData<<%= aggregate %>>;
+<% for (const meta of relMeta) { -%>
+          <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
+<% } -%>
+        });
+<% } else { -%>
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<<%= aggregate %>>;
+<% for (const meta of relMeta) { -%>
+        <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
+<% } -%>
+      }
+    | undefined;
+<% } -%>
 <% } -%>
   readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
 <% if (isDialog) { -%>
-
-  // state detail dialog
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<<%= aggregate %> | null>(null);
@@ -522,46 +546,52 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     listConfig: <%= modUpperSnake %>_LIST_CONFIG,
     detailConfig: <%= modUpperSnake %>_DETAIL_CONFIG,
   });
-  private readonly list = this.shell.list;
 <% } else { -%>
   private readonly list = useGraphqlList<<%= aggregate %>>(<%= modUpperSnake %>_LIST_CONFIG);
 <% } -%>
-  private readonly dataTable = useDataTable<<%= aggregate %>>({
-    data: () => this.pagination()?.rows ?? [],
+  protected readonly paginated = usePaginatedDataTable<<%= aggregate %>>({
+    paginate: (input) => <% if (isDialog) { %>this.shell.list.paginate(input)<% } else { %>this.list.paginate(input)<% } %>,
     columns: this.columns,
-    totalRows: () => this.pagination()?.total ?? 0,
-    pageSize: DEFAULT_PAGE_SIZE,
-    manualSorting: true,
-    manualPagination: true,
-    onSortingChange: (sorting) => this.fetchData({ sorting }),
-    onPaginationChange: (pagination) =>
-      this.fetchData({
-        offset: pagination.pageIndex * pagination.pageSize,
-        limit: pagination.pageSize,
-      }),
+    searchableColumnIds: this.searchColumns,
+    defaultPageSize: DEFAULT_PAGE_SIZE,
+<% if (supportsEmbed) { -%>
+    constraint: () => {
+      const pf = this.parentFilter();
+      return pf ? { [pf.field]: pf.value } : null;
+    },
+<% } -%>
+<% if (hasManyToOneFk) { -%>
+    relationIncludes: () =>
+      this.relationIncludes.length > 0 ? this.relationIncludes : [],
+<% } -%>
   });
-  protected readonly table = this.dataTable.table;
+
+  constructor() {
+<% if (hasRelational) { -%>
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
+<% } else if (supportsEmbed) { -%>
+    if (this.mode() !== 'embed') {
+      const seed = this.route.snapshot.data['pagination'] as DataTableData<<%= aggregate %>> | undefined;
+      if (seed) this.paginated.seed(seed);
+    }
+<% } else { -%>
+    const seed = this.route.snapshot.data['pagination'] as DataTableData<<%= aggregate %>> | undefined;
+    if (seed) this.paginated.seed(seed);
+<% } -%>
+  }
 
   // ─── methods ────────────────────────────────────────────────
 <% if (supportsEmbed) { -%>
 
   ngOnInit(): void {
-    // Embed mode has no route resolver — fetch on init.
+    // Embed mode has no route resolver — refetch on init.
     if (this.mode() === 'embed') {
-      this.fetchData();
+      void this.paginated.refetch();
     }
   }
 <% } -%>
-
-  onSearch(value: string) {
-    this.searchValue.set(value);
-    this.fetchData({ offset: 0 });
-  }
-
-  onFiltersChange(filters: ColumnFilter[]) {
-    this.columnFilters.set(filters);
-    this.fetchData({ offset: 0 });
-  }
 
 <% if (isDialog) { -%>
   onNew() {
@@ -585,7 +615,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
         `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
       );
       this.dialogOpen.set(false);
-      await this.fetchData();
+      await this.paginated.refetch();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     }
@@ -606,60 +636,15 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     if (!<%= modCamel %>) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(<%= modCamel %>.id));
+      await lastValueFrom(<% if (isDialog) { %>this.shell.list<% } else { %>this.list<% } %>.deleteById(<%= modCamel %>.id));
       toast.success(
         `${this.transloco.translate('Deleted.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
       );
-      await this.fetchData();
+      await this.paginated.refetch();
     } catch {
       toast.error(this.transloco.translate('SomethingWentWrong'));
     } finally {
       this.<%= modCamel %>ToDelete.set(null);
     }
-  }
-
-  private async fetchData(
-    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
-  ) {
-    const state = this.table.getState();
-    const order = buildSortOrder(params.sorting ?? state.sorting);
-    const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
-    const limit = params.limit ?? state.pagination.pageSize;
-    const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
-    const filterWhere = buildFilterWhere(this.columnFilters());
-<% if (supportsEmbed) { -%>
-    const userWhere =
-      searchWhere && filterWhere
-        ? { [Operator.and]: [searchWhere, filterWhere] }
-        : (searchWhere ?? filterWhere);
-    const pf = this.parentFilter();
-    const parentWhere = pf ? { [pf.field]: pf.value } : null;
-    const where = parentWhere && userWhere
-      ? { [Operator.and]: [parentWhere, userWhere] }
-      : (parentWhere ?? userWhere);
-<% if (hasManyToOneFk) { -%>
-    const include = this.relationIncludes.length > 0 ? this.relationIncludes : undefined;
-<% } -%>
-    // `constraint` mirrors `where` so total reflects the filtered count;
-    // without it the backend computes total over the full dataset.
-    const obj = await lastValueFrom(
-      this.list.paginate({
-        query: { where, order, offset, limit<% if (hasManyToOneFk) { %>, include<% } %> },
-        constraint: where ? { where<% if (hasManyToOneFk) { %>, include<% } %> } : undefined,
-      }),
-    );
-<% } else { -%>
-    const where =
-      searchWhere && filterWhere
-        ? { [Operator.and]: [searchWhere, filterWhere] }
-        : (searchWhere ?? filterWhere);
-<% if (hasManyToOneFk) { -%>
-    const include = this.relationIncludes.length > 0 ? this.relationIncludes : undefined;
-<% } -%>
-    const obj = await lastValueFrom(
-      this.list.paginate({ query: { where, order, offset, limit<% if (hasManyToOneFk) { %>, include<% } %> } }),
-    );
-<% } -%>
-    this.pagination.set(obj);
   }
 }

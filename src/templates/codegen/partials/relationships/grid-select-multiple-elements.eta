@@ -1,17 +1,26 @@
 <%_
-  // Many-to-many selector rendered as a table-dialog with checkbox row
-  // selection. Uses `aurora-grid-select-multiple-elements` (SPEC-06). Same
-  // pattern as `grid-select-element` but value/valueChange are `string[]`.
-  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
-  const optionsName = relSingular + 'Options';
-  const columnsName = relSingular + 'Columns';
+  // ================================================================
+  // grid-select-multiple-elements.eta — DEFERRED to SPEC-19
+  //
+  // The runtime `GridSelectMultipleElementsComponent` (selector
+  // `au-grid-select-multiple-elements`) is the SPEC-10 manager pattern,
+  // NOT the simple [value]/[options]/[columns] selector this partial used
+  // to emit. The manager pattern requires:
+  //   - `useRelationshipPivot<TLinked, TCandidate, TPivot>` instantiated
+  //     in a SHELL (detail or list-with-dialog), not in the form leaf.
+  //   - linkedData / linkedColumns / candidatesData / candidatesColumns
+  //     wired through to the component.
+  //   - linkRequested / unlinkRequested events handled by the orchestrator.
+  //   - Pivot aggregate codegen treating m2m as derived membership, not as
+  //     a `string[]` field on the parent aggregate.
+  //
+  // Until SPEC-19 lands, this widget is dispatched OUT in form-body.eta's
+  // isRenderableField filter (same pattern as GRID_ELEMENTS_MANAGER). The
+  // field never reaches this partial. This stub remains as a defensive
+  // no-op + documentation pointer in case any direct caller appears.
+  //
+  // Tracking: see CLAUDE.md SPEC-09/SPEC-16 dispatch table for the
+  // current state. SPEC-19 (or successor) is the proper rewrite owner.
+  // ================================================================
 _%>
-<aurora-grid-select-multiple-elements
-  class="<%= it.colSpan %>"
-  [value]="signalForm.controls.<%= it.propCamel %>.value ?? []"
-  [options]="<%= optionsName %>()"
-  [columns]="<%= columnsName %>()"
-  [placeholder]="t('<%= it.propLabel %>')"
-  [dialogTitle]="t('<%= it.propLabel %>')"
-  (valueChange)="signalForm.controls.<%= it.propCamel %>.setValue($event); signalForm.markAsDirty()"
-/>
+<!-- DEFERRED: grid-select-multiple-elements widget disabled pending SPEC-19 (manager pattern + useRelationshipPivot). Property name: <%= it.propCamel %>. -->
