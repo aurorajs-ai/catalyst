@@ -1,10 +1,18 @@
 /**
  * Array-level property filter functions. Each takes Property[] and returns a filtered subset.
  * Built on composable primitives so identical filter chains share implementation.
+ *
+ * Also re-exports schema-level helpers (e.g. display-field resolvers) under the
+ * same namespace so templates can reach them via `it.filters.<name>`.
  */
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
 import type { AdditionalApi, Property } from './model.js';
+
+export {
+  getDisplayFieldRef,
+  getTemplateDisplayFieldExpr,
+} from './display-field.js';
 
 import { WidgetType } from './widget-type.js';
 

@@ -284,6 +284,13 @@ export interface ModuleDefinitionSchema {
      */
     detailMode?: DetailMode;
     /**
+     * Property name used as the human-readable display label for this
+     * aggregate. Used by codegen for list-component delete confirmation
+     * toasts and FK column auto-include accessors. When unset, the
+     * codegen falls back to `'name'`.
+     */
+    displayField?: string;
+    /**
      * SPEC-15: when true, the module generates embed-mode artifacts
      * (`*-form-embed.component.ts`, `getXEmbedColumns` factory in
      * `*.columns.ts`, `mode` polymorphic input on the list-component).
@@ -302,6 +309,15 @@ export interface ModuleDefinitionSchema {
     outlineIcon?: string;
     solidFontSetIcon?: string;
     solidIcon?: string;
+    /**
+     * Interpolation template for composite display labels (e.g.
+     * `'{code} - {name}'`). Substitutes `{fieldName}` placeholders with
+     * the aggregate's property values at codegen time. Only valid JS
+     * identifier names inside braces are recognized; non-matching
+     * segments emit as literal text. Defaults to single-field rendering
+     * via `displayField` when unset.
+     */
+    templateDisplayField?: string;
   };
   hasAuditing: boolean;
   hasOAuth: boolean;

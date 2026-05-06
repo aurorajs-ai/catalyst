@@ -42,10 +42,15 @@ export const get<%= modPascal %>StandaloneColumns = (properties?: {
   const targetCamel = it.fmt.toCamelCase(property.relationship.field);
   const targetMod = it.mappers.getModuleNameFromPropertyRelationship(property.relationship.modulePath) ?? '';
   const targetPascal = it.fmt.toPascalCase(targetMod);
+  // Resolve the target aggregate display-field property name (default name)
+  // via cross-schema lookup. Aggregates without a name property declare
+  // front.displayField in their YAML; FK columns to them use that field for
+  // accessorKey and cell rendering.
+  const targetDisplayField = it.crossSchema.getTargetDisplayField(property.relationship.modulePath);
 _%>
     {
-      accessorKey: '<%= targetCamel %>.name',
-      id: '<%= targetCamel %>.name',
+      accessorKey: '<%= targetCamel %>.<%= targetDisplayField %>',
+      id: '<%= targetCamel %>.<%= targetDisplayField %>',
       relation: { association: '<%= targetCamel %>' },
       label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= targetPascal %>') ?? '<%= targetPascal %>',
       sortable: true,
