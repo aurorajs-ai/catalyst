@@ -10,10 +10,10 @@
 _%>
 <aurora-grid-select-element
   class="<%= it.colSpan %>"
-  [value]="signalForm.controls.<%= it.propCamel %>.value"
+  [value]="signalForm.controls['<%= it.propCamel %>'].value"
   [options]="<%= optionsName %>()"
   [columns]="<%= columnsName %>()"
   [placeholder]="t('<%= it.propLabel %>')"
   [dialogTitle]="t('<%= it.propLabel %>')"
-  (valueChange)="signalForm.controls.<%= it.propCamel %>.setValue($event); signalForm.markAsDirty()"
+  (valueChange)="signalForm.controls['<%= it.propCamel %>'].setValue($event); signalForm.markAsDirty()"
 />

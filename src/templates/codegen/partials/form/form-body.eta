@@ -32,6 +32,11 @@
     // render as a section in the parent's detail shell (outside the form),
     // emitted by the detail-component template. Skip silently here.
     if (field.widget?.type === it.widgetType.GRID_ELEMENTS_MANAGER) return false;
+    // DEFERRED (SPEC-19): grid-select-multiple-elements is the SPEC-10
+    // manager pattern in the runtime — requires useRelationshipPivot in a
+    // shell, not a simple FormControl. Until the proper rewrite lands the
+    // widget is filtered out (analogous to grid-elements-manager above).
+    if (field.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) return false;
     return true;
   }
 
