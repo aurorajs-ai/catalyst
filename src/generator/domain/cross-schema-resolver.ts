@@ -6,6 +6,7 @@
 
 import type { ModuleDefinitionSchema } from './model.js';
 
+import { getDisplayFieldRef } from './display-field.js';
 import { loadSchema } from './schema-loader.js';
 
 /**
@@ -56,4 +57,29 @@ export function findFkProperty(
   throw new Error(
     `[SPEC-15] No many-to-one back-reference found in ${childSchema.boundedContextName}/${childSchema.moduleName} pointing to ${parentModulePath}. The child module must declare a property with relationship.type: many-to-one and relationship.modulePath: ${parentModulePath} for grid-elements-manager to work.`,
   );
+}
+
+/**
+ * Resolves the display-field property name of a target aggregate. Loads the
+ * target schema on-demand and returns its `front.displayField` (default `'name'`).
+ *
+ * Used by the columns template's FK auto-include to emit the correct
+ * `accessorKey: '<rel>.<targetDisplayField>'` instead of hardcoding `.name`.
+ *
+ * @param targetModulePath path of the target aggregate, format `<bc>/<mod>`.
+ * @param cwd              working directory (defaults to `process.cwd()`).
+ */
+export function getTargetDisplayField(
+  targetModulePath: string,
+  cwd: string = process.cwd(),
+): string {
+  const [targetBc, targetMod] = targetModulePath.split('/');
+  if (!targetBc || !targetMod) {
+    throw new Error(
+      `getTargetDisplayField: invalid targetModulePath '${targetModulePath}'. Expected format '<bc>/<mod>'.`,
+    );
+  }
+
+  const targetSchema = loadSchema(targetBc, targetMod, cwd);
+  return getDisplayFieldRef(targetSchema);
 }
