@@ -14,6 +14,12 @@ export {
   getTemplateDisplayFieldExpr,
 } from './display-field.js';
 
+export {
+  getPivotFrontendExcludedFiles,
+  getPivotFrontendKeptFiles,
+  isPivotAggregate,
+} from './pivot.js';
+
 import { WidgetType } from './widget-type.js';
 
 import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
