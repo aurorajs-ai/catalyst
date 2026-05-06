@@ -1,4 +1,5 @@
 {
+  "Accounts": "Accounts",
   "Active": "Activos",
   "Analytics": "Analítica",
   "Billing": "Facturación",
@@ -15,6 +16,7 @@
   "Permissions": "Permisos",
   "Platform": "Plataforma",
   "Projects": "Proyectos",
+  "Roles": "Roles",
   "SalesAndMarketing": "Ventas y marketing",
   "Settings": "Ajustes",
   "Support": "Soporte",

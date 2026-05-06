@@ -1,4 +1,5 @@
 {
+  "Accounts": "Accounts",
   "Active": "Active",
   "Analytics": "Analytics",
   "Billing": "Billing",
@@ -15,6 +16,7 @@
   "Permissions": "Permissions",
   "Platform": "Platform",
   "Projects": "Projects",
+  "Roles": "Roles",
   "SalesAndMarketing": "Sales & Marketing",
   "Settings": "Settings",
   "Support": "Support",

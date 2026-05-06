@@ -7,8 +7,8 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  solidIcon: mat_solid:groups
-  outlineIcon: mat_outline:groups
+  solidIcon: lucideUsers
+  outlineIcon: lucideUsers
 description: |
   Core role-based access control (RBAC) module managing user roles and their associated permissions. Roles group permissions into reusable sets that can be assigned to accounts, enabling centralized authorization management. Each role defines a set of capabilities and can control UI behavior through navigation settings. Supports master roles (system-defined, non-deletable) and custom roles. Related modules: iam/permission (capabilities), iam/account (users), iam/bounded-context (domains).
 aggregateProperties:

@@ -1,4 +1,26 @@
 {
+  "account": {
+    "Account": "Account",
+    "AccountDetails": "Account details",
+    "AccountDetailsDescription": "Fill in the account information.",
+    "ClientId": "ClientId",
+    "Code": "Code",
+    "DApplicationCodes": "DApplicationCodes",
+    "DPermissions": "DPermissions",
+    "DTenants": "DTenants",
+    "Email": "Email",
+    "IsActive": "IsActive",
+    "Meta": "Meta",
+    "Roles": "Roles",
+    "RowId": "RowId",
+    "Scopes": "Scopes",
+    "Tags": "Tags",
+    "Tenants": "Tenants",
+    "Title": "Accounts",
+    "Type": "Type",
+    "User": "User",
+    "Username": "Username"
+  },
   "bounded-context": {
     "BoundedContext": "Bounded Context",
     "BoundedContextDetails": "Bounded Context details",
@@ -21,6 +43,19 @@
     "Roles": "Roles",
     "RowId": "Row Id",
     "Title": "Permissions"
+  },
+  "role": {
+    "Accounts": "Accounts",
+    "DefaultRedirection": "DefaultRedirection",
+    "HasHiddenVerticalNavigation": "HasHiddenVerticalNavigation",
+    "IsMaster": "IsMaster",
+    "Name": "Name",
+    "Permissions": "Permissions",
+    "Role": "Role",
+    "RoleDetails": "Role details",
+    "RoleDetailsDescription": "Fill in the role information.",
+    "RowId": "RowId",
+    "Title": "Roles"
   },
   "tag": {
     "Name": "Name",
