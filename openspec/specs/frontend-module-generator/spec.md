@@ -80,7 +80,7 @@ It SHALL expose this surface, using Angular's signal-based `input()` /
 consistent with the rest of the Aurora runtime:
 
 ```typescript
-import { input, output } from '@angular/core';
+import { input, output, signal, computed } from '@angular/core';
 
 readonly initial = input<T | null>(null);               // default null = "new"; object = "edit"
 readonly mode = input.required<'new' | 'edit'>();       // required — shell must pass it explicitly (compile error otherwise)
@@ -93,6 +93,16 @@ readonly <relSingularName>Options = input<TargetAggregate[]>([]);
 // Additionally, when widget.type is grid-select-element or
 // grid-select-multiple-elements, the form gains a Columns input:
 readonly <relSingularName>Columns = input<DataTableColumnDef<TargetAggregate>[]>([]);
+
+// Per tab — added by SPEC-12 (only when the module declares any widget.tab)
+readonly activeTab = signal<string>('<firstTabId>');
+protected readonly <tabIdCamel>HasErrors = computed<boolean>(() => {
+  const fields = ['<field1>', '<field2>'];
+  return fields.some(name => {
+    const c = this.signalForm.get(name);
+    return !!(c && c.invalid && c.touched);
+  });
+});
 ```
 
 For each aggregate property whose `widget.type` is one of the 5
@@ -110,6 +120,15 @@ shell sources the columns from the target aggregate's
 `get<TargetPascal>BaseColumns({ translator })` factory (already shipped in
 SPEC-06).
 
+When the module declares any `widget.tab` (added by SPEC-12), the form
+component SHALL ALSO declare:
+
+- `activeTab = signal<string>('<firstTabId>')` — initialized to the first
+  tab in render order; bound to `<hlm-tabs>` `[tab]` and `(tabChange)`.
+- One `<tabIdCamel>HasErrors = computed<boolean>(...)` per tab, returning
+  `true` when any FormControl bound to a field of that tab is
+  `invalid && touched`. Used by the trigger badge and by `submit()`.
+
 `mode` is `input.required()` specifically so that a shell forgetting to
 pass it becomes a compile-time error rather than a silent default.
 
@@ -117,6 +136,16 @@ The component SHALL be embeddable without modification in any of these shells:
 the routed detail shell (view mode), the list-with-dialog shell (dialog mode),
 and the SPEC-06 `grid-elements-manager` (relational child form, deferred to
 SPEC-10 in production).
+
+The `submit()` method SHALL behave as follows:
+
+- If `signalForm.valid`: emit `save` with the FormGroup value.
+- If `signalForm.invalid` AND module has tabs: identify the first tab (in
+  render order) whose `<tabIdCamel>HasErrors` returns `true`, set
+  `activeTab.set(thatTabId)`, then `signalForm.markAllAsTouched()`. Do NOT
+  emit `save`.
+- If `signalForm.invalid` AND module has no tabs: simply
+  `signalForm.markAllAsTouched()`. Do NOT emit `save`.
 
 #### Scenario: Form does not import Apollo or detail config
 
@@ -133,10 +162,15 @@ SPEC-10 in production).
 - **WHEN** a shell calls the form's public `submit()` method and `signalForm.valid` is true
 - **THEN** the component emits `(save)` with the current FormGroup value; it does NOT call any mutation
 
-#### Scenario: Submit is a no-op when invalid
+#### Scenario: Submit is a no-op when invalid in non-tabbed form
 
-- **WHEN** a shell calls `submit()` and `signalForm.valid` is false
-- **THEN** the component does NOT emit `(save)`; it marks invalid controls as touched so field-level validation messages appear
+- **WHEN** a shell calls `submit()` and `signalForm.valid` is false on a form without tabs
+- **THEN** the component does NOT emit `(save)`; it marks invalid controls as touched so field-level validation messages appear; activeTab is NOT involved
+
+#### Scenario: Submit jumps to first tab with errors when invalid in tabbed form
+
+- **WHEN** a shell calls `submit()` and `signalForm.valid` is false on a form WITH tabs, and the first tab in render order with errors is `security`
+- **THEN** the component sets `activeTab.set('security')` BEFORE `markAllAsTouched()`, and does NOT emit `(save)`
 
 #### Scenario: Cancel emits without side effects
 
@@ -153,36 +187,75 @@ SPEC-10 in production).
 - **WHEN** an aggregate has no relational `widget.type` (e.g. a pivot or a flat aggregate)
 - **THEN** the emitted form component declares ONLY `initial`, `mode`, `save`, `cancel`, `submit` — no `*Options` inputs
 
+#### Scenario: Form without tabs declares no activeTab
+
+- **WHEN** a module has no `widget.tab` declared on any field
+- **THEN** the emitted form component does NOT declare `activeTab` or any `<X>HasErrors` computed
+
+#### Scenario: Tabbed form declares activeTab and HasErrors per tab
+
+- **WHEN** a module declares two tabs `personal-data` and `security`
+- **THEN** the emitted form declares `activeTab = signal<string>('personal-data')`, `personalDataHasErrors = computed(...)`, and `securityHasErrors = computed(...)`
+
 ### Requirement: Shell frame partials (`view-frame.eta`, `dialog-frame.eta`)
 
-The generator SHALL provide two Eta partials under
+The generator SHALL provide three Eta partials under
 `src/templates/codegen/partials/form/`:
 
-- `view-frame.eta` — emits the view-mode frame: a toolbar with Cancel
-  (`router.back()`) and Save (`f.submit()`) buttons above a `<section hlmCard>`
-  containing `<div hlmCardHeader>` + `<div hlmCardContent><bc-form #f ... /></div>`.
+- `view-frame.eta` — emits the view-mode frame for forms without tabs:
+  a toolbar with Cancel (`router.back()`) and Save (`f.submit()`) buttons
+  above a `<section hlmCard>` containing `<div hlmCardHeader>` +
+  `<div hlmCardContent><bc-form #f ... /></div>`.
+- `view-frame-tabbed.eta` — emits the view-mode frame for forms with tabs:
+  a toolbar with Cancel/Save buttons above a `<hlm-tabs>` wrapper
+  containing `<hlm-tabs-list>` (one trigger per tab with translation key +
+  error badge) and N `<hlm-tabs-content>` panels (each panel containing
+  its own `<section hlmCard>` with header/content for the fields of that
+  tab). The form reference `#f` is shared across panels — there is a
+  single `<bc-form #f>` instance whose `<form [formGroup]>` body is split
+  visually by tabs but logically remains one FormGroup.
 - `dialog-frame.eta` — emits the dialog-mode frame: `<hlm-dialog-content
   *hlmDialogPortal="let ctx">` wrapping `<hlm-dialog-header>` + `<bc-form #f ... />`
   + `<hlm-dialog-footer>` with Cancel (`ctx.close()`) and Save (`f.submit()`) buttons.
+  Dialog mode IGNORES tabs (per the dialog-mode-tabs warning requirement);
+  `widget.tab` declarations on fields are still preserved in the schema
+  but produce no tabs in dialog markup.
 
-Both partials SHALL use a template-reference variable (`#f`) on the form
+All partials SHALL use a template-reference variable (`#f`) on the form
 element and call `f.submit()` from the Save button. The `<bc-form>` tag in
-both partials SHALL receive `[initial]`, `[mode]`, `(save)`, and `(cancel)`
+all partials SHALL receive `[initial]`, `[mode]`, `(save)`, and `(cancel)`
 bindings from the shell that includes the partial.
 
-The view-mode detail shell template SHALL include `view-frame.eta`. The
-dialog-mode list shell template SHALL wrap `dialog-frame.eta` inside its
-`<hlm-dialog>` element.
+The view-mode detail shell template SHALL include `view-frame.eta` when
+the module has no tabs, OR `view-frame-tabbed.eta` when the module has
+at least one `widget.tab`. The dialog-mode list shell template SHALL wrap
+`dialog-frame.eta` inside its `<hlm-dialog>` element regardless of tab
+declarations.
 
 #### Scenario: view-frame includes form with template-ref and save button wired to submit()
 
-- **WHEN** a view-mode detail component template includes `view-frame.eta`
+- **WHEN** a view-mode detail component template (no tabs) includes `view-frame.eta`
 - **THEN** the rendered output contains `<bc-...-form #f ... />` inside a `<section hlmCard>` and a `<button (click)="f.submit()">` in the toolbar
+
+#### Scenario: view-frame-tabbed wraps form in hlm-tabs with N panels
+
+- **WHEN** a view-mode detail component template (module has tabs `personal-data` and `security`) includes `view-frame-tabbed.eta`
+- **THEN** the rendered output contains `<hlm-tabs>` with `<hlm-tabs-list>` containing two triggers, plus two `<hlm-tabs-content>` panels each with its own `<section hlmCard>` and the form body for that tab
 
 #### Scenario: dialog-frame wraps form in hlm-dialog-content with ctx.close on cancel
 
 - **WHEN** a dialog-mode list component template includes `dialog-frame.eta` inside `<hlm-dialog>`
 - **THEN** the rendered output contains `<hlm-dialog-content *hlmDialogPortal="let ctx">`, `<bc-...-form #f ... />`, and `<hlm-dialog-footer>` with `(click)="ctx.close()"` on Cancel and `(click)="f.submit()"` on Save
+
+#### Scenario: Detail template chooses correct frame based on hasTabs
+
+- **WHEN** the generator emits a detail component for a module without tabs
+- **THEN** the detail template includes `view-frame.eta` (existing behavior)
+
+#### Scenario: Detail template chooses tabbed frame when tabs declared
+
+- **WHEN** the generator emits a detail component for a module with at least one `widget.tab`
+- **THEN** the detail template includes `view-frame-tabbed.eta` instead of `view-frame.eta`
 
 ### Requirement: `*-detail.component.ts` becomes a thin shell (view mode only)
 
@@ -448,25 +521,50 @@ the per-relation columns input signal `<relSingularName>Columns`; `[options]`
 sourced from the per-relation options input signal `<relSingularName>Options`.
 On `(valueChange)`, the partial updates the FormControl and calls `markAsDirty()`.
 
+Form-control access in the partial uses bracket notation
+`signalForm.controls['<propCamel>']`, NOT dotted `signalForm.controls.<propCamel>`.
+The dotted notation triggers TS4111 ("Property comes from index signature, must
+use bracket access") under `strict: true` because the emitted `signalForm` is an
+untyped `FormGroup` whose `controls` is `{ [key: string]: AbstractControl }`.
+Bracket access is identical at runtime and satisfies the strict-mode rule.
+
+The element name keeps the legacy `aurora-` prefix (matching the runtime selector
+in `@aurora/components/grid-select-element/grid-select-element.component.ts`).
+Aligning it with the `au-` family used by newer Spartan-migrated components is
+a runtime refactor out of scope here.
+
 #### Scenario: grid-select-element partial emits aurora-grid-select-element
 
 - **WHEN** a partial is included for a many-to-one with `widget.type: 'grid-select-element'`
 - **THEN** the rendered output contains `<aurora-grid-select-element>` with the proper bindings
 
+#### Scenario: grid-select-element partial uses bracket access for form controls
+
+- **WHEN** a form template includes the `grid-select-element.eta` partial for a many-to-one widget
+- **THEN** the rendered HTML contains `signalForm.controls['<propCamel>']` (with quoted bracket notation)
+- **AND** does NOT contain `signalForm.controls.<propCamel>` (dotted notation)
+- **AND** the file compiles cleanly under `tsc --noEmit` without TS4111
+
 ### Requirement: `grid-select-multiple-elements.eta` partial
 
-The generator SHALL provide `src/templates/codegen/partials/relationships/grid-select-multiple-elements.eta`
-that emits `<aurora-grid-select-multiple-elements>` for many-to-many relations
-where the developer prefers a multi-row table selector over the simpler
-`multiple-select`. Same `[value]/(valueChange)` pattern as `grid-select-element`,
-except `[value]` is `string[]` and `(valueChange)` emits `string[]`. The
-`[columns]` input is sourced from the same per-relation
-`<relSingularName>Columns` input signal.
+The codegen SHALL NOT emit a usable `grid-select-multiple-elements` widget until the SPEC-19 manager-pattern rewrite lands. Specifically, the codegen MUST: (a) filter `widget.type === 'grid-select-multiple-elements'` out of `form-body.eta::isRenderableField` (same pattern as `grid-elements-manager`); (b) reduce `partials/relationships/grid-select-multiple-elements.eta` to a stub HTML comment naming the deferral; and (c) hard-code `hasGridSelectMultipleField = false` in `__module_name__-form.component.ts.eta` and `__module_name__-form-embed.component.ts.eta` so the `GridSelectMultipleElementsComponent` import does not land in the emitted module.
 
-#### Scenario: grid-select-multiple-elements partial emits the right component
+Rationale: the runtime `<au-grid-select-multiple-elements>` component (`@aurora/components/grid-select-multiple-elements/grid-select-multiple-elements.component.ts`) implements the SPEC-10 manager pattern — it requires `linkedData`, `linkedColumns`, `candidatesData`, `candidatesColumns`, `linkedIds`, `loading`, `(linkedStateChange)`, `(candidatesStateChange)`, `(linkRequested)`, `(unlinkRequested)`, and is orchestrated by `useRelationshipPivot<TLinked, TCandidate, TPivot>` running in a SHELL (detail or list-with-dialog), not in the form leaf. The codegen does not yet emit that orchestration; the proper rewrite is owned by SPEC-19.
 
-- **WHEN** a partial is included for a many-to-many with `widget.type: 'grid-select-multiple-elements'`
-- **THEN** the rendered output contains `<aurora-grid-select-multiple-elements>` with the proper bindings
+The schema YAML MAY continue to declare `widget.type: 'grid-select-multiple-elements'` — the field will simply have no UI in the generated form. Other emissions (resolver, columns, GraphQL queries) are not affected by this requirement and remain on their existing paths.
+
+#### Scenario: form-body skips grid-select-multiple-elements widgets
+
+- **WHEN** the codegen processes an aggregate with at least one property whose `widget.type` is `'grid-select-multiple-elements'`
+- **THEN** the emitted form template (`<mod>-form.component.ts` and `<mod>-form-embed.component.ts`) does NOT contain a `<au-grid-select-multiple-elements>` element nor an `<aurora-grid-select-multiple-elements>` element for that property
+- **AND** does NOT import `GridSelectMultipleElementsComponent` from `@aurora` even though the widget type appears in the schema
+- **AND** the file compiles cleanly under `tsc --noEmit` and `ng build` without NG8001 / NG8002 / NG8113
+
+#### Scenario: stub partial is harmless if invoked directly
+
+- **WHEN** any caller includes `partials/relationships/grid-select-multiple-elements.eta`
+- **THEN** the rendered HTML contains only an explanatory `<!-- DEFERRED ... -->` comment
+- **AND** does NOT contain any Angular bindings, element bindings, or runtime references
 
 ### Requirement: Form component receives one `<rel>Options` input per relational property
 
@@ -1417,30 +1515,37 @@ The `<mod>-list.component.ts` template SHALL, when the aggregate has at least on
 
 - Import `getRelationIncludes` from `@aurora`.
 - Declare a private field `private readonly relationIncludes = getRelationIncludes(this.baseColumns)`.
-- Pass `include` in both `query` and `constraint` of the `paginate()` call inside `fetchData()`:
+- Pass `relationIncludes` to the `usePaginatedDataTable` config via the `relationIncludes` callback:
+
   ```typescript
-  const include = this.relationIncludes.length > 0 ? this.relationIncludes : undefined;
-  this.list.paginate({
-    query: { where, order, offset, limit, include },
-    constraint: where ? { where, include } : undefined,
+  protected readonly paginated = usePaginatedDataTable<T>({
+    paginate: (input) => /* ... */,
+    columns: this.columns,
+    searchableColumnIds: this.searchColumns,
+    defaultPageSize: DEFAULT_PAGE_SIZE,
+    relationIncludes: () =>
+      this.relationIncludes.length > 0 ? this.relationIncludes : [],
   });
   ```
 
-When the aggregate has NO many-to-one relationships, the import and field SHALL NOT be emitted; the `paginate()` call remains byte-identical to the pre-SPEC-17 baseline.
+The composable's internal `buildFetchInput` is responsible for forwarding `include` in both `query.include` and `constraint.include` when the array is non-empty. The component SHALL NOT compose the `include` argument manually nor invoke `paginate()` directly.
 
-#### Scenario: list-component without FK relations is unchanged
+When the aggregate has NO many-to-one relationships, the import, field, and config callback SHALL NOT be emitted.
+
+#### Scenario: list-component without FK relations omits relationIncludes config
 
 - **WHEN** the codegen processes an aggregate with no many-to-one relationships
 - **THEN** `<mod>-list.component.ts` does NOT import `getRelationIncludes`
-- **AND** the `paginate()` call does NOT include the `include` field
-- **AND** the file is byte-identical to the pre-SPEC-17 baseline for that aggregate
+- **AND** the `usePaginatedDataTable` config does NOT include the `relationIncludes` field
+- **AND** no `private readonly relationIncludes` field is declared
 
-#### Scenario: list-component with FK relations passes include to paginate
+#### Scenario: list-component with FK relations passes includes via composable callback
 
 - **WHEN** the codegen processes an aggregate with one or more many-to-one relationships
 - **THEN** `<mod>-list.component.ts` imports `getRelationIncludes` from `@aurora`
 - **AND** the class declares `private readonly relationIncludes = getRelationIncludes(this.baseColumns)`
-- **AND** the `paginate()` call inside `fetchData()` passes `include` derived from `relationIncludes` in both `query` and `constraint`
+- **AND** the `usePaginatedDataTable` config includes `relationIncludes: () => this.relationIncludes.length > 0 ? this.relationIncludes : []`
+- **AND** the component does NOT call `paginate()` directly nor compose `include` inline
 
 ### Requirement: Search and filter on FK columns work via dot-path translation
 
@@ -1573,4 +1678,459 @@ The `iam/tenant` aggregate SHALL be migrated from its per-module `tenant-list-ac
 - **WHEN** the developer accepts the `.origin` review and merges the new template output
 - **THEN** `tenant-list-active-cell.component.ts` is no longer referenced by any file
 - **AND** the developer deletes the file manually as part of the migration
+
+### Requirement: Detail-component emits `NgIcon` import only when an icon is declared
+
+The `<mod>-detail.component.ts` template SHALL gate the emission of the `NgIcon` import (in the runtime imports block AND in the `@Component.imports` array) on `front.outlineIcon` being a non-empty string. Modules without `front.outlineIcon` SHALL NOT import `NgIcon`.
+
+The `provideIcons({...})` provider entry was already gated on `front.outlineIcon`; this requirement aligns the imports with the provider so that no NG8113 ("imported but not used") warning is emitted for icon-less modules.
+
+#### Scenario: Module without outlineIcon does not import NgIcon
+
+- **WHEN** the codegen processes an aggregate whose schema declares no `front.outlineIcon` (or declares it as an empty string)
+- **THEN** the emitted `<mod>-detail.component.ts` does NOT contain `NgIcon` in either the import statement from `@ng-icons/core` or in the `@Component.imports` array
+- **AND** Angular's compiler emits no NG8113 warning for that file
+
+#### Scenario: Module with outlineIcon imports NgIcon
+
+- **WHEN** the codegen processes an aggregate whose schema declares `front.outlineIcon: 'lucideTag'`
+- **THEN** the emitted `<mod>-detail.component.ts` imports `NgIcon` from `@ng-icons/core`
+- **AND** lists `NgIcon` in the `@Component.imports` array
+- **AND** registers the icon via `provideIcons({ lucideTag })`
+
+### Requirement: List-component imports relational target aggregate types whenever `hasRelational`
+
+The `<mod>-list.component.ts` template SHALL emit `type Iam<TargetPascal>` (or equivalent) imports for every relational widget's target aggregate whenever the aggregate has at least one relational widget (`hasRelational === true`), regardless of `front.detailMode`. The template emits a `dataResolved` typed object that references these target types in `<rel>Options: Iam<TargetPascal>[]`; the corresponding type imports MUST be present.
+
+The previous emission gated the imports on `dialogNeedsRelational = isDialog && hasRelational`, which caused view-mode modules with relational widgets (e.g., `account` with `tenantOptions`) to emit a `dataResolved` declaration that referenced unimported types, triggering TS2304 / TS2552 errors at compile time.
+
+#### Scenario: View-mode module with relational widgets imports target types
+
+- **WHEN** the codegen processes an aggregate with `front.detailMode: 'view'` (or unset, which defaults to `'view'`) AND at least one relational widget whose target is a different aggregate
+- **THEN** the emitted `<mod>-list.component.ts` imports the target aggregate type from `@src/src/app/aurora.types`
+- **AND** the file compiles cleanly under `tsc --noEmit`
+
+#### Scenario: Dialog-mode module with relational widgets still imports target types
+
+- **WHEN** the codegen processes an aggregate with `front.detailMode: 'dialog'` AND at least one relational widget
+- **THEN** the emitted `<mod>-list.component.ts` imports the target aggregate type (same as before this change)
+
+#### Scenario: Module without relational widgets does not import any target types
+
+- **WHEN** the codegen processes an aggregate with no relational widgets
+- **THEN** the emitted `<mod>-list.component.ts` only imports the own aggregate type, no other `Iam*` types
+
+### Requirement: List-component sources table state from `usePaginatedDataTable`
+
+The `<mod>-list.component.ts` template SHALL emit a component that delegates all server-paginated table state to the `usePaginatedDataTable<T>` composable preset from `@aurora`. The component SHALL NOT emit:
+
+- A `searchValue` signal, a `columnFilters` signal, or a `pagination` signal for the table data.
+- A call to `useDataTable({...})` with manual `onSortingChange` / `onPaginationChange` callbacks.
+- A `private async fetchData(...)` method.
+- Imports for `buildSortOrder`, `buildSearchWhere`, `buildFilterWhere`, `Operator`, or `type SortingState`.
+
+The component SHALL emit a `paginated` field defined as:
+
+```typescript
+protected readonly paginated = usePaginatedDataTable<T>({
+  paginate: (input) => /* this.shell.list.paginate(input) | this.list.paginate(input) */,
+  columns: this.columns,
+  searchableColumnIds: this.searchColumns,
+  defaultPageSize: DEFAULT_PAGE_SIZE,
+  // optional: constraint, relationIncludes (see modified requirement)
+});
+```
+
+The HTML template SHALL bind `<au-table-search>`, `<au-table-pagination>`, `<au-column-toggle>`, and `<au-table-export>` against `paginated.table` (the TanStack `Table<T>` exposed by the composable) and `paginated.search.value()` (current search atom) — not against an internal `table` field of the component.
+
+#### Scenario: List-component does not emit manual fetchData scaffolding
+
+- **WHEN** the codegen processes any aggregate (with or without dialog mode, with or without relations)
+- **THEN** the emitted `<mod>-list.component.ts` does NOT contain `private async fetchData`, `searchValue`, `columnFilters`, `useDataTable`, or imports of `buildSortOrder`, `buildSearchWhere`, `buildFilterWhere`, `Operator`, or `type SortingState`
+
+#### Scenario: List-component declares paginated composable
+
+- **WHEN** the codegen processes any aggregate
+- **THEN** the emitted `<mod>-list.component.ts` imports `usePaginatedDataTable` from `@aurora` and declares `protected readonly paginated = usePaginatedDataTable<T>({ paginate, columns, searchableColumnIds, defaultPageSize: DEFAULT_PAGE_SIZE, ... })`
+- **AND** the `paginate` callback delegates to `this.shell.list.paginate(input)` when `detailMode === 'dialog'` or to `this.list.paginate(input)` when `detailMode === 'view'`
+
+#### Scenario: HTML toolbar binds to the composable surface
+
+- **WHEN** the codegen emits the toolbar markup for the list
+- **THEN** `<au-table-search>` declares `[value]="paginated.search.value()"` and `(search)="paginated.setSearch($event)"`
+- **AND** `<au-table-filters>` declares `(filtersChange)="paginated.setFilters($event)"`
+- **AND** `<au-column-toggle>`, `<au-table-export>`, and `<au-table-pagination>` consume `[table]="paginated.table"`
+
+### Requirement: List-component resolver prefetch via `paginated.seed()`
+
+The `<mod>-list.component.ts` template SHALL consume the route resolver's first page by calling `this.paginated.seed(seed)` from the component's `constructor()`, where `seed` is read from `this.route.snapshot.data['pagination']`. The component SHALL NOT initialize a `pagination` signal from the resolver data.
+
+When the resolver returns a relational shape `{ pagination, <rel>Options }` (modules with relational widgets), only `pagination` SHALL be passed to `seed()`; `<rel>Options` SHALL continue to feed signal-backed inputs as before.
+
+When the component runs in `embed` mode (and `supportsEmbed === true`), `paginated.seed()` SHALL NOT be called (the resolver is not consulted in embed); instead the component SHALL call `void this.paginated.refetch()` from `ngOnInit()`.
+
+#### Scenario: Standalone list seeds first page from resolver
+
+- **WHEN** a list component is rendered as a standalone route with a resolver-provided pagination
+- **THEN** the constructor reads `route.snapshot.data['pagination']` and calls `this.paginated.seed(seed)` if defined
+
+#### Scenario: Embed list refetches on init instead of seeding
+
+- **WHEN** a list component runs with `mode() === 'embed'` (a host detail shell embeds it)
+- **THEN** the constructor does NOT call `paginated.seed()` and `ngOnInit` invokes `void this.paginated.refetch()`
+
+#### Scenario: Resolver with relational options seeds only pagination
+
+- **WHEN** the aggregate has at least one relational widget and the resolver returns `{ pagination, <rel>Options }`
+- **THEN** the constructor calls `paginated.seed(dataResolved.pagination)` and the `<rel>Options` signals are initialized from `dataResolved.<rel>Options`
+
+### Requirement: Direct template bindings without handler methods
+
+The `<mod>-list.component.ts` template SHALL NOT emit `onSearch(value)` or `onFiltersChange(filters)` methods on the component class. Search and filter state changes SHALL flow directly from the toolbar HTML bindings to the composable's mutators (`paginated.setSearch`, `paginated.setFilters`).
+
+The component SHALL still emit business handlers that are NOT pure pass-throughs: `onNew()`, `onEdit(row)`, `onDelete(row)`, `onConfirmDelete()`, and (in dialog mode) `onDialogSave(value)`. These are unchanged from the pre-migration template except that any awaited refresh SHALL invoke `await this.paginated.refetch()` rather than `await this.fetchData()`.
+
+#### Scenario: No onSearch / onFiltersChange methods are emitted
+
+- **WHEN** the codegen processes any aggregate
+- **THEN** the emitted class does NOT declare `onSearch` or `onFiltersChange`
+
+#### Scenario: Business handlers refresh via paginated.refetch
+
+- **WHEN** the codegen emits `onConfirmDelete()` or (in dialog mode) `onDialogSave()`
+- **THEN** the body awaits `this.paginated.refetch()` after the mutation succeeds, NOT `this.fetchData()`
+
+### Requirement: List-component layout container via `listContainerClass`
+
+The `<mod>-list.component.ts` template SHALL declare a `containerClass` field populated via the `listContainerClass(mode)` helper imported from `@aurora`. The outer `<div>` of the template SHALL apply it via `[class]="containerClass"`.
+
+For modules without `front.embedSupport`, the field SHALL be `protected readonly containerClass = listContainerClass('standalone');`.
+
+For modules with `front.embedSupport === true`, the field SHALL be `protected readonly containerClass = computed(() => listContainerClass(this.mode()));`.
+
+#### Scenario: Standalone-only list emits static containerClass
+
+- **WHEN** the codegen processes a module without `front.embedSupport`
+- **THEN** the class declares `protected readonly containerClass = listContainerClass('standalone')`
+- **AND** the outer `<div>` uses `[class]="containerClass"`
+
+#### Scenario: Embed-aware list emits computed containerClass
+
+- **WHEN** the codegen processes a module with `front.embedSupport: true`
+- **THEN** the class imports `computed` from `@angular/core` and declares `protected readonly containerClass = computed(() => listContainerClass(this.mode()))`
+
+### Requirement: Embed-mode parent filter passes via composable `constraint` callback
+
+When `front.embedSupport === true`, the list-component template SHALL pass the parent filter to the composable via the `constraint` config callback rather than merging it manually inside a `fetchData` method:
+
+```typescript
+constraint: () => {
+  const pf = this.parentFilter();
+  return pf ? { [pf.field]: pf.value } : null;
+}
+```
+
+The component SHALL NOT compute `parentWhere` / `userWhere` AND-merge logic in its own code. The composable's internal `buildFetchInput` AND-merges the constraint with the user-supplied search and filter clauses.
+
+#### Scenario: Embed list passes parentFilter via constraint callback
+
+- **WHEN** the codegen processes a module with `front.embedSupport: true`
+- **THEN** the `usePaginatedDataTable` config includes `constraint: () => parentFilter() ? { [pf.field]: pf.value } : null`
+- **AND** the component does NOT contain manual `Operator.and` merge code
+
+#### Scenario: Standalone-only list omits the constraint callback
+
+- **WHEN** the codegen processes a module without `front.embedSupport`
+- **THEN** the `usePaginatedDataTable` config does NOT include the `constraint` field
+
+### Requirement: `widget.tab` rendering in `form-body.eta`
+
+The generator SHALL emit a tabbed layout when ANY aggregate property in the
+schema declares `widget.tab` (string identifier). The shared `form-body.eta`
+partial SHALL detect tabs upstream and split rendering: when `hasTabs` is
+true, fields are grouped by their `widget.tab` value into separate
+`<hlm-tabs-content>` panels; when `hasTabs` is false, the partial keeps the
+single-card layout used today.
+
+Tab id matching is **exact and case-sensitive** — `personal-data` and
+`PersonalData` are different tabs. Each unique tab id appearing in any
+field's `widget.tab` produces one panel. Tabs are ordered by **first-field
+appearance** in the YAML (the order in which the schema's
+`aggregateProperties` introduces each tab id).
+
+The default active tab is the first declared tab. There is no override
+mechanism in this scope — a follow-up may add it.
+
+#### Scenario: Module with no tabs renders single card
+
+- **WHEN** a module's `aggregateProperties` declares no `widget.tab` values
+- **THEN** `form-body.eta` renders the existing single-`<section hlmCard>` layout (zero regression)
+
+#### Scenario: Module with tabs renders hlm-tabs wrapper
+
+- **WHEN** a module has at least one property with `widget.tab: 'personal-data'`
+- **THEN** the rendered output contains `<hlm-tabs>` wrapping `<hlm-tabs-list>` (with `<button hlmTabsTrigger>` per unique tab) and `<hlm-tabs-content>` panels per tab
+
+#### Scenario: Tabs ordered by first-field appearance
+
+- **WHEN** the YAML declares fields in the order `name (tab=personal)`, `password (tab=security)`, `email (tab=personal)`
+- **THEN** the rendered tab list is `[personal, security]` (personal appears first because `name` is the first field with that tab; email reuses an existing tab without reordering)
+
+#### Scenario: Tab id match is exact
+
+- **WHEN** two fields declare `widget.tab: 'PersonalData'` and `widget.tab: 'personal-data'`
+- **THEN** the rendered output produces TWO separate tabs (no case-folding, no kebab/pascal normalization)
+
+### Requirement: Each tab renders its own `<section hlmCard>`
+
+When tabs are emitted, the generator SHALL render each
+`<hlm-tabs-content>` panel containing its own `<section hlmCard>` with
+`<div hlmCardHeader>` (with `<h3 hlmCardTitle>` and `<p hlmCardDescription>`)
+and `<div hlmCardContent>` (with the `<form [formGroup]="signalForm">` body
+for that tab's fields).
+
+The card title and description SHALL come from translation keys following
+the convention:
+
+- Title: `<bcKebab>.<modKebab>.<TabPascal>` (e.g. `iam.account.PersonalData`)
+- Description: `<bcKebab>.<modKebab>.<TabPascal>Description` (e.g. `iam.account.PersonalDataDescription`)
+
+The trigger label uses the SAME key as the title — one translation entry
+covers both surfaces.
+
+#### Scenario: Tab card uses translation keys
+
+- **WHEN** a tab has id `personal-data` in module `iam.account`
+- **THEN** the trigger label is `{{ t('iam.account.PersonalData') }}`, the card title is `{{ t('iam.account.PersonalData') }}`, and the card description is `{{ t('iam.account.PersonalDataDescription') }}`
+
+#### Scenario: Each tab self-contained
+
+- **WHEN** a module has two tabs `personal-data` and `security`
+- **THEN** each `<hlm-tabs-content>` contains its own `<section hlmCard>` independent of the other; both cards have their own header + content + form body
+
+### Requirement: `widget.detailSort` ordering
+
+The generator SHALL order fields ascending by `widget.detailSort` within
+their container. Default value is `Infinity` (effectively meaning "at the
+end"). Fields with the same `detailSort` (including those without an
+explicit value, all defaulting to `Infinity`) SHALL preserve their YAML
+declaration order as tiebreaker.
+
+The hierarchy of containers (deepest first):
+
+1. Within a `widget.group`: ordered by `detailSort` asc.
+2. Within a `widget.tab`: groups ordered by first-field appearance, then
+   fields without group ordered by `detailSort` asc, then groups (already
+   sorted internally) in order.
+3. Across tabs: tabs ordered by first-field appearance (per the previous
+   requirement).
+
+#### Scenario: detailSort orders within group
+
+- **WHEN** a group "general" contains fields with `detailSort: 3, 1, 2`
+- **THEN** the rendered order is the field with `detailSort: 1`, then `2`, then `3`
+
+#### Scenario: Default Infinity goes to tail with stable tiebreak
+
+- **WHEN** group "general" has fields A (detailSort: 1), B (no detailSort), C (detailSort: 2), D (no detailSort)
+- **THEN** the rendered order is A, C, B, D (B and D both default to Infinity, kept in YAML order)
+
+#### Scenario: Ordering applies even without tabs
+
+- **WHEN** a module has no `widget.tab` and uses only `widget.detailSort`
+- **THEN** the form-body still respects detailSort ordering across the whole form (no tab is required to enable the feature)
+
+### Requirement: `widget.isDetailHidden` filter
+
+The generator SHALL exclude any aggregate property with
+`widget.isDetailHidden: true` from the form body rendering. Hidden fields
+are filtered BEFORE the groupBy/dispatch step, so they do NOT participate
+in the layout in any way: no grid cell, no tab assignment, no group title,
+no FormGroup control auto-emitted from the field set.
+
+Crucially, hidden fields ALSO do NOT count toward the `fieldCount` used to
+choose the grid tier (compact / medium / full). The tier is computed from
+the count of fields that will actually render.
+
+#### Scenario: Hidden field not rendered
+
+- **WHEN** a property declares `widget.isDetailHidden: true`
+- **THEN** the form-body does NOT include any markup for that property (no `<hlm-field>`, no input, no relationship dispatch)
+
+#### Scenario: Hidden field excluded from fieldCount
+
+- **WHEN** a module has 7 properties total but 3 declared `widget.isDetailHidden: true`
+- **THEN** the grid tier is computed from `fieldCount = 4` (compact: ≤5), not 7
+
+#### Scenario: Hidden field still in FormGroup if listed in formGroupFields
+
+- **WHEN** a hidden property is also a member of `formGroupFields` (because it's a normal aggregate property the FormGroup tracks for create/update)
+- **THEN** the FormGroup declaration retains its `[propName]: [...]` entry — the form holds the value invisibly for round-tripping
+
+### Requirement: Per-tab grid tier calculation
+
+When tabs are emitted, the generator SHALL compute the grid tier
+(`compact` / `medium` / `full`) PER TAB, using the per-tab `fieldCount`
+(after `isDetailHidden` filter). Each `<hlm-tabs-content>` panel emits
+its own grid wrapper class with the appropriate tier.
+
+When tabs are NOT emitted, the global `fieldCount` (after `isDetailHidden`
+filter) drives the tier as today (zero regression).
+
+#### Scenario: Per-tab tier with mixed sizes
+
+- **WHEN** a module has tab `personal-data` with 4 visible fields and tab `permissions` with 12 visible fields
+- **THEN** the `personal-data` panel uses `compact` (grid-2), the `permissions` panel uses `full` (grid-12)
+
+#### Scenario: Hidden fields excluded from per-tab fieldCount
+
+- **WHEN** a tab has 8 fields total but 3 are `widget.isDetailHidden: true`
+- **THEN** the tab uses `compact` (≤5), based on the visible 5 fields
+
+#### Scenario: No tabs preserves global tier
+
+- **WHEN** a module has 7 visible fields and no tabs
+- **THEN** the form uses the global tier `medium` (6–10 range)
+
+### Requirement: New `view-frame-tabbed.eta` partial
+
+The generator SHALL provide a new partial
+`src/templates/codegen/partials/form/view-frame-tabbed.eta` for view-mode
+detail shells that need tabs. The partial emits the `<hlm-tabs>` wrapper +
+`<hlm-tabs-list>` (one trigger per tab with translation key + error badge
+when present) + N `<hlm-tabs-content>` panels (each with its own card
+wrapping the corresponding fields).
+
+The existing `view-frame.eta` partial is **NOT modified** — it continues
+to emit the single-card layout for forms without tabs.
+
+The `*-detail.component.ts.eta` template SHALL include the appropriate
+partial: `view-frame.eta` when no tabs declared, `view-frame-tabbed.eta`
+when at least one field declares `widget.tab`.
+
+#### Scenario: Detail template chooses correct frame
+
+- **WHEN** the generator emits a detail component for a module without tabs
+- **THEN** the template includes `<%~ include('/partials/form/view-frame', it) %>` (current behavior)
+
+#### Scenario: Detail template includes tabbed frame
+
+- **WHEN** the generator emits a detail component for a module with at least one `widget.tab`
+- **THEN** the template includes `<%~ include('/partials/form/view-frame-tabbed', it) %>` instead
+
+### Requirement: Form component gains `activeTab` signal and per-tab error computeds
+
+When tabs are emitted, the generator SHALL declare on the form class:
+
+- `readonly activeTab = signal<string>('<firstTabId>')` — initialized to the
+  first tab in render order.
+- `protected readonly <tabIdCamel>HasErrors = computed<boolean>(...)` —
+  one per tab, each returning `true` when any FormControl belonging to
+  fields of that tab has `invalid && touched` state.
+
+The `<hlm-tabs>` wrapper SHALL bind `[tab]="activeTab()"` and
+`(tabChange)="activeTab.set($event)"` so that user-driven tab switches
+update the signal.
+
+#### Scenario: Form declares activeTab signal initialized to first tab
+
+- **WHEN** a module has tabs `[personal-data, security]`
+- **THEN** the emitted form component declares `readonly activeTab = signal<string>('personal-data')`
+
+#### Scenario: Form declares one HasErrors computed per tab
+
+- **WHEN** a module has tabs `personal-data` (with fields name, email) and `security` (with field password)
+- **THEN** the emitted form component declares `personalDataHasErrors = computed(...)` checking `name` and `email`, AND `securityHasErrors = computed(...)` checking `password`
+
+#### Scenario: HasErrors only true when invalid AND touched
+
+- **WHEN** a tab has a field with `invalid: true` but `touched: false` (user hasn't interacted)
+- **THEN** the tab's `<X>HasErrors` returns `false` — the badge does NOT appear before user interaction
+
+### Requirement: `submit()` jumps to first tab with errors
+
+When tabs are emitted, the generator SHALL extend the form's `submit()`
+method to detect the first tab (in render order) whose
+`<tabIdCamel>HasErrors` returns `true`. If found, `submit()` SHALL set
+`activeTab.set(thatTabId)` BEFORE calling `signalForm.markAllAsTouched()`.
+
+The user is moved automatically to the tab containing the first error,
+giving them visibility of the issue without manual navigation.
+
+#### Scenario: Submit jumps to first tab with errors
+
+- **WHEN** a user clicks Save with form invalid: errors in tab `security`, no errors in tab `personal-data`
+- **THEN** `submit()` sets `activeTab.set('security')` then `markAllAsTouched()`; the user sees the error tab
+
+#### Scenario: Submit does not navigate when valid
+
+- **WHEN** the form is valid
+- **THEN** `submit()` proceeds to emit `save` without touching `activeTab` (current tab stays active)
+
+#### Scenario: Submit jumps to first tab in render order
+
+- **WHEN** errors exist in BOTH tabs `personal-data` and `security`, with `personal-data` declared first
+- **THEN** `submit()` jumps to `personal-data` (NOT to whichever tab was previously active)
+
+### Requirement: Trigger badge for tabs with errors
+
+The `<hlm-tabs-trigger>` SHALL render a visible error indicator next to
+the label when the tab's `<X>HasErrors` returns `true`. The MVP uses
+a `<span>` with `text-destructive` class (red) containing an exclamation
+character or equivalent simple marker. Icon, count badge, or other
+visual extras are out of scope.
+
+#### Scenario: Error badge visible when tab has errors
+
+- **WHEN** the tab `security` has `securityHasErrors() === true`
+- **THEN** the rendered `<button hlmTabsTrigger="security">` contains the label text AND a `<span class="text-destructive">!</span>` (or equivalent)
+
+#### Scenario: Error badge hidden when tab has no errors
+
+- **WHEN** all fields in tab `personal-data` are valid (or untouched)
+- **THEN** the rendered trigger contains only the label text, no badge span
+
+### Requirement: `HlmTabsImports` conditional import
+
+The form template SHALL import `HlmTabsImports` from `@spartan-ng/helm/tabs`
+ONLY when the module declares at least one `widget.tab`. Otherwise the
+import is omitted (zero regression for non-tabbed forms).
+
+The same conditional drives the import of `computed` from `@angular/core`
+(if not already imported for `async-search-select` adapters), used by the
+`<X>HasErrors` computeds.
+
+#### Scenario: Tabbed module imports HlmTabsImports
+
+- **WHEN** a module has at least one `widget.tab`
+- **THEN** the emitted form imports `HlmTabsImports` from `@spartan-ng/helm/tabs` AND lists it in the `@Component.imports` array
+
+#### Scenario: Non-tabbed module does NOT import HlmTabsImports
+
+- **WHEN** a module has no `widget.tab` declared anywhere
+- **THEN** the emitted form does NOT import `HlmTabsImports`
+
+### Requirement: Dialog mode + tabs declared = warning
+
+The generator SHALL emit a console warning at codegen time when a module
+has `front.detailMode === 'dialog'` AND at least one property declares
+`widget.tab`. Example warning:
+`[SPEC-12 warning] tabs declared on module <name> with detailMode: dialog
+— tabs are ignored in dialog mode (space too limited). Render proceeds
+without tabs.`
+
+The dialog form continues rendering as today: a single dialog content
+panel with all fields (no `<hlm-tabs>`). `widget.detailSort` and
+`widget.isDetailHidden` ARE still respected — only the tab grouping is
+ignored.
+
+#### Scenario: Dialog mode warns about tabs
+
+- **WHEN** a module has `front.detailMode: 'dialog'` AND `widget.tab` on any field
+- **THEN** the generator emits a console warning naming the module and continues rendering without tabs
+
+#### Scenario: Dialog mode honors detailSort and isDetailHidden
+
+- **WHEN** a dialog-mode module has `widget.detailSort` and/or `widget.isDetailHidden` on its fields
+- **THEN** the dialog form respects ordering and hidden filtering as in view mode
 
