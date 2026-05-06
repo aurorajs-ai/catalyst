@@ -45,6 +45,9 @@
       "Skill(conventional-commits)",
       "Skill(commit)",
       "Skill(commit-pr)"
+    ],
+    "additionalDirectories": [
+      "/Users/carlos/Projects/aurora/aurora-catalyst"
     ]
   }
 }
