@@ -232,7 +232,7 @@
     // bundle. The decomposition avoids a circular self-reference in
     // linked.constraint that TypeScript flags as TS7022 when the pivot field
     // is declared as a single useRelationshipPivot call.
-    importsArray.push({ items: ['type DataTableData', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
+    importsArray.push({ items: ['getRelationIncludes', 'type DataTableData', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
     importsArray.push({ items: ['Operator'], path: '@aurorajs.dev/core-common' });
     if (!relMeta.some(m => m.needsColumns)) {
       importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });
@@ -376,6 +376,9 @@ export default class <%= modPascal %>DetailComponent {
     get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
   protected readonly <%= meta.relSingular %>CandidatesColumns: DataTableColumnDef<<%= meta.targetAggregate %>>[] =
     get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
+  // Linked + candidates share the same target columns factory, so the FK
+  // include tree is identical for both tables. Computed once and reused.
+  private readonly <%= meta.relSingular %>RelationIncludes = getRelationIncludes(this.<%= meta.relSingular %>LinkedColumns);
   private readonly <%= meta.relSingular %>List = useGraphqlList<<%= meta.targetAggregate %>>(<%= meta.targetUpperSnake %>_LIST_CONFIG);
   private readonly <%= meta.relSingular %>Membership = usePivotMembership<<%= meta.pivotAggregate %>>({
     pivotConfig: {
@@ -396,10 +399,14 @@ export default class <%= modPascal %>DetailComponent {
       const ids = Array.from(this.<%= meta.relSingular %>Membership.linkedIds());
       return ids.length > 0 ? { id: { [Operator.in]: ids } } : { id: '__none__' };
     },
+    relationIncludes: () =>
+      this.<%= meta.relSingular %>RelationIncludes.length > 0 ? this.<%= meta.relSingular %>RelationIncludes : [],
   });
   private readonly <%= meta.relSingular %>CandidatesTable = usePaginatedDataTable<<%= meta.targetAggregate %>>({
     paginate: (input) => this.<%= meta.relSingular %>List.paginate(input),
     columns: this.<%= meta.relSingular %>CandidatesColumns,
+    relationIncludes: () =>
+      this.<%= meta.relSingular %>RelationIncludes.length > 0 ? this.<%= meta.relSingular %>RelationIncludes : [],
   });
   protected readonly <%= meta.relSingular %>Pivot = {
     linked: this.<%= meta.relSingular %>LinkedTable,
@@ -414,10 +421,16 @@ export default class <%= modPascal %>DetailComponent {
       await this.<%= meta.relSingular %>LinkedTable.refetch();
     },
     init: async (): Promise<void> => {
-      await Promise.all([
-        this.<%= meta.relSingular %>LinkedTable.refetch(),
-        this.<%= meta.relSingular %>Membership.refresh(),
-      ]);
+      // SEQUENTIAL on purpose: linkedTable.constraint() reads
+      // membership.linkedIds() — refetching linked BEFORE membership has
+      // populated linkedIds emits a query with `{ id: '__none__' }` and
+      // shows 0 rows even when permissions are assigned. Refresh the
+      // membership Set first, then refetch linked with the populated
+      // constraint. Differs from the runtime useRelationshipPivot.init()
+      // (which assumes linked.paginate hits the pivot directly with a
+      // parentField filter — independent of membership state).
+      await this.<%= meta.relSingular %>Membership.refresh();
+      await this.<%= meta.relSingular %>LinkedTable.refetch();
     },
   };
 <% } -%>
