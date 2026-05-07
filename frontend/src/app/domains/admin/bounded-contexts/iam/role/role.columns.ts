@@ -45,9 +45,7 @@ export const getRoleStandaloneColumns = (properties?: {
     {
       accessorKey: 'hasHiddenVerticalNavigation',
       id: 'hasHiddenVerticalNavigation',
-      label: () =>
-        translator?.translate('iam.role.HasHiddenVerticalNavigation') ??
-        'HasHiddenVerticalNavigation',
+      label: () => translator?.translate('iam.role.HasHiddenVerticalNavigation') ?? 'HasHiddenVerticalNavigation',
       sortable: true,
       filterable: true,
       exportable: true,

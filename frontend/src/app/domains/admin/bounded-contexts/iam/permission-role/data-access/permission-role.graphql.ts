@@ -1,7 +1,7 @@
 /**
- * @aurora-catalyst-generated
- * @source cliter/iam/permission-role.aurora.yaml
- */
+* @aurora-catalyst-generated
+* @source cliter/iam/permission-role.aurora.yaml
+*/
 import gql from 'graphql-tag';
 
 export const fields = `
@@ -25,8 +25,14 @@ export const relationsFields = `
 
 // default methods
 export const paginationQuery = gql`
-  query IamPaginatePermissionsRoles($query: QueryStatement, $constraint: QueryStatement) {
-    pagination: iamPaginatePermissionsRoles(query: $query, constraint: $constraint) {
+  query IamPaginatePermissionsRoles (
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    pagination: iamPaginatePermissionsRoles (
+      query: $query
+      constraint: $constraint
+    ) {
       total
       rows
       count
@@ -35,8 +41,14 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query IamGetPermissionsRoles($query: QueryStatement, $constraint: QueryStatement) {
-    objects: iamGetPermissionsRoles(query: $query, constraint: $constraint) {
+  query IamGetPermissionsRoles (
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    objects: iamGetPermissionsRoles (
+      query: $query
+      constraint: $constraint
+    ) {
       permissionId
       roleId
       #FIELDS
@@ -45,8 +57,12 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query IamFindPermissionRoleById($permissionId: ID, $roleId: ID, $constraint: QueryStatement) {
-    object: iamFindPermissionRoleById(
+  query IamFindPermissionRoleById (
+    $permissionId: ID
+    $roleId: ID
+    $constraint: QueryStatement
+  ) {
+    object: iamFindPermissionRoleById (
       permissionId: $permissionId
       roleId: $roleId
       constraint: $constraint
@@ -59,8 +75,14 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query IamFindPermissionRole($query: QueryStatement, $constraint: QueryStatement) {
-    object: iamFindPermissionRole(query: $query, constraint: $constraint) {
+  query IamFindPermissionRole (
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    object: iamFindPermissionRole (
+      query: $query
+      constraint: $constraint
+    ) {
       permissionId
       roleId
       #FIELDS
@@ -81,8 +103,12 @@ export const createMutation = gql`
 `;
 
 export const insertMutation = gql`
-  mutation IamCreatePermissionsRoles($payload: [IamCreatePermissionRoleInput]!) {
-    iamCreatePermissionsRoles(payload: $payload)
+  mutation IamCreatePermissionsRoles (
+    $payload: [IamCreatePermissionRoleInput]!
+  ) {
+    iamCreatePermissionsRoles (
+      payload: $payload
+    )
   }
 `;
 

@@ -2,20 +2,15 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
+import { deleteMutation as permissionRoleDeleteMutation, fields as permissionRoleFields, getQuery as permissionRoleGetQuery, insertMutation as permissionRoleInsertMutation } from '../../permission-role/data-access/permission-role.graphql';
+import { PERMISSION_LIST_CONFIG } from '../../permission/data-access/permission.list-config';
+import { getPermissionStandaloneColumns } from '../../permission/permission.columns';
+import { ROLE_DETAIL_CONFIG } from '../data-access/role.detail-config';
+import { ROLE_LIST_CONFIG } from '../data-access/role.list-config';
+import { RoleFormComponent } from './role-form.component';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  getRelationIncludes,
-  getSearchableColumnIds,
-  GridSelectMultipleElementsComponent,
-  useAggregateShell,
-  useBreadcrumbs,
-  useGraphqlList,
-  usePaginatedDataTable,
-  usePivotMembership,
-  type DataTableColumnDef,
-  type ServerTableState,
-} from '@aurora';
+import { getRelationIncludes, getSearchableColumnIds, GridSelectMultipleElementsComponent, type DataTableColumnDef, type DataTableData, type ServerTableState, useAggregateShell, useBreadcrumbs, useGraphqlList, usePaginatedDataTable, usePivotMembership } from '@aurora';
 import { Operator } from '@aurorajs.dev/core-common';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -24,22 +19,8 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import {
-  type IamPermission,
-  type IamPermissionRole,
-  type IamRole,
-} from '@src/src/app/aurora.types';
-import {
-  deleteMutation as permissionRoleDeleteMutation,
-  fields as permissionRoleFields,
-  getQuery as permissionRoleGetQuery,
-  insertMutation as permissionRoleInsertMutation,
-} from '../../permission-role/data-access/permission-role.graphql';
-import { PERMISSION_LIST_CONFIG } from '../../permission/data-access/permission.list-config';
-import { getPermissionStandaloneColumns } from '../../permission/permission.columns';
-import { ROLE_DETAIL_CONFIG } from '../data-access/role.detail-config';
-import { ROLE_LIST_CONFIG } from '../data-access/role.list-config';
-import { RoleFormComponent } from './role-form.component';
+import { type IamPermission, type IamPermissionRole, type IamRole } from '@src/src/app/aurora.types';
+import { of } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,59 +37,58 @@ import { RoleFormComponent } from './role-form.component';
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
       <div class="space-y-3 px-6 pt-2 pb-6">
-        <!-- Header -->
-        <div class="mb-2 flex items-center justify-between">
-          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <ng-icon
-              name="lucideUsers"
-              class="text-[1em]"
-            />
-            {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('iam.role.Role') }}
-          </h1>
-        </div>
+<!-- Header -->
+      <div class="mb-2 flex items-center justify-between">
+        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+          <ng-icon
+            name="lucideUsers"
+            class="text-[1em]"
+          />
+          {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('iam.role.Role') }}
+        </h1>
+      </div>
 
-        <!-- Toolbar -->
-        <div class="flex items-center justify-end gap-2">
-          <button
-            hlmBtn
-            variant="outline"
-            size="sm"
-            (click)="onCancel()"
-          >
-            {{ t('Cancel') }}
-          </button>
-          <button
-            [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
-            hlmBtn
-            size="sm"
-            (click)="form.submit()"
-          >
-            @if (shell.loading()) {
-              <hlm-spinner class="text-sm" />
-            }
-            {{ mode() === 'new' ? t('Create') : t('Save') }}
-          </button>
-        </div>
-
-        <!-- Form card -->
-        <section
-          class="max-w-3xl"
-          hlmCard
+      <!-- Toolbar -->
+      <div class="flex items-center justify-end gap-2">
+        <button
+          hlmBtn
+          variant="outline"
+          size="sm"
+          (click)="onCancel()"
         >
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>{{ t('iam.role.RoleDetails') }}</h3>
-            <p hlmCardDescription>{{ t('iam.role.RoleDetailsDescription') }}</p>
-          </div>
-          <div hlmCardContent>
-            <au-role-form
-              #form
-              [initial]="shell.initial()"
-              [mode]="mode()"
-              (save)="onSave($event)"
-              (cancel)="onCancel()"
-            />
-          </div>
-        </section>
+          {{ t('Cancel') }}
+        </button>
+        <button
+          [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+          hlmBtn
+          size="sm"
+          (click)="form.submit()"
+        >
+          @if (shell.loading()) {
+            <hlm-spinner class="text-sm" />
+          }
+          {{ mode() === 'new' ? t('Create') : t('Save') }}
+        </button>
+      </div>
+
+      <!-- Form card -->
+      <section
+        class="max-w-3xl"
+        hlmCard
+      >
+        <div hlmCardHeader>
+          <h3 hlmCardTitle>{{ t('iam.role.RoleDetails') }}</h3>
+          <p hlmCardDescription>{{ t('iam.role.RoleDetailsDescription') }}</p>
+        </div>
+        <div hlmCardContent>
+          <au-role-form
+            #form
+            [initial]="shell.initial()"
+            [mode]="mode()"            (save)="onSave($event)"
+            (cancel)="onCancel()"
+          />
+        </div>
+      </section>
 
         @if (mode() === 'edit') {
           <section
@@ -125,10 +105,7 @@ import { RoleFormComponent } from './role-form.component';
                 [candidatesData]="permissionPivot.candidates.data()"
                 [candidatesColumns]="permissionCandidatesColumns"
                 [linkedIds]="permissionPivot.membership.linkedIds()"
-                [loading]="{
-                  linked: permissionPivot.linked.loading(),
-                  candidates: permissionPivot.candidates.loading(),
-                }"
+                [loading]="{ linked: permissionPivot.linked.loading(), candidates: permissionPivot.candidates.loading() }"
                 [dialogTitle]="t('iam.role.Permissions')"
                 (linkedStateChange)="permissionPivot.setLinkedState($event)"
                 (candidatesStateChange)="permissionPivot.setCandidatesState($event)"
@@ -187,13 +164,22 @@ export default class RoleDetailComponent {
     parentId: () => this.parentId(),
   });
   private readonly permissionLinkedTable = usePaginatedDataTable<IamPermission>({
-    paginate: (input) => this.permissionList.paginate(input),
+    paginate: (input) =>
+      // Short-circuit when membership is empty: no point hitting the backend
+      // with `id IN (...)` over an empty set. Sequelize/Postgres reject empty
+      // arrays in `IN` (or any sentinel value cast against the UUID column),
+      // so we just return an empty page locally. Caller paths covered:
+      // `init()` for roles with no linked rows, `unlink()` that removes the
+      // last row, and any user-driven refetch (search/sort/paginate) on a
+      // freshly-emptied table.
+      this.permissionMembership.linkedIds().size === 0
+        ? of({ count: 0, total: 0, rows: [] })
+        : this.permissionList.paginate(input),
     columns: this.permissionLinkedColumns,
     searchableColumnIds: this.permissionSearchColumns,
-    constraint: () => {
-      const ids = Array.from(this.permissionMembership.linkedIds());
-      return ids.length > 0 ? { id: { [Operator.in]: ids } } : { id: '__none__' };
-    },
+    constraint: () => ({
+      id: { [Operator.in]: Array.from(this.permissionMembership.linkedIds()) },
+    }),
     relationIncludes: () =>
       this.permissionRelationIncludes.length > 0 ? this.permissionRelationIncludes : [],
   });
@@ -240,14 +226,15 @@ export default class RoleDetailComponent {
       void this.permissionCandidatesTable.refetch();
     },
     init: async (): Promise<void> => {
-      // SEQUENTIAL on purpose: linkedTable.constraint() reads
+      // SEQUENTIAL on purpose: linkedTable's paginate / constraint read
       // membership.linkedIds() — refetching linked BEFORE membership has
-      // populated linkedIds emits a query with `{ id: '__none__' }` and
-      // shows 0 rows even when permissions are assigned. Refresh the
-      // membership Set first, then refetch linked with the populated
-      // constraint. Differs from the runtime useRelationshipPivot.init()
-      // (which assumes linked.paginate hits the pivot directly with a
-      // parentField filter — independent of membership state).
+      // populated linkedIds short-circuits to an empty page (per the
+      // paginate guard above) and the user sees no rows even though
+      // permissions are assigned. Refresh the membership Set first, then
+      // refetch linked with the populated set. Differs from the runtime
+      // useRelationshipPivot.init() (which assumes linked.paginate hits
+      // the pivot directly with a parentField filter — independent of
+      // membership state).
       // Candidates table is independent (no membership constraint) so it
       // can refetch in parallel with the membership refresh.
       const candidatesPromise = this.permissionCandidatesTable.refetch();
@@ -257,6 +244,7 @@ export default class RoleDetailComponent {
     },
   };
 
+
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.Roles', link: '/iam/role' },
@@ -264,12 +252,9 @@ export default class RoleDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
-      | {
-          item?: IamRole | null;
-        }
-      | null
-      | undefined;
+    const data = this.route.snapshot.data['item'] as {
+      item?: IamRole | null;
+    } | null | undefined;
     if (data?.item) {
       this.shell.setInitial(data.item);
     }

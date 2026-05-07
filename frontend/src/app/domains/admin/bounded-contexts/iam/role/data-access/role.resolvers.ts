@@ -2,19 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { type ResolveFn } from '@angular/router';
-import {
-  buildSortOrder,
-  DEFAULT_PAGE_SIZE,
-  queryFindById,
-  queryPaginate,
-  type DataTableData,
-} from '@aurora';
-import { type IamPermission, type IamRole } from '@src/src/app/aurora.types';
-import { forkJoin, map } from 'rxjs';
 import { PERMISSION_LIST_CONFIG } from '../../permission/data-access/permission.list-config';
 import { ROLE_DETAIL_CONFIG } from './role.detail-config';
 import { ROLE_LIST_CONFIG } from './role.list-config';
+import { type ResolveFn } from '@angular/router';
+import { buildSortOrder, DEFAULT_PAGE_SIZE, queryFindById, queryPaginate, type DataTableData } from '@aurora';
+import { type IamPermission, type IamRole } from '@src/src/app/aurora.types';
+import { forkJoin, map } from 'rxjs';
 export const roleListResolver: ResolveFn<{
   pagination: DataTableData<IamRole>;
   permissionOptions: IamPermission[];
@@ -48,12 +42,10 @@ export const roleNewResolver: ResolveFn<{
   return forkJoin({ permissionOptions: permissionOptions$ });
 };
 
-export const roleDetailResolver: ResolveFn<
-  {
-    item: IamRole | null;
-    permissionOptions: IamPermission[];
-  } | null
-> = (route) => {
+export const roleDetailResolver: ResolveFn<{
+  item: IamRole | null;
+  permissionOptions: IamPermission[];
+} | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey, fields } = ROLE_DETAIL_CONFIG;

@@ -1,7 +1,7 @@
 /**
- * @aurora-catalyst-generated
- * @source cliter/iam/role-account.aurora.yaml
- */
+* @aurora-catalyst-generated
+* @source cliter/iam/role-account.aurora.yaml
+*/
 import gql from 'graphql-tag';
 
 export const fields = `
@@ -35,8 +35,14 @@ export const relationsFields = `
 
 // default methods
 export const paginationQuery = gql`
-  query IamPaginateRolesAccounts($query: QueryStatement, $constraint: QueryStatement) {
-    pagination: iamPaginateRolesAccounts(query: $query, constraint: $constraint) {
+  query IamPaginateRolesAccounts (
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    pagination: iamPaginateRolesAccounts (
+      query: $query
+      constraint: $constraint
+    ) {
       total
       rows
       count
@@ -45,8 +51,14 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query IamGetRolesAccounts($query: QueryStatement, $constraint: QueryStatement) {
-    objects: iamGetRolesAccounts(query: $query, constraint: $constraint) {
+  query IamGetRolesAccounts (
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    objects: iamGetRolesAccounts (
+      query: $query
+      constraint: $constraint
+    ) {
       roleId
       accountId
       #FIELDS
@@ -55,8 +67,12 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query IamFindRoleAccountById($roleId: ID, $accountId: ID, $constraint: QueryStatement) {
-    object: iamFindRoleAccountById(
+  query IamFindRoleAccountById (
+    $roleId: ID
+    $accountId: ID
+    $constraint: QueryStatement
+  ) {
+    object: iamFindRoleAccountById (
       roleId: $roleId
       accountId: $accountId
       constraint: $constraint
@@ -69,8 +85,14 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query IamFindRoleAccount($query: QueryStatement, $constraint: QueryStatement) {
-    object: iamFindRoleAccount(query: $query, constraint: $constraint) {
+  query IamFindRoleAccount (
+    $query: QueryStatement
+    $constraint: QueryStatement
+  ) {
+    object: iamFindRoleAccount (
+      query: $query
+      constraint: $constraint
+    ) {
       roleId
       accountId
       #FIELDS
@@ -91,8 +113,12 @@ export const createMutation = gql`
 `;
 
 export const insertMutation = gql`
-  mutation IamCreateRolesAccounts($payload: [IamCreateRoleAccountInput]!) {
-    iamCreateRolesAccounts(payload: $payload)
+  mutation IamCreateRolesAccounts (
+    $payload: [IamCreateRoleAccountInput]!
+  ) {
+    iamCreateRolesAccounts (
+      payload: $payload
+    )
   }
 `;
 

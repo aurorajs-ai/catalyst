@@ -2,29 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
+import { ROLE_LIST_CONFIG } from '../data-access/role.list-config';
+import { getRoleStandaloneColumns } from '../role.columns';
+import { RoleListActionsCell } from './role-list-actions-cell.component';
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {
-  ColumnToggleComponent,
-  DataTableComponent,
-  DEFAULT_PAGE_SIZE,
-  getExportableColumns,
-  getFilterableColumns,
-  getSearchableColumnIds,
-  getToggleableColumns,
-  HeadSelectionComponent,
-  listContainerClass,
-  RowSelectionComponent,
-  TableExportComponent,
-  TableFiltersComponent,
-  TablePaginationComponent,
-  TableSearchComponent,
-  useBreadcrumbs,
-  useGraphqlList,
-  usePaginatedDataTable,
-  type DataTableColumnDef,
-  type DataTableData,
-} from '@aurora';
+import { ColumnToggleComponent, DataTableComponent, DEFAULT_PAGE_SIZE, getExportableColumns, getFilterableColumns, getSearchableColumnIds, getToggleableColumns, HeadSelectionComponent, listContainerClass, RowSelectionComponent, TableExportComponent, TableFiltersComponent, TablePaginationComponent, TableSearchComponent, type DataTableColumnDef, type DataTableData, useBreadcrumbs, useGraphqlList, usePaginatedDataTable } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideUsers } from '@ng-icons/lucide';
@@ -35,9 +18,6 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type IamPermission, type IamRole } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { ROLE_LIST_CONFIG } from '../data-access/role.list-config';
-import { getRoleStandaloneColumns } from '../role.columns';
-import { RoleListActionsCell } from './role-list-actions-cell.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

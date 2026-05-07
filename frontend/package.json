@@ -27,6 +27,7 @@
     "@aurorajs.dev/core-common": "link:../../aurora-core-common",
     "@aurorajs.dev/core-front": "file:../../aurora-core-front",
     "@jsverse/transloco": "^8.2.1",
+    "@jsverse/transloco-utils": "^8.2.1",
     "@ng-icons/core": ">=32.0.0 <34.0.0",
     "@ng-icons/lucide": ">=32.0.0 <34.0.0",
     "@spartan-ng/brain": "0.0.1-alpha.677",
@@ -36,6 +37,7 @@
     "clsx": "^2.1.1",
     "embla-carousel-angular": "^20.0.0",
     "graphql": "^16",
+    "graphql-tag": "^2.12.6",
     "rxjs": "~7.8.0",
     "tailwind-merge": "^3.5.0",
     "tslib": "^2.3.0"

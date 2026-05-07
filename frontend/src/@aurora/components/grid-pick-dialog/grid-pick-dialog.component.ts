@@ -7,7 +7,7 @@ import {
   output,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCheck } from '@ng-icons/lucide';
+import { lucideCheck, lucideLink2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
@@ -70,11 +70,41 @@ import {
           <h2 hlmDialogTitle>{{ title() }}</h2>
         </hlm-dialog-header>
 
-        <au-table-search
-          [placeholder]="searchPlaceholder()"
-          [value]="search.value()"
-          (search)="onSearchEmit($event)"
-        />
+        <!-- Toolbar: search + actions in a single row, matching the
+             linked-table widget header (filter + Link/Unlink buttons). -->
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <au-table-search
+            class="flex-1"
+            [placeholder]="searchPlaceholder()"
+            [value]="search.value()"
+            (search)="onSearchEmit($event)"
+          />
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              hlmBtn
+              size="sm"
+              variant="outline"
+              (click)="onCancel(ctx)"
+            >
+              {{ cancelLabel() }}
+            </button>
+            @if (multi()) {
+              <button
+                type="button"
+                [disabled]="selectedCount() === 0"
+                hlmBtn
+                size="sm"
+                (click)="onApply(ctx)"
+              >
+                {{ applyLabel() }}
+                @if (selectedCount() > 0) {
+                  ({{ selectedCount() }})
+                }
+              </button>
+            }
+          </div>
+        </div>
 
         <au-data-table
           [table]="binding.table"
@@ -86,27 +116,6 @@ import {
         />
 
         <au-table-pagination [table]="binding.table" />
-
-        <hlm-dialog-footer>
-          <button
-            type="button"
-            hlmBtn
-            variant="outline"
-            (click)="onCancel(ctx)"
-          >
-            {{ cancelLabel() }}
-          </button>
-          @if (multi()) {
-            <button
-              type="button"
-              [disabled]="selectedCount() === 0"
-              hlmBtn
-              (click)="onApply(ctx)"
-            >
-              {{ applyLabel() }}
-            </button>
-          }
-        </hlm-dialog-footer>
       </hlm-dialog-content>
     </hlm-dialog>
   `,
@@ -121,6 +130,7 @@ export class GridPickDialogComponent<T extends { id: string }> {
   readonly title = input<string>('');
   readonly applyLabel = input<string>('Add selected');
   readonly cancelLabel = input<string>('Cancel');
+  readonly rowLinkActionLabel = input<string>('Link');
   readonly searchPlaceholder = input<string>('Filter...');
   readonly emptyMessage = input<string>('No results');
   readonly disabledRowTooltip = input<string>('Already linked');
@@ -134,7 +144,26 @@ export class GridPickDialogComponent<T extends { id: string }> {
 
   protected readonly effectiveColumns = computed<DataTableColumnDef<T>[]>(() => {
     if (!this.multi()) return this.columns();
+    // Multi-mode prepends two action columns:
+    //   - 'pick-link' : a per-row Link button for one-click linking
+    //     (alternative to checkbox + "Apply").
+    //   - 'pick-selection' : the multi-select checkbox.
+    // In single-mode neither is needed (row-click picks immediately).
+    const onLinkRow = (row: unknown) =>
+      this.linkRequested.emit([(row as { id: string }).id]);
+    const linkLabel = this.rowLinkActionLabel();
     return [
+      {
+        id: 'pick-link',
+        size: 50,
+        enableHiding: false,
+        enableSorting: false,
+        header: '',
+        cell: () =>
+          flexRenderComponent(GridPickDialogRowLinkCell, {
+            inputs: { onRequestLink: onLinkRow, linkLabel },
+          }),
+      },
       {
         id: 'pick-selection',
         size: 50,
@@ -270,4 +299,39 @@ export class GridPickDialogRowCell {
 })
 export class GridPickDialogHeadCell {
   protected readonly context = injectFlexRenderContext<HeaderContext<unknown, unknown>>();
+}
+
+@Component({
+  selector: 'au-grid-pick-dialog-row-link-cell',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgIcon, HlmButtonImports, HlmIconImports],
+  providers: [provideIcons({ lucideLink2 })],
+  host: { class: 'flex' },
+  template: `
+    @if (context.row.getCanSelect()) {
+      <button
+        type="button"
+        hlmBtn
+        size="icon"
+        variant="ghost"
+        [attr.aria-label]="linkLabel()"
+        (click)="onClick()"
+      >
+        <ng-icon
+          name="lucideLink2"
+          hlm
+          size="sm"
+        />
+      </button>
+    }
+  `,
+})
+export class GridPickDialogRowLinkCell {
+  protected readonly context = injectFlexRenderContext<CellContext<unknown, unknown>>();
+  readonly onRequestLink = input.required<(row: unknown) => void>();
+  readonly linkLabel = input<string>('Link');
+
+  protected onClick(): void {
+    this.onRequestLink()(this.context.row.original);
+  }
 }
