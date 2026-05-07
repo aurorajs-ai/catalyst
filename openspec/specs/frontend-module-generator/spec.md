@@ -2142,16 +2142,21 @@ ignored.
 
 ### Requirement: Schema — `front.displayField` attribute
 
-Aggregate schemas SHALL accept an optional `front.displayField` attribute (string, default `'name'`). The attribute names a single property of the aggregate that holds its human-readable label. The codegen MUST resolve `displayField` to a property reference whenever a generated component needs to render the aggregate's display label — specifically: list-component delete confirmation toasts, FK column auto-include data accessors (when the FK targets this aggregate), and FK column header rendering (when no `templateDisplayField` is declared).
+Aggregate schemas SHALL accept an optional `front.displayField` attribute (string, default `'name'`). The attribute carries the aggregate's human-readable display label and accepts two shapes:
 
-When `front.displayField` is unset, the codegen falls back to `'name'`. Aggregates that have no `name` property AND no `front.displayField` declaration produce code that references a missing property, which TypeScript's `tsc -p tsconfig.app.json` flags at compile time. The codegen does NOT perform a separate validation pass.
+- **Identifier shape**: a bare JS identifier (matches `/^[a-zA-Z_$][a-zA-Z0-9_$]*$/`) naming a single property of the aggregate. Example: `displayField: 'email'`. The codegen resolves the value to a property reference for accessor-key emission, delete-toast property access, and any other consumer that needs a single-field accessor.
+- **Template shape**: an interpolation template containing one or more `{<identifier>}` placeholders. Example: `displayField: '{code} - {name}'`. The codegen substitutes each placeholder with `<row>.<identifier>` at emit time. The template grammar is: `{<identifier>}` where `<identifier>` matches `[a-zA-Z_$][a-zA-Z0-9_$]*` (valid JS identifier). Anything else inside the template — including non-identifier braces (`{}`, `{not.a.field}`, `{123invalid}`), nested braces, and arbitrary literal text — SHALL be emitted verbatim.
 
-#### Scenario: Aggregate with explicit displayField references the named property
+The codegen MUST resolve `front.displayField` whenever a generated component needs to render the aggregate's display label — specifically: list-component delete confirmation toasts, FK column auto-include data accessors (when the FK targets this aggregate), and FK column header rendering.
+
+When `front.displayField` is unset, the codegen falls back to `'name'` (identifier shape). Aggregates that have no `name` property AND no `front.displayField` declaration produce code that references a missing property, which TypeScript's `tsc -p tsconfig.app.json` flags at compile time. The codegen does NOT perform a separate validation pass.
+
+#### Scenario: Aggregate with explicit identifier-shape displayField references the named property
 
 - **WHEN** the codegen processes an aggregate with `front.displayField: 'email'`
 - **THEN** the emitted `<mod>-list.component.ts` delete confirmation reads `<modCamel>ToDelete()?.email` (NOT `?.name`)
 - **AND** any FK column targeting this aggregate accesses `target.email` for its data
-- **AND** the FK column header uses the `email`-based label (when no template is declared)
+- **AND** the FK column header uses the `email`-based label
 
 #### Scenario: Aggregate without explicit displayField defaults to 'name'
 
@@ -2159,29 +2164,25 @@ When `front.displayField` is unset, the codegen falls back to `'name'`. Aggregat
 - **THEN** the emitted code references `<row>?.name`, `target.name`, etc., byte-equivalent to the pre-change output
 - **AND** the regen produces zero diff for that aggregate
 
-### Requirement: Schema — `front.templateDisplayField` attribute
+#### Scenario: Aggregate with template-shape displayField composes a multi-field label
 
-Aggregate schemas SHALL accept an optional `front.templateDisplayField` attribute (string, default falls back to `front.displayField`). The attribute is an interpolation template using `{fieldName}` placeholders that codegen substitutes with `<row>.<fieldName>` at emit time.
-
-The template grammar: `{<identifier>}` where `<identifier>` matches `[a-zA-Z_$][a-zA-Z0-9_$]*` (valid JS identifier). Anything else inside the template is literal text and SHALL be emitted verbatim. Nested braces, unescaped braces in literal text, and non-identifier names inside braces SHALL be left as literal text.
-
-When `front.templateDisplayField` is unset, the codegen renders display labels via `displayField` directly — no template interpolation, just the named property's value.
-
-#### Scenario: Aggregate with templateDisplayField composes a multi-field label
-
-- **WHEN** the codegen processes an aggregate with `front.templateDisplayField: '{code} - {name}'`
+- **WHEN** the codegen processes an aggregate with `front.displayField: '{code} - {name}'`
 - **THEN** generated code that renders the aggregate's display label produces `${row.code} - ${row.name}` (template-string syntax)
 - **AND** literal hyphens / spaces in the template are preserved verbatim
 
 #### Scenario: Template with non-identifier braces emits literal text
 
-- **WHEN** the template contains `{not.a.field}` or `{}` or `{123invalid}`
+- **WHEN** an aggregate declares `front.displayField` containing `{not.a.field}` or `{}` or `{123invalid}`
 - **THEN** those segments are emitted as literal text, NOT interpolated
 
-#### Scenario: Aggregate without templateDisplayField uses displayField directly
+#### Scenario: Detection between identifier shape and template shape is automatic
 
-- **WHEN** the codegen processes an aggregate with `front.displayField: 'email'` and no `front.templateDisplayField`
-- **THEN** generated code that renders the aggregate's display label outputs the value of `email` directly, with no template interpolation
+- **WHEN** `front.displayField` value matches `/^[a-zA-Z_$][a-zA-Z0-9_$]*$/` (no `{` characters)
+- **THEN** the codegen treats it as identifier shape — no interpolation
+- **AND WHEN** `front.displayField` value contains at least one `{<identifier>}` placeholder
+- **THEN** the codegen treats it as template shape — performs placeholder substitution
+- **AND WHEN** `front.displayField` value contains `{` or `}` characters but no valid `{<identifier>}` placeholder
+- **THEN** the codegen treats it as template shape; the entire value emits verbatim (graceful degradation, same as a template with only literal text)
 
 ### Requirement: List-component renders aggregate display label in delete confirmation toast
 
@@ -2200,15 +2201,27 @@ The `<mod>-list.component.ts` template SHALL render the deleted row's human-read
 
 ### Requirement: FK column auto-include uses target's `displayField` for data accessor
 
-The `<mod>.columns.ts` template, when emitting an FK column for a many-to-one relationship, SHALL resolve the target aggregate's `front.displayField` (default `'name'`) and use it for the data accessor (`accessorKey: '<rel>.<displayField>'`). The cross-schema lookup loads the target schema via `it.crossSchema.getTargetDisplayField(modulePath)`.
+The `<mod>.columns.ts` template, when emitting an FK column for a many-to-one relationship, SHALL resolve the target aggregate's `front.displayField` (default `'name'`) and use it for the data accessor (`accessorKey: '<rel>.<resolvedField>'`). The cross-schema lookup loads the target schema via `it.crossSchema.getTargetDisplayField(modulePath)`.
 
-The pre-change behavior hardcoded `'name'`; this requirement makes the field reference dynamic per target aggregate. Aggregates whose target has `name` and declares no explicit `displayField` produce byte-equivalent output to pre-change.
+Resolution rules for the target's `displayField`:
 
-#### Scenario: FK column to aggregate with email displayField
+- **Identifier shape**: `getTargetDisplayField` returns the bare identifier. The accessor-key emits `'<rel>.<identifier>'` (e.g. `'rel.email'`).
+- **Template shape**: `getTargetDisplayField` returns the **first identifier** found in the template (left-to-right scan with the placeholder regex). The accessor-key emits `'<rel>.<firstIdentifier>'` (e.g. `'{code} - {name}'` → `'rel.code'`). FK columns with template-shape targets emit a code comment flagging the heuristic so a downstream maintainer can spot it.
+- **Default (unset)**: returns `'name'`.
+
+Aggregates whose target has `name` and declares no explicit `displayField` produce byte-equivalent output to pre-change.
+
+#### Scenario: FK column to aggregate with identifier-shape email displayField
 
 - **WHEN** an aggregate has a many-to-one FK to a target whose schema declares `front.displayField: 'email'`
 - **THEN** the emitted column entry's `accessorKey` is `'<rel>.email'` (NOT `'<rel>.name'`)
 - **AND** the column id is `'<rel>.email'`
+
+#### Scenario: FK column to aggregate with template-shape displayField uses first identifier
+
+- **WHEN** an aggregate has a many-to-one FK to a target whose schema declares `front.displayField: '{code} - {name}'`
+- **THEN** the emitted column entry's `accessorKey` is `'<rel>.code'` (the first identifier in the template)
+- **AND** a code comment flags that the accessor was resolved via the first-identifier rule
 
 #### Scenario: FK column to aggregate with default name is unchanged
 
