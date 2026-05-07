@@ -26,12 +26,15 @@
   "Filters": "Filtros",
   "GreaterThan": "Mayor que",
   "LessThan": "Menor que",
+  "Link": "Vincular",
   "ManageColumns": "Gestionar columnas",
   "Name": "Nombre",
   "New": {
     "F": "Nueva",
     "M": "Nuevo"
   },
+  "NoCandidates": "Sin candidatos",
+  "NoLinkedItems": "Sin elementos vinculados",
   "NoResults": "Sin resultados",
   "Of": "de",
   "OpenMenu": "Abrir menú",
@@ -44,11 +47,14 @@
     "F": "Guardada",
     "M": "Guardado"
   },
+  "SearchPlaceholder": "Filtrar...",
   "Select": "Seleccionar",
   "SomethingWentWrong": "Algo salió mal.",
   "Successfully": "correctamente",
   "SelectColumn": "Seleccionar columna",
   "StartsWith": "Empieza por",
+  "Unlink": "Desvincular",
+  "UnlinkSelected": "Desvincular seleccionados",
   "Validations": {
     "Default": "Este campo no es válido.",
     "Email": "Introduce un email válido.",

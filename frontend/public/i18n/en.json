@@ -26,12 +26,15 @@
   "Filters": "Filters",
   "GreaterThan": "Greater than",
   "LessThan": "Less than",
+  "Link": "Link",
   "ManageColumns": "Manage columns",
   "Name": "Name",
   "New": {
     "F": "New",
     "M": "New"
   },
+  "NoCandidates": "No candidates",
+  "NoLinkedItems": "No linked items",
   "NoResults": "No results",
   "Of": "of",
   "OpenMenu": "Open menu",
@@ -44,11 +47,14 @@
     "F": "Saved",
     "M": "Saved"
   },
+  "SearchPlaceholder": "Filter...",
   "Select": "Select",
   "SomethingWentWrong": "Something went wrong.",
   "Successfully": "successfully",
   "SelectColumn": "Select column",
   "StartsWith": "Starts with",
+  "Unlink": "Unlink",
+  "UnlinkSelected": "Unlink selected",
   "Validations": {
     "Default": "This field is invalid.",
     "Email": "Enter a valid email address.",
