@@ -11,6 +11,7 @@ description: |
 front:
   solidIcon: lucideUserCog2
   outlineIcon: lucideUserCog2
+  displayField: email
 aggregateProperties:
   - name: id
     type: id

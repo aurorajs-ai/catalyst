@@ -12,6 +12,13 @@ export const iamNavigation: NavItem[] = [
     icon: 'lucideShield',
     items: [
       {
+        title: 'Accounts',
+        translation: 'navigation.Accounts',
+        url: '/iam/account',
+        icon: 'lucideUserCog2',
+      },
+      { title: 'Roles', translation: 'navigation.Roles', url: '/iam/role', icon: 'lucideUsers' },
+      {
         title: 'BoundedContexts',
         translation: 'navigation.BoundedContexts',
         url: '/iam/bounded-context',
@@ -30,6 +37,7 @@ export const iamNavigation: NavItem[] = [
         icon: 'lucideShield',
       },
       { title: 'Tags', translation: 'navigation.Tags', url: '/iam/tag', icon: 'lucideTag' },
+      { title: 'Users', translation: 'navigation.Users', url: '/iam/user' },
     ],
   },
 ];
