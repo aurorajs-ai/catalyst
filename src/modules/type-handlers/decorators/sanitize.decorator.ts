@@ -11,6 +11,10 @@ export interface SanitizeOptions {
  * Method decorator that sanitizes the payload argument
  * through the type handler pipeline before the method executes.
  *
+ * Automatically detects the payload shape:
+ *   - Single object  → sanitizes the object
+ *   - Array          → sanitizes each element (used by bulk-create handlers)
+ *
  * Reads timezone from the last argument (HandlerMeta).
  *
  * @example
@@ -32,10 +36,29 @@ export function Sanitize(schemaOrOptions: FieldSchema[] | SanitizeOptions): Meth
     const originalMethod = descriptor.value;
 
     descriptor.value = function (...args: unknown[]) {
-      const payload = args[payloadIndex] as Record<string, unknown>;
+      const payload = args[payloadIndex];
       const meta = args[args.length - 1] as HandlerMeta | undefined;
 
-      args[payloadIndex] = sanitizeRecord(payload, schema, meta?.timezone);
+      if (payload === null || payload === undefined) {
+        return originalMethod.apply(this, args);
+      }
+
+      // Bulk handlers pass an array (e.g. `IamCreatePermissionsRolesHandler`
+      // forwards `IamCreatePermissionRoleInput[]`). Sanitize each item.
+      // Casting the array as a single Record (the previous behavior) collapsed
+      // the array into `{ '0': {...}, '1': {...} }`, which then broke the
+      // downstream repository's `aggregates.map(...)`.
+      if (Array.isArray(payload)) {
+        args[payloadIndex] = payload.map((item) =>
+          sanitizeRecord(item as Record<string, unknown>, schema, meta?.timezone),
+        );
+      } else {
+        args[payloadIndex] = sanitizeRecord(
+          payload as Record<string, unknown>,
+          schema,
+          meta?.timezone,
+        );
+      }
 
       return originalMethod.apply(this, args);
     };
