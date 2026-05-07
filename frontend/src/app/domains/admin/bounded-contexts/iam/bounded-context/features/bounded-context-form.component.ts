@@ -115,7 +115,6 @@ export class BoundedContextFormComponent {
   // outputs
   readonly save = output<IamBoundedContext>();
   readonly cancel = output<void>();
-
   readonly signalForm: FormGroup = this.fb.group({
     id: [null],
     name: ['', [Validators.required, Validators.maxLength(128)]],

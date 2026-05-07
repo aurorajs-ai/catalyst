@@ -84,7 +84,6 @@ export class PermissionFormComponent {
   // outputs
   readonly save = output<IamPermission>();
   readonly cancel = output<void>();
-
   readonly boundedContextOptions = input<IamBoundedContext[]>([]);
 
   protected readonly boundedContextAsOptions = computed<Option[]>(() =>

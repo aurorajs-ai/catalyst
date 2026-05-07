@@ -62,7 +62,6 @@ export class PermissionFormEmbedComponent {
 
   readonly save = output<IamPermission>();
   readonly cancel = output<void>();
-
   readonly signalForm: FormGroup = this.fb.group({
     id: [null],
     name: ['', [Validators.required, Validators.maxLength(128)]],

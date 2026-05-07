@@ -116,7 +116,6 @@ export class TenantFormComponent {
   // outputs
   readonly save = output<IamTenant>();
   readonly cancel = output<void>();
-
   readonly parentOptions = input<IamTenant[]>([]);
 
   protected readonly parentAsOptions = computed<Option[]>(() =>

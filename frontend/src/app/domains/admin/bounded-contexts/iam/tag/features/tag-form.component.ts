@@ -64,7 +64,6 @@ export class TagFormComponent {
   // outputs
   readonly save = output<IamTag>();
   readonly cancel = output<void>();
-
   readonly signalForm: FormGroup = this.fb.group({
     id: [null],
     name: ['', [Validators.required, Validators.maxLength(64)]],

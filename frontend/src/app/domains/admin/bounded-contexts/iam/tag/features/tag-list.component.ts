@@ -6,6 +6,7 @@ import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggleComponent,
+  DataTableComponent,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -33,9 +34,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { HlmTableImports } from '@spartan-ng/helm/table';
 import { type IamTag } from '@src/src/app/aurora.types';
-import { flexRenderComponent, FlexRenderDirective } from '@tanstack/angular-table';
+import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
@@ -46,10 +46,10 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FlexRenderDirective,
     TranslocoDirective,
     NgIcon,
     ColumnToggleComponent,
+    DataTableComponent,
     TableExportComponent,
     TableFiltersComponent,
     TablePaginationComponent,
@@ -57,7 +57,6 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
     HlmAlertDialogImports,
     HlmButtonImports,
     HlmIconImports,
-    HlmTableImports,
     HlmDialogImports,
     HlmSpinnerImports,
     TagFormComponent,
@@ -117,72 +116,11 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
       </div>
 
       <!-- Table -->
-      <div class="max-h-[700px] w-full overflow-auto rounded-md border">
-        <div hlmTableContainer>
-          <table hlmTable>
-            <thead
-              class="bg-muted sticky top-0 z-10"
-              hlmTHead
-            >
-              @for (headerGroup of paginated.table.getHeaderGroups(); track headerGroup.id) {
-                <tr hlmTr>
-                  @for (header of headerGroup.headers; track header.id) {
-                    <th
-                      [style.width.px]="header.getSize() !== 150 ? header.getSize() : null"
-                      [attr.colSpan]="header.colSpan"
-                      hlmTh
-                    >
-                      @if (!header.isPlaceholder) {
-                        <ng-container
-                          *flexRender="
-                            header.column.columnDef.header;
-                            props: header.getContext();
-                            let headerText
-                          "
-                        >
-                          <div [innerHTML]="headerText"></div>
-                        </ng-container>
-                      }
-                    </th>
-                  }
-                </tr>
-              }
-            </thead>
-            <tbody hlmTBody>
-              @for (row of paginated.table.getRowModel().rows; track row.id) {
-                <tr hlmTr>
-                  @for (cell of row.getVisibleCells(); track cell.id) {
-                    <td
-                      class="py-2 pr-0 pl-2"
-                      hlmTd
-                    >
-                      <ng-container
-                        *flexRender="
-                          cell.column.columnDef.cell;
-                          props: cell.getContext();
-                          let cellText
-                        "
-                      >
-                        <div [innerHTML]="cellText"></div>
-                      </ng-container>
-                    </td>
-                  }
-                </tr>
-              } @empty {
-                <tr hlmTr>
-                  <td
-                    class="h-24 text-center"
-                    [attr.colspan]="columns.length"
-                    hlmTd
-                  >
-                    {{ t('iam.tag.NoTagsFound') }}
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <au-data-table
+        [table]="paginated.table"
+        [loading]="paginated.loading()"
+        [emptyMessage]="t('iam.tag.NoTagsFound')"
+      />
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />

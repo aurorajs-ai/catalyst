@@ -1,0 +1,52 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:a83ce8f0224023ab6a509eb4df4f718e8c979e25",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:8098b65d4ce74502703d1b361a86ef74501b1e88",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/user.columns.ts"
+    },
+    {
+      "integrity": "sha1:f673570eb1105d6c879cef9cc29235dc060d754d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/data-access/user.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:cce8aa4fb3642343017642268a42cf4ed99ee625",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/data-access/user.graphql.ts"
+    },
+    {
+      "integrity": "sha1:cdd82b808e363441133e564f19057f0d3e6566b2",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/data-access/user.list-config.ts"
+    },
+    {
+      "integrity": "sha1:97cf8f87eb280e572f84b2bff02bf080da842b90",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/data-access/user.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:acb73fba1a2ca57c83383d1830e0c6e9f8487124",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:c38a5bc4cb038efb0e1dd054f84aeaf3824854eb",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-form.component.ts",
+      "regions": {
+        "FORM-FIELDS": "acfb0ed7f5907040275db52f77f1a4a083f48f75"
+      }
+    },
+    {
+      "integrity": "sha1:10b15b4918119026f486e9e0935f360ed48c3974",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:0e303899393b4253d5317d46877ed3114e78379d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-list.component.ts"
+    },
+    {
+      "integrity": "sha1:d86c115b396f5d5679b85cbfad836251adda7af4",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/index.ts"
+    }
+  ],
+  "version": "0.1.0"
+}

@@ -79,5 +79,23 @@
     "TenantDetails": "Tenant details",
     "TenantDetailsDescription": "Fill in the tenant information.",
     "Title": "Tenants"
+  },
+  "user": {
+    "AccountId": "AccountId",
+    "Avatar": "Avatar",
+    "IsTwoFactorAuthenticationEnabled": "IsTwoFactorAuthenticationEnabled",
+    "LangId": "LangId",
+    "Meta": "Meta",
+    "Mobile": "Mobile",
+    "Name": "Name",
+    "Password": "Password",
+    "RememberToken": "RememberToken",
+    "RowId": "RowId",
+    "Surname": "Surname",
+    "Title": "Users",
+    "TwoFactorAuthenticationSecret": "TwoFactorAuthenticationSecret",
+    "User": "User",
+    "UserDetails": "User details",
+    "UserDetailsDescription": "Fill in the user information."
   }
 }

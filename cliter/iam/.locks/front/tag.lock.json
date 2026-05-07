@@ -25,7 +25,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.resolvers.ts"
     },
     {
-      "integrity": "sha1:e9b0be8b5587828da9c4eb3523b858d2f0680f13",
+      "integrity": "sha1:65a636661b48180c7d56caed1da1f2d0228ba33c",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-form.component.ts",
       "regions": {
         "FORM-FIELDS": "2c48ee76f81ebdb63af2ea3c80848562d84fb994"
@@ -36,7 +36,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:0b180dba6ddc8e1e33c4a45cc1119a3f67d0821e",
+      "integrity": "sha1:4e8fb01a4d2d2be593aeaac6fe56a39bdaf6c83e",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-list.component.ts"
     },
     {

@@ -6,6 +6,7 @@ import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggleComponent,
+  DataTableComponent,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -31,9 +32,8 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import { HlmTableImports } from '@spartan-ng/helm/table';
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
-import { flexRenderComponent, FlexRenderDirective } from '@tanstack/angular-table';
+import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getBoundedContextStandaloneColumns } from '../bounded-context.columns';
 import { BOUNDED_CONTEXT_LIST_CONFIG } from '../data-access/bounded-context.list-config';
@@ -43,10 +43,10 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
-    FlexRenderDirective,
     TranslocoDirective,
     NgIcon,
     ColumnToggleComponent,
+    DataTableComponent,
     TableExportComponent,
     TableFiltersComponent,
     TablePaginationComponent,
@@ -54,7 +54,6 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
     HlmAlertDialogImports,
     HlmButtonImports,
     HlmIconImports,
-    HlmTableImports,
   ],
   providers: [provideIcons({ lucidePlus, lucidePuzzle }), provideTranslocoScope('iam')],
   host: { class: 'block' },
@@ -113,72 +112,11 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
       </div>
 
       <!-- Table -->
-      <div class="max-h-[700px] w-full overflow-auto rounded-md border">
-        <div hlmTableContainer>
-          <table hlmTable>
-            <thead
-              class="bg-muted sticky top-0 z-10"
-              hlmTHead
-            >
-              @for (headerGroup of paginated.table.getHeaderGroups(); track headerGroup.id) {
-                <tr hlmTr>
-                  @for (header of headerGroup.headers; track header.id) {
-                    <th
-                      [style.width.px]="header.getSize() !== 150 ? header.getSize() : null"
-                      [attr.colSpan]="header.colSpan"
-                      hlmTh
-                    >
-                      @if (!header.isPlaceholder) {
-                        <ng-container
-                          *flexRender="
-                            header.column.columnDef.header;
-                            props: header.getContext();
-                            let headerText
-                          "
-                        >
-                          <div [innerHTML]="headerText"></div>
-                        </ng-container>
-                      }
-                    </th>
-                  }
-                </tr>
-              }
-            </thead>
-            <tbody hlmTBody>
-              @for (row of paginated.table.getRowModel().rows; track row.id) {
-                <tr hlmTr>
-                  @for (cell of row.getVisibleCells(); track cell.id) {
-                    <td
-                      class="py-2 pr-0 pl-2"
-                      hlmTd
-                    >
-                      <ng-container
-                        *flexRender="
-                          cell.column.columnDef.cell;
-                          props: cell.getContext();
-                          let cellText
-                        "
-                      >
-                        <div [innerHTML]="cellText"></div>
-                      </ng-container>
-                    </td>
-                  }
-                </tr>
-              } @empty {
-                <tr hlmTr>
-                  <td
-                    class="h-24 text-center"
-                    [attr.colspan]="columns.length"
-                    hlmTd
-                  >
-                    {{ t('iam.bounded-context.NoBoundedContextsFound') }}
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <au-data-table
+        [table]="paginated.table"
+        [loading]="paginated.loading()"
+        [emptyMessage]="t('iam.bounded-context.NoBoundedContextsFound')"
+      />
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />

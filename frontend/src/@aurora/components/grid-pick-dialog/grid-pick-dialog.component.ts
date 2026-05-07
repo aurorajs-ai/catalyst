@@ -12,17 +12,16 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { HlmTableImports } from '@spartan-ng/helm/table';
 import {
   type CellContext,
   flexRenderComponent,
-  FlexRenderDirective,
   type HeaderContext,
   injectFlexRenderContext,
+  type Row,
 } from '@tanstack/angular-table';
 import { useTableSearch } from '../../composables/atoms/data-table/use-table-search';
 import { useDataTable } from '../../composables/presets/use-data-table';
+import { DataTableComponent } from '../data-table/components/data-table.component';
 import { TablePaginationComponent } from '../data-table/components/table-pagination.component';
 import { TableSearchComponent } from '../data-table/components/table-search.component';
 import {
@@ -50,11 +49,9 @@ import {
   selector: 'au-grid-pick-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FlexRenderDirective,
     HlmButtonImports,
     HlmDialogImports,
-    HlmSpinnerImports,
-    HlmTableImports,
+    DataTableComponent,
     TablePaginationComponent,
     TableSearchComponent,
   ],
@@ -79,87 +76,14 @@ import {
           (search)="onSearchEmit($event)"
         />
 
-        <div class="max-h-[480px] overflow-auto rounded-md border">
-          <table hlmTable>
-            <thead
-              class="bg-muted sticky top-0 z-10"
-              hlmTHead
-            >
-              @for (headerGroup of binding.table.getHeaderGroups(); track headerGroup.id) {
-                <tr hlmTr>
-                  @for (header of headerGroup.headers; track header.id) {
-                    <th
-                      [style.width.px]="header.getSize() !== 150 ? header.getSize() : null"
-                      [attr.colSpan]="header.colSpan"
-                      hlmTh
-                    >
-                      @if (!header.isPlaceholder) {
-                        <ng-container
-                          *flexRender="
-                            header.column.columnDef.header;
-                            props: header.getContext();
-                            let headerText
-                          "
-                        >
-                          <div [innerHTML]="headerText"></div>
-                        </ng-container>
-                      }
-                    </th>
-                  }
-                </tr>
-              }
-            </thead>
-            <tbody hlmTBody>
-              @if (loading()) {
-                <tr hlmTr>
-                  <td
-                    class="py-8 text-center"
-                    [attr.colspan]="effectiveColumns().length"
-                    hlmTd
-                  >
-                    <hlm-spinner class="text-sm" />
-                  </td>
-                </tr>
-              } @else {
-                @for (row of binding.table.getRowModel().rows; track row.id) {
-                  <tr
-                    [class.cursor-pointer]="!multi() && row.getCanSelect()"
-                    [class.hover:bg-muted]="!multi() && row.getCanSelect()"
-                    hlmTr
-                    (click)="onRowClick(row.original)"
-                  >
-                    @for (cell of row.getVisibleCells(); track cell.id) {
-                      <td
-                        class="py-2 pr-0 pl-2"
-                        hlmTd
-                      >
-                        <ng-container
-                          *flexRender="
-                            cell.column.columnDef.cell;
-                            props: cell.getContext();
-                            let cellText
-                          "
-                        >
-                          <div [innerHTML]="cellText"></div>
-                        </ng-container>
-                      </td>
-                    }
-                  </tr>
-                } @empty {
-                  <tr hlmTr>
-                    <td
-                      class="h-24 text-center"
-                      [attr.colspan]="effectiveColumns().length"
-                      hlmTd
-                    >
-                      {{ emptyMessage() }}
-                    </td>
-                  </tr>
-                }
-              }
-            </tbody>
-          </table>
-        </div>
+        <au-data-table
+          [table]="binding.table"
+          [loading]="loading()"
+          [emptyMessage]="emptyMessage()"
+          [rowClickable]="canPickRow"
+          [maxHeight]="'480px'"
+          (rowClick)="onRowClick($event)"
+        />
 
         <au-table-pagination [table]="binding.table" />
 
@@ -238,6 +162,13 @@ export class GridPickDialogComponent<T extends { id: string }> {
 
   protected readonly selectedCount = computed(() => this.binding.selection.ids().size);
 
+  /** Predicate consumed by `<au-data-table [rowClickable]>`. Single-pick mode
+   * lights up rows that are still selectable (i.e. NOT in `disabledIds`). In
+   * multi-pick mode we never want row-click — selection happens via the
+   * checkbox column, so the predicate returns false. */
+  protected readonly canPickRow = (row: Row<T>): boolean =>
+    !this.multi() && row.getCanSelect();
+
   constructor() {
     // Emit stateChange when debounced search settles.
     effect(() => {
@@ -256,6 +187,11 @@ export class GridPickDialogComponent<T extends { id: string }> {
 
   protected onSearchEmit(value: string): void {
     this.search.set(value);
+    // Reset pagination to page 0 — without this, a search after navigating to
+    // page N keeps pageIndex=N and the host queries offset=N*pageSize against
+    // a result set that no longer has that many rows, returning 0 rows.
+    const current = this.binding.pagination.state();
+    this.binding.pagination.set({ pageIndex: 0, pageSize: current.pageSize });
   }
 
   protected onRowClick(row: T): void {
