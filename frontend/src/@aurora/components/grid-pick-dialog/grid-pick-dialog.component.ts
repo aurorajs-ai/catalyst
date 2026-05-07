@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideLink2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -25,9 +18,9 @@ import { DataTableComponent } from '../data-table/components/data-table.componen
 import { TablePaginationComponent } from '../data-table/components/table-pagination.component';
 import { TableSearchComponent } from '../data-table/components/table-search.component';
 import {
-  DEFAULT_PAGE_SIZE,
   type DataTableColumnDef,
   type DataTableData,
+  DEFAULT_PAGE_SIZE,
   type ServerTableState,
 } from '../data-table/types';
 
@@ -63,8 +56,8 @@ import {
       (closed)="onDialogClosed()"
     >
       <hlm-dialog-content
-        class="sm:max-w-3xl"
         *hlmDialogPortal="let ctx"
+        class="sm:max-w-3xl"
       >
         <hlm-dialog-header>
           <h2 hlmDialogTitle>{{ title() }}</h2>
@@ -149,13 +142,13 @@ export class GridPickDialogComponent<T extends { id: string }> {
     //     (alternative to checkbox + "Apply").
     //   - 'pick-selection' : the multi-select checkbox.
     // In single-mode neither is needed (row-click picks immediately).
-    const onLinkRow = (row: unknown) =>
-      this.linkRequested.emit([(row as { id: string }).id]);
+    const onLinkRow = (row: unknown) => this.linkRequested.emit([(row as { id: string }).id]);
     const linkLabel = this.rowLinkActionLabel();
     return [
       {
         id: 'pick-link',
         size: 50,
+        sticky: 'left',
         enableHiding: false,
         enableSorting: false,
         header: '',
@@ -167,6 +160,7 @@ export class GridPickDialogComponent<T extends { id: string }> {
       {
         id: 'pick-selection',
         size: 50,
+        sticky: 'left',
         enableHiding: false,
         enableSorting: false,
         header: () => flexRenderComponent(GridPickDialogHeadCell),
@@ -195,8 +189,7 @@ export class GridPickDialogComponent<T extends { id: string }> {
    * lights up rows that are still selectable (i.e. NOT in `disabledIds`). In
    * multi-pick mode we never want row-click — selection happens via the
    * checkbox column, so the predicate returns false. */
-  protected readonly canPickRow = (row: Row<T>): boolean =>
-    !this.multi() && row.getCanSelect();
+  protected readonly canPickRow = (row: Row<T>): boolean => !this.multi() && row.getCanSelect();
 
   constructor() {
     // Emit stateChange when debounced search settles.
@@ -268,11 +261,11 @@ export class GridPickDialogComponent<T extends { id: string }> {
       />
     } @else {
       <ng-icon
-        class="text-muted-foreground"
         name="lucideCheck"
+        aria-label="Already linked"
+        class="text-muted-foreground"
         hlm
         size="sm"
-        aria-label="Already linked"
       />
     }
   `,
@@ -306,15 +299,15 @@ export class GridPickDialogHeadCell {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, HlmButtonImports, HlmIconImports],
   providers: [provideIcons({ lucideLink2 })],
-  host: { class: 'flex' },
+  host: { class: 'flex h-6 items-center' },
   template: `
     @if (context.row.getCanSelect()) {
       <button
         type="button"
-        hlmBtn
-        size="icon"
-        variant="ghost"
+        class="h-6 w-6 p-0.5"
         [attr.aria-label]="linkLabel()"
+        hlmBtn
+        variant="ghost"
         (click)="onClick()"
       >
         <ng-icon

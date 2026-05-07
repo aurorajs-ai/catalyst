@@ -180,6 +180,7 @@ export default class AccountListComponent {
     {
       id: 'actions',
       size: 50,
+      sticky: 'left',
       enableHiding: false,
       enableSorting: false,
       header: '',
@@ -194,6 +195,7 @@ export default class AccountListComponent {
     {
       id: 'select',
       size: 40,
+      sticky: 'left',
       enableHiding: false,
       enableSorting: false,
       header: () => flexRenderComponent(HeadSelectionComponent),

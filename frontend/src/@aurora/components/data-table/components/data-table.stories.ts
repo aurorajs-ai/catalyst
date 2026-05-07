@@ -123,7 +123,43 @@ export const RefetchKeepsOldRows: Story = {
     docs: {
       description: {
         story:
-          'Critical behavior — during a paginate or search refetch, the OLD rows stay in the DOM until the new rows arrive (the `@for` block is fed from `table().getRowModel().rows`, which the host swaps atomically when the new data lands). The component does NOT replace rows with a spinner during loading — that pattern caused TBODY collapse, which dropped page height below scrollTop and made the browser auto-clamp scroll to 0. Documented in the `grid-multi-render-as-shell-section` archive memo.\n\nA host that wants a transient loading indicator during refetch should add it at the toolbar level, not by toggling the table\'s rows.',
+          "Critical behavior — during a paginate or search refetch, the OLD rows stay in the DOM until the new rows arrive (the `@for` block is fed from `table().getRowModel().rows`, which the host swaps atomically when the new data lands). The component does NOT replace rows with a spinner during loading — that pattern caused TBODY collapse, which dropped page height below scrollTop and made the browser auto-clamp scroll to 0. Documented in the `grid-multi-render-as-shell-section` archive memo.\n\nA host that wants a transient loading indicator during refetch should add it at the toolbar level, not by toggling the table's rows.",
+      },
+    },
+  },
+};
+
+export const FewColumnsWideViewport: Story = {
+  name: 'Few columns + wide viewport (elastic absorbs surplus)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Layout under generous space. The `<table>` uses `table-layout: fixed`, `width: 100%`, and a computed `min-width` equal to the sum of `minSize` (elastic) or `size` (rigid) across visible columns. With only 2–3 columns in a viewport much wider than the total min-width, the table stretches to 100% of its wrapper. **Elastic columns** — those declaring both `size` (preferred) and `minSize` (minimum) with `minSize < size` — absorb the surplus space proportionally; **rigid columns** keep their declared `size`. Truncation is invisible because nothing overflows.\n\n```ts\nconst columns: DataTableColumnDef<T>[] = [\n  { id: 'select', size: 40, sticky: 'left' },                       // rigid + sticky\n  { id: 'name', accessorKey: 'name', size: 240, minSize: 140 },     // elastic — absorbs surplus\n];\n```",
+      },
+    },
+  },
+};
+
+export const ManyColumnsWideViewport: Story = {
+  name: 'Many columns + wide viewport (all visible, no scroll)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Layout when the wrapper is wider than the table's `min-width` but the column count is large enough that elastic columns receive only modest surplus. All columns render at or near their preferred `size`; no horizontal scroll appears on the wrapper. Sticky columns (e.g. `actions`, `select`) render at their natural position and the sticky behavior is transparent — there is nothing to scroll under them.\n\nThis is the most common state in standard list pages on desktop. The cost of the layout strategy is paid here as a clean stable visual: row heights and column widths are identical across pagination because `table-layout: fixed` ignores per-page content variance.",
+      },
+    },
+  },
+};
+
+export const ManyColumnsNarrowViewport: Story = {
+  name: 'Many columns + narrow viewport (sticky + truncate active)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The state that motivates the design. When the wrapper is narrower than the table's `min-width`, the wrapper exposes a horizontal scroll bar. Columns declaring `sticky: 'left'` (typically `actions` and `select`) anchor to the left edge with cumulative offsets — `actions(size=50, sticky='left')` renders at `left: 0`, `select(size=40, sticky='left')` renders at `left: 50` — and remain visible while non-sticky columns scroll under them. Columns declaring `sticky: 'right'` mirror the behavior on the right edge.\n\nElastic columns shrink down to their `minSize` and clip overflowing text via Tailwind's `truncate` utility (`overflow-hidden text-ellipsis whitespace-nowrap`). The full text is exposed via `[attr.title]` so hovering a truncated cell shows the native browser tooltip after the standard hover delay — no JavaScript, no popover infrastructure.\n\nA cell with floating UI (a dropdown, a popover) escapes the `<td>` boundary by declaring `meta: { overflow: 'visible' }` on its column. The truncate classes are then omitted on that `<td>` and the cell can render content beyond its width without being clipped. This is opt-in to keep the default behavior simple for the common case.",
       },
     },
   },

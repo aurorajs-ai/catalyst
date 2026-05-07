@@ -28,6 +28,10 @@
   "LessThan": "Menor que",
   "Link": "Vincular",
   "ManageColumns": "Gestionar columnas",
+  "Pin": "Fijar columna",
+  "PinnedColumnsWarning": "Las columnas fijadas ocupan más de la mitad del viewport",
+  "PinnedLocked": "Fijada (siempre)",
+  "Unpin": "Desfijar columna",
   "Name": "Nombre",
   "New": {
     "F": "Nueva",

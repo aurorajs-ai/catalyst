@@ -236,6 +236,7 @@ export default class TenantListComponent {
     {
       id: 'actions',
       size: 50,
+      sticky: 'left',
       enableHiding: false,
       enableSorting: false,
       header: '',
@@ -250,6 +251,7 @@ export default class TenantListComponent {
     {
       id: 'select',
       size: 40,
+      sticky: 'left',
       enableHiding: false,
       enableSorting: false,
       header: () => flexRenderComponent(HeadSelectionComponent),

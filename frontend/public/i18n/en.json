@@ -29,6 +29,10 @@
   "Link": "Link",
   "ManageColumns": "Manage columns",
   "Name": "Name",
+  "Pin": "Pin column",
+  "PinnedColumnsWarning": "Pinned columns take up more than half the viewport",
+  "PinnedLocked": "Pinned (always)",
+  "Unpin": "Unpin column",
   "New": {
     "F": "New",
     "M": "New"

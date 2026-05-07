@@ -10,12 +10,19 @@ import {
   type SortingState,
   type Table,
 } from '@tanstack/angular-table';
-import { applySortHeaders } from '../../components/data-table/lib/column-helpers';
+import {
+  applySortHeaders,
+  derivePinningState,
+} from '../../components/data-table/lib/column-helpers';
 import type { DataTableColumnDef } from '../../components/data-table/types';
 import {
   useTableColumnOrder,
   type TableColumnOrderAtom,
 } from '../atoms/data-table/use-table-column-order';
+import {
+  useTableColumnPinning,
+  type TableColumnPinningAtom,
+} from '../atoms/data-table/use-table-column-pinning';
 import {
   useTableColumnVisibility,
   type TableColumnVisibilityAtom,
@@ -57,6 +64,7 @@ export interface DataTableConfig<T> {
   readonly pagination?: TablePaginationAtom;
   readonly columnVisibility?: TableColumnVisibilityAtom;
   readonly columnOrder?: TableColumnOrderAtom;
+  readonly columnPinning?: TableColumnPinningAtom;
   readonly selection?: TableSelectionAtom;
 
   /**
@@ -75,6 +83,7 @@ export interface DataTableResult<T> {
   readonly pagination: TablePaginationAtom;
   readonly columnVisibility: TableColumnVisibilityAtom;
   readonly columnOrder: TableColumnOrderAtom;
+  readonly columnPinning: TableColumnPinningAtom;
   readonly selection: TableSelectionAtom;
 }
 
@@ -99,6 +108,22 @@ export function useDataTable<T>(config: DataTableConfig<T>): DataTableResult<T> 
   const resolveColumns = (): DataTableColumnDef<T>[] =>
     typeof config.columns === 'function' ? config.columns() : config.columns;
 
+  // Seed column pinning from declared `sticky` fields. Done eagerly so
+  // the table renders with the correct pinning on first frame. Wrapped in
+  // try/catch because `config.columns` may be a reactive function that
+  // depends on a required input not yet set (the case in component tests
+  // that instantiate the host before binding inputs); in that scenario we
+  // start with empty pinning and the column-toggle (or external setter)
+  // can apply the right state once columns become available.
+  const seedPinningState = (): ReturnType<typeof derivePinningState<T>> => {
+    try {
+      return derivePinningState(resolveColumns());
+    } catch {
+      return { left: [], right: [] };
+    }
+  };
+  const columnPinning = config.columnPinning ?? useTableColumnPinning(seedPinningState());
+
   // Default to index-based ids (TanStack's default) when host doesn't provide
   // an entity-id-based `getRowId`. Cross-page selection persistence kicks in
   // only when host opts in via `getRowId: r => r.id` (or similar entity key).
@@ -117,6 +142,7 @@ export function useDataTable<T>(config: DataTableConfig<T>): DataTableResult<T> 
     rowCount: config.totalRows?.() ?? undefined,
     getRowId: config.getRowId,
     enableRowSelection: config.enableRowSelection,
+    enableColumnPinning: true,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: config.manualPagination ? undefined : getPaginationRowModel(),
     getSortedRowModel: config.manualSorting ? undefined : getSortedRowModel(),
@@ -126,6 +152,7 @@ export function useDataTable<T>(config: DataTableConfig<T>): DataTableResult<T> 
       pagination: pagination.state(),
       columnVisibility: columnVisibility.state(),
       columnOrder: columnOrder.state(),
+      columnPinning: columnPinning.state(),
       rowSelection: rowSelectionState(),
     },
     onSortingChange: (updater) => {
@@ -139,13 +166,16 @@ export function useDataTable<T>(config: DataTableConfig<T>): DataTableResult<T> 
       config.onPaginationChange?.(next);
     },
     onColumnVisibilityChange: (updater) => {
-      const next =
-        updater instanceof Function ? updater(columnVisibility.state()) : updater;
+      const next = updater instanceof Function ? updater(columnVisibility.state()) : updater;
       columnVisibility.set(next);
     },
     onColumnOrderChange: (updater) => {
       const next = updater instanceof Function ? updater(columnOrder.state()) : updater;
       columnOrder.set(next);
+    },
+    onColumnPinningChange: (updater) => {
+      const next = updater instanceof Function ? updater(columnPinning.state()) : updater;
+      columnPinning.set(next);
     },
     onRowSelectionChange: (updater) => {
       const current = rowSelectionState();
@@ -169,6 +199,7 @@ export function useDataTable<T>(config: DataTableConfig<T>): DataTableResult<T> 
     pagination,
     columnVisibility,
     columnOrder,
+    columnPinning,
     selection,
   };
 }

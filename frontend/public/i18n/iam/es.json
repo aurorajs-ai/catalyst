@@ -27,6 +27,7 @@
     "BoundedContextDetailsDescription": "Rellena la información del bounded context.",
     "IsActive": "Activo",
     "Name": "Nombre",
+    "NoBoundedContextsFound": "No se encontraron bounded contexts.",
     "Permissions": "Permisos",
     "Root": "Raíz",
     "RowId": "Id de fila",

@@ -1,10 +1,11 @@
 import { computed, type Signal } from '@angular/core';
 import { Operator } from '@aurorajs.dev/core-common';
-import type { Row } from '@tanstack/angular-table';
+import type { ColumnPinningState, Row } from '@tanstack/angular-table';
 import type { Observable } from 'rxjs';
 import { buildFilterWhere } from '../../components/data-table/lib/build-filter-where';
 import { buildSearchWhere } from '../../components/data-table/lib/build-search-where';
 import { buildSortOrder } from '../../components/data-table/lib/build-sort-order';
+import { derivePinningState } from '../../components/data-table/lib/column-helpers';
 import {
   DEFAULT_PAGE_SIZE,
   type ColumnFilter,
@@ -13,6 +14,7 @@ import {
   type ServerTableState,
 } from '../../components/data-table/types';
 import { useTableColumnOrder } from '../atoms/data-table/use-table-column-order';
+import { useTableColumnPinning } from '../atoms/data-table/use-table-column-pinning';
 import { useTableColumnVisibility } from '../atoms/data-table/use-table-column-visibility';
 import { useTableData } from '../atoms/data-table/use-table-data';
 import { useTableFilters } from '../atoms/data-table/use-table-filters';
@@ -76,6 +78,19 @@ export function usePaginatedDataTable<T>(
   const selection = useTableSelection();
   const columnVisibility = useTableColumnVisibility();
   const columnOrder = useTableColumnOrder();
+  // Seed pinning from declared `sticky`. Wrapped in try/catch because
+  // `config.columns` may be a reactive function whose required inputs
+  // aren't set at construction time (component tests). In that case we
+  // start empty and the column-toggle (or external setter) applies the
+  // right state when columns become available.
+  let initialPinning: ColumnPinningState = { left: [], right: [] };
+  try {
+    const initialColumns = typeof config.columns === 'function' ? config.columns() : config.columns;
+    initialPinning = derivePinningState(initialColumns);
+  } catch {
+    /* leave empty */
+  }
+  const columnPinning = useTableColumnPinning(initialPinning);
   const tableData = useTableData<T>({ fetch: config.paginate });
 
   function buildFetchInput(): {
@@ -138,6 +153,7 @@ export function usePaginatedDataTable<T>(
     pagination,
     columnVisibility,
     columnOrder,
+    columnPinning,
     selection,
     onSortingChange: () => {
       resetPageIndex();

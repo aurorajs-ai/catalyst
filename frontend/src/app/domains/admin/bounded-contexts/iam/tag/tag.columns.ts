@@ -15,21 +15,24 @@ export const getTagStandaloneColumns = (properties?: {
     {
       accessorKey: 'rowId',
       id: 'rowId',
+      size: 280,
       label: () => translator?.translate('iam.tag.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>()}`,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
       accessorKey: 'name',
       id: 'name',
+      size: 200,
+      minSize: 120,
       label: () => translator?.translate('iam.tag.Name') ?? 'Name',
       sortable: true,
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>()}`,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
   ];
 };

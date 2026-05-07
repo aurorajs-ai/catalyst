@@ -24,9 +24,9 @@ import { DataTableComponent } from '../data-table/components/data-table.componen
 import { TablePaginationComponent } from '../data-table/components/table-pagination.component';
 import { TableSearchComponent } from '../data-table/components/table-search.component';
 import {
-  DEFAULT_PAGE_SIZE,
   type DataTableColumnDef,
   type DataTableData,
+  DEFAULT_PAGE_SIZE,
   type ServerTableState,
 } from '../data-table/types';
 import { GridPickDialogComponent } from '../grid-pick-dialog/grid-pick-dialog.component';
@@ -123,6 +123,7 @@ export interface ManagerLoadingState {
         [table]="binding.table"
         [loading]="!!loading().linked"
         [emptyMessage]="emptyLinkedMessage()"
+        surface="card"
       />
 
       <au-table-pagination [table]="binding.table" />
@@ -179,39 +180,38 @@ export class GridSelectMultipleElementsComponent<
   protected readonly dialogOpen = signal(false);
   protected readonly search = useTableSearch();
 
-  protected readonly effectiveLinkedColumns = computed<DataTableColumnDef<TLinked>[]>(
-    () => {
-      const userColumns = this.linkedColumns();
-      const onUnlinkRow = (row: unknown) =>
-        this.unlinkRequested.emit([(row as { id: string }).id]);
-      const unlinkLabel = this.rowUnlinkActionLabel();
-      return [
-        {
-          id: 'manager-actions',
-          size: 50,
-          enableHiding: false,
-          enableSorting: false,
-          header: '',
-          cell: () =>
-            flexRenderComponent(GridManagerRowActionsCell, {
-              inputs: {
-                onRequestUnlink: onUnlinkRow,
-                unlinkLabel,
-              },
-            }),
-        },
-        {
-          id: 'manager-selection',
-          size: 50,
-          enableHiding: false,
-          enableSorting: false,
-          header: () => flexRenderComponent(GridManagerHeadCell),
-          cell: () => flexRenderComponent(GridManagerRowCell),
-        },
-        ...userColumns,
-      ];
-    },
-  );
+  protected readonly effectiveLinkedColumns = computed<DataTableColumnDef<TLinked>[]>(() => {
+    const userColumns = this.linkedColumns();
+    const onUnlinkRow = (row: unknown) => this.unlinkRequested.emit([(row as { id: string }).id]);
+    const unlinkLabel = this.rowUnlinkActionLabel();
+    return [
+      {
+        id: 'manager-actions',
+        size: 50,
+        sticky: 'left',
+        enableHiding: false,
+        enableSorting: false,
+        header: '',
+        cell: () =>
+          flexRenderComponent(GridManagerRowActionsCell, {
+            inputs: {
+              onRequestUnlink: onUnlinkRow,
+              unlinkLabel,
+            },
+          }),
+      },
+      {
+        id: 'manager-selection',
+        size: 50,
+        sticky: 'left',
+        enableHiding: false,
+        enableSorting: false,
+        header: () => flexRenderComponent(GridManagerHeadCell),
+        cell: () => flexRenderComponent(GridManagerRowCell),
+      },
+      ...userColumns,
+    ];
+  });
 
   protected readonly binding = useDataTable<TLinked>({
     data: () => this.linkedData().rows,
@@ -288,10 +288,10 @@ export class GridSelectMultipleElementsComponent<
   template: `
     <button
       type="button"
-      hlmBtn
-      size="icon"
-      variant="ghost"
+      class="h-6 w-6 p-0.5"
       [attr.aria-label]="unlinkLabel()"
+      hlmBtn
+      variant="ghost"
       (click)="onClick()"
     >
       <ng-icon

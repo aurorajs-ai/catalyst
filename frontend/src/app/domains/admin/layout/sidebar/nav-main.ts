@@ -13,6 +13,8 @@ import {
   lucideShield,
   lucideSquareTerminal,
   lucideTag,
+  lucideUserCog2,
+  lucideUsers,
 } from '@ng-icons/lucide';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
@@ -35,6 +37,8 @@ import type { NavItem, NavSubItem } from './types';
       lucidePuzzle,
       lucideTag,
       lucideGitFork,
+      lucideUserCog2,
+      lucideUsers,
     }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
