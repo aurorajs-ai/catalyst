@@ -32,14 +32,14 @@
     // render as a section in the parent's detail shell (outside the form),
     // emitted by the detail-component template. Skip silently here.
     if (field.widget?.type === it.widgetType.GRID_ELEMENTS_MANAGER) return false;
-    // grid-select-multiple-elements is the SPEC-10 manager pattern emitted
-    // by the relationship dispatch in view mode. In dialog mode the widget
-    // is skipped (front.handler emits a warning) because the manager UI
-    // does not fit inside hlm-dialog and mode='new' has no parentId.
-    if (
-      field.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS &&
-      it.schema.front?.detailMode === 'dialog'
-    ) {
+    // grid-select-multiple-elements widgets are NOT form fields. Like
+    // grid-elements-manager, they render as a section in the parent's
+    // detail shell (outside the form) — emitted by the detail-component
+    // template. The widget is skipped in ALL modes:
+    //   - view mode: detail shell emits the section
+    //   - dialog mode: front.handler.ts emits a warning + skip (no detail
+    //     shell exists for dialog-mode aggregates anyway)
+    if (field.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) {
       return false;
     }
     return true;

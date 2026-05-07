@@ -100,22 +100,17 @@ _%>
             [initial]="shell.initial()"
             [mode]="mode()"
 <%_
-  // Manager-pattern (grid-multi) widgets require a different binding shape:
-  // 6 input bindings + 4 event bindings per widget. The detail shell injects
-  // gridMultiMeta with the relSingular names; we emit the bindings here.
+  // Manager-pattern (grid-multi) widgets render OUTSIDE the form as their
+  // own section card in the detail shell. The form does NOT receive any
+  // grid-multi I/O — those bindings live in the detail shell directly
+  // bound to the orchestrator bundle. Filter them out here so the form
+  // tag per-relation loop only touches the widgets the form still owns.
   const ccGridMultiMeta = it.gridMultiMeta ?? [];
   const ccGridMultiByRel = new Set(ccGridMultiMeta.map(m => m.relSingular));
 _%>
 <% for (const meta of ccRelMeta) { -%>
 <% if (ccGridMultiByRel.has(meta.relSingular)) { -%>
-            [<%= meta.relSingular %>LinkedData]="<%= meta.relSingular %>Pivot.linked.data()"
-            [<%= meta.relSingular %>LinkedColumns]="<%= meta.relSingular %>LinkedColumns"
-            [<%= meta.relSingular %>CandidatesData]="<%= meta.relSingular %>Pivot.candidates.data()"
-            [<%= meta.relSingular %>CandidatesColumns]="<%= meta.relSingular %>CandidatesColumns"
-            [<%= meta.relSingular %>LinkedIds]="<%= meta.relSingular %>Pivot.membership.linkedIds()"
-            [<%= meta.relSingular %>Loading]="{ linked: <%= meta.relSingular %>Pivot.linked.loading(), candidates: <%= meta.relSingular %>Pivot.candidates.loading() }"
-            (<%= meta.relSingular %>LinkRequested)="<%= meta.relSingular %>Pivot.link($event)"
-            (<%= meta.relSingular %>UnlinkRequested)="<%= meta.relSingular %>Pivot.unlink($event)"
+<% /* grid-multi: rendered by detail shell, not by form. Skip. */ -%>
 <% } else if (meta.isAsync) { -%>
             [<%= meta.relSingular %>Options]="<%= meta.relSingular %>.options()"
             [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>.loading()"

@@ -142,9 +142,14 @@
     const parentField = parentFieldProp ? parentFieldProp.name : '';
     const childField = childFieldProp ? childFieldProp.name : '';
 
+    // Section title uses the YAML property name (e.g. "permissions") in
+    // PascalCase ("Permissions") to match the existing i18n convention.
+    // getPropertyName() transforms m2m into "<singular>Ids" which would give
+    // an awkward "PermissionIds" title — use the raw p.name instead.
     return {
       relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
       relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
+      propPascal: it.fmt.toPascalCase(p.name),
       targetAggregate, targetBcKebab, targetModKebab, targetPascal, targetUpperSnake,
       pivotBcKebab, pivotModKebab, pivotAggregate, pivotUpperSnake, pivotCamel,
       parentField, childField,
@@ -232,7 +237,7 @@
     // bundle. The decomposition avoids a circular self-reference in
     // linked.constraint that TypeScript flags as TS7022 when the pivot field
     // is declared as a single useRelationshipPivot call.
-    importsArray.push({ items: ['getRelationIncludes', 'type DataTableData', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
+    importsArray.push({ items: ['getRelationIncludes', 'getSearchableColumnIds', 'type DataTableData', 'GridSelectMultipleElementsComponent', 'type ServerTableState', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
     importsArray.push({ items: ['Operator'], path: '@aurorajs.dev/core-common' });
     if (!relMeta.some(m => m.needsColumns)) {
       importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });
@@ -319,6 +324,13 @@
       componentImports.push(gem.listClassName);
     }
   }
+
+  // The grid-multi widget renders as a <section hlmCard> inside the detail
+  // shell template (see emission below). Register the component so Angular
+  // resolves <au-grid-select-multiple-elements> at template-compile time.
+  if (hasGridMulti) {
+    componentImports.push('GridSelectMultipleElementsComponent');
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -336,6 +348,35 @@ _%>
 <%~ include('/partials/form/view-frame-tabbed', { ...it, gridMultiMeta }) %>
 <% } else { -%>
 <%~ include('/partials/form/view-frame', { ...it, gridMultiMeta }) %>
+<% } -%>
+<% if (hasGridMulti) { -%>
+<% for (const meta of gridMultiMeta) { -%>
+        @if (mode() === 'edit') {
+          <section
+            class="mt-4"
+            hlmCard
+          >
+            <div hlmCardHeader>
+              <h3 hlmCardTitle>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= meta.propPascal %>') }}</h3>
+            </div>
+            <div hlmCardContent>
+              <au-grid-select-multiple-elements
+                [linkedData]="<%= meta.relSingular %>Pivot.linked.data()"
+                [linkedColumns]="<%= meta.relSingular %>LinkedColumns"
+                [candidatesData]="<%= meta.relSingular %>Pivot.candidates.data()"
+                [candidatesColumns]="<%= meta.relSingular %>CandidatesColumns"
+                [linkedIds]="<%= meta.relSingular %>Pivot.membership.linkedIds()"
+                [loading]="{ linked: <%= meta.relSingular %>Pivot.linked.loading(), candidates: <%= meta.relSingular %>Pivot.candidates.loading() }"
+                [dialogTitle]="t('<%= bcKebab %>.<%= modKebab %>.<%= meta.propPascal %>')"
+                (linkedStateChange)="<%= meta.relSingular %>Pivot.setLinkedState($event)"
+                (candidatesStateChange)="<%= meta.relSingular %>Pivot.setCandidatesState($event)"
+                (linkRequested)="<%= meta.relSingular %>Pivot.link($event)"
+                (unlinkRequested)="<%= meta.relSingular %>Pivot.unlink($event)"
+              />
+            </div>
+          </section>
+        }
+<% } -%>
 <% } -%>
 <% if (hasGem) { -%>
 <% for (const gem of gemMeta) { -%>
@@ -377,8 +418,10 @@ export default class <%= modPascal %>DetailComponent {
   protected readonly <%= meta.relSingular %>CandidatesColumns: DataTableColumnDef<<%= meta.targetAggregate %>>[] =
     get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
   // Linked + candidates share the same target columns factory, so the FK
-  // include tree is identical for both tables. Computed once and reused.
+  // include tree and searchable column ids are identical for both tables.
+  // Computed once and reused.
   private readonly <%= meta.relSingular %>RelationIncludes = getRelationIncludes(this.<%= meta.relSingular %>LinkedColumns);
+  private readonly <%= meta.relSingular %>SearchColumns = getSearchableColumnIds(this.<%= meta.relSingular %>LinkedColumns);
   private readonly <%= meta.relSingular %>List = useGraphqlList<<%= meta.targetAggregate %>>(<%= meta.targetUpperSnake %>_LIST_CONFIG);
   private readonly <%= meta.relSingular %>Membership = usePivotMembership<<%= meta.pivotAggregate %>>({
     pivotConfig: {
@@ -395,6 +438,7 @@ export default class <%= modPascal %>DetailComponent {
   private readonly <%= meta.relSingular %>LinkedTable = usePaginatedDataTable<<%= meta.targetAggregate %>>({
     paginate: (input) => this.<%= meta.relSingular %>List.paginate(input),
     columns: this.<%= meta.relSingular %>LinkedColumns,
+    searchableColumnIds: this.<%= meta.relSingular %>SearchColumns,
     constraint: () => {
       const ids = Array.from(this.<%= meta.relSingular %>Membership.linkedIds());
       return ids.length > 0 ? { id: { [Operator.in]: ids } } : { id: '__none__' };
@@ -405,6 +449,7 @@ export default class <%= modPascal %>DetailComponent {
   private readonly <%= meta.relSingular %>CandidatesTable = usePaginatedDataTable<<%= meta.targetAggregate %>>({
     paginate: (input) => this.<%= meta.relSingular %>List.paginate(input),
     columns: this.<%= meta.relSingular %>CandidatesColumns,
+    searchableColumnIds: this.<%= meta.relSingular %>SearchColumns,
     relationIncludes: () =>
       this.<%= meta.relSingular %>RelationIncludes.length > 0 ? this.<%= meta.relSingular %>RelationIncludes : [],
   });
@@ -420,6 +465,29 @@ export default class <%= modPascal %>DetailComponent {
       await this.<%= meta.relSingular %>Membership.unlink(childIds);
       await this.<%= meta.relSingular %>LinkedTable.refetch();
     },
+    // Widget emits a single ServerTableState aggregating sort + pagination
+    // + filters + search. We set the underlying atoms DIRECTLY (bypassing
+    // setSearch / setFilters wrappers, which reset pagination as a UX
+    // convenience for *user-initiated* search/filter — that convenience is
+    // wrong here because the widget already provides the desired pagination
+    // in `state.pagination`). Then refetch ONCE with the final state.
+    // Note: the atom `set()` mutators do NOT trigger the table's
+    // onSortingChange / onPaginationChange callbacks (those fire only on
+    // TanStack-driven mutations), so manual refetch is required.
+    setLinkedState: (state: ServerTableState): void => {
+      this.<%= meta.relSingular %>LinkedTable.sort.set(state.sorting);
+      this.<%= meta.relSingular %>LinkedTable.pagination.set(state.pagination);
+      this.<%= meta.relSingular %>LinkedTable.filters.set(state.columnFilters);
+      this.<%= meta.relSingular %>LinkedTable.search.set(state.search);
+      void this.<%= meta.relSingular %>LinkedTable.refetch();
+    },
+    setCandidatesState: (state: ServerTableState): void => {
+      this.<%= meta.relSingular %>CandidatesTable.sort.set(state.sorting);
+      this.<%= meta.relSingular %>CandidatesTable.pagination.set(state.pagination);
+      this.<%= meta.relSingular %>CandidatesTable.filters.set(state.columnFilters);
+      this.<%= meta.relSingular %>CandidatesTable.search.set(state.search);
+      void this.<%= meta.relSingular %>CandidatesTable.refetch();
+    },
     init: async (): Promise<void> => {
       // SEQUENTIAL on purpose: linkedTable.constraint() reads
       // membership.linkedIds() — refetching linked BEFORE membership has
@@ -429,8 +497,12 @@ export default class <%= modPascal %>DetailComponent {
       // constraint. Differs from the runtime useRelationshipPivot.init()
       // (which assumes linked.paginate hits the pivot directly with a
       // parentField filter — independent of membership state).
+      // Candidates table is independent (no membership constraint) so it
+      // can refetch in parallel with the membership refresh.
+      const candidatesPromise = this.<%= meta.relSingular %>CandidatesTable.refetch();
       await this.<%= meta.relSingular %>Membership.refresh();
       await this.<%= meta.relSingular %>LinkedTable.refetch();
+      await candidatesPromise;
     },
   };
 <% } -%>

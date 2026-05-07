@@ -97,8 +97,13 @@
   );
 
   // Properties that render via a relationship partial (5 SPEC-09 types).
+  // grid-select-multiple-elements is excluded: it renders OUTSIDE the form
+  // in the detail shell as its own <section hlmCard>, so the form has no
+  // I/O contract for it (returns to a dumb leaf — no 10-port passthrough).
   const relationalFields = formFields.filter(p =>
-    p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
+    p.relationship &&
+    RELATIONAL_TYPES.has(p.widget?.type) &&
+    p.widget?.type !== it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS
   );
 
   // Per-relation metadata used downstream to declare inputs/computeds.
@@ -114,8 +119,9 @@
       relPascal,
       targetAggregate,
       widgetType: p.widget.type,
+      // grid-select-multiple-elements is filtered out upstream — renders in
+      // the detail shell, not in the form.
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
-      needsManagerColumns: p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
       needsAsOptions: SEARCH_SELECT_TYPES.has(p.widget.type),
       needsOnSearch: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
       needsItemToString: p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT,
@@ -130,9 +136,8 @@
   const hasAnySearchSelectField = relationalFields.some(p => SEARCH_SELECT_TYPES.has(p.widget.type));
   const hasAnyAsyncSearchField = hasAsyncSearchSelectField || hasAsyncMultipleSearchSelectField;
   const hasGridSelectElementField = relationalFields.some(p => p.widget.type === it.widgetType.GRID_SELECT_ELEMENT);
-  const hasGridSelectMultipleField = relationalFields.some(p => p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS);
   const hasAnyRelationalField = relationalFields.length > 0;
-  const needsDataTableColumnDef = hasGridSelectElementField || hasGridSelectMultipleField;
+  const needsDataTableColumnDef = hasGridSelectElementField;
 
   const hasAnyRenderedField = renderedFields.length > 0;
   const hasTextField = renderedFields.some(p => p.type === 'text');
@@ -157,12 +162,6 @@
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelectComponent');
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelectComponent');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElementComponent');
-  if (hasGridSelectMultipleField) {
-    auroraImports.push('GridSelectMultipleElementsComponent');
-    auroraImports.push('type DataTableData');
-    auroraImports.push('type ManagerLoadingState');
-    auroraImports.push('type ServerTableState');
-  }
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
 
   const aggregateTypeItems = ['type ' + aggregate];
@@ -229,7 +228,6 @@
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelectComponent');
   if (hasAsyncMultipleSearchSelectField) componentImports.push('AsyncMultipleSearchSelectComponent');
   if (hasGridSelectElementField) componentImports.push('GridSelectElementComponent');
-  if (hasGridSelectMultipleField) componentImports.push('GridSelectMultipleElementsComponent');
   if (useFormTabs) {
     componentImports.push('HlmTabsImports');
     componentImports.push('HlmCardImports');
@@ -270,35 +268,14 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } -%>
 <% } -%>
 <% } -%>
-<% if (hasGridSelectMultipleField) { -%>
-<% for (const meta of relMeta) { -%>
-<% if (meta.needsManagerColumns) { -%>
-  readonly <%= meta.relSingular %>LinkedStateChange = output<ServerTableState>();
-  readonly <%= meta.relSingular %>CandidatesStateChange = output<ServerTableState>();
-  readonly <%= meta.relSingular %>LinkRequested = output<string[]>();
-  readonly <%= meta.relSingular %>UnlinkRequested = output<string[]>();
-<% } -%>
-<% } -%>
-<% } -%>
-
 <% if (hasAnyRelationalField) { -%>
 <% for (const meta of relMeta) { -%>
-<% if (!meta.needsManagerColumns) { -%>
   readonly <%= meta.relSingular %>Options = input<<%= meta.targetAggregate %>[]>([]);
-<% } -%>
 <% if (meta.needsOnSearch) { -%>
   readonly <%= meta.relSingular %>Loading = input<boolean>(false);
 <% } -%>
 <% if (meta.needsColumns) { -%>
   readonly <%= meta.relSingular %>Columns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
-<% } -%>
-<% if (meta.needsManagerColumns) { -%>
-  readonly <%= meta.relSingular %>LinkedData = input<DataTableData<<%= meta.targetAggregate %>>>({ count: 0, total: 0, rows: [] });
-  readonly <%= meta.relSingular %>LinkedColumns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
-  readonly <%= meta.relSingular %>CandidatesData = input<DataTableData<<%= meta.targetAggregate %>>>({ count: 0, total: 0, rows: [] });
-  readonly <%= meta.relSingular %>CandidatesColumns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
-  readonly <%= meta.relSingular %>LinkedIds = input<Set<string>>(new Set());
-  readonly <%= meta.relSingular %>Loading = input<ManagerLoadingState>({});
 <% } -%>
 <% } -%>
 <% if (hasAnySearchSelectField) { -%>
