@@ -10,8 +10,9 @@ import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 import type { AdditionalApi, Property } from './model.js';
 
 export {
-  getDisplayFieldRef,
-  getTemplateDisplayFieldExpr,
+  getDisplayField,
+  getDisplayFieldExpr,
+  getDisplayFieldFirstIdentifier,
 } from './display-field.js';
 
 export {

@@ -284,10 +284,22 @@ export interface ModuleDefinitionSchema {
      */
     detailMode?: DetailMode;
     /**
-     * Property name used as the human-readable display label for this
-     * aggregate. Used by codegen for list-component delete confirmation
-     * toasts and FK column auto-include accessors. When unset, the
-     * codegen falls back to `'name'`.
+     * Human-readable display label for this aggregate. Accepts two shapes
+     * detected automatically by the codegen:
+     *   - **Identifier shape**: a bare JS identifier (matches
+     *     `/^[a-zA-Z_$][a-zA-Z0-9_$]*$/`) naming a single property —
+     *     e.g. `'email'`. Used directly as a property reference.
+     *   - **Template shape**: an interpolation template containing one or
+     *     more `{<identifier>}` placeholders — e.g. `'{code} - {name}'`.
+     *     The codegen substitutes each placeholder with `<row>.<identifier>`
+     *     at emit time. Anything that doesn't match the placeholder grammar
+     *     (including `{}`, `{not.a.field}`, `{123invalid}`) is emitted
+     *     verbatim.
+     * Consumed by list-component delete-toast text, FK column auto-include
+     * accessors, and FK column header rendering. Defaults to `'name'`
+     * (identifier shape) when unset. See
+     * `openspec/specs/frontend-module-generator/spec.md` →
+     * "Schema — `front.displayField` attribute".
      */
     displayField?: string;
     /**
@@ -309,15 +321,6 @@ export interface ModuleDefinitionSchema {
     outlineIcon?: string;
     solidFontSetIcon?: string;
     solidIcon?: string;
-    /**
-     * Interpolation template for composite display labels (e.g.
-     * `'{code} - {name}'`). Substitutes `{fieldName}` placeholders with
-     * the aggregate's property values at codegen time. Only valid JS
-     * identifier names inside braces are recognized; non-matching
-     * segments emit as literal text. Defaults to single-field rendering
-     * via `displayField` when unset.
-     */
-    templateDisplayField?: string;
   };
   hasAuditing: boolean;
   hasOAuth: boolean;

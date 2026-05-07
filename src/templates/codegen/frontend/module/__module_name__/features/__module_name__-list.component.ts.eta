@@ -343,7 +343,7 @@ _%>
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: <%= modCamel %>ToDelete()?.<%= it.filters.getDisplayFieldRef(it.schema) %> }) }}
+              {{ t('DeleteConfirmation', { name: <%= modCamel %>ToDelete()?.<%= it.filters.getDisplayFieldFirstIdentifier(it.schema) %> }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
