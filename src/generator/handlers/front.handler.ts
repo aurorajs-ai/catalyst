@@ -167,6 +167,19 @@ async function generateModuleFiles(
         `[SPEC-12 warning] tabs declared on module ${schema.moduleName} with detailMode: dialog — tabs are ignored in dialog mode (space too limited). Render proceeds without tabs.`,
       );
     }
+
+    // grid-select-multiple-elements widget is unsupported in dialog mode: the
+    // manager UI does not fit inside <hlm-dialog> and mode='new' has no
+    // parentId for membership operations. The form-body filter skips the
+    // widget; this warning makes the choice visible to the developer.
+    const gridMultiInDialog = (schema.aggregateProperties ?? []).some(
+      (p) => p.widget?.type === WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+    );
+    if (gridMultiInDialog) {
+      console.warn(
+        `[grid-select-multiple-elements warning] Module ${schema.boundedContextName}/${schema.moduleName} declares widget.type: 'grid-select-multiple-elements' but uses detailMode: 'dialog'. The manager widget does not fit inside <hlm-dialog> and mode='new' has no parentId. The widget is skipped at codegen time.`,
+      );
+    }
   }
 
   // SPEC-15: skip form-embed unless `front.embedSupport: true`. The template throws without

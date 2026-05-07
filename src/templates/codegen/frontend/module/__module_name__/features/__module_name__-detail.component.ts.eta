@@ -97,12 +97,60 @@
       targetBcKebab: it.fmt.toKebabCase(targetBcName),
       targetPascal,
       targetUpperSnake: it.fmt.toUpperSnakeCase(targetMod),
-      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
+      isGridMulti: p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
     };
   });
   const hasRelational = relMeta.length > 0;
   const hasAsyncSearchRel = relMeta.some(m => m.isAsync);
+
+  // Manager-pattern (grid-select-multiple-elements) widgets. Each one owns a
+  // useRelationshipPivot orchestrator instantiated at the shell, with the form
+  // wired via 6 inputs + 4 outputs per widget. Skipped in dialog mode (parent
+  // template emits a warning and excludes the partial via form-body filter).
+  const ownModulePath = it.schema.boundedContextName + '/' + it.schema.moduleName;
+  const gridMultiProps = (it.schema.aggregateProperties || []).filter(
+    p => p.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS && p.relationship?.pivot
+  );
+  const gridMultiMeta = gridMultiProps.map(p => {
+    const targetModulePath = p.relationship.modulePath;
+    const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(targetModulePath) ?? p.relationship.aggregateName;
+    const targetMod = it.mappers.getModuleNameFromPropertyRelationship(targetModulePath) ?? '';
+    const targetBcName = it.mappers.getBoundedContextNameFromPropertyRelationship(targetModulePath) ?? '';
+    const targetBcKebab = it.fmt.toKebabCase(targetBcName);
+    const targetModKebab = it.fmt.toKebabCase(targetMod);
+    const targetPascal = it.fmt.toPascalCase(targetMod);
+    const targetUpperSnake = it.fmt.toUpperSnakeCase(targetMod);
+
+    const pivot = p.relationship.pivot;
+    const pivotBcKebab = it.fmt.toKebabCase(pivot.boundedContextName);
+    const pivotModKebab = it.fmt.toKebabCase(pivot.moduleName);
+    const pivotAggregate = pivot.aggregateName;
+    const pivotUpperSnake = it.fmt.toUpperSnakeCase(pivot.moduleName);
+    const pivotCamel = it.fmt.toCamelCase(pivot.moduleName);
+
+    // Parent / child FK field names. Read directly from pivot.aggregateProperties
+    // (no cross-schema load needed; pivot props live on the relationship).
+    const pivotProps = pivot.aggregateProperties || [];
+    const parentFieldProp = pivotProps.find(
+      pp => pp.relationship?.type === 'many-to-one' && pp.relationship.modulePath === ownModulePath
+    );
+    const childFieldProp = pivotProps.find(
+      pp => pp.relationship?.type === 'many-to-one' && pp.relationship.modulePath === targetModulePath
+    );
+    const parentField = parentFieldProp ? parentFieldProp.name : '';
+    const childField = childFieldProp ? childFieldProp.name : '';
+
+    return {
+      relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
+      targetAggregate, targetBcKebab, targetModKebab, targetPascal, targetUpperSnake,
+      pivotBcKebab, pivotModKebab, pivotAggregate, pivotUpperSnake, pivotCamel,
+      parentField, childField,
+    };
+  });
+  const hasGridMulti = gridMultiMeta.length > 0 && it.schema.front?.detailMode !== 'dialog';
 
   const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'inject', 'signal'];
   const importsArray = [
@@ -174,6 +222,70 @@
     importsArray.push({ items: [moduleIcon], path: iconModule });
   }
 
+  // Manager-pattern imports per grid-multi widget on this aggregate.
+  // Adds the orchestrator preset, the GraphQL list composables (linked + candidates)
+  // and the pivot's GraphQL operations aliased to avoid name collisions when an
+  // aggregate has more than one grid-multi widget.
+  if (hasGridMulti) {
+    // Decompose useRelationshipPivot into its three atoms for type clarity:
+    // usePivotMembership + 2x usePaginatedDataTable + a manual link/unlink/init
+    // bundle. The decomposition avoids a circular self-reference in
+    // linked.constraint that TypeScript flags as TS7022 when the pivot field
+    // is declared as a single useRelationshipPivot call.
+    importsArray.push({ items: ['type DataTableData', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
+    importsArray.push({ items: ['Operator'], path: '@aurorajs.dev/core-common' });
+    if (!relMeta.some(m => m.needsColumns)) {
+      importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });
+    }
+    const seenLcGm = new Set();
+    const seenColsGm = new Set();
+    const seenPivotGql = new Set();
+    for (const meta of gridMultiMeta) {
+      // Target aggregate's list-config (candidates table data source).
+      const sameTargetBc = meta.targetBcKebab === bcKebab;
+      const targetLcPath = sameTargetBc
+        ? `../../${meta.targetModKebab}/data-access/${meta.targetModKebab}.list-config`
+        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}/data-access/${meta.targetModKebab}.list-config`;
+      const targetLcName = `${meta.targetUpperSnake}_LIST_CONFIG`;
+      const lcKey = targetLcPath + '::' + targetLcName;
+      if (!seenLcGm.has(lcKey)) {
+        seenLcGm.add(lcKey);
+        importsArray.push({ items: [targetLcName], path: targetLcPath });
+      }
+      // Target aggregate's columns factory (used for both linked and candidates columns).
+      const targetColsPath = sameTargetBc
+        ? `../../${meta.targetModKebab}/${meta.targetModKebab}.columns`
+        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}/${meta.targetModKebab}.columns`;
+      const targetColsFn = `get${meta.targetPascal}StandaloneColumns`;
+      const colsKey = targetColsPath + '::' + targetColsFn;
+      if (!seenColsGm.has(colsKey)) {
+        seenColsGm.add(colsKey);
+        importsArray.push({ items: [targetColsFn], path: targetColsPath });
+      }
+      // Pivot's GraphQL operations (aliased per pivotCamel to avoid collisions).
+      const samePivotBc = meta.pivotBcKebab === bcKebab;
+      const pivotGqlPath = samePivotBc
+        ? `../../${meta.pivotModKebab}/data-access/${meta.pivotModKebab}.graphql`
+        : `../../../${meta.pivotBcKebab}/${meta.pivotModKebab}/data-access/${meta.pivotModKebab}.graphql`;
+      if (!seenPivotGql.has(pivotGqlPath)) {
+        seenPivotGql.add(pivotGqlPath);
+        importsArray.push({
+          items: [
+            `getQuery as ${meta.pivotCamel}GetQuery`,
+            `insertMutation as ${meta.pivotCamel}InsertMutation`,
+            `deleteMutation as ${meta.pivotCamel}DeleteMutation`,
+            `fields as ${meta.pivotCamel}Fields`,
+          ],
+          path: pivotGqlPath,
+        });
+      }
+      // Pivot type from aurora.types — append to the existing aggregate type imports.
+      if (!aggregateTypeItems.includes('type ' + meta.pivotAggregate)) {
+        aggregateTypeItems.push('type ' + meta.pivotAggregate);
+      }
+    }
+  }
+
   // SPEC-15: each grid-elements-manager widget needs the child list-component
   // imported as default (the list emits `export default class XListComponent`
   // for compat with router lazy-loading).
@@ -221,9 +333,9 @@ _%>
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
       <div class="space-y-3 px-6 pt-2 pb-6">
 <% if (hasFormTabs) { -%>
-<%~ include('/partials/form/view-frame-tabbed', it) %>
+<%~ include('/partials/form/view-frame-tabbed', { ...it, gridMultiMeta }) %>
 <% } else { -%>
-<%~ include('/partials/form/view-frame', it) %>
+<%~ include('/partials/form/view-frame', { ...it, gridMultiMeta }) %>
 <% } -%>
 <% if (hasGem) { -%>
 <% for (const gem of gemMeta) { -%>
@@ -242,7 +354,7 @@ export default class <%= modPascal %>DetailComponent {
 
   // signals
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
-<% if (hasGem) { -%>
+<% if (hasGem || hasGridMulti) { -%>
   readonly parentId = signal<string | null>(this.route.snapshot.paramMap.get('id'));
 <% } -%>
 
@@ -250,10 +362,72 @@ export default class <%= modPascal %>DetailComponent {
     listConfig: <%= modUpperSnake %>_LIST_CONFIG,
     detailConfig: <%= modUpperSnake %>_DETAIL_CONFIG,
   });
+<% if (hasGridMulti) { -%>
+
+<% for (const meta of gridMultiMeta) { -%>
+  // <%= meta.relPascal %> manager (decomposed atoms — see template comment):
+  //   - <%= meta.relSingular %>Membership tracks linkedIds + provides link/unlink to the pivot table.
+  //   - <%= meta.relSingular %>LinkedTable shows target rows filtered by linkedIds.
+  //   - <%= meta.relSingular %>CandidatesTable shows all target rows (the manager
+  //     widget disables already-linked entries via [linkedIds]).
+  //   - <%= meta.relSingular %>Pivot bundles the three atoms into the contract the
+  //     manager widget consumes (linked / candidates / membership / link / unlink).
+  protected readonly <%= meta.relSingular %>LinkedColumns: DataTableColumnDef<<%= meta.targetAggregate %>>[] =
+    get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
+  protected readonly <%= meta.relSingular %>CandidatesColumns: DataTableColumnDef<<%= meta.targetAggregate %>>[] =
+    get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
+  private readonly <%= meta.relSingular %>List = useGraphqlList<<%= meta.targetAggregate %>>(<%= meta.targetUpperSnake %>_LIST_CONFIG);
+  private readonly <%= meta.relSingular %>Membership = usePivotMembership<<%= meta.pivotAggregate %>>({
+    pivotConfig: {
+      getQuery: <%= meta.pivotCamel %>GetQuery,
+      getKey: 'objects',
+      insertMutation: <%= meta.pivotCamel %>InsertMutation,
+      deleteMutation: <%= meta.pivotCamel %>DeleteMutation,
+      fields: <%= meta.pivotCamel %>Fields,
+    },
+    parentField: '<%= meta.parentField %>',
+    childField: '<%= meta.childField %>',
+    parentId: () => this.parentId(),
+  });
+  private readonly <%= meta.relSingular %>LinkedTable = usePaginatedDataTable<<%= meta.targetAggregate %>>({
+    paginate: (input) => this.<%= meta.relSingular %>List.paginate(input),
+    columns: this.<%= meta.relSingular %>LinkedColumns,
+    constraint: () => {
+      const ids = Array.from(this.<%= meta.relSingular %>Membership.linkedIds());
+      return ids.length > 0 ? { id: { [Operator.in]: ids } } : { id: '__none__' };
+    },
+  });
+  private readonly <%= meta.relSingular %>CandidatesTable = usePaginatedDataTable<<%= meta.targetAggregate %>>({
+    paginate: (input) => this.<%= meta.relSingular %>List.paginate(input),
+    columns: this.<%= meta.relSingular %>CandidatesColumns,
+  });
+  protected readonly <%= meta.relSingular %>Pivot = {
+    linked: this.<%= meta.relSingular %>LinkedTable,
+    candidates: this.<%= meta.relSingular %>CandidatesTable,
+    membership: this.<%= meta.relSingular %>Membership,
+    link: async (childIds: string[]): Promise<void> => {
+      await this.<%= meta.relSingular %>Membership.link(childIds);
+      await this.<%= meta.relSingular %>LinkedTable.refetch();
+    },
+    unlink: async (childIds: string[]): Promise<void> => {
+      await this.<%= meta.relSingular %>Membership.unlink(childIds);
+      await this.<%= meta.relSingular %>LinkedTable.refetch();
+    },
+    init: async (): Promise<void> => {
+      await Promise.all([
+        this.<%= meta.relSingular %>LinkedTable.refetch(),
+        this.<%= meta.relSingular %>Membership.refresh(),
+      ]);
+    },
+  };
+<% } -%>
+<% } -%>
 <% if (hasRelational) { -%>
 
 <% for (const meta of relMeta) { -%>
-<% if (meta.isAsync) { -%>
+<% if (meta.isGridMulti) { -%>
+<% /* grid-multi handled separately via the manager-pattern bundle above */ -%>
+<% } else if (meta.isAsync) { -%>
   protected readonly <%= meta.relSingular %> = useAsyncSearchList<<%= meta.targetAggregate %>>({
     listConfig: <%= meta.targetUpperSnake %>_LIST_CONFIG,
     searchColumns: getSearchableColumnIds(get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco })),
@@ -279,14 +453,16 @@ export default class <%= modPascal %>DetailComponent {
     const data = this.route.snapshot.data['item'] as {
       item?: <%= aggregate %> | null;
 <% for (const meta of relMeta) { -%>
+<% if (!meta.isGridMulti) { -%>
       <%= meta.relSingular %>Options?: <%= meta.targetAggregate %>[];
+<% } -%>
 <% } -%>
     } | null | undefined;
     if (data?.item) {
       this.shell.setInitial(data.item);
     }
 <% for (const meta of relMeta) { -%>
-<% if (!meta.isAsync) { -%>
+<% if (!meta.isAsync && !meta.isGridMulti) { -%>
     this.<%= meta.relSingular %>Options.set(data?.<%= meta.relSingular %>Options ?? []);
 <% } -%>
 <% } -%>
@@ -295,6 +471,11 @@ export default class <%= modPascal %>DetailComponent {
     if (item) {
       this.shell.setInitial(item);
     }
+<% } -%>
+<% if (hasGridMulti) { -%>
+<% for (const meta of gridMultiMeta) { -%>
+    void this.<%= meta.relSingular %>Pivot.init();
+<% } -%>
 <% } -%>
   }
 
