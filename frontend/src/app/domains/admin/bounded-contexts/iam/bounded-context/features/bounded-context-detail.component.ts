@@ -2,6 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
+import PermissionListComponent from '../../permission/features/permission-list.component';
+import { BOUNDED_CONTEXT_DETAIL_CONFIG } from '../data-access/bounded-context.detail-config';
+import { BOUNDED_CONTEXT_LIST_CONFIG } from '../data-access/bounded-context.list-config';
+import { BoundedContextFormComponent } from './bounded-context-form.component';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { useAggregateShell, useBreadcrumbs } from '@aurora';
@@ -13,10 +17,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
-import PermissionListComponent from '../../permission/features/permission-list.component';
-import { BOUNDED_CONTEXT_DETAIL_CONFIG } from '../data-access/bounded-context.detail-config';
-import { BOUNDED_CONTEXT_LIST_CONFIG } from '../data-access/bounded-context.list-config';
-import { BoundedContextFormComponent } from './bounded-context-form.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -100,8 +100,8 @@ import { BoundedContextFormComponent } from './bounded-context-form.component';
             </div>
             <div hlmCardContent>
               <au-permission-list
-                [parentFilter]="{ field: 'boundedContextId', value: parentId() ?? '' }"
                 mode="embed"
+                [parentFilter]="{ field: 'boundedContextId', value: parentId() ?? '' }"
               />
             </div>
           </section>

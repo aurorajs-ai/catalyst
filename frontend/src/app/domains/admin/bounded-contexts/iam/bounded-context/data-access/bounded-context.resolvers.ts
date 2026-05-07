@@ -2,6 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
+import { BOUNDED_CONTEXT_DETAIL_CONFIG } from './bounded-context.detail-config';
+import { BOUNDED_CONTEXT_LIST_CONFIG } from './bounded-context.list-config';
 import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
@@ -11,8 +13,6 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
-import { BOUNDED_CONTEXT_DETAIL_CONFIG } from './bounded-context.detail-config';
-import { BOUNDED_CONTEXT_LIST_CONFIG } from './bounded-context.list-config';
 export const boundedContextListResolver: ResolveFn<DataTableData<IamBoundedContext>> = () => {
   const { queryPagination, paginationKey, fields } = BOUNDED_CONTEXT_LIST_CONFIG;
   return queryPaginate<IamBoundedContext>(queryPagination, paginationKey, fields, {
