@@ -56,3 +56,22 @@ export function replaceI18n(text: string, i18n: boolean): string {
 export function ternary<T>(condition: unknown, trueVal: T, falseVal: T): T {
   return condition ? trueVal : falseVal;
 }
+
+/**
+ * Prepend `spaces` columns of indentation to every non-empty line of `text`.
+ *
+ * Used by partials that include other partials whose output is emitted from
+ * column 0 (the partial does not know its caller's nesting level). The caller
+ * passes the rendered include through `indent()` to align it with the
+ * surrounding HTML in the wrapper template.
+ *
+ * Empty lines are left untouched to avoid introducing trailing whitespace.
+ */
+export function indent(text: string, spaces: number): string {
+  if (spaces <= 0) return text;
+  const prefix = ' '.repeat(spaces);
+  return text
+    .split('\n')
+    .map((line) => (line.length === 0 ? line : prefix + line))
+    .join('\n');
+}

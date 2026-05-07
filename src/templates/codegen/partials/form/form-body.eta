@@ -102,139 +102,117 @@
     };
   }
 _%>
+<%_
+  // Field partials emit from column 0; the caller passes their rendered output
+  // through `it.fmt.indent(out, n)` to align with the surrounding wrapper.
+  // Indentation contract: caller (form-component.ts.eta) places the
+  // <!-- #region --> markers at column 6, so <form> opens at column 6 and its
+  // direct children sit at column 8. The tabbed branch nests fields inside
+  // <hlm-tabs-list>/<hlm-tabs-content>/<section hlmCard>/.../<div class="grid">,
+  // landing them at column 18.
+  const FIELD_INDENT_NO_TABS = 8;
+  const FIELD_INDENT_TABBED = 18;
+
+  function dispatchField(property, colSpan) {
+    const widgetType = property.widget?.type;
+    if (widgetType === it.widgetType.SELECT)
+      return include('/partials/relationships/select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.MULTIPLE_SELECT)
+      return include('/partials/relationships/multiple-select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.SEARCH_SELECT)
+      return include('/partials/relationships/search-select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.MULTIPLE_SEARCH_SELECT)
+      return include('/partials/relationships/multiple-search-select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.ASYNC_SEARCH_SELECT)
+      return include('/partials/relationships/async-search-select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT)
+      return include('/partials/relationships/async-multiple-search-select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.GRID_SELECT_ELEMENT)
+      return include('/partials/relationships/grid-select-element', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS)
+      return include('/partials/relationships/grid-select-multiple-elements', fieldCtx(property, colSpan));
+    if (property.type === 'varchar' || property.type === 'char')
+      return include('/partials/fields/varchar-field', fieldCtx(property, colSpan));
+    if (property.type === 'text')
+      return include('/partials/fields/text-field', fieldCtx(property, colSpan));
+    if (property.type === 'int' || property.type === 'smallint' || property.type === 'bigint' || property.type === 'decimal' || property.type === 'float')
+      return include('/partials/fields/number-field', fieldCtx(property, colSpan));
+    if (property.type === 'boolean')
+      return include('/partials/fields/boolean-field', fieldCtx(property, colSpan));
+    if (property.type === 'enum')
+      return include('/partials/fields/enum-field', fieldCtx(property, colSpan));
+    if (property.type === 'array' && property.arrayOptions?.type === 'enum')
+      return include('/partials/fields/enum-field', fieldCtx(property, colSpan));
+    if (property.type === 'password')
+      return include('/partials/fields/password-field', fieldCtx(property, colSpan));
+    if (property.type === 'date' || property.type === 'timestamp')
+      return include('/partials/fields/date-field', fieldCtx(property, colSpan));
+    return '';
+  }
+_%>
 <% if (useFormTabs) { -%>
-            <form
-              [formGroup]="signalForm"
-              (ngSubmit)="submit()"
-            >
-              <div hlmTabs [tab]="activeTab()" (tabChange)="activeTab.set($event)">
-                <hlm-tabs-list class="w-full">
+      <form
+        [formGroup]="signalForm"
+        (ngSubmit)="submit()"
+      >
+        <div hlmTabs [tab]="activeTab()" (tabChange)="activeTab.set($event)">
+          <hlm-tabs-list class="w-full">
 <% for (const tab of tabsData) { -%>
-                  <button hlmTabsTrigger="<%= tab.id %>" type="button">
-                    {{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>') }}
-                    @if (<%= tab.camel %>HasErrors()) {
-                      <span class="ml-1 text-destructive">!</span>
-                    }
-                  </button>
+            <button hlmTabsTrigger="<%= tab.id %>" type="button">
+              {{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>') }}
+              @if (<%= tab.camel %>HasErrors()) {
+                <span class="ml-1 text-destructive">!</span>
+              }
+            </button>
 <% } -%>
-                </hlm-tabs-list>
+          </hlm-tabs-list>
 <% for (const tab of tabsData) { -%>
-                <div hlmTabsContent="<%= tab.id %>">
-                  <section hlmCard>
-                    <div hlmCardHeader>
-                      <h3 hlmCardTitle>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>') }}</h3>
-                      <p hlmCardDescription>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>Description') }}</p>
-                    </div>
-                    <div hlmCardContent>
-                      <div class="<%= FORM_GRID_CLASS %>">
+          <div hlmTabsContent="<%= tab.id %>">
+            <section hlmCard>
+              <div hlmCardHeader>
+                <h3 hlmCardTitle>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>') }}</h3>
+                <p hlmCardDescription>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>Description') }}</p>
+              </div>
+              <div hlmCardContent>
+                <div class="<%= FORM_GRID_CLASS %>">
 <% let isFirstGroupInTab = true; -%>
 <% for (const [groupKey, fields] of tab.grouped) { -%>
 <% if (tab.hasGroups && groupKey !== NO_GROUP) { -%>
 <% if (!isFirstGroupInTab) { -%>
-                        <hlm-field-separator class="col-span-full" />
+                  <hlm-field-separator class="col-span-full" />
 <% } -%>
-                        <h4 class="col-span-full text-sm font-semibold">{{ t('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(groupKey) %>') }}</h4>
+                  <h4 class="col-span-full text-sm font-semibold">{{ t('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(groupKey) %>') }}</h4>
 <% } -%>
 <% for (const entry of buildFieldEntries(fields)) { -%>
-<%_ const property = entry.property; _%>
-<%_ /* Relationship dispatch (by widget.type) — runs BEFORE basic types */ -%>
-<% if (property.widget?.type === it.widgetType.SELECT) { -%>
-<%~ include('/partials/relationships/select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.MULTIPLE_SELECT) { -%>
-<%~ include('/partials/relationships/multiple-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.SEARCH_SELECT) { -%>
-<%~ include('/partials/relationships/search-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.MULTIPLE_SEARCH_SELECT) { -%>
-<%~ include('/partials/relationships/multiple-search-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.ASYNC_SEARCH_SELECT) { -%>
-<%~ include('/partials/relationships/async-search-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT) { -%>
-<%~ include('/partials/relationships/async-multiple-search-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
-<%~ include('/partials/relationships/grid-select-element', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) { -%>
-<%~ include('/partials/relationships/grid-select-multiple-elements', fieldCtx(property, entry.colSpan)) %>
-<%_ /* Basic field dispatch (by property.type) */ -%>
-<% } else if (property.type === 'varchar' || property.type === 'char') { -%>
-<%~ include('/partials/fields/varchar-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'text') { -%>
-<%~ include('/partials/fields/text-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'int' || property.type === 'smallint' || property.type === 'bigint' || property.type === 'decimal' || property.type === 'float') { -%>
-<%~ include('/partials/fields/number-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'boolean') { -%>
-<%~ include('/partials/fields/boolean-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'enum') { -%>
-<%~ include('/partials/fields/enum-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'array' && property.arrayOptions?.type === 'enum') { -%>
-<%~ include('/partials/fields/enum-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'password') { -%>
-<%~ include('/partials/fields/password-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'date' || property.type === 'timestamp') { -%>
-<%~ include('/partials/fields/date-field', fieldCtx(property, entry.colSpan)) %>
-<% } -%>
+<%~ it.fmt.indent(dispatchField(entry.property, entry.colSpan), FIELD_INDENT_TABBED) %>
 <% } -%>
 <% isFirstGroupInTab = false; -%>
 <% } -%>
-                      </div>
-                    </div>
-                  </section>
                 </div>
-<% } -%>
               </div>
-            </form>
+            </section>
+          </div>
+<% } -%>
+        </div>
+      </form>
 <% } else { -%>
-            <form
-              class="<%= FORM_GRID_CLASS %>"
-              [formGroup]="signalForm"
-              (ngSubmit)="submit()"
-            >
+      <form
+        class="<%= FORM_GRID_CLASS %>"
+        [formGroup]="signalForm"
+        (ngSubmit)="submit()"
+      >
 <% let isFirstGroup = true; -%>
 <% for (const [groupKey, fields] of groupedFields) { -%>
 <% if (hasGroups && groupKey !== NO_GROUP) { -%>
 <% if (!isFirstGroup) { -%>
-              <hlm-field-separator class="col-span-full" />
+        <hlm-field-separator class="col-span-full" />
 <% } -%>
-              <h4 class="col-span-full text-sm font-semibold">{{ t('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(groupKey) %>') }}</h4>
+        <h4 class="col-span-full text-sm font-semibold">{{ t('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(groupKey) %>') }}</h4>
 <% } -%>
 <% for (const entry of buildFieldEntries(fields)) { -%>
-<%_ const property = entry.property; _%>
-<%_ /* Relationship dispatch (by widget.type) — runs BEFORE basic types */ -%>
-<% if (property.widget?.type === it.widgetType.SELECT) { -%>
-<%~ include('/partials/relationships/select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.MULTIPLE_SELECT) { -%>
-<%~ include('/partials/relationships/multiple-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.SEARCH_SELECT) { -%>
-<%~ include('/partials/relationships/search-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.MULTIPLE_SEARCH_SELECT) { -%>
-<%~ include('/partials/relationships/multiple-search-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.ASYNC_SEARCH_SELECT) { -%>
-<%~ include('/partials/relationships/async-search-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT) { -%>
-<%~ include('/partials/relationships/async-multiple-search-select', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
-<%~ include('/partials/relationships/grid-select-element', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) { -%>
-<%~ include('/partials/relationships/grid-select-multiple-elements', fieldCtx(property, entry.colSpan)) %>
-<%_ /* Basic field dispatch (by property.type) */ -%>
-<% } else if (property.type === 'varchar' || property.type === 'char') { -%>
-<%~ include('/partials/fields/varchar-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'text') { -%>
-<%~ include('/partials/fields/text-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'int' || property.type === 'smallint' || property.type === 'bigint' || property.type === 'decimal' || property.type === 'float') { -%>
-<%~ include('/partials/fields/number-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'boolean') { -%>
-<%~ include('/partials/fields/boolean-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'enum') { -%>
-<%~ include('/partials/fields/enum-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'array' && property.arrayOptions?.type === 'enum') { -%>
-<%~ include('/partials/fields/enum-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'password') { -%>
-<%~ include('/partials/fields/password-field', fieldCtx(property, entry.colSpan)) %>
-<% } else if (property.type === 'date' || property.type === 'timestamp') { -%>
-<%~ include('/partials/fields/date-field', fieldCtx(property, entry.colSpan)) %>
-<% } -%>
+<%~ it.fmt.indent(dispatchField(entry.property, entry.colSpan), FIELD_INDENT_NO_TABS) %>
 <% } -%>
 <% isFirstGroup = false; -%>
 <% } -%>
-            </form>
+      </form>
 <% } -%>
