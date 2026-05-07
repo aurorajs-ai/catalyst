@@ -55,10 +55,6 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:37bedb8e84f252a26b3e4c28fea97482b13c3806",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/permission-role.columns.ts"
-    },
-    {
       "integrity": "sha1:87a7c91601f442f95d55ef873fbf89371957ab8d",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.detail-config.ts"
     },
@@ -69,21 +65,6 @@
     {
       "integrity": "sha1:bdf4426ecb50f48f97ca56cb558773cc41100734",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.list-config.ts"
-    },
-    {
-      "integrity": "sha1:be5efb58a6095877aa3b8d7a7b2e05833f18563a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.resolvers.ts"
-    },
-    {
-      "integrity": "sha1:b219c2d2ce5a37bf0291cfa7b297fd36ff895768",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-form-embed.component.ts",
-      "regions": {
-        "FORM-FIELDS": "c5e14e9360e90dba7385e03250451a136d5df479"
-      }
-    },
-    {
-      "integrity": "sha1:e6f1b8d8ebe756e31901be312e96d8f5d74d3ef5",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/index.ts"
     }
   ],
   "version": "0.1.0"
