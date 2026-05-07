@@ -1,34 +1,9 @@
 <%_
-  // Many-to-many manager widget. Emits the SPEC-10 manager pattern element
-  // bound to per-relation signals on the form component (received from the
-  // detail shell) and re-emits 4 events upward for the shell to wire to its
-  // useRelationshipPivot orchestrator.
-  //
-  // The form receives 6 inputs and emits 4 outputs per grid-multi widget:
-  //   linkedData, linkedColumns, candidatesData, candidatesColumns,
-  //   linkedIds, loading (inputs)
-  //   linkedStateChange, candidatesStateChange, linkRequested,
-  //   unlinkRequested (outputs)
-  //
-  // Naming convention prefixes the camelCase relationship singular name
-  // (e.g. permission for the permissions m2m). Gated by mode equals edit
-  // because membership operations require a parentId from the route.
-  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
+  // Stub: grid-select-multiple-elements widgets render OUTSIDE the form in
+  // the detail shell as a separate <section hlmCard>, mirroring the
+  // grid-elements-manager pattern (SPEC-15). The form-body filter skips
+  // this widget unconditionally, so this partial is unreachable from the
+  // dispatch path. It is kept on disk as a defensive no-op for any direct
+  // caller — removing the file would risk breaking external consumers.
 _%>
-@if (mode() === 'edit') {
-  <au-grid-select-multiple-elements
-    class="<%= it.colSpan %>"
-    [linkedData]="<%= relSingular %>LinkedData()"
-    [linkedColumns]="<%= relSingular %>LinkedColumns()"
-    [candidatesData]="<%= relSingular %>CandidatesData()"
-    [candidatesColumns]="<%= relSingular %>CandidatesColumns()"
-    [linkedIds]="<%= relSingular %>LinkedIds()"
-    [loading]="<%= relSingular %>Loading()"
-    [title]="t('<%= it.propLabel %>')"
-    [dialogTitle]="t('<%= it.propLabel %>')"
-    (linkedStateChange)="<%= relSingular %>LinkedStateChange.emit($event)"
-    (candidatesStateChange)="<%= relSingular %>CandidatesStateChange.emit($event)"
-    (linkRequested)="<%= relSingular %>LinkRequested.emit($event)"
-    (unlinkRequested)="<%= relSingular %>UnlinkRequested.emit($event)"
-  />
-}
+<!-- grid-select-multiple-elements: rendered by detail shell, not by form-body. Property: <%= it.propCamel %> -->

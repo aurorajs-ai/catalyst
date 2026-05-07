@@ -547,25 +547,24 @@ a runtime refactor out of scope here.
 
 ### Requirement: `grid-select-multiple-elements.eta` partial
 
-The codegen SHALL emit a working manager-pattern UI for `widget.type: 'grid-select-multiple-elements'` per the ADDED requirements above. The previous deferral (stub partial + `hasGridSelectMultipleField = false` hardcode + form-body filter + columns exclusion) introduced by `fix-codegen-template-emission-bugs` SHALL be reversed in this change. See design.md Decision 6 for the coupled reversal list.
+The codegen SHALL emit a working manager-pattern UI for `widget.type: 'grid-select-multiple-elements'`. The widget renders as a `<section hlmCard>` IN THE DETAIL SHELL, not inside the form-body, mirroring the established `grid-elements-manager` pattern (SPEC-15).
 
-In `view`-mode aggregates the widget MUST render with full functionality. In `dialog`-mode aggregates the codegen MUST print the warning and skip rendering (per the dialog-mode warning requirement above).
+In `view`-mode aggregates the section MUST render with full functionality, gated by `@if (mode() === 'edit')`. In `dialog`-mode aggregates the codegen MUST print the warning and skip rendering (per the dialog-mode warning requirement).
 
-The partial `partials/relationships/grid-select-multiple-elements.eta` emits the `<au-grid-select-multiple-elements>` element with the manager-pattern bindings — 6 input bindings (`linkedData`, `linkedColumns`, `candidatesData`, `candidatesColumns`, `linkedIds`, `loading`) and 4 event re-emissions (`linkedStateChange`, `candidatesStateChange`, `linkRequested`, `unlinkRequested`). The element is wrapped in `@if (mode() === 'edit')`. Bindings reference the form's input/output signals (declared per the I/O contract requirement above), not `signalForm.controls`.
+The partial `partials/relationships/grid-select-multiple-elements.eta` SHALL be reduced to a stub HTML comment. The form-body filter unconditionally skips the widget, making the partial unreachable from the dispatch path. The partial is kept on disk as a defensive no-op for any direct caller.
 
-#### Scenario: Partial emits the manager element with manager-pattern bindings
+#### Scenario: Partial is a stub HTML comment
 
-- **WHEN** form-body dispatches a property with `widget.type: 'grid-select-multiple-elements'` to this partial
-- **THEN** the rendered output contains `<au-grid-select-multiple-elements>` with the 6 input bindings and 4 event re-emissions
-- **AND** the element is wrapped in `@if (mode() === 'edit')`
-- **AND** does NOT contain any reference to `signalForm.controls`
+- **WHEN** the partial `partials/relationships/grid-select-multiple-elements.eta` is invoked directly (defensive path; the form-body filter normally prevents this)
+- **THEN** the rendered output is a single HTML comment line documenting that the widget is rendered by the detail shell, not by form-body
+- **AND** does NOT contain `<au-grid-select-multiple-elements>` or any binding
 
-#### Scenario: `grid-select-multiple-elements` widget is no longer deferred
+#### Scenario: `grid-select-multiple-elements` widget renders in detail shell
 
-- **WHEN** an aggregate declares `widget.type: 'grid-select-multiple-elements'` on a property
-- **THEN** the codegen emits a working manager-pattern UI (per the ADDED requirements above), NOT a stub
-- **AND** the form-body filter does NOT skip the widget in view mode
-- **AND** `hasGridSelectMultipleField` returns its honest derivation (true when at least one such widget exists)
+- **WHEN** an aggregate declares `widget.type: 'grid-select-multiple-elements'` on a property with `front.detailMode: 'view'`
+- **THEN** the codegen emits a working manager-pattern UI as a `<section hlmCard>` in the detail shell (per the ADDED requirement above)
+- **AND** the form-body filter skips the widget unconditionally
+- **AND** the form template does NOT emit the per-widget I/O contract (the 10 ports)
 
 ### Requirement: Form component receives one `<rel>Options` input per relational property
 
@@ -605,8 +604,8 @@ actually used:
 - `async-search-select` present → import the
   `AsyncSelectSearchComponent` (or its public name) from `@aurora`.
 - `grid-select-element` present → import `GridSelectElementComponent` from `@aurora`.
-- `grid-select-multiple-elements` present → import
-  `GridSelectMultipleElementsComponent` from `@aurora`.
+
+The form template SHALL NOT import `GridSelectMultipleElementsComponent`, `DataTableData`, `ManagerLoadingState`, or `ServerTableState` — these were used by the per-widget I/O contract that no longer exists. The widget renders in the detail shell, which owns these imports.
 
 A module without any relational `widget.type` SHALL NOT import any of
 these symbols (zero regression for non-relational modules; pivot tables stay
@@ -621,6 +620,12 @@ import-clean).
 
 - **WHEN** a pivot aggregate has only `id` PKs and FKs without `widget`
 - **THEN** the emitted form imports NO Spartan select primitives and NO SPEC-06 components
+
+#### Scenario: grid-multi-only aggregate does not import the manager component
+
+- **WHEN** an aggregate has a grid-multi widget but no other relational types that demand the manager component (i.e., the form only sees the m2m field but the widget renders elsewhere)
+- **THEN** the emitted form does NOT import `GridSelectMultipleElementsComponent`, `DataTableData`, `ManagerLoadingState`, or `ServerTableState`
+- **AND** the detail shell imports `GridSelectMultipleElementsComponent` and the type aliases instead
 
 ### Requirement: Resolver pre-loads options for each relational property
 
@@ -2270,69 +2275,34 @@ The codegen MUST NOT delete any file automatically — the developer reviews the
 - **WHEN** the codegen processes a pivot aggregate for the first time (destination directory contains only the data-access files about to be emitted)
 - **THEN** no `[ORPHAN PIVOT FILES]` warning is printed (there are no pre-existing files matching the excluded paths)
 
-### Requirement: Form emits per-widget I/O contract for `grid-select-multiple-elements`
-
-For each property with `widget.type: 'grid-select-multiple-elements'` on an aggregate, the form template SHALL declare 6 signal-based inputs and 4 outputs on the form component class. Naming convention prefixes the camelCase relationship singular name (`<rel>`):
-
-**Inputs (6):** `<rel>LinkedData`, `<rel>LinkedColumns`, `<rel>CandidatesData`, `<rel>CandidatesColumns`, `<rel>LinkedIds`, `<rel>Loading`.
-**Outputs (4):** `<rel>LinkedStateChange`, `<rel>CandidatesStateChange`, `<rel>LinkRequested`, `<rel>UnlinkRequested`.
-
-The form SHALL import the type aliases needed for these declarations: `DataTableData`, `DataTableColumnDef`, `ManagerLoadingState`, `ServerTableState` from `@aurora`.
-
-The form SHALL NOT add a FormControl for the property in its `signalForm: FormGroup = this.fb.group({...})`. The property is excluded from the form's submit value because membership is mutated via instant API calls outside the form's lifecycle.
-
-#### Scenario: Form for `iam/role` declares manager-pattern ports for `permissions` widget
-
-- **WHEN** the codegen processes `iam/role` whose `permissions` property declares `widget.type: 'grid-select-multiple-elements'`
-- **THEN** the emitted `role-form.component.ts` declares the 10 signals: `permissionLinkedData`, `permissionLinkedColumns`, `permissionCandidatesData`, `permissionCandidatesColumns`, `permissionLinkedIds`, `permissionLoading` (inputs); `permissionLinkedStateChange`, `permissionCandidatesStateChange`, `permissionLinkRequested`, `permissionUnlinkRequested` (outputs)
-- **AND** does NOT include `permissionIds` (or the m2m field name) in `signalForm.controls`
-- **AND** imports `DataTableData`, `DataTableColumnDef`, `ManagerLoadingState`, `ServerTableState` from `@aurora`
-
-#### Scenario: Aggregate without grid-multi widget is unaffected
-
-- **WHEN** an aggregate has no property with `widget.type: 'grid-select-multiple-elements'`
-- **THEN** the emitted form does NOT declare the manager-pattern ports
-- **AND** does NOT import `ManagerLoadingState` or `ServerTableState`
-- **AND** the FormGroup emission is byte-equivalent to pre-change
-
-### Requirement: Form template emits the manager widget element gated by `mode === 'edit'`
-
-The form template's HTML body SHALL emit `<au-grid-select-multiple-elements>` for each grid-multi property, gated by `@if (mode() === 'edit')`. The element binds the form's input signals (`[<rel>LinkedData]="...()"` etc.) and re-emits the form's output signals (`(linkRequested)="<rel>LinkRequested.emit($event)"` etc.).
-
-In `mode === 'new'`, the widget SHALL NOT render. Membership operations require a `parentId` that does not exist when creating a new parent.
-
-The widget renders WHERE the YAML declares it — inside the `form-body.eta` relational dispatch (un-filtered for non-dialog parents). The dispatch path includes the `partials/relationships/grid-select-multiple-elements.eta` partial which emits the actual element.
-
-#### Scenario: Form template renders manager widget in edit mode
-
-- **WHEN** a form is rendered with `mode() === 'edit'` AND the aggregate has a grid-multi widget
-- **THEN** the rendered HTML contains `<au-grid-select-multiple-elements>` with the 6 input bindings + 4 event re-emissions
-- **AND** the element is wrapped in `@if (mode() === 'edit')`
-
-#### Scenario: New mode hides the manager widget
-
-- **WHEN** a form is rendered with `mode() === 'new'`
-- **THEN** the rendered HTML does NOT contain `<au-grid-select-multiple-elements>` for the grid-multi widget
-
 ### Requirement: Detail shell instantiates `useRelationshipPivot` per grid-multi widget
 
-The detail shell template (`__module_name__-detail.component.ts.eta`) SHALL declare one `useRelationshipPivot<TLinked, TCandidate, TPivot>` instance per property with `widget.type: 'grid-select-multiple-elements'` on the aggregate. Naming: `<rel>Pivot` (e.g., `permissionPivot`).
+The detail shell template (`__module_name__-detail.component.ts.eta`) SHALL declare one decomposed orchestrator bundle per property with `widget.type: 'grid-select-multiple-elements'` on the aggregate. Naming: `<rel>Pivot` (e.g., `permissionPivot`). The bundle is composed of:
 
-The orchestrator config SHALL include:
-- `linkedListConfig`: a `PaginatedDataTableConfig<TLinked>` configured with the pivot's list-config (`<PIVOT>_LIST_CONFIG`) for the linked-rows table.
-- `candidatesListConfig`: a `PaginatedDataTableConfig<TCandidate>` configured with the target aggregate's list-config (`<TARGET>_LIST_CONFIG`) for the candidate picker.
-- `pivotMembershipConfig`: a `PivotMembershipConfig` with `pivotConfig` (graphql operations bundle from the pivot's `<mod>.graphql.ts`), `parentField` (FK column on the pivot referencing the parent aggregate), `childField` (FK column on the pivot referencing the target aggregate), and `parentId` (a `() => string | null` resolver, typically reading the route param).
+- `<rel>Membership = usePivotMembership(...)` — tracks which target IDs are linked to the parent
+- `<rel>LinkedTable = usePaginatedDataTable<<TLinked>>(...)` — paginates the linked rows
+- `<rel>CandidatesTable = usePaginatedDataTable<<TCandidate>>(...)` — paginates the candidate picker
+- `<rel>Pivot` — a hand-rolled bundle exposing `{ linked, candidates, membership, link, unlink }`
 
-The shell template's HTML binds the form tag's manager inputs to the orchestrator's signals (`[<rel>LinkedData]="<rel>Pivot.linked.data()"` etc.) and wires the form's events to the orchestrator's methods (`(<rel>LinkRequested)="<rel>Pivot.link($event)"` etc.).
+The shell template's HTML SHALL bind the `<au-grid-select-multiple-elements>` element's inputs/outputs DIRECTLY to the orchestrator bundle, INSIDE the `<section hlmCard>` emitted by the shell. The form's `<au-<mod>-form>` tag SHALL NOT receive any grid-multi-related bindings — the form is a dumb leaf without per-widget I/O ports.
 
 The shell SHALL declare the `<rel>LinkedColumns` and `<rel>CandidatesColumns` as static `DataTableColumnDef[]` arrays from the target aggregate's column factory `get<Target>StandaloneColumns({ translator })`.
 
-#### Scenario: Detail shell instantiates orchestrator and binds form
+The `init()` sequencing requirement (await membership.refresh() then linkedTable.refetch()) and the `relationIncludes` requirement remain unchanged from the prior change.
+
+#### Scenario: Detail shell instantiates orchestrator and binds widget directly
 
 - **WHEN** the codegen emits the detail shell for `iam/role` (which has `permissions` grid-multi widget)
-- **THEN** the shell declares `permissionPivot = useRelationshipPivot<IamPermission, IamPermission, IamPermissionRole>({...})`
-- **AND** the form template tag binds `[permissionLinkedData]="permissionPivot.linked.data()"` and the other 9 ports
-- **AND** the events `(permissionLinkRequested)` / `(permissionUnlinkRequested)` are wired to `permissionPivot.link / unlink`
+- **THEN** the shell declares the decomposed bundle (`permissionMembership`, `permissionLinkedTable`, `permissionCandidatesTable`, `permissionPivot`)
+- **AND** the `<au-grid-select-multiple-elements>` element inside the `<section hlmCard>` binds `[linkedData]="permissionPivot.linked.data()"` and the other 9 ports directly to the orchestrator
+- **AND** the events `(linkRequested)` / `(unlinkRequested)` are wired to `permissionPivot.link / unlink`
+- **AND** the `<au-role-form>` tag does NOT receive any `permission*` bindings
+
+#### Scenario: Form tag in view-frame partials drops grid-multi bindings
+
+- **WHEN** `view-frame.eta` or `view-frame-tabbed.eta` emits the `<au-<mod>-form>` tag for an aggregate with grid-multi widgets
+- **THEN** the tag's binding list contains the bindings for `select`, `multiple-select`, search-select variants, grid-select-element, and async-search-select widgets
+- **AND** does NOT contain any `<rel>LinkedData`, `<rel>LinkedColumns`, `<rel>CandidatesData`, `<rel>CandidatesColumns`, `<rel>LinkedIds`, `<rel>Loading`, `<rel>LinkRequested`, `<rel>UnlinkRequested` for any grid-multi `<rel>`
 
 ### Requirement: `partials/relationships/grid-select-multiple-elements.eta` emits the manager-pattern element
 
@@ -2350,26 +2320,28 @@ The partial's emission is gated by the form template's `@if (mode() === 'edit')`
 
 ### Requirement: Codegen warns and skips when grid-multi is declared on a dialog-mode aggregate
 
-When an aggregate declares `front.detailMode: 'dialog'` AND has at least one property with `widget.type: 'grid-select-multiple-elements'`, the codegen SHALL print a warning at emission time and skip rendering the manager widget for that aggregate. The form-body's `isRenderableField` filter SHALL exclude `GRID_SELECT_MULTIPLE_ELEMENTS` ONLY when `detailMode === 'dialog'`. In `view` mode (the default), the widget renders.
+When an aggregate declares `front.detailMode: 'dialog'` AND has at least one property with `widget.type: 'grid-select-multiple-elements'`, the codegen SHALL print a warning at emission time and skip rendering the manager widget for that aggregate. The form-body's `isRenderableField` filter SHALL exclude `GRID_SELECT_MULTIPLE_ELEMENTS` UNCONDITIONALLY (in both `view` and `dialog` modes) — the widget renders only via the detail shell's `<section hlmCard>` emission, which is itself skipped for dialog-mode aggregates because dialog-mode does not emit a detail shell.
 
 The warning format mirrors existing precedents (SPEC-12 tabs-in-dialog, SPEC-15 grid-elements-manager-in-dialog):
 
 ```
-[grid-select-multiple-elements warning] Module <bc>/<mod> declares widget.type: 'grid-select-multiple-elements' but uses detailMode: 'dialog'. The manager widget does not fit inside <hlm-dialog> and mode='new' has no parentId. The widget is skipped at codegen time.
+[grid-select-multiple-elements warning] Module <bc>/<mod> declares widget.type: 'grid-select-multiple-elements' but uses detailMode: 'dialog'. The manager widget renders as a separate <section hlmCard> in the detail shell, which is not emitted for dialog-mode aggregates. The widget is skipped at codegen time.
 ```
 
 #### Scenario: Dialog-mode aggregate with grid-multi widget gets warning + skip
 
 - **WHEN** the codegen processes an aggregate with `front.detailMode: 'dialog'` AND a grid-multi widget
 - **THEN** the codegen prints the `[grid-select-multiple-elements warning]` to stderr
-- **AND** the emitted form does NOT include the widget element nor the per-widget I/O signals
-- **AND** the form's FormGroup also excludes the property (consistent with view-mode)
+- **AND** the emitted form does NOT include the widget element nor any per-widget I/O signals (the I/O contract is no longer emitted in any mode)
+- **AND** the form's FormGroup excludes the property
+- **AND** no detail shell is emitted (dialog-mode aggregates skip the detail file)
 
-#### Scenario: View-mode aggregate with grid-multi widget renders normally
+#### Scenario: View-mode aggregate with grid-multi widget renders in detail shell section
 
 - **WHEN** the codegen processes an aggregate with `front.detailMode: 'view'` (or unset, which defaults to `'view'`) AND a grid-multi widget
 - **THEN** no warning is printed
-- **AND** the form emits the per-widget I/O signals + the widget element + the orchestrator instantiation in the detail shell
+- **AND** the form-body skips the widget (per the unconditional filter)
+- **AND** the detail shell emits a `<section hlmCard>` with the widget bound to the orchestrator bundle (per the ADDED requirement above)
 
 ### Requirement: Manager-pattern `init()` refreshes membership before refetching the linked table
 
@@ -2441,4 +2413,159 @@ The shell imports `getRelationIncludes` from `@aurora` whenever the aggregate ha
 - **THEN** the emitted detail shell does NOT import `getRelationIncludes`
 - **AND** does NOT declare any `<rel>RelationIncludes` field
 - **AND** the regen produces byte-equivalent output to pre-change
+
+### Requirement: Detail shell emits `<section hlmCard>` per grid-multi widget
+
+For each property with `widget.type: 'grid-select-multiple-elements'` on an aggregate with `front.detailMode: 'view'` (or unset), the detail shell template (`__module_name__-detail.component.ts.eta`) SHALL emit, AFTER the `view-frame.eta` / `view-frame-tabbed.eta` include, an `@if (mode() === 'edit')` block that wraps a `<section hlmCard>` containing:
+
+- `<div hlmCardHeader>` with an `<h3 hlmCardTitle>` whose i18n key is `<bcKebab>.<modKebab>.<RelPascal>` (the relationship's singular name in PascalCase, e.g. `iam.role.Permissions`).
+- `<div hlmCardContent>` containing the `<au-grid-select-multiple-elements>` element directly bound to the shell's orchestrator (`<rel>Pivot.linked.data()`, `<rel>Pivot.candidates.data()`, `<rel>Pivot.membership.linkedIds()`, etc.) — NOT through the form's I/O ports.
+
+The section SHALL receive `class="mt-4"` to space it from the form card above. It SHALL NOT inherit the form card's `max-w-3xl` width constraint — the section uses the shell's container width.
+
+The pattern mirrors the existing `grid-elements-manager` emission (SPEC-15) so the two manager widgets render identically as separate full-width cards below the form.
+
+#### Scenario: Detail shell emits a separate section card for the manager widget
+
+- **WHEN** the codegen processes `iam/role` (which has `permissions` declared with `widget.type: 'grid-select-multiple-elements'`) AND `front.detailMode` is `'view'` (the default)
+- **THEN** the emitted `role-detail.component.ts` HTML body contains, AFTER the `view-frame.eta` include, an `@if (mode() === 'edit')` block
+- **AND** the block contains a `<section hlmCard class="mt-4">` with header + content
+- **AND** the section content has `<au-grid-select-multiple-elements>` with `[linkedData]="permissionPivot.linked.data()"` and the other 9 ports bound to `permissionPivot.*` directly
+- **AND** the section is NOT inside the form's `<au-<mod>-form>` tag
+
+#### Scenario: New mode hides the section
+
+- **WHEN** a detail shell is rendered with `mode() === 'new'`
+- **THEN** the rendered HTML does NOT contain the `<section hlmCard>` for the grid-multi widget (the `@if` evaluates false)
+- **AND** the form card above renders normally with no manager widget either
+
+#### Scenario: Aggregate without grid-multi widgets emits no section
+
+- **WHEN** the codegen processes an aggregate with no property declaring `widget.type: 'grid-select-multiple-elements'`
+- **THEN** the emitted detail shell does NOT contain the `<section hlmCard>` for any grid-multi widget
+- **AND** the regen produces byte-equivalent output to a version where this requirement did not exist
+
+### Requirement: Form-body filter unconditionally skips `grid-select-multiple-elements`
+
+The `partials/form/form-body.eta::isRenderableField` filter SHALL skip any property with `widget.type: 'grid-select-multiple-elements'` regardless of `front.detailMode`. The widget is rendered by the detail shell in `view` mode and warned-and-skipped in `dialog` mode (per the dialog-mode warning requirement) — in neither case does the form-body emit the widget.
+
+This makes the `partials/relationships/grid-select-multiple-elements.eta` partial unreachable from the dispatch path. The partial remains on disk as a defensive stub for any direct caller, but is never invoked by the form-body emission.
+
+#### Scenario: Form-body skips grid-multi widget in view mode
+
+- **WHEN** the form-body is rendered for an aggregate with `front.detailMode: 'view'` (or unset) AND a property with `widget.type: 'grid-select-multiple-elements'`
+- **THEN** the form-body's `isRenderableField` returns `false` for that property
+- **AND** no relational dispatch is performed for it
+- **AND** the form-body's emitted HTML does NOT contain the grid-select-multiple-elements partial output
+
+#### Scenario: Form-body skips grid-multi widget in dialog mode
+
+- **WHEN** the form-body is rendered for an aggregate with `front.detailMode: 'dialog'` AND a property with `widget.type: 'grid-select-multiple-elements'`
+- **THEN** the form-body's `isRenderableField` returns `false` for that property
+- **AND** the dialog-mode warning fires per the existing `front.handler.ts` precedent (separate from the form-body filter)
+
+### Requirement: List-component emits `<au-data-table>` instead of inline table markup
+
+The `<mod>-list.component.ts` template SHALL emit `<au-data-table>` (the runtime component at `@aurora/components/data-table`) for the table presentation, instead of inline `<table hlmTable>` markup. The emitted line:
+
+```html
+<au-data-table
+  [table]="paginated.table"
+  [loading]="paginated.loading()"
+  [emptyMessage]="t('<bcKebab>.<modKebab>.No<modNamesPascal>Found')"
+/>
+```
+
+The component template SHALL NOT emit:
+
+- A wrapping `<div class="max-h-[700px] w-full overflow-auto rounded-md border">` block.
+- A `<div hlmTableContainer>` wrapper.
+- An inline `<table hlmTable>` element with `<thead>` / `<tbody>` content.
+- The `@for (headerGroup of paginated.table.getHeaderGroups(); track headerGroup.id)` loop in the header.
+- The `@for (row of paginated.table.getRowModel().rows; track row.id)` loop in the body.
+- The `@empty` fallback `<tr>` with the "No X found" message.
+
+All of the above moves into `<au-data-table>`. The list template's emission shrinks from ~50 lines of inline table markup to a single `<au-data-table>` element.
+
+The component's `auroraImports` array SHALL include `'DataTableComponent'`. The `componentImports` array (passed to `@Component.imports`) SHALL also include `'DataTableComponent'`. `HlmTableImports` is no longer required at the list-component level (it moves into `<au-data-table>`).
+
+#### Scenario: Standalone list emits `<au-data-table>` reference
+
+- **WHEN** the codegen processes any aggregate
+- **THEN** the emitted `<mod>-list.component.ts` HTML template contains `<au-data-table [table]="paginated.table" [loading]="paginated.loading()" [emptyMessage]="t('...No...Found')" />`
+- **AND** does NOT contain `<table hlmTable>`, `<div hlmTableContainer>`, or `class="max-h-[700px] w-full overflow-auto rounded-md border"` at the list level
+- **AND** the imports include `DataTableComponent` from `@aurora`
+
+#### Scenario: List-component does not import HlmTableImports
+
+- **WHEN** the codegen processes any aggregate
+- **THEN** the emitted `<mod>-list.component.ts` does NOT import `HlmTableImports` from `@spartan-ng/helm/table`
+- **AND** does NOT include `HlmTableImports` in the `@Component.imports` array
+
+#### Scenario: Embed-mode list inherits the new component
+
+- **WHEN** the codegen processes an aggregate with `supportsEmbed === true` (e.g. `iam/permission` for the `bounded-context` parent)
+- **THEN** the emitted list-component renders `<au-data-table>` regardless of `mode === 'standalone' | 'embed'`
+- **AND** the embed mode in the parent's detail shell (`<au-permission-list mode="embed">` inside the `grid-elements-manager` partial) renders the same `<au-data-table>` instance — no separate code path
+
+### Requirement: `<au-data-table>` component lives in `@aurora/components/data-table`
+
+The runtime component file SHALL exist at `aurora-catalyst/frontend/src/@aurora/components/data-table/data-table.component.ts` and export `DataTableComponent<T>`. The component SHALL be exported from the `@aurora/components` public API barrel so consumers can import it as `import { DataTableComponent } from '@aurora'`.
+
+The component SHALL accept the following inputs:
+
+- `table: Table<T>` (required) — the TanStack table instance.
+- `loading: boolean` (default `false`) — whether to show a spinner inside the empty state.
+- `emptyMessage: string` (default `'No items'`) — the message to render when there are zero rows and `loading === false`.
+- `rowClickable: (row: Row<T>) => boolean` (default `() => false`) — predicate that determines whether a row gets `cursor-pointer hover:bg-muted` styling and a click handler.
+
+The component SHALL emit one output:
+
+- `rowClick: T` — fires only when `rowClickable(row) === true` and the user clicks the row. The emitted value is `row.original`.
+
+The component's template SHALL render:
+
+- A scroll wrapper with classes `max-h-[700px] w-full overflow-auto rounded-md border`.
+- A `<table hlmTable>` directly inside the wrapper (NO `<div hlmTableContainer>` intermediate).
+- A sticky `<thead class="bg-muted sticky top-0 z-10" hlmTHead>` with one `<tr>` per header group, rendering each header via `*flexRender="header.column.columnDef.header; props: header.getContext()"`.
+- A `<tbody hlmTBody>` rendering rows via `@for (row of table().getRowModel().rows; track row.id)`. Each row is a `<tr hlmTr>` with conditional `cursor-pointer` + `hover:bg-muted` classes when `rowClickable(row) === true`. Each cell is a `<td class="py-2 pr-0 pl-2" hlmTd>` rendering via `*flexRender="cell.column.columnDef.cell; props: cell.getContext()"`.
+- An `@empty` fallback `<tr>` with a single `<td class="h-24 text-center" [attr.colspan]="columnCount()">` that shows `<hlm-spinner class="text-sm" />` when `loading() === true`, otherwise `{{ emptyMessage() }}`.
+
+The `@empty` branch — and ONLY the `@empty` branch — is where the loading spinner appears. During refetch with existing rows, the OLD rows remain visible until new rows arrive (no row replacement with a spinner). This matches the standalone `<au-X-list>` pre-extraction behavior and prevents the "TBODY collapse during refetch" class of bugs documented in the `grid-multi-render-as-shell-section` archive memo.
+
+#### Scenario: `<au-data-table>` renders rows from a non-empty table
+
+- **WHEN** a host renders `<au-data-table [table]="t">` where `t.getRowModel().rows.length > 0`
+- **THEN** the rendered HTML contains one `<tr hlmTr>` per row
+- **AND** does NOT contain a spinner row
+- **AND** does NOT contain the empty-message text
+
+#### Scenario: `<au-data-table>` shows spinner during initial load with no rows
+
+- **WHEN** a host renders `<au-data-table [table]="t" [loading]="true">` where `t.getRowModel().rows.length === 0`
+- **THEN** the rendered HTML contains `<hlm-spinner>` inside the `@empty` `<td>`
+- **AND** does NOT contain the empty-message text
+
+#### Scenario: `<au-data-table>` shows empty message when not loading and no rows
+
+- **WHEN** a host renders `<au-data-table [table]="t" [loading]="false" [emptyMessage]="'No items'">` where `t.getRowModel().rows.length === 0`
+- **THEN** the rendered HTML contains the text `No items` inside the `@empty` `<td>`
+- **AND** does NOT contain `<hlm-spinner>`
+
+#### Scenario: `<au-data-table>` keeps old rows visible during refetch
+
+- **WHEN** the host's table data signal swaps from one set of rows to another (paginate, search, sort) — i.e. `loading()` toggles to `true` then back to `false` while `table().getRowModel().rows` is briefly the SAME old rows, then becomes the new rows
+- **THEN** the rendered DOM does NOT briefly show a single spinner row replacing the table
+- **AND** the TBODY contains the previous rows continuously until the new rows arrive
+- **AND** consequently the `<table>`'s rendered height does NOT collapse to a single-row height during the swap
+
+#### Scenario: `<au-data-table>` opt-in row-click
+
+- **WHEN** a host renders `<au-data-table [table]="t" [rowClickable]="canPick" (rowClick)="onPick($event)">` and the user clicks a row R where `canPick(R) === true`
+- **THEN** the row R has classes `cursor-pointer` and `hover:bg-muted`
+- **AND** `(rowClick)` fires with `R.original` as payload
+
+- **WHEN** the user clicks a row R where `canPick(R) === false`
+- **THEN** the row R does NOT have `cursor-pointer` or `hover:bg-muted` classes
+- **AND** `(rowClick)` does NOT fire
 

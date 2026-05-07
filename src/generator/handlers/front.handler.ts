@@ -169,15 +169,15 @@ async function generateModuleFiles(
     }
 
     // grid-select-multiple-elements widget is unsupported in dialog mode: the
-    // manager UI does not fit inside <hlm-dialog> and mode='new' has no
-    // parentId for membership operations. The form-body filter skips the
-    // widget; this warning makes the choice visible to the developer.
+    // widget renders as a separate <section hlmCard> in the detail shell, which
+    // is not emitted for dialog-mode aggregates. This warning makes the choice
+    // visible to the developer.
     const gridMultiInDialog = (schema.aggregateProperties ?? []).some(
       (p) => p.widget?.type === WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
     );
     if (gridMultiInDialog) {
       console.warn(
-        `[grid-select-multiple-elements warning] Module ${schema.boundedContextName}/${schema.moduleName} declares widget.type: 'grid-select-multiple-elements' but uses detailMode: 'dialog'. The manager widget does not fit inside <hlm-dialog> and mode='new' has no parentId. The widget is skipped at codegen time.`,
+        `[grid-select-multiple-elements warning] Module ${schema.boundedContextName}/${schema.moduleName} declares widget.type: 'grid-select-multiple-elements' but uses detailMode: 'dialog'. The manager widget renders as a separate <section hlmCard> in the detail shell, which is not emitted for dialog-mode aggregates. The widget is skipped at codegen time.`,
       );
     }
   }

@@ -76,6 +76,7 @@
   // listContainerClass layout helper. Order doesn't matter — importManager sorts.
   const auroraItems = [
     'ColumnToggleComponent',
+    'DataTableComponent',
     'DEFAULT_PAGE_SIZE',
     'getExportableColumns',
     'getFilterableColumns',
@@ -107,9 +108,8 @@
     { items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' },
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
     { items: ['HlmIconImports'], path: '@spartan-ng/helm/icon' },
-    { items: ['HlmTableImports'], path: '@spartan-ng/helm/table' },
     { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
-    { items: ['flexRenderComponent', 'FlexRenderDirective'], path: '@tanstack/angular-table' },
+    { items: ['flexRenderComponent'], path: '@tanstack/angular-table' },
     { items: ['lastValueFrom'], path: 'rxjs' },
     { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
     {
@@ -195,10 +195,10 @@
   }
 
   const componentImports = [
-    'FlexRenderDirective',
     'TranslocoDirective',
     'NgIcon',
     'ColumnToggleComponent',
+    'DataTableComponent',
     'TableExportComponent',
     'TableFiltersComponent',
     'TablePaginationComponent',
@@ -206,7 +206,6 @@
     'HlmAlertDialogImports',
     'HlmButtonImports',
     'HlmIconImports',
-    'HlmTableImports',
   ];
   if (isDialog) {
     componentImports.push('HlmDialogImports');
@@ -319,72 +318,11 @@ _%>
       </div>
 
       <!-- Table -->
-      <div class="max-h-[700px] w-full overflow-auto rounded-md border">
-        <div hlmTableContainer>
-          <table hlmTable>
-            <thead
-              class="bg-muted sticky top-0 z-10"
-              hlmTHead
-            >
-              @for (headerGroup of paginated.table.getHeaderGroups(); track headerGroup.id) {
-                <tr hlmTr>
-                  @for (header of headerGroup.headers; track header.id) {
-                    <th
-                      [style.width.px]="header.getSize() !== 150 ? header.getSize() : null"
-                      [attr.colSpan]="header.colSpan"
-                      hlmTh
-                    >
-                      @if (!header.isPlaceholder) {
-                        <ng-container
-                          *flexRender="
-                            header.column.columnDef.header;
-                            props: header.getContext();
-                            let headerText
-                          "
-                        >
-                          <div [innerHTML]="headerText"></div>
-                        </ng-container>
-                      }
-                    </th>
-                  }
-                </tr>
-              }
-            </thead>
-            <tbody hlmTBody>
-              @for (row of paginated.table.getRowModel().rows; track row.id) {
-                <tr hlmTr>
-                  @for (cell of row.getVisibleCells(); track cell.id) {
-                    <td
-                      class="py-2 pr-0 pl-2"
-                      hlmTd
-                    >
-                      <ng-container
-                        *flexRender="
-                          cell.column.columnDef.cell;
-                          props: cell.getContext();
-                          let cellText
-                        "
-                      >
-                        <div [innerHTML]="cellText"></div>
-                      </ng-container>
-                    </td>
-                  }
-                </tr>
-              } @empty {
-                <tr hlmTr>
-                  <td
-                    class="h-24 text-center"
-                    [attr.colspan]="columns.length"
-                    hlmTd
-                  >
-                    {{ t('<%= bcKebab %>.<%= modKebab %>.No<%= modNamesPascal %>Found') }}
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <au-data-table
+        [table]="paginated.table"
+        [loading]="paginated.loading()"
+        [emptyMessage]="t('<%= bcKebab %>.<%= modKebab %>.No<%= modNamesPascal %>Found')"
+      />
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
