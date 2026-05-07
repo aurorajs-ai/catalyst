@@ -1,64 +1,122 @@
 /**
- * Helpers for `front.displayField` and `front.templateDisplayField` schema
- * attributes. These resolve the human-readable display label of an aggregate
- * to a property reference (for the simple case) or to a composed template
- * fragment (for the composite case).
+ * Helpers for the `front.displayField` schema attribute.
  *
- * Used by the list-component template (delete confirmation toast) and the
- * columns template (FK auto-include accessor + cell). See `add-front-display-field`
- * change archive for the rationale.
+ * `front.displayField` carries the human-readable display label of an
+ * aggregate and accepts two shapes (auto-detected at codegen time):
+ *   - **Identifier shape**: a bare JS identifier (matches
+ *     `/^[a-zA-Z_$][a-zA-Z0-9_$]*$/`) naming a single property —
+ *     e.g. `'email'`. Returned as-is for accessor-key emission and
+ *     property access.
+ *   - **Template shape**: an interpolation template containing one or
+ *     more `{<identifier>}` placeholders — e.g. `'{code} - {name}'`.
+ *     Substituted with `<rowExpr>.<identifier>` when composing a
+ *     template-string fragment. Non-matching segments (including `{}`,
+ *     `{not.a.field}`, `{123invalid}`) emit verbatim.
+ *
+ * Default (unset) → `'name'` (identifier shape).
+ *
+ * Used by the list-component template (delete confirmation toast), the
+ * columns template (FK auto-include accessor), and the cross-schema
+ * resolver. See `openspec/specs/frontend-module-generator/spec.md` →
+ * "Schema — `front.displayField` attribute".
  */
 
 import type { ModuleDefinitionSchema } from './model.js';
 
 /**
- * Resolve the single-field display reference for an aggregate.
- *
- * @param schema  the aggregate's module definition schema
- * @returns the property name (default `'name'` if none declared)
+ * Discriminated union classifying a `displayField` value as an identifier
+ * (single property name) or a template (interpolation pattern).
  */
-export const getDisplayFieldRef = (schema: ModuleDefinitionSchema): string =>
-  schema.front?.displayField ?? 'name';
+export type DisplayFieldRef =
+  | { field: string; kind: 'identifier' }
+  | { kind: 'template'; template: string };
+
+const IDENTIFIER_RE = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
+const PLACEHOLDER_GLOBAL_RE = /\{([a-zA-Z_$][a-zA-Z0-9_$]*)\}/g;
+const PLACEHOLDER_FIRST_RE = /\{([a-zA-Z_$][a-zA-Z0-9_$]*)\}/;
 
 /**
- * Compose a JS template-string fragment that renders the aggregate's display
- * label using its `templateDisplayField` (when declared) or its `displayField`
- * (otherwise).
- *
- * The template grammar is: `{<identifier>}` where `<identifier>` matches
- * `[a-zA-Z_$][a-zA-Z0-9_$]*` (a valid JS identifier). Anything else inside
- * the template is literal text and is emitted verbatim.
+ * Classify the aggregate's `front.displayField` as identifier or template
+ * shape. Default (unset) → `{ kind: 'identifier', field: 'name' }`.
+ */
+export const getDisplayField = (
+  schema: ModuleDefinitionSchema,
+): DisplayFieldRef => {
+  const value = schema.front?.displayField;
+  if (value === undefined) {
+    return { field: 'name', kind: 'identifier' };
+  }
+
+  if (IDENTIFIER_RE.test(value)) {
+    return { field: value, kind: 'identifier' };
+  }
+
+  return { kind: 'template', template: value };
+};
+
+/**
+ * Compose a JS template-string fragment that renders the aggregate's
+ * display label using its `front.displayField`. Suitable for emission
+ * inside a backtick-delimited string literal.
  *
  * @param schema   the aggregate's module definition schema
- * @param rowExpr  the row reference expression to substitute into placeholders
- *                 (e.g. `'row'`, `'this.userToDelete()'`, `'permission'`)
- * @returns a string suitable for emission inside a JS template-string literal
- *          (the caller wraps it with `\`...\`` or interpolates as needed)
+ * @param rowExpr  the row reference expression to substitute into
+ *                 placeholders (e.g. `'row'`, `'this.userToDelete()'`,
+ *                 `'permission'`)
+ * @returns        a string suitable for emission inside a JS
+ *                 template-string literal — the caller wraps it with
+ *                 `\`...\`` or interpolates as needed
  *
  * Examples (with `rowExpr = 'row'`):
- *   - schema with no displayField, no templateDisplayField → `'${row.name}'`
- *   - schema with displayField='email', no template → `'${row.email}'`
- *   - schema with templateDisplayField='{code} - {name}' → `'${row.code} - ${row.name}'`
- *   - schema with templateDisplayField='Plan: {planId}' → `'Plan: ${row.planId}'`
- *   - schema with templateDisplayField='{not.a.field}' → `'{not.a.field}'` (literal)
- *   - schema with templateDisplayField='{}' → `'{}'` (literal — empty braces)
+ *   - schema with no displayField → `'${row.name}'`
+ *   - schema with displayField='email' → `'${row.email}'`
+ *   - schema with displayField='{code} - {name}' → `'${row.code} - ${row.name}'`
+ *   - schema with displayField='Plan: {planId}' → `'Plan: ${row.planId}'`
+ *   - schema with displayField='{not.a.field}' → `'{not.a.field}'` (literal)
+ *   - schema with displayField='{}' → `'{}'` (literal — empty braces)
  */
-export const getTemplateDisplayFieldExpr = (
+export const getDisplayFieldExpr = (
   schema: ModuleDefinitionSchema,
   rowExpr: string,
 ): string => {
-  const template = schema.front?.templateDisplayField;
+  const ref = getDisplayField(schema);
 
-  // No template declared → render the displayField directly.
-  if (!template) {
-    return `\${${rowExpr}.${getDisplayFieldRef(schema)}}`;
+  if (ref.kind === 'identifier') {
+    return `\${${rowExpr}.${ref.field}}`;
   }
 
-  // Substitute `{identifier}` with `${rowExpr.identifier}` literal text.
-  // Non-matching braces (`{}`, `{not.a.field}`, `{123invalid}`) are left as-is.
-  const identifierPattern = /\{([a-zA-Z_$][a-zA-Z0-9_$]*)\}/g;
+  return ref.template.replaceAll(
+    PLACEHOLDER_GLOBAL_RE,
+    (_match, identifier: string) => `\${${rowExpr}.${identifier}}`,
+  );
+};
 
-  return template.replace(identifierPattern, (_match, identifier: string) => {
-    return `\${${rowExpr}.${identifier}}`;
-  });
+/**
+ * Resolve a single property identifier from the aggregate's `displayField`,
+ * regardless of whether the schema declares an identifier-shape or
+ * template-shape value.
+ *
+ * Used by consumers that emit a single accessor key (e.g. the FK column
+ * `accessorKey: '<rel>.<field>'`) and cannot consume a multi-field
+ * template.
+ *
+ * Resolution rules:
+ *   - **Identifier shape** → returns the identifier directly.
+ *   - **Template shape** → returns the **first** identifier matched by
+ *     the placeholder regex (left-to-right). If no valid placeholder
+ *     exists in the template (e.g. `'literal text'`, `'{}'`,
+ *     `'{not.a.field}'`), falls back to `'name'`.
+ *   - **Default (unset)** → returns `'name'`.
+ */
+export const getDisplayFieldFirstIdentifier = (
+  schema: ModuleDefinitionSchema,
+): string => {
+  const ref = getDisplayField(schema);
+
+  if (ref.kind === 'identifier') {
+    return ref.field;
+  }
+
+  const match = ref.template.match(PLACEHOLDER_FIRST_RE);
+  return match ? match[1] : 'name';
 };

@@ -3,8 +3,9 @@ import { expect } from 'chai';
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
 import {
-  getDisplayFieldRef,
-  getTemplateDisplayFieldExpr,
+  getDisplayField,
+  getDisplayFieldExpr,
+  getDisplayFieldFirstIdentifier,
 } from '../../../src/generator/domain/display-field.js';
 
 function makeSchema(
@@ -23,53 +24,70 @@ function makeSchema(
   };
 }
 
-describe('getDisplayFieldRef', () => {
-  it('returns "name" when no front.displayField is declared', () => {
-    expect(getDisplayFieldRef(makeSchema())).to.equal('name');
+describe('getDisplayField', () => {
+  it('returns identifier-shape "name" when no front.displayField is declared', () => {
+    expect(getDisplayField(makeSchema())).to.deep.equal({
+      field: 'name',
+      kind: 'identifier',
+    });
   });
 
-  it('returns "name" when front is undefined', () => {
+  it('returns identifier-shape "name" when front is undefined', () => {
     const schema = makeSchema();
     delete schema.front;
-    expect(getDisplayFieldRef(schema)).to.equal('name');
+    expect(getDisplayField(schema)).to.deep.equal({
+      field: 'name',
+      kind: 'identifier',
+    });
   });
 
-  it('returns the explicit displayField when declared', () => {
-    expect(getDisplayFieldRef(makeSchema({ displayField: 'email' }))).to.equal(
-      'email',
-    );
+  it('returns identifier-shape with the explicit field when bare identifier', () => {
+    expect(getDisplayField(makeSchema({ displayField: 'email' }))).to.deep.equal({
+      field: 'email',
+      kind: 'identifier',
+    });
   });
 
-  it('returns the explicit displayField even when templateDisplayField is also set', () => {
+  it('returns template-shape when value contains placeholders', () => {
     expect(
-      getDisplayFieldRef(
-        makeSchema({ displayField: 'email', templateDisplayField: '{code} - {name}' }),
-      ),
-    ).to.equal('email');
+      getDisplayField(makeSchema({ displayField: '{code} - {name}' })),
+    ).to.deep.equal({ kind: 'template', template: '{code} - {name}' });
+  });
+
+  it('returns template-shape for values containing braces but no valid placeholder', () => {
+    expect(
+      getDisplayField(makeSchema({ displayField: '{not.a.field}' })),
+    ).to.deep.equal({ kind: 'template', template: '{not.a.field}' });
+  });
+
+  it('returns template-shape for values containing literal characters that violate identifier grammar', () => {
+    expect(
+      getDisplayField(makeSchema({ displayField: 'literal text' })),
+    ).to.deep.equal({ kind: 'template', template: 'literal text' });
   });
 });
 
-describe('getTemplateDisplayFieldExpr', () => {
-  it('renders single displayField when no template is declared', () => {
-    expect(getTemplateDisplayFieldExpr(makeSchema(), 'row')).to.equal('${row.name}');
+describe('getDisplayFieldExpr', () => {
+  it('renders default "name" identifier when no displayField is declared', () => {
+    expect(getDisplayFieldExpr(makeSchema(), 'row')).to.equal('${row.name}');
   });
 
-  it('renders explicit displayField when no template is declared', () => {
+  it('renders explicit identifier-shape displayField', () => {
     expect(
-      getTemplateDisplayFieldExpr(makeSchema({ displayField: 'email' }), 'row'),
+      getDisplayFieldExpr(makeSchema({ displayField: 'email' }), 'row'),
     ).to.equal('${row.email}');
   });
 
   it('substitutes single placeholder in template', () => {
     expect(
-      getTemplateDisplayFieldExpr(makeSchema({ templateDisplayField: '{code}' }), 'row'),
+      getDisplayFieldExpr(makeSchema({ displayField: '{code}' }), 'row'),
     ).to.equal('${row.code}');
   });
 
   it('substitutes multi-field template with literal text between placeholders', () => {
     expect(
-      getTemplateDisplayFieldExpr(
-        makeSchema({ templateDisplayField: '{code} - {name}' }),
+      getDisplayFieldExpr(
+        makeSchema({ displayField: '{code} - {name}' }),
         'row',
       ),
     ).to.equal('${row.code} - ${row.name}');
@@ -77,50 +95,32 @@ describe('getTemplateDisplayFieldExpr', () => {
 
   it('preserves literal text around a single placeholder', () => {
     expect(
-      getTemplateDisplayFieldExpr(
-        makeSchema({ templateDisplayField: 'Plan: {planId}' }),
-        'row',
-      ),
+      getDisplayFieldExpr(makeSchema({ displayField: 'Plan: {planId}' }), 'row'),
     ).to.equal('Plan: ${row.planId}');
   });
 
-  it('emits literal text when template has no placeholders', () => {
+  it('emits literal text when value has braces but no valid placeholder', () => {
     expect(
-      getTemplateDisplayFieldExpr(
-        makeSchema({ templateDisplayField: 'literal text' }),
-        'row',
-      ),
-    ).to.equal('literal text');
-  });
-
-  it('treats braces with non-identifier content as literal', () => {
-    expect(
-      getTemplateDisplayFieldExpr(
-        makeSchema({ templateDisplayField: '{not.a.field}' }),
-        'row',
-      ),
+      getDisplayFieldExpr(makeSchema({ displayField: '{not.a.field}' }), 'row'),
     ).to.equal('{not.a.field}');
   });
 
   it('treats empty braces as literal', () => {
     expect(
-      getTemplateDisplayFieldExpr(makeSchema({ templateDisplayField: '{}' }), 'row'),
+      getDisplayFieldExpr(makeSchema({ displayField: '{}' }), 'row'),
     ).to.equal('{}');
   });
 
   it('treats braces with leading-digit identifier as literal', () => {
     expect(
-      getTemplateDisplayFieldExpr(
-        makeSchema({ templateDisplayField: '{123invalid}' }),
-        'row',
-      ),
+      getDisplayFieldExpr(makeSchema({ displayField: '{123invalid}' }), 'row'),
     ).to.equal('{123invalid}');
   });
 
   it('honors a custom rowExpr argument', () => {
     expect(
-      getTemplateDisplayFieldExpr(
-        makeSchema({ templateDisplayField: '{code} - {name}' }),
+      getDisplayFieldExpr(
+        makeSchema({ displayField: '{code} - {name}' }),
         'this.userToDelete()',
       ),
     ).to.equal('${this.userToDelete().code} - ${this.userToDelete().name}');
@@ -128,10 +128,54 @@ describe('getTemplateDisplayFieldExpr', () => {
 
   it('handles a template with multiple references to the same field', () => {
     expect(
-      getTemplateDisplayFieldExpr(
-        makeSchema({ templateDisplayField: '{name} ({name})' }),
+      getDisplayFieldExpr(
+        makeSchema({ displayField: '{name} ({name})' }),
         'row',
       ),
     ).to.equal('${row.name} (${row.name})');
+  });
+});
+
+describe('getDisplayFieldFirstIdentifier', () => {
+  it('returns "name" when no displayField is declared', () => {
+    expect(getDisplayFieldFirstIdentifier(makeSchema())).to.equal('name');
+  });
+
+  it('returns the bare identifier when declared as identifier shape', () => {
+    expect(
+      getDisplayFieldFirstIdentifier(makeSchema({ displayField: 'email' })),
+    ).to.equal('email');
+  });
+
+  it('returns the first placeholder identifier from a template', () => {
+    expect(
+      getDisplayFieldFirstIdentifier(
+        makeSchema({ displayField: '{code} - {name}' }),
+      ),
+    ).to.equal('code');
+  });
+
+  it('returns the placeholder identifier when literal text precedes it', () => {
+    expect(
+      getDisplayFieldFirstIdentifier(
+        makeSchema({ displayField: 'Plan: {planId}' }),
+      ),
+    ).to.equal('planId');
+  });
+
+  it('falls back to "name" when template has no valid placeholder', () => {
+    expect(
+      getDisplayFieldFirstIdentifier(
+        makeSchema({ displayField: '{not.a.field}' }),
+      ),
+    ).to.equal('name');
+  });
+
+  it('falls back to "name" for fully literal template values', () => {
+    expect(
+      getDisplayFieldFirstIdentifier(
+        makeSchema({ displayField: 'literal text' }),
+      ),
+    ).to.equal('name');
   });
 });

@@ -6,7 +6,7 @@
 
 import type { ModuleDefinitionSchema } from './model.js';
 
-import { getDisplayFieldRef } from './display-field.js';
+import { getDisplayFieldFirstIdentifier } from './display-field.js';
 import { loadSchema } from './schema-loader.js';
 
 /**
@@ -60,11 +60,22 @@ export function findFkProperty(
 }
 
 /**
- * Resolves the display-field property name of a target aggregate. Loads the
- * target schema on-demand and returns its `front.displayField` (default `'name'`).
+ * Resolves a single display-field property name of a target aggregate.
+ * Loads the target schema on-demand and returns a property identifier
+ * suitable for FK accessor-key emission.
+ *
+ * Resolution rules (delegated to `getDisplayFieldFirstIdentifier`):
+ *   - **Identifier-shape `displayField`** → returns the identifier directly.
+ *   - **Template-shape `displayField`** (e.g. `'{code} - {name}'`) →
+ *     returns the **first** identifier matched left-to-right in the
+ *     template (`'code'`). The columns template emits a comment flagging
+ *     the heuristic so a downstream maintainer can spot it.
+ *   - **No valid placeholder in the template** (e.g. `'literal text'`,
+ *     `'{}'`, `'{not.a.field}'`) → falls back to `'name'`.
+ *   - **Default (unset)** → returns `'name'`.
  *
  * Used by the columns template's FK auto-include to emit the correct
- * `accessorKey: '<rel>.<targetDisplayField>'` instead of hardcoding `.name`.
+ * `accessorKey: '<rel>.<targetDisplayField>'`.
  *
  * @param targetModulePath path of the target aggregate, format `<bc>/<mod>`.
  * @param cwd              working directory (defaults to `process.cwd()`).
@@ -81,5 +92,5 @@ export function getTargetDisplayField(
   }
 
   const targetSchema = loadSchema(targetBc, targetMod, cwd);
-  return getDisplayFieldRef(targetSchema);
+  return getDisplayFieldFirstIdentifier(targetSchema);
 }
