@@ -547,24 +547,25 @@ a runtime refactor out of scope here.
 
 ### Requirement: `grid-select-multiple-elements.eta` partial
 
-The codegen SHALL NOT emit a usable `grid-select-multiple-elements` widget until the SPEC-19 manager-pattern rewrite lands. Specifically, the codegen MUST: (a) filter `widget.type === 'grid-select-multiple-elements'` out of `form-body.eta::isRenderableField` (same pattern as `grid-elements-manager`); (b) reduce `partials/relationships/grid-select-multiple-elements.eta` to a stub HTML comment naming the deferral; and (c) hard-code `hasGridSelectMultipleField = false` in `__module_name__-form.component.ts.eta` and `__module_name__-form-embed.component.ts.eta` so the `GridSelectMultipleElementsComponent` import does not land in the emitted module.
+The codegen SHALL emit a working manager-pattern UI for `widget.type: 'grid-select-multiple-elements'` per the ADDED requirements above. The previous deferral (stub partial + `hasGridSelectMultipleField = false` hardcode + form-body filter + columns exclusion) introduced by `fix-codegen-template-emission-bugs` SHALL be reversed in this change. See design.md Decision 6 for the coupled reversal list.
 
-Rationale: the runtime `<au-grid-select-multiple-elements>` component (`@aurora/components/grid-select-multiple-elements/grid-select-multiple-elements.component.ts`) implements the SPEC-10 manager pattern — it requires `linkedData`, `linkedColumns`, `candidatesData`, `candidatesColumns`, `linkedIds`, `loading`, `(linkedStateChange)`, `(candidatesStateChange)`, `(linkRequested)`, `(unlinkRequested)`, and is orchestrated by `useRelationshipPivot<TLinked, TCandidate, TPivot>` running in a SHELL (detail or list-with-dialog), not in the form leaf. The codegen does not yet emit that orchestration; the proper rewrite is owned by SPEC-19.
+In `view`-mode aggregates the widget MUST render with full functionality. In `dialog`-mode aggregates the codegen MUST print the warning and skip rendering (per the dialog-mode warning requirement above).
 
-The schema YAML MAY continue to declare `widget.type: 'grid-select-multiple-elements'` — the field will simply have no UI in the generated form. Other emissions (resolver, columns, GraphQL queries) are not affected by this requirement and remain on their existing paths.
+The partial `partials/relationships/grid-select-multiple-elements.eta` emits the `<au-grid-select-multiple-elements>` element with the manager-pattern bindings — 6 input bindings (`linkedData`, `linkedColumns`, `candidatesData`, `candidatesColumns`, `linkedIds`, `loading`) and 4 event re-emissions (`linkedStateChange`, `candidatesStateChange`, `linkRequested`, `unlinkRequested`). The element is wrapped in `@if (mode() === 'edit')`. Bindings reference the form's input/output signals (declared per the I/O contract requirement above), not `signalForm.controls`.
 
-#### Scenario: form-body skips grid-select-multiple-elements widgets
+#### Scenario: Partial emits the manager element with manager-pattern bindings
 
-- **WHEN** the codegen processes an aggregate with at least one property whose `widget.type` is `'grid-select-multiple-elements'`
-- **THEN** the emitted form template (`<mod>-form.component.ts` and `<mod>-form-embed.component.ts`) does NOT contain a `<au-grid-select-multiple-elements>` element nor an `<aurora-grid-select-multiple-elements>` element for that property
-- **AND** does NOT import `GridSelectMultipleElementsComponent` from `@aurora` even though the widget type appears in the schema
-- **AND** the file compiles cleanly under `tsc --noEmit` and `ng build` without NG8001 / NG8002 / NG8113
+- **WHEN** form-body dispatches a property with `widget.type: 'grid-select-multiple-elements'` to this partial
+- **THEN** the rendered output contains `<au-grid-select-multiple-elements>` with the 6 input bindings and 4 event re-emissions
+- **AND** the element is wrapped in `@if (mode() === 'edit')`
+- **AND** does NOT contain any reference to `signalForm.controls`
 
-#### Scenario: stub partial is harmless if invoked directly
+#### Scenario: `grid-select-multiple-elements` widget is no longer deferred
 
-- **WHEN** any caller includes `partials/relationships/grid-select-multiple-elements.eta`
-- **THEN** the rendered HTML contains only an explanatory `<!-- DEFERRED ... -->` comment
-- **AND** does NOT contain any Angular bindings, element bindings, or runtime references
+- **WHEN** an aggregate declares `widget.type: 'grid-select-multiple-elements'` on a property
+- **THEN** the codegen emits a working manager-pattern UI (per the ADDED requirements above), NOT a stub
+- **AND** the form-body filter does NOT skip the widget in view mode
+- **AND** `hasGridSelectMultipleField` returns its honest derivation (true when at least one such widget exists)
 
 ### Requirement: Form component receives one `<rel>Options` input per relational property
 
@@ -2208,4 +2209,165 @@ The pre-change behavior hardcoded `'name'`; this requirement makes the field ref
 
 - **WHEN** an aggregate has a many-to-one FK to a target whose schema has a `name` property and no explicit `front.displayField`
 - **THEN** the emitted column entry's `accessorKey` is `'<rel>.name'` (byte-equivalent to pre-change)
+
+### Requirement: Pivot aggregates skip frontend UI emission
+
+Pivot aggregates (auto-derived from many-to-many relationships in parent YAMLs) SHALL NOT receive frontend UI components (`<mod>-list.component.ts`, `<mod>-detail.component.ts`, `<mod>-form.component.ts`, `<mod>-form-embed.component.ts`, `<mod>-list-actions-cell.component.ts`, `<mod>.columns.ts`) nor a barrel `index.ts`. The codegen MUST extend the per-pivot `excludedFiles` list with these paths inside `front.handler.ts::generateModulePivotFiles`.
+
+Pivot aggregates SHALL continue to receive their data-access (`<mod>.list-config.ts`, `<mod>.detail-config.ts`, `<mod>.graphql.ts`, `<mod>.resolvers.ts`) and their type entries in `aurora.types.ts`. These are consumed by the manager widget's orchestrator (`useRelationshipPivot`) per the umbrella architectural rule.
+
+The Aurora architectural rule encoded by this requirement: pivots are NEVER first-class frontend subjects. They exist as backend storage for an m2m relationship; their UI representation is the widget on the m2m field on one or both parent aggregates. There is no schema flag to override this rule — it is structural.
+
+#### Scenario: Pivot aggregate skips UI emission
+
+- **WHEN** the codegen processes a parent aggregate with at least one many-to-many relationship that synthesizes a pivot (e.g. `iam/role` with `permissions` m2m → `iam/permission-role` pivot)
+- **THEN** the codegen does NOT emit `permission-role-list.component.ts`, `permission-role-detail.component.ts`, `permission-role-form.component.ts`, `permission-role-form-embed.component.ts`, `permission-role-list-actions-cell.component.ts`, `permission-role.columns.ts`, or `index.ts` for the pivot
+- **AND** the codegen DOES emit `permission-role.list-config.ts`, `permission-role.detail-config.ts`, `permission-role.graphql.ts`, `permission-role.resolvers.ts`, and includes the `IamPermissionRole` type in `aurora.types.ts`
+
+#### Scenario: Non-pivot aggregate is unaffected
+
+- **WHEN** the codegen processes a non-pivot aggregate (e.g. `iam/role`, `iam/account`)
+- **THEN** the codegen emits the full set of frontend UI components AND data-access AND types as before
+
+### Requirement: Codegen detects pivot aggregates structurally
+
+The codegen SHALL provide a helper `isPivotAggregate(schema)` that returns `true` iff every non-system property of the schema is a `relationship.type === 'many-to-one'`. System properties are: `id`, `rowId`, `createdAt`, `updatedAt`, `deletedAt`. The detection rule does NOT require a schema flag and does NOT perform cross-schema lookups.
+
+This helper is used by the orphan-warning emitter to identify which pre-existing files at the destination directory belong to pivot aggregates. It is NOT used to decide whether to emit a pivot in the first place — that decision is made by `generateModulePivotFiles` iterating m2m relationships in parent YAMLs.
+
+#### Scenario: Aggregate with two many-to-one FKs is detected as a pivot
+
+- **WHEN** the codegen evaluates a schema whose aggregate properties are `id`, `rowId`, `permissionId` (many-to-one), `roleId` (many-to-one), and standard timestamps
+- **THEN** `isPivotAggregate(schema)` returns `true`
+
+#### Scenario: Aggregate with mixed properties is NOT a pivot
+
+- **WHEN** the codegen evaluates a schema whose aggregate properties include `name`, `defaultRedirection`, `isMaster`, plus FKs and m2m relationships
+- **THEN** `isPivotAggregate(schema)` returns `false` (because `name`, `defaultRedirection`, `isMaster` are non-FK, non-system properties)
+
+#### Scenario: Aggregate with only system properties (degenerate) is NOT a pivot
+
+- **WHEN** the codegen evaluates a schema whose aggregate properties consist only of `id`, `rowId`, and timestamps (no FKs at all)
+- **THEN** `isPivotAggregate(schema)` returns `false` (a pivot must have at least one FK)
+
+### Requirement: Codegen emits `[ORPHAN PIVOT FILES]` warning for pre-existing pivot UI files
+
+When the codegen finishes generating a pivot aggregate's frontend module, it SHALL scan the destination directory for files matching the now-excluded paths. For each such file present on disk, it SHALL print a `[ORPHAN PIVOT FILES]` warning in the always-visible category (red, not gated by `--verbose`).
+
+The warning format MUST list each orphan file with a clear "safe to delete" marker and SHOULD list the kept files with a "KEEP" marker for completeness.
+
+The codegen MUST NOT delete any file automatically — the developer reviews the warning and runs `rm` manually.
+
+#### Scenario: Existing project regenerates a previously-emitted pivot
+
+- **WHEN** the codegen processes a pivot aggregate AND the destination directory contains pre-existing files matching the excluded paths (e.g. from a regen prior to this change)
+- **THEN** the codegen prints `[ORPHAN PIVOT FILES] <bc>/<pivot>/` followed by a list of files marked `✗` (safe to delete) and `✓` (keep — used by manager widget)
+- **AND** does NOT delete any file
+- **AND** the developer is expected to run `rm` on the listed orphan files
+
+#### Scenario: Fresh pivot regen has no orphan files to warn about
+
+- **WHEN** the codegen processes a pivot aggregate for the first time (destination directory contains only the data-access files about to be emitted)
+- **THEN** no `[ORPHAN PIVOT FILES]` warning is printed (there are no pre-existing files matching the excluded paths)
+
+### Requirement: Form emits per-widget I/O contract for `grid-select-multiple-elements`
+
+For each property with `widget.type: 'grid-select-multiple-elements'` on an aggregate, the form template SHALL declare 6 signal-based inputs and 4 outputs on the form component class. Naming convention prefixes the camelCase relationship singular name (`<rel>`):
+
+**Inputs (6):** `<rel>LinkedData`, `<rel>LinkedColumns`, `<rel>CandidatesData`, `<rel>CandidatesColumns`, `<rel>LinkedIds`, `<rel>Loading`.
+**Outputs (4):** `<rel>LinkedStateChange`, `<rel>CandidatesStateChange`, `<rel>LinkRequested`, `<rel>UnlinkRequested`.
+
+The form SHALL import the type aliases needed for these declarations: `DataTableData`, `DataTableColumnDef`, `ManagerLoadingState`, `ServerTableState` from `@aurora`.
+
+The form SHALL NOT add a FormControl for the property in its `signalForm: FormGroup = this.fb.group({...})`. The property is excluded from the form's submit value because membership is mutated via instant API calls outside the form's lifecycle.
+
+#### Scenario: Form for `iam/role` declares manager-pattern ports for `permissions` widget
+
+- **WHEN** the codegen processes `iam/role` whose `permissions` property declares `widget.type: 'grid-select-multiple-elements'`
+- **THEN** the emitted `role-form.component.ts` declares the 10 signals: `permissionLinkedData`, `permissionLinkedColumns`, `permissionCandidatesData`, `permissionCandidatesColumns`, `permissionLinkedIds`, `permissionLoading` (inputs); `permissionLinkedStateChange`, `permissionCandidatesStateChange`, `permissionLinkRequested`, `permissionUnlinkRequested` (outputs)
+- **AND** does NOT include `permissionIds` (or the m2m field name) in `signalForm.controls`
+- **AND** imports `DataTableData`, `DataTableColumnDef`, `ManagerLoadingState`, `ServerTableState` from `@aurora`
+
+#### Scenario: Aggregate without grid-multi widget is unaffected
+
+- **WHEN** an aggregate has no property with `widget.type: 'grid-select-multiple-elements'`
+- **THEN** the emitted form does NOT declare the manager-pattern ports
+- **AND** does NOT import `ManagerLoadingState` or `ServerTableState`
+- **AND** the FormGroup emission is byte-equivalent to pre-change
+
+### Requirement: Form template emits the manager widget element gated by `mode === 'edit'`
+
+The form template's HTML body SHALL emit `<au-grid-select-multiple-elements>` for each grid-multi property, gated by `@if (mode() === 'edit')`. The element binds the form's input signals (`[<rel>LinkedData]="...()"` etc.) and re-emits the form's output signals (`(linkRequested)="<rel>LinkRequested.emit($event)"` etc.).
+
+In `mode === 'new'`, the widget SHALL NOT render. Membership operations require a `parentId` that does not exist when creating a new parent.
+
+The widget renders WHERE the YAML declares it — inside the `form-body.eta` relational dispatch (un-filtered for non-dialog parents). The dispatch path includes the `partials/relationships/grid-select-multiple-elements.eta` partial which emits the actual element.
+
+#### Scenario: Form template renders manager widget in edit mode
+
+- **WHEN** a form is rendered with `mode() === 'edit'` AND the aggregate has a grid-multi widget
+- **THEN** the rendered HTML contains `<au-grid-select-multiple-elements>` with the 6 input bindings + 4 event re-emissions
+- **AND** the element is wrapped in `@if (mode() === 'edit')`
+
+#### Scenario: New mode hides the manager widget
+
+- **WHEN** a form is rendered with `mode() === 'new'`
+- **THEN** the rendered HTML does NOT contain `<au-grid-select-multiple-elements>` for the grid-multi widget
+
+### Requirement: Detail shell instantiates `useRelationshipPivot` per grid-multi widget
+
+The detail shell template (`__module_name__-detail.component.ts.eta`) SHALL declare one `useRelationshipPivot<TLinked, TCandidate, TPivot>` instance per property with `widget.type: 'grid-select-multiple-elements'` on the aggregate. Naming: `<rel>Pivot` (e.g., `permissionPivot`).
+
+The orchestrator config SHALL include:
+- `linkedListConfig`: a `PaginatedDataTableConfig<TLinked>` configured with the pivot's list-config (`<PIVOT>_LIST_CONFIG`) for the linked-rows table.
+- `candidatesListConfig`: a `PaginatedDataTableConfig<TCandidate>` configured with the target aggregate's list-config (`<TARGET>_LIST_CONFIG`) for the candidate picker.
+- `pivotMembershipConfig`: a `PivotMembershipConfig` with `pivotConfig` (graphql operations bundle from the pivot's `<mod>.graphql.ts`), `parentField` (FK column on the pivot referencing the parent aggregate), `childField` (FK column on the pivot referencing the target aggregate), and `parentId` (a `() => string | null` resolver, typically reading the route param).
+
+The shell template's HTML binds the form tag's manager inputs to the orchestrator's signals (`[<rel>LinkedData]="<rel>Pivot.linked.data()"` etc.) and wires the form's events to the orchestrator's methods (`(<rel>LinkRequested)="<rel>Pivot.link($event)"` etc.).
+
+The shell SHALL declare the `<rel>LinkedColumns` and `<rel>CandidatesColumns` as static `DataTableColumnDef[]` arrays from the target aggregate's column factory `get<Target>StandaloneColumns({ translator })`.
+
+#### Scenario: Detail shell instantiates orchestrator and binds form
+
+- **WHEN** the codegen emits the detail shell for `iam/role` (which has `permissions` grid-multi widget)
+- **THEN** the shell declares `permissionPivot = useRelationshipPivot<IamPermission, IamPermission, IamPermissionRole>({...})`
+- **AND** the form template tag binds `[permissionLinkedData]="permissionPivot.linked.data()"` and the other 9 ports
+- **AND** the events `(permissionLinkRequested)` / `(permissionUnlinkRequested)` are wired to `permissionPivot.link / unlink`
+
+### Requirement: `partials/relationships/grid-select-multiple-elements.eta` emits the manager-pattern element
+
+The partial SHALL emit `<au-grid-select-multiple-elements>` (an Angular component, NOT a stub) with the 6 input bindings + 4 output re-emissions per Decision 1 of the design. The bindings reference the form component's input signals (passed in by the shell) and the events re-emit via the form's output signals (back up to the shell).
+
+The partial SHALL NOT use `signalForm.controls['<prop>']` access (the property is excluded from the FormGroup). The partial does not interact with the form's reactive forms model.
+
+The partial's emission is gated by the form template's `@if (mode() === 'edit')` wrapper.
+
+#### Scenario: Partial emits the manager element with bindings
+
+- **WHEN** the form-body dispatches a property with `widget.type: 'grid-select-multiple-elements'` to this partial
+- **THEN** the rendered output contains `<au-grid-select-multiple-elements>` with bindings to `<rel>LinkedData()`, `<rel>LinkedColumns()`, `<rel>CandidatesData()`, etc.
+- **AND** does NOT contain any reference to `signalForm.controls`
+
+### Requirement: Codegen warns and skips when grid-multi is declared on a dialog-mode aggregate
+
+When an aggregate declares `front.detailMode: 'dialog'` AND has at least one property with `widget.type: 'grid-select-multiple-elements'`, the codegen SHALL print a warning at emission time and skip rendering the manager widget for that aggregate. The form-body's `isRenderableField` filter SHALL exclude `GRID_SELECT_MULTIPLE_ELEMENTS` ONLY when `detailMode === 'dialog'`. In `view` mode (the default), the widget renders.
+
+The warning format mirrors existing precedents (SPEC-12 tabs-in-dialog, SPEC-15 grid-elements-manager-in-dialog):
+
+```
+[grid-select-multiple-elements warning] Module <bc>/<mod> declares widget.type: 'grid-select-multiple-elements' but uses detailMode: 'dialog'. The manager widget does not fit inside <hlm-dialog> and mode='new' has no parentId. The widget is skipped at codegen time.
+```
+
+#### Scenario: Dialog-mode aggregate with grid-multi widget gets warning + skip
+
+- **WHEN** the codegen processes an aggregate with `front.detailMode: 'dialog'` AND a grid-multi widget
+- **THEN** the codegen prints the `[grid-select-multiple-elements warning]` to stderr
+- **AND** the emitted form does NOT include the widget element nor the per-widget I/O signals
+- **AND** the form's FormGroup also excludes the property (consistent with view-mode)
+
+#### Scenario: View-mode aggregate with grid-multi widget renders normally
+
+- **WHEN** the codegen processes an aggregate with `front.detailMode: 'view'` (or unset, which defaults to `'view'`) AND a grid-multi widget
+- **THEN** no warning is printed
+- **AND** the form emits the per-widget I/O signals + the widget element + the orchestrator instantiation in the detail shell
 
