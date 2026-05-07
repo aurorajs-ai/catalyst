@@ -12,7 +12,7 @@ import {
   output,
 } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { SearchSelectComponent, type Option, ValidationMessagePipe } from '@aurora';
+import { SearchSelectComponent, ValidationMessagePipe, type Option } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -36,7 +36,7 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
     <ng-container *transloco="let t; scope: 'iam'">
       <!-- #region AURORA:FORM-FIELDS-START -->
       <form
-        class="grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5"
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
         [formGroup]="signalForm"
         (ngSubmit)="submit()"
       >
