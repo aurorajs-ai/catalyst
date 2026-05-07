@@ -2,15 +2,20 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { deleteMutation as permissionRoleDeleteMutation, fields as permissionRoleFields, getQuery as permissionRoleGetQuery, insertMutation as permissionRoleInsertMutation } from '../../permission-role/data-access/permission-role.graphql';
-import { PERMISSION_LIST_CONFIG } from '../../permission/data-access/permission.list-config';
-import { getPermissionStandaloneColumns } from '../../permission/permission.columns';
-import { ROLE_DETAIL_CONFIG } from '../data-access/role.detail-config';
-import { ROLE_LIST_CONFIG } from '../data-access/role.list-config';
-import { RoleFormComponent } from './role-form.component';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { getRelationIncludes, getSearchableColumnIds, GridSelectMultipleElementsComponent, type DataTableColumnDef, type DataTableData, type ServerTableState, useAggregateShell, useBreadcrumbs, useGraphqlList, usePaginatedDataTable, usePivotMembership } from '@aurora';
+import {
+  getRelationIncludes,
+  getSearchableColumnIds,
+  GridSelectMultipleElementsComponent,
+  useAggregateShell,
+  useBreadcrumbs,
+  useGraphqlList,
+  usePaginatedDataTable,
+  usePivotMembership,
+  type DataTableColumnDef,
+  type ServerTableState,
+} from '@aurora';
 import { Operator } from '@aurorajs.dev/core-common';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -19,8 +24,23 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type IamPermission, type IamPermissionRole, type IamRole } from '@src/src/app/aurora.types';
+import {
+  type IamPermission,
+  type IamPermissionRole,
+  type IamRole,
+} from '@src/src/app/aurora.types';
 import { of } from 'rxjs';
+import {
+  deleteMutation as permissionRoleDeleteMutation,
+  fields as permissionRoleFields,
+  getQuery as permissionRoleGetQuery,
+  insertMutation as permissionRoleInsertMutation,
+} from '../../permission-role/data-access/permission-role.graphql';
+import { PERMISSION_LIST_CONFIG } from '../../permission/data-access/permission.list-config';
+import { getPermissionStandaloneColumns } from '../../permission/permission.columns';
+import { ROLE_DETAIL_CONFIG } from '../data-access/role.detail-config';
+import { ROLE_LIST_CONFIG } from '../data-access/role.list-config';
+import { RoleFormComponent } from './role-form.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,58 +57,59 @@ import { of } from 'rxjs';
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
       <div class="space-y-3 px-6 pt-2 pb-6">
-<!-- Header -->
-      <div class="mb-2 flex items-center justify-between">
-        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <ng-icon
-            name="lucideUsers"
-            class="text-[1em]"
-          />
-          {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('iam.role.Role') }}
-        </h1>
-      </div>
-
-      <!-- Toolbar -->
-      <div class="flex items-center justify-end gap-2">
-        <button
-          hlmBtn
-          variant="outline"
-          size="sm"
-          (click)="onCancel()"
-        >
-          {{ t('Cancel') }}
-        </button>
-        <button
-          [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
-          hlmBtn
-          size="sm"
-          (click)="form.submit()"
-        >
-          @if (shell.loading()) {
-            <hlm-spinner class="text-sm" />
-          }
-          {{ mode() === 'new' ? t('Create') : t('Save') }}
-        </button>
-      </div>
-
-      <!-- Form card -->
-      <section
-        class="max-w-3xl"
-        hlmCard
-      >
-        <div hlmCardHeader>
-          <h3 hlmCardTitle>{{ t('iam.role.RoleDetails') }}</h3>
-          <p hlmCardDescription>{{ t('iam.role.RoleDetailsDescription') }}</p>
+        <!-- Header -->
+        <div class="mb-2 flex items-center justify-between">
+          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <ng-icon
+              name="lucideUsers"
+              class="text-[1em]"
+            />
+            {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('iam.role.Role') }}
+          </h1>
         </div>
-        <div hlmCardContent>
-          <au-role-form
-            #form
-            [initial]="shell.initial()"
-            [mode]="mode()"            (save)="onSave($event)"
-            (cancel)="onCancel()"
-          />
+
+        <!-- Toolbar -->
+        <div class="flex items-center justify-end gap-2">
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            (click)="onCancel()"
+          >
+            {{ t('Cancel') }}
+          </button>
+          <button
+            [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+            hlmBtn
+            size="sm"
+            (click)="form.submit()"
+          >
+            @if (shell.loading()) {
+              <hlm-spinner class="text-sm" />
+            }
+            {{ mode() === 'new' ? t('Create') : t('Save') }}
+          </button>
         </div>
-      </section>
+
+        <!-- Form card -->
+        <section
+          class="max-w-3xl"
+          hlmCard
+        >
+          <div hlmCardHeader>
+            <h3 hlmCardTitle>{{ t('iam.role.RoleDetails') }}</h3>
+            <p hlmCardDescription>{{ t('iam.role.RoleDetailsDescription') }}</p>
+          </div>
+          <div hlmCardContent>
+            <au-role-form
+              #form
+              [initial]="shell.initial()"
+              [mode]="mode()"
+              (save)="onSave($event)"
+              (cancel)="onCancel()"
+            />
+          </div>
+        </section>
 
         @if (mode() === 'edit') {
           <section
@@ -105,7 +126,10 @@ import { of } from 'rxjs';
                 [candidatesData]="permissionPivot.candidates.data()"
                 [candidatesColumns]="permissionCandidatesColumns"
                 [linkedIds]="permissionPivot.membership.linkedIds()"
-                [loading]="{ linked: permissionPivot.linked.loading(), candidates: permissionPivot.candidates.loading() }"
+                [loading]="{
+                  linked: permissionPivot.linked.loading(),
+                  candidates: permissionPivot.candidates.loading(),
+                }"
                 [dialogTitle]="t('iam.role.Permissions')"
                 [linkButtonLabel]="t('Link')"
                 [bulkUnlinkButtonLabel]="t('UnlinkSelected')"
@@ -250,7 +274,6 @@ export default class RoleDetailComponent {
     },
   };
 
-
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.Roles', link: '/iam/role' },
@@ -258,9 +281,12 @@ export default class RoleDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as {
-      item?: IamRole | null;
-    } | null | undefined;
+    const data = this.route.snapshot.data['item'] as
+      | {
+          item?: IamRole | null;
+        }
+      | null
+      | undefined;
     if (data?.item) {
       this.shell.setInitial(data.item);
     }

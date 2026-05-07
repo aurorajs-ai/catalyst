@@ -28,76 +28,75 @@ import { type IamRole } from '@src/src/app/aurora.types';
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
       <!-- #region AURORA:FORM-FIELDS-START -->
-            <form
-              class="grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5"
-              [formGroup]="signalForm"
-              (ngSubmit)="submit()"
-            >
-<hlm-field class="col-span-12 md:col-span-12">
-  <label
-    hlmLabel
-    for="name"
-  >
-    {{ t('iam.role.Name') }}
-  </label>
-  <input
-    id="name"
-    hlmInput
-    formControlName="name"
-    maxlength="128"
-  />
-  <hlm-field-error>
-    {{ signalForm.get('name')?.errors | validationMessage }}
-  </hlm-field-error>
-</hlm-field>
-<hlm-field class="col-span-12 md:col-span-12">
-  <label
-    hlmLabel
-    for="defaultRedirection"
-  >
-    {{ t('iam.role.DefaultRedirection') }}
-  </label>
-  <input
-    id="defaultRedirection"
-    hlmInput
-    formControlName="defaultRedirection"
-    maxlength="2046"
-  />
-  <hlm-field-error>
-    {{ signalForm.get('defaultRedirection')?.errors | validationMessage }}
-  </hlm-field-error>
-</hlm-field>
-<hlm-field class="col-span-12 md:col-span-3 pt-5">
-  <label
-    hlmLabel
-    class="flex items-center"
-    for="hasHiddenVerticalNavigation"
-  >
-    <hlm-switch
-      class="mr-2"
-      id="hasHiddenVerticalNavigation"
-      formControlName="hasHiddenVerticalNavigation"
-    />
-    {{ t('iam.role.HasHiddenVerticalNavigation') }}
-  </label>
-</hlm-field>
+      <form
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
+        [formGroup]="signalForm"
+        (ngSubmit)="submit()"
+      >
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="name"
+          >
+            {{ t('iam.role.Name') }}
+          </label>
+          <input
+            id="name"
+            hlmInput
+            formControlName="name"
+            maxlength="128"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('name')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="defaultRedirection"
+          >
+            {{ t('iam.role.DefaultRedirection') }}
+          </label>
+          <input
+            id="defaultRedirection"
+            hlmInput
+            formControlName="defaultRedirection"
+            maxlength="2046"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('defaultRedirection')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
+        <hlm-field class="col-span-12 pt-5 md:col-span-3">
+          <label
+            class="flex items-center"
+            hlmLabel
+            for="hasHiddenVerticalNavigation"
+          >
+            <hlm-switch
+              id="hasHiddenVerticalNavigation"
+              class="mr-2"
+              formControlName="hasHiddenVerticalNavigation"
+            />
+            {{ t('iam.role.HasHiddenVerticalNavigation') }}
+          </label>
+        </hlm-field>
 
-<hlm-field class="col-span-12 md:col-span-3 pt-5">
-  <label
-    hlmLabel
-    class="flex items-center"
-    for="isMaster"
-  >
-    <hlm-switch
-      class="mr-2"
-      id="isMaster"
-      formControlName="isMaster"
-    />
-    {{ t('iam.role.IsMaster') }}
-  </label>
-</hlm-field>
-
-            </form>
+        <hlm-field class="col-span-12 pt-5 md:col-span-3">
+          <label
+            class="flex items-center"
+            hlmLabel
+            for="isMaster"
+          >
+            <hlm-switch
+              id="isMaster"
+              class="mr-2"
+              formControlName="isMaster"
+            />
+            {{ t('iam.role.IsMaster') }}
+          </label>
+        </hlm-field>
+      </form>
       <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
