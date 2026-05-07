@@ -239,6 +239,7 @@
     // is declared as a single useRelationshipPivot call.
     importsArray.push({ items: ['getRelationIncludes', 'getSearchableColumnIds', 'type DataTableData', 'GridSelectMultipleElementsComponent', 'type ServerTableState', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
     importsArray.push({ items: ['Operator'], path: '@aurorajs.dev/core-common' });
+    importsArray.push({ items: ['of'], path: 'rxjs' });
     if (!relMeta.some(m => m.needsColumns)) {
       importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });
     }
@@ -436,13 +437,22 @@ export default class <%= modPascal %>DetailComponent {
     parentId: () => this.parentId(),
   });
   private readonly <%= meta.relSingular %>LinkedTable = usePaginatedDataTable<<%= meta.targetAggregate %>>({
-    paginate: (input) => this.<%= meta.relSingular %>List.paginate(input),
+    paginate: (input) =>
+      // Short-circuit when membership is empty: no point hitting the backend
+      // with `id IN (...)` over an empty set. Sequelize/Postgres reject empty
+      // arrays in `IN` (or any sentinel value cast against the UUID column),
+      // so we just return an empty page locally. Caller paths covered:
+      // `init()` for roles with no linked rows, `unlink()` that removes the
+      // last row, and any user-driven refetch (search/sort/paginate) on a
+      // freshly-emptied table.
+      this.<%= meta.relSingular %>Membership.linkedIds().size === 0
+        ? of({ count: 0, total: 0, rows: [] })
+        : this.<%= meta.relSingular %>List.paginate(input),
     columns: this.<%= meta.relSingular %>LinkedColumns,
     searchableColumnIds: this.<%= meta.relSingular %>SearchColumns,
-    constraint: () => {
-      const ids = Array.from(this.<%= meta.relSingular %>Membership.linkedIds());
-      return ids.length > 0 ? { id: { [Operator.in]: ids } } : { id: '__none__' };
-    },
+    constraint: () => ({
+      id: { [Operator.in]: Array.from(this.<%= meta.relSingular %>Membership.linkedIds()) },
+    }),
     relationIncludes: () =>
       this.<%= meta.relSingular %>RelationIncludes.length > 0 ? this.<%= meta.relSingular %>RelationIncludes : [],
   });
@@ -489,14 +499,15 @@ export default class <%= modPascal %>DetailComponent {
       void this.<%= meta.relSingular %>CandidatesTable.refetch();
     },
     init: async (): Promise<void> => {
-      // SEQUENTIAL on purpose: linkedTable.constraint() reads
+      // SEQUENTIAL on purpose: linkedTable's paginate / constraint read
       // membership.linkedIds() — refetching linked BEFORE membership has
-      // populated linkedIds emits a query with `{ id: '__none__' }` and
-      // shows 0 rows even when permissions are assigned. Refresh the
-      // membership Set first, then refetch linked with the populated
-      // constraint. Differs from the runtime useRelationshipPivot.init()
-      // (which assumes linked.paginate hits the pivot directly with a
-      // parentField filter — independent of membership state).
+      // populated linkedIds short-circuits to an empty page (per the
+      // paginate guard above) and the user sees no rows even though
+      // permissions are assigned. Refresh the membership Set first, then
+      // refetch linked with the populated set. Differs from the runtime
+      // useRelationshipPivot.init() (which assumes linked.paginate hits
+      // the pivot directly with a parentField filter — independent of
+      // membership state).
       // Candidates table is independent (no membership constraint) so it
       // can refetch in parallel with the membership refresh.
       const candidatesPromise = this.<%= meta.relSingular %>CandidatesTable.refetch();
