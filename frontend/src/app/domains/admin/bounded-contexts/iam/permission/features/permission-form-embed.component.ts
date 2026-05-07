@@ -27,7 +27,7 @@ import { type IamPermission } from '@src/src/app/aurora.types';
     <ng-container *transloco="let t; scope: 'iam'">
       <!-- #region AURORA:FORM-FIELDS-START -->
       <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
+        class="grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5"
         [formGroup]="signalForm"
         (ngSubmit)="submit()"
       >

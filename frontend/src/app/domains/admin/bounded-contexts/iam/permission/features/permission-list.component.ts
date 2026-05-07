@@ -2,6 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
+import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
+import { PERMISSION_LIST_CONFIG } from '../data-access/permission.list-config';
+import { getPermissionEmbedColumns, getPermissionStandaloneColumns } from '../permission.columns';
+import { PermissionFormEmbedComponent } from './permission-form-embed.component';
+import { PermissionFormComponent } from './permission-form.component';
+import { PermissionListActionsCell } from './permission-list-actions-cell.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,8 +15,8 @@ import {
   inject,
   input,
   signal,
-  viewChild,
   type OnInit,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -29,11 +35,11 @@ import {
   TableFiltersComponent,
   TablePaginationComponent,
   TableSearchComponent,
+  type DataTableColumnDef,
+  type DataTableData,
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
-  type DataTableColumnDef,
-  type DataTableData,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -47,12 +53,6 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
-import { PERMISSION_LIST_CONFIG } from '../data-access/permission.list-config';
-import { getPermissionEmbedColumns, getPermissionStandaloneColumns } from '../permission.columns';
-import { PermissionFormEmbedComponent } from './permission-form-embed.component';
-import { PermissionFormComponent } from './permission-form.component';
-import { PermissionListActionsCell } from './permission-list-actions-cell.component';
 
 @Component({
   selector: 'au-permission-list',
@@ -178,8 +178,8 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
               </button>
               <button
                 type="button"
-                [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
                 hlmBtn
+                [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
                 (click)="form.submit()"
               >
                 @if (shell.loading()) {
@@ -208,8 +208,8 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
               </button>
               <button
                 type="button"
-                [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
                 hlmBtn
+                [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
                 (click)="form.submit()"
               >
                 @if (shell.loading()) {
