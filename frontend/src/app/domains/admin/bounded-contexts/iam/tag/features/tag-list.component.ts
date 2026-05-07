@@ -2,6 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
+import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
+import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
+import { getTagStandaloneColumns } from '../tag.columns';
+import { TagFormComponent } from './tag-form.component';
+import { TagListActionsCell } from './tag-list-actions-cell.component';
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -19,11 +24,11 @@ import {
   TableFiltersComponent,
   TablePaginationComponent,
   TableSearchComponent,
+  type DataTableColumnDef,
+  type DataTableData,
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
-  type DataTableColumnDef,
-  type DataTableData,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -37,11 +42,6 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamTag } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
-import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
-import { getTagStandaloneColumns } from '../tag.columns';
-import { TagFormComponent } from './tag-form.component';
-import { TagListActionsCell } from './tag-list-actions-cell.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -158,8 +158,8 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
             </button>
             <button
               type="button"
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
               hlmBtn
+              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
               (click)="form.submit()"
             >
               @if (shell.loading()) {

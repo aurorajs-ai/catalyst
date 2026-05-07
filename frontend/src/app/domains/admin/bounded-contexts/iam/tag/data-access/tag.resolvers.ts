@@ -2,6 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
+import { TAG_DETAIL_CONFIG } from './tag.detail-config';
+import { TAG_LIST_CONFIG } from './tag.list-config';
 import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
@@ -11,8 +13,6 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type IamTag } from '@src/src/app/aurora.types';
-import { TAG_DETAIL_CONFIG } from './tag.detail-config';
-import { TAG_LIST_CONFIG } from './tag.list-config';
 export const tagListResolver: ResolveFn<DataTableData<IamTag>> = () => {
   const { queryPagination, paginationKey, fields } = TAG_LIST_CONFIG;
   return queryPaginate<IamTag>(queryPagination, paginationKey, fields, {
