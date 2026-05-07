@@ -1,26 +1,34 @@
 <%_
-  // ================================================================
-  // grid-select-multiple-elements.eta — DEFERRED to SPEC-19
+  // Many-to-many manager widget. Emits the SPEC-10 manager pattern element
+  // bound to per-relation signals on the form component (received from the
+  // detail shell) and re-emits 4 events upward for the shell to wire to its
+  // useRelationshipPivot orchestrator.
   //
-  // The runtime `GridSelectMultipleElementsComponent` (selector
-  // `au-grid-select-multiple-elements`) is the SPEC-10 manager pattern,
-  // NOT the simple [value]/[options]/[columns] selector this partial used
-  // to emit. The manager pattern requires:
-  //   - `useRelationshipPivot<TLinked, TCandidate, TPivot>` instantiated
-  //     in a SHELL (detail or list-with-dialog), not in the form leaf.
-  //   - linkedData / linkedColumns / candidatesData / candidatesColumns
-  //     wired through to the component.
-  //   - linkRequested / unlinkRequested events handled by the orchestrator.
-  //   - Pivot aggregate codegen treating m2m as derived membership, not as
-  //     a `string[]` field on the parent aggregate.
+  // The form receives 6 inputs and emits 4 outputs per grid-multi widget:
+  //   linkedData, linkedColumns, candidatesData, candidatesColumns,
+  //   linkedIds, loading (inputs)
+  //   linkedStateChange, candidatesStateChange, linkRequested,
+  //   unlinkRequested (outputs)
   //
-  // Until SPEC-19 lands, this widget is dispatched OUT in form-body.eta's
-  // isRenderableField filter (same pattern as GRID_ELEMENTS_MANAGER). The
-  // field never reaches this partial. This stub remains as a defensive
-  // no-op + documentation pointer in case any direct caller appears.
-  //
-  // Tracking: see CLAUDE.md SPEC-09/SPEC-16 dispatch table for the
-  // current state. SPEC-19 (or successor) is the proper rewrite owner.
-  // ================================================================
+  // Naming convention prefixes the camelCase relationship singular name
+  // (e.g. permission for the permissions m2m). Gated by mode equals edit
+  // because membership operations require a parentId from the route.
+  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
 _%>
-<!-- DEFERRED: grid-select-multiple-elements widget disabled pending SPEC-19 (manager pattern + useRelationshipPivot). Property name: <%= it.propCamel %>. -->
+@if (mode() === 'edit') {
+  <au-grid-select-multiple-elements
+    class="<%= it.colSpan %>"
+    [linkedData]="<%= relSingular %>LinkedData()"
+    [linkedColumns]="<%= relSingular %>LinkedColumns()"
+    [candidatesData]="<%= relSingular %>CandidatesData()"
+    [candidatesColumns]="<%= relSingular %>CandidatesColumns()"
+    [linkedIds]="<%= relSingular %>LinkedIds()"
+    [loading]="<%= relSingular %>Loading()"
+    [title]="t('<%= it.propLabel %>')"
+    [dialogTitle]="t('<%= it.propLabel %>')"
+    (linkedStateChange)="<%= relSingular %>LinkedStateChange.emit($event)"
+    (candidatesStateChange)="<%= relSingular %>CandidatesStateChange.emit($event)"
+    (linkRequested)="<%= relSingular %>LinkRequested.emit($event)"
+    (unlinkRequested)="<%= relSingular %>UnlinkRequested.emit($event)"
+  />
+}

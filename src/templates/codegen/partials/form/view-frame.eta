@@ -99,8 +99,24 @@ _%>
             #form
             [initial]="shell.initial()"
             [mode]="mode()"
+<%_
+  // Manager-pattern (grid-multi) widgets require a different binding shape:
+  // 6 input bindings + 4 event bindings per widget. The detail shell injects
+  // gridMultiMeta with the relSingular names; we emit the bindings here.
+  const ccGridMultiMeta = it.gridMultiMeta ?? [];
+  const ccGridMultiByRel = new Set(ccGridMultiMeta.map(m => m.relSingular));
+_%>
 <% for (const meta of ccRelMeta) { -%>
-<% if (meta.isAsync) { -%>
+<% if (ccGridMultiByRel.has(meta.relSingular)) { -%>
+            [<%= meta.relSingular %>LinkedData]="<%= meta.relSingular %>Pivot.linked.data()"
+            [<%= meta.relSingular %>LinkedColumns]="<%= meta.relSingular %>LinkedColumns"
+            [<%= meta.relSingular %>CandidatesData]="<%= meta.relSingular %>Pivot.candidates.data()"
+            [<%= meta.relSingular %>CandidatesColumns]="<%= meta.relSingular %>CandidatesColumns"
+            [<%= meta.relSingular %>LinkedIds]="<%= meta.relSingular %>Pivot.membership.linkedIds()"
+            [<%= meta.relSingular %>Loading]="{ linked: <%= meta.relSingular %>Pivot.linked.loading(), candidates: <%= meta.relSingular %>Pivot.candidates.loading() }"
+            (<%= meta.relSingular %>LinkRequested)="<%= meta.relSingular %>Pivot.link($event)"
+            (<%= meta.relSingular %>UnlinkRequested)="<%= meta.relSingular %>Pivot.unlink($event)"
+<% } else if (meta.isAsync) { -%>
             [<%= meta.relSingular %>Options]="<%= meta.relSingular %>.options()"
             [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>.loading()"
             (<%= meta.relSingular %>Search)="<%= meta.relSingular %>.onSearch($event)"
