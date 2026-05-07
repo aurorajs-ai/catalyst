@@ -44,6 +44,12 @@ export function Format(schema: FieldSchema[]): MethodDecorator {
         );
       }
 
+      // Primitive return values (e.g. boolean from bulk-create handlers
+      // that return `true` to signal success) are not record-shaped — return
+      // them as-is. Without this, `formatRecord` would attempt
+      // `field.name in result` against a primitive and throw TypeError.
+      if (typeof result !== 'object') return result;
+
       // Single object
       return formatRecord(result as Record<string, unknown>, schema, meta?.timezone);
     };
