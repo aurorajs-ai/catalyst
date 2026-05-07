@@ -29,7 +29,7 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
     <ng-container *transloco="let t; scope: 'iam'">
       <!-- #region AURORA:FORM-FIELDS-START -->
       <form
-        class="grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5"
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
         [formGroup]="signalForm"
         (ngSubmit)="submit()"
       >
@@ -85,15 +85,15 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
             {{ signalForm.get('sort')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12 pt-5">
+        <hlm-field class="col-span-12 pt-5 md:col-span-12">
           <label
-            hlmLabel
             class="flex items-center"
+            hlmLabel
             for="isActive"
           >
             <hlm-switch
-              class="mr-2"
               id="isActive"
+              class="mr-2"
               formControlName="isActive"
             />
             {{ t('iam.bounded-context.IsActive') }}

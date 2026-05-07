@@ -2,9 +2,6 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { getBoundedContextStandaloneColumns } from '../bounded-context.columns';
-import { BOUNDED_CONTEXT_LIST_CONFIG } from '../data-access/bounded-context.list-config';
-import { BoundedContextListActionsCell } from './bounded-context-list-actions-cell.component';
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
@@ -22,11 +19,11 @@ import {
   TableFiltersComponent,
   TablePaginationComponent,
   TableSearchComponent,
-  type DataTableColumnDef,
-  type DataTableData,
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  type DataTableColumnDef,
+  type DataTableData,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -38,6 +35,9 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { getBoundedContextStandaloneColumns } from '../bounded-context.columns';
+import { BOUNDED_CONTEXT_LIST_CONFIG } from '../data-access/bounded-context.list-config';
+import { BoundedContextListActionsCell } from './bounded-context-list-actions-cell.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
