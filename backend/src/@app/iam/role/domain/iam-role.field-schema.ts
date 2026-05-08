@@ -25,6 +25,12 @@ export const IamRoleFieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
+    name: 'code',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
     name: 'defaultRedirection',
     type: 'varchar',
     nullable: true,

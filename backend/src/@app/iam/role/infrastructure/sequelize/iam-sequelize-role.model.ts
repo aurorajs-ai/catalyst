@@ -20,6 +20,10 @@ import { BelongsToMany, Column, Model, Table } from 'sequelize-typescript';
       fields: ['rowId'],
       unique: true,
     },
+    {
+      fields: ['code'],
+      unique: true,
+    },
   ],
 })
 export class IamRoleModel extends Model<IamRoleModel> {
@@ -45,6 +49,13 @@ export class IamRoleModel extends Model<IamRoleModel> {
     type: DataTypes.STRING(128),
   })
   name: string;
+
+  @Column({
+    field: 'code',
+    allowNull: true,
+    type: DataTypes.STRING(64),
+  })
+  code: string;
 
   @Column({
     field: 'defaultRedirection',

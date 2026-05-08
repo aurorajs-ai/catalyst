@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:06b4fb1de76af0b3b945e6174d28aa706a6a5e24",
+      "integrity": "sha1:8659001352fd7919d5c4e32828fbadcd07b3a2ef",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/role.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/data-access/role.detail-config.ts"
     },
     {
-      "integrity": "sha1:e15736e2e75643b552f8cf667050eb7d510779e3",
+      "integrity": "sha1:2bda9c1b31959930b0de5bf6162445124618aed8",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/data-access/role.graphql.ts"
     },
     {
@@ -29,10 +29,10 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-detail.component.ts"
     },
     {
-      "integrity": "sha1:21f0c6ba27e840e77d1377d13e15fc3a1fa9eae5",
+      "integrity": "sha1:c6d90b87e4554d0d4f92ce7620c50cfc5988c0d5",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "8d725fa686884219b35bf2235ab4b34c8ec55773"
+        "FORM-FIELDS": "0b57d4bbf728166074e7cac6c49a393fba318355"
       }
     },
     {
@@ -56,7 +56,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.detail-config.ts"
     },
     {
-      "integrity": "sha1:fa3f4bd8a10ce81d97e05614a32c8a5877f082c1",
+      "integrity": "sha1:c67b756281fe4ad06cb098084125d6d396e5f791",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.graphql.ts"
     },
     {
@@ -72,7 +72,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role-account/data-access/role-account.detail-config.ts"
     },
     {
-      "integrity": "sha1:0ec8660dba5bad3d9d4744886df3e06ab33ff98d",
+      "integrity": "sha1:8facd3d3a52077d1eab7f914abd7e5bac796ac8d",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role-account/data-access/role-account.graphql.ts"
     },
     {

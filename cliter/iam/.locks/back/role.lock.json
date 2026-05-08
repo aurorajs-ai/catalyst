@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:b13280662b9a26b87b8dcae67baa6621d4eb9c35",
+      "integrity": "sha1:e935e280c2bc0ce864435a8ee1197a890ae1049e",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -85,7 +85,7 @@
       "path": "backend/src/@app/iam/role/application/update/iam-update-roles.service.ts"
     },
     {
-      "integrity": "sha1:91b3ba1f9343e0c323dbac1ed9dd1425dd7343b4",
+      "integrity": "sha1:7be7779dc78860d3fed857cef4001e778c568cce",
       "path": "backend/src/@app/iam/role/domain/iam-role.field-schema.ts"
     },
     {
@@ -97,7 +97,7 @@
       "path": "backend/src/@app/iam/role/index.ts"
     },
     {
-      "integrity": "sha1:732678800eb544ff0f0ce34b009ca50e3dcb6117",
+      "integrity": "sha1:5aab3f1fbacc3ac0cecfd9f6daac40d6b29dfbd2",
       "path": "backend/src/@app/iam/role/infrastructure/sequelize/iam-sequelize-role.model.ts"
     },
     {
@@ -349,19 +349,19 @@
       "path": "backend/src/@api/iam/role/controllers/iam-update-roles.controller.ts"
     },
     {
-      "integrity": "sha1:11976c6cdbe780f27a8d80e5dd97944e4b3afd17",
+      "integrity": "sha1:436b7176c07fdafa2cadafa4bec21f8c57657a57",
       "path": "backend/src/@api/iam/role/dto/iam-role.dto.ts"
     },
     {
-      "integrity": "sha1:ef0566544ba11ad01cf466118fc18e83aaefca1e",
+      "integrity": "sha1:90d3178634df90be63ea041520343342d8f32049",
       "path": "backend/src/@api/iam/role/dto/iam-create-role.dto.ts"
     },
     {
-      "integrity": "sha1:63f49fc0e11d3045674ae9a23958dee0a449c0be",
+      "integrity": "sha1:7d0566a2b93e4f549c25c9b28ae3f70cf1cba5ca",
       "path": "backend/src/@api/iam/role/dto/iam-update-role-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:5467eb969be84803f8025b28193c5e7bdd21e024",
+      "integrity": "sha1:8be5a5fedd326c282013043d45db2858b731e8af",
       "path": "backend/src/@api/iam/role/dto/iam-update-roles.dto.ts"
     },
     {
@@ -369,7 +369,7 @@
       "path": "backend/src/@api/iam/role/dto/index.ts"
     },
     {
-      "integrity": "sha1:23011b9c6776a189ae695241e5327e58a732ef5a",
+      "integrity": "sha1:980f57b5132640ac376b54d2ac73e7d98d5d77e9",
       "path": "backend/src/@api/iam/role/graphql/iam-role.graphql"
     },
     {

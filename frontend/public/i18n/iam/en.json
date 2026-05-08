@@ -49,6 +49,7 @@
   },
   "role": {
     "Accounts": "Accounts",
+    "Code": "Code",
     "DefaultRedirection": "DefaultRedirection",
     "HasHiddenVerticalNavigation": "HasHiddenVerticalNavigation",
     "IsMaster": "IsMaster",

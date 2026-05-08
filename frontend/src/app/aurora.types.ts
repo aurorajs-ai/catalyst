@@ -172,6 +172,7 @@ export type IamCreateRoleAccountInput = {
 
 export type IamCreateRoleInput = {
   accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
   defaultRedirection?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasHiddenVerticalNavigation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
@@ -250,6 +251,8 @@ export type IamRole = {
   __typename?: 'IamRole';
   /** Many-to-many relationship with accounts that have been assigned this role. An account can have multiple roles, and a role can be assigned to multiple accounts. This enables flexible RBAC where users inherit permissions from all their assigned roles. Managed through the iam_roles_accounts pivot table. When this relationship changes, the affected accounts' denormalized permission structures (denormalizedPermissions, denormalizedApplicationCodes) are automatically recalculated for fast authorization. NULL or empty indicates a role not yet assigned to any accounts. */
   accounts?: Maybe<Array<Maybe<IamAccount>>>;
+  /** Optional unique identifier code for the role, typically used for short references, URL slugs, or integration identifiers. Must be unique across all roles when provided. Common formats: uppercase acronyms (e.g., "ADMIN"), lowercase slugs (e.g., "content-editor"), or external system IDs. NULL indicates no code assigned. Useful for API integrations, subdomain generation, or customer-facing role identification without exposing UUIDs. Maximum 64 characters for flexibility with various coding schemes. */
+  code?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the role was created. Automatically set on record creation. Part of the audit trail for tracking role lifecycle and compliance requirements. Used for reporting on role creation patterns and security audits. */
   createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   /** Default landing page URL after successful authentication. Users with this role will be redirected to this path after login. Must be a valid relative or absolute URL (max 2046 characters per RFC 3986 recommendations). NULL indicates system default redirection will be used. Used to create role-specific workflows and user experiences. Example values: /dashboard, /reports/overview, https://external-app.com/portal. */
@@ -422,6 +425,7 @@ export type IamUpdateRoleAccountByIdInput = {
 
 export type IamUpdateRoleByIdInput = {
   accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
   defaultRedirection?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasHiddenVerticalNavigation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
@@ -437,6 +441,7 @@ export type IamUpdateRolesAccountsInput = {
 
 export type IamUpdateRolesInput = {
   accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
   defaultRedirection?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasHiddenVerticalNavigation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;

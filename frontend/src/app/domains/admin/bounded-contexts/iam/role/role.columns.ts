@@ -36,6 +36,18 @@ export const getRoleStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorKey: 'code',
+      id: 'code',
+      size: 200,
+      minSize: 120,
+      label: () => translator?.translate('iam.role.Code') ?? 'Code',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'defaultRedirection',
       id: 'defaultRedirection',
       size: 300,

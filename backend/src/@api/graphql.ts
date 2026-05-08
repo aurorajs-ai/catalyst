@@ -167,6 +167,7 @@ export interface IamUpdateRolesAccountsInput {
 export interface IamCreateRoleInput {
     id: string;
     name: GraphQLString;
+    code?: Nullable<GraphQLString>;
     defaultRedirection?: Nullable<GraphQLString>;
     hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
     isMaster: GraphQLBoolean;
@@ -177,6 +178,7 @@ export interface IamCreateRoleInput {
 export interface IamUpdateRoleByIdInput {
     id: string;
     name?: Nullable<GraphQLString>;
+    code?: Nullable<GraphQLString>;
     defaultRedirection?: Nullable<GraphQLString>;
     hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
     isMaster?: Nullable<GraphQLBoolean>;
@@ -187,6 +189,7 @@ export interface IamUpdateRoleByIdInput {
 export interface IamUpdateRolesInput {
     id?: Nullable<string>;
     name?: Nullable<GraphQLString>;
+    code?: Nullable<GraphQLString>;
     defaultRedirection?: Nullable<GraphQLString>;
     hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
     isMaster?: Nullable<GraphQLBoolean>;
@@ -783,6 +786,7 @@ export interface IamRole {
     id: string;
     rowId: GraphQLInt;
     name: GraphQLString;
+    code?: Nullable<GraphQLString>;
     defaultRedirection?: Nullable<GraphQLString>;
     hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
     isMaster: GraphQLBoolean;

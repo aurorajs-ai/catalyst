@@ -50,6 +50,23 @@ import { type IamRole } from '@src/src/app/aurora.types';
             {{ signalForm.get('name')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-6">
+          <label
+            hlmLabel
+            for="code"
+          >
+            {{ t('iam.role.Code') }}
+          </label>
+          <input
+            id="code"
+            hlmInput
+            formControlName="code"
+            maxlength="64"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('code')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
@@ -115,6 +132,7 @@ export class RoleFormComponent {
   readonly signalForm: FormGroup = this.fb.group({
     id: [null],
     name: ['', [Validators.required, Validators.maxLength(128)]],
+    code: ['', [Validators.maxLength(64)]],
     defaultRedirection: ['', [Validators.maxLength(2046)]],
     hasHiddenVerticalNavigation: [false],
     isMaster: [false],

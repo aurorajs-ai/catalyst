@@ -49,6 +49,7 @@
   },
   "role": {
     "Accounts": "Cuentas",
+    "Code": "Code",
     "DefaultRedirection": "Redirección predeterminada",
     "HasHiddenVerticalNavigation": "Navegación vertical oculta",
     "IsMaster": "Es maestro",

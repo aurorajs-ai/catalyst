@@ -7,6 +7,7 @@ import gql from 'graphql-tag';
 export const fields = `
   rowId
   name
+  code
   defaultRedirection
   hasHiddenVerticalNavigation
   isMaster
