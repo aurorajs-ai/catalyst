@@ -7,55 +7,55 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  solidIcon: mat_solid:apps
-  outlineIcon: mat_outline:apps
+  solidIcon: lucideAppWindow
+  outlineIcon: lucideAppWindow
 description: |
   Module containing OAuth 2.0 applications. Applications represent first-party or third-party services that can authenticate and authorize through the OAuth system. Applications can have multiple clients and use a secret for secure authentication.
 aggregateProperties:
   - name: id
+    description: |
+      Unique identifier for the application. UUID v4 format, generated automatically on creation.
     type: id
     primaryKey: true
     nullable: false
-    description: |
-      Unique identifier for the application. UUID v4 format, generated automatically on creation.
   - name: rowId
+    description: |
+      Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID.
     type: bigint
     index: unique
     autoIncrement: true
     nullable: false
-    description: |
-      Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID.
   - name: code
+    description: |
+      Unique code identifier for the application. Used as the client_id in OAuth flows. Convention: Lowercase, hyphen-separated (e.g., my-app, mobile-client).
     type: varchar
     maxLength: 64
     nullable: false
     index: unique
-    description: |
-      Unique code identifier for the application. Used as the client_id in OAuth flows. Convention: Lowercase, hyphen-separated (e.g., my-app, mobile-client).
   - name: name
-    type: varchar
-    maxLength: 128
-    nullable: false
     description: |
       Human-readable name for the application. Displayed in authorization prompts and admin interfaces.
-  - name: secret
     type: varchar
     maxLength: 128
     nullable: false
+  - name: secret
     description: |
       Application secret used for authentication. SECURITY: Must be stored securely, hashed, and never exposed to clients. Used as client_secret in confidential OAuth flows.
+    type: varchar
+    maxLength: 128
+    nullable: false
   - name: isMaster
+    description: |
+      Indicates whether this is a master application with elevated privileges. Master applications typically have access to all scopes and bypass certain restrictions.
     type: boolean
     nullable: false
     defaultValue: false
     example: false
-    description: |
-      Indicates whether this is a master application with elevated privileges. Master applications typically have access to all scopes and bypass certain restrictions.
   - name: clients
-    type: relationship
-    nullable: true
     description: |
       Many-to-many relationship with OAuth clients. An application can have multiple clients representing different grant types or deployment environments.
+    type: relationship
+    nullable: true
     relationship:
       type: many-to-many
       singularName: client
@@ -100,22 +100,24 @@ aggregateProperties:
           - updateAndIncrement
           - upsert
   - name: createdAt
-    type: timestamp
-    nullable: true
     description: |
       Timestamp when the application was created. Automatically set on creation.
-  - name: updatedAt
     type: timestamp
     nullable: true
+  - name: updatedAt
     description: |
       Timestamp when the application was last updated. Automatically updated on modification.
-  - name: deletedAt
     type: timestamp
     nullable: true
+  - name: deletedAt
     description: |
       Soft delete timestamp. NULL means active application. When set, application is excluded from normal queries but preserved for audit trail.
+    type: timestamp
+    nullable: true
 excludedOperations:
   - count
+  - createBatch
+  - delete
   - getRaw
   - max
   - min
