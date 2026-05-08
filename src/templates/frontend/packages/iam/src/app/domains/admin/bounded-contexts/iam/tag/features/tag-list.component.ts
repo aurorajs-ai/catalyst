@@ -333,7 +333,7 @@ export default class TagListComponent {
       );
       await this.fetchPage();
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.tagToDelete.set(null);
     }

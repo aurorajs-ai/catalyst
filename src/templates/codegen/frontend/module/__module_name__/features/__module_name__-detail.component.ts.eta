@@ -590,7 +590,7 @@ export default class <%= modPascal %>DetailComponent {
       );
       this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>']);
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     }
   }
 
