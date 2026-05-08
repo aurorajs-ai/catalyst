@@ -36,7 +36,7 @@ export {
   IamUpdateBoundedContextsResolver,
 };
 
-// 5 - import controllers
+// 4 - import controllers
 import { IamCreateBoundedContextController } from './controllers/iam-create-bounded-context.controller';
 import { IamCreateBoundedContextsController } from './controllers/iam-create-bounded-contexts.controller';
 import { IamDeleteBoundedContextByIdController } from './controllers/iam-delete-bounded-context-by-id.controller';
@@ -48,7 +48,7 @@ import { IamPaginateBoundedContextsController } from './controllers/iam-paginate
 import { IamUpdateBoundedContextByIdController } from './controllers/iam-update-bounded-context-by-id.controller';
 import { IamUpdateBoundedContextsController } from './controllers/iam-update-bounded-contexts.controller';
 
-// 6 - import resolvers
+// 5 - import resolvers
 import { IamCreateBoundedContextResolver } from './resolvers/iam-create-bounded-context.resolver';
 import { IamCreateBoundedContextsResolver } from './resolvers/iam-create-bounded-contexts.resolver';
 import { IamDeleteBoundedContextByIdResolver } from './resolvers/iam-delete-bounded-context-by-id.resolver';

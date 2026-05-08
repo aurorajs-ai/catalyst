@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:00d3e76de3d11c2285fb1db43ce5f2446a0d8f36",
+      "integrity": "sha1:dc943c7f3ad94cec4e856aeb64de63dde81099b0",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -85,16 +85,12 @@
       "path": "backend/src/@app/iam/bounded-context/application/update/iam-update-bounded-contexts.service.ts"
     },
     {
-      "integrity": "sha1:469e753b550eecdf42a00454aaca75c8e89b1468",
+      "integrity": "sha1:7de9fc420fefd6c333d1c4e58fb7011becee5af6",
       "path": "backend/src/@app/iam/bounded-context/domain/iam-bounded-context.field-schema.ts"
     },
     {
-      "integrity": "sha1:3fc9f356a5c5bfc2dc791e40f803d3b997f15b48",
+      "integrity": "sha1:a9658d5987b4265a9074d3ea94f8c81cf8708dc1",
       "path": "backend/src/@app/iam/bounded-context/domain/index.ts"
-    },
-    {
-      "integrity": "sha1:d1bd8ef20c34d8f3d663b892eabffc718e1c9aed",
-      "path": "backend/src/@app/iam/bounded-context/domain/types/index.ts"
     },
     {
       "integrity": "sha1:82baf7258539c1280830cd854f4473abfcb17dd2",
@@ -177,7 +173,7 @@
       "path": "backend/src/@api/iam/bounded-context/graphql/iam-bounded-context.graphql"
     },
     {
-      "integrity": "sha1:7af3130641fca99fa514dadd914ab23f91b5127a",
+      "integrity": "sha1:b6e2243119a4a79d14f2d7a3986b83ce06b0ff24",
       "path": "backend/src/@api/iam/bounded-context/index.ts"
     },
     {
@@ -221,5 +217,5 @@
       "path": "backend/src/@api/iam/bounded-context/resolvers/iam-update-bounded-contexts.resolver.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.1.0"
 }

@@ -39,7 +39,7 @@ export class IamUpdateAccountByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Unique username for account identification and login. Must be unique across all accounts. Required for all account types. Typically follows naming conventions: lowercase, alphanumeric with hyphens/underscores. Cannot be changed after account creation to maintain audit trail integrity.',
+      'Unique username for account identification and login. Must be uniqueacross all accounts. Required for all account types. Typically followsnaming conventions: lowercase, alphanumeric with hyphens/underscores.',
   })
   username?: string;
 

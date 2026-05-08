@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
+import { IamPermissionFieldSchema } from '@app/iam/permission';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -38,6 +39,12 @@ export const IamBoundedContextFieldSchema: FieldSchema[] = [
     name: 'isActive',
     type: 'boolean',
     nullable: false,
+  },
+  {
+    name: 'permissions',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => IamPermissionFieldSchema,
   },
   {
     name: 'createdAt',
