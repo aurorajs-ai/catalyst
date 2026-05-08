@@ -330,10 +330,10 @@ export type IamTenant = {
 export type IamTenantAccount = {
   __typename?: 'IamTenantAccount';
   account?: Maybe<IamAccount>;
-  /** Reference to the account in this account-tenant association */
+  /** Reference to the account in this tenant-account association. Part of composite primary key ensuring unique account-tenant pairs. */
   accountId: Scalars['ID']['output'];
   tenant?: Maybe<IamTenant>;
-  /** Reference to the tenant in this account-tenant association */
+  /** Reference to the tenant in this tenant-account association. Part of composite primary key ensuring unique account-tenant pairs. */
   tenantId: Scalars['ID']['output'];
 };
 
