@@ -135,14 +135,10 @@ type Query {
 type Mutation {
   oAuthCreateClient(payload: OAuthCreateClientInput!): OAuthClient
 
-  oAuthCreateClients(payload: [OAuthCreateClientInput]!): Boolean!
-
   oAuthUpdateClientById(
     payload: OAuthUpdateClientByIdInput!
     constraint: QueryStatement
   ): OAuthClient
 
   oAuthDeleteClientById(id: ID!, constraint: QueryStatement): OAuthClient
-
-  oAuthDeleteClients(query: QueryStatement, constraint: QueryStatement): [OAuthClient]!
 }

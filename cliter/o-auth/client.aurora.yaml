@@ -8,7 +8,6 @@ hasTenant: false
 hasAuditing: true
 front:
   detailMode: dialog
-  gender: masculine
   solidIcon: mat_solid:workspaces
   outlineIcon: mat_outline:workspaces
 description: |

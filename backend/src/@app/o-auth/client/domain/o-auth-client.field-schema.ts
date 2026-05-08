@@ -2,6 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
+import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token';
+import { OAuthApplicationFieldSchema } from '@app/o-auth/application';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -71,6 +73,18 @@ export const OAuthClientFieldSchema: FieldSchema[] = [
     name: 'isMaster',
     type: 'boolean',
     nullable: false,
+  },
+  {
+    name: 'applications',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => OAuthApplicationFieldSchema,
+  },
+  {
+    name: 'accessTokens',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => OAuthAccessTokenFieldSchema,
   },
   {
     name: 'createdAt',

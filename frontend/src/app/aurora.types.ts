@@ -657,7 +657,6 @@ export type Mutation = {
   oAuthCreateApplicationsClients: Scalars['Boolean']['output'];
   oAuthCreateAuthorizationCode?: Maybe<OAuthAuthorizationCode>;
   oAuthCreateClient?: Maybe<OAuthClient>;
-  oAuthCreateClients: Scalars['Boolean']['output'];
   oAuthCreateScope?: Maybe<OAuthScope>;
   oAuthDeleteAccessTokenById?: Maybe<OAuthAccessToken>;
   oAuthDeleteAccessTokens: Array<Maybe<OAuthAccessToken>>;
@@ -667,7 +666,6 @@ export type Mutation = {
   oAuthDeleteAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
   oAuthDeleteAuthorizationCodes: Array<Maybe<OAuthAuthorizationCode>>;
   oAuthDeleteClientById?: Maybe<OAuthClient>;
-  oAuthDeleteClients: Array<Maybe<OAuthClient>>;
   oAuthDeleteRefreshTokenById?: Maybe<OAuthRefreshToken>;
   oAuthDeleteRefreshTokens: Array<Maybe<OAuthRefreshToken>>;
   oAuthDeleteScopeById?: Maybe<OAuthScope>;
@@ -1088,11 +1086,6 @@ export type MutationOAuthCreateClientArgs = {
 };
 
 
-export type MutationOAuthCreateClientsArgs = {
-  payload: Array<InputMaybe<OAuthCreateClientInput>>;
-};
-
-
 export type MutationOAuthCreateScopeArgs = {
   payload: OAuthCreateScopeInput;
 };
@@ -1144,12 +1137,6 @@ export type MutationOAuthDeleteAuthorizationCodesArgs = {
 export type MutationOAuthDeleteClientByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
-};
-
-
-export type MutationOAuthDeleteClientsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
 };
 
 
