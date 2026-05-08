@@ -6,19 +6,14 @@ import {
   lucideBookOpen,
   lucideBot,
   lucideChevronRight,
-  lucideGitFork,
   lucideLayoutDashboard,
-  lucidePuzzle,
   lucideSettings2,
-  lucideShield,
   lucideSquareTerminal,
-  lucideTag,
-  lucideUserCog2,
-  lucideUsers,
 } from '@ng-icons/lucide';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map } from 'rxjs';
+import { iamIcons } from '../../bounded-contexts/iam/iam-icons.providers';
 import { NavSubItems } from './nav-sub-items';
 import type { NavItem, NavSubItem } from './types';
 
@@ -26,19 +21,17 @@ import type { NavItem, NavSubItem } from './types';
   selector: 'app-nav-main',
   imports: [HlmSidebarImports, NgIcon, HlmCollapsibleImports, RouterLink, NavSubItems],
   providers: [
+    // Framework icons stay inline (sidebar chrome). Per-bounded-context icons are
+    // appended automatically by the codegen via `registerBcAggregatorInNavMain`
+    // — do NOT add `lucide*` icons here for items declared in a `<bc>.navigation.ts`.
     provideIcons({
       lucideSquareTerminal,
       lucideBot,
       lucideBookOpen,
       lucideSettings2,
-      lucideShield,
       lucideChevronRight,
       lucideLayoutDashboard,
-      lucidePuzzle,
-      lucideTag,
-      lucideGitFork,
-      lucideUserCog2,
-      lucideUsers,
+      ...iamIcons,
     }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

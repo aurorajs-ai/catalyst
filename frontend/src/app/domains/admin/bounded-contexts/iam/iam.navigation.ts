@@ -37,6 +37,7 @@ export const iamNavigation: NavItem[] = [
         icon: 'lucideShield',
       },
       { title: 'Tags', translation: 'navigation.Tags', url: '/iam/tag', icon: 'lucideTag' },
+      { title: 'Users', translation: 'navigation.Users', url: '/iam/user' },
     ],
   },
 ];
