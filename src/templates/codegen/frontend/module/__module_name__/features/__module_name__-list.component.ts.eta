@@ -557,7 +557,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       this.dialogOpen.set(false);
       await this.paginated.refetch();
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     }
   }
 <% } else { -%>
@@ -582,7 +582,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       );
       await this.paginated.refetch();
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.<%= modCamel %>ToDelete.set(null);
     }

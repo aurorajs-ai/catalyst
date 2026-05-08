@@ -2,7 +2,7 @@ import { inject, signal } from '@angular/core';
 import type { DefaultContext } from '@apollo/client/core';
 import { Apollo } from 'apollo-angular';
 import type { DocumentNode } from 'graphql';
-import { map, tap } from 'rxjs';
+import { finalize, map, tap } from 'rxjs';
 
 import { parseGqlFields } from '../parse-gql-fields';
 
@@ -30,10 +30,8 @@ export function useGraphqlFindById<T>(statement: DocumentNode, key: string, fiel
       })
       .pipe(
         map((result) => result.data?.[key] ?? null),
-        tap((data) => {
-          item.set(data);
-          loading.set(false);
-        }),
+        tap((data) => item.set(data)),
+        finalize(() => loading.set(false)),
       );
   }
 

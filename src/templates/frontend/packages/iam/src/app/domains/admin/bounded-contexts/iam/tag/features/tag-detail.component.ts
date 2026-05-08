@@ -168,7 +168,7 @@ export default class TagDetailComponent {
 
       this.router.navigate(['/iam/tag']);
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     }
   }
 }
