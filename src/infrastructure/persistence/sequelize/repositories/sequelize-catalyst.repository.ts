@@ -1,6 +1,6 @@
 import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
-import { QueryTypes } from 'sequelize';
+import { QueryTypes, UniqueConstraintError } from 'sequelize';
 import { Model } from 'sequelize-typescript';
 import { setSequelizeIncrementFunction } from '../..';
 import { AuditingRunner, ICriteria, IRepository } from '../../../../domain/persistence';
@@ -391,6 +391,19 @@ export abstract class SequelizeCatalystRepository<
 
       await this.createdAggregateHook(aggregate, model, createOptions);
     } catch (error) {
+      if (error instanceof UniqueConstraintError) {
+        const item = error.errors?.[0];
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          message: error.message,
+          translation: 'Errors.UniqueConstraint',
+          params: {
+            field: item?.path,
+            value: item?.value,
+          },
+        });
+      }
       throw new ConflictException((error as Error).message);
     }
   }
