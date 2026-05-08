@@ -293,7 +293,7 @@ export default class ScopeListComponent {
       this.dialogOpen.set(false);
       await this.paginated.refetch();
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     }
   }
 
@@ -313,7 +313,7 @@ export default class ScopeListComponent {
       );
       await this.paginated.refetch();
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.scopeToDelete.set(null);
     }

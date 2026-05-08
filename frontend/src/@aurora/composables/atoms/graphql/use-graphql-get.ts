@@ -1,6 +1,6 @@
 import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
-import { tap } from 'rxjs';
+import { finalize, tap } from 'rxjs';
 import { queryGet } from '../../../modules/graphql/fetchers/query-get';
 import type { FetchVariables } from '../../../modules/graphql/fetchers/types';
 
@@ -14,10 +14,8 @@ export function useGraphqlGet<T>(statement: DocumentNode, key: string, fields?: 
     return runInInjectionContext(injector, () =>
       queryGet<T>(statement, key, fields, variables),
     ).pipe(
-      tap((data) => {
-        items.set(data);
-        loading.set(false);
-      }),
+      tap((data) => items.set(data)),
+      finalize(() => loading.set(false)),
     );
   }
 

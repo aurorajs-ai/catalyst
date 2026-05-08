@@ -1,6 +1,6 @@
 import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
-import { tap } from 'rxjs';
+import { finalize, tap } from 'rxjs';
 import { queryFindById } from '../../../modules/graphql/fetchers/query-find-by-id';
 import type { FindByIdVariables } from '../../../modules/graphql/fetchers/types';
 
@@ -14,10 +14,8 @@ export function useGraphqlFindById<T>(statement: DocumentNode, key: string, fiel
     return runInInjectionContext(injector, () =>
       queryFindById<T>(statement, key, id, fields, variables),
     ).pipe(
-      tap((data) => {
-        item.set(data);
-        loading.set(false);
-      }),
+      tap((data) => item.set(data)),
+      finalize(() => loading.set(false)),
     );
   }
 

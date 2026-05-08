@@ -17,6 +17,9 @@
   },
   "DeleteConfirmation": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
   "Edit": "Edit",
+  "Errors": {
+    "UniqueConstraint": "A record with {{field}}: '{{value}}' already exists."
+  },
   "DownloadCSV": "Download CSV",
   "DownloadExcel": "Download Excel",
   "EndsWith": "Ends with",

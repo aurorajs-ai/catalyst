@@ -239,7 +239,7 @@ export default class BoundedContextListComponent {
       );
       await this.paginated.refetch();
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.boundedContextToDelete.set(null);
     }

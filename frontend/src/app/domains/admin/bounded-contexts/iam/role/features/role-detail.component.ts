@@ -302,7 +302,7 @@ export default class RoleDetailComponent {
       );
       this.router.navigate(['/iam/role']);
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     }
   }
 

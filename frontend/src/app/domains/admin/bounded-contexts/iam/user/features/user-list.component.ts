@@ -229,7 +229,7 @@ export default class UserListComponent {
       );
       await this.paginated.refetch();
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.userToDelete.set(null);
     }

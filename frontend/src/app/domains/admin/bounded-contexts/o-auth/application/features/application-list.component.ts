@@ -298,7 +298,7 @@ export default class ApplicationListComponent {
       this.dialogOpen.set(false);
       await this.paginated.refetch();
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     }
   }
 
@@ -318,7 +318,7 @@ export default class ApplicationListComponent {
       );
       await this.paginated.refetch();
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.applicationToDelete.set(null);
     }

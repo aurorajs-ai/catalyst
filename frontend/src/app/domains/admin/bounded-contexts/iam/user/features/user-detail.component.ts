@@ -114,7 +114,7 @@ export default class UserDetailComponent {
       );
       this.router.navigate(['/iam/user']);
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     }
   }
 

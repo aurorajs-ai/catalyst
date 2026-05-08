@@ -131,7 +131,7 @@ export default class AccountDetailComponent {
       );
       this.router.navigate(['/iam/account']);
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     }
   }
 

@@ -17,6 +17,9 @@
   },
   "DeleteConfirmation": "¿Estás seguro de que deseas eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
   "Edit": "Editar",
+  "Errors": {
+    "UniqueConstraint": "Ya existe un registro con {{field}}: '{{value}}'."
+  },
   "DownloadCSV": "Descargar CSV",
   "DownloadExcel": "Descargar Excel",
   "EndsWith": "Termina en",

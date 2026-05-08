@@ -1,6 +1,6 @@
 import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
-import { tap } from 'rxjs';
+import { finalize } from 'rxjs';
 import { mutateInsert } from '../../../modules/graphql/fetchers/mutate-insert';
 
 export function useGraphqlInsert(mutation: DocumentNode) {
@@ -10,7 +10,7 @@ export function useGraphqlInsert(mutation: DocumentNode) {
   function insert(payload: Record<string, unknown>[], headers?: Record<string, string>) {
     loading.set(true);
     return runInInjectionContext(injector, () => mutateInsert(mutation, payload, headers)).pipe(
-      tap(() => loading.set(false)),
+      finalize(() => loading.set(false)),
     );
   }
 

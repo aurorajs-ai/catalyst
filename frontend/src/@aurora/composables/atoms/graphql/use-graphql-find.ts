@@ -1,6 +1,6 @@
 import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
-import { tap } from 'rxjs';
+import { finalize, tap } from 'rxjs';
 import { queryFind } from '../../../modules/graphql/fetchers/query-find';
 import type { FetchVariables } from '../../../modules/graphql/fetchers/types';
 
@@ -14,10 +14,8 @@ export function useGraphqlFind<T>(statement: DocumentNode, key: string, fields?:
     return runInInjectionContext(injector, () =>
       queryFind<T>(statement, key, fields, variables),
     ).pipe(
-      tap((data) => {
-        item.set(data);
-        loading.set(false);
-      }),
+      tap((data) => item.set(data)),
+      finalize(() => loading.set(false)),
     );
   }
 

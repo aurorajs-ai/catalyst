@@ -1,6 +1,6 @@
 import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
-import { tap } from 'rxjs';
+import { finalize } from 'rxjs';
 import { mutateDelete } from '../../../modules/graphql/fetchers/mutate-delete';
 
 export function useGraphqlDelete(mutation: DocumentNode) {
@@ -15,7 +15,7 @@ export function useGraphqlDelete(mutation: DocumentNode) {
     loading.set(true);
     return runInInjectionContext(injector, () =>
       mutateDelete(mutation, query, constraint, headers),
-    ).pipe(tap(() => loading.set(false)));
+    ).pipe(finalize(() => loading.set(false)));
   }
 
   return {

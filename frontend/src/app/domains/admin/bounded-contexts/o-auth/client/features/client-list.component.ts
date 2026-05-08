@@ -307,7 +307,7 @@ export default class ClientListComponent {
       this.dialogOpen.set(false);
       await this.paginated.refetch();
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     }
   }
 
@@ -327,7 +327,7 @@ export default class ClientListComponent {
       );
       await this.paginated.refetch();
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.clientToDelete.set(null);
     }

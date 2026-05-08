@@ -147,7 +147,7 @@ export default class BoundedContextDetailComponent {
       );
       this.router.navigate(['/iam/bounded-context']);
     } catch {
-      toast.error(this.transloco.translate('SomethingWentWrong'));
+      // error displayed by GRAPHQL_ERROR_HANDLER
     }
   }
 
