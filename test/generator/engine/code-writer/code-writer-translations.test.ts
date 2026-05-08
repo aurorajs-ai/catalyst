@@ -1,0 +1,190 @@
+import { expect } from 'chai';
+import fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+import type { Property } from '../../../../src/generator/domain/model.js';
+
+import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+
+interface Sandbox {
+  cleanup: () => void;
+  i18nDir: string;
+  originalCwd: string;
+  root: string;
+  srcDir: string;
+}
+
+function makeSandbox(): Sandbox {
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'code-writer-translations-'));
+  const srcDir = path.join(root, 'src');
+  const i18nDir = path.join(root, 'public', 'i18n', 'iam');
+  fs.mkdirSync(srcDir, { recursive: true });
+  fs.mkdirSync(i18nDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(root, 'tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: {
+        module: 'ESNext',
+        moduleResolution: 'NodeNext',
+        target: 'ES2022',
+      },
+    }),
+    'utf8',
+  );
+
+  const originalCwd = process.cwd();
+  process.chdir(root);
+
+  return {
+    cleanup: () => {
+      process.chdir(originalCwd);
+      fs.rmSync(root, { force: true, recursive: true });
+    },
+    i18nDir,
+    originalCwd,
+    root,
+    srcDir,
+  };
+}
+
+function makeCodeWriter(
+  srcDir: string,
+  moduleName: string,
+  moduleNames: string,
+): CodeWriter {
+  return new CodeWriter({
+    aggregateName: 'IamSomething',
+    apiDirectory: 'app/@api',
+    appDirectory: 'app/@app',
+    boundedContextName: 'iam',
+    hasI18n: false,
+    moduleName,
+    moduleNames,
+    srcDirectory: path.relative(process.cwd(), srcDir),
+  });
+}
+
+function writeI18n(i18nDir: string, langCode: string, body: object): void {
+  fs.writeFileSync(
+    path.join(i18nDir, `${langCode}.json`),
+    JSON.stringify(body, null, 2),
+    'utf8',
+  );
+}
+
+function readI18n(i18nDir: string, langCode: string): Record<string, unknown> {
+  return JSON.parse(
+    fs.readFileSync(path.join(i18nDir, `${langCode}.json`), 'utf8'),
+  ) as Record<string, unknown>;
+}
+
+const stubProperties: Property[] = [];
+
+describe('CodeWriter.generateFrontTranslations — No<Plural>Found seeding', () => {
+  let sandbox: Sandbox;
+
+  beforeEach(() => {
+    sandbox = makeSandbox();
+  });
+
+  afterEach(() => {
+    sandbox.cleanup();
+  });
+
+  it('seeds the English default for a new module', () => {
+    writeI18n(sandbox.i18nDir, 'en', {});
+
+    makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
+      stubProperties,
+      'en',
+    );
+
+    const json = readI18n(sandbox.i18nDir, 'en');
+    expect((json.role as Record<string, string>).NoRolesFound).to.equal(
+      'No roles found.',
+    );
+  });
+
+  it('seeds the Spanish default for a new module', () => {
+    writeI18n(sandbox.i18nDir, 'es', {});
+
+    makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
+      stubProperties,
+      'es',
+    );
+
+    const json = readI18n(sandbox.i18nDir, 'es');
+    expect((json.role as Record<string, string>).NoRolesFound).to.equal(
+      'No se encontraron roles.',
+    );
+  });
+
+  it('replaces dash with space in kebab-case plurals', () => {
+    writeI18n(sandbox.i18nDir, 'en', {});
+
+    makeCodeWriter(
+      sandbox.srcDir,
+      'bounded-context',
+      'bounded-contexts',
+    ).generateFrontTranslations(stubProperties, 'en');
+
+    const json = readI18n(sandbox.i18nDir, 'en');
+    const sub = json['bounded-context'] as Record<string, string>;
+    expect(sub.NoBoundedContextsFound).to.equal('No bounded contexts found.');
+  });
+
+  it('does not overwrite an existing key', () => {
+    writeI18n(sandbox.i18nDir, 'en', {
+      role: { NoRolesFound: 'Custom message.' },
+    });
+
+    makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
+      stubProperties,
+      'en',
+    );
+
+    const json = readI18n(sandbox.i18nDir, 'en');
+    expect((json.role as Record<string, string>).NoRolesFound).to.equal(
+      'Custom message.',
+    );
+  });
+
+  it('falls back to English form for an unknown langCode', () => {
+    writeI18n(sandbox.i18nDir, 'fr', {});
+
+    makeCodeWriter(sandbox.srcDir, 'tag', 'tags').generateFrontTranslations(
+      stubProperties,
+      'fr',
+    );
+
+    const json = readI18n(sandbox.i18nDir, 'fr');
+    expect((json.tag as Record<string, string>).NoTagsFound).to.equal(
+      'No tags found.',
+    );
+  });
+
+  it('preserves other previously-seeded keys when adding NoXxxFound', () => {
+    writeI18n(sandbox.i18nDir, 'en', {
+      tag: {
+        Name: 'Name',
+        RowId: 'Row Id',
+        Tag: 'Tag',
+        TagDetails: 'Tag details',
+        TagDetailsDescription: 'Fill in the tag information.',
+        Title: 'Tags',
+      },
+    });
+
+    makeCodeWriter(sandbox.srcDir, 'tag', 'tags').generateFrontTranslations(
+      stubProperties,
+      'en',
+    );
+
+    const json = readI18n(sandbox.i18nDir, 'en');
+    const sub = json.tag as Record<string, string>;
+    expect(sub.Name).to.equal('Name');
+    expect(sub.TagDetails).to.equal('Tag details');
+    expect(sub.NoTagsFound).to.equal('No tags found.');
+  });
+});
