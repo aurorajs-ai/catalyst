@@ -9,7 +9,7 @@ import type {
 
 import * as fs from 'node:fs';
 import { join } from 'node:path';
-import { IndentationText, Project, QuoteKind } from 'ts-morph';
+import { IndentationText, Node, Project, QuoteKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
 import type { Property } from '../../domain/model.js';
@@ -565,6 +565,179 @@ export class CodeWriter {
   }
 
   /**
+   * Emit `{bc}-icons.providers.ts` next to `{bc}.navigation.ts`. The aggregator exports a
+   * single object literal `{bcCamel}Icons` whose keys are every `lucide*` icon referenced
+   * by `NavItem.icon` / `NavSubItem.icon` in the navigation file (root + nested `items[]`),
+   * deduplicated and sorted alphabetically. The file is `@aurora-catalyst-generated` and is
+   * fully overwritten on each regen — no preservation regions, no incremental prune.
+   * No-op when `{bc}.navigation.ts` is missing or has no `{bcCamel}Navigation` declaration.
+   */
+  generateFrontIconsProviders(
+    srcDirectory: string,
+    boundedContextName: string,
+  ): void {
+    const bcKebab = toKebabCase(boundedContextName);
+    const bcCamel = toCamelCase(boundedContextName);
+
+    const navFilePath = join(
+      process.cwd(),
+      srcDirectory,
+      DASHBOARD_CONTAINER,
+      bcKebab,
+      `${bcKebab}.navigation.ts`,
+    );
+
+    if (!fs.existsSync(navFilePath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(navFilePath);
+    const navigation = sourceFile.getVariableDeclaration(
+      `${bcCamel}Navigation`,
+    );
+    if (!navigation) return;
+
+    const navArray = getInitializer(navigation) as ArrayLiteralExpression;
+    if (!navArray?.getElements) return;
+
+    const icons = new Set<string>();
+    const collectIcons = (item: ObjectLiteralExpression): void => {
+      const iconProp = item.getProperty('icon') as
+        | InitializerExpressionGetableNode
+        | undefined;
+      if (iconProp) {
+        const iconValue = getInitializer(iconProp) as unknown as StringLiteral;
+        const literal = iconValue.getLiteralValue?.() ?? '';
+        if (literal) icons.add(literal);
+      }
+
+      const itemsProp = item.getProperty('items') as
+        | InitializerExpressionGetableNode
+        | undefined;
+      if (!itemsProp) return;
+
+      const itemsArr = getInitializer(itemsProp) as
+        | ArrayLiteralExpression
+        | undefined;
+      if (!itemsArr?.getElements) return;
+
+      for (const child of itemsArr.getElements() as ObjectLiteralExpression[]) {
+        collectIcons(child);
+      }
+    };
+
+    for (const root of navArray.getElements() as ObjectLiteralExpression[]) {
+      collectIcons(root);
+    }
+
+    const sortedIcons = [...icons].sort();
+    const aggregatorPath = join(
+      process.cwd(),
+      srcDirectory,
+      DASHBOARD_CONTAINER,
+      bcKebab,
+      `${bcKebab}-icons.providers.ts`,
+    );
+
+    const content = buildIconsAggregatorContent(bcKebab, bcCamel, sortedIcons);
+    const aggregatorSourceFile = this.project.createSourceFile(
+      aggregatorPath,
+      content,
+      { overwrite: true },
+    );
+    this.saveAndTrack(aggregatorSourceFile);
+  }
+
+  /**
+   * Idempotent bootstrap: ensure `nav-main.ts` imports `{bcCamel}Icons` from the aggregator
+   * and spreads `...{bcCamel}Icons` into the `provideIcons({...})` argument object. Mutates
+   * ONLY the import list and the `provideIcons` argument — never reorders, renames, or removes
+   * existing entries. Skips with a warning when `provideIcons` is invoked with anything other
+   * than an inline `ObjectLiteralExpression` (developer-customized shape).
+   */
+  registerBcAggregatorInNavMain(
+    srcDirectory: string,
+    boundedContextName: string,
+  ): void {
+    const bcKebab = toKebabCase(boundedContextName);
+    const bcCamel = toCamelCase(boundedContextName);
+
+    const navMainPath = join(
+      process.cwd(),
+      srcDirectory,
+      'app/domains/admin/layout/sidebar/nav-main.ts',
+    );
+
+    if (!fs.existsSync(navMainPath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(navMainPath);
+
+    const componentClass = sourceFile
+      .getClasses()
+      .find((c) => c.getDecorator('Component'));
+    if (!componentClass) return;
+
+    const componentArg = componentClass
+      .getDecorator('Component')!
+      .getArguments()[0] as ObjectLiteralExpression | undefined;
+    if (!componentArg) return;
+
+    const providersProp = componentArg.getProperty('providers') as
+      | InitializerExpressionGetableNode
+      | undefined;
+    if (!providersProp) return;
+
+    const providersArr = getInitializer(providersProp) as
+      | ArrayLiteralExpression
+      | undefined;
+    if (!providersArr?.getElements) return;
+
+    let provideIconsCall: CallExpression | undefined;
+    for (const elem of providersArr.getElements()) {
+      if (Node.isCallExpression(elem)) {
+        if (elem.getExpression().getText() === 'provideIcons') {
+          provideIconsCall = elem;
+          break;
+        }
+      }
+    }
+    if (!provideIconsCall) return;
+
+    const argv = provideIconsCall.getArguments();
+    if (argv.length !== 1 || !Node.isObjectLiteralExpression(argv[0])) {
+      console.warn(
+        `[NAV-MAIN BOOTSTRAP SKIPPED] provideIcons argument is not an inline object literal in ${navMainPath}`,
+      );
+      return;
+    }
+
+    const iconsObj = argv[0];
+    const spreadName = `${bcCamel}Icons`;
+
+    for (const prop of iconsObj.getProperties()) {
+      if (
+        Node.isSpreadAssignment(prop) &&
+        prop.getExpression().getText() === spreadName
+      ) {
+        return;
+      }
+    }
+
+    const importPath = `../../bounded-contexts/${bcKebab}/${bcKebab}-icons.providers`;
+    const hasImport = sourceFile
+      .getImportDeclarations()
+      .some((decl) => decl.getModuleSpecifierValue() === importPath);
+    if (!hasImport) {
+      sourceFile.addImportDeclaration({
+        moduleSpecifier: importPath,
+        namedImports: [spreadName],
+      });
+    }
+
+    iconsObj.addSpreadAssignment({ expression: spreadName });
+
+    this.saveAndTrack(sourceFile);
+  }
+
+  /**
    * Ensure `{DASHBOARD_TRANSLATIONS}/navigation/{langCode}.json` contains a key for this module.
    * Key is `toPascalCase(moduleNames)` — must match the `translation: 'navigation.{key}'`
    * used by `generateFrontNavigation`. Missing keys get the PascalCase default placeholder.
@@ -810,6 +983,27 @@ export class CodeWriter {
     sourceFile.saveSync();
     this.savedFiles.add(sourceFile.getFilePath());
   }
+}
+
+function buildIconsAggregatorContent(
+  bcKebab: string,
+  bcCamel: string,
+  icons: string[],
+): string {
+  const header = [
+    '/**',
+    ' * @aurora-catalyst-generated',
+    ` * @source frontend/src/app/domains/admin/bounded-contexts/${bcKebab}/${bcKebab}.navigation.ts`,
+    ' */',
+  ].join('\n');
+
+  if (icons.length === 0) {
+    return `${header}\n\nexport const ${bcCamel}Icons = {};\n`;
+  }
+
+  const importLine = `import { ${icons.join(', ')} } from '@ng-icons/lucide';`;
+  const objectBody = icons.map((icon) => `  ${icon},`).join('\n');
+  return `${header}\n${importLine}\n\nexport const ${bcCamel}Icons = {\n${objectBody}\n};\n`;
 }
 
 function sortObjectByKeys<T>(obj: Record<string, T>): Record<string, T> {

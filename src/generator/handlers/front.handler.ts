@@ -346,6 +346,12 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
       schema.front?.outlineIcon,
     ),
   );
+  safeRun('generateFrontIconsProviders', () =>
+    codeWriter.generateFrontIconsProviders(srcDir, schema.boundedContextName),
+  );
+  safeRun('registerBcAggregatorInNavMain', () =>
+    codeWriter.registerBcAggregatorInNavMain(srcDir, schema.boundedContextName),
+  );
   safeRun('registerFrontNavigation', () =>
     codeWriter.registerFrontNavigation(),
   );
