@@ -1,12 +1,8 @@
 {
   "files": [
     {
-      "integrity": "sha1:b75ed4e283dc304ed66d7019e917e643cf49f844",
+      "integrity": "sha1:8250c46e3c199a2764abe4813f917bf875f97937",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
-    },
-    {
-      "integrity": "sha1:fe9fd9b1dcf0019dd247888eee1115fe00c016ae",
-      "path": "backend/src/@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.handler.ts"
     },
     {
       "integrity": "sha1:e64dc18a5777471b407e00ae32b83b1d304b4b22",
@@ -19,14 +15,6 @@
     {
       "integrity": "sha1:f083a1b6c9858ccecbf73dfa9a9701314dca4001",
       "path": "backend/src/@app/o-auth/refresh-token/application/delete/o-auth-delete-refresh-token-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:eb0c93c598e53b6884ed8df4eeb6d8306c62fd49",
-      "path": "backend/src/@app/o-auth/refresh-token/application/delete/o-auth-delete-refresh-tokens.handler.ts"
-    },
-    {
-      "integrity": "sha1:2c99100ed57582b6e2891f17566215236618f7b2",
-      "path": "backend/src/@app/o-auth/refresh-token/application/delete/o-auth-delete-refresh-tokens.service.ts"
     },
     {
       "integrity": "sha1:b754178cc718f6e27b9bc80e396a112a0a0ad71d",
@@ -61,23 +49,15 @@
       "path": "backend/src/@app/o-auth/refresh-token/application/paginate/o-auth-paginate-refresh-tokens.service.ts"
     },
     {
-      "integrity": "sha1:a254a22e9c7e2120233ea688b505b7cae9b153ec",
-      "path": "backend/src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-token-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:79322d32363eadad5d73a792439537c08cd740cd",
+      "integrity": "sha1:b9795b3268a412a4da6b83f131a6f65b4ce2e09a",
       "path": "backend/src/@app/o-auth/refresh-token/domain/o-auth-refresh-token.field-schema.ts"
     },
     {
-      "integrity": "sha1:ec88f10a45b0aba6768db999a571b76dfbc49967",
+      "integrity": "sha1:e22065823a0353a4f369a3db9732ac5401a943d0",
       "path": "backend/src/@app/o-auth/refresh-token/domain/index.ts"
     },
     {
-      "integrity": "sha1:b7412d9694965f08b9bf3a79f63843bd9dcbaea1",
-      "path": "backend/src/@app/o-auth/refresh-token/domain/types/index.ts"
-    },
-    {
-      "integrity": "sha1:8ae64853d07cf2b221a55cc5d33b221e32e517d8",
+      "integrity": "sha1:4b7074f158722b124fc1abff46d374402b3e3c4a",
       "path": "backend/src/@app/o-auth/refresh-token/index.ts"
     },
     {
@@ -95,10 +75,6 @@
     {
       "integrity": "sha1:40eb2b11e55bb99d66a5eb7171b5e66ecc79bc60",
       "path": "backend/src/@api/o-auth/refresh-token/controllers/o-auth-delete-refresh-token-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:51a85dece2f66044fec2e20cac995550edce28a5",
-      "path": "backend/src/@api/o-auth/refresh-token/controllers/o-auth-delete-refresh-tokens.controller.ts"
     },
     {
       "integrity": "sha1:f0fb7dc28492e498b606f1a22e4e3c6596a5224e",
@@ -137,20 +113,16 @@
       "path": "backend/src/@api/o-auth/refresh-token/dto/index.ts"
     },
     {
-      "integrity": "sha1:f7b4de48abf33b2bb6fae4b24465664848efd009",
+      "integrity": "sha1:4e61bc588b868acf77bb8eee2f475ccd5dafe199",
       "path": "backend/src/@api/o-auth/refresh-token/graphql/o-auth-refresh-token.graphql"
     },
     {
-      "integrity": "sha1:14208356be2c6b5435008f73408ebb52b0dac529",
+      "integrity": "sha1:e4eaf5eb51a541ca50384a1848bc5e5c84503dc5",
       "path": "backend/src/@api/o-auth/refresh-token/index.ts"
     },
     {
       "integrity": "sha1:12555f2665b066a87647144fce895572c1b485bd",
       "path": "backend/src/@api/o-auth/refresh-token/resolvers/o-auth-delete-refresh-token-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:ab2bda4897d988c17389b5dda0eecae001bc8c87",
-      "path": "backend/src/@api/o-auth/refresh-token/resolvers/o-auth-delete-refresh-tokens.resolver.ts"
     },
     {
       "integrity": "sha1:016062394cd1e279623bf9bbe3434524bfe68763",
@@ -169,5 +141,5 @@
       "path": "backend/src/@api/o-auth/refresh-token/resolvers/o-auth-paginate-refresh-tokens.resolver.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.1.0"
 }

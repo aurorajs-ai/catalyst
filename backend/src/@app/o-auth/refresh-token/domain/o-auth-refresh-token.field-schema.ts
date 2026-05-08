@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
+import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -20,6 +21,12 @@ export const OAuthRefreshTokenFieldSchema: FieldSchema[] = [
     type: 'id',
     nullable: false,
     maxLength: 36,
+  },
+  {
+    name: 'accessToken',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => OAuthAccessTokenFieldSchema,
   },
   {
     name: 'token',

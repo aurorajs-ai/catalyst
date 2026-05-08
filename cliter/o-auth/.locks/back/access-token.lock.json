@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:3edd8e1484cc171a506b2c5ec71499100cb2e872",
+      "integrity": "sha1:1b7545a7edcd56c9a5685207721584934442ac7a",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
@@ -19,14 +19,6 @@
     {
       "integrity": "sha1:9db23aec5781b7f322e854ec5f8a54bcd47b2bcd",
       "path": "backend/src/@app/o-auth/access-token/application/delete/o-auth-delete-access-token-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:d00cd97f3d02a0d5a96cd777b3d791f467e4382b",
-      "path": "backend/src/@app/o-auth/access-token/application/delete/o-auth-delete-access-tokens.handler.ts"
-    },
-    {
-      "integrity": "sha1:61600344c4d7ba18ff8582e74bfe72782f0bb275",
-      "path": "backend/src/@app/o-auth/access-token/application/delete/o-auth-delete-access-tokens.service.ts"
     },
     {
       "integrity": "sha1:126774f34d3902053bf35a6bb2e0e9ae5e175dec",
@@ -61,7 +53,7 @@
       "path": "backend/src/@app/o-auth/access-token/application/paginate/o-auth-paginate-access-tokens.service.ts"
     },
     {
-      "integrity": "sha1:62222bbc36b7b04a44e95664fa873701fcf3ec0a",
+      "integrity": "sha1:397108c26c249aaef242c25189239653a8e90458",
       "path": "backend/src/@app/o-auth/access-token/domain/o-auth-access-token.field-schema.ts"
     },
     {
@@ -69,7 +61,7 @@
       "path": "backend/src/@app/o-auth/access-token/domain/index.ts"
     },
     {
-      "integrity": "sha1:b8ac023c3d85e5760a9465bdbc2bcd1b34639a91",
+      "integrity": "sha1:7faf8d3049ffd7943524e4246dfef84b2fbd50ac",
       "path": "backend/src/@app/o-auth/access-token/index.ts"
     },
     {
@@ -87,10 +79,6 @@
     {
       "integrity": "sha1:9f867a43bcae91fcea1d2bbff13c6b88b6ce09b6",
       "path": "backend/src/@api/o-auth/access-token/controllers/o-auth-delete-access-token-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:4e95d8853af7ac81fcb49a95d2280f1de9a8fdd5",
-      "path": "backend/src/@api/o-auth/access-token/controllers/o-auth-delete-access-tokens.controller.ts"
     },
     {
       "integrity": "sha1:a2679ad015935b1b98e4f78ae722dacff6a86c86",
@@ -129,20 +117,16 @@
       "path": "backend/src/@api/o-auth/access-token/dto/index.ts"
     },
     {
-      "integrity": "sha1:7aebee9d363bd307f7a688d0d18556b932cc5f85",
+      "integrity": "sha1:8fe11591182ea03096f87493aea821c04edff2de",
       "path": "backend/src/@api/o-auth/access-token/graphql/o-auth-access-token.graphql"
     },
     {
-      "integrity": "sha1:a7bb63c2f155e9462fa72e6bbff1b7e469d15f08",
+      "integrity": "sha1:b1d7f732790fbe9efe9d5d42b2e0c3add20dde10",
       "path": "backend/src/@api/o-auth/access-token/index.ts"
     },
     {
       "integrity": "sha1:7c5b7ed3698644ff7e24f470810ac13da596864d",
       "path": "backend/src/@api/o-auth/access-token/resolvers/o-auth-delete-access-token-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:a3e23957b85d068585eb01d8efd89c627534e2b1",
-      "path": "backend/src/@api/o-auth/access-token/resolvers/o-auth-delete-access-tokens.resolver.ts"
     },
     {
       "integrity": "sha1:d839c9394a027af016a2a4d87b7eca66c5f6a899",
@@ -161,5 +145,5 @@
       "path": "backend/src/@api/o-auth/access-token/resolvers/o-auth-paginate-access-tokens.resolver.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.1.0"
 }

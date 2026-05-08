@@ -97,6 +97,4 @@ type Query {
 
 type Mutation {
   oAuthDeleteAccessTokenById(id: ID!, constraint: QueryStatement): OAuthAccessToken
-
-  oAuthDeleteAccessTokens(query: QueryStatement, constraint: QueryStatement): [OAuthAccessToken]!
 }

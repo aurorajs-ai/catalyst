@@ -29,6 +29,18 @@ export const oAuthNavigation: NavItem[] = [
         url: '/o-auth/client',
         icon: 'lucideGamepadDirectional',
       },
+      {
+        title: 'AccessTokens',
+        translation: 'navigation.AccessTokens',
+        url: '/o-auth/access-token',
+        icon: 'lucideHash',
+      },
+      {
+        title: 'RefreshTokens',
+        translation: 'navigation.RefreshTokens',
+        url: '/o-auth/refresh-token',
+        icon: 'lucideHash',
+      },
     ],
   },
 ];

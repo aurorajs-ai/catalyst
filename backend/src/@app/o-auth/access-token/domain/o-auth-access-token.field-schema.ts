@@ -2,6 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/access-token.aurora.yaml
  */
+import { OAuthClientFieldSchema } from '@app/o-auth/client';
+import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -20,6 +22,12 @@ export const OAuthAccessTokenFieldSchema: FieldSchema[] = [
     type: 'id',
     nullable: false,
     maxLength: 36,
+  },
+  {
+    name: 'client',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => OAuthClientFieldSchema,
   },
   {
     name: 'accountId',
@@ -48,6 +56,12 @@ export const OAuthAccessTokenFieldSchema: FieldSchema[] = [
     name: 'expiresAt',
     type: 'timestamp',
     nullable: true,
+  },
+  {
+    name: 'refreshToken',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => OAuthRefreshTokenFieldSchema,
   },
   {
     name: 'createdAt',

@@ -1,4 +1,19 @@
 {
+  "access-token": {
+    "AccessToken": "AccessToken",
+    "AccessTokenDetails": "AccessToken details",
+    "AccessTokenDetailsDescription": "Fill in the access token information.",
+    "AccountId": "AccountId",
+    "ClientId": "ClientId",
+    "ExpiresAt": "ExpiresAt",
+    "IsRevoked": "IsRevoked",
+    "Name": "Name",
+    "NoAccessTokensFound": "No se encontraron access tokens.",
+    "RefreshToken": "RefreshToken",
+    "RowId": "RowId",
+    "Title": "AccessTokens",
+    "Token": "Token"
+  },
   "application": {
     "Application": "Application",
     "ApplicationDetails": "Application details",
@@ -31,6 +46,18 @@
     "ScopeOptions": "ScopeOptions",
     "Secret": "Secret",
     "Title": "Clients"
+  },
+  "refresh-token": {
+    "AccessTokenId": "AccessTokenId",
+    "ExpiresAt": "ExpiresAt",
+    "IsRevoked": "IsRevoked",
+    "NoRefreshTokensFound": "No se encontraron refresh tokens.",
+    "RefreshToken": "RefreshToken",
+    "RefreshTokenDetails": "RefreshToken details",
+    "RefreshTokenDetailsDescription": "Fill in the refresh token information.",
+    "RowId": "RowId",
+    "Title": "RefreshTokens",
+    "Token": "Token"
   },
   "scope": {
     "Code": "Code",

@@ -1,4 +1,5 @@
 {
+  "AccessTokens": "AccessTokens",
   "Accounts": "Accounts",
   "Active": "Active",
   "Analytics": "Analytics",
@@ -19,6 +20,7 @@
   "Permissions": "Permissions",
   "Platform": "Platform",
   "Projects": "Projects",
+  "RefreshTokens": "RefreshTokens",
   "Roles": "Roles",
   "SalesAndMarketing": "Sales & Marketing",
   "Scopes": "Scopes",

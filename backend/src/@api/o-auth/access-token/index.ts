@@ -11,7 +11,6 @@ export { OAuthUpdateAccessTokensDto } from './dto/o-auth-update-access-tokens.dt
 // 2 - export controllers
 export {
   OAuthDeleteAccessTokenByIdController,
-  OAuthDeleteAccessTokensController,
   OAuthFindAccessTokenByIdController,
   OAuthFindAccessTokenController,
   OAuthGetAccessTokensController,
@@ -21,7 +20,6 @@ export {
 // 3 - export resolvers
 export {
   OAuthDeleteAccessTokenByIdResolver,
-  OAuthDeleteAccessTokensResolver,
   OAuthFindAccessTokenByIdResolver,
   OAuthFindAccessTokenResolver,
   OAuthGetAccessTokensResolver,
@@ -30,7 +28,6 @@ export {
 
 // 4 - import controllers
 import { OAuthDeleteAccessTokenByIdController } from './controllers/o-auth-delete-access-token-by-id.controller';
-import { OAuthDeleteAccessTokensController } from './controllers/o-auth-delete-access-tokens.controller';
 import { OAuthFindAccessTokenByIdController } from './controllers/o-auth-find-access-token-by-id.controller';
 import { OAuthFindAccessTokenController } from './controllers/o-auth-find-access-token.controller';
 import { OAuthGetAccessTokensController } from './controllers/o-auth-get-access-tokens.controller';
@@ -38,7 +35,6 @@ import { OAuthPaginateAccessTokensController } from './controllers/o-auth-pagina
 
 // 5 - import resolvers
 import { OAuthDeleteAccessTokenByIdResolver } from './resolvers/o-auth-delete-access-token-by-id.resolver';
-import { OAuthDeleteAccessTokensResolver } from './resolvers/o-auth-delete-access-tokens.resolver';
 import { OAuthFindAccessTokenByIdResolver } from './resolvers/o-auth-find-access-token-by-id.resolver';
 import { OAuthFindAccessTokenResolver } from './resolvers/o-auth-find-access-token.resolver';
 import { OAuthGetAccessTokensResolver } from './resolvers/o-auth-get-access-tokens.resolver';
@@ -50,7 +46,6 @@ export const OAuthAccessTokenApiControllers = [
   OAuthFindAccessTokenByIdController,
   OAuthFindAccessTokenController,
   OAuthDeleteAccessTokenByIdController,
-  OAuthDeleteAccessTokensController,
 ];
 
 export const OAuthAccessTokenApiResolvers = [
@@ -59,5 +54,4 @@ export const OAuthAccessTokenApiResolvers = [
   OAuthFindAccessTokenByIdResolver,
   OAuthFindAccessTokenResolver,
   OAuthDeleteAccessTokenByIdResolver,
-  OAuthDeleteAccessTokensResolver,
 ];

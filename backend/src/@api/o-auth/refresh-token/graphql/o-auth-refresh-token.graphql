@@ -76,6 +76,4 @@ type Query {
 
 type Mutation {
   oAuthDeleteRefreshTokenById(id: ID!, constraint: QueryStatement): OAuthRefreshToken
-
-  oAuthDeleteRefreshTokens(query: QueryStatement, constraint: QueryStatement): [OAuthRefreshToken]!
 }
