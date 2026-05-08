@@ -47,10 +47,13 @@ export const get<%= modPascal %>StandaloneColumns = (properties?: {
   // front.displayField in their YAML; FK columns to them use that field for
   // accessorKey and cell rendering.
   const targetDisplayField = it.crossSchema.getTargetDisplayField(property.relationship.modulePath);
+  const fkSizing = it.filters.getColumnSizingForProperty(property, { isFkLabel: true });
 _%>
     {
       accessorKey: '<%= targetCamel %>.<%= targetDisplayField %>',
       id: '<%= targetCamel %>.<%= targetDisplayField %>',
+      size: <%= fkSizing.size %>,
+      minSize: <%= fkSizing.minSize %>,
       relation: { association: '<%= targetCamel %>' },
       label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= targetPascal %>') ?? '<%= targetPascal %>',
       sortable: true,
@@ -60,9 +63,11 @@ _%>
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
 <% } else if (property.type === it.propertyType.BOOLEAN) { -%>
+<%_ const boolSizing = it.filters.getColumnSizingForProperty(property); _%>
     {
       accessorKey: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
       id: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
+      size: <%= boolSizing.size %>,
       label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>',
       sortable: true,
       filterable: true,
@@ -70,9 +75,14 @@ _%>
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
 <% } else if (property.type !== it.propertyType.ID) { -%>
+<%_ const scalarSizing = it.filters.getColumnSizingForProperty(property); _%>
     {
       accessorKey: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
       id: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
+      size: <%= scalarSizing.size %>,
+<% if (scalarSizing.minSize !== undefined) { -%>
+      minSize: <%= scalarSizing.minSize %>,
+<% } -%>
       label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>',
       sortable: true,
 <% if (it.predicates.isUnaccentProperty(property, it.config)) { -%>
@@ -80,7 +90,7 @@ _%>
 <% } -%>
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>()}`,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
 <% } -%>
 <% } -%>

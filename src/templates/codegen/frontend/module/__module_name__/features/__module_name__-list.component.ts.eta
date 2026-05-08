@@ -454,6 +454,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   protected readonly columns: DataTableColumnDef<<%= aggregate %>>[] = [
     {
       id: 'actions',
+      sticky: 'left',
       size: 50,
       enableHiding: false,
       enableSorting: false,
@@ -468,6 +469,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     },
     {
       id: 'select',
+      sticky: 'left',
       size: 40,
       enableHiding: false,
       enableSorting: false,

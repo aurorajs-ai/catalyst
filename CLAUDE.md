@@ -301,6 +301,28 @@ Helpers live in `src/generator/domain/display-field.ts` (`getDisplayField`, `get
 
 **Cell renderer reactivity rule.** Cell components in `cells/` MUST expose values from the `CellContext` via a getter (`get value()`), NOT via `computed(() => context.getValue())`. `injectFlexRenderContext()` returns a Proxy that delegates `.getValue()` to the directive's current `props` — but `getValue()` is a method, not a signal. `computed()` tracks no dependencies and caches forever, so the cell never re-renders when the row data changes (visible bug: edit `isActive`, icon stays stale until F5). The getter is re-evaluated on every change detection cycle, and `FlexRenderDirective.dirtyCheck()` calls `markForCheck()` on the cell when props change — getter + OnPush + markForCheck keeps the render reactive. Same rule applies to all future cells: `DateCell`, `BadgeCell`, `EnumCell`, etc. Imports of `flexRenderComponent` and `BooleanCell` are added via `it.gen.importManager()` only when the aggregate has at least one boolean property. The column emits `sortable: true`, `filterable: true`, `exportable: true`, NO `searchable` (text search over `"true"/"false"` is not useful). `BooleanCell` defaults: `lucideCheck` + `text-emerald-600` for true, `lucideMinus` + `text-muted-foreground/60` for false. Defaults assume "true = positive" semantics (works for `isActive`, `isPublished`); for inverted semantics (`isDeleted`, `isLocked`) the developer overrides via `inputs: { trueIcon, falseIcon, trueClass, falseClass }` directly in the generated `<mod>.columns.ts` and accepts `.origin` review on next regen.
 
+**Column width emission (`<mod>.columns.ts`).** Every emitted column carries an explicit `size` (rigid columns) or `size + minSize` (elastic columns) pair so the `<au-data-table>` triple-lock layout has stable widths and `isRigidColumn` / `isElasticColumn` classify each column correctly (without explicit values, TanStack injects `size: 150, minSize: 20`, collapsing every column to elastic-no-minimum and causing width jitter between pages).
+
+The heuristic table lives in `src/generator/domain/column-width.ts` and is reachable from templates via `it.filters.getColumnSizingForProperty(property, options?)`:
+
+| Aurora `property.type` | Classification | `size` | `minSize` |
+|---|---|---|---|
+| `boolean` | rigid | 100 | — |
+| `date`, `timestamp` | rigid | 140 | — |
+| `enum` | rigid | 120 | — |
+| `int`, `bigint`, `smallint`, `decimal`, `float` | rigid | 100 | — |
+| `id` | rigid | 280 | — |
+| `varchar`, `char` with `(maxLength ?? length) > 100` | elastic | 300 | 160 |
+| `varchar`, `char` with `(maxLength ?? length) ≤ 100` or absent | elastic | 200 | 120 |
+| `text` | elastic | 300 | 160 |
+| `password` | elastic | 200 | 120 |
+| FK relation label (`{ isFkLabel: true }`) | elastic | 220 | 140 |
+| Any other / unmatched | elastic | 200 | 120 |
+
+The string-length precedence is `property.maxLength ?? property.length` (same as `getDefaultSpan` in `property-width.ts`). Email/URI specialization is intentionally not implemented at this iteration — Aurora's YAML has no `format` discriminator and name-based heuristics are fragile; generic varchar sizing covers the common cases. Email columns get 200/120 (or 300/160 if `maxLength > 100`); URL columns the same. The trade-off is documented in `openspec/changes/archive/<date>-emit-responsive-data-table-columns/design.md`.
+
+**Sticky pinning (`<mod>-list.component.ts`).** The runtime-composed `actions` and `select` columns are emitted unconditionally with `sticky: 'left'`. The flag is a top-level property on `DataTableColumnDef<T>` (not `meta.sticky`) consumed by `<au-data-table>` to anchor those columns to the left edge under horizontal scroll. There is no schema flag to disable it — consumers who want non-sticky `actions` edit the generated list-component by hand and accept `.origin` review on next regen.
+
 **`grid-elements-manager` widget is currently disabled at codegen.** When a YAML declares `widget.type: 'grid-elements-manager'`, the dispatch emits a `console.warn` and skips the field (silent fall-through avoided). The full Spartan + nested-writes implementation is pending `aurora-core-back` support for nested writes; until then a legacy Material partial `grid-elements-manager-web-component.eta` is kept as historical reference.
 
 **`grid-select-multiple-elements` widget is currently disabled at codegen.** The runtime component `<au-grid-select-multiple-elements>` implements a manager pattern (`linkedData` / `candidatesData` / `linkRequested` / `unlinkRequested`, orchestrated by `useRelationshipPivot<TLinked, TCandidate, TPivot>` in a shell — detail or list-with-dialog), and m2m membership is treated as derived state on a pivot table rather than as a `string[]` field on the parent aggregate. The codegen does not yet emit that orchestration. The widget is filtered out of `form-body.eta::isRenderableField`; the partial `grid-select-multiple-elements.eta` is a stub HTML comment; and the form templates hard-code `hasGridSelectMultipleField = false` so the orphan `GridSelectMultipleElementsComponent` import is not emitted. Schemas may still declare the widget — the field will simply have no UI in the generated form. Tracking: pending `pivot-and-displayfield-emission-strategy` proposal.

@@ -9,20 +9,6 @@ import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
 import type { AdditionalApi, Property } from './model.js';
 
-export {
-  getDisplayField,
-  getDisplayFieldExpr,
-  getDisplayFieldFirstIdentifier,
-} from './display-field.js';
-
-export {
-  getPivotFrontendExcludedFiles,
-  getPivotFrontendKeptFiles,
-  isPivotAggregate,
-} from './pivot.js';
-
-import { WidgetType } from './widget-type.js';
-
 import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
 import { toCamelCase } from '../utils/string-utils.js';
 import { DELETED_AT_FIELD, TIMESTAMP_FIELDS } from './config.js';
@@ -34,6 +20,30 @@ import {
   hasHasOneDecorator,
   isPivot,
 } from './property-predicates.js';
+import { WidgetType } from './widget-type.js';
+
+export {
+  getAdditionalApiFileName,
+  getClassNameAdditionalApi,
+  getResolverNameAdditionalApi,
+} from '../utils/additional-api.js';
+
+export {
+  type ColumnSizing,
+  getColumnSizingForProperty,
+} from './column-width.js';
+
+export {
+  getDisplayField,
+  getDisplayFieldExpr,
+  getDisplayFieldFirstIdentifier,
+} from './display-field.js';
+
+export {
+  getPivotFrontendExcludedFiles,
+  getPivotFrontendKeptFiles,
+  isPivotAggregate,
+} from './pivot.js';
 
 const excludeTimestamps = (p: Property) => !TIMESTAMP_FIELDS.includes(p.name);
 
@@ -514,7 +524,8 @@ export const countAsyncMultipleSearchSelectWidgetProperty = (
 function getIdPropertyImports(p: Property): string[] {
   const webType = p.widget?.type;
   if (webType === WidgetType.SELECT) return ['MatSelectModule'];
-  if (webType === WidgetType.GRID_SELECT_ELEMENT) return ['GridSelectElementModule'];
+  if (webType === WidgetType.GRID_SELECT_ELEMENT)
+    return ['GridSelectElementModule'];
   return [];
 }
 
@@ -530,7 +541,8 @@ function getRelationshipPropertyImports(p: Property): string[] {
     ];
   }
 
-  if (webType === WidgetType.GRID_ELEMENTS_MANAGER) return ['GridElementsManagerModule'];
+  if (webType === WidgetType.GRID_ELEMENTS_MANAGER)
+    return ['GridElementsManagerModule'];
   if (webType === WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS)
     return ['GridSelectMultipleElementsModule'];
   return [];
@@ -644,12 +656,6 @@ export function hasAdditionalApiQueries(apis: AdditionalApi[]): boolean {
 export function hasAdditionalApiMutations(apis: AdditionalApi[]): boolean {
   return getAdditionalApiMutations(apis).length > 0;
 }
-
-export {
-  getAdditionalApiFileName,
-  getClassNameAdditionalApi,
-  getResolverNameAdditionalApi,
-} from '../utils/additional-api.js';
 
 /**
  * Unified path exclusion check for templates.
