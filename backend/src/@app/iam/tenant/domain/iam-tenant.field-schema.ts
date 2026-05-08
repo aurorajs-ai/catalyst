@@ -2,6 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
+import { IamAccountFieldSchema } from '@app/iam/account';
+import { IamTenantFieldSchema } from '@app/iam/tenant';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -20,6 +22,12 @@ export const IamTenantFieldSchema: FieldSchema[] = [
     type: 'id',
     nullable: true,
     maxLength: 36,
+  },
+  {
+    name: 'parent',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamTenantFieldSchema,
   },
   {
     name: 'name',
@@ -48,6 +56,12 @@ export const IamTenantFieldSchema: FieldSchema[] = [
     name: 'meta',
     type: 'jsonb',
     nullable: true,
+  },
+  {
+    name: 'accounts',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => IamAccountFieldSchema,
   },
   {
     name: 'createdAt',

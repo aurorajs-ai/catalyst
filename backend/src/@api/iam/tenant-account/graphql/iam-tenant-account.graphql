@@ -3,12 +3,12 @@
 
 type IamTenantAccount {
   """
-  Reference to the tenant in this account-tenant association
+  Reference to the tenant in this tenant-account association. Part of composite primary key ensuring unique account-tenant pairs.
   """
   tenantId: ID!
   tenant: IamTenant
   """
-  Reference to the account in this account-tenant association
+  Reference to the account in this tenant-account association. Part of composite primary key ensuring unique account-tenant pairs.
   """
   accountId: ID!
   account: IamAccount

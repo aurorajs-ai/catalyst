@@ -27,14 +27,14 @@ export class IamSequelizeRoleRepository extends SequelizeCatalystRepository<IamR
     createOptions: LiteralObject,
   ): Promise<void> {
     // add many to many relation
-    if (aggregate?.permissionIds.length > 0) {
+    if (Array.isArray(aggregate?.permissionIds) && aggregate.permissionIds.length > 0) {
       try {
         await model.$add('permissions', aggregate.permissionIds, createOptions);
       } catch (error) {
         console.error('[Error] IamSequelizeRoleRepository:', error);
       }
     }
-    if (aggregate?.accountIds.length > 0) {
+    if (Array.isArray(aggregate?.accountIds) && aggregate.accountIds.length > 0) {
       try {
         await model.$add('accounts', aggregate.accountIds, createOptions);
       } catch (error) {

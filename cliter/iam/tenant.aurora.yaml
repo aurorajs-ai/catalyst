@@ -10,7 +10,6 @@ description: |
   Multi-tenancy module managing organizational structures and data isolation boundaries. Tenants represent isolated organizations (companies, departments, clients) with their own data spaces and user groups. Supports hierarchical tenant structures through parent-child relationships, enabling complex organizational models. Each tenant can have multiple accounts, and accounts can belong to multiple tenants for cross-organizational collaboration. Controls branding (logo), activation status, and custom metadata per organization. Related modules: iam/account (users), iam/user (personal info), iam/role (permissions).
 front:
   detailMode: dialog
-  gender: masculine
   solidIcon: lucideGitFork
   outlineIcon: lucideGitFork
 aggregateProperties:

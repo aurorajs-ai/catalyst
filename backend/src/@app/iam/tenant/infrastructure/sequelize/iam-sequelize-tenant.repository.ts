@@ -30,7 +30,7 @@ export class IamSequelizeTenantRepository extends SequelizeCatalystRepository<
     createOptions: LiteralObject,
   ): Promise<void> {
     // add many to many relation
-    if (aggregate?.accountIds.length > 0) {
+    if (Array.isArray(aggregate?.accountIds) && aggregate.accountIds.length > 0) {
       try {
         await model.$add('accounts', aggregate.accountIds, createOptions);
       } catch (error) {

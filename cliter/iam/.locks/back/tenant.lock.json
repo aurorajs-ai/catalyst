@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:3a7003b30020f35ba40a6f8ec65995a1afcbb580",
+      "integrity": "sha1:1a0a5f69b4525ad8aea4c2f6b05aa3d9abcb169c",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -85,7 +85,7 @@
       "path": "backend/src/@app/iam/tenant/application/update/iam-update-tenants.service.ts"
     },
     {
-      "integrity": "sha1:6e83ae6d955776f8cef225540994e641a259feac",
+      "integrity": "sha1:1b346de95b29118d0ad65bbe4cbc08386dcecc7d",
       "path": "backend/src/@app/iam/tenant/domain/iam-tenant.field-schema.ts"
     },
     {
@@ -101,7 +101,7 @@
       "path": "backend/src/@app/iam/tenant/infrastructure/sequelize/iam-sequelize-tenant.model.ts"
     },
     {
-      "integrity": "sha1:b5d56c71aff2ca7fa53b69c5417d8713a8c22c68",
+      "integrity": "sha1:d214b1c8deae9f789e3ef1a9e520dfde52e5d91e",
       "path": "backend/src/@app/iam/tenant/infrastructure/sequelize/iam-sequelize-tenant.repository.ts"
     },
     {
@@ -185,7 +185,7 @@
       "path": "backend/src/@app/iam/tenant-account/application/update/iam-update-tenants-accounts.service.ts"
     },
     {
-      "integrity": "sha1:498abcb8e4e9c9614749eec531e99c8afffb8f9d",
+      "integrity": "sha1:b7d4955f9289eddae6f2753dee93b0103af7a5cf",
       "path": "backend/src/@app/iam/tenant-account/domain/iam-tenant-account.field-schema.ts"
     },
     {
@@ -453,5 +453,5 @@
       "path": "backend/src/@app/iam/tenant/application/paginate-with-tenant-constraint/iam-paginate-with-tenant-constraint-tenants.handler.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.1.0"
 }
