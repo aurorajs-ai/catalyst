@@ -503,9 +503,26 @@ export abstract class SequelizeCatalystRepository<
     if (updateByIdOptions?.auditing)
       updateByIdOptions.auditing.auditingRunner = this.auditingRunner;
 
-    const model = await modelInDB.update(payload, updateByIdOptions);
+    try {
+      const model = await modelInDB.update(payload, updateByIdOptions);
 
-    await this.updatedByIdAggregateHook(aggregate, model, updateByIdOptions);
+      await this.updatedByIdAggregateHook(aggregate, model, updateByIdOptions);
+    } catch (error) {
+      if (error instanceof UniqueConstraintError) {
+        const item = error.errors?.[0];
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          message: error.message,
+          translation: 'Errors.UniqueConstraint',
+          params: {
+            field: item?.path,
+            value: item?.value,
+          },
+        });
+      }
+      throw error;
+    }
   }
 
   // hook called after update by id aggregate
