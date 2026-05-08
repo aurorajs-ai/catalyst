@@ -25,7 +25,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/data-access/tenant.resolvers.ts"
     },
     {
-      "integrity": "sha1:daf19fe5f07b20678a4c6c055dba569168ba35a4",
+      "integrity": "sha1:27872897eaa5d522dfc92ac6b655074f109654df",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/features/tenant-form.component.ts",
       "regions": {
         "FORM-FIELDS": "0f46dec4e3f56c36107120277f21cde867c918d7"
