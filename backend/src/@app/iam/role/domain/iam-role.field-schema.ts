@@ -2,6 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
+import { IamAccountFieldSchema } from '@app/iam/account';
+import { IamPermissionFieldSchema } from '@app/iam/permission';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -37,6 +39,18 @@ export const IamRoleFieldSchema: FieldSchema[] = [
     name: 'isMaster',
     type: 'boolean',
     nullable: false,
+  },
+  {
+    name: 'permissions',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => IamPermissionFieldSchema,
+  },
+  {
+    name: 'accounts',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => IamAccountFieldSchema,
   },
   {
     name: 'createdAt',

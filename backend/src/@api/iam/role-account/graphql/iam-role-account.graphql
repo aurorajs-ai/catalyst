@@ -2,14 +2,8 @@
 # @source cliter/iam/role-account.aurora.yaml
 
 type IamRoleAccount {
-  """
-  Reference to the role in this account-role association
-  """
   roleId: ID!
   role: IamRole
-  """
-  Reference to the account in this account-role association
-  """
   accountId: ID!
   account: IamAccount
 }
