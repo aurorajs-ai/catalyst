@@ -3,7 +3,6 @@
  * @source cliter/iam/tenant.aurora.yaml
  */
 import { IamAccountFieldSchema } from '@app/iam/account';
-import { IamTenantFieldSchema } from '@app/iam/tenant';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
