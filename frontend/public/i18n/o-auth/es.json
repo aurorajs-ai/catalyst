@@ -1,4 +1,37 @@
 {
+  "application": {
+    "Application": "Application",
+    "ApplicationDetails": "Application details",
+    "ApplicationDetailsDescription": "Fill in the application information.",
+    "Clients": "Clients",
+    "Code": "Code",
+    "IsMaster": "IsMaster",
+    "Name": "Name",
+    "NoApplicationsFound": "No se encontraron applications.",
+    "RowId": "RowId",
+    "Secret": "Secret",
+    "Title": "Applications"
+  },
+  "client": {
+    "AccessTokenLifetimeSeconds": "AccessTokenLifetimeSeconds",
+    "AccessTokens": "AccessTokens",
+    "Applications": "Applications",
+    "AuthUrl": "AuthUrl",
+    "Client": "Client",
+    "ClientDetails": "Client details",
+    "ClientDetailsDescription": "Fill in the client information.",
+    "GrantType": "GrantType",
+    "IsActive": "IsActive",
+    "IsMaster": "IsMaster",
+    "Name": "Name",
+    "NoClientsFound": "No se encontraron clients.",
+    "Redirect": "Redirect",
+    "RefreshTokenLifetimeSeconds": "RefreshTokenLifetimeSeconds",
+    "RowId": "RowId",
+    "ScopeOptions": "ScopeOptions",
+    "Secret": "Secret",
+    "Title": "Clients"
+  },
   "scope": {
     "Code": "Code",
     "Name": "Name",

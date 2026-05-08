@@ -5,6 +5,7 @@
 import {
   lucideGitFork,
   lucidePuzzle,
+  lucideShield,
   lucideShieldUser,
   lucideTag,
   lucideUserCog2,
@@ -14,6 +15,7 @@ import {
 export const iamIcons = {
   lucideGitFork,
   lucidePuzzle,
+  lucideShield,
   lucideShieldUser,
   lucideTag,
   lucideUserCog2,

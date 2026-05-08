@@ -8,8 +8,8 @@ hasTenant: false
 hasAuditing: true
 front:
   detailMode: dialog
-  solidIcon: mat_solid:workspaces
-  outlineIcon: mat_outline:workspaces
+  solidIcon: lucideGamepadDirectional
+  outlineIcon: lucideGamepadDirectional
 description: |
   Module containing OAuth 2.0 clients. Clients represent different grant types and configurations for applications. Each client defines how authentication flows work, token lifetimes, redirect URLs, and available scopes. Clients belong to applications in a many-to-many relationship.
 aggregateProperties:

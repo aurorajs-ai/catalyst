@@ -1,0 +1,277 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/o-auth/client.aurora.yaml
+ */
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MultipleSearchSelectComponent, type Option, ValidationMessagePipe } from '@aurora';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.types';
+
+@Component({
+  selector: 'au-client-form',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    TranslocoDirective,
+    ValidationMessagePipe,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmSwitchImports,
+    HlmSelectImports,
+    MultipleSearchSelectComponent,
+  ],
+  providers: [provideTranslocoScope('o-auth')],
+  template: `
+    <ng-container *transloco="let t; scope: 'o-auth'">
+      <!-- #region AURORA:FORM-FIELDS-START -->
+      <form
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
+        [formGroup]="signalForm"
+        (ngSubmit)="submit()"
+      >
+        <hlm-field class="col-span-12 md:col-span-3">
+          <label
+            hlmLabel
+            for="grantType"
+          >
+            {{ t('o-auth.client.GrantType') }}
+          </label>
+          <hlm-select formControlName="grantType">
+            <hlm-select-trigger buttonId="grantType">
+              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+              <ng-template
+                hlmSelectValueTemplate
+                let-value
+              >
+                {{ t('o-auth.client.GrantType.' + value) }}
+              </ng-template>
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-item value="AUTHORIZATION_CODE">
+                {{ t('o-auth.client.GrantType.AUTHORIZATION_CODE') }}
+              </hlm-select-item>
+              <hlm-select-item value="CLIENT_CREDENTIALS">
+                {{ t('o-auth.client.GrantType.CLIENT_CREDENTIALS') }}
+              </hlm-select-item>
+              <hlm-select-item value="PASSWORD">
+                {{ t('o-auth.client.GrantType.PASSWORD') }}
+              </hlm-select-item>
+              <hlm-select-item value="REFRESH_TOKEN">
+                {{ t('o-auth.client.GrantType.REFRESH_TOKEN') }}
+              </hlm-select-item>
+            </hlm-select-content>
+          </hlm-select>
+          <hlm-field-error>
+            {{ signalForm.get('grantType')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="name"
+          >
+            {{ t('o-auth.client.Name') }}
+          </label>
+          <input
+            id="name"
+            hlmInput
+            formControlName="name"
+            maxlength="128"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('name')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="secret"
+          >
+            {{ t('o-auth.client.Secret') }}
+          </label>
+          <input
+            id="secret"
+            hlmInput
+            formControlName="secret"
+            maxlength="128"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('secret')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="authUrl"
+          >
+            {{ t('o-auth.client.AuthUrl') }}
+          </label>
+          <input
+            id="authUrl"
+            hlmInput
+            formControlName="authUrl"
+            maxlength="2046"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('authUrl')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="redirect"
+          >
+            {{ t('o-auth.client.Redirect') }}
+          </label>
+          <input
+            id="redirect"
+            hlmInput
+            formControlName="redirect"
+            maxlength="2046"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('redirect')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label
+            hlmLabel
+            for="accessTokenLifetimeSeconds"
+          >
+            {{ t('o-auth.client.AccessTokenLifetimeSeconds') }}
+          </label>
+          <input
+            id="accessTokenLifetimeSeconds"
+            type="number"
+            step="1"
+            hlmInput
+            formControlName="accessTokenLifetimeSeconds"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('accessTokenLifetimeSeconds')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label
+            hlmLabel
+            for="refreshTokenLifetimeSeconds"
+          >
+            {{ t('o-auth.client.RefreshTokenLifetimeSeconds') }}
+          </label>
+          <input
+            id="refreshTokenLifetimeSeconds"
+            type="number"
+            step="1"
+            hlmInput
+            formControlName="refreshTokenLifetimeSeconds"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('refreshTokenLifetimeSeconds')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
+        <hlm-field class="col-span-12 pt-5 md:col-span-3">
+          <label
+            class="flex items-center"
+            hlmLabel
+            for="isActive"
+          >
+            <hlm-switch
+              id="isActive"
+              class="mr-2"
+              formControlName="isActive"
+            />
+            {{ t('o-auth.client.IsActive') }}
+          </label>
+        </hlm-field>
+
+        <hlm-field class="col-span-12 pt-5 md:col-span-3">
+          <label
+            class="flex items-center"
+            hlmLabel
+            for="isMaster"
+          >
+            <hlm-switch
+              id="isMaster"
+              class="mr-2"
+              formControlName="isMaster"
+            />
+            {{ t('o-auth.client.IsMaster') }}
+          </label>
+        </hlm-field>
+
+        <au-multiple-search-select
+          class="col-span-12 md:col-span-12"
+          [value]="signalForm.controls['applicationIds'].value ?? []"
+          [options]="applicationAsOptions()"
+          [placeholder]="t('o-auth.client.ApplicationIds')"
+          [emptyMessage]="t('NoResults')"
+          (valueChange)="
+            signalForm.controls['applicationIds'].setValue($event); signalForm.markAsDirty()
+          "
+          (touched)="signalForm.controls['applicationIds'].markAsTouched()"
+        />
+      </form>
+      <!-- #endregion AURORA:FORM-FIELDS-END -->
+    </ng-container>
+  `,
+})
+export class ClientFormComponent {
+  // injections
+  private readonly fb = inject(FormBuilder);
+
+  // inputs
+  readonly initial = input<OAuthClient | null>(null);
+  readonly mode = input.required<'new' | 'edit'>();
+
+  // outputs
+  readonly save = output<OAuthClient>();
+  readonly cancel = output<void>();
+  readonly applicationOptions = input<OAuthApplication[]>([]);
+
+  protected readonly applicationAsOptions = computed<Option[]>(() =>
+    this.applicationOptions().map((o) => ({ value: o.id, label: o.name })),
+  );
+
+  readonly signalForm: FormGroup = this.fb.group({
+    id: [null],
+    grantType: [null, [Validators.required]],
+    name: ['', [Validators.required, Validators.maxLength(128)]],
+    secret: ['', [Validators.required, Validators.maxLength(128)]],
+    authUrl: ['', [Validators.maxLength(2046)]],
+    redirect: ['', [Validators.maxLength(2046)]],
+    scopeOptions: [null],
+    accessTokenLifetimeSeconds: [null],
+    refreshTokenLifetimeSeconds: [null],
+    isActive: [false],
+    isMaster: [false],
+  });
+
+  constructor() {
+    effect(() => this.signalForm.reset(this.initial() ?? undefined));
+  }
+
+  submit(): void {
+    if (this.signalForm.invalid) {
+      this.signalForm.markAllAsTouched();
+      return;
+    }
+    this.save.emit(this.signalForm.value as OAuthClient);
+  }
+}

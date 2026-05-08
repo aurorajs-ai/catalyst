@@ -17,6 +17,18 @@ export const oAuthNavigation: NavItem[] = [
         url: '/o-auth/scope',
         icon: 'lucideTarget',
       },
+      {
+        title: 'Applications',
+        translation: 'navigation.Applications',
+        url: '/o-auth/application',
+        icon: 'lucideAppWindow',
+      },
+      {
+        title: 'Clients',
+        translation: 'navigation.Clients',
+        url: '/o-auth/client',
+        icon: 'lucideGamepadDirectional',
+      },
     ],
   },
 ];

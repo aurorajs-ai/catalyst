@@ -1,0 +1,64 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:704b8f6b20e4535b28978c469d20920b4c46999d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.types.ts"
+    },
+    {
+      "integrity": "sha1:e1026e8b23c42a20b5a08741a45c8ee3f2a6f2d7",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/client.columns.ts"
+    },
+    {
+      "integrity": "sha1:46d430171bf6e2fd504b0e0f84f5ba544223c827",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/data-access/client.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:a105fc4c15baac413741215b6c798e8a53b523c6",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/data-access/client.graphql.ts"
+    },
+    {
+      "integrity": "sha1:23649a77797d2fb2ee8a4301c7578afe5ecce5db",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/data-access/client.list-config.ts"
+    },
+    {
+      "integrity": "sha1:e3796724ce7e1f6c3e33cf5a8e59f9bfefe59320",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/data-access/client.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:e1595ecc27e23efb3cbe5b73313769c248f83bbb",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-form.component.ts",
+      "regions": {
+        "FORM-FIELDS": "51dd73adf980ea1cc8ba8594a742ece9594fd0e1"
+      }
+    },
+    {
+      "integrity": "sha1:0bfeb41ee7ecdb5360971dec16b016966863d5b5",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:9211972f9835ba111c858d914560897a6b16a1b4",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-list.component.ts"
+    },
+    {
+      "integrity": "sha1:7c818ea6b8443d630ac167013608a33b958ca150",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/index.ts"
+    },
+    {
+      "integrity": "sha1:704b8f6b20e4535b28978c469d20920b4c46999d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.types.ts"
+    },
+    {
+      "integrity": "sha1:235c834c82c3ecac874375f4bcbe436517fed0bb",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/application-client/data-access/application-client.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:10d9838773fef9b41f0a18c1af1c1aa52004cc77",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/application-client/data-access/application-client.graphql.ts"
+    },
+    {
+      "integrity": "sha1:57708331a7a90dfde5be149e358618cb7694626c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/application-client/data-access/application-client.list-config.ts"
+    }
+  ],
+  "version": "0.1.0"
+}

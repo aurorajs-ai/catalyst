@@ -2,9 +2,16 @@
  * @aurora-catalyst-generated
  * @source frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.navigation.ts
  */
-import { lucideShieldEllipsis, lucideTarget } from '@ng-icons/lucide';
+import {
+  lucideAppWindow,
+  lucideGamepadDirectional,
+  lucideShieldEllipsis,
+  lucideTarget,
+} from '@ng-icons/lucide';
 
 export const oAuthIcons = {
+  lucideAppWindow,
+  lucideGamepadDirectional,
   lucideShieldEllipsis,
   lucideTarget,
 };
