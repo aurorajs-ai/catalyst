@@ -9,7 +9,7 @@ export const oAuthNavigation: NavItem[] = [
     title: 'OAuth',
     translation: 'navigation.OAuth',
     url: '/o-auth',
-    icon: 'lucideTarget',
+    icon: 'lucideShieldEllipsis',
     items: [
       {
         title: 'Scopes',

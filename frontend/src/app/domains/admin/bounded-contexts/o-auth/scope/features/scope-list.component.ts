@@ -3,7 +3,7 @@
  * @source cliter/o-auth/scope.aurora.yaml
  */
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggleComponent,
   DataTableComponent,
@@ -19,8 +19,8 @@ import {
   TableFiltersComponent,
   TablePaginationComponent,
   TableSearchComponent,
+  useAggregateShell,
   useBreadcrumbs,
-  useGraphqlList,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
@@ -31,18 +31,21 @@ import { lucidePlus, lucideTarget } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type OAuthScope } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { SCOPE_DETAIL_CONFIG } from '../data-access/scope.detail-config';
 import { SCOPE_LIST_CONFIG } from '../data-access/scope.list-config';
 import { getScopeStandaloneColumns } from '../scope.columns';
+import { ScopeFormComponent } from './scope-form.component';
 import { ScopeListActionsCell } from './scope-list-actions-cell.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggleComponent,
@@ -54,6 +57,9 @@ import { ScopeListActionsCell } from './scope-list-actions-cell.component';
     HlmAlertDialogImports,
     HlmButtonImports,
     HlmIconImports,
+    HlmDialogImports,
+    HlmSpinnerImports,
+    ScopeFormComponent,
   ],
   providers: [provideIcons({ lucidePlus, lucideTarget }), provideTranslocoScope('o-auth')],
   host: { class: 'block' },
@@ -80,10 +86,10 @@ import { ScopeListActionsCell } from './scope-list-actions-cell.component';
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
+          <button
             hlmBtn
             size="sm"
-            routerLink="new"
+            (click)="onNew()"
           >
             <ng-icon
               name="lucidePlus"
@@ -91,8 +97,8 @@ import { ScopeListActionsCell } from './scope-list-actions-cell.component';
               hlm
               size="sm"
             />
-            <span class="hidden sm:inline">{{ t('New.M') }} {{ t('o-auth.scope.Scope') }}</span>
-          </a>
+            <span class="hidden sm:inline">{{ t('New.F') }} {{ t('o-auth.scope.Scope') }}</span>
+          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -118,6 +124,52 @@ import { ScopeListActionsCell } from './scope-list-actions-cell.component';
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Create / edit dialog -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>
+              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }} {{ t('o-auth.scope.Scope') }}
+            </h3>
+            <p hlmDialogDescription>{{ t('o-auth.scope.ScopeDetailsDescription') }}</p>
+          </hlm-dialog-header>
+          <au-scope-form
+            #form
+            [initial]="dialogInitial()"
+            [mode]="dialogMode()"
+            (save)="onDialogSave($event)"
+            (cancel)="ctx.close()"
+          />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="button"
+              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              hlmBtn
+              (click)="form.submit()"
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
 
       <!-- Delete confirmation dialog -->
       <hlm-alert-dialog>
@@ -150,7 +202,6 @@ import { ScopeListActionsCell } from './scope-list-actions-cell.component';
 export default class ScopeListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
@@ -161,6 +212,9 @@ export default class ScopeListComponent {
 
   // state
   readonly scopeToDelete = signal<OAuthScope | null>(null);
+  readonly dialogOpen = signal(false);
+  readonly dialogMode = signal<'new' | 'edit'>('new');
+  readonly dialogInitial = signal<OAuthScope | null>(null);
 
   // columns
   private readonly baseColumns = getScopeStandaloneColumns({ translator: this.transloco });
@@ -198,9 +252,12 @@ export default class ScopeListComponent {
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Scopes' }]);
-  private readonly list = useGraphqlList<OAuthScope>(SCOPE_LIST_CONFIG);
+  readonly shell = useAggregateShell<OAuthScope>({
+    listConfig: SCOPE_LIST_CONFIG,
+    detailConfig: SCOPE_DETAIL_CONFIG,
+  });
   protected readonly paginated = usePaginatedDataTable<OAuthScope>({
-    paginate: (input) => this.list.paginate(input),
+    paginate: (input) => this.shell.list.paginate(input),
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -213,8 +270,31 @@ export default class ScopeListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onEdit(scope: OAuthScope) {
-    this.router.navigate(['/o-auth/scope/edit', scope.id]);
+  onNew() {
+    this.dialogMode.set('new');
+    this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+  async onEdit(scope: OAuthScope) {
+    const obj = await this.shell.fetchForEdit(scope.id);
+    this.dialogInitial.set(obj);
+    this.dialogMode.set('edit');
+    this.dialogOpen.set(true);
+  }
+
+  async onDialogSave(value: OAuthScope) {
+    try {
+      await this.shell.save(value, this.dialogMode());
+      const verb = this.dialogMode() === 'new' ? 'Created.F' : 'Saved.F';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.dialogOpen.set(false);
+      await this.paginated.refetch();
+    } catch {
+      toast.error(this.transloco.translate('SomethingWentWrong'));
+    }
   }
 
   onDelete(scope: OAuthScope) {
@@ -227,9 +307,9 @@ export default class ScopeListComponent {
     if (!scope) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(scope.id));
+      await lastValueFrom(this.shell.list.deleteById(scope.id));
       toast.success(
-        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+        `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
       );
       await this.paginated.refetch();
     } catch {

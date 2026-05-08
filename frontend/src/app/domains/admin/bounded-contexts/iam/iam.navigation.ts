@@ -9,7 +9,7 @@ export const iamNavigation: NavItem[] = [
     title: 'IAM',
     translation: 'navigation.IAM',
     url: '/iam',
-    icon: 'lucideShield',
+    icon: 'lucideShieldUser',
     items: [
       {
         title: 'Accounts',
