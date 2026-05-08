@@ -25,11 +25,11 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/data-access/user.resolvers.ts"
     },
     {
-      "integrity": "sha1:acb73fba1a2ca57c83383d1830e0c6e9f8487124",
+      "integrity": "sha1:d4e4c36bc371560c130ab070a07ced5fd8139065",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-detail.component.ts"
     },
     {
-      "integrity": "sha1:c38a5bc4cb038efb0e1dd054f84aeaf3824854eb",
+      "integrity": "sha1:cb0abb4a5458afbcdf45b64376f69caf14b922e0",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-form.component.ts",
       "regions": {
         "FORM-FIELDS": "acfb0ed7f5907040275db52f77f1a4a083f48f75"
@@ -40,7 +40,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:d32fe16c61bb264bdeb983c07e2cfe2a5bd09f23",
+      "integrity": "sha1:4380cab1aaeefddbc5ebb030db51fd3546ff3dea",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-list.component.ts"
     },
     {

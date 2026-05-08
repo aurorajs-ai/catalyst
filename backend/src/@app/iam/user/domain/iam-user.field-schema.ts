@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/user.aurora.yaml
  */
+import { IamAccountFieldSchema } from '@app/iam/account';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -20,6 +21,12 @@ export const IamUserFieldSchema: FieldSchema[] = [
     type: 'id',
     nullable: false,
     maxLength: 36,
+  },
+  {
+    name: 'account',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamAccountFieldSchema,
   },
   {
     name: 'name',

@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:a3e8f0baf6a2b8ff9651b30bcdbd779673a39bf0",
+      "integrity": "sha1:3fb91080cb523bfbe09ac7dfb30596e1cff86d60",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -93,16 +93,12 @@
       "path": "backend/src/@app/iam/user/application/update/iam-update-users.service.ts"
     },
     {
-      "integrity": "sha1:37e1c25229570b8c0913cd383198c40a14c858e5",
+      "integrity": "sha1:00979881f67ede7e4f97115b30603869c6461bb6",
       "path": "backend/src/@app/iam/user/domain/iam-user.field-schema.ts"
     },
     {
-      "integrity": "sha1:71e2da6e424db50e000c679d09757a17b1d26cc0",
+      "integrity": "sha1:07ed9566945098481201c6ac352d42091e8b1ed3",
       "path": "backend/src/@app/iam/user/domain/index.ts"
-    },
-    {
-      "integrity": "sha1:0825479e274bff714e82f2ea34e3a448bb20da89",
-      "path": "backend/src/@app/iam/user/domain/types/index.ts"
     },
     {
       "integrity": "sha1:afa3af419c14c19dbe6d4011fa43c4328ef345d2",
@@ -237,5 +233,5 @@
       "path": "backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.1.0"
 }
