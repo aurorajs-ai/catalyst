@@ -175,8 +175,8 @@ export default class BoundedContextListComponent {
   protected readonly columns: DataTableColumnDef<IamBoundedContext>[] = [
     {
       id: 'actions',
-      size: 50,
       sticky: 'left',
+      size: 50,
       enableHiding: false,
       enableSorting: false,
       header: '',
@@ -190,8 +190,8 @@ export default class BoundedContextListComponent {
     },
     {
       id: 'select',
-      size: 40,
       sticky: 'left',
+      size: 40,
       enableHiding: false,
       enableSorting: false,
       header: () => flexRenderComponent(HeadSelectionComponent),

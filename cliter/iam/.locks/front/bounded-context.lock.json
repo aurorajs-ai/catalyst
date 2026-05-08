@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:384e0df7507433efd2d5e9fce74b91c41d2d4d2e",
+      "integrity": "sha1:56c79225559d0a8c86bc2a85f7c056d32f735eac",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/bounded-context.columns.ts"
     },
     {
@@ -40,7 +40,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/features/bounded-context-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:d75262aba256794a55c0f15a040e6303b6fae19f",
+      "integrity": "sha1:8eb8949d16aaf0cc8fd520637122e8e9906527b6",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/features/bounded-context-list.component.ts"
     },
     {

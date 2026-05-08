@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:b124fbf19a4877310c7dcf07c777959ab357db06",
+      "integrity": "sha1:06b4fb1de76af0b3b945e6174d28aa706a6a5e24",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/role.columns.ts"
     },
     {
@@ -40,7 +40,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:4541ea3e5f0edc15dd46e6986983e52426421634",
+      "integrity": "sha1:fece10f0eaec02a011f6b943c1b21cf5eb6eaa4a",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-list.component.ts"
     },
     {

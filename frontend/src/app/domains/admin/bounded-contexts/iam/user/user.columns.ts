@@ -16,7 +16,7 @@ export const getUserStandaloneColumns = (properties?: {
     {
       accessorKey: 'rowId',
       id: 'rowId',
-      size: 280,
+      size: 100,
       label: () => translator?.translate('iam.user.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
@@ -26,8 +26,8 @@ export const getUserStandaloneColumns = (properties?: {
     {
       accessorKey: 'name',
       id: 'name',
-      size: 200,
-      minSize: 120,
+      size: 300,
+      minSize: 160,
       label: () => translator?.translate('iam.user.Name') ?? 'Name',
       sortable: true,
       searchable: true,
@@ -38,8 +38,8 @@ export const getUserStandaloneColumns = (properties?: {
     {
       accessorKey: 'surname',
       id: 'surname',
-      size: 200,
-      minSize: 120,
+      size: 300,
+      minSize: 160,
       label: () => translator?.translate('iam.user.Surname') ?? 'Surname',
       sortable: true,
       searchable: true,
@@ -50,8 +50,8 @@ export const getUserStandaloneColumns = (properties?: {
     {
       accessorKey: 'avatar',
       id: 'avatar',
-      size: 200,
-      minSize: 120,
+      size: 300,
+      minSize: 160,
       label: () => translator?.translate('iam.user.Avatar') ?? 'Avatar',
       sortable: true,
       searchable: true,
@@ -62,8 +62,8 @@ export const getUserStandaloneColumns = (properties?: {
     {
       accessorKey: 'mobile',
       id: 'mobile',
-      size: 160,
-      minSize: 100,
+      size: 200,
+      minSize: 120,
       label: () => translator?.translate('iam.user.Mobile') ?? 'Mobile',
       sortable: true,
       searchable: true,
@@ -111,8 +111,8 @@ export const getUserStandaloneColumns = (properties?: {
     {
       accessorKey: 'rememberToken',
       id: 'rememberToken',
-      size: 200,
-      minSize: 120,
+      size: 300,
+      minSize: 160,
       label: () => translator?.translate('iam.user.RememberToken') ?? 'RememberToken',
       sortable: true,
       searchable: true,

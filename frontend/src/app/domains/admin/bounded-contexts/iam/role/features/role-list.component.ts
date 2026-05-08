@@ -177,8 +177,8 @@ export default class RoleListComponent {
   protected readonly columns: DataTableColumnDef<IamRole>[] = [
     {
       id: 'actions',
-      size: 50,
       sticky: 'left',
+      size: 50,
       enableHiding: false,
       enableSorting: false,
       header: '',
@@ -192,8 +192,8 @@ export default class RoleListComponent {
     },
     {
       id: 'select',
-      size: 40,
       sticky: 'left',
+      size: 40,
       enableHiding: false,
       enableSorting: false,
       header: () => flexRenderComponent(HeadSelectionComponent),

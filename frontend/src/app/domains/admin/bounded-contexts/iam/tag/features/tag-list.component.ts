@@ -225,8 +225,8 @@ export default class TagListComponent {
   protected readonly columns: DataTableColumnDef<IamTag>[] = [
     {
       id: 'actions',
-      size: 50,
       sticky: 'left',
+      size: 50,
       enableHiding: false,
       enableSorting: false,
       header: '',
@@ -240,8 +240,8 @@ export default class TagListComponent {
     },
     {
       id: 'select',
-      size: 40,
       sticky: 'left',
+      size: 40,
       enableHiding: false,
       enableSorting: false,
       header: () => flexRenderComponent(HeadSelectionComponent),

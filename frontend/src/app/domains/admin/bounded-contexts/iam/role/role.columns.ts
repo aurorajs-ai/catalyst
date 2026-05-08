@@ -16,7 +16,7 @@ export const getRoleStandaloneColumns = (properties?: {
     {
       accessorKey: 'rowId',
       id: 'rowId',
-      size: 280,
+      size: 100,
       label: () => translator?.translate('iam.role.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
@@ -26,8 +26,8 @@ export const getRoleStandaloneColumns = (properties?: {
     {
       accessorKey: 'name',
       id: 'name',
-      size: 200,
-      minSize: 120,
+      size: 300,
+      minSize: 160,
       label: () => translator?.translate('iam.role.Name') ?? 'Name',
       sortable: true,
       searchable: true,
@@ -38,8 +38,8 @@ export const getRoleStandaloneColumns = (properties?: {
     {
       accessorKey: 'defaultRedirection',
       id: 'defaultRedirection',
-      size: 240,
-      minSize: 140,
+      size: 300,
+      minSize: 160,
       label: () => translator?.translate('iam.role.DefaultRedirection') ?? 'DefaultRedirection',
       sortable: true,
       searchable: true,

@@ -15,7 +15,7 @@ export const getTagStandaloneColumns = (properties?: {
     {
       accessorKey: 'rowId',
       id: 'rowId',
-      size: 280,
+      size: 100,
       label: () => translator?.translate('iam.tag.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,

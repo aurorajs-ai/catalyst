@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:5733a8fcb549c19218198ffec1e89941c0d890fd",
+      "integrity": "sha1:7cdd8a79edba42f1803072b1bae8f113de01b7b0",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/tenant.columns.ts"
     },
     {
@@ -36,7 +36,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/features/tenant-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:1a3fc0d0d267062aa3df705af6c6ab4665313f24",
+      "integrity": "sha1:5311575beee544b3acd47db0abf66796fc9fa9cf",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/features/tenant-list.component.ts"
     },
     {

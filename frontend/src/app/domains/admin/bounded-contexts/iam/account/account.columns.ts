@@ -16,7 +16,7 @@ export const getAccountStandaloneColumns = (properties?: {
     {
       accessorKey: 'rowId',
       id: 'rowId',
-      size: 280,
+      size: 100,
       label: () => translator?.translate('iam.account.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
@@ -36,8 +36,8 @@ export const getAccountStandaloneColumns = (properties?: {
     {
       accessorKey: 'code',
       id: 'code',
-      size: 160,
-      minSize: 100,
+      size: 200,
+      minSize: 120,
       label: () => translator?.translate('iam.account.Code') ?? 'Code',
       sortable: true,
       searchable: true,
@@ -48,8 +48,8 @@ export const getAccountStandaloneColumns = (properties?: {
     {
       accessorKey: 'email',
       id: 'email',
-      size: 240,
-      minSize: 140,
+      size: 300,
+      minSize: 160,
       label: () => translator?.translate('iam.account.Email') ?? 'Email',
       sortable: true,
       searchable: true,
@@ -60,8 +60,8 @@ export const getAccountStandaloneColumns = (properties?: {
     {
       accessorKey: 'username',
       id: 'username',
-      size: 200,
-      minSize: 120,
+      size: 300,
+      minSize: 160,
       label: () => translator?.translate('iam.account.Username') ?? 'Username',
       sortable: true,
       searchable: true,
