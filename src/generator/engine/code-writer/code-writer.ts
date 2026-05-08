@@ -898,6 +898,17 @@ export class CodeWriter {
         `Fill in the ${singularLower} information.`;
     }
 
+    // Empty-list message: `t('<bc>.<mod>.No<Plural>Found')` is consumed by every
+    // generated list-component as `<au-data-table>`'s [emptyMessage]. Default is
+    // language-aware; manually-edited values are preserved (idempotent default-only).
+    const pluralLower = this.moduleNames.replaceAll('-', ' ');
+    const noResultsKey = `No${pluralPascal}Found`;
+    if (moduleTranslations[noResultsKey] === undefined) {
+      const defaultFn =
+        NO_RESULTS_FOUND_DEFAULTS[langCode] ?? NO_RESULTS_FOUND_DEFAULTS.en;
+      moduleTranslations[noResultsKey] = defaultFn(pluralLower);
+    }
+
     translationObject[modKebab] = sortObjectByKeys(moduleTranslations);
     const sorted = sortObjectByKeys(translationObject as Record<string, string>);
     fs.writeFileSync(translationPath, JSON.stringify(sorted, null, 2));
@@ -984,6 +995,11 @@ export class CodeWriter {
     this.savedFiles.add(sourceFile.getFilePath());
   }
 }
+
+const NO_RESULTS_FOUND_DEFAULTS: Record<string, (plural: string) => string> = {
+  en: (plural) => `No ${plural} found.`,
+  es: (plural) => `No se encontraron ${plural}.`,
+};
 
 function buildIconsAggregatorContent(
   bcKebab: string,
