@@ -8,9 +8,7 @@ import {
   lucideChevronRight,
   lucideLayoutDashboard,
   lucideSettings2,
-  lucideShield,
   lucideSquareTerminal,
-  lucideTag,
 } from '@ng-icons/lucide';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
@@ -22,15 +20,16 @@ import type { NavItem, NavSubItem } from './types';
   selector: 'app-nav-main',
   imports: [HlmSidebarImports, NgIcon, HlmCollapsibleImports, RouterLink, NavSubItems],
   providers: [
+    // Framework icons stay inline (sidebar chrome). Per-bounded-context icons are
+    // appended automatically by the codegen via `registerBcAggregatorInNavMain`
+    // — do NOT add `lucide*` icons here for items declared in a `<bc>.navigation.ts`.
     provideIcons({
       lucideSquareTerminal,
       lucideBot,
       lucideBookOpen,
       lucideSettings2,
-      lucideShield,
       lucideChevronRight,
       lucideLayoutDashboard,
-      lucideTag,
     }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
