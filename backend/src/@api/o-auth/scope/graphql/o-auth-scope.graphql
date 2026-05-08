@@ -72,6 +72,4 @@ type Mutation {
   oAuthUpdateScopeById(payload: OAuthUpdateScopeByIdInput!, constraint: QueryStatement): OAuthScope
 
   oAuthDeleteScopeById(id: ID!, constraint: QueryStatement): OAuthScope
-
-  oAuthDeleteScopes(query: QueryStatement, constraint: QueryStatement): [OAuthScope]!
 }

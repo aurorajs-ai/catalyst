@@ -673,7 +673,6 @@ export type Mutation = {
   oAuthDeleteRefreshTokenById?: Maybe<OAuthRefreshToken>;
   oAuthDeleteRefreshTokens: Array<Maybe<OAuthRefreshToken>>;
   oAuthDeleteScopeById?: Maybe<OAuthScope>;
-  oAuthDeleteScopes: Array<Maybe<OAuthScope>>;
   oAuthUpdateApplicationById?: Maybe<OAuthApplication>;
   oAuthUpdateApplicationClientById?: Maybe<OAuthApplicationClient>;
   oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
@@ -1182,12 +1181,6 @@ export type MutationOAuthDeleteRefreshTokensArgs = {
 export type MutationOAuthDeleteScopeByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
-};
-
-
-export type MutationOAuthDeleteScopesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
 };
 
 

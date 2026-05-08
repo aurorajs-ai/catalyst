@@ -12,7 +12,6 @@ export { OAuthUpdateScopesDto } from './dto/o-auth-update-scopes.dto';
 export {
   OAuthCreateScopeController,
   OAuthDeleteScopeByIdController,
-  OAuthDeleteScopesController,
   OAuthFindScopeByIdController,
   OAuthFindScopeController,
   OAuthGetScopesController,
@@ -24,7 +23,6 @@ export {
 export {
   OAuthCreateScopeResolver,
   OAuthDeleteScopeByIdResolver,
-  OAuthDeleteScopesResolver,
   OAuthFindScopeByIdResolver,
   OAuthFindScopeResolver,
   OAuthGetScopesResolver,
@@ -32,20 +30,18 @@ export {
   OAuthUpdateScopeByIdResolver,
 };
 
-// 5 - import controllers
+// 4 - import controllers
 import { OAuthCreateScopeController } from './controllers/o-auth-create-scope.controller';
 import { OAuthDeleteScopeByIdController } from './controllers/o-auth-delete-scope-by-id.controller';
-import { OAuthDeleteScopesController } from './controllers/o-auth-delete-scopes.controller';
 import { OAuthFindScopeByIdController } from './controllers/o-auth-find-scope-by-id.controller';
 import { OAuthFindScopeController } from './controllers/o-auth-find-scope.controller';
 import { OAuthGetScopesController } from './controllers/o-auth-get-scopes.controller';
 import { OAuthPaginateScopesController } from './controllers/o-auth-paginate-scopes.controller';
 import { OAuthUpdateScopeByIdController } from './controllers/o-auth-update-scope-by-id.controller';
 
-// 6 - import resolvers
+// 5 - import resolvers
 import { OAuthCreateScopeResolver } from './resolvers/o-auth-create-scope.resolver';
 import { OAuthDeleteScopeByIdResolver } from './resolvers/o-auth-delete-scope-by-id.resolver';
-import { OAuthDeleteScopesResolver } from './resolvers/o-auth-delete-scopes.resolver';
 import { OAuthFindScopeByIdResolver } from './resolvers/o-auth-find-scope-by-id.resolver';
 import { OAuthFindScopeResolver } from './resolvers/o-auth-find-scope.resolver';
 import { OAuthGetScopesResolver } from './resolvers/o-auth-get-scopes.resolver';
@@ -60,7 +56,6 @@ export const OAuthScopeApiControllers = [
   OAuthFindScopeController,
   OAuthUpdateScopeByIdController,
   OAuthDeleteScopeByIdController,
-  OAuthDeleteScopesController,
 ];
 
 export const OAuthScopeApiResolvers = [
@@ -71,5 +66,4 @@ export const OAuthScopeApiResolvers = [
   OAuthFindScopeResolver,
   OAuthUpdateScopeByIdResolver,
   OAuthDeleteScopeByIdResolver,
-  OAuthDeleteScopesResolver,
 ];

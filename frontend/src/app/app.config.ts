@@ -26,6 +26,7 @@ export const appConfig: ApplicationConfig = {
         defaultLang: 'es',
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),
+        scopes: { keepCasing: true },
       },
       loader: TranslocoHttpLoader,
     }),

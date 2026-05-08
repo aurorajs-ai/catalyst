@@ -13,7 +13,6 @@ export { OAuthSequelizeScopeRepository } from './infrastructure/sequelize/o-auth
 export {
   OAuthCreateScopeService,
   OAuthDeleteScopeByIdService,
-  OAuthDeleteScopesService,
   OAuthFindScopeByIdService,
   OAuthFindScopeService,
   OAuthGetScopesService,
@@ -25,7 +24,6 @@ export {
 export {
   OAuthCreateScopeHandler,
   OAuthDeleteScopeByIdHandler,
-  OAuthDeleteScopesHandler,
   OAuthFindScopeByIdHandler,
   OAuthFindScopeHandler,
   OAuthGetScopesHandler,
@@ -36,7 +34,6 @@ export {
 // 5 - import services
 import { OAuthCreateScopeService } from './application/create/o-auth-create-scope.service';
 import { OAuthDeleteScopeByIdService } from './application/delete/o-auth-delete-scope-by-id.service';
-import { OAuthDeleteScopesService } from './application/delete/o-auth-delete-scopes.service';
 import { OAuthFindScopeByIdService } from './application/find/o-auth-find-scope-by-id.service';
 import { OAuthFindScopeService } from './application/find/o-auth-find-scope.service';
 import { OAuthGetScopesService } from './application/get/o-auth-get-scopes.service';
@@ -46,7 +43,6 @@ import { OAuthUpdateScopeByIdService } from './application/update/o-auth-update-
 // 6 - import handlers
 import { OAuthCreateScopeHandler } from './application/create/o-auth-create-scope.handler';
 import { OAuthDeleteScopeByIdHandler } from './application/delete/o-auth-delete-scope-by-id.handler';
-import { OAuthDeleteScopesHandler } from './application/delete/o-auth-delete-scopes.handler';
 import { OAuthFindScopeByIdHandler } from './application/find/o-auth-find-scope-by-id.handler';
 import { OAuthFindScopeHandler } from './application/find/o-auth-find-scope.handler';
 import { OAuthGetScopesHandler } from './application/get/o-auth-get-scopes.handler';
@@ -61,7 +57,6 @@ export const OAuthScopeHandlers = [
   OAuthFindScopeHandler,
   OAuthUpdateScopeByIdHandler,
   OAuthDeleteScopeByIdHandler,
-  OAuthDeleteScopesHandler,
 ];
 
 export const OAuthScopeServices = [
@@ -72,5 +67,4 @@ export const OAuthScopeServices = [
   OAuthFindScopeByIdService,
   OAuthUpdateScopeByIdService,
   OAuthDeleteScopeByIdService,
-  OAuthDeleteScopesService,
 ];

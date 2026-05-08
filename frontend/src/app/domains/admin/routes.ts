@@ -17,6 +17,11 @@ export default [
         path: 'iam',
         loadChildren: () => import('./bounded-contexts/iam/iam.routes').then((m) => m.iamRoutes),
       },
+      {
+        path: 'o-auth',
+        loadChildren: () =>
+          import('./bounded-contexts/o-auth/o-auth.routes').then((m) => m.oAuthRoutes),
+      },
     ],
   },
 ] satisfies Routes;

@@ -1,4 +1,5 @@
 import { iamNavigation } from './bounded-contexts/iam';
+import { oAuthNavigation } from './bounded-contexts/o-auth';
 import type { NavItem, NavUser } from './layout/sidebar/types';
 
 export const navigationData = () => ({
@@ -15,6 +16,7 @@ export const navigationData = () => ({
       icon: 'lucideLayoutDashboard',
     },
     ...iamNavigation,
+    ...oAuthNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     {

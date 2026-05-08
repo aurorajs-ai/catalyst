@@ -1,0 +1,13 @@
+{
+  "scope": {
+    "Code": "Code",
+    "Name": "Name",
+    "NoScopesFound": "No scopes found.",
+    "RoleIds": "RoleIds",
+    "RowId": "RowId",
+    "Scope": "Scope",
+    "ScopeDetails": "Scope details",
+    "ScopeDetailsDescription": "Fill in the scope information.",
+    "Title": "Scopes"
+  }
+}
