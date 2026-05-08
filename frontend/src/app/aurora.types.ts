@@ -93,7 +93,7 @@ export type IamAccount = {
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   /** One-to-one relationship to the user profile containing personal information. For USER type accounts, this links to the associated user profile with name, surname, password, and other personal details. NULL for SERVICE type accounts which don't have user profiles. The user entity contains authentication credentials and personal data. */
   user?: Maybe<IamUser>;
-  /** Unique username for account identification and login. Must be unique across all accounts. Required for all account types. Typically follows naming conventions: lowercase, alphanumeric with hyphens/underscores. Cannot be changed after account creation to maintain audit trail integrity. */
+  /** Unique username for account identification and login. Must be uniqueacross all accounts. Required for all account types. Typically followsnaming conventions: lowercase, alphanumeric with hyphens/underscores. */
   username: Scalars['GraphQLString']['output'];
 };
 
@@ -330,10 +330,10 @@ export type IamTenant = {
 export type IamTenantAccount = {
   __typename?: 'IamTenantAccount';
   account?: Maybe<IamAccount>;
-  /** Reference to the account in this tenant-account association. Part of composite primary key ensuring unique account-tenant pairs. */
+  /** Reference to the account in this account-tenant association */
   accountId: Scalars['ID']['output'];
   tenant?: Maybe<IamTenant>;
-  /** Reference to the tenant in this tenant-account association. Part of composite primary key ensuring unique account-tenant pairs. */
+  /** Reference to the tenant in this account-tenant association */
   tenantId: Scalars['ID']['output'];
 };
 

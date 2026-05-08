@@ -25,7 +25,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/data-access/client.resolvers.ts"
     },
     {
-      "integrity": "sha1:e1595ecc27e23efb3cbe5b73313769c248f83bbb",
+      "integrity": "sha1:22801adb3fcbd8bec80732bdd87f4dc3fd3a97ec",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-form.component.ts",
       "regions": {
         "FORM-FIELDS": "51dd73adf980ea1cc8ba8594a742ece9594fd0e1"
@@ -36,7 +36,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:9211972f9835ba111c858d914560897a6b16a1b4",
+      "integrity": "sha1:fac3460a293269d7fd8e5f111fc611c805732988",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-list.component.ts"
     },
     {

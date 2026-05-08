@@ -264,7 +264,10 @@ export class ClientFormComponent {
   });
 
   constructor() {
-    effect(() => this.signalForm.reset(this.initial() ?? undefined));
+    effect(() => {
+      const init = this.initial();
+      if (init) this.signalForm.reset(init);
+    });
   }
 
   submit(): void {
