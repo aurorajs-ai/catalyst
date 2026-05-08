@@ -83,14 +83,10 @@ type Query {
 type Mutation {
   oAuthCreateApplication(payload: OAuthCreateApplicationInput!): OAuthApplication
 
-  oAuthCreateApplications(payload: [OAuthCreateApplicationInput]!): Boolean!
-
   oAuthUpdateApplicationById(
     payload: OAuthUpdateApplicationByIdInput!
     constraint: QueryStatement
   ): OAuthApplication
 
   oAuthDeleteApplicationById(id: ID!, constraint: QueryStatement): OAuthApplication
-
-  oAuthDeleteApplications(query: QueryStatement, constraint: QueryStatement): [OAuthApplication]!
 }

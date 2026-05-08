@@ -34,7 +34,7 @@ export class OAuthSequelizeApplicationRepository extends SequelizeCatalystReposi
     createOptions: LiteralObject,
   ): Promise<void> {
     // add many to many relation
-    if (aggregate?.clientIds.length > 0) {
+    if (Array.isArray(aggregate?.clientIds) && aggregate.clientIds.length > 0) {
       try {
         await model.$add('clients', aggregate.clientIds, createOptions);
       } catch (error) {

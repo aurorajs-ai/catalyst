@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application.aurora.yaml
  */
+import { OAuthClientFieldSchema } from '@app/o-auth/client';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -40,6 +41,12 @@ export const OAuthApplicationFieldSchema: FieldSchema[] = [
     name: 'isMaster',
     type: 'boolean',
     nullable: false,
+  },
+  {
+    name: 'clients',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => OAuthClientFieldSchema,
   },
   {
     name: 'createdAt',

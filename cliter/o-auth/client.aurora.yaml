@@ -7,6 +7,8 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
+  detailMode: dialog
+  gender: masculine
   solidIcon: mat_solid:workspaces
   outlineIcon: mat_outline:workspaces
 description: |
@@ -139,7 +141,7 @@ aggregateProperties:
           - updateAndIncrement
           - upsert
     widget:
-      type: multiple-select
+      type: multiple-search-select
   - name: accessTokens
     description: |
       One-to-many relationship with access tokens. A client can have multiple active access tokens, each representing a different user session or API consumer.
