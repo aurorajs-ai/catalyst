@@ -24,7 +24,7 @@ export const getTenantStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'parent.name',
+      accessorFn: (row) => row.parent?.name ?? '',
       id: 'parent.name',
       size: 220,
       minSize: 140,
