@@ -3,6 +3,7 @@
     "Account": "Account",
     "AccountDetails": "Account details",
     "AccountDetailsDescription": "Fill in the account information.",
+    "Client": "Client",
     "ClientId": "ClientId",
     "Code": "Code",
     "DApplicationCodes": "DApplicationCodes",
