@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Frontend codegen: emit one-to-one relations as GraphQL subfield blocks;
+  null-safe column accessor; HasOne navigation excluded from FormGroup.
+  Both YAML shapes are now handled symmetrically:
+  - **HasOne navigation** (`type: relationship` + `one-to-one` + no `field`):
+    `<module>.graphql.ts` `fields` constant emits a `<navAlias> { id rowId ... }`
+    block (no scalar leaf); `<module>.columns.ts` emits a column with
+    `accessorFn: (row) => row.<nav>?.<displayField> ?? ''` and
+    `relation: { association: '<nav>' }`; `<module>-form.component.ts`
+    excludes the navigation from the `FormGroup`.
+  - **BelongsTo** (`type: id` + `one-to-one` + `field`): both the FK scalar
+    AND the navigation block are emitted in `fields`; the column uses
+    `accessorKey` dot-path identical to many-to-one; the FK control stays in
+    the `FormGroup`. Fixes the `ScalarLeafsRule` validation failure on
+    `findByIdQuery`/`updateByIdMutation` for aggregates with one-to-one
+    relations (surfaced on `o-auth/access-token`'s `refreshToken`). Consumer
+    repos with manually-patched generated files for one-to-one aggregates
+    will now converge to the same correct shape on next regen.
+
 - Sequelize repository generator: `createdAggregateHook` now guards
   many-to-many payload fields with `Array.isArray()` before accessing
   `.length`. Previously, POST/create requests that omitted optional m2m

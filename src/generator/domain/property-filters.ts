@@ -398,6 +398,7 @@ export const getGridFieldsProperties = (props: Property[]): Property[] =>
 export const getFormDetailFieldsProperties = (props: Property[]): Property[] =>
   props
     ?.filter((p) => excludeTimestamps(p))
+    .filter((p) => excludeOneToOneWithoutField(p))
     .filter((p) => p.name !== 'id')
     .filter((p) => p.name !== 'rowId')
     .filter((p) => !p.widget?.isDetailHidden)
@@ -449,6 +450,7 @@ export const hasFormTabsProperties = (props: Property[]): boolean =>
 export const getFormGroupFieldsProperties = (props: Property[]): Property[] =>
   props
     ?.filter((p) => excludeTimestamps(p))
+    .filter((p) => excludeOneToOneWithoutField(p))
     .filter(
       (p) =>
         p.name !== 'availableLangs' && p.name !== 'rowId' && p.name !== 'meta',
