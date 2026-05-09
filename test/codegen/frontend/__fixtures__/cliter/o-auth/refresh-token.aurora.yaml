@@ -1,0 +1,41 @@
+boundedContextName: o-auth
+moduleName: refresh-token
+moduleNames: refresh-tokens
+aggregateName: OAuthRefreshToken
+hasOAuth: true
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: token
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: rowId
+    type: id
+    nullable: false
+  - name: token
+    type: text
+    nullable: false
+  - name: isRevoked
+    type: boolean
+    nullable: false
+  - name: expiresAt
+    type: timestamp
+    nullable: false
+  - name: accessTokenId
+    type: id
+    nullable: false
+    relationship:
+      type: one-to-one
+      aggregateName: OAuthAccessToken
+      avoidConstraint: false
+      field: accessToken
+      modulePath: o-auth/access-token
+  - name: createdAt
+    type: timestamp
+    nullable: true
+  - name: updatedAt
+    type: timestamp
+    nullable: true

@@ -37,7 +37,18 @@ export const get<%= modPascal %>StandaloneColumns = (properties?: {
   return [
 <% for (const property of it.filters.getGridFieldsProperties(it.schema.aggregateProperties)) { -%>
 <% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
-<% if (property.relationship?.type === 'many-to-one') { -%>
+<%_
+  // BelongsTo one-to-one (one-to-one WITH `field`) shares the FK-on-this-aggregate
+  // shape with many-to-one (FK is non-null at the row level), so both route
+  // through the same branch and emit `accessorKey` dot-path. HasOne navigation
+  // (one-to-one WITHOUT `field`) is handled by the dedicated branch below — it
+  // is nullable at the row level so it must use `accessorFn` with optional
+  // chaining to avoid TanStack crashes on null intermediates.
+  const isBelongsToOneToOne = property.relationship?.type === 'one-to-one' && Boolean(property.relationship.field);
+  const isFkOwnerRelation = property.relationship?.type === 'many-to-one' || isBelongsToOneToOne;
+  const isHasOneNav = property.relationship?.type === 'one-to-one' && !property.relationship?.field;
+_%>
+<% if (isFkOwnerRelation) { -%>
 <%_
   const targetCamel = it.fmt.toCamelCase(property.relationship.field);
   const targetMod = it.mappers.getModuleNameFromPropertyRelationship(property.relationship.modulePath) ?? '';
@@ -56,6 +67,32 @@ _%>
       minSize: <%= fkSizing.minSize %>,
       relation: { association: '<%= targetCamel %>' },
       label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= targetPascal %>') ?? '<%= targetPascal %>',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+<% } else if (isHasOneNav && !property.widget) { -%>
+<%_
+  // HasOne navigation: property name IS the alias; the related entity may be
+  // null at the row level (e.g., an access-token issued without a refresh-token).
+  // `searchable: true` mirrors the FK-owner branch unconditionally — the
+  // backend's `toSequelizeWhereKey` translates `'a.b'` to `'$a.b$'`, so search
+  // works even though the column uses an `accessorFn`.
+  const hasOneTargetCamel = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+  const hasOneTargetMod = it.mappers.getModuleNameFromPropertyRelationship(property.relationship.modulePath) ?? '';
+  const hasOneTargetPascal = it.fmt.toPascalCase(hasOneTargetMod);
+  const hasOneTargetDisplayField = it.crossSchema.getTargetDisplayField(property.relationship.modulePath);
+  const hasOneSizing = it.filters.getColumnSizingForProperty(property, { isFkLabel: true });
+_%>
+    {
+      accessorFn: (row) => row.<%= hasOneTargetCamel %>?.<%= hasOneTargetDisplayField %> ?? '',
+      id: '<%= hasOneTargetCamel %>.<%= hasOneTargetDisplayField %>',
+      size: <%= hasOneSizing.size %>,
+      minSize: <%= hasOneSizing.minSize %>,
+      relation: { association: '<%= hasOneTargetCamel %>' },
+      label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= hasOneTargetPascal %>') ?? '<%= hasOneTargetPascal %>',
       sortable: true,
       searchable: true,
       filterable: true,

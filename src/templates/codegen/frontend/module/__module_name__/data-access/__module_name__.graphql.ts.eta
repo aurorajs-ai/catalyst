@@ -18,11 +18,26 @@ export const fields = `
 <%_ printProperty = false; _%>
 <% } -%>
 <% if (printProperty && it.predicates.isAllowProperty(it.schema.moduleName, property)) { -%>
-<% if (!it.predicates.isPrimaryKeyProperty(property)) { -%>
+<%_
+  // One-to-one relations split into two YAML shapes:
+  //   - HasOne navigation: type: relationship + one-to-one + NO `field`
+  //     → property name IS the navigation alias; emit ONLY the subfield block.
+  //   - BelongsTo: type: id + one-to-one + WITH `field`
+  //     → property name is the FK scalar; navigation alias is `field`; emit BOTH.
+  // Many-to-one already emits both (FK scalar + nav block under `field`).
+  const isOneToOneHasOne = property.relationship?.type === 'one-to-one' && !property.relationship.field;
+  const isOneToOneBelongsTo = property.relationship?.type === 'one-to-one' && Boolean(property.relationship.field);
+  const isManyToOne = it.predicates.isManyToOneRelationshipProperty(property);
+  const navAlias = isOneToOneHasOne
+    ? it.fmt.toCamelCase(it.mappers.getPropertyName(property))
+    : (property.relationship?.field ? it.fmt.toCamelCase(property.relationship.field) : null);
+  const needsSubfieldBlock = isManyToOne || isOneToOneHasOne || isOneToOneBelongsTo;
+_%>
+<% if (!it.predicates.isPrimaryKeyProperty(property) && !isOneToOneHasOne) { -%>
   <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
 <% } -%>
-<% if (it.predicates.isManyToOneRelationshipProperty(property)) { -%>
-  <%= it.fmt.toCamelCase(property.relationship.field) %> {
+<% if (needsSubfieldBlock && navAlias) { -%>
+  <%= navAlias %> {
 <% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
     <%= it.fmt.toCamelCase(relProp.name) %>
 <% } -%>
