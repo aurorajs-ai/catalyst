@@ -85,7 +85,7 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
           </label>
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-9">
           <label
             hlmLabel
             for="expiresAt"
@@ -126,7 +126,6 @@ export class AccessTokenFormComponent {
     name: ['', [Validators.maxLength(128)]],
     isRevoked: [false],
     expiresAt: [null],
-    refreshToken: [null],
   });
 
   constructor() {

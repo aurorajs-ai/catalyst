@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.types.ts"
     },
     {
-      "integrity": "sha1:3a08cce0b6cf4de35738d83efd9a1b0d13696a6d",
+      "integrity": "sha1:95a900d88cf809fa45267e920a455f07afaff559",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/access-token.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/data-access/access-token.detail-config.ts"
     },
     {
-      "integrity": "sha1:553a8094fbe4131a82b3a6ce36427169b49e06ba",
+      "integrity": "sha1:ee09ee2eec67a54f81b21750262fd58fc7549e56",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/data-access/access-token.graphql.ts"
     },
     {
@@ -25,10 +25,10 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/data-access/access-token.resolvers.ts"
     },
     {
-      "integrity": "sha1:547b2d0a48a1820df3765253496ba0c38f2d09cb",
+      "integrity": "sha1:ef620cf3ee685d0e1f8ce8467f3444209819196d",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/features/access-token-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "18e086349ef8fb42e86d992c14d0295f1601998c"
+        "FORM-FIELDS": "b6b2076e4e31db00a0dcc4aec618eb50950d52e2"
       }
     },
     {

@@ -26,7 +26,13 @@ export const fields = `
   name
   isRevoked
   expiresAt
-  refreshToken
+  refreshToken {
+    id
+    rowId
+    token
+    isRevoked
+    expiresAt
+  }
   createdAt
   updatedAt
 `;
