@@ -4,6 +4,7 @@
     "AccessTokenDetails": "Access Token detalles",
     "AccessTokenDetailsDescription": "Rellena la información del access token.",
     "AccountId": "Account",
+    "Client": "Client",
     "ClientId": "Client",
     "ExpiresAt": "Finaliza en",
     "IsRevoked": "Revocado",

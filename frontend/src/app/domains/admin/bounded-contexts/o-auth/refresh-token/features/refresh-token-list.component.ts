@@ -3,7 +3,7 @@
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggleComponent,
   DataTableComponent,
@@ -19,8 +19,8 @@ import {
   TableFiltersComponent,
   TablePaginationComponent,
   TableSearchComponent,
+  useAggregateShell,
   useBreadcrumbs,
-  useGraphqlList,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
@@ -31,18 +31,21 @@ import { lucideHash, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type OAuthRefreshToken } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { REFRESH_TOKEN_DETAIL_CONFIG } from '../data-access/refresh-token.detail-config';
 import { REFRESH_TOKEN_LIST_CONFIG } from '../data-access/refresh-token.list-config';
 import { getRefreshTokenStandaloneColumns } from '../refresh-token.columns';
+import { RefreshTokenFormComponent } from './refresh-token-form.component';
 import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggleComponent,
@@ -54,6 +57,9 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
     HlmAlertDialogImports,
     HlmButtonImports,
     HlmIconImports,
+    HlmDialogImports,
+    HlmSpinnerImports,
+    RefreshTokenFormComponent,
   ],
   providers: [provideIcons({ lucidePlus, lucideHash }), provideTranslocoScope('o-auth')],
   host: { class: 'block' },
@@ -80,6 +86,21 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
+          <button
+            hlmBtn
+            size="sm"
+            (click)="onNew()"
+          >
+            <ng-icon
+              name="lucidePlus"
+              class="sm:mr-1"
+              hlm
+              size="sm"
+            />
+            <span class="hidden sm:inline">
+              {{ t('New.M') }} {{ t('o-auth.refresh-token.RefreshToken') }}
+            </span>
+          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -105,6 +126,55 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Create / edit dialog -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>
+              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }}
+              {{ t('o-auth.refresh-token.RefreshToken') }}
+            </h3>
+            <p hlmDialogDescription>
+              {{ t('o-auth.refresh-token.RefreshTokenDetailsDescription') }}
+            </p>
+          </hlm-dialog-header>
+          <au-refresh-token-form
+            #form
+            [initial]="dialogInitial()"
+            [mode]="dialogMode()"
+            (save)="onDialogSave($event)"
+            (cancel)="ctx.close()"
+          />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="button"
+              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              hlmBtn
+              (click)="form.submit()"
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
 
       <!-- Delete confirmation dialog -->
       <hlm-alert-dialog>
@@ -139,7 +209,6 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
 export default class RefreshTokenListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
@@ -150,6 +219,9 @@ export default class RefreshTokenListComponent {
 
   // state
   readonly refreshTokenToDelete = signal<OAuthRefreshToken | null>(null);
+  readonly dialogOpen = signal(false);
+  readonly dialogMode = signal<'new' | 'edit'>('new');
+  readonly dialogInitial = signal<OAuthRefreshToken | null>(null);
 
   // columns
   private readonly baseColumns = getRefreshTokenStandaloneColumns({ translator: this.transloco });
@@ -187,9 +259,12 @@ export default class RefreshTokenListComponent {
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.RefreshTokens' }]);
-  private readonly list = useGraphqlList<OAuthRefreshToken>(REFRESH_TOKEN_LIST_CONFIG);
+  readonly shell = useAggregateShell<OAuthRefreshToken>({
+    listConfig: REFRESH_TOKEN_LIST_CONFIG,
+    detailConfig: REFRESH_TOKEN_DETAIL_CONFIG,
+  });
   protected readonly paginated = usePaginatedDataTable<OAuthRefreshToken>({
-    paginate: (input) => this.list.paginate(input),
+    paginate: (input) => this.shell.list.paginate(input),
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -204,8 +279,31 @@ export default class RefreshTokenListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onEdit(refreshToken: OAuthRefreshToken) {
-    this.router.navigate(['/o-auth/refresh-token/edit', refreshToken.id]);
+  onNew() {
+    this.dialogMode.set('new');
+    this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+  async onEdit(refreshToken: OAuthRefreshToken) {
+    const obj = await this.shell.fetchForEdit(refreshToken.id);
+    this.dialogInitial.set(obj);
+    this.dialogMode.set('edit');
+    this.dialogOpen.set(true);
+  }
+
+  async onDialogSave(value: OAuthRefreshToken) {
+    try {
+      await this.shell.save(value, this.dialogMode());
+      const verb = this.dialogMode() === 'new' ? 'Created.M' : 'Saved.M';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.dialogOpen.set(false);
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
   }
 
   onDelete(refreshToken: OAuthRefreshToken) {
@@ -218,7 +316,7 @@ export default class RefreshTokenListComponent {
     if (!refreshToken) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(refreshToken.id));
+      await lastValueFrom(this.shell.list.deleteById(refreshToken.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );
