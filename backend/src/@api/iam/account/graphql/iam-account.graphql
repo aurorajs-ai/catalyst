@@ -159,9 +159,9 @@ type Query {
   # additionalApis
   iamCheckPasswordMeAccount(query: QueryStatement, constraint: QueryStatement): [IamAccount]!
 
-  iamCheckUniqueUsernameAccount(query: QueryStatement, constraint: QueryStatement): [IamAccount]!
+  iamCheckUniqueUsernameAccount(username: String!, avoidUsernames: [String!]): Boolean!
 
-  iamCheckUniqueEmailAccount(query: QueryStatement, constraint: QueryStatement): [IamAccount]!
+  iamCheckUniqueEmailAccount(email: String!, avoidEmails: [String!]): Boolean!
 
   iamPaginateWithTenantConstraintAccounts(
     query: QueryStatement

@@ -2,11 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccountDto } from '@api/iam/account';
 import { IamCheckUniqueEmailAccountHandler } from '@app/iam/account';
 import { Auth } from '@aurora/decorators';
 import { Timezone } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -20,16 +18,14 @@ export class IamCheckUniqueEmailAccountController {
   @HttpCode(200)
   @ApiOperation({ summary: 'check-unique-email account' })
   @ApiOkResponse({
-    description: 'The operation has been successfully executed.',
-    type: IamAccountDto,
+    description: 'true when the email is available (or only matches the values in avoidEmails).',
+    type: Boolean,
   })
   async main(
-    @Body('query') queryStatement?: QueryStatement,
-    @Body('constraint') constraint?: QueryStatement,
+    @Body('email') email: string,
+    @Body('avoidEmails') avoidEmails?: string[],
     @Timezone() timezone?: string,
-  ) {
-    return await this.handler.main(queryStatement, constraint, {
-      timezone,
-    });
+  ): Promise<boolean> {
+    return await this.handler.main(email, avoidEmails, { timezone });
   }
 }

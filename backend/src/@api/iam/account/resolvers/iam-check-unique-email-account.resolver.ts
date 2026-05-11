@@ -2,11 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount } from '@api/graphql';
 import { IamCheckUniqueEmailAccountHandler } from '@app/iam/account';
 import { Auth } from '@aurora/decorators';
 import { Timezone } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -16,12 +14,10 @@ export class IamCheckUniqueEmailAccountResolver {
 
   @Query('iamCheckUniqueEmailAccount')
   async main(
-    @Args('query') queryStatement?: QueryStatement,
-    @Args('constraint') constraint?: QueryStatement,
+    @Args('email') email: string,
+    @Args('avoidEmails') avoidEmails?: string[],
     @Timezone() timezone?: string,
-  ): Promise<IamAccount[]> {
-    return await this.handler.main(queryStatement, constraint, {
-      timezone,
-    });
+  ): Promise<boolean> {
+    return await this.handler.main(email, avoidEmails, { timezone });
   }
 }

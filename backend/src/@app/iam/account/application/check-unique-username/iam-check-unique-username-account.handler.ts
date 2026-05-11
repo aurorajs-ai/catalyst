@@ -2,22 +2,26 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount } from '@api/graphql';
+import { IamGetAccountsService } from '@app/iam/account';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamCheckUniqueUsernameAccountHandler {
-  constructor() // TODO: inject services needed for this operation
-  {}
+  constructor(private readonly getService: IamGetAccountsService) {}
 
   async main(
-    queryStatement?: QueryStatement,
-    constraint?: QueryStatement,
+    username: string,
+    avoidUsernames: string[] = [],
     handlerMeta?: HandlerMeta,
-  ): Promise<IamAccount[]> {
-    // TODO: implement business logic
-    return [];
+  ): Promise<boolean> {
+    const normalized = username.toLowerCase();
+    const avoid = new Set(avoidUsernames.map((value) => value.toLowerCase()));
+    const matches = await this.getService.main(
+      { where: { username: normalized } },
+      undefined,
+      handlerMeta,
+    );
+    return matches.every((account) => avoid.has((account.username ?? '').toLowerCase()));
   }
 }
