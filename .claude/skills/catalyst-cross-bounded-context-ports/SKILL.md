@@ -202,7 +202,7 @@ export class IamCreateAccountHandler {
     ...
   ) {}
 
-  async main(payload, currentAccount, handlerMeta?) {
+  async main(currentAccount, payload, handlerMeta?) {
     ...
     const client = await this.clientReader.findByIdWithApplications(payload.clientId);
     const computedApplicationCodes = client.applicationCodes;   // already flattened

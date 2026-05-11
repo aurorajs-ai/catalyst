@@ -97,7 +97,7 @@ describe('IamCreateAccountHandler', () => {
   });
 
   it('creates a SERVICE account without invoking user service', async () => {
-    await handler.main(buildPayload(), buildCurrentAccount());
+    await handler.main(buildCurrentAccount(), buildPayload());
 
     expect(createService.main).toHaveBeenCalledTimes(1);
     expect(userCreateService.main).not.toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe('IamCreateAccountHandler', () => {
       },
     });
 
-    await handler.main(payload, buildCurrentAccount());
+    await handler.main(buildCurrentAccount(), payload);
 
     expect(createService.main).toHaveBeenCalledTimes(1);
     expect(userCreateService.main).toHaveBeenCalledTimes(1);
@@ -146,7 +146,7 @@ describe('IamCreateAccountHandler', () => {
   it('rejects USER account creation when user block is missing', async () => {
     const payload = buildPayload({ type: IamAccountTypeEnum.USER, user: null });
 
-    await expect(handler.main(payload, buildCurrentAccount())).rejects.toBeInstanceOf(
+    await expect(handler.main(buildCurrentAccount(), payload)).rejects.toBeInstanceOf(
       BadRequestException,
     );
     expect(createService.main).not.toHaveBeenCalled();
@@ -158,7 +158,7 @@ describe('IamCreateAccountHandler', () => {
       { id: COLLIDER_ID, email: 'service@example.com', username: 'other', code: null },
     ]);
 
-    await expect(handler.main(buildPayload(), buildCurrentAccount())).rejects.toMatchObject({
+    await expect(handler.main(buildCurrentAccount(), buildPayload())).rejects.toMatchObject({
       response: { translation: 'iam.error.uniqueEmail' },
     });
     expect(createService.main).not.toHaveBeenCalled();
@@ -169,7 +169,7 @@ describe('IamCreateAccountHandler', () => {
       { id: COLLIDER_ID, email: 'other@example.com', username: 'service-account', code: null },
     ]);
 
-    await expect(handler.main(buildPayload(), buildCurrentAccount())).rejects.toMatchObject({
+    await expect(handler.main(buildCurrentAccount(), buildPayload())).rejects.toMatchObject({
       response: { translation: 'iam.error.uniqueUsername' },
     });
   });
@@ -180,13 +180,13 @@ describe('IamCreateAccountHandler', () => {
       { id: COLLIDER_ID, email: 'other@example.com', username: 'other', code: 'CUSTOMER-007' },
     ]);
 
-    await expect(handler.main(payload, buildCurrentAccount())).rejects.toMatchObject({
+    await expect(handler.main(buildCurrentAccount(), payload)).rejects.toMatchObject({
       response: { translation: 'iam.error.uniqueCode' },
     });
   });
 
   it('skips code uniqueness check when payload.code is null', async () => {
-    await handler.main(buildPayload({ code: null }), buildCurrentAccount());
+    await handler.main(buildCurrentAccount(), buildPayload({ code: null }));
 
     const callArgs = getAccountsService.main.mock.calls[0][0];
     expect(callArgs.where['[or]']).not.toHaveProperty('code');
@@ -207,7 +207,7 @@ describe('IamCreateAccountHandler', () => {
       dPermissions: { all: ['SHOULD_BE_DISCARDED'] },
     });
 
-    await handler.main(payload, buildCurrentAccount());
+    await handler.main(buildCurrentAccount(), payload);
 
     const persisted = createService.main.mock.calls[0][0];
     expect(persisted.dApplicationCodes).toEqual(['APP_X', 'APP_Y']);
@@ -227,7 +227,7 @@ describe('IamCreateAccountHandler', () => {
       dPermissions: { all: ['p1'] },
     } as Partial<IamAccount>);
 
-    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+    await expect(handler.main(caller, payload)).rejects.toMatchObject({
       response: { statusCode: 401, translation: 'iam.error.insufficientPermissions' },
     });
     expect(createService.main).not.toHaveBeenCalled();
@@ -243,7 +243,7 @@ describe('IamCreateAccountHandler', () => {
       dPermissions: { all: [IamPermissions.SUDO] },
     } as Partial<IamAccount>);
 
-    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    await expect(handler.main(caller, payload)).resolves.toBeDefined();
     expect(createService.main).toHaveBeenCalledTimes(1);
   });
 
@@ -256,7 +256,7 @@ describe('IamCreateAccountHandler', () => {
     ]);
 
     const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
-    await handler.main(payload, buildCurrentAccount());
+    await handler.main(buildCurrentAccount(), payload);
 
     const persisted = createService.main.mock.calls[0][0];
     expect(new Set(persisted.tenantIds)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
@@ -265,7 +265,7 @@ describe('IamCreateAccountHandler', () => {
 
   it('leaves tenantIds intact when hasAddChildTenants is false', async () => {
     const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: false });
-    await handler.main(payload, buildCurrentAccount());
+    await handler.main(buildCurrentAccount(), payload);
 
     expect(getTenantsService.main).not.toHaveBeenCalled();
     const persisted = createService.main.mock.calls[0][0];
@@ -273,7 +273,7 @@ describe('IamCreateAccountHandler', () => {
   });
 
   it('emits iam.account.created on success', async () => {
-    await handler.main(buildPayload(), buildCurrentAccount());
+    await handler.main(buildCurrentAccount(), buildPayload());
 
     expect(eventEmitter.emit).toHaveBeenCalledWith(
       'iam.account.created',
@@ -286,7 +286,7 @@ describe('IamCreateAccountHandler', () => {
       { id: COLLIDER_ID, email: 'service@example.com', username: 'other', code: null },
     ]);
 
-    await expect(handler.main(buildPayload(), buildCurrentAccount())).rejects.toBeInstanceOf(
+    await expect(handler.main(buildCurrentAccount(), buildPayload())).rejects.toBeInstanceOf(
       ConflictException,
     );
     expect(eventEmitter.emit).not.toHaveBeenCalled();

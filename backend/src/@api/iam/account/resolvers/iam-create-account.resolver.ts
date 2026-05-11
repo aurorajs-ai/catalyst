@@ -5,7 +5,7 @@
 import { IamAccount, IamCreateAccountInput } from '@api/graphql';
 import { IamCreateAccountHandler } from '@app/iam/account';
 import { Auth } from '@aurora/decorators';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -15,11 +15,12 @@ export class IamCreateAccountResolver {
 
   @Mutation('iamCreateAccount')
   async main(
+    @CurrentAccount() currentAccount: IamAccount,
     @Args('payload') payload: IamCreateAccountInput,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<IamAccount> {
-    return await this.handler.main(payload, {
+    return await this.handler.main(currentAccount, payload, {
       timezone,
       repositoryOptions: { auditing },
     });
