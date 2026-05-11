@@ -116,6 +116,14 @@ export class IamCreateAccountDto {
   tenantIds?: string[];
 
   @ApiProperty({
+    type: Boolean,
+    description:
+      'Transient flag (not persisted). When true, the orchestration handler expands tenantIds with descendants from the tenant tree before creating the account.',
+    required: false,
+  })
+  hasAddChildTenants?: boolean;
+
+  @ApiProperty({
     type: IamCreateUserDto,
     description:
       "One-to-one relationship to the user profile containing personal information. For USER type accounts, this links to the associated user profile with name, surname, password, and other personal details. NULL for SERVICE type accounts which don't have user profiles. The user entity contains authentication credentials and personal data.",

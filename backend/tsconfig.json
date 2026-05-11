@@ -24,6 +24,9 @@
       "@aurora/*": [
         "src/@aurora/*"
       ],
+      "@bridges/*": [
+        "src/@bridges/*"
+      ],
       "@config/*": [
         "src/@config/*"
       ]

@@ -27,6 +27,12 @@ Apply to the whole project, stack-agnostic.
 | `business-rules-guard`  | Adding, modifying, or derogating business rules; rule cited or asked about by `BR-<BC>-<AGGREGATE>-<NNN>`; about to touch code of an aggregate with active rules; any `/business-rules:*` command run  | `.claude/skills/business-rules-guard/SKILL.md`  |
 | `catalyst-schema`       | Analyzing or editing `*.aurora.yaml` files, validating naming, descriptions, and DDD semantics                                                                                                         | `.claude/skills/catalyst-schema/SKILL.md`       |
 
+### Aurora Architecture
+
+| Skill                                    | Trigger                                                                                                                                                                                                                                                              | Path                                                             |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `catalyst-cross-bounded-context-ports`   | Cross-BC dependency in backend (consumer-BC needs to read/write data from supplier-BC). Trigger words: "cross-bc", "consume service from another BC", "imports OtherBcModule", "exports XServices". Antipattern detection: any `imports: [OtherBcModule]` in new code | `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`   |
+
 ### Code Quality
 
 | Skill        | Trigger                                                                                                   | Path                                 |
