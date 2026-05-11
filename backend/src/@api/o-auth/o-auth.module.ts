@@ -3,6 +3,7 @@
  * @source cliter/o-auth
  */
 import { OAuthHandlers, OAuthModels, OAuthRepositories, OAuthServices } from '@app/o-auth';
+import { OAuthFindClientByIdService } from '@app/o-auth/client';
 import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
@@ -45,5 +46,6 @@ import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope';
     ...OAuthAuthorizationCodeApiResolvers,
     ...OAuthScopeApiResolvers,
   ],
+  exports: [OAuthFindClientByIdService],
 })
 export class OAuthModule {}

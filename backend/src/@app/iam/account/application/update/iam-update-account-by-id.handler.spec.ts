@@ -138,7 +138,7 @@ describe('IamUpdateAccountByIdHandler', () => {
 
     await expect(
       handler.main(
-        buildCaller({ dPermissions: { all: ['p1'] } } as Partial<IamAccount>),
+        buildCaller({ dPermissions: { all: ['p1'] } }),
         buildPayload({ roleIds: [ROLE_NEW] }),
       ),
     ).rejects.toMatchObject({
@@ -185,7 +185,7 @@ describe('IamUpdateAccountByIdHandler', () => {
 
   it('does not invoke user update for SERVICE accounts', async () => {
     findByIdService.main.mockResolvedValueOnce(
-      buildExisting({ type: IamAccountTypeEnum.SERVICE, user: null } as Partial<IamAccount>),
+      buildExisting({ type: IamAccountTypeEnum.SERVICE, user: null }),
     );
 
     await handler.main(

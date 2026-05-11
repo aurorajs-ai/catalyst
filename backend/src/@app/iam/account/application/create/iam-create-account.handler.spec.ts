@@ -225,7 +225,7 @@ describe('IamCreateAccountHandler', () => {
     const payload = buildPayload({ roleIds: [ROLE_ID] });
     const caller = buildCurrentAccount({
       dPermissions: { all: ['p1'] },
-    } as Partial<IamAccount>);
+    });
 
     await expect(handler.main(caller, payload)).rejects.toMatchObject({
       response: { statusCode: 401, translation: 'iam.error.insufficientPermissions' },
@@ -241,7 +241,7 @@ describe('IamCreateAccountHandler', () => {
     const payload = buildPayload({ roleIds: [ROLE_ID] });
     const caller = buildCurrentAccount({
       dPermissions: { all: [IamPermissions.SUDO] },
-    } as Partial<IamAccount>);
+    });
 
     await expect(handler.main(caller, payload)).resolves.toBeDefined();
     expect(createService.main).toHaveBeenCalledTimes(1);
