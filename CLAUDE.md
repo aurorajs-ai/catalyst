@@ -225,6 +225,35 @@ The marker is also recognized inside HTML template strings embedded in `.ts` (e.
 
 **Key files:** `src/generator/engine/lock-file.ts` (functions: `extractPreservationRegions`, `stripPreservationRegions`, `sha1WithPreservation`, `normalizeRegionBody`, `hashRegionBodies`, `mergePreservationRegions`) and `src/generator/engine/file-writer.ts` (wires merge + per-region hashes into write/`.origin` flow).
 
+## Origin file management
+
+`catalyst generate` is non-interactive: it writes files, logs `[ORIGIN FILE CREATED] <path>` for each `.origin` produced, and ends with a single closing line `N origin file(s) pending review. Run "catalyst origin list" to inspect or "catalyst origin review" for an interactive walk-through.` It does NOT prompt at the end of the run. There is no `--no-review` flag.
+
+The companion topic `catalyst origin` (under `src/commands/origin/`) is the seam for managing `.origin` files post-generation:
+
+- `catalyst origin list [<pathspec>] [--json]` — enumerate
+- `catalyst origin diff [<pathspec>] [--json]` — unified diff via npm `diff` (no shell-out)
+- `catalyst origin accept [<pathspec>]` — adopt the proposal (atomic rename)
+- `catalyst origin reject [<pathspec>]` — keep the user's file
+- `catalyst origin ignore [<pathspec>]` — keep user's + mark file as ignored on future regens
+- `catalyst origin review` — interactive orchestrator (inquirer + optional VS Code diff)
+
+Pathspec semantics across the five non-`review` commands: absent → recursive cwd; file (current or `.origin` path) → that single file; directory → recurse under it. No `--all` flag. All three mutating verbs are idempotent on missing `.origin` (silent `noop`, exit 0).
+
+**Architecture:** Ports-and-adapters under `src/origin/`:
+
+```
+src/origin/domain/  ← pure, no UI imports
+  origin-file.ts    discoverOrigins, toCurrentPath, toOriginPath, isOriginPath
+  actions.ts        acceptOrigin, rejectOrigin, ignoreOrigin (ActionResult)
+  diff.ts           unifiedDiff (uses npm `diff`, no subprocess)
+
+src/commands/origin/  ← thin oclif command shells
+  list.ts diff.ts accept.ts reject.ts ignore.ts review.ts
+```
+
+`origin review` imports the SAME domain functions as the five scriptable verbs. A behaviour change in `acceptOrigin` propagates identically to both the AI-facing verb and the interactive flow — single source of truth.
+
 ## Frontend module emission matrix
 
 Each aggregate module emits three feature files under `src/templates/codegen/frontend/module/__module_name__/features/`. Which files are emitted and what they contain depends on the schema's `front.detailMode`:

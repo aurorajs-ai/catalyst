@@ -17,6 +17,7 @@
     "@oclif/plugin-help": "^6",
     "@oclif/plugin-plugins": "^5",
     "chalk": "^5.6.2",
+    "diff": "^9.0.0",
     "dotenv": "^17.2.4",
     "eta": "^4.5.1",
     "google-auth-library": "^10.5.0",
@@ -91,6 +92,9 @@
       },
       "hello": {
         "description": "Say hello to the world and others"
+      },
+      "origin": {
+        "description": "Manage `.origin` files emitted by `catalyst generate`"
       },
       "sheets": {
         "description": "Bidirectional sync between Aurora YAML schemas and Google Sheets"
