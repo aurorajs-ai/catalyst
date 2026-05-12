@@ -67,8 +67,8 @@ USAGE
 * [`catalyst deploy`](docs/deploy.md) - Deploy Aurora projects
 * [`catalyst env`](docs/env.md) - Encrypt/decrypt environment files with SOPS
 * [`catalyst help`](docs/help.md) - Display help for catalyst.
+* [`catalyst generate`](docs/generate.md) - Generate a module's source code from its YAML definition.
 * [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key
-* [`catalyst load`](docs/load.md) - Load a module from its YAML definition and generate code.
 * [`catalyst new`](docs/new.md) - Create a new Aurora monorepo project.
 * [`catalyst pipeline`](docs/pipeline.md) - Generate a deploy workflow from templates (interactive).
 * [`catalyst plugins`](docs/plugins.md) - List installed plugins.

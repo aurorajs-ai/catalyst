@@ -9,7 +9,7 @@ import { reviewOverwrites } from '../../generator/engine/review-overwrites.js';
 import { generateBackModule } from '../../generator/handlers/back.handler.js';
 import { generateFrontModule } from '../../generator/handlers/front.handler.js';
 
-export default class Load extends Command {
+export default class Generate extends Command {
   static override args = {
     scope: Args.string({
       description: 'Scope where the command will act.',
@@ -18,18 +18,18 @@ export default class Load extends Command {
     }),
     // eslint-disable-next-line perfectionist/sort-objects -- positional order matters for oclif
     element: Args.string({
-      description: 'Type of element to load.',
+      description: 'Type of element to generate.',
       options: ['module'],
       required: true,
     }),
   };
   static override description =
-    'Load a module from its YAML definition and generate code.';
+    "Generate a module's source code from its YAML definition.";
   static override examples = [
-    '<%= config.bin %> load back module --name=iam/account',
-    '<%= config.bin %> load front module --name=iam/account',
-    '<%= config.bin %> load back module --name=iam/account --tests --force',
-    '<%= config.bin %> load back module --name=iam/account --target=api',
+    '<%= config.bin %> generate back module --name=iam/account',
+    '<%= config.bin %> generate front module --name=iam/account',
+    '<%= config.bin %> generate back module --name=iam/account --tests --force',
+    '<%= config.bin %> generate back module --name=iam/account --target=api',
   ];
   static override flags = {
     force: Flags.boolean({
@@ -73,7 +73,7 @@ export default class Load extends Command {
   };
 
   public async run(): Promise<void> {
-    const { args, flags } = await this.parse(Load);
+    const { args, flags } = await this.parse(Generate);
 
     if (args.element !== 'module') return;
 

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **BREAKING CHANGE** Renamed the CLI command `catalyst load` to
+  `catalyst generate`. The old verb is removed outright — there is no
+  alias, no deprecation warning, and no transitional period. Invoking
+  `catalyst load …` after upgrading returns oclif's standard
+  "command not found" error. This is a SemVer major release: the next
+  published version MUST be `2.0.0`. Migration is a single
+  search-and-replace in downstream scripts:
+  `sed -i 's/catalyst load /catalyst generate /g' <files>` (or the
+  equivalent for `aurora load `). All flags, positional arguments, and
+  runtime behavior are preserved verbatim. The rationale (verb aligns
+  with the user-facing outcome and with `frontend-module-generator`
+  spec naming) and the contract are formalized in the new OpenSpec
+  capability `module-generation-cli` (change:
+  `rename-load-command-to-generate`).
+
 ### Fixed
 
 - Frontend codegen: emit one-to-one relations as GraphQL subfield blocks;
