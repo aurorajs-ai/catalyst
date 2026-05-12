@@ -27,7 +27,7 @@ Use this skill when:
 
 **Always combine with:**
 
-- `aurora-cli` skill when regenerating after YAML changes
+- `catalyst-cli` skill when regenerating after YAML changes
 - `aurora-project-structure` skill for locating YAML files
 - `conventional-commits` skill when committing schema changes
 
