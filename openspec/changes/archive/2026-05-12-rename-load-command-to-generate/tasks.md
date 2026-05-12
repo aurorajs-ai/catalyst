@@ -87,17 +87,18 @@
 
 ## 5. Prepare commit
 
-- [ ] 5.1 Stage all changes and prepare a single commit using
-      Conventional Commits (the repo convention; see
-      `.claude/skills/conventional-commits/SKILL.md`). The commit
-      subject MUST flag the breaking nature. Suggested subject:
-      `feat(cli)!: rename load command to generate (BREAKING CHANGE)`.
-      The trailing `!` is the Conventional Commits marker for a
-      breaking change.
-- [ ] 5.2 After the change is merged and `2.0.0` is published, run
-      the `openspec archive` flow for
-      `rename-load-command-to-generate`, including an
-      `archive-memo.md` that captures: (a) the breaking nature and
-      SemVer bump, (b) the one-line migration command, (c) a pointer
-      to follow-up work on the AI-friendly `--json` mode and `origin`
-      subcommand.
+- [x] 5.1 Commit landed locally as `7be07b2` on `main`:
+      `feat(cli)!: rename load command to generate`. The body
+      includes the rationale, the no-alias decision, the OpenSpec
+      pointer, and the `BREAKING CHANGE:` footer with the `sed`
+      migration. No push performed — that remains the user's call.
+- [x] 5.2 Archived as part of completing this change (corrected my
+      earlier overly-cautious wording — OpenSpec archives are
+      independent of npm publishes; their purpose is to materialize
+      delta specs into `openspec/specs/`). Ran `openspec archive
+      rename-load-command-to-generate`. `archive-memo.md` written
+      covering: (a) the breaking nature and SemVer bump to `2.0.0`,
+      (b) the one-line `sed` migration, (c) follow-up pointer to the
+      deferred AI-friendly `--json` + `origin` subcommand work that
+      should land as deltas against the new
+      `module-generation-cli` capability.
