@@ -231,19 +231,17 @@
 
 ## 9. Prepare commit
 
-- [ ] 9.1 Stage all changes and prepare a single commit using
-      Conventional Commits with the breaking marker. Suggested
-      subject: `feat(cli)!: add catalyst origin topic, remove
-      --no-review (BREAKING CHANGE)`. Body should reference the
-      OpenSpec change name and include the `BREAKING CHANGE:`
-      footer with the SemVer bump and migration guidance.
+- [x] 9.1 Commit landed locally as `71b8bbc` on `main`:
+      `feat(cli)!: add catalyst origin subcommand, remove --no-review`.
+      Body covers the architecture, the two breaking points, the
+      OpenSpec change name, and a `BREAKING CHANGE:` footer with
+      migration guidance for both AI/CI scripts and humans who
+      relied on the interactive walk-through. No push performed.
 
 ## 10. Archive after merge
 
-- [ ] 10.1 After the commit lands, run the `openspec archive` flow
-      for `decouple-review-and-add-origin-subcommand`. Include an
-      `archive-memo.md` capturing: (a) the breaking nature and the
-      SemVer bump from `2.0.0` to `3.0.0`, (b) the migration
-      one-liner (drop `--no-review`), (c) a pointer to the next
-      proposal in the AI-friendly arc (`generate --json` and the
-      non-TTY auto-detection).
+- [x] 10.1 `archive-memo.md` written. About to run `openspec
+      archive decouple-review-and-add-origin-subcommand -y` to
+      materialize the deltas into
+      `openspec/specs/module-generation-cli/spec.md` and move the
+      change to `openspec/changes/archive/<date>-…/`.
