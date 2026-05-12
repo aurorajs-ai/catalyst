@@ -9,6 +9,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING CHANGE** Decoupled `.origin` file review from
+  `catalyst generate` and introduced the new `catalyst origin`
+  subcommand. Two breaking surfaces:
+  1. **The `--no-review` flag is removed from `catalyst generate`**.
+     Passing it now produces an oclif "unknown flag" error. The flag
+     was a half-measure that disabled the interactive review without
+     providing any alternative tooling; with review fully decoupled,
+     the flag has no meaning.
+  2. **`catalyst generate` no longer triggers an interactive prompt
+     at the end of the run**. After emitting files, `generate` logs
+     a closing summary line naming the count of pending `.origin`
+     files and exits. The yellow "ATTENTION" block, the inquirer
+     file picker, the `code --diff` invocation, and the action menu
+     are all removed from `generate`.
+  This is a SemVer major release: the next published version MUST be
+  `3.0.0`. Migration for AI/CI scripts: drop `--no-review`; the
+  on-disk behaviour is unchanged for them. Migration for humans who
+  used the walk-through: invoke `catalyst origin review` after
+  `generate` — it provides the same interactive tree (inquirer +
+  optional VS Code diff) and now also makes the verbs available
+  individually for scripting. The contract is formalized in the
+  `module-generation-cli` capability (change:
+  `decouple-review-and-add-origin-subcommand`).
+- Added the `catalyst origin` topic with six commands:
+  `list`, `diff`, `accept`, `reject`, `ignore`, and `review`. The
+  five non-`review` commands accept a `pathspec` argument (file,
+  `.origin` path, or directory; absent = recursive cwd) and a
+  `--json` flag for machine-readable output. All mutating verbs are
+  idempotent on missing `.origin` (silent `noop` exit 0). `accept`
+  is atomic via `fs.renameSync` on POSIX. The unified-diff output
+  comes from the npm `diff` package — no shell-out to `git` or
+  system `diff`, so the command works identically across Linux,
+  macOS, and Windows. `origin review` is an interactive
+  orchestrator that calls the same domain functions as the
+  AI-facing verbs, guaranteeing single-source-of-truth behaviour.
+
 - **BREAKING CHANGE** Renamed the CLI command `catalyst load` to
   `catalyst generate`. The old verb is removed outright — there is no
   alias, no deprecation warning, and no transitional period. Invoking

@@ -5,7 +5,6 @@ import type { GenerationContext, Scope } from '../../generator/domain/model.js';
 
 import { loadSchema } from '../../generator/domain/schema-loader.js';
 import { loadLockFiles } from '../../generator/engine/lock-file.js';
-import { reviewOverwrites } from '../../generator/engine/review-overwrites.js';
 import { generateBackModule } from '../../generator/handlers/back.handler.js';
 import { generateFrontModule } from '../../generator/handlers/front.handler.js';
 
@@ -46,10 +45,6 @@ export default class Generate extends Command {
       char: 'g',
       default: false,
       description: 'Skip GraphQL type generation.',
-    }),
-    noReview: Flags.boolean({
-      default: false,
-      description: 'Skip interactive origin file review.',
     }),
     overwriteInterface: Flags.boolean({
       char: 'w',
@@ -134,11 +129,13 @@ export default class Generate extends Command {
       );
     }
 
-    await reviewOverwrites({
-      interactive: !flags.noReview && Boolean(process.stdout.isTTY),
-      logger: this,
-      originFiles,
-    });
+    if (originFiles.length > 0) {
+      const count = originFiles.length;
+      const noun = count === 1 ? 'file' : 'files';
+      this.log(
+        `${count} origin ${noun} pending review. Run "catalyst origin list" to inspect or "catalyst origin review" for an interactive walk-through.`,
+      );
+    }
   }
 
   private parseName(name: string): {
