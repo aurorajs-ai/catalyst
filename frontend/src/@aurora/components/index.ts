@@ -5,6 +5,8 @@ export * from './data-table';
 export * from './grid-pick-dialog';
 export * from './grid-select-element';
 export * from './grid-select-multiple-elements';
+export * from './hlm-badge-icon-cell';
+export * from './hlm-password-strength';
 export * from './multiple-search-select';
 export * from './search-select';
 export * from './types';
