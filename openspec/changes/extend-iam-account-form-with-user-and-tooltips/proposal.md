@@ -70,7 +70,7 @@ Este change depende de orquestación backend que se entrega por separado. Si ret
 
   Archivado en: `openspec/changes/archive/add-iam-account-create-orchestration/`
 
-- **`establish-cross-bc-ports-pattern`** — refactor interno de catalyst que sustituye el acoplamiento directo `IamModule.imports = [OAuthModule]` por el patrón Hexagonal (port `IClientReader` + adapter en o-auth + `BridgesModule` global). **Sin impacto en la API GraphQL pública**: el contrato `iamCreateAccount(payload)` no cambia. El frontend no necesita ajustes específicos para este change; solo es relevante saber que existe para no copiar accidentalmente el wiring "parche" del primer change.
+- **`establish-cross-bc-ports-pattern`** — refactor interno de catalyst que sustituye el acoplamiento directo `IamModule.imports = [OAuthModule]` por el patrón Hexagonal (port `IIamClientReader` + adapter en o-auth + `BridgesModule` global). **Sin impacto en la API GraphQL pública**: el contrato `iamCreateAccount(payload)` no cambia. El frontend no necesita ajustes específicos para este change; solo es relevante saber que existe para no copiar accidentalmente el wiring "parche" del primer change.
 
   Archivado en: `openspec/changes/archive/establish-cross-bc-ports-pattern/`
 

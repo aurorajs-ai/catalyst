@@ -27,11 +27,14 @@ Core identity and access management domain handling authentication, authorizatio
 
 ## Main Flows
 
-1. **Account Creation**: Create account -> Assign OAuth client -> Assign roles -> Auto-calculate denormalized permissions and tenant IDs.
-2. **Authentication**: Validate credentials -> Check account.isActive -> Generate OAuth tokens -> Return denormalized permissions for client caching.
-3. **Authorization Check**: Read account.denormalizedPermissions -> Check permission key exists -> Grant/deny access (O(1) lookup).
-4. **Password Reset**: forgot-password API generates rememberToken -> Send email -> reset-password validates token and updates password.
-5. **Role Permission Update**: Modify role permissions -> System auto-updates denormalizedPermissions for all accounts with that role.
+1. **Account Creation (orchestrated)**: `IamCreateAccountHandler` validates uniqueness of email/username/code, reads the OAuth client (with applications) via the cross-BC port `IIamClientReader` (NOT importing o-auth services directly — see the `catalyst-cross-bounded-context-ports` skill), fetches the requested roles (with permissions), computes `dApplicationCodes` and `dPermissions` server-side, validates that the caller (current account) does not escalate privileges (caller MUST hold every permission being assigned, unless they have `iam.sudo`), expands `tenantIds` with descendants when `hasAddChildTenants` is true, persists the account, and — when `type === 'USER'` — persists the linked `IamUser` profile in a second step sharing the same `operationId` (audit trail).
+2. **Account Update (orchestrated)**: `IamUpdateAccountByIdHandler` re-runs uniqueness checks (excluding self), recomputes `dApplicationCodes` via `IIamClientReader` only when `clientId` changes and `dPermissions` only when `roleIds` is provided, re-validates non-escalation, expands child tenants when requested, persists the account diff (`Obj.diff`), and — when the account is `type === 'USER'` and `payload.user` is provided — updates the linked `IamUser` (dropping `password` if it comes empty so the existing hash is preserved).
+3. **Authentication**: Validate credentials -> Check account.isActive -> Generate OAuth tokens -> Return denormalized permissions for client caching.
+4. **Authorization Check**: Read account.denormalizedPermissions -> Check permission key exists -> Grant/deny access (O(1) lookup).
+5. **Password Reset**: forgot-password API generates rememberToken -> Send email -> reset-password validates token and updates password.
+6. **Role Permission Update**: Modify role permissions -> System auto-updates denormalizedPermissions for all accounts with that role.
+
+> Account creation/update for type=USER ALWAYS happens through `iamCreateAccount` / `iamUpdateAccountById` with the `user` block nested. UIs MUST NOT split the operation into two mutations (`iamCreateAccount` + `iamCreateUser`) — that path is reserved for service accounts or programmatic flows that bring their own user provisioning.
 
 ## Dependencies
 

@@ -49,7 +49,17 @@ export const fields = `
     isActive
     meta
   }
-  user
+  user {
+    id
+    rowId
+    name
+    surname
+    avatar
+    mobile
+    langId
+    isTwoFactorAuthenticationEnabled
+    meta
+  }
   createdAt
   updatedAt
 `;
@@ -235,30 +245,14 @@ export const checkPasswordMeAccountQuery = gql`
 `;
 
 export const checkUniqueUsernameAccountQuery = gql`
-  query IamCheckUniqueUsernameAccount (
-    $query: QueryStatement
-    $constraint: QueryStatement
-  ) {
-    iamCheckUniqueUsernameAccount (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
+  query IamCheckUniqueUsernameAccount($username: String!, $avoidUsernames: [String!]) {
+    iamCheckUniqueUsernameAccount(username: $username, avoidUsernames: $avoidUsernames)
   }
 `;
 
 export const checkUniqueEmailAccountQuery = gql`
-  query IamCheckUniqueEmailAccount (
-    $query: QueryStatement
-    $constraint: QueryStatement
-  ) {
-    iamCheckUniqueEmailAccount (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
+  query IamCheckUniqueEmailAccount($email: String!, $avoidEmails: [String!]) {
+    iamCheckUniqueEmailAccount(email: $email, avoidEmails: $avoidEmails)
   }
 `;
 

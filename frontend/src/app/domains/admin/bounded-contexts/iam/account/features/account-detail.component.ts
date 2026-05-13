@@ -1,6 +1,7 @@
 /**
- * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * Account detail page — combined account+user form.
+ * Overrides the codegen scaffold (excludedFiles in cliter/iam/account.aurora.yaml).
+ * See `openspec/specs/iam-account-management-ui/spec.md`.
  */
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -12,7 +13,14 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type IamAccount, type IamTenant } from '@src/src/app/aurora.types';
+import {
+  type CoreLang,
+  type IamAccount,
+  type IamRole,
+  type IamTag,
+  type IamTenant,
+  type OAuthClient,
+} from '@src/src/app/aurora.types';
 import { ACCOUNT_DETAIL_CONFIG } from '../data-access/account.detail-config';
 import { ACCOUNT_LIST_CONFIG } from '../data-access/account.list-config';
 import { AccountFormComponent } from './account-form.component';
@@ -77,6 +85,10 @@ import { AccountFormComponent } from './account-form.component';
               [initial]="shell.initial()"
               [mode]="mode()"
               [tenantOptions]="tenantOptions()"
+              [roleOptions]="roleOptions()"
+              [tagOptions]="tagOptions()"
+              [clientOptions]="clientOptions()"
+              [langOptions]="langOptions()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
             />
@@ -101,6 +113,10 @@ export default class AccountDetailComponent {
   });
 
   readonly tenantOptions = signal<IamTenant[]>([]);
+  readonly roleOptions = signal<IamRole[]>([]);
+  readonly tagOptions = signal<IamTag[]>([]);
+  readonly clientOptions = signal<OAuthClient[]>([]);
+  readonly langOptions = signal<CoreLang[]>([]);
 
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
@@ -109,17 +125,25 @@ export default class AccountDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
+    const resolved = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: IamAccount | null;
           tenantOptions?: IamTenant[];
+          roleOptions?: IamRole[];
+          tagOptions?: IamTag[];
+          clientOptions?: OAuthClient[];
+          langOptions?: CoreLang[];
         }
       | null
       | undefined;
-    if (data?.item) {
-      this.shell.setInitial(data.item);
+    if (resolved?.item) {
+      this.shell.setInitial(resolved.item);
     }
-    this.tenantOptions.set(data?.tenantOptions ?? []);
+    this.tenantOptions.set(resolved?.tenantOptions ?? []);
+    this.roleOptions.set(resolved?.roleOptions ?? []);
+    this.tagOptions.set(resolved?.tagOptions ?? []);
+    this.clientOptions.set(resolved?.clientOptions ?? []);
+    this.langOptions.set(resolved?.langOptions ?? []);
   }
 
   async onSave(value: IamAccount): Promise<void> {

@@ -284,3 +284,27 @@ excludedFiles:
   - src/@api/iam/account/handlers/iam-create-accounts.handler.spec.ts
   - src/@api/iam/account/handlers/iam-paginate-with-tenant-constraint-accounts.handler.spec.ts
   - src/@api/iam/account/handlers/iam-paginate-with-tenant-constraint-accounts.handler.ts
+  # add-iam-account-create-orchestration: handlers + resolvers + controllers + dtos overridden manually
+  - src/@app/iam/account/application/create/iam-create-account.handler.ts
+  - src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts
+  - src/@api/iam/account/resolvers/iam-create-account.resolver.ts
+  - src/@api/iam/account/resolvers/iam-update-account-by-id.resolver.ts
+  - src/@api/iam/account/controllers/iam-create-account.controller.ts
+  - src/@api/iam/account/controllers/iam-update-account-by-id.controller.ts
+  - src/@api/iam/account/dto/iam-create-account.dto.ts
+  - src/@api/iam/account/dto/iam-update-account-by-id.dto.ts
+  - src/@api/iam/account/graphql/iam-account.graphql
+  # establish-cross-bc-ports-pattern: BC modules carry manual edits (OAuthModule curated exports,
+  # IamModule no longer imports OAuthModule). The bridges layer (`@bridges/`) replaces the direct
+  # module dependency. New files in `@app/iam/shared/ports/`, `@bridges/`, and
+  # `@api/o-auth/client/infrastructure/adapters/` are not codegen-emitted and don't need exclusion.
+  - src/@api/iam/iam.module.ts
+  - src/@api/o-auth/o-auth.module.ts
+  # extend-iam-account-form-with-user-and-tooltips: combined account+user form + enriched columns +
+  # resolvers. The standalone iam/user UI routes are retired in iam.routes.ts. Files under
+  # `iam/shared/validators/`, the `@aurora/` primitives, and i18n keys are not codegen-emitted.
+  - src/app/domains/admin/bounded-contexts/iam/account/features/account-form.component.ts
+  - src/app/domains/admin/bounded-contexts/iam/account/features/account-detail.component.ts
+  - src/app/domains/admin/bounded-contexts/iam/account/account.columns.ts
+  - src/app/domains/admin/bounded-contexts/iam/account/data-access/account.resolvers.ts
+  - src/app/domains/admin/bounded-contexts/iam/iam.routes.ts

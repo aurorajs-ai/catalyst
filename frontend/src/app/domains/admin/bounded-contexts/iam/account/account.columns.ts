@@ -1,10 +1,13 @@
 /**
- * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * Account list columns — overrides codegen scaffold to add HlmBadgeIconCell
+ * for tenants/tags/scopes (icon + count badge + tooltip with joined names) and
+ * user.name / user.surname columns via nested accessorFn.
+ *
+ * Overrides cliter/iam/account.aurora.yaml → see excludedFiles.
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, HlmBadgeIconCellComponent, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
-import { type IamAccount } from '@src/src/app/aurora.types';
+import { type IamAccount, type IamTenant } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getAccountStandaloneColumns = (properties?: {
@@ -14,41 +17,57 @@ export const getAccountStandaloneColumns = (properties?: {
 
   return [
     {
-      accessorKey: 'rowId',
-      id: 'rowId',
-      size: 100,
-      label: () => translator?.translate('iam.account.RowId') ?? 'RowId',
-      sortable: true,
+      accessorKey: 'tenants',
+      id: 'tenants',
+      size: 80,
+      label: () => translator?.translate('iam.account.Tenants') ?? 'Tenants',
+      enableSorting: false,
       filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: (info) =>
+        flexRenderComponent(HlmBadgeIconCellComponent, {
+          inputs: {
+            items: (info.getValue<IamTenant[]>() ?? []) as IamTenant[],
+            label: (tenant: unknown) => (tenant as IamTenant).name,
+            iconName: 'lucideBuilding2',
+          },
+        }),
     },
     {
-      accessorKey: 'type',
-      id: 'type',
-      size: 120,
-      label: () => translator?.translate('iam.account.Type') ?? 'Type',
-      sortable: true,
+      accessorKey: 'tags',
+      id: 'tags',
+      size: 80,
+      label: () => translator?.translate('iam.account.Tags') ?? 'Tags',
+      enableSorting: false,
       filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: (info) =>
+        flexRenderComponent(HlmBadgeIconCellComponent, {
+          inputs: {
+            items: (info.getValue<string[]>() ?? []) as string[],
+            label: (tag: unknown) => String(tag),
+            iconName: 'lucideTag',
+          },
+        }),
     },
     {
-      accessorKey: 'code',
-      id: 'code',
-      size: 200,
-      minSize: 120,
-      label: () => translator?.translate('iam.account.Code') ?? 'Code',
-      sortable: true,
-      searchable: true,
+      accessorKey: 'scopes',
+      id: 'scopes',
+      size: 80,
+      label: () => translator?.translate('iam.account.Scopes') ?? 'Scopes',
+      enableSorting: false,
       filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: (info) =>
+        flexRenderComponent(HlmBadgeIconCellComponent, {
+          inputs: {
+            items: (info.getValue<string[]>() ?? []) as string[],
+            label: (scope: unknown) => String(scope),
+            iconName: 'lucideTarget',
+          },
+        }),
     },
     {
       accessorKey: 'email',
       id: 'email',
-      size: 300,
+      size: 280,
       minSize: 160,
       label: () => translator?.translate('iam.account.Email') ?? 'Email',
       sortable: true,
@@ -58,10 +77,48 @@ export const getAccountStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorFn: (row) => (row as IamAccount & { user?: { name?: string } }).user?.name ?? '',
+      id: 'user.name',
+      size: 180,
+      minSize: 120,
+      relation: { association: 'user' },
+      label: () => translator?.translate('iam.account.Name') ?? 'Name',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => (row as IamAccount & { user?: { surname?: string } }).user?.surname ?? '',
+      id: 'user.surname',
+      size: 180,
+      minSize: 120,
+      relation: { association: 'user' },
+      label: () => translator?.translate('iam.account.Surname') ?? 'Surname',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'code',
+      id: 'code',
+      size: 140,
+      minSize: 100,
+      label: () => translator?.translate('iam.account.Code') ?? 'Code',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'username',
       id: 'username',
-      size: 300,
-      minSize: 160,
+      size: 200,
+      minSize: 140,
       label: () => translator?.translate('iam.account.Username') ?? 'Username',
       sortable: true,
       searchable: true,
@@ -72,7 +129,7 @@ export const getAccountStandaloneColumns = (properties?: {
     {
       accessorKey: 'isActive',
       id: 'isActive',
-      size: 100,
+      size: 80,
       label: () => translator?.translate('iam.account.IsActive') ?? 'IsActive',
       sortable: true,
       filterable: true,
@@ -80,35 +137,10 @@ export const getAccountStandaloneColumns = (properties?: {
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
-      accessorKey: 'client.name',
-      id: 'client.name',
-      size: 220,
-      minSize: 140,
-      relation: { association: 'client' },
-      label: () => translator?.translate('iam.account.Client') ?? 'Client',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'tags',
-      id: 'tags',
-      size: 200,
-      minSize: 120,
-      label: () => translator?.translate('iam.account.Tags') ?? 'Tags',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'scopes',
-      id: 'scopes',
-      size: 200,
-      minSize: 120,
-      label: () => translator?.translate('iam.account.Scopes') ?? 'Scopes',
+      accessorKey: 'type',
+      id: 'type',
+      size: 100,
+      label: () => translator?.translate('iam.account.Type') ?? 'Type',
       sortable: true,
       filterable: true,
       exportable: true,

@@ -22,11 +22,9 @@ import {
 } from './role/data-access/role.resolvers';
 import { tagListResolver } from './tag/data-access/tag.resolvers';
 import { tenantListResolver } from './tenant/data-access/tenant.resolvers';
-import {
-  userDetailResolver,
-  userListResolver,
-  userNewResolver,
-} from './user/data-access/user.resolvers';
+// iam/user UI standalone retired — see `openspec/specs/iam-account-management-ui/spec.md`.
+// The user lifecycle is now managed via the combined account+user form in `iam/account`.
+// The aggregate's backend APIs remain intact for programmatic use.
 
 export const iamRoutes: Routes = [
   {
@@ -95,21 +93,6 @@ export const iamRoutes: Routes = [
     data: { mode: 'edit' },
     resolve: { item: accountDetailResolver },
   },
-  {
-    path: 'user',
-    loadComponent: () => import('./user/features/user-list.component'),
-    resolve: { pagination: userListResolver },
-  },
-  {
-    path: 'user/new',
-    loadComponent: () => import('./user/features/user-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: userNewResolver },
-  },
-  {
-    path: 'user/edit/:id',
-    loadComponent: () => import('./user/features/user-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: userDetailResolver },
-  },
+  // iam/user UI routes retired in favor of the combined form at /iam/account.
+  // Any external link to /iam/user falls through to the parent app's 404 handler.
 ];

@@ -133,6 +133,7 @@ export type IamCreateAccountInput = {
   dPermissions: Scalars['JSON']['input'];
   dTenants: Array<InputMaybe<Scalars['ID']['input']>>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
+  hasAddChildTenants?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
   meta?: InputMaybe<Scalars['JSON']['input']>;
@@ -347,6 +348,7 @@ export type IamUpdateAccountByIdInput = {
   dPermissions?: InputMaybe<Scalars['JSON']['input']>;
   dTenants?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
+  hasAddChildTenants?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
@@ -1582,8 +1584,8 @@ export type Query = {
   coreGetSearchKeyLang?: Maybe<CoreSearchKeyLang>;
   hello?: Maybe<Scalars['String']['output']>;
   iamCheckPasswordMeAccount: Array<Maybe<IamAccount>>;
-  iamCheckUniqueEmailAccount: Array<Maybe<IamAccount>>;
-  iamCheckUniqueUsernameAccount: Array<Maybe<IamAccount>>;
+  iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
+  iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
   iamFindAccount?: Maybe<IamAccount>;
   iamFindAccountById?: Maybe<IamAccount>;
   iamFindBoundedContext?: Maybe<IamBoundedContext>;
@@ -1676,14 +1678,14 @@ export type QueryIamCheckPasswordMeAccountArgs = {
 
 
 export type QueryIamCheckUniqueEmailAccountArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  avoidEmails?: InputMaybe<Array<Scalars['String']['input']>>;
+  email: Scalars['String']['input'];
 };
 
 
 export type QueryIamCheckUniqueUsernameAccountArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  avoidUsernames?: InputMaybe<Array<Scalars['String']['input']>>;
+  username: Scalars['String']['input'];
 };
 
 
