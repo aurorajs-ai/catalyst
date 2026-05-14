@@ -26,6 +26,7 @@ import type { Option } from '../types';
  *
  * @example
  * <au-async-multiple-search-select
+ *   [inputId]="'tagIds'"
  *   [value]="form.controls.tagIds.value ?? []"
  *   [options]="tagOptions()"
  *   [loading]="tagsLoading()"
@@ -53,7 +54,10 @@ import type { Option } from '../types';
       (searchChange)="onSearchChange($event)"
       (closed)="touched.emit()"
     >
-      <hlm-combobox-input [placeholder]="placeholder()" />
+      <hlm-combobox-input
+        [inputId]="inputId()"
+        [placeholder]="placeholder()"
+      />
       <hlm-combobox-content *hlmComboboxPortal>
         <hlm-combobox-empty>{{ emptyMessage() }}</hlm-combobox-empty>
         <div hlmComboboxList>
@@ -93,6 +97,7 @@ export class AsyncMultipleSearchSelectComponent implements OnInit {
   readonly value = input<string[]>([]);
   readonly options = input<Option[]>([]);
   readonly loading = input<boolean>(false);
+  readonly inputId = input<string>('');
   readonly placeholder = input<string>('Search...');
   readonly disabled = input<boolean>(false);
   readonly emptyMessage = input<string>('No results');

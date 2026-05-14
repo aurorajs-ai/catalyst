@@ -29,6 +29,7 @@ import type { DataTableColumnDef } from '../data-table/types';
  *
  * @example
  * <aurora-grid-select-element
+ *   [inputId]="'clientId'"
  *   [value]="form.controls.clientId.value"
  *   [options]="clients()"
  *   [columns]="clientColumns"
@@ -56,6 +57,7 @@ import type { DataTableColumnDef } from '../data-table/types';
     <hlm-dialog>
       <button
         class="w-full justify-between font-normal"
+        [attr.id]="inputId() || null"
         [disabled]="disabled()"
         hlmBtn
         hlmDialogTrigger
@@ -171,6 +173,7 @@ export class GridSelectElementComponent<T extends { id: string }> implements OnI
   readonly value = input<string | null>(null);
   readonly options = input<T[]>([]);
   readonly columns = input.required<DataTableColumnDef<T>[]>();
+  readonly inputId = input<string>('');
   readonly placeholder = input<string>('Select...');
   readonly loading = input<boolean>(false);
   readonly disabled = input<boolean>(false);

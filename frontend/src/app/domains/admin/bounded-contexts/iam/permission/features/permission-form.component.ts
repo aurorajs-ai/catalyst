@@ -64,18 +64,35 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
             {{ signalForm.get('name')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
-        <au-search-select
-          aria-required="true"
-          class="col-span-12 md:col-span-12"
-          [value]="signalForm.controls['boundedContextId'].value"
-          [options]="boundedContextAsOptions()"
-          [placeholder]="t('iam.permission.BoundedContextId') + ' *'"
-          [emptyMessage]="t('NoResults')"
-          (valueChange)="
-            signalForm.controls['boundedContextId'].setValue($event); signalForm.markAsDirty()
-          "
-          (touched)="signalForm.controls['boundedContextId'].markAsTouched()"
-        />
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="boundedContextId"
+          >
+            {{ t('iam.permission.BoundedContextId') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 ml-0.5 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <au-search-select
+            aria-required="true"
+            [inputId]="'boundedContextId'"
+            [value]="signalForm.controls['boundedContextId'].value"
+            [options]="boundedContextAsOptions()"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+            (valueChange)="
+              signalForm.controls['boundedContextId'].setValue($event); signalForm.markAsDirty()
+            "
+            (touched)="signalForm.controls['boundedContextId'].markAsTouched()"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('boundedContextId')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
       </form>
       <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>

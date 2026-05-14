@@ -35,7 +35,7 @@
       "integrity": "sha1:ee9200087bdbf700e5d44a4a93fd9c82d5db5b0e",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "dc5ce52427c48e9f7db9735492933849b8d212f0"
+        "FORM-FIELDS": "0c30ee5e1de36443050e14f4b5ecae349299a8f9"
       }
     },
     {

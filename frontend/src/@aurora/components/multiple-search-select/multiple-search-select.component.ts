@@ -17,6 +17,7 @@ import type { Option } from '../types';
  *
  * @example
  * <au-multiple-search-select
+ *   [inputId]="'tagIds'"
  *   [value]="form.controls.tagIds.value ?? []"
  *   [options]="tagOptions()"
  *   [emptyMessage]="t('Aurora.NoResults')"
@@ -39,7 +40,10 @@ import type { Option } from '../types';
       (valueChange)="onValueChange($event)"
       (closed)="touched.emit()"
     >
-      <hlm-combobox-input [placeholder]="placeholder()" />
+      <hlm-combobox-input
+        [inputId]="inputId()"
+        [placeholder]="placeholder()"
+      />
       <hlm-combobox-content *hlmComboboxPortal>
         <hlm-combobox-empty>{{ emptyMessage() }}</hlm-combobox-empty>
         <div hlmComboboxList>
@@ -63,6 +67,7 @@ import type { Option } from '../types';
 export class MultipleSearchSelectComponent {
   readonly value = input<string[]>([]);
   readonly options = input<Option[]>([]);
+  readonly inputId = input<string>('');
   readonly placeholder = input<string>('Search...');
   readonly disabled = input<boolean>(false);
   readonly emptyMessage = input<string>('No results');
