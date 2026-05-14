@@ -1,10 +1,11 @@
-import type { EnvironmentProviders, Provider } from '@angular/core';
+import { inject, provideAppInitializer, type EnvironmentProviders, type Provider } from '@angular/core';
 import {
   AUTH_GUARD,
   AuthenticationAuroraAdapterService,
   authenticationCodeGuard,
   AuthenticationService,
   GRAPHQL_ERROR_HANDLER,
+  LangService,
   provideApollo,
   provideAuthentication,
   provideValidationMessages,
@@ -22,5 +23,15 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
     uniqueUsername: { key: 'Validations.UniqueUsername' },
     matchOther: { key: 'Validations.MatchOther' },
     passwordRule: { key: 'Validations.PasswordRule' },
+  }),
+  // Non-blocking: kick off lang load at boot. The signal hydrates synchronously
+  // from SessionService localStorage; this just refreshes/warms when stale.
+  // If the request fails, the app still boots and uses the cached or empty state.
+  provideAppInitializer(() => {
+    inject(LangService)
+      .load()
+      .catch((err) => {
+        console.error('[LangService] initial load failed, using cached/empty state', err);
+      });
   }),
 ];

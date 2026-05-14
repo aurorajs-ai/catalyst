@@ -46,9 +46,16 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
             for="name"
           >
             {{ t('iam.permission.Name') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 ml-0.5 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <input
             id="name"
+            aria-required="true"
             hlmInput
             formControlName="name"
             maxlength="128"
@@ -58,10 +65,11 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
           </hlm-field-error>
         </hlm-field>
         <au-search-select
+          aria-required="true"
           class="col-span-12 md:col-span-12"
           [value]="signalForm.controls['boundedContextId'].value"
           [options]="boundedContextAsOptions()"
-          [placeholder]="t('iam.permission.BoundedContextId')"
+          [placeholder]="t('iam.permission.BoundedContextId') + ' *'"
           [emptyMessage]="t('NoResults')"
           (valueChange)="
             signalForm.controls['boundedContextId'].setValue($event); signalForm.markAsDirty()

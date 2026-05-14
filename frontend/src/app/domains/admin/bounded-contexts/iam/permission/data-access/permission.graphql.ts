@@ -20,6 +20,7 @@ export const fields = `
     id
     rowId
     name
+    code
     defaultRedirection
     hasHiddenVerticalNavigation
     isMaster

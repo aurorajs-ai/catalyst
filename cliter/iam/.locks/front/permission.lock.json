@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/data-access/permission.detail-config.ts"
     },
     {
-      "integrity": "sha1:840ba0f0f748fa903f66153bbfd3d9757de43ea7",
+      "integrity": "sha1:e174792f4ac1a2241611eeb08908e7d1a98def74",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/data-access/permission.graphql.ts"
     },
     {
@@ -28,14 +28,14 @@
       "integrity": "sha1:6ff4de1e5e63cf64f70007807e57a7fbb4570063",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form-embed.component.ts",
       "regions": {
-        "FORM-FIELDS": "d29e6f0115d89f02877f026875eadc6d55f4c053"
+        "FORM-FIELDS": "904bd8250809793c119e8e3f60e7d755df77a6c5"
       }
     },
     {
       "integrity": "sha1:ee9200087bdbf700e5d44a4a93fd9c82d5db5b0e",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "b963a22bf14285ee33e2cc347b890229a20aa782"
+        "FORM-FIELDS": "dc5ce52427c48e9f7db9735492933849b8d212f0"
       }
     },
     {
@@ -59,7 +59,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.detail-config.ts"
     },
     {
-      "integrity": "sha1:fa3f4bd8a10ce81d97e05614a32c8a5877f082c1",
+      "integrity": "sha1:c67b756281fe4ad06cb098084125d6d396e5f791",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.graphql.ts"
     },
     {

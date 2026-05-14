@@ -13,7 +13,6 @@ import {
   input,
   output,
   signal,
-  Signal,
 } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -121,7 +120,9 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               <hlm-select-item value="SERVICE">{{ t('iam.account.Type.SERVICE') }}</hlm-select-item>
             </hlm-select-content>
           </hlm-select>
-          <hlm-field-error>{{ signalForm.get('type')?.errors | validationMessage }}</hlm-field-error>
+          <hlm-field-error>
+            {{ signalForm.get('type')?.errors | validationMessage }}
+          </hlm-field-error>
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
@@ -137,7 +138,9 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             formControlName="code"
             maxlength="64"
           />
-          <hlm-field-error>{{ signalForm.get('code')?.errors | validationMessage }}</hlm-field-error>
+          <hlm-field-error>
+            {{ signalForm.get('code')?.errors | validationMessage }}
+          </hlm-field-error>
         </hlm-field>
 
         @if (showClientSelector()) {
@@ -385,9 +388,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
 
         <!-- #region USER block ────────────────────────────────────────────── -->
         @if (signalForm.get('type')?.value === 'USER') {
-          <div
-            class="col-span-12 mt-4 flex items-center gap-2 border-b pb-2 text-sm font-semibold"
-          >
+          <div class="col-span-12 mt-4 flex items-center gap-2 border-b pb-2 text-sm font-semibold">
             {{ t('iam.account.User') }}
           </div>
 
@@ -481,21 +482,23 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               <div class="flex gap-2">
                 <input
                   id="user-password"
-                  hlmInput
                   class="flex-1"
+                  [type]="passwordToggle.type()"
+                  hlmInput
                   formControlName="password"
                   maxlength="30"
                   autocomplete="new-password"
-                  [type]="passwordToggle.type()"
                 />
                 <button
                   type="button"
+                  [attr.aria-label]="
+                    passwordToggle.visible()
+                      ? t('iam.account.HidePassword')
+                      : t('iam.account.ShowPassword')
+                  "
                   hlmBtn
                   variant="outline"
                   size="sm"
-                  [attr.aria-label]="
-                    passwordToggle.visible() ? t('iam.account.HidePassword') : t('iam.account.ShowPassword')
-                  "
                   (click)="passwordToggle.toggle()"
                 >
                   <ng-icon
@@ -506,10 +509,10 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                 </button>
                 <button
                   type="button"
+                  [attr.aria-label]="t('iam.account.GeneratePassword')"
                   hlmBtn
                   variant="outline"
                   size="sm"
-                  [attr.aria-label]="t('iam.account.GeneratePassword')"
                   (click)="onGeneratePassword()"
                 >
                   <ng-icon
@@ -540,11 +543,11 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               </label>
               <input
                 id="user-repeatPassword"
+                type="password"
                 hlmInput
                 formControlName="repeatPassword"
                 maxlength="30"
                 autocomplete="new-password"
-                type="password"
               />
               <hlm-field-error>
                 {{ signalForm.get('user.repeatPassword')?.errors | validationMessage }}

@@ -37,9 +37,16 @@ import { type IamPermission } from '@src/src/app/aurora.types';
             for="name"
           >
             {{ t('iam.permission.Name') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 ml-0.5 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <input
             id="name"
+            aria-required="true"
             hlmInput
             formControlName="name"
             maxlength="128"

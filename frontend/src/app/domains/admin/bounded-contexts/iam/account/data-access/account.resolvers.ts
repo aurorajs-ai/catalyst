@@ -1,27 +1,30 @@
 /**
  * Resolvers para iam/account. Cargan en paralelo las relaciones necesarias
- * para el form combinado: tenants, roles, tags, clients (langs queda pending
- * de que catalyst incorpore un BC `common/lang` o equivalente).
+ * para el form combinado: tenants, roles, tags, clients y langs (estas
+ * últimas vía el adapter upstream `coreGetLangs` que sirve un JSON estático).
  *
  * Overrides codegen scaffold — see excludedFiles en cliter/iam/account.aurora.yaml.
  */
+import { inject } from '@angular/core';
 import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
   getRelationIncludes,
+  LangService,
   queryFindById,
   queryPaginate,
   type DataTableData,
 } from '@aurora';
 import {
+  type CoreLang,
   type IamAccount,
   type IamRole,
   type IamTag,
   type IamTenant,
   type OAuthClient,
 } from '@src/src/app/aurora.types';
-import { forkJoin, map } from 'rxjs';
+import { forkJoin, from, map } from 'rxjs';
 import { CLIENT_LIST_CONFIG } from '../../../o-auth/client/data-access/client.list-config';
 import { ROLE_LIST_CONFIG } from '../../role/data-access/role.list-config';
 import { TAG_LIST_CONFIG } from '../../tag/data-access/tag.list-config';
@@ -41,6 +44,16 @@ const optionList$ = <T>(config: {
     config.fields,
     { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
   ).pipe(map((data) => data.rows));
+
+/**
+ * Delegates to the shared `LangService` (singleton, providedIn: 'root') so
+ * the resolver and the site-header language switcher consume the same
+ * fetched list — single source of truth + zero duplicate requests.
+ */
+const langOptions$ = () => {
+  const langService = inject(LangService);
+  return from(langService.load()).pipe(map(() => langService.active()));
+};
 
 export const accountListResolver: ResolveFn<{
   pagination: DataTableData<IamAccount>;
@@ -67,12 +80,14 @@ export const accountNewResolver: ResolveFn<{
   roleOptions: IamRole[];
   tagOptions: IamTag[];
   clientOptions: OAuthClient[];
+  langOptions: CoreLang[];
 }> = () =>
   forkJoin({
     tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG),
     roleOptions: optionList$<IamRole>(ROLE_LIST_CONFIG),
     tagOptions: optionList$<IamTag>(TAG_LIST_CONFIG),
     clientOptions: optionList$<OAuthClient>(CLIENT_LIST_CONFIG),
+    langOptions: langOptions$(),
   });
 
 export const accountDetailResolver: ResolveFn<
@@ -82,6 +97,7 @@ export const accountDetailResolver: ResolveFn<
     roleOptions: IamRole[];
     tagOptions: IamTag[];
     clientOptions: OAuthClient[];
+    langOptions: CoreLang[];
   } | null
 > = (route) => {
   const id = route.paramMap.get('id');
@@ -94,5 +110,6 @@ export const accountDetailResolver: ResolveFn<
     roleOptions: optionList$<IamRole>(ROLE_LIST_CONFIG),
     tagOptions: optionList$<IamTag>(TAG_LIST_CONFIG),
     clientOptions: optionList$<OAuthClient>(CLIENT_LIST_CONFIG),
+    langOptions: langOptions$(),
   });
 };
