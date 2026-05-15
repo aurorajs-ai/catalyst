@@ -41,9 +41,16 @@ import { type OAuthRefreshToken } from '@src/src/app/aurora.types';
             for="token"
           >
             {{ t('o-auth.refresh-token.Token') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <textarea
             id="token"
+            aria-required="true"
             hlmTextarea
             formControlName="token"
           ></textarea>

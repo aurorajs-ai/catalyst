@@ -28,7 +28,7 @@
       "integrity": "sha1:92214b7af1e532f7677d79475e3b68cc8ae03f90",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/application/features/application-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "94e25e9d6a14850111e105551d7ad402f6812af7"
+        "FORM-FIELDS": "3f50841600d8913822cf7cfdf34abde1294b4e09"
       }
     },
     {

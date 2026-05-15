@@ -50,9 +50,18 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             for="grantType"
           >
             {{ t('o-auth.client.GrantType') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <hlm-select formControlName="grantType">
-            <hlm-select-trigger buttonId="grantType">
+            <hlm-select-trigger
+              aria-required="true"
+              buttonId="grantType"
+            >
               <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
               <ng-template
                 hlmSelectValueTemplate
@@ -87,9 +96,16 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             for="name"
           >
             {{ t('o-auth.client.Name') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <input
             id="name"
+            aria-required="true"
             hlmInput
             formControlName="name"
             maxlength="128"
@@ -104,9 +120,16 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             for="secret"
           >
             {{ t('o-auth.client.Secret') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <input
             id="secret"
+            aria-required="true"
             hlmInput
             formControlName="secret"
             maxlength="128"
@@ -216,17 +239,28 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           </label>
         </hlm-field>
 
-        <au-multiple-search-select
-          class="col-span-12 md:col-span-12"
-          [value]="signalForm.controls['applicationIds'].value ?? []"
-          [options]="applicationAsOptions()"
-          [placeholder]="t('o-auth.client.ApplicationIds')"
-          [emptyMessage]="t('NoResults')"
-          (valueChange)="
-            signalForm.controls['applicationIds'].setValue($event); signalForm.markAsDirty()
-          "
-          (touched)="signalForm.controls['applicationIds'].markAsTouched()"
-        />
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="applicationIds"
+          >
+            {{ t('o-auth.client.ApplicationIds') }}
+          </label>
+          <au-multiple-search-select
+            [inputId]="'applicationIds'"
+            [value]="signalForm.controls['applicationIds'].value ?? []"
+            [options]="applicationAsOptions()"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+            (valueChange)="
+              signalForm.controls['applicationIds'].setValue($event); signalForm.markAsDirty()
+            "
+            (touched)="signalForm.controls['applicationIds'].markAsTouched()"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('applicationIds')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
       </form>
       <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>

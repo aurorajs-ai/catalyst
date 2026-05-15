@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.types.ts"
     },
     {
-      "integrity": "sha1:d3557db1ffaf3001625e1937c5e1803d10c640c5",
+      "integrity": "sha1:a978ba810495e44b30baf33da62f2d2ed94c11bf",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/refresh-token/refresh-token.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/refresh-token/data-access/refresh-token.detail-config.ts"
     },
     {
-      "integrity": "sha1:b6d42c74ae604873f24dda01c5ad900024c7fde3",
+      "integrity": "sha1:62b7d9e8c5ae57bfe2f70b9f3833947f9187ce60",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/refresh-token/data-access/refresh-token.graphql.ts"
     },
     {
@@ -28,7 +28,7 @@
       "integrity": "sha1:04a3926a2ca251d11d51cf25a907f51f1146696c",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/refresh-token/features/refresh-token-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "cbf1b7cb4eec7a9ccd758e7d6313fd97dd8844b8"
+        "FORM-FIELDS": "ac481163bf4e2295d19db02177af11a09652d0b6"
       }
     },
     {

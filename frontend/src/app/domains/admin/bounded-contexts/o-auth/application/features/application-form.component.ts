@@ -39,9 +39,16 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             for="code"
           >
             {{ t('o-auth.application.Code') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <input
             id="code"
+            aria-required="true"
             hlmInput
             formControlName="code"
             maxlength="64"
@@ -56,9 +63,16 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             for="name"
           >
             {{ t('o-auth.application.Name') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <input
             id="name"
+            aria-required="true"
             hlmInput
             formControlName="name"
             maxlength="128"
@@ -73,9 +87,16 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             for="secret"
           >
             {{ t('o-auth.application.Secret') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <input
             id="secret"
+            aria-required="true"
             hlmInput
             formControlName="secret"
             maxlength="128"
