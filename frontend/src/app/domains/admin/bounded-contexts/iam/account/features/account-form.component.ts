@@ -101,6 +101,12 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             for="type"
           >
             {{ t('iam.account.Type') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <hlm-select
             formControlName="type"
@@ -150,6 +156,12 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               for="clientId"
             >
               {{ t('iam.account.Client') }}
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
+              >
+                *
+              </span>
             </label>
             <hlm-select
               formControlName="clientId"
@@ -197,6 +209,12 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               for="username-service"
             >
               {{ t('iam.account.Username') }}
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
+              >
+                *
+              </span>
             </label>
             <input
               id="username-service"
@@ -219,6 +237,12 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               for="tenantIds"
             >
               {{ t('iam.account.Tenants') }}
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
+              >
+                *
+              </span>
             </label>
             <hlm-select-multiple
               [itemToString]="tenantItemToString"
@@ -399,6 +423,12 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                 for="user-name"
               >
                 {{ t('iam.account.Name') }}
+                <span
+                  aria-hidden="true"
+                  class="text-muted-foreground/70 align-top text-xs"
+                >
+                  *
+                </span>
               </label>
               <input
                 id="user-name"
@@ -417,6 +447,12 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                 for="user-surname"
               >
                 {{ t('iam.account.Surname') }}
+                <span
+                  aria-hidden="true"
+                  class="text-muted-foreground/70 align-top text-xs"
+                >
+                  *
+                </span>
               </label>
               <input
                 id="user-surname"
@@ -436,6 +472,12 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               for="username-user"
             >
               {{ t('iam.account.Username') }}
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
+              >
+                *
+              </span>
             </label>
             <input
               id="username-user"
@@ -478,6 +520,12 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                 for="user-password"
               >
                 {{ t('iam.account.Password') }}
+                <span
+                  aria-hidden="true"
+                  class="text-muted-foreground/70 align-top text-xs"
+                >
+                  *
+                </span>
               </label>
               <div class="flex gap-2">
                 <input
