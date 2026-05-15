@@ -252,12 +252,15 @@ _%>
   `,
 })
 export class <%= modPascal %>FormEmbedComponent {
+  // injections
   private readonly fb = inject(FormBuilder);
 
+  // inputs
   readonly initial = input<<%= aggregate %> | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
   readonly parentValue = input.required<string>();
 
+  // outputs
   readonly save = output<<%= aggregate %>>();
   readonly cancel = output<void>();
 <% if (hasAnyAsyncSearchField) { -%>
