@@ -28,14 +28,14 @@
       "integrity": "sha1:6ff4de1e5e63cf64f70007807e57a7fbb4570063",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form-embed.component.ts",
       "regions": {
-        "FORM-FIELDS": "904bd8250809793c119e8e3f60e7d755df77a6c5"
+        "FORM-FIELDS": "7a73f6cbbd7be5d2e48d80c5167819bbbeab6f53"
       }
     },
     {
       "integrity": "sha1:ee9200087bdbf700e5d44a4a93fd9c82d5db5b0e",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "0c30ee5e1de36443050e14f4b5ecae349299a8f9"
+        "FORM-FIELDS": "6a64be0559c6e69a031d1f42e994089d8ecc5bd2"
       }
     },
     {

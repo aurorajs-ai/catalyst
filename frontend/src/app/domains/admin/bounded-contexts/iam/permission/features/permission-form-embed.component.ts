@@ -39,7 +39,7 @@ import { type IamPermission } from '@src/src/app/aurora.types';
             {{ t('iam.permission.Name') }}
             <span
               aria-hidden="true"
-              class="text-muted-foreground/70 ml-0.5 align-top text-xs"
+              class="text-muted-foreground/70 align-top text-xs"
             >
               *
             </span>
