@@ -25,7 +25,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/data-access/permission.resolvers.ts"
     },
     {
-      "integrity": "sha1:6ff4de1e5e63cf64f70007807e57a7fbb4570063",
+      "integrity": "sha1:b6e6829badbe09350495e0b3807d6a9e2f3c3b67",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form-embed.component.ts",
       "regions": {
         "FORM-FIELDS": "7a73f6cbbd7be5d2e48d80c5167819bbbeab6f53"

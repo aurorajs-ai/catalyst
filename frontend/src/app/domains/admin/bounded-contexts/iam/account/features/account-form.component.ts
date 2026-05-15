@@ -18,6 +18,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import {
   HlmPasswordStrengthComponent,
   HlmPasswordStrengthRules,
+  itemLabelOf,
   matchOtherValidator,
   passwordRulesValidator,
   usePasswordGenerator,
@@ -164,11 +165,12 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               </span>
             </label>
             <hlm-select
+              [itemToString]="clientItemToString"
               formControlName="clientId"
               (valueChange)="onClientChange($event)"
             >
               <hlm-select-trigger buttonId="clientId">
-                <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+                <hlm-select-value placeholder="{{ t('Select') }}" />
               </hlm-select-trigger>
               <hlm-select-content *hlmSelectPortal>
                 @for (client of filteredClients(); track client.id) {
@@ -501,9 +503,12 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                 >
                   {{ t('iam.account.Language') }}
                 </label>
-                <hlm-select formControlName="langId">
+                <hlm-select
+                  [itemToString]="langItemToString"
+                  formControlName="langId"
+                >
                   <hlm-select-trigger buttonId="user-langId">
-                    <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+                    <hlm-select-value placeholder="{{ t('Select') }}" />
                   </hlm-select-trigger>
                   <hlm-select-content *hlmSelectPortal>
                     @for (lang of langOptions(); track lang.id) {
@@ -687,11 +692,10 @@ export class AccountFormComponent {
 
   protected readonly showTenantsInput = computed(() => this.tenantOptions().length > 1);
 
-  protected readonly tenantItemToString = (id: string | null): string =>
-    id ? (this.tenantOptions().find((option) => option.id === id)?.name ?? '') : '';
-
-  protected readonly roleItemToString = (id: string | null): string =>
-    id ? (this.roleOptions().find((option) => option.id === id)?.name ?? '') : '';
+  protected readonly tenantItemToString = itemLabelOf(this.tenantOptions);
+  protected readonly roleItemToString = itemLabelOf(this.roleOptions);
+  protected readonly clientItemToString = itemLabelOf(this.clientOptions);
+  protected readonly langItemToString = itemLabelOf(this.langOptions);
 
   protected readonly tagItemToString = (name: string | null): string => name ?? '';
 

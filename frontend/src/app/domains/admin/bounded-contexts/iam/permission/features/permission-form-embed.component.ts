@@ -61,12 +61,15 @@ import { type IamPermission } from '@src/src/app/aurora.types';
   `,
 })
 export class PermissionFormEmbedComponent {
+  // injections
   private readonly fb = inject(FormBuilder);
 
+  // inputs
   readonly initial = input<IamPermission | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
   readonly parentValue = input.required<string>();
 
+  // outputs
   readonly save = output<IamPermission>();
   readonly cancel = output<void>();
   readonly signalForm: FormGroup = this.fb.group({
