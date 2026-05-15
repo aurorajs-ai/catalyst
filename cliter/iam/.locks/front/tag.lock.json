@@ -28,7 +28,7 @@
       "integrity": "sha1:e6a53cbf2007aecbd5db1c3beb97ee1c4399f43f",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "f339ce16978800c39dac240e2a09d537b215196f"
+        "FORM-FIELDS": "2ef585fd9aefb4c80631c432cc9e56e04c3d65c7"
       }
     },
     {
