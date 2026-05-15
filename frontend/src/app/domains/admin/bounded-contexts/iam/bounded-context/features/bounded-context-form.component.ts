@@ -39,9 +39,16 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
             for="name"
           >
             {{ t('iam.bounded-context.Name') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <input
             id="name"
+            aria-required="true"
             hlmInput
             formControlName="name"
             maxlength="128"
@@ -56,9 +63,16 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
             for="root"
           >
             {{ t('iam.bounded-context.Root') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <input
             id="root"
+            aria-required="true"
             hlmInput
             formControlName="root"
             maxlength="64"

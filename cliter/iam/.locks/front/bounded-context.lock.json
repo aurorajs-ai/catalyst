@@ -32,7 +32,7 @@
       "integrity": "sha1:d51e5a6eb00cad01cafcfb686672415df8c18b98",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/features/bounded-context-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "b0bcd284ec4d8aaab876ba6b1236a5473f9e9445"
+        "FORM-FIELDS": "9e1595c6fa5a4a47260526ef570384e56cd6f6de"
       }
     },
     {
