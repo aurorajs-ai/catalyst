@@ -4,19 +4,15 @@
   // input signal `<relSingularName>Options` (target aggregate array).
   const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
   const optionsName = relSingular + 'Options';
+  const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
 _%>
 <hlm-field class="<%= it.colSpan %>">
-  <label
-    hlmLabel
-    for="<%= it.propCamel %>"
-  >
-    {{ t('<%= it.propLabel %>') }}
-  </label>
+  <%~ include('/partials/form/field-label', it) %>
   <hlm-select
     formControlName="<%= it.propCamel %>"
     [itemToString]="<%= relSingular %>ItemToString"
   >
-    <hlm-select-trigger buttonId="<%= it.propCamel %>">
+    <hlm-select-trigger buttonId="<%= it.propCamel %>"<% if (isRequired) { %> aria-required="true"<% } %>>
       <hlm-select-value placeholder="{{ t('Select') }}" />
     </hlm-select-trigger>
     <hlm-select-content *hlmSelectPortal>

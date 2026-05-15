@@ -9,17 +9,13 @@
   const isMultiple = it.property.type === 'array' && it.property.arrayOptions?.type === 'enum';
   const enumOptions = it.property.enumOptions ?? it.property.arrayOptions?.enumOptions ?? [];
   const enumKeyPrefix = it.bcKebab + '.' + it.modKebab + '.' + it.fmt.toPascalCase(it.property.name);
+  const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
 -%>
 <hlm-field class="<%= it.colSpan %>">
-  <label
-    hlmLabel
-    for="<%= it.propCamel %>"
-  >
-    {{ t('<%= it.propLabel %>') }}
-  </label>
+  <%~ include('/partials/form/field-label', it) %>
 <% if (isMultiple) { -%>
   <hlm-select-multiple formControlName="<%= it.propCamel %>">
-    <hlm-select-trigger buttonId="<%= it.propCamel %>">
+    <hlm-select-trigger buttonId="<%= it.propCamel %>"<% if (isRequired) { %> aria-required="true"<% } %>>
       <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
       <ng-template hlmSelectValues let-values>
         <hlm-select-values-content>
@@ -40,7 +36,7 @@
   </hlm-select-multiple>
 <% } else { -%>
   <hlm-select formControlName="<%= it.propCamel %>">
-    <hlm-select-trigger buttonId="<%= it.propCamel %>">
+    <hlm-select-trigger buttonId="<%= it.propCamel %>"<% if (isRequired) { %> aria-required="true"<% } %>>
       <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
       <ng-template hlmSelectValueTemplate let-value>
         {{ t('<%= enumKeyPrefix %>.' + value) }}
