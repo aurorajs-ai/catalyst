@@ -32,7 +32,7 @@
       "integrity": "sha1:c6d90b87e4554d0d4f92ce7620c50cfc5988c0d5",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "0b57d4bbf728166074e7cac6c49a393fba318355"
+        "FORM-FIELDS": "59be98fdee131b0b6cddc8784e3b5b0d3f37a064"
       }
     },
     {
