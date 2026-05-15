@@ -1,4 +1,5 @@
 export * from './create-password';
+export * from './item-label-of';
 export * from './list-container-class';
 export * from './pick-model';
 export * from './use-async-search-list';
