@@ -277,6 +277,15 @@ submit(): void;                                       // public — shells call 
 
 The form is a **dumb leaf**: owns `FormGroup` + validators + field layout, does NOT own mutations, frame, or action buttons. Frame + buttons live in the shell's partial (`view-frame.eta` for view mode, `dialog-frame.eta` for dialog mode). Both partials use `<au-<mod>-form #form />` + `f.submit()` / `ctx.close()` bindings.
 
+**Required indicator** — Every form widget (except `boolean-field` and the disabled `grid-select-multiple-elements` stub) emits its `<label>` through the centralized partial `partials/form/field-label.eta`. When the property satisfies `property.nullable === false && property.type !== 'boolean'` (same predicate as `Validators.required` in `property-validators.ts::getValidators`), the partial appends `<span aria-hidden="true" class="text-muted-foreground/70 text-xs align-top ml-0.5">*</span>` after the label text. The host partial additionally emits `aria-required="true"` on the underlying control:
+
+- native `<input>` / `<textarea>` for the simple field partials
+- `<hlm-date-picker>` for `date-field`
+- `<hlm-select-trigger>` for `enum-field` (single + multi) and the `select` / `multiple-select` relationship partials
+- the Aurora wrapper host (`<au-search-select>`, `<au-multiple-search-select>`, `<au-async-search-select>`, `<au-async-multiple-search-select>`, `<aurora-grid-select-element>`) for the searchable / grid relationship partials
+
+The Aurora wrapper relationship partials are wrapped inside `<hlm-field>` so the centralized label partial emits `<label for="<propCamel>">` ABOVE the wrapper. The wrappers expose an `[inputId]` input (Aurora-side, separate change) that forwards to the internal Spartan `<hlm-combobox-input id=...>`, so `<label for=>` and `<input id=>` match and click-on-label focuses the combobox input. The `[placeholder]` of these wrappers is now a generic localized hint (`t('Select')`); the field identity lives in the `<label>` above. Boolean fields (`<hlm-switch>`) are exempt — consistent with the validator-emission rule that skips `Validators.required` for booleans.
+
 **Data access** — generated shells (both view and dialog) consume the `useAggregateShell<T>({ listConfig, detailConfig })` composable from `@aurora/lib/` (hand-authored in `aurora-catalyst/frontend/src/@aurora/lib/use-aggregate-shell.ts`, NOT emitted by the CLI). Its surface: `fetchForEdit(id)`, `save(value, mode)`, `setInitial(v)`, `initial: Signal<T|null>`, `loading: Signal<boolean>`, `error: Signal<Error|null>`. The composable wraps `useGraphqlDetail` + `useGraphqlList`.
 
 **Spartan dialog convention** (confirmed from `aurora-catalyst-prototype/src/.../customers-list.ts` + `customer-dialog.ts`):
@@ -372,6 +381,7 @@ The sidebar shell `frontend/src/app/domains/admin/layout/sidebar/nav-main.ts` co
 - `src/templates/codegen/partials/form/view-frame.eta` — view-mode frame partial (toolbar + card)
 - `src/templates/codegen/partials/form/dialog-frame.eta` — dialog-mode frame partial (hlm-dialog-content + footer)
 - `src/templates/codegen/partials/form/form-body.eta` — shared fields body (emits `<form [formGroup] (ngSubmit)="submit()">`)
+- `src/templates/codegen/partials/form/field-label.eta` — centralized `<label>` emission for Family A partials with the required-marker rule (asterisk span + `aria-hidden`)
 - `src/generator/handlers/front.handler.ts::generateModuleFiles` — emission planner, skips detail template when `detailMode === 'dialog'` via `excludedFiles` injection
 
 ## CI/CD

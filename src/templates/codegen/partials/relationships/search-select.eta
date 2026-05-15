@@ -8,15 +8,31 @@
   // The component takes `Option[]`, but the form receives the raw aggregate
   // T[]. The form template emits `<rel>AsOptions` (T -> Option) that this
   // partial consumes.
+  //
+  // Wrapped in <hlm-field> with the centralized label partial. The
+  // [inputId] binding connects <label for=...> to the internal Spartan
+  // <hlm-combobox-input id=...>, so click-on-label focuses the combobox
+  // input (depends on the companion `aurora-catalyst` PR exposing `inputId`
+  // on the wrapper).
   const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
   const optionsName = relSingular + 'AsOptions';
+  const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
 _%>
-<au-search-select
-  class="<%= it.colSpan %>"
-  [value]="signalForm.controls['<%= it.propCamel %>'].value"
-  [options]="<%= optionsName %>()"
-  [placeholder]="t('<%= it.propLabel %>')"
-  [emptyMessage]="t('NoResults')"
-  (valueChange)="signalForm.controls['<%= it.propCamel %>'].setValue($event); signalForm.markAsDirty()"
-  (touched)="signalForm.controls['<%= it.propCamel %>'].markAsTouched()"
-/>
+<hlm-field class="<%= it.colSpan %>">
+  <%~ include('/partials/form/field-label', it) %>
+  <au-search-select
+    [inputId]="'<%= it.propCamel %>'"
+    [value]="signalForm.controls['<%= it.propCamel %>'].value"
+    [options]="<%= optionsName %>()"
+    [placeholder]="t('Select')"
+    [emptyMessage]="t('NoResults')"
+<% if (isRequired) { -%>
+    aria-required="true"
+<% } -%>
+    (valueChange)="signalForm.controls['<%= it.propCamel %>'].setValue($event); signalForm.markAsDirty()"
+    (touched)="signalForm.controls['<%= it.propCamel %>'].markAsTouched()"
+  />
+  <hlm-field-error>
+    {{ signalForm.get('<%= it.propCamel %>')?.errors | validationMessage }}
+  </hlm-field-error>
+</hlm-field>

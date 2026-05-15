@@ -5,5 +5,10 @@
   // this widget unconditionally, so this partial is unreachable from the
   // dispatch path. It is kept on disk as a defensive no-op for any direct
   // caller — removing the file would risk breaking external consumers.
+  //
+  // When this widget is re-enabled, the future implementation should include
+  // `/partials/form/field-label` (Family A) for any in-form label surface, or
+  // concat ` *` onto a placeholder binding (Family B), per the required-marker
+  // rule documented in the form-body partials.
 _%>
 <!-- grid-select-multiple-elements: rendered by detail shell, not by form-body. Property: <%= it.propCamel %> -->

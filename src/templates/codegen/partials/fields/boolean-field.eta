@@ -1,3 +1,9 @@
+<%_
+  // Boolean field is exempt from the required-marker rule (booleans always
+  // carry a value; the validator emitter skips Validators.required for them).
+  // This partial keeps its own inline <label> wrapping <hlm-switch> and does
+  // NOT include /partials/form/field-label.
+-%>
 <hlm-field class="<%= it.colSpan %> pt-5">
   <label
     hlmLabel

@@ -11,7 +11,7 @@ Generate a module's source code from its YAML definition.
 
 ```
 USAGE
-  $ catalyst generate SCOPE ELEMENT -n <value> [-f] [-g] [--noReview] [-w] [--target <value>] [-t] [-v]
+  $ catalyst generate SCOPE ELEMENT -n <value> [-f] [-g] [-w] [--target <value>] [-t] [-v]
 
 ARGUMENTS
   SCOPE    (back|front) Scope where the command will act.
@@ -24,7 +24,6 @@ FLAGS
   -t, --tests               Generate e2e test files.
   -v, --verbose             Report all steps on screen.
   -w, --overwriteInterface  Overwrite front-end interfaces.
-      --noReview            Skip interactive origin file review.
       --target=<value>      Output subdirectory (default: "backend" for back, "frontend" for front).
 
 DESCRIPTION
@@ -40,4 +39,4 @@ EXAMPLES
   $ catalyst generate back module --name=iam/account --target=api
 ```
 
-_See code: [src/commands/generate/index.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v2.0.0/src/commands/generate/index.ts)_
+_See code: [src/commands/generate/index.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.0/src/commands/generate/index.ts)_
