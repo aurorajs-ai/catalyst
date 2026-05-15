@@ -162,6 +162,7 @@
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelectComponent');
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelectComponent');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElementComponent');
+  if (hasSelectField) auroraImports.push('itemLabelOf');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
 
   const aggregateTypeItems = ['type ' + aggregate];
@@ -295,8 +296,7 @@ export class <%= modPascal %>FormEmbedComponent {
 
 <% for (const meta of relMeta) { -%>
 <% if (meta.needsItemToString) { -%>
-  protected readonly <%= meta.relSingular %>ItemToString = (id: string | null): string =>
-    id ? this.<%= meta.relSingular %>Options().find((o) => o.id === id)?.name ?? '' : '';
+  protected readonly <%= meta.relSingular %>ItemToString = itemLabelOf(this.<%= meta.relSingular %>Options);
 <% } -%>
 <% } -%>
 <% } -%>
