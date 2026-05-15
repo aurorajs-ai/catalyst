@@ -42,15 +42,28 @@ import { type IamTenant } from '@src/src/app/aurora.types';
         [formGroup]="signalForm"
         (ngSubmit)="submit()"
       >
-        <au-search-select
-          class="col-span-12 md:col-span-12"
-          [value]="signalForm.controls['parentId'].value"
-          [options]="parentAsOptions()"
-          [placeholder]="t('iam.tenant.ParentId')"
-          [emptyMessage]="t('NoResults')"
-          (valueChange)="signalForm.controls['parentId'].setValue($event); signalForm.markAsDirty()"
-          (touched)="signalForm.controls['parentId'].markAsTouched()"
-        />
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="parentId"
+          >
+            {{ t('iam.tenant.ParentId') }}
+          </label>
+          <au-search-select
+            [inputId]="'parentId'"
+            [value]="signalForm.controls['parentId'].value"
+            [options]="parentAsOptions()"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+            (valueChange)="
+              signalForm.controls['parentId'].setValue($event); signalForm.markAsDirty()
+            "
+            (touched)="signalForm.controls['parentId'].markAsTouched()"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('parentId')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
           <label
@@ -58,9 +71,16 @@ import { type IamTenant } from '@src/src/app/aurora.types';
             for="name"
           >
             {{ t('iam.tenant.Name') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 ml-0.5 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <input
             id="name"
+            aria-required="true"
             hlmInput
             formControlName="name"
             maxlength="128"
