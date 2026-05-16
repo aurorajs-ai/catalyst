@@ -299,10 +299,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             >
               {{ t('iam.account.Tags') }}
             </label>
-            <hlm-select-multiple
-              [itemToString]="tagItemToString"
-              formControlName="tags"
-            >
+            <hlm-select-multiple formControlName="tags">
               <hlm-select-trigger buttonId="tags">
                 <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
                 <ng-template
@@ -310,7 +307,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                   let-values
                 >
                   <hlm-select-values-content>
-                    {{ tagItemToString(values[0]) }}
+                    {{ values[0] }}
                     @if (values.length > 1) {
                       (+{{ values.length - 1 }})
                     }
@@ -334,10 +331,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             >
               {{ t('iam.account.Scopes') }}
             </label>
-            <hlm-select-multiple
-              [itemToString]="scopeItemToString"
-              formControlName="scopes"
-            >
+            <hlm-select-multiple formControlName="scopes">
               <hlm-select-trigger buttonId="scopes">
                 <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
                 <ng-template
@@ -345,7 +339,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                   let-values
                 >
                   <hlm-select-values-content>
-                    {{ scopeItemToString(values[0]) }}
+                    {{ values[0] }}
                     @if (values.length > 1) {
                       (+{{ values.length - 1 }})
                     }
@@ -696,10 +690,6 @@ export class AccountFormComponent {
   protected readonly roleItemToString = itemLabelOf(this.roleOptions);
   protected readonly clientItemToString = itemLabelOf(this.clientOptions);
   protected readonly langItemToString = itemLabelOf(this.langOptions);
-
-  protected readonly tagItemToString = (name: string | null): string => name ?? '';
-
-  protected readonly scopeItemToString = (scope: string | null): string => scope ?? '';
 
   private statusSubscriptions: Subscription[] = [];
 
