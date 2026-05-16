@@ -62,8 +62,10 @@ aggregateProperties:
     nullable: true
   - name: scopeOptions
     description: |
-      JSON array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available.
-    type: json
+      Array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available.
+    type: array
+    arrayOptions:
+      type: varchar
     nullable: true
   - name: accessTokenLifetimeSeconds
     description: |

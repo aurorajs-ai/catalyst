@@ -88,7 +88,6 @@ export const getClientStandaloneColumns = (properties?: {
       minSize: 120,
       label: () => translator?.translate('o-auth.client.ScopeOptions') ?? 'ScopeOptions',
       sortable: true,
-      searchable: true,
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,

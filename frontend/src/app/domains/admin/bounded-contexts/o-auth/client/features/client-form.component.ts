@@ -290,17 +290,23 @@ export class ClientFormComponent {
     secret: ['', [Validators.required, Validators.maxLength(128)]],
     authUrl: ['', [Validators.maxLength(2046)]],
     redirect: ['', [Validators.maxLength(2046)]],
-    scopeOptions: [null],
+    scopeOptions: [[]],
     accessTokenLifetimeSeconds: [null],
     refreshTokenLifetimeSeconds: [null],
     isActive: [false],
     isMaster: [false],
+    applicationIds: [[] as string[]],
   });
 
   constructor() {
     effect(() => {
       const init = this.initial();
-      if (init) this.signalForm.reset(init);
+      if (init) {
+        this.signalForm.reset({
+          ...init,
+          applicationIds: (init.applications ?? []).flatMap((app) => (app?.id ? [app.id] : [])),
+        });
+      }
     });
   }
 
