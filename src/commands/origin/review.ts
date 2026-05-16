@@ -122,7 +122,13 @@ function openDiffInVsCode(entry: OriginEntry): void {
   const absCurrent = path.resolve(entry.current);
   const absOrigin = path.resolve(entry.origin);
   try {
-    execFileSync('code', ['--diff', absCurrent, absOrigin], {
+    // Order matters: `code --diff <left> <right>` puts the first path on the
+    // left (source of changes) and the second on the right (editable
+    // destination). Reviewing means importing pieces of the codegen proposal
+    // (`.origin`) into the user's file, so `.origin` goes left and the
+    // current file goes right — that way the inline arrows move chunks from
+    // proposal → current file, not the other way around.
+    execFileSync('code', ['--diff', absOrigin, absCurrent], {
       stdio: 'ignore',
     });
   } catch {
