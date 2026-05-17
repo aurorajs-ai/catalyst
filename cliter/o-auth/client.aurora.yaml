@@ -88,6 +88,7 @@ aggregateProperties:
           - upsert
     widget:
       type: multiple-select
+      span: 12
   - name: name
     description: |
       Human-readable name for the client. Displayed in authorization prompts and admin interfaces. Example: "Web Application", "Mobile App - iOS".
