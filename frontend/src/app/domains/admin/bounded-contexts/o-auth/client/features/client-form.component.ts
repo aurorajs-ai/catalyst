@@ -2,17 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MultipleSearchSelectComponent, type Option, ValidationMessagePipe } from '@aurora';
+import { itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -33,7 +25,6 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
     HlmLabelImports,
     HlmSwitchImports,
     HlmSelectImports,
-    MultipleSearchSelectComponent,
   ],
   providers: [provideTranslocoScope('o-auth')],
   template: `
@@ -44,7 +35,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
         [formGroup]="signalForm"
         (ngSubmit)="submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
             for="grantType"
@@ -87,6 +78,42 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           </hlm-select>
           <hlm-field-error>
             {{ signalForm.get('grantType')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="applicationIds"
+          >
+            {{ t('o-auth.client.ApplicationIds') }}
+          </label>
+          <hlm-select-multiple
+            [itemToString]="applicationItemToString"
+            formControlName="applicationIds"
+          >
+            <hlm-select-trigger buttonId="applicationIds">
+              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+              <ng-template
+                hlmSelectValues
+                let-values
+              >
+                <hlm-select-values-content>
+                  {{ applicationItemToString(values[0]) }}
+                  @if (values.length > 1) {
+                    (+{{ values.length - 1 }})
+                  }
+                </hlm-select-values-content>
+              </ng-template>
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of applicationOptions(); track option.id) {
+                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select-multiple>
+          <hlm-field-error>
+            {{ signalForm.get('applicationIds')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
@@ -224,7 +251,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           </label>
         </hlm-field>
 
-        <hlm-field class="col-span-12 pt-5 md:col-span-3">
+        <hlm-field class="col-span-12 pt-5 md:col-span-12">
           <label
             class="flex items-center"
             hlmLabel
@@ -237,29 +264,6 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             />
             {{ t('o-auth.client.IsMaster') }}
           </label>
-        </hlm-field>
-
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="applicationIds"
-          >
-            {{ t('o-auth.client.ApplicationIds') }}
-          </label>
-          <au-multiple-search-select
-            [inputId]="'applicationIds'"
-            [value]="signalForm.controls['applicationIds'].value ?? []"
-            [options]="applicationAsOptions()"
-            [placeholder]="t('Select')"
-            [emptyMessage]="t('NoResults')"
-            (valueChange)="
-              signalForm.controls['applicationIds'].setValue($event); signalForm.markAsDirty()
-            "
-            (touched)="signalForm.controls['applicationIds'].markAsTouched()"
-          />
-          <hlm-field-error>
-            {{ signalForm.get('applicationIds')?.errors | validationMessage }}
-          </hlm-field-error>
         </hlm-field>
       </form>
       <!-- #endregion AURORA:FORM-FIELDS-END -->
@@ -279,13 +283,12 @@ export class ClientFormComponent {
   readonly cancel = output<void>();
   readonly applicationOptions = input<OAuthApplication[]>([]);
 
-  protected readonly applicationAsOptions = computed<Option[]>(() =>
-    this.applicationOptions().map((o) => ({ value: o.id, label: o.name })),
-  );
+  protected readonly applicationItemToString = itemLabelOf(this.applicationOptions);
 
   readonly signalForm: FormGroup = this.fb.group({
     id: [null],
     grantType: [null, [Validators.required]],
+    applicationIds: [[]],
     name: ['', [Validators.required, Validators.maxLength(128)]],
     secret: ['', [Validators.required, Validators.maxLength(128)]],
     authUrl: ['', [Validators.maxLength(2046)]],
@@ -295,18 +298,17 @@ export class ClientFormComponent {
     refreshTokenLifetimeSeconds: [null],
     isActive: [false],
     isMaster: [false],
-    applicationIds: [[] as string[]],
   });
-
   constructor() {
     effect(() => {
       const init = this.initial();
-      if (init) {
-        this.signalForm.reset({
-          ...init,
-          applicationIds: (init.applications ?? []).flatMap((app) => (app?.id ? [app.id] : [])),
-        });
-      }
+      if (!init) return;
+      this.signalForm.reset({
+        ...init,
+        applicationIds: (init.applications ?? []).flatMap((application) =>
+          application?.id ? [application.id] : [],
+        ),
+      });
     });
   }
 

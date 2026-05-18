@@ -7,6 +7,14 @@ import gql from 'graphql-tag';
 export const fields = `
   rowId
   grantType
+  applications {
+    id
+    rowId
+    code
+    name
+    secret
+    isMaster
+  }
   name
   secret
   authUrl
@@ -16,7 +24,15 @@ export const fields = `
   refreshTokenLifetimeSeconds
   isActive
   isMaster
-  applications {
+  createdAt
+  updatedAt
+`;
+
+export const relationsFields = `
+  oAuthGetApplications (
+    query: $queryApplications
+    constraint: $constraintApplications
+  ) {
     id
     rowId
     code
@@ -24,11 +40,6 @@ export const fields = `
     secret
     isMaster
   }
-  createdAt
-  updatedAt
-`;
-
-export const relationsFields = `
 `;
 
 // default methods
@@ -51,6 +62,15 @@ export const getQuery = gql`
   }
 `;
 
+export const getRelations = gql`
+  query OAuthGetClientsRelations (
+    $queryApplications: QueryStatement
+    $constraintApplications: QueryStatement
+  ) {
+    ${relationsFields}
+  }
+`;
+
 export const findByIdQuery = gql`
   query OAuthFindClientById($id: ID, $constraint: QueryStatement) {
     object: oAuthFindClientById(id: $id, constraint: $constraint) {
@@ -64,6 +84,8 @@ export const findByIdWithRelationsQuery = gql`
   query OAuthFindClientByIdWithRelations (
     $id: ID
     $constraint: QueryStatement
+    $queryApplications: QueryStatement
+    $constraintApplications: QueryStatement
   ) {
     object: oAuthFindClientById (
       id: $id
@@ -71,6 +93,14 @@ export const findByIdWithRelationsQuery = gql`
     ) {
       id
       #FIELDS
+      applications {
+        id
+        rowId
+        code
+        name
+        secret
+        isMaster
+      }
     }
     ${relationsFields}
   }

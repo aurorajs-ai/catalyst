@@ -75,11 +75,11 @@ export class TagFormComponent {
     id: [null],
     name: ['', [Validators.required, Validators.maxLength(64)]],
   });
-
   constructor() {
     effect(() => {
       const init = this.initial();
-      if (init) this.signalForm.reset(init);
+      if (!init) return;
+      this.signalForm.reset(init);
     });
   }
 

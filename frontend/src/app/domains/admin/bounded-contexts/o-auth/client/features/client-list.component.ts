@@ -274,6 +274,7 @@ export default class ClientListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    relationIncludes: () => [{ association: 'applications' }],
   });
 
   constructor() {
@@ -291,7 +292,9 @@ export default class ClientListComponent {
   }
 
   async onEdit(client: OAuthClient) {
-    const obj = await this.shell.fetchForEdit(client.id);
+    const obj = await this.shell.fetchForEdit(client.id, {
+      constraint: { include: [{ association: 'applications' }] },
+    });
     this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);
