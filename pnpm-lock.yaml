@@ -284,13 +284,13 @@ importers:
         version: 21.2.11(@angular/common@21.2.11(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(@angular/platform-browser@21.2.11(@angular/common@21.2.11(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@apollo/client':
         specifier: ^4.0.1
-        version: 4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
+        version: 4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
       '@aurorajs.dev/core-common':
         specifier: link:../../aurora-core-common
-        version: link:../../aurora-core-common
+        version: 1.0.19(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@9.0.1)
       '@aurorajs.dev/core-front':
         specifier: file:../../aurora-core-front
-        version: file:../aurora-core-front(@angular/common@21.2.11(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@21.2.11)(@aurorajs.dev/core-common@aurora-core-common)
+        version: file:../aurora-core-front(@angular/common@21.2.11(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@21.2.11)(@aurorajs.dev/core-common@1.0.19(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@9.0.1))
       '@jsverse/transloco':
         specifier: ^8.2.1
         version: 8.3.0(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(rxjs@7.8.2)(typescript@5.9.3)
@@ -311,7 +311,10 @@ importers:
         version: 8.21.4(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))
       apollo-angular:
         specifier: ^13.0.0
-        version: 13.0.0(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(@apollo/client@4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2)
+        version: 13.0.0(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(@apollo/client@4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2)
+      apollo-upload-client:
+        specifier: ^19.0.0
+        version: 19.0.0(@apollo/client@4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2)
       class-variance-authority:
         specifier: ^0.7.0
         version: 0.7.1
@@ -791,6 +794,15 @@ packages:
       sequelize: ^6.37.7
       sequelize-typescript: ^2.1.6
       sharp: ^0.34.5
+
+  '@aurorajs.dev/core-common@1.0.19':
+    resolution: {integrity: sha512-B4RxMHfe29PQRneREcUfgJJSZkJPZOR/ZTCTwHTL7kswCDI51Iqhax4GLbuvkOrZy48+v1wfm9eRkagtKxgaPQ==}
+    peerDependencies:
+      dayjs: ^1.11.19
+      lodash: ^4.17.23
+      mime: ^4.1.0
+      uuid: ^13.0.0
+      uuid-validate: ^0.0.3
 
   '@aurorajs.dev/core-front@file:../aurora-core-front':
     resolution: {directory: ../aurora-core-front, type: directory}
@@ -5180,6 +5192,14 @@ packages:
       graphql: ^16.0.0
       rxjs: ^7.8.0
 
+  apollo-upload-client@19.0.0:
+    resolution: {integrity: sha512-SOORV4GB71Pd1Ktdb5D8qBthu/gtTQirTx6rAhgujR+Z24dwmLU47hUERFVeffnFpCMRsir/V5ijOSfqqJdC4A==}
+    engines: {node: ^20.9.0 || >=22.0.0}
+    peerDependencies:
+      '@apollo/client': ^4.0.0
+      graphql: 14 - 16
+      rxjs: ^7.3.0
+
   append-field@1.0.0:
     resolution: {integrity: sha512-klpgFSWLW1ZEs8svjfb7g4qWY0YS5imI82dTg+QahUvJ8YqAY0P10Uk8tTyh9ZGuYEZEMaeJYCF5BFuX552hsw==}
 
@@ -6688,6 +6708,10 @@ packages:
   extglob@2.0.4:
     resolution: {integrity: sha512-Nmb6QXkELsuBr24CJSkilo6UHHgbekK5UiZgfE6UHD3Eb27YC6oD+bhcT+tJ6cl8dmsgdQxnWlcry8ksBIBLpw==}
     engines: {node: '>=0.10.0'}
+
+  extract-files@13.0.0:
+    resolution: {integrity: sha512-FXD+2Tsr8Iqtm3QZy1Zmwscca7Jx3mMC5Crr+sEP1I303Jy1CYMuYCm7hRTplFNg3XdUavErkxnTzpaqdSoi6g==}
+    engines: {node: ^14.17.0 || ^16.0.0 || >= 18.0.0}
 
   falsey@0.3.2:
     resolution: {integrity: sha512-lxEuefF5MBIVDmE6XeqCdM4BWk1+vYmGZtkbKZ/VFcg6uBBw6fXNEbWmxCjDdQlFc9hy450nkiWwM3VAW6G1qg==}
@@ -11101,6 +11125,9 @@ packages:
     resolution: {integrity: sha512-pMZTvIkT1d+TFGvDOqodOclx0QWkkgi6Tdoa8gC8ffGAAqz9pzPTZWAybbsHHoED/ztMtkv/VoYTYyShUn81hA==}
     engines: {node: '>= 0.4.0'}
 
+  uuid-validate@0.0.3:
+    resolution: {integrity: sha512-Fykw5U4eZESbq739BeLvEBFRuJODfrlmjx5eJux7W817LjRaq4b7/i4t2zxQmhcX+fAj4nMfRdTzO4tmwLKn0w==}
+
   uuid@8.3.2:
     resolution: {integrity: sha512-+NYs2QeMWy+GWFOEm9xnn6HCDp0l7QBD7ml8zLUmJ+93Q5NF0NocErnwkTkXVFNiX3/fpC6afS8Dhb/gz7R7eg==}
     deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
@@ -11891,7 +11918,7 @@ snapshots:
     dependencies:
       graphql: 16.14.0
 
-  '@apollo/client@4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))':
+  '@apollo/client@4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@16.14.0)
       '@wry/caches': 1.0.1
@@ -11903,7 +11930,7 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.8.1
     optionalDependencies:
-      graphql-ws: 6.0.8(graphql@16.14.0)(ws@8.18.0)
+      graphql-ws: 6.0.8(graphql@16.14.0)(ws@8.20.0)
       subscriptions-transport-ws: 0.11.0(graphql@16.14.0)
 
   '@apollo/protobufjs@1.2.8':
@@ -12070,11 +12097,19 @@ snapshots:
       sequelize-typescript: 2.1.6(@types/node@22.19.17)(@types/validator@13.15.10)(reflect-metadata@0.2.2)(sequelize@6.37.8(pg-hstore@2.3.4)(pg@8.20.0))
       sharp: 0.34.5
 
-  '@aurorajs.dev/core-front@file:../aurora-core-front(@angular/common@21.2.11(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@21.2.11)(@aurorajs.dev/core-common@aurora-core-common)':
+  '@aurorajs.dev/core-common@1.0.19(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@9.0.1)':
+    dependencies:
+      dayjs: 1.11.20
+      lodash: 4.18.1
+      mime: 2.6.0
+      uuid: 9.0.1
+      uuid-validate: 0.0.3
+
+  '@aurorajs.dev/core-front@file:../aurora-core-front(@angular/common@21.2.11(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@21.2.11)(@aurorajs.dev/core-common@1.0.19(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@9.0.1))':
     dependencies:
       '@angular/common': 21.2.11(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/compiler': 21.2.11
-      '@aurorajs.dev/core-common': link:../aurora-core-common
+      '@aurorajs.dev/core-common': 1.0.19(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@9.0.1)
 
   '@babel/code-frame@7.29.0':
     dependencies:
@@ -17119,13 +17154,20 @@ snapshots:
       normalize-path: 3.0.0
       picomatch: 2.3.2
 
-  apollo-angular@13.0.0(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(@apollo/client@4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2):
+  apollo-angular@13.0.0(@angular/core@21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2))(@apollo/client@4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2):
     dependencies:
       '@angular/core': 21.2.11(@angular/compiler@21.2.11)(rxjs@7.8.2)
-      '@apollo/client': 4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
+      '@apollo/client': 4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
       graphql: 16.14.0
       rxjs: 7.8.2
       tslib: 2.8.1
+
+  apollo-upload-client@19.0.0(@apollo/client@4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2):
+    dependencies:
+      '@apollo/client': 4.1.9(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
+      extract-files: 13.0.0
+      graphql: 16.14.0
+      rxjs: 7.8.2
 
   append-field@1.0.0: {}
 
@@ -18890,6 +18932,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  extract-files@13.0.0:
+    dependencies:
+      is-plain-obj: 4.1.0
+
   falsey@0.3.2:
     dependencies:
       kind-of: 5.1.0
@@ -19365,13 +19411,6 @@ snapshots:
       object-path: 0.11.8
     optionalDependencies:
       '@types/express': 5.0.6
-
-  graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0):
-    dependencies:
-      graphql: 16.14.0
-    optionalDependencies:
-      ws: 8.18.0
-    optional: true
 
   graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0):
     dependencies:
@@ -24246,10 +24285,11 @@ snapshots:
 
   utils-merge@1.0.1: {}
 
+  uuid-validate@0.0.3: {}
+
   uuid@8.3.2: {}
 
-  uuid@9.0.1:
-    optional: true
+  uuid@9.0.1: {}
 
   v8-compile-cache-lib@3.0.1: {}
 

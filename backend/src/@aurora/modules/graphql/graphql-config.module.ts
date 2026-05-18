@@ -16,10 +16,7 @@ import { SchemaStoreService } from './schema-store.service';
       driver: ApolloDriver,
       imports: [ConfigModule, SchemaStoreModule],
       inject: [ConfigService, SchemaStoreService],
-      useFactory: (
-        configService: ConfigService,
-        schemaStoreService: SchemaStoreService,
-      ) => ({
+      useFactory: (configService: ConfigService, schemaStoreService: SchemaStoreService) => ({
         context: ({ req }) => ({ req }),
         debug: configService.get('GRAPHQL_DEBUG') === 'true',
         playground: configService.get('GRAPHQL_PLAYGROUND') === 'true',
@@ -30,10 +27,7 @@ import { SchemaStoreService } from './schema-store.service';
         definitions:
           configService.get('GRAPHQL_CREATE_DEFINITIONS') === 'true'
             ? {
-                path: join(
-                  process.cwd(),
-                  configService.get('GRAPHQL_TYPE_PATH'),
-                ),
+                path: join(process.cwd(), configService.get('GRAPHQL_TYPE_PATH')),
               }
             : undefined,
         transformSchema: (schema: GraphQLSchema) => {
