@@ -1,5 +1,6 @@
 import { computed, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import type { FindByIdVariables } from '../../modules/graphql/fetchers/types';
 import { useGraphqlDetail } from './use-graphql-detail';
 import { useGraphqlList } from './use-graphql-list';
 
@@ -37,9 +38,9 @@ export function useAggregateShell<T>(config: UseAggregateShellConfig<T>) {
 
   const loading = computed(() => detail.loading() || list.loading());
 
-  async function fetchForEdit(id: string): Promise<T> {
+  async function fetchForEdit(id: string, variables?: FindByIdVariables): Promise<T> {
     try {
-      const result = await firstValueFrom(detail.findById(id));
+      const result = await firstValueFrom(detail.findById(id, variables));
       if (result == null) {
         throw new Error(`useAggregateShell.fetchForEdit: aggregate not found for id "${id}"`);
       }

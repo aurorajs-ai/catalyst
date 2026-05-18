@@ -1,6 +1,22 @@
 {
   "files": [
     {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/o-auth/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/o-auth/es.json"
+    },
+    {
+      "integrity": "sha1:fef6e2c63efd0206122f288b51c1b3e20b7b7995",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.navigation.ts"
+    },
+    {
+      "integrity": "sha1:5ec7fee5c91922ded63236b608587295e3e87542",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.routes.ts"
+    },
+    {
       "integrity": "sha1:704b8f6b20e4535b28978c469d20920b4c46999d",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.types.ts"
     },
@@ -17,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/scope/data-access/scope.graphql.ts"
     },
     {
-      "integrity": "sha1:5d1c2f45b1faba45bcb6361334f12efdec080296",
+      "integrity": "sha1:4a6ce204dcc8c653ace7cbfa1ac3825eb5c003f3",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/scope/data-access/scope.list-config.ts"
     },
     {
@@ -25,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/scope/data-access/scope.resolvers.ts"
     },
     {
-      "integrity": "sha1:067ce7e19acc745b5096a9a9889ca18d8e9e43b8",
+      "integrity": "sha1:1f8f636a7689d5dd543f5da80a71c950d9ef0ab0",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/scope/features/scope-form.component.ts",
       "regions": {
         "FORM-FIELDS": "22606339d7564ac7fd58d803fadd68510179e317"
@@ -42,6 +58,10 @@
     {
       "integrity": "sha1:0611856b76282664421a92c2958eb06a53b80773",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/scope/index.ts"
+    },
+    {
+      "integrity": "sha1:c9147f66fa670bb2d6145a807283089e074d0196",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/index.ts"
     }
   ],
   "version": "0.1.0"
