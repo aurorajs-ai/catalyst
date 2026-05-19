@@ -7,3 +7,4 @@ export * from './shared/adapters/authentication-aurora-adapter.service';
 export * from './shared/adapters/authentication-disabled.service';
 export * from './shared/authentication.provider';
 export * from './shared/authentication.service';
+export * from './shared/token-store.service';

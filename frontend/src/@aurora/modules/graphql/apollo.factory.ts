@@ -4,17 +4,21 @@ import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { SetContextLink } from '@apollo/client/link/context';
 import { ErrorLink } from '@apollo/client/link/error';
 import { TranslocoService } from '@jsverse/transloco';
-import { HttpLink } from 'apollo-angular/http';
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore — apollo-upload-client@19 ships ESM modules without bundled types
+import UploadHttpLink from 'apollo-upload-client/UploadHttpLink.mjs';
 import { environment } from 'environments/environment';
+import { isTokenExpired } from '../authentication/shared/authentication';
+import { TokenStore } from '../authentication/shared/token-store.service';
 import { extractGraphqlErrorTranslations } from './graphql';
 import type { GraphQLOriginalError } from './graphql.types';
 import { GRAPHQL_AUTH_HANDLER, GRAPHQL_ERROR_HANDLER } from './handlers/graphql.tokens';
 
 export const apolloFactory = (): ApolloClient.Options => {
-  const httpLink = inject(HttpLink);
   const translocoService = inject(TranslocoService);
   const errorHandler = inject(GRAPHQL_ERROR_HANDLER);
   const authHandler = inject(GRAPHQL_AUTH_HANDLER);
+  const tokenStore = inject(TokenStore);
 
   const headersLink = new SetContextLink(async (prevContext, operation) => {
     const headers: Record<string, string> = {};
@@ -27,10 +31,14 @@ export const apolloFactory = (): ApolloClient.Options => {
     // timezone
     headers['X-Timezone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-    // auth (pluggable — returns null by default until an auth handler is provided)
-    const authHeader = await authHandler.getAuthorizationHeader(operation.operationName ?? null);
-    if (authHeader) {
-      headers['Authorization'] = authHeader;
+    const handlerHeader = await authHandler.getAuthorizationHeader(operation.operationName ?? null);
+    if (handlerHeader) {
+      headers['Authorization'] = handlerHeader;
+    } else {
+      const token = tokenStore.accessToken();
+      if (token && !isTokenExpired(token)) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
     }
 
     return { headers };
@@ -72,7 +80,7 @@ export const apolloFactory = (): ApolloClient.Options => {
     }
   });
 
-  const http = httpLink.create({ uri: environment.api.graphql });
+  const http = new UploadHttpLink({ uri: environment.api.graphql }) as ApolloLink;
 
   const link = ApolloLink.from([headersLink, errorLink, http]);
 
