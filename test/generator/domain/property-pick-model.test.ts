@@ -88,5 +88,37 @@ describe('property-pick-model', () => {
         expect(getPickModelDefault(makeProperty(type))).to.equal('null');
       });
     }
+
+    describe('many-to-many relationship', () => {
+      it('returns empty array literal for m2m FormControl initial value', () => {
+        const m2m = makeProperty('relationship', {
+          name: 'applications',
+          relationship: {
+            aggregateName: 'OAuthApplication',
+            avoidConstraint: true,
+            field: '',
+            modulePath: 'o-auth/application',
+            singularName: 'application',
+            type: 'many-to-many',
+          },
+        });
+        expect(getPickModelDefault(m2m)).to.equal('[]');
+      });
+
+      it('m2m default does not depend on nullable flag', () => {
+        const nonNullable = makeProperty('relationship', {
+          nullable: false,
+          relationship: {
+            aggregateName: 'OAuthApplication',
+            avoidConstraint: true,
+            field: '',
+            modulePath: 'o-auth/application',
+            singularName: 'application',
+            type: 'many-to-many',
+          },
+        });
+        expect(getPickModelDefault(nonNullable)).to.equal('[]');
+      });
+    });
   });
 });

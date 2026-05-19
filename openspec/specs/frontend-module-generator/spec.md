@@ -1270,7 +1270,7 @@ The existing `async-search-select` SHALL continue to function unchanged at the Y
 - **WHEN** a property declares `widget.type: search-select` and points to a `many-to-one` relationship
 - **THEN** the codegen emits a `<au-search-select>` tag in the form-component template
 - **AND** the resolver pre-loads all target aggregates via `paginate({ where: {} })`
-- **AND** the form-component declares a `<rel>Options: input<TargetAggregate[]>([])` and a computed `<rel>AsOptions` adapter
+- **AND** the form-component declares a `<rel>Options: input<TargetAggregate[]>([])` (NO accompanying `<rel>AsOptions` computed — the adaptation lives in the `[options]` binding via `ToOptionsPipe`)
 
 #### Scenario: Sync multiple-search-select declared in YAML
 
@@ -1402,28 +1402,280 @@ Sync search-select variants do NOT need this flow — Spartan's built-in client-
 
 The form-component template (`__module_name__-form.component.ts.eta`) SHALL include the three new widget types in its `RELATIONAL_TYPES` set, ensuring the dispatch in `form-body.eta` recognizes them as relational properties (not basic types).
 
-The form-component template SHALL emit a `computed<rel>AsOptions` adapter (`TargetAggregate[]` → `Option[]`) for each property whose `widget.type` is one of the four search-select variants:
-
-- `search-select`
-- `multiple-search-select`
-- `async-search-select`
-- `async-multiple-search-select`
+The form-component template SHALL NOT emit a `<rel>AsOptions` computed adapter. The `TargetAggregate[]` → `Option[]` conversion lives at the binding site inside the relationship partial, via `ToOptionsPipe`. For each property whose `widget.type` is one of the four search-select variants, the form-component declares only the `<rel>Options: input<TargetAggregate[]>([])` signal input; the binding emitted by the partial is `[options]="<rel>Options() | toOptions:'<displayFieldExpr>'"` where `displayFieldExpr` is resolved per relation via `getTargetDisplayFieldTemplate(modulePath)`.
 
 The form-component template SHALL emit a default `onSearch<RelPascal>(query: string): void` handler ONLY for properties whose `widget.type` is `async-search-select` or `async-multiple-search-select`.
 
 The form-component template SHALL emit `<rel>ItemToString` ONLY for `select` and `multiple-select` (the combobox component handles its own item-to-string internally).
 
-#### Scenario: Sync search-select needs AsOptions but no onSearch
+The form-component template SHALL include `ToOptionsPipe` in its `@aurora` import set AND in the `@Component.imports[]` array when at least one search-select-family widget is present (`hasAnySearchSelectField`).
+
+The form-component template SHALL NOT import `type Option` from `@aurora` when the search-select-family is the only branch that would have required it (which is the case in the present codegen — no other emission consumes `Option` inside the form component).
+
+The form-component template SHALL NOT import `computed` from `@angular/core` when no remaining branch needs it. The tab-error branch (`useFormTabs`) is the only remaining consumer; absent that branch, `computed` is dropped from the core import set.
+
+#### Scenario: Sync search-select declares input but no AsOptions computed
 
 - **WHEN** the codegen processes a property with `widget.type: search-select`
-- **THEN** the emitted form-component declares `readonly <rel>Options = input<TargetAggregate[]>([])` AND `protected readonly <rel>AsOptions = computed<Option[]>(() => this.<rel>Options().map(...))`
+- **THEN** the emitted form-component declares `readonly <rel>Options = input<TargetAggregate[]>([])`
+- **AND** the form-component does NOT declare `protected readonly <rel>AsOptions`
+- **AND** the relationship partial emits `[options]="<rel>Options() | toOptions:'<displayFieldExpr>'"` where `<displayFieldExpr>` is the result of `getTargetDisplayFieldTemplate` for the target aggregate
 - **AND** the form-component does NOT declare `onSearch<RelPascal>`
 - **AND** the form-component does NOT declare `<rel>ItemToString`
 
-#### Scenario: Async multi-select needs AsOptions and onSearch
+#### Scenario: Async multi-select declares onSearch but no AsOptions computed
 
 - **WHEN** the codegen processes a property with `widget.type: async-multiple-search-select`
-- **THEN** the emitted form-component declares `<rel>AsOptions` AND `onSearch<RelPascal>(query: string)` with default in-memory pass-through
+- **THEN** the emitted form-component declares `onSearch<RelPascal>(query: string)` with default in-memory pass-through
+- **AND** the form-component does NOT declare `<rel>AsOptions`
+- **AND** the relationship partial emits the `ToOptionsPipe` binding identically to the sync case
+
+#### Scenario: Search-select-family form imports the pipe
+
+- **WHEN** an aggregate has at least one property with `widget.type` in `{ search-select, multiple-search-select, async-search-select, async-multiple-search-select }`
+- **THEN** the emitted form-component imports `ToOptionsPipe` from `@aurora`
+- **AND** the `@Component.imports[]` array includes `ToOptionsPipe`
+- **AND** the form-component does NOT import `type Option` from `@aurora`
+- **AND** the form-component does NOT import `computed` from `@angular/core` unless `useFormTabs` is true
+
+#### Scenario: Aggregate with displayField template shape interpolates correctly
+
+- **WHEN** the target aggregate of a search-select-family widget declares `front.displayField: '{code} - {name}'`
+- **THEN** the relationship partial emits `[options]="<rel>Options() | toOptions:'{code} - {name}'"`
+
+### Requirement: `ToOptionsPipe` in `@aurora` frontend lib
+
+The Aurora frontend lib SHALL expose a pure standalone pipe `ToOptionsPipe` (selector `toOptions`) that adapts an array of items into the `Option[]` shape consumed by the search-select-family components.
+
+The pipe SHALL:
+
+- Accept `items: ReadonlyArray<T | null | undefined> | null | undefined`.
+- Accept a second argument `template: string` defaulting to `'{name}'`.
+- Skip items where `id` is missing, `null`, or `undefined` (no `Option` emitted for them).
+- Interpolate every `{<identifier>}` placeholder in `template` with the corresponding property of the item, coercing `null`/`undefined` to empty string.
+- Emit non-matching characters in `template` verbatim, preserving separators (`'{code} - {name}'` → `'AB - Foo'`).
+- Be declared `pure: true` so OnPush + zoneless consumers memoize by reference.
+
+The pipe SHALL be re-exported from the `@aurora` public barrel so consumers import it as `import { ToOptionsPipe } from '@aurora'`.
+
+#### Scenario: Identifier-shape template emits single-field label
+
+- **WHEN** the pipe is invoked as `items | toOptions:'name'` with `items = [{ id: 'a', name: 'Foo' }]`
+- **THEN** the result is `[{ value: 'a', label: 'Foo' }]`
+
+#### Scenario: Curly-wrapped identifier template emits single-field label
+
+- **WHEN** the pipe is invoked as `items | toOptions:'{name}'` with `items = [{ id: 'a', name: 'Foo' }]`
+- **THEN** the result is `[{ value: 'a', label: 'Foo' }]`
+
+#### Scenario: Multi-placeholder template interpolates and preserves separators
+
+- **WHEN** the pipe is invoked as `items | toOptions:'{code} - {name}'` with `items = [{ id: 'a', code: 'AB', name: 'Foo' }]`
+- **THEN** the result is `[{ value: 'a', label: 'AB - Foo' }]`
+
+#### Scenario: Default template falls back to `{name}`
+
+- **WHEN** the pipe is invoked as `items | toOptions` with `items = [{ id: 'a', name: 'Foo' }]`
+- **THEN** the result is `[{ value: 'a', label: 'Foo' }]`
+
+#### Scenario: Items without id are skipped
+
+- **WHEN** the pipe is invoked with `items = [{ id: null, name: 'X' }, { id: 'a', name: 'Y' }]`
+- **THEN** the result is `[{ value: 'a', label: 'Y' }]`
+
+#### Scenario: Null and undefined inputs return empty array
+
+- **WHEN** the pipe is invoked with `items = null` (or `undefined`)
+- **THEN** the result is `[]`
+
+#### Scenario: Null property value coerces to empty string
+
+- **WHEN** the pipe is invoked as `items | toOptions:'{code} - {name}'` with `items = [{ id: 'a', code: null, name: 'Foo' }]`
+- **THEN** the result is `[{ value: 'a', label: ' - Foo' }]`
+
+### Requirement: Generator helper `getTargetDisplayFieldTemplate`
+
+The generator SHALL expose `getTargetDisplayFieldTemplate(modulePath: string): string` (sister to the existing `getTargetDisplayField`), returning the full `displayField` value of the target aggregate suitable for use as the second argument of `ToOptionsPipe`:
+
+- Identifier shape (e.g. `'email'`) → returned wrapped as `'{email}'`.
+- Template shape (e.g. `'{code} - {name}'`) → returned verbatim.
+- Unset → returned as `'{name}'`.
+
+The existing `getTargetDisplayField` (which returns only the first identifier) SHALL remain unchanged and continue to power FK accessor-key emission and delete-toast property access.
+
+#### Scenario: Helper returns wrapped identifier for identifier shape
+
+- **WHEN** the target aggregate declares `front.displayField: 'email'`
+- **THEN** `getTargetDisplayFieldTemplate(modulePath)` returns `'{email}'`
+
+#### Scenario: Helper returns template verbatim for template shape
+
+- **WHEN** the target aggregate declares `front.displayField: '{code} - {name}'`
+- **THEN** `getTargetDisplayFieldTemplate(modulePath)` returns `'{code} - {name}'`
+
+#### Scenario: Helper defaults to `{name}` when unset
+
+- **WHEN** the target aggregate does NOT declare `front.displayField`
+- **THEN** `getTargetDisplayFieldTemplate(modulePath)` returns `'{name}'`
+
+### Requirement: FormGroup emits a control for every many-to-many property with a widget
+
+For every aggregate property whose `relationship.type` is `many-to-many` AND whose `widget.type` is one of the three m2m widget variants (`multiple-select`, `multiple-search-select`, `async-multiple-search-select`), the emitted form component's `FormGroup` SHALL declare a `FormControl` named via `getPropertyName(property)` — i.e. `<relationship.singularName>Ids` in camelCase. The control's initial value SHALL be `[]` (empty array of FK ids). The control's validators SHALL be computed by `getValidators(property)` and follow the m2m validators rule defined below.
+
+The previous behavior — where the FormGroup builder filtered m2m properties out via `allowManyToManyRelationShip: false` — SHALL no longer apply to properties that carry a widget. Properties without `widget.type` continue NOT to receive a FormControl (and continue NOT to render), preserving the opt-in model.
+
+#### Scenario: m2m property with `multiple-select` widget produces an Ids FormControl
+
+- **WHEN** an aggregate has a property `applications` with `type: 'relationship'`, `relationship.type: 'many-to-many'`, `relationship.singularName: 'application'`, and `widget: { type: 'multiple-select' }`
+- **THEN** the emitted form component's `FormGroup` declaration contains an entry `applicationIds: [[], [...]]` (control name is `<singularName>Ids`, default `[]`)
+- **AND** the template's `formControlName="applicationIds"` from `multiple-select.eta` resolves to this control at runtime (no "Cannot find control" error)
+
+#### Scenario: m2m property with `multiple-search-select` widget produces an Ids FormControl
+
+- **WHEN** an aggregate has a property `applications` with `relationship.type: 'many-to-many'`, `relationship.singularName: 'application'`, and `widget: { type: 'multiple-search-select' }`
+- **THEN** the emitted form component's `FormGroup` declaration contains `applicationIds: [[], [...]]`
+
+#### Scenario: m2m property with `async-multiple-search-select` widget produces an Ids FormControl
+
+- **WHEN** an aggregate has a property `applications` with `relationship.type: 'many-to-many'`, `relationship.singularName: 'application'`, and `widget: { type: 'async-multiple-search-select' }`
+- **THEN** the emitted form component's `FormGroup` declaration contains `applicationIds: [[], [...]]`
+
+#### Scenario: m2m property WITHOUT widget produces NO FormControl
+
+- **WHEN** an aggregate has a property `applications` with `relationship.type: 'many-to-many'` and NO `widget` declared
+- **THEN** the emitted form component's `FormGroup` does NOT declare `applicationIds`
+- **AND** the form-body partial does NOT render any field for the property (status quo)
+
+### Requirement: Form effect projects m2m read shape to FormControl write shape on edit
+
+The form component's `effect(() => { ... signalForm.reset(init); })` block — which runs whenever `initial()` changes — SHALL, for every m2m property with a widget, project `init.<plural>: TargetAggregate[]` to `<singularName>Ids: string[]` by mapping each element to its `id` property. Properties NOT covered by an m2m widget pass through unchanged (the existing `signalForm.reset(init)` semantics).
+
+The mapping SHALL be codegen-emitted, deterministic per aggregate, and invoked BEFORE `signalForm.reset(...)` so the reset payload contains the projected `<singularName>Ids` keys and excludes the denormalized `<plural>` keys.
+
+#### Scenario: Edit mode hydrates m2m FormControl from denormalized aggregate
+
+- **WHEN** the shell passes `initial: { ..., applications: [{ id: 'uuid-1', name: 'Foo' }, { id: 'uuid-2', name: 'Bar' }] }` and `mode: 'edit'`
+- **THEN** the form's effect calls `signalForm.reset({ ..., applicationIds: ['uuid-1', 'uuid-2'] })`
+- **AND** the rendered `<hlm-select-multiple>` (or its variant) reflects the two selected items
+
+#### Scenario: Edit mode with null m2m falls back to empty array
+
+- **WHEN** the shell passes `initial: { ..., applications: null }` and `mode: 'edit'`
+- **THEN** the form's effect calls `signalForm.reset({ ..., applicationIds: [] })`
+
+#### Scenario: Aggregate without m2m widget skips the projection
+
+- **WHEN** an aggregate has no m2m property with a widget
+- **THEN** the form's effect calls `signalForm.reset(init)` directly with no projection wrapper
+
+### Requirement: Validators for non-nullable many-to-many properties
+
+The validator emission helper `src/generator/domain/property-validators.ts::getValidators` SHALL, for any property whose `relationship.type` is `many-to-many` AND whose `nullable` is `false`, emit a validators array containing `Validators.required` followed by `arrayMinLengthValidator(1)`. For m2m properties whose `nullable` is `true`, the helper SHALL emit an empty validators array.
+
+The form component template SHALL conditionally add `arrayMinLengthValidator` to its `@aurora` import only when at least one m2m property in the aggregate is non-nullable; aggregates with only nullable m2m (or no m2m) MUST NOT import the validator.
+
+#### Scenario: Non-nullable m2m emits required + arrayMinLengthValidator(1)
+
+- **WHEN** an aggregate has `applications` with `relationship.type: 'many-to-many'`, `nullable: false`, `widget: { type: 'multiple-select' }`
+- **THEN** the emitted FormGroup entry is `applicationIds: [[], [Validators.required, arrayMinLengthValidator(1)]]`
+
+#### Scenario: Nullable m2m emits no validators
+
+- **WHEN** an aggregate has `applications` with `relationship.type: 'many-to-many'`, `nullable: true`, `widget: { type: 'multiple-select' }`
+- **THEN** the emitted FormGroup entry is `applicationIds: [[]]` (no validators array)
+
+#### Scenario: Form template conditionally imports the validator
+
+- **WHEN** an aggregate has at least one m2m property with `nullable: false`
+- **THEN** the emitted form component imports `arrayMinLengthValidator` from `@aurora` via the import manager
+- **AND** when the aggregate has only nullable m2m (or no m2m at all) the import is omitted
+
+### Requirement: `arrayMinLengthValidator` is hand-authored in the frontend lib
+
+The frontend runtime library `aurora-catalyst/frontend/src/@aurora/lib/validators/` SHALL provide an `arrayMinLengthValidator(min: number): ValidatorFn` that returns Angular `ValidationErrors` of the shape `{ arrayMinLength: { requiredLength: number, actualLength: number } }` when the control value is `null`, `undefined`, NOT an array, OR an array whose length is strictly below `min`. Otherwise it SHALL return `null`. The validator SHALL be re-exported from the `@aurora` barrel so codegen can resolve `import { arrayMinLengthValidator } from '@aurora'`.
+
+This validator is HAND-AUTHORED — NOT emitted by codegen — following the same convention as `useAggregateShell` and other primitives under `@aurora/lib/`.
+
+#### Scenario: Validator rejects empty array
+
+- **WHEN** `arrayMinLengthValidator(1)` is applied to a `FormControl` initialized with `[]`
+- **THEN** the control reports `errors: { arrayMinLength: { requiredLength: 1, actualLength: 0 } }`
+
+#### Scenario: Validator rejects null
+
+- **WHEN** `arrayMinLengthValidator(1)` is applied to a `FormControl` initialized with `null`
+- **THEN** the control reports `errors: { arrayMinLength: { requiredLength: 1, actualLength: 0 } }`
+
+#### Scenario: Validator accepts non-empty array
+
+- **WHEN** `arrayMinLengthValidator(1)` is applied to a `FormControl` initialized with `['uuid-a']`
+- **THEN** the control reports `errors: null` (valid)
+
+#### Scenario: Validator is consumable via the `@aurora` barrel
+
+- **WHEN** a generated form component contains `import { arrayMinLengthValidator } from '@aurora';`
+- **THEN** the resolved symbol is the function from `aurora-catalyst/frontend/src/@aurora/lib/validators/array-min-length.validator.ts`
+
+### Requirement: M2M include lives in DETAIL_CONFIG / LIST_CONFIG and propagates to every call site
+
+For every aggregate property whose `relationship.type` is `many-to-many` AND whose `widget.type` is one of the three m2m widget variants, the generated `<mod>.detail-config.ts` SHALL emit a `constraintFindById: { include: [{ association: '<plural>' }, ...] }` field on the `<MOD>_DETAIL_CONFIG` object, AND the generated `<mod>.list-config.ts` SHALL emit a `constraintPagination: { include: [{ association: '<plural>' }, ...] }` field on the `<MOD>_LIST_CONFIG` object. The hand-authored `useGraphqlDetail` and `useGraphqlList` composables SHALL read these fields and merge them into every `findById` / `paginate` call's `variables.constraint`, so that all three call sites (route resolver, `useAggregateShell.fetchForEdit`, interactive `usePaginatedDataTable`) carry the same `constraint.include`.
+
+When the aggregate has NO m2m properties with a widget, the configs SHALL NOT emit the constraint fields. M2m properties WITHOUT a declared `widget.type` SHALL NOT contribute an include entry (opt-in model). The m2o `query.include` path (driven by `getRelationIncludes`) is independent and unaffected.
+
+#### Scenario: DETAIL_CONFIG emits constraintFindById when m2m widget exists
+
+- **WHEN** an aggregate has a property `applications` with `relationship.type: 'many-to-many'` and `widget.type: 'multiple-select'`
+- **THEN** the emitted `<MOD>_DETAIL_CONFIG` object contains `constraintFindById: { include: [{ association: 'applications' }] }`
+- **AND** when there are no m2m widgets, the `constraintFindById` field is omitted from the config
+
+#### Scenario: LIST_CONFIG emits constraintPagination when m2m widget exists
+
+- **WHEN** an aggregate has a property `applications` with `relationship.type: 'many-to-many'` and `widget.type: 'multiple-select'`
+- **THEN** the emitted `<MOD>_LIST_CONFIG` object contains `constraintPagination: { include: [{ association: 'applications' }] }`
+- **AND** when there are no m2m widgets, the `constraintPagination` field is omitted from the config
+
+#### Scenario: useGraphqlDetail propagates constraintFindById to every findById call
+
+- **WHEN** a component calls `useGraphqlDetail(config).findById(id)` and `config.constraintFindById` is `{ include: [{ association: 'applications' }] }`
+- **THEN** the underlying GraphQL request payload contains `variables.constraint = { include: [{ association: 'applications' }] }`
+- **AND** when the caller passes its own constraint via `findById(id, { constraint: { ... } })`, the per-call value wins for conflicting keys (no deep array merge)
+
+#### Scenario: useGraphqlList propagates constraintPagination to every paginate call
+
+- **WHEN** a component calls `useGraphqlList(config).paginate(input)` and `config.constraintPagination` is `{ include: [{ association: 'applications' }] }`
+- **THEN** the underlying GraphQL request payload contains `variables.constraint = { include: [{ association: 'applications' }] }`
+- **AND** when the caller passes its own constraint, the per-call value wins for conflicting keys
+
+#### Scenario: Route resolver reads from the config
+
+- **WHEN** an aggregate has at least one m2m property with a widget
+- **THEN** the emitted detail resolver passes `constraintFindById` from `<MOD>_DETAIL_CONFIG` (directly or via literal reproduction) into the `queryFindById` call
+- **AND** the emitted list resolver passes `constraintPagination` from `<MOD>_LIST_CONFIG` (directly or via literal reproduction) into the `queryPaginate` call
+
+#### Scenario: M2m without widget does NOT contribute an include
+
+- **WHEN** an aggregate has a property `applications` with `relationship.type: 'many-to-many'` and NO `widget` declared
+- **THEN** neither `constraintFindById` nor `constraintPagination` includes that association
+- **AND** the form has no UI for the relation (consistent with the opt-in model)
+
+### Requirement: M2M write contract over GraphQL boundary is preserved
+
+The form component's `save` output and the resulting GraphQL mutation payload SHALL continue to carry m2m references as `<singularName>Ids: string[]` (e.g. `applicationIds: ['uuid-1', 'uuid-2']`). The codegen SHALL NOT alter the backend DTO, GraphQL input type, or repository hook contract — the existing `*CreateInput.applicationIds: [ID]` shape stays untouched.
+
+The shape translation between the denormalized read aggregate (`applications: Application[]`) and the normalized write input (`applicationIds: string[]`) lives entirely INSIDE the form component (in the `effect` projection for edit mode and in the FormControl shape for submit), NOT in the backend or in the aggregate model.
+
+#### Scenario: Mutation payload uses Ids, not nested objects
+
+- **WHEN** the user submits an m2m form with two `application` selections and `mode: 'new'`
+- **THEN** `signalForm.value` contains `applicationIds: ['uuid-1', 'uuid-2']`
+- **AND** the shell calls the `oAuthCreateClient` mutation with `payload: { ..., applicationIds: ['uuid-1', 'uuid-2'] }`
+- **AND** the GraphQL input variable is typed as `[ID]` (no schema change)
+
+#### Scenario: Repository hook is unchanged
+
+- **WHEN** the backend codegen regenerates the Sequelize repository for an aggregate with m2m
+- **THEN** the emitted `createdAggregateHook` / `updatedByIdAggregateHook` continues to read `aggregate.<singularName>Ids` and call `model.$add(<plural>, aggregate.<singularName>Ids)` / `model.$set(...)`
+- **AND** no template emits code that reads `aggregate.<plural>` to extract ids
 
 ### Requirement: Resolver template pre-loads options for all search-select variants
 

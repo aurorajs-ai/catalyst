@@ -64,6 +64,16 @@
   // getRelationIncludes and forwards it via the usePaginatedDataTable callback.
   const hasManyToOneFk = (it.schema.aggregateProperties || []).some(p => p.relationship?.type === 'many-to-one');
 
+  // SPEC-19: m2m relations with a declared widget contribute STATIC includes —
+  // we know them at codegen time from the schema (one entry per m2m widget).
+  // These get merged with m2o entries from getRelationIncludes(...) inside the
+  // usePaginatedDataTable callback. Used by both the interactive paginate
+  // (sort/page/search) and forwarded as constraint on shell.fetchForEdit.
+  const m2mIncludeEntries = (it.schema.aggregateProperties || [])
+    .filter(p => p.relationship?.type === 'many-to-many' && p.widget?.type)
+    .map(p => `{ association: '${it.fmt.toCamelCase(p.name)}' }`);
+  const hasM2mInclude = m2mIncludeEntries.length > 0;
+
   // @angular/core imports — `computed` only when the embed-aware containerClass
   // signal is emitted; `input` and `OnInit` only when the list supports embed.
   const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'inject', 'signal', 'viewChild'];
@@ -500,9 +510,13 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       return pf ? { [pf.field]: pf.value } : null;
     },
 <% } -%>
-<% if (hasManyToOneFk) { -%>
+<% if (hasManyToOneFk && hasM2mInclude) { -%>
+    relationIncludes: () => [...this.relationIncludes, <%= m2mIncludeEntries.join(', ') %>],
+<% } else if (hasManyToOneFk) { -%>
     relationIncludes: () =>
       this.relationIncludes.length > 0 ? this.relationIncludes : [],
+<% } else if (hasM2mInclude) { -%>
+    relationIncludes: () => [<%= m2mIncludeEntries.join(', ') %>],
 <% } -%>
   });
 
@@ -541,7 +555,13 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   }
 
   async onEdit(<%= modCamel %>: <%= aggregate %>) {
+<% if (hasM2mInclude) { -%>
+    const obj = await this.shell.fetchForEdit(<%= modCamel %>.id, {
+      constraint: { include: [<%= m2mIncludeEntries.join(', ') %>] },
+    });
+<% } else { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id);
+<% } -%>
     this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);

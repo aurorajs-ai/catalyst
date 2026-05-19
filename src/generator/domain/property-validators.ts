@@ -19,20 +19,32 @@ import type { Property } from './model.js';
 export function getValidators(property: Property): string[] {
   if (property.type === 'id' && !property.widget) return [];
 
+  // Many-to-many relationship — FormControl holds `string[]` of FK ids.
+  // Non-nullable means "at least one selection"; Angular's built-in
+  // `Validators.required` rejects null but accepts `[]`, so pair it with
+  // `arrayMinLengthValidator(1)` (hand-authored in @aurora/validators).
+  if (property.relationship?.type === 'many-to-many') {
+    return property.nullable
+      ? []
+      : ['Validators.required', 'arrayMinLengthValidator(1)'];
+  }
+
   const validators: string[] = [];
 
   if (!property.nullable && property.type !== 'boolean') {
     validators.push('Validators.required');
   }
+
   if (property.maxLength) {
     validators.push(`Validators.maxLength(${property.maxLength})`);
   }
+
   if (property.minLength) {
     validators.push(`Validators.minLength(${property.minLength})`);
   }
-  if (property.length) {
-    validators.push(`Validators.minLength(${property.length})`);
-    validators.push(`Validators.maxLength(${property.length})`);
+
+  if (property.length !== undefined && property.length > 0) {
+    validators.push(`Validators.minLength(${property.length})`, `Validators.maxLength(${property.length})`);
   }
 
   return validators;

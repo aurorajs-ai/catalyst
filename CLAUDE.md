@@ -42,9 +42,11 @@ Package manager: **pnpm** (pinned via `packageManager` in `package.json`). Enabl
 | Test              | `pnpm test` (Mocha + Chai, also runs lint via `posttest`)           |
 | Run single test   | `pnpm exec mocha --forbid-only "test/commands/hello/index.test.ts"` |
 | Lint              | `pnpm lint` (ESLint with oclif + prettier configs)                  |
-| Run CLI (dev)     | `./bin/dev.js <command>` (uses ts-node, no build needed)            |
+| Run CLI (dev)     | `./bin/dev.js <command>` (rebuild required after editing `src/templates/**` or `src/generator/**`)¹ |
 | Run CLI (prod)    | `./bin/run.js <command>` (requires build first)                     |
 | Generate manifest | `pnpm prepack` (creates oclif.manifest.json + updates README)       |
+
+¹ The dev runner's entry is `bin/dev.js`, which loads via `ts-node`, but oclif resolves commands from `./dist/commands` (per `package.json::oclif.commands`). From there every internal import (`generator/engine/template-engine.js`, `generator/domain/*.js`, etc.) is read from `dist/`, NOT from `src/`. Static template files (`.eta`) are also loaded relative to `dist/templates/codegen/`. After editing anything under `src/templates/` or `src/generator/`, run `pnpm build` so `dist/` reflects your changes (`pnpm build` does `tsc -b && shx cp -r src/templates dist/`). Edits to `src/commands/` follow the same rule. Test files in `test/**` and pure CLI smoke (`bin/dev.js --help` for top-level flags) work without rebuilding.
 
 ## Architecture
 
@@ -309,7 +311,31 @@ The Aurora wrapper relationship partials are wrapped inside `<hlm-field>` so the
 | `grid-select-element`            | dialog table   | `grid-select-element.eta`              | `<aurora-grid-select-element>`, `[value]/(valueChange)`              |
 | `grid-select-multiple-elements`  | (disabled)     | `grid-select-multiple-elements.eta` (stub — see deferral note below) | runtime `<au-grid-select-multiple-elements>` (manager pattern, requires `useRelationshipPivot` orchestrator) |
 
-For each relational property the **form component** gains an input signal `<relSingularName>Options: input<TargetAggregate[]>([])`; for grid types it ALSO gains `<relSingularName>Columns: input<DataTableColumnDef<T>[]>([])`. For the four search-select variants the form template emits a `computed<Option[]>` adapter `<relSingularName>AsOptions` that maps `T[]` to `{value, label}` pairs. For the two async variants it ALSO emits a default `onSearch<RelPascal>(query)` stub for in-memory filtering.
+For each relational property the **form component** gains an input signal `<relSingularName>Options: input<TargetAggregate[]>([])`; for grid types it ALSO gains `<relSingularName>Columns: input<DataTableColumnDef<T>[]>([])`. For the four search-select variants the relationship partial pipes `<relSingularName>Options()` through `ToOptionsPipe` at the binding site — `[options]="<rel>Options() | toOptions:'<displayFieldExpr>'"` — where `<displayFieldExpr>` is the target aggregate's `front.displayField` (identifier wrapped as `{id}` or template `{code} - {name}`), resolved via `it.crossSchema.getTargetDisplayFieldTemplate(modulePath)`. No `<rel>AsOptions` computed is emitted; the `Option[]` adaptation is centralized in `@aurora/pipes/to-options.pipe.ts`. For the two async variants the form template ALSO emits a default `onSearch<RelPascal>(query)` stub for in-memory filtering.
+
+**Many-to-many form widgets.** The three m2m widget variants (`multiple-select`, `multiple-search-select`, `async-multiple-search-select`) are wired end-to-end: each emits a FormControl named via `getPropertyName(property)` — i.e. `<relationship.singularName>Ids` in camelCase (e.g. `applicationIds`) — initialized with `[]` and holding `string[]` of FK ids. An m2m property WITHOUT a `widget.type` does NOT render and does NOT receive a FormControl (opt-in per side of the relationship).
+
+The form component's `effect` projects the denormalized read shape into the normalized control shape before reset. The projection is null-safe at both the array level and the element level because `aurora.types.ts` types the relation as `Maybe<Array<Maybe<TargetAggregate>>>` (graphql-codegen's default for an optional list of optional refs), so the codegen MUST defend against both nulls:
+
+```ts
+effect(() => {
+  const init = this.initial();
+  if (!init) return;
+  this.signalForm.reset({
+    ...init,
+    applicationIds: (init.applications ?? []).flatMap((application) => (application?.id ? [application.id] : [])),
+    // ... one line per m2m property with a widget
+  });
+});
+```
+
+A naive `init.applications?.map((application) => application.id) ?? []` fails Angular strict compilation with TS18047 (`'application' is possibly 'null'`). The `flatMap` form is honest about the doubly-optional shape AND emits an empty array when an element is null/missing `id`. The lambda parameter is named after the relation's `singularName` for readability (NOT a generic `x`).
+
+Aggregates with NO m2m widget emit the legacy `this.signalForm.reset(init)` without the spread/projection wrapper — zero diff on regen.
+
+**M2M validators.** `getValidators(property)` in `src/generator/domain/property-validators.ts` emits `[Validators.required, arrayMinLengthValidator(1)]` when the m2m property is `nullable: false`, and `[]` when `nullable: true`. The form template adds `arrayMinLengthValidator` to its `@aurora` import only when at least one m2m property in the aggregate is non-nullable. `arrayMinLengthValidator` is hand-authored at `aurora-catalyst/frontend/src/@aurora/validators/array-min-length.validator.ts` (NOT codegen — same convention as `useAggregateShell`).
+
+**M2M write contract.** The mutation payload over the GraphQL boundary continues to carry `applicationIds: [ID]` (string array of FK ids). The shape translation between denormalized read (`applications: OAuthApplication[]`) and normalized write (`applicationIds: string[]`) lives in the form component, NOT in the aggregate or in the repository. The backend `OAuthCreateClientInput` / `OAuthUpdateClientInput` DTOs and the Sequelize repository hook (`createdAggregateHook` / `updatedByIdAggregateHook` calling `model.$add('applications', aggregate.applicationIds)`) remain unchanged.
 
 The four search-select Aurora wrappers also expose `(touched)` output wired to the popover `(closed)` event — the partial connects it to `signalForm.controls.<prop>.markAsTouched()` so validators fire when the user opens and closes the combobox without selecting.
 

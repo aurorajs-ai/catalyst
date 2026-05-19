@@ -58,18 +58,43 @@
       targetUpperSnake,
       listConfigPath,
       isAsync: ASYNC_RELATIONAL_TYPES.has(p.widget?.type),
+      isM2m: p.relationship?.type === 'many-to-many',
+      // Property name on the owning aggregate (plural — used as the Sequelize
+      // `association` key when emitting `include` entries).
+      propPlural: it.fmt.toCamelCase(p.name),
     };
   });
 
   const hasRelational = relMeta.length > 0;
+
+  // SPEC-19: m2m relations need an explicit Sequelize.include on the read
+  // query so the JOIN happens. Without it the GraphQL subselect for the
+  // relation returns null and the form edit-mode projection sees an empty
+  // array. List resolver merges m2m associations into query.include alongside
+  // m2o-derived includes; detail resolver passes them via constraint.include
+  // to queryFindById.
+  const m2mIncludes = relMeta
+    .filter(m => m.isM2m)
+    .map(m => `{ association: '${m.propPlural}' }`);
+  const hasM2mInclude = m2mIncludes.length > 0;
 
   // SPEC-17: at least one many-to-one FK → resolver pre-loads with `include` so
   // the first page already carries the related entity's name (no flicker).
   const hasManyToOneFk = (it.schema.aggregateProperties || []).some(p => p.relationship?.type === 'many-to-one');
   const ownModPascal = it.fmt.toPascalCase(it.schema.moduleName);
 
-  // ── Build imports
+  // Sync option relations preload all rows via queryGet (returns T[] directly);
+  // async option relations fetch only the first page via queryPaginate (host
+  // loads more via searchChange).
+  const hasSyncOptionRel = relMeta.some(m => !m.isAsync);
+  const hasAsyncOptionRel = relMeta.some(m => m.isAsync);
+
+  // ── Build imports — queryPaginate + DEFAULT_PAGE_SIZE are always used for
+  // the own aggregate's first-page pagination. queryGet only when at least one
+  // sync option relation exists. map only when at least one async option relation
+  // exists (sync queryGet returns T[] directly, no pipe needed).
   const auroraItems = ['buildSortOrder', 'DEFAULT_PAGE_SIZE', 'queryFindById', 'queryPaginate', 'type DataTableData'];
+  if (hasSyncOptionRel) auroraItems.push('queryGet');
   if (hasManyToOneFk) auroraItems.push('getRelationIncludes');
 
   const aggregateTypeItems = ['type ' + aggregate];
@@ -92,7 +117,9 @@
   }
 
   if (hasRelational) {
-    importsArray.push({ items: ['forkJoin', 'map'], path: 'rxjs' });
+    const rxjsItems = ['forkJoin'];
+    if (hasAsyncOptionRel) rxjsItems.push('map');
+    importsArray.push({ items: rxjsItems, path: 'rxjs' });
     // dedup target list-config imports
     const seen = new Set();
     for (const meta of relMeta) {
@@ -105,19 +132,28 @@
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 <%_
-  // Emits one `<relSingular>Options$` Observable per relation. Sync types
-  // preload up to 1000 rows; async types only the first page (host loads more
-  // via searchChange).
+  // Emits one `<relSingular>Options$` Observable per relation. Sync widgets use
+  // queryGet (returns T[] directly — full set, no pagination semantics). Async
+  // widgets use queryPaginate with the first page only; host loads more via
+  // searchChange.
   function emitOptionLoaders(indent) {
     let out = '';
     for (const meta of relMeta) {
-      const limit = meta.isAsync ? 'DEFAULT_PAGE_SIZE' : '1000';
-      out += `${indent}const ${meta.relSingular}Options$ = queryPaginate<${meta.targetAggregate}>(\n`;
-      out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryPagination,\n`;
-      out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.paginationKey,\n`;
-      out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.fields,\n`;
-      out += `${indent}  { query: { offset: 0, limit: ${limit}, order: buildSortOrder([]) } },\n`;
-      out += `${indent}).pipe(map((d) => d.rows));\n`;
+      if (meta.isAsync) {
+        out += `${indent}const ${meta.relSingular}Options$ = queryPaginate<${meta.targetAggregate}>(\n`;
+        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryPagination,\n`;
+        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.paginationKey,\n`;
+        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.fields,\n`;
+        out += `${indent}  { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },\n`;
+        out += `${indent}).pipe(map((d) => d.rows));\n`;
+      } else {
+        out += `${indent}const ${meta.relSingular}Options$ = queryGet<${meta.targetAggregate}>(\n`;
+        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryGet,\n`;
+        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.getKey,\n`;
+        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.fields,\n`;
+        out += `${indent}  { query: { order: buildSortOrder([]) } },\n`;
+        out += `${indent});\n`;
+      }
     }
     return out;
   }
@@ -129,6 +165,12 @@ _%>
   function emitOptionsForkJoinFields() {
     return relMeta.map(m => `${m.relSingular}Options: ${m.relSingular}Options$`).join(', ');
   }
+_%>
+<%_
+  // The m2m include literal — passed via constraint.include on every read
+  // (list paginate AND detail findById) when at least one m2m relation has
+  // a declared widget. Empty when no m2m widgets exist.
+  const m2mIncludesLiteral = '[' + m2mIncludes.join(', ') + ']';
 _%>
 <% if (hasRelational) { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<{
@@ -148,6 +190,9 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
       include: include.length > 0 ? include : undefined,
 <% } -%>
     },
+<% if (hasM2mInclude) { -%>
+    constraint: { include: <%= m2mIncludesLiteral %> },
+<% } -%>
   });
 <%~ emitOptionLoaders('  ') -%>
   return forkJoin({ pagination: pagination$, <%= emitOptionsForkJoinFields() %> });
@@ -167,7 +212,13 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
+<% if (hasM2mInclude) { -%>
+  const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
+    constraint: { include: <%= m2mIncludesLiteral %> },
+  });
+<% } else { -%>
   const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields);
+<% } -%>
 <%~ emitOptionLoaders('  ') -%>
   return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
 };

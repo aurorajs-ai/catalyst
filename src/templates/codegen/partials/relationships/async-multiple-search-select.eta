@@ -5,11 +5,16 @@
   // (searchChange) bubbles UP to the shell via the form's `<rel>Search`
   // output — the shell does the server-side refetch.
   //
+  // The component takes Option[]; the T -> Option adaptation lives at the
+  // binding site via the centralized ToOptionsPipe in @aurora, parameterized
+  // with the target aggregate front.displayField.
+  //
   // Wrapped in <hlm-field> with the centralized label partial. The
   // [inputId] binding ties <label for=...> to the internal Spartan
   // <hlm-combobox-input id=...>.
   const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
-  const optionsName = relSingular + 'AsOptions';
+  const optionsName = relSingular + 'Options';
+  const displayFieldTemplate = it.crossSchema.getTargetDisplayFieldTemplate(it.property.relationship.modulePath);
   const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
 _%>
 <hlm-field class="<%= it.colSpan %>">
@@ -17,7 +22,7 @@ _%>
   <au-async-multiple-search-select
     [inputId]="'<%= it.propCamel %>'"
     [value]="signalForm.controls['<%= it.propCamel %>'].value ?? []"
-    [options]="<%= optionsName %>()"
+    [options]="<%= optionsName %>() | toOptions:'<%= displayFieldTemplate %>'"
     [loading]="<%= relSingular %>Loading()"
     [placeholder]="t('Select')"
     [emptyMessage]="t('NoResults')"

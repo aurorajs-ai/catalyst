@@ -122,7 +122,6 @@
       // grid-select-multiple-elements is filtered out upstream — renders in
       // the detail shell, not in the form.
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
-      needsAsOptions: SEARCH_SELECT_TYPES.has(p.widget.type),
       needsOnSearch: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
       needsItemToString: p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT,
     };
@@ -151,12 +150,12 @@
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
   const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'inject', 'input', 'output'];
-  if (hasAnySearchSelectField || useFormTabs) angularCoreItems.push('computed');
+  if (useFormTabs) angularCoreItems.push('computed');
   if (useFormTabs) angularCoreItems.push('signal');
 
   const auroraImports = [];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
-  if (hasAnySearchSelectField) auroraImports.push('type Option');
+  if (hasAnySearchSelectField) auroraImports.push('ToOptionsPipe');
   if (hasSearchSelectField) auroraImports.push('SearchSelectComponent');
   if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelectComponent');
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelectComponent');
@@ -229,6 +228,7 @@
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelectComponent');
   if (hasAsyncMultipleSearchSelectField) componentImports.push('AsyncMultipleSearchSelectComponent');
   if (hasGridSelectElementField) componentImports.push('GridSelectElementComponent');
+  if (hasAnySearchSelectField) componentImports.push('ToOptionsPipe');
   if (useFormTabs) {
     componentImports.push('HlmTabsImports');
     componentImports.push('HlmCardImports');
@@ -280,16 +280,6 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } -%>
 <% if (meta.needsColumns) { -%>
   readonly <%= meta.relSingular %>Columns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
-<% } -%>
-<% } -%>
-<% if (hasAnySearchSelectField) { -%>
-
-<% for (const meta of relMeta) { -%>
-<% if (meta.needsAsOptions) { -%>
-  protected readonly <%= meta.relSingular %>AsOptions = computed<Option[]>(() =>
-    this.<%= meta.relSingular %>Options().map((o) => ({ value: o.id, label: o.name })),
-  );
-<% } -%>
 <% } -%>
 <% } -%>
 <% if (hasSelectField) { -%>
