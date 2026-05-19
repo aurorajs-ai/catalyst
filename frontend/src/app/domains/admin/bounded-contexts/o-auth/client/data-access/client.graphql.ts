@@ -28,20 +28,6 @@ export const fields = `
   updatedAt
 `;
 
-export const relationsFields = `
-  oAuthGetApplications (
-    query: $queryApplications
-    constraint: $constraintApplications
-  ) {
-    id
-    rowId
-    code
-    name
-    secret
-    isMaster
-  }
-`;
-
 // default methods
 export const paginationQuery = gql`
   query OAuthPaginateClients($query: QueryStatement, $constraint: QueryStatement) {
@@ -61,16 +47,6 @@ export const getQuery = gql`
     }
   }
 `;
-
-export const getRelations = gql`
-  query OAuthGetClientsRelations (
-    $queryApplications: QueryStatement
-    $constraintApplications: QueryStatement
-  ) {
-    ${relationsFields}
-  }
-`;
-
 export const findByIdQuery = gql`
   query OAuthFindClientById($id: ID, $constraint: QueryStatement) {
     object: oAuthFindClientById(id: $id, constraint: $constraint) {
@@ -79,33 +55,6 @@ export const findByIdQuery = gql`
     }
   }
 `;
-
-export const findByIdWithRelationsQuery = gql`
-  query OAuthFindClientByIdWithRelations (
-    $id: ID
-    $constraint: QueryStatement
-    $queryApplications: QueryStatement
-    $constraintApplications: QueryStatement
-  ) {
-    object: oAuthFindClientById (
-      id: $id
-      constraint: $constraint
-    ) {
-      id
-      #FIELDS
-      applications {
-        id
-        rowId
-        code
-        name
-        secret
-        isMaster
-      }
-    }
-    ${relationsFields}
-  }
-`;
-
 export const findQuery = gql`
   query OAuthFindClient($query: QueryStatement, $constraint: QueryStatement) {
     object: oAuthFindClient(query: $query, constraint: $constraint) {
