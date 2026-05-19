@@ -1,0 +1,22 @@
+boundedContextName: iam
+moduleName: permission
+moduleNames: permissions
+aggregateName: IamPermission
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: '{code} - {name}'
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: code
+    type: varchar
+    nullable: false
+    length: 64
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120

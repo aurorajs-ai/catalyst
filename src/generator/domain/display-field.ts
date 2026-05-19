@@ -92,6 +92,34 @@ export const getDisplayFieldExpr = (
 };
 
 /**
+ * Compose the aggregate's `displayField` as a placeholder template suitable
+ * for use as the second argument of the `ToOptionsPipe` runtime pipe in the
+ * Aurora frontend lib.
+ *
+ * Always returns a `{<identifier>}` placeholder template, regardless of
+ * whether the schema declares an identifier-shape or template-shape value:
+ *   - **Identifier shape** (`'email'`) → returns `'{email}'`.
+ *   - **Template shape** (`'{code} - {name}'`) → returns verbatim.
+ *   - **Default (unset)** → returns `'{name}'`.
+ *
+ * Used by the search-select-family relationship partials to emit the pipe
+ * argument inside the form-component template. Distinct from
+ * `getDisplayFieldExpr`, which composes a `${rowExpr.x}` JS template-string
+ * fragment for delete-toast / accessor-key consumers.
+ */
+export const getDisplayFieldTemplate = (
+  schema: ModuleDefinitionSchema,
+): string => {
+  const ref = getDisplayField(schema);
+
+  if (ref.kind === 'identifier') {
+    return `{${ref.field}}`;
+  }
+
+  return ref.template;
+};
+
+/**
  * Resolve a single property identifier from the aggregate's `displayField`,
  * regardless of whether the schema declares an identifier-shape or
  * template-shape value.

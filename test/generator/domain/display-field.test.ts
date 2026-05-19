@@ -6,6 +6,7 @@ import {
   getDisplayField,
   getDisplayFieldExpr,
   getDisplayFieldFirstIdentifier,
+  getDisplayFieldTemplate,
 } from '../../../src/generator/domain/display-field.js';
 
 function makeSchema(
@@ -177,5 +178,35 @@ describe('getDisplayFieldFirstIdentifier', () => {
         makeSchema({ displayField: 'literal text' }),
       ),
     ).to.equal('name');
+  });
+});
+
+describe('getDisplayFieldTemplate', () => {
+  it('returns "{name}" when no displayField is declared', () => {
+    expect(getDisplayFieldTemplate(makeSchema())).to.equal('{name}');
+  });
+
+  it('wraps a bare identifier in braces', () => {
+    expect(getDisplayFieldTemplate(makeSchema({ displayField: 'email' }))).to.equal(
+      '{email}',
+    );
+  });
+
+  it('returns a template-shape value verbatim', () => {
+    expect(
+      getDisplayFieldTemplate(makeSchema({ displayField: '{code} - {name}' })),
+    ).to.equal('{code} - {name}');
+  });
+
+  it('returns a literal-with-placeholder template verbatim', () => {
+    expect(
+      getDisplayFieldTemplate(makeSchema({ displayField: 'Plan: {planId}' })),
+    ).to.equal('Plan: {planId}');
+  });
+
+  it('returns a literal-only template verbatim (no placeholder substitution)', () => {
+    expect(
+      getDisplayFieldTemplate(makeSchema({ displayField: 'literal text' })),
+    ).to.equal('literal text');
   });
 });

@@ -55,7 +55,8 @@
     it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
   ]);
 
-  // Search-select family — uses Option[] adapter via computed `<rel>AsOptions`.
+  // Search-select family — consumes Option[] at the binding site via the
+  // ToOptionsPipe pipe, parameterized with the target aggregate's displayField.
   const SEARCH_SELECT_TYPES = new Set([
     it.widgetType.SEARCH_SELECT,
     it.widgetType.MULTIPLE_SEARCH_SELECT,
@@ -105,7 +106,6 @@
       // multi variant (grid-select-multiple-elements) is filtered out
       // upstream — it renders in the detail shell, not in the form.
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
-      needsAsOptions: SEARCH_SELECT_TYPES.has(p.widget.type),
       needsOnSearch: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
       needsItemToString: p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT,
     };
@@ -122,6 +122,15 @@
   const hasAnyRelationalField = relationalFields.length > 0;
   const needsDataTableColumnDef = hasGridSelectElementField;
 
+  // M2M with widget and `nullable: false` triggers `arrayMinLengthValidator(1)`
+  // emission in getValidators — the form must import the validator from @aurora.
+  // Nullable m2m emits no validators, so the import is skipped.
+  const hasNonNullableM2mField = (it.schema.aggregateProperties || []).some(p =>
+    p.relationship?.type === 'many-to-many' &&
+    p.widget?.type &&
+    p.nullable === false,
+  );
+
   const hasAnyRenderedField = renderedFields.length > 0;
   const hasTextField = renderedFields.some(p => p.type === 'text');
   const hasBooleanField = renderedFields.some(p => p.type === 'boolean');
@@ -130,16 +139,23 @@
   const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'password'].includes(p.type));
   const hasNonBooleanField = renderedFields.some(p => p.type !== 'boolean');
 
+  // Search-select-family widgets (sync/async, single/multi) AND grid-select-element
+  // bind via [value]="signalForm.controls[X].value" instead of formControlName,
+  // so they need a bridge from FormControl.valueChanges to OnPush change detection.
+  // Without it, programmatic reset() in edit mode does NOT refresh the widget view.
+  const hasValueBoundWidget = hasAnySearchSelectField || hasGridSelectElementField;
+
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
   const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'inject', 'input', 'output'];
-  if (hasAnySearchSelectField || useFormTabs) angularCoreItems.push('computed');
+  if (useFormTabs) angularCoreItems.push('computed');
   if (useFormTabs) angularCoreItems.push('signal');
+  if (hasValueBoundWidget) angularCoreItems.push('ChangeDetectorRef');
 
   const auroraImports = [];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
-  if (hasAnySearchSelectField) auroraImports.push('type Option');
+  if (hasAnySearchSelectField) auroraImports.push('ToOptionsPipe');
   if (hasSearchSelectField) auroraImports.push('SearchSelectComponent');
   if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelectComponent');
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelectComponent');
@@ -147,6 +163,7 @@
   if (hasGridSelectElementField) auroraImports.push('GridSelectElementComponent');
   if (hasSelectField) auroraImports.push('itemLabelOf');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
+  if (hasNonNullableM2mField) auroraImports.push('arrayMinLengthValidator');
 
   const aggregateTypeItems = ['type ' + aggregate];
   for (const meta of relMeta) {
@@ -162,6 +179,10 @@
     { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
     { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
   ];
+
+  if (hasValueBoundWidget) {
+    importsArray.push({ items: ['takeUntilDestroyed'], path: '@angular/core/rxjs-interop' });
+  }
 
   // Conditional Spartan imports — only emit what at least one rendered field uses.
   if (hasAnyRenderedField) {
@@ -212,6 +233,7 @@
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelectComponent');
   if (hasAsyncMultipleSearchSelectField) componentImports.push('AsyncMultipleSearchSelectComponent');
   if (hasGridSelectElementField) componentImports.push('GridSelectElementComponent');
+  if (hasAnySearchSelectField) componentImports.push('ToOptionsPipe');
   if (useFormTabs) {
     componentImports.push('HlmTabsImports');
     componentImports.push('HlmCardImports');
@@ -238,6 +260,9 @@ _%>
 export class <%= modPascal %>FormComponent {
   // injections
   private readonly fb = inject(FormBuilder);
+<% if (hasValueBoundWidget) { -%>
+  private readonly cdr = inject(ChangeDetectorRef);
+<% } -%>
 
   // inputs
   readonly initial = input<<%= aggregate %> | null>(null);
@@ -264,16 +289,6 @@ export class <%= modPascal %>FormComponent {
   readonly <%= meta.relSingular %>Columns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
 <% } -%>
 <% } -%>
-<% if (hasAnySearchSelectField) { -%>
-
-<% for (const meta of relMeta) { -%>
-<% if (meta.needsAsOptions) { -%>
-  protected readonly <%= meta.relSingular %>AsOptions = computed<Option[]>(() =>
-    this.<%= meta.relSingular %>Options().map((o) => ({ value: o.id, label: o.name })),
-  );
-<% } -%>
-<% } -%>
-<% } -%>
 <% if (hasSelectField) { -%>
 
 <% for (const meta of relMeta) { -%>
@@ -286,7 +301,13 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
   readonly signalForm: FormGroup = this.fb.group({
 <% for (const property of formGroupFields) { -%>
-<% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
+<%_
+  // M2M properties only emit a control when they declare a widget — opt-in
+  // per side of the relationship. Without a widget, no UI, no control.
+  const isM2m = property.relationship?.type === 'many-to-many';
+  const m2mGateOpen = !isM2m || Boolean(property.widget?.type);
+_%>
+<% if (m2mGateOpen && it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: true })) { -%>
 <%
   const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
   const propDefault = it.pickModel.getPickModelDefault(property);
@@ -315,11 +336,45 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 <% } -%>
 
+<%_
+  // M2M projections — for each m2m property with a widget, the form must
+  // translate the denormalized read shape (`init.<plural>: T[]`) into the
+  // normalized FormControl shape (`<singularName>Ids: string[]`) before
+  // `signalForm.reset(...)`. Codegen-driven; deterministic per aggregate.
+  // Filters relMeta to keep only m2m entries (m2o passes through unchanged
+  // because the FK id is already named the same in both read and write).
+  const m2mProjections = relMeta.filter(meta =>
+    meta.property.relationship?.type === 'many-to-many'
+  );
+  const hasM2mProjection = m2mProjections.length > 0;
+_%>
   constructor() {
     effect(() => {
       const init = this.initial();
-      if (init) this.signalForm.reset(init);
+      if (!init) return;
+<% if (hasM2mProjection) { -%>
+      this.signalForm.reset({
+        ...init,
+<% for (const meta of m2mProjections) { -%>
+        <%= meta.propCamel %>: (init.<%= it.fmt.toCamelCase(meta.property.name) %> ?? []).flatMap((<%= meta.relSingular %>) => (<%= meta.relSingular %>?.id ? [<%= meta.relSingular %>.id] : [])),
+<% } -%>
+      });
+<% } else { -%>
+      this.signalForm.reset(init);
+<% } -%>
     });
+<% if (hasValueBoundWidget) { -%>
+
+    // Bridge FormControl.valueChanges to OnPush change detection. Aurora wrapper
+    // widgets (search-select family, grid-select-element) use [value]/(valueChange)
+    // bindings instead of formControlName, so they don't subscribe to value
+    // changes through Angular's reactive-forms directive. Without this, the
+    // form's effect-driven reset() in edit mode silently leaves the widget view
+    // stale.
+    this.signalForm.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.cdr.markForCheck());
+<% } -%>
   }
 
   submit(): void {

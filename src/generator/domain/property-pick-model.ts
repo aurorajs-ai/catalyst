@@ -12,22 +12,16 @@ import type { Property } from './model.js';
  * Returned as a code string (e.g. `"''"`, `'false'`, `'null'`), not the value itself.
  */
 export function getPickModelDefault(property: Property): string {
+  // Many-to-many relationship — FormControl carries `string[]` of FK ids.
+  if (property.relationship?.type === 'many-to-many') {
+    return '[]';
+  }
+
   switch (property.type) {
-    case 'char':
-    case 'password':
-    case 'text':
-    case 'varchar': {
-      return "''";
-    }
-    case 'id': {
-      return 'null';
-    }
-    case 'boolean': {
-      return 'false';
-    }
     case 'array': {
       return '[]';
     }
+
     case 'bigint':
     case 'date':
     case 'decimal':
@@ -38,6 +32,22 @@ export function getPickModelDefault(property: Property): string {
     case 'timestamp': {
       return 'null';
     }
+
+    case 'boolean': {
+      return 'false';
+    }
+
+    case 'char':
+    case 'password':
+    case 'text':
+    case 'varchar': {
+      return "''";
+    }
+
+    case 'id': {
+      return 'null';
+    }
+
     default: {
       return 'null';
     }

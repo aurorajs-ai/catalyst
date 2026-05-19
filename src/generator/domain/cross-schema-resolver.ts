@@ -6,7 +6,10 @@
 
 import type { ModuleDefinitionSchema } from './model.js';
 
-import { getDisplayFieldFirstIdentifier } from './display-field.js';
+import {
+  getDisplayFieldFirstIdentifier,
+  getDisplayFieldTemplate,
+} from './display-field.js';
 import { loadSchema } from './schema-loader.js';
 
 /**
@@ -93,4 +96,36 @@ export function getTargetDisplayField(
 
   const targetSchema = loadSchema(targetBc, targetMod, cwd);
   return getDisplayFieldFirstIdentifier(targetSchema);
+}
+
+/**
+ * Resolves a target aggregate's `displayField` as a placeholder template
+ * suitable for the `ToOptionsPipe` runtime pipe in the Aurora frontend lib.
+ *
+ * Resolution rules (delegated to `getDisplayFieldTemplate`):
+ *   - **Identifier shape** (`'email'`) → returns `'{email}'`.
+ *   - **Template shape** (`'{code} - {name}'`) → returns verbatim.
+ *   - **Default (unset)** → returns `'{name}'`.
+ *
+ * Used by the search-select-family relationship partials to emit the pipe
+ * argument in the form-component template. Sister to
+ * `getTargetDisplayField`, which returns a single property identifier for
+ * FK accessor-key emission.
+ *
+ * @param targetModulePath path of the target aggregate, format `<bc>/<mod>`.
+ * @param cwd              working directory (defaults to `process.cwd()`).
+ */
+export function getTargetDisplayFieldTemplate(
+  targetModulePath: string,
+  cwd: string = process.cwd(),
+): string {
+  const [targetBc, targetMod] = targetModulePath.split('/');
+  if (!targetBc || !targetMod) {
+    throw new Error(
+      `getTargetDisplayFieldTemplate: invalid targetModulePath '${targetModulePath}'. Expected format '<bc>/<mod>'.`,
+    );
+  }
+
+  const targetSchema = loadSchema(targetBc, targetMod, cwd);
+  return getDisplayFieldTemplate(targetSchema);
 }

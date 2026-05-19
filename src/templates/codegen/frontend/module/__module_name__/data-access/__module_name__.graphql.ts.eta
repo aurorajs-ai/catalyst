@@ -47,51 +47,6 @@ _%>
 <% } -%>
 `;
 
-export const relationsFields = `
-<% for (const property of it.filters.getWidgetsProperties(it.schema.aggregateProperties)) { -%>
-<% if (property.widget.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT) { -%>
-  <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Paginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
-    query:$queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-    constraint:$constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-  ) {
-    total
-    rows
-    count
-  }
-<% } -%>
-<% if (property.widget.type === it.widgetType.SELECT) { -%>
-  <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Get<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
-    query: $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-    constraint: $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-  ) {
-<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
-    <%= it.mappers.getPropertyName(relProp) %>
-<% } -%>
-  }
-<% } -%>
-<% if (property.widget.type === it.widgetType.MULTIPLE_SELECT) { -%>
-  <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Get<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
-    query: $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-    constraint: $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-  ) {
-<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
-    <%= it.mappers.getPropertyName(relProp) %>
-<% } -%>
-  }
-<% } -%>
-<% if (property.widget.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
-  <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Paginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
-    query:$queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-    constraint:$constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-  ) {
-    total
-    rows
-    count
-  }
-<% } -%>
-<% } -%>
-`;
-
 // default methods
 export const paginationQuery = gql`
   query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
@@ -125,38 +80,6 @@ export const getQuery = gql`
     }
   }
 `;
-<% if (
-  it.filters.countGridSelectElementWidgetsProperties(it.schema.aggregateProperties) !== 0 ||
-  it.filters.countSelectElementWidgetsProperties(it.schema.aggregateProperties) !== 0 ||
-  it.filters.countMultipleSelectElementWidgetsProperties(it.schema.aggregateProperties) !== 0
-) { -%>
-
-export const getRelations = gql`
-  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Relations (
-<% for (const property of it.filters.getWidgetsProperties(it.schema.aggregateProperties)) { -%>
-<% if (property.widget.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT) { -%>
-    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-<% } -%>
-<% if (property.widget.type === it.widgetType.SELECT) { -%>
-    $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-    $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-<% } -%>
-<% if (property.widget.type === it.widgetType.MULTIPLE_SELECT) { -%>
-    $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-    $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-<% } -%>
-<% if (property.widget.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
-    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-<% } -%>
-<% } -%>
-  ) {
-    ${relationsFields}
-  }
-`;
-<% } -%>
-
 export const findByIdQuery = gql`
   query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
@@ -177,98 +100,6 @@ export const findByIdQuery = gql`
     }
   }
 `;
-<% if (it.filters.countWidgetsProperties(it.schema.aggregateProperties) !== 0) { -%>
-
-export const findByIdWithRelationsQuery = gql`
-  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdWithRelations (
-    $id: ID
-    $constraint: QueryStatement
-<% for (const property of it.filters.getWidgetsProperties(it.schema.aggregateProperties)) { -%>
-<% if (property.widget.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT) { -%>
-    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-<% } -%>
-<% if (property.widget.type === it.widgetType.SELECT) { -%>
-    $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-    $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-<% } -%>
-<% if (property.widget.type === it.widgetType.MULTIPLE_SELECT) { -%>
-    $query<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-    $constraint<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-<% } -%>
-<% if (property.widget.type === it.widgetType.GRID_SELECT_ELEMENT) { -%>
-    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-<% } -%>
-<% if (property.widget.type === it.widgetType.GRID_ELEMENTS_MANAGER) { -%>
-    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-<% } -%>
-<% if (property.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) { -%>
-    $queryPaginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>: QueryStatement
-    $constraintPaginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>: QueryStatement
-    $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-    $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>: QueryStatement
-    $queryGet<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>: QueryStatement
-    $constraintGet<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>: QueryStatement
-<% } -%>
-<% } -%>
-  ) {
-    object: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
-      id: $id
-      constraint: $constraint
-    ) {
-      id
-      #FIELDS
-<% for (const property of it.filters.getWidgetsProperties(it.schema.aggregateProperties)) { -%>
-<% if (property.widget.type === it.widgetType.MULTIPLE_SELECT) { -%>
-      <%= property.name %> {
-<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
-        <%= it.mappers.getPropertyName(relProp) %>
-<% } -%>
-      }
-<% } -%>
-<% } -%>
-    }
-<% for (const property of it.filters.getGridElementsManagerWidgetsProperties(it.schema.aggregateProperties)) { -%>
-    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
-      query: $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-      constraint: $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-    ) {
-      total
-      rows
-      count
-    }
-<% } -%>
-<% for (const property of it.filters.getGridSelectMultipleElementsWidgetsProperties(it.schema.aggregateProperties)) { -%>
-    <%= it.fmt.toCamelCase(property.relationship.pivot.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %> (
-      query: $queryPaginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>
-      constraint: $constraintPaginate<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>
-    ) {
-      total
-      rows
-      count
-    }
-    <%= it.fmt.toCamelCase(it.mappers.getBoundedContextNameFromPropertyRelationship(property.relationship.modulePath)) %>Paginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %> (
-      query: $queryPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-      constraint: $constraintPaginate<%= it.fmt.toPascalCase(it.mappers.getModuleNamesFromPropertyRelationship(property.relationship.modulePath)) %>
-    ) {
-      total
-      rows
-      count
-    }
-    <%= it.fmt.toCamelCase(property.relationship.pivot.boundedContextName) %>Get<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %> (
-      query: $queryGet<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>
-      constraint: $constraintGet<%= it.fmt.toPascalCase(property.relationship.pivot.moduleNames) %>
-    ) {
-      <%= it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(property.relationship.modulePath)) %>Id
-    }
-<% } -%>
-    ${relationsFields}
-  }
-`;
-<% } -%>
-
 export const findQuery = gql`
   query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
     $query: QueryStatement
