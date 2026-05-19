@@ -23,9 +23,10 @@ export const apolloFactory = (): ApolloClient.Options => {
   const headersLink = new SetContextLink(async (prevContext, operation) => {
     const headers: Record<string, string> = {};
 
-    // merge any per-operation context headers
-    if (prevContext['headers'] && typeof prevContext['headers'] === 'object') {
-      Object.assign(headers, prevContext['headers'] as unknown as Record<string, string>);
+    // merge any per-operation context headers.
+    const previousHeaders = (prevContext as { headers?: unknown }).headers;
+    if (previousHeaders && typeof previousHeaders === 'object') {
+      Object.assign(headers, previousHeaders as Record<string, string>);
     }
 
     // timezone
