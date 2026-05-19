@@ -25,10 +25,10 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/data-access/client.resolvers.ts"
     },
     {
-      "integrity": "sha1:0361aef0a4b0c7d9f574624798502d22bcb3142d",
+      "integrity": "sha1:12d52794fbbb31a9e9e9c2958b771c626b1e7a40",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "f65f2784414d3d133289b3d86d103a09d30cedc1"
+        "FORM-FIELDS": "1305cfc9e6df53a9e9dfba8bdefa41e0d5d819e8"
       }
     },
     {

@@ -2,9 +2,18 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { itemLabelOf, ValidationMessagePipe } from '@aurora';
+import { MultipleSearchSelectComponent, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -25,6 +34,8 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
     HlmLabelImports,
     HlmSwitchImports,
     HlmSelectImports,
+    MultipleSearchSelectComponent,
+    ToOptionsPipe,
   ],
   providers: [provideTranslocoScope('o-auth')],
   template: `
@@ -88,30 +99,17 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           >
             {{ t('o-auth.client.ApplicationIds') }}
           </label>
-          <hlm-select-multiple
-            [itemToString]="applicationItemToString"
-            formControlName="applicationIds"
-          >
-            <hlm-select-trigger buttonId="applicationIds">
-              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
-              <ng-template
-                hlmSelectValues
-                let-values
-              >
-                <hlm-select-values-content>
-                  {{ applicationItemToString(values[0]) }}
-                  @if (values.length > 1) {
-                    (+{{ values.length - 1 }})
-                  }
-                </hlm-select-values-content>
-              </ng-template>
-            </hlm-select-trigger>
-            <hlm-select-content *hlmSelectPortal>
-              @for (option of applicationOptions(); track option.id) {
-                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
-              }
-            </hlm-select-content>
-          </hlm-select-multiple>
+          <au-multiple-search-select
+            [inputId]="'applicationIds'"
+            [value]="signalForm.controls['applicationIds'].value ?? []"
+            [options]="applicationOptions() | toOptions: '{name}'"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+            (valueChange)="
+              signalForm.controls['applicationIds'].setValue($event); signalForm.markAsDirty()
+            "
+            (touched)="signalForm.controls['applicationIds'].markAsTouched()"
+          />
           <hlm-field-error>
             {{ signalForm.get('applicationIds')?.errors | validationMessage }}
           </hlm-field-error>
@@ -273,6 +271,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
 export class ClientFormComponent {
   // injections
   private readonly fb = inject(FormBuilder);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   // inputs
   readonly initial = input<OAuthClient | null>(null);
@@ -282,8 +281,6 @@ export class ClientFormComponent {
   readonly save = output<OAuthClient>();
   readonly cancel = output<void>();
   readonly applicationOptions = input<OAuthApplication[]>([]);
-
-  protected readonly applicationItemToString = itemLabelOf(this.applicationOptions);
 
   readonly signalForm: FormGroup = this.fb.group({
     id: [null],
@@ -310,6 +307,16 @@ export class ClientFormComponent {
         ),
       });
     });
+
+    // Bridge FormControl.valueChanges to OnPush change detection. Aurora wrapper
+    // widgets (search-select family, grid-select-element) use [value]/(valueChange)
+    // bindings instead of formControlName, so they don't subscribe to value
+    // changes through Angular's reactive-forms directive. Without this, the
+    // form's effect-driven reset() in edit mode silently leaves the widget view
+    // stale.
+    this.signalForm.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.cdr.markForCheck());
   }
 
   submit(): void {

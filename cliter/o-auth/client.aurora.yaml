@@ -87,7 +87,7 @@ aggregateProperties:
           - updateAndIncrement
           - upsert
     widget:
-      type: multiple-select
+      type: multiple-search-select
       span: 12
   - name: name
     description: |
