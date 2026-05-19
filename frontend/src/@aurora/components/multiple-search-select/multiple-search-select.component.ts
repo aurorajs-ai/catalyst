@@ -40,10 +40,18 @@ import type { Option } from '../types';
       (valueChange)="onValueChange($event)"
       (closed)="touched.emit()"
     >
-      <hlm-combobox-input
-        [inputId]="inputId()"
-        [placeholder]="placeholder()"
-      />
+      <hlm-combobox-chips class="w-full">
+        <ng-template hlmComboboxValues let-values>
+          @for (selected of values; track selected.value) {
+            <hlm-combobox-chip [value]="selected">{{ selected.label }}</hlm-combobox-chip>
+          }
+        </ng-template>
+        <input
+          hlmComboboxChipInput
+          [id]="inputId()"
+          [placeholder]="placeholder()"
+        />
+      </hlm-combobox-chips>
       <hlm-combobox-content *hlmComboboxPortal>
         <hlm-combobox-empty>{{ emptyMessage() }}</hlm-combobox-empty>
         <div hlmComboboxList>
