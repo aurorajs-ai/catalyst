@@ -33,6 +33,10 @@ export class OAuthUpdateClientByIdHandler {
 
     const dataToUpdate = Obj.diff(payload, client);
 
+    if ('scopeOptions' in dataToUpdate) {
+      dataToUpdate['scopeOptions'] = payload.scopeOptions;
+    }
+
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

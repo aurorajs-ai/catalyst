@@ -46,6 +46,7 @@
     "IsMaster": "Maestro",
     "Name": "Nombre",
     "NoClientsFound": "No se encontraron clientes.",
+    "NoScopes": "No hay scopes disponibles.",
     "Redirect": "Redirigir",
     "RefreshTokenLifetimeSeconds": "Duración Refresh Token",
     "RowId": "Row Id",

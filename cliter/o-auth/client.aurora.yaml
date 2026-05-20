@@ -89,12 +89,33 @@ aggregateProperties:
     widget:
       type: multiple-search-select
       span: 12
+  - name: scopeOptions
+    description: |
+      Array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available.
+    type: array
+    arrayOptions:
+      type: varchar
+    nullable: true
+    widget:
+      type: multiple-search-select
+      span: 12
   - name: name
     description: |
       Human-readable name for the client. Displayed in authorization prompts and admin interfaces. Example: "Web Application", "Mobile App - iOS".
     type: varchar
     maxLength: 128
     nullable: false
+    widget:
+      span: 8
+  - name: isMaster
+    description: |
+      Indicates whether this is a master client with elevated privileges. Master clients typically have access to all scopes and bypass certain restrictions.
+    type: boolean
+    nullable: false
+    defaultValue: false
+    example: false
+    widget:
+      span: 4
   - name: secret
     description: |
       Client secret used for authentication. SECURITY: Must be stored securely, hashed, and only shared with confidential clients. Not used for public clients (e.g., mobile apps).
@@ -112,13 +133,6 @@ aggregateProperties:
       Redirect URI where the authorization server sends the user after authorization. Must match exactly for security. Multiple URIs can be stored as JSON array in production systems.
     type: varchar
     maxLength: 2046
-    nullable: true
-  - name: scopeOptions
-    description: |
-      Array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available.
-    type: array
-    arrayOptions:
-      type: varchar
     nullable: true
   - name: accessTokenLifetimeSeconds
     description: |
@@ -139,13 +153,6 @@ aggregateProperties:
     nullable: false
     defaultValue: false
     example: true
-  - name: isMaster
-    description: |
-      Indicates whether this is a master client with elevated privileges. Master clients typically have access to all scopes and bypass certain restrictions.
-    type: boolean
-    nullable: false
-    defaultValue: false
-    example: false
   - name: accessTokens
     description: |
       One-to-many relationship with access tokens. A client can have multiple active access tokens, each representing a different user session or API consumer.

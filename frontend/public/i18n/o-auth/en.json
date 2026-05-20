@@ -45,6 +45,7 @@
     "IsMaster": "IsMaster",
     "Name": "Name",
     "NoClientsFound": "No clients found.",
+    "NoScopes": "No scopes available.",
     "Redirect": "Redirect",
     "RefreshTokenLifetimeSeconds": "RefreshTokenLifetimeSeconds",
     "RowId": "RowId",

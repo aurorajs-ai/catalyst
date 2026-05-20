@@ -13,7 +13,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MultipleSearchSelectComponent, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
+import {
+  MultipleSearchSelectComponent,
+  ToOptionsPipe,
+  ValidationMessagePipe,
+  type Option,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -118,6 +123,29 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
+            for="scopeOptions"
+          >
+            {{ t('o-auth.client.ScopeOptions') }}
+          </label>
+          <au-multiple-search-select
+            [inputId]="'scopeOptions'"
+            [value]="signalForm.controls['scopeOptions'].value ?? []"
+            [options]="scopeOptions()"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('o-auth.client.NoScopes')"
+            (valueChange)="
+              signalForm.controls['scopeOptions'].setValue($event); signalForm.markAsDirty()
+            "
+            (touched)="signalForm.controls['scopeOptions'].markAsTouched()"
+          />
+          <hlm-field-error>
+            {{ signalForm.get('scopeOptions')?.errors | validationMessage }}
+          </hlm-field-error>
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-8">
+          <label
+            hlmLabel
             for="name"
           >
             {{ t('o-auth.client.Name') }}
@@ -138,6 +166,20 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           <hlm-field-error>
             {{ signalForm.get('name')?.errors | validationMessage }}
           </hlm-field-error>
+        </hlm-field>
+        <hlm-field class="col-span-12 pt-9 md:col-span-4">
+          <label
+            class="flex items-center"
+            hlmLabel
+            for="isMaster"
+          >
+            <hlm-switch
+              id="isMaster"
+              class="mr-2"
+              formControlName="isMaster"
+            />
+            {{ t('o-auth.client.IsMaster') }}
+          </label>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label
@@ -234,7 +276,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             {{ signalForm.get('refreshTokenLifetimeSeconds')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
-        <hlm-field class="col-span-12 pt-5 md:col-span-3">
+        <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
             class="flex items-center"
             hlmLabel
@@ -246,21 +288,6 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
               formControlName="isActive"
             />
             {{ t('o-auth.client.IsActive') }}
-          </label>
-        </hlm-field>
-
-        <hlm-field class="col-span-12 pt-5 md:col-span-12">
-          <label
-            class="flex items-center"
-            hlmLabel
-            for="isMaster"
-          >
-            <hlm-switch
-              id="isMaster"
-              class="mr-2"
-              formControlName="isMaster"
-            />
-            {{ t('o-auth.client.IsMaster') }}
           </label>
         </hlm-field>
       </form>
@@ -281,6 +308,7 @@ export class ClientFormComponent {
   readonly save = output<OAuthClient>();
   readonly cancel = output<void>();
   readonly applicationOptions = input<OAuthApplication[]>([]);
+  readonly scopeOptions = input<Option[]>([]);
 
   readonly signalForm: FormGroup = this.fb.group({
     id: [null],
@@ -305,6 +333,7 @@ export class ClientFormComponent {
         applicationIds: (init.applications ?? []).flatMap((application) =>
           application?.id ? [application.id] : [],
         ),
+        scopeOptions: init.scopeOptions ?? [],
       });
     });
 
