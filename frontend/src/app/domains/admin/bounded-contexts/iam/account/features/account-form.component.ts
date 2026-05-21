@@ -275,7 +275,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             </hlm-field-error>
           </hlm-field>
 
-          <hlm-field class="col-span-12 pt-7 md:col-span-4">
+          <hlm-field class="col-span-12 pt-9 md:col-span-4">
             <label
               class="flex items-center"
               hlmLabel
@@ -390,7 +390,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
           </hlm-field>
         }
 
-        <hlm-field class="col-span-12 pt-7 md:col-span-3">
+        <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
             class="flex items-center"
             hlmLabel
@@ -732,8 +732,14 @@ export class AccountFormComponent {
 
   private hydrate(account: IamAccount): void {
     const userValue = (account as IamAccount & { user?: { id?: string } | null }).user ?? null;
-    this.signalForm.patchValue({
+    // Full form-shape value — every control listed. SignalForms migration target
+    // is `model.set(value)` which replaces the entire state, so any field missing
+    // here would land as null. Keep this object exhaustive.
+    this.signalForm.reset({
       ...account,
+      hasAddChildTenants: false,
+      tenantIds: (account.tenants ?? []).flatMap((t) => (t?.id ? [t.id] : [])),
+      roleIds: (account.roles ?? []).flatMap((r) => (r?.id ? [r.id] : [])),
       user: userValue
         ? {
             id: userValue.id,
@@ -746,9 +752,15 @@ export class AccountFormComponent {
               (userValue as { isTwoFactorAuthenticationEnabled?: boolean })
                 .isTwoFactorAuthenticationEnabled ?? false,
           }
-        : { id: null, name: '', surname: '', langId: null, password: '', repeatPassword: '' },
-      tenantIds: (account.tenants ?? []).flatMap((t) => (t?.id ? [t.id] : [])),
-      roleIds: (account.roles ?? []).flatMap((r) => (r?.id ? [r.id] : [])),
+        : {
+            id: null,
+            name: '',
+            surname: '',
+            langId: null,
+            password: '',
+            repeatPassword: '',
+            isTwoFactorAuthenticationEnabled: false,
+          },
     });
 
     // Edit-mode locks the type

@@ -38,12 +38,9 @@ const optionList$ = <T>(config: {
   paginationKey: string;
   fields: string;
 }) =>
-  queryPaginate<T>(
-    config.queryPagination as never,
-    config.paginationKey,
-    config.fields,
-    { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
-  ).pipe(map((data) => data.rows));
+  queryPaginate<T>(config.queryPagination as never, config.paginationKey, config.fields, {
+    query: { offset: 0, limit: 1000, order: buildSortOrder([]) },
+  }).pipe(map((data) => data.rows));
 
 /**
  * Delegates to the shared `LangService` (singleton, providedIn: 'root') so
@@ -103,7 +100,16 @@ export const accountDetailResolver: ResolveFn<
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey, fields } = ACCOUNT_DETAIL_CONFIG;
-  const item$ = queryFindById<IamAccount>(queryObject, objectKey, id, fields);
+  const item$ = queryFindById<IamAccount>(queryObject, objectKey, id, fields, {
+    constraint: {
+      include: [
+        { association: 'user' },
+        { association: 'tenants' },
+        { association: 'roles' },
+        { association: 'client' },
+      ],
+    },
+  });
   return forkJoin({
     item: item$,
     tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG),
