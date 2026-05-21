@@ -16,10 +16,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     configService: ConfigService,
     @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
   ) {
-    const hubApiUrl = configService.get<string>(
-      'HUB_API_URL',
-      'http://localhost:8080',
-    );
+    const hubApiUrl = configService.get<string>('HUB_API_URL', 'http://localhost:8080');
 
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -42,10 +39,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
    * Called after token is verified. The returned object is attached to req.user.
    * Fetches the full account from the HUB and caches it by account id.
    */
-  async validate(
-    req: Request,
-    payload: Record<string, unknown>,
-  ): Promise<object> {
+  async validate(req: Request, payload: Record<string, unknown>): Promise<object> {
     const accountId = payload.aci as string;
     const cacheKey = `jwt-account:${accountId}`;
 
@@ -102,9 +96,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     );
 
     if (response.data.errors) {
-      throw new Error(
-        response.data.errors[0]?.message || 'Failed to fetch user data.',
-      );
+      throw new Error(response.data.errors[0]?.message || 'Failed to fetch user data.');
     }
 
     const account = response.data.data.iamMeAccount;

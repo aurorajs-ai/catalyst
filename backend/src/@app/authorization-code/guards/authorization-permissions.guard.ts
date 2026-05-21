@@ -1,11 +1,6 @@
 import { Api } from '@aurorajs.dev/core-back';
 import { Arr } from '@aurorajs.dev/core-common';
-import {
-  CanActivate,
-  ExecutionContext,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
 
@@ -13,20 +8,12 @@ import { Observable } from 'rxjs';
 export class AuthorizationPermissionsGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
-  canActivate(
-    context: ExecutionContext,
-  ): boolean | Promise<boolean> | Observable<boolean> {
-    const apiPermissions = this.reflector.get<string[]>(
-      'permissions',
-      context.getClass(),
-    );
+  canActivate(context: ExecutionContext): boolean | Promise<boolean> | Observable<boolean> {
+    const apiPermissions = this.reflector.get<string[]>('permissions', context.getClass());
     const accountPermissions = this.getRequest(context).user.dPermissions.all;
 
     // if no permissions are defined, allow access
-    if (
-      !apiPermissions ||
-      (Array.isArray(apiPermissions) && apiPermissions.length === 0)
-    )
+    if (!apiPermissions || (Array.isArray(apiPermissions) && apiPermissions.length === 0))
       return true;
 
     if (Arr.intersects(apiPermissions, accountPermissions)) return true;
@@ -34,8 +21,7 @@ export class AuthorizationPermissionsGuard implements CanActivate {
     throw new UnauthorizedException({
       statusCode: 403,
       message:
-        'Forbidden resource, requires the following permissions ' +
-        apiPermissions.join(', '),
+        'Forbidden resource, requires the following permissions ' + apiPermissions.join(', '),
       error: 'Forbidden',
     });
   }
