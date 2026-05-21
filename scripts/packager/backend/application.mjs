@@ -77,10 +77,9 @@ async function editNestCli() {
 }
 
 function cleanAppModule() {
-  const project = codeWriter.createProject([PUBLISH, 'backend', 'tsconfig.json']);
+  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
-    'backend',
     'src',
     'app.module.ts',
   ]);
@@ -105,10 +104,9 @@ function cleanAppModule() {
 }
 
 function cleanSharedModule() {
-  const project = codeWriter.createProject([PUBLISH, 'backend', 'tsconfig.json']);
+  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
-    'backend',
     'src',
     '@aurora',
     'shared.module.ts',
@@ -157,10 +155,9 @@ function cleanSharedModule() {
 }
 
 function cleanAuthGuard() {
-  const project = codeWriter.createProject([PUBLISH, 'backend', 'tsconfig.json']);
+  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
-    'backend',
     'src',
     '@aurora',
     'decorators',

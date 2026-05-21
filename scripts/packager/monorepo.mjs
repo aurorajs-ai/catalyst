@@ -57,6 +57,7 @@ async function editPackageJson() {
 
   delete pkg.devDependencies['fs-extra'];
   delete pkg.devDependencies['fast-glob'];
+  delete pkg.devDependencies['ts-morph'];
 
   await fse.writeJson(`${PUBLISH}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');
