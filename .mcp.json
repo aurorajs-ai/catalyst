@@ -5,7 +5,8 @@
       "args": [
         "-y",
         "spartan-ng-mcp"
-      ]
+      ],
+      "directTools": true
     },
     "angular-cli": {
       "command": "npx",
@@ -13,7 +14,8 @@
         "-y",
         "@angular/cli",
         "mcp"
-      ]
+      ],
+      "directTools": true
     },
     "n8n-mcp": {
       "type": "http",

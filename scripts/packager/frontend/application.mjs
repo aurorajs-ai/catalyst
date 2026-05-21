@@ -3,8 +3,8 @@
  *
  * Standalone ESM script — run with: node packager/frontend/application.mjs
  */
+import fg from 'fast-glob';
 import fse from 'fs-extra';
-import globby from 'globby';
 import { SyntaxKind } from 'ts-morph';
 import * as codeWriter from '../lib/code-writer.mjs';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
@@ -14,7 +14,7 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/application';
 
 // ── Reusable functions ──────────────────────────────────────
 async function copyApplication() {
-  const files = await globby(
+  const files = await fg(
     [
       '**/*',
       '!.angular/**',

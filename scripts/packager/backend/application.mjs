@@ -1,10 +1,10 @@
 /**
  * Publish backend application template to aurora-catalyst-cli.
  *
- * Standalone ESM script — run with: node packager/backend/application.mjs
+ * Standalone ESM script — run with: node scripts/packager/backend/application.mjs
  */
+import fg from 'fast-glob';
 import fse from 'fs-extra';
-import globby from 'globby';
 import fs from 'node:fs';
 import * as codeWriter from '../lib/code-writer.mjs';
 import { ImportDriver } from '../lib/import-driver.mjs';
@@ -15,7 +15,7 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/backend/application';
 
 // ── Reusable functions ──────────────────────────────────────
 async function copyApplication() {
-  const files = await globby(
+  const files = await fg(
     [
       '**/*',
       '.claude/**',

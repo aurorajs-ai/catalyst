@@ -7,9 +7,6 @@
 # dev mode (per-developer preference)
 .catalyst-dev-mode
 
-# claude hooks state (per-session)
-.claude/scripts/.commit-count
-
 # aurora Sheets Sync
 /backups
 
@@ -42,3 +39,5 @@ coverage/
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+# Local Pi runtime state
+.atl/

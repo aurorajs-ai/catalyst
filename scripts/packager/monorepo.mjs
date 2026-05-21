@@ -1,10 +1,10 @@
 /**
  * Publish monorepo root template to aurora-catalyst-cli.
  *
- * Standalone ESM script — run with: node packager/monorepo.mjs
+ * Standalone ESM script — run with: node scripts/packager/monorepo.mjs
  */
+import fg from 'fast-glob';
 import fse from 'fs-extra';
-import globby from 'globby';
 import fs from 'node:fs';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from './lib/index.mjs';
 
@@ -14,16 +14,23 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/monorepo';
 // ── Reusable functions ──────────────────────────────────────
 
 async function copyMonorepo() {
-  const files = await globby(
+  const files = await fg(
     [
       '.claude/**',
       '.husky/**',
       '.vscode/**',
+      'cliter/business-rules-index.json',
+      'docs/**',
+      'openspec/config.yaml',
+      'scripts/business-rules/**',
+      '.envrc',
       '.gitignore',
+      '.mcp.json',
       '.npmrc',
       '.prettierrc',
       'CLAUDE.md',
       'commitlint.config.js',
+      'nginx.conf',
       'package.json',
       'pnpm-workspace.yaml',
     ],
@@ -49,6 +56,7 @@ async function editPackageJson() {
   const pkg = await fse.readJson(`${PUBLISH}/package.json`);
 
   delete pkg.devDependencies['fs-extra'];
+  delete pkg.devDependencies['fast-glob'];
 
   await fse.writeJson(`${PUBLISH}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');
