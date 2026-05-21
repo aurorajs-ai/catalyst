@@ -4,7 +4,7 @@
   // This partial keeps its own inline <label> wrapping <hlm-switch> and does
   // NOT include /partials/form/field-label.
 -%>
-<hlm-field class="<%= it.colSpan %> pt-5">
+<hlm-field class="<%= it.colSpan %> pt-9">
   <label
     hlmLabel
     class="flex items-center"
