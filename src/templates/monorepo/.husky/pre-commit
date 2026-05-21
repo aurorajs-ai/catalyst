@@ -1,0 +1,31 @@
+#!/usr/bin/env sh
+
+# Business rules: regenerate the index AND validate the catalog when catalog
+# files change. Generate keeps cliter/business-rules-index.json in sync with the
+# source markdown; validate catches semantic errors (invalid Estado/Severidad,
+# missing Implementa paths, etc.) that generate alone does not catch.
+# If either step fails, the commit is aborted with a clear error.
+catalog_changed=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^cliter/[^/]+/business-rules/.*\.md$' || true)
+
+if [ -n "$catalog_changed" ]; then
+  echo "› business-rules: detectados cambios en el catálogo, regenerando índice…"
+  if ! pnpm --silent br:generate; then
+    echo "✗ business-rules: la regeneración del índice falló."
+    echo "  Revisa los errores anteriores y corrige el catálogo antes de volver a commitear."
+    exit 1
+  fi
+  # Stage the regenerated artifacts so they are part of the same commit.
+  git add cliter/business-rules-index.json docs/business-rules/INDEX.md
+  echo "✓ business-rules: índice regenerado y añadido al commit."
+
+  echo "› business-rules: validando catálogo…"
+  validate_exit=0
+  pnpm --silent br:validate || validate_exit=$?
+  if [ "$validate_exit" = "1" ]; then
+    echo "✗ business-rules: validación falló con errores estructurales."
+    echo "  Corrige los errores reportados arriba y vuelve a commitear."
+    exit 1
+  fi
+  # Exit code 2 = warnings only (e.g., paths inexistentes en Implementa). No bloquea.
+  echo "✓ business-rules: catálogo válido."
+fi

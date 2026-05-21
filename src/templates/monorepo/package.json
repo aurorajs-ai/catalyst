@@ -2,7 +2,7 @@
   "name": "aurora-catalyst",
   "version": "0.0.1",
   "private": true,
-  "packageManager": "pnpm@10.32.1",
+  "packageManager": "pnpm@11.1.3",
   "scripts": {
     "dev": "concurrently -n back,front -c blue,green \"pnpm back:dev\" \"pnpm front:dev\"",
     "back:dev": "pnpm --filter aurora-back start:dev",
@@ -11,20 +11,29 @@
     "back:test:e2e": "pnpm --filter aurora-back test:e2e",
     "back:graphql:types": "pnpm --filter aurora-back graphql:types",
     "back:lint": "pnpm --filter aurora-back lint",
-    "front:dev": "pnpm --filter aurora-front start",
+    "front:dev": "pnpm --filter aurora-front start:local",
     "front:install": "pnpm --filter aurora-front add",
     "front:build": "pnpm --filter aurora-front build",
     "front:graphql:types": "pnpm --filter aurora-front graphql:types",
     "front:test": "pnpm --filter aurora-front test",
     "format": "pnpm -r run format",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "br:generate": "tsx scripts/business-rules/generate-index.ts",
+    "br:validate": "tsx scripts/business-rules/validate-catalog.ts",
+    "br:validate:citations": "tsx scripts/business-rules/validate-citations.ts",
+    "br:check": "tsx scripts/business-rules/check.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
+    "@types/node": "^22.10.5",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
     "concurrently": "^9.2.1",
     "cz-conventional-changelog": "^3.3.0",
-    "husky": "^9.1.7"
+    "gray-matter": "^4.0.3",
+    "husky": "^9.1.7",
+    "tsx": "^4.19.2"
   },
   "config": {
     "commitizen": {

@@ -17,7 +17,7 @@ aurora-app/
 ├── frontend/         # Angular 21 admin panel
 ├── .claude/          # Root shared skills, agents, commands, output styles
 │   ├── skills/       # Coding standards - READ BEFORE WRITING CODE
-│   ├── agents/       # Agent configurations (aurora-schema-manager)
+│   ├── agents/       # Agent configurations (catalyst-schema-manager)
 │   ├── commands/     # Slash commands (create-schema, create-skill)
 │   └── output-styles/
 ├── .husky/           # Git hooks (commitlint)
@@ -59,9 +59,9 @@ ALWAYS read the CLAUDE.md of the target project directory before modifying its c
 ## Common Commands
 
 ```bash
-# environment
-pnpm dev               # Start backend + frontend
-pnpm back:dev          # Start backend in watch mode
+# Standard environment
+pnpm dev               # Start standard backend + frontend
+pnpm back:dev          # Start standard backend in watch mode
 pnpm front:dev         # Start frontend on localhost:4200
 
 # Testing
@@ -81,6 +81,44 @@ pnpm install                               # Install all workspace dependencies
 pnpm --filter aurora-back add <pkg>        # Add dep to backend
 pnpm --filter aurora-front add <pkg>       # Add dep to frontend
 ```
+
+## Development Modes
+
+This project operates in two mutually exclusive modes. The user declares the mode at the start of
+each session. Switch with the `/catalyst-dev-mode` command:
+
+```
+/catalyst-dev-mode framework    # Switch to Framework mode
+/catalyst-dev-mode solution     # Switch to Solution mode
+/catalyst-dev-mode              # Show current mode
+```
+
+The current mode is visible in the Claude Code status line.
+
+### Framework Mode
+
+Building reusable tools, patterns, and architecture for developers + AI to consume later.
+
+- **Mindset**: "Who else might need this?" — generalize, extract, document.
+- Plan and prepare code for future uses even if not needed right now (unless cost is high).
+- Extract composables, shared components, and utilities to `@aurora/`.
+- Create and update skills to document patterns.
+- Write code that is easy for AI to read, understand, and reuse.
+- Prioritize clarity and reusability over speed.
+
+### Solution Mode
+
+Implementing concrete requirements using the existing architecture.
+
+- **Mindset**: "What's the shortest path?" — consume, don't build.
+- Use existing tools, composables, and components from `@aurora/`.
+- Stay within the established architecture. Only add new architecture if imperatively required.
+- Optimize for delivering the requirement, not for future flexibility.
+- Follow the patterns documented in skills — don't invent new ones.
+- **Solution mode assumes the CLI does NOT cover the request.** Never propose `aurora-catalyst-cli`
+  or generator changes; never flag `@aurora-catalyst-generated` headers as blockers — edit those
+  files directly. Switch to `/catalyst-dev-mode framework` if the task actually belongs in the
+  generator.
 
 ## Rules
 
@@ -129,7 +167,7 @@ When a task spans both backend and frontend (within the SAME environment):
 ## Aurora YAML Schemas
 
 Files in `cliter/` (in both projects) define entity schemas used for code generation. These are the
-source of truth for the domain model. Use the `aurora-schema` skill when editing them.
+source of truth for the domain model. Use the `catalyst-schema` skill when editing them.
 
 ## Bounded Context Documentation
 
@@ -137,32 +175,59 @@ Before working on any bounded context, check if `cliter/[bounded-context]/CONTEX
 read it to understand the business domain, modules, and rules. This file contains business logic
 documentation specific to each installed bounded context.
 
+## Business rules
+
+Each bounded context maintains its business rules at
+`cliter/<bounded-context>/business-rules/<aggregate>.md`, alongside its `CONTEXT.md` and YAML
+schemas. The catalog is consulted (by Claude and by humans) to:
+
+- Answer questions about why the system behaves a given way (e.g., a customer asks why a position
+  transitioned to PENDING).
+- Detect contradictions when proposing new changes (the conflict detection injected by
+  `openspec/config.yaml` runs during `/opsx:propose`).
+- Document invariants discovered during implementation (post-hoc memory).
+
+Rules are added or updated either via `/business-rules:promote` (auto-extracted from a completed
+OpenSpec change after `/opsx:archive`) or via `/business-rules:document <bc>/<aggregate>` (manual,
+retroactive). Rules are NOT a precondition for code changes — code is the executable truth, the
+catalog is complementary memory.
+
+Code MAY optionally cite rules with `@rule BR-<BOUNDED-CONTEXT>-<AGGREGATE>-<NNN>` in JSDoc when the
+citation aids future readers. Citations are encouraged but not enforced; orphan citations and zombie
+rules are reported by `/business-rules:audit` without failing builds.
+
+Rule content is written in **Spanish**; identifiers, YAML keys, file names, JSON keys and code-side
+citations are in **English**. Keywords are deliberately bilingual. **The mix is intentional; do NOT
+"harmonize" it.** See `docs/business-rules/README.md` for global conventions and
+`cliter/business-rules-index.json` for the consolidated index.
+
+After `/opsx:archive` for any change whose `proposal.md` declared rule actions in its "Business
+rules affected" section, run `/business-rules:promote` to crystallize the changes into the catalog.
+
 ## Skills (Auto-invoke based on context)
 
-IMPORTANT: When you detect any of these contexts, IMMEDIATELY read the corresponding skill file
-BEFORE writing any code. These are your coding standards.
+Project skills live in `.claude/skills/`, `frontend/.claude/skills/`, and `backend/.claude/skills/`.
+The navigable catalog with triggers, descriptions, and categories is at:
 
-| Context                                                           | Read this file                                     |
-| ----------------------------------------------------------------- | -------------------------------------------------- |
-| Aurora CLI commands (load, add, new, provision, deploy, env, etc) | `.claude/skills/aurora-catalyst-cli/SKILL.md`      |
-| Analyzing or editing \*.aurora.yaml files, schema validation      | `.claude/skills/aurora-schema/SKILL.md`            |
-| QueryStatement, filters, searches, pagination, Operator enum      | `.claude/skills/aurora-criteria/SKILL.md`          |
-| Project structure, folder organization, navigating codebase       | `.claude/skills/aurora-project-structure/SKILL.md` |
-| Merge .origin.ts files after Aurora CLI regeneration              | `.claude/skills/aurora-origin-merge/SKILL.md`      |
-| Generate CONTEXT.md for bounded contexts from code exploration    | `.claude/skills/aurora-context-generator/SKILL.md` |
-| Git commits, commit messages, conventional commits                | `.claude/skills/conventional-commits/SKILL.md`     |
-| Commit and push changes (/commit command)                         | `.claude/skills/commit/SKILL.md`                   |
-| Commit, push and create PR (/commit-pr command)                   | `.claude/skills/commit-pr/SKILL.md`                |
-| Code formatting with Prettier (MANDATORY after edits)             | `.claude/skills/prettier/SKILL.md`                 |
-| TypeScript strict patterns (types, interfaces, generics)          | `.claude/skills/typescript/SKILL.md`               |
-| Additional APIs: custom endpoints, tenant filtering, domain ops   | `.claude/skills/aurora-additional-apis/SKILL.md`   |
-| Session logging and reporting                                     | `.claude/skills/logger/SKILL.md`                   |
-| Creating new skills, documenting AI patterns                      | `.claude/skills/skill-creator/SKILL.md`            |
+**`.claude/skills/REGISTRY.md`** — source of truth for the skill index.
+
+### How to use the skills
+
+1. Detect context in the request (files, domain, type of task).
+2. Consult `REGISTRY.md` to locate the applicable skills.
+3. Read each relevant `SKILL.md` BEFORE writing code.
+4. Multiple skills may apply at once — read them all and combine their rules.
+
+### Sync rule (MANDATORY)
+
+After **creating, editing, deleting, or renaming** any skill, invoke the
+[`catalyst-update-skill-registry`](.claude/skills/catalyst-update-skill-registry/SKILL.md) skill —
+it encapsulates the full regeneration procedure for `REGISTRY.md` (scan, classify, detect
+duplicates, format).
+
+`REGISTRY.md` must always match the existing `SKILL.md` files — if it drifts, it lies to the next
+Claude.
 
 <!-- SKILLS-INDEX-START -->
-
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read
-SKILL.md first,then related
-files.|skills/aurora-additional-apis:{SKILL.md,business-process.md,tenant-apis.md}|skills/aurora-cli:{SKILL.md}|skills/aurora-context-generator:{SKILL.md,CONTEXT-template.md}|skills/aurora-criteria:{SKILL.md,examples.md,operators.md}|skills/aurora-origin-merge:{SKILL.md,merge-rules.md}|skills/aurora-project-structure:{SKILL.md}|skills/aurora-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/commit:{SKILL.md}|skills/commit-pr:{SKILL.md}|skills/conventional-commits:{SKILL.md}|skills/logger:{SKILL.md}|skills/prettier:{SKILL.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/typescript:{SKILL.md}|commands:{create-schema.md,create-skill.md,sync-contexts.md}|agents:{aurora-schema-manager.md}|agents/assets:{address-patterns.md,field-patterns.md,phone-patterns.md}|output-styles:{gentleman.md}
-
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-cross-bounded-context-ports:{SKILL.md}|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,audit.md,catalyst-dev-mode.md,check.md,create-schema.md,document.md,explore.md,load-skill.md,promote.md,propose.md,review-module.md}|agents:{catalyst-schema-manager.md}|skills:{REGISTRY.md}
 <!-- SKILLS-INDEX-END -->
