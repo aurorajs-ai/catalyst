@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:8250c46e3c199a2764abe4813f917bf875f97937",
+      "integrity": "sha1:2b0f5836b18c64676b6297a6c925ee3fbec4b554",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
@@ -61,7 +61,7 @@
       "path": "backend/src/@app/o-auth/refresh-token/index.ts"
     },
     {
-      "integrity": "sha1:0cdacf775a0ec845692e1adc9f44db28b11ba6ff",
+      "integrity": "sha1:284fe300df3d8a4b981b9383510008a7c1b51d8a",
       "path": "backend/src/@app/o-auth/refresh-token/infrastructure/sequelize/o-auth-sequelize-refresh-token.model.ts"
     },
     {

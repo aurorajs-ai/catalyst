@@ -12,15 +12,16 @@ import { BelongsTo, BelongsToMany, Column, ForeignKey, Model, Table } from 'sequ
 @Auditable()
 @Table({
   modelName: 'IamPermission',
+  tableName: 'iam_permission',
   freezeTableName: true,
   timestamps: false,
   indexes: [
     {
-      fields: ['rowId'],
+      fields: ['row_id'],
       unique: true,
     },
     {
-      fields: ['boundedContextId'],
+      fields: ['bounded_context_id'],
       unique: false,
     },
   ],
@@ -35,7 +36,7 @@ export class IamPermissionModel extends Model<IamPermissionModel> {
   id: string;
 
   @Column({
-    field: 'rowId',
+    field: 'row_id',
     autoIncrement: true,
     allowNull: false,
     type: DataTypes.BIGINT,
@@ -51,7 +52,7 @@ export class IamPermissionModel extends Model<IamPermissionModel> {
 
   @ForeignKey(() => IamBoundedContextModel)
   @Column({
-    field: 'boundedContextId',
+    field: 'bounded_context_id',
     allowNull: false,
     type: DataTypes.UUID,
   })
@@ -59,7 +60,7 @@ export class IamPermissionModel extends Model<IamPermissionModel> {
 
   @BelongsTo(() => IamBoundedContextModel, {
     constraints: false,
-    foreignKey: 'boundedContextId',
+    foreignKey: 'bounded_context_id',
   })
   boundedContext: IamBoundedContextModel;
 
@@ -70,21 +71,21 @@ export class IamPermissionModel extends Model<IamPermissionModel> {
   roles: IamRoleModel[];
 
   @Column({
-    field: 'createdAt',
+    field: 'created_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   createdAt: string;
 
   @Column({
-    field: 'updatedAt',
+    field: 'updated_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   updatedAt: string;
 
   @Column({
-    field: 'deletedAt',
+    field: 'deleted_at',
     allowNull: true,
     type: DataTypes.DATE,
   })

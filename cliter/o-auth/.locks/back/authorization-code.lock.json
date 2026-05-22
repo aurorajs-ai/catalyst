@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:a1a35d3d9b924017838fba70ab08d8189b6abb6c",
+      "integrity": "sha1:1085ae71706f368f81dd5bc4331efe72b847f726",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
@@ -69,23 +69,19 @@
       "path": "backend/src/@app/o-auth/authorization-code/application/update/o-auth-update-authorization-code-by-id.service.ts"
     },
     {
-      "integrity": "sha1:0cceb7dd7444ac21c18859dd857238890737c7c5",
+      "integrity": "sha1:15fc38ebcc1b8e8e0f5bbd2049b0af66ea4a36c8",
       "path": "backend/src/@app/o-auth/authorization-code/domain/o-auth-authorization-code.field-schema.ts"
     },
     {
-      "integrity": "sha1:24acaed91caa479d7192aeacfb82eef53671b092",
+      "integrity": "sha1:f4f8478d9d97552839d0004b84c9ce94e950cf36",
       "path": "backend/src/@app/o-auth/authorization-code/domain/index.ts"
-    },
-    {
-      "integrity": "sha1:8c198c4e5294b766827afdf5c59fb1c0290e4af8",
-      "path": "backend/src/@app/o-auth/authorization-code/domain/types/index.ts"
     },
     {
       "integrity": "sha1:fb259df7f688a19afcf5918de5d2d1a3c2803cd3",
       "path": "backend/src/@app/o-auth/authorization-code/index.ts"
     },
     {
-      "integrity": "sha1:023c880d65d3e07c09f26553824d7bd3bc9fc6cd",
+      "integrity": "sha1:8586bd051b9dc03c9c77c70455e09c1bee13c1be",
       "path": "backend/src/@app/o-auth/authorization-code/infrastructure/sequelize/o-auth-sequelize-authorization-code.model.ts"
     },
     {
@@ -153,7 +149,7 @@
       "path": "backend/src/@api/o-auth/authorization-code/graphql/o-auth-authorization-code.graphql"
     },
     {
-      "integrity": "sha1:f22966cc6b2b0a5427bd77586629c7a616fe1740",
+      "integrity": "sha1:469547c6490ea59f4d3bbcbfce19b6c07f7e0415",
       "path": "backend/src/@api/o-auth/authorization-code/index.ts"
     },
     {
@@ -189,5 +185,5 @@
       "path": "backend/src/@api/o-auth/authorization-code/resolvers/o-auth-update-authorization-code-by-id.resolver.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.1.0"
 }

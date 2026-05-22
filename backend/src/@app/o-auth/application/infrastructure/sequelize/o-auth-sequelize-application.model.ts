@@ -11,11 +11,12 @@ import { BelongsToMany, Column, Model, Table } from 'sequelize-typescript';
 @Auditable()
 @Table({
   modelName: 'OAuthApplication',
+  tableName: 'o_auth_application',
   freezeTableName: true,
   timestamps: false,
   indexes: [
     {
-      fields: ['rowId'],
+      fields: ['row_id'],
       unique: true,
     },
     {
@@ -34,7 +35,7 @@ export class OAuthApplicationModel extends Model<OAuthApplicationModel> {
   id: string;
 
   @Column({
-    field: 'rowId',
+    field: 'row_id',
     autoIncrement: true,
     allowNull: false,
     type: DataTypes.BIGINT,
@@ -63,7 +64,7 @@ export class OAuthApplicationModel extends Model<OAuthApplicationModel> {
   secret: string;
 
   @Column({
-    field: 'isMaster',
+    field: 'is_master',
     allowNull: false,
     type: DataTypes.BOOLEAN,
     defaultValue: false,
@@ -78,21 +79,21 @@ export class OAuthApplicationModel extends Model<OAuthApplicationModel> {
   clients: OAuthClientModel[];
 
   @Column({
-    field: 'createdAt',
+    field: 'created_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   createdAt: string;
 
   @Column({
-    field: 'updatedAt',
+    field: 'updated_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   updatedAt: string;
 
   @Column({
-    field: 'deletedAt',
+    field: 'deleted_at',
     allowNull: true,
     type: DataTypes.DATE,
   })

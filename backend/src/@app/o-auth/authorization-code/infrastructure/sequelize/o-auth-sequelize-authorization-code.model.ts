@@ -8,11 +8,12 @@ import { BelongsTo, Column, ForeignKey, Model, Table } from 'sequelize-typescrip
 
 @Table({
   modelName: 'OAuthAuthorizationCode',
+  tableName: 'o_auth_authorization_code',
   freezeTableName: true,
   timestamps: false,
   indexes: [
     {
-      fields: ['rowId'],
+      fields: ['row_id'],
       unique: true,
     },
     {
@@ -20,15 +21,15 @@ import { BelongsTo, Column, ForeignKey, Model, Table } from 'sequelize-typescrip
       unique: true,
     },
     {
-      fields: ['clientId'],
+      fields: ['client_id'],
       unique: false,
     },
     {
-      fields: ['accountId'],
+      fields: ['account_id'],
       unique: false,
     },
     {
-      fields: ['expiresAt'],
+      fields: ['expires_at'],
       unique: false,
       name: 'o_auth_auth_code_expires_at',
     },
@@ -44,7 +45,7 @@ export class OAuthAuthorizationCodeModel extends Model<OAuthAuthorizationCodeMod
   id: string;
 
   @Column({
-    field: 'rowId',
+    field: 'row_id',
     autoIncrement: true,
     allowNull: false,
     type: DataTypes.BIGINT,
@@ -60,7 +61,7 @@ export class OAuthAuthorizationCodeModel extends Model<OAuthAuthorizationCodeMod
 
   @ForeignKey(() => OAuthClientModel)
   @Column({
-    field: 'clientId',
+    field: 'client_id',
     allowNull: false,
     type: DataTypes.UUID,
   })
@@ -68,19 +69,19 @@ export class OAuthAuthorizationCodeModel extends Model<OAuthAuthorizationCodeMod
 
   @BelongsTo(() => OAuthClientModel, {
     constraints: false,
-    foreignKey: 'clientId',
+    foreignKey: 'client_id',
   })
   client: OAuthClientModel;
 
   @Column({
-    field: 'accountId',
+    field: 'account_id',
     allowNull: false,
     type: DataTypes.UUID,
   })
   accountId: string;
 
   @Column({
-    field: 'redirectUri',
+    field: 'redirect_uri',
     allowNull: false,
     type: DataTypes.STRING(2046),
   })
@@ -94,28 +95,28 @@ export class OAuthAuthorizationCodeModel extends Model<OAuthAuthorizationCodeMod
   scopes: any;
 
   @Column({
-    field: 'codeChallenge',
+    field: 'code_challenge',
     allowNull: true,
     type: DataTypes.STRING(128),
   })
   codeChallenge: string;
 
   @Column({
-    field: 'codeChallengeMethod',
+    field: 'code_challenge_method',
     allowNull: true,
     type: DataTypes.STRING(16),
   })
   codeChallengeMethod: string;
 
   @Column({
-    field: 'expiresAt',
+    field: 'expires_at',
     allowNull: false,
     type: DataTypes.DATE,
   })
   expiresAt: string;
 
   @Column({
-    field: 'isUsed',
+    field: 'is_used',
     allowNull: false,
     type: DataTypes.BOOLEAN,
     defaultValue: false,
@@ -123,21 +124,21 @@ export class OAuthAuthorizationCodeModel extends Model<OAuthAuthorizationCodeMod
   isUsed: boolean;
 
   @Column({
-    field: 'createdAt',
+    field: 'created_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   createdAt: string;
 
   @Column({
-    field: 'updatedAt',
+    field: 'updated_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   updatedAt: string;
 
   @Column({
-    field: 'deletedAt',
+    field: 'deleted_at',
     allowNull: true,
     type: DataTypes.DATE,
   })

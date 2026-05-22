@@ -9,11 +9,12 @@ import { Column, Model, Table } from 'sequelize-typescript';
 @Auditable()
 @Table({
   modelName: 'LibraryBook',
+  tableName: 'library_book',
   freezeTableName: true,
   timestamps: false,
   indexes: [
     {
-      fields: ['rowId'],
+      fields: ['row_id'],
       unique: true,
     },
   ],
@@ -28,7 +29,7 @@ export class LibraryBookModel extends Model<LibraryBookModel> {
   id: string;
 
   @Column({
-    field: 'rowId',
+    field: 'row_id',
     autoIncrement: true,
     allowNull: false,
     type: DataTypes.BIGINT,
@@ -43,21 +44,21 @@ export class LibraryBookModel extends Model<LibraryBookModel> {
   name: string;
 
   @Column({
-    field: 'createdAt',
+    field: 'created_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   createdAt: string;
 
   @Column({
-    field: 'updatedAt',
+    field: 'updated_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   updatedAt: string;
 
   @Column({
-    field: 'deletedAt',
+    field: 'deleted_at',
     allowNull: true,
     type: DataTypes.DATE,
   })

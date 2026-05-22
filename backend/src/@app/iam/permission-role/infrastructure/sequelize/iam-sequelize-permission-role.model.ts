@@ -11,13 +11,14 @@ import { BelongsTo, Column, ForeignKey, Model, Table } from 'sequelize-typescrip
 @Auditable()
 @Table({
   modelName: 'IamPermissionRole',
+  tableName: 'iam_permission_role',
   freezeTableName: true,
   timestamps: false,
 })
 export class IamPermissionRoleModel extends Model<IamPermissionRoleModel> {
   @ForeignKey(() => IamPermissionModel)
   @Column({
-    field: 'permissionId',
+    field: 'permission_id',
     primaryKey: true,
     allowNull: false,
     type: DataTypes.UUID,
@@ -26,13 +27,13 @@ export class IamPermissionRoleModel extends Model<IamPermissionRoleModel> {
 
   @BelongsTo(() => IamPermissionModel, {
     constraints: false,
-    foreignKey: 'permissionId',
+    foreignKey: 'permission_id',
   })
   permission: IamPermissionModel;
 
   @ForeignKey(() => IamRoleModel)
   @Column({
-    field: 'roleId',
+    field: 'role_id',
     primaryKey: true,
     allowNull: false,
     type: DataTypes.UUID,
@@ -41,7 +42,7 @@ export class IamPermissionRoleModel extends Model<IamPermissionRoleModel> {
 
   @BelongsTo(() => IamRoleModel, {
     constraints: false,
-    foreignKey: 'roleId',
+    foreignKey: 'role_id',
   })
   role: IamRoleModel;
 }

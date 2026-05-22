@@ -10,11 +10,12 @@ import { BelongsTo, Column, ForeignKey, Model, Table } from 'sequelize-typescrip
 @Auditable()
 @Table({
   modelName: 'IamUser',
+  tableName: 'iam_user',
   freezeTableName: true,
   timestamps: false,
   indexes: [
     {
-      fields: ['rowId'],
+      fields: ['row_id'],
       unique: true,
     },
   ],
@@ -29,7 +30,7 @@ export class IamUserModel extends Model<IamUserModel> {
   id: string;
 
   @Column({
-    field: 'rowId',
+    field: 'row_id',
     autoIncrement: true,
     allowNull: false,
     type: DataTypes.BIGINT,
@@ -38,14 +39,14 @@ export class IamUserModel extends Model<IamUserModel> {
 
   @ForeignKey(() => IamAccountModel)
   @Column({
-    field: 'accountId',
+    field: 'account_id',
     allowNull: false,
     type: DataTypes.UUID,
   })
   accountId: string;
 
   @BelongsTo(() => IamAccountModel, {
-    foreignKey: 'accountId',
+    foreignKey: 'account_id',
   })
   account: IamAccountModel;
 
@@ -78,7 +79,7 @@ export class IamUserModel extends Model<IamUserModel> {
   mobile: string;
 
   @Column({
-    field: 'langId',
+    field: 'lang_id',
     allowNull: true,
     type: DataTypes.UUID,
   })
@@ -92,7 +93,7 @@ export class IamUserModel extends Model<IamUserModel> {
   password: string;
 
   @Column({
-    field: 'isTwoFactorAuthenticationEnabled',
+    field: 'is_two_factor_authentication_enabled',
     allowNull: false,
     type: DataTypes.BOOLEAN,
     defaultValue: false,
@@ -100,14 +101,14 @@ export class IamUserModel extends Model<IamUserModel> {
   isTwoFactorAuthenticationEnabled: boolean;
 
   @Column({
-    field: 'twoFactorAuthenticationSecret',
+    field: 'two_factor_authentication_secret',
     allowNull: true,
     type: DataTypes.STRING(32),
   })
   twoFactorAuthenticationSecret: string;
 
   @Column({
-    field: 'rememberToken',
+    field: 'remember_token',
     allowNull: true,
     type: DataTypes.STRING(255),
   })
@@ -121,21 +122,21 @@ export class IamUserModel extends Model<IamUserModel> {
   meta: any;
 
   @Column({
-    field: 'createdAt',
+    field: 'created_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   createdAt: string;
 
   @Column({
-    field: 'updatedAt',
+    field: 'updated_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   updatedAt: string;
 
   @Column({
-    field: 'deletedAt',
+    field: 'deleted_at',
     allowNull: true,
     type: DataTypes.DATE,
   })

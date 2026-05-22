@@ -8,15 +8,16 @@ import { BelongsTo, Column, ForeignKey, Model, Table } from 'sequelize-typescrip
 
 @Table({
   modelName: 'OAuthRefreshToken',
+  tableName: 'o_auth_refresh_token',
   freezeTableName: true,
   timestamps: false,
   indexes: [
     {
-      fields: ['rowId'],
+      fields: ['row_id'],
       unique: true,
     },
     {
-      fields: ['accessTokenId'],
+      fields: ['access_token_id'],
       unique: false,
     },
   ],
@@ -31,7 +32,7 @@ export class OAuthRefreshTokenModel extends Model<OAuthRefreshTokenModel> {
   id: string;
 
   @Column({
-    field: 'rowId',
+    field: 'row_id',
     autoIncrement: true,
     allowNull: false,
     type: DataTypes.BIGINT,
@@ -40,7 +41,7 @@ export class OAuthRefreshTokenModel extends Model<OAuthRefreshTokenModel> {
 
   @ForeignKey(() => OAuthAccessTokenModel)
   @Column({
-    field: 'accessTokenId',
+    field: 'access_token_id',
     allowNull: false,
     type: DataTypes.UUID,
   })
@@ -48,7 +49,7 @@ export class OAuthRefreshTokenModel extends Model<OAuthRefreshTokenModel> {
 
   @BelongsTo(() => OAuthAccessTokenModel, {
     constraints: false,
-    foreignKey: 'accessTokenId',
+    foreignKey: 'access_token_id',
   })
   accessToken: OAuthAccessTokenModel;
 
@@ -60,7 +61,7 @@ export class OAuthRefreshTokenModel extends Model<OAuthRefreshTokenModel> {
   token: string;
 
   @Column({
-    field: 'isRevoked',
+    field: 'is_revoked',
     allowNull: false,
     type: DataTypes.BOOLEAN,
     defaultValue: false,
@@ -68,28 +69,28 @@ export class OAuthRefreshTokenModel extends Model<OAuthRefreshTokenModel> {
   isRevoked: boolean;
 
   @Column({
-    field: 'expiresAt',
+    field: 'expires_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   expiresAt: string;
 
   @Column({
-    field: 'createdAt',
+    field: 'created_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   createdAt: string;
 
   @Column({
-    field: 'updatedAt',
+    field: 'updated_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   updatedAt: string;
 
   @Column({
-    field: 'deletedAt',
+    field: 'deleted_at',
     allowNull: true,
     type: DataTypes.DATE,
   })

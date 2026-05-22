@@ -11,11 +11,12 @@ import { BelongsTo, BelongsToMany, Column, ForeignKey, Model, Table } from 'sequ
 @Auditable()
 @Table({
   modelName: 'IamTenant',
+  tableName: 'iam_tenant',
   freezeTableName: true,
   timestamps: false,
   indexes: [
     {
-      fields: ['rowId'],
+      fields: ['row_id'],
       unique: true,
     },
     {
@@ -34,7 +35,7 @@ export class IamTenantModel extends Model<IamTenantModel> {
   id: string;
 
   @Column({
-    field: 'rowId',
+    field: 'row_id',
     autoIncrement: true,
     allowNull: false,
     type: DataTypes.BIGINT,
@@ -43,7 +44,7 @@ export class IamTenantModel extends Model<IamTenantModel> {
 
   @ForeignKey(() => IamTenantModel)
   @Column({
-    field: 'parentId',
+    field: 'parent_id',
     allowNull: true,
     type: DataTypes.UUID,
   })
@@ -51,7 +52,7 @@ export class IamTenantModel extends Model<IamTenantModel> {
 
   @BelongsTo(() => IamTenantModel, {
     constraints: false,
-    foreignKey: 'parentId',
+    foreignKey: 'parent_id',
   })
   parent: IamTenantModel;
 
@@ -77,7 +78,7 @@ export class IamTenantModel extends Model<IamTenantModel> {
   logo: any;
 
   @Column({
-    field: 'isActive',
+    field: 'is_active',
     allowNull: false,
     type: DataTypes.BOOLEAN,
     defaultValue: false,
@@ -98,21 +99,21 @@ export class IamTenantModel extends Model<IamTenantModel> {
   accounts: IamAccountModel[];
 
   @Column({
-    field: 'createdAt',
+    field: 'created_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   createdAt: string;
 
   @Column({
-    field: 'updatedAt',
+    field: 'updated_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   updatedAt: string;
 
   @Column({
-    field: 'deletedAt',
+    field: 'deleted_at',
     allowNull: true,
     type: DataTypes.DATE,
   })

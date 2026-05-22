@@ -13,11 +13,12 @@ import { BelongsToMany, Column, Model, Table } from 'sequelize-typescript';
 @Auditable()
 @Table({
   modelName: 'IamRole',
+  tableName: 'iam_role',
   freezeTableName: true,
   timestamps: false,
   indexes: [
     {
-      fields: ['rowId'],
+      fields: ['row_id'],
       unique: true,
     },
     {
@@ -36,7 +37,7 @@ export class IamRoleModel extends Model<IamRoleModel> {
   id: string;
 
   @Column({
-    field: 'rowId',
+    field: 'row_id',
     autoIncrement: true,
     allowNull: false,
     type: DataTypes.BIGINT,
@@ -58,14 +59,14 @@ export class IamRoleModel extends Model<IamRoleModel> {
   code: string;
 
   @Column({
-    field: 'defaultRedirection',
+    field: 'default_redirection',
     allowNull: true,
     type: DataTypes.STRING(2046),
   })
   defaultRedirection: string;
 
   @Column({
-    field: 'hasHiddenVerticalNavigation',
+    field: 'has_hidden_vertical_navigation',
     allowNull: true,
     type: DataTypes.BOOLEAN,
     defaultValue: false,
@@ -73,7 +74,7 @@ export class IamRoleModel extends Model<IamRoleModel> {
   hasHiddenVerticalNavigation: boolean;
 
   @Column({
-    field: 'isMaster',
+    field: 'is_master',
     allowNull: false,
     type: DataTypes.BOOLEAN,
     defaultValue: false,
@@ -93,21 +94,21 @@ export class IamRoleModel extends Model<IamRoleModel> {
   accounts: IamAccountModel[];
 
   @Column({
-    field: 'createdAt',
+    field: 'created_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   createdAt: string;
 
   @Column({
-    field: 'updatedAt',
+    field: 'updated_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   updatedAt: string;
 
   @Column({
-    field: 'deletedAt',
+    field: 'deleted_at',
     allowNull: true,
     type: DataTypes.DATE,
   })

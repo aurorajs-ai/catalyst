@@ -10,11 +10,12 @@ import { Column, HasMany, Model, Table } from 'sequelize-typescript';
 @Auditable()
 @Table({
   modelName: 'IamBoundedContext',
+  tableName: 'iam_bounded_context',
   freezeTableName: true,
   timestamps: false,
   indexes: [
     {
-      fields: ['rowId'],
+      fields: ['row_id'],
       unique: true,
     },
   ],
@@ -29,7 +30,7 @@ export class IamBoundedContextModel extends Model<IamBoundedContextModel> {
   id: string;
 
   @Column({
-    field: 'rowId',
+    field: 'row_id',
     autoIncrement: true,
     allowNull: false,
     type: DataTypes.BIGINT,
@@ -58,7 +59,7 @@ export class IamBoundedContextModel extends Model<IamBoundedContextModel> {
   sort: number;
 
   @Column({
-    field: 'isActive',
+    field: 'is_active',
     allowNull: false,
     type: DataTypes.BOOLEAN,
     defaultValue: false,
@@ -71,21 +72,21 @@ export class IamBoundedContextModel extends Model<IamBoundedContextModel> {
   permissions: IamPermissionModel[];
 
   @Column({
-    field: 'createdAt',
+    field: 'created_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   createdAt: string;
 
   @Column({
-    field: 'updatedAt',
+    field: 'updated_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   updatedAt: string;
 
   @Column({
-    field: 'deletedAt',
+    field: 'deleted_at',
     allowNull: true,
     type: DataTypes.DATE,
   })

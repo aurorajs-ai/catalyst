@@ -12,11 +12,12 @@ import { BelongsToMany, Column, HasMany, Model, Table } from 'sequelize-typescri
 @Auditable()
 @Table({
   modelName: 'OAuthClient',
+  tableName: 'o_auth_client',
   freezeTableName: true,
   timestamps: false,
   indexes: [
     {
-      fields: ['rowId'],
+      fields: ['row_id'],
       unique: true,
     },
   ],
@@ -31,7 +32,7 @@ export class OAuthClientModel extends Model<OAuthClientModel> {
   id: string;
 
   @Column({
-    field: 'rowId',
+    field: 'row_id',
     autoIncrement: true,
     allowNull: false,
     type: DataTypes.BIGINT,
@@ -39,11 +40,25 @@ export class OAuthClientModel extends Model<OAuthClientModel> {
   rowId: number;
 
   @Column({
-    field: 'grantType',
+    field: 'grant_type',
     allowNull: false,
     type: DataTypes.ENUM('AUTHORIZATION_CODE', 'CLIENT_CREDENTIALS', 'PASSWORD', 'REFRESH_TOKEN'),
   })
   grantType: string;
+
+  @BelongsToMany(() => OAuthApplicationModel, {
+    through: () => OAuthApplicationClientModel,
+    uniqueKey: 'Uq01OAuthApplicationClient',
+    constraints: false,
+  })
+  applications: OAuthApplicationModel[];
+
+  @Column({
+    field: 'scope_options',
+    allowNull: true,
+    type: DataTypes.ARRAY(DataTypes.STRING()),
+  })
+  scopeOptions: string[];
 
   @Column({
     field: 'name',
@@ -53,6 +68,14 @@ export class OAuthClientModel extends Model<OAuthClientModel> {
   name: string;
 
   @Column({
+    field: 'is_master',
+    allowNull: false,
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
+  })
+  isMaster: boolean;
+
+  @Column({
     field: 'secret',
     allowNull: false,
     type: DataTypes.STRING(128),
@@ -60,7 +83,7 @@ export class OAuthClientModel extends Model<OAuthClientModel> {
   secret: string;
 
   @Column({
-    field: 'authUrl',
+    field: 'auth_url',
     allowNull: true,
     type: DataTypes.STRING(2046),
   })
@@ -74,48 +97,26 @@ export class OAuthClientModel extends Model<OAuthClientModel> {
   redirect: string;
 
   @Column({
-    field: 'scopeOptions',
-    allowNull: true,
-    type: DataTypes.JSON,
-  })
-  scopeOptions: any;
-
-  @Column({
-    field: 'accessTokenLifetimeSeconds',
+    field: 'access_token_lifetime_seconds',
     allowNull: true,
     type: DataTypes.INTEGER,
   })
   accessTokenLifetimeSeconds: number;
 
   @Column({
-    field: 'refreshTokenLifetimeSeconds',
+    field: 'refresh_token_lifetime_seconds',
     allowNull: true,
     type: DataTypes.INTEGER,
   })
   refreshTokenLifetimeSeconds: number;
 
   @Column({
-    field: 'isActive',
+    field: 'is_active',
     allowNull: false,
     type: DataTypes.BOOLEAN,
     defaultValue: false,
   })
   isActive: boolean;
-
-  @Column({
-    field: 'isMaster',
-    allowNull: false,
-    type: DataTypes.BOOLEAN,
-    defaultValue: false,
-  })
-  isMaster: boolean;
-
-  @BelongsToMany(() => OAuthApplicationModel, {
-    through: () => OAuthApplicationClientModel,
-    uniqueKey: 'Uq01OAuthApplicationClient',
-    constraints: false,
-  })
-  applications: OAuthApplicationModel[];
 
   @HasMany(() => OAuthAccessTokenModel, {
     constraints: false,
@@ -123,21 +124,21 @@ export class OAuthClientModel extends Model<OAuthClientModel> {
   accessTokens: OAuthAccessTokenModel[];
 
   @Column({
-    field: 'createdAt',
+    field: 'created_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   createdAt: string;
 
   @Column({
-    field: 'updatedAt',
+    field: 'updated_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   updatedAt: string;
 
   @Column({
-    field: 'deletedAt',
+    field: 'deleted_at',
     allowNull: true,
     type: DataTypes.DATE,
   })

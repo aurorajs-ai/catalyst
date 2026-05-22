@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:e935e280c2bc0ce864435a8ee1197a890ae1049e",
+      "integrity": "sha1:de93192a41a2baa916387b9dc39d172618a26c96",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -97,7 +97,7 @@
       "path": "backend/src/@app/iam/role/index.ts"
     },
     {
-      "integrity": "sha1:5aab3f1fbacc3ac0cecfd9f6daac40d6b29dfbd2",
+      "integrity": "sha1:49919575dddc5fc1d058ddb6064f400ec01feb26",
       "path": "backend/src/@app/iam/role/infrastructure/sequelize/iam-sequelize-role.model.ts"
     },
     {
@@ -197,7 +197,7 @@
       "path": "backend/src/@app/iam/permission-role/index.ts"
     },
     {
-      "integrity": "sha1:5b3d71a7b81d5ac62d0355a54b7bc6b86db65cd6",
+      "integrity": "sha1:1e4761a57feac62eaf79b2d6fc613dbc06209d4f",
       "path": "backend/src/@app/iam/permission-role/infrastructure/sequelize/iam-sequelize-permission-role.model.ts"
     },
     {
@@ -297,7 +297,7 @@
       "path": "backend/src/@app/iam/role-account/index.ts"
     },
     {
-      "integrity": "sha1:70b8176693b2970d06fcd284bae5b3993fc0d176",
+      "integrity": "sha1:56124163d5077c3a4b5a4816182172c15e11ad3c",
       "path": "backend/src/@app/iam/role-account/infrastructure/sequelize/iam-sequelize-role-account.model.ts"
     },
     {

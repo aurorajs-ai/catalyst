@@ -11,13 +11,14 @@ import { BelongsTo, Column, ForeignKey, Model, Table } from 'sequelize-typescrip
 @Auditable()
 @Table({
   modelName: 'OAuthApplicationClient',
+  tableName: 'o_auth_application_client',
   freezeTableName: true,
   timestamps: false,
 })
 export class OAuthApplicationClientModel extends Model<OAuthApplicationClientModel> {
   @ForeignKey(() => OAuthApplicationModel)
   @Column({
-    field: 'applicationId',
+    field: 'application_id',
     primaryKey: true,
     allowNull: false,
     type: DataTypes.UUID,
@@ -26,13 +27,13 @@ export class OAuthApplicationClientModel extends Model<OAuthApplicationClientMod
 
   @BelongsTo(() => OAuthApplicationModel, {
     constraints: false,
-    foreignKey: 'applicationId',
+    foreignKey: 'application_id',
   })
   application: OAuthApplicationModel;
 
   @ForeignKey(() => OAuthClientModel)
   @Column({
-    field: 'clientId',
+    field: 'client_id',
     primaryKey: true,
     allowNull: false,
     type: DataTypes.UUID,
@@ -41,7 +42,7 @@ export class OAuthApplicationClientModel extends Model<OAuthApplicationClientMod
 
   @BelongsTo(() => OAuthClientModel, {
     constraints: false,
-    foreignKey: 'clientId',
+    foreignKey: 'client_id',
   })
   client: OAuthClientModel;
 }

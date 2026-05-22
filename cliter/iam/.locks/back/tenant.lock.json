@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:78c310d59981147c360c8c7c6adc5638a73066b5",
+      "integrity": "sha1:b3ccbc1e65059a41af94cae48d7d68e4d6235d39",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -97,7 +97,7 @@
       "path": "backend/src/@app/iam/tenant/index.ts"
     },
     {
-      "integrity": "sha1:ad7235b2638d753111ce8824923bd4e6f15409b2",
+      "integrity": "sha1:774f12bbfa4ce3710f6694d75be0e4c216bb2ff9",
       "path": "backend/src/@app/iam/tenant/infrastructure/sequelize/iam-sequelize-tenant.model.ts"
     },
     {
@@ -197,7 +197,7 @@
       "path": "backend/src/@app/iam/tenant-account/index.ts"
     },
     {
-      "integrity": "sha1:3ff557944421cabd6ee61b233877faee28468b2a",
+      "integrity": "sha1:903a2eec5efd1eb3e7f06e35e3f34cbfe80e2198",
       "path": "backend/src/@app/iam/tenant-account/infrastructure/sequelize/iam-sequelize-tenant-account.model.ts"
     },
     {

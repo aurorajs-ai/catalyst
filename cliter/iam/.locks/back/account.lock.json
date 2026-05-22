@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:3597897f1e1509d0aafa240bc668974a5d72afeb",
+      "integrity": "sha1:c6ea73319733af98e1945f5251a96e155d002376",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -11,10 +11,6 @@
     {
       "integrity": "sha1:60ba3ad8267297d7c2eace42de1403970327d1ab",
       "path": "backend/src/@app/iam/account/application/count/iam-count-account.service.ts"
-    },
-    {
-      "integrity": "sha1:e06e7ac99a29a1afb2dce3a030ee636a0d8df4a1",
-      "path": "backend/src/@app/iam/account/application/create/iam-create-account.handler.ts"
     },
     {
       "integrity": "sha1:f8f24993ca560672cbba648fd8144a9e976b2201",
@@ -77,10 +73,6 @@
       "path": "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.service.ts"
     },
     {
-      "integrity": "sha1:8bb546b0d1e7ba48771b5352e037c5991f73de60",
-      "path": "backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts"
-    },
-    {
       "integrity": "sha1:60ad20c458856a3a97a2ed128a29d2cd67903982",
       "path": "backend/src/@app/iam/account/application/update/iam-update-account-by-id.service.ts"
     },
@@ -101,11 +93,11 @@
       "path": "backend/src/@app/iam/account/domain/index.ts"
     },
     {
-      "integrity": "sha1:2c8c6a6b8593cd31eb9c09b7f4995af595ad7696",
+      "integrity": "sha1:38baf23f03d1258cb2de7183a44c0eea44974b33",
       "path": "backend/src/@app/iam/account/index.ts"
     },
     {
-      "integrity": "sha1:1585b301135edfca3f9e7c0ec7eb843a79a68488",
+      "integrity": "sha1:1a4d4ac328a778fa1897dff985b3fb351b7068b8",
       "path": "backend/src/@app/iam/account/infrastructure/sequelize/iam-sequelize-account.model.ts"
     },
     {
@@ -205,7 +197,7 @@
       "path": "backend/src/@app/iam/role-account/index.ts"
     },
     {
-      "integrity": "sha1:70b8176693b2970d06fcd284bae5b3993fc0d176",
+      "integrity": "sha1:56124163d5077c3a4b5a4816182172c15e11ad3c",
       "path": "backend/src/@app/iam/role-account/infrastructure/sequelize/iam-sequelize-role-account.model.ts"
     },
     {
@@ -305,7 +297,7 @@
       "path": "backend/src/@app/iam/tenant-account/index.ts"
     },
     {
-      "integrity": "sha1:3ff557944421cabd6ee61b233877faee28468b2a",
+      "integrity": "sha1:903a2eec5efd1eb3e7f06e35e3f34cbfe80e2198",
       "path": "backend/src/@app/iam/tenant-account/infrastructure/sequelize/iam-sequelize-tenant-account.model.ts"
     },
     {
@@ -315,10 +307,6 @@
     {
       "integrity": "sha1:54fcae709b66d0d243406cf2c82afc197a2c594b",
       "path": "backend/src/@api/iam/iam.seeder.ts"
-    },
-    {
-      "integrity": "sha1:96eddc0af00442643b09ba84502e32f65fa2b7e1",
-      "path": "backend/src/@api/iam/account/controllers/iam-create-account.controller.ts"
     },
     {
       "integrity": "sha1:882005f07d89ece804e27a80b39ce3da4c23d215",
@@ -345,10 +333,6 @@
       "path": "backend/src/@api/iam/account/controllers/iam-paginate-accounts.controller.ts"
     },
     {
-      "integrity": "sha1:03067fbadf67bcaf84b122ef6e835f64c40894b8",
-      "path": "backend/src/@api/iam/account/controllers/iam-update-account-by-id.controller.ts"
-    },
-    {
       "integrity": "sha1:9fbe8df7cdc041d45b26055f96c46c20e423b580",
       "path": "backend/src/@api/iam/account/controllers/iam-update-accounts.controller.ts"
     },
@@ -357,32 +341,16 @@
       "path": "backend/src/@api/iam/account/dto/iam-account.dto.ts"
     },
     {
-      "integrity": "sha1:f9d4d06cd4cb4f254b970824101fedd45033559f",
-      "path": "backend/src/@api/iam/account/dto/iam-create-account.dto.ts"
-    },
-    {
-      "integrity": "sha1:88a22db20fa0d7f74c6650a0db9ad1c0dfac23c2",
-      "path": "backend/src/@api/iam/account/dto/iam-update-account-by-id.dto.ts"
-    },
-    {
       "integrity": "sha1:b2e782691737b1b6019f533c4e102e027b8aedaf",
       "path": "backend/src/@api/iam/account/dto/iam-update-accounts.dto.ts"
     },
     {
-      "integrity": "sha1:a68b15a2449fc21a6880880dead12742171be75d",
+      "integrity": "sha1:7e43a0a6a75c27c79e92217a482d88a685294fc9",
       "path": "backend/src/@api/iam/account/dto/index.ts"
     },
     {
-      "integrity": "sha1:be5f3dcd02986767a1840cc5532cb888b69ce884",
-      "path": "backend/src/@api/iam/account/graphql/iam-account.graphql"
-    },
-    {
-      "integrity": "sha1:5f0a6ce5ce43523a9962f3d2e2ba97b05594f486",
+      "integrity": "sha1:a39297d7b6eb963a24ab4de7cfc61a838b0559ec",
       "path": "backend/src/@api/iam/account/index.ts"
-    },
-    {
-      "integrity": "sha1:e0e720cc90201da323c13825ecb6681175173bd3",
-      "path": "backend/src/@api/iam/account/resolvers/iam-create-account.resolver.ts"
     },
     {
       "integrity": "sha1:9ddcfb8b7eb3ea8ae6c2adaf2b3925a2efd02ffc",
@@ -407,10 +375,6 @@
     {
       "integrity": "sha1:ad849d993e92af3228835c431663cd13a7f0b198",
       "path": "backend/src/@api/iam/account/resolvers/iam-paginate-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:78982443a90330054c15c7d0d53bebd237be4148",
-      "path": "backend/src/@api/iam/account/resolvers/iam-update-account-by-id.resolver.ts"
     },
     {
       "integrity": "sha1:a7e8ed9a3fa6be07d7a3bcb48976fe689061cd99",

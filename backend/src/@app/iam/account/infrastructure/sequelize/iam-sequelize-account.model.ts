@@ -23,11 +23,12 @@ import {
 @Auditable()
 @Table({
   modelName: 'IamAccount',
+  tableName: 'iam_account',
   freezeTableName: true,
   timestamps: false,
   indexes: [
     {
-      fields: ['rowId'],
+      fields: ['row_id'],
       unique: true,
     },
     {
@@ -59,7 +60,7 @@ export class IamAccountModel extends Model<IamAccountModel> {
   id: string;
 
   @Column({
-    field: 'rowId',
+    field: 'row_id',
     autoIncrement: true,
     allowNull: false,
     type: DataTypes.BIGINT,
@@ -95,7 +96,7 @@ export class IamAccountModel extends Model<IamAccountModel> {
   username: string;
 
   @Column({
-    field: 'isActive',
+    field: 'is_active',
     allowNull: false,
     type: DataTypes.BOOLEAN,
     defaultValue: false,
@@ -104,7 +105,7 @@ export class IamAccountModel extends Model<IamAccountModel> {
 
   @ForeignKey(() => OAuthClientModel)
   @Column({
-    field: 'clientId',
+    field: 'client_id',
     allowNull: false,
     type: DataTypes.UUID,
   })
@@ -112,7 +113,7 @@ export class IamAccountModel extends Model<IamAccountModel> {
 
   @BelongsTo(() => OAuthClientModel, {
     constraints: false,
-    foreignKey: 'clientId',
+    foreignKey: 'client_id',
   })
   client: OAuthClientModel;
 
@@ -131,21 +132,21 @@ export class IamAccountModel extends Model<IamAccountModel> {
   scopes: string[];
 
   @Column({
-    field: 'dApplicationCodes',
+    field: 'd_application_codes',
     allowNull: false,
     type: DataTypes.ARRAY(DataTypes.STRING()),
   })
   dApplicationCodes: string[];
 
   @Column({
-    field: 'dPermissions',
+    field: 'd_permissions',
     allowNull: false,
     type: DataTypes.JSONB,
   })
   dPermissions: any;
 
   @Column({
-    field: 'dTenants',
+    field: 'd_tenants',
     allowNull: false,
     type: DataTypes.ARRAY(DataTypes.UUID),
   })
@@ -174,21 +175,21 @@ export class IamAccountModel extends Model<IamAccountModel> {
   user: IamUserModel;
 
   @Column({
-    field: 'createdAt',
+    field: 'created_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   createdAt: string;
 
   @Column({
-    field: 'updatedAt',
+    field: 'updated_at',
     allowNull: true,
     type: DataTypes.DATE,
   })
   updatedAt: string;
 
   @Column({
-    field: 'deletedAt',
+    field: 'deleted_at',
     allowNull: true,
     type: DataTypes.DATE,
   })

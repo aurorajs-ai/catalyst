@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:98bb1d34a4e4c9587e1a285f0664eeeba262b29e",
+      "integrity": "sha1:35c4b2e04c8c2e9b8c932bc70f1f6d89a4455526",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
@@ -73,7 +73,7 @@
       "path": "backend/src/@app/o-auth/application/index.ts"
     },
     {
-      "integrity": "sha1:ef61e541934ef9a72beb0cb3550bf74334a950a8",
+      "integrity": "sha1:39b95f836d6e441a5b023869e2d484ef2f42930f",
       "path": "backend/src/@app/o-auth/application/infrastructure/sequelize/o-auth-sequelize-application.model.ts"
     },
     {
@@ -165,7 +165,7 @@
       "path": "backend/src/@app/o-auth/application-client/index.ts"
     },
     {
-      "integrity": "sha1:f0e248e97a66630561e52a50216425b084f34ea8",
+      "integrity": "sha1:d7c9f150c472e49118d7f951a0f56b9db4ea75e0",
       "path": "backend/src/@app/o-auth/application-client/infrastructure/sequelize/o-auth-sequelize-application-client.model.ts"
     },
     {

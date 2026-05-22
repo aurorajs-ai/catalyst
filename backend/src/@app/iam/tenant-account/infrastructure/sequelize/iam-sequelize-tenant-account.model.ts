@@ -11,13 +11,14 @@ import { BelongsTo, Column, ForeignKey, Model, Table } from 'sequelize-typescrip
 @Auditable()
 @Table({
   modelName: 'IamTenantAccount',
+  tableName: 'iam_tenant_account',
   freezeTableName: true,
   timestamps: false,
 })
 export class IamTenantAccountModel extends Model<IamTenantAccountModel> {
   @ForeignKey(() => IamTenantModel)
   @Column({
-    field: 'tenantId',
+    field: 'tenant_id',
     primaryKey: true,
     allowNull: false,
     type: DataTypes.UUID,
@@ -26,13 +27,13 @@ export class IamTenantAccountModel extends Model<IamTenantAccountModel> {
 
   @BelongsTo(() => IamTenantModel, {
     constraints: false,
-    foreignKey: 'tenantId',
+    foreignKey: 'tenant_id',
   })
   tenant: IamTenantModel;
 
   @ForeignKey(() => IamAccountModel)
   @Column({
-    field: 'accountId',
+    field: 'account_id',
     primaryKey: true,
     allowNull: false,
     type: DataTypes.UUID,
@@ -41,7 +42,7 @@ export class IamTenantAccountModel extends Model<IamTenantAccountModel> {
 
   @BelongsTo(() => IamAccountModel, {
     constraints: false,
-    foreignKey: 'accountId',
+    foreignKey: 'account_id',
   })
   account: IamAccountModel;
 }

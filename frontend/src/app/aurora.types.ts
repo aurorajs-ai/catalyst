@@ -1304,8 +1304,8 @@ export type OAuthClient = {
   refreshTokenLifetimeSeconds?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** JSON array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available. */
-  scopeOptions?: Maybe<Scalars['JSON']['output']>;
+  /** Array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available. */
+  scopeOptions?: Maybe<Array<Maybe<Scalars['GraphQLString']['output']>>>;
   /** Client secret used for authentication. SECURITY: Must be stored securely, hashed, and only shared with confidential clients. Not used for public clients (e.g., mobile apps). */
   secret: Scalars['GraphQLString']['output'];
   /** Timestamp when the client was last updated. Automatically updated on modification. */
@@ -1368,7 +1368,7 @@ export type OAuthCreateClientInput = {
   name: Scalars['GraphQLString']['input'];
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  scopeOptions?: InputMaybe<Scalars['JSON']['input']>;
+  scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
   secret: Scalars['GraphQLString']['input'];
 };
 
@@ -1517,7 +1517,7 @@ export type OAuthUpdateClientByIdInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  scopeOptions?: InputMaybe<Scalars['JSON']['input']>;
+  scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
   secret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
@@ -1532,7 +1532,7 @@ export type OAuthUpdateClientsInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  scopeOptions?: InputMaybe<Scalars['JSON']['input']>;
+  scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
   secret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
