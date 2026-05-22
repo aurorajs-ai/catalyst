@@ -12,8 +12,7 @@ export class SchemaStoreService {
   }
 
   getSchema(): GraphQLSchema {
-    if (!this.schema)
-      throw new Error('The GraphQL schema is not yet available');
+    if (!this.schema) throw new Error('The GraphQL schema is not yet available');
     return this.schema;
   }
 
