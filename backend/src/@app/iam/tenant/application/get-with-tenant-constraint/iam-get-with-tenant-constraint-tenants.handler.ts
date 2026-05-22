@@ -9,15 +9,11 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamGetWithTenantConstraintTenantsHandler {
-  constructor() // TODO: inject services needed for this operation
-  {}
-
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTenant[]> {
-    // TODO: implement business logic
     return [];
   }
 }

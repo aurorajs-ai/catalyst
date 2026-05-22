@@ -8,9 +8,10 @@ import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()
 export class OAuthSeeder implements OnApplicationBootstrap {
-  constructor() // private readonly iamCreateBoundedContextsHandler: IamCreateBoundedContextsHandler,
-  // private readonly iamCreatePermissionsHandler: IamCreatePermissionsHandler,
-  {}
+  constructor() {
+    // private readonly iamCreateBoundedContextsHandler: IamCreateBoundedContextsHandler,
+    // private readonly iamCreatePermissionsHandler: IamCreatePermissionsHandler,
+  }
 
   async onApplicationBootstrap(): Promise<void> {
     /**

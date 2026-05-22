@@ -1,8 +1,4 @@
-import {
-  IamAccount,
-  IamAccountTypeEnum,
-  IamUpdateAccountByIdInput,
-} from '@api/graphql';
+import { IamAccount, IamAccountTypeEnum, IamUpdateAccountByIdInput } from '@api/graphql';
 import {
   IamFindAccountByIdService,
   IamGetAccountsService,
@@ -41,7 +37,7 @@ const buildExisting = (overrides: Partial<IamAccount> = {}): IamAccount =>
     dTenants: [],
     user: { id: USER_ID, name: 'Old' },
     ...overrides,
-  } as unknown as IamAccount);
+  }) as unknown as IamAccount;
 
 const buildPayload = (
   overrides: Partial<IamUpdateAccountByIdInput> = {},
@@ -55,7 +51,7 @@ const buildCaller = (overrides: Partial<IamAccount> = {}): IamAccount =>
     id: CALLER_ID,
     dPermissions: { all: ['p1', 'p2', 'p3', IamPermissions.SUDO] },
     ...overrides,
-  } as unknown as IamAccount);
+  }) as unknown as IamAccount;
 
 describe('IamUpdateAccountByIdHandler', () => {
   let handler: IamUpdateAccountByIdHandler;
@@ -155,7 +151,7 @@ describe('IamUpdateAccountByIdHandler', () => {
           id: USER_ID,
           name: 'New Name',
           password: 'NewPass1!',
-        } as IamUpdateAccountByIdInput['user'],
+        },
       }),
     );
 
@@ -174,7 +170,7 @@ describe('IamUpdateAccountByIdHandler', () => {
         user: {
           id: USER_ID,
           name: 'New Name',
-        } as IamUpdateAccountByIdInput['user'],
+        },
       }),
     );
 
@@ -194,7 +190,7 @@ describe('IamUpdateAccountByIdHandler', () => {
         user: {
           id: USER_ID,
           name: 'Should be ignored',
-        } as IamUpdateAccountByIdInput['user'],
+        },
       }),
     );
 

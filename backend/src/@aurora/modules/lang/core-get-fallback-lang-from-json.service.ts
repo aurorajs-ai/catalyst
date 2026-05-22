@@ -24,10 +24,7 @@ export class CoreGetFallbackLangFromJsonService implements CoreGetFallbackLangSe
   }
 
   async init(): Promise<void> {
-    await this.cacheManager.set(
-      'common/fallback-lang',
-      this.getJsonFallbackLang(),
-    );
+    await this.cacheManager.set('common/fallback-lang', this.getJsonFallbackLang());
   }
 
   getJsonFallbackLang(): CoreLang {

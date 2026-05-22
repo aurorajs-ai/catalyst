@@ -1,8 +1,4 @@
-import {
-  IamAccount,
-  IamAccountTypeEnum,
-  IamCreateAccountInput,
-} from '@api/graphql';
+import { IamAccount, IamAccountTypeEnum, IamCreateAccountInput } from '@api/graphql';
 import {
   IamCreateAccountService,
   IamFindAccountByIdService,
@@ -52,7 +48,7 @@ const buildCurrentAccount = (overrides: Partial<IamAccount> = {}): IamAccount =>
     id: CALLER_ID,
     dPermissions: { all: ['p1', 'p2', 'p3', IamPermissions.SUDO] },
     ...overrides,
-  } as unknown as IamAccount);
+  }) as unknown as IamAccount;
 
 describe('IamCreateAccountHandler', () => {
   let handler: IamCreateAccountHandler;
