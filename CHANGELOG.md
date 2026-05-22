@@ -9,6 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING CHANGE — DB identifier naming.** The Sequelize model template
+  now emits snake_case for every physical database identifier (`tableName`,
+  `@Column({ field: ... })`, `@BelongsTo.foreignKey`, `references.key`,
+  `@HasMany.foreignKey`, denormalized pivot `<singular>_ids`, `@Table.indexes`
+  `fields:` / `name:`). TypeScript identifiers (property names, class names,
+  method names) remain camelCase / PascalCase — the lower-case mapping happens
+  exclusively in the `.eta` template via `it.fmt.toSnakeCase(...)`. YAML
+  schemas (`*.aurora.yaml`) stay camelCase as the single source of truth and
+  do NOT need rewriting. SQL emitted by Sequelize now runs without forced
+  double-quoting in Postgres: `SELECT row_id, created_at FROM iam_tag`.
+
+  **Excepción documentada:** `uniqueKey:` of `@BelongsToMany` pivots keeps
+  the PascalCase `Uq01<PivotAggregate>` form. Alineación a snake_case
+  diferida al follow-up `align-pivot-uniquekey-snake-case`.
+
+  **Safety net upstream:** requires `@aurorajs.dev/core-back >= 1.2.0`, which
+  configures `SequelizeModule.forRoot({ define: { underscored: true,
+  freezeTableName: true } })`. Hand-authored models omitting `field:` will
+  also map to snake_case automatically.
+
+  **Migration for existing projects:** regenerating modules with the new CLI
+  produces SQL incompatible with bases de datos previas (PascalCase tables,
+  camelCase columns). Each consumer project must coordinate (a) regen + (b)
+  un `ALTER TABLE ... RENAME` SQL migration durante una ventana de
+  mantenimiento. La migration SQL queda fuera del scope del CLI y se trata
+  en un proposal separado dependiente. Change: `adopt-snake-case-db-naming`.
+
 - **BREAKING CHANGE** Decoupled `.origin` file review from
   `catalyst generate` and introduced the new `catalyst origin`
   subcommand. Two breaking surfaces:

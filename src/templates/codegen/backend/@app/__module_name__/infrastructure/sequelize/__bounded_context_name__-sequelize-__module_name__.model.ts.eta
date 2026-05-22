@@ -84,6 +84,7 @@
 <% } -%>
 @Table({
   modelName: '<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>',
+  tableName: '<%= it.fmt.toSnakeCase(it.schema.boundedContextName) %>_<%= it.fmt.toSnakeCase(it.schema.moduleName) %>',
   freezeTableName: true,
   timestamps: false,
   <% if (it.predicates.hasIndexProperties(it.schema.aggregateProperties)) { -%>
@@ -107,7 +108,7 @@ export class <%= it.schema.aggregateName %>Model extends Model<<%= it.schema.agg
   @ForeignKey(() => <%= prop.relationship.aggregateName %>Model)
   <% } -%>
   @Column({
-    field: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>',
+    field: '<%= it.fmt.toSnakeCase(it.mappers.getPropertyName(prop)) %>',
     <% if (prop.primaryKey) { -%>
     primaryKey: <%= prop.primaryKey %>,
     <% } -%>
@@ -122,7 +123,7 @@ export class <%= it.schema.aggregateName %>Model extends Model<<%= it.schema.agg
     <% if (!prop.relationship?.avoidConstraint) { -%>
     <% if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
     references: {
-      key: '<%= it.mappers.getReferenceKeyProperty(prop) %>',
+      key: '<%= it.fmt.toSnakeCase(it.mappers.getReferenceKeyProperty(prop)) %>',
     },
     onUpdate: 'CASCADE',
     onDelete: 'NO ACTION',
@@ -144,7 +145,7 @@ export class <%= it.schema.aggregateName %>Model extends Model<<%= it.schema.agg
     <% if (prop.relationship.avoidConstraint) { -%>
     constraints: false,
     <% } -%>
-    foreignKey: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>',
+    foreignKey: '<%= it.fmt.toSnakeCase(it.mappers.getPropertyName(prop)) %>',
   })
   <%= it.fmt.toCamelCase(prop.relationship.field) %>: <%= prop.relationship.aggregateName %>Model;
   <% } -%>
@@ -152,7 +153,7 @@ export class <%= it.schema.aggregateName %>Model extends Model<<%= it.schema.agg
 
   @BelongsTo(() => <%= prop.aggregateName %>Model, {
     constraints: false,
-    foreignKey: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>',
+    foreignKey: '<%= it.fmt.toSnakeCase(it.mappers.getPropertyName(prop)) %>',
   })
   <%= it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.modulePath)) %>: <%= prop.aggregateName %>Model;
   <% } -%>
@@ -160,7 +161,7 @@ export class <%= it.schema.aggregateName %>Model extends Model<<%= it.schema.agg
 
   @HasMany(() => <%= prop.relationship.aggregateName %>Model<% if (prop.relationship.key || prop.relationship.avoidConstraint) { -%>, {
     <% if (prop.relationship.key) { -%>
-    foreignKey: '<%= prop.relationship.key %>',
+    foreignKey: '<%= it.fmt.toSnakeCase(prop.relationship.key) %>',
     <% } -%>
     <% if (prop.relationship.avoidConstraint) { -%>
     constraints: false,
@@ -182,7 +183,7 @@ export class <%= it.schema.aggregateName %>Model extends Model<<%= it.schema.agg
   <% if (prop.relationship.isDenormalized) { -%>
 
   @Column({
-    field: '<%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids',
+    field: '<%= it.fmt.toSnakeCase(prop.relationship.singularName) %>_ids',
     allowNull: <%= prop.nullable %>,
     type: DataTypes.ARRAY(DataTypes.UUID),
     <% if (prop.defaultValue !== undefined) { -%>
