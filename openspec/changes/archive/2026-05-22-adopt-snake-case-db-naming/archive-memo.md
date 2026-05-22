@@ -24,7 +24,17 @@ Requiere `@aurorajs.dev/core-back >= 1.2.0` — bump aplicado en este change. La
 
 - **4.3** Publish de `@aurorajs.dev/core-back@1.2.0` a npm. El consumer ya consume vía `file:../../aurora-core-back` con `pnpm install`, por lo que la publicación a npm puede esperar al release coordinado.
 - **7.1** Bump del CLI al release real. El `package.json` permanece en `1.0.0`. El CHANGELOG existente ya declara que la próxima publicación será `3.0.0` (combina con `decouple-review-and-add-origin-subcommand`). El usuario hará el bump al release.
-- **7.4** Follow-up `align-pivot-uniquekey-snake-case`: alinear `uniqueKey:` de `@BelongsToMany` (línea 176 del template del modelo) de `'Uq01<PascalCase>'` a `'uq01_<snake>'` tras verificación empírica del nombre que Sequelize genera para el constraint en Postgres.
+
+## Correction (post-archive) — `uniqueKey` follow-up cancelado
+
+La **Decisión #8** del `design.md` original planteaba un follow-up `align-pivot-uniquekey-snake-case` para alinear `uniqueKey: 'Uq01<PascalCase>'` a snake_case. **Esa decisión se basaba en una asunción errónea: que `uniqueKey` se materializaba como nombre de constraint físico en Postgres.** Tras regen + arranque del consumer con `synchronize: true`, la inspección directa de Postgres (`pg_constraint` + `pg_indexes`) revela:
+
+- El UNIQUE constraint físico del pivot `iam_role_account` se llama `iam_role_account_role_id_account_id_key` — convención estándar de Postgres `<table>_<col1>_<col2>_key`, ya en snake_case sin intervención del codegen.
+- Cero coincidencias en `pg_constraint` o `pg_indexes` para los strings `Uq01...` ni `uq01_...` en TODA la BD.
+
+**Conclusión:** `uniqueKey:` en `@BelongsToMany` (sequelize-typescript) es un **label interno** que Sequelize usa exclusivamente para **agrupar columnas del mismo UNIQUE compuesto** (decirle a Sequelize "estas dos columnas forman parte del mismo constraint, no dos separados"). NO se traduce a un identifier físico en Postgres. La preocupación por Postgres folding no aplica.
+
+**Estado:** el follow-up se cancela. La requirement "uniqueKey of belongsToMany pivot remains PascalCase" en `openspec/specs/db-naming-convention/spec.md` permanece válida — pero la razón cambia: NO es "follow-up pendiente", sino "label interno de Sequelize, no identifier físico — no hay nada que alinear". Spec canonical actualizado tras esta corrección.
 
 ## Inventario de YAMLs auditados
 

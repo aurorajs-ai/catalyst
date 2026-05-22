@@ -9,8 +9,10 @@
  *   - Denormalized pivot field as `<singular>_ids`.
  *   - `@Table.indexes` `fields:` and `name:` in snake_case.
  *   - TypeScript identifiers (left of `:`) preserved in camelCase / PascalCase.
- *   - `uniqueKey:` of belongsToMany pivot preserved in PascalCase
- *     (excepción documentada — follow-up `align-pivot-uniquekey-snake-case`).
+ *   - `uniqueKey:` of belongsToMany pivot preserved in PascalCase — es un
+ *     label interno de sequelize-typescript que agrupa columnas del mismo
+ *     UNIQUE compuesto. NO se traduce a identifier físico en Postgres
+ *     (verificado empíricamente con `pg_constraint` + `pg_indexes`).
  */
 
 import { expect } from 'chai';
@@ -156,8 +158,8 @@ describe('backend codegen — snake_case DB identifier emission', () => {
     });
   });
 
-  describe('uniqueKey of @BelongsToMany pivot (documented exception)', () => {
-    it('keeps PascalCase Uq01<PivotAggregate> form (follow-up: align-pivot-uniquekey-snake-case)', () => {
+  describe('uniqueKey of @BelongsToMany pivot (internal Sequelize label)', () => {
+    it('keeps PascalCase Uq01<PivotAggregate> form — Sequelize label, not a physical DB identifier', () => {
       expect(rendered).to.match(/uniqueKey:\s*'Uq01IamRoleSnakeCaseSample'/);
     });
   });

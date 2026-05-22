@@ -145,9 +145,14 @@ El scaffold de aplicación SHALL configurar `define: { underscored: true, freeze
 
 ### Requirement: uniqueKey of belongsToMany pivot remains PascalCase
 
-El atributo `uniqueKey:` del decorador `@BelongsToMany` (línea 176 del template del modelo principal) SHALL permanecer en formato PascalCase (`'Uq01<PascalCase(pivot.aggregateName)>'`). Es un identifier lógico de Sequelize (label interno del UNIQUE constraint), NO un identifier físico de DB con folding. Su conversión a snake_case se trata como follow-up separado y depende de verificar el nombre final que Sequelize genera para el constraint en Postgres.
+El atributo `uniqueKey:` del decorador `@BelongsToMany` SHALL permanecer en formato PascalCase (`'Uq01<PascalCase(pivot.aggregateName)>'`). Es un **label interno de sequelize-typescript** que agrupa columnas dentro del mismo UNIQUE constraint compuesto (vs. dos constraints separados) — NO se traduce a un identifier físico en Postgres. Verificación empírica en `pg_constraint` y `pg_indexes` confirma que Postgres nombra el constraint físico siguiendo su convención estándar `<table>_<col1>_<col2>_key` (p. ej. `iam_role_account_role_id_account_id_key`) independientemente del valor de `uniqueKey:`. Por tanto, la preocupación de Postgres case-folding no aplica y NO existe inconsistencia visible en el SQL emitido.
 
 #### Scenario: Pivot uniqueKey preserves Uq01<PascalCase> form
 
 - **WHEN** se regenera un aggregate con pivot cuyo aggregate es `IamAccountRole`
 - **THEN** el modelo emite `@BelongsToMany(() => ..., { through: () => IamAccountRoleModel, uniqueKey: 'Uq01IamAccountRole', ... })`
+
+#### Scenario: Postgres UNIQUE constraint uses its own naming convention
+
+- **WHEN** Sequelize sincroniza el modelo con `uniqueKey: 'Uq01IamRoleAccount'` contra una BD Postgres limpia
+- **THEN** el constraint físico se crea con nombre `iam_role_account_role_id_account_id_key` (convención estándar Postgres `<table>_<col1>_<col2>_key`) — el string `Uq01IamRoleAccount` NO aparece en ningún identifier de la BD
