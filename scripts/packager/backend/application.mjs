@@ -19,6 +19,7 @@ async function copyApplication() {
     [
       '**/*',
       '.claude/**',
+      '!.keys/**',
       '.gitignore',
       '!dist/**',
       '!logs/**',
