@@ -9,11 +9,16 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamCheckPasswordMeAccountHandler {
+  constructor() {
+    // TODO: inject services needed for this operation
+  }
+
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount[]> {
+    // TODO: implement business logic
     return [];
   }
 }
