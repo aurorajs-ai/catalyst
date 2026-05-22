@@ -32,7 +32,7 @@ export {
   OAuthUpdateAuthorizationCodeByIdResolver,
 };
 
-// 5 - import controllers
+// 4 - import controllers
 import { OAuthCreateAuthorizationCodeController } from './controllers/o-auth-create-authorization-code.controller';
 import { OAuthDeleteAuthorizationCodeByIdController } from './controllers/o-auth-delete-authorization-code-by-id.controller';
 import { OAuthDeleteAuthorizationCodesController } from './controllers/o-auth-delete-authorization-codes.controller';
@@ -42,7 +42,7 @@ import { OAuthGetAuthorizationCodesController } from './controllers/o-auth-get-a
 import { OAuthPaginateAuthorizationCodesController } from './controllers/o-auth-paginate-authorization-codes.controller';
 import { OAuthUpdateAuthorizationCodeByIdController } from './controllers/o-auth-update-authorization-code-by-id.controller';
 
-// 6 - import resolvers
+// 5 - import resolvers
 import { OAuthCreateAuthorizationCodeResolver } from './resolvers/o-auth-create-authorization-code.resolver';
 import { OAuthDeleteAuthorizationCodeByIdResolver } from './resolvers/o-auth-delete-authorization-code-by-id.resolver';
 import { OAuthDeleteAuthorizationCodesResolver } from './resolvers/o-auth-delete-authorization-codes.resolver';

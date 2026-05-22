@@ -30,11 +30,32 @@ export class OAuthClientDto {
   grantType: OAuthClientGrantTypeEnum;
 
   @ApiProperty({
+    type: () => [OAuthApplicationDto],
+    description:
+      'Many-to-many relationship with OAuth applications. A client can belong to multiple applications, allowing shared client configurations across different services.',
+  })
+  applications?: OAuthApplicationDto[];
+
+  @ApiProperty({
+    type: Array,
+    description:
+      'Array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available.',
+  })
+  scopeOptions?: string[];
+
+  @ApiProperty({
     type: String,
     description:
       'Human-readable name for the client. Displayed in authorization prompts and admin interfaces. Example: "Web Application", "Mobile App - iOS".',
   })
   name: string;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'Indicates whether this is a master client with elevated privileges. Master clients typically have access to all scopes and bypass certain restrictions.',
+  })
+  isMaster: boolean;
 
   @ApiProperty({
     type: String,
@@ -58,13 +79,6 @@ export class OAuthClientDto {
   redirect?: string;
 
   @ApiProperty({
-    type: Object,
-    description:
-      'JSON array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available.',
-  })
-  scopeOptions?: any;
-
-  @ApiProperty({
     type: Number,
     description:
       'Lifetime of access tokens in seconds. Determines how long access tokens remain valid after creation. Typical values: 3600 (1 hour) to 86400 (24 hours). NULL uses system default.',
@@ -85,20 +99,6 @@ export class OAuthClientDto {
     example: true,
   })
   isActive: boolean;
-
-  @ApiProperty({
-    type: Boolean,
-    description:
-      'Indicates whether this is a master client with elevated privileges. Master clients typically have access to all scopes and bypass certain restrictions.',
-  })
-  isMaster: boolean;
-
-  @ApiProperty({
-    type: () => [OAuthApplicationDto],
-    description:
-      'Many-to-many relationship with OAuth applications. A client can belong to multiple applications, allowing shared client configurations across different services.',
-  })
-  applications?: OAuthApplicationDto[];
 
   @ApiProperty({
     type: () => [OAuthAccessTokenDto],

@@ -24,11 +24,27 @@ export const OAuthClientFieldSchema: FieldSchema[] = [
     enumOptions: ['AUTHORIZATION_CODE', 'CLIENT_CREDENTIALS', 'PASSWORD', 'REFRESH_TOKEN'],
   },
   {
+    name: 'applications',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => OAuthApplicationFieldSchema,
+  },
+  {
+    name: 'scopeOptions',
+    type: 'array',
+    nullable: true,
+  },
+  {
     name: 'name',
     type: 'varchar',
     nullable: false,
     maxLength: 128,
     rules: { minLength: 1 },
+  },
+  {
+    name: 'isMaster',
+    type: 'boolean',
+    nullable: false,
   },
   {
     name: 'secret',
@@ -50,11 +66,6 @@ export const OAuthClientFieldSchema: FieldSchema[] = [
     maxLength: 2046,
   },
   {
-    name: 'scopeOptions',
-    type: 'json',
-    nullable: true,
-  },
-  {
     name: 'accessTokenLifetimeSeconds',
     type: 'int',
     nullable: true,
@@ -68,17 +79,6 @@ export const OAuthClientFieldSchema: FieldSchema[] = [
     name: 'isActive',
     type: 'boolean',
     nullable: false,
-  },
-  {
-    name: 'isMaster',
-    type: 'boolean',
-    nullable: false,
-  },
-  {
-    name: 'applications',
-    type: 'relation',
-    cardinality: 'many',
-    target: () => OAuthApplicationFieldSchema,
   },
   {
     name: 'accessTokens',

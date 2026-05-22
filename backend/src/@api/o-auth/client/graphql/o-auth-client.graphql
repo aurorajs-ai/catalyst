@@ -21,9 +21,21 @@ type OAuthClient {
   """
   grantType: OAuthClientGrantTypeEnum!
   """
+  Many-to-many relationship with OAuth applications. A client can belong to multiple applications, allowing shared client configurations across different services.
+  """
+  applications: [OAuthApplication]
+  """
+  Array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available.
+  """
+  scopeOptions: [GraphQLString]
+  """
   Human-readable name for the client. Displayed in authorization prompts and admin interfaces. Example: "Web Application", "Mobile App - iOS".
   """
   name: GraphQLString!
+  """
+  Indicates whether this is a master client with elevated privileges. Master clients typically have access to all scopes and bypass certain restrictions.
+  """
+  isMaster: GraphQLBoolean!
   """
   Client secret used for authentication. SECURITY: Must be stored securely, hashed, and only shared with confidential clients. Not used for public clients (e.g., mobile apps).
   """
@@ -37,10 +49,6 @@ type OAuthClient {
   """
   redirect: GraphQLString
   """
-  JSON array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available.
-  """
-  scopeOptions: JSON
-  """
   Lifetime of access tokens in seconds. Determines how long access tokens remain valid after creation. Typical values: 3600 (1 hour) to 86400 (24 hours). NULL uses system default.
   """
   accessTokenLifetimeSeconds: GraphQLInt
@@ -52,14 +60,6 @@ type OAuthClient {
   Indicates whether the client is currently active and can be used for authentication. Inactive clients are rejected in OAuth flows. Use to temporarily disable clients.
   """
   isActive: GraphQLBoolean!
-  """
-  Indicates whether this is a master client with elevated privileges. Master clients typically have access to all scopes and bypass certain restrictions.
-  """
-  isMaster: GraphQLBoolean!
-  """
-  Many-to-many relationship with OAuth applications. A client can belong to multiple applications, allowing shared client configurations across different services.
-  """
-  applications: [OAuthApplication]
   """
   One-to-many relationship with access tokens. A client can have multiple active access tokens, each representing a different user session or API consumer.
   """
@@ -81,46 +81,46 @@ type OAuthClient {
 input OAuthCreateClientInput {
   id: ID!
   grantType: OAuthClientGrantTypeEnum!
+  applicationIds: [ID]
+  scopeOptions: [GraphQLString]
   name: GraphQLString!
+  isMaster: GraphQLBoolean!
   secret: GraphQLString!
   authUrl: GraphQLString
   redirect: GraphQLString
-  scopeOptions: JSON
   accessTokenLifetimeSeconds: GraphQLInt
   refreshTokenLifetimeSeconds: GraphQLInt
   isActive: GraphQLBoolean!
-  isMaster: GraphQLBoolean!
-  applicationIds: [ID]
 }
 
 input OAuthUpdateClientByIdInput {
   id: ID!
   grantType: OAuthClientGrantTypeEnum
+  applicationIds: [ID]
+  scopeOptions: [GraphQLString]
   name: GraphQLString
+  isMaster: GraphQLBoolean
   secret: GraphQLString
   authUrl: GraphQLString
   redirect: GraphQLString
-  scopeOptions: JSON
   accessTokenLifetimeSeconds: GraphQLInt
   refreshTokenLifetimeSeconds: GraphQLInt
   isActive: GraphQLBoolean
-  isMaster: GraphQLBoolean
-  applicationIds: [ID]
 }
 
 input OAuthUpdateClientsInput {
   id: ID
   grantType: OAuthClientGrantTypeEnum
+  applicationIds: [ID]
+  scopeOptions: [GraphQLString]
   name: GraphQLString
+  isMaster: GraphQLBoolean
   secret: GraphQLString
   authUrl: GraphQLString
   redirect: GraphQLString
-  scopeOptions: JSON
   accessTokenLifetimeSeconds: GraphQLInt
   refreshTokenLifetimeSeconds: GraphQLInt
   isActive: GraphQLBoolean
-  isMaster: GraphQLBoolean
-  applicationIds: [ID]
 }
 type Query {
   oAuthFindClient(query: QueryStatement, constraint: QueryStatement): OAuthClient

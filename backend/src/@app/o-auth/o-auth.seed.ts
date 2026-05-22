@@ -1,3 +1,4 @@
+// ignored file
 /**
  * @aurora-catalyst-generated
  * @source cliter/o-auth
@@ -214,4 +215,43 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion oAuth.client */
+
+  /* #region oAuth.authorizationCode */
+  {
+    id: '64f4393c-1807-51e8-86be-cb08f8dacc61',
+    name: 'oAuth.authorizationCode.access',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '9a23fedf-06e4-5eab-aae5-6061a10b93f0',
+    name: 'oAuth.authorizationCode.get',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '827a3cf2-8711-5aff-9194-55913e70c6ab',
+    name: 'oAuth.authorizationCode.create',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '17fea8da-31a4-528d-8045-af5fe1ff572c',
+    name: 'oAuth.authorizationCode.update',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'd1b61706-5e1c-5588-9736-281e02c5aac1',
+    name: 'oAuth.authorizationCode.upsert',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '79993a6f-48ff-5208-a8a3-fdc3aabf5519',
+    name: 'oAuth.authorizationCode.delete',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  /* #endregion oAuth.authorizationCode */
 ];

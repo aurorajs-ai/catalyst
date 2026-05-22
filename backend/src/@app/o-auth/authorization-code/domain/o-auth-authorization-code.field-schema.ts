@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
+import { OAuthClientFieldSchema } from '@app/o-auth/client';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -27,6 +28,12 @@ export const OAuthAuthorizationCodeFieldSchema: FieldSchema[] = [
     type: 'id',
     nullable: false,
     maxLength: 36,
+  },
+  {
+    name: 'client',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => OAuthClientFieldSchema,
   },
   {
     name: 'accountId',

@@ -439,46 +439,46 @@ export interface OAuthUpdateAuthorizationCodesInput {
 export interface OAuthCreateClientInput {
     id: string;
     grantType: OAuthClientGrantTypeEnum;
+    applicationIds?: Nullable<Nullable<string>[]>;
+    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
     name: GraphQLString;
+    isMaster: GraphQLBoolean;
     secret: GraphQLString;
     authUrl?: Nullable<GraphQLString>;
     redirect?: Nullable<GraphQLString>;
-    scopeOptions?: Nullable<JSON>;
     accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
     refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
     isActive: GraphQLBoolean;
-    isMaster: GraphQLBoolean;
-    applicationIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface OAuthUpdateClientByIdInput {
     id: string;
     grantType?: Nullable<OAuthClientGrantTypeEnum>;
+    applicationIds?: Nullable<Nullable<string>[]>;
+    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
     name?: Nullable<GraphQLString>;
+    isMaster?: Nullable<GraphQLBoolean>;
     secret?: Nullable<GraphQLString>;
     authUrl?: Nullable<GraphQLString>;
     redirect?: Nullable<GraphQLString>;
-    scopeOptions?: Nullable<JSON>;
     accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
     refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
     isActive?: Nullable<GraphQLBoolean>;
-    isMaster?: Nullable<GraphQLBoolean>;
-    applicationIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface OAuthUpdateClientsInput {
     id?: Nullable<string>;
     grantType?: Nullable<OAuthClientGrantTypeEnum>;
+    applicationIds?: Nullable<Nullable<string>[]>;
+    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
     name?: Nullable<GraphQLString>;
+    isMaster?: Nullable<GraphQLBoolean>;
     secret?: Nullable<GraphQLString>;
     authUrl?: Nullable<GraphQLString>;
     redirect?: Nullable<GraphQLString>;
-    scopeOptions?: Nullable<JSON>;
     accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
     refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
     isActive?: Nullable<GraphQLBoolean>;
-    isMaster?: Nullable<GraphQLBoolean>;
-    applicationIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface OAuthCreateRefreshTokenInput {
@@ -916,16 +916,16 @@ export interface OAuthClient {
     id: string;
     rowId: GraphQLInt;
     grantType: OAuthClientGrantTypeEnum;
+    applications?: Nullable<Nullable<OAuthApplication>[]>;
+    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
     name: GraphQLString;
+    isMaster: GraphQLBoolean;
     secret: GraphQLString;
     authUrl?: Nullable<GraphQLString>;
     redirect?: Nullable<GraphQLString>;
-    scopeOptions?: Nullable<JSON>;
     accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
     refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
     isActive: GraphQLBoolean;
-    isMaster: GraphQLBoolean;
-    applications?: Nullable<Nullable<OAuthApplication>[]>;
     accessTokens?: Nullable<Nullable<OAuthAccessToken>[]>;
     createdAt?: Nullable<GraphQLTimestamp>;
     updatedAt?: Nullable<GraphQLTimestamp>;
