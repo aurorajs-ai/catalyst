@@ -102,6 +102,10 @@ function cleanAppModule() {
   codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'OAuthModule');
 
+  // remove LibraryModule, module to test AI capabilities in code modification
+  codeWriter.removeImport(sourceFile, '@api/library/library.module');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'LibraryModule');
+
   // Currently no modules to remove in catalyst — placeholder for future use
   sourceFile.saveSync();
   console.log('✓ Cleaned app.module.ts');
