@@ -25,4 +25,4 @@ Postgres lowerizes identifiers no comillados (`SELECT rowId FROM IamTag` → fai
 
 **Safety net global:** `@aurorajs.dev/core-back >= 1.2.0` configura `SequelizeModule.forRoot({ define: { underscored: true, freezeTableName: true } })`. Modelos hand-authored pueden omitir `field:` y Sequelize aplicará snake_case automáticamente. Modelos generados llevan `field:` explícito (idéntico al snake_case que `underscored` produciría — solo es defensa en profundidad).
 
-**Excepción documentada:** `uniqueKey:` de pivots `@BelongsToMany` permanece PascalCase (`'Uq01IamAccountRole'`) — es un label lógico de Sequelize. Su alineación con snake_case está pendiente del follow-up `align-pivot-uniquekey-snake-case`.
+**Excepción documentada:** `uniqueKey:` de pivots `@BelongsToMany` permanece PascalCase (`'Uq01IamAccountRole'`) — es un **label interno** de sequelize-typescript que agrupa columnas del mismo UNIQUE compuesto. NO se traduce a un identifier físico en Postgres: el constraint real lo nombra Postgres con su convención estándar `<table>_<col1>_<col2>_key` (verificado con `pg_constraint` en runtime). No hay nada que alinear.
