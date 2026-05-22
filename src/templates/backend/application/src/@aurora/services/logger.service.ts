@@ -6,10 +6,7 @@ import winston from 'winston';
 export const logger = (): LoggerService => {
   return WinstonModule.createLogger({
     level: 'info',
-    format: winston.format.combine(
-      winston.format.splat(),
-      winston.format.simple(),
-    ),
+    format: winston.format.combine(winston.format.splat(), winston.format.simple()),
     transports: [
       new winston.transports.File({
         filename: process.env.LOGGER_ERROR_LOG_PATH,
@@ -22,11 +19,9 @@ export const logger = (): LoggerService => {
           }),
           winston.format.label({ label: 'LOG' }),
           winston.format.simple(),
-          winston.format.printf(
-            ({ level, message, label, timestamp, context }) => {
-              return `${timestamp}   ${label} [${context}] ${message}`;
-            },
-          ),
+          winston.format.printf(({ level, message, label, timestamp, context }) => {
+            return `${timestamp}   ${label} [${context}] ${message}`;
+          }),
         ),
       }),
       new winston.transports.File({
@@ -39,11 +34,9 @@ export const logger = (): LoggerService => {
           }),
           winston.format.label({ label: 'LOG' }),
           winston.format.simple(),
-          winston.format.printf(
-            ({ level, message, label, timestamp, context }) => {
-              return `${timestamp}   ${label} [${context}] ${message}`;
-            },
-          ),
+          winston.format.printf(({ level, message, label, timestamp, context }) => {
+            return `${timestamp}   ${label} [${context}] ${message}`;
+          }),
         ),
       }),
       new winston.transports.Console({
@@ -57,11 +50,9 @@ export const logger = (): LoggerService => {
           }),
           winston.format.label({ label: 'LOG' }),
           winston.format.simple(),
-          winston.format.printf(
-            ({ level, message, label, timestamp, context }) => {
-              return chalk`${timestamp}   {keyword('green') ${label}} {keyword('yellow') [${context}]} ${message}`;
-            },
-          ),
+          winston.format.printf(({ level, message, label, timestamp, context }) => {
+            return chalk`${timestamp}   {keyword('green') ${label}} {keyword('yellow') [${context}]} ${message}`;
+          }),
         ),
       }),
     ],
