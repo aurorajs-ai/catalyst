@@ -23,7 +23,7 @@ aurora-catalyst is a TypeScript CLI application built on the [oclif](https://ocl
 Project documentation is partitioned by concern. Putting prose in the wrong place creates noise:
 
 - **`CLAUDE.md` (this file)** — present-state invariants, conventions, commands, architecture. Reads as a snapshot of *what is*, not *what changed*. No SPEC-N tags, no "Migration note" subsections, no time-bound prose tied to a specific change.
-- **`openspec/specs/<capability>/spec.md`** — formal capability requirements (SHALL / MUST / MAY), authored via OpenSpec deltas.
+- **`openspec/specs/<capability>/spec.md`** — formal capability requirements (SHALL / MUST / MAY), authored via OpenSpec deltas. Detailed contracts, scenarios, heuristic tables live here, NOT in CLAUDE.md.
 - **`openspec/changes/<change>/design.md`** — decision rationale at the time the change was proposed (frozen historical record once archived).
 - **`openspec/changes/archive/<date>-<change>/archive-memo.md`** — transient migration notes, regen warnings, rollout hints, follow-up pointers. This is the canonical home for "modules regenerated after this SPEC will see X" prose.
 
@@ -58,7 +58,7 @@ Package manager: **pnpm** (pinned via `packageManager` in `package.json`). Enabl
 - Commands are auto-discovered from the `dist/commands/` directory (configured in `package.json` under `oclif.commands`)
 - Built-in plugins: `@oclif/plugin-help` (help command) and `@oclif/plugin-plugins` (dynamic plugin management)
 
-**Module system:** The project uses ES modules (`"type": "module"` in package.json, `"module": "Node16"` in tsconfig). Use `import`/`export` syntax, not `require`.
+**Module system:** ES modules (`"type": "module"` in package.json, `"module": "Node16"` in tsconfig). Use `import`/`export` syntax, not `require`.
 
 **Test structure:** Tests mirror the command directory structure under `test/commands/`. Tests use oclif's `runCommand` helper from `@oclif/test` and Chai `expect` assertions.
 
@@ -66,7 +66,7 @@ Package manager: **pnpm** (pinned via `packageManager` in `package.json`). Enabl
 
 The `provision` command automates Aurora project infrastructure setup: DNS on IONOS, hosting on Plesk, CI/CD secrets on GitHub. It supports multi-environment configs.
 
-**Command:** `aurora provision [--env dev] [--target back]` — supports `--env` and `--target` flags.
+**Command:** `aurora provision [--env dev] [--target back]`
 
 **Architecture:** Hexagonal / Ports & Adapters pattern under `src/deploy/`:
 
@@ -81,35 +81,17 @@ src/deploy/
 
 **Key design decisions:**
 
-- Business logic (DeployService) depends only on port interfaces, never on adapters directly
-- To swap providers (e.g., Cloudflare DNS instead of IONOS), add a new adapter and update the factory
-- Passwords are passed as CLI flags or env vars (no interactive prompts) for CI/CD compatibility
-- LoggerPort allows injecting a silent logger in tests or routing progress to a UI
+- Business logic (DeployService) depends only on port interfaces, never on adapters directly. To swap providers (e.g., Cloudflare DNS instead of IONOS), add a new adapter and update the factory.
+- Passwords are passed as CLI flags or env vars (no interactive prompts) for CI/CD compatibility.
+- LoggerPort allows injecting a silent logger in tests or routing progress to a UI.
 
-**Configuration:** Projects provide an `aurora.yaml` (see `aurora.example.yaml`) with an `environments:` block containing at least one named environment (`dev`, `qa`, `prod`, etc.). Each env can override the global `server:` and define `back:` / `front:` targets. For single-environment projects, just define one environment (e.g., `prod`).
+**Configuration:** Projects provide an `aurora.yaml` (see `aurora.example.yaml` for the canonical schema, including the full secrets/variables matrix per target). Each env can override the global `server:` and define `back:` / `front:` targets.
 
-Credentials come from env vars: `IONOS_API_KEY`, `PLESK_API_KEY`, `PLESK_HOST`, `PLESK_SSH_KEY` (optional, path to SSH private key).
+**Credentials (env vars):** `IONOS_API_KEY`, `PLESK_API_KEY`, `PLESK_HOST`, `PLESK_SSH_KEY` (optional, path to SSH private key).
 
-**Provision flags:** `--config` (`-c`), `--env` (filter environment), `--target` (filter back/front), `--ftp-password` (env: `FTP_PASSWORD`), `--db-password` (required if any target has a database, env: `DB_PASSWORD`), `--plesk-ssh-user` (env: `PLESK_SSH_USER`, default: `root`), `--skip-dns`, `--skip-hosting`, `--skip-cicd`.
+**File-based secret resolution (plan-resolver.ts):** OAuth keys auto-generated under `{dir}/oauth-{private,public}.key` if missing; `DOT_ENV` read from `{dir}/{dot_env_enc}` (default `.env.{env}.enc`); `SOPS_AGE_SECRET_KEY` from env var.
 
-**CI/CD secrets/variables per target:** Always prefixed with `ENV_TARGET_` (e.g., `PROD_BACK_SSH_PRIVATE_KEY`).
-
-- **Back secrets:** `SSH_PRIVATE_KEY`, `FTP_USERNAME`, `OAUTH_PRIVATE_KEY`, `OAUTH_PUBLIC_KEY`, `DOT_ENV`, `SOPS_AGE_SECRET_KEY`
-- **Back variables:** `SERVER_HOST`, `VHOST_PATH`, `DOT_ENV_ENC`
-- **Front secrets:** `SSH_PRIVATE_KEY`, `FTP_USERNAME`
-- **Front variables:** `SERVER_HOST`, `VHOST_PATH`, `ENV_CONFIGURATION` (defaults to env name, overridable via `env_configuration` in YAML)
-
-**File-based secret resolution (plan-resolver.ts):**
-
-- OAuth keys: read from `{dir}/oauth-private.key` and `oauth-public.key`, auto-generated if missing
-- DOT_ENV: read from `{dir}/{dot_env_enc}` (default `.env.{env}.enc`)
-- SOPS_AGE_SECRET_KEY: from `SOPS_AGE_SECRET_KEY` env var
-
-**YAML target fields:** `dir` (default: `backend`/`frontend`), `dot_env_enc` (default: `.env.{env}.enc`), `env_configuration` (front only, defaults to env name).
-
-**Plesk Node.js setup:** `enable` and `set-version` use the Plesk XML API (no SSH needed). The app-root defaults to `/httpdocs` and the startup-file is auto-detected from `package.json` `main` field.
-
-**SSH access to Plesk servers:** The provision adapter uses SSH for installing the deploy key on the server. Set `PLESK_SSH_KEY` in `.env` with the path to the private key (e.g., `~/.ssh/sXX.beopen.cloud`). Each new machine needs a key generated and copied to the server. See README.md for setup instructions.
+**Plesk Node.js setup:** `enable` and `set-version` use the Plesk XML API (no SSH needed). The app-root defaults to `/httpdocs`; the startup-file is auto-detected from `package.json` `main`. SSH is used only for installing the deploy key — set `PLESK_SSH_KEY` to the private key path; see README.md for per-machine setup.
 
 ## Deploy Module (Pipeline Trigger)
 
@@ -142,15 +124,7 @@ The `env` topic provides encrypt/decrypt commands for `.env.{env}` files using S
 
 The `sheets` topic provides bidirectional sync between Aurora YAML schemas (`./cliter/{bc}/*.aurora.yaml`) and Google Sheets. Each bounded context maps to a spreadsheet.
 
-**Commands:**
-
-- `aurora sheets push [--bc iam] [--all] [--dry-run]` — Push YAML schemas to Google Sheets
-- `aurora sheets pull [--bc iam] [--all] [--no-backup]` — Pull from Sheets back to YAML
-- `aurora sheets diff [--bc iam] [--all] [--summary]` — Compare YAML vs Sheet
-- `aurora sheets validate [--bc iam]` — Test connection and list modules
-- `aurora sheets list` — List configured bounded contexts
-
-**Common flags:** `--config` (`-c`), `--bc` (bounded context name), `--all` (all BCs). Without `--bc` or `--all`, commands prompt interactively via `@inquirer/select`.
+**Commands:** `push`, `pull`, `diff`, `validate`, `list`. Common flags: `--config` (`-c`), `--bc` (bounded context name), `--all` (all BCs). Without `--bc` or `--all`, commands prompt interactively via `@inquirer/select`.
 
 **Architecture:** Under `src/sheets/`:
 
@@ -164,29 +138,9 @@ src/sheets/
 
 **Authentication:** Base64-encoded Google service account JSON in `GOOGLE_SERVICE_ACCOUNT` env var. The `auth.ts` module decodes it and initializes `googleapis` with `sheets` scope.
 
-**Configuration:** Optional `sheets:` section in `aurora.yaml`:
+**Configuration:** Optional `sheets:` section in `aurora.yaml` with `bounded_contexts:` mapping BC name → `{ spreadsheet_id, description? }`. Parsed in `config.ts` as `SheetsConfig` with `boundedContexts` (camelCase).
 
-```yaml
-sheets:
-  bounded_contexts:
-    iam:
-      spreadsheet_id: 'SPREADSHEET_ID'
-      description: 'Identity and Access Management'
-```
-
-Parsed in `config.ts` as `SheetsConfig` with `boundedContexts` (camelCase). Each BC has `spreadsheetId` and optional `description`.
-
-**Push flow (yaml-to-sheet.ts):** Loads `*.aurora.yaml` from `./cliter/{bc}/`, validates schemas, ensures module sheets exist (duplicates TEMPLATE if available), writes property rows with hyperlinks (internal `#gid=` and cross-BC external URLs), updates MODULES index sheet, reorders sheets.
-
-**Pull flow (sheet-to-yaml.ts):** Reads all module sheets (excludes MODULES/TEMPLATE/DATA), converts rows to `AuroraSchema`, merges with existing YAML (preserves descriptions, enum arrays), creates backup in `./backups/aurora-schemas/` before writing.
-
-**Key design decisions:**
-
-- Sync functions accept context objects (`PushContext`, `PullContext`) — no class dependencies
-- Sequential Google Sheets API calls are intentional (`no-await-in-loop` disabled)
-- `js-yaml` used for YAML serialization (specific formatting: `lineWidth: -1`, `quotingType: '"'`)
-- Property rows include hyperlinks for `master` column (relationship references)
-- Pivot sections use Unicode separator rows (`══════ PIVOT: name ══════`)
+**Sync functions accept context objects** (`PushContext`, `PullContext`) — no class dependencies. Sequential Google Sheets API calls are intentional (`no-await-in-loop` disabled). `js-yaml` used for YAML serialization (specific formatting: `lineWidth: -1`, `quotingType: '"'`). Property rows include hyperlinks for `master` column (relationship references). Pivot sections use Unicode separator rows (`══════ PIVOT: name ══════`). Pull creates backup in `./backups/aurora-schemas/` before writing.
 
 ## Preservation Regions
 
@@ -256,9 +210,11 @@ src/commands/origin/  ← thin oclif command shells
 
 `origin review` imports the SAME domain functions as the five scriptable verbs. A behaviour change in `acceptOrigin` propagates identically to both the AI-facing verb and the interactive flow — single source of truth.
 
-## Frontend module emission matrix
+## Frontend module emission
 
-Each aggregate module emits three feature files under `src/templates/codegen/frontend/module/__module_name__/features/`. Which files are emitted and what they contain depends on the schema's `front.detailMode`:
+Each aggregate module emits feature files under `src/templates/codegen/frontend/module/__module_name__/features/`. **The detailed contract — Spartan dialog conventions, m2m projection scenarios, widget dispatch table, column-width heuristics, FK auto-include rules, sticky pinning, sidebar icon aggregator, empty-list translation seeding, and all `displayField` scenarios — lives in `openspec/specs/frontend-module-generator/spec.md` (3402 lines).** This section captures only the present-state invariants and the cross-cutting gotchas a developer must know up-front.
+
+**Emission matrix by `front.detailMode`:**
 
 | `detailMode`      | `<mod>-form.component.ts` | `<mod>-detail.component.ts` | `<mod>-list.component.ts` |
 |-------------------|----------------------------|------------------------------|-----------------------------|
@@ -267,7 +223,7 @@ Each aggregate module emits three feature files under `src/templates/codegen/fro
 
 `<mod>-form.component.ts` is emitted in every cell. Custom form bodies are supported via the `AURORA:FORM-FIELDS-START/END` preservation region inside the form file — any developer edit is preserved byte-for-byte across regens (no separate `formMode` schema flag; the region alone provides the customization seam).
 
-**Form component contract** (signal-based API):
+**Form component contract** (signal-based, dumb leaf — owns FormGroup + validators + layout, NOT mutations/frame/buttons):
 
 ```typescript
 readonly initial = input<T | null>(null);             // null = new, object = edit
@@ -277,138 +233,47 @@ readonly cancel = output<void>();                     // shell decides side-effe
 submit(): void;                                       // public — shells call from their Save button (uses template-ref `#form`)
 ```
 
-The form is a **dumb leaf**: owns `FormGroup` + validators + field layout, does NOT own mutations, frame, or action buttons. Frame + buttons live in the shell's partial (`view-frame.eta` for view mode, `dialog-frame.eta` for dialog mode). Both partials use `<au-<mod>-form #form />` + `f.submit()` / `ctx.close()` bindings.
+Frame + buttons live in the shell's partial (`view-frame.eta` for view mode, `dialog-frame.eta` for dialog mode). Both partials use `<au-<mod>-form #form />` + `f.submit()` / `ctx.close()` bindings.
 
-**Required indicator** — Every form widget (except `boolean-field` and the disabled `grid-select-multiple-elements` stub) emits its `<label>` through the centralized partial `partials/form/field-label.eta`. When the property satisfies `property.nullable === false && property.type !== 'boolean'` (same predicate as `Validators.required` in `property-validators.ts::getValidators`), the partial appends `<span aria-hidden="true" class="text-muted-foreground/70 text-xs align-top ml-0.5">*</span>` after the label text. The host partial additionally emits `aria-required="true"` on the underlying control:
+**Data access** — generated shells (both view and dialog) consume `useAggregateShell<T>({ listConfig, detailConfig })` from `@aurora/lib/` (hand-authored in `aurora-catalyst/frontend/src/@aurora/lib/use-aggregate-shell.ts`, NOT emitted by the CLI). Wraps `useGraphqlDetail` + `useGraphqlList`.
 
-- native `<input>` / `<textarea>` for the simple field partials
-- `<hlm-date-picker>` for `date-field`
-- `<hlm-select-trigger>` for `enum-field` (single + multi) and the `select` / `multiple-select` relationship partials
-- the Aurora wrapper host (`<au-search-select>`, `<au-multiple-search-select>`, `<au-async-search-select>`, `<au-async-multiple-search-select>`, `<aurora-grid-select-element>`) for the searchable / grid relationship partials
+**Spartan dialog convention:** bind state as `[state]="open() ? 'open' : 'closed'"` (string, NOT boolean `[open]`); listen to `(closed)` (NOT `(close)`); content uses `<hlm-dialog-content *hlmDialogPortal="let ctx">` and `ctx.close()` dismisses.
 
-The Aurora wrapper relationship partials are wrapped inside `<hlm-field>` so the centralized label partial emits `<label for="<propCamel>">` ABOVE the wrapper. The wrappers expose an `[inputId]` input (Aurora-side, separate change) that forwards to the internal Spartan `<hlm-combobox-input id=...>`, so `<label for=>` and `<input id=>` match and click-on-label focuses the combobox input. The `[placeholder]` of these wrappers is now a generic localized hint (`t('Select')`); the field identity lives in the `<label>` above. Boolean fields (`<hlm-switch>`) are exempt — consistent with the validator-emission rule that skips `Validators.required` for booleans.
+**Relational dispatch — 8 widget types** map to partials in `src/templates/codegen/partials/relationships/`: `select` / `multiple-select` (<20 rows, Spartan `<hlm-select>`), `search-select` / `multiple-search-select` (20–500 rows, `<au-search-select>` combobox sync), `async-search-select` / `async-multiple-search-select` (500+ rows, with debounced `searchChange`), `grid-select-element` (dialog table), `grid-select-multiple-elements` (disabled — see below). Each adds a `<rel>Options: input<TargetAggregate[]>([])` to the form component; grid types ALSO add `<rel>Columns`. The `Option[]` adaptation is centralized in `@aurora/pipes/to-options.pipe.ts` and bound at the partial via `[options]="<rel>Options() | toOptions:'<displayFieldExpr>'"`.
 
-**Data access** — generated shells (both view and dialog) consume the `useAggregateShell<T>({ listConfig, detailConfig })` composable from `@aurora/lib/` (hand-authored in `aurora-catalyst/frontend/src/@aurora/lib/use-aggregate-shell.ts`, NOT emitted by the CLI). Its surface: `fetchForEdit(id)`, `save(value, mode)`, `setInitial(v)`, `initial: Signal<T|null>`, `loading: Signal<boolean>`, `error: Signal<Error|null>`. The composable wraps `useGraphqlDetail` + `useGraphqlList`.
+**M2M write contract.** The three m2m widget variants (`multiple-select`, `multiple-search-select`, `async-multiple-search-select`) each emit a FormControl `<singularName>Ids: string[]`. The denormalized read (`applications: Application[]`) is projected to normalized write inside the form's `effect()` — `graphql-codegen` types relations as `Maybe<Array<Maybe<T>>>`, so the projection MUST be null-safe at array AND element level (use `flatMap`, NOT `map+filter`, to satisfy Angular strict mode TS18047). Validators: `[Validators.required, arrayMinLengthValidator(1)]` when `nullable: false`, `[]` when `nullable: true`. `arrayMinLengthValidator` is hand-authored in `@aurora/validators/`, NOT codegen.
 
-**Spartan dialog convention** (confirmed from `aurora-catalyst-prototype/src/.../customers-list.ts` + `customer-dialog.ts`):
+**`front.displayField` semantics.** Two shapes: identifier (e.g. `'email'`) or template (e.g. `'{code} - {name}'`). Default `'name'`. Helpers in `src/generator/domain/display-field.ts` (`getDisplayField`, `getDisplayFieldExpr`, `getDisplayFieldFirstIdentifier`) and reachable from templates via `it.filters.<name>`. Cross-schema FK resolution: `it.crossSchema.getTargetDisplayField(modulePath)` returns the first identifier.
 
-- Import `HlmDialogImports` from `@spartan-ng/helm/dialog` (covers `<hlm-dialog>`, `<hlm-dialog-content>`, `<hlm-dialog-header>`, `<hlm-dialog-footer>`, `*hlmDialogPortal`, etc.).
-- Bind state as `[state]="open() ? 'open' : 'closed'"` (string, NOT boolean `[open]`) and listen to `(closed)` (NOT `(close)`).
-- Content uses `<hlm-dialog-content *hlmDialogPortal="let ctx">`; `ctx.close()` dismisses from inside.
+**FK column auto-include.** For each many-to-one FK property, `<mod>.columns.ts` emits an additional column with dot-path id `<rel>.<targetDisplayField>` and `relation: { association: '<rel>' }`. The list-component derives `getRelationIncludes(this.baseColumns)` and passes the resulting tree as `include` to every `paginate()` call. `toSequelizeWhereKey` translates `'a.b'` to `'$a.b$'` for Sequelize search/sort/filter on FK columns.
 
-**Routes** — Routes are generated by a `ts-morph` codewriter, not by `.eta` templates. The target shape (view → `/` + `/new` + `/edit/:id`; dialog → only `/`) is documented in `openspec/specs/frontend-module-generator/` as a contract for a follow-up codewriter change.
+**Cells folder convention.** `aurora-catalyst/frontend/src/@aurora/components/data-table/` separates:
 
-**Relational dispatch.** The form-body partial dispatches 8 `widget.type` values to relationship partials in `src/templates/codegen/partials/relationships/`:
+| Folder | Role |
+|--------|------|
+| `cells/` | Read-only data formatting/visualization (injected via `flexRenderComponent`, derive render from `CellContext`/`HeaderContext`, no side effects on table state). Examples: `BooleanCell`, future `DateCell`, `BadgeCell`, `CurrencyCell`, `EnumCell`. |
+| `components/` | Table chrome and state-mutating interactions (`column-toggle`, `sort-button`, `table-pagination`, `table-search`, `table-export`, `table-filters`, `row-selection`, `head-selection`). |
 
-| `widget.type`                    | List size      | Partial                                | Component / primitive                                                |
-|----------------------------------|----------------|----------------------------------------|----------------------------------------------------------------------|
-| `select`                         | <20            | `select.eta`                           | Spartan `<hlm-select>`, `formControlName` binding                    |
-| `multiple-select`                | <20            | `multiple-select.eta`                  | Spartan `<hlm-select-multiple>`, FormControl is `string[]`           |
-| `search-select`                  | 20–500         | `search-select.eta`                    | `<au-search-select>` (Spartan combobox sync), `[value]/(valueChange)` |
-| `multiple-search-select`         | 20–500         | `multiple-search-select.eta`           | `<au-multiple-search-select>` (combobox-multiple sync), `string[]`   |
-| `async-search-select`            | 500+           | `async-search-select.eta`              | `<au-async-search-select>` (combobox + debounced searchChange)       |
-| `async-multiple-search-select`   | 500+           | `async-multiple-search-select.eta`     | `<au-async-multiple-search-select>` (combobox-multiple + searchChange) |
-| `grid-select-element`            | dialog table   | `grid-select-element.eta`              | `<aurora-grid-select-element>`, `[value]/(valueChange)`              |
-| `grid-select-multiple-elements`  | (disabled)     | `grid-select-multiple-elements.eta` (stub — see deferral note below) | runtime `<au-grid-select-multiple-elements>` (manager pattern, requires `useRelationshipPivot` orchestrator) |
+**Cell reactivity rule (CRITICAL GOTCHA).** Cell components in `cells/` MUST expose values from `CellContext` via a getter (`get value()`), NOT via `computed(() => context.getValue())`. `injectFlexRenderContext()` returns a Proxy that delegates `.getValue()` to the directive's current props — but `getValue()` is a method, not a signal. `computed()` tracks no dependencies and caches forever; the cell never re-renders. Same rule applies to all future cells.
 
-For each relational property the **form component** gains an input signal `<relSingularName>Options: input<TargetAggregate[]>([])`; for grid types it ALSO gains `<relSingularName>Columns: input<DataTableColumnDef<T>[]>([])`. For the four search-select variants the relationship partial pipes `<relSingularName>Options()` through `ToOptionsPipe` at the binding site — `[options]="<rel>Options() | toOptions:'<displayFieldExpr>'"` — where `<displayFieldExpr>` is the target aggregate's `front.displayField` (identifier wrapped as `{id}` or template `{code} - {name}`), resolved via `it.crossSchema.getTargetDisplayFieldTemplate(modulePath)`. No `<rel>AsOptions` computed is emitted; the `Option[]` adaptation is centralized in `@aurora/pipes/to-options.pipe.ts`. For the two async variants the form template ALSO emits a default `onSearch<RelPascal>(query)` stub for in-memory filtering.
+**Column width emission.** Every column carries explicit `size` (rigid) or `size + minSize` (elastic) so `<au-data-table>` triple-lock layout has stable widths. Without explicit values, TanStack injects `size: 150, minSize: 20`, collapsing every column to elastic-no-minimum and causing width jitter. Heuristic table lives in `src/generator/domain/column-width.ts`; reachable via `it.filters.getColumnSizingForProperty(property, options?)`.
 
-**Many-to-many form widgets.** The three m2m widget variants (`multiple-select`, `multiple-search-select`, `async-multiple-search-select`) are wired end-to-end: each emits a FormControl named via `getPropertyName(property)` — i.e. `<relationship.singularName>Ids` in camelCase (e.g. `applicationIds`) — initialized with `[]` and holding `string[]` of FK ids. An m2m property WITHOUT a `widget.type` does NOT render and does NOT receive a FormControl (opt-in per side of the relationship).
+**Sticky pinning.** Runtime-composed `actions` and `select` columns are emitted unconditionally with `sticky: 'left'` (top-level property on `DataTableColumnDef<T>`, NOT `meta.sticky`).
 
-The form component's `effect` projects the denormalized read shape into the normalized control shape before reset. The projection is null-safe at both the array level and the element level because `aurora.types.ts` types the relation as `Maybe<Array<Maybe<TargetAggregate>>>` (graphql-codegen's default for an optional list of optional refs), so the codegen MUST defend against both nulls:
+**Required indicator.** Form widgets (except `boolean-field`) emit `<label>` through the centralized partial `partials/form/field-label.eta`, which appends an aria-hidden asterisk when `property.nullable === false && property.type !== 'boolean'`. Host partials additionally emit `aria-required="true"` on the underlying control.
 
-```ts
-effect(() => {
-  const init = this.initial();
-  if (!init) return;
-  this.signalForm.reset({
-    ...init,
-    applicationIds: (init.applications ?? []).flatMap((application) => (application?.id ? [application.id] : [])),
-    // ... one line per m2m property with a widget
-  });
-});
-```
+**Sidebar icon registration.** The codegen owns `<bcCamel>Icons` aggregator at `frontend/src/app/domains/admin/bounded-contexts/<bc>/<bc>-icons.providers.ts` (fully rewritten per regen). The shell `frontend/src/app/domains/admin/layout/sidebar/nav-main.ts` consumes those aggregators via spread inside `provideIcons({...})`. Framework icons (sidebar chrome) stay inline in `nav-main.ts`; BC-specific icons MUST live in the aggregator. Code-writer methods: `generateFrontIconsProviders` and `registerBcAggregatorInNavMain` in `src/generator/engine/code-writer/code-writer.ts` (both idempotent).
 
-A naive `init.applications?.map((application) => application.id) ?? []` fails Angular strict compilation with TS18047 (`'application' is possibly 'null'`). The `flatMap` form is honest about the doubly-optional shape AND emits an empty array when an element is null/missing `id`. The lambda parameter is named after the relation's `singularName` for readability (NOT a generic `x`).
+**Empty-list translation seeding.** Every `<mod>-list.component.ts` binds `[emptyMessage]="t('<bc>.<mod>.No<Plural>Found')"`. The `generateFrontTranslations` handler seeds that key with a language-aware default; manually edited values are NOT overwritten on regen.
 
-Aggregates with NO m2m widget emit the legacy `this.signalForm.reset(init)` without the spread/projection wrapper — zero diff on regen.
+**Routes.** Generated by a `ts-morph` codewriter, not by `.eta` templates. Target shape (view → `/` + `/new` + `/edit/:id`; dialog → only `/`) is the contract in `openspec/specs/frontend-module-generator/`.
 
-**M2M validators.** `getValidators(property)` in `src/generator/domain/property-validators.ts` emits `[Validators.required, arrayMinLengthValidator(1)]` when the m2m property is `nullable: false`, and `[]` when `nullable: true`. The form template adds `arrayMinLengthValidator` to its `@aurora` import only when at least one m2m property in the aggregate is non-nullable. `arrayMinLengthValidator` is hand-authored at `aurora-catalyst/frontend/src/@aurora/validators/array-min-length.validator.ts` (NOT codegen — same convention as `useAggregateShell`).
+**Disabled widgets (present-state invariants):**
 
-**M2M write contract.** The mutation payload over the GraphQL boundary continues to carry `applicationIds: [ID]` (string array of FK ids). The shape translation between denormalized read (`applications: OAuthApplication[]`) and normalized write (`applicationIds: string[]`) lives in the form component, NOT in the aggregate or in the repository. The backend `OAuthCreateClientInput` / `OAuthUpdateClientInput` DTOs and the Sequelize repository hook (`createdAggregateHook` / `updatedByIdAggregateHook` calling `model.$add('applications', aggregate.applicationIds)`) remain unchanged.
+- **`grid-elements-manager`** — disabled at codegen pending `aurora-core-back` nested-writes support. Dispatch emits `console.warn` and skips the field. Legacy Material partial kept as historical reference.
+- **`grid-select-multiple-elements`** — disabled at codegen pending the `pivot-and-displayfield-emission-strategy` proposal. The runtime component implements a manager pattern (`linkedData`/`candidatesData`/`linkRequested`/`unlinkRequested`, orchestrated by `useRelationshipPivot<TLinked, TCandidate, TPivot>`); the codegen does not yet emit that orchestration. Partial is a stub HTML comment; form templates hard-code `hasGridSelectMultipleField = false`.
 
-The four search-select Aurora wrappers also expose `(touched)` output wired to the popover `(closed)` event — the partial connects it to `signalForm.controls.<prop>.markAsTouched()` so validators fire when the user opens and closes the combobox without selecting.
-
-The **resolver template** pre-loads options for every relational property in parallel via `forkJoin({ ... })`. Resolver shape with relations: `{ item, <rel>Options }` (detail), `{ pagination, <rel>Options }` (list), `{ <rel>Options }` (new). Aggregates without relational properties get a simpler resolver returning `item` (detail) or `pagination` (list) directly.
-
-The **shell templates** (detail/list) detect relational fields and forward `<rel>Options` + `<rel>Columns` to `<au-<mod>-form>` via `view-frame.eta` / `dialog-frame.eta` partials. The shell sources columns from the target aggregate's `get<TargetPascal>StandaloneColumns({ translator })` factory.
-
-**FK column auto-include.** For each many-to-one FK property, the list `<mod>.columns.ts` emits an additional column with dot-path id `<rel>.<targetDisplayField>` and `relation: { association: '<rel>' }`. The target's `<targetDisplayField>` is resolved from the target aggregate's `front.displayField` schema attribute (default `'name'`); see "displayField semantics" below for both shapes. The list-component derives `getRelationIncludes(this.baseColumns)` and passes the resulting tree as `include` to every `paginate()` call. Search/sort/filter on FK columns work automatically via `toSequelizeWhereKey` (translates `'a.b'` to `'$a.b$'` for Sequelize) and `toSequelizeOrderEntry`. Header i18n key: `<bcKebab>.<modKebab>.<TargetPascal>` (e.g. `iam.permission.BoundedContext`).
-
-**`front.displayField` semantics.** A single attribute carries the aggregate's human-readable display label. The codegen auto-detects the value's shape:
-
-- **Identifier shape** — a bare JS identifier (e.g. `'email'`). Used directly as a property reference for FK accessor-key emission, list-component delete-toast property access, and any consumer that needs a single field. Default (when unset) is `'name'`.
-- **Template shape** — an interpolation template containing one or more `{<identifier>}` placeholders (e.g. `'{code} - {name}'`). The codegen substitutes each placeholder with `<row>.<identifier>` at emit time. Anything that does not match `{<JS-identifier>}` (e.g. `{}`, `{not.a.field}`, `{123invalid}`) is emitted verbatim. For consumers that can only handle a single property (FK accessor-key, delete-toast), the codegen falls back to the **first identifier** in the template; if no valid placeholder exists, falls back to `'name'`.
-
-Helpers live in `src/generator/domain/display-field.ts` (`getDisplayField`, `getDisplayFieldExpr`, `getDisplayFieldFirstIdentifier`) and are reachable from templates via `it.filters.<name>`. Cross-schema FK resolution uses `it.crossSchema.getTargetDisplayField(modulePath)`, which returns the first identifier (suitable for accessor-key emission).
-
-**Cells folder convention.** The frontend lib at `aurora-catalyst/frontend/src/@aurora/components/data-table/` distinguishes two component groups:
-
-| Folder | Role | Examples |
-|--------|------|----------|
-| `cells/` | Read-only data formatting/visualization. Inyected via `flexRenderComponent`, derive render from `CellContext`/`HeaderContext`, no side effects on table state. | `BooleanCell`, future `DateCell`, `BadgeCell`, `CurrencyCell`, `EnumCell` |
-| `components/` | Table chrome and state-mutating interactions. Toolbar pieces and selection that depend on the tanstack mutation API (`Table<T>`, `setColumnVisibility`, `toggleAllRowsSelected`, etc.) | `column-toggle`, `sort-button`, `table-pagination`, `table-search`, `table-export`, `table-filters`, `row-selection`, `head-selection` |
-
-`row-selection` and `head-selection` stay under `components/` despite being inyected via `flexRenderComponent` because they mutate selection state, not because they format. New cell renderers MUST land under `cells/`.
-
-**Boolean cell dispatch.** For each property with `type: boolean` (excluding ID and many-to-one), the `<mod>.columns.ts` template emits a column with `cell: () => flexRenderComponent(BooleanCell, { inputs: {} })` (instead of the default string-coercion cell). The empty `inputs: {}` is mandatory: under `strict: true`, tanstack's `OptionalKeys` helper treats `input<T>(default)` declarations as still requiring an explicit options arg — the runtime applies the defaults declared at the component level.
-
-**Cell renderer reactivity rule.** Cell components in `cells/` MUST expose values from the `CellContext` via a getter (`get value()`), NOT via `computed(() => context.getValue())`. `injectFlexRenderContext()` returns a Proxy that delegates `.getValue()` to the directive's current `props` — but `getValue()` is a method, not a signal. `computed()` tracks no dependencies and caches forever, so the cell never re-renders when the row data changes (visible bug: edit `isActive`, icon stays stale until F5). The getter is re-evaluated on every change detection cycle, and `FlexRenderDirective.dirtyCheck()` calls `markForCheck()` on the cell when props change — getter + OnPush + markForCheck keeps the render reactive. Same rule applies to all future cells: `DateCell`, `BadgeCell`, `EnumCell`, etc. Imports of `flexRenderComponent` and `BooleanCell` are added via `it.gen.importManager()` only when the aggregate has at least one boolean property. The column emits `sortable: true`, `filterable: true`, `exportable: true`, NO `searchable` (text search over `"true"/"false"` is not useful). `BooleanCell` defaults: `lucideCheck` + `text-emerald-600` for true, `lucideMinus` + `text-muted-foreground/60` for false. Defaults assume "true = positive" semantics (works for `isActive`, `isPublished`); for inverted semantics (`isDeleted`, `isLocked`) the developer overrides via `inputs: { trueIcon, falseIcon, trueClass, falseClass }` directly in the generated `<mod>.columns.ts` and accepts `.origin` review on next regen.
-
-**Column width emission (`<mod>.columns.ts`).** Every emitted column carries an explicit `size` (rigid columns) or `size + minSize` (elastic columns) pair so the `<au-data-table>` triple-lock layout has stable widths and `isRigidColumn` / `isElasticColumn` classify each column correctly (without explicit values, TanStack injects `size: 150, minSize: 20`, collapsing every column to elastic-no-minimum and causing width jitter between pages).
-
-The heuristic table lives in `src/generator/domain/column-width.ts` and is reachable from templates via `it.filters.getColumnSizingForProperty(property, options?)`:
-
-| Aurora `property.type` | Classification | `size` | `minSize` |
-|---|---|---|---|
-| `boolean` | rigid | 100 | — |
-| `date`, `timestamp` | rigid | 140 | — |
-| `enum` | rigid | 120 | — |
-| `int`, `bigint`, `smallint`, `decimal`, `float` | rigid | 100 | — |
-| `id` | rigid | 280 | — |
-| `varchar`, `char` with `(maxLength ?? length) > 100` | elastic | 300 | 160 |
-| `varchar`, `char` with `(maxLength ?? length) ≤ 100` or absent | elastic | 200 | 120 |
-| `text` | elastic | 300 | 160 |
-| `password` | elastic | 200 | 120 |
-| FK relation label (`{ isFkLabel: true }`) | elastic | 220 | 140 |
-| Any other / unmatched | elastic | 200 | 120 |
-
-The string-length precedence is `property.maxLength ?? property.length` (same as `getDefaultSpan` in `property-width.ts`). Email/URI specialization is intentionally not implemented at this iteration — Aurora's YAML has no `format` discriminator and name-based heuristics are fragile; generic varchar sizing covers the common cases. Email columns get 200/120 (or 300/160 if `maxLength > 100`); URL columns the same. The trade-off is documented in `openspec/changes/archive/<date>-emit-responsive-data-table-columns/design.md`.
-
-**Sticky pinning (`<mod>-list.component.ts`).** The runtime-composed `actions` and `select` columns are emitted unconditionally with `sticky: 'left'`. The flag is a top-level property on `DataTableColumnDef<T>` (not `meta.sticky`) consumed by `<au-data-table>` to anchor those columns to the left edge under horizontal scroll. There is no schema flag to disable it — consumers who want non-sticky `actions` edit the generated list-component by hand and accept `.origin` review on next regen.
-
-**Sidebar icon registration (`<bc>-icons.providers.ts`).** The codegen owns a per-bounded-context aggregator file emitted next to `<bc>.navigation.ts` (`frontend/src/app/domains/admin/bounded-contexts/<bc>/<bc>-icons.providers.ts`). It exports `<bcCamel>Icons`, an object literal whose keys are every `lucide*` icon referenced by NavItem/NavSubItem in the navigation file (root + nested `items[]`), deduplicated and sorted alphabetically. The file is `@aurora-catalyst-generated` and fully overwritten per regen — hand edits are not preserved.
-
-The sidebar shell `frontend/src/app/domains/admin/layout/sidebar/nav-main.ts` consumes those aggregators with a spread inside `provideIcons({...})`. Framework icons (sidebar chrome — `lucideSquareTerminal`, `lucideBot`, `lucideBookOpen`, `lucideSettings2`, `lucideLayoutDashboard`, `lucideChevronRight`) stay inline in `nav-main.ts`; BC-specific icons MUST live in the aggregator. The codegen's `registerBcAggregatorInNavMain` helper is idempotent: on every front-module regen it ensures `nav-main.ts` has the `import { <bcCamel>Icons } from '../../bounded-contexts/<bc>/<bc>-icons.providers'` line and a `...<bcCamel>Icons` spread inside the `provideIcons` argument; second invocations are no-ops. When `provideIcons` is invoked with anything other than an inline object literal (e.g., `provideIcons(allIcons)`), the bootstrap logs `[NAV-MAIN BOOTSTRAP SKIPPED]` and leaves `nav-main.ts` untouched — the aggregator file is still emitted and the developer wires it manually.
-
-**Key code-writer methods**: `generateFrontIconsProviders(srcDir, bcName)` and `registerBcAggregatorInNavMain(srcDir, bcName)` in `src/generator/engine/code-writer/code-writer.ts`. Both are invoked from `front.handler.ts::generateFrontModule` after `generateFrontNavigation`, so the aggregator always reflects the latest navigation state.
-
-**Empty-list translation seeding (`No<PluralPascal>Found`).** Every generated `<mod>-list.component.ts` binds `[emptyMessage]="t('<bc>.<mod>.No<Plural>Found')"`. The `generateFrontTranslations` handler seeds that key in `frontend/public/i18n/<bc>/<lang>.json` with a language-aware default: `'No <pluralLower> found.'` for `en`, `'No se encontraron <pluralLower>.'` for `es`, fall-through English form for any other langCode. The seeding is idempotent default-only — manually edited values are NOT overwritten on regen. The `pluralLower` is derived from `this.moduleNames` by replacing `-` with space (same precedent as `singularLower` for the form's helper text). The dispatch map `NO_RESULTS_FOUND_DEFAULTS` lives at the bottom of `code-writer.ts`; adding a new language is one entry.
-
-**`grid-elements-manager` widget is currently disabled at codegen.** When a YAML declares `widget.type: 'grid-elements-manager'`, the dispatch emits a `console.warn` and skips the field (silent fall-through avoided). The full Spartan + nested-writes implementation is pending `aurora-core-back` support for nested writes; until then a legacy Material partial `grid-elements-manager-web-component.eta` is kept as historical reference.
-
-**`grid-select-multiple-elements` widget is currently disabled at codegen.** The runtime component `<au-grid-select-multiple-elements>` implements a manager pattern (`linkedData` / `candidatesData` / `linkRequested` / `unlinkRequested`, orchestrated by `useRelationshipPivot<TLinked, TCandidate, TPivot>` in a shell — detail or list-with-dialog), and m2m membership is treated as derived state on a pivot table rather than as a `string[]` field on the parent aggregate. The codegen does not yet emit that orchestration. The widget is filtered out of `form-body.eta::isRenderableField`; the partial `grid-select-multiple-elements.eta` is a stub HTML comment; and the form templates hard-code `hasGridSelectMultipleField = false` so the orphan `GridSelectMultipleElementsComponent` import is not emitted. Schemas may still declare the widget — the field will simply have no UI in the generated form. Tracking: pending `pivot-and-displayfield-emission-strategy` proposal.
-
-**Key templates:**
-
-- `src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta` — dumb form component
-- `src/templates/codegen/frontend/module/__module_name__/features/__module_name__-detail.component.ts.eta` — view-mode thin shell
-- `src/templates/codegen/frontend/module/__module_name__/features/__module_name__-list.component.ts.eta` — list + `isDialog` branch
-- `src/templates/codegen/partials/form/view-frame.eta` — view-mode frame partial (toolbar + card)
-- `src/templates/codegen/partials/form/dialog-frame.eta` — dialog-mode frame partial (hlm-dialog-content + footer)
-- `src/templates/codegen/partials/form/form-body.eta` — shared fields body (emits `<form [formGroup] (ngSubmit)="submit()">`)
-- `src/templates/codegen/partials/form/field-label.eta` — centralized `<label>` emission for Family A partials with the required-marker rule (asterisk span + `aria-hidden`)
-- `src/generator/handlers/front.handler.ts::generateModuleFiles` — emission planner, skips detail template when `detailMode === 'dialog'` via `excludedFiles` injection
+**Key templates** live under `src/templates/codegen/`: form/detail/list components under `frontend/module/__module_name__/features/`; shared partials under `partials/form/` (`view-frame.eta`, `dialog-frame.eta`, `form-body.eta`, `field-label.eta`). Emission planner: `src/generator/handlers/front.handler.ts::generateModuleFiles`.
 
 ## CI/CD
 

@@ -19,9 +19,7 @@ type ReviewAction = 'accept' | 'finish' | 'go-back' | 'ignore' | 'reject';
 export default class OriginReview extends Command {
   static override description =
     'Interactive walk-through of pending `.origin` files (inquirer + VS Code diff).';
-  static override examples = [
-    '<%= config.bin %> origin review',
-  ];
+  static override examples = ['<%= config.bin %> origin review'];
 
   public async run(): Promise<void> {
     let remaining = discoverOrigins();
@@ -105,8 +103,8 @@ async function selectFile(
 async function selectAction(): Promise<ReviewAction> {
   return select<ReviewAction>({
     choices: [
-      { name: 'Accept (adopt the codegen proposal)', value: 'accept' },
       { name: 'Reject (keep my current file as-is)', value: 'reject' },
+      { name: 'Accept (adopt the codegen proposal)', value: 'accept' },
       {
         name: 'Ignore (keep mine + mark file as ignored on future regens)',
         value: 'ignore',

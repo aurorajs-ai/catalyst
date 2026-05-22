@@ -10,6 +10,7 @@ import type {
     ReturnTypeStatement,
     VariableInjectionStatement,
 } from '../domain/model.js';
+import { toSnakeCase } from './string-utils.js';
 
 export interface ImportManagerOptions {
     commandType?: 'export' | 'import';
@@ -182,20 +183,20 @@ export function indexesManager({
         if (Array.isArray(indexProperty.indexFields)) {
             for (const [j, indexField] of indexProperty.indexFields.entries()) {
                 if (j === indexProperty.indexFields.length - 1) {
-                    response += `'${indexField}'`;
+                    response += `'${toSnakeCase(indexField)}'`;
                     continue;
                 }
 
-                response += `'${indexField}', `;
+                response += `'${toSnakeCase(indexField)}', `;
             }
         } else {
-            response += `'${indexProperty.name}'`;
+            response += `'${toSnakeCase(indexProperty.name)}'`;
         }
 
         response += '],\n';
         response += `\t\t\tunique: ${indexProperty.index === 'unique' ? 'true' : 'false'},\n`;
         if (indexProperty.indexName)
-            response += `\t\t\tname: '${indexProperty.indexName}',\n`;
+            response += `\t\t\tname: '${toSnakeCase(indexProperty.indexName)}',\n`;
         if (indexProperty.indexUsing)
             response += `\t\t\tusing: '${indexProperty.indexUsing}',\n`;
         response += `\t\t},${i === props.length - 1 ? '' : '\n'}`;

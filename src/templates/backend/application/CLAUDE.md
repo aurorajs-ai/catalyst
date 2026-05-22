@@ -12,3 +12,17 @@
 <!-- SKILLS-INDEX-START -->
 [Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-backend-testing:{SKILL.md}|skills/catalyst-field-schema:{SKILL.md,field-schema-and-decorators.md,query-statement.md}|skills/catalyst-handler-composer:{SKILL.md,additional-apis-workflow.md,cli-first-workflow.md,create-handler.md,delete-handler.md,read-handler.md,update-handler.md}|skills/catalyst-nestjs-primitives:{SKILL.md,minimum-templates.md}|skills/catalyst-project-structure:{SKILL.md}|skills/catalyst-review-module:{SKILL.md}
 <!-- SKILLS-INDEX-END -->
+
+## Database naming convention
+
+Postgres lowerizes identifiers no comillados (`SELECT rowId FROM IamTag` → fails) — por eso todo el SQL emitido por la app usa **snake_case** físico, mientras el código TypeScript permanece **camelCase** lógico.
+
+**Contrato:**
+
+- YAML schemas (`cliter/<bc>/<mod>.aurora.yaml`) declaran TODO en camelCase (`key: 'businessPartnerId'`, `singularName: 'application'`). Los autores de YAMLs NO escriben snake_case.
+- El codegen del CLI traduce a snake_case en el `.eta` al emitir strings físicos: `tableName`, `field:`, `foreignKey:`, `references.key:`, índices `fields:` / `name:`, denormalized pivot `<singular>_ids`.
+- Los identifiers TypeScript (propiedades del modelo, métodos, tipos) permanecen camelCase / PascalCase.
+
+**Safety net global:** `@aurorajs.dev/core-back >= 1.2.0` configura `SequelizeModule.forRoot({ define: { underscored: true, freezeTableName: true } })`. Modelos hand-authored pueden omitir `field:` y Sequelize aplicará snake_case automáticamente. Modelos generados llevan `field:` explícito (idéntico al snake_case que `underscored` produciría — solo es defensa en profundidad).
+
+**Excepción documentada:** `uniqueKey:` de pivots `@BelongsToMany` permanece PascalCase (`'Uq01IamAccountRole'`) — es un label lógico de Sequelize. Su alineación con snake_case está pendiente del follow-up `align-pivot-uniquekey-snake-case`.
