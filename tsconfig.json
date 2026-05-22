@@ -17,6 +17,7 @@
     "./src/templates/backend/packages",
     "./src/templates/frontend/application",
     "./src/templates/frontend/packages",
+    "./src/templates/monorepo",
   ],
   "ts-node": {
     "esm": true
