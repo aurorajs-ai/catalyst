@@ -34,13 +34,13 @@ Use this skill when:
 
 ```bash
 # After editing/creating a single file
-npm run format -- path/to/file.ts
+pnpm run format -- path/to/file.ts
 
 # After modifying multiple files
-npm run format -- path/to/file1.ts path/to/file2.ts
+pnpm run format -- path/to/file1.ts path/to/file2.ts
 
 # Format entire directory
-npm run format -- src/@app/tesla/model/**/*.ts
+pnpm run format -- src/@app/tesla/model/**/*.ts
 ```
 
 **Workflow:**
@@ -64,37 +64,37 @@ npm run format -- src/@app/tesla/model/**/*.ts
 ### Format Single File
 
 ```bash
-npm run format -- <file-path>
+pnpm run format -- <file-path>
 
 # Example
-npm run format -- src/@app/tesla/model/application/create/tesla-create-model.handler.ts
+pnpm run format -- src/@app/tesla/model/application/create/tesla-create-model.handler.ts
 ```
 
 ### Format Multiple Files
 
 ```bash
-npm run format -- <file1> <file2> <file3>
+pnpm run format -- <file1> <file2> <file3>
 
 # Example
-npm run format -- src/@app/tesla/model/application/create/*.ts
+pnpm run format -- src/@app/tesla/model/application/create/*.ts
 ```
 
 ### Format Specific Directory
 
 ```bash
-npm run format -- <directory>/**/*.ts
+pnpm run format -- <directory>/**/*.ts
 
 # Example - Format all TypeScript files in module
-npm run format -- src/@app/tesla/model/**/*.ts
+pnpm run format -- src/@app/tesla/model/**/*.ts
 ```
 
 ### Check Formatting (Without Writing)
 
 ```bash
-npm run format:check -- <file-path>
+pnpm run format:check -- <file-path>
 
 # Useful for CI/CD or verification
-npm run format:check -- src/@app/tesla/model/**/*.ts
+pnpm run format:check -- src/@app/tesla/model/**/*.ts
 ```
 
 ---
@@ -115,7 +115,7 @@ async execute(command: CreateTeslaModelCommand): Promise<void> {
 /* #endregion */
 
 // 2. IMMEDIATELY format
-npm run format -- src/@app/tesla/model/application/create/tesla-create-model.handler.ts
+pnpm run format -- src/@app/tesla/model/application/create/tesla-create-model.handler.ts
 ```
 
 ### Pattern 2: After Creating New File
@@ -124,7 +124,7 @@ npm run format -- src/@app/tesla/model/application/create/tesla-create-model.han
 # 1. Create exception file
 # 2. Write content
 # 3. IMMEDIATELY format
-npm run format -- src/@app/tesla/model/domain/exceptions/tesla-invalid-price.exception.ts
+pnpm run format -- src/@app/tesla/model/domain/exceptions/tesla-invalid-price.exception.ts
 ```
 
 ### Pattern 3: After Aurora CLI Regeneration
@@ -134,8 +134,8 @@ npm run format -- src/@app/tesla/model/domain/exceptions/tesla-invalid-price.exc
 aurora load back module -n=tesla/model -t
 
 # 2. Format ALL generated files
-npm run format -- src/@app/tesla/model/**/*.ts
-npm run format -- src/@api/tesla/model/**/*.ts
+pnpm run format -- src/@app/tesla/model/**/*.ts
+pnpm run format -- src/@api/tesla/model/**/*.ts
 ```
 
 ### Pattern 4: Before Git Commit
@@ -145,7 +145,7 @@ npm run format -- src/@api/tesla/model/**/*.ts
 git status
 
 # 2. Format all modified files
-npm run format -- src/@app/tesla/model/application/create/tesla-create-model.handler.ts \
+pnpm run format -- src/@app/tesla/model/application/create/tesla-create-model.handler.ts \
                   src/@app/tesla/model/domain/exceptions/tesla-invalid-price.exception.ts
 
 # 3. Verify formatting succeeded
@@ -238,7 +238,7 @@ Prettier configuration is in project root:
 ls -la src/@app/tesla/model/application/create/
 
 # Use absolute path if needed
-npm run format -- $(pwd)/src/@app/tesla/model/application/create/tesla-create-model.handler.ts
+pnpm run format -- $(pwd)/src/@app/tesla/model/application/create/tesla-create-model.handler.ts
 ```
 
 ### Error: "Parsing error"
@@ -255,10 +255,10 @@ npm run format -- $(pwd)/src/@app/tesla/model/application/create/tesla-create-mo
 
 ```bash
 # Format all staged files
-npm run format -- $(git diff --cached --name-only --diff-filter=ACM | grep '\.ts$')
+pnpm run format -- $(git diff --cached --name-only --diff-filter=ACM | grep '\.ts$')
 
 # Or format all modified files
-npm run format -- $(git diff --name-only --diff-filter=ACM | grep '\.ts$')
+pnpm run format -- $(git diff --name-only --diff-filter=ACM | grep '\.ts$')
 ```
 
 ---
@@ -267,10 +267,10 @@ npm run format -- $(git diff --name-only --diff-filter=ACM | grep '\.ts$')
 
 | When               | Command                             |
 | ------------------ | ----------------------------------- |
-| After editing file | `npm run format -- <file>`          |
-| Multiple files     | `npm run format -- <file1> <file2>` |
-| Entire directory   | `npm run format -- <dir>/**/*.ts`   |
-| Check only         | `npm run format:check -- <file>`    |
+| After editing file | `pnpm run format -- <file>`          |
+| Multiple files     | `pnpm run format -- <file1> <file2>` |
+| Entire directory   | `pnpm run format -- <dir>/**/*.ts`   |
+| Check only         | `pnpm run format:check -- <file>`    |
 | Before commit      | Format all modified files           |
 
 ---
@@ -315,11 +315,11 @@ npm run format -- $(git diff --name-only --diff-filter=ACM | grep '\.ts$')
 ### Benefits:
 
 - ✅ Automatic formatting on save
-- ✅ Less manual npm commands
+- ✅ Less manual pnpm commands
 - ✅ Consistent style while coding
 - ✅ Faster workflow
 
-**Still run `npm run format` to be sure!**
+**Still run `pnpm run format` to be sure!**
 
 ---
 

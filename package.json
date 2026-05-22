@@ -1,6 +1,6 @@
 {
   "name": "@aurorajs.dev/core-back",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Aurora npm core back package",
   "author": "José Carlos Rodríguez Palacín <carlos.rodriguez.palacin@gmail.com>",
   "license": "MIT",
@@ -19,7 +19,7 @@
   "scripts": {
     "start:dev": "tsc --watch",
     "build": "rimraf dist && tsc",
-    "prepare": "husky && npm run build",
+    "prepare": "husky && pnpm run build",
     "format": "prettier --write \"src/**/*.ts\"",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest",
@@ -38,11 +38,14 @@
     "@nestjs/swagger": "^11.2.6",
     "@nestjs/testing": "^11.1.13",
     "bcrypt": "^6.0.0",
+    "cache-manager": "^7.2.8",
     "dayjs": "^1.11.19",
     "exif-reader": "^2.0.3",
+    "graphql": "^16.14.0",
     "graphql-upload": "^17.0.0",
     "lodash": "^4.17.23",
     "pg-hstore": "^2.3.4",
+    "rxjs": "^7.8.2",
     "sequelize": "^6.37.7",
     "sequelize-typescript": "^2.1.6",
     "sharp": "^0.34.5"
@@ -65,11 +68,13 @@
     "@types/lodash": "^4.17.23",
     "@types/node": "^25.2.3",
     "bcrypt": "^6.0.0",
+    "cache-manager": "^7.2.8",
     "dayjs": "^1.11.19",
     "eslint": "^9.0.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
     "exif-reader": "^2.0.3",
+    "graphql": "^16.14.0",
     "graphql-upload": "*",
     "husky": "^9.1.7",
     "jest": "^30.0.0",
@@ -80,6 +85,7 @@
     "prettier-plugin-organize-imports": "^4.3.0",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "rimraf": "^6.1.2",
+    "rxjs": "^7.8.2",
     "sequelize": "^6.37.7",
     "sequelize-typescript": "^2.1.6",
     "sharp": "^0.34.5",
@@ -116,5 +122,6 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "packageManager": "pnpm@11.2.2+sha512.36e6621fad506178936455e70247b8808ef4ec25797a9f437a93281a020484e2607f6a469a22e982987c3dbb8866e3071514ab10a4a1749e06edcd1ec118436f"
 }

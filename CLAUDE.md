@@ -13,25 +13,25 @@ projects.
 
 ```bash
 # Build (dual CJS + ESM via tsup)
-npm run build
+pnpm run build
 
 # Dev mode with watch
-npm run start:dev
+pnpm run start:dev
 
 # Run all tests
-npm test
+pnpm test
 
 # Run a single test file
-npx jest --testPathPatterns="path/to/file.spec.ts" --no-coverage
+pnpm exec jest --testPathPatterns="path/to/file.spec.ts" --no-coverage
 
 # Run tests with coverage
-npm run test:cov
+pnpm run test:cov
 
 # Format
-npm run format
+pnpm run format
 
 # Lint with autofix
-npm run lint
+pnpm run lint
 ```
 
 ## Testing
