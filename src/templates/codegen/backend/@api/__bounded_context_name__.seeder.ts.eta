@@ -1,40 +1,33 @@
 /**
-* @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
-*/
-// import { IamCreateBoundedContextsHandler } from '@app/iam/bounded-context';
-// import { IamCreatePermissionsHandler } from '@app/iam/permission';
-import { boundedContexts, permissions } from '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.seed';
-import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
-
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+ */
+<%_ const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName); _%>
+<%_ const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName); _%>
+<%_ const importsArray = [
+    { items: ['boundedContexts', 'permissions'], path: `${it.config.APP_CONTAINER}/${bcKebab}/${bcKebab}.seed` },
+    { items: ['IAM_BOUNDED_CONTEXT_SEEDER', 'IAM_PERMISSION_SEEDER', 'type IIamBoundedContextSeeder', 'type IIamPermissionSeeder'], path: `@bridges/${bcKebab}/seeding/ports` },
+    { items: ['Inject', 'Injectable', 'OnApplicationBootstrap'], path: '@nestjs/common' },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
-export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Seeder implements OnApplicationBootstrap {
+export class <%= bcPascal %>Seeder implements OnApplicationBootstrap {
   constructor(
-    // private readonly iamCreateBoundedContextsHandler: IamCreateBoundedContextsHandler,
-    // private readonly iamCreatePermissionsHandler: IamCreatePermissionsHandler,
+    @Inject(IAM_BOUNDED_CONTEXT_SEEDER)
+    private readonly boundedContextSeeder: IIamBoundedContextSeeder,
+    @Inject(IAM_PERMISSION_SEEDER)
+    private readonly permissionSeeder: IIamPermissionSeeder,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    /**
-    await this.iamCreateBoundedContextsHandler.main(
-      boundedContexts, {
-        timezone: process.env.TZ,
-        repositoryOptions: {
-          updateOnDuplicate: ['name', 'root', 'sort', 'isActive'],
-          conflictAttributes: ['id'],
-        },
-      },
-    );
+    await this.boundedContextSeeder.seedAll(boundedContexts, {
+      updateOnDuplicate: ['name', 'root', 'sort', 'isActive'],
+      conflictAttributes: ['id'],
+    });
 
-    void this.iamCreatePermissionsHandler.main(
-      permissions, {
-        timezone: process.env.TZ,
-        repositoryOptions: {
-          updateOnDuplicate: ['name', 'boundedContextId'],
-          conflictAttributes: ['id'],
-        },
-      },
-    );
-    */
+    void this.permissionSeeder.seedAll(permissions, {
+      updateOnDuplicate: ['name', 'boundedContextId'],
+      conflictAttributes: ['id'],
+    });
   }
 }
