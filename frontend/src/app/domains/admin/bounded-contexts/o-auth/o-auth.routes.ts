@@ -5,6 +5,7 @@
 import type { Routes } from '@angular/router';
 import { accessTokenListResolver } from './access-token/data-access/access-token.resolvers';
 import { applicationListResolver } from './application/data-access/application.resolvers';
+import { authorizationCodeListResolver } from './authorization-code/data-access/authorization-code.resolvers';
 import { clientListResolver } from './client/data-access/client.resolvers';
 import { refreshTokenListResolver } from './refresh-token/data-access/refresh-token.resolvers';
 import { scopeListResolver } from './scope/data-access/scope.resolvers';
@@ -34,5 +35,10 @@ export const oAuthRoutes: Routes = [
     path: 'refresh-token',
     loadComponent: () => import('./refresh-token/features/refresh-token-list.component'),
     resolve: { pagination: refreshTokenListResolver },
+  },
+  {
+    path: 'authorization-code',
+    loadComponent: () => import('./authorization-code/features/authorization-code-list.component'),
+    resolve: { pagination: authorizationCodeListResolver },
   },
 ];

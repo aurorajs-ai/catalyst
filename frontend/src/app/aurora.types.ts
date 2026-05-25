@@ -1387,6 +1387,41 @@ export type OAuthCreateScopeInput = {
   roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
 };
 
+export type OAuthCredential = {
+  __typename?: 'OAuthCredential';
+  accessToken?: Maybe<OAuthAccessToken>;
+  /** Foreign key to the OAuthAccessToken row created by this issuance. One-to-one because each issuance creates exactly one access token. Nullable for safety (in degraded paths where access token persistence might fail after credential is logged), though current flow always persists both. */
+  accessTokenId?: Maybe<Scalars['ID']['output']>;
+  account?: Maybe<IamAccount>;
+  /** Reference to the IamAccount whose credentials produced this issuance. Indexed for "all logins for this account" forensic queries. Many-to-one because a single account can have many issuance events over time. */
+  accountId: Scalars['ID']['output'];
+  /** Timestamp when the credential row was created. Equivalent to the moment the token was issued. Indexed for time-range audit queries and for the retention purge job. */
+  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  /** Soft-delete timestamp. NULL means active row. The retention job uses hard DELETE (not soft) for storage efficiency, but the column exists to allow ad-hoc soft-deletes by operators if needed before the retention window. */
+  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  /** OAuth2 grant type used in this issuance. PASSWORD = Resource Owner Password Credentials Grant (RFC 6749 §4.3). REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE is reserved for future Authorization Code Grant support; not used in the current MVP. Indexed for filtering audit queries by grant type. */
+  grantType: OAuthCredentialGrantTypeEnum;
+  /** Unique identifier for the credential log entry. UUID v4 format, generated automatically on creation. Primary key. */
+  id: Scalars['ID']['output'];
+  /** IP address of the client that sent the POST /api/oauth/token request. Stored as a string (not as inet) to keep cross-DB portability and to allow IPv6 representations. Maximum 45 characters covers IPv6 (max 39 chars) plus zone id suffix. */
+  ipAddress?: Maybe<Scalars['GraphQLString']['output']>;
+  refreshToken?: Maybe<OAuthRefreshToken>;
+  /** Foreign key to the OAuthRefreshToken row created by this issuance. One-to-one. Nullable because future grant types may issue access tokens without refresh tokens (e.g., Client Credentials Grant), and to allow degraded paths. */
+  refreshTokenId?: Maybe<Scalars['ID']['output']>;
+  /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. Useful for chronological audit queries (ORDER BY rowId DESC LIMIT N is faster than ORDER BY createdAt DESC). */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp when the credential row was last updated. Credential rows are typically write-once; this column is maintained by Aurora's standard timestamp lifecycle. */
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  /** User-Agent header sent with the token request. Truncated to 255 characters if longer. Nullable because some clients (curl, internal services) may not send it. Useful in forensics to identify the device or library origin of an issuance. */
+  userAgent?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export enum OAuthCredentialGrantTypeEnum {
+  AUTHORIZATION_CODE = 'AUTHORIZATION_CODE',
+  PASSWORD = 'PASSWORD',
+  REFRESH_TOKEN = 'REFRESH_TOKEN'
+}
+
 export type OAuthRefreshToken = {
   __typename?: 'OAuthRefreshToken';
   accessToken?: Maybe<OAuthAccessToken>;
@@ -1644,6 +1679,8 @@ export type Query = {
   oAuthFindAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
   oAuthFindClient?: Maybe<OAuthClient>;
   oAuthFindClientById?: Maybe<OAuthClient>;
+  oAuthFindCredential?: Maybe<OAuthCredential>;
+  oAuthFindCredentialById?: Maybe<OAuthCredential>;
   oAuthFindRefreshToken?: Maybe<OAuthRefreshToken>;
   oAuthFindRefreshTokenById?: Maybe<OAuthRefreshToken>;
   oAuthFindScope?: Maybe<OAuthScope>;
@@ -1653,6 +1690,7 @@ export type Query = {
   oAuthGetApplicationsClients: Array<Maybe<OAuthApplicationClient>>;
   oAuthGetAuthorizationCodes: Array<Maybe<OAuthAuthorizationCode>>;
   oAuthGetClients: Array<Maybe<OAuthClient>>;
+  oAuthGetCredentials: Array<Maybe<OAuthCredential>>;
   oAuthGetRefreshTokens: Array<Maybe<OAuthRefreshToken>>;
   oAuthGetScopes: Array<Maybe<OAuthScope>>;
   oAuthPaginateAccessTokens: Pagination;
@@ -1660,6 +1698,7 @@ export type Query = {
   oAuthPaginateApplicationsClients: Pagination;
   oAuthPaginateAuthorizationCodes: Pagination;
   oAuthPaginateClients: Pagination;
+  oAuthPaginateCredentials: Pagination;
   oAuthPaginateRefreshTokens: Pagination;
   oAuthPaginateScopes: Pagination;
 };
@@ -2041,6 +2080,18 @@ export type QueryOAuthFindClientByIdArgs = {
 };
 
 
+export type QueryOAuthFindCredentialArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryOAuthFindCredentialByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
 export type QueryOAuthFindRefreshTokenArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
@@ -2095,6 +2146,12 @@ export type QueryOAuthGetClientsArgs = {
 };
 
 
+export type QueryOAuthGetCredentialsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
 export type QueryOAuthGetRefreshTokensArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
@@ -2132,6 +2189,12 @@ export type QueryOAuthPaginateAuthorizationCodesArgs = {
 
 
 export type QueryOAuthPaginateClientsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryOAuthPaginateCredentialsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };

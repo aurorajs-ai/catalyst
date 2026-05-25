@@ -6,6 +6,7 @@ import {
   lucideAppWindow,
   lucideGamepadDirectional,
   lucideHash,
+  lucideScanBarcode,
   lucideShieldEllipsis,
   lucideTarget,
 } from '@ng-icons/lucide';
@@ -14,6 +15,7 @@ export const oAuthIcons = {
   lucideAppWindow,
   lucideGamepadDirectional,
   lucideHash,
+  lucideScanBarcode,
   lucideShieldEllipsis,
   lucideTarget,
 };

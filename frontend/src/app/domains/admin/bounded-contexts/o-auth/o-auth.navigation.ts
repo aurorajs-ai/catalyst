@@ -41,6 +41,12 @@ export const oAuthNavigation: NavItem[] = [
         url: '/o-auth/refresh-token',
         icon: 'lucideHash',
       },
+      {
+        title: 'AuthorizationCodes',
+        translation: 'navigation.AuthorizationCodes',
+        url: '/o-auth/authorization-code',
+        icon: 'lucideScanBarcode',
+      },
     ],
   },
 ];

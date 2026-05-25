@@ -28,6 +28,23 @@
     "Secret": "Secreto",
     "Title": "Aplicaciones"
   },
+  "authorization-code": {
+    "AccountId": "AccountId",
+    "AuthorizationCode": "AuthorizationCode",
+    "AuthorizationCodeDetails": "AuthorizationCode details",
+    "AuthorizationCodeDetailsDescription": "Fill in the authorization code information.",
+    "ClientId": "ClientId",
+    "Code": "Code",
+    "CodeChallenge": "CodeChallenge",
+    "CodeChallengeMethod": "CodeChallengeMethod",
+    "ExpiresAt": "ExpiresAt",
+    "IsUsed": "IsUsed",
+    "NoAuthorizationCodesFound": "No se encontraron authorization codes.",
+    "RedirectUri": "RedirectUri",
+    "RowId": "RowId",
+    "Scopes": "Scopes",
+    "Title": "AuthorizationCodes"
+  },
   "client": {
     "AccessTokenLifetimeSeconds": "Duración Access Token",
     "AccessTokens": "Access Tokens",
