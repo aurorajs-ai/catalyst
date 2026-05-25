@@ -7,5 +7,12 @@
         "Phrase4": "Or open the following link:",
         "Phrase5": "The reset password link / button will expire in {validHours} hour/s.",
         "Phrase6": "If you didn't request a password recovery you can disregard this email."
+    },
+    "error": {
+        "uniqueEmail": "Email {email} already in use",
+        "uniqueUsername": "Username {username} already in use",
+        "uniqueCode": "Code {code} already in use",
+        "insufficientPermissions": "Insufficient permissions to assign these roles",
+        "userBlockRequired": "User block is required for accounts of type USER"
     }
 }
