@@ -20,6 +20,12 @@ export enum OAuthClientGrantTypeEnum {
     REFRESH_TOKEN = "REFRESH_TOKEN"
 }
 
+export enum OAuthCredentialGrantTypeEnum {
+    PASSWORD = "PASSWORD",
+    REFRESH_TOKEN = "REFRESH_TOKEN",
+    AUTHORIZATION_CODE = "AUTHORIZATION_CODE"
+}
+
 export enum CoreLangDir {
     LTR = "LTR",
     RTL = "RTL"
@@ -640,6 +646,10 @@ export interface IQuery {
     oAuthFindClientById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthGetClients(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthClient>[] | Promise<Nullable<OAuthClient>[]>;
     oAuthPaginateClients(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    oAuthFindCredential(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthCredential> | Promise<Nullable<OAuthCredential>>;
+    oAuthFindCredentialById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthCredential> | Promise<Nullable<OAuthCredential>>;
+    oAuthGetCredentials(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthCredential>[] | Promise<Nullable<OAuthCredential>[]>;
+    oAuthPaginateCredentials(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     oAuthFindRefreshToken(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
     oAuthFindRefreshTokenById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
     oAuthGetRefreshTokens(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthRefreshToken>[] | Promise<Nullable<OAuthRefreshToken>[]>;
@@ -927,6 +937,23 @@ export interface OAuthClient {
     refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
     isActive: GraphQLBoolean;
     accessTokens?: Nullable<Nullable<OAuthAccessToken>[]>;
+    createdAt?: Nullable<GraphQLTimestamp>;
+    updatedAt?: Nullable<GraphQLTimestamp>;
+    deletedAt?: Nullable<GraphQLTimestamp>;
+}
+
+export interface OAuthCredential {
+    id: string;
+    rowId: GraphQLInt;
+    grantType: OAuthCredentialGrantTypeEnum;
+    accountId: string;
+    account?: Nullable<IamAccount>;
+    accessTokenId?: Nullable<string>;
+    accessToken?: Nullable<OAuthAccessToken>;
+    refreshTokenId?: Nullable<string>;
+    refreshToken?: Nullable<OAuthRefreshToken>;
+    ipAddress?: Nullable<GraphQLString>;
+    userAgent?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLTimestamp>;
     updatedAt?: Nullable<GraphQLTimestamp>;
     deletedAt?: Nullable<GraphQLTimestamp>;

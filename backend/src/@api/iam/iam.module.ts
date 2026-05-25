@@ -4,6 +4,8 @@
  */
 import { IamHandlers, IamModels, IamRepositories, IamServices } from '@app/iam';
 import { SharedModule } from '@aurora/shared.module';
+import { IamAccountLoaderAdapter } from '@bridges/iam/account/adapters/iam-account-loader.adapter';
+import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters/iam-credential-verifier.adapter';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { IamAccountApiControllers, IamAccountApiResolvers } from './account';
@@ -47,6 +49,15 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user';
     ...IamTenantAccountApiResolvers,
     ...IamTenantApiResolvers,
     ...IamUserApiResolvers,
+    // Manually maintained — zero-leak cross-BC pattern (see skill catalyst-cross-bounded-context-ports).
+    // The adapter files live in @bridges/iam/<module>/adapters/ (the canonical cross-BC home,
+    // which IS part of the iam BC) but are REGISTERED here in IamModule, not in BridgesModule.
+    // This lets them inject internal iam services (IamFindUserByUsernamePasswordService,
+    // IamFindAccountService) intra-module — no leaky exports needed. Only the adapters are
+    // exported below; BridgesModule's bridge providers map the port tokens via `useExisting`.
+    IamCredentialVerifierAdapter,
+    IamAccountLoaderAdapter,
   ],
+  exports: [IamCredentialVerifierAdapter, IamAccountLoaderAdapter],
 })
 export class IamModule {}

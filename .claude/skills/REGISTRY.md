@@ -28,12 +28,6 @@ Apply to the whole project, stack-agnostic.
 | `catalyst-cli`          | Running `catalyst …` commands, regenerating a module, reconciling `.origin` files, deciding whether a change belongs in YAML or in code, post-schema-edit workflows                                    | `.claude/skills/catalyst-cli/SKILL.md`          |
 | `catalyst-schema`       | Analyzing or editing `*.aurora.yaml` files, validating naming, descriptions, and DDD semantics                                                                                                         | `.claude/skills/catalyst-schema/SKILL.md`       |
 
-### Aurora Architecture
-
-| Skill                                    | Trigger                                                                                                                                                                                                                                                              | Path                                                             |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `catalyst-cross-bounded-context-ports`   | Cross-BC dependency in backend (consumer-BC needs to read/write data from supplier-BC). Trigger words: "cross-bc", "consume service from another BC", "imports OtherBcModule", "exports XServices". Antipattern detection: any `imports: [OtherBcModule]` in new code | `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`   |
-
 ### Code Quality
 
 | Skill        | Trigger                                                                                                   | Path                                 |
@@ -104,6 +98,12 @@ whether the change applies to the other.
 ## Backend (`backend/.claude/skills/`)
 
 NestJS-specific.
+
+### Architecture
+
+| Skill                                  | Trigger                                                                                                                                                                                                                                                                                                                                  | Path                                                                   |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `catalyst-cross-bounded-context-ports` | Cross-BC dependency (consumer BC needs to read/write data from supplier BC). Canonical Hexagonal pattern: port in consumer side, adapter in supplier side, bridge in composition root. Trigger words: "cross-bc", "consume service from another BC", "imports OtherBcModule". Antipattern detection on `imports: [OtherBcModule]` or wholesale `exports: [...XServices]` in new code | `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` |
 
 ### Application Layer
 

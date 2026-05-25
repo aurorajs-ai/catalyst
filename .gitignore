@@ -41,3 +41,6 @@ coverage/
 !.vscode/extensions.json
 # Local Pi runtime state
 .atl/
+
+# Claude Code per-session state (hook caches, etc.)
+.claude/.cache/

@@ -86,6 +86,12 @@ export class <Supplier><Thing>Adapter implements I<Consumer><Thing> {
 
 The adapter imports the supplier's internal service from `@app/<supplier-bc>/...` — this is **intra-BC** (both `@bridges/<supplier-bc>/` and `@app/<supplier-bc>/` are the same BC). For NestJS DI to inject it, `<SupplierBc>Module` MUST export that single service (curated, not `[...XServices]` wholesale).
 
+> **Curated export trade-off (acknowledged):** exporting the internal service means ANY module that imports `<SupplierBc>Module` can technically `@Inject(<SupplierService>)` and bypass the port. That's a soft leak. It is accepted in this pattern because:
+>
+> 1. The export list is **surgical**: only the exact services bridge adapters need. Reviewers can spot a wholesale `...XServices` export instantly.
+> 2. Code review is the primary defense. The only LEGITIMATE consumers of a supplier's internal service are bridge adapters in `@bridges/<supplier-bc>/`. Any other injection is a port-bypass and must be rejected at review time.
+> 3. The alternative (stricter encapsulation) requires registering the adapter inside `<SupplierBc>Module` itself and exporting ONLY the adapter — see "Alternative pattern: zero-leak" near the end of this document for the full trade-off.
+
 ### 3. Bridge entry
 
 `@bridges/<consumer-bc>-<thing>.bridge.ts`:
@@ -173,7 +179,7 @@ export class OAuthClientReaderAdapter implements IIamClientReader {
 ```
 
 ```ts
-// 3️⃣ Bridge entry — @bridges/iam-client-reader.bridge.ts
+// 3️⃣ Bridge entry — @bridges/providers/iam-client-reader.bridge.ts
 export const iamClientReaderBridge: Provider = {
   provide: IAM_CLIENT_READER,
   useExisting: OAuthClientReaderAdapter,
@@ -319,6 +325,79 @@ You never need to know the signature of `OAuthFindClientByIdService.main(id, con
 - **`@Global()` only on `BridgesModule` and `SharedModule`**: do NOT apply it to any other module out of convenience. Both ARE composition roots; any other use is an antipattern.
 - **Minimal consumer DTO, not the supplier's full model**: the port is where the consumer says "this is what I need". The supplier translates. If the supplier changes internals (renames, schema changes), only the adapter breaks — the consumer keeps working.
 - **Adapter is named after the supplier, bridge is named after the consumer**: the adapter file/class says "I am o-auth's client-reader" (`o-auth-client-reader.adapter.ts` / `OAuthClientReaderAdapter`). The bridge entry says "I wire iam's client-reader to its supplier" (`iam-client-reader.bridge.ts` / `iamClientReaderBridge`). This split lets one supplier adapter serve multiple consumer ports without renaming, and lets each consumer's bridge entry sit in their conceptual side of the wiring.
+
+## Alternative pattern: zero-leak (consider for sensitive supplier services)
+
+The canonical pattern above (curated-export variant) is the simplest first cut: registers the adapter in `BridgesModule` and exports the supplier's internal service through the supplier module so the adapter can inject it. The cost is the leak documented above.
+
+The zero-leak variant **keeps the canonical file location** (`@bridges/<supplier-bc>/<module>/adapters/<supplier-bc>-<thing>.adapter.ts` — `@bridges/<bc>/` is part of the BC) but moves the **registration** from `BridgesModule` to `<SupplierBc>Module`. The adapter then becomes intra-module to its supplier, can inject internal services without any export, and the supplier module exports only the adapter itself.
+
+**File location**: identical to canonical. The adapter STAYS at `@bridges/<supplier-bc>/<module>/adapters/`. Do NOT invent a new `@app/<bc>/<module>/cross-bc/` folder — it fragments the convention.
+
+**Registration**: in `<SupplierBc>Module.providers` (not `BridgesModule.providers`).
+
+```ts
+// 1️⃣ Adapter — same file path as canonical
+// @bridges/<supplier-bc>/<module>/adapters/<supplier-bc>-<thing>.adapter.ts
+@Injectable()
+export class <Supplier><Thing>Adapter implements I<Consumer><Thing> {
+  constructor(private readonly <supplierService>: <SupplierService>) {}
+  // ...
+}
+
+// 2️⃣ <SupplierBc>Module — imports the adapter from @bridges/<same-bc>/ (intra-BC) and
+// registers it. The internal service `<SupplierService>` is NOT exported anywhere.
+import { <Supplier><Thing>Adapter } from '@bridges/<supplier-bc>/<module>/adapters/<supplier-bc>-<thing>.adapter';
+
+@Module({
+  imports: [...],
+  providers: [
+    ...,
+    <SupplierService>,                   // private to the module (intra-module DI for the adapter)
+    <Supplier><Thing>Adapter,            // hand-written cross-BC adapter, registered here
+  ],
+  exports: [<Supplier><Thing>Adapter],   // ONLY the port-conforming adapter leaves the module
+})
+export class <SupplierBc>Module {}
+
+// 3️⃣ BridgesModule — imports SupplierModule (to get the exported adapter) and registers ONLY
+// the bridge provider that maps the port token to the adapter via `useExisting`.
+@Global()
+@Module({
+  imports: [<SupplierBc>Module],
+  providers: [
+    { provide: <CONSUMER>_<THING>, useExisting: <Supplier><Thing>Adapter },
+  ],
+  exports: [<CONSUMER>_<THING>],
+})
+export class BridgesModule {}
+```
+
+**Differences from the canonical pattern:**
+
+| Aspect | Canonical (curated-export) | Zero-leak alternative |
+|---|---|---|
+| Adapter file location | `@bridges/<supplier-bc>/<module>/adapters/` | **Same** — `@bridges/<supplier-bc>/<module>/adapters/` |
+| Adapter registration | `BridgesModule.providers` | `<SupplierBc>Module.providers` |
+| Supplier module exports | Curated internal service(s) the adapter needs | Just the adapter |
+| `BridgesModule.providers` content | Adapter classes + bridge mappings | ONLY bridge mappings (adapters provided transitively via supplier imports) |
+| External access to internal services | Possible if a module imports `<SupplierBc>Module` (controlled by code review) | Impossible — internals stay private |
+| Registration topology | Single composition root | Distributed (each supplier registers its own adapters) |
+
+**When to choose zero-leak:**
+
+- Default for new cross-BC dependencies. Most supplier services don't WANT to be exported as a side effect of having a port; the canonical variant accepts the leak only for simplicity.
+- Especially valuable when the supplier exposes PII, secrets, or auth state.
+- When the curated export list would grow with more consumers.
+
+**When to stay with the canonical pattern:**
+
+- Quick prototype where the supplier module is throwaway.
+- Migration cost too high to refactor existing canonical-pattern code (but consider doing it anyway when touching the BC for an unrelated change).
+
+**Migration policy:** when migrating canonical → zero-leak, do it for the entire BC at once (all adapters at once). Mixing both variants within the same BC fragments the mental model.
+
+**What the Aurora Catalyst repo uses:** zero-leak across all cross-BC adapters as of 2026-05-24 (Phase 2 refactor). Both Phase 1 (`iam-client-reader`) and Phase 2 (`credential-verifier`, `account-loader`) follow the zero-leak variant. The "Differences" table is documentation of the migration history, not a live choice.
 
 ## When NOT to apply this pattern
 

@@ -18,6 +18,11 @@
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/scripts/catalyst-dev-mode.sh",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "rm -f \"$CLAUDE_PROJECT_DIR/.claude/.cache/architecture-checkpoint.txt\"",
+            "timeout": 5
           }
         ]
       }
@@ -29,6 +34,18 @@
           {
             "type": "command",
             "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/inject-rules-context.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/architecture-checkpoint.ts\"",
             "timeout": 5
           }
         ]

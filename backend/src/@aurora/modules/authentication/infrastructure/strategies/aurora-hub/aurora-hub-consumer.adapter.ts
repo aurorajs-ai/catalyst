@@ -6,7 +6,7 @@ import type { Cache } from 'cache-manager';
 import type { Request } from 'express';
 import { passportJwtSecret } from 'jwks-rsa';
 import { ExtractJwt, type StrategyOptionsWithRequest } from 'passport-jwt';
-import type { IAuthenticationStrategy } from '../../domain/ports';
+import type { IAuthenticationStrategy } from '../../../domain/ports';
 
 @Injectable()
 export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
