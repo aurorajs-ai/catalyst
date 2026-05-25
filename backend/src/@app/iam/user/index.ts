@@ -17,6 +17,7 @@ export {
   IamDeleteUserByIdService,
   IamDeleteUsersService,
   IamFindUserByIdService,
+  IamFindUserByUsernamePasswordService,
   IamFindUserService,
   IamGetUsersService,
   IamPaginateUsersService,
@@ -47,6 +48,7 @@ import { IamCreateUsersService } from './application/create/iam-create-users.ser
 import { IamDeleteUserByIdService } from './application/delete/iam-delete-user-by-id.service';
 import { IamDeleteUsersService } from './application/delete/iam-delete-users.service';
 import { IamFindUserByIdService } from './application/find/iam-find-user-by-id.service';
+import { IamFindUserByUsernamePasswordService } from './application/find/iam-find-user-by-username-password.service';
 import { IamFindUserService } from './application/find/iam-find-user.service';
 import { IamGetUsersService } from './application/get/iam-get-users.service';
 import { IamPaginateUsersService } from './application/paginate/iam-paginate-users.service';
@@ -89,6 +91,7 @@ export const IamUserServices = [
   IamGetUsersService,
   IamFindUserService,
   IamFindUserByIdService,
+  IamFindUserByUsernamePasswordService,
   IamCountUserService,
   IamUpdateUserByIdService,
   IamUpdateUsersService,

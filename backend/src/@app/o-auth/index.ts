@@ -29,6 +29,12 @@ import {
   OAuthSequelizeClientRepository,
 } from './client';
 import {
+  OAuthCredentialHandlers,
+  OAuthCredentialModel,
+  OAuthCredentialServices,
+  OAuthSequelizeCredentialRepository,
+} from './credential';
+import {
   OAuthRefreshTokenHandlers,
   OAuthRefreshTokenModel,
   OAuthRefreshTokenServices,
@@ -53,6 +59,7 @@ export const OAuthHandlers = [
   ...OAuthRefreshTokenHandlers,
   ...OAuthAuthorizationCodeHandlers,
   ...OAuthScopeHandlers,
+  ...OAuthCredentialHandlers,
 ];
 export const OAuthServices = [
   ...OAuthClientServices,
@@ -62,6 +69,7 @@ export const OAuthServices = [
   ...OAuthRefreshTokenServices,
   ...OAuthAuthorizationCodeServices,
   ...OAuthScopeServices,
+  ...OAuthCredentialServices,
 ];
 export const OAuthModels = [
   OAuthClientModel,
@@ -71,6 +79,7 @@ export const OAuthModels = [
   OAuthRefreshTokenModel,
   OAuthAuthorizationCodeModel,
   OAuthScopeModel,
+  OAuthCredentialModel,
 ];
 export const OAuthRepositories = [
   OAuthSequelizeClientRepository,
@@ -80,4 +89,5 @@ export const OAuthRepositories = [
   OAuthSequelizeRefreshTokenRepository,
   OAuthSequelizeAuthorizationCodeRepository,
   OAuthSequelizeScopeRepository,
+  OAuthSequelizeCredentialRepository,
 ];

@@ -254,4 +254,43 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion oAuth.authorizationCode */
+
+  /* #region oAuth.credential */
+  {
+    id: 'b5120a49-6b18-5de3-9415-24851137e7af',
+    name: 'oAuth.credential.access',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '360f34b1-2483-5a80-ad60-d60a33497c2a',
+    name: 'oAuth.credential.get',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'bbadc269-ccd1-506d-a658-0d6a9a859ea6',
+    name: 'oAuth.credential.create',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'f64a0369-364a-57ef-8156-8d0b94d05965',
+    name: 'oAuth.credential.update',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: 'be18568d-7cc9-5150-8424-f17d8961d69e',
+    name: 'oAuth.credential.upsert',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  {
+    id: '0eddd632-0f51-5982-86a8-6a8a8a85fa61',
+    name: 'oAuth.credential.delete',
+    boundedContextId: '2c2b02e7-eed0-4407-a674-60113c8c5b7d',
+    roleIds: [],
+  },
+  /* #endregion oAuth.credential */
 ];
