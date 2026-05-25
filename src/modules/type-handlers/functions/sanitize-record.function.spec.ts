@@ -28,6 +28,24 @@ describe('sanitizeRecord', () => {
       expect((result.password as string).startsWith('$2')).toBe(true);
     });
 
+    it('accepts an `id` field with a UUID v5 (deterministic, name-based) — required by idempotent seeds', () => {
+      const schema: FieldSchema[] = [{ name: 'id', type: 'id', nullable: false }];
+
+      const result = sanitizeRecord(
+        // Third group starts with 5 → UUID v5
+        { id: '55d9bfb7-3d8c-5d30-ac4a-7063114865f3' },
+        schema,
+      );
+
+      expect(result.id).toBe('55d9bfb7-3d8c-5d30-ac4a-7063114865f3');
+    });
+
+    it('rejects an `id` field that is not a valid UUID', () => {
+      const schema: FieldSchema[] = [{ name: 'id', type: 'id', nullable: false }];
+
+      expect(() => sanitizeRecord({ id: 'not-a-uuid' }, schema)).toThrow(BadRequestException);
+    });
+
     it('does not mutate the input payload', () => {
       const schema: FieldSchema[] = [{ name: 'name', type: 'varchar' }];
       const input = { name: '  x  ' };

@@ -7,7 +7,7 @@ of each entity field based on a field schema (FieldSchema).
 
 In an application with many entities, each field has type-specific rules: a `varchar` must be
 trimmed, a `password` must be hashed, a `timestamp` must be normalized to UTC on write and have
-timezone applied on read, an `id` must be a valid UUID v4, etc.
+timezone applied on read, an `id` must be a valid UUID (v1–v5), etc.
 
 Without Type Handlers, this logic is manually repeated in every handler of every CRUD operation.
 With Type Handlers, you define the module schema **once** and the decorators apply the
@@ -187,7 +187,7 @@ The decorators automatically read `timezone` from the last argument and pass it 
 
 | Type        | validate             | sanitize              | format              |
 | ----------- | -------------------- | --------------------- | ------------------- |
-| `id`        | UUID v4              | lowercase + trim      | -                   |
+| `id`        | UUID v1–v5           | lowercase + trim      | -                   |
 | `varchar`   | string + maxLength   | trim                  | -                   |
 | `text`      | string               | trim                  | -                   |
 | `char`      | string + maxLength   | trim                  | -                   |
