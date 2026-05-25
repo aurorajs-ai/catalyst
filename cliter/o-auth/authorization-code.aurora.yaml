@@ -7,8 +7,11 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: false
 front:
-  solidIcon: mat_solid:vpn_key
-  outlineIcon: mat_outline:vpn_key
+  displayField: code
+  detailMode: dialog
+  gender: masculine
+  solidIcon: lucideScanBarcode
+  outlineIcon: lucideScanBarcode
 description: |
   Module containing OAuth 2.0 authorization codes. These are short-lived, single-use tokens issued during the Authorization Code flow. After the user authenticates and authorizes the client, a code is generated and exchanged for access and refresh tokens. Codes are immutable and ephemeral by design.
 aggregateProperties:

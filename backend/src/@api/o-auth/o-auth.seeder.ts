@@ -3,38 +3,33 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth
  */
-// import { IamCreateBoundedContextsHandler } from '@app/iam/bounded-context';
-// import { IamCreatePermissionsHandler } from '@app/iam/permission';
-import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
+import { boundedContexts, permissions } from '@app/o-auth/o-auth.seed';
+import {
+  IAM_BOUNDED_CONTEXT_SEEDER,
+  IAM_PERMISSION_SEEDER,
+  type IIamBoundedContextSeeder,
+  type IIamPermissionSeeder,
+} from '@bridges/o-auth/seeding/ports';
+import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()
 export class OAuthSeeder implements OnApplicationBootstrap {
-  constructor() {
-    // private readonly iamCreateBoundedContextsHandler: IamCreateBoundedContextsHandler,
-    // private readonly iamCreatePermissionsHandler: IamCreatePermissionsHandler,
-  }
+  constructor(
+    @Inject(IAM_BOUNDED_CONTEXT_SEEDER)
+    private readonly boundedContextSeeder: IIamBoundedContextSeeder,
+    @Inject(IAM_PERMISSION_SEEDER)
+    private readonly permissionSeeder: IIamPermissionSeeder,
+  ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    /**
-    await this.iamCreateBoundedContextsHandler.main(
-      boundedContexts, {
-        timezone: process.env.TZ,
-        repositoryOptions: {
-          updateOnDuplicate: ['name', 'root', 'sort', 'isActive'],
-          conflictAttributes: ['id'],
-        },
-      },
-    );
+    await this.boundedContextSeeder.seedAll(boundedContexts, {
+      updateOnDuplicate: ['name', 'root', 'sort', 'isActive'],
+      conflictAttributes: ['id'],
+    });
 
-    void this.iamCreatePermissionsHandler.main(
-      permissions, {
-        timezone: process.env.TZ,
-        repositoryOptions: {
-          updateOnDuplicate: ['name', 'boundedContextId'],
-          conflictAttributes: ['id'],
-        },
-      },
-    );
-    */
+    void this.permissionSeeder.seedAll(permissions, {
+      updateOnDuplicate: ['name', 'boundedContextId'],
+      conflictAttributes: ['id'],
+    });
   }
 }

@@ -5,6 +5,8 @@
 import { IamHandlers, IamModels, IamRepositories, IamServices } from '@app/iam';
 import { SharedModule } from '@aurora/shared.module';
 import { IamAccountLoaderAdapter } from '@bridges/iam/account/adapters/iam-account-loader.adapter';
+import { IamBoundedContextSeederAdapter } from '@bridges/iam/bounded-context/adapters/iam-bounded-context-seeder.adapter';
+import { IamPermissionSeederAdapter } from '@bridges/iam/permission/adapters/iam-permission-seeder.adapter';
 import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters/iam-credential-verifier.adapter';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
@@ -57,7 +59,14 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user';
     // exported below; BridgesModule's bridge providers map the port tokens via `useExisting`.
     IamCredentialVerifierAdapter,
     IamAccountLoaderAdapter,
+    IamBoundedContextSeederAdapter,
+    IamPermissionSeederAdapter,
   ],
-  exports: [IamCredentialVerifierAdapter, IamAccountLoaderAdapter],
+  exports: [
+    IamCredentialVerifierAdapter,
+    IamAccountLoaderAdapter,
+    IamBoundedContextSeederAdapter,
+    IamPermissionSeederAdapter,
+  ],
 })
 export class IamModule {}
