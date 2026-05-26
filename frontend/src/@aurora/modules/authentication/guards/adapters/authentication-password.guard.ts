@@ -12,7 +12,7 @@ export const authenticationPasswordGuard: CanActivateFn = (route, state) => {
     switchMap((authenticated) => {
       if (!authenticated) {
         const redirectURL = state.url === '/sign-out' ? '' : `redirectURL=${state.url}`;
-        return of(router.parseUrl(`sign-in?${redirectURL}`));
+        return of(router.parseUrl(`/auth/sign-in?${redirectURL}`));
       }
 
       return of(true);
