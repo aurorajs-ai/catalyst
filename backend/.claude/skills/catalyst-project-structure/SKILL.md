@@ -165,6 +165,220 @@ contract for `imports: [IamModule]` consumers.
 
 ---
 
+## Hand-written protocol-flow endpoints (non-aggregate)
+
+Sometimes a BC needs hand-written REST/GraphQL endpoints that are NOT CRUD on a Cliter-managed
+aggregate. Examples: OAuth2 token issuance (`POST /api/o-auth/token`), the JWKS endpoint
+(`GET /.well-known/jwks.json`), webhook receivers, protocol flows. These are **first-class
+features of the BC**, not Cliter-managed aggregates.
+
+### The convention is: SAME shape as a Cliter aggregate, barrel + spread into `<bc>.module.ts`
+
+Each Cliter aggregate has an `index.ts` barrel (e.g. `@api/o-auth/application/index.ts`) that
+imports controllers + resolvers from their subdirs and exports them as ARRAYS
+(`OAuthApplicationApiControllers`, `OAuthApplicationApiResolvers`) which `<bc>.module.ts` then
+spreads into its `controllers:` / `providers:` arrays. Hand-written flows follow the SAME
+pattern.
+
+```
+@api/<bc>/<flow>/
+├── index.ts                    ← barrel — exports flow-scoped arrays
+├── controllers/                ← REST controllers (one per endpoint)
+│   ├── <bc>-<action>-<entity>.controller.ts
+│   └── <bc>-<action>-<entity>.controller.spec.ts
+├── resolvers/                  ← GraphQL resolvers (one per mutation/query)
+│   ├── <bc>-<action>-<entity>.resolver.ts
+│   └── <bc>-<action>-<entity>.resolver.spec.ts
+└── graphql/                    ← GraphQL schema fragments
+    └── <flow>.graphql
+```
+
+The familiarity matters: the next person reading the code sees the SAME directory structure
+for aggregates and flows and doesn't have to learn two conventions.
+
+### `<flow>/index.ts` shape (mirrors aggregate barrels)
+
+```typescript
+// @api/<bc>/<flow>/index.ts
+export { <FlowFooController>, <FlowBarController> };
+export { <FlowFooResolver> };
+export { <FlowFooHandler>, <FlowBarHandler> };
+
+import { <FlowFooController> } from './controllers/<foo>.controller';
+import { <FlowBarController> } from './controllers/<bar>.controller';
+import { <FlowFooResolver> } from './resolvers/<foo>.resolver';
+import { <FlowFooHandler> } from '@app/<bc>/<feature>/application/<action>/<foo>.handler';
+import { <FlowBarHandler> } from '@app/<bc>/<feature>/application/<action>/<bar>.handler';
+
+export const <Bc>FlowsApiControllers = [<FlowFooController>, <FlowBarController>];
+export const <Bc>FlowsApiResolvers = [<FlowFooResolver>];
+export const <Bc>FlowsApiHandlers = [<FlowFooHandler>, <FlowBarHandler>];
+```
+
+### Registration in the Cliter-generated `<bc>.module.ts`
+
+```typescript
+// @aurora-catalyst-generated <bc>/<bc>.module.ts (header preserved)
+import { <Bc>ApplicationApiControllers, <Bc>ApplicationApiResolvers } from './application';
+// Manually maintained — hand-written flow barrel.
+import { <Bc>FlowsApiControllers, <Bc>FlowsApiHandlers, <Bc>FlowsApiResolvers } from './flows';
+
+@Module({
+  controllers: [
+    ...<Bc>ApplicationApiControllers,
+    /* ...other Cliter aggregates */
+    // Manually maintained — flow controllers.
+    ...<Bc>FlowsApiControllers,
+  ],
+  providers: [
+    ...<Bc>ApplicationApiResolvers,
+    /* ...other Cliter aggregates */
+    // Manually maintained — flow resolvers + composite/non-aggregate handlers.
+    ...<Bc>FlowsApiResolvers,
+    ...<Bc>FlowsApiHandlers,
+    // Manually maintained — any sub-handlers that inject local services + repos.
+    <SubHandlerA>,
+    <SubHandlerB>,
+  ],
+})
+export class <Bc>Module {}
+```
+
+The "manually maintained" sections of `<bc>.module.ts` shrink to: import the flow barrel,
+spread its three arrays, plus any sub-handlers that need intra-module DI to the BC's
+generated services. Cliter's three-way merge handles the regen.
+
+### Why NOT a dedicated `<flow>.module.ts`
+
+An earlier version of this convention recommended creating a dedicated `<flow>.module.ts`
+imported by `app.module.ts` alongside the BC module. That was rejected because:
+
+1. **Breaks the project's barrel-and-spread convention.** Every Cliter aggregate uses the
+   `index.ts` pattern; hand-written flows that diverge force the reader to learn two
+   conventions for the same kind of thing.
+2. **Creates artificial module boundaries inside a single BC.** A "flow" is not its own
+   bounded context — it's a feature of the existing BC. Splitting it into its own NestJS
+   module fragments the BC's surface area without functional benefit.
+3. **The supposed benefit (no manual code in `<bc>.module.ts`) was false.** `<bc>.module.ts`
+   already has manually-maintained entries for sub-handlers, cross-BC adapters, retention
+   crons, etc. Adding three spread lines does not change that reality.
+
+### Worked example — OAuth2 flows in this repo
+
+```
+@api/o-auth/flows/
+├── index.ts                                 ← exports OAuthFlowsApi{Controllers,Resolvers,Handlers}
+├── controllers/
+│   ├── o-auth-create-token.controller.ts    + .spec.ts
+│   └── o-auth-get-jwks.controller.ts        + .spec.ts
+├── resolvers/
+│   └── o-auth-create-token.resolver.ts      + .spec.ts
+└── graphql/
+    └── flows.graphql
+
+@app/o-auth/issue-token/application/
+├── issue-token-response.types.ts
+├── create/o-auth-create-token.handler.ts    (composite — dispatches PASSWORD vs REFRESH_TOKEN)
+├── password/issue-token-password.handler.ts (sub-handler — injected by composite)
+└── refresh/issue-token-refresh.handler.ts   (sub-handler — injected by composite)
+
+@app/o-auth/jwks/application/
+└── get/o-auth-get-jwks.handler.ts           (JWKS builder)
+```
+
+`@api/o-auth/o-auth.module.ts` (Cliter-generated, manually-maintained sections):
+- Imports `OAuthFlowsApiControllers` + `OAuthFlowsApiResolvers` + `OAuthFlowsApiHandlers` from
+  `./flows`.
+- Spreads them in the module's `controllers:` / `providers:` arrays.
+- Still registers `IssueTokenPasswordHandler` + `IssueTokenRefreshHandler` directly
+  (sub-handlers — the composite injects them, and they need the local OAuth services).
+
+### Antipattern — flat files in the directory root
+
+```
+@api/<bc>/<flow>/
+├── action.controller.ts          ← FLAT — wrong
+├── action.resolver.ts             ← FLAT — wrong
+└── <flow>.graphql                ← FLAT — wrong
+```
+
+If you find yourself writing this layout, STOP and apply the canonical structure with
+`controllers/` + `resolvers/` + `graphql/` subdirs. The flat layout looks "lighter" but it
+fragments the convention: the next aggregate-like reader of this BC has to switch mental models
+between "subdirs" (aggregates) and "flat" (flows). Pick one — and the project picked subdirs.
+
+### Antipattern — registering hand-written code in the generated BC module
+
+```typescript
+// @api/<bc>/<bc>.module.ts (Cliter-generated)
+@Module({
+  controllers: [
+    ...AggregateApiControllers,
+    HandWrittenController,           // ← WRONG — pollutes the generated module
+  ],
+  providers: [
+    ...AggregateApiResolvers,
+    HandWrittenResolver,             // ← WRONG
+    HandWrittenHandler,              // ← WRONG
+  ],
+})
+```
+
+This forces every Cliter regen of the BC to reconcile your hand-written entries via `.origin`,
+even though semantically those entries are independent of the aggregate codegen. The dedicated
+module pattern eliminates that friction.
+
+### Why a single hand-written `.module.ts` IS justified here (and IS NOT a shadow module)
+
+Earlier sections warn against creating "sibling top-level modules" (e.g.,
+`@api/oauth/oauth.module.ts` next to `@api/o-auth/o-auth.module.ts`) — that IS the shadow-module
+antipattern. The hand-written `<flow>.module.ts` is different:
+
+- It lives INSIDE the BC's directory (`@api/<bc>/<flow>/<flow>.module.ts`), not parallel to it.
+- It is IMPORTED by the BC's main module — there is a single composition root for the BC.
+- Its scope is narrow and named: one flow, one module.
+
+The shadow-module antipattern is about ESCAPING Cliter by creating a parallel BC; the dedicated
+flow module is about ISOLATING hand-written code INSIDE an existing BC.
+
+### Composite handlers — one business flow, two transports
+
+When the same business flow is exposed over BOTH REST and GraphQL (e.g., OAuth token issuance via
+`POST /api/o-auth/token` AND the GraphQL `oAuthCreateCredentials` mutation), all business logic —
+including dispatch between variants (PASSWORD vs REFRESH_TOKEN vs ...) — MUST live in a single
+handler in `@app/<bc>/<flow>/application/`. The controllers and resolvers parse the transport
+shape and call that handler. They MUST NOT each implement their own dispatch.
+
+See `catalyst-handler-composer` SKILL.md, "Composite handlers" section, for the dispatch pattern
+and the antipattern detection.
+
+### Worked example — OAuth2 flows in this repo
+
+```
+@api/o-auth/oauth-flows/
+├── oauth-flows.module.ts                 ← dedicated module
+├── controllers/
+│   ├── issue-token.controller.ts         ← REST endpoint: POST /api/o-auth/token
+│   └── jwks.controller.ts                ← REST endpoint: GET /.well-known/jwks.json
+├── resolvers/
+│   └── issue-token.resolver.ts           ← GraphQL mutation: oAuthCreateCredentials
+└── graphql/
+    └── oauth-flows.graphql               ← schema fragment for the mutation
+```
+
+```
+@app/o-auth/issue-token/application/
+├── issue-token.handler.ts                ← composite dispatch (PASSWORD | REFRESH_TOKEN)
+├── issue-token-response.types.ts
+├── password/issue-token-password.handler.ts
+└── refresh/issue-token-refresh.handler.ts
+```
+
+Both `issue-token.controller.ts` (REST) and `issue-token.resolver.ts` (GraphQL) call
+`IssueTokenHandler.main(input)`. The handler does the dispatch. The transports are slim parsers.
+
+---
+
 ## Decision trees
 
 ### "I need a new file. Where does it go?"
@@ -175,9 +389,13 @@ Is the file a CRUD operation on an aggregate?
 │         and regenerate. Cliter creates the scaffold in the right places.
 └─ NO  → Continue ↓
 
-Is the file a custom REST/GraphQL endpoint (not aggregate CRUD)?
-├─ YES → Goes in `@api/<bc>/<module>/controllers/` (REST) and/or `@api/<bc>/<module>/resolvers/` (GraphQL).
-│         Register in the BC's existing `<bc>.module.ts` (yes, even if generated).
+Is the file a hand-written REST/GraphQL endpoint that is NOT a Cliter-generated aggregate
+operation? (e.g., OAuth2 token endpoint, JWKS, custom webhooks, protocol flows)
+├─ YES → SEE the dedicated section "Hand-written protocol-flow endpoints" below.
+│         TL;DR: create a `<flow>/` directory under `@api/<bc>/` with the SAME shape Cliter
+│         uses for aggregates (`controllers/`, `resolvers/`, `graphql/` subdirs) PLUS a
+│         dedicated `<flow>.module.ts`. Do NOT put hand-written code flat in the directory,
+│         and do NOT register it in the Cliter-generated `<bc>.module.ts`.
 └─ NO  → Continue ↓
 
 Is the file a NestJS provider/service that other BCs need to consume?
@@ -204,14 +422,19 @@ Is the file infrastructure-only (cron, retention, background tasks)?
 Is the controller for an aggregate already covered by Cliter (access-token, client, etc.)?
 └─ YES → Cliter handles registration via the auto-generated `<bc>.module.ts`. Just regen.
 
-Is the controller a custom endpoint (e.g., /oauth/token, /.well-known/jwks.json)?
-└─ Edit the existing `<bc>.module.ts` directly (even if generated). Add the controller to the
-   `controllers: [...]` array. Add `// manually maintained` inline comment. Cliter's `.origin`
-   handles three-way merge on next regen.
+Is the controller a hand-written protocol-flow endpoint (e.g., /oauth/token, /.well-known/jwks.json)?
+└─ It belongs in a DEDICATED `<flow>.module.ts` under `@api/<bc>/<flow>/`. The generated
+   `<bc>.module.ts` then imports that module. SEE the "Hand-written protocol-flow endpoints"
+   section below for the full shape.
 
-DO NOT create a sibling module file (e.g., `@api/oauth/oauth.module.ts` next to
+DO NOT create a sibling top-level module file (e.g., `@api/oauth/oauth.module.ts` next to
 `@api/o-auth/o-auth.module.ts`) to host hand-written controllers. That's the shadow-module
-antipattern.
+antipattern. The dedicated `<flow>.module.ts` lives INSIDE the BC, not parallel to it.
+
+DO NOT mix hand-written controllers/resolvers into the Cliter-generated `<bc>.module.ts`'s
+`controllers:` / `providers:` arrays under a "manually maintained" comment. That blurs the
+Cliter regen surface and forces every regen to reconcile your edits via `.origin`. The dedicated
+module isolates hand-written code so Cliter regens of the BC do not touch it.
 ```
 
 ### "Two modules look like they overlap. What do I do?"

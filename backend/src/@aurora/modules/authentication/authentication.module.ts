@@ -27,8 +27,8 @@ import { LocalProviderAdapter } from './infrastructure/strategies/local-provider
     authenticationStrategyProvider,
     JwtPassportStrategy,
   ],
-  // Only `JWT_SIGNER` crosses the module boundary: `IssueTokenPasswordHandler` and
-  // `IssueTokenRefreshHandler` in OAuthModule inject it. `authenticationStrategyProvider`.
+  // Only `JWT_SIGNER` crosses the module boundary: `OAuthCreateTokenPasswordService` and
+  // `OAuthCreateTokenRefreshService` in OAuthModule inject it. `authenticationStrategyProvider`.
   exports: [JWT_SIGNER],
 })
 export class AuthenticationModule {}

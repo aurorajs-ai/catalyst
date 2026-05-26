@@ -3,8 +3,7 @@
  * @source cliter/o-auth
  */
 import { OAuthHandlers, OAuthModels, OAuthRepositories, OAuthServices } from '@app/o-auth';
-import { IssueTokenPasswordHandler } from '@app/o-auth/issue-token/application/password/issue-token-password.handler';
-import { IssueTokenRefreshHandler } from '@app/o-auth/issue-token/application/refresh/issue-token-refresh.handler';
+import { OAuthFlowsHandlers, OAuthFlowsServices } from '@app/o-auth/flows';
 import { AuthenticationModule } from '@aurora/modules/authentication';
 import { TokenRetentionService } from '@aurora/modules/authentication/infrastructure/retention/token-retention.service';
 import { SharedModule } from '@aurora/shared.module';
@@ -25,9 +24,8 @@ import {
 } from './authorization-code';
 import { OAuthClientApiControllers, OAuthClientApiResolvers } from './client';
 import { OAuthCredentialApiControllers, OAuthCredentialApiResolvers } from './credential';
+import { OAuthFlowsApiControllers, OAuthFlowsApiResolvers } from './flows';
 import { OAuthSeeder } from './o-auth.seeder';
-import { IssueTokenController } from './oauth-flows/issue-token.controller';
-import { JwksController } from './oauth-flows/jwks.controller';
 import { OAuthRefreshTokenApiControllers, OAuthRefreshTokenApiResolvers } from './refresh-token';
 import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope';
 
@@ -48,8 +46,7 @@ import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope';
     ...OAuthAuthorizationCodeApiControllers,
     ...OAuthScopeApiControllers,
     ...OAuthCredentialApiControllers,
-    IssueTokenController,
-    JwksController,
+    ...OAuthFlowsApiControllers,
   ],
   providers: [
     OAuthSeeder,
@@ -64,8 +61,9 @@ import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope';
     ...OAuthAuthorizationCodeApiResolvers,
     ...OAuthScopeApiResolvers,
     ...OAuthCredentialApiResolvers,
-    IssueTokenPasswordHandler,
-    IssueTokenRefreshHandler,
+    ...OAuthFlowsApiResolvers,
+    ...OAuthFlowsHandlers,
+    ...OAuthFlowsServices,
     TokenRetentionService,
     OAuthClientReaderAdapter,
   ],

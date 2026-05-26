@@ -3,7 +3,7 @@ import type { GraphQLAuthHandler } from '../graphql.types';
 
 export const auroraAuthHandler: GraphQLAuthHandler = {
   async getAuthorizationHeader(operationName: string | null): Promise<string | null> {
-    if (operationName === 'oAuthCreateCredentials') {
+    if (operationName === 'oAuthCreateToken') {
       return `Basic ${btoa(environment.oAuth.applicationCode + ':' + environment.oAuth.applicationSecret)}`;
     }
     return null;

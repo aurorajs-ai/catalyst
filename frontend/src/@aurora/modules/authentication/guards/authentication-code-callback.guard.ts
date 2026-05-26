@@ -4,8 +4,8 @@ import type { CanActivateFn } from '@angular/router';
 import { Router } from '@angular/router';
 import { environment } from 'environments/environment';
 import { catchError, map, of } from 'rxjs';
+import type { OAuthTokens } from '../shared/authentication.types';
 import { TokenStore } from '../shared/token-store.service';
-import type { Credentials } from '../shared/authentication.types';
 
 export const authenticationCodeCallbackGuard: CanActivateFn = (route) => {
   const http = inject(HttpClient);
@@ -18,7 +18,7 @@ export const authenticationCodeCallbackGuard: CanActivateFn = (route) => {
     return of(router.createUrlTree(['/']));
   }
 
-  return http.post<Credentials>(`${environment.api.rest}/auth/token`, { code, state }).pipe(
+  return http.post<OAuthTokens>(`${environment.api.rest}/auth/token`, { code, state }).pipe(
     map((credentials) => {
       tokenStore.setCredentials(credentials);
       const redirectURL = route.queryParamMap.get('redirectURL') ?? '/';

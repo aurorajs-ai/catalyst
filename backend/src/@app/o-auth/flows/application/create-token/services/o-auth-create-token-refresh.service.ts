@@ -12,11 +12,14 @@ import {
 } from '@aurora/modules/authentication/domain/ports';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
-import { InvalidClientError, InvalidGrantError } from '../../domain/errors';
-import type { IssueTokenRefreshInput, IssueTokenResponse } from '../issue-token-response.types';
+import { InvalidClientError, InvalidGrantError } from '../../../domain/errors';
+import type {
+  OAuthCreateTokenRefreshInput,
+  OAuthCreateTokenResponse,
+} from '../../../domain/flows.types';
 
 @Injectable()
-export class IssueTokenRefreshHandler {
+export class OAuthCreateTokenRefreshService {
   constructor(
     @Inject(JWT_SIGNER)
     private readonly jwtSigner: IJwtSigner,
@@ -30,7 +33,7 @@ export class IssueTokenRefreshHandler {
     private readonly createCredential: OAuthCreateCredentialService,
   ) {}
 
-  async main(payload: IssueTokenRefreshInput): Promise<IssueTokenResponse> {
+  async main(payload: OAuthCreateTokenRefreshInput): Promise<OAuthCreateTokenResponse> {
     // 1. Authenticate the client (Basic auth).
     const client = await this.tryFindClient(payload.clientId);
     if (!client || !safeStringCompare(client.secret, payload.clientSecret)) {

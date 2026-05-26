@@ -1,8 +1,8 @@
 import gql from 'graphql-tag';
 
-export const oAuthCreateCredentials = gql`
-  mutation oAuthCreateCredentials($payload: OAuthCreateCredentialsInput!) {
-    oAuthCreateCredentials(payload: $payload) {
+export const oAuthCreateToken = gql`
+  mutation oAuthCreateToken($payload: OAuthCreateTokenInput!) {
+    oAuthCreateToken(payload: $payload) {
       accessToken
       refreshToken
     }

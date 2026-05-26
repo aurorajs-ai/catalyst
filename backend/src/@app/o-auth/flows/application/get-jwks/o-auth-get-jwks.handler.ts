@@ -1,11 +1,15 @@
-import { Controller, Get } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const DEFAULT_PUBLIC_KEY_PATH = './.keys/oauth-public.key';
 
-interface JwksDocument {
+/**
+ * RFC 7517 — JSON Web Key Set shape. The keys array typically contains exactly one entry
+ * (this instance's signing key); a future rotation flow may publish two keys briefly.
+ */
+export interface JwksDocument {
   keys: Array<{
     kty: string;
     alg: string;
@@ -17,13 +21,19 @@ interface JwksDocument {
 }
 
 /**
- * RFC 7517 — JSON Web Key Set endpoint. Serves this instance's RSA public key so that
- * other catalyst deployments running in `OAUTH_STRATEGY=aurora-hub` mode can validate
- * the access tokens this instance issues. The endpoint is mounted at the root path
- * (NOT under the `/api` global prefix); `main.ts` excludes `.well-known/jwks.json`.
+ * Builds the JWKS document advertised at `GET /.well-known/jwks.json`. Loads the local
+ * RSA public key (path configurable via `OAUTH_PUBLIC_KEY_PATH`), converts it to JWK,
+ * and computes a deterministic `kid` from the PEM contents.
+ *
+ * The document is built ONCE at module instantiation and served from memory — the key
+ * material is static for a given deployment and re-reading the file per request would
+ * waste I/O. To rotate the key, restart the process.
+ *
+ * The transport (`JwksController`) only exposes this handler's output at the HTTP path;
+ * all RFC 7517 logic lives here.
  */
-@Controller()
-export class JwksController {
+@Injectable()
+export class OAuthGetJwksHandler {
   private readonly jwks: JwksDocument;
 
   constructor(configService: ConfigService) {
@@ -54,8 +64,7 @@ export class JwksController {
     };
   }
 
-  @Get('.well-known/jwks.json')
-  getJwks(): JwksDocument {
+  main(): JwksDocument {
     return this.jwks;
   }
 }

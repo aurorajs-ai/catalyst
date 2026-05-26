@@ -665,6 +665,7 @@ export type Mutation = {
   oAuthCreateAuthorizationCode?: Maybe<OAuthAuthorizationCode>;
   oAuthCreateClient?: Maybe<OAuthClient>;
   oAuthCreateScope?: Maybe<OAuthScope>;
+  oAuthCreateToken: OAuthTokens;
   oAuthDeleteAccessTokenById?: Maybe<OAuthAccessToken>;
   oAuthDeleteApplicationById?: Maybe<OAuthApplication>;
   oAuthDeleteApplicationClientById?: Maybe<OAuthApplicationClient>;
@@ -1096,6 +1097,11 @@ export type MutationOAuthCreateScopeArgs = {
 };
 
 
+export type MutationOAuthCreateTokenArgs = {
+  payload: OAuthCreateTokenInput;
+};
+
+
 export type MutationOAuthDeleteAccessTokenByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
@@ -1387,6 +1393,20 @@ export type OAuthCreateScopeInput = {
   roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
 };
 
+export type OAuthCreateTokenInput = {
+  /**
+   * Grant type. PASSWORD requires `username` + `password`. REFRESH_TOKEN requires `refreshToken`.
+   * AUTHORIZATION_CODE is rejected with `unsupported_grant_type` until Phase 3.
+   */
+  grantType: OAuthCredentialGrantTypeEnum;
+  /** Password for PASSWORD grant. Required when grantType is PASSWORD. */
+  password?: InputMaybe<Scalars['String']['input']>;
+  /** Refresh token for REFRESH_TOKEN grant. Required when grantType is REFRESH_TOKEN. */
+  refreshToken?: InputMaybe<Scalars['String']['input']>;
+  /** Username for PASSWORD grant. Required when grantType is PASSWORD. */
+  username?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type OAuthCredential = {
   __typename?: 'OAuthCredential';
   accessToken?: Maybe<OAuthAccessToken>;
@@ -1463,6 +1483,15 @@ export type OAuthScope = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp when the scope was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+};
+
+/** RFC 6749 §5.1 Successful Response payload, camelCase for GraphQL convention. */
+export type OAuthTokens = {
+  __typename?: 'OAuthTokens';
+  accessToken: Scalars['String']['output'];
+  expiresIn: Scalars['Int']['output'];
+  refreshToken: Scalars['String']['output'];
+  tokenType: Scalars['String']['output'];
 };
 
 export type OAuthUpdateAccessTokenByIdInput = {

@@ -1,0 +1,50 @@
+# Hand-maintained — GraphQL surface for the OAuth2 protocol flows that live in
+# `@api/o-auth/flows/` (alongside the REST controller `OAuthCreateTokenController`).
+#
+# This file declares the GraphQL twin of `POST /api/o-auth/token`. Same business flow,
+# delegated to the same application handlers (`OAuthCreateTokenPasswordService`,
+# `OAuthCreateTokenRefreshService`). External integrations should prefer the REST endpoint
+# with HTTP Basic auth as per RFC 6749 §2.3.1. The Aurora frontend uses this mutation
+# (server-side known client; SPAs cannot safely hold client secrets).
+#
+# The `OAuthCredentialGrantTypeEnum` referenced below is declared in
+# `o-auth-credential.graphql` and is reused here to avoid duplication.
+
+input OAuthCreateTokenInput {
+  """
+  Grant type. PASSWORD requires `username` + `password`. REFRESH_TOKEN requires `refreshToken`.
+  AUTHORIZATION_CODE is rejected with `unsupported_grant_type` until Phase 3.
+  """
+  grantType: OAuthCredentialGrantTypeEnum!
+  """
+  Username for PASSWORD grant. Required when grantType is PASSWORD.
+  """
+  username: String
+  """
+  Password for PASSWORD grant. Required when grantType is PASSWORD.
+  """
+  password: String
+  """
+  Refresh token for REFRESH_TOKEN grant. Required when grantType is REFRESH_TOKEN.
+  """
+  refreshToken: String
+}
+
+"""
+RFC 6749 §5.1 Successful Response payload, camelCase for GraphQL convention.
+"""
+type OAuthTokens {
+  accessToken: String!
+  refreshToken: String!
+  tokenType: String!
+  expiresIn: Int!
+}
+
+type Mutation {
+  """
+  GraphQL twin of `POST /api/o-auth/token`. Delegates to the same Phase 2 handlers
+  (`OAuthCreateTokenPasswordService`, `OAuthCreateTokenRefreshService`). External clients should
+  prefer the REST endpoint with HTTP Basic auth.
+  """
+  oAuthCreateToken(payload: OAuthCreateTokenInput!): OAuthTokens!
+}

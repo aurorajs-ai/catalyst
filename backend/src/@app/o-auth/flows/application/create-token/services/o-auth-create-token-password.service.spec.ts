@@ -8,15 +8,17 @@ import {
   JWT_SIGNER,
 } from '@aurora/modules/authentication/domain/ports';
 import { Test, TestingModule } from '@nestjs/testing';
-import { InvalidClientError, InvalidGrantError } from '../../domain/errors';
-import type { IssueTokenPasswordInput } from '../issue-token-response.types';
-import { IssueTokenPasswordHandler } from './issue-token-password.handler';
+import { InvalidClientError, InvalidGrantError } from '../../../domain/errors';
+import type { OAuthCreateTokenPasswordInput } from '../../../domain/flows.types';
+import { OAuthCreateTokenPasswordService } from './o-auth-create-token-password.service';
 
 const ACCOUNT_ID = 'acc-1111-1111-1111-111111111111';
 const CLIENT_ID = 'cli-1111-1111-1111-111111111111';
 const CLIENT_SECRET = 'top-secret-12345';
 
-const buildInput = (overrides: Partial<IssueTokenPasswordInput> = {}): IssueTokenPasswordInput => ({
+const buildInput = (
+  overrides: Partial<OAuthCreateTokenPasswordInput> = {},
+): OAuthCreateTokenPasswordInput => ({
   clientId: CLIENT_ID,
   clientSecret: CLIENT_SECRET,
   username: 'carlos',
@@ -26,8 +28,8 @@ const buildInput = (overrides: Partial<IssueTokenPasswordInput> = {}): IssueToke
   ...overrides,
 });
 
-describe('IssueTokenPasswordHandler', () => {
-  let handler: IssueTokenPasswordHandler;
+describe('OAuthCreateTokenPasswordService', () => {
+  let handler: OAuthCreateTokenPasswordService;
   let credentialVerifier: { verify: jest.Mock };
   let accountLoader: { loadById: jest.Mock };
   let jwtSigner: { signAccess: jest.Mock; signRefresh: jest.Mock };
@@ -58,7 +60,7 @@ describe('IssueTokenPasswordHandler', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        IssueTokenPasswordHandler,
+        OAuthCreateTokenPasswordService,
         { provide: CREDENTIAL_VERIFIER, useValue: credentialVerifier },
         { provide: ACCOUNT_LOADER, useValue: accountLoader },
         { provide: JWT_SIGNER, useValue: jwtSigner },
@@ -69,7 +71,7 @@ describe('IssueTokenPasswordHandler', () => {
       ],
     }).compile();
 
-    handler = module.get(IssueTokenPasswordHandler);
+    handler = module.get(OAuthCreateTokenPasswordService);
   });
 
   describe('golden path', () => {

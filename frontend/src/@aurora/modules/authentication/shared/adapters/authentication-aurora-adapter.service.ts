@@ -2,10 +2,10 @@ import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Apollo } from 'apollo-angular';
 import { catchError, first, Observable, of, switchMap, throwError } from 'rxjs';
-import { oAuthCreateCredentials } from '../../data-access/authentication.graphql';
+import { oAuthCreateToken } from '../../data-access/authentication.graphql';
 import { isTokenExpired } from '../authentication';
 import { AuthenticationService } from '../authentication.service';
-import { ClientGrantType, type Credentials } from '../authentication.types';
+import { ClientGrantType, type OAuthTokens } from '../authentication.types';
 import { TokenStore } from '../token-store.service';
 
 @Injectable()
@@ -20,8 +20,8 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
     }
 
     return this.apollo
-      .mutate<{ oAuthCreateCredentials: Credentials }>({
-        mutation: oAuthCreateCredentials,
+      .mutate<{ oAuthCreateToken: OAuthTokens }>({
+        mutation: oAuthCreateToken,
         variables: {
           payload: {
             username: credentials.email,
@@ -32,7 +32,7 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
       })
       .pipe(
         switchMap((response) => {
-          const next = response.data?.oAuthCreateCredentials;
+          const next = response.data?.oAuthCreateToken;
           if (next) this.tokenStore.setCredentials(next);
           return of(true);
         }),
@@ -41,8 +41,8 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
 
   signInUsingRefreshToken(): Observable<boolean> {
     return this.apollo
-      .mutate<{ oAuthCreateCredentials: Credentials }>({
-        mutation: oAuthCreateCredentials,
+      .mutate<{ oAuthCreateToken: OAuthTokens }>({
+        mutation: oAuthCreateToken,
         variables: {
           payload: {
             refreshToken: this.tokenStore.refreshToken(),
@@ -53,7 +53,7 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
       .pipe(
         first(),
         switchMap((response) => {
-          const next = response.data?.oAuthCreateCredentials;
+          const next = response.data?.oAuthCreateToken;
           if (next) this.tokenStore.setCredentials(next);
           return of(true);
         }),

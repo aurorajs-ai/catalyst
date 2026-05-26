@@ -22,9 +22,20 @@
  *   - Edits to EXISTING files are never intercepted — `@aurora-catalyst-generated`
  *     header files are fully editable; Cliter's `.origin` reconciliation handles regen.
  *
+ * Path-shape detection:
+ *   - The hook classifies the target path as one of:
+ *       1. AGGREGATE (Cliter-generated territory) — `@(api|app)/<bc>/<folder>/...`
+ *          where `cliter/<bc>/<folder>.aurora.yaml` exists.
+ *       2. HAND-WRITTEN FLOW — same path shape, but no matching YAML. The folder
+ *          name is a hand-written protocol-flow (e.g., `oauth-flows`).
+ *       3. CROSS-BC PORT — `@bridges/...`.
+ *       4. FRAMEWORK / SHARED — `@aurora/...`.
+ *   - The block message is tailored to the classification, pointing the model at
+ *     the SPECIFIC skill section relevant to the new file.
+ *
  * Failsafe: any error in the hook itself exits 0 (never block on hook bugs).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 interface HookInput {
@@ -36,7 +47,17 @@ interface HookInput {
   cwd?: string;
 }
 
+type PathClassification =
+  | { kind: 'aggregate'; bc: string; aggregate: string }
+  | { kind: 'hand-written-flow'; bc: string; flow: string; layer: 'api' | 'app' }
+  | { kind: 'cross-bc' }
+  | { kind: 'framework' }
+  | { kind: 'unknown' };
+
 const WATCHED_PATTERN = /backend\/src\/@(api|app|aurora|bridges)\//;
+const API_APP_BC_FOLDER = /backend\/src\/@(api|app)\/([^/]+)\/([^/]+)\//;
+const BRIDGES_PATTERN = /backend\/src\/@bridges\//;
+const AURORA_PATTERN = /backend\/src\/@aurora\//;
 
 main();
 
@@ -64,8 +85,7 @@ function main(): void {
   // is editable; .origin reconciliation handles regen.
   if (existsSync(filePath)) process.exit(0);
 
-  const projectDir =
-    process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? process.cwd();
+  const projectDir = process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? process.cwd();
   const stateFile = resolve(projectDir, '.claude/.cache/architecture-checkpoint.txt');
 
   // Allow if this exact path was already surfaced by a previous hook trigger.
@@ -78,50 +98,177 @@ function main(): void {
   // Record this path so a retry will succeed.
   try {
     mkdirSync(dirname(stateFile), { recursive: true });
-    const existing = existsSync(stateFile)
-      ? readFileSync(stateFile, 'utf-8')
-      : '';
+    const existing = existsSync(stateFile) ? readFileSync(stateFile, 'utf-8') : '';
     writeFileSync(stateFile, existing + filePath + '\n');
   } catch {
     // Non-fatal — proceed to block message anyway.
   }
 
-  process.stderr.write(buildMessage(filePath));
+  const classification = classifyPath(filePath, projectDir);
+  process.stderr.write(buildMessage(filePath, classification));
   process.exit(2);
 }
 
-function buildMessage(filePath: string): string {
-  return `
+function classifyPath(filePath: string, projectDir: string): PathClassification {
+  const apiAppMatch = filePath.match(API_APP_BC_FOLDER);
+  if (apiAppMatch) {
+    const [, layer, bc, folder] = apiAppMatch;
+    const aggregateYaml = resolve(projectDir, 'cliter', bc, `${folder}.aurora.yaml`);
+    if (existsSync(aggregateYaml)) {
+      return { kind: 'aggregate', bc, aggregate: folder };
+    }
+    // No matching YAML → hand-written flow OR a BC whose YAML uses subdirs.
+    // Quick sanity check: if cliter/<bc>/ exists but no <folder>.aurora.yaml,
+    // treat as hand-written. If the BC dir does not exist at all, fall through.
+    const bcDir = resolve(projectDir, 'cliter', bc);
+    if (existsSync(bcDir) && listYamlAggregates(bcDir).length > 0) {
+      return {
+        kind: 'hand-written-flow',
+        bc,
+        flow: folder,
+        layer: layer as 'api' | 'app',
+      };
+    }
+  }
+
+  if (BRIDGES_PATTERN.test(filePath)) return { kind: 'cross-bc' };
+  if (AURORA_PATTERN.test(filePath)) return { kind: 'framework' };
+
+  return { kind: 'unknown' };
+}
+
+function listYamlAggregates(bcDir: string): string[] {
+  try {
+    return readdirSync(bcDir)
+      .filter((name) => name.endsWith('.aurora.yaml'))
+      .map((name) => name.replace(/\.aurora\.yaml$/, ''));
+  } catch {
+    return [];
+  }
+}
+
+function buildMessage(filePath: string, classification: PathClassification): string {
+  const header = `
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🏗  ARCHITECTURE CHECKPOINT — NEW FILE IN BACKEND SOURCE TREE
 
 Target: ${filePath}
+Classification: ${describeClassification(classification)}
+`;
 
-STOP. Before creating this file, you MUST do the following:
+  const body = bodyFor(classification);
 
-  1. Invoke Skill 'catalyst-project-structure' (lives in
-     backend/.claude/skills/catalyst-project-structure/SKILL.md). It contains
-     the canonical hierarchy + decision tree for "where does this code go".
+  return (
+    header +
+    body +
+    `
 
-  2. Verify against the skill:
-     - Does the chosen folder match the layer's responsibility (@api / @app /
-       @aurora / @bridges)?
-     - Does the file name follow the project's naming convention?
-     - Is there an EXISTING module/file with a similar purpose that you should
-       extend instead of creating a parallel one?
-
-  3. Check for the SHADOW MODULE antipattern:
-     - Files with header '@aurora-catalyst-generated' ARE EDITABLE.
-     - Cliter's '.origin' + content-hash system performs three-way merge on
-       regen — your manual edits survive when the template doesn't conflict,
-       and conflicts surface as '.origin' files for explicit reconciliation.
-     - If you were about to create a parallel module to avoid touching a
-       generated file: DON'T. Edit the generated file directly.
-
-  4. If after verification you still need this exact file at this exact path,
-     re-issue the Write. This hook will NOT block the same path twice in the
-     same session.
+  Retry: This hook will NOT block the same path twice in the same session. After
+  consulting the skill(s) above, re-issue the Write.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+`
+  );
+}
+
+function describeClassification(c: PathClassification): string {
+  switch (c.kind) {
+    case 'aggregate':
+      return `Cliter-generated aggregate territory (${c.bc}/${c.aggregate})`;
+    case 'hand-written-flow':
+      return `HAND-WRITTEN protocol-flow (${c.bc}/${c.flow}, layer @${c.layer})`;
+    case 'cross-bc':
+      return 'Cross-BC bridge / port / adapter';
+    case 'framework':
+      return 'Framework / shared infrastructure (@aurora)';
+    case 'unknown':
+      return 'Unclassified path under backend/src/';
+  }
+}
+
+function bodyFor(c: PathClassification): string {
+  if (c.kind === 'hand-written-flow') {
+    return `
+STOP. This is HAND-WRITTEN code under \`@${c.layer}/${c.bc}/${c.flow}/\` — NOT a Cliter
+aggregate. Hand-written protocol-flows have a SPECIFIC convention that mirrors how Cliter
+aggregates are organized. Before writing, you MUST verify:
+
+  1. Skill 'catalyst-project-structure' → section
+     "Hand-written protocol-flow endpoints (non-aggregate)". Required structure:
+       @api/${c.bc}/${c.flow}/
+       ├── index.ts                     ← barrel — exports <Bc>FlowsApi{Controllers,Resolvers,Handlers}
+       ├── controllers/                 ← subdir, NOT flat
+       ├── resolvers/                   ← subdir, NOT flat
+       └── graphql/                     ← subdir for schema fragments
+
+  2. Skill 'catalyst-handler-composer' → section "Composite handlers". If this flow is
+     exposed over BOTH REST and GraphQL, the dispatch MUST live in a single composite
+     handler at @app/${c.bc}/<feature>/application/<action>/<flow>.handler.ts. Controllers
+     and resolvers parse their transport shape and call \`composite.main(input)\`. They
+     MUST NOT replicate the dispatch.
+
+  3. The hand-written \`${c.flow}/index.ts\` is imported by the Cliter-generated
+     \`${c.bc}.module.ts\` in a manually-maintained section. The module spreads
+     \`...${c.bc}FlowsApiControllers\` / \`...${c.bc}FlowsApiResolvers\` / \`...${c.bc}FlowsApiHandlers\`
+     into its arrays. Do NOT create a dedicated \`<flow>.module.ts\` — every Cliter aggregate
+     uses the barrel-and-spread pattern; hand-written flows MUST follow the same convention.
+
+If you find yourself about to write a flat file (e.g., \`${c.flow}/foo.controller.ts\`
+directly in the flow root, NOT under \`controllers/\`), STOP and apply the canonical
+subdirs structure.
+`;
+  }
+
+  if (c.kind === 'aggregate') {
+    return `
+This path is under a Cliter-managed aggregate (\`${c.bc}/${c.aggregate}\`). Most code
+here should be CLI-generated, not hand-written.
+
+  1. Skill 'catalyst-project-structure' → "Decision trees" → "I need a new file. Where
+     does it go?". If this is CRUD on an aggregate, edit \`cliter/${c.bc}/${c.aggregate}.aurora.yaml\`
+     and run \`catalyst load back module --name=${c.bc}/${c.aggregate} --force\`. The CLI
+     will produce the file in the right place.
+
+  2. If this is an \`additionalApis\` operation, declare it in the YAML and follow the
+     scaffold-refinement workflow in 'catalyst-handler-composer'.
+
+  3. SHADOW MODULE check: files with header \`@aurora-catalyst-generated\` ARE EDITABLE.
+     Cliter's three-way merge + \`.origin\` reconciliation handles your edits. Do NOT
+     create a parallel module to avoid touching the generated file.
+`;
+  }
+
+  if (c.kind === 'cross-bc') {
+    return `
+This path is in \`@bridges/\` — cross-BC port / adapter / bridge territory.
+
+  1. Skill 'catalyst-cross-bounded-context-ports' is REQUIRED reading before creating
+     a port, adapter, or bridge. The canonical 4-file pattern (port + token + adapter
+     + bridge) lives there.
+
+  2. Verify direction: the port lives in the CONSUMER's territory; the adapter lives
+     in the SUPPLIER's territory. Do not flip these.
+`;
+  }
+
+  if (c.kind === 'framework') {
+    return `
+This path is in \`@aurora/\` — framework / shared infrastructure.
+
+  1. Skill 'catalyst-project-structure' for placement rules (decorators in
+     \`@aurora/decorators/\`, modules in \`@aurora/modules/<feature>/\`, etc.).
+
+  2. \`@aurora/\` code is HAND-WRITTEN and OWNED by the project. Edit freely; this is
+     not Cliter territory.
+
+  3. If the new code is a guard / interceptor / pipe / decorator, consult
+     'catalyst-nestjs-primitives' for the reuse-first gate and dual-context pattern.
+`;
+  }
+
+  return `
+Skill 'catalyst-project-structure' is REQUIRED reading. Verify the chosen folder
+matches the layer's responsibility (@api / @app / @aurora / @bridges) and the file
+name follows the project's naming convention before retrying the Write.
 `;
 }

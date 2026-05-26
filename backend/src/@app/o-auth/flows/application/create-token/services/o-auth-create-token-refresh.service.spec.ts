@@ -6,9 +6,9 @@ import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token'
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.service';
 import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
 import { Test, TestingModule } from '@nestjs/testing';
-import { InvalidClientError, InvalidGrantError } from '../../domain/errors';
-import type { IssueTokenRefreshInput } from '../issue-token-response.types';
-import { IssueTokenRefreshHandler } from './issue-token-refresh.handler';
+import { InvalidClientError, InvalidGrantError } from '../../../domain/errors';
+import type { OAuthCreateTokenRefreshInput } from '../../../domain/flows.types';
+import { OAuthCreateTokenRefreshService } from './o-auth-create-token-refresh.service';
 
 const ACCOUNT_ID = 'acc-1111-1111-1111-111111111111';
 const CLIENT_ID = 'cli-1111-1111-1111-111111111111';
@@ -16,7 +16,9 @@ const CLIENT_SECRET = 'top-secret-12345';
 const ACCESS_TOKEN_ID = 'tok-1111-1111-1111-111111111111';
 const REFRESH_TOKEN_ID = 'ref-1111-1111-1111-111111111111';
 
-const buildInput = (overrides: Partial<IssueTokenRefreshInput> = {}): IssueTokenRefreshInput => ({
+const buildInput = (
+  overrides: Partial<OAuthCreateTokenRefreshInput> = {},
+): OAuthCreateTokenRefreshInput => ({
   clientId: CLIENT_ID,
   clientSecret: CLIENT_SECRET,
   refreshToken: 'opaque-refresh-token-value',
@@ -28,8 +30,8 @@ const buildInput = (overrides: Partial<IssueTokenRefreshInput> = {}): IssueToken
 const futureDate = (): Date => new Date(Date.now() + 30 * 24 * 3600_000);
 const pastDate = (): Date => new Date(Date.now() - 1000);
 
-describe('IssueTokenRefreshHandler', () => {
-  let handler: IssueTokenRefreshHandler;
+describe('OAuthCreateTokenRefreshService', () => {
+  let handler: OAuthCreateTokenRefreshService;
   let accountLoader: { loadById: jest.Mock };
   let jwtSigner: { signAccess: jest.Mock; signRefresh: jest.Mock };
   let findClient: { main: jest.Mock };
@@ -77,7 +79,7 @@ describe('IssueTokenRefreshHandler', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        IssueTokenRefreshHandler,
+        OAuthCreateTokenRefreshService,
         { provide: ACCOUNT_LOADER, useValue: accountLoader },
         { provide: JWT_SIGNER, useValue: jwtSigner },
         { provide: OAuthFindClientByIdService, useValue: findClient },
@@ -89,7 +91,7 @@ describe('IssueTokenRefreshHandler', () => {
       ],
     }).compile();
 
-    handler = module.get(IssueTokenRefreshHandler);
+    handler = module.get(OAuthCreateTokenRefreshService);
   });
 
   describe('golden path', () => {

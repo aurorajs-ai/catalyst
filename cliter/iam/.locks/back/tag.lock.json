@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:a2b5aafed28ecde31206f4acc97a4764c1ccf736",
+      "integrity": "sha1:7cf518b36ceab79681f130d4211d44d6822c6309",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -81,7 +81,7 @@
       "path": "backend/src/@app/iam/tag/infrastructure/sequelize/iam-sequelize-tag.repository.ts"
     },
     {
-      "integrity": "sha1:84a35a0d65115d4a732f56a1aa1a186a1a43f669",
+      "integrity": "sha1:dd80129b8516d4fc6674521f71f9dc32cbf7f3f2",
       "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {

@@ -487,7 +487,7 @@ export interface OAuthUpdateClientsInput {
     isActive?: Nullable<GraphQLBoolean>;
 }
 
-export interface OAuthCreateCredentialsInput {
+export interface OAuthCreateTokenInput {
     grantType: OAuthCredentialGrantTypeEnum;
     username?: Nullable<string>;
     password?: Nullable<string>;
@@ -754,7 +754,7 @@ export interface IMutation {
     oAuthCreateClient(payload: OAuthCreateClientInput): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthUpdateClientById(payload: OAuthUpdateClientByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthDeleteClientById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
-    oAuthCreateCredentials(payload: OAuthCreateCredentialsInput): Credentials | Promise<Credentials>;
+    oAuthCreateToken(payload: OAuthCreateTokenInput): OAuthTokens | Promise<OAuthTokens>;
     oAuthDeleteRefreshTokenById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
     oAuthCreateScope(payload: OAuthCreateScopeInput): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthUpdateScopeById(payload: OAuthUpdateScopeByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
@@ -967,7 +967,7 @@ export interface OAuthCredential {
     deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
-export interface Credentials {
+export interface OAuthTokens {
     accessToken: string;
     refreshToken: string;
     tokenType: string;

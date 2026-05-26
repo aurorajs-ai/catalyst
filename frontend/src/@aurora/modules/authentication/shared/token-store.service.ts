@@ -1,6 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { CREDENTIALS_KEY, readCredentials } from './authentication';
-import type { Credentials } from './authentication.types';
+import type { OAuthTokens } from './authentication.types';
 
 /**
  * Holds the credentials/accessToken/refreshToken signals and owns the
@@ -15,18 +15,18 @@ import type { Credentials } from './authentication.types';
  */
 @Injectable()
 export class TokenStore {
-  private readonly _credentials = signal<Credentials | null>(readCredentials());
+  private readonly _credentials = signal<OAuthTokens | null>(readCredentials());
 
   readonly authenticated = computed(() => this._credentials() !== null);
   readonly accessToken = computed(() => this._credentials()?.accessToken ?? '');
   readonly refreshToken = computed(() => this._credentials()?.refreshToken ?? '');
 
-  setCredentials(credentials: Credentials): void {
+  setCredentials(credentials: OAuthTokens): void {
     localStorage.setItem(CREDENTIALS_KEY, btoa(JSON.stringify(credentials)));
     this._credentials.set(credentials);
   }
 
-  getCredentials(): Credentials | null {
+  getCredentials(): OAuthTokens | null {
     return this._credentials();
   }
 
