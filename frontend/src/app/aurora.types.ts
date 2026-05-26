@@ -665,6 +665,11 @@ export type Mutation = {
   oAuthCreateAuthorizationCode?: Maybe<OAuthAuthorizationCode>;
   oAuthCreateClient?: Maybe<OAuthClient>;
   oAuthCreateScope?: Maybe<OAuthScope>;
+  /**
+   * GraphQL twin of `POST /api/o-auth/token`. Delegates to the same Phase 2 handlers
+   * (`OAuthCreateTokenPasswordService`, `OAuthCreateTokenRefreshService`). External clients should
+   * prefer the REST endpoint with HTTP Basic auth.
+   */
   oAuthCreateToken: OAuthTokens;
   oAuthDeleteAccessTokenById?: Maybe<OAuthAccessToken>;
   oAuthDeleteApplicationById?: Maybe<OAuthApplication>;

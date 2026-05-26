@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { of, switchMap } from 'rxjs';
 import { AuthenticationService } from '../../shared/authentication.service';
 
-export const authorizationPasswordGuard: CanActivateFn = (route, state) => {
+export const authenticationPasswordGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
   const authenticationService = inject(AuthenticationService);
 
