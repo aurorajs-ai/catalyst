@@ -6,7 +6,8 @@
 <%_ const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName); _%>
 <%_ const importsArray = [
     { items: ['boundedContexts', 'permissions'], path: `${it.config.APP_CONTAINER}/${bcKebab}/${bcKebab}.seed` },
-    { items: ['IAM_BOUNDED_CONTEXT_SEEDER', 'IAM_PERMISSION_SEEDER', 'type IIamBoundedContextSeeder', 'type IIamPermissionSeeder'], path: `@bridges/${bcKebab}/seeding/ports` },
+    { items: ['IAM_BOUNDED_CONTEXT_SEEDER', 'type IIamBoundedContextSeeder'], path: '@bridges/iam/bounded-context/ports' },
+    { items: ['IAM_PERMISSION_SEEDER', 'type IIamPermissionSeeder'], path: '@bridges/iam/permission/ports' },
     { items: ['Inject', 'Injectable', 'OnApplicationBootstrap'], path: '@nestjs/common' },
 ]; _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
