@@ -66,10 +66,19 @@ To run this backend as the identity authority:
    THROTTLE_OAUTH_TOKEN_TTL_MS=60000
    ```
 
-3. **Ensure an OAuthClient row exists in the database** with a known `id` and `secret`.
-   The catalyst seeder typically creates one for the application. Confidential clients
-   send `Authorization: Basic <base64(client_id:client_secret)>` with every `/oauth/token`
-   request.
+3. **Ensure an `OAuthApplication` + a linked `OAuthClient` exist in the database.** Per
+   RFC 6749 §2.2, the public `client_id` is the `OAuthApplication.code` (e.g. `aurora`),
+   and the `client_secret` is the `OAuthApplication.secret`. The application is linked to
+   one technical `OAuthClient` per grant type via the `OAuthApplicationClient` pivot table.
+   Confidential clients send `Authorization: Basic <base64(application_code:application_secret)>`
+   with every `/oauth/token` request. Minimum seed for password + refresh login:
+
+   - `OAuthApplication { code: 'aurora', secret: '<plaintext>', isMaster: true }`
+   - `OAuthClient { grantType: 'PASSWORD', ... }` + `OAuthApplicationClient { applicationId, clientId }`
+   - `OAuthClient { grantType: 'REFRESH_TOKEN', ... }` + its own pivot row
+
+   The token-issuance flow authenticates the application, then resolves the single client
+   matching the requested grant type. `OAuthClient.secret` is NOT read for authentication.
 
 4. **Ensure user accounts exist** with hashed passwords (the `IamUser.password` field
    stores bcrypt hashes; create users via the standard `iam/user` mutations).

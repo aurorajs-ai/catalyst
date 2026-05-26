@@ -4,21 +4,29 @@ import {
   type OAuthTokens,
 } from '@api/graphql';
 import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler';
-import { Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
 import { OAuthCreateTokenResolver } from './o-auth-create-token.resolver';
 
-const DEFAULT_CLIENT_ID = 'aurora-frontend-cli-id';
-const DEFAULT_CLIENT_SECRET = 'aurora-frontend-cli-secret';
+/**
+ * Encodes a `clientId:clientSecret` pair as HTTP Basic auth header value (RFC 6749 §2.3.1).
+ */
+const basic = (clientId: string, clientSecret: string): string =>
+  `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`;
 
 const buildContext = (
-  overrides: { ip?: string | null; userAgent?: string | null } = {},
+  overrides: {
+    ip?: string | null;
+    userAgent?: string | null;
+    authorization?: string;
+  } = {},
 ): { req: Request } => ({
   req: {
     ip: overrides.ip ?? '127.0.0.1',
-    headers: { 'user-agent': overrides.userAgent ?? 'jest/test' },
+    headers: {
+      'user-agent': overrides.userAgent ?? 'jest/test',
+      ...(overrides.authorization !== undefined ? { authorization: overrides.authorization } : {}),
+    },
   } as unknown as Request,
 });
 
@@ -33,61 +41,42 @@ const buildHandlerResponse = (overrides: Partial<Record<string, unknown>> = {}) 
 describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
   let resolver: OAuthCreateTokenResolver;
   let handler: { main: jest.Mock };
-  let configService: { get: jest.Mock };
 
-  const buildModule = async (
-    env: Record<string, string | undefined> = {
-      OAUTH_DEFAULT_GRAPHQL_CLIENT_ID: DEFAULT_CLIENT_ID,
-      OAUTH_DEFAULT_GRAPHQL_CLIENT_SECRET: DEFAULT_CLIENT_SECRET,
-    },
-  ): Promise<void> => {
+  const buildModule = async (): Promise<void> => {
     handler = { main: jest.fn().mockResolvedValue(buildHandlerResponse()) };
-    configService = { get: jest.fn((key: string) => env[key]) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OAuthCreateTokenResolver,
         { provide: OAuthCreateTokenHandler, useValue: handler },
-        { provide: ConfigService, useValue: configService },
       ],
     }).compile();
 
     resolver = module.get(OAuthCreateTokenResolver);
   };
 
-  describe('boot-time soft check', () => {
-    let warnSpy: jest.SpyInstance;
-
-    beforeEach(() => {
-      warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
-    });
-
-    afterEach(() => {
-      warnSpy.mockRestore();
-    });
-
-    it('does NOT warn when both env vars are configured', async () => {
+  describe('Basic auth parsing', () => {
+    it('decodes the Basic header into clientId + clientSecret', async () => {
       await buildModule();
-      expect(warnSpy).not.toHaveBeenCalled();
-    });
 
-    it('warns (without throwing) when OAUTH_DEFAULT_GRAPHQL_CLIENT_ID is missing', async () => {
-      await buildModule({ OAUTH_DEFAULT_GRAPHQL_CLIENT_SECRET: DEFAULT_CLIENT_SECRET });
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('OAUTH_DEFAULT_GRAPHQL_CLIENT_ID'),
+      await resolver.oAuthCreateToken(
+        {
+          grantType: OAuthCredentialGrantTypeEnum.PASSWORD,
+          username: 'carlos',
+          password: 'hunter2',
+        },
+        buildContext({ authorization: basic('aurora-cli', 'top-secret-12345') }),
+      );
+
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          clientId: 'aurora-cli',
+          clientSecret: 'top-secret-12345',
+        }),
       );
     });
 
-    it('warns (without throwing) when OAUTH_DEFAULT_GRAPHQL_CLIENT_SECRET is missing', async () => {
-      await buildModule({ OAUTH_DEFAULT_GRAPHQL_CLIENT_ID: DEFAULT_CLIENT_ID });
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('OAUTH_DEFAULT_GRAPHQL_CLIENT_SECRET'),
-      );
-    });
-  });
-
-  describe('payload mapping', () => {
-    it('maps PASSWORD payload to canonical OAuthCreateTokenInput with the default client', async () => {
+    it('forwards EMPTY client credentials when Authorization header is missing', async () => {
       await buildModule();
 
       await resolver.oAuthCreateToken(
@@ -99,12 +88,48 @@ describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
         buildContext(),
       );
 
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({ clientId: '', clientSecret: '' }),
+      );
+    });
+
+    it('forwards EMPTY client credentials when Authorization scheme is not Basic', async () => {
+      await buildModule();
+
+      await resolver.oAuthCreateToken(
+        {
+          grantType: OAuthCredentialGrantTypeEnum.PASSWORD,
+          username: 'carlos',
+          password: 'hunter2',
+        },
+        buildContext({ authorization: 'Bearer some-token' }),
+      );
+
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({ clientId: '', clientSecret: '' }),
+      );
+    });
+  });
+
+  describe('payload mapping', () => {
+    it('maps PASSWORD payload to canonical OAuthCreateTokenInput', async () => {
+      await buildModule();
+
+      await resolver.oAuthCreateToken(
+        {
+          grantType: OAuthCredentialGrantTypeEnum.PASSWORD,
+          username: 'carlos',
+          password: 'hunter2',
+        },
+        buildContext({ authorization: basic('cli', 'sec') }),
+      );
+
       expect(handler.main).toHaveBeenCalledTimes(1);
       expect(handler.main).toHaveBeenCalledWith({
         grantType: 'PASSWORD',
         rawGrantType: 'PASSWORD',
-        clientId: DEFAULT_CLIENT_ID,
-        clientSecret: DEFAULT_CLIENT_SECRET,
+        clientId: 'cli',
+        clientSecret: 'sec',
         username: 'carlos',
         password: 'hunter2',
         refreshToken: undefined,
@@ -121,14 +146,12 @@ describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
           grantType: OAuthCredentialGrantTypeEnum.REFRESH_TOKEN,
           refreshToken: 'opaque-current-refresh',
         },
-        buildContext(),
+        buildContext({ authorization: basic('cli', 'sec') }),
       );
 
       expect(handler.main).toHaveBeenCalledWith(
         expect.objectContaining({
           grantType: 'REFRESH_TOKEN',
-          clientId: DEFAULT_CLIENT_ID,
-          clientSecret: DEFAULT_CLIENT_SECRET,
           refreshToken: 'opaque-current-refresh',
         }),
       );
@@ -141,7 +164,7 @@ describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
         {
           grantType: OAuthCredentialGrantTypeEnum.AUTHORIZATION_CODE,
         } as OAuthCreateTokenInput,
-        buildContext(),
+        buildContext({ authorization: basic('cli', 'sec') }),
       );
 
       expect(handler.main).toHaveBeenCalledWith(
@@ -151,27 +174,10 @@ describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
         }),
       );
     });
-
-    it('forwards EMPTY client credentials when env is unconfigured (handler raises InvalidClient)', async () => {
-      await buildModule({});
-
-      await resolver.oAuthCreateToken(
-        {
-          grantType: OAuthCredentialGrantTypeEnum.PASSWORD,
-          username: 'carlos',
-          password: 'hunter2',
-        },
-        buildContext(),
-      );
-
-      expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: '', clientSecret: '' }),
-      );
-    });
   });
 
   describe('response mapping', () => {
-    it('maps snake_case OAuthCreateTokenResponse into camelCase Credentials', async () => {
+    it('maps snake_case OAuthCreateTokenResponse into camelCase OAuthTokens', async () => {
       await buildModule();
       handler.main.mockResolvedValueOnce(
         buildHandlerResponse({
@@ -188,7 +194,7 @@ describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
           username: 'carlos',
           password: 'hunter2',
         },
-        buildContext(),
+        buildContext({ authorization: basic('cli', 'sec') }),
       );
 
       expect(result).toEqual({
@@ -210,7 +216,7 @@ describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
           username: 'carlos',
           password: 'hunter2',
         },
-        { req: { headers: {} } as unknown as Request },
+        { req: { headers: { authorization: basic('cli', 'sec') } } as unknown as Request },
       );
 
       expect(handler.main).toHaveBeenCalledWith(
@@ -227,7 +233,11 @@ describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
           username: 'carlos',
           password: 'hunter2',
         },
-        buildContext({ ip: '203.0.113.42', userAgent: 'Mozilla/5.0' }),
+        buildContext({
+          authorization: basic('cli', 'sec'),
+          ip: '203.0.113.42',
+          userAgent: 'Mozilla/5.0',
+        }),
       );
 
       expect(handler.main).toHaveBeenCalledWith(

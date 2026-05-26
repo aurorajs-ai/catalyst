@@ -94,11 +94,11 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
       return of(false);
     }
 
-    if (isTokenExpired(refresh)) {
-      this.tokenStore.clear();
-      return of(false);
-    }
-
+    // The refresh token is OPAQUE (RFC 6749 — random bytes, not a JWT), so its expiry
+    // cannot be inspected client-side; only the backend knows it (stored in DB). We do NOT
+    // run isTokenExpired() on it. If the access token is expired we attempt a refresh: the
+    // backend validates the refresh token and answers invalid_grant if it is expired/revoked,
+    // which signInUsingRefreshToken() turns into clear() + of(false).
     if (isTokenExpired(access)) {
       return this.signInUsingRefreshToken();
     }

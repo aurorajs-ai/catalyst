@@ -1,7 +1,9 @@
+import { OAuthClientGrantTypeEnum } from '@api/graphql';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';
-import { OAuthFindClientByIdService } from '@app/o-auth/client';
+import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/application/create/o-auth-create-credential.service';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.service';
+import { oAuthResolveApplicationClient } from '@app/o-auth/shared';
 import {
   ACCOUNT_LOADER,
   CREDENTIAL_VERIFIER,
@@ -11,8 +13,8 @@ import {
   JWT_SIGNER,
 } from '@aurora/modules/authentication/domain/ports';
 import { Inject, Injectable } from '@nestjs/common';
-import { randomUUID, timingSafeEqual } from 'node:crypto';
-import { InvalidClientError, InvalidGrantError } from '../../../domain/errors';
+import { randomUUID } from 'node:crypto';
+import { InvalidGrantError } from '../../../domain/errors';
 import type {
   OAuthCreateTokenPasswordInput,
   OAuthCreateTokenResponse,
@@ -27,18 +29,21 @@ export class OAuthCreateTokenPasswordService {
     private readonly jwtSigner: IJwtSigner,
     @Inject(ACCOUNT_LOADER)
     private readonly accountLoader: IAccountLoader,
-    private readonly findClient: OAuthFindClientByIdService,
+    private readonly findApplication: OAuthFindApplicationService,
     private readonly createAccessToken: OAuthCreateAccessTokenService,
     private readonly createRefreshToken: OAuthCreateRefreshTokenService,
     private readonly createCredential: OAuthCreateCredentialService,
   ) {}
 
   async main(payload: OAuthCreateTokenPasswordInput): Promise<OAuthCreateTokenResponse> {
-    // 1. Authenticate the client (Basic auth). Resolves NULL → invalid_client.
-    const client = await this.tryFindClient(payload.clientId);
-    if (!client || !safeStringCompare(client.secret, payload.clientSecret)) {
-      throw new InvalidClientError();
-    }
+    // 1. Authenticate the application (Basic auth client_id = OAuthApplication.code) and
+    // resolve the technical OAuthClient for the PASSWORD grant. Raises invalid_client /
+    // unauthorized_client per RFC 6749 §5.2.
+    const client = await oAuthResolveApplicationClient(this.findApplication, {
+      clientId: payload.clientId,
+      clientSecret: payload.clientSecret,
+      grantType: OAuthClientGrantTypeEnum.PASSWORD,
+    });
 
     // 2. Verify resource-owner credentials. All failure modes (user-not-found,
     // password-mismatch, inactive-account) collapse to a single `null` to prevent
@@ -95,30 +100,6 @@ export class OAuthCreateTokenPasswordService {
       refresh_token: refresh.token,
     };
   }
-
-  /**
-   * Wraps findClient so a NotFoundException (thrown by the underlying handler when no
-   * client exists) is translated to `null`. Keeps the handler's flow expressing the
-   * RFC 6749 semantics (`invalid_client` for any failure path).
-   */
-  private async tryFindClient(clientId: string): Promise<{ id: string; secret: string } | null> {
-    try {
-      const client = (await this.findClient.main(clientId)) as unknown as
-        | { id: string; secret: string }
-        | null
-        | undefined;
-      return client ?? null;
-    } catch {
-      return null;
-    }
-  }
-}
-
-function safeStringCompare(a: string, b: string): boolean {
-  const bufA = Buffer.from(a, 'utf-8');
-  const bufB = Buffer.from(b, 'utf-8');
-  if (bufA.length !== bufB.length) return false;
-  return timingSafeEqual(bufA, bufB);
 }
 
 function truncate(value: string | null, max: number): string | null {

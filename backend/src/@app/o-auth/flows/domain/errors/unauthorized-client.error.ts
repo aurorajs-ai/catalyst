@@ -1,0 +1,13 @@
+import { BadRequestException } from '@nestjs/common';
+
+/**
+ * RFC 6749 §5.2 — `unauthorized_client`: the authenticated client is not authorized to use
+ * this authorization grant type. Distinct from `invalid_client` (which is an authentication
+ * failure): here the client authenticated correctly but has no `OAuthClient` configured for
+ * the requested grant. Returned with HTTP 400.
+ */
+export class UnauthorizedClientError extends BadRequestException {
+  constructor() {
+    super({ error: 'unauthorized_client' });
+  }
+}

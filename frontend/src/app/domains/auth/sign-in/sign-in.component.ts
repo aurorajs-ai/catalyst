@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGalleryVerticalEnd } from '@ng-icons/lucide';
 
@@ -7,12 +8,15 @@ import { LoginForm } from './login-form';
 
 @Component({
   selector: 'app-sign-in',
-  imports: [RouterLink, LoginForm, NgIcon],
-  providers: [provideIcons({ lucideGalleryVerticalEnd })],
+  imports: [RouterLink, LoginForm, NgIcon, TranslocoDirective],
+  providers: [provideIcons({ lucideGalleryVerticalEnd }), provideTranslocoScope('auth')],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
-    <div class="grid min-h-svh lg:grid-cols-2">
+    <div
+      *transloco="let t; scope: 'auth'"
+      class="grid min-h-svh lg:grid-cols-2"
+    >
       <div class="flex flex-col gap-4 p-6 md:p-10">
         <div class="flex justify-center gap-2 md:justify-start">
           <a
@@ -38,8 +42,8 @@ import { LoginForm } from './login-form';
       </div>
       <div class="bg-muted relative hidden lg:block">
         <img
-          alt="Login background"
           class="absolute inset-0 h-full w-full object-cover brightness-60 grayscale dark:brightness-[0.2] dark:grayscale"
+          [alt]="t('auth.signIn.BackgroundAlt')"
           src="https://images.unsplash.com/photo-1604076850742-4c7221f3101b?q=80&w=1887&auto=format&fit=crop&ixlib=rb-4.1.0"
         />
       </div>

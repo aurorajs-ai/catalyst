@@ -1,25 +1,39 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { email, form, FormField, minLength, required } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthenticationService } from '@aurora';
+import { provideTranslocoScope, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGithub } from '@ng-icons/lucide';
+import { lucideGithub, lucideLoader } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-login-form',
-  imports: [FormField, RouterLink, HlmFieldImports, HlmInputImports, HlmButtonImports, NgIcon],
-  providers: [provideIcons({ lucideGithub })],
+  imports: [
+    FormField,
+    RouterLink,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmButtonImports,
+    NgIcon,
+    TranslocoDirective,
+    TranslocoPipe,
+  ],
+  providers: [provideIcons({ lucideGithub, lucideLoader }), provideTranslocoScope('auth')],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form (submit)="login($event)">
+    <form
+      *transloco="let t; scope: 'auth'"
+      (submit)="login($event)"
+    >
       <hlm-field-group>
         <div class="flex flex-col items-center gap-1 text-center">
-          <h1 class="text-2xl font-bold">Login to your account</h1>
+          <h1 class="text-2xl font-bold">{{ t('auth.signIn.Headline') }}</h1>
           <p class="text-muted-foreground text-sm text-balance">
-            Enter your email below to login to your account
+            {{ t('auth.signIn.Subheadline') }}
           </p>
         </div>
         <hlm-field>
@@ -27,19 +41,19 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
             hlmFieldLabel
             for="email"
           >
-            Email
+            {{ t('auth.signIn.EmailLabel') }}
           </label>
           <input
             id="email"
             type="email"
             [formField]="loginForm.email"
+            [placeholder]="t('auth.signIn.EmailPlaceholder')"
             hlmInput
             autocomplete="email"
-            placeholder="admin&#64;example.com"
           />
           @if (loginForm.email().touched() && loginForm.email().invalid()) {
             <hlm-field-error>
-              {{ loginForm.email().errors()[0].message }}
+              {{ loginForm.email().errors()[0].message | transloco }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -49,14 +63,14 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
               hlmFieldLabel
               for="password"
             >
-              Password
+              {{ t('auth.signIn.PasswordLabel') }}
             </label>
             <a
               class="ml-auto text-sm underline-offset-4 hover:underline"
               hlmFieldDescription
               routerLink="."
             >
-              Forgot password?
+              {{ t('auth.signIn.ForgotPassword') }}
             </a>
           </div>
           <input
@@ -68,20 +82,30 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
           />
           @if (loginForm.password().touched() && loginForm.password().invalid()) {
             <hlm-field-error>
-              {{ loginForm.password().errors()[0].message }}
+              {{ loginForm.password().errors()[0].message | transloco }}
             </hlm-field-error>
           }
         </hlm-field>
         <hlm-field>
           <button
             type="submit"
-            [disabled]="loginForm().invalid()"
+            [attr.aria-busy]="loading() ? 'true' : null"
+            [disabled]="loginForm().invalid() || loading()"
             hlmBtn
           >
-            Login
+            @if (loading()) {
+              <ng-icon
+                name="lucideLoader"
+                aria-hidden="true"
+                class="animate-spin text-base"
+              />
+              {{ t('auth.signIn.SubmitButtonLoading') }}
+            } @else {
+              {{ t('auth.signIn.SubmitButton') }}
+            }
           </button>
         </hlm-field>
-        <hlm-field-separator>Or continue with</hlm-field-separator>
+        <hlm-field-separator>{{ t('auth.signIn.Divider') }}</hlm-field-separator>
         <hlm-field>
           <button
             type="button"
@@ -92,14 +116,14 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
               name="lucideGithub"
               class="text-xl"
             />
-            Login with GitHub
+            {{ t('auth.signIn.GithubButton') }}
           </button>
           <p
             class="text-center"
             hlmFieldDescription
           >
-            Don't have an account?
-            <a routerLink="/auth/sign-up">Sign up</a>
+            {{ t('auth.signIn.NoAccountPrompt') }}
+            <a routerLink="/auth/sign-up">{{ t('auth.signIn.SignUpLink') }}</a>
           </p>
         </hlm-field>
       </hlm-field-group>
@@ -108,31 +132,46 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 })
 export class LoginForm {
   private readonly authenticationService = inject(AuthenticationService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly loginModel = signal({
     email: '',
     password: '',
   });
 
+  readonly loading = signal(false);
+
+  // Validation messages reference translation keys; the template pipes the resulting
+  // string through `| transloco` to render localized text. Storing keys (not literals)
+  // keeps the form reactive to language switches without re-instantiating the form.
   readonly loginForm = form(this.loginModel, (f) => {
-    required(f.email, { message: 'Email is required.' });
-    email(f.email, { message: 'Enter a valid email address.' });
-    required(f.password, { message: 'Password is required.' });
-    minLength(f.password, 8, { message: 'Password must be at least 8 characters long.' });
+    required(f.email, { message: 'auth.signIn.errors.EmailRequired' });
+    email(f.email, { message: 'auth.signIn.errors.EmailInvalid' });
+    required(f.password, { message: 'auth.signIn.errors.PasswordRequired' });
+    minLength(f.password, 8, { message: 'auth.signIn.errors.PasswordTooShort' });
   });
 
   login(event: Event) {
     event.preventDefault();
-    if (this.loginForm().valid()) {
-      console.log('Login model:', this.loginModel());
-      this.authenticationService.signIn(this.loginModel()).subscribe({
-        next: (resp) => {
-          console.log('Login successful', resp);
+    if (!this.loginForm().valid() || this.loading()) return;
+
+    this.loading.set(true);
+    this.authenticationService
+      .signIn(this.loginModel())
+      // Use `finalize` (NOT `tap`) to clear loading — `tap` only fires on next emissions,
+      // leaving the spinner stuck if the request errors before emitting.
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: () => {
+          // Honor a `?redirectURL=...` query param if the guard placed one before bouncing
+          // the user here; otherwise land at app root.
+          const redirectURL = this.route.snapshot.queryParamMap.get('redirectURL');
+          this.router.navigateByUrl(redirectURL && redirectURL.length > 0 ? redirectURL : '/');
         },
-        error: (err) => {
-          console.error('Login failed', err);
-        },
+        // Errors are surfaced by the Apollo ErrorLink pipeline (toast + translation key).
+        // No-op here — the form stays visible for retry.
+        error: () => {},
       });
-    }
   }
 }

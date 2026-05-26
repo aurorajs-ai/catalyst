@@ -1,5 +1,5 @@
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';
-import { OAuthFindClientByIdService } from '@app/o-auth/client';
+import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/application/create/o-auth-create-credential.service';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.service';
 import {
@@ -7,20 +7,34 @@ import {
   CREDENTIAL_VERIFIER,
   JWT_SIGNER,
 } from '@aurora/modules/authentication/domain/ports';
+import { InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { InvalidClientError, InvalidGrantError } from '../../../domain/errors';
+import {
+  InvalidClientError,
+  InvalidGrantError,
+  UnauthorizedClientError,
+} from '../../../domain/errors';
 import type { OAuthCreateTokenPasswordInput } from '../../../domain/flows.types';
 import { OAuthCreateTokenPasswordService } from './o-auth-create-token-password.service';
 
 const ACCOUNT_ID = 'acc-1111-1111-1111-111111111111';
 const CLIENT_ID = 'cli-1111-1111-1111-111111111111';
-const CLIENT_SECRET = 'top-secret-12345';
+const APPLICATION_CODE = 'aurora';
+const APPLICATION_SECRET = 'top-secret-12345';
+
+const buildApplication = (overrides: Record<string, unknown> = {}) => ({
+  id: 'app-1111-1111-1111-111111111111',
+  code: APPLICATION_CODE,
+  secret: APPLICATION_SECRET,
+  clients: [{ id: CLIENT_ID, grantType: 'PASSWORD' }],
+  ...overrides,
+});
 
 const buildInput = (
   overrides: Partial<OAuthCreateTokenPasswordInput> = {},
 ): OAuthCreateTokenPasswordInput => ({
-  clientId: CLIENT_ID,
-  clientSecret: CLIENT_SECRET,
+  clientId: APPLICATION_CODE,
+  clientSecret: APPLICATION_SECRET,
   username: 'carlos',
   password: 'hunter2',
   ipAddress: '127.0.0.1',
@@ -33,7 +47,7 @@ describe('OAuthCreateTokenPasswordService', () => {
   let credentialVerifier: { verify: jest.Mock };
   let accountLoader: { loadById: jest.Mock };
   let jwtSigner: { signAccess: jest.Mock; signRefresh: jest.Mock };
-  let findClient: { main: jest.Mock };
+  let findApplication: { main: jest.Mock };
   let createAccessToken: { main: jest.Mock };
   let createRefreshToken: { main: jest.Mock };
   let createCredential: { main: jest.Mock };
@@ -51,9 +65,7 @@ describe('OAuthCreateTokenPasswordService', () => {
         expiresAt: new Date(Date.now() + 2_592_000_000),
       }),
     };
-    findClient = {
-      main: jest.fn().mockResolvedValue({ id: CLIENT_ID, secret: CLIENT_SECRET }),
-    };
+    findApplication = { main: jest.fn().mockResolvedValue(buildApplication()) };
     createAccessToken = { main: jest.fn().mockResolvedValue(undefined) };
     createRefreshToken = { main: jest.fn().mockResolvedValue(undefined) };
     createCredential = { main: jest.fn().mockResolvedValue(undefined) };
@@ -64,7 +76,7 @@ describe('OAuthCreateTokenPasswordService', () => {
         { provide: CREDENTIAL_VERIFIER, useValue: credentialVerifier },
         { provide: ACCOUNT_LOADER, useValue: accountLoader },
         { provide: JWT_SIGNER, useValue: jwtSigner },
-        { provide: OAuthFindClientByIdService, useValue: findClient },
+        { provide: OAuthFindApplicationService, useValue: findApplication },
         { provide: OAuthCreateAccessTokenService, useValue: createAccessToken },
         { provide: OAuthCreateRefreshTokenService, useValue: createRefreshToken },
         { provide: OAuthCreateCredentialService, useValue: createCredential },
@@ -88,13 +100,16 @@ describe('OAuthCreateTokenPasswordService', () => {
       expect(result.expires_in).toBeLessThanOrEqual(3600);
     });
 
-    it('persists exactly one access, one refresh and one credential row', async () => {
+    it('persists rows with the RESOLVED technical client id', async () => {
       await handler.main(buildInput());
 
       expect(createAccessToken.main).toHaveBeenCalledTimes(1);
       expect(createRefreshToken.main).toHaveBeenCalledTimes(1);
       expect(createCredential.main).toHaveBeenCalledTimes(1);
 
+      expect(createAccessToken.main).toHaveBeenCalledWith(
+        expect.objectContaining({ clientId: CLIENT_ID, accountId: ACCOUNT_ID }),
+      );
       expect(createCredential.main).toHaveBeenCalledWith(
         expect.objectContaining({
           grantType: 'PASSWORD',
@@ -115,17 +130,44 @@ describe('OAuthCreateTokenPasswordService', () => {
   });
 
   describe('invalid_client', () => {
-    it('throws InvalidClientError when client is not found', async () => {
-      findClient.main.mockRejectedValue(new Error('NotFound'));
+    it('throws InvalidClientError when the application code is not found', async () => {
+      findApplication.main.mockRejectedValue(new Error('NotFound'));
 
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidClientError);
       expect(credentialVerifier.verify).not.toHaveBeenCalled();
     });
 
-    it('throws InvalidClientError when the secret does not match', async () => {
-      findClient.main.mockResolvedValue({ id: CLIENT_ID, secret: 'different-secret' });
+    it('throws InvalidClientError when the application secret does not match', async () => {
+      findApplication.main.mockResolvedValue(buildApplication({ secret: 'different-secret' }));
 
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidClientError);
+      expect(credentialVerifier.verify).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('unauthorized_client', () => {
+    it('throws UnauthorizedClientError when the application has no PASSWORD client', async () => {
+      findApplication.main.mockResolvedValue(
+        buildApplication({ clients: [{ id: 'other', grantType: 'REFRESH_TOKEN' }] }),
+      );
+
+      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
+      expect(credentialVerifier.verify).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ambiguous configuration', () => {
+    it('throws InternalServerErrorException when more than one PASSWORD client is linked', async () => {
+      findApplication.main.mockResolvedValue(
+        buildApplication({
+          clients: [
+            { id: 'cli-a', grantType: 'PASSWORD' },
+            { id: 'cli-b', grantType: 'PASSWORD' },
+          ],
+        }),
+      );
+
+      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InternalServerErrorException);
       expect(credentialVerifier.verify).not.toHaveBeenCalled();
     });
   });

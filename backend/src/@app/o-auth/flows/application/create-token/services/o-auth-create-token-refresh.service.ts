@@ -1,9 +1,11 @@
+import { OAuthClientGrantTypeEnum } from '@api/graphql';
 import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';
-import { OAuthFindClientByIdService } from '@app/o-auth/client';
+import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/application/create/o-auth-create-credential.service';
 import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.service';
+import { oAuthResolveApplicationClient } from '@app/o-auth/shared';
 import {
   ACCOUNT_LOADER,
   type IAccountLoader,
@@ -11,8 +13,8 @@ import {
   JWT_SIGNER,
 } from '@aurora/modules/authentication/domain/ports';
 import { Inject, Injectable } from '@nestjs/common';
-import { randomUUID, timingSafeEqual } from 'node:crypto';
-import { InvalidClientError, InvalidGrantError } from '../../../domain/errors';
+import { randomUUID } from 'node:crypto';
+import { InvalidGrantError } from '../../../domain/errors';
 import type {
   OAuthCreateTokenRefreshInput,
   OAuthCreateTokenResponse,
@@ -25,7 +27,7 @@ export class OAuthCreateTokenRefreshService {
     private readonly jwtSigner: IJwtSigner,
     @Inject(ACCOUNT_LOADER)
     private readonly accountLoader: IAccountLoader,
-    private readonly findClient: OAuthFindClientByIdService,
+    private readonly findApplication: OAuthFindApplicationService,
     private readonly refreshTokenRepo: OAuthSequelizeRefreshTokenRepository,
     private readonly accessTokenRepo: OAuthSequelizeAccessTokenRepository,
     private readonly createAccessToken: OAuthCreateAccessTokenService,
@@ -34,11 +36,14 @@ export class OAuthCreateTokenRefreshService {
   ) {}
 
   async main(payload: OAuthCreateTokenRefreshInput): Promise<OAuthCreateTokenResponse> {
-    // 1. Authenticate the client (Basic auth).
-    const client = await this.tryFindClient(payload.clientId);
-    if (!client || !safeStringCompare(client.secret, payload.clientSecret)) {
-      throw new InvalidClientError();
-    }
+    // 1. Authenticate the application (Basic auth client_id = OAuthApplication.code) and
+    // resolve the technical OAuthClient for the REFRESH_TOKEN grant. Raises invalid_client /
+    // unauthorized_client per RFC 6749 §5.2.
+    const client = await oAuthResolveApplicationClient(this.findApplication, {
+      clientId: payload.clientId,
+      clientSecret: payload.clientSecret,
+      grantType: OAuthClientGrantTypeEnum.REFRESH_TOKEN,
+    });
 
     // 2. Look up the refresh token by its `token` value. All failure modes (unknown,
     // expired, revoked) collapse to a single `invalid_grant`.
@@ -113,18 +118,6 @@ export class OAuthCreateTokenRefreshService {
     };
   }
 
-  private async tryFindClient(clientId: string): Promise<{ id: string; secret: string } | null> {
-    try {
-      const client = (await this.findClient.main(clientId)) as unknown as
-        | { id: string; secret: string }
-        | null
-        | undefined;
-      return client ?? null;
-    } catch {
-      return null;
-    }
-  }
-
   /** Find a refresh token row by its plaintext token value. Returns null when not found. */
   private async findRefreshToken(token: string): Promise<RefreshTokenRow | null> {
     const row = (await this.refreshTokenRepo.repository.findOne({
@@ -139,13 +132,6 @@ interface RefreshTokenRow {
   accessTokenId: string;
   isRevoked: boolean;
   expiresAt: Date | null;
-}
-
-function safeStringCompare(a: string, b: string): boolean {
-  const bufA = Buffer.from(a, 'utf-8');
-  const bufB = Buffer.from(b, 'utf-8');
-  if (bufA.length !== bufB.length) return false;
-  return timingSafeEqual(bufA, bufB);
 }
 
 function truncate(value: string | null, max: number): string | null {
