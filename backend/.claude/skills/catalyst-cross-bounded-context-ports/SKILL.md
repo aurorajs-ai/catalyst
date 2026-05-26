@@ -132,13 +132,17 @@ export class BridgesModule {}
 
 ## Port variants: read vs write
 
-Both variants share the identical 4-file shape above. What differs is **the DTO inside the port** — whether the consumer projects what it sees or relays what it writes.
+Both variants share the identical 4-file shape above. What differs is **the DTO inside the port** — and the DTO's ownership decides **where the port file lives**.
+
+> **The placement rule:** the port lives where its DTO lives.
+
+The canonical structure diagram at the top of this skill is correct for read ports. For write ports with upstream-typed DTOs, the `<consumer-bc>` slot in the port path is replaced by `<supplier-bc>` — see below.
 
 ### Read port — the consumer projects what it needs
 
 The port returns a DTO shaped to the consumer's vocabulary, not the supplier's. The adapter translates the supplier's internal model into that DTO — flattening relations, renaming fields, dropping what the consumer does not need. This is the **Anti-Corruption Layer**: if the supplier renames `applications` to `apis` tomorrow, only the adapter breaks; the consumer is shielded.
 
-Convention: hand-write the DTO next to the port, in the consumer's territory (`@bridges/<consumer-bc>/<feature>/ports/`), with the `<Consumer><DescriptiveName>` prefix per the naming table.
+The DTO is consumer-shaped → **the port file lives in the consumer's territory** (`@bridges/<consumer-bc>/<feature>/ports/`). Hand-write the DTO next to the port, with the `<Consumer><DescriptiveName>` prefix per the naming table.
 
 Canonical example: `IIamClientReader.findByIdWithApplications()` returns `IamClientWithApplications` (`id` + `applicationCodes` only) — fully detailed in the walkthrough below.
 
@@ -152,12 +156,18 @@ Where to source the upstream type, in order of preference:
 2. **The supplier's GraphQL `*Input` type** from `@api/graphql` (e.g. `IamCreatePermissionInput`). Already the shape the supplier's own handlers accept.
 3. **The supplier's domain DTO** if one exists. Rare.
 
-The adapter is a pass-through with no mapping. **Naming exception**: the port DTO does NOT carry the `<Consumer>` prefix — it is the upstream type imported verbatim. Only the port interface (`I<Consumer><Thing>`) and the bridge entry follow the consumer-prefixed convention.
+The DTO is supplier-shaped → **the port file lives in the supplier's territory** (`@bridges/<supplier-bc>/<resource>/ports/`), next to the adapter under `<resource>/adapters/`. The port is essentially the supplier's driving interface for cross-BC writes — a single contract that any consumer in the project can inject by token. Naming follows the supplier (`iam-bounded-context-seeder.port.ts` under `@bridges/iam/bounded-context/ports/`), not the consumer.
+
+The adapter is a pass-through with no mapping. **Naming exceptions for write ports**:
+
+- Port file/token: **supplier-prefixed** (matches its directory), not consumer-prefixed.
+- DTO: imported verbatim from upstream, carries NO `<Consumer>` prefix at all.
+- Port interface (`I<Supplier><Thing>` like `IIamBoundedContextSeeder`) and bridge entry still follow their normal naming, anchored on the supplier.
 
 Canonical example — `o-auth`'s bootstrap seeder needs to write iam bounded contexts and permissions:
 
 ```ts
-// Port — @bridges/o-auth/seeding/ports/iam-bounded-context-seeder.port.ts
+// Port — @bridges/iam/bounded-context/ports/iam-bounded-context-seeder.port.ts
 import type { RepositoryOptions, SeederBoundedContext } from '@aurorajs.dev/core-back';
 
 export interface IIamBoundedContextSeeder {
@@ -180,16 +190,16 @@ export class IamBoundedContextSeederAdapter implements IIamBoundedContextSeeder 
 }
 ```
 
-Token, bridge entry, and `BridgesModule` registration follow the canonical pattern — only the DTO source differs.
+Token, bridge entry, and `BridgesModule` registration follow the canonical pattern — only the DTO source and the port's file location differ.
 
 ### Choosing between them
 
 > **Does the consumer have its own vocabulary for this resource?**
 >
-> - **Yes** — the consumer reduces, flattens, or renames the supplier's model → write a custom DTO in the consumer's territory. **Read port.**
-> - **No** — the consumer relays data that semantically belongs to the supplier → reuse the supplier's or framework's existing type. **Write port.**
+> - **Yes** — the consumer reduces, flattens, or renames the supplier's model → write a custom DTO in the **consumer's** territory next to the port. **Read port.**
+> - **No** — the consumer relays data that semantically belongs to the supplier → reuse the supplier's or framework's existing type, and place the port in the **supplier's** territory. **Write port.**
 
-When in doubt: writes default to **write port** (reuse upstream); reads default to **read port** (hand-write DTO). Mixing within the same port (e.g. a method that both reads-projecting and writes-relaying) is a smell — split it.
+When in doubt: writes default to **write port** (reuse upstream, port in supplier territory); reads default to **read port** (hand-write DTO, port in consumer territory). Mixing within the same port (e.g. a method that both reads-projecting and writes-relaying) is a smell — split it.
 
 ## End-to-end walkthrough: `iam → o-auth`
 
@@ -313,6 +323,8 @@ export class OAuthModule {}
 | Bridge const | `<consumer><Thing>Bridge` (camelCase) | `iamClientReaderBridge` |
 
 **Why every identifier carries a BC prefix:** Symbol tokens live in a single global DI namespace; without prefix, `CLIENT_READER` from iam and `CLIENT_READER` from message would collide. Once we prefix tokens, prefixing the surrounding type identifiers (interface, DTO) and file names keeps everything self-disambiguating in grep results and import statements. Only the interface name and DTO need the I-prefix for TypeScript interface convention — the file paths already say where they live.
+
+**Write-port variant — the BC prefix flips to the supplier.** For write ports with upstream-typed DTOs, the port lives in the supplier's territory (see "Port variants"). The `<consumer-bc>-` prefix in the table above becomes `<supplier-bc>-` for the port file, the token file, and the token const. The port interface becomes `I<Supplier><Thing>`. The DTO carries no prefix at all (imported verbatim from upstream). Only the bridge file/const stays consumer-prefixed, because the bridge wires a consumer's intent into the supplier's port. Example: `IIamBoundedContextSeeder` lives at `@bridges/iam/bounded-context/ports/iam-bounded-context-seeder.port.ts`; the bridge entry remains `oAuthBoundedContextSeederBridge`-style if registered from a specific consumer — though in practice today's seeder bridges (`iamBoundedContextSeederBridge`, `iamPermissionSeederBridge`) are also supplier-anchored because they serve any consumer.
 
 ## Forbidden antipatterns
 
