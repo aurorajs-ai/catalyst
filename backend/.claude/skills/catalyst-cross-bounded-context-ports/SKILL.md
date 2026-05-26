@@ -130,6 +130,67 @@ export class BridgesModule {}
 
 **Important**: the supplier module must export the internal service the adapter needs (curated, NOT `[...XServices]` wholesale).
 
+## Port variants: read vs write
+
+Both variants share the identical 4-file shape above. What differs is **the DTO inside the port** — whether the consumer projects what it sees or relays what it writes.
+
+### Read port — the consumer projects what it needs
+
+The port returns a DTO shaped to the consumer's vocabulary, not the supplier's. The adapter translates the supplier's internal model into that DTO — flattening relations, renaming fields, dropping what the consumer does not need. This is the **Anti-Corruption Layer**: if the supplier renames `applications` to `apis` tomorrow, only the adapter breaks; the consumer is shielded.
+
+Convention: hand-write the DTO next to the port, in the consumer's territory (`@bridges/<consumer-bc>/<feature>/ports/`), with the `<Consumer><DescriptiveName>` prefix per the naming table.
+
+Canonical example: `IIamClientReader.findByIdWithApplications()` returns `IamClientWithApplications` (`id` + `applicationCodes` only) — fully detailed in the walkthrough below.
+
+### Write port — the consumer relays data to the supplier
+
+The consumer has no domain vocabulary for the resource being written; it is orchestrating data into a supplier that owns it semantically. The DTO IS the supplier's input contract — **reuse it as-is from upstream** rather than re-declaring it locally. Hand-writing a near-duplicate DTO offers no Anti-Corruption value here (there is no projection to do) and introduces drift when the supplier's input contract evolves.
+
+Where to source the upstream type, in order of preference:
+
+1. **`@aurorajs.dev/core-back` framework types** (`SeederBoundedContext`, `SeederPermission`, `RepositoryOptions`). Framework-level, purpose-built for cross-cutting flows. Pick this when available.
+2. **The supplier's GraphQL `*Input` type** from `@api/graphql` (e.g. `IamCreatePermissionInput`). Already the shape the supplier's own handlers accept.
+3. **The supplier's domain DTO** if one exists. Rare.
+
+The adapter is a pass-through with no mapping. **Naming exception**: the port DTO does NOT carry the `<Consumer>` prefix — it is the upstream type imported verbatim. Only the port interface (`I<Consumer><Thing>`) and the bridge entry follow the consumer-prefixed convention.
+
+Canonical example — `o-auth`'s bootstrap seeder needs to write iam bounded contexts and permissions:
+
+```ts
+// Port — @bridges/o-auth/seeding/ports/iam-bounded-context-seeder.port.ts
+import type { RepositoryOptions, SeederBoundedContext } from '@aurorajs.dev/core-back';
+
+export interface IIamBoundedContextSeeder {
+  seedAll(items: SeederBoundedContext[], options: RepositoryOptions): Promise<void>;
+}
+```
+
+```ts
+// Adapter — @bridges/iam/bounded-context/adapters/iam-bounded-context-seeder.adapter.ts
+@Injectable()
+export class IamBoundedContextSeederAdapter implements IIamBoundedContextSeeder {
+  constructor(private readonly handler: IamCreateBoundedContextsHandler) {}
+
+  async seedAll(items: SeederBoundedContext[], options: RepositoryOptions): Promise<void> {
+    await this.handler.main(items, {
+      timezone: process.env.TZ,
+      repositoryOptions: options,
+    });
+  }
+}
+```
+
+Token, bridge entry, and `BridgesModule` registration follow the canonical pattern — only the DTO source differs.
+
+### Choosing between them
+
+> **Does the consumer have its own vocabulary for this resource?**
+>
+> - **Yes** — the consumer reduces, flattens, or renames the supplier's model → write a custom DTO in the consumer's territory. **Read port.**
+> - **No** — the consumer relays data that semantically belongs to the supplier → reuse the supplier's or framework's existing type. **Write port.**
+
+When in doubt: writes default to **write port** (reuse upstream); reads default to **read port** (hand-write DTO). Mixing within the same port (e.g. a method that both reads-projecting and writes-relaying) is a smell — split it.
+
 ## End-to-end walkthrough: `iam → o-auth`
 
 The first case that established the pattern. Final state after `establish-cross-bc-ports-pattern` was archived:
@@ -323,7 +384,7 @@ You never need to know the signature of `OAuthFindClientByIdService.main(id, con
 - **Adapter on the supplier side, not the consumer side**: the supplier IS responsible for knowing how to translate its own model into the contract that consumers demand (DDD Customer/Supplier). If you put the adapter consumer-side, the consumer imports the concrete service and you reintroduce the coupling you wanted to remove.
 - **`useExisting` in the bridge entry, not `useClass`**: `useExisting` reuses the singleton instance of the adapter. `useClass` would create a second separate instance per token injection. Stick with `useExisting`.
 - **`@Global()` only on `BridgesModule` and `SharedModule`**: do NOT apply it to any other module out of convenience. Both ARE composition roots; any other use is an antipattern.
-- **Minimal consumer DTO, not the supplier's full model**: the port is where the consumer says "this is what I need". The supplier translates. If the supplier changes internals (renames, schema changes), only the adapter breaks — the consumer keeps working.
+- **Minimal consumer DTO for read ports; upstream type verbatim for write ports**: read ports are where the consumer says "this is what I need" — the supplier translates, the adapter does the work, only the adapter breaks if the supplier renames internals. Write ports relay data the supplier owns, so the port DTO IS the supplier's input contract reused as-is (`SeederBoundedContext` from core-back, `*Input` from `@api/graphql`); hand-writing a near-duplicate adds drift without ACL value. See "Port variants" above.
 - **Adapter is named after the supplier, bridge is named after the consumer**: the adapter file/class says "I am o-auth's client-reader" (`o-auth-client-reader.adapter.ts` / `OAuthClientReaderAdapter`). The bridge entry says "I wire iam's client-reader to its supplier" (`iam-client-reader.bridge.ts` / `iamClientReaderBridge`). This split lets one supplier adapter serve multiple consumer ports without renaming, and lets each consumer's bridge entry sit in their conceptual side of the wiring.
 
 ## Alternative pattern: zero-leak (consider for sensitive supplier services)
@@ -397,14 +458,14 @@ export class BridgesModule {}
 
 **Migration policy:** when migrating canonical → zero-leak, do it for the entire BC at once (all adapters at once). Mixing both variants within the same BC fragments the mental model.
 
-**What the Aurora Catalyst repo uses:** zero-leak across all cross-BC adapters as of 2026-05-24 (Phase 2 refactor). Both Phase 1 (`iam-client-reader`) and Phase 2 (`credential-verifier`, `account-loader`) follow the zero-leak variant. The "Differences" table is documentation of the migration history, not a live choice.
+**What the Aurora Catalyst repo uses:** zero-leak across all cross-BC adapters as of 2026-05-24 (Phase 2 refactor). Phase 1 (`iam-client-reader`) and Phase 2 (`credential-verifier`, `account-loader`) are read ports. Phase 3 (`iam-bounded-context-seeder`, `iam-permission-seeder`, 2026-05-26) introduced the first write ports, consuming `SeederBoundedContext` / `SeederPermission` / `RepositoryOptions` from `@aurorajs.dev/core-back`. All five follow the zero-leak variant. The "Differences" table is documentation of the migration history, not a live choice.
 
 ## When NOT to apply this pattern
 
 - **Within the same BC**: use plain DI. A handler in `iam/account` can inject `IamCreateUserService` (from `iam/user`) directly because both live in the same `IamModule`.
 - **For framework upstream abstractions** (`AuditingRunner`, `CoreGetLangsService`): already wired in `SharedModule`, which is `@Global()`. Inject them directly.
 - **For asynchronous, fire-and-forget communication**: use events (`EventEmitter2`). Ports are synchronous by design (`Promise<>` with a direct response).
-- **For cross-BC writes with transactional consistency**: the current ports model reads only. Cross-BC writes with transactions are a more complex problem (eventual consistency, sagas) and warrant a dedicated pattern. This skill covers reads only for now.
+- **For cross-BC writes with transactional consistency across multiple supplier mutations**: ports are synchronous and per-call. They cover one-shot writes (idempotent seeders, single mutations) and reads cleanly, but multi-step distributed transactions (sagas, eventual consistency) warrant a dedicated pattern outside this skill.
 
 ## References
 
