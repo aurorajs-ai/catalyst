@@ -35,17 +35,17 @@ function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAccount {
     scopes: (account.scopes ?? []) as string[],
     dApplicationCodes: (account.dApplicationCodes ?? []) as string[],
     dPermissions: { ...permissions, all: allPermissions },
-    dTenants: (account.dTenants ?? []) as string[],
+    dTenants: account.dTenants ?? [],
     meta: (account.meta ?? null) as Record<string, unknown> | null,
-    roles: ((account.roles ?? []) as NonNullable<IamAccount['roles']>).map((role) => ({
-      id: role!.id,
-      name: role!.name,
-      defaultRedirection: role!.defaultRedirection ?? null,
-      hasHiddenVerticalNavigation: role!.hasHiddenVerticalNavigation ?? null,
+    roles: (account.roles ?? []).map((role) => ({
+      id: role.id,
+      name: role.name,
+      defaultRedirection: role.defaultRedirection ?? null,
+      hasHiddenVerticalNavigation: role.hasHiddenVerticalNavigation ?? null,
     })),
-    tenants: ((account.tenants ?? []) as NonNullable<IamAccount['tenants']>).map((tenant) => ({
-      id: tenant!.id,
-      name: tenant!.name,
+    tenants: (account.tenants ?? []).map((tenant) => ({
+      id: tenant.id,
+      name: tenant.name,
     })),
     user: account.user
       ? {

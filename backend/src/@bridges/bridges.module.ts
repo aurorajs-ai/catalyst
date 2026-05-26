@@ -1,8 +1,9 @@
 import { IamModule } from '@api/iam/iam.module';
 import { OAuthModule } from '@api/o-auth/o-auth.module';
 import { ACCOUNT_LOADER, CREDENTIAL_VERIFIER } from '@aurora/modules/authentication/domain/ports';
+import { IAM_BOUNDED_CONTEXT_SEEDER } from '@bridges/iam/bounded-context/ports/iam-bounded-context-seeder.token';
 import { IAM_CLIENT_READER } from '@bridges/iam/client/ports/iam-client-reader.token';
-import { IAM_BOUNDED_CONTEXT_SEEDER, IAM_PERMISSION_SEEDER } from '@bridges/o-auth/seeding/ports';
+import { IAM_PERMISSION_SEEDER } from '@bridges/iam/permission/ports/iam-permission-seeder.token';
 import { Global, Module } from '@nestjs/common';
 import { accountLoaderBridge } from './providers/account-loader.bridge';
 import { credentialVerifierBridge } from './providers/credential-verifier.bridge';
