@@ -5,7 +5,6 @@ import { OAuthCreateCredentialService } from '@app/o-auth/credential/application
 import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.service';
 import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
-import { InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   InvalidClientError,
@@ -16,17 +15,19 @@ import type { OAuthCreateTokenRefreshInput } from '../../../domain/flows.types';
 import { OAuthCreateTokenRefreshService } from './o-auth-create-token-refresh.service';
 
 const ACCOUNT_ID = 'acc-1111-1111-1111-111111111111';
-const CLIENT_ID = 'cli-1111-1111-1111-111111111111';
+const PASSWORD_CLIENT_ID = 'cli-1111-1111-1111-111111111111';
+const OTHER_APP_CLIENT_ID = 'cli-9999-9999-9999-999999999999';
 const APPLICATION_CODE = 'aurora';
 const APPLICATION_SECRET = 'top-secret-12345';
 const ACCESS_TOKEN_ID = 'tok-1111-1111-1111-111111111111';
 const REFRESH_TOKEN_ID = 'ref-1111-1111-1111-111111111111';
 
-const buildApplication = (overrides: Record<string, unknown> = {}) => ({
+/** Application that only has a PASSWORD client — the production scenario that triggered the bug. */
+const buildApplicationPasswordOnly = (overrides: Record<string, unknown> = {}) => ({
   id: 'app-1111-1111-1111-111111111111',
   code: APPLICATION_CODE,
   secret: APPLICATION_SECRET,
-  clients: [{ id: CLIENT_ID, grantType: 'REFRESH_TOKEN' }],
+  clients: [{ id: PASSWORD_CLIENT_ID, grantType: 'PASSWORD' }],
   ...overrides,
 });
 
@@ -41,7 +42,7 @@ const buildInput = (
   ...overrides,
 });
 
-const futureDate = (): Date => new Date(Date.now() + 30 * 24 * 3600_000);
+const futureDate = (): Date => new Date(Date.now() + 30 * 24 * 3_600_000);
 const pastDate = (): Date => new Date(Date.now() - 1000);
 
 describe('OAuthCreateTokenRefreshService', () => {
@@ -60,14 +61,15 @@ describe('OAuthCreateTokenRefreshService', () => {
     jwtSigner = {
       signAccess: jest.fn().mockResolvedValue({
         token: 'new.access.jwt',
-        expiresAt: new Date(Date.now() + 3600_000),
+        expiresAt: new Date(Date.now() + 3_600_000),
       }),
       signRefresh: jest.fn().mockResolvedValue({
         token: 'new-opaque-refresh-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
         expiresAt: new Date(Date.now() + 2_592_000_000),
       }),
     };
-    findApplication = { main: jest.fn().mockResolvedValue(buildApplication()) };
+    // Default: app has only a PASSWORD client — the production scenario.
+    findApplication = { main: jest.fn().mockResolvedValue(buildApplicationPasswordOnly()) };
     refreshTokenRepo = {
       repository: {
         findOne: jest.fn().mockResolvedValue({
@@ -79,9 +81,14 @@ describe('OAuthCreateTokenRefreshService', () => {
         update: jest.fn().mockResolvedValue(undefined),
       },
     };
+    // access row carries the issuing client id (PASSWORD_CLIENT_ID — same app).
     accessTokenRepo = {
       repository: {
-        findByPk: jest.fn().mockResolvedValue({ id: ACCESS_TOKEN_ID, accountId: ACCOUNT_ID }),
+        findByPk: jest.fn().mockResolvedValue({
+          id: ACCESS_TOKEN_ID,
+          clientId: PASSWORD_CLIENT_ID,
+          accountId: ACCOUNT_ID,
+        }),
         update: jest.fn().mockResolvedValue(undefined),
       },
     };
@@ -106,9 +113,35 @@ describe('OAuthCreateTokenRefreshService', () => {
     handler = module.get(OAuthCreateTokenRefreshService);
   });
 
-  describe('golden path', () => {
-    it('rotates: revokes old pair, issues new pair, persists credential with grantType=REFRESH_TOKEN', async () => {
+  describe('golden path — app has only a PASSWORD client (production scenario, RFC §6 regression)', () => {
+    /**
+     * REGRESSION TEST: with the OLD code, this throws UnauthorizedClientError because the app
+     * has no REFRESH_TOKEN-typed client. RFC 6749 §6 says the refresh token is bound to the
+     * issuing client — we reuse that client, NOT look for a REFRESH_TOKEN-typed one.
+     */
+    it('succeeds when the app has only a PASSWORD client and the access row was issued by that client', async () => {
       const result = await handler.main(buildInput());
+
+      expect(result).toEqual({
+        access_token: 'new.access.jwt',
+        token_type: 'Bearer',
+        expires_in: expect.any(Number),
+        refresh_token: expect.stringMatching(/^new-opaque-refresh/),
+      });
+    });
+
+    it('issues new tokens with the ISSUING client id (not a REFRESH_TOKEN-typed client)', async () => {
+      await handler.main(buildInput());
+
+      // The new access token must carry the issuing client id from the access row,
+      // NOT a separately resolved REFRESH_TOKEN client.
+      expect(createAccessToken.main).toHaveBeenCalledWith(
+        expect.objectContaining({ clientId: PASSWORD_CLIENT_ID, accountId: ACCOUNT_ID }),
+      );
+    });
+
+    it('rotates: revokes old pair, issues new pair, persists credential with grantType=REFRESH_TOKEN', async () => {
+      await handler.main(buildInput());
 
       expect(refreshTokenRepo.repository.update).toHaveBeenCalledWith(
         { isRevoked: true },
@@ -121,12 +154,16 @@ describe('OAuthCreateTokenRefreshService', () => {
       expect(createCredential.main).toHaveBeenCalledWith(
         expect.objectContaining({ grantType: 'REFRESH_TOKEN', accountId: ACCOUNT_ID }),
       );
-      expect(result).toEqual({
-        access_token: 'new.access.jwt',
-        token_type: 'Bearer',
-        expires_in: expect.any(Number),
-        refresh_token: expect.stringMatching(/^new-opaque-refresh/),
-      });
+    });
+
+    it('truncates userAgent longer than 255 chars', async () => {
+      const longUA = 'a'.repeat(300);
+      await handler.main(buildInput({ userAgent: longUA }));
+
+      const credentialPayload = createCredential.main.mock.calls[0][0] as {
+        userAgent: string;
+      };
+      expect(credentialPayload.userAgent).toHaveLength(255);
     });
   });
 
@@ -138,34 +175,29 @@ describe('OAuthCreateTokenRefreshService', () => {
     });
 
     it('throws InvalidClientError when the application secret mismatches', async () => {
-      findApplication.main.mockResolvedValue(buildApplication({ secret: 'wrong' }));
+      findApplication.main.mockResolvedValue(buildApplicationPasswordOnly({ secret: 'wrong' }));
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidClientError);
       expect(refreshTokenRepo.repository.findOne).not.toHaveBeenCalled();
     });
   });
 
-  describe('unauthorized_client', () => {
-    it('throws UnauthorizedClientError when the application has no REFRESH_TOKEN client', async () => {
-      findApplication.main.mockResolvedValue(
-        buildApplication({ clients: [{ id: 'other', grantType: 'PASSWORD' }] }),
-      );
-      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
-      expect(refreshTokenRepo.repository.findOne).not.toHaveBeenCalled();
-    });
-  });
+  describe('unauthorized_client — binding violation (RFC 6749 §10.4)', () => {
+    /**
+     * The access row's clientId does NOT belong to the authenticated application.
+     * This means someone submitted a refresh token issued by a different app — reject it.
+     */
+    it('throws UnauthorizedClientError when the issuing client does not belong to the authenticated app', async () => {
+      // Access row was issued by a client from a DIFFERENT application.
+      accessTokenRepo.repository.findByPk.mockResolvedValue({
+        id: ACCESS_TOKEN_ID,
+        clientId: OTHER_APP_CLIENT_ID, // not in buildApplicationPasswordOnly().clients
+        accountId: ACCOUNT_ID,
+      });
 
-  describe('ambiguous configuration', () => {
-    it('throws InternalServerErrorException when more than one REFRESH_TOKEN client is linked', async () => {
-      findApplication.main.mockResolvedValue(
-        buildApplication({
-          clients: [
-            { id: 'cli-a', grantType: 'REFRESH_TOKEN' },
-            { id: 'cli-b', grantType: 'REFRESH_TOKEN' },
-          ],
-        }),
-      );
-      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InternalServerErrorException);
-      expect(refreshTokenRepo.repository.findOne).not.toHaveBeenCalled();
+      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
+      // Binding check must happen before rotation.
+      expect(refreshTokenRepo.repository.update).not.toHaveBeenCalled();
+      expect(accessTokenRepo.repository.update).not.toHaveBeenCalled();
     });
   });
 

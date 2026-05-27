@@ -1,11 +1,10 @@
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
 import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/application/create/o-auth-create-credential.service';
 import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.service';
-import { oAuthResolveApplicationClient } from '@app/o-auth/shared';
+import { oAuthAuthenticateApplication } from '@app/o-auth/shared';
 import {
   ACCOUNT_LOADER,
   type IAccountLoader,
@@ -14,7 +13,7 @@ import {
 } from '@aurora/modules/authentication/domain/ports';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { InvalidGrantError } from '../../../domain/errors';
+import { InvalidGrantError, UnauthorizedClientError } from '../../../domain/errors';
 import type {
   OAuthCreateTokenRefreshInput,
   OAuthCreateTokenResponse,
@@ -36,13 +35,14 @@ export class OAuthCreateTokenRefreshService {
   ) {}
 
   async main(payload: OAuthCreateTokenRefreshInput): Promise<OAuthCreateTokenResponse> {
-    // 1. Authenticate the application (Basic auth client_id = OAuthApplication.code) and
-    // resolve the technical OAuthClient for the REFRESH_TOKEN grant. Raises invalid_client /
-    // unauthorized_client per RFC 6749 §5.2.
-    const client = await oAuthResolveApplicationClient(this.findApplication, {
+    // 1. Authenticate the application by Basic credentials only — do NOT filter by
+    // grantType. RFC 6749 §6: the refresh token is bound to the issuing client, so
+    // the server must verify THAT binding, not require a REFRESH_TOKEN-typed client.
+    // Raises invalid_client on unknown code or secret mismatch (RFC 6749 §5.2).
+    // oAuthAuthenticateApplication eager-loads `clients` (include: [{ association: 'clients' }]).
+    const application = await oAuthAuthenticateApplication(this.findApplication, {
       clientId: payload.clientId,
       clientSecret: payload.clientSecret,
-      grantType: OAuthClientGrantTypeEnum.REFRESH_TOKEN,
     });
 
     // 2. Look up the refresh token by its `token` value. All failure modes (unknown,
@@ -54,16 +54,29 @@ export class OAuthCreateTokenRefreshService {
       throw new InvalidGrantError();
     }
 
-    // 3. Verify the linked access token row exists and find the accountId.
-    const accessRow = await this.accessTokenRepo.repository.findByPk(refreshRow.accessTokenId);
+    // 3. Verify the linked access token row exists.
+    const accessRow = (await this.accessTokenRepo.repository.findByPk(
+      refreshRow.accessTokenId,
+    )) as unknown as AccessTokenRow | null;
     if (!accessRow) throw new InvalidGrantError();
+
+    // 4. Binding check (RFC 6749 §10.4): confirm the issuing client belongs to the
+    // authenticated application. The application was loaded with `clients` eager-loaded
+    // (via oAuthAuthenticateApplication → include: [{ association: 'clients' }]), so this
+    // is an in-memory check — no extra DB round-trip.
+    const issuingClientBelongsToApp = (application.clients ?? []).some(
+      (client) => client?.id === accessRow.clientId,
+    );
+    if (!issuingClientBelongsToApp) throw new UnauthorizedClientError();
+
+    const issuingClientId = accessRow.clientId;
     const accountId = accessRow.accountId;
 
-    // 4. Confirm the account is still loadable.
+    // 5. Confirm the account is still loadable.
     const account = await this.accountLoader.loadById(accountId);
     if (!account) throw new InvalidGrantError();
 
-    // 5. Single-use rotation (RFC 6819 §5.2.2.3): mark BOTH old tokens as revoked
+    // 6. Single-use rotation (RFC 6819 §5.2.2.3): mark BOTH old tokens as revoked
     // BEFORE issuing new ones. If the new-issue step fails after revocation, the user
     // is left without a session — better than leaving an old token valid alongside.
     await this.refreshTokenRepo.repository.update(
@@ -75,7 +88,7 @@ export class OAuthCreateTokenRefreshService {
       { where: { id: accessRow.id } },
     );
 
-    // 6. Issue new access + refresh.
+    // 7. Issue new access + refresh.
     const newAccess = await this.jwtSigner.signAccess({ aci: account.id });
     const newRefresh = await this.jwtSigner.signRefresh();
 
@@ -84,7 +97,7 @@ export class OAuthCreateTokenRefreshService {
 
     await this.createAccessToken.main({
       id: newAccessTokenId,
-      clientId: client.id,
+      clientId: issuingClientId,
       accountId: account.id,
       token: newAccess.token,
       name: null,
@@ -132,6 +145,12 @@ interface RefreshTokenRow {
   accessTokenId: string;
   isRevoked: boolean;
   expiresAt: Date | null;
+}
+
+interface AccessTokenRow {
+  id: string;
+  clientId: string;
+  accountId: string;
 }
 
 function truncate(value: string | null, max: number): string | null {
