@@ -8,15 +8,21 @@ import type {
   OAuthCreateTokenInput,
   OAuthCreateTokenResponse,
 } from '@app/o-auth/flows/domain/flows.types';
-import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { oAuthParseBasicAuth } from '@app/o-auth/shared';
+import { GqlThrottlerGuard } from '@aurora/modules/graphql';
+import { Injectable, UseGuards } from '@nestjs/common';
 import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
+import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
+
+const THROTTLE_LIMIT = Number(process.env.THROTTLE_OAUTH_TOKEN_LIMIT ?? 5);
+const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_TOKEN_TTL_MS ?? 60_000);
 
 /**
  * GraphQL twin of `POST /api/o-auth/token` (mutation: `oAuthCreateToken`). Pure
  * transport layer:
- *   - Resolves the server-known default client (env vars).
+ *   - Decodes HTTP Basic client credentials from the `Authorization` header
+ *     (RFC 6749 §2.3.1 — same wire encoding as the REST endpoint).
  *   - Extracts request metadata (ipAddress, userAgent).
  *   - Normalizes the GraphQL enum `OAuthCredentialGrantTypeEnum` to the canonical
  *     `OAuthCreateTokenInput.grantType` discriminator (domain type).
@@ -26,42 +32,29 @@ import type { Request } from 'express';
  * ALL business logic — client authentication, grant-field validation, dispatch —
  * lives in `OAuthCreateTokenHandler`. The resolver passes empty/undefined fields and
  * lets the handler raise the RFC 6749 §5.2 errors.
- *
- * The Aurora frontend uses this mutation; SPAs cannot safely hold a client secret,
- * hence the env-driven default client. External integrators MUST use REST with HTTP
- * Basic auth instead.
  */
 @Injectable()
 @Resolver()
 export class OAuthCreateTokenResolver {
-  private readonly logger = new Logger(OAuthCreateTokenResolver.name);
-
-  constructor(
-    private readonly handler: OAuthCreateTokenHandler,
-    private readonly configService: ConfigService,
-  ) {
-    // Soft boot check: WARN if the GraphQL OAuth env vars are missing, but do NOT
-    // block the process. Only the `oAuthCreateToken` mutation itself will fail (via
-    // the handler's InvalidClientError) when invoked while unconfigured.
-    const id = this.configService.get<string>('OAUTH_DEFAULT_GRAPHQL_CLIENT_ID');
-    const secret = this.configService.get<string>('OAUTH_DEFAULT_GRAPHQL_CLIENT_SECRET');
-    if (!id || !secret) {
-      this.logger.warn(
-        'OAUTH_DEFAULT_GRAPHQL_CLIENT_ID and/or OAUTH_DEFAULT_GRAPHQL_CLIENT_SECRET are not set. The GraphQL `oAuthCreateToken` mutation will fail until both are configured. The REST `POST /api/o-auth/token` endpoint is unaffected.',
-      );
-    }
-  }
+  constructor(private readonly handler: OAuthCreateTokenHandler) {}
 
   @Mutation('oAuthCreateToken')
+  // RFC 6749 §5.1 — rate-limited at parity with the REST `POST /api/o-auth/token` endpoint
+  // (same env-driven budget) so the GraphQL transport is not an unthrottled brute-force vector.
+  @UseGuards(GqlThrottlerGuard)
+  @Throttle({ default: { limit: THROTTLE_LIMIT, ttl: THROTTLE_TTL_MS } })
   async oAuthCreateToken(
     @Args('payload') payload: OAuthCreateTokenGraphQLInput,
     @Context() context: { req: Request },
   ): Promise<OAuthTokens> {
+    const authorization = extractAuthorizationHeader(context.req);
+    const { clientId, clientSecret } = oAuthParseBasicAuth(authorization);
+
     const input: OAuthCreateTokenInput = {
       grantType: normalizeGrantType(payload.grantType),
       rawGrantType: String(payload.grantType),
-      clientId: this.configService.get<string>('OAUTH_DEFAULT_GRAPHQL_CLIENT_ID') ?? '',
-      clientSecret: this.configService.get<string>('OAUTH_DEFAULT_GRAPHQL_CLIENT_SECRET') ?? '',
+      clientId,
+      clientSecret,
       username: payload.username?.trim() || undefined,
       password: payload.password ?? undefined,
       refreshToken: payload.refreshToken?.trim() || undefined,
@@ -72,6 +65,11 @@ export class OAuthCreateTokenResolver {
     const response = await this.handler.main(input);
     return mapToOAuthTokens(response);
   }
+}
+
+function extractAuthorizationHeader(req: Request | undefined): string | undefined {
+  const header = req?.headers?.authorization;
+  return typeof header === 'string' ? header : undefined;
 }
 
 function extractIp(req: Request | undefined): string | null {

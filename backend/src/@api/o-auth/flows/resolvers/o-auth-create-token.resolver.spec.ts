@@ -4,6 +4,7 @@ import {
   type OAuthTokens,
 } from '@api/graphql';
 import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler';
+import { GqlThrottlerGuard } from '@aurora/modules/graphql';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
 import { OAuthCreateTokenResolver } from './o-auth-create-token.resolver';
@@ -50,7 +51,12 @@ describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
         OAuthCreateTokenResolver,
         { provide: OAuthCreateTokenHandler, useValue: handler },
       ],
-    }).compile();
+    })
+      // GqlThrottlerGuard is wired on the mutation. Bypass it here — rate-limit behavior is an
+      // integration concern (verified by the guard's own spec), not a transport-mapping concern.
+      .overrideGuard(GqlThrottlerGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     resolver = module.get(OAuthCreateTokenResolver);
   };
@@ -243,6 +249,18 @@ describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
       expect(handler.main).toHaveBeenCalledWith(
         expect.objectContaining({ ipAddress: '203.0.113.42', userAgent: 'Mozilla/5.0' }),
       );
+    });
+  });
+
+  describe('rate limiting', () => {
+    it('guards the oAuthCreateToken mutation with GqlThrottlerGuard', () => {
+      const guards =
+        (Reflect.getMetadata(
+          '__guards__',
+          OAuthCreateTokenResolver.prototype.oAuthCreateToken,
+        ) as unknown[]) ?? [];
+
+      expect(guards).toContain(GqlThrottlerGuard);
     });
   });
 });
