@@ -1,3 +1,4 @@
+import { OAuthAccessToken, OAuthRefreshToken } from '@api/graphql';
 import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
@@ -57,7 +58,7 @@ export class OAuthCreateTokenRefreshService {
     // 3. Verify the linked access token row exists.
     const accessRow = (await this.accessTokenRepo.repository.findByPk(
       refreshRow.accessTokenId,
-    )) as unknown as AccessTokenRow | null;
+    )) as OAuthAccessToken | null;
     if (!accessRow) throw new InvalidGrantError();
 
     // 4. Binding check (RFC 6749 §10.4): confirm the issuing client belongs to the
@@ -132,25 +133,12 @@ export class OAuthCreateTokenRefreshService {
   }
 
   /** Find a refresh token row by its plaintext token value. Returns null when not found. */
-  private async findRefreshToken(token: string): Promise<RefreshTokenRow | null> {
+  private async findRefreshToken(token: string): Promise<OAuthRefreshToken | null> {
     const row = (await this.refreshTokenRepo.repository.findOne({
       where: { token },
-    })) as unknown as RefreshTokenRow | null;
+    })) as OAuthRefreshToken | null;
     return row;
   }
-}
-
-interface RefreshTokenRow {
-  id: string;
-  accessTokenId: string;
-  isRevoked: boolean;
-  expiresAt: Date | null;
-}
-
-interface AccessTokenRow {
-  id: string;
-  clientId: string;
-  accountId: string;
 }
 
 function truncate(value: string | null, max: number): string | null {
