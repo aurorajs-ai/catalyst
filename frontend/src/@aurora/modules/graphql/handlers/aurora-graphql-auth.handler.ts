@@ -1,7 +1,7 @@
 import { inject, Injector } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from 'environments/environment';
-import { firstValueFrom } from 'rxjs';
+import { finalize, firstValueFrom } from 'rxjs';
 import { AuthenticationService } from '../../authentication/shared/authentication.service';
 import { TokenStore } from '../../authentication/shared/token-store.service';
 import type { GraphQLAuthHandler } from '../graphql.types';
@@ -56,6 +56,11 @@ export function auroraGraphqlAuthHandlerFactory(): GraphQLAuthHandler {
   // same promise and all retry once it settles; cleared on settle so a later expiry refreshes anew.
   let inFlightRefresh: Promise<boolean> | null = null;
 
+  // Coalesce concurrent sign-outs: N operations failing the refresh at once must trigger ONE
+  // signOut + redirect, not N (which would fire N oAuthRevokeToken mutations + N navigations).
+  // Reset on settle so a later session can still sign out.
+  let signingOut = false;
+
   return {
     async getAuthorizationHeader(operationName: string | null): Promise<string | null> {
       return basicAuthorizationHeader(operationName);
@@ -83,10 +88,14 @@ export function auroraGraphqlAuthHandlerFactory(): GraphQLAuthHandler {
     handleUnauthorized(): void {
       // Refresh failed or unavailable: end the session and bounce to sign-in. signOut() guarantees
       // a local credential clear (best-effort server revoke via finalize); navigate regardless.
+      // Coalesce concurrent callers (N failed ops) into a single signOut + redirect.
+      if (signingOut) return;
+      signingOut = true;
       const router = injector.get(Router);
       injector
         .get(AuthenticationService)
         .signOut()
+        .pipe(finalize(() => (signingOut = false)))
         .subscribe({
           next: () => void router.navigate(['/auth/sign-in']),
           error: () => void router.navigate(['/auth/sign-in']),

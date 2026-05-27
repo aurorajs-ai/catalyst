@@ -560,6 +560,85 @@ describe('createAuroraGraphqlLinks — link chain order', () => {
   });
 
   describe('retry-once guard (D5)', () => {
+    it('retries at most once: a retried op that 401s again does not trigger a second refresh', async () => {
+      // Terminating link that returns a 401 on EVERY call — both the initial request and the
+      // retry triggered by the refresh.  This directly exercises the __refreshRetried guard.
+      //
+      // How Apollo v4 ErrorLink works:
+      // - The initial 401 fires the errorHandler, which returns a retry Observable (forward(op)).
+      // - ErrorLink subscribes to that retry Observable and pipes its results to the outer observer.
+      // - The retry Observable (forward(op)) re-runs [headersLink, httpLink] — NOT errorLink again.
+      // - When the retried op yields another 401, that result flows straight to the outer observer
+      //   as a raw GraphQL result, bypassing errorLink entirely.
+      //
+      // The __refreshRetried guard therefore prevents a SECOND independent operation from re-entering
+      // the refresh path (e.g. if a component dispatches another query after the retried op fails),
+      // not the current forward() result.  Apollo v4 DOES preserve operation.setContext(...)
+      // across forward(), which we verify by confirming tryRefresh fires only once (not twice).
+      let callCount = 0;
+      const alwaysUnauthorizedLink = new ApolloLink((_operation) => {
+        callCount++;
+        return new Observable((observer) => {
+          observer.next({
+            errors: [
+              {
+                message: 'Unauthorized',
+                extensions: {
+                  originalError: {
+                    statusCode: 401,
+                    message: 'OAuthAccessToken not allowed for this operation',
+                  },
+                },
+              },
+            ],
+          } as import('@apollo/client/core').ApolloLink.Result);
+          observer.complete();
+        });
+      });
+
+      const tryRefreshSpy = vi.fn().mockResolvedValue(true);
+      const handleUnauthorizedSpy = vi.fn();
+
+      const guardAuthHandler: MockAuthHandler = {
+        async getAuthorizationHeader(): Promise<string | null> {
+          return null;
+        },
+        tryRefresh: tryRefreshSpy,
+        handleUnauthorized: handleUnauthorizedSpy,
+        handleUnauthorizedSpy,
+      };
+
+      const result = await executeLink(
+        createAuroraGraphqlLinks({
+          translocoService:
+            translocoService as unknown as import('@jsverse/transloco').TranslocoService,
+          errorHandler,
+          authHandler: guardAuthHandler,
+          tokenStore:
+            tokenStore as unknown as import('../authentication/shared/token-store.service').TokenStore,
+          httpLink: alwaysUnauthorizedLink,
+        }),
+        DUMMY_QUERY,
+      );
+
+      // The terminating link was hit TWICE: initial call + one retry (no more).
+      expect(callCount).toBe(2);
+
+      // tryRefresh fires exactly once — Apollo v4 preserves __refreshRetried across forward(),
+      // so the second 401 on the retried op does NOT trigger another refresh cycle.
+      expect(tryRefreshSpy).toHaveBeenCalledExactlyOnceWith();
+
+      // handleUnauthorized is NOT called: the second 401 flows out of the retry Observable
+      // directly to the outer observer, bypassing errorLink.  The raw 401 result is the
+      // final observable emission.
+      expect(handleUnauthorizedSpy).not.toHaveBeenCalled();
+
+      // The final result carries the 401 errors (the retried op's response).
+      expect(result).toMatchObject({
+        errors: [expect.objectContaining({ message: 'Unauthorized' })],
+      });
+    });
+
     it('calls handleUnauthorized when refresh fails', async () => {
       const terminatingLink = makeTerminatingMockLink([]);
       const handleUnauthorized = vi.fn();

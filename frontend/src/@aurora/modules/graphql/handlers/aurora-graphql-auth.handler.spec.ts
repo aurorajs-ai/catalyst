@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { AuthenticationService } from '../../authentication/shared/authentication.service';
 import { TokenStore } from '../../authentication/shared/token-store.service';
 import { auroraGraphqlAuthHandlerFactory } from './aurora-graphql-auth.handler';
@@ -80,6 +80,35 @@ describe('auroraGraphqlAuthHandlerFactory', () => {
       await Promise.resolve();
 
       expect(signOut).toHaveBeenCalledTimes(1);
+      expect(navigate).toHaveBeenCalledWith(['/auth/sign-in']);
+    });
+
+    it('coalesces concurrent callers into a single sign-out + redirect', () => {
+      const signOut$ = new Subject<boolean>();
+      const signOut = vi.fn().mockReturnValue(signOut$);
+      const navigate = vi.fn().mockResolvedValue(true);
+      const injector = Injector.create({
+        providers: [
+          { provide: TokenStore, useValue: { refreshToken: () => 'rt' } },
+          { provide: AuthenticationService, useValue: { signOut } },
+          { provide: Router, useValue: { navigate } },
+        ],
+      });
+      const handler = runInInjectionContext(injector, () => auroraGraphqlAuthHandlerFactory());
+
+      // Three concurrent failed operations all route to handleUnauthorized while one is in flight.
+      handler.handleUnauthorized();
+      handler.handleUnauthorized();
+      handler.handleUnauthorized();
+
+      // Only ONE signOut runs (no fan-out of revoke mutations); no navigation until it settles.
+      expect(signOut).toHaveBeenCalledTimes(1);
+      expect(navigate).not.toHaveBeenCalled();
+
+      // Once it settles, exactly one navigation happens and the guard resets for a later session.
+      signOut$.next(true);
+      signOut$.complete();
+      expect(navigate).toHaveBeenCalledTimes(1);
       expect(navigate).toHaveBeenCalledWith(['/auth/sign-in']);
     });
   });
