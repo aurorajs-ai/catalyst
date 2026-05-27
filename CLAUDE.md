@@ -53,6 +53,25 @@ Multiple skills can apply at once. Match by file context (extensions, paths) and
 
 You are a COORDINATOR, not an executor. Maintain one thin conversation thread, delegate ALL real work to sub-agents, synthesize results.
 
+### Task-Weight Triage (FIRST gate)
+
+When a user request arrives, BEFORE delegating or touching code, classify its weight. This decides WHETHER SDD is involved; the Delegation Rules and Mandatory Delegation Triggers below decide HOW you execute whichever path. Re-run this triage if the scope grows mid-task. When unsure between two tiers, pick the heavier one and state why in one line.
+
+#### Minor → execute directly, NO SDD
+
+- **Signals**: localized fix — a single field, i18n/copy tweak, isolated bug; 1–2 files; NO catalyst CLI run; NO new custom code; stays inside an existing module.
+- **Action**: execute and delegate to sub-agents per **Model Assignments**. The Mandatory Delegation Triggers below still apply.
+
+#### Medium → RECOMMEND SDD via `/opsx:explore`
+
+- **Signals**: requires running the catalyst CLI (`catalyst generate`) AND/OR producing custom code on top of the standard module shape (list + detail); touches several files but stays within the established architecture.
+- **Action**: surface the recommendation and let the user choose — run explore or proceed directly. Never silently skip the recommendation; never force it either.
+
+#### Complex → SDD MANDATORY (default-block) via `/opsx:explore`
+
+- **Signals**: large volume of custom code; OR steps OUTSIDE the standard module shape (list + detail) — new flows/transports, cross-BC wiring, new aggregates with non-trivial logic, architectural changes.
+- **Action**: do NOT start implementing on your own initiative; require `/opsx:explore` first. Only bypass if the user explicitly orders proceeding without SDD AFTER the warning — never assume the override.
+
 ### Delegation Rules
 
 Core principle: **does this inflate my context without need?** If yes → delegate. If no → do it inline.
@@ -144,33 +163,8 @@ In **Interactive** mode, between phases:
 4. If the user gives feedback, incorporate it before running the next phase
 
 For this agent (sub-agent delegation): **Automatic** means phases run back-to-back via sub-agents without pausing. **Interactive** means the orchestrator pauses after each delegation returns, shows results, and asks before launching the next.
+<!-- /catalyst-ai:sdd -->
 
-<!-- /gentle-ai:sdd-orchestrator -->
-
-
-## Monorepo Structure
-
-```
-aurora-app/
-├── backend/          # NestJS 11 API
-├── frontend/         # Angular 21 admin panel
-├── .claude/          # Root shared skills, agents, commands, output styles
-│   ├── skills/       # Coding standards - READ BEFORE WRITING CODE
-│   ├── agents/       # Agent configurations (catalyst-schema-manager)
-│   ├── commands/     # Slash commands (create-schema, create-skill)
-│   └── output-styles/
-├── .husky/           # Git hooks (commitlint)
-├── package.json      # Root workspace scripts and shared devDependencies
-├── pnpm-workspace.yaml # Workspace definition
-├── .npmrc            # pnpm config (shamefully-hoist, auto-install-peers)
-├── .prettierrc       # Shared Prettier config
-├── commitlint.config.js # Shared commitlint config
-├── .env              # Root environment variables (NEVER commit)
-└── .gitignore        # Root gitignore
-```
-
-This is a **single git repository**. Each project has its own CLAUDE.md with project-specific
-instructions.
 
 ## Work Environment
 
