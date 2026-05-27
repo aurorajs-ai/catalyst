@@ -1,10 +1,8 @@
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
 import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { InvalidClientError, UnauthorizedClientError } from '../../flows/domain/errors';
-import {
-  oAuthResolveApplicationClient,
-  type OAuthFindApplicationPort,
-} from './o-auth-resolve-application-client.function';
+import { type OAuthFindApplicationPort } from './o-auth-authenticate-application.function';
+import { oAuthResolveApplicationClient } from './o-auth-resolve-application-client.function';
 
 const APPLICATION_CODE = 'aurora';
 const APPLICATION_SECRET = 'top-secret-12345';

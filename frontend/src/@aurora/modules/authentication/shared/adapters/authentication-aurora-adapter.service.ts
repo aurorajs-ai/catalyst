@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Apollo } from 'apollo-angular';
-import { catchError, first, Observable, of, switchMap, throwError } from 'rxjs';
-import { oAuthCreateToken } from '../../data-access/authentication.graphql';
+import { catchError, finalize, first, map, Observable, of, switchMap, throwError } from 'rxjs';
+import { oAuthCreateToken, oAuthRevokeToken } from '../../data-access/authentication.graphql';
 import { isTokenExpired } from '../authentication';
 import { AuthenticationService } from '../authentication.service';
 import { ClientGrantType, type OAuthTokens } from '../authentication.types';
@@ -66,8 +66,28 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
   }
 
   signOut(): Observable<boolean> {
-    this.tokenStore.clear();
-    return of(true);
+    const refreshToken = this.tokenStore.refreshToken();
+
+    // No session to revoke server-side — just clear locally.
+    if (!refreshToken) {
+      this.tokenStore.clear();
+      return of(true);
+    }
+
+    // Best-effort server-side revocation (RFC 7009). The refresh token (read BEFORE clearing)
+    // travels in the payload; the client Basic credentials are attached per-operation by
+    // `auroraAuthHandler`. Local credentials are cleared regardless of the outcome (finalize)
+    // so a network/server failure never leaves the user in a logged-in client state.
+    return this.apollo
+      .mutate<{ oAuthRevokeToken: boolean }>({
+        mutation: oAuthRevokeToken,
+        variables: { payload: { token: refreshToken } },
+      })
+      .pipe(
+        catchError(() => of(null)),
+        finalize(() => this.tokenStore.clear()),
+        map(() => true),
+      );
   }
 
   signUp(user: { name: string; email: string; password: string }): Observable<boolean> {

@@ -9,6 +9,12 @@ export const oAuthCreateToken = gql`
   }
 `;
 
+export const oAuthRevokeToken = gql`
+  mutation oAuthRevokeToken($payload: OAuthRevokeTokenInput!) {
+    oAuthRevokeToken(payload: $payload)
+  }
+`;
+
 export const oAuthCreateImpersonalizeCredentials = gql`
   mutation oAuthCreateImpersonalizeCredentials($accountId: ID!) {
     oAuthCreateImpersonalizeCredentials(accountId: $accountId) {

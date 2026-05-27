@@ -75,3 +75,32 @@ export interface OAuthCreateTokenInput {
   ipAddress: string | null;
   userAgent: string | null;
 }
+
+/**
+ * Canonical input accepted by the composite `OAuthRevokeTokenHandler` (RFC 7009 token
+ * revocation). Both transports (REST `POST /api/o-auth/revoke` + GraphQL `oAuthRevokeToken`)
+ * parse their on-wire shape into THIS shape and call `handler.main(input)`.
+ *
+ * The handler owns the cheap presence checks — `invalid_client` on missing client
+ * credentials (RFC 7009 §2.1 / RFC 6749 §2.3.1), `invalid_request` on a missing `token`. The
+ * service authenticates the client against the store and revokes the token. Unknown,
+ * malformed, and already-revoked tokens collapse to a successful no-op (RFC 7009 §2.2) so the
+ * endpoint never reveals whether a token existed.
+ */
+export interface OAuthRevokeTokenInput {
+  clientId: string;
+  clientSecret: string;
+  /** The token to revoke. For this provider the revocable credential is the refresh token. */
+  token: string;
+  /** RFC 7009 §2.1 hint; accepted but not required — the service treats `token` as a refresh token. */
+  tokenTypeHint?: string;
+}
+
+/**
+ * RFC 7009 §2.2 — the revocation endpoint always answers success. `revoked` is therefore
+ * always `true`; it exists so the transports have a concrete value to map (REST 200, GraphQL
+ * `true`) and never leaks whether the presented token actually existed.
+ */
+export interface OAuthRevokeTokenResponse {
+  revoked: boolean;
+}

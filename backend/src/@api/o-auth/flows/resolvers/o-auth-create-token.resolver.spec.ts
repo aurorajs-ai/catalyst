@@ -3,8 +3,8 @@ import {
   OAuthCredentialGrantTypeEnum,
   type OAuthTokens,
 } from '@api/graphql';
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler';
-import { GqlThrottlerGuard } from '@aurora/modules/graphql';
+import { OAuthCreateTokenHandler } from '@app/o-auth/flows';
+import { GqlThrottlerGuard } from '@aurora/modules';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
 import { OAuthCreateTokenResolver } from './o-auth-create-token.resolver';

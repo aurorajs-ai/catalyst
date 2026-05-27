@@ -494,6 +494,11 @@ export interface OAuthCreateTokenInput {
     refreshToken?: Nullable<string>;
 }
 
+export interface OAuthRevokeTokenInput {
+    token: string;
+    tokenTypeHint?: Nullable<string>;
+}
+
 export interface OAuthCreateRefreshTokenInput {
     id: string;
     accessTokenId: string;
@@ -755,6 +760,7 @@ export interface IMutation {
     oAuthUpdateClientById(payload: OAuthUpdateClientByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthDeleteClientById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthCreateToken(payload: OAuthCreateTokenInput): OAuthTokens | Promise<OAuthTokens>;
+    oAuthRevokeToken(payload: OAuthRevokeTokenInput): boolean | Promise<boolean>;
     oAuthDeleteRefreshTokenById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
     oAuthCreateScope(payload: OAuthCreateScopeInput): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthUpdateScopeById(payload: OAuthUpdateScopeByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;

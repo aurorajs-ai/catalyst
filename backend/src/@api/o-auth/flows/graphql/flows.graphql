@@ -40,6 +40,16 @@ type OAuthTokens {
   expiresIn: Int!
 }
 
+"""
+RFC 7009 token revocation input. `token` is the credential to revoke (the refresh token for
+this provider). `tokenTypeHint` is accepted but optional. Client credentials travel in the
+HTTP Basic `Authorization` header (RFC 7009 §2.1), not in this payload.
+"""
+input OAuthRevokeTokenInput {
+  token: String!
+  tokenTypeHint: String
+}
+
 type Mutation {
   """
   GraphQL twin of `POST /api/o-auth/token`. Delegates to the same Phase 2 handlers
@@ -47,4 +57,11 @@ type Mutation {
   prefer the REST endpoint with HTTP Basic auth.
   """
   oAuthCreateToken(payload: OAuthCreateTokenInput!): OAuthTokens!
+  """
+  GraphQL twin of `POST /api/o-auth/revoke` (RFC 7009 token revocation). Delegates to
+  `OAuthRevokeTokenHandler`. Always returns `true` (idempotent, non-enumerable per RFC 7009
+  §2.2); raises `invalid_client` for an unauthenticated client and `invalid_request` for a
+  missing token. External clients should prefer the REST endpoint with HTTP Basic auth.
+  """
+  oAuthRevokeToken(payload: OAuthRevokeTokenInput!): Boolean!
 }
