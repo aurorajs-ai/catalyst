@@ -157,6 +157,8 @@ type Query {
   iamPaginateAccounts(query: QueryStatement, constraint: QueryStatement): Pagination!
 
   # additionalApis
+  iamMeAccount: IamAccount!
+
   iamCheckPasswordMeAccount(query: QueryStatement, constraint: QueryStatement): [IamAccount]!
 
   iamCheckUniqueUsernameAccount(username: String!, avoidUsernames: [String!]): Boolean!

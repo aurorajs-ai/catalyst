@@ -6,6 +6,8 @@ export * from './guards/authentication.guard';
 export * from './guards/no-authentication.guard';
 export * from './shared/adapters/authentication-aurora-adapter.service';
 export * from './shared/adapters/authentication-disabled.service';
+export * from './shared/authenticated-initializer';
 export * from './shared/authentication.provider';
 export * from './shared/authentication.service';
+export * from './shared/current-account.service';
 export * from './shared/token-store.service';

@@ -29,8 +29,8 @@
     "Tenants": "Tenants",
     "Title": "Accounts",
     "Type": "Type",
-    "Type.USER": "User",
     "Type.SERVICE": "Service",
+    "Type.USER": "User",
     "User": "User",
     "Username": "Username",
     "errors": {

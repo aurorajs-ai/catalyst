@@ -36,6 +36,7 @@ export {
   IamFindAccountByIdHandler,
   IamFindAccountHandler,
   IamGetAccountsHandler,
+  IamMeAccountHandler,
   IamPaginateAccountsHandler,
   IamPaginateWithTenantConstraintAccountsHandler,
   IamUpdateAccountByIdHandler,
@@ -67,6 +68,7 @@ import { IamDeleteAccountsHandler } from './application/delete/iam-delete-accoun
 import { IamFindAccountByIdHandler } from './application/find/iam-find-account-by-id.handler';
 import { IamFindAccountHandler } from './application/find/iam-find-account.handler';
 import { IamGetAccountsHandler } from './application/get/iam-get-accounts.handler';
+import { IamMeAccountHandler } from './application/me/iam-me-account.handler';
 import { IamPaginateWithTenantConstraintAccountsHandler } from './application/paginate-with-tenant-constraint/iam-paginate-with-tenant-constraint-accounts.handler';
 import { IamPaginateAccountsHandler } from './application/paginate/iam-paginate-accounts.handler';
 import { IamUpdateMeAccountHandler } from './application/update-me/iam-update-me-account.handler';
@@ -84,6 +86,7 @@ export const IamAccountHandlers = [
   IamUpdateAccountsHandler,
   IamDeleteAccountByIdHandler,
   IamDeleteAccountsHandler,
+  IamMeAccountHandler,
   IamUpdateMeAccountHandler,
   IamCheckPasswordMeAccountHandler,
   IamCheckUniqueUsernameAccountHandler,

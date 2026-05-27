@@ -230,6 +230,19 @@ export const deleteMutation = gql`
 `;
 
 // Queries additionalApis
+export const meAccountQuery = gql`
+  query IamMeAccount {
+    iamMeAccount {
+      email
+      username
+      user {
+        name
+        surname
+      }
+    }
+  }
+`;
+
 export const checkPasswordMeAccountQuery = gql`
   query IamCheckPasswordMeAccount (
     $query: QueryStatement

@@ -253,6 +253,9 @@ aggregateProperties:
     description: |
       Soft delete timestamp. NULL indicates an active (non-deleted) account. When set, the account is excluded from normal queries but preserved for audit trail and potential recovery. Soft-deleted accounts cannot authenticate. This is different from isActive=false: deleted accounts are permanently removed from operations, while inactive accounts can be reactivated.
 additionalApis:
+  - path: iam/account/me
+    resolverType: query
+    httpMethod: get
   - path: iam/account/update-me
     resolverType: mutation
     httpMethod: post

@@ -3,28 +3,24 @@ export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = {
-  [_ in K]?: never;
-};
-export type Incremental<T> =
-  | T
-  | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string };
-  String: { input: string; output: string };
-  Boolean: { input: boolean; output: boolean };
-  Int: { input: number; output: number };
-  Float: { input: number; output: number };
-  Any: { input: any; output: any };
-  GraphQLBoolean: { input: boolean; output: boolean };
-  GraphQLFloat: { input: number; output: number };
-  GraphQLISODateTime: { input: string; output: string };
-  GraphQLInt: { input: number; output: number };
-  GraphQLString: { input: string; output: string };
-  GraphQLTimestamp: { input: number; output: number };
-  JSON: { input: any; output: any };
-  Upload: { input: File; output: File };
+  ID: { input: string; output: string; }
+  String: { input: string; output: string; }
+  Boolean: { input: boolean; output: boolean; }
+  Int: { input: number; output: number; }
+  Float: { input: number; output: number; }
+  Any: { input: any; output: any; }
+  GraphQLBoolean: { input: boolean; output: boolean; }
+  GraphQLFloat: { input: number; output: number; }
+  GraphQLISODateTime: { input: string; output: string; }
+  GraphQLInt: { input: number; output: number; }
+  GraphQLString: { input: string; output: string; }
+  GraphQLTimestamp: { input: number; output: number; }
+  JSON: { input: any; output: any; }
+  Upload: { input: File; output: File; }
 };
 
 export type CoreLang = {
@@ -46,14 +42,14 @@ export type CoreLang = {
 
 export enum CoreLangDir {
   LTR = 'LTR',
-  RTL = 'RTL',
+  RTL = 'RTL'
 }
 
 export enum CoreSearchKeyLang {
   id = 'id',
   ietf = 'ietf',
   iso6392 = 'iso6392',
-  iso6393 = 'iso6393',
+  iso6393 = 'iso6393'
 }
 
 export type IamAccount = {
@@ -103,7 +99,7 @@ export type IamAccount = {
 
 export enum IamAccountTypeEnum {
   SERVICE = 'SERVICE',
-  USER = 'USER',
+  USER = 'USER'
 }
 
 export type IamBoundedContext = {
@@ -669,6 +665,11 @@ export type Mutation = {
   oAuthCreateAuthorizationCode?: Maybe<OAuthAuthorizationCode>;
   oAuthCreateClient?: Maybe<OAuthClient>;
   oAuthCreateScope?: Maybe<OAuthScope>;
+  /**
+   * GraphQL twin of `POST /api/o-auth/token`. Delegates to the same Phase 2 handlers
+   * (`OAuthCreateTokenPasswordService`, `OAuthCreateTokenRefreshService`). External clients should
+   * prefer the REST endpoint with HTTP Basic auth.
+   */
   oAuthCreateToken: OAuthTokens;
   oAuthDeleteAccessTokenById?: Maybe<OAuthAccessToken>;
   oAuthDeleteApplicationById?: Maybe<OAuthApplication>;
@@ -679,6 +680,13 @@ export type Mutation = {
   oAuthDeleteClientById?: Maybe<OAuthClient>;
   oAuthDeleteRefreshTokenById?: Maybe<OAuthRefreshToken>;
   oAuthDeleteScopeById?: Maybe<OAuthScope>;
+  /**
+   * GraphQL twin of `POST /api/o-auth/revoke` (RFC 7009 token revocation). Delegates to
+   * `OAuthRevokeTokenHandler`. Always returns `true` (idempotent, non-enumerable per RFC 7009
+   * §2.2); raises `invalid_client` for an unauthenticated client and `invalid_request` for a
+   * missing token. External clients should prefer the REST endpoint with HTTP Basic auth.
+   */
+  oAuthRevokeToken: Scalars['Boolean']['output'];
   oAuthUpdateApplicationById?: Maybe<OAuthApplication>;
   oAuthUpdateApplicationClientById?: Maybe<OAuthApplicationClient>;
   oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
@@ -686,94 +694,116 @@ export type Mutation = {
   oAuthUpdateScopeById?: Maybe<OAuthScope>;
 };
 
+
 export type MutationIamCreateAccountArgs = {
   payload: IamCreateAccountInput;
 };
+
 
 export type MutationIamCreateBoundedContextArgs = {
   payload: IamCreateBoundedContextInput;
 };
 
+
 export type MutationIamCreateBoundedContextsArgs = {
   payload: Array<InputMaybe<IamCreateBoundedContextInput>>;
 };
+
 
 export type MutationIamCreatePermissionArgs = {
   payload: IamCreatePermissionInput;
 };
 
+
 export type MutationIamCreatePermissionRoleArgs = {
   payload: IamCreatePermissionRoleInput;
 };
+
 
 export type MutationIamCreatePermissionsArgs = {
   payload: Array<InputMaybe<IamCreatePermissionInput>>;
 };
 
+
 export type MutationIamCreatePermissionsRolesArgs = {
   payload: Array<InputMaybe<IamCreatePermissionRoleInput>>;
 };
+
 
 export type MutationIamCreateRoleArgs = {
   payload: IamCreateRoleInput;
 };
 
+
 export type MutationIamCreateRoleAccountArgs = {
   payload: IamCreateRoleAccountInput;
 };
+
 
 export type MutationIamCreateRolesArgs = {
   payload: Array<InputMaybe<IamCreateRoleInput>>;
 };
 
+
 export type MutationIamCreateRolesAccountsArgs = {
   payload: Array<InputMaybe<IamCreateRoleAccountInput>>;
 };
+
 
 export type MutationIamCreateTagArgs = {
   payload: IamCreateTagInput;
 };
 
+
 export type MutationIamCreateTenantArgs = {
   payload: IamCreateTenantInput;
 };
+
 
 export type MutationIamCreateTenantAccountArgs = {
   payload: IamCreateTenantAccountInput;
 };
 
+
 export type MutationIamCreateTenantsArgs = {
   payload: Array<InputMaybe<IamCreateTenantInput>>;
 };
 
+
 export type MutationIamCreateTenantsAccountsArgs = {
   payload: Array<InputMaybe<IamCreateTenantAccountInput>>;
 };
+
 
 export type MutationIamDeleteAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
 
+
 export type MutationIamDeleteAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type MutationIamDeleteBoundedContextByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
 
+
 export type MutationIamDeleteBoundedContextsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamDeletePermissionByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
+
 
 export type MutationIamDeletePermissionRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
@@ -781,15 +811,18 @@ export type MutationIamDeletePermissionRoleByIdArgs = {
   roleId: Scalars['ID']['input'];
 };
 
+
 export type MutationIamDeletePermissionsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamDeletePermissionsRolesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type MutationIamDeleteRoleAccountByIdArgs = {
   accountId: Scalars['ID']['input'];
@@ -797,25 +830,30 @@ export type MutationIamDeleteRoleAccountByIdArgs = {
   roleId: Scalars['ID']['input'];
 };
 
+
 export type MutationIamDeleteRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
+
 
 export type MutationIamDeleteRolesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamDeleteRolesAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamDeleteTagByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
+
 
 export type MutationIamDeleteTenantAccountByIdArgs = {
   accountId: Scalars['ID']['input'];
@@ -823,50 +861,60 @@ export type MutationIamDeleteTenantAccountByIdArgs = {
   tenantId: Scalars['ID']['input'];
 };
 
+
 export type MutationIamDeleteTenantByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
+
 
 export type MutationIamDeleteTenantsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamDeleteTenantsAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type MutationIamDeleteUserByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
 
+
 export type MutationIamDeleteUsersArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type MutationIamForgotPasswordUserArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateUserByIdInput;
 };
 
+
 export type MutationIamInheritPermissionsRoleRoleArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateRoleByIdInput;
 };
+
 
 export type MutationIamResetPasswordUserArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateUserByIdInput;
 };
 
+
 export type MutationIamUpdateAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateAccountByIdInput;
 };
+
 
 export type MutationIamUpdateAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
@@ -874,10 +922,12 @@ export type MutationIamUpdateAccountsArgs = {
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamUpdateBoundedContextByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateBoundedContextByIdInput;
 };
+
 
 export type MutationIamUpdateBoundedContextsArgs = {
   constraint?: InputMaybe<QueryStatement>;
@@ -885,20 +935,24 @@ export type MutationIamUpdateBoundedContextsArgs = {
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamUpdateMeAccountArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateAccountByIdInput;
 };
+
 
 export type MutationIamUpdatePermissionByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdatePermissionByIdInput;
 };
 
+
 export type MutationIamUpdatePermissionRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdatePermissionRoleByIdInput;
 };
+
 
 export type MutationIamUpdatePermissionsArgs = {
   constraint?: InputMaybe<QueryStatement>;
@@ -906,21 +960,25 @@ export type MutationIamUpdatePermissionsArgs = {
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamUpdatePermissionsRolesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdatePermissionsRolesInput;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamUpdateRoleAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateRoleAccountByIdInput;
 };
 
+
 export type MutationIamUpdateRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateRoleByIdInput;
 };
+
 
 export type MutationIamUpdateRolesArgs = {
   constraint?: InputMaybe<QueryStatement>;
@@ -928,26 +986,31 @@ export type MutationIamUpdateRolesArgs = {
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamUpdateRolesAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateRolesAccountsInput;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamUpdateTagByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateTagByIdInput;
 };
+
 
 export type MutationIamUpdateTenantAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateTenantAccountByIdInput;
 };
 
+
 export type MutationIamUpdateTenantByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateTenantByIdInput;
 };
+
 
 export type MutationIamUpdateTenantsArgs = {
   constraint?: InputMaybe<QueryStatement>;
@@ -955,16 +1018,19 @@ export type MutationIamUpdateTenantsArgs = {
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamUpdateTenantsAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateTenantsAccountsInput;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationIamUpdateUserByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateUserByIdInput;
 };
+
 
 export type MutationIamUpdateUsersArgs = {
   constraint?: InputMaybe<QueryStatement>;
@@ -972,28 +1038,34 @@ export type MutationIamUpdateUsersArgs = {
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationLibraryCreateBookArgs = {
   payload: LibraryCreateBookInput;
 };
 
+
 export type MutationLibraryCreateBooksArgs = {
   payload: Array<InputMaybe<LibraryCreateBookInput>>;
 };
+
 
 export type MutationLibraryDeleteBookByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
 
+
 export type MutationLibraryDeleteBooksArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationLibraryUpdateBookByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: LibraryUpdateBookByIdInput;
 };
+
 
 export type MutationLibraryUpdateBooksArgs = {
   constraint?: InputMaybe<QueryStatement>;
@@ -1001,47 +1073,58 @@ export type MutationLibraryUpdateBooksArgs = {
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationLibraryUpsertBookArgs = {
   payload: LibraryUpdateBookByIdInput;
 };
+
 
 export type MutationOAuthCreateApplicationArgs = {
   payload: OAuthCreateApplicationInput;
 };
 
+
 export type MutationOAuthCreateApplicationClientArgs = {
   payload: OAuthCreateApplicationClientInput;
 };
+
 
 export type MutationOAuthCreateApplicationsClientsArgs = {
   payload: Array<InputMaybe<OAuthCreateApplicationClientInput>>;
 };
 
+
 export type MutationOAuthCreateAuthorizationCodeArgs = {
   payload: OAuthCreateAuthorizationCodeInput;
 };
+
 
 export type MutationOAuthCreateClientArgs = {
   payload: OAuthCreateClientInput;
 };
 
+
 export type MutationOAuthCreateScopeArgs = {
   payload: OAuthCreateScopeInput;
 };
 
+
 export type MutationOAuthCreateTokenArgs = {
   payload: OAuthCreateTokenInput;
 };
+
 
 export type MutationOAuthDeleteAccessTokenByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
 
+
 export type MutationOAuthDeleteApplicationByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
+
 
 export type MutationOAuthDeleteApplicationClientByIdArgs = {
   applicationId: Scalars['ID']['input'];
@@ -1049,55 +1132,71 @@ export type MutationOAuthDeleteApplicationClientByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
 };
 
+
 export type MutationOAuthDeleteApplicationsClientsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type MutationOAuthDeleteAuthorizationCodeByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
 
+
 export type MutationOAuthDeleteAuthorizationCodesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type MutationOAuthDeleteClientByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
 
+
 export type MutationOAuthDeleteRefreshTokenByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
+
 
 export type MutationOAuthDeleteScopeByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
 };
 
+
+export type MutationOAuthRevokeTokenArgs = {
+  payload: OAuthRevokeTokenInput;
+};
+
+
 export type MutationOAuthUpdateApplicationByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: OAuthUpdateApplicationByIdInput;
 };
+
 
 export type MutationOAuthUpdateApplicationClientByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: OAuthUpdateApplicationClientByIdInput;
 };
 
+
 export type MutationOAuthUpdateAuthorizationCodeByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: OAuthUpdateAuthorizationCodeByIdInput;
 };
 
+
 export type MutationOAuthUpdateClientByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: OAuthUpdateClientByIdInput;
 };
+
 
 export type MutationOAuthUpdateScopeByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
@@ -1240,7 +1339,7 @@ export enum OAuthClientGrantTypeEnum {
   AUTHORIZATION_CODE = 'AUTHORIZATION_CODE',
   CLIENT_CREDENTIALS = 'CLIENT_CREDENTIALS',
   PASSWORD = 'PASSWORD',
-  REFRESH_TOKEN = 'REFRESH_TOKEN',
+  REFRESH_TOKEN = 'REFRESH_TOKEN'
 }
 
 export type OAuthCreateAccessTokenInput = {
@@ -1357,7 +1456,7 @@ export type OAuthCredential = {
 export enum OAuthCredentialGrantTypeEnum {
   AUTHORIZATION_CODE = 'AUTHORIZATION_CODE',
   PASSWORD = 'PASSWORD',
-  REFRESH_TOKEN = 'REFRESH_TOKEN',
+  REFRESH_TOKEN = 'REFRESH_TOKEN'
 }
 
 export type OAuthRefreshToken = {
@@ -1381,6 +1480,16 @@ export type OAuthRefreshToken = {
   token: Scalars['GraphQLString']['output'];
   /** Timestamp when the refresh token was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+};
+
+/**
+ * RFC 7009 token revocation input. `token` is the credential to revoke (the refresh token for
+ * this provider). `tokenTypeHint` is accepted but optional. Client credentials travel in the
+ * HTTP Basic `Authorization` header (RFC 7009 §2.1), not in this payload.
+ */
+export type OAuthRevokeTokenInput = {
+  token: Scalars['String']['input'];
+  tokenTypeHint?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type OAuthScope = {
@@ -1599,6 +1708,7 @@ export type Query = {
   iamGetTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamGetUsers: Array<Maybe<IamUser>>;
   iamGetWithTenantConstraintTenants: Array<Maybe<IamTenant>>;
+  iamMeAccount: IamAccount;
   iamPaginateAccounts: Pagination;
   iamPaginateBoundedContexts: Pagination;
   iamPaginatePermissions: Pagination;
@@ -1650,60 +1760,72 @@ export type Query = {
   oAuthPaginateScopes: Pagination;
 };
 
+
 export type QueryCoreGetBase64FromFileArgs = {
   filename: Scalars['GraphQLString']['input'];
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
 };
+
 
 export type QueryIamCheckPasswordMeAccountArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamCheckUniqueEmailAccountArgs = {
   avoidEmails?: InputMaybe<Array<Scalars['String']['input']>>;
   email: Scalars['String']['input'];
 };
+
 
 export type QueryIamCheckUniqueUsernameAccountArgs = {
   avoidUsernames?: InputMaybe<Array<Scalars['String']['input']>>;
   username: Scalars['String']['input'];
 };
 
+
 export type QueryIamFindAccountArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamFindAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryIamFindBoundedContextArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamFindBoundedContextByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryIamFindPermissionArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamFindPermissionByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryIamFindPermissionRoleArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamFindPermissionRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
@@ -1711,15 +1833,18 @@ export type QueryIamFindPermissionRoleByIdArgs = {
   roleId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryIamFindRoleArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamFindRoleAccountArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamFindRoleAccountByIdArgs = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
@@ -1727,30 +1852,36 @@ export type QueryIamFindRoleAccountByIdArgs = {
   roleId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryIamFindRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
+
 
 export type QueryIamFindTagArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamFindTagByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
+
 
 export type QueryIamFindTenantArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamFindTenantAccountArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamFindTenantAccountByIdArgs = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
@@ -1758,185 +1889,222 @@ export type QueryIamFindTenantAccountByIdArgs = {
   tenantId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryIamFindTenantByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
+
 
 export type QueryIamFindUserArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamFindUserByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
+
 
 export type QueryIamGetAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamGetBoundedContextsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamGetPermissionsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamGetPermissionsRolesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamGetRolesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamGetRolesAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamGetTagsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamGetTenantsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamGetTenantsAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamGetUsersArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamGetWithTenantConstraintTenantsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamPaginateAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamPaginateBoundedContextsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamPaginatePermissionsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamPaginatePermissionsRolesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamPaginateRolesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamPaginateRolesAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamPaginateTagsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamPaginateTenantsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamPaginateTenantsAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamPaginateUsersArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryIamPaginateWithTenantConstraintAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryIamPaginateWithTenantConstraintTenantsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryLibraryFindBookArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryLibraryFindBookByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryLibraryGetBooksArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryLibraryGetRawBooksArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryLibraryPaginateBooksArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthFindAccessTokenArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryOAuthFindAccessTokenByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
+
 
 export type QueryOAuthFindApplicationArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryOAuthFindApplicationByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryOAuthFindApplicationClientArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthFindApplicationClientByIdArgs = {
   applicationId?: InputMaybe<Scalars['ID']['input']>;
@@ -1944,130 +2112,156 @@ export type QueryOAuthFindApplicationClientByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryOAuthFindAuthorizationCodeArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthFindAuthorizationCodeByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryOAuthFindClientArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthFindClientByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryOAuthFindCredentialArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthFindCredentialByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryOAuthFindRefreshTokenArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthFindRefreshTokenByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryOAuthFindScopeArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthFindScopeByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+
 export type QueryOAuthGetAccessTokensArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthGetApplicationsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryOAuthGetApplicationsClientsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthGetAuthorizationCodesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryOAuthGetClientsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthGetCredentialsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryOAuthGetRefreshTokensArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthGetScopesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryOAuthPaginateAccessTokensArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthPaginateApplicationsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryOAuthPaginateApplicationsClientsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthPaginateAuthorizationCodesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryOAuthPaginateClientsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthPaginateCredentialsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
+
 export type QueryOAuthPaginateRefreshTokensArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
+
 
 export type QueryOAuthPaginateScopesArgs = {
   constraint?: InputMaybe<QueryStatement>;

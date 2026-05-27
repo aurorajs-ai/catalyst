@@ -1,13 +1,8 @@
 import { iamNavigation } from './bounded-contexts/iam';
 import { oAuthNavigation } from './bounded-contexts/o-auth';
-import type { NavItem, NavUser } from './layout/sidebar/types';
+import type { NavItem } from './layout/sidebar/types';
 
 export const navigationData = () => ({
-  user: {
-    name: 'Carlos',
-    email: 'carlos@aurora.dev',
-    avatar: '/assets/avatar.png',
-  } satisfies NavUser,
   navMain: [
     {
       title: 'Dashboard',

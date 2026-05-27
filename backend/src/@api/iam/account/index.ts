@@ -19,6 +19,7 @@ export {
   IamFindAccountByIdController,
   IamFindAccountController,
   IamGetAccountsController,
+  IamMeAccountController,
   IamPaginateAccountsController,
   IamPaginateWithTenantConstraintAccountsController,
   IamUpdateAccountByIdController,
@@ -37,6 +38,7 @@ export {
   IamFindAccountByIdResolver,
   IamFindAccountResolver,
   IamGetAccountsResolver,
+  IamMeAccountResolver,
   IamPaginateAccountsResolver,
   IamPaginateWithTenantConstraintAccountsResolver,
   IamUpdateAccountByIdResolver,
@@ -54,6 +56,7 @@ import { IamDeleteAccountsController } from './controllers/iam-delete-accounts.c
 import { IamFindAccountByIdController } from './controllers/iam-find-account-by-id.controller';
 import { IamFindAccountController } from './controllers/iam-find-account.controller';
 import { IamGetAccountsController } from './controllers/iam-get-accounts.controller';
+import { IamMeAccountController } from './controllers/iam-me-account.controller';
 import { IamPaginateAccountsController } from './controllers/iam-paginate-accounts.controller';
 import { IamPaginateWithTenantConstraintAccountsController } from './controllers/iam-paginate-with-tenant-constraint-accounts.controller';
 import { IamUpdateAccountByIdController } from './controllers/iam-update-account-by-id.controller';
@@ -70,6 +73,7 @@ import { IamDeleteAccountsResolver } from './resolvers/iam-delete-accounts.resol
 import { IamFindAccountByIdResolver } from './resolvers/iam-find-account-by-id.resolver';
 import { IamFindAccountResolver } from './resolvers/iam-find-account.resolver';
 import { IamGetAccountsResolver } from './resolvers/iam-get-accounts.resolver';
+import { IamMeAccountResolver } from './resolvers/iam-me-account.resolver';
 import { IamPaginateAccountsResolver } from './resolvers/iam-paginate-accounts.resolver';
 import { IamPaginateWithTenantConstraintAccountsResolver } from './resolvers/iam-paginate-with-tenant-constraint-accounts.resolver';
 import { IamUpdateAccountByIdResolver } from './resolvers/iam-update-account-by-id.resolver';
@@ -86,6 +90,7 @@ export const IamAccountApiControllers = [
   IamUpdateAccountsController,
   IamDeleteAccountByIdController,
   IamDeleteAccountsController,
+  IamMeAccountController,
   IamUpdateMeAccountController,
   IamCheckPasswordMeAccountController,
   IamCheckUniqueUsernameAccountController,
@@ -103,6 +108,7 @@ export const IamAccountApiResolvers = [
   IamUpdateAccountsResolver,
   IamDeleteAccountByIdResolver,
   IamDeleteAccountsResolver,
+  IamMeAccountResolver,
   IamUpdateMeAccountResolver,
   IamCheckPasswordMeAccountResolver,
   IamCheckUniqueUsernameAccountResolver,
