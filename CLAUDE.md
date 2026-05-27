@@ -165,13 +165,6 @@ In **Interactive** mode, between phases:
 For this agent (sub-agent delegation): **Automatic** means phases run back-to-back via sub-agents without pausing. **Interactive** means the orchestrator pauses after each delegation returns, shows results, and asks before launching the next.
 <!-- /catalyst-ai:sdd -->
 
-
-## Work Environment
-
-| Backend dir | Frontend dir | Start command |
-| ----------- | ------------ | ------------- |
-| `backend/`  | `frontend/`  | `pnpm dev`    |
-
 ## Before Working in Any Project
 
 ALWAYS read the CLAUDE.md of the target project directory before modifying its code:
