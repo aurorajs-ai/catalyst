@@ -42,15 +42,19 @@ The login form SHALL track an in-flight signal that is set to `true` immediately
 
 ### Requirement: 401 GraphQL responses redirect the user to sign-in
 
-The Apollo client SHALL detect `UNAUTHENTICATED` errors via its `ErrorLink` and route them through `auroraAuthHandler.handleUnauthorized()`, which redirects the user to `/auth/sign-in`.
+The Apollo client SHALL, on an access-expiry `UNAUTHENTICATED` error, FIRST attempt a transparent token refresh and retry the operation (see capability `frontend-transparent-token-refresh`); it MUST route the user to `/auth/sign-in` via `handleUnauthorized()` ONLY when the refresh is unavailable or fails (no refresh token, or the refresh grant returns `invalid_grant`). Redirect is the fallback, not the default behavior.
 
-#### Scenario: Expired access token bounces the user to sign-in
+#### Scenario: Expired access token is refreshed transparently
 
-- **WHEN** a GraphQL operation returns `UNAUTHENTICATED` (e.g., the access token expired)
-- **THEN** the Apollo `ErrorLink` invokes `authHandler.handleUnauthorized()`
+- **WHEN** a GraphQL operation returns `UNAUTHENTICATED` because the access token expired and a refresh token is present
+- **THEN** the Apollo `ErrorLink` triggers a transparent refresh and retries the operation
+- **AND** the user is NOT redirected
+
+#### Scenario: Refresh failure bounces the user to sign-in
+
+- **WHEN** the transparent refresh is unavailable or fails (no refresh token, or `invalid_grant`)
+- **THEN** the Apollo `ErrorLink` invokes `handleUnauthorized()`
 - **AND** the user is redirected to `/auth/sign-in`
-
-**NOTE**: Transparent refresh (`ErrorLink` calls `signInUsingRefreshToken()` and retries the operation) is a documented follow-up (tasks.md §13.1) and NOT in scope for this change. Until that follow-up ships, users re-authenticate when their access token expires (1h default lifetime) even if their refresh token is still valid (30d default).
 
 ### Requirement: Protected routes are gated by `authenticationPasswordGuard`
 
