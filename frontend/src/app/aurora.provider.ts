@@ -1,8 +1,13 @@
-import { inject, provideAppInitializer, type EnvironmentProviders, type Provider } from '@angular/core';
+import {
+  inject,
+  provideAppInitializer,
+  type EnvironmentProviders,
+  type Provider,
+} from '@angular/core';
 import {
   AUTH_GUARD,
   AuthenticationAuroraAdapterService,
-  authenticationCodeGuard,
+  authenticationPasswordGuard,
   AuthenticationService,
   GRAPHQL_ERROR_HANDLER,
   LangService,
@@ -16,7 +21,8 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthentication(),
   ...provideApollo(),
   { provide: AuthenticationService, useClass: AuthenticationAuroraAdapterService },
-  { provide: AUTH_GUARD, useValue: authenticationCodeGuard },
+  // { provide: AUTH_GUARD, useValue: authenticationCodeGuard },
+  { provide: AUTH_GUARD, useValue: authenticationPasswordGuard },
   { provide: GRAPHQL_ERROR_HANDLER, useFactory: auroraGraphqlErrorHandlerFactory },
   provideValidationMessages({
     uniqueEmail: { key: 'Validations.UniqueEmail' },
