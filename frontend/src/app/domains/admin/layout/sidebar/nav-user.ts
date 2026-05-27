@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBadgeCheck,
@@ -16,7 +17,7 @@ import type { NavUser as NavUserData } from './types';
 
 @Component({
   selector: 'app-nav-user',
-  imports: [HlmSidebarImports, HlmAvatarImports, NgIcon, HlmDropdownMenuImports],
+  imports: [HlmSidebarImports, HlmAvatarImports, NgIcon, HlmDropdownMenuImports, RouterLink],
   providers: [
     provideIcons({
       lucideChevronsUpDown,
@@ -110,7 +111,10 @@ import type { NavUser as NavUserData } from './types';
           </button>
         </hlm-dropdown-menu-group>
         <hlm-dropdown-menu-separator />
-        <button hlmDropdownMenuItem>
+        <button
+          hlmDropdownMenuItem
+          routerLink="/sign-out"
+        >
           <ng-icon name="lucideLogOut" />
           Log out
         </button>
