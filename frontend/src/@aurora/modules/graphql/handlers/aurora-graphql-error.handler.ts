@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
-import { type GraphQLErrorHandler, type GraphQLTranslationError } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
+import { type GraphQLErrorHandler, type GraphQLTranslationError } from '../graphql.types';
 
 export function auroraGraphqlErrorHandlerFactory(): GraphQLErrorHandler {
   const transloco = inject(TranslocoService);

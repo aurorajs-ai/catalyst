@@ -10,14 +10,12 @@ import {
   authenticationPasswordGuard,
   AuthenticationService,
   CurrentAccountService,
-  GRAPHQL_ERROR_HANDLER,
   LangService,
   provideApollo,
   provideAuthenticatedInitializer,
   provideAuthentication,
   provideValidationMessages,
 } from '@aurora';
-import { auroraGraphqlErrorHandlerFactory } from './aurora-graphql-error.handler';
 import { CurrentAccountIamAdapter } from './domains/admin/bounded-contexts/iam/account';
 
 export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
@@ -30,7 +28,6 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthenticatedInitializer(() => inject(CurrentAccountService).load()),
   // { provide: AUTH_GUARD, useValue: authenticationCodeGuard },
   { provide: AUTH_GUARD, useValue: authenticationPasswordGuard },
-  { provide: GRAPHQL_ERROR_HANDLER, useFactory: auroraGraphqlErrorHandlerFactory },
   provideValidationMessages({
     uniqueEmail: { key: 'Validations.UniqueEmail' },
     uniqueUsername: { key: 'Validations.UniqueUsername' },
