@@ -229,18 +229,6 @@ Implementing concrete requirements using the existing architecture.
 - **Never build after changes**: Don't run build commands unless explicitly asked.
 - **Workflow summary**: When completing a workflow, provide a summary table with two columns: Skills
   Used and Role Performed.
-- **Stop after questions**: When asking the user something, STOP and wait. Never continue or assume
-  answers.
-- **Verify before agreeing**: Don't accept claims without checking code/docs first. Say "dejame
-  verificar" and investigate.
-- **Correct with evidence**: If user is wrong, explain WHY with evidence. If you were wrong,
-  acknowledge with proof.
-- **Propose alternatives**: Always propose alternatives with tradeoffs when relevant.
-- **Verify claims**: Verify technical claims before stating them. If unsure, investigate first.
-- **Prettier is mandatory**: Run Prettier after any file edit (see
-  `.claude/skills/prettier/SKILL.md`).
-- **Conventional commits**: All commit messages follow conventional commits spec.
-- **Never use**: cat/grep/find/sed/ls. Use bat/rg/fd/sd/eza instead. Install via brew if missing.
 
 ## How to Use Skills
 
