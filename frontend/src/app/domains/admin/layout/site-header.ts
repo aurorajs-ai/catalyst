@@ -13,7 +13,7 @@ import {
   lucideMoon,
   lucideSun,
 } from '@ng-icons/lucide';
-import { HlmBreadCrumbImports } from '@spartan-ng/helm/breadcrumb';
+import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
@@ -31,7 +31,7 @@ type Theme = 'light' | 'dark' | 'system';
     NgIcon,
     HlmSidebarImports,
     HlmSeparatorImports,
-    HlmBreadCrumbImports,
+    HlmBreadcrumbImports,
     HlmButtonImports,
     HlmDropdownMenuImports,
     HlmIconImports,
