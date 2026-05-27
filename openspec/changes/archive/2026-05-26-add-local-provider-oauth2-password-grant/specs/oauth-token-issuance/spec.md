@@ -1,0 +1,216 @@
+## ADDED Requirements
+
+### Requirement: `POST /api/oauth/token` endpoint follows RFC 6749 strictly
+
+The system MUST expose a single token endpoint at `POST /api/oauth/token` that conforms to RFC 6749 §4.3 (Resource Owner Password Credentials Grant) and §6 (Refresh Token Grant). The endpoint SHALL accept request bodies with `Content-Type: application/x-www-form-urlencoded` ONLY; requests with any other Content-Type MUST be rejected with HTTP 415. The endpoint SHALL authenticate the client via the `Authorization` header in the `Basic <base64(client_id:client_secret)>` form; requests without this header or with malformed credentials MUST be rejected with HTTP 401 and body `{ "error": "invalid_client" }`.
+
+The endpoint SHALL support exactly two values of the `grant_type` body parameter in this phase: `password` and `refresh_token`. Any other value MUST be rejected with HTTP 400 and body `{ "error": "unsupported_grant_type" }`.
+
+#### Scenario: Endpoint mounted at /api/oauth/token
+
+- **WHEN** the application boots with `OAUTH_STRATEGY=local-provider`
+- **THEN** an HTTP route `POST /api/oauth/token` is registered
+- **AND** a `GET /.well-known/jwks.json` route is registered
+
+#### Scenario: Wrong Content-Type rejected
+
+- **WHEN** a client sends `POST /api/oauth/token` with `Content-Type: application/json`
+- **THEN** the response is HTTP 415
+- **AND** no token is issued
+
+#### Scenario: Missing Basic auth rejected
+
+- **WHEN** a client sends `POST /api/oauth/token` without an `Authorization` header
+- **THEN** the response is HTTP 401 with body `{ "error": "invalid_client" }`
+
+#### Scenario: Invalid client credentials rejected
+
+- **WHEN** a client sends `POST /api/oauth/token` with `Authorization: Basic` carrying a `client_id` or `client_secret` that does not match any active `OAuthClient`
+- **THEN** the response is HTTP 401 with body `{ "error": "invalid_client" }`
+
+#### Scenario: Unknown grant_type rejected
+
+- **WHEN** a client sends `grant_type=authorization_code` (or any other unsupported value)
+- **THEN** the response is HTTP 400 with body `{ "error": "unsupported_grant_type" }`
+
+### Requirement: Password grant flow issues access + refresh tokens after verifying credentials
+
+When `grant_type=password`, the endpoint MUST require body parameters `username` and `password`. The handler SHALL verify the credentials against the IAM user store by calling `ICredentialVerifier.verify(username, password)`. The verifier MUST return the `accountId` on success and `null` on any failure (user not found, password mismatch, account inactive). On verification failure the response MUST be HTTP 400 with body `{ "error": "invalid_grant" }`. The handler MUST NOT leak whether the username exists; both "user not found" and "wrong password" return the same response.
+
+On success, the handler SHALL:
+
+1. Sign an access JWT with payload `{ aci: accountId, iss: "Aurora Catalyst", iat: <now>, exp: <now + JWT_ACCESS_TTL_SECONDS> }` using RS256 and the configured private key.
+2. Generate a refresh token as a cryptographically secure random URL-safe string of 64 characters.
+3. Persist an `OAuthAccessToken` row with the JWT, its `expiresAt`, and its `clientId` + `accountId`.
+4. Persist an `OAuthRefreshToken` row with the random token, its `expiresAt` (`<now + JWT_REFRESH_TTL_SECONDS>`), and `accessTokenId` (one-to-one to the access token).
+5. Persist an `OAuthCredential` row with `grantType=PASSWORD`, `accountId`, `accessTokenId`, `refreshTokenId`, `ipAddress` from the request, and `userAgent` from the `User-Agent` header.
+6. Return HTTP 200 with body `{ "access_token": "<jwt>", "token_type": "Bearer", "expires_in": <seconds>, "refresh_token": "<opaque>" }`.
+
+#### Scenario: Successful password grant
+
+- **WHEN** a request `POST /api/oauth/token` carries valid Basic client auth, `grant_type=password`, `username=carlos`, `password=correct`, and the user exists with an active account
+- **THEN** the response is HTTP 200 with `{ access_token, token_type: "Bearer", expires_in, refresh_token }`
+- **AND** a new row exists in `o_auth_access_token` for that account
+- **AND** a new row exists in `o_auth_refresh_token` linked via one-to-one to the access token
+- **AND** a new row exists in `o_auth_credential` with `grantType=PASSWORD`, the requester's IP and User-Agent
+
+#### Scenario: Password mismatch returns invalid_grant
+
+- **WHEN** a request carries `username=carlos`, `password=wrong`, and the user exists but the password does not match
+- **THEN** the response is HTTP 400 with body `{ "error": "invalid_grant" }`
+- **AND** no row is persisted in `o_auth_access_token`, `o_auth_refresh_token`, or `o_auth_credential`
+
+#### Scenario: Unknown username returns invalid_grant (no user enumeration)
+
+- **WHEN** a request carries `username=doesnotexist`, `password=anything`
+- **THEN** the response is HTTP 400 with body `{ "error": "invalid_grant" }`
+- **AND** the response is indistinguishable in body and timing from a password-mismatch case
+
+#### Scenario: Inactive account returns invalid_grant
+
+- **WHEN** the verified user has `account.isActive = false`
+- **THEN** the response is HTTP 400 with body `{ "error": "invalid_grant" }`
+
+### Requirement: Refresh token grant flow rotates the refresh token
+
+When `grant_type=refresh_token`, the endpoint MUST require the body parameter `refresh_token`. The handler SHALL look up the `OAuthRefreshToken` row by its `token` value. The lookup MUST return null when the token does not exist, is revoked, or is past its `expiresAt`; in all three cases the response MUST be HTTP 400 with body `{ "error": "invalid_grant" }`. Successful refresh MUST:
+
+1. Mark the old `OAuthRefreshToken` as `isRevoked=true` (rotation; single-use refresh tokens per RFC 6819 §5.2.2.3).
+2. Mark the associated old `OAuthAccessToken` as `isRevoked=true`.
+3. Issue a new access JWT and a new opaque refresh token following the same procedure as the password grant.
+4. Persist new `OAuthAccessToken`, `OAuthRefreshToken`, and `OAuthCredential` rows. The `OAuthCredential.grantType` MUST be `REFRESH_TOKEN`.
+5. Return HTTP 200 with the new pair.
+
+#### Scenario: Successful refresh
+
+- **WHEN** a request carries `grant_type=refresh_token` with a valid, non-expired, non-revoked `refresh_token`
+- **THEN** the response is HTTP 200 with new `access_token` and new `refresh_token`
+- **AND** the old `OAuthRefreshToken` row is updated to `isRevoked=true`
+- **AND** the old `OAuthAccessToken` row is updated to `isRevoked=true`
+- **AND** a new `OAuthCredential` row exists with `grantType=REFRESH_TOKEN`
+
+#### Scenario: Refresh with revoked token rejected
+
+- **WHEN** a request carries a `refresh_token` whose row has `isRevoked=true`
+- **THEN** the response is HTTP 400 with body `{ "error": "invalid_grant" }`
+- **AND** no new tokens are issued
+
+#### Scenario: Refresh with expired token rejected
+
+- **WHEN** a request carries a `refresh_token` whose `expiresAt` is in the past
+- **THEN** the response is HTTP 400 with body `{ "error": "invalid_grant" }`
+
+#### Scenario: Refresh with unknown token rejected
+
+- **WHEN** a request carries a `refresh_token` that does not exist in the database
+- **THEN** the response is HTTP 400 with body `{ "error": "invalid_grant" }`
+
+### Requirement: JWT payload contains only minimal claims
+
+The issued access JWT MUST contain exactly these claims and no others: `aci` (account id, UUID string), `iss` (the literal string `"Aurora Catalyst"`), `iat` (issued-at, seconds since epoch), `exp` (expiration, seconds since epoch). The token MUST be signed with RS256 using the private key loaded from the path in `OAUTH_PRIVATE_KEY_PATH`. The token MUST NOT contain `dPermissions`, `dApplicationCodes`, `dTenants`, `scopes`, `roles`, `email`, `username`, or any other denormalized account data; consumers retrieve those via the `iamMeAccount` GraphQL query against the issuer.
+
+#### Scenario: JWT payload shape
+
+- **WHEN** the password grant issues a token for `accountId="abc-123"`
+- **THEN** the decoded JWT payload equals `{ aci: "abc-123", iss: "Aurora Catalyst", iat: <number>, exp: <number> }` with exactly four keys
+
+#### Scenario: JWT signed with RS256
+
+- **WHEN** the JWT header is inspected
+- **THEN** `alg` is `"RS256"` and `typ` is `"JWT"`
+
+#### Scenario: JWT exp respects JWT_ACCESS_TTL_SECONDS
+
+- **WHEN** `JWT_ACCESS_TTL_SECONDS=3600` is set
+- **THEN** the issued JWT has `exp - iat == 3600`
+
+### Requirement: Refresh tokens are opaque random strings, not JWTs
+
+The refresh token returned to the client MUST be a cryptographically secure URL-safe random string of exactly 64 characters. It MUST NOT be a JWT; consumers cannot decode it to extract claims. Validation is done exclusively via database lookup against the `OAuthRefreshToken.token` column.
+
+#### Scenario: Refresh token shape
+
+- **WHEN** the password grant succeeds and returns `refresh_token`
+- **THEN** `refresh_token` is a 64-character URL-safe string (only `[A-Za-z0-9_-]`)
+- **AND** attempting to decode it as a JWT fails
+
+#### Scenario: Refresh tokens are unique per issuance
+
+- **WHEN** two successful password grants run back-to-back for the same account
+- **THEN** the two returned `refresh_token` values differ
+
+### Requirement: JWKS endpoint exposes the public verification key
+
+The system MUST expose `GET /.well-known/jwks.json` (NOT under the `/api` prefix; this is by RFC convention served at the root). The endpoint SHALL read the PEM file at `OAUTH_PUBLIC_KEY_PATH` and return a JSON document conforming to RFC 7517 with a single key entry: `{ keys: [{ kty: "RSA", alg: "RS256", use: "sig", kid: "<sha256 of the PEM>", n: "<base64url modulus>", e: "<base64url exponent>" }] }`.
+
+#### Scenario: JWKS document served
+
+- **WHEN** the application boots with `OAUTH_STRATEGY=local-provider`
+- **AND** `OAUTH_PUBLIC_KEY_PATH` points to a valid PEM file
+- **AND** a client sends `GET /.well-known/jwks.json`
+- **THEN** the response is HTTP 200 with `Content-Type: application/json`
+- **AND** the body has shape `{ "keys": [{ "kty": "RSA", "alg": "RS256", "use": "sig", "kid": <string>, "n": <string>, "e": <string> }] }`
+
+#### Scenario: Another catalyst can validate tokens against this JWKS
+
+- **WHEN** a second catalyst instance boots in `OAUTH_STRATEGY=aurora-hub` mode with `HUB_API_URL` pointing to this instance
+- **AND** receives a Bearer token issued by this instance's `local-provider`
+- **THEN** that second instance successfully validates the token using the JWKS served by this endpoint
+
+### Requirement: `OAuthCredential` aggregate logs every successful token issuance
+
+The system MUST persist exactly one `OAuthCredential` row per successful response from `POST /api/oauth/token`. The row MUST contain `grantType` (enum: `PASSWORD`, `REFRESH_TOKEN`, `AUTHORIZATION_CODE`), `accountId`, `accessTokenId` (FK to the newly created access token), `refreshTokenId` (FK to the newly created refresh token, may be null if no refresh token was issued), `ipAddress` (string, max 45 chars to fit IPv6), `userAgent` (string, max 255 chars, may be truncated). It MUST NOT contain `clientSecret`, `password`, `redirect`, or any other sensitive data. A failed token issuance (any HTTP 400/401 response) MUST NOT persist an `OAuthCredential` row.
+
+#### Scenario: Successful issuance persists Credential row
+
+- **WHEN** a password grant succeeds
+- **THEN** a single row exists in `o_auth_credential` with `grantType=PASSWORD`, matching `accountId`, FK to the new access and refresh tokens, the requester's IP, and the User-Agent header truncated to 255 chars
+
+#### Scenario: Failed issuance does NOT persist Credential row
+
+- **WHEN** the password grant fails with `invalid_grant`
+- **THEN** no new row exists in `o_auth_credential` for that attempt
+
+#### Scenario: Credential row does not contain client_secret or password
+
+- **WHEN** any `OAuthCredential` row is inspected
+- **THEN** no column or field contains the plaintext `client_secret` or `password` from the request body
+
+### Requirement: Rate limiting on `/api/oauth/token`
+
+The endpoint `POST /api/oauth/token` MUST be rate-limited via `@nestjs/throttler`. The limit SHALL default to 5 requests per 60_000 ms (1 minute) per remote IP address, configurable via env vars `THROTTLE_OAUTH_TOKEN_LIMIT` (default 5) and `THROTTLE_OAUTH_TOKEN_TTL_MS` (default 60000). Requests in excess of the limit MUST be rejected with HTTP 429 and the standard `Retry-After` header. No other endpoint in the application is required to carry rate limiting in this phase.
+
+#### Scenario: 6th request within 1 minute throttled
+
+- **WHEN** the same IP sends 6 requests to `POST /api/oauth/token` within 60 seconds with defaults
+- **THEN** the first 5 are processed normally (any of them may succeed or fail by credentials)
+- **AND** the 6th returns HTTP 429 with a `Retry-After` header
+
+#### Scenario: Throttle limit configurable
+
+- **WHEN** the application boots with `THROTTLE_OAUTH_TOKEN_LIMIT=100`
+- **THEN** 100 requests within the TTL window are processed
+- **AND** the 101st is throttled
+
+### Requirement: Token retention service purges expired data daily
+
+The system MUST run a scheduled task at 03:00 UTC daily that DELETEs rows from `o_auth_access_token`, `o_auth_refresh_token`, and `o_auth_credential` according to retention windows configured via env vars: `OAUTH_ACCESS_TOKEN_RETENTION_DAYS` (default 7, measured from `expiresAt`), `OAUTH_REFRESH_TOKEN_RETENTION_DAYS` (default 7, measured from `expiresAt`), `OAUTH_CREDENTIAL_RETENTION_DAYS` (default 90, measured from `createdAt`). The task MUST execute regardless of which `OAUTH_STRATEGY` is configured; running multiple instances concurrently is acceptable because the DELETEs are idempotent.
+
+#### Scenario: Retention deletes old access tokens
+
+- **WHEN** the retention task runs
+- **AND** there exist `o_auth_access_token` rows whose `expiresAt` is older than `OAUTH_ACCESS_TOKEN_RETENTION_DAYS` ago
+- **THEN** those rows are deleted
+- **AND** rows newer than the threshold remain
+
+#### Scenario: Retention deletes old credential logs
+
+- **WHEN** the retention task runs with `OAUTH_CREDENTIAL_RETENTION_DAYS=90`
+- **AND** there exist `o_auth_credential` rows whose `createdAt` is older than 90 days
+- **THEN** those rows are deleted
+
+#### Scenario: Retention is configurable
+
+- **WHEN** the application boots with `OAUTH_CREDENTIAL_RETENTION_DAYS=30`
+- **AND** the retention task runs
+- **THEN** rows with `createdAt` older than 30 days are deleted instead of older than 90
