@@ -114,6 +114,13 @@ These are parent-orchestrator stop rules. Once any trigger fires, the orchestrat
 - Use a single writer thread for implementation; do not run parallel writers unless isolated worktrees are explicitly approved.
 - Use fresh reviewers after implementation, conflict resolution, or incidents because their value is independent judgment, not token saving.
 - Avoid delegation for truly local one-file fixes, quick state checks, and already-understood mechanical edits.
+
+### Before Working in Any Project
+
+ALWAYS read the CLAUDE.md of the target project directory before modifying its code:
+
+- Working in `backend/` → Read `backend/CLAUDE.md`
+- Working in `frontend/` → Read `frontend/CLAUDE.md`
 <!-- /catalyst-ai:orchestrator -->
 
 <!-- catalyst-ai:model-assignments -->
@@ -164,13 +171,6 @@ In **Interactive** mode, between phases:
 
 For this agent (sub-agent delegation): **Automatic** means phases run back-to-back via sub-agents without pausing. **Interactive** means the orchestrator pauses after each delegation returns, shows results, and asks before launching the next.
 <!-- /catalyst-ai:sdd -->
-
-## Before Working in Any Project
-
-ALWAYS read the CLAUDE.md of the target project directory before modifying its code:
-
-- Working in `backend/` → Read `backend/CLAUDE.md`
-- Working in `frontend/` → Read `frontend/CLAUDE.md`
 
 ## Technology Stack
 
