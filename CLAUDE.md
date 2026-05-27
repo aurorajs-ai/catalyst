@@ -142,11 +142,11 @@ The Claude Code session model is controlled by Claude Code itself; does not conf
 <!-- catalyst-ai:sdd -->
 ## SDD Workflow (Spec-Driven Development)
 
-SDD is the structured planning layer for substantial changes.
+SDD is the structured planning layer for substantial changes. In this project it is driven by the **OpenSpec experimental (`opsx`) commands**: `opsx:explore` (think through the idea) → `opsx:propose` (create the change and generate all artifacts in one step) → `opsx:apply` (implement) → `opsx:archive` (close).
 
 ### Execution Mode
 
-When the user invokes `/sdd-new`, `/sdd-ff`, or `/sdd-continue` (or an equivalent natural-language request, e.g. "haceme un SDD para X" / "do SDD for X") for the first time in a session, ASK which execution mode they prefer:
+When the user invokes `/opsx:explore` or `/opsx:propose` (or an equivalent natural-language request, e.g. "crea un opsx para X" / "do an opsx change for X") for the first time in a session, ASK which execution mode they prefer:
 
 - **Automatic** (`auto`): Run all phases back-to-back without pausing. Show the final result only. Use this when the user wants speed and trusts the process.
 - **Interactive** (`interactive`): After each phase completes, show the result summary and ASK: "Want to adjust anything or continue?" before proceeding to the next phase. Use this when the user wants to review and steer each step.
