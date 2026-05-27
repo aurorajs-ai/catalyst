@@ -76,7 +76,7 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
 
     // Best-effort server-side revocation (RFC 7009). The refresh token (read BEFORE clearing)
     // travels in the payload; the client Basic credentials are attached per-operation by
-    // `auroraAuthHandler`. Local credentials are cleared regardless of the outcome (finalize)
+    // `auroraGraphqlAuthHandler`. Local credentials are cleared regardless of the outcome (finalize)
     // so a network/server failure never leaves the user in a logged-in client state.
     return this.apollo
       .mutate<{ oAuthRevokeToken: boolean }>({

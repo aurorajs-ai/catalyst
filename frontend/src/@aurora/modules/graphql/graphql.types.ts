@@ -20,6 +20,14 @@ export interface GraphQLErrorHandler {
 
 export interface GraphQLAuthHandler {
   getAuthorizationHeader(operationName: string | null): Promise<string | null>;
+  /**
+   * Attempt a transparent session refresh. Resolves `true` when a fresh access
+   * token is now in `TokenStore` (the caller may retry the failed operation),
+   * `false` when refresh is unavailable or rejected (caller should sign out).
+   * Implementations SHOULD coalesce concurrent calls into a single in-flight
+   * refresh (single-flight).
+   */
+  tryRefresh(): Promise<boolean>;
   handleUnauthorized(): void;
 }
 

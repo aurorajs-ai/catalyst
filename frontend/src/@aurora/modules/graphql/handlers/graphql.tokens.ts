@@ -4,7 +4,7 @@ import type {
   GraphQLErrorHandler,
   GraphQLTranslationError,
 } from '../graphql.types';
-import { auroraAuthHandler } from './aurora-auth.handler';
+import { auroraGraphqlAuthHandler } from './aurora-graphql-auth.handler';
 
 const defaultErrorHandler: GraphQLErrorHandler = {
   handleGraphQLErrors(errors: readonly GraphQLTranslationError[]): void {
@@ -23,5 +23,5 @@ export const GRAPHQL_ERROR_HANDLER = new InjectionToken<GraphQLErrorHandler>(
 );
 
 export const GRAPHQL_AUTH_HANDLER = new InjectionToken<GraphQLAuthHandler>('GraphQLAuthHandler', {
-  factory: () => auroraAuthHandler,
+  factory: () => auroraGraphqlAuthHandler,
 });
