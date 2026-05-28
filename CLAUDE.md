@@ -316,6 +316,6 @@ duplicates, format).
 `REGISTRY.md` must always match the existing `SKILL.md` files — if it drifts, it lies to the next
 Claude.
 
-<!-- SKILLS-INDEX-START -->
+<!-- catalyst-ai:skills-index -->
 [Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,audit.md,catalyst-dev-mode.md,check.md,create-schema.md,document.md,explore.md,load-skill.md,promote.md,propose.md,review-module.md}|agents:{catalyst-schema-manager.md}|skills:{REGISTRY.md}
-<!-- SKILLS-INDEX-END -->
+<!-- /catalyst-ai:skills-index -->
