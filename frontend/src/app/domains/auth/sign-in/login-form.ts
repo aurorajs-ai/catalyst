@@ -4,8 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthenticationService, isGraphqlErrorWithCode } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCircleAlert, lucideGithub, lucideLoader } from '@ng-icons/lucide';
-import { HlmAlertImports } from '@spartan-ng/helm/alert';
+import { lucideGithub, lucideLoader } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -32,7 +31,6 @@ const isSafeRedirectPath = (path: string | null): path is string => {
   imports: [
     FormField,
     RouterLink,
-    HlmAlertImports,
     HlmFieldImports,
     HlmInputImports,
     HlmButtonImports,
@@ -40,29 +38,13 @@ const isSafeRedirectPath = (path: string | null): path is string => {
     TranslocoDirective,
     TranslocoPipe,
   ],
-  providers: [
-    provideIcons({ lucideCircleAlert, lucideGithub, lucideLoader }),
-    provideTranslocoScope('auth'),
-  ],
+  providers: [provideIcons({ lucideGithub, lucideLoader }), provideTranslocoScope('auth')],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form
       *transloco="let t; scope: 'auth'"
       (submit)="login($event)"
     >
-      @if (signInError()) {
-        <div
-          class="grid-cols-[auto_auto] items-center justify-center"
-          hlmAlert
-          [variant]="'destructive'"
-        >
-          <ng-icon
-            name="lucideCircleAlert"
-            aria-hidden="true"
-          />
-          <p hlmAlertDescription>{{ signInError() | transloco }}</p>
-        </div>
-      }
       <hlm-field-group>
         <div class="flex flex-col items-center gap-1 text-center">
           <h1 class="text-2xl font-bold">{{ t('auth.signIn.Headline') }}</h1>
@@ -117,6 +99,10 @@ const isSafeRedirectPath = (path: string | null): path is string => {
           @if (loginForm.password().touched() && loginForm.password().invalid()) {
             <hlm-field-error>
               {{ loginForm.password().errors()[0].message | transloco }}
+            </hlm-field-error>
+          } @else if (signInError()) {
+            <hlm-field-error forceShow>
+              {{ signInError() | transloco }}
             </hlm-field-error>
           }
         </hlm-field>
