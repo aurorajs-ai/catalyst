@@ -1,0 +1,395 @@
+{
+  "generatedAt": "2026-05-28T22:13:12.101Z",
+  "totalFiles": 6,
+  "totalRules": 6,
+  "activeRules": 6,
+  "derogatedRules": 0,
+  "proposedRules": 0,
+  "byId": {
+    "HR-BRIDGES-001": {
+      "id": "HR-BRIDGES-001",
+      "title": "Cross-BC ports y adapters viven en @bridges/",
+      "filePath": "cliter/harness-rules/bridges.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@bridges/**"
+      ],
+      "keywords": [
+        "cross-bc",
+        "cross-bounded-context",
+        "puente entre bounded contexts",
+        "port",
+        "adapter",
+        "adaptador",
+        "bridges",
+        "dependency inversion entre BCs",
+        "app no importa otro app"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-28"
+    },
+    "HR-MODES-001": {
+      "id": "HR-MODES-001",
+      "title": "Solution mode = YAGNI sobre el campo afectado",
+      "filePath": "cliter/harness-rules/dev-modes.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@app/**",
+        "frontend/src/app/**"
+      ],
+      "keywords": [
+        "solution mode",
+        "modo solución",
+        "framework mode",
+        "modo framework",
+        "yagni",
+        "fix targeted",
+        "parche específico",
+        "loop defensivo",
+        "defensive workaround",
+        "catalyst-dev-mode"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-05-28"
+    },
+    "HR-CODEGEN-001": {
+      "id": "HR-CODEGEN-001",
+      "title": "Generated files son editables; .origin reconcilia",
+      "filePath": "cliter/harness-rules/generated-code.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@app/**",
+        "backend/src/@api/**",
+        "frontend/src/app/**"
+      ],
+      "keywords": [
+        "archivo generado editable",
+        "generated file editable",
+        "aurora-catalyst-generated",
+        "origin reconciliation",
+        "reconciliación origin",
+        "three-way merge",
+        "content-hash",
+        "catalyst generate force",
+        "aurora infraestructura compartida"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-28"
+    },
+    "HR-MODULES-001": {
+      "id": "HR-MODULES-001",
+      "title": "Shadow Module Antipattern",
+      "filePath": "cliter/harness-rules/modules.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@app/**/*.module.ts",
+        "backend/src/@api/**/*.module.ts",
+        "frontend/src/app/modules/admin/apps/**/*.module.ts"
+      ],
+      "keywords": [
+        "shadow module",
+        "módulo paralelo",
+        "aurora-catalyst-generated",
+        "archivo generado editable",
+        "generated file editable",
+        "origin reconciliation",
+        "three-way merge",
+        "barrel-and-spread",
+        "registro de flow",
+        "flow registration",
+        "architecture-checkpoint"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-28"
+    },
+    "HR-PORTS-001": {
+      "id": "HR-PORTS-001",
+      "title": "Default a ports/adapters para deps cross-layer @aurora ↔ app",
+      "filePath": "cliter/harness-rules/ports-adapters.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@aurora/**",
+        "frontend/src/@aurora/**"
+      ],
+      "keywords": [
+        "port",
+        "adapter",
+        "adaptador",
+        "dependency inversion",
+        "inversión de dependencias",
+        "cross-layer",
+        "aurora provider",
+        "useClass provider",
+        "framework necesita app",
+        "current account service"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-28"
+    },
+    "HR-ACL-001": {
+      "id": "HR-ACL-001",
+      "title": "Sin ACLs fake via as unknown as double cast",
+      "filePath": "cliter/harness-rules/types-acl.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@app/**",
+        "backend/src/@bridges/**"
+      ],
+      "keywords": [
+        "acl",
+        "anti-corruption layer",
+        "double cast",
+        "as unknown as",
+        "tipo canónico",
+        "canonical type",
+        "api graphql",
+        "narrowing local",
+        "localized assertion",
+        "zod class-validator",
+        "validación runtime"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-28"
+    }
+  },
+  "byBoundedContext": {},
+  "byAggregate": {},
+  "byKeyword": {
+    "cross-bc": [
+      "HR-BRIDGES-001"
+    ],
+    "cross-bounded-context": [
+      "HR-BRIDGES-001"
+    ],
+    "puente entre bounded contexts": [
+      "HR-BRIDGES-001"
+    ],
+    "port": [
+      "HR-BRIDGES-001",
+      "HR-PORTS-001"
+    ],
+    "adapter": [
+      "HR-BRIDGES-001",
+      "HR-PORTS-001"
+    ],
+    "adaptador": [
+      "HR-BRIDGES-001",
+      "HR-PORTS-001"
+    ],
+    "bridges": [
+      "HR-BRIDGES-001"
+    ],
+    "dependency inversion entre bcs": [
+      "HR-BRIDGES-001"
+    ],
+    "app no importa otro app": [
+      "HR-BRIDGES-001"
+    ],
+    "solution mode": [
+      "HR-MODES-001"
+    ],
+    "modo solución": [
+      "HR-MODES-001"
+    ],
+    "framework mode": [
+      "HR-MODES-001"
+    ],
+    "modo framework": [
+      "HR-MODES-001"
+    ],
+    "yagni": [
+      "HR-MODES-001"
+    ],
+    "fix targeted": [
+      "HR-MODES-001"
+    ],
+    "parche específico": [
+      "HR-MODES-001"
+    ],
+    "loop defensivo": [
+      "HR-MODES-001"
+    ],
+    "defensive workaround": [
+      "HR-MODES-001"
+    ],
+    "catalyst-dev-mode": [
+      "HR-MODES-001"
+    ],
+    "archivo generado editable": [
+      "HR-CODEGEN-001",
+      "HR-MODULES-001"
+    ],
+    "generated file editable": [
+      "HR-CODEGEN-001",
+      "HR-MODULES-001"
+    ],
+    "aurora-catalyst-generated": [
+      "HR-CODEGEN-001",
+      "HR-MODULES-001"
+    ],
+    "origin reconciliation": [
+      "HR-CODEGEN-001",
+      "HR-MODULES-001"
+    ],
+    "reconciliación origin": [
+      "HR-CODEGEN-001"
+    ],
+    "three-way merge": [
+      "HR-CODEGEN-001",
+      "HR-MODULES-001"
+    ],
+    "content-hash": [
+      "HR-CODEGEN-001"
+    ],
+    "catalyst generate force": [
+      "HR-CODEGEN-001"
+    ],
+    "aurora infraestructura compartida": [
+      "HR-CODEGEN-001"
+    ],
+    "shadow module": [
+      "HR-MODULES-001"
+    ],
+    "módulo paralelo": [
+      "HR-MODULES-001"
+    ],
+    "barrel-and-spread": [
+      "HR-MODULES-001"
+    ],
+    "registro de flow": [
+      "HR-MODULES-001"
+    ],
+    "flow registration": [
+      "HR-MODULES-001"
+    ],
+    "architecture-checkpoint": [
+      "HR-MODULES-001"
+    ],
+    "dependency inversion": [
+      "HR-PORTS-001"
+    ],
+    "inversión de dependencias": [
+      "HR-PORTS-001"
+    ],
+    "cross-layer": [
+      "HR-PORTS-001"
+    ],
+    "aurora provider": [
+      "HR-PORTS-001"
+    ],
+    "useclass provider": [
+      "HR-PORTS-001"
+    ],
+    "framework necesita app": [
+      "HR-PORTS-001"
+    ],
+    "current account service": [
+      "HR-PORTS-001"
+    ],
+    "acl": [
+      "HR-ACL-001"
+    ],
+    "anti-corruption layer": [
+      "HR-ACL-001"
+    ],
+    "double cast": [
+      "HR-ACL-001"
+    ],
+    "as unknown as": [
+      "HR-ACL-001"
+    ],
+    "tipo canónico": [
+      "HR-ACL-001"
+    ],
+    "canonical type": [
+      "HR-ACL-001"
+    ],
+    "api graphql": [
+      "HR-ACL-001"
+    ],
+    "narrowing local": [
+      "HR-ACL-001"
+    ],
+    "localized assertion": [
+      "HR-ACL-001"
+    ],
+    "zod class-validator": [
+      "HR-ACL-001"
+    ],
+    "validación runtime": [
+      "HR-ACL-001"
+    ]
+  },
+  "byPath": [
+    {
+      "pattern": "backend/src/@bridges/**",
+      "ruleIds": [
+        "HR-BRIDGES-001",
+        "HR-ACL-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/**",
+      "ruleIds": [
+        "HR-MODES-001",
+        "HR-CODEGEN-001",
+        "HR-ACL-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/**",
+      "ruleIds": [
+        "HR-MODES-001",
+        "HR-CODEGEN-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/**",
+      "ruleIds": [
+        "HR-CODEGEN-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/**/*.module.ts",
+      "ruleIds": [
+        "HR-MODULES-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/**/*.module.ts",
+      "ruleIds": [
+        "HR-MODULES-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/modules/admin/apps/**/*.module.ts",
+      "ruleIds": [
+        "HR-MODULES-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/**",
+      "ruleIds": [
+        "HR-PORTS-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/**",
+      "ruleIds": [
+        "HR-PORTS-001"
+      ]
+    }
+  ]
+}

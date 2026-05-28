@@ -21,7 +21,10 @@
     "br:generate": "tsx scripts/business-rules/generate-index.ts",
     "br:validate": "tsx scripts/business-rules/validate-catalog.ts",
     "br:validate:citations": "tsx scripts/business-rules/validate-citations.ts",
-    "br:check": "tsx scripts/business-rules/check.ts"
+    "br:check": "tsx scripts/business-rules/check.ts",
+    "hr:generate": "tsx scripts/harness-rules/generate-index.ts",
+    "hr:validate": "tsx scripts/harness-rules/validate-catalog.ts",
+    "hr:check": "tsx scripts/harness-rules/check.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",

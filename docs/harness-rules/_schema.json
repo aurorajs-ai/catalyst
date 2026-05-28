@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aurora/docs/harness-rules/_schema.json",
+  "title": "Harness Rules File Frontmatter",
+  "description": "Validates the YAML frontmatter at the top of every cliter/harness-rules/<topic>.md (core scope) or cliter/<bc>/harness-rules/<topic>.md (bc-bound / multi-bc scope) file. Per-rule metadata (Tipo, Estado, Severidad, etc.) lives in the body and is parsed separately by tooling. Shared property shapes ($defs) are canonical in docs/_catalog-schema-base.json and referenced via $ref.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scope",
+    "bounded_contexts",
+    "last_updated",
+    "keywords",
+    "paths"
+  ],
+  "properties": {
+    "scope": {
+      "type": "string",
+      "enum": ["project", "bc-bound", "multi-bc"],
+      "description": "Where the rule applies. `project`: core/global, no BC anchor (bounded_contexts empty). `bc-bound`: applies only when a single BC is installed. `multi-bc`: applies only when ALL declared bounded_contexts are installed."
+    },
+    "bounded_contexts": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "description": "Bounded contexts whose rules are documented or referenced in this file. Use kebab-lowercase matching boundedContextName in the corresponding aurora.yaml. Empty for scope: project. Plural deliberately: multi-bc rules list multiple values.",
+      "items": {
+        "$ref": "https://aurora/docs/_catalog-schema-base.json#/$defs/boundedContextItem"
+      }
+    },
+    "aggregates": {
+      "type": ["array", "null"],
+      "minItems": 0,
+      "uniqueItems": true,
+      "description": "Optional. Aggregates affected by rules in this file, qualified as <bounded-context>/<aggregate>. Most harness rules are procedural and do not anchor to aggregates; declare only when a rule is aggregate-specific. An empty array OR a bare null key (`aggregates:`) is valid (procedural intent) and normalizes to []. Plural deliberately: cross-aggregate rules list multiple values.",
+      "items": {
+        "$ref": "https://aurora/docs/_catalog-schema-base.json#/$defs/aggregatesItem"
+      }
+    },
+    "last_updated": {
+      "$ref": "https://aurora/docs/_catalog-schema-base.json#/$defs/last_updated"
+    },
+    "keywords": {
+      "$ref": "https://aurora/docs/_catalog-schema-base.json#/$defs/keywords"
+    },
+    "paths": {
+      "$ref": "https://aurora/docs/_catalog-schema-base.json#/$defs/paths"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "multi-bc"
+          }
+        },
+        "required": ["scope"]
+      },
+      "then": {
+        "properties": {
+          "bounded_contexts": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "bc-bound"
+          }
+        },
+        "required": ["scope"]
+      },
+      "then": {
+        "properties": {
+          "bounded_contexts": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}
