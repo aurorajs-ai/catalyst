@@ -1,6 +1,7 @@
 <!-- gentle-ai:persona -->
 ## Rules
 
+- **MANDATORY** When completing a workflow, provide a summary table with two columns: Skills Used and Role Performed.
 - Never add "Co-Authored-By" or AI attribution to commits. Use conventional commits only.
 - When asking a question, STOP and wait for response. Never continue or assume answers.
 - Never agree with user claims without verification. Say "let me verify" and check code/docs first.
@@ -123,6 +124,183 @@ ALWAYS read the CLAUDE.md of the target project directory before modifying its c
 - Working in `frontend/` → Read `frontend/CLAUDE.md`
 <!-- /catalyst-ai:orchestrator -->
 
+<!-- catalyst-ai:skill-discovery -->
+## Skill Discovery for Sub-Agents
+
+Sub-agents start with a fresh context and ZERO awareness of project skills. The orchestrator is
+responsible for resolving the right skills and passing their paths into every sub-agent prompt
+that involves reading, writing, or reviewing code.
+
+### Where skills live
+
+Aurora Catalyst has THREE discovery layers. Use them in this priority order:
+
+| Layer | Source                                                                                       | When to use                                                                       |
+| ----- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| 1     | **Engram** (`mem_search` with topic `skill-registry/aurora-catalyst`)                        | Persistent cache across sessions and compactions. Try first.                      |
+| 2     | **`.claude/skills/REGISTRY.md`**                                                             | Canonical source of truth. Use when engram has no entry or is stale.              |
+| 3     | **Footer index in each `CLAUDE.md`** (between `<!-- catalyst-ai:skills-index -->` markers)   | Dense scope-local shortcut when you already know the scope.                       |
+
+Skills physically reside at:
+
+- `.claude/skills/<skill-name>/SKILL.md` — monorepo, stack-agnostic
+- `frontend/.claude/skills/<skill-name>/SKILL.md` — Angular/Spartan/Tailwind
+- `backend/.claude/skills/<skill-name>/SKILL.md` — NestJS/Sequelize
+
+### Orchestrator resolution protocol (do once per session, cache for the session)
+
+1. **Try engram first**:
+
+   ```
+   mem_search(query: "skill-registry", project: "aurora-catalyst")
+   → mem_get_observation(id)   # full untruncated registry content
+   ```
+
+2. **Fallback to filesystem** when engram has no entry, is stale, or is unavailable:
+   - Read `.claude/skills/REGISTRY.md`
+   - Save it back to engram so future sessions hit the cache:
+
+     ```
+     mem_save(
+       title: "Skill registry — Aurora Catalyst",
+       type: "reference",
+       topic_key: "skill-registry/aurora-catalyst",
+       capture_prompt: false,
+       content: <REGISTRY.md content>
+     )
+     ```
+
+3. **Cache in memory** for the current session: `{ skill name, trigger, scope, exact path }`.
+
+4. If the REGISTRY drifts vs. real `SKILL.md` files, STOP and invoke
+   `catalyst-update-skill-registry` before continuing.
+
+Within a single response you can also short-circuit by reading the footer index of the relevant
+`CLAUDE.md` directly when the task is purely scope-local.
+
+### Pre-flight before every Agent call (mandatory)
+
+For each sub-agent launch that involves reading, writing, or reviewing code:
+
+1. **Match by context**:
+   - **Code context** — file extensions and paths the sub-agent will touch
+     (`*.aurora.yaml` → `catalyst-schema`; `*.component.ts` → `catalyst-component-*`; etc.)
+   - **Task context** — the action verb (review, PR creation, schema edit, handler write,
+     test, ...)
+2. **Resolve exact paths** from the cached registry — never paraphrase or summarize a skill.
+3. **Inject paths** into the sub-agent prompt under a heading:
+
+   ```
+   ## Skills to load before work
+
+   Read these files BEFORE starting the task:
+   - .claude/skills/catalyst-schema/SKILL.md
+   - frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md
+   ```
+
+4. **Instruct the sub-agent** to read those exact files first, then proceed.
+
+**Key rule**: pass paths, not generated summaries. Sub-agents read the full `SKILL.md` so author
+intent is preserved verbatim. This is compaction-safe — each delegation can re-read the registry
+if the cache is lost.
+
+### Skill resolution feedback (mandatory contract)
+
+Every sub-agent prompt that involves reading, writing, or reviewing code MUST instruct the
+sub-agent to return a `skill_resolution` field in its final report. The orchestrator MUST check
+this field on every delegation. This is a hard contract — not a suggestion.
+
+#### What the orchestrator injects into the sub-agent prompt
+
+```
+## Skills to load before work
+Read these files BEFORE starting the task:
+- <repo-relative path to SKILL.md>
+- ...
+
+## Required final-report field
+Your final response MUST end with a line in this exact format:
+
+skill_resolution: <status>
+
+Where <status> is one of:
+- paths-injected       → orchestrator gave you paths AND you read every one of them
+- fallback-engram      → no paths injected; you recovered the index from engram
+- fallback-registry    → no paths injected; you read .claude/skills/REGISTRY.md yourself
+- fallback-footer      → no paths injected; you used the footer index in the relevant CLAUDE.md
+- none                 → you produced output without consulting any skill
+
+Do NOT omit this field. Do NOT invent statuses.
+```
+
+#### What the orchestrator does with the returned status
+
+| Returned `skill_resolution` | Action                                                                                                                                                                                                                                  |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `paths-injected`            | ✅ Accept the result. Continue normally.                                                                                                                                                                                                |
+| `fallback-engram`           | ⚠ Mild signal: the cache was missing in your prompt. Re-cache engram index and inject paths next time.                                                                                                                                  |
+| `fallback-registry`         | ⚠ Stronger signal: orchestrator dropped the skill cache (often after compaction). Re-read REGISTRY now and inject paths in ALL subsequent delegations.                                                                                  |
+| `fallback-footer`           | ⚠ Same as `fallback-registry`. Re-read REGISTRY and resume injecting paths.                                                                                                                                                             |
+| `none`                      | ❌ Treat the output as suspect. Do NOT accept it. Re-launch a fresh delegation with skills injected and run an adversarial review against the suspect output before keeping any of it.                                                  |
+| field missing               | ❌ Protocol violation. The orchestrator did not include the required-field instruction in the prompt. Fix the prompt template and re-launch.                                                                                            |
+
+#### Non-negotiables
+
+- Do NOT silently accept `fallback-*` results across multiple delegations in a row. One fallback
+  is a hint; two in a row means the orchestrator is broken — STOP and re-read REGISTRY before
+  the next launch.
+- Do NOT downgrade `none` to a warning. Output produced without skills bypasses every coding
+  standard documented in the project; treat it like untrusted code.
+- This contract applies to ALL code-touching delegations, including SDD phases
+  (`/opsx:explore`, `/opsx:apply`) and ad-hoc reviews.
+
+### Invitation to sub-agents
+
+Sub-agents reading this section: when you receive a task, the orchestrator should have given you
+explicit skill paths under a `## Skills to load before work` heading. If it did not, BEFORE
+touching code:
+
+1. Read `.claude/skills/REGISTRY.md` to discover the catalog.
+2. Match skills by your task's file extensions and action verbs.
+3. Read every applicable `SKILL.md` end-to-end (not just the frontmatter).
+4. Return `skill_resolution: <status>` as the last line of your response so the orchestrator can
+   detect cache loss.
+
+Multiple skills almost always apply at once (e.g. `catalyst-schema` + `typescript` + a UI skill).
+Stack them; don't pick just one.
+<!-- /catalyst-ai:skill-discovery -->
+
+<!-- catalyst-ai:business-rules -->
+## Business rules
+
+Each bounded context maintains its business rules at
+`cliter/<bounded-context>/business-rules/<aggregate>.md`, alongside its `CONTEXT.md` and YAML
+schemas. The catalog is consulted (by Claude and by humans) to:
+
+- Answer questions about why the system behaves a given way (e.g., a customer asks why a position
+  transitioned to PENDING).
+- Detect contradictions when proposing new changes (the conflict detection injected by
+  `openspec/config.yaml` runs during `/opsx:propose`).
+- Document invariants discovered during implementation (post-hoc memory).
+
+Rules are added or updated either via `/business-rules:promote` (auto-extracted from a completed
+OpenSpec change after `/opsx:archive`) or via `/business-rules:document <bc>/<aggregate>` (manual,
+retroactive). Rules are NOT a precondition for code changes — code is the executable truth, the
+catalog is complementary memory.
+
+Code MAY optionally cite rules with `@rule BR-<BOUNDED-CONTEXT>-<AGGREGATE>-<NNN>` in JSDoc when the
+citation aids future readers. Citations are encouraged but not enforced; orphan citations and zombie
+rules are reported by `/business-rules:audit` without failing builds.
+
+Rule content is written in **Spanish**; identifiers, YAML keys, file names, JSON keys and code-side
+citations are in **English**. Keywords are deliberately bilingual. **The mix is intentional; do NOT
+"harmonize" it.** See `docs/business-rules/README.md` for global conventions and
+`cliter/business-rules-index.json` for the consolidated index.
+
+After `/opsx:archive` for any change whose `proposal.md` declared rule actions in its "Business
+rules affected" section, run `/business-rules:promote` to crystallize the changes into the catalog.
+<!-- /catalyst-ai:business-rules -->
+
 <!-- catalyst-ai:model-assignments -->
 ## Model Assignments
 
@@ -220,29 +398,6 @@ Implementing concrete requirements using the existing architecture.
   files directly. Switch to `/catalyst-dev-mode framework` if the task actually belongs in the
   generator.
 
-## Rules
-
-- **IMPORTANT!!** When completing a workflow, provide a summary table with two columns: Skills Used
-  and Role Performed.
-- **Read skills before coding**: Each project's `.claude/skills/` contains mandatory coding
-  standards. Detect context from the task, read the relevant SKILL.md files, then write code.
-- **Never build after changes**: Don't run build commands unless explicitly asked.
-- **Workflow summary**: When completing a workflow, provide a summary table with two columns: Skills
-  Used and Role Performed.
-
-## How to Use Skills
-
-Each project has its own `.claude/skills/` directory with coding standards. Mandatory workflow:
-
-1. **Detect context**: Identify which skills apply based on the user request and files involved
-2. **Read the SKILL.md**: Read each relevant skill file completely before writing code
-3. **Read reference files**: If the skill links to reference files, read the relevant ones
-4. **Write code**: Only after reading skills, applying ALL patterns from them
-5. **Multiple skills stack**: e.g., aurora-criteria + typescript + prettier all apply simultaneously
-
-CRITICAL: Skipping steps 2-3 leads to violations of documented rules. The skills contain CRITICAL
-sections that MUST be followed — they are not optional guidelines.
-
 ## Working Across Projects
 
 When a task spans both backend and frontend (within the SAME environment):
@@ -262,35 +417,6 @@ source of truth for the domain model. Use the `catalyst-schema` skill when editi
 Before working on any bounded context, check if `cliter/[bounded-context]/CONTEXT.md` exists and
 read it to understand the business domain, modules, and rules. This file contains business logic
 documentation specific to each installed bounded context.
-
-## Business rules
-
-Each bounded context maintains its business rules at
-`cliter/<bounded-context>/business-rules/<aggregate>.md`, alongside its `CONTEXT.md` and YAML
-schemas. The catalog is consulted (by Claude and by humans) to:
-
-- Answer questions about why the system behaves a given way (e.g., a customer asks why a position
-  transitioned to PENDING).
-- Detect contradictions when proposing new changes (the conflict detection injected by
-  `openspec/config.yaml` runs during `/opsx:propose`).
-- Document invariants discovered during implementation (post-hoc memory).
-
-Rules are added or updated either via `/business-rules:promote` (auto-extracted from a completed
-OpenSpec change after `/opsx:archive`) or via `/business-rules:document <bc>/<aggregate>` (manual,
-retroactive). Rules are NOT a precondition for code changes — code is the executable truth, the
-catalog is complementary memory.
-
-Code MAY optionally cite rules with `@rule BR-<BOUNDED-CONTEXT>-<AGGREGATE>-<NNN>` in JSDoc when the
-citation aids future readers. Citations are encouraged but not enforced; orphan citations and zombie
-rules are reported by `/business-rules:audit` without failing builds.
-
-Rule content is written in **Spanish**; identifiers, YAML keys, file names, JSON keys and code-side
-citations are in **English**. Keywords are deliberately bilingual. **The mix is intentional; do NOT
-"harmonize" it.** See `docs/business-rules/README.md` for global conventions and
-`cliter/business-rules-index.json` for the consolidated index.
-
-After `/opsx:archive` for any change whose `proposal.md` declared rule actions in its "Business
-rules affected" section, run `/business-rules:promote` to crystallize the changes into the catalog.
 
 ## Skills (Auto-invoke based on context)
 
