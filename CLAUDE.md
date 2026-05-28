@@ -182,27 +182,13 @@ Within a single response you can also short-circuit by reading the footer index 
 
 For each sub-agent launch that involves reading, writing, or reviewing code:
 
-1. **Match by context**:
-   - **Code context** — file extensions and paths the sub-agent will touch
-     (`*.aurora.yaml` → `catalyst-schema`; `*.component.ts` → `catalyst-component-*`; etc.)
-   - **Task context** — the action verb (review, PR creation, schema edit, handler write,
-     test, ...)
-2. **Resolve exact paths** from the cached registry — never paraphrase or summarize a skill.
-3. **Inject paths** into the sub-agent prompt under a heading:
-
-   ```
-   ## Skills to load before work
-
-   Read these files BEFORE starting the task:
-   - .claude/skills/catalyst-schema/SKILL.md
-   - frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md
-   ```
-
-4. **Instruct the sub-agent** to read those exact files first, then proceed.
-
-**Key rule**: pass paths, not generated summaries. Sub-agents read the full `SKILL.md` so author
-intent is preserved verbatim. This is compaction-safe — each delegation can re-read the registry
-if the cache is lost.
+1. Match relevant skills from the cached registry by file extensions/paths AND task verbs the
+   sub-agent will touch. Multiple skills usually apply — stack them.
+2. Inject their exact `SKILL.md` paths into the sub-agent prompt under a `## Skills to load
+   before work` heading (formal contract defined below). Pass paths, never paraphrased
+   summaries — the sub-agent reads the full file so author intent survives verbatim and the
+   contract survives compaction.
+3. Instruct the sub-agent to read those files before doing anything else.
 
 ### Skill resolution feedback (mandatory contract)
 
@@ -418,29 +404,12 @@ Before working on any bounded context, check if `cliter/[bounded-context]/CONTEX
 read it to understand the business domain, modules, and rules. This file contains business logic
 documentation specific to each installed bounded context.
 
-## Skills (Auto-invoke based on context)
-
-Project skills live in `.claude/skills/`, `frontend/.claude/skills/`, and `backend/.claude/skills/`.
-The navigable catalog with triggers, descriptions, and categories is at:
-
-**`.claude/skills/REGISTRY.md`** — source of truth for the skill index.
-
-### How to use the skills
-
-1. Detect context in the request (files, domain, type of task).
-2. Consult `REGISTRY.md` to locate the applicable skills.
-3. Read each relevant `SKILL.md` BEFORE writing code.
-4. Multiple skills may apply at once — read them all and combine their rules.
-
 ### Sync rule (MANDATORY)
 
 After **creating, editing, deleting, or renaming** any skill, invoke the
 [`catalyst-update-skill-registry`](.claude/skills/catalyst-update-skill-registry/SKILL.md) skill —
 it encapsulates the full regeneration procedure for `REGISTRY.md` (scan, classify, detect
 duplicates, format).
-
-`REGISTRY.md` must always match the existing `SKILL.md` files — if it drifts, it lies to the next
-Claude.
 
 <!-- catalyst-ai:skills-index -->
 [Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,audit.md,catalyst-dev-mode.md,check.md,create-schema.md,document.md,explore.md,load-skill.md,promote.md,propose.md,review-module.md}|agents:{catalyst-schema-manager.md}|skills:{REGISTRY.md}
