@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, HttpStatus } from '@nestjs/common';
 
 /**
  * RFC 6749 §5.2 — `invalid_request`: the request is missing a required parameter,
@@ -11,9 +11,12 @@ import { BadRequestException } from '@nestjs/common';
  * REFRESH_TOKEN without `refreshToken`). The REST controller relies on body-shape
  * parsing for the equivalent check; the GraphQL resolver, receiving a typed input,
  * does the validation explicitly before dispatching to the handler.
+ *
+ * `statusCode` is included in the body so the NestJS Apollo driver's
+ * `createTransformHttpErrorFn` sets `extensions.originalError`.
  */
 export class InvalidRequestError extends BadRequestException {
   constructor() {
-    super({ error: 'invalid_request' });
+    super({ statusCode: HttpStatus.BAD_REQUEST, error: 'invalid_request' });
   }
 }

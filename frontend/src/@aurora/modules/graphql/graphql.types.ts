@@ -2,7 +2,17 @@ import type { DocumentNode } from 'graphql';
 
 export interface GraphQLOriginalError {
   readonly statusCode: number;
-  readonly message: string | string[] | Record<string, unknown>;
+  /**
+   * NestJS standard body field. May be absent for OAuth errors that use `error`
+   * as their primary body key (RFC 6749 §5.2 shape). Always present for
+   * validation errors and most NestJS HttpExceptions.
+   */
+  readonly message?: string | string[] | Record<string, unknown>;
+  /**
+   * RFC 6749 §5.2 error code (e.g. `invalid_grant`, `invalid_client`).
+   * Present on OAuth flow errors; absent on standard NestJS exceptions.
+   */
+  readonly error?: string;
   readonly translation?: string;
   readonly params?: Record<string, unknown>;
 }

@@ -486,6 +486,93 @@ describe('createAuroraGraphqlLinks — link chain order', () => {
       expect(authHandler.handleUnauthorizedSpy).toHaveBeenCalledOnce();
     });
 
+    it('suppresses toast when error code is in skipGlobalErrors', async () => {
+      // Operation context carries skipGlobalErrors: ['invalid_grant'].
+      // The terminating link emits a 400 error whose originalError.error === 'invalid_grant'
+      // (post-#1 backend shape: statusCode + error at the top level of the body, no nested message).
+      // Expected: handleGraphQLErrors is NOT called because the error is suppressed for inline display.
+      const invalidGrantTerminating = new ApolloLink((_operation) => {
+        return new Observable((observer) => {
+          observer.next({
+            errors: [
+              {
+                message: 'Bad Request',
+                extensions: {
+                  originalError: {
+                    statusCode: 400,
+                    error: 'invalid_grant',
+                  },
+                },
+              },
+            ],
+          } as import('@apollo/client/core').ApolloLink.Result);
+          observer.complete();
+        });
+      });
+
+      const linkWithSkip = createAuroraGraphqlLinks({
+        translocoService:
+          translocoService as unknown as import('@jsverse/transloco').TranslocoService,
+        errorHandler,
+        authHandler,
+        tokenStore:
+          tokenStore as unknown as import('../authentication/shared/token-store.service').TokenStore,
+        httpLink: invalidGrantTerminating,
+      });
+
+      await new Promise<void>((resolve, reject) => {
+        ApolloLink.execute(
+          linkWithSkip,
+          { query: DUMMY_QUERY, variables: {}, context: { skipGlobalErrors: ['invalid_grant'] } },
+          { client: MOCK_APOLLO_CLIENT },
+        ).subscribe({ next: () => {}, error: reject, complete: resolve });
+      });
+
+      expect(errorHandler.handleGraphQLErrorsSpy).not.toHaveBeenCalled();
+    });
+
+    it('still fires toast when error code is not in skipGlobalErrors', async () => {
+      // Same error shape as above, but no skipGlobalErrors context — the toast MUST fire.
+      const invalidGrantTerminating = new ApolloLink((_operation) => {
+        return new Observable((observer) => {
+          observer.next({
+            errors: [
+              {
+                message: 'Bad Request',
+                extensions: {
+                  originalError: {
+                    statusCode: 400,
+                    error: 'invalid_grant',
+                  },
+                },
+              },
+            ],
+          } as import('@apollo/client/core').ApolloLink.Result);
+          observer.complete();
+        });
+      });
+
+      const linkWithoutSkip = createAuroraGraphqlLinks({
+        translocoService:
+          translocoService as unknown as import('@jsverse/transloco').TranslocoService,
+        errorHandler,
+        authHandler,
+        tokenStore:
+          tokenStore as unknown as import('../authentication/shared/token-store.service').TokenStore,
+        httpLink: invalidGrantTerminating,
+      });
+
+      await new Promise<void>((resolve, reject) => {
+        ApolloLink.execute(
+          linkWithoutSkip,
+          { query: DUMMY_QUERY, variables: {}, context: {} },
+          { client: MOCK_APOLLO_CLIENT },
+        ).subscribe({ next: () => {}, error: reject, complete: resolve });
+      });
+
+      expect(errorHandler.handleGraphQLErrorsSpy).toHaveBeenCalledOnce();
+    });
+
     it('calls handleNetworkError for network-level errors', async () => {
       const networkErrorTerminating = new ApolloLink((_operation) => {
         return new Observable((observer) => {

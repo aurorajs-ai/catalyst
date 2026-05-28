@@ -142,13 +142,23 @@ export const createAuroraGraphqlLinks = ({
         return;
       }
 
-      // translate and display errors
-      const errorTranslations = extractGraphqlErrorTranslations(error.errors, (key, params) =>
-        translocoService.translate(key, params),
+      // Per-operation opt-in: callers may set context.skipGlobalErrors to suppress specific
+      // RFC 6749 error codes from the global toast (e.g. 'invalid_grant' for inline display).
+      // skipCodes is passed directly into extractGraphqlErrorTranslations so errors are filtered
+      // BEFORE translation — no index-drift possible in multi-error responses.
+      const ctx = operation.getContext() as Record<string, unknown>;
+      const skipCodes = Array.isArray(ctx['skipGlobalErrors'])
+        ? (ctx['skipGlobalErrors'] as string[])
+        : [];
+
+      const toastErrors = extractGraphqlErrorTranslations(
+        error.errors,
+        (key, params) => translocoService.translate(key, params),
+        skipCodes,
       );
 
-      if (errorTranslations.length > 0) {
-        errorHandler.handleGraphQLErrors(errorTranslations);
+      if (toastErrors.length > 0) {
+        errorHandler.handleGraphQLErrors(toastErrors);
       }
     } else {
       // network or other error

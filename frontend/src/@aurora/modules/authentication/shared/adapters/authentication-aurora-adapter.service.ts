@@ -29,6 +29,8 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
             grantType: ClientGrantType.PASSWORD,
           },
         },
+        // Suppress the global toast for invalid_grant: the login form renders the error inline.
+        context: { skipGlobalErrors: ['invalid_grant'] },
       })
       .pipe(
         switchMap((response) => {
@@ -49,6 +51,11 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
             grantType: ClientGrantType.REFRESH_TOKEN,
           },
         },
+        // Suppress the global toast for invalid_grant on refresh failures: this call
+        // runs transparently mid-session (triggered by the auth guard or apollo link retry),
+        // so an expired/revoked refresh token should NOT surface a confusing toast — the
+        // catchError below handles it by clearing credentials and returning false.
+        context: { skipGlobalErrors: ['invalid_grant'] },
       })
       .pipe(
         first(),

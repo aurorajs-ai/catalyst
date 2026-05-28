@@ -17,7 +17,8 @@
       "EmailRequired": "Email is required.",
       "EmailInvalid": "Enter a valid email address.",
       "PasswordRequired": "Password is required.",
-      "PasswordTooShort": "Password must be at least 8 characters long."
+      "PasswordTooShort": "Password must be at least 8 characters long.",
+      "InvalidCredentials": "Email or password is incorrect."
     }
   }
 }

@@ -12,7 +12,7 @@ export {
   queryPaginate,
 } from './fetchers';
 export type { FetchVariables, FindByIdVariables } from './fetchers';
-export { extractGraphqlErrorTranslations } from './graphql';
+export { extractGraphqlErrorTranslations, getOAuthErrorCode, isGraphqlErrorWithCode } from './graphql';
 export type {
   GraphQLAuthHandler,
   GraphQLErrorHandler,

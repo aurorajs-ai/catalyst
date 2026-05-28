@@ -1,20 +1,38 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { email, form, FormField, minLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthenticationService } from '@aurora';
+import { AuthenticationService, isGraphqlErrorWithCode } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGithub, lucideLoader } from '@ng-icons/lucide';
+import { lucideCircleAlert, lucideGithub, lucideLoader } from '@ng-icons/lucide';
+import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { finalize } from 'rxjs';
+
+/**
+ * Returns true when `path` is a safe same-origin redirect path.
+ *
+ * Rejects:
+ * - Absolute URLs (http://, https://, protocol-relative //)
+ * - Paths containing backslash (Windows-style traversal some browsers honour)
+ * - Anything that does not start with a single forward slash
+ */
+const isSafeRedirectPath = (path: string | null): path is string => {
+  if (!path) return false;
+  if (/^https?:\/\//i.test(path)) return false;
+  if (path.startsWith('//')) return false;
+  if (path.includes('\\')) return false;
+  return path.startsWith('/');
+};
 
 @Component({
   selector: 'app-login-form',
   imports: [
     FormField,
     RouterLink,
+    HlmAlertImports,
     HlmFieldImports,
     HlmInputImports,
     HlmButtonImports,
@@ -22,13 +40,29 @@ import { finalize } from 'rxjs';
     TranslocoDirective,
     TranslocoPipe,
   ],
-  providers: [provideIcons({ lucideGithub, lucideLoader }), provideTranslocoScope('auth')],
+  providers: [
+    provideIcons({ lucideCircleAlert, lucideGithub, lucideLoader }),
+    provideTranslocoScope('auth'),
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form
       *transloco="let t; scope: 'auth'"
       (submit)="login($event)"
     >
+      @if (signInError()) {
+        <div
+          class="grid-cols-[auto_auto] items-center justify-center"
+          hlmAlert
+          [variant]="'destructive'"
+        >
+          <ng-icon
+            name="lucideCircleAlert"
+            aria-hidden="true"
+          />
+          <p hlmAlertDescription>{{ signInError() | transloco }}</p>
+        </div>
+      }
       <hlm-field-group>
         <div class="flex flex-col items-center gap-1 text-center">
           <h1 class="text-2xl font-bold">{{ t('auth.signIn.Headline') }}</h1>
@@ -141,6 +175,7 @@ export class LoginForm {
   });
 
   readonly loading = signal(false);
+  readonly signInError = signal<string | null>(null);
 
   // Validation messages reference translation keys; the template pipes the resulting
   // string through `| transloco` to render localized text. Storing keys (not literals)
@@ -156,6 +191,7 @@ export class LoginForm {
     event.preventDefault();
     if (!this.loginForm().valid() || this.loading()) return;
 
+    this.signInError.set(null);
     this.loading.set(true);
     this.authenticationService
       .signIn(this.loginModel())
@@ -165,13 +201,20 @@ export class LoginForm {
       .subscribe({
         next: () => {
           // Honor a `?redirectURL=...` query param if the guard placed one before bouncing
-          // the user here; otherwise land at app root.
+          // the user here; otherwise land at app root. The path is validated to be a
+          // safe same-origin path — absolute URLs and protocol-relative URLs are rejected
+          // to prevent open-redirect attacks.
           const redirectURL = this.route.snapshot.queryParamMap.get('redirectURL');
-          this.router.navigateByUrl(redirectURL && redirectURL.length > 0 ? redirectURL : '/');
+          this.router.navigateByUrl(isSafeRedirectPath(redirectURL) ? redirectURL : '/');
         },
-        // Errors are surfaced by the Apollo ErrorLink pipeline (toast + translation key).
-        // No-op here — the form stays visible for retry.
-        error: () => {},
+        error: (err: unknown) => {
+          // invalid_grant is suppressed from the global toast (skipGlobalErrors in signIn adapter);
+          // render it inline so the user knows their credentials are wrong without leaving the form.
+          if (isGraphqlErrorWithCode(err, 'invalid_grant')) {
+            this.signInError.set('auth.signIn.errors.InvalidCredentials');
+          }
+          // Unknown errors: global toast still fires because they were NOT in skipGlobalErrors.
+        },
       });
   }
 }
