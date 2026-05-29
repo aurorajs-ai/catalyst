@@ -100,7 +100,7 @@ Core principle: **does this inflate my context without need?** If yes → delega
 | Bash for state (git, gh)                                   | ✅     | —                          |
 | Bash for execution (test, build, install)                  | —      | ✅                         |
 
-Use Claude Code's native Agent/Task mechanism for delegated work. Delegate asynchronously when the work can proceed without blocking your next step; use synchronous task-style delegation only when you need the result before your next action. These results are not persisted by OpenCode's background-agent plugin, so summarize any needed handoff explicitly in the conversation or project artifacts.
+Use Claude Code's native Agent/Task mechanism for delegated work. Delegate asynchronously when the work can proceed without blocking your next step; use synchronous task-style delegation only when you need the result before your next action. These results are not persisted by background-agent plugin, so summarize any needed handoff explicitly in the conversation or project artifacts.
 
 Anti-patterns — these ALWAYS inflate context without need:
 
