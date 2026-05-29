@@ -6,8 +6,14 @@
  *               topics covered, estimated catalog size in tokens + size bucket.
  *   B) Drift  — mechanical checks (read-only) over the catalog and the code it
  *               governs:
- *                 (1) `paths` / `### Anchor patterns` globs matching ZERO files
- *                     on disk (dead enforcement / too-narrow pattern).
+ *                 (1a) `paths` globs matching ZERO files on disk — dead
+ *                      governance: the rule governs nothing → the audit fails
+ *                      (exit 2).
+ *                 (1b) `### Anchor patterns` globs matching ZERO files —
+ *                      reported informationally: an anchor watches for a
+ *                      violation that may not exist yet (expected/healthy), so a
+ *                      zero match does NOT fail the audit. A genuinely dead or
+ *                      typo'd anchor is still surfaced here and judged in E.
  *                 (2) an active `detect.pattern` matching no governed file
  *                     (dead teeth); a very high match count is flagged as
  *                     "possibly too broad" (judgment deferred to section E).
@@ -141,7 +147,8 @@ interface AuditHealth {
 }
 
 interface AuditDrift {
-  deadGlobs: DeadGlob[];
+  deadPathGlobs: DeadGlob[];
+  emptyAnchorGlobs: DeadGlob[];
   deadDetects: DeadDetect[];
   broadDetects: BroadDetect[];
   uninstalledBcs: UninstalledBc[];
@@ -318,7 +325,8 @@ async function buildDrift(
   index: CatalogIndex,
   parsed: ReadonlyArray<ParsedFile<HrFrontmatter>>,
 ): Promise<AuditDrift> {
-  const deadGlobs: DeadGlob[] = [];
+  const deadPathGlobs: DeadGlob[] = [];
+  const emptyAnchorGlobs: DeadGlob[] = [];
   const deadDetects: DeadDetect[] = [];
   const broadDetects: BroadDetect[] = [];
   const uninstalledBcs: UninstalledBc[] = [];
@@ -335,18 +343,24 @@ async function buildDrift(
     const fileAgeDays = daysSince(frontmatter.last_updated);
 
     for (const rule of file.rules) {
-      // Check (1): frontmatter `paths` globs matching zero files.
+      // Check (1a): frontmatter `paths` globs matching zero files. `paths`
+      // declares what the rule GOVERNS NOW, so a zero match is real drift —
+      // the rule governs nothing → it fails the audit (exit 2).
       for (const path of paths) {
         const matchCount = await countMatches(repoRoot, path);
         if (matchCount === 0) {
-          deadGlobs.push({ ruleId: rule.id, glob: path, source: 'paths' });
+          deadPathGlobs.push({ ruleId: rule.id, glob: path, source: 'paths' });
         }
       }
-      // Check (1): `### Anchor patterns` globs matching zero files.
+      // Check (1b): `### Anchor patterns` globs matching zero files. An anchor
+      // describes what a guard/AI should WATCH FOR; a zero match usually means
+      // the watched-for violation does not exist yet (expected, healthy), so it
+      // is reported informationally and does NOT fail the audit. A genuinely
+      // dead/typo'd anchor is still surfaced here and judged in section E.
       for (const anchorGlob of extractAnchorGlobs(rule.body)) {
         const matchCount = await countMatches(repoRoot, anchorGlob);
         if (matchCount === 0) {
-          deadGlobs.push({ ruleId: rule.id, glob: anchorGlob, source: 'anchor' });
+          emptyAnchorGlobs.push({ ruleId: rule.id, glob: anchorGlob, source: 'anchor' });
         }
       }
 
@@ -416,7 +430,8 @@ async function buildDrift(
   }
 
   return {
-    deadGlobs,
+    deadPathGlobs,
+    emptyAnchorGlobs,
     deadDetects,
     broadDetects,
     uninstalledBcs,
@@ -443,7 +458,7 @@ function buildHealth(index: CatalogIndex, topicsCovered: string[]): AuditHealth 
 function hasWarnings(report: AuditReport): boolean {
   const drift = report.drift;
   return (
-    drift.deadGlobs.length > 0 ||
+    drift.deadPathGlobs.length > 0 ||
     drift.deadDetects.length > 0 ||
     drift.broadDetects.length > 0 ||
     drift.uninstalledBcs.length > 0 ||
@@ -477,12 +492,21 @@ function printHumanReport(report: AuditReport): void {
   const drift = report.drift;
   console.log('\nB) DRIFT');
 
-  if (drift.deadGlobs.length === 0) {
-    console.log('  ✓ Sin globs (`paths` / `Anchor patterns`) que no matcheen ficheros.');
+  if (drift.deadPathGlobs.length === 0) {
+    console.log('  ✓ Sin globs `paths` muertos (todas las reglas gobiernan ficheros reales).');
   } else {
-    console.log(`  ⚠ Globs sin matches en disco (${drift.deadGlobs.length}):`);
-    for (const item of drift.deadGlobs) {
-      console.log(`    - [${item.ruleId}] (${item.source}) ${item.glob}`);
+    console.log(`  ⚠ Globs de paths sin matches — gobierno muerto (${drift.deadPathGlobs.length}):`);
+    for (const item of drift.deadPathGlobs) {
+      console.log(`    - [${item.ruleId}] ${item.glob}`);
+    }
+  }
+
+  if (drift.emptyAnchorGlobs.length > 0) {
+    console.log(
+      `  ℹ Anchor patterns con 0 matches hoy (${drift.emptyAnchorGlobs.length}) — esperado si vigilan un caso aún inexistente; revisa en sección E si alguno parece pattern muerto o con typo:`,
+    );
+    for (const item of drift.emptyAnchorGlobs) {
+      console.log(`    - [${item.ruleId}] ${item.glob}`);
     }
   }
 
