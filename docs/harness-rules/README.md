@@ -246,9 +246,92 @@ reglas up-front. Cada seed rule cita su `Origen`: un memo de auto-memory verific
 `HR-BRIDGES-001`). Cuando una convención cambia, se deroga la regla antigua y se crea una nueva con ID
 nuevo (los IDs no se reutilizan) — mismo lifecycle que BR.
 
-> **Fuera de scope de este slice (S2)**: la skill `harness-rules-guard`, la integración con
-> `/opsx:propose`, y los comandos `audit`/`document`/`promote` para HR llegan en slices posteriores
-> (S3/S4). Este catálogo nace human-readable + searchable; el enforcement automático es incremental.
+> **Enforcement (estado actual)**: la skill `harness-rules-guard` y la integración con
+> `/opsx:propose` (sección `## Harness rules applicable`) ya están activas, igual que
+> `/harness-rules:audit`. **`document` y `promote` NO existen para HR por diseño**: una HR no se
+> bootstrappea desde el código de un agregado ni se cristaliza por cambio archivado, a diferencia de
+> BR. El enforcement es de dos niveles: _content-blocked_ (reglas con `detect`, hoy solo
+> `HR-ACL-001`, bloqueadas por un content-guard `PreToolUse`) y _advisory_ (las demás: inyección en
+> prompt, detección en propose, mensajes del checkpoint y criterio del agente).
+
+---
+
+## Cómo crear, derogar y modificar reglas
+
+A diferencia de BR, **HR no tiene `promote` ni `document`**: no se cristalizan por cambio archivado
+ni se bootstrappean desde el código de un agregado. Una HR es una **restricción arquitectónica** y su
+catálogo se opera a mano, por decisión deliberada. Hay tres rutas de interacción con el catálogo:
+
+| Ruta                               | Cuándo aplica                                                                                  | Qué haces                                                                          |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Consultar antes/durante codear** | Vas a tocar un path que gobierna una HR activa, o un write fue bloqueado citando un `HR-*` id  | Busca en `harness-rules-index.json` (`byPath` / `byKeyword` / `byId`), lee, COMPLY |
+| **Declarar en `/opsx:propose`**    | El cambio toca paths gobernados; registras `## Harness rules applicable` en `proposal.md`      | Por cada regla que gobierna: **COMPLY** / **VIOLATE** / **DEROGATE**               |
+| **Editar el catálogo**             | Una convención cambió de verdad y la regla debe retirarse o reemplazarse                       | Derogar + crear nueva con ID nuevo; `pnpm hr:generate && pnpm hr:validate`         |
+
+> **Crear, editar o borrar una HR es siempre la tercera ruta (edición directa).** No busques un
+> `/harness-rules:promote` ni un `/harness-rules:document`: no existen por diseño. Como crear o retirar
+> una HR cambia una convención del proyecto, **envuélvelo idealmente en su propio cambio OpenSpec**.
+
+### Crear una regla nueva
+
+Editar a mano el `.md` del topic correspondiente:
+
+1. Elige el archivo por **topic**, no por agregado: `cliter/harness-rules/<topic>.md` (core) o
+   `cliter/<bc>/harness-rules/<topic>.md` (bc-bound / multi-bc).
+2. Asigna un ID nuevo `HR-<TOPIC>-<NNN>` (secuencial dentro del prefijo de topic; no reusar
+   derogados). Recuerda el **EM-DASH** `—` (U+2014) en el heading: `## HR-... — <título>`.
+3. Completa las secciones obligatorias: tabla de metadata (Estado/Severidad/Origen), `### Enunciado`,
+   `### Casos exhaustivos` (decision matrix, **mínimo 2 casos con al menos uno negativo**),
+   `### Anchor patterns`. `### Implementa` y `### Tests` son opcionales.
+4. **Si la regla es mecánicamente detectable por contenido**, añade el bloque `detect: { pattern,
+   message }` al frontmatter para hacerla _content-blocked_ (un content-guard `PreToolUse` bloquea
+   writes que casen el patrón; hoy la única es `HR-ACL-001`). Si no, omítelo: la regla es _advisory_ y
+   su enforcement es el criterio del agente + la skill + la inyección en prompt/propose.
+5. `pnpm hr:generate && pnpm hr:validate` (o lo hace la pre-commit hook al commitear).
+
+### Derogar una regla (= "borrar")
+
+Las reglas **no se borran ni se editan en su semántica**. Para retirar o reemplazar una:
+
+1. Localízala: `pnpm hr:check HR-MODULES-001`.
+2. En su `.md`, cambia la fila `Estado` de la tabla de metadata a `derogated` y anota en `Origen` la
+   regla sustituta.
+3. Añade una sección `### Derogación` al final del cuerpo (fecha + razón en una frase).
+4. Si hay sustituta, créala con un **ID nuevo** (no reuses el derogado) y enlázalas en
+   `### Reglas relacionadas`.
+5. `pnpm hr:generate && pnpm hr:validate`.
+
+> Derogar una HR es **raro** y es en sí una decisión arquitectónica — no un efecto colateral de un
+> proposal ordinario. La regla derogada permanece visible para que las citas `HR-*` históricas en
+> código y PRs sigan siendo unívocas.
+
+### Modificar una regla (= derogar + crear)
+
+Cambiar la semántica equivale a derogar la antigua y crear una nueva con ID nuevo. Sigue "Derogar" +
+"Crear".
+
+**Edits permitidos en sitio sin derogar** (no son cambios semánticos):
+
+- Corregir typos, gramática, formato; reformular sin alterar significado.
+- Arreglar paths rotos en `### Implementa` / `### Tests`.
+- Refrescar `last_updated`.
+
+**Cambios que exigen derogación**: cambiar el resultado de un caso ya enumerado, el significado del
+`### Enunciado`, o la severidad (`blocking` ↔ `informational`).
+
+### COMPLY / VIOLATE / DEROGATE (vocabulario de propose, NO `mantiene`/`deroga`/`extiende`)
+
+En la sección `## Harness rules applicable` de un `proposal.md`, cada regla que gobierna un path
+tocado se resuelve con exactamente UNA de:
+
+- **COMPLY** — el enfoque honra la regla. Es el default y el resultado deseado.
+- **VIOLATE** — el enfoque la rompe. Para una regla `blocking` esto **detiene** `/opsx:propose` y
+  exige decisión del usuario; para `informational` se reporta sin detener.
+- **DEROGATE** — decisión deliberada de retirar/reemplazar la regla (su propio cambio arquitectónico).
+
+> **No hay subsección "Nuevas" en un proposal de HR.** Un proposal **registra compliance con el
+> catálogo EXISTENTE**; no declara HR a crear después (eso es vocabulario de BR). Si ninguna regla
+> activa gobierna los paths tocados, escribe `None`.
 
 ---
 
@@ -259,6 +342,12 @@ nuevo (los IDs no se reutilizan) — mismo lifecycle que BR.
 | `pnpm hr:generate` | Regenera `cliter/harness-rules-index.json` y `INDEX.md`.        |
 | `pnpm hr:validate` | Valida formato y consistencia del catálogo (exit 0 / 1 / 2).    |
 | `pnpm hr:check`    | Validación dirigida (topic, regla, branch, PR, working tree).   |
+
+> `/harness-rules:audit` es el **único** slash command de HR (read-only: salud/drift estructural +
+> tensiones semánticas que Claude continúa en la misma sesión). **No tiene alias `pnpm hr:*`** —
+> invócalo desde Claude Code o, para tooling, `npx tsx scripts/harness-rules/audit.ts` (`--json`). No
+> hay `document` ni `promote` para HR (ver [Cómo crear, derogar y modificar
+> reglas](#cómo-crear-derogar-y-modificar-reglas)).
 
 ### Exit codes de `pnpm hr:validate`
 
@@ -297,6 +386,9 @@ la regeneración de HR (y viceversa).
 
 - [`_schema.json`](./_schema.json) — JSON Schema del frontmatter HR.
 - [`INDEX.md`](./INDEX.md) — navegación humana generada (no editar a mano).
+- [`.claude/skills/harness-rules-guard/SKILL.md`](../../.claude/skills/harness-rules-guard/SKILL.md)
+  — skill que guía la gestión del catálogo (las tres rutas, COMPLY/VIOLATE/DEROGATE, advisory vs
+  content-blocked). Detalle exhaustivo en sus `references/format.md` y `references/enforcement.md`.
 - [`docs/business-rules/README.md`](../business-rules/README.md) — catálogo paralelo de reglas de
   negocio. Descúbrelo también.
 - `openspec/specs/cross-bc-ports/spec.md` — convención cross-BC formalizada (fuente de
