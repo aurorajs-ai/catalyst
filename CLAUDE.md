@@ -152,7 +152,7 @@ Aurora Catalyst has THREE discovery layers. Use them in this priority order:
 | ----- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | 1     | **Engram** (`mem_search` with topic `skill-registry/aurora-catalyst`)                        | Persistent cache across sessions and compactions. Try first.                      |
 | 2     | **`.claude/skills/REGISTRY.md`**                                                             | Canonical source of truth. Use when engram has no entry or is stale.              |
-| 3     | **Footer index in each `CLAUDE.md`** (between `<!-- catalyst-ai:skills-index -->` markers)   | Dense scope-local shortcut when you already know the scope.                       |
+| 3     | **Footer index in each `CLAUDE.md`** (between `catalyst-ai:skills-index` markers)   | Dense scope-local shortcut when you already know the scope.                       |
 
 Skills physically reside at:
 

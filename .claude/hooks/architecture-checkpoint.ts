@@ -294,11 +294,9 @@ function buildMessage(
   contentViolations: ContentViolation[],
 ): string {
   const header = `
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🏗  ARCHITECTURE CHECKPOINT — NEW FILE IN BACKEND SOURCE TREE
-
-Target: ${filePath}
-Classification: ${describeClassification(classification)}
+🏗 Architecture checkpoint · new file under backend/src/
+   Target: ${filePath}
+   Type:   ${describeClassification(classification)}
 `;
 
   const body = bodyFor(classification);
@@ -308,9 +306,7 @@ Classification: ${describeClassification(classification)}
   // the message is byte-identical to the pre-HR baseline.
   const harnessRulesSection =
     governingHrIds.length > 0
-      ? `
-  Harness rules que gobiernan este path: ${governingHrIds.join(', ')} — consúltalas.
-`
+      ? `   Harness rules que gobiernan este path: ${governingHrIds.join(', ')} — consúltalas.\n`
       : '';
 
   // Emitted ONLY when the about-to-be-written content trips a governing rule's
@@ -319,10 +315,9 @@ Classification: ${describeClassification(classification)}
   // the message stays byte-identical to the structural-only / HR-id-only baseline.
   const contentViolationSection =
     contentViolations.length > 0
-      ? `
-  Violaciones de contenido detectadas en lo que vas a escribir (corrígelas ANTES de reintentar):
-${contentViolations.map((violation) => `    • ${violation.id}: ${violation.message}`).join('\n')}
-`
+      ? `   Violaciones de contenido detectadas (corrígelas ANTES de reintentar):\n${contentViolations
+          .map((violation) => `     • ${violation.id}: ${violation.message}`)
+          .join('\n')}\n`
       : '';
 
   return (
@@ -330,13 +325,7 @@ ${contentViolations.map((violation) => `    • ${violation.id}: ${violation.mes
     body +
     harnessRulesSection +
     contentViolationSection +
-    `
-
-  Retry: This hook will NOT block the same path twice in the same session. After
-  consulting the skill(s) above, re-issue the Write.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-`
+    `   Nudge único por sesión — reintenta el Write tras consultar lo anterior.\n`
   );
 }
 
@@ -358,86 +347,43 @@ function describeClassification(c: PathClassification): string {
 function bodyFor(c: PathClassification): string {
   if (c.kind === 'hand-written-flow') {
     return `
-STOP. This is HAND-WRITTEN code under \`@${c.layer}/${c.bc}/${c.flow}/\` — NOT a Cliter
-aggregate. Hand-written protocol-flows have a SPECIFIC convention that mirrors how Cliter
-aggregates are organized. Before writing, you MUST verify:
-
-  1. Skill 'catalyst-project-structure' → section
-     "Hand-written protocol-flow endpoints (non-aggregate)". Required structure:
-       @api/${c.bc}/${c.flow}/
-       ├── index.ts                     ← barrel — exports <Bc>FlowsApi{Controllers,Resolvers,Handlers}
-       ├── controllers/                 ← subdir, NOT flat
-       ├── resolvers/                   ← subdir, NOT flat
-       └── graphql/                     ← subdir for schema fragments
-
-  2. Skill 'catalyst-handler-composer' → section "Composite handlers". If this flow is
-     exposed over BOTH REST and GraphQL, the dispatch MUST live in a single composite
-     handler at @app/${c.bc}/<feature>/application/<action>/<flow>.handler.ts. Controllers
-     and resolvers parse their transport shape and call \`composite.main(input)\`. They
-     MUST NOT replicate the dispatch.
-
-  3. The hand-written \`${c.flow}/index.ts\` is imported by the Cliter-generated
-     \`${c.bc}.module.ts\` in a manually-maintained section. The module spreads
-     \`...${c.bc}FlowsApiControllers\` / \`...${c.bc}FlowsApiResolvers\` / \`...${c.bc}FlowsApiHandlers\`
-     into its arrays. Do NOT create a dedicated \`<flow>.module.ts\` — every Cliter aggregate
-     uses the barrel-and-spread pattern; hand-written flows MUST follow the same convention.
-
-If you find yourself about to write a flat file (e.g., \`${c.flow}/foo.controller.ts\`
-directly in the flow root, NOT under \`controllers/\`), STOP and apply the canonical
-subdirs structure.
+Hand-written protocol-flow under \`@${c.layer}/${c.bc}/${c.flow}/\` — not a Cliter aggregate; it
+follows the SAME barrel-and-spread convention as Cliter aggregates. Before writing, read:
+  • Skill 'catalyst-project-structure' → "Hand-written protocol-flow endpoints (non-aggregate)"
+  • Skill 'catalyst-handler-composer' → "Composite handlers" (if exposed over BOTH REST + GraphQL)
+Don't create a dedicated \`<flow>.module.ts\` — register via barrel-and-spread in \`${c.bc}.module.ts\`.
+Don't place \`*.controller.ts\` / \`*.resolver.ts\` flat in the flow root — use \`controllers/\` and \`resolvers/\` subdirs.
 `;
   }
 
   if (c.kind === 'aggregate') {
     return `
-This path is under a Cliter-managed aggregate (\`${c.bc}/${c.aggregate}\`). Most code
-here should be CLI-generated, not hand-written.
-
-  1. Skill 'catalyst-project-structure' → "Decision trees" → "I need a new file. Where
-     does it go?". If this is CRUD on an aggregate, edit \`cliter/${c.bc}/${c.aggregate}.aurora.yaml\`
-     and run \`catalyst load back module --name=${c.bc}/${c.aggregate} --force\`. The CLI
-     will produce the file in the right place.
-
-  2. If this is an \`additionalApis\` operation, declare it in the YAML and follow the
-     scaffold-refinement workflow in 'catalyst-handler-composer'.
-
-  3. SHADOW MODULE check: files with header \`@aurora-catalyst-generated\` ARE EDITABLE.
-     Cliter's three-way merge + \`.origin\` reconciliation handles your edits. Do NOT
-     create a parallel module to avoid touching the generated file.
+Path under a Cliter-managed aggregate (\`${c.bc}/${c.aggregate}\`) — most code here is CLI-generated.
+  • Skill 'catalyst-project-structure' → "Decision trees" → "I need a new file. Where does it go?"
+  • CRUD on the aggregate → edit \`cliter/${c.bc}/${c.aggregate}.aurora.yaml\` and run
+    \`catalyst load back module --name=${c.bc}/${c.aggregate} --force\`.
+  • \`@aurora-catalyst-generated\` files ARE editable (.origin reconciles) — do NOT create a shadow module.
 `;
   }
 
   if (c.kind === 'cross-bc') {
     return `
-This path is in \`@bridges/\` — cross-BC port / adapter / bridge territory.
-
-  1. Skill 'catalyst-cross-bounded-context-ports' is REQUIRED reading before creating
-     a port, adapter, or bridge. The canonical 4-file pattern (port + token + adapter
-     + bridge) lives there.
-
-  2. Verify direction: the port lives in the CONSUMER's territory; the adapter lives
-     in the SUPPLIER's territory. Do not flip these.
+Path in \`@bridges/\` — cross-BC port / adapter / bridge.
+  • Skill 'catalyst-cross-bounded-context-ports' (REQUIRED): the 4-file pattern (port + token + adapter + bridge).
+  • Direction: the port lives in the CONSUMER's territory, the adapter in the SUPPLIER's. Don't flip them.
 `;
   }
 
   if (c.kind === 'framework') {
     return `
-This path is in \`@aurora/\` — framework / shared infrastructure.
-
-  1. Skill 'catalyst-project-structure' for placement rules (decorators in
-     \`@aurora/decorators/\`, modules in \`@aurora/modules/<feature>/\`, etc.).
-
-  2. \`@aurora/\` code is HAND-WRITTEN and OWNED by the project. Edit freely; this is
-     not Cliter territory.
-
-  3. If the new code is a guard / interceptor / pipe / decorator, consult
-     'catalyst-nestjs-primitives' for the reuse-first gate and dual-context pattern.
+Path in \`@aurora/\` — framework / shared infrastructure (hand-written, owned by the project; edit freely).
+  • Skill 'catalyst-project-structure' for placement (decorators in \`@aurora/decorators/\`, modules in \`@aurora/modules/<feature>/\`).
+  • Guard / interceptor / pipe / decorator? → Skill 'catalyst-nestjs-primitives' (reuse-first gate + dual-context pattern).
 `;
   }
 
   return `
-Skill 'catalyst-project-structure' is REQUIRED reading. Verify the chosen folder
-matches the layer's responsibility (@api / @app / @aurora / @bridges) and the file
-name follows the project's naming convention before retrying the Write.
+Unclassified path under \`backend/src/\`. Read Skill 'catalyst-project-structure' and verify the layer
+(\`@api\` / \`@app\` / \`@aurora\` / \`@bridges\`) and the file-name convention before retrying the Write.
 `;
 }
