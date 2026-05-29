@@ -18,6 +18,11 @@
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/scripts/catalyst-dev-mode.sh",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-required-plugins.ts\"",
+            "timeout": 15
           }
         ]
       },
@@ -72,7 +77,18 @@
     "command": ".claude/scripts/status-line.sh"
   },
   "enabledPlugins": {
-    "context7@claude-plugins-official": true
+    "context7@claude-plugins-official": true,
+    "engram@engram": true,
+    "superpowers@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "engram": {
+      "source": {
+        "source": "github",
+        "repo": "Gentleman-Programming/engram"
+      }
+    }
   },
   "permissions": {
     "allow": [
