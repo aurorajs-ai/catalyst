@@ -17,6 +17,9 @@ keywords:
 paths:
   - backend/src/@app/**
   - backend/src/@bridges/**
+detect:
+  pattern: 'as unknown as'
+  message: 'HR-ACL-001 (blocking): double cast prohibido. Importa el tipo canónico del aggregate desde `@api/graphql` o construye un ACL real con zod/class-validator (validación runtime); nunca un `as ... as` que silencia a TypeScript sin validar nada. Para estrechar un `JSON: any` usa una assertion LOCALIZADA en el punto de uso, no una interface `Raw*` alcanzada por double cast.'
 ---
 
 # Tipos y ACLs (sin fake casts)

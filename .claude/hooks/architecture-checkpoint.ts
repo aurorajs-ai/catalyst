@@ -37,6 +37,15 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import {
+  loadCatalogIndex,
+  rulesByPath,
+  toRepoRelative,
+} from '../../scripts/_catalog-runtime/index.ts';
+import { findRepoRoot } from '../../scripts/_catalog-runtime/repo-root.ts';
+import type { IndexedRule } from '../../scripts/_catalog-runtime/types.ts';
+
+const HR_INDEX_FILE = 'cliter/harness-rules-index.json';
 
 interface HookInput {
   tool_name?: string;
@@ -105,8 +114,44 @@ function main(): void {
   }
 
   const classification = classifyPath(filePath, projectDir);
-  process.stderr.write(buildMessage(filePath, classification));
+  // Rule-aware messaging: resolve the active HR rules that GOVERN this path and
+  // surface their IDs in the (already-firing) block message. This adds NO new
+  // blocking condition — the exit(2) below stays governed solely by the
+  // structural gate above. The lookup is FULLY ISOLATED (its own try/catch
+  // returning `[]`), so a missing/corrupt/malformed index — or any throw inside
+  // it — degrades to an empty HR list and the structural block STILL fires. The
+  // message is byte-identical to the pre-HR behavior when the list is empty.
+  const governingHrIds = resolveGoverningHrIds(filePath);
+  process.stderr.write(buildMessage(filePath, classification, governingHrIds));
   process.exit(2);
+}
+
+/**
+ * Read-only lookup of the active Harness Rules whose `paths` globs match the
+ * target file. REUSES the shared catalog runtime (`loadCatalogIndex`,
+ * `rulesByPath`, `toRepoRelative`) plus the canonical `findRepoRoot`.
+ *
+ * The ENTIRE body is wrapped so it returns `[]` on ANY failure — missing/corrupt
+ * index, repo root not found, or an unexpected throw. This is what guarantees a
+ * problem in the HR lookup can NEVER suppress or alter the structural exit(2)
+ * that follows the call site.
+ */
+function resolveGoverningHrIds(filePath: string): string[] {
+  try {
+    const repoRoot = findRepoRoot();
+    const index = loadCatalogIndex(repoRoot, HR_INDEX_FILE);
+    if (index === null) return [];
+    // Rule `paths` globs are repo-relative and anchored (`^…$`); the hook
+    // receives an ABSOLUTE `file_path`. Relativize against the TRUE repo root.
+    const relativePath = toRepoRelative(repoRoot, filePath);
+    const matched: IndexedRule[] = rulesByPath(index, [relativePath]);
+    return matched
+      .filter((rule) => rule.state === 'active')
+      .map((rule) => rule.id)
+      .sort((a, b) => a.localeCompare(b));
+  } catch {
+    return [];
+  }
 }
 
 function classifyPath(filePath: string, projectDir: string): PathClassification {
@@ -147,7 +192,11 @@ function listYamlAggregates(bcDir: string): string[] {
   }
 }
 
-function buildMessage(filePath: string, classification: PathClassification): string {
+function buildMessage(
+  filePath: string,
+  classification: PathClassification,
+  governingHrIds: string[],
+): string {
   const header = `
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🏗  ARCHITECTURE CHECKPOINT — NEW FILE IN BACKEND SOURCE TREE
@@ -158,9 +207,20 @@ Classification: ${describeClassification(classification)}
 
   const body = bodyFor(classification);
 
+  // Emitted ONLY when at least one active HR governs this path. When empty (no
+  // match, or HR index absent/corrupt), this contributes the empty string and
+  // the message is byte-identical to the pre-HR baseline.
+  const harnessRulesSection =
+    governingHrIds.length > 0
+      ? `
+  Harness rules que gobiernan este path: ${governingHrIds.join(', ')} — consúltalas.
+`
+      : '';
+
   return (
     header +
     body +
+    harnessRulesSection +
     `
 
   Retry: This hook will NOT block the same path twice in the same session. After

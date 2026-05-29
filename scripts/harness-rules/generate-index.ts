@@ -35,7 +35,7 @@ import {
 } from '../_catalog-runtime';
 import type { ReadFieldsResult, IndexFields, ParsedFile } from '../_catalog-runtime';
 import { HARNESS_SCOPE } from './types';
-import type { HrFrontmatter, HarnessScope } from './types';
+import type { HrFrontmatter, HarnessScope, RuleDetect } from './types';
 
 const HR_GLOBS = ['cliter/harness-rules/*.md', 'cliter/*/harness-rules/*.md'];
 
@@ -44,6 +44,22 @@ const VALID_SCOPES = new Set<string>(Object.values(HARNESS_SCOPE));
 /** True only when `value` is an array of strings. */
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+/**
+ * Runtime guard for the optional `detect` frontmatter block. The frontmatter is
+ * genuinely external YAML, so the shape is narrowed here (honest boundary
+ * narrowing, NOT a fake ACL) before it is propagated to the index. A malformed
+ * `detect` (missing/empty `pattern` or `message`) is treated as absent — the
+ * schema validator (`hr:validate`) is the authority that fails the build; the
+ * generator degrades silently rather than emitting a half-formed block.
+ */
+function hrReadDetect(detect: HrFrontmatter['detect']): RuleDetect | undefined {
+  if (detect === undefined || detect === null) return undefined;
+  const { pattern, message } = detect;
+  if (typeof pattern !== 'string' || pattern.length === 0) return undefined;
+  if (typeof message !== 'string' || message.length === 0) return undefined;
+  return { pattern, message };
 }
 
 /**
@@ -163,6 +179,19 @@ async function main(): Promise<void> {
     isFileInstalled: makeHrIsFileInstalled(repoRoot),
     totalFilesMode: TOTAL_FILES_MODE.INCLUDED,
   });
+
+  // Propagate the optional file-level `detect` block onto every rule the file
+  // contains. Done as a post-build pass so the shared `buildIndex` stays
+  // catalog-neutral and the BR index (which never declares `detect`) remains
+  // byte-equal. Only rules present in the index (i.e. installed) are touched.
+  for (const file of parsed) {
+    const detect = hrReadDetect(file.frontmatter.detect);
+    if (detect === undefined) continue;
+    for (const rule of file.rules) {
+      const indexed = index.byId[rule.id];
+      if (indexed) indexed.detect = detect;
+    }
+  }
 
   const indexJsonPath = resolve(repoRoot, 'cliter/harness-rules-index.json');
   ensureDir(indexJsonPath);

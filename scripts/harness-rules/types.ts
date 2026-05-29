@@ -17,8 +17,9 @@ export type {
   ParsedFile,
   CatalogIndex,
   IndexedRule,
+  RuleDetect,
 } from '../_catalog-runtime/types';
-import type { BaseFrontmatter } from '../_catalog-runtime/types';
+import type { BaseFrontmatter, RuleDetect } from '../_catalog-runtime/types';
 
 /**
  * Where a harness rule applies. ONE source of truth: `readHrFields` (the scope
@@ -48,4 +49,14 @@ export { HARNESS_SCOPE };
 export interface HrFrontmatter extends BaseFrontmatter {
   scope: HarnessScope;
   aggregates?: string[];
+  /**
+   * Optional mechanical content-detection contract. When declared (and the rule
+   * is `state: active`), the write-time content-guard hook blocks a Write/Edit
+   * whose target path matches `paths` and whose content contains `detect.pattern`
+   * (literal substring). Most HR rules are semantic/advisory and omit it.
+   *
+   * Genuinely external YAML: `hrReadDetect` guards the shape at runtime (honest
+   * boundary narrowing, NOT a fake ACL) before it reaches the index.
+   */
+  detect?: RuleDetect;
 }

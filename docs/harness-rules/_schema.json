@@ -44,6 +44,24 @@
     },
     "paths": {
       "$ref": "https://aurora/docs/_catalog-schema-base.json#/$defs/paths"
+    },
+    "detect": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional. Mechanical content-detection contract for the write-time content-guard hook. When present and the rule is `state: active`, a Write/Edit/MultiEdit whose target path matches this file's `paths` AND whose content contains `pattern` (literal substring) is BLOCKED with `message`. Declare ONLY for rules whose violation is detectable as an unambiguous literal substring (e.g. HR-ACL-001 `as unknown as`); semantic rules must stay advisory.",
+      "required": ["pattern", "message"],
+      "properties": {
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Literal substring searched in the to-be-written content. Matched with `String.includes` (no regex)."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Block message written to stderr when the pattern is detected under a governed path. Should cite the rule ID and the correct action."
+        }
+      }
     }
   },
   "allOf": [

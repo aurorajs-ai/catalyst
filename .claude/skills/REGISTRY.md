@@ -27,6 +27,7 @@ Apply to the whole project, stack-agnostic.
 | `business-rules-guard`  | Adding, modifying, or derogating business rules; rule cited or asked about by `BR-<BC>-<AGGREGATE>-<NNN>`; about to touch code of an aggregate with active rules; any `/business-rules:*` command run  | `.claude/skills/business-rules-guard/SKILL.md`  |
 | `catalyst-cli`          | Running `catalyst …` commands, regenerating a module, reconciling `.origin` files, deciding whether a change belongs in YAML or in code, post-schema-edit workflows                                    | `.claude/skills/catalyst-cli/SKILL.md`          |
 | `catalyst-schema`       | Analyzing or editing `*.aurora.yaml` files, validating naming, descriptions, and DDD semantics                                                                                                         | `.claude/skills/catalyst-schema/SKILL.md`       |
+| `harness-rules-guard`   | An HR rule cited or asked about by `HR-<TOPIC>-<NNN>`; about to touch paths governed by an active harness rule; during `/opsx:propose` (declaring `## Harness rules applicable`); files under `cliter/harness-rules/`  | `.claude/skills/harness-rules-guard/SKILL.md`   |
 
 ### Code Quality
 

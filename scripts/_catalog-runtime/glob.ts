@@ -64,6 +64,11 @@ export function rulesByPath(
 ): IndexedRule[] {
   const matchedIds = new Set<string>();
   for (const entry of index.byPath) {
+    // Defense-in-depth: a well-formed index always satisfies this (so behavior
+    // is byte-identical), but a caller that hands us an UNGUARDED index could
+    // carry a malformed entry — `globToRegex(undefined)` would throw. Skip such
+    // entries so the traversal degrades instead of crashing the caller.
+    if (typeof entry.pattern !== 'string' || !Array.isArray(entry.ruleIds)) continue;
     const patternRegex = globToRegex(entry.pattern);
     for (const path of paths) {
       if (patternRegex.test(path)) {

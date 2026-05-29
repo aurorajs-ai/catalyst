@@ -7,6 +7,7 @@ export { normalizeFrontmatter } from './frontmatter';
 export { parseCatalog, detectHyphenHeadings } from './parse';
 export type { ParseCatalogOptions, HyphenHeading } from './parse';
 export { globToRegex, rulesByPath, hasGlobMetachars, GLOB_METACHARS } from './glob';
+export { isCatalogIndex, loadCatalogIndex, toRepoRelative } from './catalog-index';
 export { buildIndex, buildHumanIndex, TOTAL_FILES_MODE } from './build-index';
 export type {
   BuildIndexOptions,

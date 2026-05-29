@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-05-28T22:13:12.101Z",
+  "generatedAt": "2026-05-29T09:21:09.493Z",
   "totalFiles": 6,
   "totalRules": 6,
   "activeRules": 6,
@@ -161,7 +161,11 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-05-28"
+      "last_updated": "2026-05-28",
+      "detect": {
+        "pattern": "as unknown as",
+        "message": "HR-ACL-001 (blocking): double cast prohibido. Importa el tipo canónico del aggregate desde `@api/graphql` o construye un ACL real con zod/class-validator (validación runtime); nunca un `as ... as` que silencia a TypeScript sin validar nada. Para estrechar un `JSON: any` usa una assertion LOCALIZADA en el punto de uso, no una interface `Raw*` alcanzada por double cast."
+      }
     }
   },
   "byBoundedContext": {},

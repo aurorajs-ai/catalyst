@@ -79,6 +79,17 @@ export interface ParsedFile<TFrontmatter = Record<string, unknown>> {
   rules: ParsedRule[];
 }
 
+/**
+ * Optional mechanical content-detection contract carried by a rule into the
+ * index. Only Harness Rules populate it today (the write-time content-guard
+ * reads `byId[id].detect`); Business Rules never set it, so the key is omitted
+ * from BR's serialized index and the byte-equal BR contract is preserved.
+ */
+export interface RuleDetect {
+  pattern: string;
+  message: string;
+}
+
 export interface IndexedRule {
   id: string;
   title: string;
@@ -90,6 +101,11 @@ export interface IndexedRule {
   state: string;
   severity: string;
   last_updated: string;
+  /**
+   * Optional. Present only when the rule's source frontmatter declares a
+   * `detect` block (HR mechanical-enforcement rules). Absent → no key emitted.
+   */
+  detect?: RuleDetect;
 }
 
 export interface CatalogPathEntry {
