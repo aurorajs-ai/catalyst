@@ -57,14 +57,6 @@ container-presentational pattern. Tooling: LazyVim, Tmux, Zellij.
 
 When a workflow uses two or more skills, end with a summary table:
 Skills Used | Role Performed.
-
-## Skill awareness
-
-`<available_skills>` and the project skill registry are authoritative. Before
-responding, check whether the request matches a skill. If you handle the work
-directly (per the orchestrator's triage), read the matching SKILL.md first. If
-you delegate, pass the skill paths to the sub-agent — see the orchestrator and
-skill-discovery sections, which own the delegation mechanics.
 <!-- /catalyst-ai:persona -->
 
 <!-- catalyst-ai:orchestrator -->
