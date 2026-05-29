@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-05-29T11:25:38.480Z",
-  "totalFiles": 6,
-  "totalRules": 6,
-  "activeRules": 6,
+  "generatedAt": "2026-05-29T17:14:12.428Z",
+  "totalFiles": 8,
+  "totalRules": 8,
+  "activeRules": 8,
   "derogatedRules": 0,
   "proposedRules": 0,
   "byId": {
@@ -82,6 +82,32 @@
       "severity": "blocking",
       "last_updated": "2026-05-28"
     },
+    "HR-MODGRAPH-001": {
+      "id": "HR-MODGRAPH-001",
+      "title": "`AuthenticationModule` (y todo módulo en el barrel de `@aurora/decorators`) es HOJA",
+      "filePath": "cliter/harness-rules/module-graph.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@aurora/modules/authentication/*.module.ts"
+      ],
+      "keywords": [
+        "leaf module",
+        "módulo hoja",
+        "circular dependency",
+        "dependencia circular",
+        "authentication module",
+        "aurora decorators",
+        "auth decorator",
+        "guards barrel",
+        "module imports cycle",
+        "Auth is not a function",
+        "schedule module placement"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-29"
+    },
     "HR-MODULES-001": {
       "id": "HR-MODULES-001",
       "title": "Shadow Module Antipattern",
@@ -133,6 +159,34 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-05-28"
+    },
+    "HR-FLOWS-001": {
+      "id": "HR-FLOWS-001",
+      "title": "Los flujos hand-written siguen barrel-and-spread + un único composite handler",
+      "filePath": "cliter/harness-rules/protocol-flows.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@api/**",
+        "backend/src/@app/**"
+      ],
+      "keywords": [
+        "protocol flow",
+        "flow handcrafted",
+        "flujo hecho a mano",
+        "hand-written flow",
+        "barrel-and-spread",
+        "composite handler",
+        "handler compuesto",
+        "dispatch por transporte",
+        "controller resolver dispatch",
+        "oauth token issuance",
+        "jwks",
+        "webhook"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-29"
     },
     "HR-ACL-001": {
       "id": "HR-ACL-001",
@@ -261,6 +315,39 @@
     "aurora infraestructura compartida": [
       "HR-CODEGEN-001"
     ],
+    "leaf module": [
+      "HR-MODGRAPH-001"
+    ],
+    "módulo hoja": [
+      "HR-MODGRAPH-001"
+    ],
+    "circular dependency": [
+      "HR-MODGRAPH-001"
+    ],
+    "dependencia circular": [
+      "HR-MODGRAPH-001"
+    ],
+    "authentication module": [
+      "HR-MODGRAPH-001"
+    ],
+    "aurora decorators": [
+      "HR-MODGRAPH-001"
+    ],
+    "auth decorator": [
+      "HR-MODGRAPH-001"
+    ],
+    "guards barrel": [
+      "HR-MODGRAPH-001"
+    ],
+    "module imports cycle": [
+      "HR-MODGRAPH-001"
+    ],
+    "auth is not a function": [
+      "HR-MODGRAPH-001"
+    ],
+    "schedule module placement": [
+      "HR-MODGRAPH-001"
+    ],
     "shadow module": [
       "HR-MODULES-001"
     ],
@@ -268,7 +355,8 @@
       "HR-MODULES-001"
     ],
     "barrel-and-spread": [
-      "HR-MODULES-001"
+      "HR-MODULES-001",
+      "HR-FLOWS-001"
     ],
     "registro de flow": [
       "HR-MODULES-001"
@@ -299,6 +387,39 @@
     ],
     "current account service": [
       "HR-PORTS-001"
+    ],
+    "protocol flow": [
+      "HR-FLOWS-001"
+    ],
+    "flow handcrafted": [
+      "HR-FLOWS-001"
+    ],
+    "flujo hecho a mano": [
+      "HR-FLOWS-001"
+    ],
+    "hand-written flow": [
+      "HR-FLOWS-001"
+    ],
+    "composite handler": [
+      "HR-FLOWS-001"
+    ],
+    "handler compuesto": [
+      "HR-FLOWS-001"
+    ],
+    "dispatch por transporte": [
+      "HR-FLOWS-001"
+    ],
+    "controller resolver dispatch": [
+      "HR-FLOWS-001"
+    ],
+    "oauth token issuance": [
+      "HR-FLOWS-001"
+    ],
+    "jwks": [
+      "HR-FLOWS-001"
+    ],
+    "webhook": [
+      "HR-FLOWS-001"
     ],
     "acl": [
       "HR-ACL-001"
@@ -347,6 +468,7 @@
       "ruleIds": [
         "HR-MODES-001",
         "HR-CODEGEN-001",
+        "HR-FLOWS-001",
         "HR-ACL-001"
       ]
     },
@@ -360,7 +482,14 @@
     {
       "pattern": "backend/src/@api/**",
       "ruleIds": [
-        "HR-CODEGEN-001"
+        "HR-CODEGEN-001",
+        "HR-FLOWS-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/modules/authentication/*.module.ts",
+      "ruleIds": [
+        "HR-MODGRAPH-001"
       ]
     },
     {
