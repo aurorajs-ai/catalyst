@@ -60,9 +60,11 @@ First identify which **route** applies.
 | **Declare at propose time**        | During `/opsx:propose` — record `## Harness rules applicable` in `proposal.md`                   | Run the propose-time conflict detection (`enforcement.md`), declare per rule |
 | **Edit the catalog**               | A convention genuinely changed and the rule must be derogated/replaced                           | Derogate + create a new rule with a NEW id; `pnpm hr:generate && hr:validate` |
 
-There is **no** `/harness-rules:document`, `/harness-rules:promote`, or
-`/harness-rules:audit` command. Those are deferred to a later slice (S4). Today
-HR enforcement is the prompt-time injection + propose-time detection +
+There IS a `/harness-rules:audit` command (read-only health/drift: script
+sections A-B + LLM section E — see `references/enforcement.md`). There is **no**
+`/harness-rules:document` or `/harness-rules:promote` command, by design: HR are
+not bootstrapped from an aggregate's code, nor crystallized per-change. Beyond
+audit, HR enforcement is the prompt-time injection + propose-time detection +
 checkpoint messaging + content-guard described in `references/enforcement.md`.
 
 ## How to consult the index
@@ -211,14 +213,19 @@ duplicate it.
 
 ## Available commands
 
-There are **no** `/harness-rules:*` slash commands yet (document / promote /
-audit are deferred to slice S4). Operate the catalog with the pnpm scripts:
+The only HR slash command is **`/harness-rules:audit`** (read-only health/drift:
+script sections A-B + LLM section E; not exposed as a `pnpm hr:*` alias — run via
+the slash command or `npx tsx scripts/harness-rules/audit.ts`, `--json` for
+tooling). `/harness-rules:document` and `/harness-rules:promote` do NOT exist by
+design (HR are not bootstrapped from code / not crystallized per-change). Operate
+the catalog with the pnpm scripts:
 
-| Command            | Function                                                        |
-| ------------------ | --------------------------------------------------------------- |
-| `pnpm hr:generate` | Regenerate `cliter/harness-rules-index.json` and `INDEX.md`.    |
-| `pnpm hr:validate` | Validate format and consistency (exit `0` / `1` / `2`).         |
-| `pnpm hr:check`    | Targeted validation (topic, rule, branch, PR, working tree).    |
+| Command                | Function                                                        |
+| ---------------------- | --------------------------------------------------------------- |
+| `pnpm hr:generate`     | Regenerate `cliter/harness-rules-index.json` and `INDEX.md`.    |
+| `pnpm hr:validate`     | Validate format and consistency (exit `0` / `1` / `2`).         |
+| `pnpm hr:check`        | Targeted validation (topic, rule, branch, PR, working tree).    |
+| `/harness-rules:audit` | Read-only health/drift report + semantic-tension continuation.  |
 
 `hr:validate` exit codes: `0` valid, `1` structural errors (invalid frontmatter,
 duplicate ids, missing/unknown Estado/Severidad), `2` warnings only (typically a

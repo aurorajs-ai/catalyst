@@ -126,24 +126,36 @@ is genuinely needed; keep `message` citing the id and the correct alternative.
 
 ---
 
-## No promote lifecycle (deferred to slice S4)
+## Slash commands: audit exists; promote / document do NOT
 
-There is **no** `/harness-rules:promote`, `/harness-rules:document`, or
-`/harness-rules:audit` command, and the propose-time block **never** schedules
-one. This is the deliberate, defining difference from Business Rules:
+There IS one HR slash command — `/harness-rules:audit` — and the propose-time
+block **never** schedules a promote. The promote/document absence is the
+deliberate, defining difference from Business Rules:
 
-- A BR is crystallized POST-archive: the proposal declares future rules and
-  `/business-rules:promote` writes them after archive.
-- An HR is a **stable constraint** documented post-implementation when the
-  convention already exists and is validated in code. It changes ONLY through a
-  deliberate architectural decision (its own change) — derogate the old rule,
-  create a new one with a NEW id (ids never reused). An ordinary proposal records
-  COMPLY/VIOLATE/DEROGATE against the EXISTING catalog; it does not crystallize
-  anything later.
+- **`/harness-rules:audit` EXISTS** — a **read-only** health/drift report
+  (`scripts/harness-rules/audit.ts` + `.claude/commands/harness-rules/audit.md`)
+  following the structural-script + LLM-continuation pattern: the script emits
+  sections **A (health)** and **B (mechanical drift)** and exits `0` (clean) /
+  `2` (warnings); Claude then continues the session with section **E (semantic
+  tensions)** over the rule bodies. It is NOT exposed as a `pnpm hr:*` alias
+  (matching BR audit) — invoke it via the slash command, or run
+  `npx tsx scripts/harness-rules/audit.ts` (`--json` for tooling) directly. It
+  never mutates the catalog or the index.
+- **`/harness-rules:promote` does NOT exist (by design).** A BR is crystallized
+  POST-archive: the proposal declares future rules and `/business-rules:promote`
+  writes them after archive. HR are **stable constraints**, NOT crystallized
+  per-change — there is no promote lifecycle (S3 decision, encoded in
+  `openspec/config.yaml`). An HR changes ONLY through a deliberate architectural
+  decision (its own change): derogate the old rule, create a new one with a NEW
+  id (ids never reused). An ordinary proposal records COMPLY/VIOLATE/DEROGATE
+  against the EXISTING catalog; it does not crystallize anything later.
+- **`/harness-rules:document` does NOT exist (by design).** A BR is documented
+  retroactively FROM an aggregate's code; HR are cross-cutting architectural
+  patterns authored BEFORE they govern code — there is no aggregate to bootstrap
+  from. Documenting an HR is writing the `.md` directly + `pnpm hr:generate`.
 
-The HR `document` / `promote` / `audit` tooling is explicitly out of scope here
-and deferred to a later slice (S4). Until then, edit the catalog manually
-(Workflow: derogate + create new) and run `pnpm hr:generate && pnpm hr:validate`.
+To create or change a rule, edit the catalog manually (Workflow: derogate +
+create new) and run `pnpm hr:generate && pnpm hr:validate`.
 
 ---
 
