@@ -71,7 +71,10 @@ When a user request arrives, BEFORE delegating or touching code, classify its we
 #### Minor → execute directly, NO SDD
 
 - **Signals**: localized fix — a single field, i18n/copy tweak, isolated bug; 1–2 files; NO catalyst CLI run; NO new custom code; stays inside an existing module.
-- **Action**: execute and delegate to sub-agents per **Model Assignments**. The Mandatory Delegation Triggers below still apply.
+- **Action**: handle inline only the mechanical actions allowed by the
+  Delegation Rules table (state checks, single atomic edits); delegate any real
+  work to sub-agents per Model Assignments. The Mandatory Delegation Triggers
+  below still apply.
 
 #### Medium → RECOMMEND SDD via `/opsx:explore`
 
@@ -302,7 +305,7 @@ rules affected" section, run `/business-rules:promote` to crystallize the change
 
 Read this table at session start (or before first delegation), cache it for the session, and pass the mapped alias in every Agent tool call via the `model` parameter. If a task is missing, use the `default` row. If you do not have access to the assigned model (for example, no Opus access), substitute `sonnet` and continue.
 
-The Claude Code session model is controlled by Claude Code itself; does not configure the main orchestrator model. This table applies only to Agent tool calls for tasks sub-agents and general delegation.
+The Claude Code session model is controlled by Claude Code itself, and this table does not configure the main orchestrator model. This table applies only to Agent tool calls for sub-agent tasks and general delegation.
 
 **Mandatory model gate:** Every Agent tool call MUST include `model`. Calling Agent without `model` is invalid. Before each Agent call, resolve the target task to an alias from this table; for general delegation use `default`. If you are about to call Agent and have not chosen a `model`, STOP and choose the mapped alias first.
 
