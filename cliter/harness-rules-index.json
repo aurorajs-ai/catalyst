@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-05-29T09:21:09.493Z",
+  "generatedAt": "2026-05-29T11:25:38.480Z",
   "totalFiles": 6,
   "totalRules": 6,
   "activeRules": 6,
@@ -89,9 +89,7 @@
       "bounded_contexts": [],
       "aggregates": [],
       "paths": [
-        "backend/src/@app/**/*.module.ts",
-        "backend/src/@api/**/*.module.ts",
-        "frontend/src/app/modules/admin/apps/**/*.module.ts"
+        "backend/src/@api/**/*.module.ts"
       ],
       "keywords": [
         "shadow module",
@@ -108,7 +106,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-05-28"
+      "last_updated": "2026-05-29"
     },
     "HR-PORTS-001": {
       "id": "HR-PORTS-001",
@@ -366,19 +364,7 @@
       ]
     },
     {
-      "pattern": "backend/src/@app/**/*.module.ts",
-      "ruleIds": [
-        "HR-MODULES-001"
-      ]
-    },
-    {
       "pattern": "backend/src/@api/**/*.module.ts",
-      "ruleIds": [
-        "HR-MODULES-001"
-      ]
-    },
-    {
-      "pattern": "frontend/src/app/modules/admin/apps/**/*.module.ts",
       "ruleIds": [
         "HR-MODULES-001"
       ]

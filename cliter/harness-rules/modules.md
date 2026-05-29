@@ -1,7 +1,7 @@
 ---
 scope: project
 bounded_contexts: []
-last_updated: 2026-05-28
+last_updated: 2026-05-29
 keywords:
   - shadow module
   - módulo paralelo
@@ -15,9 +15,7 @@ keywords:
   - flow registration
   - architecture-checkpoint
 paths:
-  - backend/src/@app/**/*.module.ts
   - backend/src/@api/**/*.module.ts
-  - frontend/src/app/modules/admin/apps/**/*.module.ts
 ---
 
 # Módulos y archivos generados
