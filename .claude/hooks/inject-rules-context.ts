@@ -20,7 +20,7 @@
  * `{ prompt, cwd, ... }`), writes context text to stdout (anything written
  * gets injected before the user prompt).
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadCatalogIndex } from '../../scripts/_catalog-runtime/index.ts';
 import { findRepoRoot } from '../../scripts/_catalog-runtime/repo-root.ts';
@@ -125,6 +125,19 @@ function runInjection(): void {
     repoRoot = findRepoRoot(input.cwd ?? process.cwd());
   } catch {
     return;
+  }
+
+  // Missing-index signal (NON-blocking, once-per-prompt): when the HR index file
+  // is genuinely ABSENT (existence check, NOT content — a present-but-empty index
+  // is fine), surface a single stderr notice so the otherwise-silent degradation
+  // (no HR injection, no HR content enforcement) becomes visible. This NEVER
+  // changes the exit code and NEVER blocks the prompt. The per-tool-call hooks
+  // (architecture-checkpoint, content-guard) stay silent to avoid per-Write spam;
+  // this once-per-prompt hook is the sole emitter.
+  if (!existsSync(resolve(repoRoot, HR_INDEX_FILE))) {
+    process.stderr.write(
+      'HR index missing — run `pnpm hr:generate` to activate harness rules\n',
+    );
   }
 
   const promptLower = prompt.toLowerCase();
