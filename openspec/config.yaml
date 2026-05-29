@@ -238,3 +238,8 @@ rules:
       tasks that only touch CLI-generated code (`@aurora-catalyst-generated`) —
       those are tested at the `.eta` template level (Framework mode), never over
       the regenerable output.
+    - Include a FINAL verification task (after implementation, before archive) to
+      be run in FRESH context, NOT by the implementer — `judgment-day` for a
+      Complex change (blind dual review → fix → re-judge), `/code-review` for a
+      Medium change. Skip only for Minor (trivial diff). This keeps the quality
+      gate auditable in `tasks.md` and preserves the independent-judgment rule.
