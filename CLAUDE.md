@@ -86,6 +86,40 @@ When a user request arrives, BEFORE delegating or touching code, classify its we
 - **Signals**: large volume of custom code; OR steps OUTSIDE the standard module shape (list + detail) — new flows/transports, cross-BC wiring, new aggregates with non-trivial logic, architectural changes.
 - **Action**: do NOT start implementing on your own initiative; require `/opsx:explore` first. Only bypass if the user explicitly orders proceeding without SDD AFTER the warning — never assume the override.
 
+### Quality Gates by Task Weight
+
+The triage tier decides not just WHETHER SDD applies, but which post-implementation quality gates run. These gates live in the ORCHESTRATOR (they need judging the change) — NOT in hooks: a script cannot tell a typo from a new function. They apply to any change that writes non-trivial **hand-written** code, INSIDE opsx (`opsx:apply`) AND on the simple path (direct delegated implementation). Gated by the change, not by whether a formal opsx flow ran.
+
+| Tier    | TDD | Verification gate (fresh context) |
+| ------- | --- | --------------------------------- |
+| Minor   | No  | None (trivial diff)               |
+| Medium  | Yes | `/code-review` (one pass)         |
+| Complex | Yes | `judgment-day` (dual review)      |
+
+#### TDD Forwarding (Medium/Complex) — MANDATORY, no opt-out
+
+When delegating implementation of a Medium/Complex change (writer sub-agent, whether via `opsx:apply` or a direct writer), the orchestrator MUST inject into the sub-agent prompt:
+
+> "TDD IS ACTIVE for this change. Follow `superpowers:test-driven-development` (red → green → refactor): write the FAILING test first, see it fail, THEN the implementation. Test runner: `<test_command>` — scope it (`--filter <pkg>` / the file under test, not the whole suite). Do NOT write implementation before a failing test."
+
+- Resolve `<test_command>` from the touched workspace (read the package's `test` script): backend → `pnpm --filter <backend-pkg> test`; frontend → `pnpm --filter <frontend-pkg> test`.
+- TDD has **no opt-out flag** — it is unconditional wherever a Medium/Complex change writes logic. Do not rely on the sub-agent discovering TDD on its own.
+
+**Exemptions (objective, NOT judgment calls):**
+
+- **Minor** changes (typo, copy, i18n, isolated 1-line fix) — no logic to test.
+- **CLI-generated code** (files carrying the `@aurora-catalyst-generated` header) — TDD does NOT apply to the regenerable output. If the logic belongs to the generator, switch to `/catalyst-dev-mode framework` and test the `.eta` template instead. Never TDD an artifact the next `catalyst generate` overwrites.
+
+#### Verification Gate (after implementation, before commit/PR)
+
+This concretizes the existing "Fresh review rule". After the writer finishes a Medium/Complex change, run verification in FRESH context (independent judgment):
+
+- **Medium** → `/code-review` over the diff; fix confirmed findings.
+- **Complex** → `judgment-day` (blind dual review → fix → re-judge).
+- **Minor** → skip (trivial diff), per the existing PR rule.
+
+The review MUST judge TEST QUALITY, not just test presence: for each new test, ask "would this test FAIL if I broke the logic it covers?". A test that passes regardless (tautological / asserts the mock) is a finding to fix — it is TDD theater, worse than no test because it grants false confidence.
+
 ### Delegation Rules
 
 Core principle: **does this inflate my context without need?** If yes → delegate. If no → do it inline.
@@ -425,5 +459,5 @@ it encapsulates the full regeneration procedure for `REGISTRY.md` (scan, classif
 duplicates, format).
 
 <!-- catalyst-ai:skills-index -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/harness-rules-guard:{SKILL.md,enforcement.md,format.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,audit.md,catalyst-dev-mode.md,check.md,create-schema.md,document.md,explore.md,load-skill.md,promote.md,propose.md,review-module.md}|agents:{catalyst-schema-manager.md}|skills:{REGISTRY.md}
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/harness-rules-guard:{SKILL.md,enforcement.md,format.md}|skills/judgment-day:{SKILL.md,prompts-and-formats.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,audit.md,catalyst-dev-mode.md,check.md,create-schema.md,document.md,explore.md,load-skill.md,promote.md,propose.md,review-module.md}|agents:{catalyst-schema-manager.md}|skills:{REGISTRY.md}
 <!-- /catalyst-ai:skills-index -->
