@@ -1,18 +1,24 @@
 ---
 name: catalyst-handler-composer
 description: >
-  Fill in business logic inside CLI-generated NestJS handlers in the Aurora Catalyst backend, and
+  Fill in business logic inside CLI-generated NestJS handlers in the Aurora Catalyst backend,
   refine the controller/resolver/handler scaffolds the CLI produces from `additionalApis`
-  declarations. The skill is CLI-first: `aurora-catalyst-cli` generates the handler, service,
-  controller, resolver, DTO, and GraphQL files from the module's `*.aurora.yaml`; this skill teaches
-  how to complete them, not how to create them from scratch. Trigger: editing any *.handler.ts under
-  @app/<pkg>/<module>/application/<op>/, adding pre-persistence validation or business rules inside
-  an existing handler's main(), wiring @EmitEvent / @ApplySchema / @Format decorators, refining the
-  payload types / auth permission / return shape of a scaffolded additionalApis handler, or deciding
-  between handler and service for where logic belongs. Fires even when the user says only "write a
-  handler" or "implement the business logic for X" — Step 0 of SKILL.md routes the task through the
-  CLI if the target file does not yet exist. Does NOT apply to guards, interceptors, pipes, or
-  filters (use `catalyst-nestjs-primitives`) and does NOT replace full-module audits (use
+  declarations, AND compose hand-written COMPOSITE HANDLERS for protocol-flow endpoints (e.g.,
+  OAuth token issuance dispatching PASSWORD vs REFRESH_TOKEN variants to sub-handlers). The skill
+  is CLI-first for aggregates: `aurora-catalyst-cli` generates the handler, service, controller,
+  resolver, DTO, and GraphQL files from the module's `*.aurora.yaml`. For hand-written protocol
+  flows, see the "Composite handlers" section below — the dispatch lives in the handler, NEVER
+  duplicated in the transports. Trigger: editing any *.handler.ts under
+  @app/<pkg>/<module>/application/<op>/, adding pre-persistence validation or business rules
+  inside an existing handler's main(), wiring @EmitEvent / @ApplySchema / @Format decorators,
+  refining the payload types / auth permission / return shape of a scaffolded additionalApis
+  handler, deciding between handler and service for where logic belongs, OR composing a
+  composite/dispatch handler that fronts a protocol-flow endpoint exposed over multiple transports.
+  Fires even when the user says only "write a handler", "implement the business logic for X", or
+  "the OAuth flow needs a handler" — Step 0 of SKILL.md routes the CLI-territory case through the
+  CLI if the target file does not yet exist; the Composite handlers section routes the
+  hand-written protocol-flow case. Does NOT apply to guards, interceptors, pipes, or filters (use
+  `catalyst-nestjs-primitives`) and does NOT replace full-module audits (use
   `catalyst-review-module`).
 license: MIT
 metadata:
@@ -138,6 +144,152 @@ keeps the service thin and regenerable, and the handler expressive of the domain
 The handler orchestrates and validates. The service persists. Event emission is declarative via
 `@EmitEvent` on the handler — the service does not touch the event bus.
 
+## Composite handlers — one business flow, two transports
+
+A **composite handler** is a hand-written handler that fronts a protocol-flow endpoint exposed
+over MULTIPLE transports (REST + GraphQL, REST + gRPC, etc.). Its job is to:
+
+1. Receive a single polymorphic input.
+2. Dispatch to a sub-handler based on a discriminator field (typically a `grantType`,
+   `eventType`, `action`, etc.).
+3. Return a single response shape that the transports map to their on-wire format.
+
+The transports (controller, resolver) **MUST NOT replicate the dispatch logic**. Each transport
+parses its own on-wire shape into the composite handler's input type, calls `composite.main(input)`,
+and returns the response. The handler owns the business decision; the transports own the
+parsing/mapping.
+
+### Anatomy
+
+```
+@app/<bc>/<flow>/
+└── application/
+    ├── <flow>.handler.ts                    ← COMPOSITE — dispatches by discriminator
+    ├── <flow>-response.types.ts             ← polymorphic input + response types
+    ├── <variant-a>/<flow>-<variant-a>.handler.ts   ← SUB-HANDLER — variant-specific
+    └── <variant-b>/<flow>-<variant-b>.handler.ts   ← SUB-HANDLER — variant-specific
+```
+
+### Shape of the composite
+
+```typescript
+@Injectable()
+export class <Flow>Handler {
+  constructor(
+    private readonly <variantA>Handler: <Flow><VariantA>Handler,
+    private readonly <variantB>Handler: <Flow><VariantB>Handler,
+  ) {}
+
+  async main(input: <Flow>Input): Promise<<Flow>Response> {
+    switch (input.<discriminator>) {
+      case '<VARIANT_A>':
+        return this.<variantA>Handler.main(mapToVariantAInput(input));
+      case '<VARIANT_B>':
+        return this.<variantB>Handler.main(mapToVariantBInput(input));
+      default:
+        throw new Unsupported<Discriminator>Error();
+    }
+  }
+}
+```
+
+### Shape of the transports — slim, parse-only
+
+REST controller:
+
+```typescript
+@Controller('<flow>')
+export class <Flow>Controller {
+  constructor(private readonly handler: <Flow>Handler) {}
+
+  @Post('<endpoint>')
+  async <action>(@Body() body: Record<string, unknown>, /* other transport hooks */): Promise<<Response>> {
+    const input = parseRestBody(body /* + headers/context */);
+    return this.handler.main(input);
+  }
+}
+```
+
+GraphQL resolver:
+
+```typescript
+@Resolver()
+export class <Flow>Resolver {
+  constructor(private readonly handler: <Flow>Handler) {}
+
+  @Mutation('<mutationName>')
+  async <action>(@Args('payload') payload: <GraphQLInput>, @Context() ctx: any): Promise<<GraphQLOutput>> {
+    const input = mapGraphqlPayloadToInput(payload, ctx);
+    const response = await this.handler.main(input);
+    return mapResponseToGraphql(response);
+  }
+}
+```
+
+Neither transport checks the discriminator. Neither knows what variants exist. They MUST be
+ignorant of the dispatch — that's what makes "one business flow, two transports" work.
+
+### Antipattern detection — dispatch duplicated across transports
+
+If your REST controller AND your GraphQL resolver both contain logic that looks like:
+
+```typescript
+if (payload.<discriminator> === '<VARIANT_A>') {
+  return this.<variantA>Handler.main(...);
+}
+if (payload.<discriminator> === '<VARIANT_B>') {
+  return this.<variantB>Handler.main(...);
+}
+throw new UnsupportedError();
+```
+
+…STOP. This is the antipattern. The dispatch belongs in a composite handler, not in the
+transports. To refactor:
+
+1. Create `<flow>.handler.ts` with the dispatch.
+2. Move the sub-handler injections from the controller/resolver to the composite handler.
+3. Reduce the controller/resolver to: parse → call `composite.main(input)` → return.
+4. Update tests: the composite handler's spec asserts the dispatch table; the transport specs
+   assert ONLY their parsing/mapping.
+
+### Where the composite handler lives
+
+Per `catalyst-project-structure` "Hand-written protocol-flow endpoints" section:
+
+- Composite handler: `@app/<bc>/<flow>/application/<flow>.handler.ts`
+- Sub-handlers: `@app/<bc>/<flow>/application/<variant>/<flow>-<variant>.handler.ts`
+- Composite registered as provider in the FLOW's dedicated module (`@api/<bc>/<flow>/<flow>.module.ts`),
+  NOT in the Cliter-generated `<bc>.module.ts`.
+
+### Worked example — `IssueTokenHandler` (OAuth2)
+
+```typescript
+// @app/o-auth/issue-token/application/issue-token.handler.ts
+@Injectable()
+export class IssueTokenHandler {
+  constructor(
+    private readonly passwordHandler: IssueTokenPasswordHandler,
+    private readonly refreshHandler: IssueTokenRefreshHandler,
+  ) {}
+
+  async main(input: IssueTokenInput): Promise<IssueTokenResponse> {
+    if (input.grantType === 'PASSWORD') {
+      return this.passwordHandler.main({ /* mapped to password input */ });
+    }
+    if (input.grantType === 'REFRESH_TOKEN') {
+      return this.refreshHandler.main({ /* mapped to refresh input */ });
+    }
+    throw new UnsupportedGrantTypeError();
+  }
+}
+```
+
+Both `IssueTokenController` (REST, parses `application/x-www-form-urlencoded` + Basic auth) and
+`IssueTokenResolver` (GraphQL, parses typed `OAuthCreateCredentialsInput`) call
+`IssueTokenHandler.main(input)`. Neither knows about `passwordHandler` or `refreshHandler`.
+
+
+
 Minimal shape from `iam/tag`:
 
 ```typescript
@@ -203,7 +355,16 @@ training-memory instincts, reach for the alternative instead.
    [`references/additional-apis-workflow.md`](references/additional-apis-workflow.md). A
    hand-written file that duplicates what the CLI would produce drifts from the generator on the
    next regeneration (integrity hash mismatch → `.origin` conflict) and loses the benefit of the
-   shared scaffold.
+   shared scaffold. **EXCEPTION**: hand-written protocol-flow composite handlers (e.g.,
+   OAuth token issuance, JWKS) are legitimate — they implement non-aggregate concerns the CLI
+   does not cover. They live under `@app/<bc>/<flow>/application/<flow>.handler.ts` and are
+   registered in a dedicated `@api/<bc>/<flow>/<flow>.module.ts` (see "Composite handlers" section
+   above + `catalyst-project-structure` "Hand-written protocol-flow endpoints" section).
+
+8. **Dispatch logic duplicated across transports** (controller AND resolver both checking the same
+   discriminator field to choose a sub-handler). → See "Composite handlers — Antipattern detection"
+   section above. Extract a composite handler that owns the dispatch; reduce the transports to
+   parsing.
 
 ## Naming Conventions
 

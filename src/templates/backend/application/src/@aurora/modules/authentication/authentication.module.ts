@@ -1,12 +1,34 @@
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
+import { JWT_SIGNER } from './domain/ports';
 import { authenticationStrategyProvider } from './infrastructure/factory/authentication-strategy.factory';
-import { AuroraHubConsumerAdapter } from './infrastructure/strategies/aurora-hub-consumer.adapter';
+import { jwtSignerProvider } from './infrastructure/providers/jwt-signer.provider';
+import { AuroraHubConsumerAdapter } from './infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter';
 import { JwtPassportStrategy } from './infrastructure/strategies/jwt-passport.strategy';
+import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter';
+import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter';
 
+/**
+ * Leaf module: depends ONLY on `@nestjs/passport` + the cross-BC port tokens exposed by
+ * the @Global() `BridgesModule`. Must NOT import application-level modules (`OAuthModule`,
+ * `IamModule`, etc.) — doing so creates a circular dependency through `@aurora/decorators`,
+ * which is imported by every `@Auth()`-decorated controller in the app.
+ *
+ * The `TokenRetentionService` (which needs OAuth repositories) is registered in `OauthModule`,
+ * not here, for the same reason.
+ */
 @Module({
   imports: [PassportModule.register({ defaultStrategy: 'jwt' })],
-  providers: [AuroraHubConsumerAdapter, authenticationStrategyProvider, JwtPassportStrategy],
-  exports: [authenticationStrategyProvider, JwtPassportStrategy],
+  providers: [
+    AuroraHubConsumerAdapter,
+    LocalProviderAdapter,
+    JwtSignerAdapter,
+    jwtSignerProvider,
+    authenticationStrategyProvider,
+    JwtPassportStrategy,
+  ],
+  // Only `JWT_SIGNER` crosses the module boundary: `OAuthCreateTokenPasswordService` and
+  // `OAuthCreateTokenRefreshService` in OAuthModule inject it. `authenticationStrategyProvider`.
+  exports: [JWT_SIGNER],
 })
 export class AuthenticationModule {}

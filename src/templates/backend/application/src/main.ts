@@ -62,7 +62,7 @@ async function bootstrap(): Promise<void> {
   setTimeZoneApplication(configService, dayjs);
 
   app.setGlobalPrefix('api', {
-    exclude: ['graphql'],
+    exclude: ['graphql', '.well-known/jwks.json'],
   });
 
   app.enableCors();
