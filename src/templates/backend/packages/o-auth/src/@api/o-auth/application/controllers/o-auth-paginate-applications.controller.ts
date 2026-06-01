@@ -1,0 +1,33 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/o-auth/application.aurora.yaml
+ */
+import { OAuthPaginateApplicationsHandler } from '@app/o-auth/application';
+import { Auth } from '@aurora/decorators';
+import { Pagination, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[o-auth] application')
+@Controller('o-auth/applications/paginate')
+@Auth('oAuth.application.get')
+export class OAuthPaginateApplicationsController {
+  constructor(private readonly handler: OAuthPaginateApplicationsHandler) {}
+
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Paginate applications' })
+  @ApiOkResponse({ description: 'The records has been paginated successfully.', type: Pagination })
+  @ApiQuery({ name: 'queryStatement', type: QueryStatement })
+  @ApiQuery({ name: 'constraint', type: QueryStatement })
+  async main(
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ) {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
+  }
+}
