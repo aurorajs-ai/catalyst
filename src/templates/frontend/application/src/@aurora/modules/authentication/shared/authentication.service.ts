@@ -1,16 +1,12 @@
-import type { Signal } from '@angular/core';
 import type { Observable } from 'rxjs';
-import type { Credentials } from './authentication.types';
 
+/**
+ * Behavior-only authentication contract. Token state (accessToken,
+ * refreshToken, authenticated, credentials I/O) lives in `TokenStore`.
+ * Concrete adapters inject both `TokenStore` and any required transport
+ * (e.g. Apollo) and delegate state mutations to the store.
+ */
 export abstract class AuthenticationService {
-  abstract readonly authenticated: Signal<boolean>;
-  abstract readonly accessToken: Signal<string>;
-  abstract readonly refreshToken: Signal<string>;
-
-  abstract setCredentials(credentials: Credentials): void;
-  abstract getCredentials(): Credentials | null;
-  abstract clear(): void;
-
   abstract signIn(credentials: { email: string; password: string }): Observable<boolean>;
   abstract signInUsingRefreshToken(): Observable<boolean>;
   abstract signOut(): Observable<boolean>;

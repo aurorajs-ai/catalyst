@@ -22,10 +22,11 @@ export const appConfig: ApplicationConfig = {
     provideTransloco({
       config: {
         availableLangs: [...availableLangs],
-        // TODO: set to en when we have iam account management ready
+        // TODO: set when we have iam account management ready
         defaultLang: 'es',
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),
+        scopes: { keepCasing: true },
       },
       loader: TranslocoHttpLoader,
     }),

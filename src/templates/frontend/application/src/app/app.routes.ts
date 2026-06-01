@@ -16,6 +16,13 @@ export const routes: Routes = [
     path: 'auth',
     loadChildren: () => import('./domains/auth/routes'),
   },
+  // Top-level, unguarded logout: revokes the session server-side, clears local credentials, and
+  // redirects to the sign-in page. Reachable regardless of token state (the guard reserves this
+  // exact `/sign-out` URL so it is never appended as a post-login redirect target).
+  {
+    path: 'sign-out',
+    loadComponent: () => import('./domains/auth/sign-out/sign-out.component'),
+  },
   {
     path: '',
     loadChildren: () => import('./domains/admin/routes'),

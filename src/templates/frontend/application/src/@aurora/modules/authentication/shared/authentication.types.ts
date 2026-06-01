@@ -9,13 +9,14 @@ export const ClientGrantType = {
 
 export type ClientGrantType = ValueOf<typeof ClientGrantType>;
 
-export interface CreateCredentialInput {
+export interface CreateTokenInput {
   grantType: ClientGrantType;
   username?: string;
   password?: string;
+  refreshToken?: string;
 }
 
-export interface Credentials {
+export interface OAuthTokens {
   accessToken: string;
   refreshToken: string;
 }

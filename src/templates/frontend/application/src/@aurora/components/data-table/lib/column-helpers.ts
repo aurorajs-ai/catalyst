@@ -1,6 +1,24 @@
-import { flexRenderComponent } from '@tanstack/angular-table';
+import { flexRenderComponent, type ColumnPinningState } from '@tanstack/angular-table';
 import { SortButtonComponent } from '../components/sort-button.component';
 import type { DataTableColumnDef, LabeledColumn } from '../types';
+
+/**
+ * Builds the initial `ColumnPinningState` for TanStack's column pinning from
+ * the declarative `sticky` field on each `DataTableColumnDef`. Columns
+ * declaring `sticky: 'left'` (in declaration order) seed `left`; same for
+ * `sticky: 'right'` and `right`. The resulting state is passed to
+ * `initialState.columnPinning` when the table is created.
+ */
+export function derivePinningState<T>(columns: DataTableColumnDef<T>[]): ColumnPinningState {
+  const left: string[] = [];
+  const right: string[] = [];
+  for (const column of columns) {
+    if (!column.id) continue;
+    if (column.sticky === 'left') left.push(column.id);
+    else if (column.sticky === 'right') right.push(column.id);
+  }
+  return { left, right };
+}
 
 /**
  * Resolves a label that can be either a static string or a function returning a string.

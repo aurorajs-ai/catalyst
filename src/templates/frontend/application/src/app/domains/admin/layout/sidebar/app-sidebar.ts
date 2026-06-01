@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CurrentAccountService } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCommand } from '@ng-icons/lucide';
@@ -60,7 +68,7 @@ import type { NavItem, NavSubItem } from './types';
         </hlm-sidebar-content>
 
         <hlm-sidebar-footer>
-          <app-nav-user [user]="data.user" />
+          <app-nav-user [user]="user()" />
         </hlm-sidebar-footer>
       </hlm-sidebar>
       <ng-content />
@@ -71,8 +79,17 @@ export class AppSidebar {
   // injections
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly currentAccount = inject(CurrentAccountService);
 
   readonly data = navigationData();
+
+  // The logged-in user shown in the sidebar footer, loaded via `iamMeAccount`
+  // (CurrentAccountService). Blank until it resolves — never the old hardcoded values.
+  readonly user = computed(() => ({
+    name: this.currentAccount.displayName(),
+    email: this.currentAccount.email(),
+    avatar: '/assets/avatar.png',
+  }));
 
   // Reactive translated data — updated on language change.
   // Global and navigation scopes are loaded eagerly in provideAppInitializer.

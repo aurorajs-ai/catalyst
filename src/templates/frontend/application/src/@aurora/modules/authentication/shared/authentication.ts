@@ -1,8 +1,8 @@
-import { Credentials } from './authentication.types';
+import { OAuthTokens } from './authentication.types';
 
 export const CREDENTIALS_KEY = 'credentials';
 
-export function readCredentials(): Credentials | null {
+export function readCredentials(): OAuthTokens | null {
   const raw = localStorage.getItem(CREDENTIALS_KEY);
   if (!raw) return null;
   try {

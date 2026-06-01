@@ -1,9 +1,9 @@
 import { inject, InjectionToken } from '@angular/core';
 import { type CanActivateChildFn, type CanActivateFn } from '@angular/router';
-import { authorizationPasswordGuard } from './adapters/authentication-password.guard';
+import { authenticationPasswordGuard } from './adapters/authentication-password.guard';
 
 export const AUTH_GUARD = new InjectionToken<CanActivateFn | CanActivateChildFn>('AuthGuard', {
-  factory: () => authorizationPasswordGuard,
+  factory: () => authenticationPasswordGuard,
 });
 
 export const authenticationGuard: CanActivateFn = (route, state) => {

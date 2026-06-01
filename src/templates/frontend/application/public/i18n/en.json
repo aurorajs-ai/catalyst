@@ -17,6 +17,9 @@
   },
   "DeleteConfirmation": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
   "Edit": "Edit",
+  "Errors": {
+    "UniqueConstraint": "A record with {{field}}: '{{value}}' already exists."
+  },
   "DownloadCSV": "Download CSV",
   "DownloadExcel": "Download Excel",
   "EndsWith": "Ends with",
@@ -26,12 +29,20 @@
   "Filters": "Filters",
   "GreaterThan": "Greater than",
   "LessThan": "Less than",
+  "Link": "Link",
   "ManageColumns": "Manage columns",
   "Name": "Name",
+  "Pin": "Pin column",
+  "PinnedColumnsWarning": "Pinned columns take up more than half the viewport",
+  "PinnedLocked": "Pinned (always)",
+  "Unpin": "Unpin column",
   "New": {
     "F": "New",
     "M": "New"
   },
+  "NoCandidates": "No candidates",
+  "NoLinkedItems": "No linked items",
+  "NoResults": "No results",
   "Of": "of",
   "OpenMenu": "Open menu",
   "Page": "Page",
@@ -43,19 +54,27 @@
     "F": "Saved",
     "M": "Saved"
   },
+  "SearchPlaceholder": "Filter...",
+  "Select": "Select",
   "SomethingWentWrong": "Something went wrong.",
   "Successfully": "successfully",
   "SelectColumn": "Select column",
   "StartsWith": "Starts with",
+  "Unlink": "Unlink",
+  "UnlinkSelected": "Unlink selected",
   "Validations": {
     "Default": "This field is invalid.",
     "Email": "Enter a valid email address.",
+    "MatchOther": "Values do not match.",
     "Max": "Value must be at most {{max}}.",
     "MaxLength": "Must be at most {{max}} characters.",
     "Min": "Value must be at least {{min}}.",
     "MinLength": "Must be at least {{min}} characters.",
+    "PasswordRule": "Password does not meet the requirements.",
     "Pattern": "Invalid format.",
-    "Required": "This field is required."
+    "Required": "This field is required.",
+    "UniqueEmail": "This email is already in use.",
+    "UniqueUsername": "This username is already in use."
   },
   "Value": "Value..."
 }
