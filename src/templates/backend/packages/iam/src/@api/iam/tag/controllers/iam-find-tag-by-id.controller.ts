@@ -19,10 +19,7 @@ export class IamFindTagByIdController {
   @Post(':id')
   @HttpCode(200)
   @ApiOperation({ summary: 'Find tag by id' })
-  @ApiOkResponse({
-    description: 'The record has been successfully requested.',
-    type: IamTagDto,
-  })
+  @ApiOkResponse({ description: 'The record has been successfully requested.', type: IamTagDto })
   async main(
     @Param('id') id: string,
     @Body('constraint') constraint?: QueryStatement,

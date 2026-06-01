@@ -11,11 +11,7 @@ import { Injectable } from '@nestjs/common';
 export class IamUpdateTagByIdService {
   constructor(private readonly repository: IamSequelizeTagRepository) {}
 
-  async main(
-    payload: any,
-    constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
-  ): Promise<void> {
+  async main(payload: any, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
     // update by id
     await this.repository.updateById(payload, {
       constraint,

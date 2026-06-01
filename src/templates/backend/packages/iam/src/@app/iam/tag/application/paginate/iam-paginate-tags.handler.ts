@@ -19,10 +19,6 @@ export class IamPaginateTagsHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<Pagination> {
-    return await this.paginateService.main(
-      queryStatement,
-      constraint,
-      handlerMeta,
-    );
+    return await this.paginateService.main(queryStatement, constraint, handlerMeta);
   }
 }

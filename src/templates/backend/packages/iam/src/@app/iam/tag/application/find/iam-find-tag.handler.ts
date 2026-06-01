@@ -19,11 +19,7 @@ export class IamFindTagHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTag> {
-    const tag = await this.findService.main(
-      queryStatement,
-      constraint,
-      handlerMeta,
-    );
+    const tag = await this.findService.main(queryStatement, constraint, handlerMeta);
 
     if (!tag) {
       throw new NotFoundException(`IamTag not found`);

@@ -14,11 +14,7 @@ export class IamFindTagByIdHandler {
   constructor(private readonly findByIdService: IamFindTagByIdService) {}
 
   @Format(IamTagFieldSchema)
-  async main(
-    id: string,
-    constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
-  ): Promise<IamTag> {
+  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<IamTag> {
     const tag = await this.findByIdService.main(id, constraint, handlerMeta);
 
     if (!tag) {
