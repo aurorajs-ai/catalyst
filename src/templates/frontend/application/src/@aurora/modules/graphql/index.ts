@@ -1,17 +1,18 @@
 export { provideApollo } from './apollo.provider';
 export {
-  useGraphqlCreate,
-  useGraphqlDeleteById,
-  useGraphqlDetail,
-  useGraphqlFind,
-  useGraphqlFindById,
-  useGraphqlList,
-  useGraphqlPaginate,
-  useGraphqlUpdate,
-} from './composables';
-export type { GraphqlDetail } from './composables/use-graphql-detail';
-export type { GraphqlList } from './composables/use-graphql-list';
-export { extractGraphqlErrorTranslations } from './graphql';
+  mutateCreate,
+  mutateDelete,
+  mutateDeleteById,
+  mutateDeleteByKeys,
+  mutateInsert,
+  mutateUpdate,
+  queryFind,
+  queryFindById,
+  queryGet,
+  queryPaginate,
+} from './fetchers';
+export type { FetchVariables, FindByIdVariables } from './fetchers';
+export { extractGraphqlErrorTranslations, getOAuthErrorCode, isGraphqlErrorWithCode } from './graphql';
 export type {
   GraphQLAuthHandler,
   GraphQLErrorHandler,

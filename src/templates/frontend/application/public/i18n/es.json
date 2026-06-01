@@ -17,6 +17,9 @@
   },
   "DeleteConfirmation": "¿Estás seguro de que deseas eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
   "Edit": "Editar",
+  "Errors": {
+    "UniqueConstraint": "Ya existe un registro con {{field}}: '{{value}}'."
+  },
   "DownloadCSV": "Descargar CSV",
   "DownloadExcel": "Descargar Excel",
   "EndsWith": "Termina en",
@@ -26,12 +29,20 @@
   "Filters": "Filtros",
   "GreaterThan": "Mayor que",
   "LessThan": "Menor que",
+  "Link": "Vincular",
   "ManageColumns": "Gestionar columnas",
+  "Pin": "Fijar columna",
+  "PinnedColumnsWarning": "Las columnas fijadas ocupan más de la mitad del viewport",
+  "PinnedLocked": "Fijada (siempre)",
+  "Unpin": "Desfijar columna",
   "Name": "Nombre",
   "New": {
     "F": "Nueva",
     "M": "Nuevo"
   },
+  "NoCandidates": "Sin candidatos",
+  "NoLinkedItems": "Sin elementos vinculados",
+  "NoResults": "Sin resultados",
   "Of": "de",
   "OpenMenu": "Abrir menú",
   "Page": "Página",
@@ -43,19 +54,27 @@
     "F": "Guardada",
     "M": "Guardado"
   },
+  "SearchPlaceholder": "Filtrar...",
+  "Select": "Seleccionar",
   "SomethingWentWrong": "Algo salió mal.",
   "Successfully": "correctamente",
   "SelectColumn": "Seleccionar columna",
   "StartsWith": "Empieza por",
+  "Unlink": "Desvincular",
+  "UnlinkSelected": "Desvincular seleccionados",
   "Validations": {
     "Default": "Este campo no es válido.",
     "Email": "Introduce un email válido.",
+    "MatchOther": "Los valores no coinciden.",
     "Max": "El valor debe ser como máximo {{max}}.",
     "MaxLength": "Debe tener como máximo {{max}} caracteres.",
     "Min": "El valor debe ser como mínimo {{min}}.",
     "MinLength": "Debe tener como mínimo {{min}} caracteres.",
+    "PasswordRule": "La contraseña no cumple los requisitos.",
     "Pattern": "Formato no válido.",
-    "Required": "Este campo es obligatorio."
+    "Required": "Este campo es obligatorio.",
+    "UniqueEmail": "Este email ya está en uso.",
+    "UniqueUsername": "Este nombre de usuario ya está en uso."
   },
   "Value": "Valor..."
 }

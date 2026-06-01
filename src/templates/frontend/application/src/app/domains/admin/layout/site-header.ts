@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BreadcrumbService } from '@aurora';
+import { BreadcrumbService, LangService } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -13,7 +13,7 @@ import {
   lucideMoon,
   lucideSun,
 } from '@ng-icons/lucide';
-import { HlmBreadCrumbImports } from '@spartan-ng/helm/breadcrumb';
+import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
@@ -31,7 +31,7 @@ type Theme = 'light' | 'dark' | 'system';
     NgIcon,
     HlmSidebarImports,
     HlmSeparatorImports,
-    HlmBreadCrumbImports,
+    HlmBreadcrumbImports,
     HlmButtonImports,
     HlmDropdownMenuImports,
     HlmIconImports,
@@ -110,32 +110,21 @@ type Theme = 'light' | 'dark' | 'system';
         </button>
         <ng-template #langMenu>
           <hlm-dropdown-menu class="w-36">
-            <button
-              hlmDropdownMenuItem
-              (click)="setLang('en')"
-            >
-              <ng-icon
-                name="lucideCheck"
-                class="mr-2"
-                [class.invisible]="currentLang() !== 'en'"
-                hlm
-                size="sm"
-              />
-              English
-            </button>
-            <button
-              hlmDropdownMenuItem
-              (click)="setLang('es')"
-            >
-              <ng-icon
-                name="lucideCheck"
-                class="mr-2"
-                [class.invisible]="currentLang() !== 'es'"
-                hlm
-                size="sm"
-              />
-              Español
-            </button>
+            @for (lang of langs(); track lang.id) {
+              <button
+                hlmDropdownMenuItem
+                (click)="setLang(lang.iso6392)"
+              >
+                <ng-icon
+                  name="lucideCheck"
+                  class="mr-2"
+                  [class.invisible]="currentLang() !== lang.iso6392"
+                  hlm
+                  size="sm"
+                />
+                {{ lang.name }}
+              </button>
+            }
           </hlm-dropdown-menu>
         </ng-template>
 
@@ -222,9 +211,11 @@ export class SiteHeader {
   private readonly document = inject(DOCUMENT);
   private readonly breadcrumbService = inject(BreadcrumbService);
   private readonly transloco = inject(TranslocoService);
+  private readonly langService = inject(LangService);
 
   // signals
   readonly currentLang = signal(this.transloco.getActiveLang());
+  readonly langs = this.langService.active;
   readonly isFullscreen = signal(false);
   readonly theme = signal<Theme>((localStorage.getItem('theme') as Theme) ?? 'system');
 

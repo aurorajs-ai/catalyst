@@ -1,5 +1,6 @@
 import { Operator } from '@aurorajs.dev/core-common';
 import type { ColumnFilter } from '../types';
+import { toSequelizeWhereKey } from './nested-column';
 
 const OPERATOR_MAP: Record<string, string> = {
   contains: Operator.iLike,
@@ -30,13 +31,20 @@ function wrapValue(operator: string, value: string): string {
  * Multiple filters on different columns are combined with AND.
  * Multiple filters on the same column are combined with OR.
  *
+ * Filter columns using dot notation (e.g. `'boundedContext.name'`) are
+ * translated to Sequelize's `$assoc.col$` syntax automatically. The list
+ * query must `include` the corresponding association — derive it via
+ * `getRelationIncludes(columns)`.
+ *
  * @returns A where object for QueryStatement, or undefined if no filters
  */
 export function buildFilterWhere(filters: ColumnFilter[]): Record<string, unknown> | undefined {
   if (!filters.length) return undefined;
 
   const conditions = filters.map((f) => ({
-    [f.column]: { [OPERATOR_MAP[f.operator] ?? Operator.iLike]: wrapValue(f.operator, f.value) },
+    [toSequelizeWhereKey(f.column)]: {
+      [OPERATOR_MAP[f.operator] ?? Operator.iLike]: wrapValue(f.operator, f.value),
+    },
   }));
 
   if (conditions.length === 1) return conditions[0];

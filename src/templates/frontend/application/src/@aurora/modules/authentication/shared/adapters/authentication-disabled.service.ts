@@ -1,27 +1,10 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import { AuthenticationService } from '../authentication.service';
-import type { Credentials } from '../authentication.types';
 
 @Injectable()
 export class AuthenticationDisabledService extends AuthenticationService {
-  readonly authenticated = signal(false);
-  readonly accessToken = signal('');
-  readonly refreshToken = signal('');
-
-  setCredentials(): void {
-    /* noop */
-  }
-
-  getCredentials(): Credentials | null {
-    return null;
-  }
-
-  clear(): void {
-    /* noop */
-  }
-
   signIn(): Observable<boolean> {
     return of(true);
   }

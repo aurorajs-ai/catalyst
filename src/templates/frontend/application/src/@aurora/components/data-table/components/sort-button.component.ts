@@ -13,6 +13,7 @@ import { type HeaderContext, injectFlexRenderContext } from '@tanstack/angular-t
   host: { class: 'flex' },
   template: `
     <button
+      class="w-full !justify-start px-0"
       hlmBtn
       variant="ghost"
       size="sm"

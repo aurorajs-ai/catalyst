@@ -15,6 +15,7 @@ import type { ClassValue } from 'clsx';
       aria-hidden="true"
       role="presentation"
       [class]="_computedClass()"
+      data-slot="breadcrumb-ellipsis"
     >
       <ng-icon
         name="lucideEllipsis"
@@ -31,6 +32,9 @@ export class HlmBreadcrumbEllipsis {
   public readonly srOnlyText = input<string>('More');
 
   protected readonly _computedClass = computed(() =>
-    hlm('flex size-9 items-center justify-center', this.userClass()),
+    hlm(
+      'size-5 [&>ng-icon]:text-[calc(var(--spacing)*4)] flex items-center justify-center',
+      this.userClass(),
+    ),
   );
 }
