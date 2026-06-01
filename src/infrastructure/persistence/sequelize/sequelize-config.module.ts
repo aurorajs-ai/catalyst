@@ -24,6 +24,10 @@ import { Dialect } from 'sequelize';
           logging: configService.get<string>('DATABASE_LOGGIN') === 'true' ? console.log : false,
           autoLoadModels: true,
           models: [],
+          define: {
+            underscored: true,
+            freezeTableName: true,
+          },
         };
       },
     }),
