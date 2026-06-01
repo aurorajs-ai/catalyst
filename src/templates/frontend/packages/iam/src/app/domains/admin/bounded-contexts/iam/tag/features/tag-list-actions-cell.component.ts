@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/tag.aurora.yaml
+ */
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import type { IamTag } from '@src/src/app/aurora.types';
-import type { CellContext } from '@tanstack/angular-table';
-import { injectFlexRenderContext } from '@tanstack/angular-table';
+import { type IamTag } from '@src/src/app/aurora.types';
+import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-tag-list-actions-cell',
@@ -68,13 +70,13 @@ import { injectFlexRenderContext } from '@tanstack/angular-table';
 export class TagListActionsCell {
   // injections
   private readonly context = injectFlexRenderContext<CellContext<IamTag, unknown>>();
-  private readonly router = inject(Router);
 
   // inputs
+  readonly onRequestEdit = input.required<(tag: IamTag) => void>();
   readonly onRequestDelete = input.required<(tag: IamTag) => void>();
 
   onEdit() {
-    this.router.navigate(['/iam/tag/edit', this.context.row.original.id]);
+    this.onRequestEdit()(this.context.row.original);
   }
 
   onDelete() {
