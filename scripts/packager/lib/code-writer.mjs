@@ -39,12 +39,13 @@ export function addDecoratorPropertyAdapter(sourceFile, moduleName, propertyName
 export function changeDecoratorPropertyAdapter(
   sourceFile,
   moduleName,
+  decoratorName,
   propertyName,
   provide,
   adapter,
 ) {
   const moduleClass = sourceFile.getClass(moduleName);
-  const moduleDecorator = moduleClass.getDecorator('Module');
+  const moduleDecorator = moduleClass.getDecorator(decoratorName);
   const moduleDecoratorArguments = moduleDecorator.getArguments()[0];
   const importsArgument = moduleDecoratorArguments.getProperty(propertyName);
   const importsArray = importsArgument.getInitializerIfKindOrThrow(
@@ -124,12 +125,12 @@ export function removeArrayItemsAccordValue(arrayToManage, valuesToDelete) {
 export function removeDecoratorProperty(
   sourceFile,
   moduleName,
-  decoratorNameName,
+  decoratorName,
   propertyName,
   valueName,
 ) {
   const moduleClass = sourceFile.getClass(moduleName);
-  const moduleDecorator = moduleClass.getDecorator(decoratorNameName);
+  const moduleDecorator = moduleClass.getDecorator(decoratorName);
   const moduleDecoratorArguments = moduleDecorator.getArguments()[0];
   const importsArgument = moduleDecoratorArguments.getProperty(propertyName);
   const importsArray = importsArgument.getInitializerIfKindOrThrow(

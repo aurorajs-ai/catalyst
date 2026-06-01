@@ -30,6 +30,9 @@ async function copyApplication() {
       '!public/**',
       '!src/@api/**',
       '!src/@app/**',
+      '!src/@bridges/iam',
+      '!src/@bridges/o-auth',
+      '!src/@bridges/providers',
       '!src/assets/**',
       '!.sops.yaml',
       '!test/acceptance/**',
@@ -54,7 +57,7 @@ function createDirectories() {
 async function editPackageJson() {
   const pkg = await fse.readJson('backend/package.json');
 
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^1.0.10';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^1.2.0';
   pkg.dependencies['@aurorajs.dev/core-common'] = '^1.0.19';
 
   // remove auth-related dependencies
@@ -133,6 +136,7 @@ function cleanSharedModule() {
   codeWriter.changeDecoratorPropertyAdapter(
     sourceFile,
     'SharedModule',
+    'Module',
     'providers',
     'AuditingRunner',
     'AuditingRunnerDisabledImplementationService',
@@ -147,6 +151,7 @@ function cleanSharedModule() {
   codeWriter.changeDecoratorPropertyAdapter(
     sourceFile,
     'SharedModule',
+    'Module',
     'providers',
     'CoreGetLangsService',
     'CoreGetLangsFromJsonService',
@@ -154,6 +159,7 @@ function cleanSharedModule() {
   codeWriter.changeDecoratorPropertyAdapter(
     sourceFile,
     'SharedModule',
+    'Module',
     'providers',
     'CoreGetFallbackLangService',
     'CoreGetFallbackLangFromJsonService',
@@ -161,6 +167,37 @@ function cleanSharedModule() {
 
   sourceFile.saveSync();
   console.log('✓ Cleaned shared.module.ts');
+}
+
+function cleanBridgesModule() {
+  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
+  const sourceFile = codeWriter.createSourceFile(project, [
+    PUBLISH,
+    'src',
+    '@bridges',
+    'bridges.module.ts',
+  ]);
+
+  codeWriter.removeImport(sourceFile, '@api/iam/iam.module');
+  codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module');
+  codeWriter.removeImport(sourceFile, '@bridges/iam');
+  codeWriter.removeImport(sourceFile, '@bridges/providers');
+
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'OAuthModule');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'IamModule');
+
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamClientReaderBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'credentialVerifierBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountLoaderBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamBoundedContextSeederBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamPermissionSeederBridge');
+
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_CLIENT_READER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_SEEDER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_PERMISSION_SEEDER');
+
+  sourceFile.saveSync();
+  console.log('✓ Cleaned bridges.module.ts');
 }
 
 function cleanAuthGuard() {
@@ -205,6 +242,7 @@ await editPackageJson();
 await editNestCli();
 cleanAppModule();
 cleanSharedModule();
+cleanBridgesModule();
 cleanAuthGuard();
 await copyToCLI(PUBLISH, CLI_DEST);
 cleanPublish(PUBLISH);
