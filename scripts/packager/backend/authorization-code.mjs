@@ -1,7 +1,7 @@
 /**
  * Publish backend authorization-code package to aurora-catalyst-cli.
  *
- * Standalone ESM script — run with: node packager/backend/authorization-code.mjs
+ * Standalone ESM script — run with: node scripts/packager/backend/authorization-code.mjs
  */
 import fse from 'fs-extra';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
@@ -14,7 +14,6 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/backend/packages/authoriz
 async function copyAuthorizationCode() {
   await Promise.all([
     fse.copy('backend/src/@api/authorization-code', `${PUBLISH}/src/@api/authorization-code`),
-    fse.copy('backend/src/@app/authorization-code', `${PUBLISH}/src/@app/authorization-code`),
     fse.copy(
       'backend/test/acceptance/authorization-code',
       `${PUBLISH}/test/acceptance/authorization-code`,
