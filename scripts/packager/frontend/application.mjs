@@ -1,7 +1,7 @@
 /**
  * Publish frontend application template to aurora-catalyst-cli.
  *
- * Standalone ESM script — run with: node packager/frontend/application.mjs
+ * Standalone ESM script — run with: node scripts/packager/frontend/application.mjs
  */
 import fg from 'fast-glob';
 import fse from 'fs-extra';
@@ -24,7 +24,9 @@ async function copyApplication() {
       '!dist/**',
       '!node_modules/**',
       '!public/i18n/iam/**',
+      '!public/i18n/o-auth/**',
       '!src/app/domains/admin/bounded-contexts/iam/**',
+      '!src/app/domains/admin/bounded-contexts/o-auth/**',
       '.editorconfig',
       '.gitignore',
       '.postcssrc.json',
@@ -41,7 +43,7 @@ async function copyApplication() {
 async function editPackageJson() {
   const pkg = await fse.readJson('frontend/package.json');
 
-  pkg.dependencies['@aurorajs.dev/core-front'] = '^1.0.09';
+  pkg.dependencies['@aurorajs.dev/core-front'] = '^1.0.9';
   pkg.dependencies['@aurorajs.dev/core-common'] = '^1.0.19';
 
   // remove auth-related dependencies
@@ -171,7 +173,7 @@ function cleanEnvironments() {
 cleanSourceDirectory();
 await copyApplication();
 await editPackageJson();
-cleanAppRoutes(['iam']);
+cleanAppRoutes(['iam', 'o-auth']);
 cleanAdminNavigation([{ importPath: './bounded-contexts/iam', spreadName: 'iamNavigation' }]);
 cleanEnvironments();
 await copyToCLI(PUBLISH, CLI_DEST);
