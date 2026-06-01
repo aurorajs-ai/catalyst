@@ -8,13 +8,7 @@ import { Auth } from '@aurora/decorators';
 import { Timezone } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
-import {
-  ApiBody,
-  ApiOkResponse,
-  ApiOperation,
-  ApiQuery,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[iam] tag')
 @Controller('iam/tags/get')
@@ -25,10 +19,7 @@ export class IamGetTagsController {
   @Post()
   @HttpCode(200)
   @ApiOperation({ summary: 'Get tags according to query' })
-  @ApiOkResponse({
-    description: 'The records has been found successfully.',
-    type: [IamTagDto],
-  })
+  @ApiOkResponse({ description: 'The records has been found successfully.', type: [IamTagDto] })
   @ApiBody({ type: QueryStatement })
   @ApiQuery({ name: 'query', type: QueryStatement })
   async main(

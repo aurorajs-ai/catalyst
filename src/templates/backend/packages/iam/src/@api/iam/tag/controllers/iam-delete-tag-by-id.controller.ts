@@ -18,10 +18,7 @@ export class IamDeleteTagByIdController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete tag by id' })
-  @ApiOkResponse({
-    description: 'The record has been deleted successfully.',
-    type: IamTagDto,
-  })
+  @ApiOkResponse({ description: 'The record has been deleted successfully.', type: IamTagDto })
   async main(
     @Param('id') id: string,
     @Body('constraint') constraint?: QueryStatement,

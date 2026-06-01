@@ -25,11 +25,7 @@ export class IamUpdateTagByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTag> {
-    const tag = await this.findByIdService.main(
-      payload.id,
-      constraint,
-      handlerMeta,
-    );
+    const tag = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 
     if (!tag) {
       throw new NotFoundException(`IamTag with id: ${payload.id}, not found`);

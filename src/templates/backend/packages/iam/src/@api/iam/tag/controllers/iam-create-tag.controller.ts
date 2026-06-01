@@ -17,10 +17,7 @@ export class IamCreateTagController {
 
   @Post()
   @ApiOperation({ summary: 'Create tag' })
-  @ApiCreatedResponse({
-    description: 'The record has been successfully created.',
-    type: IamTagDto,
-  })
+  @ApiCreatedResponse({ description: 'The record has been successfully created.', type: IamTagDto })
   async main(
     @Body() payload: IamCreateTagDto,
     @Timezone() timezone?: string,
