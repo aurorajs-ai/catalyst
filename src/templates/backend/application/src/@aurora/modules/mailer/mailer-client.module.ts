@@ -1,10 +1,9 @@
 import { MailerTransportService } from '@aurorajs.dev/core-back';
 import { MailerTransportModule } from '@config/mailer';
 import { MailerModule } from '@nestjs-modules/mailer';
-import { HandlebarsAdapter } from '@nestjs-modules/mailer/adapters/handlebars.adapter';
+import { MjmlAdapter } from '@nestjs-modules/mailer/adapters/mjml.adapter';
 import { DynamicModule, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import handlebarsHelpers from 'handlebars-helpers';
 import { AcceptLanguageResolver, I18nModule, I18nService, QueryResolver } from 'nestjs-i18n';
 import { join } from 'node:path';
 
@@ -58,10 +57,11 @@ export class MailerCLientModule {
             },
             template: {
               dir: join(srcPath, 'assets', 'email', 'templates'),
-              adapter: new HandlebarsAdapter({
-                ...handlebarsHelpers(),
-                t: customI18nHelper(i18nService),
-              }),
+              adapter: new MjmlAdapter(
+                'handlebars',
+                { inlineCssEnabled: false },
+                { handlebar: { helper: { t: customI18nHelper(i18nService) } } },
+              ),
               options: {
                 strict: true,
               },
