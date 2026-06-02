@@ -61,14 +61,10 @@ async function editPackageJson() {
   pkg.dependencies['@aurorajs.dev/core-common'] = '^1.0.19';
 
   // remove auth-related dependencies
-  delete pkg.dependencies['@nestjs/jwt'];
-  delete pkg.dependencies['@nestjs/passport'];
-  delete pkg.dependencies['jwks-rsa'];
-  delete pkg.dependencies['passport'];
-  delete pkg.dependencies['passport-jwt'];
+  // delete pkg.dependencies['****'];
 
   // Remove auth-related devDependencies
-  delete pkg.devDependencies['@types/passport-jwt'];
+  // delete pkg.devDependencies['****'];
 
   await fse.writeJson(`${PUBLISH}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');
