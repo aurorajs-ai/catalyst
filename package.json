@@ -45,10 +45,5 @@
     "commitizen": {
       "path": "cz-conventional-changelog"
     }
-  },
-  "pnpm": {
-    "overrides": {
-      "rxjs": "7.8.2"
-    }
   }
 }

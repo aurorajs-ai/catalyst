@@ -1,6 +1,8 @@
 packages:
   - "backend"
   - "frontend"
+overrides:
+  rxjs: "7.8.2"
 allowBuilds:
   "@apollo/protobufjs": true
   "@nestjs/core": true
