@@ -4,6 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { IJwtSigner, SignedToken } from '../../../domain/ports';
+import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode';
 
 const ISSUER = 'Aurora Catalyst';
 const DEFAULT_PRIVATE_KEY_PATH = './.keys/oauth-private.key';
@@ -13,11 +14,23 @@ const REFRESH_TOKEN_BYTES = 48; // 48 bytes → 64 chars in base64url (no paddin
 
 @Injectable()
 export class JwtSignerAdapter implements IJwtSigner {
-  private readonly jwtService: JwtService;
+  private readonly mode: 'none' | 'aurora-hub' | 'local-provider';
+  private readonly jwtService: JwtService | null;
   private readonly accessTtlSeconds: number;
   private readonly refreshTtlSeconds: number;
 
   constructor(configService: ConfigService) {
+    this.mode = resolveAuthenticationMode(configService.get<string>('OAUTH_STRATEGY'));
+
+    if (this.mode === 'none') {
+      // In none mode: skip readFileSync entirely. Token issuance is disabled;
+      // signAccess/signRefresh will throw a clear error if invoked.
+      this.jwtService = null;
+      this.accessTtlSeconds = DEFAULT_ACCESS_TTL_SECONDS;
+      this.refreshTtlSeconds = DEFAULT_REFRESH_TTL_SECONDS;
+      return;
+    }
+
     const privateKeyPath = configService.get<string>(
       'OAUTH_PRIVATE_KEY_PATH',
       DEFAULT_PRIVATE_KEY_PATH,
@@ -44,6 +57,10 @@ export class JwtSignerAdapter implements IJwtSigner {
   }
 
   async signAccess(payload: { aci: string }): Promise<SignedToken> {
+    if (this.mode === 'none') {
+      throw new Error('token issuance disabled while OAUTH_STRATEGY=none');
+    }
+
     const token = await this.jwtService.signAsync(
       { aci: payload.aci },
       { expiresIn: this.accessTtlSeconds },
@@ -53,6 +70,10 @@ export class JwtSignerAdapter implements IJwtSigner {
   }
 
   async signRefresh(): Promise<SignedToken> {
+    if (this.mode === 'none') {
+      throw new Error('token issuance disabled while OAUTH_STRATEGY=none');
+    }
+
     // Refresh tokens are OPAQUE per RFC 6749 — not JWTs. Validation is DB-lookup only,
     // so signing is unnecessary and rotation of the JWT signing key does not invalidate
     // active refresh tokens.

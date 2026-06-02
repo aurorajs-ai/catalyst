@@ -46,7 +46,7 @@ jest.mock('@config/mailer', () => ({
 }));
 
 // Import the module under test AFTER the mocks are registered by jest.mock() (which is hoisted).
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+
 const { MailerCLientModule } = require('./mailer-client.module') as {
   MailerCLientModule: { forRootAsync: () => DynamicModule };
 };
@@ -119,7 +119,7 @@ describe('MailerCLientModule.forRootAsync()', () => {
         getTransport: jest.fn().mockReturnValue({ host: 'smtp.example.com' }),
       };
 
-      const config = capturedFactory!(
+      const config = capturedFactory(
         mockConfigService,
         mockI18nService,
         mockMailerTransportService,
@@ -137,18 +137,24 @@ describe('MailerCLientModule.forRootAsync()', () => {
       expect(capturedFactory).toBeDefined();
 
       const i18nSpy = jest.fn((_key: string, _opts?: unknown) => 'TRANSLATED');
-      const config = capturedFactory!(
+      const config = capturedFactory(
         { get: jest.fn().mockReturnValue('noreply@example.com') },
         { t: i18nSpy },
         { getTransport: jest.fn().mockReturnValue({ host: 'smtp.example.com' }) },
       ) as { template: { adapter: InstanceType<typeof MjmlAdapter>; dir: string } };
 
-      const mail: { data: { template: string; context: Record<string, unknown>; html?: string } } = {
-        data: {
-          template: 'forgot-password.mjml',
-          context: { username: 'alice', email: 'alice@example.com', resetLink: 'https://x.example.com/reset', validHours: 24 },
-        },
-      };
+      const mail: { data: { template: string; context: Record<string, unknown>; html?: string } } =
+        {
+          data: {
+            template: 'forgot-password.mjml',
+            context: {
+              username: 'alice',
+              email: 'alice@example.com',
+              resetLink: 'https://x.example.com/reset',
+              validHours: 24,
+            },
+          },
+        };
 
       config.template.adapter.compile(
         mail,
