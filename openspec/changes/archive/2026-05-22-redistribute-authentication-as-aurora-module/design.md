@@ -6,9 +6,9 @@ El módulo `@app/authorization-code/` NO tiene relación con el aggregate OAuth2
 
 El comportamiento actual del validador es:
 
-1. Descarga el JWKS público desde `${HUB_API_URL}/.well-known/jwks.json` (con cache de 10 min).
+1. Descarga el JWKS público desde `${OAUTH_HUB_SERVER_URL}/.well-known/jwks.json` (con cache de 10 min).
 2. Verifica la firma RS256 contra la clave pública.
-3. Llama al GraphQL del HUB (`POST ${HUB_API_URL}/graphql` con query `iamMeAccount`) para hidratar el account, las roles, los tenants, etc.
+3. Llama al GraphQL del HUB (`POST ${OAUTH_HUB_SERVER_URL}/graphql` con query `iamMeAccount`) para hidratar el account, las roles, los tenants, etc.
 4. Cachea el account hidratado por 5 min en cache-manager.
 
 Catalyst está planeado para crecer hasta sustituir al aurora legacy como provider. La siguiente fase añadirá un adaptador `local-provider` que emite tokens propios (OAuth2 Password Grant). Una fase posterior añadirá adaptadores OIDC externos (Keycloak/Auth0/Azure). El diseño actual no soporta múltiples estrategias sin reescritura.

@@ -10,7 +10,7 @@
 - [x] 2.1 Crear `infrastructure/strategies/aurora-hub-consumer.adapter.ts` copiando la lógica de `@app/authorization-code/jwt.strategy.ts`
 - [x] 2.2 Refactorizar el adapter para implementar `IAuthenticationStrategy`: separar `getPassportOptions()` (devuelve las options de `super()` del original) y `validate(req, payload)` (devuelve el account hidratado)
 - [x] 2.3 Mantener cache-key `jwt-account:${accountId}` con TTL de 300_000 ms vía `CACHE_MANAGER`
-- [x] 2.4 Mantener configuración JWKS: `${HUB_API_URL}/.well-known/jwks.json`, cache 600_000 ms, rate limit 5/min, `algorithms: ['RS256']`, `issuer: 'Aurora OAuth'`
+- [x] 2.4 Mantener configuración JWKS: `${OAUTH_HUB_SERVER_URL}/.well-known/jwks.json`, cache 600_000 ms, rate limit 5/min, `algorithms: ['RS256']`, `issuer: 'Aurora OAuth'`
 
 ## 3. Passport strategy delegadora
 
@@ -49,7 +49,7 @@
 
 ## 9. Configuración de entorno
 
-- [x] 9.1 Añadir `AUTH_STRATEGY=aurora-hub` a `backend/.env.example` junto al `HUB_API_URL` ya existente — **bloqueado por permisos**: el directorio `backend/.env*` está en la lista de denegación del harness. El default se documenta en `infrastructure/factory/authentication-strategy.factory.ts` (constantes `DEFAULT_STRATEGY` y `VALID_STRATEGIES` con comentario). Recomendación: el usuario añade manualmente `AUTH_STRATEGY=aurora-hub` al `.env.example` cuando exista, o al README backend.
+- [x] 9.1 Añadir `AUTH_STRATEGY=aurora-hub` a `backend/.env.example` junto al `OAUTH_HUB_SERVER_URL` ya existente — **bloqueado por permisos**: el directorio `backend/.env*` está en la lista de denegación del harness. El default se documenta en `infrastructure/factory/authentication-strategy.factory.ts` (constantes `DEFAULT_STRATEGY` y `VALID_STRATEGIES` con comentario). Recomendación: el usuario añade manualmente `AUTH_STRATEGY=aurora-hub` al `.env.example` cuando exista, o al README backend.
 - [x] 9.2 NO modificar `backend/.env` real ni los `.env` de despliegues; el default `aurora-hub` cubre el caso de variable ausente
 
 ## 10. Verificación end-to-end

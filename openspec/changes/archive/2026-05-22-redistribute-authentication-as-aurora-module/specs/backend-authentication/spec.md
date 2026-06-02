@@ -61,12 +61,12 @@ A factory provider MUST read `process.env.AUTH_STRATEGY` at module construction 
 
 ### Requirement: `AuroraHubConsumerAdapter` preserves today's HUB validation behavior
 
-The adapter at `backend/src/@aurora/modules/authentication/infrastructure/strategies/aurora-hub-consumer.adapter.ts` SHALL implement `IAuthenticationStrategy` and MUST reproduce the current `jwt.strategy.ts` behavior verbatim: `getPassportOptions()` returns the `passport-jwt` options with `jwtFromRequest = ExtractJwt.fromAuthHeaderAsBearerToken()`, `secretOrKeyProvider = passportJwtSecret({ jwksUri: ${HUB_API_URL}/.well-known/jwks.json, cache: true, cacheMaxAge: 600_000, rateLimit: true, jwksRequestsPerMinute: 5 })`, `algorithms = ['RS256']`, `issuer = 'Aurora OAuth'`, and `passReqToCallback = true`. The `validate(req, payload)` method MUST extract `payload.aci` as the account id, read the request's `Authorization` header, call `POST ${HUB_API_URL}/graphql` with the same `iamMeAccount` query that exists today, cache the result for 5 minutes (300_000 ms) under key `jwt-account:${accountId}` in `cache-manager`, and return the account on success.
+The adapter at `backend/src/@aurora/modules/authentication/infrastructure/strategies/aurora-hub-consumer.adapter.ts` SHALL implement `IAuthenticationStrategy` and MUST reproduce the current `jwt.strategy.ts` behavior verbatim: `getPassportOptions()` returns the `passport-jwt` options with `jwtFromRequest = ExtractJwt.fromAuthHeaderAsBearerToken()`, `secretOrKeyProvider = passportJwtSecret({ jwksUri: ${OAUTH_HUB_SERVER_URL}/.well-known/jwks.json, cache: true, cacheMaxAge: 600_000, rateLimit: true, jwksRequestsPerMinute: 5 })`, `algorithms = ['RS256']`, `issuer = 'Aurora OAuth'`, and `passReqToCallback = true`. The `validate(req, payload)` method MUST extract `payload.aci` as the account id, read the request's `Authorization` header, call `POST ${OAUTH_HUB_SERVER_URL}/graphql` with the same `iamMeAccount` query that exists today, cache the result for 5 minutes (300_000 ms) under key `jwt-account:${accountId}` in `cache-manager`, and return the account on success.
 
 #### Scenario: Adapter signs requests against the HUB JWKS
 
 - **WHEN** a request arrives with a valid Bearer token signed by the HUB's private key
-- **THEN** the adapter verifies the signature using the public key fetched from `${HUB_API_URL}/.well-known/jwks.json`
+- **THEN** the adapter verifies the signature using the public key fetched from `${OAUTH_HUB_SERVER_URL}/.well-known/jwks.json`
 - **AND** the verification succeeds
 
 #### Scenario: Account hydration is cached for 5 minutes

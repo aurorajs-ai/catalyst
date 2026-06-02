@@ -20,7 +20,7 @@ Este cambio es **refactor puro**: redistribuye el código a su sitio correcto, f
 - Se introduce `AuthenticationStrategyFactory` en `infrastructure/factory/` — provider de NestJS que lee la env var `AUTH_STRATEGY` y devuelve el adaptador correspondiente. En esta fase solo conoce el valor `aurora-hub`.
 - `@aurora/decorators/auth.decorator.ts` actualiza sus imports para tomar los guards desde `@aurora/modules/authentication`, eliminando la inversión de capas actual.
 - Todos los consumidores en el codebase que importan desde `@app/authorization-code` actualizan sus imports a la nueva ubicación.
-- `.env.example` añade `AUTH_STRATEGY=aurora-hub` (default) junto al `HUB_API_URL` que ya existe.
+- `.env.example` añade `AUTH_STRATEGY=aurora-hub` (default) junto al `OAUTH_HUB_SERVER_URL` que ya existe.
 
 **Fuera de scope (Phase 2 o posterior):**
 

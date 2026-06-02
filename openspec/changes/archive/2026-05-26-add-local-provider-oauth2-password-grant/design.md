@@ -61,7 +61,7 @@ Los aggregates `OAuthAccessToken` y `OAuthRefreshToken` ya existen con CRUD gene
 
 ### Decisión C — JWKS endpoint habilitado (C.1)
 
-**Elegida:** `GET /.well-known/jwks.json` sirve la clave pública en formato JWK (RFC 7517). Lee `oauth-public.key` del filesystem y construye el JWKS estructura RFC. Esto convierte cualquier instalación catalyst con `OAUTH_STRATEGY=local-provider` en un HUB de pleno derecho — otras instancias catalyst en modo `aurora-hub-consumer` pueden apuntar a esta vía `HUB_API_URL` y validar sus tokens.
+**Elegida:** `GET /.well-known/jwks.json` sirve la clave pública en formato JWK (RFC 7517). Lee `oauth-public.key` del filesystem y construye el JWKS estructura RFC. Esto convierte cualquier instalación catalyst con `OAUTH_STRATEGY=local-provider` en un HUB de pleno derecho — otras instancias catalyst en modo `aurora-hub-consumer` pueden apuntar a esta vía `OAUTH_HUB_SERVER_URL` y validar sus tokens.
 
 **Alternativa considerada:** no exponer JWKS (validación local-only). Rechazada porque contradice el objetivo declarado "catalyst reemplaza al legacy como HUB". Implementarlo cuesta ~30 LOC con un patrón legacy bien establecido.
 

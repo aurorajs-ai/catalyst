@@ -68,6 +68,6 @@ None.
 - **Comportamiento end-to-end:**
   - Despliegues existentes con `OAUTH_STRATEGY=aurora-hub` (o sin la variable) funcionan idénticos a hoy. CERO regresión.
   - Despliegues nuevos con `OAUTH_STRATEGY=local-provider` pueden emitir tokens propios via `POST /api/oauth/token`.
-  - Una segunda instalación catalyst con `OAUTH_STRATEGY=aurora-hub` y `HUB_API_URL` apuntando a la instalación `local-provider` valida correctamente los tokens emitidos por esta.
+  - Una segunda instalación catalyst con `OAUTH_STRATEGY=aurora-hub` y `OAUTH_HUB_SERVER_URL` apuntando a la instalación `local-provider` valida correctamente los tokens emitidos por esta.
 - **Frontend:** no se toca. El form de login es Phase 2.2.
 - **CLI (`aurora-catalyst-cli`):** no se toca. El comando `catalyst keys` ya existe; este cambio solo lo usa.

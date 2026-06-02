@@ -122,4 +122,4 @@
 - [ ] 16.4 `curl http://localhost:9080/.well-known/jwks.json` devuelve JWK con `kty=RSA, alg=RS256`.
 - [ ] 16.5 `curl -X POST .../oauth/token -d "grant_type=refresh_token&refresh_token=<token>"` con Basic auth devuelve nuevo par; el refresh anterior queda revocado (segundo intento con el mismo → 400 `invalid_grant`).
 - [ ] 16.6 `curl -X POST .../oauth/token -d "grant_type=password&username=carlos&password=WRONG"` 6 veces seguidas → la 6ª devuelve 429.
-- [ ] 16.7 Levantar SEGUNDA instancia catalyst con `OAUTH_STRATEGY=aurora-hub HUB_API_URL=http://localhost:9080 APP_PORT=9081 pnpm back:dev`. Probar request con Bearer emitido por la PRIMERA instancia → 200. Esto demuestra que catalyst puede actuar como HUB de pleno derecho.
+- [ ] 16.7 Levantar SEGUNDA instancia catalyst con `OAUTH_STRATEGY=aurora-hub OAUTH_HUB_SERVER_URL=http://localhost:9080 APP_PORT=9081 pnpm back:dev`. Probar request con Bearer emitido por la PRIMERA instancia → 200. Esto demuestra que catalyst puede actuar como HUB de pleno derecho.

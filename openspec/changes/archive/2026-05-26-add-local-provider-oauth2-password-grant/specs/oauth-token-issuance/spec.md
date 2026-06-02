@@ -153,7 +153,7 @@ The system MUST expose `GET /.well-known/jwks.json` (NOT under the `/api` prefix
 
 #### Scenario: Another catalyst can validate tokens against this JWKS
 
-- **WHEN** a second catalyst instance boots in `OAUTH_STRATEGY=aurora-hub` mode with `HUB_API_URL` pointing to this instance
+- **WHEN** a second catalyst instance boots in `OAUTH_STRATEGY=aurora-hub` mode with `OAUTH_HUB_SERVER_URL` pointing to this instance
 - **AND** receives a Bearer token issued by this instance's `local-provider`
 - **THEN** that second instance successfully validates the token using the JWKS served by this endpoint
 
