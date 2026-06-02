@@ -176,8 +176,8 @@ En el `package.json` raíz del destino, añade:
 {
   "devDependencies": {
     // ... las existentes ...
-    "@types/node": "^22.10.5",
-    "ajv": "^8.17.1",
+    "@types/node": "^25.9.1",
+    "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "fast-glob": "^3.3.3",
     "gray-matter": "^4.0.3",
