@@ -38,8 +38,8 @@ interface ValidationWarning {
 // ─── Constants ────────────────────────────────────────────────
 // Script lives in .claude/scripts/, so __dirname/../.. = monorepo root
 const MONOREPO_ROOT = path.resolve(__dirname, '..', '..');
-const MARKER_START = '<!-- SKILLS-INDEX-START -->';
-const MARKER_END = '<!-- SKILLS-INDEX-END -->';
+const MARKER_START = '<!-- catalyst-ai:skills-index -->';
+const MARKER_END = '<!-- /catalyst-ai:skills-index -->';
 const DEBOUNCE_MS = 500;
 
 // ─── Project discovery ───────────────────────────────────────
