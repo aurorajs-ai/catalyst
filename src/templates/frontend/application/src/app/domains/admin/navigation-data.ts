@@ -1,18 +1,15 @@
-import type { NavItem, NavUser } from './layout/sidebar/types';
+import { oAuthNavigation } from './bounded-contexts/o-auth';
+import type { NavItem } from './layout/sidebar/types';
 
 export const navigationData = () => ({
-  user: {
-    name: 'Carlos',
-    email: 'carlos@aurora.dev',
-    avatar: '/assets/avatar.png',
-  } satisfies NavUser,
   navMain: [
     {
       title: 'Dashboard',
       translation: 'navigation.Dashboard',
       url: '/dashboard',
       icon: 'lucideLayoutDashboard',
-    }
+    },
+    ...oAuthNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     {

@@ -32,6 +32,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import fastGlob from 'fast-glob';
 import { parseCatalog, findRepoRoot } from './parse-catalog';
+import { extractSection, hasGlobMetachars } from '../_catalog-runtime';
 import type { CatalogIndex, ParsedFile } from './types';
 
 const STALE_AGE_DAYS = 30;
@@ -40,11 +41,6 @@ const SIZE_WARN = 250;
 const SIZE_SOFT_ERROR = 500;
 const SIZE_REARCHITECT = 1000;
 const TOKENS_PER_RULE_AVG = 700;
-
-interface Section<T> {
-  title: string;
-  items: T[];
-}
 
 interface AuditReport {
   generatedAt: string;
@@ -201,13 +197,14 @@ async function main(): Promise<void> {
   const pathPattern = /`(backend|frontend|cliter|scripts|docs)\/[^`]+`/g;
   for (const file of parsed) {
     for (const rule of file.rules) {
-      const implIdx = rule.body.indexOf('### Implementa');
-      if (implIdx === -1) continue;
-      const rest = rule.body.slice(implIdx);
-      const next = rest.search(/^###\s|^##\s/m);
-      const section = next === -1 ? rest : rest.slice(0, next);
+      // Shared, line-anchored section extraction (fix #8): `### Implementa` no
+      // longer mis-bounds `### Implementación`.
+      const section = extractSection(rule.body, '### Implementa');
+      if (section === null) continue;
       for (const m of section.matchAll(pathPattern)) {
         const candidate = m[0].replace(/`/g, '').split(':')[0];
+        // Skip glob patterns; only concrete paths are existence-checked (fix #9).
+        if (hasGlobMetachars(candidate)) continue;
         if (!existsSync(resolve(repoRoot, candidate))) {
           missingImplementaPaths.push({ ruleId: rule.id, path: candidate });
         }
