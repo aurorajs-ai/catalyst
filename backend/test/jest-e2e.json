@@ -1,9 +1,18 @@
 {
   "moduleFileExtensions": ["js", "json", "ts"],
-  "rootDir": ".",
+  "rootDir": "..",
   "testEnvironment": "node",
   "testRegex": ".e2e-spec.ts$",
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "moduleNameMapper": {
+    "^uuid$": "<rootDir>/test/mocks/uuid.mock.ts",
+    "^mime$": "<rootDir>/test/mocks/mime.mock.ts",
+    "@api/(.*)": "<rootDir>/src/@api/$1",
+    "@app/(.*)": "<rootDir>/src/@app/$1",
+    "@aurora/(.*)": "<rootDir>/src/@aurora/$1",
+    "@bridges/(.*)": "<rootDir>/src/@bridges/$1",
+    "@config/(.*)": "<rootDir>/src/@config/$1"
   }
 }

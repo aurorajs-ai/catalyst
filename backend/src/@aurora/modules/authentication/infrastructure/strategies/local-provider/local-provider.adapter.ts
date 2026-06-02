@@ -11,6 +11,7 @@ import {
   type IAccountLoader,
   type IAuthenticationStrategy,
 } from '../../../domain/ports';
+import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode';
 
 const ISSUER = 'Aurora Catalyst';
 const DEFAULT_PUBLIC_KEY_PATH = './.keys/oauth-public.key';
@@ -25,6 +26,15 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
     @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
     @Inject(ACCOUNT_LOADER) private readonly accountLoader: IAccountLoader,
   ) {
+    const mode = resolveAuthenticationMode(configService.get<string>('OAUTH_STRATEGY'));
+
+    if (mode === 'none') {
+      // In none mode: skip readFileSync. This adapter's validate() is never invoked
+      // because the guard short-circuits before passport runs. An empty key is safe here.
+      this.publicKey = '';
+      return;
+    }
+
     const publicKeyPath = configService.get<string>(
       'OAUTH_PUBLIC_KEY_PATH',
       DEFAULT_PUBLIC_KEY_PATH,

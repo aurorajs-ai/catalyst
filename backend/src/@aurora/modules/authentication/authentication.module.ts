@@ -7,6 +7,7 @@ import { AuroraHubConsumerAdapter } from './infrastructure/strategies/aurora-hub
 import { JwtPassportStrategy } from './infrastructure/strategies/jwt-passport.strategy';
 import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter';
 import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter';
+import { AuthenticationBootWarning } from './infrastructure/warnings/authentication-boot-warning';
 
 /**
  * Leaf module: depends ONLY on `@nestjs/passport` + the cross-BC port tokens exposed by
@@ -17,6 +18,9 @@ import { LocalProviderAdapter } from './infrastructure/strategies/local-provider
  * The `TokenRetentionService` (which needs OAuth repositories) lives at
  * `@app/o-auth/shared/services/token-retention.service` and is registered in `OAuthModule`,
  * not here, for the same reason.
+ *
+ * `AuthenticationBootWarning` emits a prominent log on `onModuleInit` when
+ * `OAUTH_STRATEGY=none` is active, mitigating the footgun of the new default.
  */
 @Module({
   imports: [PassportModule.register({ defaultStrategy: 'jwt' })],
@@ -27,6 +31,7 @@ import { LocalProviderAdapter } from './infrastructure/strategies/local-provider
     jwtSignerProvider,
     authenticationStrategyProvider,
     JwtPassportStrategy,
+    AuthenticationBootWarning,
   ],
   // Only `JWT_SIGNER` crosses the module boundary: `OAuthCreateTokenPasswordService` and
   // `OAuthCreateTokenRefreshService` in OAuthModule inject it. `authenticationStrategyProvider`.
