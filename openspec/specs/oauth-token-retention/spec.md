@@ -1,0 +1,60 @@
+### Requirement: Token retention cron resides in the o-auth bounded context
+
+The service MUST live inside the `o-auth` bounded context and MUST NOT introduce an `@aurora → @app`
+import inversion (per HR-PORTS-001). Because the cron is concrete OAuth code (OAuth tables, `OAUTH_*`
+env vars, three OAuth aggregates), it is placed at `@app/o-auth/shared/services/`, not in the
+framework layer, and no port/adapter abstraction is introduced.
+
+#### Scenario: Service file lives under the BC
+
+- **WHEN** the codebase is inspected for `TokenRetentionService`
+- **THEN** the file resides at `backend/src/@app/o-auth/shared/services/token-retention.service.ts`
+- **AND** no file under `backend/src/@aurora/**` imports from `@app/o-auth/**`
+
+#### Scenario: Registration without export
+
+- **WHEN** the `o-auth` module wires its providers
+- **THEN** `TokenRetentionService` is registered as a provider in `OAuthModule`
+- **AND** it is not exported from the `@app/o-auth/shared` barrel nor added to the generated
+  `OAuthServices` array
+
+### Requirement: Daily purge of expired tokens and stale credentials
+
+The cron MUST delete OAuth rows older than the configured retention windows once per day at 03:00
+UTC. Access and refresh tokens are purged by `expiresAt`; credential audit rows are purged by
+`createdAt`. Windows are configurable via `OAUTH_ACCESS_TOKEN_RETENTION_DAYS` (default 7),
+`OAUTH_REFRESH_TOKEN_RETENTION_DAYS` (default 7), and `OAUTH_CREDENTIAL_RETENTION_DAYS` (default 90).
+
+#### Scenario: Purge with default windows
+
+- **WHEN** the cron runs and the lock is acquired with no overriding env vars
+- **THEN** access tokens with `expiresAt` older than 7 days are deleted
+- **AND** refresh tokens with `expiresAt` older than 7 days are deleted
+- **AND** credential rows with `createdAt` older than 90 days are deleted
+
+#### Scenario: Custom retention windows
+
+- **WHEN** the env vars set access=30, refresh=60, credential=365 days
+- **THEN** each table is purged using its corresponding cutoff
+
+### Requirement: Single-instance safety via advisory lock
+
+The purge MUST acquire a PostgreSQL transaction-scoped advisory lock on entry so that at most one
+instance purges per tick; instances that fail to acquire the lock skip silently and return null.
+
+#### Scenario: Concurrent instance skips
+
+- **WHEN** the cron fires and `pg_try_advisory_xact_lock` reports the lock is NOT acquired
+- **THEN** no DELETE is issued
+- **AND** the method returns null
+
+### Requirement: Atomic purge transaction
+
+The three deletes MUST run inside a single `sequelize.transaction()`; if any delete fails, all roll
+back and the next daily tick re-attempts cleanly.
+
+#### Scenario: All deletes commit together
+
+- **WHEN** the cron runs and the lock is acquired
+- **THEN** the three deletes execute within one transaction
+- **AND** the method returns the per-table deleted counts `{ access, refresh, credential }`

@@ -4,8 +4,8 @@
  */
 import { OAuthHandlers, OAuthModels, OAuthRepositories, OAuthServices } from '@app/o-auth';
 import { OAuthFlowsHandlers, OAuthFlowsServices } from '@app/o-auth/flows';
+import { TokenRetentionService } from '@app/o-auth/shared/services/token-retention.service';
 import { AuthenticationModule } from '@aurora/modules/authentication';
-import { TokenRetentionService } from '@aurora/modules/authentication/infrastructure/retention/token-retention.service';
 import { SharedModule } from '@aurora/shared.module';
 import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters/o-auth-client-reader.adapter';
 import { Module } from '@nestjs/common';

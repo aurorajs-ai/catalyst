@@ -410,10 +410,14 @@ Is the file a shared utility / decorator / module used by multiple BCs?
 └─ NO  → Continue ↓
 
 Is the file infrastructure-only (cron, retention, background tasks)?
-└─ Goes in the module that conceptually OWNS the data. If it touches OAuth tables, it lives
-   under `@aurora/modules/authentication/infrastructure/retention/` (organizational) but its
-   `@Module({ providers: [...] })` REGISTRATION goes in the consuming application module
-   (e.g., `OAuthModule`) to avoid circular imports.
+└─ Place it in the BC that OWNS the data, at `@app/<bc>/shared/services/`.
+   Register it (provider only — do NOT export) in the BC's `<bc>.module.ts`.
+   WHY: keeping it in `@aurora` would require an `@aurora → @app/<bc>` import, which is
+   an upward inversion forbidden by HR-PORTS-001. The service is concrete BC code
+   (it knows the BC's tables, env vars, aggregates) — so the whole file moves to
+   the BC, and the repository imports become intra-BC.
+   REAL EXAMPLE: `@app/o-auth/shared/services/token-retention.service.ts`
+   is registered as a provider in `@api/o-auth/o-auth.module.ts`.
 ```
 
 ### "I need to add a controller. Which module registers it?"
