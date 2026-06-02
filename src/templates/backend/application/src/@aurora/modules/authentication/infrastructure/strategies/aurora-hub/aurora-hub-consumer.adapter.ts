@@ -16,7 +16,7 @@ export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
     configService: ConfigService,
     @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
   ) {
-    this.hubApiUrl = configService.get<string>('HUB_API_URL', 'http://localhost:8080');
+    this.hubApiUrl = configService.get<string>('OAUTH_HUB_SERVER_URL', 'http://localhost:8080');
   }
 
   getPassportOptions(): StrategyOptionsWithRequest {

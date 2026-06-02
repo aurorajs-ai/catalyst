@@ -1,35 +1,35 @@
 # Aurora Catalyst Backend
 
-NestJS 11 + Sequelize + PostgreSQL + GraphQL + REST. Generated from YAML schemas in
-`../cliter/` via `aurora-catalyst-cli`.
+NestJS 11 + Sequelize + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../cliter/` via
+`aurora-catalyst-cli`.
 
 ## Authentication
 
-The backend selects an OAuth2 strategy at startup via the `OAUTH_STRATEGY` env var. Two
-strategies are available today; the strategy is fixed for the process lifetime.
+The backend selects an OAuth2 strategy at startup via the `OAUTH_STRATEGY` env var. Two strategies
+are available today; the strategy is fixed for the process lifetime.
 
-| `OAUTH_STRATEGY` | What it does | Use when |
-| ---------------- | ------------ | -------- |
-| `aurora-hub` (default) | Validates Bearer tokens against an external Aurora HUB via JWKS + `iamMeAccount` GraphQL hydration. The HUB issues the tokens; this backend only consumes them. | This catalyst install is a satellite; another Aurora instance is the identity authority. |
-| `local-provider`       | This backend ISSUES tokens itself via `POST /api/o-auth/token` (OAuth2 RFC 6749 Password + Refresh grants). Exposes its public key at `GET /.well-known/jwks.json` so other catalysts can validate tokens it emits. | This catalyst is the identity authority. |
+| `OAUTH_STRATEGY`       | What it does                                                                                                                                                                                                        | Use when                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `aurora-hub` (default) | Validates Bearer tokens against an external Aurora HUB via JWKS + `iamMeAccount` GraphQL hydration. The HUB issues the tokens; this backend only consumes them.                                                     | This catalyst install is a satellite; another Aurora instance is the identity authority. |
+| `local-provider`       | This backend ISSUES tokens itself via `POST /api/o-auth/token` (OAuth2 RFC 6749 Password + Refresh grants). Exposes its public key at `GET /.well-known/jwks.json` so other catalysts can validate tokens it emits. | This catalyst is the identity authority.                                                 |
 
-A missing or empty `OAUTH_STRATEGY` defaults to `aurora-hub`. An invalid value causes the
-app to crash at bootstrap with a message enumerating the valid values.
+A missing or empty `OAUTH_STRATEGY` defaults to `aurora-hub`. An invalid value causes the app to
+crash at bootstrap with a message enumerating the valid values.
 
 ### Required setup for every deploy
 
-The two RSA keys at `backend/.keys/oauth-private.key` and `backend/.keys/oauth-public.key`
-are required EVEN IN `aurora-hub` mode, because both strategy adapters read them at module
-construction (the file paths are checked at boot to fail fast). Both keys are gitignored;
-each deploy generates its own.
+The two RSA keys at `backend/.keys/oauth-private.key` and `backend/.keys/oauth-public.key` are
+required EVEN IN `aurora-hub` mode, because both strategy adapters read them at module construction
+(the file paths are checked at boot to fail fast). Both keys are gitignored; each deploy generates
+its own.
 
 ```bash
 # From the project root:
 catalyst keys --out ./backend/.keys/
 ```
 
-This produces `oauth-private.key` and `oauth-public.key` (RSA 2048, PEM, PKCS#1). The
-private key MUST be protected; the public key may be served publicly via the JWKS endpoint.
+This produces `oauth-private.key` and `oauth-public.key` (RSA 2048, PEM, PKCS#1). The private key
+MUST be protected; the public key may be served publicly via the JWKS endpoint.
 
 ### Local Provider Setup
 
@@ -66,22 +66,22 @@ To run this backend as the identity authority:
    THROTTLE_OAUTH_TOKEN_TTL_MS=60000
    ```
 
-3. **Ensure an `OAuthApplication` + a linked `OAuthClient` exist in the database.** Per
-   RFC 6749 §2.2, the public `client_id` is the `OAuthApplication.code` (e.g. `aurora`),
-   and the `client_secret` is the `OAuthApplication.secret`. The application is linked to
-   one technical `OAuthClient` per grant type via the `OAuthApplicationClient` pivot table.
-   Confidential clients send `Authorization: Basic <base64(application_code:application_secret)>`
-   with every `/oauth/token` request. Minimum seed for password + refresh login:
-
+3. **Ensure an `OAuthApplication` + a linked `OAuthClient` exist in the database.** Per RFC 6749
+   §2.2, the public `client_id` is the `OAuthApplication.code` (e.g. `aurora`), and the
+   `client_secret` is the `OAuthApplication.secret`. The application is linked to one technical
+   `OAuthClient` per grant type via the `OAuthApplicationClient` pivot table. Confidential clients
+   send `Authorization: Basic <base64(application_code:application_secret)>` with every
+   `/oauth/token` request. Minimum seed for password + refresh login:
    - `OAuthApplication { code: 'aurora', secret: '<plaintext>', isMaster: true }`
-   - `OAuthClient { grantType: 'PASSWORD', ... }` + `OAuthApplicationClient { applicationId, clientId }`
+   - `OAuthClient { grantType: 'PASSWORD', ... }` +
+     `OAuthApplicationClient { applicationId, clientId }`
    - `OAuthClient { grantType: 'REFRESH_TOKEN', ... }` + its own pivot row
 
-   The token-issuance flow authenticates the application, then resolves the single client
-   matching the requested grant type. `OAuthClient.secret` is NOT read for authentication.
+   The token-issuance flow authenticates the application, then resolves the single client matching
+   the requested grant type. `OAuthClient.secret` is NOT read for authentication.
 
-4. **Ensure user accounts exist** with hashed passwords (the `IamUser.password` field
-   stores bcrypt hashes; create users via the standard `iam/user` mutations).
+4. **Ensure user accounts exist** with hashed passwords (the `IamUser.password` field stores bcrypt
+   hashes; create users via the standard `iam/user` mutations).
 
 5. **Boot the backend**:
 
@@ -123,23 +123,23 @@ To run this backend as the identity authority:
      -d "grant_type=refresh_token&refresh_token=<refresh_token>"
    ```
 
-   The old access + refresh pair is revoked atomically; reusing the old refresh token
-   returns `invalid_grant` (single-use rotation per RFC 6819 §5.2.2.3).
+   The old access + refresh pair is revoked atomically; reusing the old refresh token returns
+   `invalid_grant` (single-use rotation per RFC 6819 §5.2.2.3).
 
 ### Validating tokens from another catalyst (HUB mode)
 
-A second catalyst instance can run in `aurora-hub` mode pointing to this one as its
-HUB. That second instance will:
+A second catalyst instance can run in `aurora-hub` mode pointing to this one as its HUB. That second
+instance will:
 
 - Fetch the JWKS from `<this-instance>/.well-known/jwks.json` to verify token signatures.
-- Hydrate accounts by calling `<this-instance>/graphql` with the standard `iamMeAccount`
-  query, using the user's Bearer token as authorization.
+- Hydrate accounts by calling `<this-instance>/graphql` with the standard `iamMeAccount` query,
+  using the user's Bearer token as authorization.
 
 Set on the consumer instance:
 
 ```sh
 OAUTH_STRATEGY=aurora-hub
-HUB_API_URL=http://<this-instance>:9080
+OAUTH_HUB_SERVER_URL=http://<this-instance>:9080
 ```
 
 ### Error responses
@@ -147,13 +147,13 @@ HUB_API_URL=http://<this-instance>:9080
 All errors follow RFC 6749 §5.2 strictly (no extra fields beyond `error` and an optional
 NestJS-injected `statusCode`):
 
-| HTTP | Body                                | When |
-| ---- | ----------------------------------- | ---- |
-| 400  | `{ "error": "invalid_grant" }`      | User-not-found, wrong password, inactive account, expired/revoked/unknown refresh token. All collapse to the same response to prevent user enumeration (RFC 6819 §5.3.4). |
-| 400  | `{ "error": "unsupported_grant_type" }` | `grant_type` value other than `password` or `refresh_token`. |
-| 401  | `{ "error": "invalid_client" }`     | Missing/malformed `Authorization: Basic`, unknown `client_id`, or wrong `client_secret`. |
-| 415  | (default NestJS body)               | Request `Content-Type` is not `application/x-www-form-urlencoded`. |
-| 429  | (default NestJS body, `Retry-After` header set) | Rate limit exceeded — defaults to 5 requests per minute per IP. |
+| HTTP | Body                                            | When                                                                                                                                                                      |
+| ---- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400  | `{ "error": "invalid_grant" }`                  | User-not-found, wrong password, inactive account, expired/revoked/unknown refresh token. All collapse to the same response to prevent user enumeration (RFC 6819 §5.3.4). |
+| 400  | `{ "error": "unsupported_grant_type" }`         | `grant_type` value other than `password` or `refresh_token`.                                                                                                              |
+| 401  | `{ "error": "invalid_client" }`                 | Missing/malformed `Authorization: Basic`, unknown `client_id`, or wrong `client_secret`.                                                                                  |
+| 415  | (default NestJS body)                           | Request `Content-Type` is not `application/x-www-form-urlencoded`.                                                                                                        |
+| 429  | (default NestJS body, `Retry-After` header set) | Rate limit exceeded — defaults to 5 requests per minute per IP.                                                                                                           |
 
 ## Standard commands
 
