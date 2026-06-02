@@ -1,5 +1,8 @@
 import type { Provider } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { ExtractJwt, type StrategyOptionsWithRequest } from 'passport-jwt';
 import { AUTHENTICATION_STRATEGY, type IAuthenticationStrategy } from '../../domain/ports';
+import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode';
 import { AuroraHubConsumerAdapter } from '../strategies/aurora-hub/aurora-hub-consumer.adapter';
 import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter';
 
@@ -13,9 +16,9 @@ import { LocalProviderAdapter } from '../strategies/local-provider/local-provide
  *      per request and must return the same `AuthenticatedAccount` shape that
  *      `AuroraHubConsumerAdapter` produces (downstream guards expect it).
  *   2. Add the adapter class to the `inject` array below.
- *   3. Add a new `if (requested === '<name>')` branch in `useFactory` before the throw.
- *   4. Add the value to `VALID_STRATEGIES` (this controls the error message and any future
- *      runtime validation).
+ *   3. Add a new `if (mode === '<name>')` branch in `useFactory` before the throw.
+ *   4. Add the value to `resolveAuthenticationMode`'s `VALID_MODES` list (controls the
+ *      error message and validation).
  *
  * The adapter MUST be registered as a provider in `AuthenticationModule` (see the
  * `providers` array there). If the new adapter has cross-BC dependencies (e.g. an IAM
@@ -24,29 +27,55 @@ import { LocalProviderAdapter } from '../strategies/local-provider/local-provide
  * `BridgesModule`.
  */
 
-const DEFAULT_STRATEGY = 'aurora-hub';
+/**
+ * Dormant strategy bound under `AUTHENTICATION_STRATEGY` when `OAUTH_STRATEGY=none`.
+ *
+ * `getPassportOptions()` returns a minimal valid options object so `JwtPassportStrategy`
+ * constructs without crashing. `validate()` is never invoked because `AuthenticationJwtGuard`
+ * short-circuits before passport runs in none mode.
+ */
+const NONE_STRATEGY_DUMMY_SECRET = 'aurora-none-mode-dummy-secret-never-used';
 
-const VALID_STRATEGIES = ['aurora-hub', 'local-provider'] as const;
+const noneStrategy: IAuthenticationStrategy = {
+  getPassportOptions(): StrategyOptionsWithRequest {
+    return {
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      passReqToCallback: true,
+      secretOrKey: NONE_STRATEGY_DUMMY_SECRET,
+    };
+  },
+  validate(): Promise<object> {
+    // This method is NEVER called in none mode: the guard short-circuits before passport.
+    // If somehow reached, fail loudly so the bug is visible immediately.
+    throw new Error('noneStrategy.validate() must never be invoked');
+  },
+};
 
 export const authenticationStrategyProvider: Provider = {
   provide: AUTHENTICATION_STRATEGY,
   useFactory: (
+    configService: ConfigService,
     auroraHubAdapter: AuroraHubConsumerAdapter,
     localProviderAdapter: LocalProviderAdapter,
   ): IAuthenticationStrategy => {
-    const requested = process.env.OAUTH_STRATEGY?.trim() || DEFAULT_STRATEGY;
+    const mode = resolveAuthenticationMode(configService.get<string>('OAUTH_STRATEGY'));
 
-    if (requested === 'aurora-hub') {
+    if (mode === 'none') {
+      return noneStrategy;
+    }
+
+    if (mode === 'aurora-hub') {
       return auroraHubAdapter;
     }
 
-    if (requested === 'local-provider') {
+    if (mode === 'local-provider') {
       return localProviderAdapter;
     }
 
-    throw new Error(
-      `Invalid OAUTH_STRATEGY="${requested}". Valid values: ${VALID_STRATEGIES.join(', ')}.`,
-    );
+    // resolveAuthenticationMode already throws for invalid values, but TypeScript
+    // requires exhaustive handling of the union for the return type.
+    const _exhaustive: never = mode;
+    throw new Error(`Unhandled authentication mode: ${String(_exhaustive)}`);
   },
-  inject: [AuroraHubConsumerAdapter, LocalProviderAdapter],
+  inject: [ConfigService, AuroraHubConsumerAdapter, LocalProviderAdapter],
 };

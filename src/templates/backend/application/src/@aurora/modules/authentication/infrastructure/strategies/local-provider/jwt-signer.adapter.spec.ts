@@ -36,6 +36,7 @@ describe('JwtSignerAdapter', () => {
   beforeEach(async () => {
     const config = {
       get: jest.fn((key: string, fallback?: unknown) => {
+        if (key === 'OAUTH_STRATEGY') return 'local-provider';
         if (key === 'OAUTH_PRIVATE_KEY_PATH') return privateKeyPath;
         if (key === 'JWT_ACCESS_TTL_SECONDS') return 3600;
         if (key === 'JWT_REFRESH_TTL_SECONDS') return 2592000;

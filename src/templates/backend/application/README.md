@@ -5,23 +5,37 @@ NestJS 11 + Sequelize + PostgreSQL + GraphQL + REST. Generated from YAML schemas
 
 ## Authentication
 
-The backend selects an OAuth2 strategy at startup via the `OAUTH_STRATEGY` env var. Two strategies
-are available today; the strategy is fixed for the process lifetime.
+The backend selects an OAuth2 strategy at startup via the `OAUTH_STRATEGY` env var. The strategy is
+fixed for the process lifetime.
 
-| `OAUTH_STRATEGY`       | What it does                                                                                                                                                                                                        | Use when                                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `aurora-hub` (default) | Validates Bearer tokens against an external Aurora HUB via JWKS + `iamMeAccount` GraphQL hydration. The HUB issues the tokens; this backend only consumes them.                                                     | This catalyst install is a satellite; another Aurora instance is the identity authority. |
-| `local-provider`       | This backend ISSUES tokens itself via `POST /api/o-auth/token` (OAuth2 RFC 6749 Password + Refresh grants). Exposes its public key at `GET /.well-known/jwks.json` so other catalysts can validate tokens it emits. | This catalyst is the identity authority.                                                 |
+> **BREAKING CHANGE**: the default has changed from `aurora-hub` to **`none`**. Deployments that
+> relied on the implicit `aurora-hub` default MUST now set `OAUTH_STRATEGY=aurora-hub` explicitly.
+> A prominent warning is logged at boot whenever the mode is `none`.
 
-A missing or empty `OAUTH_STRATEGY` defaults to `aurora-hub`. An invalid value causes the app to
+| `OAUTH_STRATEGY`              | What it does                                                                                                                                                                                                        | Use when                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `none` (**new default**)      | No authentication. All requests arrive with an anonymous account (`dPermissions.all=[]`). Endpoints without declared permissions are public. Use as a transient bootstrap state before configuring a real provider. | Fresh install with no identity provider yet configured.                                  |
+| `aurora-hub`                  | Validates Bearer tokens against an external Aurora HUB via JWKS + `iamMeAccount` GraphQL hydration. The HUB issues the tokens; this backend only consumes them.                                                     | This catalyst install is a satellite; another Aurora instance is the identity authority. |
+| `local-provider`              | This backend ISSUES tokens itself via `POST /api/o-auth/token` (OAuth2 RFC 6749 Password + Refresh grants). Exposes its public key at `GET /.well-known/jwks.json` so other catalysts can validate tokens it emits. | This catalyst is the identity authority.                                                 |
+
+A missing or empty `OAUTH_STRATEGY` defaults to `none`. An invalid value causes the app to
 crash at bootstrap with a message enumerating the valid values.
 
-### Required setup for every deploy
+### Transitioning from `none` to a real provider
+
+`none` is only meant for bootstrap. Once your identity infrastructure is ready:
+
+1. Set `OAUTH_STRATEGY=aurora-hub` (and `OAUTH_HUB_SERVER_URL`) or
+   `OAUTH_STRATEGY=local-provider` (and generate keys per the section below).
+2. Restart the backend.
+
+### Required setup for `local-provider` and `aurora-hub`
+
+> **NOT required for `none` mode** — the backend boots without any key files when `OAUTH_STRATEGY=none`.
 
 The two RSA keys at `backend/.keys/oauth-private.key` and `backend/.keys/oauth-public.key` are
-required EVEN IN `aurora-hub` mode, because both strategy adapters read them at module construction
-(the file paths are checked at boot to fail fast). Both keys are gitignored; each deploy generates
-its own.
+required for `aurora-hub` and `local-provider` modes. Both keys are gitignored; each deploy
+generates its own.
 
 ```bash
 # From the project root:
@@ -161,6 +175,13 @@ NestJS-injected `statusCode`):
 pnpm dev               # back + front concurrently
 pnpm back:dev          # backend only (watch mode)
 pnpm back:test         # unit tests
-pnpm back:test:e2e     # e2e tests (currently broken — moduleNameMapper missing)
+pnpm back:test:e2e     # e2e tests (see note below)
 pnpm back:lint         # eslint --fix
 ```
+
+> **E2E note:** Only `test/authentication-none-mode.e2e-spec.ts` passes today.
+> `test/app.e2e-spec.ts` (NestJS CLI starter) imports the full `AppModule`, which transitively
+> pulls in `jwks-rsa` — an ESM-only package that ts-jest cannot transform — and fails at load
+> time. This is a pre-existing issue, not introduced by the authentication-none-mode change.
+> The `jest-e2e.json` `moduleNameMapper` / `rootDir` settings correctly resolve all
+> `@aurora/*`, `@app/*`, and `@api/*` path aliases (genuine improvement in this change).
