@@ -14,7 +14,8 @@ import { LocalProviderAdapter } from './infrastructure/strategies/local-provider
  * `IamModule`, etc.) — doing so creates a circular dependency through `@aurora/decorators`,
  * which is imported by every `@Auth()`-decorated controller in the app.
  *
- * The `TokenRetentionService` (which needs OAuth repositories) is registered in `OauthModule`,
+ * The `TokenRetentionService` (which needs OAuth repositories) lives at
+ * `@app/o-auth/shared/services/token-retention.service` and is registered in `OAuthModule`,
  * not here, for the same reason.
  */
 @Module({
