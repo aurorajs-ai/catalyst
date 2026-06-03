@@ -17,7 +17,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { IndentationText, NewLineKind, Project, QuoteKind, SyntaxKind } from 'ts-morph';
-import { addDecoratorPropertyItem } from './code-writer.mjs';
+import {
+  addDecoratorPropertyItem,
+  removeProviderFromArray,
+  removeSpreadAssignmentsFromObjectLiteral,
+} from './code-writer.mjs';
 
 const INITIAL_SOURCE = '@Module({ providers: [Foo] })\nclass SomeModule {}\n';
 const OBJECT_ITEM = '{ provide: TOKEN, useExisting: Bar }';
@@ -105,5 +109,180 @@ describe('addDecoratorPropertyItem (real helper)', () => {
     addDecoratorPropertyItem(sf, 'SomeModule', 'Module', 'providers', OBJECT_ITEM);
 
     assert.equal(getProvidersArray(sf).getElements().length, 3);
+  });
+});
+
+// ── Helpers for the two new helper tests ────────────────────────────────────
+
+/**
+ * Build a source file containing an ObjectLiteralExpression for
+ * removeSpreadAssignmentsFromObjectLiteral tests.
+ * Source shape: `const obj = { ...iamIcons, ...oAuthIcons, base: 1 };`
+ */
+function createObjLiteralFile() {
+  const code = 'const obj = { ...iamIcons, ...oAuthIcons, base: 1 };\n';
+  return createInMemorySourceFile(code);
+}
+
+function getObjLiteral(sf) {
+  const decl = sf.getVariableDeclarationOrThrow('obj');
+  return decl.getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression);
+}
+
+/**
+ * Build a source file containing an ArrayLiteralExpression for
+ * removeProviderFromArray tests.
+ * Source shape reflects a trimmed aurora.provider.ts return body:
+ *   const providers = [
+ *     provideAuthentication(),
+ *     ...provideApollo(),
+ *     { provide: AuthenticationService, useClass: AuthAdapter },
+ *     { provide: CurrentAccountService, useClass: IamAdapter },
+ *     provideAuthenticatedInitializer(inject(CurrentAccountService)),
+ *   ];
+ */
+function createProviderArrayFile() {
+  const code =
+    'const providers = [\n' +
+    '  provideAuthentication(),\n' +
+    '  ...provideApollo(),\n' +
+    '  { provide: AuthenticationService, useClass: AuthAdapter },\n' +
+    '  { provide: CurrentAccountService, useClass: IamAdapter },\n' +
+    '  provideAuthenticatedInitializer(inject(CurrentAccountService)),\n' +
+    '];\n';
+  return createInMemorySourceFile(code);
+}
+
+function getProviderArray(sf) {
+  const decl = sf.getVariableDeclarationOrThrow('providers');
+  return decl.getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+}
+
+// ── Tests for removeSpreadAssignmentsFromObjectLiteral ───────────────────────
+
+describe('removeSpreadAssignmentsFromObjectLiteral (real helper)', () => {
+  it('removes the named spread entries from the object literal', () => {
+    const sf = createObjLiteralFile();
+    const obj = getObjLiteral(sf);
+
+    removeSpreadAssignmentsFromObjectLiteral(obj, ['iamIcons', 'oAuthIcons']);
+
+    const text = obj.getText();
+    assert.ok(!text.includes('iamIcons'), 'iamIcons spread must be gone');
+    assert.ok(!text.includes('oAuthIcons'), 'oAuthIcons spread must be gone');
+  });
+
+  it('preserves non-targeted properties', () => {
+    const sf = createObjLiteralFile();
+    const obj = getObjLiteral(sf);
+
+    removeSpreadAssignmentsFromObjectLiteral(obj, ['iamIcons', 'oAuthIcons']);
+
+    const text = obj.getText();
+    assert.ok(text.includes('base'), 'non-targeted property must remain');
+  });
+
+  it('is a no-op for spreads not in the list', () => {
+    const sf = createObjLiteralFile();
+    const obj = getObjLiteral(sf);
+
+    removeSpreadAssignmentsFromObjectLiteral(obj, ['unknownIcons']);
+
+    const text = obj.getText();
+    assert.ok(text.includes('iamIcons'), 'untargeted spread must remain');
+    assert.ok(text.includes('oAuthIcons'), 'untargeted spread must remain');
+  });
+
+  it('handles an empty spreadNames list without throwing', () => {
+    const sf = createObjLiteralFile();
+    const obj = getObjLiteral(sf);
+
+    assert.doesNotThrow(() => removeSpreadAssignmentsFromObjectLiteral(obj, []));
+    assert.equal(obj.getProperties().length, 3);
+  });
+});
+
+// ── Tests for removeProviderFromArray ───────────────────────────────────────
+
+describe('removeProviderFromArray (real helper)', () => {
+  it('removes the provider element whose provide matches', () => {
+    const sf = createProviderArrayFile();
+    const arr = getProviderArray(sf);
+
+    removeProviderFromArray(arr, 'CurrentAccountService');
+
+    const text = arr.getText();
+    assert.ok(!text.includes('IamAdapter'), 'matched provider must be removed');
+    // provide: CurrentAccountService still appears in the initializer call expression
+    // but the object literal { provide: CurrentAccountService, useClass: IamAdapter } is gone
+    assert.ok(
+      !text.includes('useClass: IamAdapter'),
+      'IamAdapter useClass must be gone',
+    );
+  });
+
+  it('preserves sibling providers that do not match', () => {
+    const sf = createProviderArrayFile();
+    const arr = getProviderArray(sf);
+
+    removeProviderFromArray(arr, 'CurrentAccountService');
+
+    const text = arr.getText();
+    assert.ok(text.includes('AuthenticationService'), 'AuthenticationService provider must remain');
+    assert.ok(text.includes('AuthAdapter'), 'AuthAdapter must remain');
+  });
+
+  it('preserves the provideAuthenticatedInitializer CallExpression (not an object literal)', () => {
+    const sf = createProviderArrayFile();
+    const arr = getProviderArray(sf);
+
+    removeProviderFromArray(arr, 'CurrentAccountService');
+
+    const text = arr.getText();
+    assert.ok(text.includes('provideAuthenticatedInitializer'), 'initializer call must remain');
+  });
+
+  it('stops after the first match (early-return after first removal)', () => {
+    // Two elements with the same provide value — only the first must be removed.
+    const code =
+      'const providers = [\n' +
+      '  { provide: Dup, useClass: A },\n' +
+      '  { provide: Dup, useClass: B },\n' +
+      '];\n';
+    const sf = createInMemorySourceFile(code);
+    const arr = sf.getVariableDeclarationOrThrow('providers')
+      .getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+
+    removeProviderFromArray(arr, 'Dup');
+
+    // One element must remain (the second duplicate)
+    assert.equal(arr.getElements().length, 1);
+    assert.ok(arr.getText().includes('useClass: B'), 'second duplicate must remain');
+  });
+
+  it('is a no-op when no element matches', () => {
+    const sf = createProviderArrayFile();
+    const arr = getProviderArray(sf);
+    const before = arr.getElements().length;
+
+    removeProviderFromArray(arr, 'NonExistentService');
+
+    assert.equal(arr.getElements().length, before, 'array length must be unchanged');
+  });
+
+  it('skips elements that lack a provide property (optional-chaining branch)', () => {
+    // Array contains a CallExpression and a spread, neither has provide — no crash expected.
+    const code =
+      'const providers = [\n' +
+      '  provideAuthentication(),\n' +
+      '  ...provideApollo(),\n' +
+      '  { provide: Target, useClass: Impl },\n' +
+      '];\n';
+    const sf = createInMemorySourceFile(code);
+    const arr = sf.getVariableDeclarationOrThrow('providers')
+      .getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+
+    assert.doesNotThrow(() => removeProviderFromArray(arr, 'Target'));
+    assert.equal(arr.getElements().length, 2);
   });
 });

@@ -1,3 +1,22 @@
+/**
+ * AST manipulation helpers built on top of ts-morph.
+ *
+ * The packager installs and uninstalls bounded contexts by editing existing
+ * TypeScript source files structurally (never via text replacement): adding a
+ * module to an `@NgModule` `imports` array, swapping a Ports & Adapters provider,
+ * registering arguments on a standalone `provideX()` factory, removing icon
+ * spreads, etc. Operating on the AST keeps edits format-safe and idempotent.
+ *
+ * Functions are grouped by theme:
+ *   1. Project & source-file setup
+ *   2. Imports
+ *   3. Array-literal helpers (generic)
+ *   4. NgModule decorator-property items
+ *   5. Provider adapters (Ports & Adapters)
+ *   6. Standalone provideX() call arguments
+ *   7. Object-literal config mutation
+ */
+
 import path from 'node:path';
 import {
   IndentationText,
@@ -8,67 +27,18 @@ import {
   SyntaxKind,
 } from 'ts-morph';
 
-export function addArrayItem(arrayToManage, item, finder) {
-  if (!isDuplicateArrayValue(arrayToManage, item, finder)) {
-    arrayToManage?.addElement(item, { useNewLines: true });
-  }
-}
+// ============================================================================
+// 1. Project & source-file setup
+// ============================================================================
 
-export function addCallExpressionArgument(sourceFile, functionName, argumentName) {
-  const callExpressions = sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression);
-
-  for (const callExpression of callExpressions) {
-    if (callExpression.getExpression().getText() === functionName) {
-      callExpression.addArgument(argumentName);
-      break;
-    }
-  }
-}
-
-export function addDecoratorPropertyAdapter(sourceFile, moduleName, propertyName, item) {
-  const moduleClass = sourceFile.getClass(moduleName);
-  const moduleDecorator = moduleClass.getDecorator('NgModule');
-  const moduleDecoratorArguments = moduleDecorator.getArguments()[0];
-  const decoratorProperty = moduleDecoratorArguments.getProperty(propertyName);
-  const decoratorArrayProperty = decoratorProperty.getInitializerIfKindOrThrow(
-    SyntaxKind.ArrayLiteralExpression,
-  );
-  addArrayItem(decoratorArrayProperty, item);
-}
-
-export function changeDecoratorPropertyAdapter(
-  sourceFile,
-  moduleName,
-  decoratorName,
-  propertyName,
-  provide,
-  adapter,
-) {
-  const moduleClass = sourceFile.getClass(moduleName);
-  const moduleDecorator = moduleClass.getDecorator(decoratorName);
-  const moduleDecoratorArguments = moduleDecorator.getArguments()[0];
-  const importsArgument = moduleDecoratorArguments.getProperty(propertyName);
-  const importsArray = importsArgument.getInitializerIfKindOrThrow(
-    SyntaxKind.ArrayLiteralExpression,
-  );
-
-  for (const [index, value] of importsArray.getElements().entries()) {
-    if (value instanceof ObjectLiteralExpression) {
-      const properties = value.getProperties();
-      let isProvideWanted = false;
-      for (const property of properties) {
-        if (property.getName() === 'provide' && property.getInitializer().getText() === provide) {
-          isProvideWanted = true;
-        }
-        if (isProvideWanted && property.getName() === 'useClass') {
-          property.setInitializer(adapter);
-          break;
-        }
-      }
-    }
-  }
-}
-
+/**
+ * Create a ts-morph {@link Project} configured with the repo's formatting rules
+ * (4-space indent, LF line endings, single quotes, no trailing commas).
+ *
+ * @param {string[]} tsconfigPath - Path segments to the tsconfig, resolved against
+ *   `process.cwd()`. e.g. `['tsconfig.json']` → `<cwd>/tsconfig.json`.
+ * @returns {import('ts-morph').Project} The configured project.
+ */
 export function createProject(tsconfigPath) {
   return new Project({
     tsConfigFilePath: path.join(process.cwd(), ...tsconfigPath),
@@ -82,24 +52,47 @@ export function createProject(tsconfigPath) {
   });
 }
 
+/**
+ * Load a source file into the project so it can be inspected and mutated.
+ *
+ * @param {import('ts-morph').Project} project - The ts-morph project.
+ * @param {string[]} filePath - Path segments to the file, resolved against
+ *   `process.cwd()`. e.g. `['src', 'app', 'app.module.ts']`.
+ * @returns {import('ts-morph').SourceFile} The loaded source file.
+ */
 export function createSourceFile(project, filePath) {
   return project.addSourceFileAtPath(path.join(process.cwd(), ...filePath));
 }
 
-export function getImportedDeclarations(sourceFile) {
-  const imports = sourceFile.getImportDeclarations();
-  let declarations = [];
-  for (const importObj of imports) {
-    declarations = [...declarations, ...importObj.getNamedImports().map((i) => i.getName())];
-  }
-  return declarations;
+// ============================================================================
+// 2. Imports
+// ============================================================================
+
+/**
+ * Remove the entire import declaration for a given module specifier, if present.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
+ * @param {string} importPath - Module specifier to remove, e.g. `'@app/iam'`.
+ */
+export function removeImport(sourceFile, importPath) {
+  const someModuleImport = sourceFile.getImportDeclaration(importPath);
+  if (someModuleImport) someModuleImport.remove();
 }
 
-export function hasImportDecorations(sourceFile, decoratorName) {
-  const importedDeclarations = getImportedDeclarations(sourceFile);
-  return importedDeclarations.includes(decoratorName);
-}
+// ============================================================================
+// 3. Array-literal helpers (generic)
+// ============================================================================
 
+/**
+ * Decide whether `item` already exists in an array literal. Comparison ignores
+ * whitespace/newlines, so `IamModule` and `Iam Module\n` count as equal.
+ *
+ * @param {import('ts-morph').ArrayLiteralExpression} [arrayToManage] - Array to scan.
+ * @param {string} item - Element text to look for.
+ * @param {(item: string, array: import('ts-morph').ArrayLiteralExpression) => boolean} [finder]
+ *   Optional custom matcher; when provided it fully decides the result.
+ * @returns {boolean} `true` if a duplicate is found (or `finder` returns true).
+ */
 export function isDuplicateArrayValue(arrayToManage, item, finder) {
   const arrayItems = arrayToManage
     ?.getElements()
@@ -111,6 +104,80 @@ export function isDuplicateArrayValue(arrayToManage, item, finder) {
   return false;
 }
 
+/**
+ * Append `item` to an array literal unless it is already present (idempotent).
+ *
+ * @param {import('ts-morph').ArrayLiteralExpression} [arrayToManage] - Target array.
+ * @param {string} item - Element text to add, e.g. `'IamModule'`.
+ * @param {(item: string, array: import('ts-morph').ArrayLiteralExpression) => boolean} [finder]
+ *   Optional custom duplicate matcher forwarded to {@link isDuplicateArrayValue}.
+ */
+export function addArrayItem(arrayToManage, item, finder) {
+  if (!isDuplicateArrayValue(arrayToManage, item, finder)) {
+    arrayToManage?.addElement(item, { useNewLines: true });
+  }
+}
+
+/**
+ * Remove every array element whose text (stripped of single quotes) is listed in
+ * `valuesToDelete`. Recursive: it restarts after each removal to sidestep the
+ * index shift caused by mutating the array while iterating.
+ *
+ * @param {import('ts-morph').ArrayLiteralExpression} arrayToManage - Target array.
+ * @param {string[]} valuesToDelete - Element texts to remove, e.g. `['TagComponent']`.
+ */
+export function removeArrayItemsByValue(arrayToManage, valuesToDelete) {
+  for (const [index, value] of arrayToManage.getElements().entries()) {
+    const valueName = value.getText();
+    if (valuesToDelete.includes(valueName.replaceAll("'", ''))) {
+      arrayToManage.removeElement(index);
+      removeArrayItemsByValue(arrayToManage, valuesToDelete);
+      break;
+    }
+  }
+}
+
+/**
+ * Remove object elements from an array literal when the string value of one of
+ * their properties matches a value to delete. Recursive for the same reason as
+ * {@link removeArrayItemsByValue}.
+ *
+ * @param {import('ts-morph').ArrayLiteralExpression} arrayToManage - Array of object literals.
+ * @param {string} propertyName - Property whose value is matched, e.g. `'path'`.
+ * @param {string[]} valuesToDelete - Property values to remove, e.g. `['tags', 'roles']`.
+ */
+export function removeObjectItemsByPropertyValue(arrayToManage, propertyName, valuesToDelete) {
+  for (const [index, value] of arrayToManage.getElements().entries()) {
+    const valueName = value
+      .getPropertyOrThrow(propertyName)
+      .getInitializerIfKindOrThrow(SyntaxKind.StringLiteral)
+      .getText();
+
+    if (valuesToDelete.includes(valueName.replaceAll("'", ''))) {
+      arrayToManage.removeElement(index);
+      removeObjectItemsByPropertyValue(arrayToManage, propertyName, valuesToDelete);
+      break;
+    }
+  }
+}
+
+// ============================================================================
+// 4. NgModule decorator-property items
+// ============================================================================
+
+/**
+ * Append an item to an array-valued property of a class decorator. Skips duplicates.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
+ * @param {string} moduleName - Class holding the decorator, e.g. `'AppModule'`.
+ * @param {string} decoratorName - Decorator name, e.g. `'NgModule'`.
+ * @param {string} propertyName - Array property to extend, e.g. `'imports'`.
+ * @param {string} item - Element text to add, e.g. `'IamModule'`.
+ * @example
+ * // @NgModule({ imports: [BrowserModule] })
+ * addDecoratorPropertyItem(sf, 'AppModule', 'NgModule', 'imports', 'IamModule');
+ * // @NgModule({ imports: [BrowserModule, IamModule] })
+ */
 export function addDecoratorPropertyItem(
   sourceFile,
   moduleName,
@@ -128,17 +195,16 @@ export function addDecoratorPropertyItem(
   addArrayItem(propertyArray, item);
 }
 
-export function removeArrayItemsAccordValue(arrayToManage, valuesToDelete) {
-  for (const [index, value] of arrayToManage.getElements().entries()) {
-    const valueName = value.getText();
-    if (valuesToDelete.includes(valueName.replaceAll("'", ''))) {
-      arrayToManage.removeElement(index);
-      removeArrayItemsAccordValue(arrayToManage, valuesToDelete);
-      break;
-    }
-  }
-}
-
+/**
+ * Remove the element whose exact text matches `valueName` from an array-valued
+ * decorator property.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
+ * @param {string} moduleName - Class holding the decorator.
+ * @param {string} decoratorName - Decorator name, e.g. `'NgModule'`.
+ * @param {string} propertyName - Array property to edit, e.g. `'imports'`.
+ * @param {string} valueName - Exact element text to remove, e.g. `'IamModule'`.
+ */
 export function removeDecoratorProperty(
   sourceFile,
   moduleName,
@@ -162,6 +228,114 @@ export function removeDecoratorProperty(
   }
 }
 
+// ============================================================================
+// 5. Provider adapters (Ports & Adapters)
+// ============================================================================
+
+/**
+ * Within an array-valued decorator property, find the provider object whose
+ * `provide` matches and rewrite its `useClass` (swap the adapter).
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
+ * @param {string} moduleName - Class holding the decorator.
+ * @param {string} decoratorName - Decorator name, e.g. `'NgModule'`.
+ * @param {string} propertyName - Array property holding providers, e.g. `'providers'`.
+ * @param {string} provide - Text of the `provide` token to match, e.g. `'CurrentAccountService'`.
+ * @param {string} adapter - New `useClass` value, e.g. `'IamCurrentAccountAdapter'`.
+ * @remarks Assumes `provide` appears before `useClass` in the object's property order.
+ */
+export function changeProviderUseClass(
+  sourceFile,
+  moduleName,
+  decoratorName,
+  propertyName,
+  provide,
+  adapter,
+) {
+  const moduleClass = sourceFile.getClass(moduleName);
+  const moduleDecorator = moduleClass.getDecorator(decoratorName);
+  const moduleDecoratorArguments = moduleDecorator.getArguments()[0];
+  const providersArgument = moduleDecoratorArguments.getProperty(propertyName);
+  const providersArray = providersArgument.getInitializerIfKindOrThrow(
+    SyntaxKind.ArrayLiteralExpression,
+  );
+
+  for (const value of providersArray.getElements()) {
+    if (value instanceof ObjectLiteralExpression) {
+      const properties = value.getProperties();
+      let isProvideWanted = false;
+      for (const property of properties) {
+        if (property.getName() === 'provide' && property.getInitializer().getText() === provide) {
+          isProvideWanted = true;
+        }
+        if (isProvideWanted && property.getName() === 'useClass') {
+          property.setInitializer(adapter);
+          break;
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Remove an element from a standalone array literal where the element is an
+ * object literal whose `provide` property matches `provideValue`.
+ *
+ * Operates on a standalone array (e.g. the array returned from a `provideAurora()`
+ * factory) rather than a module decorator property. Removes only the first match.
+ *
+ * @param {import('ts-morph').ArrayLiteralExpression} arrayToManage - The array to modify.
+ * @param {string} provideValue - The text of the `provide` value to match,
+ *   e.g. `'CurrentAccountService'` removes `{ provide: CurrentAccountService, ... }`.
+ */
+export function removeProviderFromArray(arrayToManage, provideValue) {
+  for (const [index, element] of arrayToManage.getElements().entries()) {
+    if (element instanceof ObjectLiteralExpression) {
+      const provideProp = element.getProperty('provide');
+      if (provideProp) {
+        const initText = provideProp.getInitializer()?.getText();
+        if (initText === provideValue) {
+          arrayToManage.removeElement(index);
+          return;
+        }
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 6. Standalone provideX() call arguments
+// ============================================================================
+
+/**
+ * Find the first call to `functionName(...)` and append an argument to it.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
+ * @param {string} functionName - Callee identifier, e.g. `'provideAurora'`.
+ * @param {string} argumentName - Argument text to add, e.g. `'withIam()'`.
+ * @example
+ * // provideAurora(withCore())
+ * addCallExpressionArgument(sf, 'provideAurora', 'withIam()');
+ * // provideAurora(withCore(), withIam())
+ */
+export function addCallExpressionArgument(sourceFile, functionName, argumentName) {
+  const callExpressions = sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression);
+
+  for (const callExpression of callExpressions) {
+    if (callExpression.getExpression().getText() === functionName) {
+      callExpression.addArgument(argumentName);
+      break;
+    }
+  }
+}
+
+/**
+ * Find calls to `functionName(...)` and remove the argument whose text matches.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
+ * @param {string} functionName - Callee identifier, e.g. `'provideAurora'`.
+ * @param {string} argumentName - Argument text to remove, e.g. `'withIam()'`.
+ */
 export function removeCallExpressionArgument(sourceFile, functionName, argumentName) {
   const callExpressions = sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression);
 
@@ -177,58 +351,23 @@ export function removeCallExpressionArgument(sourceFile, functionName, argumentN
   }
 }
 
-export function removeDecoratorPropertyAdapter(
-  sourceFile,
-  moduleName,
-  decoratorName,
-  propertyName,
-  provide,
-) {
-  const moduleClass = sourceFile.getClass(moduleName);
-  const moduleDecorator = moduleClass.getDecorator(decoratorName);
-  const moduleDecoratorArguments = moduleDecorator.getArguments()[0];
-  const decoratorProperty = moduleDecoratorArguments.getProperty(propertyName);
-  const decoratorArrayProperty = decoratorProperty.getInitializerIfKindOrThrow(
-    SyntaxKind.ArrayLiteralExpression,
-  );
+// ============================================================================
+// 7. Object-literal config mutation
+// ============================================================================
 
-  for (const [index, value] of decoratorArrayProperty.getElements().entries()) {
-    if (value instanceof ObjectLiteralExpression) {
-      const properties = value.getProperties();
-      for (const property of properties) {
-        if (property.getName() === 'provide' && property.getInitializer().getText() === provide) {
-          decoratorArrayProperty.removeElement(index);
-          break;
-        }
-      }
-    }
-  }
-}
-
-export function removeImport(sourceFile, importPath) {
-  const someModuleImport = sourceFile.getImportDeclaration(importPath);
-  if (someModuleImport) someModuleImport.remove();
-}
-
-export function removeItemsFromObjectArrayAccordPropertyValue(
-  arrayToManage,
-  propertyName,
-  valuesToDelete,
-) {
-  for (const [index, value] of arrayToManage.getElements().entries()) {
-    const valueName = value
-      .getPropertyOrThrow(propertyName)
-      .getInitializerIfKindOrThrow(SyntaxKind.StringLiteral)
-      .getText();
-
-    if (valuesToDelete.includes(valueName.replaceAll("'", ''))) {
-      arrayToManage.removeElement(index);
-      removeItemsFromObjectArrayAccordPropertyValue(arrayToManage, propertyName, valuesToDelete);
-      break;
-    }
-  }
-}
-
+/**
+ * Walk a variable's object-literal initializer along `propertyPath` and set the
+ * final property's initializer to `value`.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
+ * @param {string} variableInitializer - Variable name holding the object, e.g. `'environment'`.
+ * @param {string[]} propertyPath - Nested property keys, e.g. `['auth', 'mode']`.
+ * @param {string} value - New initializer text, e.g. `"'none'"`.
+ * @example
+ * // export const environment = { auth: { mode: 'oauth' } };
+ * setNestedObjectProperty(sf, 'environment', ['auth', 'mode'], "'none'");
+ * // export const environment = { auth: { mode: 'none' } };
+ */
 export function setNestedObjectProperty(sourceFile, variableInitializer, propertyPath, value) {
   const variable = sourceFile.getVariableDeclarationOrThrow(variableInitializer);
   let obj = variable.getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression);
@@ -241,9 +380,37 @@ export function setNestedObjectProperty(sourceFile, variableInitializer, propert
   targetProp.setInitializer(value);
 }
 
+/**
+ * Remove a top-level property from a variable's object-literal initializer.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
+ * @param {string} variableInitializer - Variable name holding the object.
+ * @param {string} propertyName - Property to remove.
+ */
 export function removeObjectProperty(sourceFile, variableInitializer, propertyName) {
   const variable = sourceFile.getVariableDeclarationOrThrow(variableInitializer);
   const obj = variable.getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression);
   const property = obj.getProperty(propertyName);
   if (property) property.remove();
+}
+
+/**
+ * Remove named spread assignments (e.g. `...iamIcons`) from an ObjectLiteralExpression.
+ * Iterates in reverse so removals don't shift the indices still to be visited.
+ *
+ * @param {ObjectLiteralExpression} objectLiteral - The object literal to modify.
+ * @param {string[]} spreadNames - Names of the spreads to remove (without the `...` prefix).
+ *   e.g. `['iamIcons', 'oAuthIcons']` removes `...iamIcons` and `...oAuthIcons`.
+ */
+export function removeSpreadAssignmentsFromObjectLiteral(objectLiteral, spreadNames) {
+  const properties = objectLiteral.getProperties();
+  for (let i = properties.length - 1; i >= 0; i--) {
+    const prop = properties[i];
+    if (prop.getKind() === SyntaxKind.SpreadAssignment) {
+      const expressionText = prop.getExpression().getText();
+      if (spreadNames.includes(expressionText)) {
+        prop.remove();
+      }
+    }
+  }
 }

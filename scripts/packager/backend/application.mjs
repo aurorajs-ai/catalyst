@@ -131,7 +131,7 @@ function cleanSharedModule() {
   ImportDriver.createImportItems(sourceFile, '@aurorajs.dev/core-back', [
     'AuditingRunnerDisabledImplementationService',
   ]);
-  codeWriter.changeDecoratorPropertyAdapter(
+  codeWriter.changeProviderUseClass(
     sourceFile,
     'SharedModule',
     'Module',
@@ -146,7 +146,7 @@ function cleanSharedModule() {
     'CoreGetFallbackLangFromJsonService',
     'CoreGetLangsFromJsonService',
   ]);
-  codeWriter.changeDecoratorPropertyAdapter(
+  codeWriter.changeProviderUseClass(
     sourceFile,
     'SharedModule',
     'Module',
@@ -154,7 +154,7 @@ function cleanSharedModule() {
     'CoreGetLangsService',
     'CoreGetLangsFromJsonService',
   );
-  codeWriter.changeDecoratorPropertyAdapter(
+  codeWriter.changeProviderUseClass(
     sourceFile,
     'SharedModule',
     'Module',

@@ -199,7 +199,7 @@ export const apolloFactory = (): ApolloClient.Options => {
 
   const cache = new InMemoryCache();
 
-  const defaultOptions: ApolloClient.DefaultOptions = {
+  const defaultOptions: ApolloClient.DefaultOptions.Input = {
     watchQuery: {
       fetchPolicy: 'no-cache',
       errorPolicy: 'ignore',
