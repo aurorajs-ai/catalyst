@@ -178,6 +178,7 @@ function cleanBridgesModule() {
   codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module');
   codeWriter.removeImport(sourceFile, '@bridges/iam');
   codeWriter.removeImport(sourceFile, '@bridges/providers');
+  codeWriter.removeImport(sourceFile, '@aurora/modules/authentication/domain/ports');
 
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'OAuthModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'IamModule');
@@ -191,6 +192,8 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_CLIENT_READER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_SEEDER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_PERMISSION_SEEDER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'CREDENTIAL_VERIFIER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_LOADER');
 
   sourceFile.saveSync();
   console.log('✓ Cleaned bridges.module.ts');
