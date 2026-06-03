@@ -111,6 +111,23 @@ export function isDuplicateArrayValue(arrayToManage, item, finder) {
   return false;
 }
 
+export function addDecoratorPropertyItem(
+  sourceFile,
+  moduleName,
+  decoratorName,
+  propertyName,
+  item,
+) {
+  const moduleClass = sourceFile.getClass(moduleName);
+  const moduleDecorator = moduleClass.getDecorator(decoratorName);
+  const moduleDecoratorArguments = moduleDecorator.getArguments()[0];
+  const propertyInitializer = moduleDecoratorArguments.getProperty(propertyName);
+  const propertyArray = propertyInitializer.getInitializerIfKindOrThrow(
+    SyntaxKind.ArrayLiteralExpression,
+  );
+  addArrayItem(propertyArray, item);
+}
+
 export function removeArrayItemsAccordValue(arrayToManage, valuesToDelete) {
   for (const [index, value] of arrayToManage.getElements().entries()) {
     const valueName = value.getText();

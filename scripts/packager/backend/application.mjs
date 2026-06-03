@@ -33,6 +33,8 @@ async function copyApplication() {
       '!src/@bridges/iam',
       '!src/@bridges/o-auth',
       '!src/@bridges/providers',
+      // framework-internal regression guard for NestJS DI precedence — not consumer-facing
+      '!src/@aurora/modules/authentication/nestjs-provider-precedence.spec.ts',
       '!src/assets/**',
       '!.sops.yaml',
       '!test/acceptance/**',
@@ -199,6 +201,47 @@ function cleanBridgesModule() {
   console.log('✓ Cleaned bridges.module.ts');
 }
 
+function cleanAuthenticationModule() {
+  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
+  const sourceFile = codeWriter.createSourceFile(project, [
+    PUBLISH,
+    'src',
+    '@aurora',
+    'modules',
+    'authentication',
+    'authentication.module.ts',
+  ]);
+
+  // Add imports for the adapter class and the DI token
+  ImportDriver.createImportItems(
+    sourceFile,
+    './infrastructure/strategies/local-provider/anonymous-account-loader.adapter',
+    ['AnonymousAccountLoaderAdapter'],
+  );
+  ImportDriver.createImportItems(sourceFile, './domain/ports', ['ACCOUNT_LOADER']);
+
+  // Register the adapter class so NestJS can instantiate it
+  codeWriter.addDecoratorPropertyItem(
+    sourceFile,
+    'AuthenticationModule',
+    'Module',
+    'providers',
+    'AnonymousAccountLoaderAdapter',
+  );
+
+  // Bind the ACCOUNT_LOADER token to the adapter via useExisting
+  codeWriter.addDecoratorPropertyItem(
+    sourceFile,
+    'AuthenticationModule',
+    'Module',
+    'providers',
+    '{ provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter }',
+  );
+
+  sourceFile.saveSync();
+  console.log('✓ Patched authentication.module.ts with anonymous ACCOUNT_LOADER default');
+}
+
 function cleanAuthGuard() {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
@@ -242,6 +285,7 @@ await editNestCli();
 cleanAppModule();
 cleanSharedModule();
 cleanBridgesModule();
+cleanAuthenticationModule();
 cleanAuthGuard();
 await copyToCLI(PUBLISH, CLI_DEST);
 cleanPublish(PUBLISH);

@@ -24,7 +24,8 @@
     "br:check": "tsx scripts/business-rules/check.ts",
     "hr:generate": "tsx scripts/harness-rules/generate-index.ts",
     "hr:validate": "tsx scripts/harness-rules/validate-catalog.ts",
-    "hr:check": "tsx scripts/harness-rules/check.ts"
+    "hr:check": "tsx scripts/harness-rules/check.ts",
+    "test:packager": "node --test \"scripts/packager/**/*.test.mjs\""
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
