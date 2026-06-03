@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-03T14:18:00.336Z",
+  "generatedAt": "2026-06-03T14:23:44.421Z",
   "totalFiles": 9,
   "totalRules": 9,
   "activeRules": 9,
@@ -8,7 +8,7 @@
   "byId": {
     "HR-BARRELS-001": {
       "id": "HR-BARRELS-001",
-      "title": "Importar activos por el barrel del módulo, no por deep-path",
+      "title": "Importar activos por barrel (módulo o sub-barrel público), no por deep-path",
       "filePath": "cliter/harness-rules/barrels.md",
       "bounded_contexts": [],
       "aggregates": [],
@@ -16,12 +16,15 @@
         "backend/src/@api/**",
         "backend/src/@app/**",
         "backend/src/@bridges/**",
-        "backend/src/@aurora/**"
+        "backend/src/@aurora/**",
+        "frontend/src/@aurora/**",
+        "frontend/src/app/domains/admin/bounded-contexts/**"
       ],
       "keywords": [
         "barrel",
         "barrel import",
         "import por barrel",
+        "sub-barrel",
         "deep import",
         "deep-path import",
         "import profundo",
@@ -29,7 +32,8 @@
         "public module surface",
         "superficie pública del módulo",
         "module encapsulation",
-        "encapsulamiento de módulo"
+        "encapsulamiento de módulo",
+        "bounded-contexts frontend"
       ],
       "state": "active",
       "severity": "informational",
@@ -261,6 +265,9 @@
     "import por barrel": [
       "HR-BARRELS-001"
     ],
+    "sub-barrel": [
+      "HR-BARRELS-001"
+    ],
     "deep import": [
       "HR-BARRELS-001"
     ],
@@ -283,6 +290,9 @@
       "HR-BARRELS-001"
     ],
     "encapsulamiento de módulo": [
+      "HR-BARRELS-001"
+    ],
+    "bounded-contexts frontend": [
       "HR-BARRELS-001"
     ],
     "cross-bc": [
@@ -552,6 +562,19 @@
       ]
     },
     {
+      "pattern": "frontend/src/@aurora/**",
+      "ruleIds": [
+        "HR-BARRELS-001",
+        "HR-PORTS-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/bounded-contexts/**",
+      "ruleIds": [
+        "HR-BARRELS-001"
+      ]
+    },
+    {
       "pattern": "frontend/src/app/**",
       "ruleIds": [
         "HR-MODES-001",
@@ -568,12 +591,6 @@
       "pattern": "backend/src/@api/**/*.module.ts",
       "ruleIds": [
         "HR-MODULES-001"
-      ]
-    },
-    {
-      "pattern": "frontend/src/@aurora/**",
-      "ruleIds": [
-        "HR-PORTS-001"
       ]
     }
   ]
