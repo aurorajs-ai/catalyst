@@ -2,18 +2,19 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm hr:generate`.
 
-- Generado: `2026-05-29T17:14:12.428Z`
-- Reglas totales: **8**
-  - Activas: 8
+- Generado: `2026-06-03T14:18:00.336Z`
+- Reglas totales: **9**
+  - Activas: 9
   - Derogadas: 0
   - Propuestas: 0
-- Archivos: 8
+- Archivos: 9
 
 ## Catálogo
 
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
 | `HR-ACL-001` | Sin ACLs fake via as unknown as double cast |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/types-acl.md) |
+| `HR-BARRELS-001` | Importar activos por el barrel del módulo, no por deep-path |  |  | `active` | `informational` | 2026-06-03 | [link](../../cliter/harness-rules/barrels.md) |
 | `HR-BRIDGES-001` | Cross-BC ports y adapters viven en @bridges/ |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/bridges.md) |
 | `HR-CODEGEN-001` | Generated files son editables; .origin reconcilia |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/generated-code.md) |
 | `HR-FLOWS-001` | Los flujos hand-written siguen barrel-and-spread + un único composite handler |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/protocol-flows.md) |
