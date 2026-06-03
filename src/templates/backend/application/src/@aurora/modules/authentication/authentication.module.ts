@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
-import { JWT_SIGNER } from './domain/ports';
+import { JWT_SIGNER, ACCOUNT_LOADER } from './domain/ports';
 import { authenticationStrategyProvider } from './infrastructure/factory/authentication-strategy.factory';
 import { jwtSignerProvider } from './infrastructure/providers/jwt-signer.provider';
 import { AuroraHubConsumerAdapter } from './infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter';
@@ -8,6 +8,7 @@ import { JwtPassportStrategy } from './infrastructure/strategies/jwt-passport.st
 import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter';
 import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter';
 import { AuthenticationBootWarning } from './infrastructure/warnings/authentication-boot-warning';
+import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter';
 
 /**
  * Leaf module: depends ONLY on `@nestjs/passport` + the cross-BC port tokens exposed by
@@ -32,7 +33,9 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
     authenticationStrategyProvider,
     JwtPassportStrategy,
     AuthenticationBootWarning,
-  ],
+      AnonymousAccountLoaderAdapter,
+      { provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter }
+],
   // Only `JWT_SIGNER` crosses the module boundary: `OAuthCreateTokenPasswordService` and
   // `OAuthCreateTokenRefreshService` in OAuthModule inject it. `authenticationStrategyProvider`.
   exports: [JWT_SIGNER],
