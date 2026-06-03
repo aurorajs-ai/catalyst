@@ -1,4 +1,3 @@
-import { ACCOUNT_LOADER, CREDENTIAL_VERIFIER } from '@aurora/modules/authentication/domain/ports';
 import { Global, Module } from '@nestjs/common';
 
 /**
@@ -23,8 +22,6 @@ import { Global, Module } from '@nestjs/common';
   providers: [
 ],
   exports: [
-    CREDENTIAL_VERIFIER,
-    ACCOUNT_LOADER
-  ],
+],
 })
 export class BridgesModule {}
