@@ -4,10 +4,10 @@
  */
 import { OAuthHandlers, OAuthModels, OAuthRepositories, OAuthServices } from '@app/o-auth';
 import { OAuthFlowsHandlers, OAuthFlowsServices } from '@app/o-auth/flows';
+import { TokenRetentionService } from '@app/o-auth/shared';
 import { AuthenticationModule } from '@aurora/modules/authentication';
-import { TokenRetentionService } from '@aurora/modules/authentication/infrastructure/retention/token-retention.service';
 import { SharedModule } from '@aurora/shared.module';
-import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters/o-auth-client-reader.adapter';
+import { OAuthClientReaderAdapter } from '@bridges/o-auth/client';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SequelizeModule } from '@nestjs/sequelize';

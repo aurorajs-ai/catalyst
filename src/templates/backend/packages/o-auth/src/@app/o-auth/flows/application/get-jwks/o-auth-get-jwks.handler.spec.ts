@@ -73,9 +73,9 @@ describe('OAuthGetJwksHandler', () => {
       const [key] = handler.main().keys;
       // RSA public key in JWK form MUST carry the modulus `n` and exponent `e`.
       expect(typeof key.n).toBe('string');
-      expect(key.n!.length).toBeGreaterThan(0);
+      expect(key.n.length).toBeGreaterThan(0);
       expect(typeof key.e).toBe('string');
-      expect(key.e!.length).toBeGreaterThan(0);
+      expect(key.e.length).toBeGreaterThan(0);
     });
 
     it('does NOT leak the private key material', async () => {

@@ -4,10 +4,10 @@
  */
 import { IamHandlers, IamModels, IamRepositories, IamServices } from '@app/iam';
 import { SharedModule } from '@aurora/shared.module';
-import { IamAccountLoaderAdapter } from '@bridges/iam/account/adapters/iam-account-loader.adapter';
-import { IamBoundedContextSeederAdapter } from '@bridges/iam/bounded-context/adapters/iam-bounded-context-seeder.adapter';
-import { IamPermissionSeederAdapter } from '@bridges/iam/permission/adapters/iam-permission-seeder.adapter';
-import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters/iam-credential-verifier.adapter';
+import { IamAccountLoaderAdapter } from '@bridges/iam/account';
+import { IamBoundedContextSeederAdapter } from '@bridges/iam/bounded-context';
+import { IamPermissionSeederAdapter } from '@bridges/iam/permission';
+import { IamCredentialVerifierAdapter } from '@bridges/iam/user';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { IamAccountApiControllers, IamAccountApiResolvers } from './account';

@@ -15,14 +15,12 @@ import {
   provideAuthenticatedInitializer,
   provideAuthentication,
   provideValidationMessages,
+  AnonymousCurrentAccountAdapter,
 } from '@aurora';
-import { CurrentAccountIamAdapter } from './domains/admin/bounded-contexts/iam/account';
-
 export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthentication(),
   ...provideApollo(),
   { provide: AuthenticationService, useClass: AuthenticationAuroraAdapterService },
-  { provide: CurrentAccountService, useClass: CurrentAccountIamAdapter },
   // Load the current account once the session is established (sign-in or already-valid session on
   // load) — see provideAuthenticatedInitializer. The sidebar just reads the resulting signals.
   provideAuthenticatedInitializer(() => inject(CurrentAccountService).load()),
@@ -44,4 +42,5 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
         console.error('[LangService] initial load failed, using cached/empty state', err);
       });
   }),
+  { provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter }
 ];
