@@ -66,8 +66,12 @@ export default class Add extends Command {
         const definition = await this.selectPackageDefinition(FRONT_PACKAGES);
         const spinner = ora(`Installing ${definition.name} package...`).start();
         try {
-          await addFrontPackage(definition.packageFolder, flags);
+          const postInstallMessage = await addFrontPackage(
+            definition.packageFolder,
+            flags,
+          );
           spinner.succeed(`Frontend package "${definition.name}" added.`);
+          if (postInstallMessage) this.log(postInstallMessage);
         } catch (error) {
           spinner.fail(
             `Failed to install frontend package "${definition.name}": ${(error as Error).message}`,

@@ -502,69 +502,6 @@ export class CodeWriter {
   }
 
   /**
-   * Append a NavItem for the current module inside `{bc}.navigation.ts` of the admin dashboard.
-   * Idempotent — silently skips if the entry url already exists. No-op when the BC does not
-   * use the dashboard (file/variable/items array missing). When `outlineIcon` is provided
-   * it becomes the NavItem `icon`.
-   */
-  // eslint-disable-next-line max-params
-  generateFrontNavigation(
-    srcDirectory: string,
-    boundedContextName: string,
-    moduleName: string,
-    moduleNames: string,
-    outlineIcon?: string,
-  ): void {
-    const bcKebab = toKebabCase(boundedContextName);
-    const bcCamel = toCamelCase(boundedContextName);
-    const modKebab = toKebabCase(moduleName);
-    const modNamesPascal = toPascalCase(moduleNames);
-
-    const navFilePath = join(
-      process.cwd(),
-      srcDirectory,
-      DASHBOARD_CONTAINER,
-      bcKebab,
-      `${bcKebab}.navigation.ts`,
-    );
-
-    if (!fs.existsSync(navFilePath)) return;
-
-    const sourceFile = this.project.addSourceFileAtPath(navFilePath);
-
-    // Locate `export const {bcCamel}Navigation: NavItem[] = [{ ..., items: [] }]`
-    const navigation = sourceFile.getVariableDeclaration(`${bcCamel}Navigation`);
-    if (!navigation) return;
-
-    const navArray = getInitializer(navigation) as ArrayLiteralExpression;
-    if (!navArray?.getElements) return;
-
-    const bcNavItem = navArray.getElements()[0] as ObjectLiteralExpression | undefined;
-    if (!bcNavItem) return;
-
-    const itemsProp = bcNavItem.getProperty('items') as InitializerExpressionGetableNode | undefined;
-    if (!itemsProp) return;
-
-    const itemsArray = getInitializer(itemsProp) as ArrayLiteralExpression;
-
-    // Idempotent: skip when a NavItem with this url already exists
-    const targetUrl = `'/${bcKebab}/${modKebab}'`;
-    for (const element of itemsArray.getElements() as ObjectLiteralExpression[]) {
-      const urlProp = element.getProperty('url') as InitializerExpressionGetableNode | undefined;
-      if (!urlProp) continue;
-      const urlValue = getInitializer(urlProp) as unknown as StringLiteral;
-      if (urlValue.getText() === targetUrl) return;
-    }
-
-    const iconPart = outlineIcon ? `, icon: '${outlineIcon}'` : '';
-    itemsArray.addElement(
-      `{ title: '${modNamesPascal}', translation: 'navigation.${modNamesPascal}', url: '/${bcKebab}/${modKebab}'${iconPart} }`,
-    );
-
-    this.saveAndTrack(sourceFile);
-  }
-
-  /**
    * Emit `{bc}-icons.providers.ts` next to `{bc}.navigation.ts`. The aggregator exports a
    * single object literal `{bcCamel}Icons` whose keys are every `lucide*` icon referenced
    * by `NavItem.icon` / `NavSubItem.icon` in the navigation file (root + nested `items[]`),
@@ -647,92 +584,64 @@ export class CodeWriter {
   }
 
   /**
-   * Idempotent bootstrap: ensure `nav-main.ts` imports `{bcCamel}Icons` from the aggregator
-   * and spreads `...{bcCamel}Icons` into the `provideIcons({...})` argument object. Mutates
-   * ONLY the import list and the `provideIcons` argument — never reorders, renames, or removes
-   * existing entries. Skips with a warning when `provideIcons` is invoked with anything other
-   * than an inline `ObjectLiteralExpression` (developer-customized shape).
+   * Append a NavItem for the current module inside `{bc}.navigation.ts` of the admin dashboard.
+   * Idempotent — silently skips if the entry url already exists. No-op when the BC does not
+   * use the dashboard (file/variable/items array missing). When `outlineIcon` is provided
+   * it becomes the NavItem `icon`.
    */
-  registerBcAggregatorInNavMain(
+  // eslint-disable-next-line max-params
+  generateFrontNavigation(
     srcDirectory: string,
     boundedContextName: string,
+    moduleName: string,
+    moduleNames: string,
+    outlineIcon?: string,
   ): void {
     const bcKebab = toKebabCase(boundedContextName);
     const bcCamel = toCamelCase(boundedContextName);
+    const modKebab = toKebabCase(moduleName);
+    const modNamesPascal = toPascalCase(moduleNames);
 
-    const navMainPath = join(
+    const navFilePath = join(
       process.cwd(),
       srcDirectory,
-      'app/domains/admin/layout/sidebar/nav-main.ts',
+      DASHBOARD_CONTAINER,
+      bcKebab,
+      `${bcKebab}.navigation.ts`,
     );
 
-    if (!fs.existsSync(navMainPath)) return;
+    if (!fs.existsSync(navFilePath)) return;
 
-    const sourceFile = this.project.addSourceFileAtPath(navMainPath);
+    const sourceFile = this.project.addSourceFileAtPath(navFilePath);
 
-    const componentClass = sourceFile
-      .getClasses()
-      .find((c) => c.getDecorator('Component'));
-    if (!componentClass) return;
+    // Locate `export const {bcCamel}Navigation: NavItem[] = [{ ..., items: [] }]`
+    const navigation = sourceFile.getVariableDeclaration(`${bcCamel}Navigation`);
+    if (!navigation) return;
 
-    const componentArg = componentClass
-      .getDecorator('Component')!
-      .getArguments()[0] as ObjectLiteralExpression | undefined;
-    if (!componentArg) return;
+    const navArray = getInitializer(navigation) as ArrayLiteralExpression;
+    if (!navArray?.getElements) return;
 
-    const providersProp = componentArg.getProperty('providers') as
-      | InitializerExpressionGetableNode
-      | undefined;
-    if (!providersProp) return;
+    const bcNavItem = navArray.getElements()[0] as ObjectLiteralExpression | undefined;
+    if (!bcNavItem) return;
 
-    const providersArr = getInitializer(providersProp) as
-      | ArrayLiteralExpression
-      | undefined;
-    if (!providersArr?.getElements) return;
+    const itemsProp = bcNavItem.getProperty('items') as InitializerExpressionGetableNode | undefined;
+    if (!itemsProp) return;
 
-    let provideIconsCall: CallExpression | undefined;
-    for (const elem of providersArr.getElements()) {
-      if (Node.isCallExpression(elem)) {
-        if (elem.getExpression().getText() === 'provideIcons') {
-          provideIconsCall = elem;
-          break;
-        }
-      }
-    }
-    if (!provideIconsCall) return;
+    const itemsArray = getInitializer(itemsProp) as ArrayLiteralExpression;
 
-    const argv = provideIconsCall.getArguments();
-    if (argv.length !== 1 || !Node.isObjectLiteralExpression(argv[0])) {
-      console.warn(
-        `[NAV-MAIN BOOTSTRAP SKIPPED] provideIcons argument is not an inline object literal in ${navMainPath}`,
-      );
-      return;
+    // Idempotent: skip when a NavItem with this url already exists
+    const targetUrl = `'/${bcKebab}/${modKebab}'`;
+    for (const element of itemsArray.getElements() as ObjectLiteralExpression[]) {
+      const urlProp = element.getProperty('url') as InitializerExpressionGetableNode | undefined;
+      if (!urlProp) continue;
+      const urlValue = getInitializer(urlProp) as unknown as StringLiteral;
+      if (urlValue.getText() === targetUrl) return;
     }
 
-    const iconsObj = argv[0];
-    const spreadName = `${bcCamel}Icons`;
-
-    for (const prop of iconsObj.getProperties()) {
-      if (
-        Node.isSpreadAssignment(prop) &&
-        prop.getExpression().getText() === spreadName
-      ) {
-        return;
-      }
-    }
-
-    const importPath = `../../bounded-contexts/${bcKebab}/${bcKebab}-icons.providers`;
-    const hasImport = sourceFile
-      .getImportDeclarations()
-      .some((decl) => decl.getModuleSpecifierValue() === importPath);
-    if (!hasImport) {
-      sourceFile.addImportDeclaration({
-        moduleSpecifier: importPath,
-        namedImports: [spreadName],
-      });
-    }
-
-    iconsObj.addSpreadAssignment({ expression: spreadName });
+    const iconPart = outlineIcon ? `, icon: '${outlineIcon}'` : '';
+    itemsArray.addElement(
+      `{ title: '${modNamesPascal}', translation: 'navigation.${modNamesPascal}', url: '/${bcKebab}/${modKebab}'${iconPart} }`,
+    );
 
     this.saveAndTrack(sourceFile);
   }
@@ -914,6 +823,96 @@ export class CodeWriter {
     fs.writeFileSync(translationPath, JSON.stringify(sorted, null, 2));
   }
 
+  /**
+   * Idempotent bootstrap: ensure `nav-main.ts` imports `{bcCamel}Icons` from the aggregator
+   * and spreads `...{bcCamel}Icons` into the `provideIcons({...})` argument object. Mutates
+   * ONLY the import list and the `provideIcons` argument — never reorders, renames, or removes
+   * existing entries. Skips with a warning when `provideIcons` is invoked with anything other
+   * than an inline `ObjectLiteralExpression` (developer-customized shape).
+   */
+  registerBcAggregatorInNavMain(
+    srcDirectory: string,
+    boundedContextName: string,
+  ): void {
+    const bcKebab = toKebabCase(boundedContextName);
+    const bcCamel = toCamelCase(boundedContextName);
+
+    const navMainPath = join(
+      process.cwd(),
+      srcDirectory,
+      'app/domains/admin/layout/sidebar/nav-main.ts',
+    );
+
+    if (!fs.existsSync(navMainPath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(navMainPath);
+
+    const componentClass = sourceFile
+      .getClasses()
+      .find((c) => c.getDecorator('Component'));
+    if (!componentClass) return;
+
+    const componentArg = componentClass
+      .getDecorator('Component')!
+      .getArguments()[0] as ObjectLiteralExpression | undefined;
+    if (!componentArg) return;
+
+    const providersProp = componentArg.getProperty('providers') as
+      | InitializerExpressionGetableNode
+      | undefined;
+    if (!providersProp) return;
+
+    const providersArr = getInitializer(providersProp) as
+      | ArrayLiteralExpression
+      | undefined;
+    if (!providersArr?.getElements) return;
+
+    let provideIconsCall: CallExpression | undefined;
+    for (const elem of providersArr.getElements()) {
+      if (Node.isCallExpression(elem) && elem.getExpression().getText() === 'provideIcons') {
+        provideIconsCall = elem;
+        break;
+      }
+    }
+
+    if (!provideIconsCall) return;
+
+    const argv = provideIconsCall.getArguments();
+    if (argv.length !== 1 || !Node.isObjectLiteralExpression(argv[0])) {
+      console.warn(
+        `[NAV-MAIN BOOTSTRAP SKIPPED] provideIcons argument is not an inline object literal in ${navMainPath}`,
+      );
+      return;
+    }
+
+    const iconsObj = argv[0];
+    const spreadName = `${bcCamel}Icons`;
+
+    for (const prop of iconsObj.getProperties()) {
+      if (
+        Node.isSpreadAssignment(prop) &&
+        prop.getExpression().getText() === spreadName
+      ) {
+        return;
+      }
+    }
+
+    const importPath = `../../bounded-contexts/${bcKebab}/${bcKebab}-icons.providers`;
+    const hasImport = sourceFile
+      .getImportDeclarations()
+      .some((decl) => decl.getModuleSpecifierValue() === importPath);
+    if (!hasImport) {
+      sourceFile.addImportDeclaration({
+        moduleSpecifier: importPath,
+        namedImports: [spreadName],
+      });
+    }
+
+    iconsObj.addSpreadAssignment({ expression: spreadName });
+
+    this.saveAndTrack(sourceFile);
+  }
+
   // ─── Formatting ─────────────────────────────────────────────────
 
   registerFrontNavigation(): void {
@@ -949,9 +948,14 @@ export class CodeWriter {
     const navMainMatch = navMainText.match(/navMain:\s*\[([^]*?)\]\s*satisfies/);
     if (navMainMatch) {
       const insertPos = navMainText.indexOf(navMainMatch[0]) + navMainMatch[0].indexOf('] satisfies');
+      // Ensure the last array element before the spread has a trailing comma so
+      // the inserted spread does not produce invalid syntax.
+      const textBeforeInsert = navMainText.slice(0, insertPos).trimEnd();
+      const needsComma = !textBeforeInsert.endsWith(',') && !textBeforeInsert.endsWith('[');
+      const prefix = needsComma ? ',\n' : '';
       sourceFile.replaceText(
         [insertPos, insertPos],
-        `    ...${bcCamel}Navigation,\n  `,
+        `${prefix}    ...${bcCamel}Navigation,\n  `,
       );
     }
 
