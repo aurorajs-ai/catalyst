@@ -83,12 +83,12 @@ export async function newFrontApp(
     throw new Error(`Front application template not found at ${src}`);
   }
 
-  copyDirRecursive(src, appName);
+  copyDirRecursive(src, appName, true);
 }
 
 export async function addFrontPackage(
   packageFolder: string,
-  _flags: GenerationContext['flags'],
+  flags: GenerationContext['flags'],
 ): Promise<void> {
   if (!packageFolder) throw new Error('Package folder is required');
 
@@ -104,7 +104,7 @@ export async function addFrontPackage(
     );
   }
 
-  copyDirRecursive(src, '.');
+  copyDirRecursive(src, '.', flags.force ?? false);
 }
 
 async function generateTranslationFiles(
