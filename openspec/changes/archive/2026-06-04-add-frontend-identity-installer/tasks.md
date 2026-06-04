@@ -66,9 +66,9 @@
 
 ## 11. Validation gate
 
-- [ ] 11.1 `openspec validate add-frontend-identity-installer --strict` → valid.
-- [ ] 11.2 HR-CODEGEN-001 compliance recheck: no `@aurora-catalyst-generated` BC file was hand-edited in the consumer (only the scaffold's own composition-root files were wired via ts-morph).
+- [x] 11.1 `openspec validate add-frontend-identity-installer --strict` → valid.
+- [x] 11.2 HR-CODEGEN-001 compliance recheck: no `@aurora-catalyst-generated` BC file was hand-edited in the consumer (only the scaffold's own composition-root files were wired via ts-morph).
 
 ## 12. Verification gate (fresh context, before commit/PR)
 
-- [ ] 12.1 Run a fresh-context review over the diff (`/code-review` for Medium, or `judgment-day` if scope grew to Complex). Judge TEST QUALITY: for each new test, "would it FAIL if the logic broke?" — fix any tautological/mock-asserting test. Fix confirmed findings before commit.
+- [x] 12.1 Run a fresh-context review over the diff (`/code-review` for Medium, or `judgment-day` if scope grew to Complex). Judge TEST QUALITY: for each new test, "would it FAIL if the logic broke?" — fix any tautological/mock-asserting test. Fix confirmed findings before commit. (Done: judgment-day dual review + 1 fix iteration → APPROVED.)
