@@ -6,7 +6,8 @@ import { join, resolve } from 'node:path';
 import ora from 'ora';
 
 export default class Keys extends Command {
-  static description = 'Generate RSA private key and public key';
+  static description =
+    'Generate RSA private key and public key (defaults to ./backend/.keys)';
   static examples = [
     '<%= config.bin %> <%= command.id %>',
     '<%= config.bin %> <%= command.id %> --out ./keys',
@@ -14,7 +15,7 @@ export default class Keys extends Command {
   static flags = {
     out: Flags.string({
       char: 'o',
-      description: 'Output directory for the key files',
+      description: 'Output directory for the key files (default: backend/.keys)',
     }),
   };
 
@@ -35,7 +36,9 @@ export default class Keys extends Command {
 
     spinner.succeed('Keypair generated');
 
-    const dir = flags.out ? resolve(flags.out) : process.cwd();
+    const dir = flags.out
+      ? resolve(flags.out)
+      : join(process.cwd(), 'backend', '.keys');
     mkdirSync(dir, { recursive: true });
 
     const privatePath = join(dir, 'oauth-private.key');
