@@ -1,8 +1,4 @@
-import {
-  type OAuthCreateTokenInput,
-  OAuthCredentialGrantTypeEnum,
-  type OAuthTokens,
-} from '@api/graphql';
+import { OAuthCredentialGrantTypeEnum, type OAuthTokens } from '@api/graphql';
 import { OAuthCreateTokenHandler } from '@app/o-auth/flows';
 import { GqlThrottlerGuard } from '@aurora/modules';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -169,7 +165,7 @@ describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
       await resolver.oAuthCreateToken(
         {
           grantType: OAuthCredentialGrantTypeEnum.AUTHORIZATION_CODE,
-        } as OAuthCreateTokenInput,
+        },
         buildContext({ authorization: basic('cli', 'sec') }),
       );
 

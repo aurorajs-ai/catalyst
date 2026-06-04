@@ -18,14 +18,14 @@ export class AuthController {
     private readonly configService: ConfigService,
     private readonly httpService: HttpService,
   ) {
-    this.hubApiUrl = this.configService.get('HUB_API_URL', 'http://localhost:8080');
+    this.hubApiUrl = this.configService.get('OAUTH_HUB_SERVER_URL', 'http://localhost:8080');
     this.clientId = this.configService.get('OAUTH_CLIENT_ID', '');
     this.clientSecret = this.configService.get('OAUTH_CLIENT_SECRET', '');
     this.redirectUri = this.configService.get(
       'OAUTH_REDIRECT_URI',
       'http://localhost:4200/callback',
     );
-    this.frontendUrl = this.configService.get('FRONTEND_URL', 'http://localhost:4200');
+    this.frontendUrl = this.configService.get('APP_FRONTEND_URL', 'http://localhost:4200');
   }
 
   /**

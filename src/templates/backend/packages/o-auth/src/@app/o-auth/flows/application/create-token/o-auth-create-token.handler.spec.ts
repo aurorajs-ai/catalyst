@@ -4,9 +4,9 @@ import {
   InvalidRequestError,
   UnsupportedGrantTypeError,
 } from '../../domain/errors';
+import { OAuthCreateTokenHandler } from './o-auth-create-token.handler';
 import { OAuthCreateTokenPasswordService } from './services/o-auth-create-token-password.service';
 import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service';
-import { OAuthCreateTokenHandler } from './o-auth-create-token.handler';
 
 const buildResponse = () => ({
   access_token: 'header.payload.signature',

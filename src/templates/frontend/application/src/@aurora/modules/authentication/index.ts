@@ -4,6 +4,7 @@ export * from './guards/adapters/authentication-password.guard';
 export * from './guards/authentication-code-callback.guard';
 export * from './guards/authentication.guard';
 export * from './guards/no-authentication.guard';
+export * from './shared/adapters/anonymous-current-account.adapter';
 export * from './shared/adapters/authentication-aurora-adapter.service';
 export * from './shared/adapters/authentication-disabled.service';
 export * from './shared/authenticated-initializer';
