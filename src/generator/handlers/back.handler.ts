@@ -13,7 +13,7 @@ import { NewLineKind } from 'typescript';
 import type { GenerationContext, TemplateElement } from '../domain/model.js';
 import type { PackageInstaller } from '../packages/package-installer.js';
 
-import { API_CONTAINER, APP_CONTAINER } from '../domain/config.js';
+import { API_CONTAINER, APP_CONTAINER, BACK_PACKAGES } from '../domain/config.js';
 import { buildPivotSchema } from '../domain/model.js';
 import {
   getEnumProperties,
@@ -108,25 +108,83 @@ export async function newBackApp(
     throw new Error(`Back application template not found at ${src}`);
   }
 
-  copyDirRecursive(src, appName);
+  copyDirRecursive(src, appName, true);
 }
 
 export async function addBackPackage(
   packageFolder: string,
-  _flags: GenerationContext['flags'],
-): Promise<void> {
+  flags: GenerationContext['flags'],
+): Promise<string | undefined> {
   if (!packageFolder) throw new Error('Package folder is required');
 
-  const src = join(getBaseTemplatesDir(), 'backend', 'packages', packageFolder);
-  if (!fs.existsSync(src)) {
+  // O2 fix: resolve a single workspaceDir used for BOTH the copy destination
+  // and the installer cwd.  The package template trees are laid out as
+  // `packages/<pkg>/src/@api/...` (no `backend/` prefix), so copying into
+  // workspaceDir lands `src/@api` next to the existing `src/` tree.
+  const workspaceDir = 'backend';
+  const monorepoRoot = process.cwd();
+  const resolvedWorkspaceDir = join(monorepoRoot, workspaceDir);
+
+  // Guard: ensure we are running from the monorepo root by confirming the
+  // resolved backend workspace contains a `src/` directory.
+  // Running `catalyst add backend` from inside the `backend/` workspace or
+  // from an unrelated directory produces a misleading ts-morph error — this
+  // clear message tells the operator where to run the command instead.
+  const expectedSrcDir = join(resolvedWorkspaceDir, 'src');
+  if (!fs.existsSync(expectedSrcDir)) {
     throw new Error(
-      `Back package folder "${packageFolder}" not found at ${src}`,
+      `Expected a backend workspace at "${resolvedWorkspaceDir}" (looking for "${expectedSrcDir}"), ` +
+        `but that directory does not exist. ` +
+        `Run "catalyst add backend" from the monorepo root (the directory that contains the "backend/" folder).`,
     );
   }
 
-  copyDirRecursive(src, '.');
+  const definition = BACK_PACKAGES.find((p) => p.packageFolder === packageFolder);
+  const force = flags.force ?? false;
+  const allSkipped: string[] = [];
 
-  await runPackageInstaller(packageFolder, 'backend', 'aurora-back');
+  if (definition?.members && definition.members.length > 0) {
+    // Meta-package: copy each member template tree into the workspace dir.
+    for (const member of definition.members) {
+      const memberSrc = join(
+        getBaseTemplatesDir(),
+        'backend',
+        'packages',
+        member,
+      );
+      if (!fs.existsSync(memberSrc)) {
+        throw new Error(
+          `Back package member folder "${member}" not found at ${memberSrc}`,
+        );
+      }
+
+      const memberSkipped = copyDirRecursive(memberSrc, resolvedWorkspaceDir, force);
+      allSkipped.push(...memberSkipped);
+    }
+  } else {
+    // Single-package: copy the package template tree (original behavior).
+    const src = join(getBaseTemplatesDir(), 'backend', 'packages', packageFolder);
+    if (!fs.existsSync(src)) {
+      throw new Error(
+        `Back package folder "${packageFolder}" not found at ${src}`,
+      );
+    }
+
+    const singleSkipped = copyDirRecursive(src, resolvedWorkspaceDir, force);
+    allSkipped.push(...singleSkipped);
+  }
+
+  const installerMessage = await runPackageInstaller(packageFolder, workspaceDir, 'aurora-back');
+
+  if (allSkipped.length > 0 && !force) {
+    const skipNotice =
+      `⚠ Skipped ${allSkipped.length} existing file(s). Re-run with --force to overwrite them.`;
+    return installerMessage
+      ? `${installerMessage}\n${skipNotice}`
+      : skipNotice;
+  }
+
+  return installerMessage;
 }
 
 const execFileAsync = promisify(execFile);
@@ -135,7 +193,7 @@ async function runPackageInstaller(
   packageName: string,
   workspaceDir: string,
   workspaceFilter: string,
-): Promise<void> {
+): Promise<string | undefined> {
   const __dirname = fileURLToPath(new URL('.', import.meta.url));
   const installModulePath = join(
     __dirname,
@@ -188,7 +246,7 @@ async function runPackageInstaller(
     return project.addSourceFileAtPath(filePath);
   };
 
-  await installer({ exec, install, project, sourceFile });
+  return installer({ cwd, exec, install, project, sourceFile });
 }
 
 async function generateAppFiles(

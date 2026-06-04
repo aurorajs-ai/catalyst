@@ -318,12 +318,25 @@ export const DTO_TYPES: Record<string, DtoTypeBuilder> = {
 };
 
 export interface PackageDefinition {
+  /**
+   * When set, `packageFolder` is a meta-package: these member template dirs are
+   * copied (in order) before the meta-package installer runs.
+   */
+  members?: string[];
   name: string;
   packageFolder: string;
 }
 
 export const BACK_PACKAGES: PackageDefinition[] = [
-  { name: 'Authorization Code', packageFolder: 'authorization-code' },
+  {
+    name: 'Authorization Code',
+    packageFolder: 'authorization-code',
+  },
+  {
+    members: ['iam', 'o-auth'],
+    name: 'Identity (IAM + OAuth)',
+    packageFolder: 'identity',
+  },
 ];
 
 export const FRONT_PACKAGES: PackageDefinition[] = [];

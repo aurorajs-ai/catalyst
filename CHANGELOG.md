@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`catalyst add backend` — Identity (IAM + OAuth) package.** A single
+  combined installer that drops `iam` + `o-auth` into a clean Aurora install
+  and wires the `@bridges` composition root to local-provider mode. The two
+  bounded contexts are indivisible (the `iam-client-reader` cross-BC bridge
+  requires both). Installs runtime deps (`nestjs-i18n`, `@nestjs/jwt`,
+  `@nestjs/passport`, `passport`, `passport-jwt`), authors
+  `@bridges/providers/index.ts`, sets `OAUTH_STRATEGY=local-provider` in
+  `.env`, and regenerates GraphQL types. HR-BRIDGES-001 compliant: exports
+  only Symbol tokens from `bridges.module.ts`.
+- **`catalyst add` — `--force` / `-f` flag with skip-existing default.**
+  Re-running `catalyst add` is now safe on projects that already have the BC
+  installed: by default the copy step skips files that already exist,
+  preserving any user customizations. The idempotent wiring step
+  (`bridges.module.ts`, `.env`, `@bridges/providers/index.ts`) still runs
+  regardless. Pass `--force` to re-copy and overwrite all existing BC source
+  files. Unlike `catalyst generate`, `add` has no `.origin` reconciliation —
+  `--force` is the explicit override mechanism. When files are skipped the
+  command prints `⚠ Skipped N existing file(s). Re-run with --force to
+  overwrite them.`
+
+### Removed
+
+- **Stale `iam` and `o-auth` standalone installers** (`installers/iam.ts`,
+  `installers/o-auth.ts`) deleted. They targeted a pre-`auth-restructure`
+  layout (`@app/modules/...`) that no longer exists and crashed on the first
+  `ctx.sourceFile()` call. Their useful logic is absorbed into the new
+  `identity` installer.
+
 ### Changed
 
 - **BREAKING CHANGE — DB identifier naming.** The Sequelize model template

@@ -20,15 +20,16 @@ export default class Add extends Command {
   };
   static override description = 'Add an Aurora package to an existing project.';
   static override examples = [
-    '<%= config.bin %> add back',
-    '<%= config.bin %> add front',
-    '<%= config.bin %> add back --force',
+    '<%= config.bin %> add backend',
+    '<%= config.bin %> add frontend',
+    '<%= config.bin %> add backend --force',
   ];
   static override flags = {
     force: Flags.boolean({
       char: 'f',
       default: false,
-      description: 'Overwrite existing files.',
+      description:
+        'Overwrite files that already exist (default: skip existing files).',
     }),
     verbose: Flags.boolean({
       char: 'v',
@@ -42,30 +43,53 @@ export default class Add extends Command {
 
     switch (args.scope) {
       case 'backend': {
-        const packageFolder = await this.selectPackage(BACK_PACKAGES);
-        const spinner = ora(`Installing ${packageFolder} package...`).start();
-        await addBackPackage(packageFolder, flags);
-        spinner.succeed(`Backend package "${packageFolder}" added.`);
+        const definition = await this.selectPackageDefinition(BACK_PACKAGES);
+        const spinner = ora(`Installing ${definition.name} package...`).start();
+        try {
+          const postInstallMessage = await addBackPackage(
+            definition.packageFolder,
+            flags,
+          );
+          spinner.succeed(`Backend package "${definition.name}" added.`);
+          if (postInstallMessage) this.log(postInstallMessage);
+        } catch (error) {
+          spinner.fail(
+            `Failed to install backend package "${definition.name}": ${(error as Error).message}`,
+          );
+          throw error;
+        }
+
         break;
       }
 
       case 'frontend': {
-        const packageFolder = await this.selectPackage(FRONT_PACKAGES);
-        const spinner = ora(`Installing ${packageFolder} package...`).start();
-        await addFrontPackage(packageFolder, flags);
-        spinner.succeed(`Frontend package "${packageFolder}" added.`);
+        const definition = await this.selectPackageDefinition(FRONT_PACKAGES);
+        const spinner = ora(`Installing ${definition.name} package...`).start();
+        try {
+          await addFrontPackage(definition.packageFolder, flags);
+          spinner.succeed(`Frontend package "${definition.name}" added.`);
+        } catch (error) {
+          spinner.fail(
+            `Failed to install frontend package "${definition.name}": ${(error as Error).message}`,
+          );
+          throw error;
+        }
+
         break;
       }
     }
   }
 
-  private async selectPackage(packages: PackageDefinition[]): Promise<string> {
-    return select({
+  private async selectPackageDefinition(
+    packages: PackageDefinition[],
+  ): Promise<PackageDefinition> {
+    const packageFolder = await select({
       choices: packages.map((pkg) => ({
         name: pkg.name,
         value: pkg.packageFolder,
       })),
       message: 'Select a package to add:',
     });
+    return packages.find((p) => p.packageFolder === packageFolder)!;
   }
 }
