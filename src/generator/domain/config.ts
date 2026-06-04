@@ -339,7 +339,13 @@ export const BACK_PACKAGES: PackageDefinition[] = [
   },
 ];
 
-export const FRONT_PACKAGES: PackageDefinition[] = [];
+export const FRONT_PACKAGES: PackageDefinition[] = [
+  {
+    members: ['iam', 'o-auth'],
+    name: 'Identity (IAM + OAuth)',
+    packageFolder: 'identity',
+  },
+];
 
 export const PROPERTY_TYPE = {
   ARRAY: 'array' as const,

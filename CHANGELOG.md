@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`catalyst add frontend` — Identity (IAM + OAuth) frontend package.** A
+  single combined frontend installer that copies the `iam` and `o-auth` BC
+  template trees and wires the four shared composition-root files:
+  `routes.ts` (lazy routes), `navigation-data.ts` (nav import+spread),
+  `nav-main.ts` (icons spread in `provideIcons`), and `aurora.provider.ts`
+  (swaps `AnonymousCurrentAccountAdapter` → `CurrentAccountIamAdapter` and
+  removes the old anonymous import). All four ops are idempotent (skip-if-
+  present). Does NOT add npm deps, touch `domains/auth/`, or touch navigation
+  i18n keys (all present in the scaffold). Run from the monorepo root after
+  installing the backend Identity package.
+- **`catalyst add frontend` — cwd alignment.** `addFrontPackage` now resolves
+  a single `<root>/frontend` directory used for BOTH the copy destination AND
+  the installer's CodeWriter base, matching the backend behavior. A clear error
+  is thrown when `frontend/src` does not exist under cwd. The frontend post-
+  install message is now surfaced after `spinner.succeed()` (previously
+  discarded).
 - **`catalyst add backend` — Identity (IAM + OAuth) package.** A single
   combined installer that drops `iam` + `o-auth` into a clean Aurora install
   and wires the `@bridges` composition root to local-provider mode. The two

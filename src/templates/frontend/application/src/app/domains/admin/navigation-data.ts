@@ -7,7 +7,7 @@ export const navigationData = () => ({
       translation: 'navigation.Dashboard',
       url: '/dashboard',
       icon: 'lucideLayoutDashboard',
-    }
+    },
   ] satisfies NavItem[],
   navSecondary: [
     {

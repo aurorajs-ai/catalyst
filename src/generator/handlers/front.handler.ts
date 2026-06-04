@@ -3,18 +3,25 @@
  * (modules, translations, pivots), ts-morph reference wiring, and lockfile management.
  */
 
+import { execFile } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { IndentationText, Project, QuoteKind } from 'ts-morph';
+import { NewLineKind } from 'typescript';
 
 import type { GenerationContext } from '../domain/model.js';
+import type { FrontPackageInstaller } from '../packages/front-package-installer.js';
 
 import {
+  API_CONTAINER,
   APP_CONTAINER,
   DASHBOARD_CONTAINER,
   DASHBOARD_TRANSLATIONS,
   DETAIL_MODE,
+  FRONT_PACKAGES,
 } from '../domain/config.js';
-import { loadSchema } from '../domain/schema-loader.js';
 import { buildPivotSchema } from '../domain/model.js';
 import {
   getManyToManyRelationshipProperties,
@@ -23,6 +30,7 @@ import {
   hasFormTabsProperties,
   hasI18nProperties,
 } from '../domain/property-filters.js';
+import { loadSchema } from '../domain/schema-loader.js';
 import { WidgetType } from '../domain/widget-type.js';
 import { CodeWriter } from '../engine/code-writer/code-writer.js';
 import {
@@ -86,25 +94,151 @@ export async function newFrontApp(
   copyDirRecursive(src, appName, true);
 }
 
+const execFileAsync = promisify(execFile);
+
 export async function addFrontPackage(
   packageFolder: string,
   flags: GenerationContext['flags'],
-): Promise<void> {
+): Promise<string | undefined> {
   if (!packageFolder) throw new Error('Package folder is required');
 
-  const src = join(
-    getBaseTemplatesDir(),
-    'frontend',
-    'packages',
-    packageFolder,
-  );
-  if (!fs.existsSync(src)) {
+  // D2: resolve a single resolvedFrontendDir used for BOTH the copy destination
+  // and the installer wiring. The CodeWriter methods join process.cwd() +
+  // srcDirectory, so both must be aligned to the monorepo root.
+  const monorepoRoot = process.cwd();
+  const resolvedFrontendDir = join(monorepoRoot, 'frontend');
+
+  // Guard: ensure we are running from the monorepo root by confirming that
+  // both the frontend `src/` directory AND `tsconfig.json` exist. The tsconfig
+  // check must come BEFORE any file copy so we don't leave a partial copy when
+  // `new Project({ tsConfigFilePath })` would throw later in the installer.
+  const expectedSrcDir = join(resolvedFrontendDir, 'src');
+  if (!fs.existsSync(expectedSrcDir)) {
     throw new Error(
-      `Front package folder "${packageFolder}" not found at ${src}`,
+      `Expected a frontend workspace at "${resolvedFrontendDir}" (looking for "${expectedSrcDir}"), ` +
+        `but that directory does not exist. ` +
+        `Run "catalyst add frontend" from the monorepo root (the directory that contains the "frontend/" folder).`,
     );
   }
 
-  copyDirRecursive(src, '.', flags.force ?? false);
+  const expectedTsConfig = join(resolvedFrontendDir, 'tsconfig.json');
+  if (!fs.existsSync(expectedTsConfig)) {
+    throw new Error(
+      `Expected a TypeScript configuration at "${expectedTsConfig}", ` +
+        `but that file does not exist. ` +
+        `Run "catalyst add frontend" from the monorepo root (the directory that contains the "frontend/" folder).`,
+    );
+  }
+
+  const definition = FRONT_PACKAGES.find((p) => p.packageFolder === packageFolder);
+  const force = flags.force ?? false;
+  const allSkipped: string[] = [];
+
+  if (definition?.members && definition.members.length > 0) {
+    // Meta-package: copy each member template tree into the frontend workspace dir.
+    for (const member of definition.members) {
+      const memberSrc = join(
+        getBaseTemplatesDir(),
+        'frontend',
+        'packages',
+        member,
+      );
+      if (!fs.existsSync(memberSrc)) {
+        throw new Error(
+          `Front package member folder "${member}" not found at ${memberSrc}`,
+        );
+      }
+
+      const memberSkipped = copyDirRecursive(memberSrc, resolvedFrontendDir, force);
+      allSkipped.push(...memberSkipped);
+    }
+  } else {
+    // Single-package: copy the package template tree.
+    const src = join(getBaseTemplatesDir(), 'frontend', 'packages', packageFolder);
+    if (!fs.existsSync(src)) {
+      throw new Error(
+        `Front package folder "${packageFolder}" not found at ${src}`,
+      );
+    }
+
+    const singleSkipped = copyDirRecursive(src, resolvedFrontendDir, force);
+    allSkipped.push(...singleSkipped);
+  }
+
+  const installerMessage = await runFrontPackageInstaller(packageFolder, resolvedFrontendDir);
+
+  if (allSkipped.length > 0 && !force) {
+    const skipNotice =
+      `⚠ Skipped ${allSkipped.length} existing file(s). Re-run with --force to overwrite them.`;
+    return installerMessage
+      ? `${installerMessage}\n${skipNotice}`
+      : skipNotice;
+  }
+
+  return installerMessage;
+}
+
+async function runFrontPackageInstaller(
+  packageName: string,
+  frontendDir: string,
+): Promise<string | undefined> {
+  const __dirname = fileURLToPath(new URL('.', import.meta.url));
+  const installModulePath = join(
+    __dirname,
+    '..',
+    'packages',
+    'installers',
+    'front',
+    `${packageName}.js`,
+  );
+
+  if (!fs.existsSync(installModulePath)) return;
+
+  const mod = (await import(installModulePath)) as {
+    default: FrontPackageInstaller;
+  };
+  const installer = mod.default;
+
+  const cwd = frontendDir;
+  const tsConfigFilePath = join(cwd, 'tsconfig.json');
+
+  const project = new Project({
+    manipulationSettings: {
+      indentationText: IndentationText.TwoSpaces,
+      newLineKind: NewLineKind.LineFeed,
+      quoteKind: QuoteKind.Single,
+      usePrefixAndSuffixTextForRename: false,
+      useTrailingCommas: false,
+    },
+    tsConfigFilePath,
+  });
+
+  const exec = async (cmd: string, args: string[]): Promise<void> => {
+    await execFileAsync(cmd, args, { cwd });
+  };
+
+  const sourceFile = (...segments: string[]) => {
+    const filePath = join(cwd, 'src', ...segments);
+    return project.addSourceFileAtPath(filePath);
+  };
+
+  // D3: codeWriterFor factory — builds a CodeWriter bound to a given BC.
+  // The three reuse methods read only boundedContextName + srcDirectory;
+  // supply inert placeholders for schema-derived fields they never touch.
+  const srcDirectory = 'frontend/src';
+  const codeWriterFor = (boundedContextName: string): CodeWriter =>
+    new CodeWriter({
+      aggregateName: '',
+      apiDirectory: API_CONTAINER.replace('@', ''),
+      appDirectory: APP_CONTAINER,
+      boundedContextName,
+      hasI18n: false,
+      moduleName: '',
+      moduleNames: '',
+      srcDirectory,
+    });
+
+  return installer({ codeWriterFor, cwd, exec, project, sourceFile, srcDirectory });
 }
 
 async function generateTranslationFiles(
@@ -282,9 +416,11 @@ function emitOrphanPivotFilesWarning(
     ) {
       return { file, path: join(pivotDir, 'features', file) };
     }
+
     if (file.endsWith('.resolvers.ts')) {
       return { file, path: join(pivotDir, 'data-access', file) };
     }
+
     return { file, path: join(pivotDir, file) };
   });
 
@@ -305,8 +441,17 @@ function emitOrphanPivotFilesWarning(
       : file;
     console.warn(`  ✗ ${relativePath}`);
   }
+
   for (const relativePath of keptPresent) {
     console.warn(`  ✓ ${relativePath} (KEEP — used by manager widget)`);
+  }
+}
+
+function safeCodeWriterRun(label: string, fn: () => void): void {
+  try {
+    fn();
+  } catch (error) {
+    logger.log(`[code-writer] ${label} skipped: ${(error as Error).message}`);
   }
 }
 
@@ -325,19 +470,11 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
     srcDirectory: srcDir,
   });
 
-  const safeRun = (label: string, fn: () => void): void => {
-    try {
-      fn();
-    } catch (error) {
-      logger.log(`[code-writer] ${label} skipped: ${(error as Error).message}`);
-    }
-  };
-
-  safeRun('generateFrontRoutes', () => codeWriter.generateFrontRoutes());
-  safeRun('declareFrontBoundedContext', () =>
+  safeCodeWriterRun('generateFrontRoutes', () => codeWriter.generateFrontRoutes());
+  safeCodeWriterRun('declareFrontBoundedContext', () =>
     codeWriter.declareFrontBoundedContext(),
   );
-  safeRun('generateFrontNavigation', () =>
+  safeCodeWriterRun('generateFrontNavigation', () =>
     codeWriter.generateFrontNavigation(
       srcDir,
       schema.boundedContextName,
@@ -346,25 +483,25 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
       schema.front?.outlineIcon,
     ),
   );
-  safeRun('generateFrontIconsProviders', () =>
+  safeCodeWriterRun('generateFrontIconsProviders', () =>
     codeWriter.generateFrontIconsProviders(srcDir, schema.boundedContextName),
   );
-  safeRun('registerBcAggregatorInNavMain', () =>
+  safeCodeWriterRun('registerBcAggregatorInNavMain', () =>
     codeWriter.registerBcAggregatorInNavMain(srcDir, schema.boundedContextName),
   );
-  safeRun('registerFrontNavigation', () =>
+  safeCodeWriterRun('registerFrontNavigation', () =>
     codeWriter.registerFrontNavigation(),
   );
-  safeRun('generateFrontTranslations(en)', () =>
+  safeCodeWriterRun('generateFrontTranslations(en)', () =>
     codeWriter.generateFrontTranslations(schema.aggregateProperties, 'en'),
   );
-  safeRun('generateFrontTranslations(es)', () =>
+  safeCodeWriterRun('generateFrontTranslations(es)', () =>
     codeWriter.generateFrontTranslations(schema.aggregateProperties, 'es'),
   );
-  safeRun('generateFrontNavigationTranslation(en)', () =>
+  safeCodeWriterRun('generateFrontNavigationTranslation(en)', () =>
     codeWriter.generateFrontNavigationTranslation('en'),
   );
-  safeRun('generateFrontNavigationTranslation(es)', () =>
+  safeCodeWriterRun('generateFrontNavigationTranslation(es)', () =>
     codeWriter.generateFrontNavigationTranslation('es'),
   );
 
