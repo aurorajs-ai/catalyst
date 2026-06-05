@@ -14,15 +14,15 @@ export default class Add extends Command {
   static override args = {
     scope: Args.string({
       description: 'Scope where the command will act.',
-      options: ['backend', 'frontend'],
+      options: ['back', 'front'],
       required: true,
     }),
   };
   static override description = 'Add an Aurora package to an existing project.';
   static override examples = [
-    '<%= config.bin %> add backend',
-    '<%= config.bin %> add frontend',
-    '<%= config.bin %> add backend --force',
+    '<%= config.bin %> add back',
+    '<%= config.bin %> add front',
+    '<%= config.bin %> add back --force',
   ];
   static override flags = {
     force: Flags.boolean({
@@ -42,7 +42,7 @@ export default class Add extends Command {
     const { args, flags } = await this.parse(Add);
 
     switch (args.scope) {
-      case 'backend': {
+      case 'back': {
         const definition = await this.selectPackageDefinition(BACK_PACKAGES);
         const spinner = ora(`Installing ${definition.name} package...`).start();
         try {
@@ -62,7 +62,7 @@ export default class Add extends Command {
         break;
       }
 
-      case 'frontend': {
+      case 'front': {
         const definition = await this.selectPackageDefinition(FRONT_PACKAGES);
         const spinner = ora(`Installing ${definition.name} package...`).start();
         try {

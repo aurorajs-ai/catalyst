@@ -1,6 +1,12 @@
 import type { PackageInstallerContext } from '../package-installer.js';
 
-import { authBridgesProvidersBarrel, formatWorkspaceFiles, runGraphqlTypes, setEnvValue, wireBridgesModule } from '../package-helpers.js';
+import {
+  authBridgesProvidersBarrel,
+  formatWorkspaceFiles,
+  runGraphqlTypes,
+  setEnvValue,
+  wireBridgesModule,
+} from '../package-helpers.js';
 
 /**
  * Identity (IAM + OAuth) package installer.
@@ -63,7 +69,7 @@ export default async function install(
   // spinner.succeed() — avoids mixing banner lines with the spinner chrome.
   return `
 ╔══════════════════════════════════════════════════════════════════════════╗
-║  Identity (IAM + OAuth) installed — next steps required:                ║
+║  Identity (IAM + OAuth) installed — next steps required:                 ║
 ║                                                                          ║
 ║  1. Generate RSA keypair (run from the backend workspace):               ║
 ║       catalyst keys                                                      ║
@@ -72,10 +78,7 @@ export default async function install(
 ║       OAUTH_PRIVATE_KEY_PATH = <path>/oauth-private.key                  ║
 ║       OAUTH_PUBLIC_KEY_PATH  = <path>/oauth-public.key                   ║
 ║                                                                          ║
-║  3. Seed IAM bounded contexts and permissions:                           ║
-║       pnpm --filter aurora-back seeder                                   ║
-║                                                                          ║
-║  4. Restart the backend (or run pnpm start:dev).                         ║
+║  3. Restart the backend (or run pnpm dev).                               ║
 ╚══════════════════════════════════════════════════════════════════════════╝
 `;
 }
