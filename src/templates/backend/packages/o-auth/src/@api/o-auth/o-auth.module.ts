@@ -25,6 +25,7 @@ import {
 import { OAuthClientApiControllers, OAuthClientApiResolvers } from './client';
 import { OAuthCredentialApiControllers, OAuthCredentialApiResolvers } from './credential';
 import { OAuthFlowsApiControllers, OAuthFlowsApiResolvers } from './flows';
+import { OAuthBootstrapSeeder } from './o-auth-bootstrap.seeder';
 import { OAuthSeeder } from './o-auth.seeder';
 import { OAuthRefreshTokenApiControllers, OAuthRefreshTokenApiResolvers } from './refresh-token';
 import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope';
@@ -50,6 +51,7 @@ import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope';
   ],
   providers: [
     OAuthSeeder,
+    OAuthBootstrapSeeder,
     ...OAuthHandlers,
     ...OAuthServices,
     ...OAuthRepositories,

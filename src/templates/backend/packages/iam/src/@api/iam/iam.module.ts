@@ -12,6 +12,7 @@ import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { IamAccountApiControllers, IamAccountApiResolvers } from './account';
 import { IamBoundedContextApiControllers, IamBoundedContextApiResolvers } from './bounded-context';
+import { IamBootstrapSeeder } from './iam-bootstrap.seeder';
 import { IamSeeder } from './iam.seeder';
 import { IamPermissionApiControllers, IamPermissionApiResolvers } from './permission';
 import { IamPermissionRoleApiControllers, IamPermissionRoleApiResolvers } from './permission-role';
@@ -38,6 +39,7 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user';
   ],
   providers: [
     IamSeeder,
+    IamBootstrapSeeder,
     ...IamHandlers,
     ...IamServices,
     ...IamRepositories,
