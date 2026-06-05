@@ -16,6 +16,7 @@ async function copyOAuth() {
     fse.copy('backend/src/@api/o-auth', `${PUBLISH}/src/@api/o-auth`),
     fse.copy('backend/src/@app/o-auth', `${PUBLISH}/src/@app/o-auth`),
     fse.copy('backend/src/@bridges/o-auth', `${PUBLISH}/src/@bridges/o-auth`),
+    fse.copy('backend/src/@bridges/providers/iam-client-reader.bridge.ts', `${PUBLISH}/src/@bridges/providers/iam-client-reader.bridge.ts`),
     fse.copy('backend/test/acceptance/o-auth', `${PUBLISH}/test/acceptance/o-auth`),
     fse.copy('backend/postman/o-auth', `${PUBLISH}/postman/o-auth`),
   ]);

@@ -16,6 +16,10 @@ async function copyIam() {
     fse.copy('backend/src/@api/iam', `${PUBLISH}/src/@api/iam`),
     fse.copy('backend/src/@app/iam', `${PUBLISH}/src/@app/iam`),
     fse.copy('backend/src/@bridges/iam', `${PUBLISH}/src/@bridges/iam`),
+    fse.copy('backend/src/@bridges/providers/account-loader.bridge.ts', `${PUBLISH}/src/@bridges/providers/account-loader.bridge.ts`),
+    fse.copy('backend/src/@bridges/providers/credential-verifier.bridge.ts', `${PUBLISH}/src/@bridges/providers/credential-verifier.bridge.ts`),
+    fse.copy('backend/src/@bridges/providers/iam-bounded-context-seeder.bridge.ts', `${PUBLISH}/src/@bridges/providers/iam-bounded-context-seeder.bridge.ts`),
+    fse.copy('backend/src/@bridges/providers/iam-permission-seeder.bridge.ts', `${PUBLISH}/src/@bridges/providers/iam-permission-seeder.bridge.ts`),
     fse.copy('backend/test/acceptance/iam', `${PUBLISH}/test/acceptance/iam`),
     fse.copy('backend/postman/iam', `${PUBLISH}/postman/iam`),
   ]);
