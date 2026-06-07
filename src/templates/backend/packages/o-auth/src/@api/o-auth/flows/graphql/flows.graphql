@@ -3,7 +3,9 @@
 #
 # This file declares the GraphQL twin of `POST /api/o-auth/token`. Same business flow,
 # delegated to the same application handlers (`OAuthCreateTokenPasswordService`,
-# `OAuthCreateTokenRefreshService`). External integrations should prefer the REST endpoint
+# `OAuthCreateTokenRefreshService`, `OAuthCreateTokenAuthorizationCodeService`).
+# Supported grant types: PASSWORD, REFRESH_TOKEN, AUTHORIZATION_CODE (RFC 6749 §4.1.3 + RFC 7636).
+# External integrations should prefer the REST endpoint
 # with HTTP Basic auth as per RFC 6749 §2.3.1. The Aurora frontend uses this mutation
 # (server-side known client; SPAs cannot safely hold client secrets).
 #
@@ -13,7 +15,7 @@
 input OAuthCreateTokenInput {
   """
   Grant type. PASSWORD requires `username` + `password`. REFRESH_TOKEN requires `refreshToken`.
-  AUTHORIZATION_CODE is rejected with `unsupported_grant_type` until Phase 3.
+  AUTHORIZATION_CODE requires `code`, `redirectUri`, `codeVerifier` (RFC 6749 §4.1.3 + RFC 7636).
   """
   grantType: OAuthCredentialGrantTypeEnum!
   """
@@ -28,6 +30,18 @@ input OAuthCreateTokenInput {
   Refresh token for REFRESH_TOKEN grant. Required when grantType is REFRESH_TOKEN.
   """
   refreshToken: String
+  """
+  Authorization code for AUTHORIZATION_CODE grant (RFC 6749 §4.1.3). Required when grantType is AUTHORIZATION_CODE.
+  """
+  code: String
+  """
+  Redirect URI for AUTHORIZATION_CODE grant. Must exactly match the URI bound at /authorize time.
+  """
+  redirectUri: String
+  """
+  PKCE code verifier (RFC 7636). Required when grantType is AUTHORIZATION_CODE.
+  """
+  codeVerifier: String
 }
 
 """
@@ -53,8 +67,10 @@ input OAuthRevokeTokenInput {
 type Mutation {
   """
   GraphQL twin of `POST /api/o-auth/token`. Delegates to the same Phase 2 handlers
-  (`OAuthCreateTokenPasswordService`, `OAuthCreateTokenRefreshService`). External clients should
-  prefer the REST endpoint with HTTP Basic auth.
+  (`OAuthCreateTokenPasswordService`, `OAuthCreateTokenRefreshService`,
+  `OAuthCreateTokenAuthorizationCodeService`). Supports PASSWORD, REFRESH_TOKEN, and
+  AUTHORIZATION_CODE grant types. External clients should prefer the REST endpoint with
+  HTTP Basic auth.
   """
   oAuthCreateToken(payload: OAuthCreateTokenInput!): OAuthTokens!
   """

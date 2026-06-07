@@ -35,7 +35,7 @@ import { ConfigModule } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
 import { AuthenticationModule } from './authentication.module';
-import { ACCOUNT_LOADER, JWT_SIGNER } from './domain/ports';
+import { ACCOUNT_LOADER, HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports';
 import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter';
 import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter';
 import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter';
@@ -85,6 +85,18 @@ describe('AuthenticationModule — none mode integration', () => {
 
     const signer = module.get(JWT_SIGNER);
     expect(signer).toBeInstanceOf(JwtSignerAdapter);
+
+    delete process.env.OAUTH_STRATEGY;
+  });
+
+  it('HUB_SESSION_MANAGER resolves to JwtSignerAdapter (same adapter, separate token)', async () => {
+    process.env.OAUTH_STRATEGY = 'none';
+
+    const builder = buildModule();
+    const module = await builder.compile();
+
+    const hubManager = module.get(HUB_SESSION_MANAGER);
+    expect(hubManager).toBeInstanceOf(JwtSignerAdapter);
 
     delete process.env.OAUTH_STRATEGY;
   });

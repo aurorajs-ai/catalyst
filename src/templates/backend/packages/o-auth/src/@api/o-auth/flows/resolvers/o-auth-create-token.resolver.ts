@@ -58,6 +58,10 @@ export class OAuthCreateTokenResolver {
       username: payload.username?.trim() || undefined,
       password: payload.password ?? undefined,
       refreshToken: payload.refreshToken?.trim() || undefined,
+      // Authorization Code grant (RFC 6749 §4.1.3 + RFC 7636 PKCE)
+      code: payload.code ?? undefined,
+      redirectUri: payload.redirectUri ?? undefined,
+      codeVerifier: payload.codeVerifier ?? undefined,
       ipAddress: extractIp(context.req),
       userAgent: extractUserAgent(context.req),
     };
@@ -89,6 +93,7 @@ function extractUserAgent(req: Request | undefined): string | null {
 function normalizeGrantType(raw: unknown): OAuthCreateTokenInput['grantType'] {
   if (raw === OAuthCredentialGrantTypeEnum.PASSWORD) return 'PASSWORD';
   if (raw === OAuthCredentialGrantTypeEnum.REFRESH_TOKEN) return 'REFRESH_TOKEN';
+  if (raw === OAuthCredentialGrantTypeEnum.AUTHORIZATION_CODE) return 'AUTHORIZATION_CODE';
   return 'UNSUPPORTED';
 }
 
