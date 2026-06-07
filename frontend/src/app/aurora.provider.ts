@@ -7,6 +7,7 @@ import {
 import {
   AUTH_GUARD,
   AuthenticationAuroraAdapterService,
+  authenticationCodeGuard,
   authenticationPasswordGuard,
   AuthenticationService,
   CurrentAccountService,
@@ -16,7 +17,16 @@ import {
   provideAuthentication,
   provideValidationMessages,
 } from '@aurora';
+import { environment } from 'environments/environment';
 import { CurrentAccountIamAdapter } from './domains/admin/bounded-contexts/iam/account';
+
+// Resolve the correct authentication guard once at module initialisation time.
+// The strategy is a deploy-time constant read from the environment: no runtime
+// switching is needed or supported.
+const authGuardByStrategy =
+  environment.authStrategy === 'authorization-code'
+    ? authenticationCodeGuard
+    : authenticationPasswordGuard;
 
 export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthentication(),
@@ -26,8 +36,10 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   // Load the current account once the session is established (sign-in or already-valid session on
   // load) — see provideAuthenticatedInitializer. The sidebar just reads the resulting signals.
   provideAuthenticatedInitializer(() => inject(CurrentAccountService).load()),
-  // { provide: AUTH_GUARD, useValue: authenticationCodeGuard },
-  { provide: AUTH_GUARD, useValue: authenticationPasswordGuard },
+  // AUTH_GUARD is wired from environment.authStrategy:
+  //   'password'            → authenticationPasswordGuard (local login form + Password Grant)
+  //   'authorization-code' → authenticationCodeGuard (delegates to hub, no local form)
+  { provide: AUTH_GUARD, useValue: authGuardByStrategy },
   provideValidationMessages({
     uniqueEmail: { key: 'Validations.UniqueEmail' },
     uniqueUsername: { key: 'Validations.UniqueUsername' },

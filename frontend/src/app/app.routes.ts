@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authenticationCodeCallbackGuard } from '@aurora';
+import { authenticationCodeCallbackGuard, noLocalAuthGuard } from '@aurora';
 
 export const routes: Routes = [
   // This route is used as the callback URL for the authentication code flow.
@@ -13,8 +13,20 @@ export const routes: Routes = [
 
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' as const },
   {
+    // noLocalAuthGuard enforces the configured auth strategy on this entire route group:
+    //   - 'password'            → allowed (local sign-in/sign-up forms work normally).
+    //   - 'authorization-code' → blocked; browser is sent to the hub launcher so no local
+    //                            form ever renders and no Password Grant is attempted.
     path: 'auth',
+    canActivate: [noLocalAuthGuard],
     loadChildren: () => import('./domains/auth/routes'),
+  },
+  // Top-level error page for failed OAuth callback exchanges. Intentionally
+  // carries NO authentication guard so it is always reachable as a safe terminal
+  // state — preventing the infinite authorize → callback → fail → relaunch loop.
+  {
+    path: 'callback-error',
+    loadComponent: () => import('./domains/auth/callback-error/callback-error.component'),
   },
   // Top-level, unguarded logout: revokes the session server-side, clears local credentials, and
   // redirects to the sign-in page. Reachable regardless of token state (the guard reserves this
