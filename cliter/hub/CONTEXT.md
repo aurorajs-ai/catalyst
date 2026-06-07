@@ -283,8 +283,8 @@ $ aurora deploy --name facturacion --bc billing
 
         # OAuth — solo ISSUER_URL, la app descubre el resto via OIDC Discovery
         OAUTH_ISSUER_URL=https://hub.aurora.com
-        OAUTH_CLIENT_ID=facturacion-app-client-id
-        OAUTH_CLIENT_SECRET=generated-secret
+        OAUTH_APPLICATION_CODE=facturacion-app-client-id
+        OAUTH_APPLICATION_SECRET=generated-secret
         OAUTH_REDIRECT_URI=https://facturacion.com/auth/callback
 
         # Database

@@ -1,4 +1,9 @@
 {
+  "callbackError": {
+    "Headline": "Error de autenticación",
+    "Message": "No se pudo completar el proceso de autorización. Por favor, inténtalo de nuevo.",
+    "RetryButton": "Intentar de nuevo"
+  },
   "signIn": {
     "BackgroundAlt": "Fondo de inicio de sesión",
     "Headline": "Inicia sesión en tu cuenta",

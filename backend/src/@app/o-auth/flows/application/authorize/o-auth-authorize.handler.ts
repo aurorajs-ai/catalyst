@@ -111,8 +111,13 @@ export class OAuthAuthorizeHandler {
         'OAUTH_SIGN_IN_FRONTEND_URL',
         'http://localhost:4200',
       );
+      // The hub frontend mounts its sign-in under /auth/sign-in (scaffold route convention:
+      // app.routes `path: 'auth'` → child `sign-in`). Redirecting to a bare /sign-in yields
+      // Angular NG04002 (no matching route) → blank page. Configurable via OAUTH_SIGN_IN_PATH
+      // for deployments that mount the sign-in route elsewhere.
+      const signInPath = this.configService.get<string>('OAUTH_SIGN_IN_PATH', '/auth/sign-in');
       const continueParam = encodeURIComponent(input.authorizeUrl);
-      const signInUrl = `${frontendUrl}/sign-in?continue=${continueParam}`;
+      const signInUrl = `${frontendUrl}${signInPath}?continue=${continueParam}`;
       return { kind: 'redirect', signInUrl };
     }
 

@@ -1,4 +1,9 @@
 {
+  "callbackError": {
+    "Headline": "Authentication failed",
+    "Message": "The authorization process could not be completed. Please try again.",
+    "RetryButton": "Try again"
+  },
   "signIn": {
     "BackgroundAlt": "Login background",
     "Headline": "Login to your account",
