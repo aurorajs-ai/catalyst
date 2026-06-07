@@ -4,6 +4,7 @@ import {
   InvalidRequestError,
   UnsupportedGrantTypeError,
 } from '../../domain/errors';
+import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service';
 import { OAuthCreateTokenHandler } from './o-auth-create-token.handler';
 import { OAuthCreateTokenPasswordService } from './services/o-auth-create-token-password.service';
 import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service';
@@ -26,16 +27,19 @@ describe('OAuthCreateTokenHandler (composite)', () => {
   let handler: OAuthCreateTokenHandler;
   let passwordService: { main: jest.Mock };
   let refreshService: { main: jest.Mock };
+  let authCodeService: { main: jest.Mock };
 
   beforeEach(async () => {
     passwordService = { main: jest.fn().mockResolvedValue(buildResponse()) };
     refreshService = { main: jest.fn().mockResolvedValue(buildResponse()) };
+    authCodeService = { main: jest.fn().mockResolvedValue(buildResponse()) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OAuthCreateTokenHandler,
         { provide: OAuthCreateTokenPasswordService, useValue: passwordService },
         { provide: OAuthCreateTokenRefreshService, useValue: refreshService },
+        { provide: OAuthCreateTokenAuthorizationCodeService, useValue: authCodeService },
       ],
     }).compile();
 
@@ -172,17 +176,100 @@ describe('OAuthCreateTokenHandler (composite)', () => {
     });
   });
 
+  describe('AUTHORIZATION_CODE dispatch', () => {
+    const AUTH_CODE_INPUT = {
+      code: 'auth-code-abc',
+      redirectUri: 'https://client.example.com/callback',
+      codeVerifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
+    };
+
+    it('forwards the canonical input to the authorization-code sub-service', async () => {
+      await handler.main({
+        grantType: 'AUTHORIZATION_CODE',
+        ...CTX,
+        ...AUTH_CODE_INPUT,
+      });
+
+      expect(authCodeService.main).toHaveBeenCalledTimes(1);
+      expect(authCodeService.main).toHaveBeenCalledWith({
+        clientId: 'cli-1',
+        clientSecret: 'sec-1',
+        code: 'auth-code-abc',
+        redirectUri: 'https://client.example.com/callback',
+        codeVerifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
+        ipAddress: '127.0.0.1',
+        userAgent: 'jest/test',
+      });
+      expect(passwordService.main).not.toHaveBeenCalled();
+      expect(refreshService.main).not.toHaveBeenCalled();
+    });
+
+    it('returns whatever the sub-service returns', async () => {
+      authCodeService.main.mockResolvedValueOnce({
+        access_token: 'AC-token',
+        refresh_token: 'AC-refresh',
+        token_type: 'Bearer',
+        expires_in: 600,
+      });
+
+      const result = await handler.main({
+        grantType: 'AUTHORIZATION_CODE',
+        ...CTX,
+        ...AUTH_CODE_INPUT,
+      });
+
+      expect(result).toEqual({
+        access_token: 'AC-token',
+        refresh_token: 'AC-refresh',
+        token_type: 'Bearer',
+        expires_in: 600,
+      });
+    });
+
+    it('throws InvalidRequestError when code is missing', async () => {
+      await expect(
+        handler.main({
+          grantType: 'AUTHORIZATION_CODE',
+          ...CTX,
+          redirectUri: 'https://client.example.com/callback',
+          codeVerifier: 'verifier',
+        }),
+      ).rejects.toBeInstanceOf(InvalidRequestError);
+      expect(authCodeService.main).not.toHaveBeenCalled();
+    });
+
+    it('throws InvalidRequestError when redirectUri is missing', async () => {
+      await expect(
+        handler.main({ grantType: 'AUTHORIZATION_CODE', ...CTX, code: 'abc', codeVerifier: 'v' }),
+      ).rejects.toBeInstanceOf(InvalidRequestError);
+      expect(authCodeService.main).not.toHaveBeenCalled();
+    });
+
+    it('throws InvalidRequestError when codeVerifier is missing', async () => {
+      await expect(
+        handler.main({
+          grantType: 'AUTHORIZATION_CODE',
+          ...CTX,
+          code: 'abc',
+          redirectUri: 'https://client.example.com/callback',
+        }),
+      ).rejects.toBeInstanceOf(InvalidRequestError);
+      expect(authCodeService.main).not.toHaveBeenCalled();
+    });
+  });
+
   describe('UNSUPPORTED dispatch', () => {
-    it('throws UnsupportedGrantTypeError and invokes neither sub-handler', async () => {
+    it('throws UnsupportedGrantTypeError and invokes no sub-handler', async () => {
       await expect(
         handler.main({
           grantType: 'UNSUPPORTED',
-          rawGrantType: 'authorization_code',
+          rawGrantType: 'client_credentials',
           ...CTX,
         }),
       ).rejects.toBeInstanceOf(UnsupportedGrantTypeError);
       expect(passwordService.main).not.toHaveBeenCalled();
       expect(refreshService.main).not.toHaveBeenCalled();
+      expect(authCodeService.main).not.toHaveBeenCalled();
     });
   });
 });

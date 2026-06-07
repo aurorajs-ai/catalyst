@@ -492,6 +492,9 @@ export interface OAuthCreateTokenInput {
     username?: Nullable<string>;
     password?: Nullable<string>;
     refreshToken?: Nullable<string>;
+    code?: Nullable<string>;
+    redirectUri?: Nullable<string>;
+    codeVerifier?: Nullable<string>;
 }
 
 export interface OAuthRevokeTokenInput {

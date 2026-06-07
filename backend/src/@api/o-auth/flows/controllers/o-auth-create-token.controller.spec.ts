@@ -190,17 +190,38 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
       );
     });
 
-    it('maps an unknown grant_type to UNSUPPORTED for the handler to reject', async () => {
+    it('maps grant_type=authorization_code to canonical AUTHORIZATION_CODE', async () => {
       await buildModule();
 
       await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
         grant_type: 'authorization_code',
+        code: 'auth-code-abc',
+        redirect_uri: 'https://client.example.com/callback',
+        code_verifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
+      });
+
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          grantType: 'AUTHORIZATION_CODE',
+          rawGrantType: 'authorization_code',
+          code: 'auth-code-abc',
+          redirectUri: 'https://client.example.com/callback',
+          codeVerifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
+        }),
+      );
+    });
+
+    it('maps an unknown grant_type to UNSUPPORTED for the handler to reject', async () => {
+      await buildModule();
+
+      await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+        grant_type: 'client_credentials',
       });
 
       expect(handler.main).toHaveBeenCalledWith(
         expect.objectContaining({
           grantType: 'UNSUPPORTED',
-          rawGrantType: 'authorization_code',
+          rawGrantType: 'client_credentials',
         }),
       );
     });

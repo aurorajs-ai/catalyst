@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
-import { JWT_SIGNER } from './domain/ports';
+import { HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports';
 import { authenticationStrategyProvider } from './infrastructure/factory/authentication-strategy.factory';
+import { hubSessionManagerProvider } from './infrastructure/providers/hub-session-manager.provider';
 import { jwtSignerProvider } from './infrastructure/providers/jwt-signer.provider';
 import { AuroraHubConsumerAdapter } from './infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter';
 import { JwtPassportStrategy } from './infrastructure/strategies/jwt-passport.strategy';
@@ -21,6 +22,11 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
  *
  * `AuthenticationBootWarning` emits a prominent log on `onModuleInit` when
  * `OAUTH_STRATEGY=none` is active, mitigating the footgun of the new default.
+ *
+ * Two tokens cross the module boundary:
+ *   - `JWT_SIGNER` — consumed by token-issuance services (password/refresh/authorization-code).
+ *   - `HUB_SESSION_MANAGER` — consumed by `OAuthHubSessionService` (cookie sign/verify) and
+ *     indirectly by controllers that read the hub_session cookie.
  */
 @Module({
   imports: [PassportModule.register({ defaultStrategy: 'jwt' })],
@@ -29,12 +35,11 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
     LocalProviderAdapter,
     JwtSignerAdapter,
     jwtSignerProvider,
+    hubSessionManagerProvider,
     authenticationStrategyProvider,
     JwtPassportStrategy,
     AuthenticationBootWarning,
   ],
-  // Only `JWT_SIGNER` crosses the module boundary: `OAuthCreateTokenPasswordService` and
-  // `OAuthCreateTokenRefreshService` in OAuthModule inject it. `authenticationStrategyProvider`.
-  exports: [JWT_SIGNER],
+  exports: [JWT_SIGNER, HUB_SESSION_MANAGER],
 })
 export class AuthenticationModule {}
