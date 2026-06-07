@@ -65,6 +65,10 @@ export class OAuthCreateTokenController {
       username: typeof body.username === 'string' ? body.username : undefined,
       password: typeof body.password === 'string' ? body.password : undefined,
       refreshToken: typeof body.refresh_token === 'string' ? body.refresh_token : undefined,
+      // Authorization Code grant (RFC 6749 §4.1.3 + RFC 7636 PKCE)
+      code: typeof body.code === 'string' ? body.code : undefined,
+      redirectUri: typeof body.redirect_uri === 'string' ? body.redirect_uri : undefined,
+      codeVerifier: typeof body.code_verifier === 'string' ? body.code_verifier : undefined,
       ipAddress: req.ip ?? null,
       userAgent: userAgent ?? null,
     };
@@ -81,5 +85,6 @@ export class OAuthCreateTokenController {
 function normalizeGrantType(raw: unknown): OAuthCreateTokenInput['grantType'] {
   if (raw === 'password') return 'PASSWORD';
   if (raw === 'refresh_token') return 'REFRESH_TOKEN';
+  if (raw === 'authorization_code') return 'AUTHORIZATION_CODE';
   return 'UNSUPPORTED';
 }

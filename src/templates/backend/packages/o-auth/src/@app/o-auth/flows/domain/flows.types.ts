@@ -39,6 +39,25 @@ export interface OAuthCreateTokenRefreshInput {
   userAgent: string | null;
 }
 
+/** Inputs the authorization-code grant sub-service receives (after the composite handler strips the discriminator). */
+export interface OAuthCreateTokenAuthorizationCodeInput {
+  /** The authorization code issued by `GET /api/o-auth/authorize`. */
+  code: string;
+  /**
+   * Public client identifier — the `OAuthApplication.code` value (not a UUID).
+   * Used to resolve the application + technical `OAuthClient` for this grant.
+   */
+  clientId: string;
+  /** Client secret for confidential clients (HTTP Basic authentication). */
+  clientSecret: string;
+  /** Must exactly match the `redirect_uri` recorded when the code was issued. */
+  redirectUri: string;
+  /** PKCE code verifier — raw random string whose S256 hash must match the stored code_challenge. */
+  codeVerifier: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+}
+
 /**
  * Canonical input accepted by the composite `OAuthCreateTokenHandler`. Both transports
  * (REST controller + GraphQL resolver) parse their on-wire shape into THIS shape, with
@@ -57,11 +76,11 @@ export interface OAuthCreateTokenRefreshInput {
  * in ONE place, regardless of transport.
  *
  * `grantType: 'UNSUPPORTED'` is the transport's signal that the wire-format grant string
- * could not be mapped to a known canonical value (e.g., `grant_type=authorization_code`
- * in REST today). The handler rejects it.
+ * could not be mapped to a known canonical value. The handler rejects it with
+ * `unsupported_grant_type`.
  */
 export interface OAuthCreateTokenInput {
-  grantType: 'PASSWORD' | 'REFRESH_TOKEN' | 'UNSUPPORTED';
+  grantType: 'PASSWORD' | 'REFRESH_TOKEN' | 'AUTHORIZATION_CODE' | 'UNSUPPORTED';
   /** Raw on-wire grant string when `grantType === 'UNSUPPORTED'`; useful for telemetry. */
   rawGrantType?: string;
   clientId: string;
@@ -72,8 +91,65 @@ export interface OAuthCreateTokenInput {
   password?: string;
   /** Required when `grantType === 'REFRESH_TOKEN'`. */
   refreshToken?: string;
+  /** Required when `grantType === 'AUTHORIZATION_CODE'`. The authorization code from the redirect. */
+  code?: string;
+  /** Required when `grantType === 'AUTHORIZATION_CODE'`. Must match the redirect_uri bound to the code. */
+  redirectUri?: string;
+  /** Required when `grantType === 'AUTHORIZATION_CODE'`. PKCE code verifier for S256 verification. */
+  codeVerifier?: string;
   ipAddress: string | null;
   userAgent: string | null;
+}
+
+/**
+ * Input accepted by `OAuthAuthorizeHandler` for the Authorization Code flow entry point
+ * (`GET /api/o-auth/authorize`). Carries the RFC 6749 §4.1.1 + RFC 7636 PKCE query parameters,
+ * plus the accountId extracted from the hub_session cookie (null when no session is present).
+ */
+export interface OAuthAuthorizeInput {
+  /** Application code (OAuthApplication.code) — public client_id in the OAuth sense. */
+  clientId: string;
+  /** Must exactly match OAuthClient.redirect (D5 — exact match only). */
+  redirectUri: string;
+  /** Must be 'code' — only response_type=code is supported. */
+  responseType: string;
+  /** Non-empty opaque value echoed back on redirect; validated by the satellite (D5). */
+  state: string;
+  /** Space-separated scope string (cosmetic per D6). May be undefined. */
+  scope?: string;
+  /** PKCE code challenge (RFC 7636 §4.2). Required; absent value triggers invalid_request. */
+  codeChallenge: string;
+  /** Must be 'S256'. 'plain' and absent both trigger invalid_request (D3). */
+  codeChallengeMethod: string;
+  /** Account ID extracted from the verified hub_session cookie. null = no session. */
+  accountId: string | null;
+  /** Full original URL of the /authorize request (used to build the continue= redirect). */
+  authorizeUrl: string;
+}
+
+/** Discriminated result returned by `OAuthAuthorizeHandler`. */
+export type OAuthAuthorizeResult =
+  | OAuthAuthorizeCodeResult
+  | OAuthAuthorizeRedirectResult;
+
+/**
+ * Session is present and valid — code has been minted and the handler has computed
+ * the redirect URL that carries `code` + `state`. The controller issues 302.
+ */
+export interface OAuthAuthorizeCodeResult {
+  kind: 'code';
+  /** Full redirect URL: `${redirect_uri}?code=<code>&state=<state>`. */
+  redirectUrl: string;
+}
+
+/**
+ * Session is absent — the handler has computed the sign-in redirect URL.
+ * The controller issues 302 to `{frontend}/sign-in?continue=<authorizeUrl>`.
+ */
+export interface OAuthAuthorizeRedirectResult {
+  kind: 'redirect';
+  /** Full sign-in page URL: `${frontendUrl}/sign-in?continue=<encoded-authorize-url>`. */
+  signInUrl: string;
 }
 
 /**

@@ -58,6 +58,27 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
+  // Trust Proxy — env-driven, default DISABLED (safe for direct-connect; prevents
+  // X-Forwarded-For spoofing when there is no reverse proxy in front of the server).
+  // Set TRUST_PROXY to enable: use a numeric hop count (1, 2, …) or the literal
+  // "true" (trust all) / "false" (explicit disable). Required for correct per-IP
+  // throttling and OAuthCredential.ipAddress when running behind nginx / ALB / Cloud Run.
+  const trustProxy = configService.get<string>('TRUST_PROXY');
+  if (trustProxy !== undefined && trustProxy !== '') {
+    // app.set() is Express-specific — access via the underlying HTTP adapter instance.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    const expressApp = app.getHttpAdapter().getInstance() as { set: (key: string, value: unknown) => void };
+    const numericValue = Number(trustProxy);
+    if (trustProxy === 'true') {
+      expressApp.set('trust proxy', true);
+    } else if (trustProxy === 'false') {
+      expressApp.set('trust proxy', false);
+    } else if (Number.isFinite(numericValue)) {
+      expressApp.set('trust proxy', numericValue);
+    }
+    // Unrecognised values are silently ignored — default (disabled) is preserved.
+  }
+
   // set timezone application from .env APP_TIMEZONE on dayjs
   setTimeZoneApplication(configService, dayjs);
 
@@ -65,7 +86,21 @@ async function bootstrap(): Promise<void> {
     exclude: ['graphql', '.well-known/jwks.json'],
   });
 
-  app.enableCors();
+  // CORS. When CORS_ORIGIN is set (comma-separated allowlist), enable credentialed CORS so the
+  // Authorization Code continue-flow works cross-origin: the hub frontend POSTs the access token
+  // to POST /api/o-auth/session with `withCredentials` and the backend must accept it and set the
+  // `hub_session` cookie. A credentialed response cannot use a wildcard origin, so the allowlist is
+  // explicit. With CORS_ORIGIN unset, fall back to the previous open (credential-less) behavior.
+  const corsOrigin = configService.get<string>('CORS_ORIGIN');
+  if (corsOrigin) {
+    app.enableCors({
+      origin: corsOrigin.split(',').map(origin => origin.trim()),
+      credentials: true,
+    });
+  } else {
+    app.enableCors();
+  }
+
   await app.listen(configService.get<number>('APP_PORT') ?? 3000);
 
   if (env.NODE_ENV !== 'production') {

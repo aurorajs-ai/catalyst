@@ -159,20 +159,26 @@ describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
       );
     });
 
-    it('maps AUTHORIZATION_CODE payload to UNSUPPORTED for the handler to reject', async () => {
+    it('maps AUTHORIZATION_CODE payload to canonical AUTHORIZATION_CODE', async () => {
       await buildModule();
 
       await resolver.oAuthCreateToken(
         {
           grantType: OAuthCredentialGrantTypeEnum.AUTHORIZATION_CODE,
+          code: 'auth-code-abc',
+          redirectUri: 'https://client.example.com/callback',
+          codeVerifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
         },
         buildContext({ authorization: basic('cli', 'sec') }),
       );
 
       expect(handler.main).toHaveBeenCalledWith(
         expect.objectContaining({
-          grantType: 'UNSUPPORTED',
+          grantType: 'AUTHORIZATION_CODE',
           rawGrantType: 'AUTHORIZATION_CODE',
+          code: 'auth-code-abc',
+          redirectUri: 'https://client.example.com/callback',
+          codeVerifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
         }),
       );
     });

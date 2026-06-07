@@ -5,6 +5,7 @@ import {
   UnsupportedGrantTypeError,
 } from '../../domain/errors';
 import type { OAuthCreateTokenInput, OAuthCreateTokenResponse } from '../../domain/flows.types';
+import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service';
 import { OAuthCreateTokenPasswordService } from './services/o-auth-create-token-password.service';
 import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service';
 
@@ -12,7 +13,7 @@ import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-r
  * Composite handler for OAuth2 token issuance — one business flow, two transports.
  *
  * Both `OAuthCreateTokenController` (REST `POST /api/o-auth/token`) and
- * `OAuthCreateTokenResolver` (GraphQL `oAuthCreateCredentials` mutation) parse their
+ * `OAuthCreateTokenResolver` (GraphQL `oAuthCreateToken` mutation) parse their
  * on-wire shape into an `OAuthCreateTokenInput` and call `handler.main(input)`. This handler
  * owns:
  *   - Client-credential validation (RFC 6749 §2.3.1) → `invalid_client`.
@@ -34,6 +35,7 @@ export class OAuthCreateTokenHandler {
   constructor(
     private readonly passwordService: OAuthCreateTokenPasswordService,
     private readonly refreshService: OAuthCreateTokenRefreshService,
+    private readonly authCodeService: OAuthCreateTokenAuthorizationCodeService,
   ) {}
 
   async main(input: OAuthCreateTokenInput): Promise<OAuthCreateTokenResponse> {
@@ -68,6 +70,24 @@ export class OAuthCreateTokenHandler {
         clientId: input.clientId,
         clientSecret: input.clientSecret,
         refreshToken,
+        ipAddress: input.ipAddress,
+        userAgent: input.userAgent,
+      });
+    }
+
+    if (input.grantType === 'AUTHORIZATION_CODE') {
+      // RFC 6749 §4.1.3 — AUTHORIZATION_CODE grant requires `code`, `redirect_uri`, and `code_verifier`.
+      const code = input.code?.trim();
+      const redirectUri = input.redirectUri?.trim();
+      const codeVerifier = input.codeVerifier?.trim();
+      if (!code || !redirectUri || !codeVerifier) throw new InvalidRequestError();
+
+      return this.authCodeService.main({
+        clientId: input.clientId,
+        clientSecret: input.clientSecret,
+        code,
+        redirectUri,
+        codeVerifier,
         ipAddress: input.ipAddress,
         userAgent: input.userAgent,
       });

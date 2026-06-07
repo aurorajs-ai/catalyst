@@ -1,0 +1,1 @@
+export const HUB_SESSION_MANAGER = Symbol('HUB_SESSION_MANAGER');

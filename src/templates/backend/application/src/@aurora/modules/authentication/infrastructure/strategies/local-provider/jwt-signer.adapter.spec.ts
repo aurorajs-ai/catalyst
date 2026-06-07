@@ -114,4 +114,81 @@ describe('JwtSignerAdapter', () => {
       expect(expiresAt.getTime()).toBeLessThanOrEqual(after + thirtyDaysMs);
     });
   });
+
+  // ── IHubSessionManager methods ────────────────────────────────────────────────
+  // JwtSignerAdapter implements both IJwtSigner and IHubSessionManager using the
+  // same RS256 key pair. These tests verify the hub-session lifecycle methods.
+
+  describe('signHubSession', () => {
+    it('returns a signed JWT string for the given accountId', () => {
+      const accountId = randomUUID();
+
+      const token = adapter.signHubSession(accountId);
+
+      expect(typeof token).toBe('string');
+      expect(token.split('.')).toHaveLength(3); // RS256 JWT
+    });
+
+    it('hub_session JWT carries { sub: accountId, type: hub_session }', () => {
+      const accountId = randomUUID();
+
+      const token = adapter.signHubSession(accountId);
+
+      const decoded = verifier.verify<Record<string, unknown>>(token, { algorithms: ['RS256'] });
+      expect(decoded.sub).toBe(accountId);
+      expect(decoded.type).toBe('hub_session');
+    });
+  });
+
+  describe('verifyHubSession', () => {
+    it('returns the accountId for a valid hub_session token', () => {
+      const accountId = randomUUID();
+      const token = adapter.signHubSession(accountId);
+
+      const result = adapter.verifyHubSession(token);
+
+      expect(result).toBe(accountId);
+    });
+
+    it('returns null for a tampered or invalid token', () => {
+      const result = adapter.verifyHubSession('not.a.valid.token');
+
+      expect(result).toBeNull();
+    });
+
+    it('returns null for a regular access token (wrong type claim)', async () => {
+      const { token: accessToken } = await adapter.signAccess({ aci: randomUUID() });
+
+      // Access token has { aci } not { type: 'hub_session' } — must not pass hub session verify.
+      const result = adapter.verifyHubSession(accessToken);
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('verifyAccessToken', () => {
+    it('returns the accountId (aci claim) for a valid access token', async () => {
+      const aci = randomUUID();
+      const { token } = await adapter.signAccess({ aci });
+
+      const result = adapter.verifyAccessToken(token);
+
+      expect(result).toBe(aci);
+    });
+
+    it('returns null for an invalid access token', () => {
+      const result = adapter.verifyAccessToken('invalid.token.here');
+
+      expect(result).toBeNull();
+    });
+
+    it('returns null for a hub_session token (wrong claim shape)', () => {
+      const token = adapter.signHubSession(randomUUID());
+
+      // hub_session JWT has { sub, type } not { aci } — must not return an aci claim.
+      const result = adapter.verifyAccessToken(token);
+
+      expect(result).toBeNull();
+    });
+  });
 });

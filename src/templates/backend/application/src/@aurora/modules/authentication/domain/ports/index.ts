@@ -4,5 +4,7 @@ export * from './authentication-strategy.port';
 export * from './authentication-strategy.token';
 export * from './credential-verifier.port';
 export * from './credential-verifier.token';
+export * from './hub-session-manager.port';
+export * from './hub-session-manager.token';
 export * from './jwt-signer.port';
 export * from './jwt-signer.token';
