@@ -1,5 +1,5 @@
 /**
- * Tests for authenticationCodeCallbackGuard.
+ * Tests for authorizationCodeCallbackGuard.
  *
  * Focus: the catchError branch must NOT set window.location.href to
  * `/auth/login` (the infinite-loop footgun). On exchange failure the guard
@@ -20,7 +20,7 @@ vi.mock('environments/environment', () => ({
 }));
 
 import { TokenStore } from '../shared/token-store.service';
-import { authenticationCodeCallbackGuard } from './authentication-code-callback.guard';
+import { authorizationCodeCallbackGuard } from './authorization-code-callback.guard';
 
 function makeRoute(params: Record<string, string>): ActivatedRouteSnapshot {
   return {
@@ -40,7 +40,7 @@ async function runGuard(
   route: ActivatedRouteSnapshot,
 ): Promise<boolean | UrlTree> {
   const result = runInInjectionContext(injector, () =>
-    authenticationCodeCallbackGuard(route, null!),
+    authorizationCodeCallbackGuard(route, null!),
   );
   if (isObservable(result)) {
     return firstValueFrom(result) as Promise<boolean | UrlTree>;
@@ -50,7 +50,7 @@ async function runGuard(
 
 // ── Missing code param ────────────────────────────────────────────────────────
 
-describe('authenticationCodeCallbackGuard — missing code param', () => {
+describe('authorizationCodeCallbackGuard — missing code param', () => {
   it('redirects to "/" when no code query param is present', async () => {
     const createUrlTree = vi.fn((commands: string[]) => commands as unknown as UrlTree);
     const injector = Injector.create({
@@ -71,7 +71,7 @@ describe('authenticationCodeCallbackGuard — missing code param', () => {
 
 // ── Successful token exchange ─────────────────────────────────────────────────
 
-describe('authenticationCodeCallbackGuard — successful token exchange', () => {
+describe('authorizationCodeCallbackGuard — successful token exchange', () => {
   it('stores credentials and redirects to redirectURL param on success', async () => {
     const tokens = { accessToken: 'access', refreshToken: 'refresh' };
     const setCredentials = vi.fn();
@@ -96,7 +96,7 @@ describe('authenticationCodeCallbackGuard — successful token exchange', () => 
 
 // ── Failed token exchange — the critical invariant ────────────────────────────
 
-describe('authenticationCodeCallbackGuard — failed token exchange', () => {
+describe('authorizationCodeCallbackGuard — failed token exchange', () => {
   it('does NOT set window.location.href on exchange failure (no infinite-loop relaunch)', async () => {
     const httpPost = vi.fn().mockReturnValue(throwError(() => new Error('exchange failed')));
     const createUrlTree = vi.fn((commands: string[]) => commands as unknown as UrlTree);
