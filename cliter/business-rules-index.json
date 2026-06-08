@@ -1,13 +1,329 @@
 {
-  "generatedAt": "2026-05-04T12:16:15.969Z",
-  "totalFiles": 0,
-  "totalRules": 0,
-  "activeRules": 0,
+  "generatedAt": "2026-06-08T16:54:51.924Z",
+  "totalFiles": 1,
+  "totalRules": 5,
+  "activeRules": 5,
   "derogatedRules": 0,
   "proposedRules": 0,
-  "byId": {},
-  "byBoundedContext": {},
-  "byAggregate": {},
-  "byKeyword": {},
-  "byPath": []
+  "byId": {
+    "BR-OAUTH-AUTHCODE-001": {
+      "id": "BR-OAUTH-AUTHCODE-001",
+      "title": "Código de autorización de un solo uso (consumo atómico)",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-08"
+    },
+    "BR-OAUTH-AUTHCODE-002": {
+      "id": "BR-OAUTH-AUTHCODE-002",
+      "title": "Expiración del código en ventana corta",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-08"
+    },
+    "BR-OAUTH-AUTHCODE-003": {
+      "id": "BR-OAUTH-AUTHCODE-003",
+      "title": "Binding exacto de clientId y redirect_uri en el canje",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-08"
+    },
+    "BR-OAUTH-AUTHCODE-004": {
+      "id": "BR-OAUTH-AUTHCODE-004",
+      "title": "Verificación PKCE S256 obligatoria en el canje",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-08"
+    },
+    "BR-OAUTH-AUTHCODE-005": {
+      "id": "BR-OAUTH-AUTHCODE-005",
+      "title": "`/authorize`: validación de petición y redirect_uri sin open-redirect",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-08"
+    }
+  },
+  "byBoundedContext": {
+    "o-auth": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ]
+  },
+  "byAggregate": {
+    "o-auth/authorization-code": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ]
+  },
+  "byKeyword": {
+    "código de autorización": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "authorization code": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "un solo uso": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "single use": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "consumo atómico": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "atomic single-use": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "pkce": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "s256": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "redirect_uri": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "invalid_grant": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "open redirect": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ]
+  },
+  "byPath": [
+    {
+      "pattern": "backend/src/@app/o-auth/authorization-code/**",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/authorize/**",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/create-token/services/**",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/shared/pkce/**",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/flows/**",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005"
+      ]
+    }
+  ]
 }
