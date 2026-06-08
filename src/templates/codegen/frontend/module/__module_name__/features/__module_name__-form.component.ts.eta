@@ -156,11 +156,11 @@
   const auroraImports = [];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
   if (hasAnySearchSelectField) auroraImports.push('ToOptionsPipe');
-  if (hasSearchSelectField) auroraImports.push('SearchSelectComponent');
-  if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelectComponent');
-  if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelectComponent');
-  if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelectComponent');
-  if (hasGridSelectElementField) auroraImports.push('GridSelectElementComponent');
+  if (hasSearchSelectField) auroraImports.push('SearchSelect');
+  if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelect');
+  if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
+  if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
+  if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
   if (hasSelectField) auroraImports.push('itemLabelOf');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasNonNullableM2mField) auroraImports.push('arrayMinLengthValidator');
@@ -228,11 +228,11 @@
     componentImports.push('HlmSelectImports');
   }
   if (hasDateField) componentImports.push('HlmDatePickerImports');
-  if (hasSearchSelectField) componentImports.push('SearchSelectComponent');
-  if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelectComponent');
-  if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelectComponent');
-  if (hasAsyncMultipleSearchSelectField) componentImports.push('AsyncMultipleSearchSelectComponent');
-  if (hasGridSelectElementField) componentImports.push('GridSelectElementComponent');
+  if (hasSearchSelectField) componentImports.push('SearchSelect');
+  if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelect');
+  if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');
+  if (hasAsyncMultipleSearchSelectField) componentImports.push('AsyncMultipleSearchSelect');
+  if (hasGridSelectElementField) componentImports.push('GridSelectElement');
   if (hasAnySearchSelectField) componentImports.push('ToOptionsPipe');
   if (useFormTabs) {
     componentImports.push('HlmTabsImports');

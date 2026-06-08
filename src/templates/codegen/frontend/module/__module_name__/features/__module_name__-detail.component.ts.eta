@@ -237,7 +237,7 @@
     // bundle. The decomposition avoids a circular self-reference in
     // linked.constraint that TypeScript flags as TS7022 when the pivot field
     // is declared as a single useRelationshipPivot call.
-    importsArray.push({ items: ['getRelationIncludes', 'getSearchableColumnIds', 'type DataTableData', 'GridSelectMultipleElementsComponent', 'type ServerTableState', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
+    importsArray.push({ items: ['getRelationIncludes', 'getSearchableColumnIds', 'type DataTableData', 'GridSelectMultipleElements', 'type ServerTableState', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
     importsArray.push({ items: ['Operator'], path: '@aurorajs.dev/core-common' });
     importsArray.push({ items: ['of'], path: 'rxjs' });
     if (!relMeta.some(m => m.needsColumns)) {
@@ -330,7 +330,7 @@
   // shell template (see emission below). Register the component so Angular
   // resolves <au-grid-select-multiple-elements> at template-compile time.
   if (hasGridMulti) {
-    componentImports.push('GridSelectMultipleElementsComponent');
+    componentImports.push('GridSelectMultipleElements');
   }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
