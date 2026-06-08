@@ -1,0 +1,131 @@
+# oauth-authorization-code Specification
+
+## Purpose
+TBD - created by archiving change add-oauth-authorization-code-flow. Update Purpose after archive.
+## Requirements
+### Requirement: `GET /api/o-auth/authorize` issues a single-use authorization code for an authenticated user
+
+The system MUST expose `GET /api/o-auth/authorize` conforming to RFC 6749 §4.1. The endpoint SHALL require query parameters `client_id`, `redirect_uri`, `response_type`, `state`, `code_challenge`, and `code_challenge_method`, and MAY accept `scope`. It SHALL validate that `response_type` equals `code` — on an invalid `response_type` (or any other validation error) the endpoint MUST reject with HTTP 400 and MUST NOT redirect to `redirect_uri` (fail-closed; no open-redirect surface). It SHALL resolve the client by treating `client_id` as `OAuthApplication.code` and selecting the linked `OAuthClient` whose `grantType` is `AUTHORIZATION_CODE`; an unknown client or one not authorized for this grant MUST be rejected with HTTP 400 WITHOUT redirecting. The presented `redirect_uri` MUST match the client's registered `OAuthClient.redirect` exactly; a mismatch MUST be rejected with HTTP 400 without redirecting. `state` MUST be present and non-empty.
+
+When the request is valid AND the user has a valid hub session, the endpoint MUST generate a cryptographically random `code`, persist an `OAuthAuthorizationCode` bound to `clientId`, `accountId`, `redirectUri`, `scopes`, `codeChallenge`, and `codeChallengeMethod` with a short `expiresAt` (default ~60s) and `isUsed=false`, and 302-redirect to `redirect_uri?code=<code>&state=<state>`. When the user has NO valid hub session, the endpoint MUST 302-redirect to `{frontend}/sign-in?continue=<url-encoded original authorize URL>` and MUST NOT issue a code.
+
+#### Scenario: Authenticated request issues a code and redirects back
+
+- **WHEN** a request to `GET /api/o-auth/authorize` carries a valid `hub_session`, `response_type=code`, a `client_id` matching an application with a linked `AUTHORIZATION_CODE` client, a `redirect_uri` exactly matching `OAuthClient.redirect`, a non-empty `state`, and valid PKCE params
+- **THEN** a new `OAuthAuthorizationCode` row is persisted with `isUsed=false`, the resolved `OAuthClient.id`, the session's `accountId`, the `redirectUri`, and the `codeChallenge`
+- **AND** the response is a 302 redirect to `redirect_uri?code=<code>&state=<state>`
+
+#### Scenario: Unauthenticated request redirects to the hub sign-in
+
+- **WHEN** an otherwise-valid `GET /api/o-auth/authorize` request carries no valid `hub_session`
+- **THEN** the response is a 302 redirect to `{frontend}/sign-in?continue=<encoded authorize URL>`
+- **AND** no `OAuthAuthorizationCode` row is persisted
+
+#### Scenario: Non-code response_type rejected (fail-closed)
+
+- **WHEN** a request carries `response_type=token` (or any value other than `code`)
+- **THEN** the response is HTTP 400
+- **AND** no authorization code is issued
+- **AND** the response is NOT a redirect (fail-closed: the endpoint never redirects on error to avoid open-redirect exposure)
+
+#### Scenario: redirect_uri not matching the registered client rejected without redirect
+
+- **WHEN** a request carries a `redirect_uri` that does not exactly equal the resolved `OAuthClient.redirect`
+- **THEN** the response is HTTP 400
+- **AND** the response is NOT a redirect to the presented `redirect_uri` (no open redirect)
+- **AND** no code is issued
+
+#### Scenario: Unknown or unauthorized client rejected without redirect
+
+- **WHEN** a request carries a `client_id` that matches no `OAuthApplication.code`, or one whose application has no linked `AUTHORIZATION_CODE` client
+- **THEN** the response is HTTP 400 and not a redirect
+- **AND** no code is issued
+
+#### Scenario: Missing or empty state rejected
+
+- **WHEN** a request omits `state` or sends an empty `state`
+- **THEN** no code is issued
+
+### Requirement: The authorization endpoint requires PKCE with the S256 method
+
+The authorize endpoint MUST require a `code_challenge` and a `code_challenge_method` equal to `S256`. A request missing `code_challenge`, or sending `code_challenge_method=plain` or any value other than `S256`, MUST be rejected with HTTP 400 (`invalid_request`) and MUST NOT redirect (fail-closed; no open-redirect surface). The `code_challenge` MUST be stored on the issued `OAuthAuthorizationCode`.
+
+#### Scenario: Missing code_challenge rejected
+
+- **WHEN** a valid authenticated authorize request omits `code_challenge`
+- **THEN** the request is rejected with `invalid_request`
+- **AND** no code is issued
+
+#### Scenario: code_challenge_method=plain rejected
+
+- **WHEN** an authorize request sends `code_challenge_method=plain`
+- **THEN** the request is rejected with `invalid_request`
+
+#### Scenario: S256 challenge stored on the code
+
+- **WHEN** a valid authorize request sends `code_challenge=<c>` and `code_challenge_method=S256`
+- **THEN** the persisted `OAuthAuthorizationCode` has `codeChallenge=<c>` and `codeChallengeMethod=S256`
+
+### Requirement: A hub session cookie governs authorization without re-prompting
+
+The system MUST support a `hub_session` cookie (an RS256 JWT asserting the authenticated `accountId`, `httpOnly`, `sameSite` and TTL configurable, default ~8h). The system MUST expose a session-establishment endpoint that accepts a freshly issued access token via POST (request body or `Authorization` header, NEVER a URL query parameter), verifies the token's signature and validity, and on success sets the `hub_session` cookie. The authorize endpoint MUST treat a present, unexpired, signature-valid `hub_session` as proof of authentication and an absent or invalid one as unauthenticated.
+
+#### Scenario: Session established after login sets the cookie
+
+- **WHEN** the frontend POSTs a valid, freshly issued access token to the session-establishment endpoint
+- **THEN** the response sets a `hub_session` cookie that is `httpOnly`
+- **AND** the cookie is NOT set when the posted token fails signature or expiry validation
+
+#### Scenario: Token is never placed in a URL query
+
+- **WHEN** the session is established
+- **THEN** the access token is transmitted in the POST body or `Authorization` header, never as a URL query parameter
+
+#### Scenario: Valid session authorizes without re-prompting
+
+- **WHEN** an authorize request carries a valid `hub_session`
+- **THEN** the user is not redirected to sign-in and a code is issued (given the rest of the request is valid)
+
+### Requirement: `authorization_code` grant exchanges a code for tokens with atomic single-use
+
+When `grant_type=authorization_code`, `POST /api/o-auth/token` MUST require body parameters `code`, `redirect_uri`, and `code_verifier`, and MUST authenticate the client via HTTP Basic using the same two-phase resolution as the other grants but selecting the `OAuthClient` whose `grantType` is `AUTHORIZATION_CODE`. The handler MUST look up the `OAuthAuthorizationCode` by `code` and reject with `invalid_grant` when it does not exist, is already used, or is past `expiresAt`. It MUST verify that the code's stored `clientId` equals the resolved client and that the stored `redirectUri` equals the presented `redirect_uri`; any mismatch MUST be rejected with `invalid_grant`. It MUST verify PKCE by computing `BASE64URL(SHA256(code_verifier))` and comparing it to the stored `codeChallenge`; a mismatch MUST be rejected with `invalid_grant` (per RFC 7636 §4.6 — the token endpoint returns `invalid_grant` for verifier mismatches, unlike the authorize endpoint which uses `invalid_request` for missing/unsupported challenge). The code MUST be marked used **atomically** (a conditional update guarded by `is_used = false`); if the conditional update affects zero rows the request MUST be rejected with `invalid_grant` (a concurrent exchange already consumed it). On success the handler MUST issue an access token and refresh token via the existing signing port, persist an `OAuthCredential` with `grantType=AUTHORIZATION_CODE`, and return HTTP 200 with `{ access_token, token_type: "Bearer", expires_in, refresh_token }`.
+
+#### Scenario: Successful authorization_code exchange
+
+- **WHEN** a request `POST /api/o-auth/token` carries valid Basic client auth for an application with a linked `AUTHORIZATION_CODE` client, `grant_type=authorization_code`, a valid unused unexpired `code`, the matching `redirect_uri`, and a `code_verifier` whose S256 hash equals the stored `code_challenge`
+- **THEN** the response is HTTP 200 with `{ access_token, token_type: "Bearer", expires_in, refresh_token }`
+- **AND** an `OAuthCredential` row exists with `grantType=AUTHORIZATION_CODE`
+- **AND** the `OAuthAuthorizationCode` is marked used (or removed) so it cannot be exchanged again
+
+#### Scenario: Reused code is rejected atomically
+
+- **WHEN** the same `code` is exchanged a second time (or concurrently)
+- **THEN** the second exchange responds HTTP 400 with `{ "error": "invalid_grant" }`
+- **AND** no second pair of tokens is issued
+
+#### Scenario: Expired code rejected
+
+- **WHEN** a `code` is exchanged after its `expiresAt`
+- **THEN** the response is HTTP 400 with `{ "error": "invalid_grant" }`
+
+#### Scenario: redirect_uri mismatch at exchange rejected
+
+- **WHEN** the `redirect_uri` presented at exchange differs from the one bound to the code
+- **THEN** the response is HTTP 400 with `{ "error": "invalid_grant" }`
+
+#### Scenario: PKCE verifier mismatch rejected
+
+- **WHEN** the `code_verifier` does not S256-hash to the stored `code_challenge`
+- **THEN** the response is HTTP 400 with `{ "error": "invalid_grant" }`
+- **AND** no tokens are issued
+
+### Requirement: Authorization gating remains permission-based; OAuth scope is non-authorizing
+
+The issued access token MUST continue to assert only identity (`aci`); authorization MUST be resolved from `dPermissions` (retrieved by consumers via the `iamMeAccount` query), NOT from the OAuth `scope`. The `scope` parameter MAY be recorded on the authorization code for traceability but MUST NOT grant or restrict any capability in this first-party phase.
+
+#### Scenario: Scope does not alter token authority
+
+- **WHEN** two authorization codes are issued for the same account with different `scope` values and exchanged
+- **THEN** both access tokens assert the same `aci` and carry no scope-derived authorization
+- **AND** the effective permissions resolved for each are identical (driven by `dPermissions`, not `scope`)
+
