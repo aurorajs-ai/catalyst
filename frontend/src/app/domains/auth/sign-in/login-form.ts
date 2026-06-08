@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { email, form, FormField, minLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthenticationService, isGraphqlErrorWithCode } from '@aurora';
@@ -9,7 +9,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { environment } from 'environments/environment';
-import { finalize, map, Observable, of, switchMap } from 'rxjs';
+import { catchError, finalize, map, Observable, of, switchMap } from 'rxjs';
 import { OAuthSessionService } from './oauth-session.service';
 
 /**
@@ -226,7 +226,7 @@ export const resolveContinueNavigationTarget = (
     </form>
   `,
 })
-export class LoginForm {
+export class LoginForm implements OnInit {
   private readonly authenticationService = inject(AuthenticationService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -249,6 +249,51 @@ export class LoginForm {
     required(f.password, { message: 'auth.signIn.errors.PasswordRequired' });
     minLength(f.password, 8, { message: 'auth.signIn.errors.PasswordTooShort' });
   });
+
+  ngOnInit(): void {
+    this.attemptAuthenticatedContinue().subscribe();
+  }
+
+  /**
+   * When the user is already authenticated on the hub AND arrived with a valid
+   * `?continue=` (the OAuth /authorize URL the satellite bounced through), skip the
+   * login form entirely: establish the hub_session cookie with the EXISTING access
+   * token, then hand off to the continue URL. This is the SSO fast-path — without it,
+   * an already-logged-in hub user gets stuck because signIn() throws 'already logged in'.
+   *
+   * Returns an Observable<boolean>: true when the SSO continue was attempted (browser
+   * is navigating away), false when it fell through and the form should render normally.
+   */
+  attemptAuthenticatedContinue(): Observable<boolean> {
+    const continueUrl = this.route.snapshot.queryParamMap.get('continue');
+
+    if (!isSafeContinueUrl(continueUrl)) {
+      return of(false);
+    }
+
+    const navigationTarget = resolveContinueNavigationTarget(continueUrl);
+
+    return this.authenticationService.check().pipe(
+      switchMap((authenticated) => {
+        if (!authenticated) {
+          return of(false);
+        }
+
+        return this.oauthSessionService.establishSession(this.getAccessToken()).pipe(
+          map(() => {
+            window.location.href = navigationTarget;
+            return true;
+          }),
+          catchError((err: unknown) => {
+            // Parity with handlePostLoginNavigation's logging: a backend /o-auth/session
+            // outage on the SSO fast-path must not be invisible. Form stays usable.
+            console.error('[LoginForm] SSO continue session establishment failed', err);
+            return of(false);
+          }),
+        );
+      }),
+    );
+  }
 
   /**
    * Handles navigation after a successful login, branching on the `?continue=` param:

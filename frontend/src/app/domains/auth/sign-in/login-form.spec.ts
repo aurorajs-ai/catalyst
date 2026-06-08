@@ -15,7 +15,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthenticationService } from '@aurora';
 import { environment } from 'environments/environment';
-import { of, throwError } from 'rxjs';
+import { of, throwError, type Observable } from 'rxjs';
 import { vi } from 'vitest';
 
 import { LoginForm, isSafeContinueUrl, resolveContinueNavigationTarget } from './login-form';
@@ -445,6 +445,167 @@ describe('LoginForm — handlePostLoginNavigation — bare-path continue targets
           expect(navigateByUrlSpy).not.toHaveBeenCalled();
           vi.unstubAllGlobals();
           resolve();
+        },
+      });
+    }));
+});
+
+// ── attemptAuthenticatedContinue — SSO fast-path ─────────────────────────────
+
+/**
+ * Helper: builds a TestBed config with configurable AuthenticationService.check
+ * and OAuthSessionService.establishSession, plus a given ActivatedRoute.
+ */
+const makeAttemptAuthTestBed = (
+  checkReturnValue: Observable<boolean>,
+  establishSessionSpy: ReturnType<typeof vi.fn>,
+  queryParams: Record<string, string>,
+) => {
+  const checkSpy = vi.fn().mockReturnValue(checkReturnValue);
+
+  TestBed.configureTestingModule({
+    providers: [
+      LoginForm,
+      { provide: Router, useValue: { navigateByUrl: vi.fn().mockResolvedValue(true) } },
+      { provide: OAuthSessionService, useValue: { establishSession: establishSessionSpy } },
+      {
+        provide: AuthenticationService,
+        useValue: {
+          signIn: vi.fn(),
+          signInUsingRefreshToken: vi.fn(),
+          signOut: vi.fn(),
+          signUp: vi.fn(),
+          forgotPassword: vi.fn(),
+          resetPassword: vi.fn(),
+          check: checkSpy,
+        },
+      },
+      { provide: ActivatedRoute, useValue: makeActivatedRoute(queryParams) },
+      { provide: HttpClient, useValue: { post: vi.fn() } },
+    ],
+  });
+
+  return TestBed.inject(LoginForm);
+};
+
+describe('LoginForm — attemptAuthenticatedContinue — SSO fast-path', () => {
+  // Stub window.location.href as a settable property so we can observe navigations.
+  let assignedHref: string;
+
+  beforeEach(() => {
+    assignedHref = '';
+    vi.stubGlobal('location', {
+      ...window.location,
+      get href() {
+        return assignedHref;
+      },
+      set href(v: string) {
+        assignedHref = v;
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('(1) authenticated + valid continue → calls establishSession with the access token AND navigates; emits true', () =>
+    new Promise<void>((resolve) => {
+      const establishSessionSpy = vi.fn().mockReturnValue(of(null));
+      const component = makeAttemptAuthTestBed(of(true), establishSessionSpy, {
+        continue: CONTINUE_URL,
+      });
+
+      // Prime localStorage so getAccessToken() returns a known token.
+      const fakeToken = 'sso-access-token';
+      localStorage.setItem('credentials', btoa(JSON.stringify({ accessToken: fakeToken })));
+
+      component.attemptAuthenticatedContinue().subscribe({
+        next: (result) => {
+          expect(result).toBe(true);
+          expect(establishSessionSpy).toHaveBeenCalledWith(fakeToken);
+          expect(assignedHref).toBe(CONTINUE_URL);
+        },
+        complete: () => {
+          localStorage.removeItem('credentials');
+          resolve();
+        },
+      });
+    }));
+
+  it('(2) NOT authenticated + valid continue → does NOT call establishSession, does NOT navigate; emits false', () =>
+    new Promise<void>((resolve) => {
+      const establishSessionSpy = vi.fn();
+      const component = makeAttemptAuthTestBed(of(false), establishSessionSpy, {
+        continue: CONTINUE_URL,
+      });
+
+      component.attemptAuthenticatedContinue().subscribe({
+        next: (result) => {
+          expect(result).toBe(false);
+          expect(establishSessionSpy).not.toHaveBeenCalled();
+          expect(assignedHref).toBe('');
+        },
+        complete: resolve,
+      });
+    }));
+
+  it('(3) no continue param → emits false without calling check or establishSession', () =>
+    new Promise<void>((resolve) => {
+      const establishSessionSpy = vi.fn();
+      const component = makeAttemptAuthTestBed(of(true), establishSessionSpy, {});
+
+      component.attemptAuthenticatedContinue().subscribe({
+        next: (result) => {
+          expect(result).toBe(false);
+          expect(establishSessionSpy).not.toHaveBeenCalled();
+          expect(assignedHref).toBe('');
+        },
+        complete: resolve,
+      });
+    }));
+
+  it('(4) authenticated + UNSAFE continue → does NOT navigate; emits false', () =>
+    new Promise<void>((resolve) => {
+      const establishSessionSpy = vi.fn();
+      const component = makeAttemptAuthTestBed(of(true), establishSessionSpy, {
+        continue: EVIL_URL,
+      });
+
+      component.attemptAuthenticatedContinue().subscribe({
+        next: (result) => {
+          expect(result).toBe(false);
+          expect(establishSessionSpy).not.toHaveBeenCalled();
+          expect(assignedHref).toBe('');
+        },
+        complete: resolve,
+      });
+    }));
+
+  it('(5) authenticated + valid continue but establishSession errors → does NOT navigate; emits false', () =>
+    new Promise<void>((resolve) => {
+      const sessionError = new Error('Session POST failed');
+      const establishSessionSpy = vi.fn().mockReturnValue(throwError(() => sessionError));
+      const component = makeAttemptAuthTestBed(of(true), establishSessionSpy, {
+        continue: CONTINUE_URL,
+      });
+
+      // Prime localStorage with a token.
+      localStorage.setItem('credentials', btoa(JSON.stringify({ accessToken: 'any-token' })));
+
+      component.attemptAuthenticatedContinue().subscribe({
+        next: (result) => {
+          expect(result).toBe(false);
+          expect(assignedHref).toBe('');
+        },
+        complete: () => {
+          localStorage.removeItem('credentials');
+          resolve();
+        },
+        error: () => {
+          // Should NOT reach here — catchError swallows the error and emits false.
+          localStorage.removeItem('credentials');
+          throw new Error('attemptAuthenticatedContinue should not propagate errors');
         },
       });
     }));
