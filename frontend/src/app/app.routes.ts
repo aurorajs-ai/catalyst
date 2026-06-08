@@ -1,13 +1,13 @@
 import { Routes } from '@angular/router';
-import { authenticationCodeCallbackGuard, noLocalAuthGuard } from '@aurora';
+import { authorizationCodeCallbackGuard, noLocalAuthGuard } from '@aurora';
 
 export const routes: Routes = [
-  // This route is used as the callback URL for the authentication code flow.
+  // This route is used as the callback URL for the authorization code flow.
   // It should not be protected by the authentication guard, as it needs to be
   // accessible without authentication to handle the callback from the authentication provider.
   {
     path: 'callback',
-    canActivate: [authenticationCodeCallbackGuard],
+    canActivate: [authorizationCodeCallbackGuard],
     children: [],
   },
 

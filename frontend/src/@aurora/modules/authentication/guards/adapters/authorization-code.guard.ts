@@ -4,7 +4,7 @@ import { environment } from 'environments/environment';
 import { of, switchMap } from 'rxjs';
 import { AuthenticationService } from '../../shared/authentication.service';
 
-export const authenticationCodeGuard: CanActivateFn = (route, state) => {
+export const authorizationCodeGuard: CanActivateFn = (route, state) => {
   const authenticationService = inject(AuthenticationService);
 
   return authenticationService.check().pipe(

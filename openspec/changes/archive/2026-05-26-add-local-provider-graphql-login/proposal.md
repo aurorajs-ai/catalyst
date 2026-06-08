@@ -84,7 +84,7 @@ backend/src/@api/o-auth/flows/
 - `aurora-auth.handler.ts`: operationName check updated to `'oAuthCreateToken'` (Basic auth header injection for the login mutation).
 - `authentication-aurora-adapter.service.ts`: uses `oAuthCreateToken` mutation + maps `OAuthTokens` response into `TokenStore.setCredentials()`.
 - `authentication.types.ts`: local `Credentials` → `OAuthTokens`; `CreateCredentialInput` → `CreateTokenInput` (unused locally; kept renamed for consistency).
-- `token-store.service.ts` + `authentication-code-callback.guard.ts` + `authentication.ts`: imports + references updated.
+- `token-store.service.ts` + `authorization-code-callback.guard.ts` + `authentication.ts`: imports + references updated.
 - `aurora.types.ts`: regenerated via `pnpm graphql:types`.
 - `login-form.ts`: loading signal with `finalize()`, navigate on success (honors `?redirectURL=`), error no-op (Apollo `ErrorLink` handles via existing pipeline).
 - `sign-in.component.ts`: Transloco directive + scope `auth`.

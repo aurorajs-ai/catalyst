@@ -50,7 +50,7 @@
 
 - [x] 7.1 Audited `frontend/src/app/app.routes.ts` + `frontend/src/app/domains/admin/routes.ts`. Protected admin routes use `authenticationGuard` from `@aurora`. Confirmed via inspection: `authenticationGuard` reads the `AUTH_GUARD` injection token which DEFAULTS to the local-provider password guard.
 - [x] 7.2 SMOKE FIXES (3 legacy aurora-hub residues surfaced when exercising the local-provider path):
-  - Renamed the guard export `authorizationPasswordGuard` → `authenticationPasswordGuard` for naming consistency with `authenticationCodeGuard`/`authenticationDisabledGuard` (3 sites: declaration, `authentication.guard.ts` factory default, `aurora.provider.ts`).
+  - Renamed the guard export `authorizationPasswordGuard` → `authenticationPasswordGuard` for naming consistency with `authorizationCodeGuard`/`authenticationDisabledGuard` (3 sites: declaration, `authentication.guard.ts` factory default, `aurora.provider.ts`).
   - Fixed the guard redirect target `parseUrl('sign-in?…')` → `parseUrl('/auth/sign-in?…')`; the relative form resolved to a non-existent `/sign-in` (login lives at `/auth/sign-in` lazy children) causing `NG04002: Cannot match any routes`.
   - Fixed `AuthenticationAuroraAdapterService.check()`: removed `isTokenExpired(refresh)`. The refresh token is OPAQUE (not a JWT); decoding it always threw → caught → treated as expired → `clear()` + bounce to sign-in, so login appeared to "succeed then drop back to login". `check()` now inspects only the access JWT and delegates refresh validity to the backend.
 - [x] 7.3 MANUAL SMOKE — golden path verified: login with seed account → tokens issued → lands on `/dashboard`.

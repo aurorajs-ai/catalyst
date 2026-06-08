@@ -8,7 +8,7 @@ import type { CanActivateFn } from '@angular/router';
 import {
   AUTH_GUARD,
   AuthenticationAuroraAdapterService,
-  authenticationCodeGuard,
+  authorizationCodeGuard,
   authenticationPasswordGuard,
   AuthenticationService,
   CurrentAccountService,
@@ -27,14 +27,14 @@ import { CurrentAccountIamAdapter } from './domains/admin/bounded-contexts/iam/a
  *
  * Exported so that unit tests can exercise the REAL selection logic:
  *   - AUTH_STRATEGY.PASSWORD            → authenticationPasswordGuard
- *   - AUTH_STRATEGY.AUTHORIZATION_CODE  → authenticationCodeGuard
+ *   - AUTH_STRATEGY.AUTHORIZATION_CODE  → authorizationCodeGuard
  *
  * Inverting this condition or renaming a branch will immediately fail tests
  * that import and call this function.
  */
 export const authGuardForStrategy = (strategy: AuthStrategy): CanActivateFn => {
   if (strategy === AUTH_STRATEGY.AUTHORIZATION_CODE) {
-    return authenticationCodeGuard;
+    return authorizationCodeGuard;
   }
 
   return authenticationPasswordGuard;
@@ -50,7 +50,7 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthenticatedInitializer(() => inject(CurrentAccountService).load()),
   // AUTH_GUARD is wired from environment.authStrategy via authGuardForStrategy:
   //   AUTH_STRATEGY.PASSWORD            → authenticationPasswordGuard (local login form + Password Grant)
-  //   AUTH_STRATEGY.AUTHORIZATION_CODE  → authenticationCodeGuard (delegates to hub, no local form)
+  //   AUTH_STRATEGY.AUTHORIZATION_CODE  → authorizationCodeGuard (delegates to hub, no local form)
   { provide: AUTH_GUARD, useValue: authGuardForStrategy(environment.authStrategy) },
   provideValidationMessages({
     uniqueEmail: { key: 'Validations.UniqueEmail' },

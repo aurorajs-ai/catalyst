@@ -4,7 +4,7 @@
  * Verifies that the correct guard is resolved from the DI container
  * based on environment.authStrategy:
  *   - 'password'            → authenticationPasswordGuard
- *   - 'authorization-code'  → authenticationCodeGuard
+ *   - 'authorization-code'  → authorizationCodeGuard
  *
  * We test the REAL exported `authGuardForStrategy` function so that inverting
  * the condition in the production code would immediately break these tests.
@@ -24,7 +24,7 @@ vi.mock('environments/environment', () => ({
   },
 }));
 
-import { authenticationCodeGuard } from '../@aurora/modules/authentication/guards/adapters/authentication-code.guard';
+import { authorizationCodeGuard } from '../@aurora/modules/authentication/guards/adapters/authorization-code.guard';
 import { authenticationPasswordGuard } from '../@aurora/modules/authentication/guards/adapters/authentication-password.guard';
 import { AUTH_STRATEGY } from '../environments/environment.type';
 
@@ -39,15 +39,15 @@ describe('authGuardForStrategy — real production function', () => {
     expect(guard).toBe(authenticationPasswordGuard);
   });
 
-  it('returns authenticationCodeGuard for the "authorization-code" strategy', () => {
+  it('returns authorizationCodeGuard for the "authorization-code" strategy', () => {
     const guard = authGuardForStrategy(AUTH_STRATEGY.AUTHORIZATION_CODE);
     // This test FAILS if the condition is inverted in aurora.provider.ts.
-    expect(guard).toBe(authenticationCodeGuard);
+    expect(guard).toBe(authorizationCodeGuard);
   });
 
-  it('does NOT return authenticationCodeGuard for the "password" strategy', () => {
+  it('does NOT return authorizationCodeGuard for the "password" strategy', () => {
     const guard = authGuardForStrategy(AUTH_STRATEGY.PASSWORD);
-    expect(guard).not.toBe(authenticationCodeGuard);
+    expect(guard).not.toBe(authorizationCodeGuard);
   });
 
   it('does NOT return authenticationPasswordGuard for the "authorization-code" strategy', () => {
