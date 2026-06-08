@@ -174,8 +174,8 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             for="isMaster"
           >
             <hlm-switch
-              id="isMaster"
               class="mr-2"
+              inputId="isMaster"
               formControlName="isMaster"
             />
             {{ t('o-auth.client.IsMaster') }}
@@ -283,8 +283,8 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             for="isActive"
           >
             <hlm-switch
-              id="isActive"
               class="mr-2"
+              inputId="isActive"
               formControlName="isActive"
             />
             {{ t('o-auth.client.IsActive') }}

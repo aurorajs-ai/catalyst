@@ -126,8 +126,8 @@ import { type IamUser } from '@src/src/app/aurora.types';
             for="isTwoFactorAuthenticationEnabled"
           >
             <hlm-switch
-              id="isTwoFactorAuthenticationEnabled"
               class="mr-2"
+              inputId="isTwoFactorAuthenticationEnabled"
               formControlName="isTwoFactorAuthenticationEnabled"
             />
             {{ t('iam.user.IsTwoFactorAuthenticationEnabled') }}

@@ -23,8 +23,4 @@ export { useTableExport } from './use-table-export';
 export type { TableExportAtom } from './use-table-export';
 
 export { useTableData } from './use-table-data';
-export type {
-  TableDataAtom,
-  TableDataConfig,
-  TableDataFetchInput,
-} from './use-table-data';
+export type { TableDataAtom, TableDataConfig, TableDataFetchInput } from './use-table-data';

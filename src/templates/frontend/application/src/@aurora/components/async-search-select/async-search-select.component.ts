@@ -72,16 +72,16 @@ import type { Option } from '../types';
           }
           @if (loading()) {
             <div
-              class="flex justify-center py-2"
               aria-live="polite"
+              class="flex justify-center py-2"
             >
               <hlm-spinner class="text-sm" />
             </div>
           }
           <div
             #loadMoreSentinel
-            class="h-1 w-full"
             aria-hidden="true"
+            class="h-1 w-full"
           ></div>
         </div>
       </hlm-combobox-content>

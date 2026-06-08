@@ -79,7 +79,8 @@ const meta: Meta<GridPickDialogComponent<Permission>> = {
     },
     closed: {
       action: 'closed',
-      description: 'Emits when the dialog closes (Apply, Cancel, or backdrop). Host reflects to `open`.',
+      description:
+        'Emits when the dialog closes (Apply, Cancel, or backdrop). Host reflects to `open`.',
     },
   },
   args: {

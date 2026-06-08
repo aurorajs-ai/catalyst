@@ -22,10 +22,7 @@ export class PkceVerifierStoreService {
   /** TTL in milliseconds. Defaults to 5 minutes. */
   private readonly ttlMs: number;
 
-  private readonly entries = new Map<
-    string,
-    { verifier: string; expiresAt: number }
-  >();
+  private readonly entries = new Map<string, { verifier: string; expiresAt: number }>();
 
   /**
    * @param ttlMs - Optional override for the TTL, primarily for unit testing.

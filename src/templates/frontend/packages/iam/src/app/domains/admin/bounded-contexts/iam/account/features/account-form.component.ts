@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  HlmPasswordStrengthComponent,
+  HlmPasswordStrength,
   HlmPasswordStrengthRules,
   itemLabelOf,
   matchOtherValidator,
@@ -82,7 +82,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
     HlmSwitchImports,
     HlmButtonImports,
     HlmIconImports,
-    HlmPasswordStrengthComponent,
+    HlmPasswordStrength,
   ],
   providers: [
     provideTranslocoScope('iam'),
@@ -282,8 +282,8 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               for="hasAddChildTenants"
             >
               <hlm-switch
-                id="hasAddChildTenants"
                 class="mr-2"
+                inputId="hasAddChildTenants"
                 formControlName="hasAddChildTenants"
               />
               {{ t('iam.account.AddChildTenants') }}
@@ -397,8 +397,8 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             for="isActive"
           >
             <hlm-switch
-              id="isActive"
               class="mr-2"
+              inputId="isActive"
               formControlName="isActive"
             />
             {{ t('iam.account.IsActive') }}

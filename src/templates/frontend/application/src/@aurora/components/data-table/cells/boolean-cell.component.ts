@@ -11,9 +11,9 @@ import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-tab
   providers: [provideIcons({ lucideCheck, lucideMinus })],
   template: `
     <ng-icon
+      [attr.aria-label]="value ? 'true' : 'false'"
       [name]="value ? trueIcon() : falseIcon()"
       [class]="value ? trueClass() : falseClass()"
-      [attr.aria-label]="value ? 'true' : 'false'"
       hlm
       size="sm"
     />

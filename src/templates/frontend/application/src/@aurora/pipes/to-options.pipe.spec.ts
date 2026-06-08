@@ -20,15 +20,13 @@ describe('ToOptionsPipe', () => {
   });
 
   it('interpolates multi-placeholder template and preserves separators', () => {
-    expect(
-      pipe.transform([{ id: 'a', code: 'AB', name: 'Foo' }], '{code} - {name}'),
-    ).toEqual([{ value: 'a', label: 'AB - Foo' }]);
+    expect(pipe.transform([{ id: 'a', code: 'AB', name: 'Foo' }], '{code} - {name}')).toEqual([
+      { value: 'a', label: 'AB - Foo' },
+    ]);
   });
 
   it('defaults to {name} when no template is provided', () => {
-    expect(pipe.transform([{ id: 'a', name: 'Foo' }])).toEqual([
-      { value: 'a', label: 'Foo' },
-    ]);
+    expect(pipe.transform([{ id: 'a', name: 'Foo' }])).toEqual([{ value: 'a', label: 'Foo' }]);
   });
 
   it('skips items without an id', () => {
@@ -68,14 +66,17 @@ describe('ToOptionsPipe', () => {
   });
 
   it('coerces null property values to empty string', () => {
-    expect(
-      pipe.transform([{ id: 'a', code: null, name: 'Foo' }], '{code} - {name}'),
-    ).toEqual([{ value: 'a', label: ' - Foo' }]);
+    expect(pipe.transform([{ id: 'a', code: null, name: 'Foo' }], '{code} - {name}')).toEqual([
+      { value: 'a', label: ' - Foo' },
+    ]);
   });
 
   it('coerces undefined property values to empty string', () => {
     expect(
-      pipe.transform([{ id: 'a', name: 'Foo' } as { id: string; code?: string; name: string }], '{code} - {name}'),
+      pipe.transform(
+        [{ id: 'a', name: 'Foo' } as { id: string; code?: string; name: string }],
+        '{code} - {name}',
+      ),
     ).toEqual([{ value: 'a', label: ' - Foo' }]);
   });
 });

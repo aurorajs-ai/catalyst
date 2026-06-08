@@ -13,7 +13,7 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
  * @example
  * // in account.columns.ts:
  * cell: (info) =>
- *   flexRenderComponent(HlmBadgeIconCellComponent, {
+ *   flexRenderComponent(HlmBadgeIconCell, {
  *     inputs: {
  *       items: info.getValue<IamTenant[]>() ?? [],
  *       label: (t: IamTenant) => t.name,
@@ -33,15 +33,15 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
       [tooltipDisabled]="!hasItems()"
     >
       <ng-icon
-        [name]="iconName()"
         class="text-foreground/70"
+        [name]="iconName()"
         hlm
         size="sm"
       />
       @if (hasItems()) {
         <span
-          class="absolute -right-1.5 -top-1 inline-flex h-3.5 min-w-[0.875rem] items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] font-semibold text-primary-foreground leading-none"
           aria-hidden="true"
+          class="bg-primary text-primary-foreground absolute -top-1 -right-1.5 inline-flex h-3.5 min-w-[0.875rem] items-center justify-center rounded-full px-1 text-[0.625rem] leading-none font-semibold"
         >
           {{ items().length }}
         </span>
@@ -49,7 +49,7 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
     </span>
   `,
 })
-export class HlmBadgeIconCellComponent<T = unknown> {
+export class HlmBadgeIconCell<T = unknown> {
   readonly items = input<T[]>([]);
   readonly label = input<(item: T) => string>((item) => String(item));
   readonly iconName = input.required<string>();
@@ -64,4 +64,4 @@ export class HlmBadgeIconCellComponent<T = unknown> {
   });
 }
 
-export const HlmBadgeIconCellImports = [HlmBadgeIconCellComponent] as const;
+export const HlmBadgeIconCellImports = [HlmBadgeIconCell] as const;

@@ -35,9 +35,7 @@ const hasOriginalError = (
  * after the backend includes `statusCode` in the body (post-finding-#1 fix).
  * Returns `undefined` when the path is missing or malformed.
  */
-export const getOAuthErrorCode = (
-  error: GraphQLFormattedError | undefined,
-): string | undefined => {
+export const getOAuthErrorCode = (error: GraphQLFormattedError | undefined): string | undefined => {
   if (!error?.extensions) return undefined;
   const original = (error.extensions as Record<string, unknown>)['originalError'];
   if (!original || typeof original !== 'object') return undefined;

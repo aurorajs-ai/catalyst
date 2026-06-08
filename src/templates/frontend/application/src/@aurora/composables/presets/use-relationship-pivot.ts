@@ -1,11 +1,5 @@
-import {
-  usePaginatedDataTable,
-  type PaginatedDataTableConfig,
-} from './use-paginated-data-table';
-import {
-  usePivotMembership,
-  type PivotMembershipConfig,
-} from './use-pivot-membership';
+import { usePaginatedDataTable, type PaginatedDataTableConfig } from './use-paginated-data-table';
+import { usePivotMembership, type PivotMembershipConfig } from './use-pivot-membership';
 
 export interface RelationshipPivotConfig<TLinked, TCandidate> {
   readonly linkedListConfig: PaginatedDataTableConfig<TLinked>;

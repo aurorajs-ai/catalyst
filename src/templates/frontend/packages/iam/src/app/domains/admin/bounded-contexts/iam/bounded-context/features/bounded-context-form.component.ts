@@ -106,8 +106,8 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
             for="isActive"
           >
             <hlm-switch
-              id="isActive"
               class="mr-2"
+              inputId="isActive"
               formControlName="isActive"
             />
             {{ t('iam.bounded-context.IsActive') }}

@@ -98,8 +98,8 @@ import { type IamRole } from '@src/src/app/aurora.types';
             for="hasHiddenVerticalNavigation"
           >
             <hlm-switch
-              id="hasHiddenVerticalNavigation"
               class="mr-2"
+              inputId="hasHiddenVerticalNavigation"
               formControlName="hasHiddenVerticalNavigation"
             />
             {{ t('iam.role.HasHiddenVerticalNavigation') }}
@@ -113,8 +113,8 @@ import { type IamRole } from '@src/src/app/aurora.types';
             for="isMaster"
           >
             <hlm-switch
-              id="isMaster"
               class="mr-2"
+              inputId="isMaster"
               formControlName="isMaster"
             />
             {{ t('iam.role.IsMaster') }}

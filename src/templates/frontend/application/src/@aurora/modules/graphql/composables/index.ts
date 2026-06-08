@@ -16,11 +16,7 @@ export {
   useGraphqlPaginate,
   useGraphqlUpdate,
 } from '../../../composables/atoms/graphql';
-export {
-  useAggregateShell,
-  useGraphqlDetail,
-  useGraphqlList,
-} from '../../../composables/presets';
+export { useAggregateShell, useGraphqlDetail, useGraphqlList } from '../../../composables/presets';
 export type {
   AggregateShell,
   GraphqlDetail,
