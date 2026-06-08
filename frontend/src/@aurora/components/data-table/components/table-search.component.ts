@@ -36,7 +36,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
     </div>
   `,
 })
-export class TableSearchComponent implements OnInit {
+export class TableSearch implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly placeholder = input('Filter...');

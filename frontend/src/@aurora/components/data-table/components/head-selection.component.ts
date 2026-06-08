@@ -17,6 +17,6 @@ import { type HeaderContext, injectFlexRenderContext } from '@tanstack/angular-t
     />
   `,
 })
-export class HeadSelectionComponent {
+export class HeadSelection {
   protected readonly context = injectFlexRenderContext<HeaderContext<unknown, unknown>>();
 }

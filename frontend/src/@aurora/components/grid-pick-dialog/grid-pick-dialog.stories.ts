@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '../../story.types';
 import type { DataTableColumnDef, DataTableData } from '../data-table/types';
-import { GridPickDialogComponent } from './grid-pick-dialog.component';
+import { GridPickDialog } from './grid-pick-dialog.component';
 
 interface Permission {
   id: string;
@@ -9,7 +9,7 @@ interface Permission {
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: Story type must be concrete to be rendered by CSF tooling
-type Story = StoryObj<GridPickDialogComponent<any>>;
+type Story = StoryObj<GridPickDialog<any>>;
 
 const PERMISSIONS: Permission[] = [
   { id: 'p1', name: 'iam.read', scope: 'Iam' },
@@ -30,9 +30,9 @@ const FULL_PAGE: DataTableData<Permission> = {
   rows: PERMISSIONS,
 };
 
-const meta: Meta<GridPickDialogComponent<Permission>> = {
+const meta: Meta<GridPickDialog<Permission>> = {
   title: '@aurora/components/grid-pick-dialog',
-  component: GridPickDialogComponent<Permission>,
+  component: GridPickDialog<Permission>,
   tags: ['autodocs'],
   argTypes: {
     data: {

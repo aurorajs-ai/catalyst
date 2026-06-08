@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '../../../story.types';
-import { DataTableComponent } from './data-table.component';
+import { DataTable } from './data-table.component';
 
 interface Permission {
   id: string;
@@ -8,11 +8,11 @@ interface Permission {
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: Story type must be concrete to be rendered by CSF tooling
-type Story = StoryObj<DataTableComponent<any>>;
+type Story = StoryObj<DataTable<any>>;
 
-const meta: Meta<DataTableComponent<Permission>> = {
+const meta: Meta<DataTable<Permission>> = {
   title: '@aurora/components/data-table/data-table',
-  component: DataTableComponent<Permission>,
+  component: DataTable<Permission>,
   tags: ['autodocs'],
   argTypes: {
     table: {

@@ -12,7 +12,7 @@ import {
   output,
 } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { SearchSelectComponent, ValidationMessagePipe, type Option } from '@aurora';
+import { SearchSelect, ValidationMessagePipe, type Option } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -31,7 +31,7 @@ import { type IamTenant } from '@src/src/app/aurora.types';
     HlmInputImports,
     HlmLabelImports,
     HlmSwitchImports,
-    SearchSelectComponent,
+    SearchSelect,
   ],
   providers: [provideTranslocoScope('iam')],
   template: `

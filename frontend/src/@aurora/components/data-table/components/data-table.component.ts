@@ -161,7 +161,7 @@ import { isElasticColumn, isRigidColumn, type DataTableColumnDef } from '../type
     </div>
   `,
 })
-export class DataTableComponent<T> {
+export class DataTable<T> {
   readonly table = input.required<Table<T>>();
   readonly loading = input<boolean>(false);
   readonly emptyMessage = input<string>('No items');

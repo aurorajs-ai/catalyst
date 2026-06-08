@@ -141,7 +141,7 @@ import type { Table } from '@tanstack/angular-table';
     </div>
   `,
 })
-export class TablePaginationComponent<T> {
+export class TablePagination<T> {
   readonly table = input.required<Table<T>>();
   readonly pageSizes = input<number[]>([5, 10, 20, 10000]);
 }

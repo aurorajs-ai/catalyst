@@ -25,7 +25,7 @@ function wrapValue(operator: string, value: string): string {
 }
 
 /**
- * Converts ColumnFilter[] from the TableFiltersComponent into a
+ * Converts ColumnFilter[] from the TableFilters into a
  * Sequelize-compatible `where` clause using Aurora operators.
  *
  * Multiple filters on different columns are combined with AND.

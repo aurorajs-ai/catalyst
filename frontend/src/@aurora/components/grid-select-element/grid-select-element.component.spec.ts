@@ -2,7 +2,7 @@ import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { DataTableColumnDef } from '../data-table/types';
-import { GridSelectElementComponent } from './grid-select-element.component';
+import { GridSelectElement } from './grid-select-element.component';
 
 interface Client {
   id: string;
@@ -21,18 +21,18 @@ const COLUMNS: DataTableColumnDef<Client>[] = [
   { id: 'email', header: 'Email', accessorKey: 'email' },
 ];
 
-describe('GridSelectElementComponent', () => {
-  let fixture: ComponentFixture<GridSelectElementComponent<Client>>;
-  let component: GridSelectElementComponent<Client>;
-  let componentRef: ComponentRef<GridSelectElementComponent<Client>>;
+describe('GridSelectElement', () => {
+  let fixture: ComponentFixture<GridSelectElement<Client>>;
+  let component: GridSelectElement<Client>;
+  let componentRef: ComponentRef<GridSelectElement<Client>>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [GridSelectElementComponent],
+      imports: [GridSelectElement],
     });
 
-    fixture = TestBed.createComponent<GridSelectElementComponent<Client>>(
-      GridSelectElementComponent,
+    fixture = TestBed.createComponent<GridSelectElement<Client>>(
+      GridSelectElement,
     );
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;

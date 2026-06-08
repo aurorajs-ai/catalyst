@@ -1,5 +1,5 @@
 import { flexRenderComponent, type ColumnPinningState } from '@tanstack/angular-table';
-import { SortButtonComponent } from '../components/sort-button.component';
+import { SortButton } from '../components/sort-button.component';
 import type { DataTableColumnDef, LabeledColumn } from '../types';
 
 /**
@@ -37,7 +37,7 @@ export function applySortHeaders<T>(columns: DataTableColumnDef<T>[]): DataTable
     const labelFn = typeof col.label === 'function' ? col.label : () => col.label as string;
     return Object.assign({}, col, {
       header: () =>
-        flexRenderComponent(SortButtonComponent, {
+        flexRenderComponent(SortButton, {
           inputs: { label: labelFn() },
         }),
     });

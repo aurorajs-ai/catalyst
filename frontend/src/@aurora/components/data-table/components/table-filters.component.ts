@@ -172,7 +172,7 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
     </hlm-popover>
   `,
 })
-export class TableFiltersComponent {
+export class TableFilters {
   // inputs
   readonly columns = input.required<LabeledColumn[]>();
 

@@ -7,7 +7,7 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { FlexRenderDirective, type Table } from '@tanstack/angular-table';
 import { useDataTable } from '../../composables/presets/use-data-table';
-import { TableSearchComponent } from '../data-table';
+import { TableSearch } from '../data-table';
 import type { DataTableColumnDef } from '../data-table/types';
 
 /**
@@ -42,7 +42,7 @@ import type { DataTableColumnDef } from '../data-table/types';
     HlmDialogImports,
     HlmSpinnerImports,
     HlmTableImports,
-    TableSearchComponent,
+    TableSearch,
   ],
   providers: [provideIcons({ lucideChevronDown })],
   host: { class: 'block' },
@@ -162,7 +162,7 @@ import type { DataTableColumnDef } from '../data-table/types';
     </hlm-dialog>
   `,
 })
-export class GridSelectElementComponent<T extends { id: string }> implements OnInit {
+export class GridSelectElement<T extends { id: string }> implements OnInit {
   readonly value = input<string | null>(null);
   readonly options = input<T[]>([]);
   readonly columns = input.required<DataTableColumnDef<T>[]>();

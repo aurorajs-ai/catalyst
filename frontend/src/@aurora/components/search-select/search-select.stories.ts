@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '../../story.types';
 import type { Option } from '../types';
-import { SearchSelectComponent } from './search-select.component';
+import { SearchSelect } from './search-select.component';
 
-type Story = StoryObj<SearchSelectComponent>;
+type Story = StoryObj<SearchSelect>;
 
 const fewOptions: Option[] = [
   { value: 'c1', label: 'Acme Corporation' },
@@ -16,9 +16,9 @@ const mediumOptions: Option[] = Array.from({ length: 80 }, (_, i) => ({
   label: `User ${String(i + 1).padStart(3, '0')}`,
 }));
 
-const meta: Meta<SearchSelectComponent> = {
+const meta: Meta<SearchSelect> = {
   title: '@aurora/components/search-select',
-  component: SearchSelectComponent,
+  component: SearchSelect,
   tags: ['autodocs'],
   argTypes: {
     value: {

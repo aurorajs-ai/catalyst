@@ -16,6 +16,6 @@ import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-tab
     />
   `,
 })
-export class RowSelectionComponent {
+export class RowSelection {
   protected readonly context = injectFlexRenderContext<CellContext<unknown, unknown>>();
 }

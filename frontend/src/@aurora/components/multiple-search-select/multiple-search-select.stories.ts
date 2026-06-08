@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '../../story.types';
 import type { Option } from '../types';
-import { MultipleSearchSelectComponent } from './multiple-search-select.component';
+import { MultipleSearchSelect } from './multiple-search-select.component';
 
-type Story = StoryObj<MultipleSearchSelectComponent>;
+type Story = StoryObj<MultipleSearchSelect>;
 
 const tagOptions: Option[] = [
   { value: 't1', label: 'urgent' },
@@ -15,9 +15,9 @@ const tagOptions: Option[] = [
   { value: 't8', label: 'wontfix' },
 ];
 
-const meta: Meta<MultipleSearchSelectComponent> = {
+const meta: Meta<MultipleSearchSelect> = {
   title: '@aurora/components/multiple-search-select',
-  component: MultipleSearchSelectComponent,
+  component: MultipleSearchSelect,
   tags: ['autodocs'],
   argTypes: {
     value: {

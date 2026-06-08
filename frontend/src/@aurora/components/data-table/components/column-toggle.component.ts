@@ -246,7 +246,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
     </hlm-popover>
   `,
 })
-export class ColumnToggleComponent<T> {
+export class ColumnToggle<T> {
   // injections
   private readonly router = inject(Router);
 
