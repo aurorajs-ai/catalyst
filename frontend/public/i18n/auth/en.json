@@ -4,6 +4,11 @@
     "Message": "The authorization process could not be completed. Please try again.",
     "RetryButton": "Try again"
   },
+  "signedOut": {
+    "Headline": "You have been signed out",
+    "Message": "Your local session has been cleared. To access the application again, sign in through the authentication hub.",
+    "SignInButton": "Sign in again"
+  },
   "signIn": {
     "BackgroundAlt": "Login background",
     "Headline": "Login to your account",

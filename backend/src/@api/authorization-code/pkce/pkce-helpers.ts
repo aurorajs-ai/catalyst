@@ -24,8 +24,9 @@ import { createHash, randomBytes } from 'node:crypto';
  * drops padding = signs), so no further transformation is needed.
  */
 export function generatePkceVerifier(): string {
-  // 32 bytes → 43 base64url characters (256 bits of entropy, well above the 256-bit
-  // RFC 7636 maximum and within the 43–128 character requirement).
+  // 32 bytes → 43 base64url characters (256 bits of entropy).
+  // RFC 7636 §4.1 defines a verifier LENGTH range of 43–128 characters; 43 chars satisfies
+  // the minimum exactly.
   return randomBytes(32).toString('base64url');
 }
 

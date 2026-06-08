@@ -1,7 +1,18 @@
 import { Auth } from '@aurora/decorators';
 import { HttpService } from '@nestjs/axios';
-import { BadRequestException, Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Logger,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { AxiosError } from 'axios';
 import type { Request, Response } from 'express';
 import { randomBytes } from 'node:crypto';
 import { lastValueFrom } from 'rxjs';
@@ -30,6 +41,7 @@ interface FrontendTokenResponse {
 
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
   private readonly hubApiUrl: string;
 
   /**
@@ -138,15 +150,21 @@ export class AuthController {
       code_verifier: codeVerifier,
     }).toString();
 
-    const response = await lastValueFrom(
-      this.httpService.post<HubTokenResponse>(`${this.hubApiUrl}/api/o-auth/token`, formBody, {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          // HTTP Basic per RFC 6749 §2.3.1 — secret is backend-only (D5).
-          Authorization: this.buildBasicAuthHeader(),
-        },
-      }),
-    );
+    let response;
+    try {
+      response = await lastValueFrom(
+        this.httpService.post<HubTokenResponse>(`${this.hubApiUrl}/api/o-auth/token`, formBody, {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            // HTTP Basic per RFC 6749 §2.3.1 — secret is backend-only (D5).
+            Authorization: this.buildBasicAuthHeader(),
+          },
+        }),
+      );
+    } catch (error) {
+      // Map to a clean exception — never let the raw AxiosError (with config/Authorization) propagate.
+      this.mapHubError(error as AxiosError);
+    }
 
     return {
       accessToken: response.data.access_token,
@@ -181,14 +199,20 @@ export class AuthController {
       refresh_token: body.refreshToken,
     }).toString();
 
-    const response = await lastValueFrom(
-      this.httpService.post<HubTokenResponse>(`${this.hubApiUrl}/api/o-auth/token`, formBody, {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          Authorization: this.buildBasicAuthHeader(),
-        },
-      }),
-    );
+    let response;
+    try {
+      response = await lastValueFrom(
+        this.httpService.post<HubTokenResponse>(`${this.hubApiUrl}/api/o-auth/token`, formBody, {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: this.buildBasicAuthHeader(),
+          },
+        }),
+      );
+    } catch (error) {
+      // Map to a clean exception — never let the raw AxiosError (with config/Authorization) propagate.
+      this.mapHubError(error as AxiosError);
+    }
 
     return {
       accessToken: response.data.access_token,
@@ -283,6 +307,34 @@ export class AuthController {
       frontendUrl: this.frontendUrl,
       jwksUrl: `${this.hubApiUrl}/.well-known/jwks.json`,
     };
+  }
+
+  /**
+   * Maps an AxiosError from the hub's RFC 6749 /token endpoint to a clean NestJS
+   * HttpException. Prevents the raw AxiosError (which carries `config.headers.Authorization`
+   * — the HTTP Basic secret) from propagating to NestJS's default exception handler.
+   *
+   * Mapping rules (RFC 6749 error codes):
+   *   - `invalid_client`  → 401 UnauthorizedException (bad credentials)
+   *   - `invalid_grant`   → 400 BadRequestException   (expired / replayed code/token)
+   *   - anything else     → 401 UnauthorizedException  (safe default for the auth flow)
+   *
+   * Only the hub HTTP status and the RFC error code are logged — NEVER the request config
+   * or Authorization header.
+   */
+  private mapHubError(axiosError: AxiosError): never {
+    const hubStatus = axiosError.response?.status ?? 0;
+    const hubErrorCode = (axiosError.response?.data as Record<string, string> | undefined)?.error;
+
+    // Log only non-sensitive diagnostic info.
+    this.logger.warn(`Hub token endpoint returned ${hubStatus}: ${hubErrorCode ?? 'unknown'}`);
+
+    if (hubErrorCode === 'invalid_grant') {
+      throw new BadRequestException('Token exchange failed: invalid or expired grant.');
+    }
+
+    // invalid_client and all other hub errors → Unauthorized (safe default for auth flows).
+    throw new UnauthorizedException('Token exchange failed: client authentication error.');
   }
 
   /**

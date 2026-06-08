@@ -4,6 +4,11 @@
     "Message": "No se pudo completar el proceso de autorización. Por favor, inténtalo de nuevo.",
     "RetryButton": "Intentar de nuevo"
   },
+  "signedOut": {
+    "Headline": "Has cerrado sesión",
+    "Message": "Tu sesión local ha sido cerrada. Para acceder de nuevo a la aplicación, inicia sesión a través del hub de autenticación.",
+    "SignInButton": "Iniciar sesión de nuevo"
+  },
   "signIn": {
     "BackgroundAlt": "Fondo de inicio de sesión",
     "Headline": "Inicia sesión en tu cuenta",
