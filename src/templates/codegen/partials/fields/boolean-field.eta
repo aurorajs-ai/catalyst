@@ -12,7 +12,7 @@
   >
     <hlm-switch
       class="mr-2"
-      id="<%= it.propCamel %>"
+      inputId="<%= it.propCamel %>"
       formControlName="<%= it.propCamel %>"
     />
     {{ t('<%= it.propLabel %>') }}
