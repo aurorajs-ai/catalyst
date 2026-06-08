@@ -65,8 +65,8 @@ import { type OAuthRefreshToken } from '@src/src/app/aurora.types';
             for="isRevoked"
           >
             <hlm-switch
-              id="isRevoked"
               class="mr-2"
+              inputId="isRevoked"
               formControlName="isRevoked"
             />
             {{ t('o-auth.refresh-token.IsRevoked') }}

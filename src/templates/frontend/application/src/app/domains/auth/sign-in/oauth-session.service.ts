@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { environment } from 'environments/environment';
+import type { Observable } from 'rxjs';
 
 /**
  * Establishes a hub session by posting the freshly-issued access token
@@ -38,10 +38,6 @@ export class OAuthSessionService {
    */
   establishSession(accessToken: string): Observable<unknown> {
     const sessionUrl = `${environment.api.rest}/o-auth/session`;
-    return this.http.post(
-      sessionUrl,
-      { access_token: accessToken },
-      { withCredentials: true },
-    );
+    return this.http.post(sessionUrl, { access_token: accessToken }, { withCredentials: true });
   }
 }

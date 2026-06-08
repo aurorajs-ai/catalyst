@@ -112,8 +112,8 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             for="isMaster"
           >
             <hlm-switch
-              id="isMaster"
               class="mr-2"
+              inputId="isMaster"
               formControlName="isMaster"
             />
             {{ t('o-auth.application.IsMaster') }}

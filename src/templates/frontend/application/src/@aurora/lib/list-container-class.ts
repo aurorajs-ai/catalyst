@@ -25,7 +25,5 @@ export type ListContainerMode = 'standalone' | 'embed';
  * );
  */
 export function listContainerClass(mode: ListContainerMode): string {
-  return mode === 'standalone'
-    ? 'space-y-3 px-4 pt-2 pb-6 sm:px-6'
-    : 'space-y-3 pb-6';
+  return mode === 'standalone' ? 'space-y-3 px-4 pt-2 pb-6 sm:px-6' : 'space-y-3 pb-6';
 }

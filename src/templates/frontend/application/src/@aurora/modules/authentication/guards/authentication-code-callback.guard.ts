@@ -25,8 +25,14 @@ export const authenticationCodeCallbackGuard: CanActivateFn = (route) => {
       return router.createUrlTree([redirectURL]);
     }),
     catchError(() => {
-      window.location.href = `${environment.api.rest}/auth/login`;
-      return of(false);
+      // Navigate to a dedicated error page via the Angular Router so the user
+      // sees a clear failure message. We deliberately do NOT set
+      // window.location.href back to the hub launcher here: auto-relaunching
+      // would create an infinite authorize → callback → fail → relaunch loop
+      // and trigger the backend ThrottlerGuard 429. Only an explicit user
+      // action (the "Try again" button on /callback-error) may start a new
+      // authorize round-trip.
+      return of(router.createUrlTree(['/callback-error']));
     }),
   );
 };

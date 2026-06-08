@@ -9,17 +9,17 @@
  * We test `handlePostLoginNavigation` directly to decouple from template
  * rendering, TranslocoDirective, and SignalForms dependencies.
  */
-import '@angular/compiler';
 import { HttpClient } from '@angular/common/http';
+import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthenticationService } from '@aurora';
+import { environment } from 'environments/environment';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { environment } from 'environments/environment';
 
-import { OAuthSessionService } from './oauth-session.service';
 import { LoginForm, isSafeContinueUrl, resolveContinueNavigationTarget } from './login-form';
+import { OAuthSessionService } from './oauth-session.service';
 
 const makeActivatedRoute = (queryParams: Record<string, string> = {}) => ({
   snapshot: {
@@ -31,8 +31,7 @@ const makeActivatedRoute = (queryParams: Record<string, string> = {}) => ({
 
 // Build continue URL from the configured API origin so validation passes in tests.
 const API_ORIGIN = new URL(environment.api.rest).origin;
-const CONTINUE_URL =
-  `${API_ORIGIN}/api/o-auth/authorize?response_type=code&client_id=myapp&state=xyz`;
+const CONTINUE_URL = `${API_ORIGIN}/api/o-auth/authorize?response_type=code&client_id=myapp&state=xyz`;
 
 const EVIL_URL = 'https://evil.example/x';
 const EVIL_URL_LOOK_ALIKE = 'https://evil.example/api/o-auth/authorize?foo=bar';
@@ -47,7 +46,9 @@ describe('isSafeContinueUrl', () => {
   });
 
   it('accepts an absolute URL whose origin matches the API and path starts with /api/o-auth/authorize', () => {
-    expect(isSafeContinueUrl('http://localhost:8080/api/o-auth/authorize?foo=bar', apiBase)).toBe(true);
+    expect(isSafeContinueUrl('http://localhost:8080/api/o-auth/authorize?foo=bar', apiBase)).toBe(
+      true,
+    );
   });
 
   it('rejects an off-origin absolute URL (evil.example)', () => {
@@ -55,7 +56,9 @@ describe('isSafeContinueUrl', () => {
   });
 
   it('rejects an evil URL that has /api/o-auth/authorize path but wrong origin', () => {
-    expect(isSafeContinueUrl('https://evil.example/api/o-auth/authorize?foo=bar', apiBase)).toBe(false);
+    expect(isSafeContinueUrl('https://evil.example/api/o-auth/authorize?foo=bar', apiBase)).toBe(
+      false,
+    );
   });
 
   it('rejects a null value', () => {
@@ -122,8 +125,13 @@ describe('LoginForm — handlePostLoginNavigation — without continue param', (
         {
           provide: AuthenticationService,
           useValue: {
-            signIn: vi.fn(), signInUsingRefreshToken: vi.fn(), signOut: vi.fn(),
-            signUp: vi.fn(), forgotPassword: vi.fn(), resetPassword: vi.fn(), check: vi.fn(),
+            signIn: vi.fn(),
+            signInUsingRefreshToken: vi.fn(),
+            signOut: vi.fn(),
+            signUp: vi.fn(),
+            forgotPassword: vi.fn(),
+            resetPassword: vi.fn(),
+            check: vi.fn(),
           },
         },
         // No 'continue' param — redirectURL present
@@ -145,7 +153,6 @@ describe('LoginForm — handlePostLoginNavigation — without continue param', (
         },
       });
     }));
-
 });
 
 // "no params at all" variant gets its own describe so beforeEach can configure cleanly
@@ -163,8 +170,13 @@ describe('LoginForm — handlePostLoginNavigation — no redirectURL and no cont
         {
           provide: AuthenticationService,
           useValue: {
-            signIn: vi.fn(), signInUsingRefreshToken: vi.fn(), signOut: vi.fn(),
-            signUp: vi.fn(), forgotPassword: vi.fn(), resetPassword: vi.fn(), check: vi.fn(),
+            signIn: vi.fn(),
+            signInUsingRefreshToken: vi.fn(),
+            signOut: vi.fn(),
+            signUp: vi.fn(),
+            forgotPassword: vi.fn(),
+            resetPassword: vi.fn(),
+            check: vi.fn(),
           },
         },
         { provide: ActivatedRoute, useValue: makeActivatedRoute({}) }, // no params at all
@@ -205,8 +217,13 @@ describe('LoginForm — handlePostLoginNavigation — open-redirect guard', () =
         {
           provide: AuthenticationService,
           useValue: {
-            signIn: vi.fn(), signInUsingRefreshToken: vi.fn(), signOut: vi.fn(),
-            signUp: vi.fn(), forgotPassword: vi.fn(), resetPassword: vi.fn(), check: vi.fn(),
+            signIn: vi.fn(),
+            signInUsingRefreshToken: vi.fn(),
+            signOut: vi.fn(),
+            signUp: vi.fn(),
+            forgotPassword: vi.fn(),
+            resetPassword: vi.fn(),
+            check: vi.fn(),
           },
         },
         { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: continueParam }) },
@@ -225,8 +242,12 @@ describe('LoginForm — handlePostLoginNavigation — open-redirect guard', () =
       let assignedHref = '';
       vi.stubGlobal('location', {
         ...window.location,
-        get href() { return assignedHref; },
-        set href(v: string) { assignedHref = v; },
+        get href() {
+          return assignedHref;
+        },
+        set href(v: string) {
+          assignedHref = v;
+        },
       });
 
       component.handlePostLoginNavigation('token').subscribe({
@@ -248,8 +269,12 @@ describe('LoginForm — handlePostLoginNavigation — open-redirect guard', () =
       let assignedHref = '';
       vi.stubGlobal('location', {
         ...window.location,
-        get href() { return assignedHref; },
-        set href(v: string) { assignedHref = v; },
+        get href() {
+          return assignedHref;
+        },
+        set href(v: string) {
+          assignedHref = v;
+        },
       });
 
       component.handlePostLoginNavigation('token').subscribe({
@@ -282,8 +307,13 @@ describe('LoginForm — handlePostLoginNavigation — with continue param', () =
         {
           provide: AuthenticationService,
           useValue: {
-            signIn: vi.fn(), signInUsingRefreshToken: vi.fn(), signOut: vi.fn(),
-            signUp: vi.fn(), forgotPassword: vi.fn(), resetPassword: vi.fn(), check: vi.fn(),
+            signIn: vi.fn(),
+            signInUsingRefreshToken: vi.fn(),
+            signOut: vi.fn(),
+            signUp: vi.fn(),
+            forgotPassword: vi.fn(),
+            resetPassword: vi.fn(),
+            check: vi.fn(),
           },
         },
         { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: CONTINUE_URL }) },
@@ -315,8 +345,12 @@ describe('LoginForm — handlePostLoginNavigation — with continue param', () =
       let assignedHref = '';
       vi.stubGlobal('location', {
         ...window.location,
-        get href() { return assignedHref; },
-        set href(v: string) { assignedHref = v; },
+        get href() {
+          return assignedHref;
+        },
+        set href(v: string) {
+          assignedHref = v;
+        },
       });
 
       component.handlePostLoginNavigation('my-access-token').subscribe({
@@ -376,8 +410,13 @@ describe('LoginForm — handlePostLoginNavigation — bare-path continue targets
           {
             provide: AuthenticationService,
             useValue: {
-              signIn: vi.fn(), signInUsingRefreshToken: vi.fn(), signOut: vi.fn(),
-              signUp: vi.fn(), forgotPassword: vi.fn(), resetPassword: vi.fn(), check: vi.fn(),
+              signIn: vi.fn(),
+              signInUsingRefreshToken: vi.fn(),
+              signOut: vi.fn(),
+              signUp: vi.fn(),
+              forgotPassword: vi.fn(),
+              resetPassword: vi.fn(),
+              check: vi.fn(),
             },
           },
           { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: barePath }) },
@@ -390,8 +429,12 @@ describe('LoginForm — handlePostLoginNavigation — bare-path continue targets
       let assignedHref = '';
       vi.stubGlobal('location', {
         ...window.location,
-        get href() { return assignedHref; },
-        set href(v: string) { assignedHref = v; },
+        get href() {
+          return assignedHref;
+        },
+        set href(v: string) {
+          assignedHref = v;
+        },
       });
 
       component.handlePostLoginNavigation('token').subscribe({

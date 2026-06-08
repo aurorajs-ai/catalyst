@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { environment } from 'environments/environment';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { environment } from 'environments/environment';
 
 import { OAuthSessionService } from './oauth-session.service';
 

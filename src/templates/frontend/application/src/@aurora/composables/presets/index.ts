@@ -2,10 +2,7 @@ export { useDataTable } from './use-data-table';
 export type { DataTableConfig, DataTableResult } from './use-data-table';
 
 export { usePaginatedDataTable } from './use-paginated-data-table';
-export type {
-  PaginatedDataTable,
-  PaginatedDataTableConfig,
-} from './use-paginated-data-table';
+export type { PaginatedDataTable, PaginatedDataTableConfig } from './use-paginated-data-table';
 
 export { useStaticDataTable } from './use-static-data-table';
 export type { StaticDataTableConfig } from './use-static-data-table';
@@ -23,7 +20,4 @@ export { usePivotMembership } from './use-pivot-membership';
 export type { PivotMembership, PivotMembershipConfig } from './use-pivot-membership';
 
 export { useRelationshipPivot } from './use-relationship-pivot';
-export type {
-  RelationshipPivot,
-  RelationshipPivotConfig,
-} from './use-relationship-pivot';
+export type { RelationshipPivot, RelationshipPivotConfig } from './use-relationship-pivot';

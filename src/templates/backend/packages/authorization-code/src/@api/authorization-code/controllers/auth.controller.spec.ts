@@ -4,18 +4,45 @@
 // See project memory: [Jest + @Auth ESM limitation].
 // We mock the barrel so the decorator becomes a no-op in this test environment.
 jest.mock('@aurora/decorators', () => ({
-  Auth: (..._args: unknown[]) => (_target: unknown, _key: unknown, descriptor: PropertyDescriptor) => descriptor,
+  Auth:
+    (..._args: unknown[]) =>
+    (_target: unknown, _key: unknown, descriptor: PropertyDescriptor) =>
+      descriptor,
 }));
 
 import { HttpService } from '@nestjs/axios';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, HttpException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
+import type { AxiosError } from 'axios';
 import type { Response } from 'express';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { PkceVerifierStoreService } from '../pkce/pkce-verifier-store.service';
 import { AuthController } from './auth.controller';
+
+/**
+ * Builds a minimal AxiosError-like object that resembles what Axios throws when the hub
+ * returns a non-2xx response. The `config.headers.Authorization` field holds the encoded
+ * Basic secret — the fix must ensure this never leaks through to NestJS error responses.
+ */
+function makeAxiosError(status: number, errorBody: Record<string, string>): AxiosError {
+  const sensitiveConfig = {
+    headers: { Authorization: 'Basic dGVzdC1zZWNyZXQ6dGVzdC1zZWNyZXQ=' },
+  };
+  const error = new Error('Request failed') as AxiosError;
+  error.isAxiosError = true;
+  // Cast through unknown to avoid fighting Axios's InternalAxiosRequestConfig internal types.
+  error.config = sensitiveConfig as unknown as AxiosError['config'];
+  error.response = {
+    status,
+    data: errorBody,
+    statusText: String(status),
+    headers: {},
+    config: sensitiveConfig as unknown as AxiosError['config'],
+  } as AxiosError['response'];
+  return error;
+}
 
 /**
  * Unit tests for AuthController.
@@ -30,6 +57,7 @@ import { AuthController } from './auth.controller';
  *   3.2 — login: PKCE redirect assertions
  *   4.1 — exchangeToken: RFC /token assertions
  *   4.3 — refreshToken: /token refresh grant
+ *   Fix #2 — hub error mapping (clean HttpException, no secret/config leak)
  */
 describe('AuthController', () => {
   let controller: AuthController;
@@ -39,10 +67,10 @@ describe('AuthController', () => {
     get: jest.fn((key: string, defaultValue?: string) => {
       const config: Record<string, string> = {
         OAUTH_HUB_SERVER_URL: 'http://hub:8080',
-        // OAUTH_CLIENT_ID holds the application CODE (e.g. 'aurora'), not a UUID.
+        // OAUTH_APPLICATION_CODE holds the application CODE (e.g. 'aurora'), not a UUID.
         // See design.md D2 and auth.controller.ts comment.
-        OAUTH_CLIENT_ID: 'aurora',
-        OAUTH_CLIENT_SECRET: 'test-secret',
+        OAUTH_APPLICATION_CODE: 'aurora',
+        OAUTH_APPLICATION_SECRET: 'test-secret',
         OAUTH_REDIRECT_URI: 'http://localhost:4201/callback',
         APP_FRONTEND_URL: 'http://localhost:4201',
       };
@@ -274,6 +302,51 @@ describe('AuthController', () => {
 
       expect(mockHttpService.post).not.toHaveBeenCalled();
     });
+
+    // -------------------------------------------------------------------------
+    // Fix #2 — hub error mapping
+    // -------------------------------------------------------------------------
+
+    it('throws a clean HttpException (not a raw AxiosError / 500) when hub returns 400 invalid_grant', async () => {
+      verifierStore.put('state-for-error', 'verifier');
+      mockHttpService.post.mockReturnValue(
+        throwError(() => makeAxiosError(400, { error: 'invalid_grant' })),
+      );
+
+      const rejection = controller.exchangeToken({ code: 'bad-code', state: 'state-for-error' });
+
+      await expect(rejection).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('throws UnauthorizedException when hub returns 401 invalid_client', async () => {
+      verifierStore.put('state-for-401', 'verifier');
+      mockHttpService.post.mockReturnValue(
+        throwError(() => makeAxiosError(401, { error: 'invalid_client' })),
+      );
+
+      await expect(
+        controller.exchangeToken({ code: 'bad-code', state: 'state-for-401' }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+
+    it('thrown error from exchangeToken does NOT expose axios config, headers, or the secret', async () => {
+      verifierStore.put('state-secret-check', 'verifier');
+      mockHttpService.post.mockReturnValue(
+        throwError(() => makeAxiosError(400, { error: 'invalid_grant' })),
+      );
+
+      let caughtError: unknown;
+      try {
+        await controller.exchangeToken({ code: 'bad', state: 'state-secret-check' });
+      } catch (err) {
+        caughtError = err;
+      }
+
+      const serialized = JSON.stringify(caughtError);
+      expect(serialized).not.toContain('config');
+      expect(serialized).not.toContain('Authorization');
+      expect(serialized).not.toContain('dGVzdC1zZWNyZXQ6dGVzdC1zZWNyZXQ='); // the encoded secret
+    });
   });
 
   // ---------------------------------------------------------------------------
@@ -324,6 +397,48 @@ describe('AuthController', () => {
       const result = await controller.refreshToken({ refreshToken: 'my-refresh-token' });
 
       expect(result).toEqual({ accessToken: 'at-new', refreshToken: 'rt-new' });
+    });
+
+    // -------------------------------------------------------------------------
+    // Fix #2 — hub error mapping (refreshToken)
+    // -------------------------------------------------------------------------
+
+    it('throws a clean HttpException (not a raw AxiosError / 500) when hub returns 400 invalid_grant on refresh', async () => {
+      mockHttpService.post.mockReturnValue(
+        throwError(() => makeAxiosError(400, { error: 'invalid_grant' })),
+      );
+
+      await expect(
+        controller.refreshToken({ refreshToken: 'expired-token' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('throws UnauthorizedException when hub returns 401 invalid_client on refresh', async () => {
+      mockHttpService.post.mockReturnValue(
+        throwError(() => makeAxiosError(401, { error: 'invalid_client' })),
+      );
+
+      await expect(
+        controller.refreshToken({ refreshToken: 'bad-token' }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+
+    it('thrown error from refreshToken does NOT expose axios config, headers, or the secret', async () => {
+      mockHttpService.post.mockReturnValue(
+        throwError(() => makeAxiosError(400, { error: 'invalid_grant' })),
+      );
+
+      let caughtError: unknown;
+      try {
+        await controller.refreshToken({ refreshToken: 'expired-token' });
+      } catch (err) {
+        caughtError = err;
+      }
+
+      const serialized = JSON.stringify(caughtError);
+      expect(serialized).not.toContain('config');
+      expect(serialized).not.toContain('Authorization');
+      expect(serialized).not.toContain('dGVzdC1zZWNyZXQ6dGVzdC1zZWNyZXQ=');
     });
   });
 });

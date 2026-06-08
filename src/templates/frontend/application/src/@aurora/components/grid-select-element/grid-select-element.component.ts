@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  OnInit,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, OnInit, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -65,16 +58,16 @@ import type { DataTableColumnDef } from '../data-table/types';
       >
         <span class="truncate">{{ triggerLabel() }}</span>
         <ng-icon
-          class="ml-2 text-muted-foreground"
           name="lucideChevronDown"
+          class="text-muted-foreground ml-2"
           hlm
           size="sm"
         />
       </button>
 
       <hlm-dialog-content
-        class="sm:max-w-2xl"
         *hlmDialogPortal="let ctx"
+        class="sm:max-w-2xl"
       >
         <hlm-dialog-header>
           <h2 hlmDialogTitle>{{ dialogTitle() || placeholder() }}</h2>

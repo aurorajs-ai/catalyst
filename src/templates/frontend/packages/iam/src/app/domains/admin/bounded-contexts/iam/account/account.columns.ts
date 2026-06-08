@@ -5,7 +5,7 @@
  *
  * Overrides cliter/iam/account.aurora.yaml → see excludedFiles.
  */
-import { BooleanCell, HlmBadgeIconCellComponent, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, HlmBadgeIconCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type IamAccount, type IamTenant } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -24,7 +24,7 @@ export const getAccountStandaloneColumns = (properties?: {
       enableSorting: false,
       filterable: true,
       cell: (info) =>
-        flexRenderComponent(HlmBadgeIconCellComponent, {
+        flexRenderComponent(HlmBadgeIconCell, {
           inputs: {
             items: (info.getValue<IamTenant[]>() ?? []) as IamTenant[],
             label: (tenant: unknown) => (tenant as IamTenant).name,
@@ -40,7 +40,7 @@ export const getAccountStandaloneColumns = (properties?: {
       enableSorting: false,
       filterable: true,
       cell: (info) =>
-        flexRenderComponent(HlmBadgeIconCellComponent, {
+        flexRenderComponent(HlmBadgeIconCell, {
           inputs: {
             items: (info.getValue<string[]>() ?? []) as string[],
             label: (tag: unknown) => String(tag),
@@ -56,7 +56,7 @@ export const getAccountStandaloneColumns = (properties?: {
       enableSorting: false,
       filterable: true,
       cell: (info) =>
-        flexRenderComponent(HlmBadgeIconCellComponent, {
+        flexRenderComponent(HlmBadgeIconCell, {
           inputs: {
             items: (info.getValue<string[]>() ?? []) as string[],
             label: (scope: unknown) => String(scope),
@@ -90,7 +90,8 @@ export const getAccountStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => (row as IamAccount & { user?: { surname?: string } }).user?.surname ?? '',
+      accessorFn: (row) =>
+        (row as IamAccount & { user?: { surname?: string } }).user?.surname ?? '',
       id: 'user.surname',
       size: 180,
       minSize: 120,

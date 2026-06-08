@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '../../story.types';
-import { HlmBadgeIconCellComponent } from './hlm-badge-icon-cell.component';
+import { HlmBadgeIconCell } from './hlm-badge-icon-cell.component';
 
-type Story = StoryObj<HlmBadgeIconCellComponent>;
+type Story = StoryObj<HlmBadgeIconCell>;
 
 const sampleTenants = [
   { id: 't1', name: 'Acme HQ' },
@@ -12,9 +12,9 @@ const sampleTenants = [
 const sampleTags = ['admin', 'priority'];
 const sampleScopes = ['read:users', 'write:posts', 'delete:posts'];
 
-const meta: Meta<HlmBadgeIconCellComponent> = {
+const meta: Meta<HlmBadgeIconCell> = {
   title: '@aurora/components/hlm-badge-icon-cell',
-  component: HlmBadgeIconCellComponent,
+  component: HlmBadgeIconCell,
   tags: ['autodocs'],
   argTypes: {
     items: {

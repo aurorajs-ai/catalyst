@@ -62,9 +62,7 @@ export function usePivotMembership<TPivot extends Record<string, unknown>>(
       const items = await firstValueFrom(
         getter.get({ query: { where: { [config.parentField]: id } } }),
       );
-      linkedIdsSignal.set(
-        new Set((items ?? []).map((item) => String(item[config.childField]))),
-      );
+      linkedIdsSignal.set(new Set((items ?? []).map((item) => String(item[config.childField]))));
     } finally {
       loadingSignal.set(false);
     }

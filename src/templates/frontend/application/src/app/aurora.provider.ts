@@ -4,9 +4,11 @@ import {
   type EnvironmentProviders,
   type Provider,
 } from '@angular/core';
+import type { CanActivateFn } from '@angular/router';
 import {
   AUTH_GUARD,
   AuthenticationAuroraAdapterService,
+  authenticationCodeGuard,
   authenticationPasswordGuard,
   AuthenticationService,
   CurrentAccountService,
@@ -17,6 +19,26 @@ import {
   provideValidationMessages,
   AnonymousCurrentAccountAdapter,
 } from '@aurora';
+import { environment } from 'environments/environment';
+import { AUTH_STRATEGY, type AuthStrategy } from '../environments/environment.type';
+/**
+ * Returns the correct authentication guard for the given deploy-time strategy.
+ *
+ * Exported so that unit tests can exercise the REAL selection logic:
+ *   - AUTH_STRATEGY.PASSWORD            → authenticationPasswordGuard
+ *   - AUTH_STRATEGY.AUTHORIZATION_CODE  → authenticationCodeGuard
+ *
+ * Inverting this condition or renaming a branch will immediately fail tests
+ * that import and call this function.
+ */
+export const authGuardForStrategy = (strategy: AuthStrategy): CanActivateFn => {
+  if (strategy === AUTH_STRATEGY.AUTHORIZATION_CODE) {
+    return authenticationCodeGuard;
+  }
+
+  return authenticationPasswordGuard;
+};
+
 export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthentication(),
   ...provideApollo(),
@@ -24,8 +46,10 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   // Load the current account once the session is established (sign-in or already-valid session on
   // load) — see provideAuthenticatedInitializer. The sidebar just reads the resulting signals.
   provideAuthenticatedInitializer(() => inject(CurrentAccountService).load()),
-  // { provide: AUTH_GUARD, useValue: authenticationCodeGuard },
-  { provide: AUTH_GUARD, useValue: authenticationPasswordGuard },
+  // AUTH_GUARD is wired from environment.authStrategy via authGuardForStrategy:
+  //   AUTH_STRATEGY.PASSWORD            → authenticationPasswordGuard (local login form + Password Grant)
+  //   AUTH_STRATEGY.AUTHORIZATION_CODE  → authenticationCodeGuard (delegates to hub, no local form)
+  { provide: AUTH_GUARD, useValue: authGuardForStrategy(environment.authStrategy) },
   provideValidationMessages({
     uniqueEmail: { key: 'Validations.UniqueEmail' },
     uniqueUsername: { key: 'Validations.UniqueUsername' },
