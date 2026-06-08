@@ -130,7 +130,7 @@ describe('OAuthAuthorizeHandler', () => {
 
       expect(result.kind).toBe('redirect');
       if (result.kind === 'redirect') {
-        expect(result.signInUrl).toContain('http://localhost:4200/sign-in');
+        expect(result.signInUrl).toContain('http://localhost:4200/auth/sign-in');
         expect(result.signInUrl).toContain('continue=');
       }
       expect(createAuthCodeService.main).not.toHaveBeenCalled();
