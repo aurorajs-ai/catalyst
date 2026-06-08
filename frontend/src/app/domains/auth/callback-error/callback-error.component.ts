@@ -19,16 +19,14 @@ import { environment } from 'environments/environment';
   providers: [provideTranslocoScope('auth')],
   template: `
     <ng-container *transloco="let t; scope: 'auth'">
-      <div
-        class="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center"
-      >
+      <div class="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
         <h1 class="text-2xl font-semibold">{{ t('auth.callbackError.Headline') }}</h1>
         <p class="text-muted-foreground max-w-sm text-sm">
           {{ t('auth.callbackError.Message') }}
         </p>
         <a
-          [href]="hubLoginUrl"
           class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center rounded-md px-4 py-2 text-sm font-medium"
+          [href]="hubLoginUrl"
         >
           {{ t('auth.callbackError.RetryButton') }}
         </a>

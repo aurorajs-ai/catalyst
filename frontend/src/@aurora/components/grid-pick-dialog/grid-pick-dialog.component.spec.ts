@@ -40,12 +40,13 @@ describe('GridPickDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         GridPickDialogComponent,
-        TranslocoTestingModule.forRoot({ langs: { en: {} }, translocoConfig: { defaultLang: 'en' } }),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { defaultLang: 'en' },
+        }),
       ],
     });
-    fixture = TestBed.createComponent<GridPickDialogComponent<Permission>>(
-      GridPickDialogComponent,
-    );
+    fixture = TestBed.createComponent<GridPickDialogComponent<Permission>>(GridPickDialogComponent);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
     componentRef.setInput('columns', COLUMNS);

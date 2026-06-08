@@ -5,8 +5,8 @@
  * `/auth/login` (the infinite-loop footgun). On exchange failure the guard
  * must navigate to a safe terminal route via Angular Router.
  */
-import '@angular/compiler';
 import { HttpClient } from '@angular/common/http';
+import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { ActivatedRouteSnapshot, ParamMap, Router, UrlTree } from '@angular/router';
 import { firstValueFrom, isObservable, of, throwError } from 'rxjs';

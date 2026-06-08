@@ -11,9 +11,7 @@ export interface TableColumnVisibilityAtom {
  * signal. Persistence-by-gridId is delegated to a separate wrapper
  * composable (not part of this atom) to keep the responsibility unitary.
  */
-export function useTableColumnVisibility(
-  initial: VisibilityState = {},
-): TableColumnVisibilityAtom {
+export function useTableColumnVisibility(initial: VisibilityState = {}): TableColumnVisibilityAtom {
   const state = signal(initial);
   return {
     state: state.asReadonly(),

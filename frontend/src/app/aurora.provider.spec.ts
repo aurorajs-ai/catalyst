@@ -24,9 +24,9 @@ vi.mock('environments/environment', () => ({
   },
 }));
 
-import { AUTH_STRATEGY } from '../environments/environment.type';
 import { authenticationCodeGuard } from '../@aurora/modules/authentication/guards/adapters/authentication-code.guard';
 import { authenticationPasswordGuard } from '../@aurora/modules/authentication/guards/adapters/authentication-password.guard';
+import { AUTH_STRATEGY } from '../environments/environment.type';
 
 // Import the REAL exported function from the production provider.
 // If this import fails, the function has not been extracted yet.

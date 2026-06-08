@@ -35,6 +35,14 @@ export const routes: Routes = [
     path: 'sign-out',
     loadComponent: () => import('./domains/auth/sign-out/sign-out.component'),
   },
+  // Top-level terminal "signed out" page shown after local sign-out in authorization-code mode.
+  // Intentionally carries NO authentication guard so it is always reachable as a safe terminal
+  // state — preventing the silent re-authentication loop that would occur if the user were sent
+  // to /auth/sign-in (gated by noLocalAuthGuard) while the hub cookie is still valid.
+  {
+    path: 'signed-out',
+    loadComponent: () => import('./domains/auth/signed-out/signed-out.component'),
+  },
   {
     path: '',
     loadChildren: () => import('./domains/admin/routes'),

@@ -55,15 +55,18 @@ import type { Option } from '../types';
       (closed)="touched.emit()"
     >
       <hlm-combobox-chips class="w-full">
-        <ng-template hlmComboboxValues let-values>
+        <ng-template
+          hlmComboboxValues
+          let-values
+        >
           @for (selected of values; track selected.value) {
             <hlm-combobox-chip [value]="selected">{{ selected.label }}</hlm-combobox-chip>
           }
         </ng-template>
         <input
-          hlmComboboxChipInput
           [id]="inputId()"
           [placeholder]="placeholder()"
+          hlmComboboxChipInput
         />
       </hlm-combobox-chips>
       <hlm-combobox-content *hlmComboboxPortal>
@@ -79,16 +82,16 @@ import type { Option } from '../types';
           }
           @if (loading()) {
             <div
-              class="flex justify-center py-2"
               aria-live="polite"
+              class="flex justify-center py-2"
             >
               <hlm-spinner class="text-sm" />
             </div>
           }
           <div
             #loadMoreSentinel
-            class="h-1 w-full"
             aria-hidden="true"
+            class="h-1 w-full"
           ></div>
         </div>
       </hlm-combobox-content>

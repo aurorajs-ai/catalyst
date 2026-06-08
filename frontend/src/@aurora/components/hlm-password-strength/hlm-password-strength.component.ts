@@ -65,13 +65,9 @@ const SPECIAL_CHAR_REGEX = /[!@#$%^&*()+_\-=}{[\]|:;"/?.><,`~]/;
       @for (rule of evaluations(); track rule.key) {
         <li class="flex items-center gap-2">
           <span
-            class="inline-flex h-3 w-3 items-center justify-center rounded-full text-[0.6rem] font-bold"
-            [class]="
-              rule.passed
-                ? 'bg-green-500 text-white'
-                : 'bg-muted text-muted-foreground'
-            "
             aria-hidden="true"
+            class="inline-flex h-3 w-3 items-center justify-center rounded-full text-[0.6rem] font-bold"
+            [class]="rule.passed ? 'bg-green-500 text-white' : 'bg-muted text-muted-foreground'"
           >
             {{ rule.passed ? '✓' : '✗' }}
           </span>
@@ -83,7 +79,7 @@ const SPECIAL_CHAR_REGEX = /[!@#$%^&*()+_\-=}{[\]|:;"/?.><,`~]/;
     </ul>
   `,
 })
-export class HlmPasswordStrengthComponent {
+export class HlmPasswordStrength {
   readonly password = input<string>('');
   readonly rules = input<HlmPasswordStrengthRules>({});
 
@@ -142,4 +138,4 @@ export class HlmPasswordStrengthComponent {
   });
 }
 
-export const HlmPasswordStrengthImports = [HlmPasswordStrengthComponent] as const;
+export const HlmPasswordStrengthImports = [HlmPasswordStrength] as const;

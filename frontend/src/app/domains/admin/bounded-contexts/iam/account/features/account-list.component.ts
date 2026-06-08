@@ -28,7 +28,13 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBuilding2, lucidePlus, lucideTag, lucideTarget, lucideUserCog2 } from '@ng-icons/lucide';
+import {
+  lucideBuilding2,
+  lucidePlus,
+  lucideTag,
+  lucideTarget,
+  lucideUserCog2,
+} from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';

@@ -149,8 +149,8 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
             for="isUsed"
           >
             <hlm-switch
-              id="isUsed"
               class="mr-2"
+              inputId="isUsed"
               formControlName="isUsed"
             />
             {{ t('o-auth.authorization-code.IsUsed') }}

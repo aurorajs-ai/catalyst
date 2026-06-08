@@ -78,10 +78,7 @@ describe('GridSelectElementComponent', () => {
     it('should use displayWith to label the selected entity', () => {
       componentRef.setInput('value', 'c1');
       componentRef.setInput('options', CLIENTS);
-      componentRef.setInput(
-        'displayWith',
-        (client: Client) => `${client.name} <${client.email}>`,
-      );
+      componentRef.setInput('displayWith', (client: Client) => `${client.name} <${client.email}>`);
       fixture.detectChanges();
       // biome-ignore lint/suspicious/noExplicitAny: access protected computed for test
       expect((component as any).triggerLabel()).toBe('Acme <hello@acme.com>');

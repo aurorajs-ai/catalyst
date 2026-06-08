@@ -315,8 +315,7 @@ describe('AuthController', () => {
 
       const rejection = controller.exchangeToken({ code: 'bad-code', state: 'state-for-error' });
 
-      await expect(rejection).rejects.toBeInstanceOf(HttpException);
-      await expect(rejection).rejects.not.toBeInstanceOf(Error.constructor); // not a plain Error
+      await expect(rejection).rejects.toBeInstanceOf(BadRequestException);
     });
 
     it('throws UnauthorizedException when hub returns 401 invalid_client', async () => {
@@ -411,7 +410,7 @@ describe('AuthController', () => {
 
       await expect(
         controller.refreshToken({ refreshToken: 'expired-token' }),
-      ).rejects.toBeInstanceOf(HttpException);
+      ).rejects.toBeInstanceOf(BadRequestException);
     });
 
     it('throws UnauthorizedException when hub returns 401 invalid_client on refresh', async () => {

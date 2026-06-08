@@ -37,9 +37,7 @@ const fakeState = { url: '/auth/sign-in' } as RouterStateSnapshot;
 
 function runGuard(): boolean {
   const injector = Injector.create({ providers: [] });
-  return runInInjectionContext(injector, () =>
-    noLocalAuthGuard(fakeRoute, fakeState),
-  ) as boolean;
+  return runInInjectionContext(injector, () => noLocalAuthGuard(fakeRoute, fakeState)) as boolean;
 }
 
 describe('noLocalAuthGuard — password strategy', () => {

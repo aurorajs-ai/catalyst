@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '../../story.types';
-import { HlmPasswordStrengthComponent } from './hlm-password-strength.component';
+import { HlmPasswordStrength } from './hlm-password-strength.component';
 
-type Story = StoryObj<HlmPasswordStrengthComponent>;
+type Story = StoryObj<HlmPasswordStrength>;
 
 const fullRules = {
   minLength: 8,
@@ -11,9 +11,9 @@ const fullRules = {
   upperCase: true,
 };
 
-const meta: Meta<HlmPasswordStrengthComponent> = {
+const meta: Meta<HlmPasswordStrength> = {
   title: '@aurora/components/hlm-password-strength',
-  component: HlmPasswordStrengthComponent,
+  component: HlmPasswordStrength,
   tags: ['autodocs'],
   argTypes: {
     password: {
