@@ -7,7 +7,7 @@ import { catchError, map, of } from 'rxjs';
 import type { OAuthTokens } from '../shared/authentication.types';
 import { TokenStore } from '../shared/token-store.service';
 
-export const authenticationCodeCallbackGuard: CanActivateFn = (route) => {
+export const authorizationCodeCallbackGuard: CanActivateFn = (route) => {
   const http = inject(HttpClient);
   const router = inject(Router);
   const tokenStore = inject(TokenStore);
