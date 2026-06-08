@@ -92,7 +92,7 @@ import type { Option } from '../types';
     }
   `,
 })
-export class AsyncSearchSelectComponent implements OnInit {
+export class AsyncSearchSelect implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly value = input<string | null>(null);

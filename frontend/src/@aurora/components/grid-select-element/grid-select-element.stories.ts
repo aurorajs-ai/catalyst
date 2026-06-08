@@ -117,7 +117,7 @@ const meta: Meta<GridSelectElementComponent<Client>> = {
       category: 'form',
       when: 'Many-to-one relationship picker rendered as a modal table. Use when the consumer wants multiple columns of context to disambiguate the choice (e.g., name + email + segment). Runtime target of the YAML `webComponent.type: grid-select-element`.',
       whenNot:
-        'For a typable dropdown with server-side search, use `AsyncSearchSelectComponent` (simpler interaction, no dialog). For many-to-many pick, use `GridSelectMultipleElementsComponent`. For nested CRUD of child entities, use `GridElementsManagerComponent`.',
+        'For a typable dropdown with server-side search, use `AsyncSearchSelect` (simpler interaction, no dialog). For many-to-many pick, use `GridSelectMultipleElementsComponent`. For nested CRUD of child entities, use `GridElementsManagerComponent`.',
     },
   },
 };
