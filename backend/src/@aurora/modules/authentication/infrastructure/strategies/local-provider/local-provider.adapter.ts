@@ -28,9 +28,12 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
   ) {
     const mode = resolveAuthenticationMode(configService.get<string>('OAUTH_STRATEGY'));
 
-    if (mode === 'none') {
-      // In none mode: skip readFileSync. This adapter's validate() is never invoked
-      // because the guard short-circuits before passport runs. An empty key is safe here.
+    if (mode !== 'local-provider') {
+      // In none or aurora-hub mode: skip readFileSync. Local RSA key material is only
+      // required for local-provider mode. In aurora-hub mode the hub owns the signing
+      // key and this adapter's validate()/getPassportOptions() are never invoked
+      // (the factory returns AuroraHubConsumerAdapter instead). In none mode the guard
+      // short-circuits before passport runs. An empty key is safe in both dormant modes.
       this.publicKey = '';
       return;
     }

@@ -192,3 +192,53 @@ describe('JwtSignerAdapter', () => {
     });
   });
 });
+
+// ── aurora-hub mode ────────────────────────────────────────────────────────────
+
+describe('JwtSignerAdapter — aurora-hub mode', () => {
+  it('constructs without reading any key file (no readFileSync error)', async () => {
+    // aurora-hub mode: the local RSA key pair is irrelevant. OAUTH_PRIVATE_KEY_PATH
+    // is not required because the hub owns the key material. Construction MUST succeed
+    // without any key file present on disk.
+    const configService = {
+      get: jest.fn((key: string, fallback?: unknown) => {
+        if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
+        // Point the key path at a guaranteed-missing file so the test stays discriminating
+        // even in a dev env where ./.keys/ exists: reverting the dormant guard would make the
+        // constructor readFileSync this path → ENOENT, turning the test red.
+        if (key === 'OAUTH_PRIVATE_KEY_PATH') return '/nonexistent/aurora-hub-test.key';
+        return fallback;
+      }),
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [JwtSignerAdapter, { provide: ConfigService, useValue: configService }],
+    }).compile();
+
+    const adapter = module.get(JwtSignerAdapter);
+    expect(adapter).toBeDefined();
+  });
+
+  it('signAccess throws naming OAUTH_STRATEGY=aurora-hub in the error message', async () => {
+    const configService = {
+      get: jest.fn((key: string, fallback?: unknown) => {
+        if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
+        // Point the key path at a guaranteed-missing file so the test stays discriminating
+        // even in a dev env where ./.keys/ exists: reverting the dormant guard would make the
+        // constructor readFileSync this path → ENOENT, turning the test red.
+        if (key === 'OAUTH_PRIVATE_KEY_PATH') return '/nonexistent/aurora-hub-test.key';
+        return fallback;
+      }),
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [JwtSignerAdapter, { provide: ConfigService, useValue: configService }],
+    }).compile();
+
+    const adapter = module.get(JwtSignerAdapter);
+
+    await expect(adapter.signAccess({ aci: 'test-id' })).rejects.toThrow(
+      /token issuance disabled.*OAUTH_STRATEGY=aurora-hub/i,
+    );
+  });
+});

@@ -128,6 +128,39 @@ describe('LocalProviderAdapter — none mode skips readFileSync', () => {
 });
 
 // ---------------------------------------------------------------------------
+// LocalProviderAdapter — aurora-hub mode skips readFileSync
+// ---------------------------------------------------------------------------
+
+describe('LocalProviderAdapter — aurora-hub mode skips readFileSync', () => {
+  it('constructs without reading any public key file (no readFileSync error)', async () => {
+    // aurora-hub mode: the local public key is irrelevant. Construction MUST NOT call
+    // readFileSync regardless of whether OAUTH_PUBLIC_KEY_PATH is set.
+    const configService = {
+      get: jest.fn((key: string, fallback?: unknown) => {
+        if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
+        // Point the key path at a guaranteed-missing file so the test stays discriminating
+        // even in a dev env where ./.keys/ exists: reverting the dormant guard would make the
+        // constructor readFileSync this path → ENOENT, turning the test red.
+        if (key === 'OAUTH_PUBLIC_KEY_PATH') return '/nonexistent/aurora-hub-test.key';
+        return fallback;
+      }),
+    };
+
+    const module = await Test.createTestingModule({
+      providers: [
+        LocalProviderAdapter,
+        { provide: ConfigService, useValue: configService },
+        { provide: 'CACHE_MANAGER', useValue: {} },
+        { provide: ACCOUNT_LOADER, useValue: {} },
+      ],
+    }).compile();
+
+    const adapter = module.get(LocalProviderAdapter);
+    expect(adapter).toBeDefined();
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Authentication strategy factory — none mode returns a dormant strategy
 //
 // Note: the factory module imports AuroraHubConsumerAdapter which imports
