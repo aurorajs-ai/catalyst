@@ -1,56 +1,93 @@
 # Icons
 
-spartan/ui renders icons with [`@ng-icons`](https://ng-icons.github.io/ng-icons). The default set is
-Lucide (`@ng-icons/lucide`). The `icon` component (`@spartan-ng/helm/icon`) provides the `hlm`
-directive that sizes and styles icons consistently.
+**Always use the project's configured icon library.** Check `@ng-icons/*` packages in the project's `package.json`. Common: `@ng-icons/lucide`, `@ng-icons/heroicons`, `@ng-icons/tabler-icons`.
 
-## The element
+---
 
-Icons are an `<ng-icon>` element with the `hlm` directive and a `name`:
+## Use ng-icon with hlm directive
+
+**Incorrect:**
 
 ```html
-<ng-icon hlm name="lucideChevronRight" size="sm" />
+<!-- Don't use raw SVG or icon fonts -->
+<svg viewBox="0 0 24 24"><path d="M12..."/></svg>
+<i class="fa fa-check"></i>
 ```
 
-## Register every icon
+**Correct:**
 
-Icon names are not global - each icon you reference must be provided to the component (or app) via
-`provideIcons`. Import the symbol from its set and register it:
+```html
+<ng-icon hlm name="lucideCheck" size="sm" />
+```
 
-```ts
-import { Component } from '@angular/core';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronRight, lucideTrash } from '@ng-icons/lucide';
-import { HlmIcon } from '@spartan-ng/helm/icon';
+Import using the convenience array:
+
+```typescript
+import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { provideIcons } from '@ng-icons/core';
+import { lucideCheck, lucideSearch } from '@ng-icons/lucide';
 
 @Component({
-	selector: 'app-example',
-	imports: [NgIcon, HlmIcon],
-	providers: [provideIcons({ lucideChevronRight, lucideTrash })],
-	template: `
-		<ng-icon hlm name="lucideChevronRight" size="sm" />
-	`,
+  imports: [...HlmIconImports],
+  providers: [provideIcons({ lucideCheck, lucideSearch })],
 })
-export class ExampleComponent {}
 ```
 
-If an icon does not render, the usual cause is a missing `provideIcons` entry.
+---
 
-## Sizing: use the `size` input
+## No manual sizing on icons inside Spartan components
 
-Size icons with the `hlm` directive's `size` input (`xs | sm | base | lg | xl`), not Tailwind sizing
-classes, when the icon is inside a component. This keeps icons aligned with the component's metrics.
+Spartan components handle icon sizing via CSS.
+
+**Incorrect:**
 
 ```html
-<button hlmBtn size="icon" variant="ghost">
-	<ng-icon hlm name="lucideX" size="sm" />
+<button hlmBtn>
+  <ng-icon hlm name="lucideSearch" class="w-4 h-4 mr-2" />
+  Search
 </button>
 ```
 
-For free-standing decorative icons you may set color with a semantic class
-(`class="text-muted-foreground"`), but still prefer the `size` input over `w-*`/`h-*`.
+**Correct:**
 
-## Installing the icon component
+```html
+<button hlmBtn>
+  <ng-icon hlm name="lucideSearch" size="sm" />
+  Search
+</button>
+```
 
-`npx nx g @spartan-ng/cli:ui --name=icon` (or `ng g ...`) installs `@ng-icons/core`,
-`@ng-icons/lucide`, and the Helm icon styles.
+The `size` input on `hlm` directive handles sizing: `xs`, `sm`, `base`, `lg`, `xl`.
+
+---
+
+## Pass icons as component references, not strings
+
+When building reusable components that accept icons:
+
+**Incorrect:**
+
+```typescript
+// String-based lookup
+@Component({...})
+export class StatusBadge {
+  icon = input<string>('');
+}
+```
+
+**Correct:**
+
+```typescript
+// Type-safe icon component
+@Component({
+  template: `
+    <span hlmBadge>
+      <ng-icon hlm [name]="icon()" size="sm" />
+      <ng-content />
+    </span>
+  `
+})
+export class StatusBadge {
+  icon = input.required<string>();
+}
+```

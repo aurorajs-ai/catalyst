@@ -59,7 +59,7 @@ import type { Option } from '../types';
     }
   `,
 })
-export class SearchSelectComponent {
+export class SearchSelect {
   readonly value = input<string | null>(null);
   readonly options = input<Option[]>([]);
   readonly inputId = input<string>('');

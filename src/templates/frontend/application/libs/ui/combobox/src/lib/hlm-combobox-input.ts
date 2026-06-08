@@ -4,7 +4,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideX } from '@ng-icons/lucide';
 import {
   BrnComboboxImports,
-  BrnComboboxInputWrapper,
   BrnComboboxPopoverTrigger,
 } from '@spartan-ng/brain/combobox';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
@@ -14,7 +13,6 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
   imports: [HlmInputGroupImports, NgIcon, BrnComboboxImports, BrnComboboxPopoverTrigger],
   providers: [provideIcons({ lucideChevronDown, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  hostDirectives: [BrnComboboxInputWrapper],
   template: `
     <hlm-input-group
       class="w-auto"

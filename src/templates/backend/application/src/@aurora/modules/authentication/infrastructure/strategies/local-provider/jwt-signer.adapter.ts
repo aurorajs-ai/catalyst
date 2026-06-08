@@ -33,9 +33,11 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
   constructor(configService: ConfigService) {
     this.mode = resolveAuthenticationMode(configService.get<string>('OAUTH_STRATEGY'));
 
-    if (this.mode === 'none') {
-      // In none mode: skip readFileSync entirely. Token issuance is disabled;
-      // signAccess/signRefresh will throw a clear error if invoked.
+    if (this.mode !== 'local-provider') {
+      // In none or aurora-hub mode: skip readFileSync entirely. Local RSA key material
+      // is only required for local-provider mode. In aurora-hub mode the hub owns the
+      // signing key; in none mode token issuance is disabled. signAccess/signRefresh/
+      // signHubSession will throw a clear error if invoked in either dormant mode.
       this.jwtService = null;
       this.accessTtlSeconds = DEFAULT_ACCESS_TTL_SECONDS;
       this.refreshTtlSeconds = DEFAULT_REFRESH_TTL_SECONDS;
@@ -80,8 +82,8 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
   }
 
   async signAccess(payload: { aci: string }): Promise<SignedToken> {
-    if (this.mode === 'none') {
-      throw new Error('token issuance disabled while OAUTH_STRATEGY=none');
+    if (!this.jwtService) {
+      throw new Error(`token issuance disabled while OAUTH_STRATEGY=${this.mode}`);
     }
 
     const token = await this.jwtService.signAsync(
@@ -93,8 +95,8 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
   }
 
   async signRefresh(): Promise<SignedToken> {
-    if (this.mode === 'none') {
-      throw new Error('token issuance disabled while OAUTH_STRATEGY=none');
+    if (!this.jwtService) {
+      throw new Error(`token issuance disabled while OAUTH_STRATEGY=${this.mode}`);
     }
 
     // Refresh tokens are OPAQUE per RFC 6749 — not JWTs. Validation is DB-lookup only,
@@ -106,10 +108,10 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
   }
 
   signHubSession(accountId: string): string {
-    if (this.mode === 'none') {
-      throw new Error('hub session signing disabled while OAUTH_STRATEGY=none');
+    if (!this.jwtService) {
+      throw new Error(`hub session signing disabled while OAUTH_STRATEGY=${this.mode}`);
     }
-    return this.jwtService!.sign(
+    return this.jwtService.sign(
       { sub: accountId, type: 'hub_session' },
       { expiresIn: this.sessionTtlSeconds },
     );

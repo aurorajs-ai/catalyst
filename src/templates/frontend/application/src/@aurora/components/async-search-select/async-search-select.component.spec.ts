@@ -2,19 +2,19 @@ import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { Option } from '../types';
-import { AsyncSearchSelectComponent } from './async-search-select.component';
+import { AsyncSearchSelect } from './async-search-select.component';
 
-describe('AsyncSearchSelectComponent', () => {
-  let fixture: ComponentFixture<AsyncSearchSelectComponent>;
-  let component: AsyncSearchSelectComponent;
-  let componentRef: ComponentRef<AsyncSearchSelectComponent>;
+describe('AsyncSearchSelect', () => {
+  let fixture: ComponentFixture<AsyncSearchSelect>;
+  let component: AsyncSearchSelect;
+  let componentRef: ComponentRef<AsyncSearchSelect>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [AsyncSearchSelectComponent],
+      imports: [AsyncSearchSelect],
     });
 
-    fixture = TestBed.createComponent(AsyncSearchSelectComponent);
+    fixture = TestBed.createComponent(AsyncSearchSelect);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
   });

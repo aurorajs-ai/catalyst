@@ -70,6 +70,11 @@ practices.
 | Authoring stories for `@aurora/components` (framework mode)               | `.claude/skills/catalyst-component-story-composer/SKILL.md` |
 | Wiring components / resolvers to `@aurora/modules/graphql` (query/mutate) | `.claude/skills/catalyst-data-layer/SKILL.md`               |
 
+> **`skills/spartan/` is vendored content** — synced from the `spartan-ng-skills` repo via the
+> `spartan_install_skills` tool of the `spartan-ng-mcp` server. Do NOT hand-edit it: changes go to
+> the source repo and are re-synced. It documents the project's own MCP (`spartan_view`,
+> `spartan_search`, `spartan_list`, …), NOT the official `@spartan-ng/mcp`.
+
 <!-- catalyst-ai:skills-index -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-component-catalog:{SKILL.md}|skills/catalyst-component-story-composer:{SKILL.md,STORIES.md}|skills/catalyst-data-layer:{SKILL.md,known-patterns.md}|skills/catalyst-data-table-management:{SKILL.md}|skills/catalyst-form-composer-auditor:{SKILL.md,catalyst-detail-form-rules.md}|skills/catalyst-project-structure:{SKILL.md}|skills/catalyst-review-module:{SKILL.md}|skills/layout-design-system:{SKILL.md}|skills/spartan:{SKILL.md,brain-vs-helm.md,cli.md,composition.md,customization.md,forms.md,icons.md,mcp.md,registry.md,styling.md}|skills/transloco-i18n:{SKILL.md}
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-component-catalog:{SKILL.md}|skills/catalyst-component-story-composer:{SKILL.md,STORIES.md}|skills/catalyst-data-layer:{SKILL.md,known-patterns.md}|skills/catalyst-data-table-management:{SKILL.md}|skills/catalyst-form-composer-auditor:{SKILL.md,catalyst-detail-form-rules.md}|skills/catalyst-project-structure:{SKILL.md}|skills/catalyst-review-module:{SKILL.md}|skills/layout-design-system:{SKILL.md}|skills/spartan:{SKILL.md,brain-helm.md,cli.md,composition.md,customization.md,directives.md,forms.md,icons.md,mcp.md,styling.md}|skills/transloco-i18n:{SKILL.md}
 <!-- /catalyst-ai:skills-index -->

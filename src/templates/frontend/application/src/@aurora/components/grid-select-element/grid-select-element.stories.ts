@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '../../story.types';
 import type { DataTableColumnDef } from '../data-table/types';
-import { GridSelectElementComponent } from './grid-select-element.component';
+import { GridSelectElement } from './grid-select-element.component';
 
 interface Client {
   id: string;
@@ -10,7 +10,7 @@ interface Client {
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: Story type must be concrete to be rendered by CSF tooling
-type Story = StoryObj<GridSelectElementComponent<any>>;
+type Story = StoryObj<GridSelectElement<any>>;
 
 const clients: Client[] = [
   { id: 'c1', name: 'Acme Corporation', email: 'hello@acme.com', segment: 'Enterprise' },
@@ -39,9 +39,9 @@ const columns: DataTableColumnDef<Client>[] = [
   },
 ];
 
-const meta: Meta<GridSelectElementComponent<Client>> = {
+const meta: Meta<GridSelectElement<Client>> = {
   title: '@aurora/components/grid-select-element',
-  component: GridSelectElementComponent<Client>,
+  component: GridSelectElement<Client>,
   tags: ['autodocs'],
   argTypes: {
     value: {
@@ -117,7 +117,7 @@ const meta: Meta<GridSelectElementComponent<Client>> = {
       category: 'form',
       when: 'Many-to-one relationship picker rendered as a modal table. Use when the consumer wants multiple columns of context to disambiguate the choice (e.g., name + email + segment). Runtime target of the YAML `webComponent.type: grid-select-element`.',
       whenNot:
-        'For a typable dropdown with server-side search, use `AsyncSearchSelectComponent` (simpler interaction, no dialog). For many-to-many pick, use `GridSelectMultipleElementsComponent`. For nested CRUD of child entities, use `GridElementsManagerComponent`.',
+        'For a typable dropdown with server-side search, use `AsyncSearchSelect` (simpler interaction, no dialog). For many-to-many pick, use `GridSelectMultipleElements`. For nested CRUD of child entities, use `GridElementsManagerComponent`.',
     },
   },
 };

@@ -1,88 +1,99 @@
-# Theming and customization
+# Theming & Customization
 
-## Setup
+## How It Works
 
-spartan/ui requires Tailwind CSS (v4 recommended; v3 is not guaranteed). The global stylesheet needs
-the Tailwind layers and the spartan preset.
+1. CSS variables defined in `:root` (light) and `.dark` (dark mode)
+2. Spartan's Tailwind preset maps them to utilities: `bg-primary`, `text-muted-foreground`, etc.
+3. Helm components use these utilities — changing a variable changes all components
 
-```css
-/* src/styles.css */
-@layer theme, base, components, utilities;
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/preflight.css' layer(base);
-@import 'tailwindcss/utilities.css';
-```
+## Tailwind Preset Setup
+
+### Tailwind v4
 
 ```css
-/* src/styles.css - add the spartan preset (bundles tw-animate-css + the CDK overlay styles) */
-@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import "tailwindcss";
+@plugin "@spartan-ng/brain/hlm-tailwind-preset";
 ```
 
-## Theme variables
+### Tailwind v3
 
-Colors are driven by CSS variables (OKLCH) in `:root` (light) and `.dark` (dark). Generate them with
-the CLI:
-
-```bash
-npx nx g @spartan-ng/cli:ui-theme
-ng g @spartan-ng/cli:ui-theme
-```
-
-Or add them manually. The semantic tokens are: `background`, `foreground`, `card`/`card-foreground`,
-`popover`/`popover-foreground`, `primary`/`primary-foreground`, `secondary`/`secondary-foreground`,
-`muted`/`muted-foreground`, `accent`/`accent-foreground`, `destructive`, `border`, `input`, `ring`,
-plus `--radius` and the `sidebar*` family. Reference them in templates via the matching Tailwind
-classes (`bg-primary`, `text-muted-foreground`, `border-border`, ...). See `rules/styling.md`.
-
-```css
-:root {
-	color-scheme: light;
-	--radius: 0.625rem;
-	--background: oklch(1 0 0);
-	--foreground: oklch(0.145 0 0);
-	--primary: oklch(0.205 0 0);
-	--primary-foreground: oklch(0.985 0 0);
-	/* ...rest of the tokens... */
-}
-
-.dark {
-	color-scheme: dark;
-	--background: oklch(0.145 0 0);
-	--foreground: oklch(0.985 0 0);
-	/* ...dark overrides... */
+```js
+// tailwind.config.js
+module.exports = {
+  presets: [require('@spartan-ng/brain/hlm-tailwind-preset')],
 }
 ```
 
-## Adding a custom color
+## Color Variables (OKLCH)
 
-Define the variable in both `:root` and `.dark`, then expose it to Tailwind with `@theme inline` so
-`bg-warning` / `text-warning-foreground` work:
+| Variable | Purpose |
+|----------|---------|
+| `--background` / `--foreground` | Page background and default text |
+| `--card` / `--card-foreground` | Card surfaces |
+| `--primary` / `--primary-foreground` | Primary buttons and actions |
+| `--secondary` / `--secondary-foreground` | Secondary actions |
+| `--muted` / `--muted-foreground` | Muted/disabled states |
+| `--accent` / `--accent-foreground` | Hover and accent states |
+| `--destructive` / `--destructive-foreground` | Error and destructive actions |
+| `--border` | Default border color |
+| `--input` | Form input borders |
+| `--ring` | Focus ring color |
+| `--sidebar-*` | Sidebar-specific colors |
+
+Colors use OKLCH format: `oklch(lightness chroma hue)`.
+
+## Adding Custom Colors
+
+Always add to the project's global CSS file. Never create new CSS files.
 
 ```css
 :root {
-	--warning: oklch(0.84 0.16 84);
-	--warning-foreground: oklch(0.28 0.07 46);
+  --warning: oklch(0.84 0.16 84);
+  --warning-foreground: oklch(0.28 0.07 46);
 }
 .dark {
-	--warning: oklch(0.41 0.11 46);
-	--warning-foreground: oklch(0.99 0.02 95);
+  --warning: oklch(0.41 0.11 46);
+  --warning-foreground: oklch(0.99 0.02 95);
 }
+```
 
+For Tailwind v4, register with `@theme inline`:
+
+```css
 @theme inline {
-	--color-warning: var(--warning);
-	--color-warning-foreground: var(--warning-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
 }
 ```
 
-## Dark mode
+For Tailwind v3, register in `tailwind.config.js`:
 
-Dark mode is class-based: toggle the `dark` class on the `<html>` (or root) element and the
-variables switch automatically. No component changes are needed. Typically a small service persists
-the choice to `localStorage` and respects the system color scheme.
+```js
+module.exports = {
+  theme: {
+    extend: {
+      colors: {
+        warning: "oklch(var(--warning) / <alpha-value>)",
+        "warning-foreground": "oklch(var(--warning-foreground) / <alpha-value>)",
+      },
+    },
+  },
+}
+```
 
-## Customizing components
+## Customizing Components
 
-Because Helm code is copied into your project, customize by editing those files directly - adjust the
-`class-variance-authority` variants, change classes, or add inputs. Do not fork or edit the Brain
-packages. After spartan upgrades, run `@spartan-ng/cli:healthcheck --autoFix` to reconcile
-deprecated APIs.
+Priority order:
+
+1. **CVA variants** — `variant="outline"`, `size="sm"`
+2. **`hlm()` / `classes()`** — layout classes only, not colors
+3. **CSS variables** — define custom tokens in global CSS
+4. **Wrapper components** — compose Spartan primitives into higher-level components
+
+## Dark Mode
+
+Class-based toggle via `.dark` on the root element. Semantic tokens handle light/dark automatically — never write manual `dark:` overrides.
+
+## Border Radius
+
+`--radius` controls border radius globally. Components derive from it. Change in global CSS to affect all components.

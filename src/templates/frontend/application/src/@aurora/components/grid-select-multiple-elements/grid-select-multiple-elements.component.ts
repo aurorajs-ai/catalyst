@@ -20,16 +20,16 @@ import {
 } from '@tanstack/angular-table';
 import { useTableSearch } from '../../composables/atoms/data-table/use-table-search';
 import { useDataTable } from '../../composables/presets/use-data-table';
-import { DataTableComponent } from '../data-table/components/data-table.component';
-import { TablePaginationComponent } from '../data-table/components/table-pagination.component';
-import { TableSearchComponent } from '../data-table/components/table-search.component';
+import { DataTable } from '../data-table/components/data-table.component';
+import { TablePagination } from '../data-table/components/table-pagination.component';
+import { TableSearch } from '../data-table/components/table-search.component';
 import {
   type DataTableColumnDef,
   type DataTableData,
   DEFAULT_PAGE_SIZE,
   type ServerTableState,
 } from '../data-table/types';
-import { GridPickDialogComponent } from '../grid-pick-dialog/grid-pick-dialog.component';
+import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
 
 export interface ManagerLoadingState {
   readonly linked?: boolean;
@@ -58,10 +58,10 @@ export interface ManagerLoadingState {
     HlmButtonImports,
     HlmCheckboxImports,
     HlmIconImports,
-    DataTableComponent,
-    TablePaginationComponent,
-    TableSearchComponent,
-    GridPickDialogComponent,
+    DataTable,
+    TablePagination,
+    TableSearch,
+    GridPickDialog,
   ],
   providers: [provideIcons({ lucideLink2Off, lucidePlus })],
   host: { class: 'block' },
@@ -146,7 +146,7 @@ export interface ManagerLoadingState {
     </section>
   `,
 })
-export class GridSelectMultipleElementsComponent<
+export class GridSelectMultipleElements<
   TLinked extends { id: string },
   TCandidate extends { id: string } = TLinked,
 > {

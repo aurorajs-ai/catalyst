@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '../../../story.types';
-import { TableSearchComponent } from './table-search.component';
+import { TableSearch } from './table-search.component';
 
-type Story = StoryObj<TableSearchComponent>;
+type Story = StoryObj<TableSearch>;
 
-const meta: Meta<TableSearchComponent> = {
+const meta: Meta<TableSearch> = {
   title: '@aurora/components/data-table/table-search',
-  component: TableSearchComponent,
+  component: TableSearch,
   tags: ['autodocs'],
   argTypes: {
     placeholder: {
@@ -31,7 +31,7 @@ const meta: Meta<TableSearchComponent> = {
       category: 'data-table',
       when: 'A free-text search box that debounces user input and emits a single value once the user pauses typing, typically wired into a TanStack Table global filter.',
       whenNot:
-        'For column-scoped filtering with operators (equals, contains, greater-than), use `TableFiltersComponent` — `TableSearchComponent` does not expose operator selection or per-column targeting.',
+        'For column-scoped filtering with operators (equals, contains, greater-than), use `TableFilters` — `TableSearch` does not expose operator selection or per-column targeting.',
     },
   },
 };

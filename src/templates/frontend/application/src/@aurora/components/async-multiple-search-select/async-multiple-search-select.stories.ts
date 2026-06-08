@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '../../story.types';
 import type { Option } from '../types';
-import { AsyncMultipleSearchSelectComponent } from './async-multiple-search-select.component';
+import { AsyncMultipleSearchSelect } from './async-multiple-search-select.component';
 
-type Story = StoryObj<AsyncMultipleSearchSelectComponent>;
+type Story = StoryObj<AsyncMultipleSearchSelect>;
 
 const fewOptions: Option[] = [
   { value: 't1', label: 'urgent' },
@@ -15,9 +15,9 @@ const longOptions: Option[] = Array.from({ length: 50 }, (_, i) => ({
   label: `Option ${String(i + 1).padStart(3, '0')}`,
 }));
 
-const meta: Meta<AsyncMultipleSearchSelectComponent> = {
+const meta: Meta<AsyncMultipleSearchSelect> = {
   title: '@aurora/components/async-multiple-search-select',
-  component: AsyncMultipleSearchSelectComponent,
+  component: AsyncMultipleSearchSelect,
   tags: ['autodocs'],
   argTypes: {
     value: { control: 'object' },
