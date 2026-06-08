@@ -29,7 +29,7 @@ import { type HeaderContext, injectFlexRenderContext } from '@tanstack/angular-t
     </button>
   `,
 })
-export class SortButtonComponent {
+export class SortButton {
   readonly label = input.required<string>();
   private readonly context = injectFlexRenderContext<HeaderContext<unknown, unknown>>();
   protected readonly sortIcon = () => {

@@ -33,6 +33,7 @@ Apply to the whole project, stack-agnostic.
 
 | Skill        | Trigger                                                                                                   | Path                                 |
 | ------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `judgment-day` | Blind dual / adversarial review of a diff ("judgment day", "dual review", "juzgar"): two independent judges, fix confirmed issues, then re-judge | `.claude/skills/judgment-day/SKILL.md` |
 | `typescript` | Implementing or refactoring TS in `.ts`/`.tsx` (types, interfaces, generics, type guards, removing `any`) | `.claude/skills/typescript/SKILL.md` |
 
 ### Workflow — OpenSpec SDD
@@ -65,6 +66,7 @@ Angular-specific.
 | `catalyst-component-story-composer` | **Author** stories for `@aurora/components`: add a new component, update a stale story, batch-document. Three-phase procedure (extract facts from `.ts` → demand intent from dev → write + `tsc --noEmit`). Framework mode. | `frontend/.claude/skills/catalyst-component-story-composer/SKILL.md` |
 | `catalyst-data-table-management`    | Define columns, render cells, reactive translations, table infrastructure (TanStack + Spartan)                                                                                                                              | `frontend/.claude/skills/catalyst-data-table-management/SKILL.md`    |
 | `catalyst-form-composer-auditor`    | Compose or audit `*-detail.component.ts` / `*-form.component.ts` components (COMPOSE or AUDIT mode)                                                                                                                         | `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md`    |
+| `spartan-ng` | Add, search, compose, style, or debug Spartan UI (Brain/Helm); `@spartan-ng/*` imports, `nx generate @spartan-ng/cli:ui`, or any Angular project with Spartan installed | `frontend/.claude/skills/spartan/SKILL.md` |
 
 ### Data Access
 

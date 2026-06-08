@@ -1,113 +1,104 @@
-# Forms and inputs
+# Forms
 
-spartan/ui composes forms from the `field` component plus the relevant control. It works with
-template-driven forms, reactive forms, and Angular's Signal Forms.
+## Contents
 
-Import the pieces from `@spartan-ng/helm/field` (the `HlmFieldImports` const exports them together)
-and the control from its own entrypoint (e.g. `@spartan-ng/helm/input`).
+- HlmField system for form layout
+- Angular Reactive Forms with Spartan
+- Form control selection guide
+- Validation states
+- FieldSet for grouping related fields
 
-## Use `hlmField`, not raw `div`s
+---
 
-Wrap each control in `hlmField`. It provides the label, control slot, description, and error
-display, and tracks validation state.
+## HlmField system for form layout
+
+Spartan provides a complete form field system. Always use it instead of raw divs.
+
+**Incorrect:**
+
+```html
+<label hlmLabel for="name">Name</label>
+<input hlmInput id="name" formControlName="name" />
+@if (form.controls.name.invalid && form.controls.name.touched) {
+  <p class="text-destructive text-sm">Name is required.</p>
+}
+```
+
+**Correct:**
 
 ```html
 <div hlmField>
-	<label hlmFieldLabel for="email">Email</label>
-	<input hlmInput id="email" [formControl]="email" />
-	<p hlmFieldDescription>We'll never share your email.</p>
-	@if (email.invalid && email.touched) {
-	<hlm-field-error>Enter a valid email address.</hlm-field-error>
-	}
+  <label hlmFieldLabel>Name</label>
+  <input hlmInput formControlName="name" />
+  <hlm-field-error validator="required">Name is required.</hlm-field-error>
 </div>
 ```
 
-`hlmField` supports `orientation="vertical | horizontal | responsive"`.
+### Full form example
 
-## Signal Forms
-
-The same `hlmField` and controls work with Angular's Signal Forms. Build the model with
-`form()` from `@angular/forms/signals`, bind the control with `[formField]`, and wrap the `<form>`
-with `[formRoot]`. Errors come from the field's `errors()` signal rather than the control's
-`invalid`/`touched` flags:
-
-```ts
-import { form, FormField, FormRoot, minLength, required } from '@angular/forms/signals';
-
-protected readonly model = signal({ email: '' });
-readonly emailForm = form(this.model, (path) => {
-	required(path.email, { message: 'Enter your email.' });
-	minLength(path.email, 5, { message: 'That email looks too short.' });
-});
+```typescript
+@Component({
+  template: `
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div hlmFieldGroup>
+        <div hlmField>
+          <label hlmFieldLabel>Name</label>
+          <input hlmInput formControlName="name" />
+          <hlm-field-error validator="required">Name is required.</hlm-field-error>
+        </div>
+        <div hlmField>
+          <label hlmFieldLabel>Email</label>
+          <input hlmInput formControlName="email" type="email" />
+          <hlm-field-error validator="required">Email is required.</hlm-field-error>
+          <hlm-field-error validator="email">Invalid email.</hlm-field-error>
+        </div>
+      </div>
+      <button hlmBtn type="submit">Submit</button>
+    </form>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MyFormComponent {
+  private readonly _fb = inject(FormBuilder);
+  form = this._fb.group({
+    name: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+  });
+}
 ```
 
-```html
-<form [formRoot]="emailForm">
-	<div hlmField>
-		<label hlmFieldLabel for="email">Email</label>
-		<input hlmInput id="email" [formField]="emailForm.email" />
-		@for (error of emailForm.email().errors(); track error) {
-		<hlm-field-error [validator]="error.kind">{{ error.message }}</hlm-field-error>
-		}
-	</div>
-</form>
-```
+---
 
-Import `FormRoot` and `FormField` alongside `HlmFieldImports`. Everything below (fieldsets, control
-choice, error display) applies regardless of which forms API you use.
+## Form control selection guide
 
-## Group related controls
+| Need | Component |
+|------|-----------|
+| Text input | `hlmInput` on `<input>` |
+| Multi-line text | `hlmTextarea` on `<textarea>` (**NOT** `hlmInput`) |
+| Simple dropdown (no JS) | `hlmNativeSelect` on `<select>` |
+| Rich dropdown | `brn-select` + `hlm-select-*` directives |
+| Searchable dropdown | `brn-combobox` + `hlm-combobox-*` |
+| Boolean toggle | `brn-switch` / `hlm-switch` (settings) or `brn-checkbox` (forms) |
+| Single choice | `brn-radio-group` / `hlm-radio-group` |
+| Range value | `brn-slider` / `hlm-slider` |
+| Date | `brn-calendar` + `brn-popover` |
+| OTP/verification | `brn-input-otp` / `hlm-input-otp` |
 
-For sets of related checkboxes or radios, use the fieldset pieces so the group has a single legend
-and shared validation:
+---
 
-`hlmFieldSet` and `hlmFieldLegend` are directives on the native `<fieldset>` and `<legend>`
-elements:
+## FieldSet for grouping related fields
+
+Use `HlmFieldSet` + `HlmFieldLegend` for related checkboxes, radios, or switches.
 
 ```html
 <fieldset hlmFieldSet>
-	<legend hlmFieldLegend>Notifications</legend>
-	<div hlmFieldGroup>
-		<div hlmField orientation="horizontal">
-			<hlm-checkbox id="email-opt" />
-			<label hlmFieldLabel for="email-opt">Email</label>
-		</div>
-		<div hlmField orientation="horizontal">
-			<hlm-checkbox id="sms-opt" />
-			<label hlmFieldLabel for="sms-opt">SMS</label>
-		</div>
-	</div>
+  <legend hlmFieldLegend>Preferences</legend>
+  <p hlmFieldDescription>Select all that apply.</p>
+  <div hlmFieldGroup class="gap-3">
+    <div hlmField class="flex-row items-center gap-2">
+      <brn-checkbox hlmCheckbox id="dark" formControlName="darkMode" />
+      <label hlmFieldLabel for="dark" class="font-normal">Dark mode</label>
+    </div>
+  </div>
 </fieldset>
 ```
-
-## Option sets (2-7 choices): `toggle-group`
-
-When the user picks from a small, fixed set of mutually exclusive options, prefer `hlm-toggle-group`
-over a row of buttons or a select.
-
-```html
-<hlm-toggle-group type="single" [(value)]="size">
-	<button hlmToggleGroupItem value="sm">Small</button>
-	<button hlmToggleGroupItem value="md">Medium</button>
-	<button hlmToggleGroupItem value="lg">Large</button>
-</hlm-toggle-group>
-```
-
-Use `type="multiple"` when more than one option can be active.
-
-## Choose the right control
-
-- Free text -> `input` / `textarea`
-- One-time codes -> `input-otp`
-- Input with leading/trailing affordances (icon, button, prefix) -> `input-group`
-- Single choice from many -> `select`, `combobox`, or `autocomplete`
-- Single choice from few -> `radio-group` or `toggle-group`
-- Boolean -> `switch` or `checkbox`
-- Numeric range -> `slider`
-- Native dropdown -> `native-select`
-
-## Validation display
-
-Show errors through the `<hlm-field-error>` component (not ad-hoc text), gated on the control being
-invalid and touched/dirty. The field reflects invalid state to its host so the label and control
-style consistently.

@@ -14,9 +14,9 @@ import {
 } from '@tanstack/angular-table';
 import { useTableSearch } from '../../composables/atoms/data-table/use-table-search';
 import { useDataTable } from '../../composables/presets/use-data-table';
-import { DataTableComponent } from '../data-table/components/data-table.component';
-import { TablePaginationComponent } from '../data-table/components/table-pagination.component';
-import { TableSearchComponent } from '../data-table/components/table-search.component';
+import { DataTable } from '../data-table/components/data-table.component';
+import { TablePagination } from '../data-table/components/table-pagination.component';
+import { TableSearch } from '../data-table/components/table-search.component';
 import {
   type DataTableColumnDef,
   type DataTableData,
@@ -44,9 +44,9 @@ import {
   imports: [
     HlmButtonImports,
     HlmDialogImports,
-    DataTableComponent,
-    TablePaginationComponent,
-    TableSearchComponent,
+    DataTable,
+    TablePagination,
+    TableSearch,
   ],
   providers: [provideIcons({ lucideCheck })],
   host: { class: 'block' },
@@ -113,7 +113,7 @@ import {
     </hlm-dialog>
   `,
 })
-export class GridPickDialogComponent<T extends { id: string }> {
+export class GridPickDialog<T extends { id: string }> {
   readonly data = input<DataTableData<T>>({ count: 0, total: 0, rows: [] });
   readonly columns = input.required<DataTableColumnDef<T>[]>();
   readonly disabledIds = input<Set<string>>(new Set<string>());

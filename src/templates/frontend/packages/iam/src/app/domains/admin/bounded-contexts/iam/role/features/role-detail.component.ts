@@ -7,7 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   getRelationIncludes,
   getSearchableColumnIds,
-  GridSelectMultipleElementsComponent,
+  GridSelectMultipleElements,
   useAggregateShell,
   useBreadcrumbs,
   useGraphqlList,
@@ -51,7 +51,7 @@ import { RoleFormComponent } from './role-form.component';
     HlmCardImports,
     HlmSpinnerImports,
     RoleFormComponent,
-    GridSelectMultipleElementsComponent,
+    GridSelectMultipleElements,
   ],
   providers: [provideIcons({ lucideUsers }), provideTranslocoScope('iam')],
   template: `

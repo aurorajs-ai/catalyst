@@ -14,7 +14,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  MultipleSearchSelectComponent,
+  MultipleSearchSelect,
   ToOptionsPipe,
   ValidationMessagePipe,
   type Option,
@@ -39,7 +39,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
     HlmLabelImports,
     HlmSwitchImports,
     HlmSelectImports,
-    MultipleSearchSelectComponent,
+    MultipleSearchSelect,
     ToOptionsPipe,
   ],
   providers: [provideTranslocoScope('o-auth')],

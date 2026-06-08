@@ -101,6 +101,26 @@ describe('AuthenticationModule — none mode integration', () => {
     delete process.env.OAUTH_STRATEGY;
   });
 
+  it('compiles successfully with OAUTH_STRATEGY=aurora-hub and no key files present', async () => {
+    // Reproduces the production crash: a satellite app sets OAUTH_STRATEGY=aurora-hub and
+    // provides no local RSA key files. The module MUST compile without ENOENT errors.
+    process.env.OAUTH_STRATEGY = 'aurora-hub';
+    // Point the key paths at guaranteed-missing files so this test stays discriminating even
+    // in a dev env where ./.keys/ exists: reverting the dormant guard makes JwtSignerAdapter's
+    // constructor readFileSync the private key → ENOENT, failing module compilation.
+    process.env.OAUTH_PRIVATE_KEY_PATH = '/nonexistent/aurora-hub-test-private.key';
+    process.env.OAUTH_PUBLIC_KEY_PATH = '/nonexistent/aurora-hub-test-public.key';
+
+    const builder = buildModule();
+    const module = await builder.compile();
+
+    expect(module).toBeDefined();
+
+    delete process.env.OAUTH_STRATEGY;
+    delete process.env.OAUTH_PRIVATE_KEY_PATH;
+    delete process.env.OAUTH_PUBLIC_KEY_PATH;
+  });
+
   it('AuthenticationModule imports: array does not include OAuthModule, IamModule, or any @api/* module', () => {
     const metadata = Reflect.getMetadata('imports', AuthenticationModule) as unknown[] | undefined;
     const importNames = (metadata ?? []).map((m: unknown) => {

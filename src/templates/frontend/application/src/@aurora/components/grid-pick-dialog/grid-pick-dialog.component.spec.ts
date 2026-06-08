@@ -3,7 +3,7 @@ import { type ComponentRef } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import type { DataTableColumnDef, DataTableData } from '../data-table/types';
-import { GridPickDialogComponent } from './grid-pick-dialog.component';
+import { GridPickDialog } from './grid-pick-dialog.component';
 
 interface Permission {
   id: string;
@@ -31,22 +31,22 @@ const dataPage = (rows: Permission[]): DataTableData<Permission> => ({
   rows,
 });
 
-describe('GridPickDialogComponent', () => {
-  let fixture: ComponentFixture<GridPickDialogComponent<Permission>>;
-  let component: GridPickDialogComponent<Permission>;
-  let componentRef: ComponentRef<GridPickDialogComponent<Permission>>;
+describe('GridPickDialog', () => {
+  let fixture: ComponentFixture<GridPickDialog<Permission>>;
+  let component: GridPickDialog<Permission>;
+  let componentRef: ComponentRef<GridPickDialog<Permission>>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        GridPickDialogComponent,
+        GridPickDialog,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: { defaultLang: 'en' },
         }),
       ],
     });
-    fixture = TestBed.createComponent<GridPickDialogComponent<Permission>>(GridPickDialogComponent);
+    fixture = TestBed.createComponent<GridPickDialog<Permission>>(GridPickDialog);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
     componentRef.setInput('columns', COLUMNS);

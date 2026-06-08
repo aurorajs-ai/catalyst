@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '../../story.types';
 import type { DataTableColumnDef, DataTableData } from '../data-table/types';
-import { GridSelectMultipleElementsComponent } from './grid-select-multiple-elements.component';
+import { GridSelectMultipleElements } from './grid-select-multiple-elements.component';
 
 interface Permission {
   id: string;
@@ -9,7 +9,7 @@ interface Permission {
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: Story type must be concrete to be rendered by CSF tooling
-type Story = StoryObj<GridSelectMultipleElementsComponent<any>>;
+type Story = StoryObj<GridSelectMultipleElements<any>>;
 
 const LINKED_ROWS: Permission[] = [
   { id: 'p1', name: 'iam.read', scope: 'Iam' },
@@ -41,9 +41,9 @@ const candidatePage = (rows: Permission[]): DataTableData<Permission> => ({
   rows,
 });
 
-const meta: Meta<GridSelectMultipleElementsComponent<Permission>> = {
+const meta: Meta<GridSelectMultipleElements<Permission>> = {
   title: '@aurora/components/grid-select-multiple-elements',
-  component: GridSelectMultipleElementsComponent<Permission>,
+  component: GridSelectMultipleElements<Permission>,
   tags: ['autodocs'],
   argTypes: {
     linkedData: {

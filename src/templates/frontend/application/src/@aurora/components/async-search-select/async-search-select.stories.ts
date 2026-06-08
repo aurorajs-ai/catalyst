@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '../../story.types';
 import type { Option } from '../types';
-import { AsyncSearchSelectComponent } from './async-search-select.component';
+import { AsyncSearchSelect } from './async-search-select.component';
 
-type Story = StoryObj<AsyncSearchSelectComponent>;
+type Story = StoryObj<AsyncSearchSelect>;
 
 const fewOptions: Option[] = [
   { value: 'c1', label: 'Acme Corporation' },
@@ -16,9 +16,9 @@ const longOptions: Option[] = Array.from({ length: 50 }, (_, i) => ({
   label: `User ${String(i + 1).padStart(3, '0')}`,
 }));
 
-const meta: Meta<AsyncSearchSelectComponent> = {
+const meta: Meta<AsyncSearchSelect> = {
   title: '@aurora/components/async-search-select',
-  component: AsyncSearchSelectComponent,
+  component: AsyncSearchSelect,
   tags: ['autodocs'],
   argTypes: {
     value: {

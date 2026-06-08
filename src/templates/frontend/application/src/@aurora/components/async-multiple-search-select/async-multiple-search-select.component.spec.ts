@@ -2,19 +2,19 @@ import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { Option } from '../types';
-import { AsyncMultipleSearchSelectComponent } from './async-multiple-search-select.component';
+import { AsyncMultipleSearchSelect } from './async-multiple-search-select.component';
 
-describe('AsyncMultipleSearchSelectComponent', () => {
-  let fixture: ComponentFixture<AsyncMultipleSearchSelectComponent>;
-  let component: AsyncMultipleSearchSelectComponent;
-  let componentRef: ComponentRef<AsyncMultipleSearchSelectComponent>;
+describe('AsyncMultipleSearchSelect', () => {
+  let fixture: ComponentFixture<AsyncMultipleSearchSelect>;
+  let component: AsyncMultipleSearchSelect;
+  let componentRef: ComponentRef<AsyncMultipleSearchSelect>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [AsyncMultipleSearchSelectComponent],
+      imports: [AsyncMultipleSearchSelect],
     });
 
-    fixture = TestBed.createComponent(AsyncMultipleSearchSelectComponent);
+    fixture = TestBed.createComponent(AsyncMultipleSearchSelect);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
   });

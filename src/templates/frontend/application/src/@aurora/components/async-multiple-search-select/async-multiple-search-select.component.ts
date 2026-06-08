@@ -102,7 +102,7 @@ import type { Option } from '../types';
     }
   `,
 })
-export class AsyncMultipleSearchSelectComponent implements OnInit {
+export class AsyncMultipleSearchSelect implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly value = input<string[]>([]);

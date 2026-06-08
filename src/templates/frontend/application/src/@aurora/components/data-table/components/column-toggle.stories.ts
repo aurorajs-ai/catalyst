@@ -1,13 +1,13 @@
 // biome-ignore lint/suspicious/noExplicitAny: Story type must be concrete to be rendered by CSF tooling
 import type { Meta, StoryObj } from '../../../story.types';
-import { ColumnToggleComponent } from './column-toggle.component';
+import { ColumnToggle } from './column-toggle.component';
 
 // biome-ignore lint/suspicious/noExplicitAny: Story type must be concrete to be rendered by CSF tooling
-type Story = StoryObj<ColumnToggleComponent<any>>;
+type Story = StoryObj<ColumnToggle<any>>;
 
-const meta: Meta<ColumnToggleComponent<unknown>> = {
+const meta: Meta<ColumnToggle<unknown>> = {
   title: '@aurora/components/data-table/column-toggle',
-  component: ColumnToggleComponent,
+  component: ColumnToggle,
   tags: ['autodocs'],
   argTypes: {
     table: {

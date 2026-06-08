@@ -2,19 +2,19 @@ import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { Option } from '../types';
-import { SearchSelectComponent } from './search-select.component';
+import { SearchSelect } from './search-select.component';
 
-describe('SearchSelectComponent', () => {
-  let fixture: ComponentFixture<SearchSelectComponent>;
-  let component: SearchSelectComponent;
-  let componentRef: ComponentRef<SearchSelectComponent>;
+describe('SearchSelect', () => {
+  let fixture: ComponentFixture<SearchSelect>;
+  let component: SearchSelect;
+  let componentRef: ComponentRef<SearchSelect>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [SearchSelectComponent],
+      imports: [SearchSelect],
     });
 
-    fixture = TestBed.createComponent(SearchSelectComponent);
+    fixture = TestBed.createComponent(SearchSelect);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
   });

@@ -2,19 +2,19 @@ import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { Option } from '../types';
-import { MultipleSearchSelectComponent } from './multiple-search-select.component';
+import { MultipleSearchSelect } from './multiple-search-select.component';
 
-describe('MultipleSearchSelectComponent', () => {
-  let fixture: ComponentFixture<MultipleSearchSelectComponent>;
-  let component: MultipleSearchSelectComponent;
-  let componentRef: ComponentRef<MultipleSearchSelectComponent>;
+describe('MultipleSearchSelect', () => {
+  let fixture: ComponentFixture<MultipleSearchSelect>;
+  let component: MultipleSearchSelect;
+  let componentRef: ComponentRef<MultipleSearchSelect>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [MultipleSearchSelectComponent],
+      imports: [MultipleSearchSelect],
     });
 
-    fixture = TestBed.createComponent(MultipleSearchSelectComponent);
+    fixture = TestBed.createComponent(MultipleSearchSelect);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
   });

@@ -53,7 +53,7 @@ import type { LabeledColumn } from '../types';
     </hlm-popover>
   `,
 })
-export class TableExportComponent<T> {
+export class TableExport<T> {
   readonly table = input.required<Table<T>>();
   readonly columns = input.required<LabeledColumn[]>();
   readonly filename = input('export');

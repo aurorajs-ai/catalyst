@@ -30,6 +30,7 @@ describe('OAuthGetJwksHandler', () => {
   const buildModule = async (overridePath?: string): Promise<void> => {
     const configService = {
       get: jest.fn((key: string, fallback?: string) => {
+        if (key === 'OAUTH_STRATEGY') return 'local-provider';
         if (key === 'OAUTH_PUBLIC_KEY_PATH') return overridePath ?? keyPath;
         return fallback;
       }),
@@ -138,6 +139,42 @@ describe('OAuthGetJwksHandler', () => {
       const expected = createHash('sha256').update(alt.pem).digest('hex').substring(0, 16);
       expect(handler.main().keys[0].kid).toBe(expected);
       rmSync(alt.tmpDir, { recursive: true, force: true });
+    });
+  });
+
+  describe('aurora-hub mode (satellite — no local signing key)', () => {
+    const buildAuroraHubModule = async (): Promise<void> => {
+      // Provides OAUTH_STRATEGY=aurora-hub but NO key path — the handler must NOT call
+      // readFileSync. If the guard is missing, this test fails with ENOENT.
+      const configService = {
+        get: jest.fn((key: string, fallback?: string) => {
+          if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
+          // Point the key path at a guaranteed-missing file so the no-throw test stays
+          // discriminating even in a dev env where ./.keys/ exists: reverting the dormant
+          // guard would make the constructor readFileSync this path → ENOENT, turning it red.
+          if (key === 'OAUTH_PUBLIC_KEY_PATH') return '/nonexistent/aurora-hub-test.key';
+          return fallback;
+        }),
+      };
+
+      const module: TestingModule = await Test.createTestingModule({
+        providers: [OAuthGetJwksHandler, { provide: ConfigService, useValue: configService }],
+      }).compile();
+
+      handler = module.get(OAuthGetJwksHandler);
+    };
+
+    it('constructs without reading any key file (no readFileSync error)', async () => {
+      // A satellite has no local signing key. Construction MUST succeed without
+      // OAUTH_PUBLIC_KEY_PATH being set or any key file existing on disk.
+      await expect(buildAuroraHubModule()).resolves.not.toThrow();
+      expect(handler).toBeDefined();
+    });
+
+    it('main() returns an empty key set — a satellite has no signing key to advertise', async () => {
+      await buildAuroraHubModule();
+      const jwks = handler.main();
+      expect(jwks.keys).toHaveLength(0);
     });
   });
 });
