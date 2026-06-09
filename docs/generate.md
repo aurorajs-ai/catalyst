@@ -39,4 +39,4 @@ EXAMPLES
   $ catalyst generate back module --name=iam/account --target=api
 ```
 
-_See code: [src/commands/generate/index.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.0/src/commands/generate/index.ts)_
+_See code: [src/commands/generate/index.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.1/src/commands/generate/index.ts)_

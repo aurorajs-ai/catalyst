@@ -37,7 +37,7 @@ EXAMPLES
   $ catalyst origin accept --json
 ```
 
-_See code: [src/commands/origin/accept.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.0/src/commands/origin/accept.ts)_
+_See code: [src/commands/origin/accept.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.1/src/commands/origin/accept.ts)_
 
 ## `catalyst origin diff [PATHSPEC]`
 
@@ -64,7 +64,7 @@ EXAMPLES
   $ catalyst origin diff --json
 ```
 
-_See code: [src/commands/origin/diff.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.0/src/commands/origin/diff.ts)_
+_See code: [src/commands/origin/diff.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.1/src/commands/origin/diff.ts)_
 
 ## `catalyst origin ignore [PATHSPEC]`
 
@@ -93,7 +93,7 @@ EXAMPLES
   $ catalyst origin ignore --json
 ```
 
-_See code: [src/commands/origin/ignore.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.0/src/commands/origin/ignore.ts)_
+_See code: [src/commands/origin/ignore.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.1/src/commands/origin/ignore.ts)_
 
 ## `catalyst origin list [PATHSPEC]`
 
@@ -122,7 +122,7 @@ EXAMPLES
   $ catalyst origin list --json
 ```
 
-_See code: [src/commands/origin/list.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.0/src/commands/origin/list.ts)_
+_See code: [src/commands/origin/list.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.1/src/commands/origin/list.ts)_
 
 ## `catalyst origin reject [PATHSPEC]`
 
@@ -151,7 +151,7 @@ EXAMPLES
   $ catalyst origin reject --json
 ```
 
-_See code: [src/commands/origin/reject.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.0/src/commands/origin/reject.ts)_
+_See code: [src/commands/origin/reject.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.1/src/commands/origin/reject.ts)_
 
 ## `catalyst origin review`
 
@@ -168,4 +168,4 @@ EXAMPLES
   $ catalyst origin review
 ```
 
-_See code: [src/commands/origin/review.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.0/src/commands/origin/review.ts)_
+_See code: [src/commands/origin/review.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.1/src/commands/origin/review.ts)_
