@@ -106,7 +106,7 @@
     "build": "shx rm -rf dist && tsc -b && shx cp -r src/templates dist/",
     "docs:api": "typedoc",
     "lint": "eslint",
-    "postpack": "shx rm -f oclif.manifest.json",
+    "postpublish": "shx rm -f oclif.manifest.json",
     "posttest": "pnpm lint",
     "prepack": "oclif manifest && oclif readme --multi",
     "test": "mocha --forbid-only \"test/**/*.test.ts\"",
