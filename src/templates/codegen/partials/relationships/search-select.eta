@@ -17,8 +17,13 @@
   // input (depends on the companion `aurora-catalyst` PR exposing `inputId`
   // on the wrapper).
   const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
-  const optionsName = relSingular + 'Options';
-  const displayFieldTemplate = it.crossSchema.getTargetDisplayFieldTemplate(it.property.relationship.modulePath);
+  const optionsName = it.property.relationship?.modulePath ? relSingular + 'Options' : it.propCamel;
+  // A relational widget can land on a property WITHOUT a relationship (e.g. a
+  // scalar `array<varchar>`). Only resolve the target displayField when there
+  // is a relationship; otherwise render without the pipe (pre-regression shape).
+  const displayFieldTemplate = it.property.relationship?.modulePath
+    ? it.crossSchema.getTargetDisplayFieldTemplate(it.property.relationship.modulePath)
+    : null;
   const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
 _%>
 <hlm-field class="<%= it.colSpan %>">
@@ -26,7 +31,7 @@ _%>
   <au-search-select
     [inputId]="'<%= it.propCamel %>'"
     [value]="signalForm.controls['<%= it.propCamel %>'].value"
-    [options]="<%= optionsName %>() | toOptions:'<%= displayFieldTemplate %>'"
+    [options]="<%= optionsName %>()<% if (displayFieldTemplate) { %> | toOptions:'<%= displayFieldTemplate %>'<% } %>"
     [placeholder]="t('Select')"
     [emptyMessage]="t('NoResults')"
 <% if (isRequired) { -%>
