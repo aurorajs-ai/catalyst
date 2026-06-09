@@ -13,32 +13,18 @@ A new CLI generated with oclif
 - [Commands](#commands)
 - [Command Topics](#command-topics)
 - [Sheets (Google Sheets Sync)](#sheets-google-sheets-sync)
-- [List configured bounded contexts](#list-configured-bounded-contexts)
-- [Validate connection to a spreadsheet](#validate-connection-to-a-spreadsheet)
-- [Push YAML schemas to Google Sheets](#push-yaml-schemas-to-google-sheets)
-- [Pull from Google Sheets to YAML files](#pull-from-google-sheets-to-yaml-files)
-- [Show differences between YAML and Sheets](#show-differences-between-yaml-and-sheets)
+  - [Prerequisites](#prerequisites)
+    - [1. Google Service Account](#1-google-service-account)
+    - [2. Config](#2-config)
+  - [Usage](#usage-1)
 - [Deploy](#deploy)
-- [Deploy all environments](#deploy-all-environments)
-- [Deploy only dev](#deploy-only-dev)
-- [Dry run — show what would be pushed without executing](#dry-run--show-what-would-be-pushed-without-executing)
-- [Custom config path](#custom-config-path)
+  - [Usage](#usage-2)
 - [Provision Setup](#provision-setup)
-- [Global passwords (used as fallback for all environments)](#global-passwords-used-as-fallback-for-all-environments)
-- [Per-environment passwords (take priority over global)](#per-environment-passwords-take-priority-over-global)
-- [DEV_FTP_PASSWORD=dev-ftp-pass](#dev_ftp_passworddev-ftp-pass)
-- [PROD_FTP_PASSWORD=prod-ftp-pass](#prod_ftp_passwordprod-ftp-pass)
-- [DEV_DB_PASSWORD=dev-db-pass](#dev_db_passworddev-db-pass)
-- [PROD_DB_PASSWORD=prod-db-pass](#prod_db_passwordprod-db-pass)
-- [1. Generate key (one time per machine)](#1-generate-key-one-time-per-machine)
-- [2. Copy to server (will ask for root password)](#2-copy-to-server-will-ask-for-root-password)
-- [3. Verify](#3-verify)
-- [Provision all environments (passwords from .env)](#provision-all-environments-passwords-from-env)
-- [Provision only dev](#provision-only-dev)
-- [Provision only prod backend](#provision-only-prod-backend)
-- [Provision only frontend (all environments)](#provision-only-frontend-all-environments)
-- [Skip DNS and CI/CD (applies to all plans)](#skip-dns-and-cicd-applies-to-all-plans)
-- [Pass passwords inline (overrides .env)](#pass-passwords-inline-overrides-env)
+  - [Prerequisites](#prerequisites-1)
+    - [1. Environment variables](#1-environment-variables)
+    - [2. SSH access to Plesk server](#2-ssh-access-to-plesk-server)
+    - [3. Project config](#3-project-config)
+  - [Usage](#usage-3)
 <!-- tocstop -->
 
 # Usage
@@ -125,24 +111,24 @@ YAML schemas are expected in `./cliter/{bounded_context}/*.aurora.yaml`.
 
 ```bash
 # List configured bounded contexts
-aurora sheets list
+catalyst sheets list
 
 # Validate connection to a spreadsheet
-aurora sheets validate --bc iam
+catalyst sheets validate --bc iam
 
 # Push YAML schemas to Google Sheets
-aurora sheets push --bc iam
-aurora sheets push --all
-aurora sheets push --all --dry-run
+catalyst sheets push --bc iam
+catalyst sheets push --all
+catalyst sheets push --all --dry-run
 
 # Pull from Google Sheets to YAML files
-aurora sheets pull --bc iam
-aurora sheets pull --all
-aurora sheets pull --all --no-backup
+catalyst sheets pull --bc iam
+catalyst sheets pull --all
+catalyst sheets pull --all --no-backup
 
 # Show differences between YAML and Sheets
-aurora sheets diff --bc iam
-aurora sheets diff --all --summary
+catalyst sheets diff --bc iam
+catalyst sheets diff --all --summary
 ```
 
 Without `--bc` or `--all`, commands prompt interactively for the bounded context.
@@ -165,16 +151,16 @@ environments:
 
 ```bash
 # Deploy all environments
-aurora deploy
+catalyst deploy
 
 # Deploy only dev
-aurora deploy --env dev
+catalyst deploy --env dev
 
 # Dry run — show what would be pushed without executing
-aurora deploy --dry-run
+catalyst deploy --dry-run
 
 # Custom config path
-aurora deploy --env prod -c ../aurora.yaml
+catalyst deploy --env prod -c ../aurora.yaml
 ```
 
 Internally, the command runs `git push origin {source}:environments/{env}` for each resolved environment.
@@ -238,22 +224,22 @@ Copy `aurora.example.yaml` to `aurora.yaml` in your project and fill in your val
 
 ```bash
 # Provision all environments (passwords from .env)
-aurora provision
+catalyst provision
 
 # Provision only dev
-aurora provision --env dev
+catalyst provision --env dev
 
 # Provision only prod backend
-aurora provision --env prod --target back
+catalyst provision --env prod --target back
 
 # Provision only frontend (all environments)
-aurora provision --target front
+catalyst provision --target front
 
 # Skip DNS and CI/CD (applies to all plans)
-aurora provision --skip-dns --skip-cicd
+catalyst provision --skip-dns --skip-cicd
 
 # Pass passwords inline (overrides .env)
-aurora provision --ftp-password s3cret --db-password dbpass
+catalyst provision --ftp-password s3cret --db-password dbpass
 ```
 
 GitHub secrets and variables are prefixed with `ENV_TARGET_` (e.g., `DEV_BACK_SSH_PRIVATE_KEY`, `PROD_FRONT_SERVER_HOST`).
