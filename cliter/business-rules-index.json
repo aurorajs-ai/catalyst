@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-06-08T16:54:51.924Z",
-  "totalFiles": 1,
-  "totalRules": 5,
-  "activeRules": 5,
+  "generatedAt": "2026-06-09T07:56:35.978Z",
+  "totalFiles": 2,
+  "totalRules": 7,
+  "activeRules": 7,
   "derogatedRules": 0,
   "proposedRules": 0,
   "byId": {
@@ -175,6 +175,78 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-06-08"
+    },
+    "BR-OAUTH-HUBSESSION-001": {
+      "id": "BR-OAUTH-HUBSESSION-001",
+      "title": "El logout RP-initiated termina la sesión del hub",
+      "filePath": "cliter/o-auth/business-rules/hub-session.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/hub-session"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/flows/application/session/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
+        "backend/src/@api/authorization-code/controllers/**",
+        "frontend/src/app/domains/auth/sign-out/**"
+      ],
+      "keywords": [
+        "logout",
+        "cierre de sesión",
+        "hub session",
+        "hub_session",
+        "RP-initiated logout",
+        "logout iniciado por RP",
+        "front-channel logout",
+        "post_logout_redirect_uri",
+        "same-origin",
+        "mismo origen",
+        "open redirect",
+        "redirección abierta",
+        "cookie httpOnly",
+        "clearCookie"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-09"
+    },
+    "BR-OAUTH-HUBSESSION-002": {
+      "id": "BR-OAUTH-HUBSESSION-002",
+      "title": "Validación same-origin de `post_logout_redirect_uri` (anti open-redirect)",
+      "filePath": "cliter/o-auth/business-rules/hub-session.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/hub-session"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/flows/application/session/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
+        "backend/src/@api/authorization-code/controllers/**",
+        "frontend/src/app/domains/auth/sign-out/**"
+      ],
+      "keywords": [
+        "logout",
+        "cierre de sesión",
+        "hub session",
+        "hub_session",
+        "RP-initiated logout",
+        "logout iniciado por RP",
+        "front-channel logout",
+        "post_logout_redirect_uri",
+        "same-origin",
+        "mismo origen",
+        "open redirect",
+        "redirección abierta",
+        "cookie httpOnly",
+        "clearCookie"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-09"
     }
   },
   "byBoundedContext": {
@@ -183,7 +255,9 @@
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
     ]
   },
   "byAggregate": {
@@ -193,6 +267,10 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005"
+    ],
+    "o-auth/hub-session": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
     ]
   },
   "byKeyword": {
@@ -271,7 +349,61 @@
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "logout": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "cierre de sesión": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "hub session": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "hub_session": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "rp-initiated logout": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "logout iniciado por rp": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "front-channel logout": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "post_logout_redirect_uri": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "same-origin": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "mismo origen": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "redirección abierta": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "cookie httponly": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "clearcookie": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
     ]
   },
   "byPath": [
@@ -323,6 +455,34 @@
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
         "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/session/**",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/authorization-code/controllers/**",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/auth/sign-out/**",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002"
       ]
     }
   ]
