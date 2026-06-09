@@ -11,7 +11,8 @@ Generate a module's source code from its YAML definition.
 
 ```
 USAGE
-  $ catalyst generate SCOPE ELEMENT -n <value> [-f] [-g] [-w] [--target <value>] [-t] [-v]
+  $ catalyst generate SCOPE ELEMENT -n <value> [-f] [-g] [-w] [--target <value>] [-t] [-v] [--review |
+    --no-review]
 
 ARGUMENTS
   SCOPE    (back|front) Scope where the command will act.
@@ -24,6 +25,8 @@ FLAGS
   -t, --tests               Generate e2e test files.
   -v, --verbose             Report all steps on screen.
   -w, --overwriteInterface  Overwrite front-end interfaces.
+      --no-review           Skip the interactive review of generated `.origin` files.
+      --review              Force the interactive review of generated `.origin` files.
       --target=<value>      Output subdirectory (default: "backend" for back, "frontend" for front).
 
 DESCRIPTION

@@ -183,7 +183,7 @@ The marker is also recognized inside HTML template strings embedded in `.ts` (e.
 
 ## Origin file management
 
-`catalyst generate` is non-interactive: it writes files, logs `[ORIGIN FILE CREATED] <path>` for each `.origin` produced, and ends with a single closing line `N origin file(s) pending review. Run "catalyst origin list" to inspect or "catalyst origin review" for an interactive walk-through.` It does NOT prompt at the end of the run. There is no `--no-review` flag.
+`catalyst generate` writes files and logs `[ORIGIN FILE CREATED] <path>` for each `.origin` produced. When a run produces one or more `.origin` files it resolves an **effective review mode**: `--review` forces the interactive walk-through, `--no-review` forces skip, and with neither flag it auto-detects — interactive when `process.stdout.isTTY` (a human terminal), skip otherwise (agents, CI, pipes). In **skip** mode it ends with the single closing line `N origin file(s) pending review. Run "catalyst origin list" to inspect or "catalyst origin review" for an interactive walk-through.` In **interactive** mode it runs the same walk-through as `catalyst origin review` over the files the run produced; if the user leaves any of them pending (e.g. chooses Finish early), the closing line is still printed with the residual count. A run that produces zero `.origin` files neither reviews nor logs a hint. `--review` and `--no-review` are mutually exclusive (oclif rejects passing both).
 
 The companion topic `catalyst origin` (under `src/commands/origin/`) is the seam for managing `.origin` files post-generation:
 
@@ -204,11 +204,15 @@ src/origin/domain/  ← pure, no UI imports
   actions.ts        acceptOrigin, rejectOrigin, ignoreOrigin (ActionResult)
   diff.ts           unifiedDiff (uses npm `diff`, no subprocess)
 
+src/origin/interactive/  ← shared review orchestration (inquirer + code --diff)
+  review-session.ts runReviewSession, ReviewSessionIo, createDefaultReviewSessionIo
+  review-mode.ts    resolveReviewMode (pure: flags + TTY → 'interactive' | 'skip')
+
 src/commands/origin/  ← thin oclif command shells
   list.ts diff.ts accept.ts reject.ts ignore.ts review.ts
 ```
 
-`origin review` imports the SAME domain functions as the five scriptable verbs. A behaviour change in `acceptOrigin` propagates identically to both the AI-facing verb and the interactive flow — single source of truth.
+Both `catalyst origin review` and `catalyst generate`'s interactive mode delegate to the SAME `runReviewSession` (`src/origin/interactive/`), which calls the SAME domain functions as the five scriptable verbs. The walk-through's I/O (inquirer prompts, `code --diff`, log formatting) is injectable via `ReviewSessionIo` so the loop is unit-testable without real prompts. A behaviour change in `acceptOrigin` — or in the walk-through itself — propagates identically to the AI-facing verbs, the human-facing `origin review`, and `generate`'s interactive mode — single source of truth.
 
 ## Frontend module emission
 
