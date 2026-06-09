@@ -1,5 +1,6 @@
 import { Args, Command, Flags } from '@oclif/core';
 import { execFileSync } from 'node:child_process';
+import * as fs from 'node:fs';
 
 import type { GenerationContext, Scope } from '../../generator/domain/model.js';
 
@@ -7,6 +8,12 @@ import { loadSchema } from '../../generator/domain/schema-loader.js';
 import { loadLockFiles } from '../../generator/engine/lock-file.js';
 import { generateBackModule } from '../../generator/handlers/back.handler.js';
 import { generateFrontModule } from '../../generator/handlers/front.handler.js';
+import { toCurrentPath } from '../../origin/domain/origin-file.js';
+import { resolveReviewMode } from '../../origin/interactive/review-mode.js';
+import {
+  createDefaultReviewSessionIo,
+  runReviewSession,
+} from '../../origin/interactive/review-session.js';
 
 export default class Generate extends Command {
   static override args = {
@@ -41,6 +48,11 @@ export default class Generate extends Command {
       description: 'Bounded context and module (e.g. "iam/account").',
       required: true,
     }),
+    'no-review': Flags.boolean({
+      default: false,
+      description: 'Skip the interactive review of generated `.origin` files.',
+      exclusive: ['review'],
+    }),
     noGraphQLTypes: Flags.boolean({
       char: 'g',
       default: false,
@@ -50,6 +62,12 @@ export default class Generate extends Command {
       char: 'w',
       default: false,
       description: 'Overwrite front-end interfaces.',
+    }),
+    review: Flags.boolean({
+      default: false,
+      description:
+        'Force the interactive review of generated `.origin` files.',
+      exclusive: ['no-review'],
     }),
     target: Flags.string({
       description:
@@ -129,13 +147,42 @@ export default class Generate extends Command {
       );
     }
 
-    if (originFiles.length > 0) {
-      const count = originFiles.length;
-      const noun = count === 1 ? 'file' : 'files';
-      this.log(
-        `${count} origin ${noun} pending review. Run "catalyst origin list" to inspect or "catalyst origin review" for an interactive walk-through.`,
-      );
+    // Nothing produced → no review, no hint, regardless of mode or TTY.
+    if (originFiles.length === 0) return;
+
+    const mode = resolveReviewMode({
+      isTty: Boolean(process.stdout.isTTY),
+      noReview: flags['no-review'],
+      review: flags.review,
+    });
+
+    if (mode === 'skip') {
+      this.logOriginSummary(originFiles.length);
+      return;
     }
+
+    // Interactive: walk the user through the files this run produced, then
+    // report any they left pending (e.g. they chose Finish early).
+    const entries = originFiles.map((origin) => ({
+      current: toCurrentPath(origin),
+      origin,
+    }));
+    await runReviewSession(
+      entries,
+      createDefaultReviewSessionIo((message) => {
+        this.log(message);
+      }),
+    );
+
+    const residual = originFiles.filter((origin) => fs.existsSync(origin));
+    if (residual.length > 0) this.logOriginSummary(residual.length);
+  }
+
+  private logOriginSummary(count: number): void {
+    const noun = count === 1 ? 'file' : 'files';
+    this.log(
+      `${count} origin ${noun} pending review. Run "catalyst origin list" to inspect or "catalyst origin review" for an interactive walk-through.`,
+    );
   }
 
   private parseName(name: string): {
