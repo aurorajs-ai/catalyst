@@ -2,19 +2,19 @@
 name: hbs-to-eta
 description: >
   Manual HBS-to-Eta template translation for Aurora code generation.
-  Trigger: When porting Handlebars (.hbs) templates from aurora-cli to Eta (.eta) in aurora-cli2,
+  Trigger: When porting Handlebars (.hbs) templates from aurora-cli to Eta (.eta) in aurora-catalyst-cli,
   reviewing translated templates, or comparing old HBS vs new Eta output.
 license: MIT
 metadata:
   author: aurora
-  version: "1.0"
-  auto_invoke: "Porting HBS templates, translating Handlebars to Eta, comparing .hbs vs .eta, migrating templates"
+  version: '1.0'
+  auto_invoke: 'Porting HBS templates, translating Handlebars to Eta, comparing .hbs vs .eta, migrating templates'
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, Task
 ---
 
 ## When to Use
 
-- Porting an existing `.hbs` template from `aurora-cli` to `.eta` in `aurora-cli2`
+- Porting an existing `.hbs` template from `aurora-cli` to `.eta` in `aurora-catalyst-cli`
 - Reviewing a translated `.eta` template for completeness against its `.hbs` source
 - Debugging generated output differences between old and new CLI
 - Looking up the Eta equivalent of a Handlebars helper or block construct
@@ -24,7 +24,7 @@ allowed-tools: Read, Edit, Write, Glob, Grep, Bash, Task
 ## Translation Workflow
 
 1. **Read the OLD HBS template** in `aurora-cli/src/templates/` (full file, every line)
-2. **Read the NEW Eta template** in `aurora-cli2/src/templates/codegen/`
+2. **Read the NEW Eta template** in `aurora-catalyst-cli/src/templates/codegen/`
 3. **Build a comparison table** listing every feature/block in the HBS and whether the Eta has it
 4. **Port missing features** using the syntax mapping and helper mapping below
 5. **Verify the partial pattern** - if the Eta file just delegates to `<%~ include('/partials/...', it) %>` with no other content, inline the partial and delete it
@@ -34,33 +34,33 @@ allowed-tools: Read, Edit, Write, Glob, Grep, Bash, Task
 
 ## Syntax Mapping (HBS -> Eta)
 
-| HBS | Eta | Notes |
-|-----|-----|-------|
-| `{{ expr }}` | `<%= expr %>` | Escaped interpolation |
-| `{{{ expr }}}` | `<%~ expr %>` | Raw/unescaped output |
-| `{{! comment }}` | `<%/* comment */%>` | Template comment |
-| `{{#if cond}}` | `<% if (cond) { -%>` | Open conditional |
-| `{{else}}` | `<% } else { -%>` | Else branch |
-| `{{/if}}` | `<% } -%>` | Close block |
-| `{{#unless cond}}` | `<% if (!cond) { -%>` | Negated conditional |
-| `{{#each items}}` | `<% for (const item of items) { -%>` | Loop (for-of) |
-| `{{#each items}}` (indexed) | `<% for (let i = 0; i < items.length; i++) { -%>` | Indexed loop |
-| `{{ @index }}` | `<%= i %>` | Loop index (manual) |
-| `{{ @first }}` | `<%= i === 0 %>` | First iteration (manual) |
-| `{{ @last }}` | `<%= i === items.length - 1 %>` | Last iteration (manual) |
-| `{{ ../parentVar }}` | `<%= parentVar %>` | Parent scope (Eta has JS scoping, no `../`) |
-| `{{> partialName }}` | `<%~ include('/partials/partialName', it) %>` | Partial inclusion |
-| `{{#and a b}}` | `<% if (a && b) { -%>` | Logical AND |
-| `{{#or a b}}` | `<% if (a \|\| b) { -%>` | Logical OR |
-| `{{#eq a b}}` | `<% if (a === b) { -%>` | Equality check |
-| `{{#unlessEq a b}}` | `<% if (a !== b) { -%>` | Inequality check |
-| `{{ setVar 'x' val }}` | `<%_ const x = val; _%>` | Variable declaration |
-| `{{ push arr item }}` | `<%_ arr.push(item); _%>` | Array push |
-| `{{ array item1 item2 }}` | `[item1, item2]` | Array literal (native JS) |
-| `{{ object key=val }}` | `{ key: val }` | Object literal (native JS) |
-| `{{ sumStrings a b c }}` | `a + b + c` or `` `${a}${b}${c}` `` | String concatenation |
-| `{{ ternary cond t f }}` | `<%= cond ? t : f %>` | Ternary expression |
-| `{{ bracketOpen }}` / `{{ bracketClose }}` | `{` / `}` | Literal braces |
+| HBS                                        | Eta                                               | Notes                                       |
+| ------------------------------------------ | ------------------------------------------------- | ------------------------------------------- |
+| `{{ expr }}`                               | `<%= expr %>`                                     | Escaped interpolation                       |
+| `{{{ expr }}}`                             | `<%~ expr %>`                                     | Raw/unescaped output                        |
+| `{{! comment }}`                           | `<%/* comment */%>`                               | Template comment                            |
+| `{{#if cond}}`                             | `<% if (cond) { -%>`                              | Open conditional                            |
+| `{{else}}`                                 | `<% } else { -%>`                                 | Else branch                                 |
+| `{{/if}}`                                  | `<% } -%>`                                        | Close block                                 |
+| `{{#unless cond}}`                         | `<% if (!cond) { -%>`                             | Negated conditional                         |
+| `{{#each items}}`                          | `<% for (const item of items) { -%>`              | Loop (for-of)                               |
+| `{{#each items}}` (indexed)                | `<% for (let i = 0; i < items.length; i++) { -%>` | Indexed loop                                |
+| `{{ @index }}`                             | `<%= i %>`                                        | Loop index (manual)                         |
+| `{{ @first }}`                             | `<%= i === 0 %>`                                  | First iteration (manual)                    |
+| `{{ @last }}`                              | `<%= i === items.length - 1 %>`                   | Last iteration (manual)                     |
+| `{{ ../parentVar }}`                       | `<%= parentVar %>`                                | Parent scope (Eta has JS scoping, no `../`) |
+| `{{> partialName }}`                       | `<%~ include('/partials/partialName', it) %>`     | Partial inclusion                           |
+| `{{#and a b}}`                             | `<% if (a && b) { -%>`                            | Logical AND                                 |
+| `{{#or a b}}`                              | `<% if (a \|\| b) { -%>`                          | Logical OR                                  |
+| `{{#eq a b}}`                              | `<% if (a === b) { -%>`                           | Equality check                              |
+| `{{#unlessEq a b}}`                        | `<% if (a !== b) { -%>`                           | Inequality check                            |
+| `{{ setVar 'x' val }}`                     | `<%_ const x = val; _%>`                          | Variable declaration                        |
+| `{{ push arr item }}`                      | `<%_ arr.push(item); _%>`                         | Array push                                  |
+| `{{ array item1 item2 }}`                  | `[item1, item2]`                                  | Array literal (native JS)                   |
+| `{{ object key=val }}`                     | `{ key: val }`                                    | Object literal (native JS)                  |
+| `{{ sumStrings a b c }}`                   | `a + b + c` or `` `${a}${b}${c}` ``               | String concatenation                        |
+| `{{ ternary cond t f }}`                   | `<%= cond ? t : f %>`                             | Ternary expression                          |
+| `{{ bracketOpen }}` / `{{ bracketClose }}` | `{` / `}`                                         | Literal braces                              |
 
 ---
 
@@ -68,18 +68,18 @@ allowed-tools: Read, Edit, Write, Glob, Grep, Bash, Task
 
 HBS helpers are flat globals. Eta organizes them under `it.*` namespaces:
 
-| HBS Helper Category | Eta Namespace | Example |
-|---------------------|---------------|---------|
-| `toPascalCase`, `toCamelCase`, `toKebabCase`, `toSnakeCase`, `toUpperSnakeCase`, `replaceI18n` | `it.fmt.*` | `it.fmt.toPascalCase(name)` |
-| `get*Properties`, `has*Properties`, `count*Properties` | `it.filters.*` | `it.filters.getEnumProperties(props)` |
-| `getPropertyName`, `getSequelizeType`, `getGraphqlType`, `getJavascriptType`, `getDtoType`, `get*FromPropertyRelationship`, `isAllowProperty` | `it.mappers.*` | `it.mappers.getPropertyName(prop)` |
-| `is*Property` (boolean checks on single property) | `it.predicates.*` | `it.predicates.isRelationshipProperty(prop)` |
-| `importManager`, `constructorInjectorManager`, `returnTypeManager`, `variablesInjectorManager` | `it.gen.*` | `it.gen.importManager({ imports })` |
-| `config.*` constants | `it.config.*` | `it.config.appsContainer` |
-| `getVariableNameAdditionalApi` | `it.additionalApi.*` | `it.additionalApi.getVariableNameAdditionalApi(api)` |
-| `mocker` | `it.mock.*` | `it.mock.mocker({ property, type })` |
-| `isAllowPath`, `notInArray` | `it.allow.*` | `it.allow.isAllowPath(...)` |
-| `uuid` | `it.uuid` | `it.uuid()` or `it.uuid(bc, mod, label)` |
+| HBS Helper Category                                                                                                                           | Eta Namespace        | Example                                              |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------- |
+| `toPascalCase`, `toCamelCase`, `toKebabCase`, `toSnakeCase`, `toUpperSnakeCase`, `replaceI18n`                                                | `it.fmt.*`           | `it.fmt.toPascalCase(name)`                          |
+| `get*Properties`, `has*Properties`, `count*Properties`                                                                                        | `it.filters.*`       | `it.filters.getEnumProperties(props)`                |
+| `getPropertyName`, `getSequelizeType`, `getGraphqlType`, `getJavascriptType`, `getDtoType`, `get*FromPropertyRelationship`, `isAllowProperty` | `it.mappers.*`       | `it.mappers.getPropertyName(prop)`                   |
+| `is*Property` (boolean checks on single property)                                                                                             | `it.predicates.*`    | `it.predicates.isRelationshipProperty(prop)`         |
+| `importManager`, `constructorInjectorManager`, `returnTypeManager`, `variablesInjectorManager`                                                | `it.gen.*`           | `it.gen.importManager({ imports })`                  |
+| `config.*` constants                                                                                                                          | `it.config.*`        | `it.config.appsContainer`                            |
+| `getVariableNameAdditionalApi`                                                                                                                | `it.additionalApi.*` | `it.additionalApi.getVariableNameAdditionalApi(api)` |
+| `mocker`                                                                                                                                      | `it.mock.*`          | `it.mock.mocker({ property, type })`                 |
+| `isAllowPath`, `notInArray`                                                                                                                   | `it.allow.*`         | `it.allow.isAllowPath(...)`                          |
+| `uuid`                                                                                                                                        | `it.uuid`            | `it.uuid()` or `it.uuid(bc, mod, label)`             |
 
 ### Available `it` Top-Level Data (from template-engine.ts)
 
@@ -107,11 +107,15 @@ it.uuid             - UUID generator (v4 random, v5 deterministic)
 ### Pattern 1: Nested HBS Helper Calls -> Composed Function Calls
 
 **HBS:**
+
 ```hbs
-{{ toPascalCase (getModuleNameFromPropertyRelationship property.relationship.modulePath) }}
+{{toPascalCase
+  (getModuleNameFromPropertyRelationship property.relationship.modulePath)
+}}
 ```
 
 **Eta:**
+
 ```eta
 <%= it.fmt.toPascalCase(it.mappers.getModuleNameFromPropertyRelationship(property.relationship.modulePath)) %>
 ```
@@ -119,21 +123,33 @@ it.uuid             - UUID generator (v4 random, v5 deterministic)
 ### Pattern 2: setVar + push + array/object -> Native JS
 
 **HBS:**
+
 ```hbs
-{{
-    setVar 'importsArray' (
-        array
-            (object items='Injectable' path='@angular/core')
-            (object items=(array 'DocumentNode' 'FetchResult') path='@apollo/client/core')
+{{setVar
+  'importsArray'
+  (array
+    (object items='Injectable' path='@angular/core')
+    (object
+      items=(array 'DocumentNode' 'FetchResult') path='@apollo/client/core'
     )
+  )
 ~}}
-{{#unlessEq (countWebComponentsProperties schema.aggregateProperties) 0 }}
-{{ push importsArray (object items='findByIdWithRelationsQuery' path=(sumStrings config.appsContainer '/' (toKebabCase schema.boundedContextName))) ~}}
+{{#unlessEq (countWebComponentsProperties schema.aggregateProperties) 0}}
+  {{push
+    importsArray
+    (object
+      items='findByIdWithRelationsQuery'
+      path=(sumStrings
+        config.appsContainer '/' (toKebabCase schema.boundedContextName)
+      )
+    )
+  ~}}
 {{/unlessEq}}
-{{{ importManager (object imports=importsArray) }}}
+{{{importManager (object imports=importsArray)}}}
 ```
 
 **Eta:**
+
 ```eta
 <%_
     let importsArray = [
@@ -153,13 +169,21 @@ it.uuid             - UUID generator (v4 random, v5 deterministic)
 ### Pattern 3: each with Relationship Extraction
 
 **HBS:**
+
 ```hbs
-{{#each (getWebComponentsProperties schema.aggregateProperties) }}
-    private readonly {{ toCamelCase (getModuleNameFromPropertyRelationship this.relationship.modulePath) }}Service: {{ toPascalCase (getModuleNameFromPropertyRelationship this.relationship.modulePath) }}Service,
+{{#each (getWebComponentsProperties schema.aggregateProperties)}}
+  private readonly
+  {{toCamelCase
+    (getModuleNameFromPropertyRelationship this.relationship.modulePath)
+  }}Service:
+  {{toPascalCase
+    (getModuleNameFromPropertyRelationship this.relationship.modulePath)
+  }}Service,
 {{/each}}
 ```
 
 **Eta:**
+
 ```eta
 <% for (const prop of it.filters.getWebComponentsProperties(it.schema.aggregateProperties)) {
     const relModCamel = it.fmt.toCamelCase(it.mappers.getModuleNameFromPropertyRelationship(prop.relationship.modulePath));
@@ -172,11 +196,13 @@ it.uuid             - UUID generator (v4 random, v5 deterministic)
 ### Pattern 4: Comma-Separated Lists with @last
 
 **HBS:**
+
 ```hbs
-{{#each items}}{{ this }}{{#unless @last}}, {{/unless}}{{/each}}
+{{#each items}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}
 ```
 
 **Eta:**
+
 ```eta
 <% for (let i = 0; i < items.length; i++) { -%>
 <%= items[i] %><%= i < items.length - 1 ? ', ' : '' -%>
@@ -186,6 +212,7 @@ it.uuid             - UUID generator (v4 random, v5 deterministic)
 ### Pattern 5: constructorInjectorManager with Dynamic Injections
 
 **HBS:**
+
 ```hbs
 {{
     setVar 'injectionsArray' (
@@ -200,6 +227,7 @@ it.uuid             - UUID generator (v4 random, v5 deterministic)
 ```
 
 **Eta:**
+
 ```eta
 <%_
     let injectionsArray = [
@@ -230,6 +258,7 @@ it.uuid             - UUID generator (v4 random, v5 deterministic)
     {{ ../moduleName }}  <!-- parent scope -->
 {{/each}}
 ```
+
 ```eta
 <% for (const prop of properties) { -%>
     <%= prop.name %>
@@ -244,6 +273,7 @@ HBS uses `{{~ }}` and `{{ ~}}` for whitespace trimming. Eta uses `<%_ _%>` (slur
 ### 3. HBS `{{#unlessEq X 0}}` -> Eta `!== 0`
 
 The HBS `unlessEq` helper is a negated equality check. In Eta, use standard JS:
+
 ```eta
 <% if (it.filters.countWebComponentsProperties(it.schema.aggregateProperties) !== 0) { -%>
 ```
@@ -260,6 +290,7 @@ If an Eta template contains ONLY a header + `<%~ include('/partials/...', it) %>
 ### 6. Verify Conditions Match HBS Logic Exactly
 
 Some old Eta translations used simplified conditions. Example:
+
 - **Wrong Eta:** `hasWebComponents` (any web component)
 - **Correct HBS logic:** `countGridSelect > 0 || countSelect > 0 || countMultipleSelect > 0` (specific types only)
 
@@ -269,12 +300,12 @@ Always cross-reference the exact HBS condition, don't assume a boolean shorthand
 
 Some HBS helpers don't have direct Eta equivalents. Implement manually:
 
-| HBS Helper | Eta Replacement |
-|-----------|----------------|
-| `getForeignKey(object)` | Convention: `modCamel + 'Id'` |
-| `hasValidationFormControl(prop)` | Check `validators.length > 0` manually |
-| `initialFormGroupData(prop)` | Manual default value logic in script block |
-| `hasCommaInValidationFormControl` | Use `validators.join(', ')` |
+| HBS Helper                        | Eta Replacement                            |
+| --------------------------------- | ------------------------------------------ |
+| `getForeignKey(object)`           | Convention: `modCamel + 'Id'`              |
+| `hasValidationFormControl(prop)`  | Check `validators.length > 0` manually     |
+| `initialFormGroupData(prop)`      | Manual default value logic in script block |
+| `hasCommaInValidationFormControl` | Use `validators.join(', ')`                |
 
 ---
 
@@ -296,18 +327,18 @@ After porting a template:
 
 ## File Locations
 
-| What | Old (aurora-cli) | New (aurora-cli2) |
-|------|-----------------|-------------------|
-| Backend templates | `src/templates/back/` | `src/templates/codegen/backend/` |
-| Frontend templates | `src/templates/front/` | `src/templates/codegen/frontend/` |
-| Partials | (inline in templates) | `src/templates/codegen/partials/` |
-| HBS helpers | `src/@cliter/handlebars/helpers/` | N/A (replaced by `it.*` namespaces) |
-| Eta engine | N/A | `src/generator/engine/template-engine.ts` |
-| Property filters | `src/@cliter/handlebars/helpers/` | `src/generator/domain/property-filters.ts` |
-| Property mappers | `src/@cliter/handlebars/helpers/` | `src/generator/domain/property-mappers.ts` |
+| What                | Old (aurora-cli)                  | New (aurora-catalyst-cli)                     |
+| ------------------- | --------------------------------- | --------------------------------------------- |
+| Backend templates   | `src/templates/back/`             | `src/templates/codegen/backend/`              |
+| Frontend templates  | `src/templates/front/`            | `src/templates/codegen/frontend/`             |
+| Partials            | (inline in templates)             | `src/templates/codegen/partials/`             |
+| HBS helpers         | `src/@cliter/handlebars/helpers/` | N/A (replaced by `it.*` namespaces)           |
+| Eta engine          | N/A                               | `src/generator/engine/template-engine.ts`     |
+| Property filters    | `src/@cliter/handlebars/helpers/` | `src/generator/domain/property-filters.ts`    |
+| Property mappers    | `src/@cliter/handlebars/helpers/` | `src/generator/domain/property-mappers.ts`    |
 | Property predicates | `src/@cliter/handlebars/helpers/` | `src/generator/domain/property-predicates.ts` |
-| Code gen utils | `src/@cliter/handlebars/helpers/` | `src/generator/utils/code-gen.ts` |
-| String utils | `src/@cliter/handlebars/helpers/` | `src/generator/utils/string-utils.ts` |
+| Code gen utils      | `src/@cliter/handlebars/helpers/` | `src/generator/utils/code-gen.ts`             |
+| String utils        | `src/@cliter/handlebars/helpers/` | `src/generator/utils/string-utils.ts`         |
 
 ---
 
@@ -316,17 +347,17 @@ After porting a template:
 ```bash
 # Compare HBS vs Eta template side-by-side
 bat /Users/carlos/Projects/aurora/aurora-cli/src/templates/front/module/__module_name__/<FILE>.hbs
-bat /Users/carlos/Projects/aurora/aurora-cli2/src/templates/codegen/frontend/module/__module_name__/<FILE>.eta
+bat /Users/carlos/Projects/aurora/aurora-catalyst-cli/src/templates/codegen/frontend/module/__module_name__/<FILE>.eta
 
 # Search for all usages of a specific HBS helper in old templates
 rg 'helperName' /Users/carlos/Projects/aurora/aurora-cli/src/templates/
 
-# Search for references to a partial in aurora-cli2
-rg "include.*partials/front/" /Users/carlos/Projects/aurora/aurora-cli2/src/templates/
+# Search for references to a partial in aurora-catalyst-cli
+rg "include.*partials/front/" /Users/carlos/Projects/aurora/aurora-catalyst-cli/src/templates/
 
 # List all frontend Eta templates
-fd '\.eta$' /Users/carlos/Projects/aurora/aurora-cli2/src/templates/codegen/frontend/
+fd '\.eta$' /Users/carlos/Projects/aurora/aurora-catalyst-cli/src/templates/codegen/frontend/
 
 # List all partials
-fd '\.eta$' /Users/carlos/Projects/aurora/aurora-cli2/src/templates/codegen/partials/
+fd '\.eta$' /Users/carlos/Projects/aurora/aurora-catalyst-cli/src/templates/codegen/partials/
 ```

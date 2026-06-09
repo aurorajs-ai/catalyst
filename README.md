@@ -1,48 +1,50 @@
-# aurora-cli2
+# aurora-catalyst-cli
 
 A new CLI generated with oclif
 
 [![oclif](https://img.shields.io/badge/cli-oclif-brightgreen.svg)](https://oclif.io)
-[![Version](https://img.shields.io/npm/v/aurora-cli2.svg)](https://npmjs.org/package/aurora-cli2)
-[![Downloads/week](https://img.shields.io/npm/dw/aurora-cli2.svg)](https://npmjs.org/package/aurora-cli2)
+[![Version](https://img.shields.io/npm/v/aurora-catalyst-cli.svg)](https://npmjs.org/package/aurora-catalyst-cli)
+[![Downloads/week](https://img.shields.io/npm/dw/aurora-catalyst-cli.svg)](https://npmjs.org/package/aurora-catalyst-cli)
 
 <!-- toc -->
-* [aurora-cli2](#aurora-cli2)
-* [Usage](#usage)
-* [Commands](#commands)
-* [Command Topics](#command-topics)
-* [Sheets (Google Sheets Sync)](#sheets-google-sheets-sync)
-* [List configured bounded contexts](#list-configured-bounded-contexts)
-* [Validate connection to a spreadsheet](#validate-connection-to-a-spreadsheet)
-* [Push YAML schemas to Google Sheets](#push-yaml-schemas-to-google-sheets)
-* [Pull from Google Sheets to YAML files](#pull-from-google-sheets-to-yaml-files)
-* [Show differences between YAML and Sheets](#show-differences-between-yaml-and-sheets)
-* [Deploy](#deploy)
-* [Deploy all environments](#deploy-all-environments)
-* [Deploy only dev](#deploy-only-dev)
-* [Dry run — show what would be pushed without executing](#dry-run--show-what-would-be-pushed-without-executing)
-* [Custom config path](#custom-config-path)
-* [Provision Setup](#provision-setup)
-* [Global passwords (used as fallback for all environments)](#global-passwords-used-as-fallback-for-all-environments)
-* [Per-environment passwords (take priority over global)](#per-environment-passwords-take-priority-over-global)
-* [DEV_FTP_PASSWORD=dev-ftp-pass](#dev_ftp_passworddev-ftp-pass)
-* [PROD_FTP_PASSWORD=prod-ftp-pass](#prod_ftp_passwordprod-ftp-pass)
-* [DEV_DB_PASSWORD=dev-db-pass](#dev_db_passworddev-db-pass)
-* [PROD_DB_PASSWORD=prod-db-pass](#prod_db_passwordprod-db-pass)
-* [1. Generate key (one time per machine)](#1-generate-key-one-time-per-machine)
-* [2. Copy to server (will ask for root password)](#2-copy-to-server-will-ask-for-root-password)
-* [3. Verify](#3-verify)
-* [Provision all environments (passwords from .env)](#provision-all-environments-passwords-from-env)
-* [Provision only dev](#provision-only-dev)
-* [Provision only prod backend](#provision-only-prod-backend)
-* [Provision only frontend (all environments)](#provision-only-frontend-all-environments)
-* [Skip DNS and CI/CD (applies to all plans)](#skip-dns-and-cicd-applies-to-all-plans)
-* [Pass passwords inline (overrides .env)](#pass-passwords-inline-overrides-env)
+
+- [aurora-catalyst-cli](#aurora-catalyst-cli)
+- [Usage](#usage)
+- [Commands](#commands)
+- [Command Topics](#command-topics)
+- [Sheets (Google Sheets Sync)](#sheets-google-sheets-sync)
+- [List configured bounded contexts](#list-configured-bounded-contexts)
+- [Validate connection to a spreadsheet](#validate-connection-to-a-spreadsheet)
+- [Push YAML schemas to Google Sheets](#push-yaml-schemas-to-google-sheets)
+- [Pull from Google Sheets to YAML files](#pull-from-google-sheets-to-yaml-files)
+- [Show differences between YAML and Sheets](#show-differences-between-yaml-and-sheets)
+- [Deploy](#deploy)
+- [Deploy all environments](#deploy-all-environments)
+- [Deploy only dev](#deploy-only-dev)
+- [Dry run — show what would be pushed without executing](#dry-run--show-what-would-be-pushed-without-executing)
+- [Custom config path](#custom-config-path)
+- [Provision Setup](#provision-setup)
+- [Global passwords (used as fallback for all environments)](#global-passwords-used-as-fallback-for-all-environments)
+- [Per-environment passwords (take priority over global)](#per-environment-passwords-take-priority-over-global)
+- [DEV_FTP_PASSWORD=dev-ftp-pass](#dev_ftp_passworddev-ftp-pass)
+- [PROD_FTP_PASSWORD=prod-ftp-pass](#prod_ftp_passwordprod-ftp-pass)
+- [DEV_DB_PASSWORD=dev-db-pass](#dev_db_passworddev-db-pass)
+- [PROD_DB_PASSWORD=prod-db-pass](#prod_db_passwordprod-db-pass)
+- [1. Generate key (one time per machine)](#1-generate-key-one-time-per-machine)
+- [2. Copy to server (will ask for root password)](#2-copy-to-server-will-ask-for-root-password)
+- [3. Verify](#3-verify)
+- [Provision all environments (passwords from .env)](#provision-all-environments-passwords-from-env)
+- [Provision only dev](#provision-only-dev)
+- [Provision only prod backend](#provision-only-prod-backend)
+- [Provision only frontend (all environments)](#provision-only-frontend-all-environments)
+- [Skip DNS and CI/CD (applies to all plans)](#skip-dns-and-cicd-applies-to-all-plans)
+- [Pass passwords inline (overrides .env)](#pass-passwords-inline-overrides-env)
 <!-- tocstop -->
 
 # Usage
 
 <!-- usage -->
+
 ```sh-session
 $ npm install -g @aurorajs.dev/catalyst-cli
 $ catalyst COMMAND
@@ -54,27 +56,29 @@ USAGE
   $ catalyst COMMAND
 ...
 ```
+
 <!-- usagestop -->
 
 # Commands
 
 <!-- commands -->
+
 # Command Topics
 
-* [`catalyst add`](docs/add.md) - Add an Aurora package to an existing project.
-* [`catalyst ai`](docs/ai.md) - AI provider configuration sync (CLAUDE.md, AGENTS.md, skills symlinks)
-* [`catalyst autocomplete`](docs/autocomplete.md) - Display autocomplete installation instructions.
-* [`catalyst deploy`](docs/deploy.md) - Deploy Aurora projects
-* [`catalyst env`](docs/env.md) - Encrypt/decrypt environment files with SOPS
-* [`catalyst generate`](docs/generate.md) - Generate a module's source code from its YAML definition.
-* [`catalyst help`](docs/help.md) - Display help for catalyst.
-* [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys)
-* [`catalyst new`](docs/new.md) - Create a new Aurora monorepo project.
-* [`catalyst origin`](docs/origin.md) - Manage `.origin` files emitted by `catalyst generate`
-* [`catalyst pipeline`](docs/pipeline.md) - Generate a deploy workflow from templates (interactive).
-* [`catalyst plugins`](docs/plugins.md) - List installed plugins.
-* [`catalyst provision`](docs/provision.md) - Provision Aurora project infrastructure (DNS + Hosting + CI/CD)
-* [`catalyst sheets`](docs/sheets.md) - Bidirectional sync between Aurora YAML schemas and Google Sheets
+- [`catalyst add`](docs/add.md) - Add an Aurora package to an existing project.
+- [`catalyst ai`](docs/ai.md) - AI provider configuration sync (CLAUDE.md, AGENTS.md, skills symlinks)
+- [`catalyst autocomplete`](docs/autocomplete.md) - Display autocomplete installation instructions.
+- [`catalyst deploy`](docs/deploy.md) - Deploy Aurora projects
+- [`catalyst env`](docs/env.md) - Encrypt/decrypt environment files with SOPS
+- [`catalyst generate`](docs/generate.md) - Generate a module's source code from its YAML definition.
+- [`catalyst help`](docs/help.md) - Display help for catalyst.
+- [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys)
+- [`catalyst new`](docs/new.md) - Create a new Aurora monorepo project.
+- [`catalyst origin`](docs/origin.md) - Manage `.origin` files emitted by `catalyst generate`
+- [`catalyst pipeline`](docs/pipeline.md) - Generate a deploy workflow from templates (interactive).
+- [`catalyst plugins`](docs/plugins.md) - List installed plugins.
+- [`catalyst provision`](docs/provision.md) - Provision Aurora project infrastructure (DNS + Hosting + CI/CD)
+- [`catalyst sheets`](docs/sheets.md) - Bidirectional sync between Aurora YAML schemas and Google Sheets
 
 <!-- commandsstop -->
 
