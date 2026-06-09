@@ -13,12 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import {
-  MultipleSearchSelect,
-  ToOptionsPipe,
-  ValidationMessagePipe,
-  type Option,
-} from '@aurora';
+import { MultipleSearchSelect, ToOptionsPipe, ValidationMessagePipe, type Option } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -132,7 +127,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             [value]="signalForm.controls['scopeOptions'].value ?? []"
             [options]="scopeOptions()"
             [placeholder]="t('Select')"
-            [emptyMessage]="t('o-auth.client.NoScopes')"
+            [emptyMessage]="t('NoResults')"
             (valueChange)="
               signalForm.controls['scopeOptions'].setValue($event); signalForm.markAsDirty()
             "
@@ -181,30 +176,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             {{ t('o-auth.client.IsMaster') }}
           </label>
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="secret"
-          >
-            {{ t('o-auth.client.Secret') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <input
-            id="secret"
-            aria-required="true"
-            hlmInput
-            formControlName="secret"
-            maxlength="128"
-          />
-          <hlm-field-error>
-            {{ signalForm.get('secret')?.errors | validationMessage }}
-          </hlm-field-error>
-        </hlm-field>
+
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
@@ -239,7 +211,6 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             {{ signalForm.get('redirect')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
-
         <hlm-field class="col-span-12 md:col-span-4">
           <label
             hlmLabel
@@ -276,7 +247,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             {{ signalForm.get('refreshTokenLifetimeSeconds')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
-        <hlm-field class="col-span-12 pt-9 md:col-span-3">
+        <hlm-field class="col-span-12 pt-9 md:col-span-4">
           <label
             class="flex items-center"
             hlmLabel
@@ -314,15 +285,14 @@ export class ClientFormComponent {
     id: [null],
     grantType: [null, [Validators.required]],
     applicationIds: [[]],
+    scopeOptions: [[]],
     name: ['', [Validators.required, Validators.maxLength(128)]],
-    secret: ['', [Validators.required, Validators.maxLength(128)]],
+    isMaster: [false],
     authUrl: ['', [Validators.maxLength(2046)]],
     redirect: ['', [Validators.maxLength(2046)]],
-    scopeOptions: [[]],
     accessTokenLifetimeSeconds: [null],
     refreshTokenLifetimeSeconds: [null],
     isActive: [false],
-    isMaster: [false],
   });
   constructor() {
     effect(() => {

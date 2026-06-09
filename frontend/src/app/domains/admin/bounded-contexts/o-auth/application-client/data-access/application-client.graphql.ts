@@ -17,15 +17,14 @@ export const fields = `
     id
     rowId
     grantType
+    scopeOptions
     name
-    secret
+    isMaster
     authUrl
     redirect
-    scopeOptions
     accessTokenLifetimeSeconds
     refreshTokenLifetimeSeconds
     isActive
-    isMaster
   }
 `;
 

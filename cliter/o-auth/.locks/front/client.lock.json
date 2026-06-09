@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.types.ts"
     },
     {
-      "integrity": "sha1:3a715a3a38a4c73662c474c7404f26ec79ce9b85",
+      "integrity": "sha1:ddc894ecfa1c4a4c62788615cd8f755917002c35",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/client.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/data-access/client.detail-config.ts"
     },
     {
-      "integrity": "sha1:9b33dea479db3f830c1f54c2f34b4fd41520dd5e",
+      "integrity": "sha1:c758df49254ee75ef588bf4954f0da4f0306c071",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/data-access/client.graphql.ts"
     },
     {
@@ -25,10 +25,10 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/data-access/client.resolvers.ts"
     },
     {
-      "integrity": "sha1:12d52794fbbb31a9e9e9c2958b771c626b1e7a40",
+      "integrity": "sha1:01a3d2afc2e6c569ab9f33254fdbb097726f203d",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-form.component.ts",
       "regions": {
-        "FORM-FIELDS": "1305cfc9e6df53a9e9dfba8bdefa41e0d5d819e8"
+        "FORM-FIELDS": "3c065ad062d1d7698126c06de2239fa2def8d481"
       }
     },
     {
@@ -36,7 +36,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:e32cd442ac73269c9fd7907bb2b091052f0d8588",
+      "integrity": "sha1:162a6cbfe0f8b487f9df88d7cd3d3c9175baa8c8",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-list.component.ts"
     },
     {
@@ -52,7 +52,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/application-client/data-access/application-client.detail-config.ts"
     },
     {
-      "integrity": "sha1:db4c49aa95dfd294c00009e506a1b32bea457a56",
+      "integrity": "sha1:9dc324bf870e1c1da8da5faf7c60b2cdce5b656d",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/application-client/data-access/application-client.graphql.ts"
     },
     {
