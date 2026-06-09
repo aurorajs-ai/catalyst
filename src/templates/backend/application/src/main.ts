@@ -67,7 +67,9 @@ async function bootstrap(): Promise<void> {
   if (trustProxy !== undefined && trustProxy !== '') {
     // app.set() is Express-specific — access via the underlying HTTP adapter instance.
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-    const expressApp = app.getHttpAdapter().getInstance() as { set: (key: string, value: unknown) => void };
+    const expressApp = app.getHttpAdapter().getInstance() as {
+      set: (key: string, value: unknown) => void;
+    };
     const numericValue = Number(trustProxy);
     if (trustProxy === 'true') {
       expressApp.set('trust proxy', true);
@@ -86,15 +88,15 @@ async function bootstrap(): Promise<void> {
     exclude: ['graphql', '.well-known/jwks.json'],
   });
 
-  // CORS. When CORS_ORIGIN is set (comma-separated allowlist), enable credentialed CORS so the
+  // CORS. When APP_CORS_ORIGIN is set (comma-separated allowlist), enable credentialed CORS so the
   // Authorization Code continue-flow works cross-origin: the hub frontend POSTs the access token
   // to POST /api/o-auth/session with `withCredentials` and the backend must accept it and set the
   // `hub_session` cookie. A credentialed response cannot use a wildcard origin, so the allowlist is
-  // explicit. With CORS_ORIGIN unset, fall back to the previous open (credential-less) behavior.
-  const corsOrigin = configService.get<string>('CORS_ORIGIN');
+  // explicit. With APP_CORS_ORIGIN unset, fall back to the previous open (credential-less) behavior.
+  const corsOrigin = configService.get<string>('APP_CORS_ORIGIN');
   if (corsOrigin) {
     app.enableCors({
-      origin: corsOrigin.split(',').map(origin => origin.trim()),
+      origin: corsOrigin.split(',').map((origin) => origin.trim()),
       credentials: true,
     });
   } else {
