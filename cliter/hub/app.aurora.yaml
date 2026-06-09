@@ -10,7 +10,7 @@ front:
   outlineIcon: mat_outline:apps
   solidIcon: mat_solid:apps
 description: |
-  Registry of applications built with Aurora Lite. Each app represents an independent lightweight application with its own server, subdomain, and database. The HUB provides centralized visibility and SSO access to all registered apps via shared OAuth (RS256 + JWKS). Apps are provisioned through the Aurora CLI, which orchestrates DNS subdomain creation, Plesk subscription setup, database provisioning, and HUB registration. Related modules: iam/account (OAuth client registration for SSO).
+  Registry of satellite Aurora Catalyst applications. Each registered app is an independent Catalyst application (deployed in satellite mode) that delegates authentication to this central app. The HUB provides centralized visibility and SSO access to all registered apps via the OAuth 2.0 Authorization Code Flow (RS256 + JWKS), reusing the o-auth bounded context. Registering an app does NOT provision infrastructure: the app already exists; the HUB records its metadata and provisions its OAuth client for SSO. Related modules: o-auth (OAuth client provisioning), iam (roles/permissions backing the OAuth scopes).
 aggregateProperties:
   - name: id
     type: id
@@ -31,7 +31,7 @@ aggregateProperties:
     nullable: false
     index: unique
     description: |
-      Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the subdomain prefix, database name suffix, and CLI reference. Must be lowercase, alphanumeric with hyphens only. Immutable after provisioning to prevent breaking DNS and infrastructure references.
+      Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the public OAuth client_id (the code of the OAuthApplication provisioned in o-auth) and as the app's reference across the HUB. Must be lowercase, alphanumeric with hyphens only. Immutable after registration to keep the OAuth client_id stable.
   - name: name
     type: varchar
     maxLength: 128
@@ -48,14 +48,7 @@ aggregateProperties:
     maxLength: 2046
     nullable: false
     description: |
-      Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB dashboard. Must include protocol (https). Set automatically during CLI provisioning based on subdomain and base domain configuration.
-  - name: subdomain
-    type: varchar
-    maxLength: 64
-    nullable: false
-    index: unique
-    description: |
-      Subdomain assigned to the app (e.g., "facturacion" for facturacion.tudominio.com). Registered in DNS during CLI provisioning. Must be unique across all apps. Immutable after provisioning to prevent DNS inconsistencies. Used to derive the full URL.
+      Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB dashboard. Must include protocol (https). Provided at registration time.
   - name: icon
     type: varchar
     maxLength: 255
@@ -91,23 +84,6 @@ aggregateProperties:
     defaultValue: true
     description: |
       Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB dashboard and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true.
-  - name: provisionedAt
-    type: timestamp
-    nullable: true
-    description: |
-      Timestamp when the app was fully provisioned via CLI (DNS + Plesk + database). NULL indicates the app is registered in the HUB but infrastructure has not been provisioned yet. Used to track provisioning status and distinguish between planned and deployed apps.
-  - name: pleskSubscriptionId
-    type: varchar
-    maxLength: 64
-    nullable: true
-    description: |
-      External identifier of the Plesk hosting subscription created for this app. Used by the CLI for subscription management operations (resize, suspend, delete). NULL when not provisioned via Plesk or when using alternative hosting. Stored for infrastructure lifecycle management.
-  - name: databaseName
-    type: varchar
-    maxLength: 64
-    nullable: true
-    description: |
-      Name of the PostgreSQL database created for this app (e.g., "aurora_lite_facturacion"). Set during CLI provisioning. Used for database lifecycle management and connection string generation. NULL when the database has not been provisioned yet.
   - name: createdAt
     type: timestamp
     nullable: true

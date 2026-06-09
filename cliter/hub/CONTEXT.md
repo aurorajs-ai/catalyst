@@ -2,427 +2,279 @@
 
 ## Purpose
 
-Registro centralizado de aplicaciones construidas con Aurora Lite. El HUB proporciona visibilidad,
-control y acceso SSO a todas las apps lite desplegadas en el ecosistema. Funciona como un "app
-launcher" donde los usuarios autenticados en Aurora pueden saltar a cualquier app lite registrada
-sin volver a autenticarse.
+Registro centralizado de las aplicaciones **satélite** del ecosistema Aurora Catalyst. El HUB vive
+en la aplicación que actúa como **autoridad de autenticación** (modo standalone) y mantiene el
+catálogo de las aplicaciones que delegan su login contra ella. Funciona como un "app launcher" donde
+un usuario autenticado en la aplicación central puede saltar a cualquier app satélite registrada sin
+volver a autenticarse.
 
 **Casos de uso principales:**
 
-- Registro y catalogo de apps lite en el ecosistema
-- SSO (Single Sign-On) entre Aurora y apps lite via OAuth 2.0 Authorization Code Flow (RS256 + JWKS)
-- Aprovisionamiento automatizado de infraestructura via CLI (DNS + Plesk + DB)
-- Dashboard centralizado para acceder a todas las apps
+- Registro y catálogo de aplicaciones satélite en el ecosistema
+- SSO (Single Sign-On) entre la aplicación central y las satélite vía OAuth 2.0 Authorization Code
+  Flow (RS256 + JWKS), reutilizando el bounded context `o-auth`
+- Dashboard centralizado para acceder a todas las aplicaciones registradas
+- Provisión del cliente OAuth de cada aplicación (con su set de permisos/scopes) en el momento del
+  registro
 
-## Aurora Lite Architecture
+**El HUB NO aprovisiona infraestructura.** La aplicación satélite ya existe — instalación previa o
+limpia. El HUB la **registra** (metadatos + cliente OAuth para el SSO) y la hace visible en el
+dashboard. El desarrollo de la app satélite es independiente: una vez registrada, se desarrolla sobre
+ella con normalidad, autenticando contra el hub.
 
-Aurora Lite es una version simplificada del meta-framework Aurora, pensada para aplicaciones
-monoliticas de baja/media complejidad donde la prioridad es velocidad de desarrollo y simplicidad.
-Optimizada para vibe coding con LLMs.
+## Modos de despliegue de Aurora Catalyst
 
-### Que se ELIMINA respecto a Aurora Full
+Una aplicación Aurora Catalyst se configura en **uno de dos modos**, y esa elección define su
+relación con el HUB:
 
-| Componente          | Aurora Full                                                              | Aurora Lite                                  | Razon                                                                            |
-| ------------------- | ------------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------- |
-| CQRS Bus            | CommandBus, QueryBus, Command/Query classes                              | Eliminado                                    | Mayor fuente de complejidad. Controller/Resolver delegan a Handlers directamente |
-| Value Objects       | Wrappers tipados para cada campo (CommonCountryId, etc.)                 | Eliminado                                    | Boilerplate excesivo para apps simples. Se usan tipos primitivos                 |
-| Domain Events       | EventBus, EventHandlers, Sagas                                           | Eliminado                                    | Sin CQRS los eventos pierden sentido. Si se necesitan, usar Aurora Full          |
-| Capas de aplicacion | @api -> Handler -> CommandBus -> CommandHandler -> Service -> Repository | Controller/Resolver -> Handler -> Repository | 3 capas en vez de 6                                                              |
-
-### Que se MANTIENE
-
-| Componente                  | Por que                                                                                 |
-| --------------------------- | --------------------------------------------------------------------------------------- |
-| Generacion desde YAML       | Es el diferencial de Aurora. YAML -> app funcional con estructura limpia                |
-| Repository pattern          | Abstraccion minima sobre Sequelize. Permite testear y cambiar ORM                       |
-| DTOs con class-validator    | Validacion de input en controllers. Minimo indispensable para seguridad                 |
-| Estructura modular          | Cada modulo autocontenido con handlers, controllers, resolvers, repository, model, DTOs |
-| Guards / Interceptors       | OAuth, tenant, auditing siguen siendo necesarios como decorators                        |
-| Criteria Pattern (opcional) | Para apps que necesiten filtros complejos sin escribir queries raw                      |
-
-### Estructura de un modulo Aurora Lite
+| Modo         | Autenticación                                                                            | Rol frente al HUB                                                                       |
+| ------------ | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `standalone` | Sistema propio. Es su propio Authorization Server / IdP (`IamUser` + `o-auth` local).    | Puede actuar como aplicación **central** y hospedar el HUB (registro + Authorization Server). |
+| `satellite`  | Delegada. Autentica a sus usuarios contra **otra** aplicación Catalyst (la central) vía OAuth. | Es una aplicación **registrada** en el HUB; actúa como OAuth client (relying party).    |
 
 ```
-src/
-  modules/
-    {module}/
-      {module}.module.ts                    # NestJS module definition
-      {module}.model.ts                     # Modelo Sequelize + GraphQL ObjectType
-      {module}.repository.ts                # Abstraccion sobre Sequelize
-      handlers/
-        find-all-{modules}.handler.ts       # 1 handler por operacion (logica de negocio)
-        find-{module}-by-id.handler.ts
-        create-{module}.handler.ts
-        update-{module}-by-id.handler.ts
-        delete-{module}-by-id.handler.ts
-      controllers/
-        find-all-{modules}.controller.ts    # 1 controller por endpoint REST
-        find-{module}-by-id.controller.ts
-        create-{module}.controller.ts
-        update-{module}-by-id.controller.ts
-        delete-{module}-by-id.controller.ts
-      resolvers/
-        find-all-{modules}.resolver.ts      # 1 resolver por operacion GraphQL
-        find-{module}-by-id.resolver.ts
-        create-{module}.resolver.ts
-        update-{module}-by-id.resolver.ts
-        delete-{module}-by-id.resolver.ts
-      dto/
-        create-{module}.dto.ts              # DTO de creacion con validacion
-        update-{module}.dto.ts              # DTO de actualizacion
+                 APP CENTRAL (standalone + HUB)
+                 +---------------------------------+
+                 | Authorization Server (o-auth)   |
+                 | - /oauth/authorize              |
+                 | - /oauth/token                  |
+                 | - /.well-known/jwks.json        |
+                 | hub_session (cookie SSO)        |
+                 |                                 |
+                 | HUB (registro de satélites)     |
+                 +----------------+----------------+
+                                  |
+                  Firma JWT con clave privada RS256
+                  Publica la clave pública vía JWKS
+                                  |
+            +---------------------+---------------------+
+            |                     |                     |
+            v                     v                     v
+      +-----------+        +-----------+        +-----------+
+      | App       |        | App       |        | App       |
+      | satélite  |        | satélite  |        | satélite  |
+      | (modo     |        | (modo     |        | (modo     |
+      | satellite)|        | satellite)|        | satellite)|
+      +-----------+        +-----------+        +-----------+
+
+      Cada app satélite es un OAuth Client registrado en el HUB.
+      Todas validan el JWT contra el mismo endpoint JWKS de la central.
 ```
 
-**~18 archivos por modulo** — mas que la version monolitica pero cada fichero tiene una sola
-responsabilidad. Comparable a Aurora Full (~30+) pero sin CQRS bus, Value Objects ni Domain Events.
+La aplicación central mantiene una sesión SSO (la `hub_session`, gestionada por el BC `o-auth`): una
+vez que el usuario inicia sesión en la central, saltar a una app satélite emite el authorization code
+sin pedir credenciales de nuevo (fast-path).
 
-### Flujo de datos Aurora Lite
+## SSO Architecture (HUB <-> apps satélite)
 
-```
-REST Request ──→ Controller ──┐
-                               ├──→ Handler (business logic) ──→ Repository (Sequelize) ──→ PostgreSQL
-GraphQL      ──→ Resolver   ──┘
-```
+### Por qué Authorization Code Flow
 
-**Handler** = punto de convergencia. Controller y Resolver son wrappers finos que delegan al
-Handler. El Handler usa el Repository para acceder a datos.
-
-### Extensibilidad sin eventos
-
-Aurora Lite NO incluye un sistema de eventos de dominio. La extensibilidad se logra con mecanismos
-nativos de NestJS:
-
-| Mecanismo    | Uso                                             |
-| ------------ | ----------------------------------------------- |
-| Interceptors | Before/after de cualquier accion del controller |
-| Guards       | Autenticacion, permisos, validaciones de acceso |
-| Pipes        | Transformacion y validacion de input            |
-| Middleware   | Procesamiento de request/response               |
-
-Si una app necesita pub/sub ligero, puede agregar `@nestjs/event-emitter` manualmente. Si necesita
-eventos de dominio, sagas, o CQRS, deberia usar Aurora Full.
-
-## SSO Architecture (HUB <-> Aurora Lite Apps)
-
-### Por que Authorization Code Flow
-
-El JWT nunca debe viajar en query params (URLs). Queda expuesto en historial del navegador, logs del
-servidor y headers Referer. Ademas, el flujo por redirect con token en URL se rompe con apps en
-dominios diferentes por restricciones de third-party cookies y CORS.
+El JWT nunca debe viajar en query params (URLs). Quedaría expuesto en el historial del navegador,
+logs del servidor y headers `Referer`. Además, el flujo por redirect con token en la URL se rompe
+entre dominios distintos por las restricciones de cookies de terceros y CORS.
 
 **OAuth 2.0 Authorization Code Flow** resuelve todo esto:
 
 - El token viaja server-to-server (POST), nunca en la URL
 - Funciona entre cualquier dominio (subdominios o dominios completamente distintos)
-- Es el estandar de la industria (Auth0, Keycloak, Google, etc.)
+- Es el estándar de la industria (Auth0, Keycloak, Google, etc.)
 - Aurora ya tiene el bounded context `o-auth` con la infraestructura necesaria
 
-### Modelo de confianza
+### Flujo de autenticación (Authorization Code Flow)
 
 ```
-                    AURORA (IAM + OAuth Server)
-                    +-------------------------+
-                    | Authorization Server    |
-                    | - /oauth/authorize      |
-                    | - /oauth/token          |
-                    | - /.well-known/jwks.json|
-                    +------------+------------+
-                                 |
-                    Signs JWT with RS256 private key
-                    Publishes public key via JWKS
-                                 |
-            +--------------------+--------------------+
-            |                    |                    |
-            v                    v                    v
-      +-----------+        +-----------+        +-----------+
-      |  HUB App  |        | Lite App  |        | Lite App  |
-      |  (Aurora) |        |    #1     |        |    #2     |
-      +-----------+        +-----------+        +-----------+
-      hub.aurora.com       facturacion.com      inventory.otro.com
+1. Usuario en la app central hace click en "Abrir Facturación" (en el dashboard del HUB)
 
-      Cada app es un OAuth Client registrado
-      Todas validan JWT contra el mismo JWKS endpoint
-```
-
-### Flujo de autenticacion (Authorization Code Flow)
-
-```
-1. Usuario en Aurora HUB hace click en "Abrir Facturacion"
-
-2. HUB redirige al Authorization Server de Aurora:
-   GET hub.aurora.com/oauth/authorize
+2. La app satélite redirige al Authorization Server de la central:
+   GET central.dominio.com/oauth/authorize
        ?response_type=code
-       &client_id=facturacion-app-client-id
+       &client_id=facturacion          (el code de la OAuthApplication)
        &redirect_uri=https://facturacion.com/auth/callback
        &state=random-csrf-token
        &scope=openid profile
 
-3. Authorization Server detecta sesion activa del usuario
-   (cookie httpOnly en hub.aurora.com)
-   - Si tiene sesion → genera authorization code
-   - Si NO tiene sesion → muestra login, luego genera code
+3. El Authorization Server detecta la sesión activa del usuario (hub_session, cookie httpOnly)
+   - Si tiene sesión  -> genera el authorization code
+   - Si NO tiene sesión -> muestra login, luego genera el code
 
-4. Authorization Server redirige a la lite app:
-   302 https://facturacion.com/auth/callback
-       ?code=abc123xyz
-       &state=random-csrf-token
+4. El Authorization Server redirige a la app satélite:
+   302 https://facturacion.com/auth/callback?code=abc123xyz&state=random-csrf-token
 
-5. Lite App (BACKEND, server-to-server) intercambia code por tokens:
-   POST hub.aurora.com/oauth/token
-   {
-     grant_type: "authorization_code",
-     code: "abc123xyz",
-     client_id: "facturacion-app-client-id",
-     client_secret: "hashed-secret",
-     redirect_uri: "https://facturacion.com/auth/callback"
-   }
+5. La app satélite (BACKEND, server-to-server) intercambia el code por tokens:
+   POST central.dominio.com/oauth/token
+   { grant_type: "authorization_code", code, client_id, client_secret, redirect_uri }
 
-6. Authorization Server responde con tokens:
-   {
-     access_token: "eyJhbG...",     // JWT firmado con RS256
-     refresh_token: "dGhpcyBp...",  // Para renovar sin login
-     expires_in: 3600,
-     token_type: "Bearer"
-   }
+6. El Authorization Server responde con tokens:
+   { access_token (JWT RS256), refresh_token, expires_in, token_type: "Bearer" }
 
-7. Lite App almacena tokens:
-   - access_token → localStorage del frontend (via response al browser)
-   - refresh_token → httpOnly cookie en el dominio de la lite app
+7. La app satélite almacena los tokens:
+   - access_token  -> entregado al frontend (memoria / storage según su política)
+   - refresh_token -> cookie httpOnly en el dominio de la app satélite
 
-8. Usuario autenticado en la lite app sin haber ingresado credenciales
+8. Usuario autenticado en la app satélite sin haber reintroducido credenciales
 ```
 
 ### Refresh de token
 
-Cuando el access_token expira en una lite app:
-
-```
-Opcion A: Refresh silencioso (server-side, preferido)
-
-1. Frontend de la lite app recibe 401 en una API call
-2. Frontend hace POST al backend de la lite app:
-   POST facturacion.com/auth/refresh
-   (el refresh_token viaja en httpOnly cookie automaticamente)
-
-3. Backend de la lite app hace POST server-to-server:
-   POST hub.aurora.com/oauth/token
-   {
-     grant_type: "refresh_token",
-     refresh_token: "dGhpcyBp...",
-     client_id: "facturacion-app-client-id",
-     client_secret: "hashed-secret"
-   }
-
-4. Authorization Server responde con nuevo access_token
-5. Backend retorna nuevo access_token al frontend
-6. Transparente para el usuario
-
-
-Opcion B: Re-authorization (fallback si refresh_token expiro)
-
-1. Lite app detecta que el refresh_token tambien expiro
-2. Redirige al Authorization Server (paso 2 del flujo principal)
-3. Si el usuario tiene sesion activa en el HUB → code automatico
-4. Si no → login, luego code
-5. Flujo completo se repite
-```
-
-### Consideraciones cross-domain
-
-| Aspecto                 | Mismo dominio (subdominios)         | Dominios diferentes                          | Solucion                           |
-| ----------------------- | ----------------------------------- | -------------------------------------------- | ---------------------------------- |
-| Authorization Code Flow | Funciona                            | Funciona                                     | Estandar, no depende del dominio   |
-| Token exchange          | Server-to-server POST               | Server-to-server POST                        | Sin restriccion CORS (es backend)  |
-| Refresh token           | httpOnly cookie en `.dominio.com`   | httpOnly cookie en el dominio de la lite app | Cada app maneja su propio refresh  |
-| CORS en APIs            | No necesario                        | No necesario                                 | El exchange es server-to-server    |
-| Third-party cookies     | No aplica                           | No aplica                                    | No se usan cookies cross-domain    |
-| Seguridad del code      | Corta vida (30-60 seg), un solo uso | Igual                                        | PKCE opcional para extra seguridad |
-
-### PKCE (Proof Key for Code Exchange) — Recomendado
-
-Para mayor seguridad, especialmente en SPAs, agregar PKCE al flujo:
-
-```
-1. Lite app genera code_verifier (random string) y code_challenge (SHA256)
-2. Envia code_challenge en /oauth/authorize
-3. Envia code_verifier en /oauth/token
-4. Authorization Server valida que code_verifier produce code_challenge
-5. Previene interceptacion del authorization code
-```
-
-## CLI Provisioning Workflow
-
-```
-$ aurora deploy --name facturacion --bc billing
-
-   1. DNS API
-      - Crea registro A/CNAME: facturacion.dominio.com
-      - Apunta al servidor de hosting
-
-   2. Plesk API
-      - Crea suscripcion de hosting
-      - Configura dominio y SSL (Let's Encrypt)
-      - Retorna subscriptionId
-
-   3. PostgreSQL
-      - Crea database: aurora_lite_facturacion
-      - Crea usuario con permisos limitados
-      - Retorna connection string
-
-   4. IAM API (Aurora)
-      - Registra OAuth client para la app
-      - Genera clientId
-      - Retorna oauthClientId
-
-   5. HUB API (Aurora)
-      - Registra app en el HUB
-      - Almacena: code, name, url, subdomain, oauthClientId,
-        pleskSubscriptionId, databaseName, provisionedAt
-
-   6. .env Generation
-      - Genera .env para la lite app con:
-
-        # OAuth — solo ISSUER_URL, la app descubre el resto via OIDC Discovery
-        OAUTH_ISSUER_URL=https://hub.aurora.com
-        OAUTH_APPLICATION_CODE=facturacion-app-client-id
-        OAUTH_APPLICATION_SECRET=generated-secret
-        OAUTH_REDIRECT_URI=https://facturacion.com/auth/callback
-
-        # Database
-        DATABASE_URL=postgresql://user:pass@host:5432/aurora_lite_facturacion
-```
+Cuando el `access_token` expira en una app satélite, su backend renueva server-to-server
+(`grant_type: refresh_token`) contra el `/oauth/token` de la central, de forma transparente para el
+usuario. Si el `refresh_token` también expiró, se repite el flujo de autorización (paso 2); si la
+`hub_session` sigue viva, el code se emite sin login.
 
 ### OpenID Connect Discovery
 
-Las lite apps NO necesitan conocer URLs individuales de endpoints OAuth. Solo necesitan
-`OAUTH_ISSUER_URL`. Al arrancar, la app hace:
+Las apps satélite NO necesitan conocer las URLs individuales de los endpoints OAuth. Solo necesitan
+`OAUTH_ISSUER_URL`. Al arrancar, la app consulta:
 
 ```
 GET {OAUTH_ISSUER_URL}/.well-known/openid-configuration
-
-Response:
+->
 {
-  "issuer": "https://hub.aurora.com",
-  "authorization_endpoint": "https://hub.aurora.com/oauth/authorize",
-  "token_endpoint": "https://hub.aurora.com/oauth/token",
-  "jwks_uri": "https://hub.aurora.com/.well-known/jwks.json",
+  "issuer": "https://central.dominio.com",
+  "authorization_endpoint": ".../oauth/authorize",
+  "token_endpoint": ".../oauth/token",
+  "jwks_uri": ".../.well-known/jwks.json",
   "grant_types_supported": ["authorization_code", "refresh_token"],
-  "response_types_supported": ["code"],
-  "token_endpoint_auth_methods_supported": ["client_secret_post"],
-  "scopes_supported": ["openid", "profile", "email"]
+  "response_types_supported": ["code"]
 }
 ```
 
-La app cachea esta configuracion al iniciar. Todos los endpoints se descubren automaticamente:
+**Ventaja:** si cambia la estructura de URLs del Authorization Server, las apps satélite no tocan su
+`.env`. Solo `OAUTH_ISSUER_URL` es inmutable.
 
-- `authorization_endpoint` → donde redirigir al usuario para login
-- `token_endpoint` → donde intercambiar code por tokens Y donde renovar con refresh_token
-- `jwks_uri` → donde obtener las claves publicas para validar JWT
+### Consideraciones cross-domain y PKCE
 
-**Ventaja**: si se cambia la estructura de URLs del Authorization Server, las lite apps no necesitan
-actualizar su .env. Solo `OAUTH_ISSUER_URL` es inmutable.
+| Aspecto                 | Subdominios                       | Dominios distintos                  | Solución                              |
+| ----------------------- | --------------------------------- | ----------------------------------- | ------------------------------------- |
+| Authorization Code Flow | Funciona                          | Funciona                            | Estándar, no depende del dominio      |
+| Token exchange          | Server-to-server POST             | Server-to-server POST               | Sin restricción CORS (es backend)     |
+| Refresh token           | Cookie httpOnly en `.dominio.com` | Cookie httpOnly en el dominio satélite | Cada app gestiona su propio refresh   |
+| Seguridad del code      | Corta vida, un solo uso           | Igual                               | PKCE recomendado para SPAs            |
+
+PKCE (Proof Key for Code Exchange) se recomienda especialmente para apps satélite sin backend
+confidencial: la app genera `code_verifier` + `code_challenge` (SHA256), envía el challenge en
+`/authorize` y el verifier en `/token`, y previene la interceptación del authorization code.
+
+## Registro de una aplicación (registrar != aprovisionar)
+
+El HUB no crea infraestructura. La app satélite **ya está desplegada**. El registro es un acto de
+**alta en el catálogo + configuración del SSO**:
+
+```
+$ (alta desde el dashboard del HUB, o vía API)
+
+   1. Alta del HubApp
+      - Metadatos: code, name, url, icon, color, sort
+
+   2. Provisión del OAuth client en o-auth (authorization_code)
+      - Crea la OAuthApplication (client_id público = code) + el OAuthClient (grantType)
+      - Asocia su set de scopes/permisos
+      - Registra el redirect_uri autorizado
+      - Guarda la referencia en HubApp (oauthClientId)
+
+   3. Entrega de credenciales a la app satélite (.env)
+      OAUTH_ISSUER_URL=https://central.dominio.com   # inmutable; el resto se descubre vía OIDC
+      OAUTH_APPLICATION_CODE=facturacion
+      OAUTH_APPLICATION_SECRET=generated-secret
+      OAUTH_REDIRECT_URI=https://facturacion.com/auth/callback
+
+   4. La app aparece en el dashboard y puede hacer SSO
+```
+
+A partir de aquí, la app satélite se desarrolla con normalidad: se configura en modo `satellite`
+apuntando a `OAUTH_ISSUER_URL` y autentica a sus usuarios contra el hub.
+
+> **Dueño único de la provisión OAuth:** el caso de uso "registrar app" del HUB es el único punto que
+> crea el cliente OAuth de una app satélite (vía un puerto cross-BC hacia `o-auth`). No debe existir
+> una segunda ruta que cree clients por su cuenta, para evitar drift entre HUB y `o-auth`.
 
 ## Modules
 
-| Module | Aggregate | Responsibility                                                                                                                                                                                                               |
-| ------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app`  | HubApp    | Registro de aplicaciones Aurora Lite. Almacena metadatos (code, name, url, subdomain), referencias de infraestructura (pleskSubscriptionId, databaseName), OAuth client reference (oauthClientId), y estado de provisioning. |
+| Module | Aggregate | Responsibility                                                                                                  |
+| ------ | --------- | --------------------------------------------------------------------------------------------------------------- |
+| `app`  | HubApp    | Registro de aplicaciones satélite: metadatos (code, name, url, icon, color, sort), referencia al cliente OAuth (oauthClientId) y estado (isActive). |
 
 ## Entity Relationships
 
 ```
-                AURORA IAM
-                +----------+
-                | OAuth    |
-                | Clients  |
-                +----+-----+
-                     |
-              oauthClientId (reference, no FK constraint)
-                     |
-                     v
-              +------+-------+
-              |   HUB APP    |
-              | (Registry)   |
-              +--------------+
-              | code (unique)|
-              | subdomain    |-----------> DNS (external)
-              | pleskSubId   |-----------> Plesk (external)
-              | databaseName |-----------> PostgreSQL (external)
-              +--------------+
+                BC: o-auth
+                +----------------------+
+                | OAuthApplication     |  (code = client_id público)
+                | OAuthClient          |  (grantType: authorization_code)
+                | OAuthScope           |  (set de permisos por app)
+                +----------+-----------+
+                           ^
+              oauthClientId | (referencia, SIN FK constraint)
+                           |
+                    +------+-------+
+                    |   HubApp     |
+                    | (Registry)   |
+                    +--------------+
+                    | code (unique)|
+                    | url          |
+                    | oauthClientId|
+                    | isActive     |
+                    +--------------+
 ```
+
+La referencia a `o-auth` es **por valor, sin foreign key**, para no acoplar dos bounded contexts a
+nivel de base de datos. La integridad se mantiene en la capa de aplicación (el puerto de provisión).
 
 ## Key Business Rules
 
 ### App Registration
 
-- **Unicidad de code**: Cada app tiene un `code` unico, inmutable despues del provisioning
-- **Unicidad de subdomain**: No pueden existir dos apps con el mismo subdominio
-- **oauthClientId unico**: Relacion 1:1 entre app y OAuth client
-- **Soft delete**: `deletedAt` preserva historial. Deprovisionar infra ANTES de soft delete
-
-### Provisioning Lifecycle
-
-- **Registro previo**: Una app puede registrarse en HUB antes de provisionar (provisionedAt = NULL)
-- **Provisioning completo**: `provisionedAt` se setea cuando DNS + Plesk + DB estan listos
-- **Desactivacion**: `isActive = false` oculta la app del dashboard y bloquea SSO redirects
-- **Deprovisioning**: Eliminar infra (DNS, Plesk, DB) es operacion separada del soft delete
+- **Unicidad de `code`**: cada app tiene un `code` único, inmutable después del registro (es el
+  `client_id` público del flujo OAuth)
+- **`oauthClientId` único**: relación 1:1 entre una app y su cliente OAuth
+- **Soft delete**: `deletedAt` preserva el historial; revocar el cliente OAuth es una operación
+  separada que debe ocurrir antes del soft delete
 
 ### SSO Rules
 
-- **Sin oauthClientId, sin SSO**: Apps sin OAuth client registrado no participan del flujo de
-  autorizacion
-- **Apps inactivas**: El Authorization Server rechaza requests con `client_id` de apps con
-  `isActive = false`
-- **Token validation**: Las lite apps DEBEN validar JWT via JWKS (RS256), nunca con shared secret
-  (HS256)
-- **Redirect URI whitelist**: Cada OAuth client tiene redirect_uris permitidas. El Authorization
-  Server rechaza redirect_uri no registradas
-- **Authorization code**: Vida maxima 30-60 segundos, un solo uso, vinculado al client_id
-- **Refresh token rotation**: Cada uso del refresh_token emite uno nuevo e invalida el anterior
-- **PKCE recomendado**: Para SPAs y apps sin backend confidencial
+- **Sin `oauthClientId`, sin SSO**: una app registrada pero sin cliente OAuth configurado
+  (`oauthClientId = NULL`) no participa del flujo de autorización
+- **Apps inactivas**: con `isActive = false` la app se oculta del dashboard y el Authorization Server
+  rechaza los requests con su `client_id`
+- **Validación de token**: las apps satélite DEBEN validar el JWT vía JWKS (RS256), nunca con secreto
+  compartido (HS256)
+- **Whitelist de redirect_uri**: el Authorization Server solo redirige el authorization code al
+  `redirect_uri` exacto registrado para el cliente
+- **Authorization code**: vida corta y un solo uso, vinculado al `client_id` (ver reglas
+  `BR-OAUTH-AUTHCODE-*` en el BC `o-auth` — el HUB las consume, no las modifica)
 
 ## Dependencies
 
 ### Uses (imports from)
 
-- **iam** (reference only): OAuth client registration para SSO. Sin FK constraint para evitar
-  acoplamiento cross-bounded-context.
+- **o-auth** (vía puerto cross-BC): provisión del cliente OAuth (OAuthApplication + OAuthClient +
+  scopes) en el registro de una app. Referencia almacenada sin FK constraint.
+- **iam** (referencia): roles/permisos que respaldan los scopes OAuth y los usuarios que se
+  autentican.
 
 ### Used by (consumers)
 
-- **Aurora CLI**: Provisioning automatizado (DNS + Plesk + DB + registro)
-- **Aurora Frontend**: Dashboard HUB que muestra las apps registradas
-- **Aurora Lite Apps**: Handshake endpoint para SSO redirect
+- **Frontend (dashboard del HUB)**: lista las apps registradas y permite saltar a ellas.
+- **Apps satélite**: consumen el SSO (authorization_code) contra el Authorization Server de la
+  central.
 
 ## Technical Notes
 
 ### Aggregate Roots
 
-- `HubApp` - Unico aggregate, simple CRUD con logica de provisioning
-
-### Indices
-
-| Campo         | Tipo   | Proposito                           |
-| ------------- | ------ | ----------------------------------- |
-| code          | unique | Busqueda por codigo, referencia CLI |
-| subdomain     | unique | Validacion unicidad DNS             |
-| oauthClientId | unique | Relacion 1:1 con OAuth client       |
+- `HubApp` — único aggregate. CRUD con lógica de provisión OAuth en el alta.
 
 ### Security
 
 - OAuth habilitado (`hasOAuth: true`)
 - Auditing habilitado (`hasAuditing: true`)
-- Sin multi-tenancy (`hasTenant: false`) — HUB es central
-
-### Excluded Operations
-
-- `count`, `getRaw`, `max`, `min`, `sum`, `updateAndIncrement`
+- Sin multi-tenancy (`hasTenant: false`) — el HUB es central
 
 ## Future Considerations
 
-1. **App Health Checks**: Monitoreo de disponibilidad de las apps lite desde el HUB
-2. **App Versioning**: Tracking de versiones deployadas, changelog
-3. **User-App Access Control**: Modulo `app-access` para controlar que usuarios ven que apps
-4. **App Categories/Tags**: Organizacion del catalogo por categorias
-5. **Usage Analytics**: Metricas de uso por app (logins, requests)
-6. **Multi-environment**: Soporte para staging/production por app
-7. **App Templates**: Templates predefinidos de Aurora Lite para scaffolding rapido
+1. **Favoritos por usuario**: módulo pivot `IamAccount <-> HubApp` para que cada usuario marque sus
+   apps favoritas en el dashboard
+2. **KPIs / Usage Analytics**: métricas por app favorita (logins, uso) — segunda iteración
+3. **Control de acceso usuario-app**: qué usuarios ven/acceden a qué apps
+4. **App Health Checks**: monitoreo de disponibilidad de las apps satélite desde el HUB
+5. **Categorías / tags**: organización del catálogo
