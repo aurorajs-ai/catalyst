@@ -1,23 +1,23 @@
 `catalyst keys`
 ===============
 
-Generate RSA private key and public key
+Generate RSA private key and public key (defaults to ./backend/.keys)
 
 * [`catalyst keys`](#catalyst-keys)
 
 ## `catalyst keys`
 
-Generate RSA private key and public key
+Generate RSA private key and public key (defaults to ./backend/.keys)
 
 ```
 USAGE
   $ catalyst keys [-o <value>]
 
 FLAGS
-  -o, --out=<value>  Output directory for the key files
+  -o, --out=<value>  Output directory for the key files (default: backend/.keys)
 
 DESCRIPTION
-  Generate RSA private key and public key
+  Generate RSA private key and public key (defaults to ./backend/.keys)
 
 EXAMPLES
   $ catalyst keys

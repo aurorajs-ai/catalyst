@@ -68,7 +68,7 @@ USAGE
 * [`catalyst env`](docs/env.md) - Encrypt/decrypt environment files with SOPS
 * [`catalyst generate`](docs/generate.md) - Generate a module's source code from its YAML definition.
 * [`catalyst help`](docs/help.md) - Display help for catalyst.
-* [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key
+* [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys)
 * [`catalyst new`](docs/new.md) - Create a new Aurora monorepo project.
 * [`catalyst origin`](docs/origin.md) - Manage `.origin` files emitted by `catalyst generate`
 * [`catalyst pipeline`](docs/pipeline.md) - Generate a deploy workflow from templates (interactive).
