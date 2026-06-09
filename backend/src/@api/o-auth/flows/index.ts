@@ -7,6 +7,7 @@ export {
   OAuthAuthorizeController,
   OAuthCreateTokenController,
   OAuthGetJwksController,
+  OAuthLogoutController,
   OAuthRevokeTokenController,
   OAuthSessionController,
 };
@@ -18,6 +19,7 @@ export { OAuthCreateTokenResolver, OAuthRevokeTokenResolver };
 import { OAuthAuthorizeController } from './controllers/o-auth-authorize.controller';
 import { OAuthCreateTokenController } from './controllers/o-auth-create-token.controller';
 import { OAuthGetJwksController } from './controllers/o-auth-get-jwks.controller';
+import { OAuthLogoutController } from './controllers/o-auth-logout.controller';
 import { OAuthRevokeTokenController } from './controllers/o-auth-revoke-token.controller';
 import { OAuthSessionController } from './controllers/o-auth-session.controller';
 
@@ -29,6 +31,7 @@ export const OAuthFlowsApiControllers = [
   OAuthAuthorizeController,
   OAuthCreateTokenController,
   OAuthGetJwksController,
+  OAuthLogoutController,
   OAuthRevokeTokenController,
   OAuthSessionController,
 ];

@@ -3,20 +3,20 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
 
 /**
- * Terminal "signed out" page shown after a local sign-out in authorization-code mode.
+ * Terminal "signed out" page shown after a sign-out in authorization-code mode.
  *
  * Reachable at /signed-out — this route carries NO authentication guard so it is
  * always a safe landing place and can NEVER trigger a re-authentication loop (unlike
  * /auth/sign-in which is gated by noLocalAuthGuard and would immediately bounce the
  * user back to the hub if the hub cookie is still valid).
  *
+ * This page is used as the `post_logout_redirect_uri` in the RP-initiated hub logout
+ * flow. After the hub clears the `hub_session` cookie, it 302-redirects the browser
+ * back to this URL, so the user lands here with both the local session and the hub
+ * session fully terminated.
+ *
  * The "Sign in again" link sends the user back to the hub launcher explicitly,
  * which is the only safe way to start a new authorize round-trip in this mode.
- *
- * NOTE: this page represents the end of the SATELLITE-LOCAL session only.
- * Terminating the hub session (RP-initiated logout / front-channel logout) is a
- * DEFERRED FOLLOW-UP. Without it, clicking "Sign in again" may silently
- * re-authenticate the user via the still-valid hub cookie.
  */
 @Component({
   selector: 'app-signed-out',

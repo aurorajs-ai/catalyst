@@ -441,4 +441,185 @@ describe('AuthController', () => {
       expect(serialized).not.toContain('dGVzdC1zZWNyZXQ6dGVzdC1zZWNyZXQ=');
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // Task 2.1 — POST /auth/logout (un-stub hub revocation)
+  // ---------------------------------------------------------------------------
+  describe('logout', () => {
+    const hubRevokeUrl = 'http://hub:8080/api/o-auth/revoke';
+
+    it('posts to {hub}/api/o-auth/revoke to revoke the refresh token', async () => {
+      mockHttpService.post.mockReturnValue(of({ data: {} }));
+
+      await controller.logout({ refreshToken: 'rt-to-revoke' });
+
+      const postedUrl = mockHttpService.post.mock.calls[0][0] as string;
+      expect(postedUrl).toBe(hubRevokeUrl);
+    });
+
+    it('sends Content-Type application/x-www-form-urlencoded for the revocation request', async () => {
+      mockHttpService.post.mockReturnValue(of({ data: {} }));
+
+      await controller.logout({ refreshToken: 'rt-to-revoke' });
+
+      const config = mockHttpService.post.mock.calls[0][2] as Record<string, unknown>;
+      expect((config['headers'] as Record<string, string>)['Content-Type']).toBe(
+        'application/x-www-form-urlencoded',
+      );
+    });
+
+    it('sends token and token_type_hint=refresh_token in the revocation body', async () => {
+      mockHttpService.post.mockReturnValue(of({ data: {} }));
+
+      await controller.logout({ refreshToken: 'my-refresh-token' });
+
+      const rawBody = mockHttpService.post.mock.calls[0][1] as string;
+      const params = new URLSearchParams(rawBody);
+
+      expect(params.get('token')).toBe('my-refresh-token');
+      expect(params.get('token_type_hint')).toBe('refresh_token');
+    });
+
+    it('sends Authorization: Basic header for hub client authentication', async () => {
+      mockHttpService.post.mockReturnValue(of({ data: {} }));
+
+      await controller.logout({ refreshToken: 'rt-to-revoke' });
+
+      const config = mockHttpService.post.mock.calls[0][2] as Record<string, unknown>;
+      const authHeader = (config['headers'] as Record<string, string>)['Authorization'];
+
+      expect(authHeader).toMatch(/^Basic /);
+
+      // The secret must be application-side only — decode and check shape.
+      const decoded = Buffer.from(authHeader.replace('Basic ', ''), 'base64').toString();
+      expect(decoded).toBe('aurora:test-secret');
+    });
+
+    it('does NOT expose the client secret in the revocation request body', async () => {
+      mockHttpService.post.mockReturnValue(of({ data: {} }));
+
+      await controller.logout({ refreshToken: 'rt-to-revoke' });
+
+      const rawBody = mockHttpService.post.mock.calls[0][1] as string;
+      expect(rawBody).not.toContain('test-secret');
+    });
+
+    it('returns { ok: true } when revocation succeeds', async () => {
+      mockHttpService.post.mockReturnValue(of({ data: {} }));
+
+      const result = await controller.logout({ refreshToken: 'rt-to-revoke' });
+
+      expect(result).toEqual({ ok: true });
+    });
+
+    it('still returns { ok: true } (best-effort) when the hub revocation fails (network error)', async () => {
+      // D6: a hub-side failure MUST NOT prevent the logout from completing.
+      mockHttpService.post.mockReturnValue(throwError(() => new Error('Network error')));
+
+      const result = await controller.logout({ refreshToken: 'rt-to-revoke' });
+
+      expect(result).toEqual({ ok: true });
+    });
+
+    it('still returns { ok: true } (best-effort) when the hub returns a non-2xx error', async () => {
+      mockHttpService.post.mockReturnValue(
+        throwError(() => makeAxiosError(400, { error: 'invalid_token' })),
+      );
+
+      const result = await controller.logout({ refreshToken: 'rt-to-revoke' });
+
+      expect(result).toEqual({ ok: true });
+    });
+
+    it('still returns { ok: true } when no refresh token is provided (no-op revocation)', async () => {
+      // When the caller does not have a refresh token, there is nothing to revoke.
+      // The logout should still complete successfully.
+      const result = await controller.logout({});
+
+      // Hub should NOT have been called — nothing to revoke.
+      expect(mockHttpService.post).not.toHaveBeenCalled();
+      expect(result).toEqual({ ok: true });
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Task 5.1 — GET /auth/logout (BFF navigable redirect to hub, D8)
+  // ---------------------------------------------------------------------------
+  describe('logoutRedirect (GET /auth/logout)', () => {
+    let redirectSpy: jest.Mock;
+    let fakeRes: Response;
+
+    beforeEach(() => {
+      redirectSpy = jest.fn();
+      fakeRes = { redirect: redirectSpy } as unknown as Response;
+    });
+
+    it('issues a 302 redirect (calls res.redirect exactly once)', () => {
+      controller.logoutRedirect(fakeRes);
+
+      expect(redirectSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('redirect target origin+path is {hubApiUrl}/api/o-auth/logout', () => {
+      controller.logoutRedirect(fakeRes);
+
+      const redirectUrl = new URL(redirectSpy.mock.calls[0][0] as string);
+      expect(redirectUrl.origin + redirectUrl.pathname).toBe(
+        'http://hub:8080/api/o-auth/logout',
+      );
+    });
+
+    it('redirect URL contains client_id equal to the application code', () => {
+      controller.logoutRedirect(fakeRes);
+
+      const redirectUrl = new URL(redirectSpy.mock.calls[0][0] as string);
+      expect(redirectUrl.searchParams.get('client_id')).toBe('aurora');
+    });
+
+    it('redirect URL contains post_logout_redirect_uri pointing at the satellite /signed-out page', () => {
+      controller.logoutRedirect(fakeRes);
+
+      const redirectUrl = new URL(redirectSpy.mock.calls[0][0] as string);
+      const postLogoutUri = redirectUrl.searchParams.get('post_logout_redirect_uri');
+      expect(postLogoutUri).toBeTruthy();
+      expect(postLogoutUri).toContain('/signed-out');
+      // Must be an absolute URL (hub validates it against the registered allowlist).
+      expect(postLogoutUri).toMatch(/^https?:\/\//);
+    });
+
+    it('redirect URL contains a non-empty state', () => {
+      controller.logoutRedirect(fakeRes);
+
+      const redirectUrl = new URL(redirectSpy.mock.calls[0][0] as string);
+      const state = redirectUrl.searchParams.get('state');
+      expect(state).toBeTruthy();
+      expect(state!.length).toBeGreaterThan(0);
+    });
+
+    it('each call produces a fresh state (random, not static)', () => {
+      const redirect1 = jest.fn();
+      const redirect2 = jest.fn();
+      const res1 = { redirect: redirect1 } as unknown as Response;
+      const res2 = { redirect: redirect2 } as unknown as Response;
+
+      controller.logoutRedirect(res1);
+      controller.logoutRedirect(res2);
+
+      const url1 = new URL(redirect1.mock.calls[0][0] as string);
+      const url2 = new URL(redirect2.mock.calls[0][0] as string);
+
+      expect(url1.searchParams.get('state')).not.toBe(url2.searchParams.get('state'));
+    });
+
+    it('hub URL (hubApiUrl) is NOT returned to the browser — only the redirect target is sent', () => {
+      // The hub URL must appear only as the redirect destination, not as a separate field.
+      // Verifying that the raw redirect value is a single URL starting with the hub origin.
+      controller.logoutRedirect(fakeRes);
+
+      const rawRedirect = redirectSpy.mock.calls[0][0] as string;
+      const redirectUrl = new URL(rawRedirect);
+      // The hub origin is present only as the target of the redirect, not exposed elsewhere.
+      expect(redirectUrl.hostname).toBe('hub');
+    });
+  });
 });

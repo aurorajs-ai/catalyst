@@ -1,0 +1,58 @@
+## ADDED Requirements
+
+### Requirement: Navigable hub logout endpoint terminates the hub session
+
+The system SHALL expose a navigable `GET /api/o-auth/logout` endpoint that, given a request carrying a `hub_session` cookie, clears that cookie by emitting a `Set-Cookie` expiration whose attributes (`httpOnly`, `secure`, `sameSite`, `domain`, `path`) match those used when the cookie was set, so the browser actually drops it. The endpoint MUST be idempotent: a request without a valid `hub_session` still completes and redirects rather than erroring.
+
+#### Scenario: Logout clears the hub session cookie
+
+- **WHEN** the browser navigates to `GET /api/o-auth/logout` with a valid `hub_session` cookie and an allowed `post_logout_redirect_uri`
+- **THEN** the response clears the `hub_session` cookie (expiration `Set-Cookie` with matching attributes)
+- **AND** the response is a 302 redirect to the `post_logout_redirect_uri`
+
+#### Scenario: Logout is idempotent without a session
+
+- **WHEN** the browser navigates to `GET /api/o-auth/logout` with no `hub_session` cookie and an allowed `post_logout_redirect_uri`
+- **THEN** the endpoint completes without error and 302-redirects to the `post_logout_redirect_uri`
+
+#### Scenario: No silent re-authentication after logout
+
+- **WHEN** a user completes logout and then navigates to `GET /api/o-auth/authorize` with no other valid session
+- **THEN** the request is treated as unauthenticated (it is NOT re-authenticated by a surviving `hub_session`)
+
+### Requirement: Post-logout redirect destination validated by same-origin against the registered redirect
+
+The endpoint MUST validate the requested `post_logout_redirect_uri` by SAME-ORIGIN comparison against the resolved client's registered `OAuthClient.redirect` before redirecting to it. Both MUST be absolute `http(s)` URLs; the destination is accepted only when its origin equals the registered redirect's origin. A destination on a different origin MUST NOT be used as a redirect target (anti-open-redirect; precedent BR-OAUTH-AUTHCODE-005). Same-origin (rather than the stricter exact-match the `/authorize` endpoint applies to `redirect_uri`) is deliberate: `OAuthClient.redirect` is single-valued and set to the login callback, so the post-logout destination (`/signed-out`) shares the login origin but a different path.
+
+#### Scenario: Same-origin destination is honored
+
+- **WHEN** `GET /api/o-auth/logout` is called with a `post_logout_redirect_uri` whose origin matches the resolved client's registered `redirect` (e.g. registered `https://app.example/callback`, requested `https://app.example/signed-out`)
+- **THEN** the endpoint 302-redirects to that destination
+- **AND** the `state` query parameter, when supplied, is echoed back on the redirect
+
+#### Scenario: Cross-origin destination is rejected
+
+- **WHEN** `GET /api/o-auth/logout` is called with a `post_logout_redirect_uri` on a different origin than the registered `redirect`
+- **THEN** the endpoint does NOT redirect the browser to that destination
+- **AND** it responds with a client error (no open redirect)
+
+#### Scenario: Non-absolute destination is rejected
+
+- **WHEN** `GET /api/o-auth/logout` is called with a `post_logout_redirect_uri` that is not an absolute `http(s)` URL
+- **THEN** the endpoint responds with a client error (no `TypeError`/500)
+
+### Requirement: Satellite initiates RP logout by navigating to its own BFF after local cleanup
+
+The satellite frontend SHALL, for the `AUTHORIZATION_CODE` strategy: (1) trigger the hub refresh-token revocation via `POST /auth/logout` with the refresh token read BEFORE local cleanup, (2) clear local credentials, then (3) perform a top-level browser navigation to its OWN origin logout endpoint (`${api.rest}/auth/logout`), NOT directly to the hub. The frontend MUST NOT need to know the hub URL — the BFF owns it (symmetric to how login navigates to `${api.rest}/auth/login`). This is what makes the `httpOnly` hub cookie — unreachable from client JavaScript and possibly on another domain — clearable by the hub itself. The revocation call MUST be best-effort (its failure MUST NOT block navigation).
+
+#### Scenario: Authorization Code strategy revokes then navigates to the BFF logout
+
+- **WHEN** a user signs out while the active auth strategy is `AUTHORIZATION_CODE`
+- **THEN** the hub refresh-token revocation (`POST /auth/logout`) is triggered with the refresh token
+- **AND** local credentials are cleared
+- **AND** the browser performs a top-level navigation to the satellite's own `${api.rest}/auth/logout` (same origin), carrying no hub URL
+
+#### Scenario: Round-trip lands on the terminal page
+
+- **WHEN** the BFF redirects to the hub logout and the hub redirects back to the satellite `post_logout_redirect_uri`
+- **THEN** the user lands on the `signed-out` terminal page with the local session already cleared

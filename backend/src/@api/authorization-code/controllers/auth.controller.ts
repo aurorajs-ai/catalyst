@@ -286,11 +286,82 @@ export class AuthController {
   }
 
   /**
-   * Logout — placeholder for server-side token revocation.
+   * Step 1 of RP-initiated logout (BFF façade, D2/D8).
+   *
+   * Navigable `GET /auth/logout` — distinct from `POST /auth/logout` (revocation).
+   * Same route, different verb.
+   *
+   * Builds and issues a 302 redirect to the hub's navigable logout endpoint
+   * (`GET ${hubApiUrl}/api/o-auth/logout`) carrying:
+   *   - `client_id`              = OAuthApplication.code (same as the login flow)
+   *   - `post_logout_redirect_uri` = `${frontendUrl}/signed-out` (satellite terminal page)
+   *   - `state`                  = fresh random value (CSRF mitigation + round-trip echo)
+   *
+   * The hub URL is resolved from backend config (`OAUTH_HUB_SERVER_URL`) and NEVER
+   * sent to the browser — only the 302 redirect is issued, symmetric to how
+   * `GET /auth/login` redirects to the hub `/api/o-auth/authorize`.
+   *
+   * In `local-provider` mode `hubApiUrl` equals this server's own origin, so the
+   * redirect targets the local `/api/o-auth/logout` with no special-casing.
+   */
+  @Get('logout')
+  logoutRedirect(@Res() res: Response): void {
+    const state = randomBytes(16).toString('hex');
+    const postLogoutRedirectUri = `${this.frontendUrl}/signed-out`;
+
+    const logoutUrl = new URL(`${this.hubApiUrl}/api/o-auth/logout`);
+    // client_id = application code (OAuthApplication.code), per hub contract (D8).
+    logoutUrl.searchParams.set('client_id', this.applicationCode);
+    logoutUrl.searchParams.set('post_logout_redirect_uri', postLogoutRedirectUri);
+    logoutUrl.searchParams.set('state', state);
+
+    res.redirect(logoutUrl.toString());
+  }
+
+  /**
+   * Logout — server-side refresh-token revocation at the hub (best-effort, D6).
+   *
+   * In `aurora-hub` mode the refresh token was issued by the hub and cannot be revoked
+   * locally. This BFF performs a server-to-server revocation via RFC 7009
+   * `POST /api/o-auth/revoke` using the same HTTP Basic client auth pattern as token
+   * exchange — the client secret stays backend-only and never reaches the browser.
+   *
+   * Revocation is best-effort: a hub-side failure (network error, hub rejection) MUST NOT
+   * prevent logout from completing for the user. The `hub_session` cookie is independently
+   * cleared by the RP-initiated logout navigation (D6, Design D1).
+   *
+   * When no refresh token is provided, the BFF returns success immediately (no-op).
    */
   @Post('logout')
-  logout(): { ok: boolean } {
-    // TODO: revoke the refresh token on the HUB here when the hub exposes the endpoint.
+  async logout(@Body() body: { refreshToken?: string }): Promise<{ ok: boolean }> {
+    const refreshToken = body?.refreshToken;
+
+    // Skip revocation if no token was provided — nothing to revoke.
+    if (!refreshToken) {
+      return { ok: true };
+    }
+
+    try {
+      const formBody = new URLSearchParams({
+        token: refreshToken,
+        token_type_hint: 'refresh_token',
+      }).toString();
+
+      await lastValueFrom(
+        this.httpService.post(`${this.hubApiUrl}/api/o-auth/revoke`, formBody, {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            // HTTP Basic per RFC 6749 §2.3.1 — secret is backend-only (D5, D6).
+            Authorization: this.buildBasicAuthHeader(),
+          },
+        }),
+      );
+    } catch {
+      // Best-effort: log the failure but do not propagate it to the caller (D6).
+      // The surviving hub_session cookie is cleared by the RP-initiated logout navigation.
+      this.logger.warn('Hub token revocation failed during logout — proceeding with local logout.');
+    }
+
     return { ok: true };
   }
 
