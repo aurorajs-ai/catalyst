@@ -55,6 +55,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`catalyst generate` — TTY-aware `.origin` review.** After a run that
+  produces one or more `.origin` files, `generate` now resolves an effective
+  review mode: with no flag it auto-detects from the output stream —
+  interactive walk-through when attached to a TTY (a human terminal), skip
+  otherwise (agents, CI, pipes, redirected output). The new `--review` and
+  `--no-review` flags force the mode on or off respectively and are mutually
+  exclusive. **The automation contract is unchanged:** non-TTY runs and
+  `--no-review` never prompt and still print the existing closing summary
+  line. For humans this removes the need to run `catalyst origin review` as a
+  separate step. The interactive walk-through is the same one `catalyst origin
+  review` runs (shared `runReviewSession`); if you leave files pending, the
+  closing summary is printed with the residual count. `--no-review` (removed in
+  an earlier version) is re-introduced with these semantics.
 - **BREAKING CHANGE — DB identifier naming.** The Sequelize model template
   now emits snake_case for every physical database identifier (`tableName`,
   `@Column({ field: ... })`, `@BelongsTo.foreignKey`, `references.key`,
