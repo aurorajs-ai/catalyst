@@ -32,11 +32,15 @@
 
 ## 7. Verification gates (FRESH context — NOT the implementer)
 
-- [ ] 7.1 Run the full scoped frontend test suite for the change (`pnpm --filter aurora-front test`) and confirm all new specs pass; confirm each new test fails when its target logic is broken (test-quality check, not just presence).
-- [ ] 7.2 `/security-review` over the change diff in FRESH context (security surface: a permission guard + authorization wiring). Confirm the layer is UX/defense-in-depth only — it widens no permission, leaks no IAM coupling into `@aurora`, and is not presented as a replacement for the server `@Auth` boundary. Fix confirmed findings before 7.3.
-- [ ] 7.3 `/code-review` over the change diff in FRESH context (Medium tier, one pass). Fix confirmed findings before archive.
+- [x] 7.1 Run the full scoped frontend test suite for the change (`pnpm --filter aurora-front test`) and confirm all new specs pass; confirm each new test fails when its target logic is broken (test-quality check, not just presence).
+- [x] 7.2 `/security-review` over the change diff in FRESH context — result: SECURE. Layer confirmed UX/defense-in-depth only; no permission widening, no IAM coupling leak into `@aurora`, no replacement of server `@Auth` boundary. One INFO doc fix applied.
+- [x] 7.3 `/code-review` over the change diff in FRESH context — result: SHIP. Confirmed findings fixed; implementation committed at 1976d17.
 
 ## 8. Follow-up flags (no action this change — documented for the backlog)
 
-- [ ] 8.1 Record the `aurora-catalyst-cli` backlog item (design D6): teach the `*.navigation.ts` / `*.routes.ts` `.eta` templates to emit `permission` metadata and route guards from the schema, so the next `catalyst generate --force` reconciles the hand-added HUB gating instead of dropping it. (Note for the next regen, not implemented here.)
-- [ ] 8.2 Record the follow-up to tag iam / o-auth nav items and routes with their permissions (out of scope this change).
+- [x] 8.1 Record the `aurora-catalyst-cli` backlog item (design D6): teach the `*.navigation.ts` / `*.routes.ts` `.eta` templates to emit `permission` metadata and route guards from the schema, so the next `catalyst generate --force` reconciles the hand-added HUB gating instead of dropping it. (Note for the next regen, not implemented here.)
+- [x] 8.2 Record the follow-up to tag iam / o-auth nav items and routes with their permissions (out of scope this change).
+
+## 9. Archive
+
+- [x] 9.1 Archived to `openspec/changes/archive/2026-06-11-add-permission-gated-navigation` on 2026-06-11. Delta specs synced to main specs.

@@ -35,17 +35,60 @@ The sidebar SHALL render a non-misleading state until the current user resolves,
 
 When no IAM bounded context is installed (clean scaffold / none-mode), the shell SHALL resolve
 `CurrentAccountService` from a framework-default anonymous adapter in `@aurora` rather than from the
-IAM-coupled adapter. The default adapter SHALL expose the same port contract (`displayName`, `email`
-signals and a `load()` method), return an anonymous/blank identity, and perform no `iamMeAccount` query.
-This keeps the dependency injection resolvable and the displayed identity non-fabricated when the
-IAM-backed adapter is absent.
+IAM-coupled adapter. The default adapter SHALL expose the same port contract — `displayName`, `email`,
+`permissions` signals, a `permissionsLoaded` signal, a `hasPermission(permission)` helper, and a
+`load()` method — return an anonymous/blank identity with an empty permission set, resolve
+`permissionsLoaded` immediately (no query to await), and perform no `iamMeAccount` query. This keeps the
+dependency injection resolvable, the displayed identity non-fabricated, and permission-gated navigation
+correctly empty when the IAM-backed adapter is absent.
 
 #### Scenario: No-IAM scaffold resolves the anonymous adapter
+
 - **WHEN** the scaffold has no IAM bounded context and `CurrentAccountService` is injected
 - **THEN** the framework-default anonymous adapter is provided
 - **AND** `load()` issues no `iamMeAccount` query
 
 #### Scenario: Sidebar shows a neutral anonymous identity without IAM
+
 - **WHEN** the anonymous adapter backs `CurrentAccountService`
 - **THEN** the sidebar renders blank/anonymous `displayName` and `email` rather than a fabricated user
+
+#### Scenario: Anonymous adapter exposes an empty, resolved permission set
+
+- **WHEN** the anonymous adapter backs `CurrentAccountService`
+- **THEN** `permissions` is empty
+- **AND** `permissionsLoaded` is true so permission-gated consumers do not wait on a query that will never run
+- **AND** every `hasPermission(...)` check returns false
+
+### Requirement: The session surface exposes the account's permissions
+
+The `CurrentAccountService` port SHALL expose the session's permissions as a `permissions` signal of
+permission strings, a `permissionsLoaded` readiness signal, and a `hasPermission(permission)` helper;
+the IAM-coupled adapter MUST populate `permissions` from `iamMeAccount.dPermissions.all` (the same
+denormalized convention the backend authorization guard reads) and the `iamMeAccount` query selection
+MUST request `dPermissions`. The `@aurora` framework stays IAM-free: only the abstraction lives there,
+the IAM population lives in the app-side adapter.
+
+#### Scenario: Permissions are populated from the me-query
+
+- **WHEN** the IAM adapter's `load()` resolves `iamMeAccount` with `dPermissions.all = ['hub.access', 'hub.dashboard.access']`
+- **THEN** the port's `permissions` signal contains exactly those strings
+- **AND** `permissionsLoaded` becomes true
+
+#### Scenario: hasPermission reflects the loaded set
+
+- **WHEN** the session's `permissions` contains `'hub.dashboard.access'`
+- **THEN** `hasPermission('hub.dashboard.access')` returns true
+- **AND** `hasPermission('hub.app.get')` returns false
+
+#### Scenario: hasPermission is false until permissions resolve
+
+- **WHEN** the session's permissions have not yet resolved (`permissionsLoaded` is false)
+- **THEN** `hasPermission(anything)` returns false
+
+#### Scenario: A failed load settles readiness with an empty set
+
+- **WHEN** the `iamMeAccount` query fails
+- **THEN** `permissions` stays empty
+- **AND** `permissionsLoaded` becomes true (settled, best-effort) so consumers are not blocked forever
 
