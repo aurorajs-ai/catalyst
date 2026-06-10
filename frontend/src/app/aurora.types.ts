@@ -54,21 +54,20 @@ export enum CoreSearchKeyLang {
 
 export type HubApp = {
   __typename?: 'HubApp';
-  /** Foreign-key reference to the OAuthApplication provisioned for this satellite app. */
-  applicationId: Scalars['ID']['output'];
-  /** The OAuthApplication provisioned for this satellite app (navigable, no physical FK). */
   application?: Maybe<OAuthApplication>;
+  /** Foreign-key reference to the OAuthApplication provisioned for this satellite app. One-to-one (avoidConstraint: no physical FK, keeping hub and o-auth decoupled at the DB level). Set during registration by the HUB create-app handler and never updated afterwards. The referenced OAuthApplication holds code = client_id and secret = client_secret used by the satellite's .env. */
+  applicationId: Scalars['ID']['output'];
   /** Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the public OAuth client_id (the code of the OAuthApplication provisioned in o-auth) and as the app's reference across the HUB. Must be lowercase, alphanumeric with hyphens only. Immutable after registration to keep the OAuth client_id stable. */
   code: Scalars['GraphQLString']['output'];
   /** Hex color code for the app card in the HUB dashboard (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color. */
   color?: Maybe<Scalars['GraphQLString']['output']>;
-  /**
-   * One-time credential bundle. Populated ONLY on the create mutation response; always null on
-   * all other queries and mutations. The secret is never stored or retrievable again.
-   */
-  credentials?: Maybe<HubAppCredentials>;
   /** Timestamp when the app was registered in the HUB. Automatically set on record creation. Used for tracking when apps were added to the ecosystem. */
   createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  /**
+   * One-time credential bundle. Populated ONLY on the create mutation response; always NULL on all
+   * other queries and mutations. The secret is never stored or retrievable — copy before closing the dialog.
+   */
+  credentials?: Maybe<HubAppCredentials>;
   /** Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion. */
   deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   /** Free-text description of the app's purpose and functionality. Displayed in the HUB app catalog to help users understand what each app does. NULL indicates no description provided. */
@@ -91,16 +90,20 @@ export type HubApp = {
   url: Scalars['GraphQLString']['output'];
 };
 
+/**
+ * One-time credential bundle returned on HubApp creation.
+ * The secret is shown ONCE and never retrievable again.
+ */
 export type HubAppCredentials = {
   __typename?: 'HubAppCredentials';
+  /** Public OAuth client_id (= HubApp.code = OAuthApplication.code). Used as OAUTH_APPLICATION_CODE. */
+  code: Scalars['GraphQLString']['output'];
   /** OAuth issuer URL (the HUB base URL). Used as OAUTH_ISSUER_URL in the satellite .env. */
   issuerUrl: Scalars['GraphQLString']['output'];
-  /** Public OAuth client_id (= HubApp.code). Used as OAUTH_APPLICATION_CODE. */
-  code: Scalars['GraphQLString']['output'];
-  /** Client secret. SHOWN ONCE — copy before closing. Used as OAUTH_APPLICATION_SECRET. */
-  secret: Scalars['GraphQLString']['output'];
   /** Redirect URI registered for this satellite app. Used as OAUTH_REDIRECT_URI. */
   redirectUri: Scalars['GraphQLString']['output'];
+  /** Client secret for the satellite OAuth application. Used as OAUTH_APPLICATION_SECRET. SHOWN ONCE — copy before closing. */
+  secret: Scalars['GraphQLString']['output'];
 };
 
 export type HubCreateAppInput = {
@@ -112,13 +115,17 @@ export type HubCreateAppInput = {
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
   name: Scalars['GraphQLString']['input'];
-  /** Redirect URI for the OAuth Authorization Code flow. Must be an absolute http(s) URL without fragment. */
+  /**
+   * Redirect URI for the OAuth Authorization Code flow. Must be an absolute http(s) URL without fragment.
+   * Validated server-side before provisioning. Used as OAuthClient.redirect (read by BR-OAUTH-AUTHCODE-005).
+   */
   redirectUri: Scalars['GraphQLString']['input'];
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
   url: Scalars['GraphQLString']['input'];
 };
 
 export type HubUpdateAppByIdInput = {
+  applicationId?: InputMaybe<Scalars['ID']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   color?: InputMaybe<Scalars['GraphQLString']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -131,6 +138,7 @@ export type HubUpdateAppByIdInput = {
 };
 
 export type HubUpdateAppsInput = {
+  applicationId?: InputMaybe<Scalars['ID']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   color?: InputMaybe<Scalars['GraphQLString']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1441,8 +1449,6 @@ export type OAuthClient = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available. */
   scopeOptions?: Maybe<Array<Maybe<Scalars['GraphQLString']['output']>>>;
-  /** Client secret used for authentication. SECURITY: Must be stored securely, hashed, and only shared with confidential clients. Not used for public clients (e.g., mobile apps). */
-  secret: Scalars['GraphQLString']['output'];
   /** Timestamp when the client was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
 };
@@ -1504,7 +1510,6 @@ export type OAuthCreateClientInput = {
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
   scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  secret: Scalars['GraphQLString']['input'];
 };
 
 export type OAuthCreateRefreshTokenInput = {
@@ -1727,7 +1732,6 @@ export type OAuthUpdateClientByIdInput = {
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
   scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  secret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type OAuthUpdateClientsInput = {
@@ -1742,7 +1746,6 @@ export type OAuthUpdateClientsInput = {
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
   scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  secret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type OAuthUpdateRefreshTokenByIdInput = {

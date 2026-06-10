@@ -1,11 +1,143 @@
 {
-  "generatedAt": "2026-06-09T07:56:35.978Z",
-  "totalFiles": 2,
-  "totalRules": 7,
-  "activeRules": 7,
+  "generatedAt": "2026-06-10T09:47:13.417Z",
+  "totalFiles": 3,
+  "totalRules": 10,
+  "activeRules": 10,
   "derogatedRules": 0,
   "proposedRules": 0,
   "byId": {
+    "BR-HUB-APP-001": {
+      "id": "BR-HUB-APP-001",
+      "title": "Provisión OAuth atómica al registrar un HubApp",
+      "filePath": "cliter/hub/business-rules/app.md",
+      "bounded_contexts": [
+        "hub",
+        "o-auth"
+      ],
+      "aggregates": [
+        "hub/app",
+        "o-auth/application",
+        "o-auth/client",
+        "o-auth/application-client"
+      ],
+      "paths": [
+        "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@bridges/o-auth/application/adapters/**",
+        "backend/src/@bridges/o-auth/application/ports/**",
+        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+      ],
+      "keywords": [
+        "app satélite",
+        "satellite app",
+        "provisión OAuth",
+        "OAuth provisioning",
+        "transacción atómica",
+        "atomic transaction",
+        "dueño único",
+        "single owner",
+        "secret de un solo envío",
+        "one-time secret",
+        "credential bundle",
+        "applicationId",
+        "HubApp",
+        "OAuthApplication",
+        "OAuthClient",
+        "autorización",
+        "authorization code"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-10"
+    },
+    "BR-HUB-APP-002": {
+      "id": "BR-HUB-APP-002",
+      "title": "El create-app del HUB es el único dueño de la provisión OAuth de satélites",
+      "filePath": "cliter/hub/business-rules/app.md",
+      "bounded_contexts": [
+        "hub",
+        "o-auth"
+      ],
+      "aggregates": [
+        "hub/app",
+        "o-auth/application",
+        "o-auth/client",
+        "o-auth/application-client"
+      ],
+      "paths": [
+        "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@bridges/o-auth/application/adapters/**",
+        "backend/src/@bridges/o-auth/application/ports/**",
+        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+      ],
+      "keywords": [
+        "app satélite",
+        "satellite app",
+        "provisión OAuth",
+        "OAuth provisioning",
+        "transacción atómica",
+        "atomic transaction",
+        "dueño único",
+        "single owner",
+        "secret de un solo envío",
+        "one-time secret",
+        "credential bundle",
+        "applicationId",
+        "HubApp",
+        "OAuthApplication",
+        "OAuthClient",
+        "autorización",
+        "authorization code"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-10"
+    },
+    "BR-HUB-APP-003": {
+      "id": "BR-HUB-APP-003",
+      "title": "El secret de OAuthApplication se genera en backend y se expone una sola vez",
+      "filePath": "cliter/hub/business-rules/app.md",
+      "bounded_contexts": [
+        "hub",
+        "o-auth"
+      ],
+      "aggregates": [
+        "hub/app",
+        "o-auth/application",
+        "o-auth/client",
+        "o-auth/application-client"
+      ],
+      "paths": [
+        "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@bridges/o-auth/application/adapters/**",
+        "backend/src/@bridges/o-auth/application/ports/**",
+        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+      ],
+      "keywords": [
+        "app satélite",
+        "satellite app",
+        "provisión OAuth",
+        "OAuth provisioning",
+        "transacción atómica",
+        "atomic transaction",
+        "dueño único",
+        "single owner",
+        "secret de un solo envío",
+        "one-time secret",
+        "credential bundle",
+        "applicationId",
+        "HubApp",
+        "OAuthApplication",
+        "OAuthClient",
+        "autorización",
+        "authorization code"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-10"
+    },
     "BR-OAUTH-AUTHCODE-001": {
       "id": "BR-OAUTH-AUTHCODE-001",
       "title": "Código de autorización de un solo uso (consumo atómico)",
@@ -250,7 +382,15 @@
     }
   },
   "byBoundedContext": {
+    "hub": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
     "o-auth": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
@@ -261,6 +401,26 @@
     ]
   },
   "byAggregate": {
+    "hub/app": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "o-auth/application": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "o-auth/client": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "o-auth/application-client": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
     "o-auth/authorization-code": [
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
@@ -274,14 +434,97 @@
     ]
   },
   "byKeyword": {
-    "código de autorización": [
+    "app satélite": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "satellite app": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "provisión oauth": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "oauth provisioning": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "transacción atómica": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "atomic transaction": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "dueño único": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "single owner": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "secret de un solo envío": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "one-time secret": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "credential bundle": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "applicationid": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "hubapp": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "oauthapplication": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "oauthclient": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "autorización": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003"
+    ],
+    "authorization code": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005"
     ],
-    "authorization code": [
+    "código de autorización": [
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
@@ -407,6 +650,46 @@
     ]
   },
   "byPath": [
+    {
+      "pattern": "backend/src/@app/hub/app/application/create/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/o-auth/application/adapters/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/o-auth/application/ports/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003"
+      ]
+    },
+    {
+      "pattern": "backend/test/hub-app-provisioning.e2e-spec.ts",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/bounded-contexts/hub/app/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003"
+      ]
+    },
     {
       "pattern": "backend/src/@app/o-auth/authorization-code/**",
       "ruleIds": [

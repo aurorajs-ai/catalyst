@@ -113,11 +113,13 @@ CLI-generated files (`@aurora-catalyst-generated`) are EXCLUDED from TDD — the
 
 ## 8. Quality gate, archive, promote
 
-- [ ] 8.1 Run `judgment-day` (Complex → blind dual review of the diff in FRESH context, NOT by the
+- [x] 8.1 Run `judgment-day` (Complex → blind dual review of the diff in FRESH context, NOT by the
   implementer) → fix confirmed findings → re-judge. Reviewers MUST judge TEST QUALITY (would each test
   fail if the logic broke?), not just presence.
-- [ ] 8.2 Commit (conventional commit, no AI attribution per CLAUDE.md).
-- [ ] 8.3 `/opsx:archive` the change.
+  <!-- APPROVED after 2 rounds (R1: 4 confirmed + 4 valuable suspects fixed; R2: 1 i18n key fixed) -->
+- [x] 8.2 Commit (conventional commit, no AI attribution per CLAUDE.md).
+  <!-- commit 1e63612 -->
+- [x] 8.3 `/opsx:archive` the change.
 - [ ] 8.4 `/business-rules:promote` to crystallize the three new HUB rules declared in the proposal
   (`hub/app`: atomic provisioning, single-owner provisioning, secret-shown-once). Fill the bodies +
   exhaustive cases; set state `active`.
