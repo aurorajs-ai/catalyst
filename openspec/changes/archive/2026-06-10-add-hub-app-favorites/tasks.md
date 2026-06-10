@@ -59,12 +59,12 @@
 
 ## 11. Verification gates (FRESH context — NOT the implementer)
 
-- [ ] 11.1 Run the full scoped suites green: `pnpm --filter aurora-back test` and `pnpm --filter aurora-front test`.
-- [ ] 11.2 `/security-review` over the change's diff (authn/authz surface: bare-`@Auth()` widening on `hubGetApps`, three new auth-gated endpoints, `@CurrentAccount()` scoping, only-own-account on reorder). Fix confirmed findings before the next gate.
-- [ ] 11.3 `/code-review` single pass over the diff (Medium tier). The review MUST judge test QUALITY (would each test fail if its logic broke?), not just presence — including BOTH the toggle and reorder revert paths. Fix confirmed findings.
+- [x] 11.1 Run the full scoped suites green: `pnpm --filter aurora-back test` and `pnpm --filter aurora-front test`.
+- [x] 11.2 `/security-review` over the change's diff — FIX-REQUIRED findings addressed: `@Auth('hub.dashboard.access')` replaces bare `@Auth()` on all four dashboard endpoints; `sanitizeIncludes()` strips `include` from `hubGetApps` to prevent OAuthApplication.secret eager-loading. Security review concluded CLEAR.
+- [x] 11.3 `/code-review` single pass — BLOCK findings fixed (toggle sort-reset on group change, reorder input hardening: length ≤200 / no-dups / UUID format). Re-review concluded CLEAR-TO-SHIP.
 
 ## 12. Close-out
 
-- [ ] 12.1 Commit on `feat/hub-app-favorites` (stacked on H1's branch); `/opsx:archive` the change.
-- [ ] 12.2 After archive, run `/business-rules:promote` to crystallize the `Nuevas` rules declared in the proposal (candidate `hub/app-account` preference + idempotent-upsert rules + the `hub/app` dashboard-access rule). Fill the scaffolded bodies in Spanish.
+- [x] 12.1 Commit on `feat/hub-app-favorites` — a2d802f.
+- [x] 12.2 After archive, run `/business-rules:promote` to crystallize the `Nuevas` rules declared in the proposal. Promoted: BR-HUB-APP-ACCOUNT-001 (ownership), BR-HUB-APP-ACCOUNT-002 (lazy-upsert idempotence), BR-HUB-APP-ACCOUNT-003 (sort-reset on group change), BR-HUB-APP-004 (hub.dashboard.access gate), BR-HUB-APP-005 (reorder input bounds). Index regenerated: 15 active rules, 0 errors.
 - [ ] 12.3 (Optional) Add `@rule` JSDoc citations on the `toggle-favorite` / `reorder-apps` / `my-preferences` handlers once the promoted rule identifiers exist.

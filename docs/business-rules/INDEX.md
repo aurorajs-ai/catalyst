@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-06-10T09:47:13.417Z`
-- Reglas totales: **10**
-  - Activas: 10
+- Generado: `2026-06-10T20:35:49.258Z`
+- Reglas totales: **15**
+  - Activas: 15
   - Derogadas: 0
   - Propuestas: 0
-- Archivos: 3
+- Archivos: 4
 
 ## Catálogo
 
@@ -16,6 +16,11 @@
 | `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-004` | El dashboard y los endpoints de preferencias requieren `hub.dashboard.access` | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-005` | El input de `reorder-apps` está acotado: máx 200 entradas, sin duplicados, UUIDs válidos | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-ACCOUNT-001` | La preferencia pertenece exclusivamente a la cuenta autenticada | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
+| `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
+| `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `active` | `informational` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-OAUTH-AUTHCODE-001` | Código de autorización de un solo uso (consumo atómico) | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-002` | Expiración del código en ventana corta | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-003` | Binding exacto de clientId y redirect_uri en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |

@@ -26,10 +26,22 @@ keywords:
   - OAuthClient
   - autorización
   - authorization code
+  - dashboard
+  - hub.dashboard.access
+  - acceso al dashboard
+  - dashboard access
+  - reorder input bounds
+  - límite de entrada reorder
 paths:
   - backend/src/@app/hub/app/application/create/**
+  - backend/src/@app/hub/app/application/get/**
+  - backend/src/@app/hub/app/application/toggle-favorite/**
+  - backend/src/@app/hub/app/application/reorder-apps/**
+  - backend/src/@app/hub/app/application/my-preferences/**
   - backend/src/@bridges/o-auth/application/adapters/**
   - backend/src/@bridges/o-auth/application/ports/**
+  - backend/src/@api/hub/app/resolvers/**
+  - backend/src/@app/hub/hub.seed.ts
   - backend/test/hub-app-provisioning.e2e-spec.ts
   - frontend/src/app/domains/admin/bounded-contexts/hub/app/**
 ---
@@ -209,3 +221,103 @@ Esta regla garantiza que no existe drift entre el registro visible en el HUB y l
 
 - **BR-HUB-APP-001** — la generación del secret ocurre dentro de la transacción atómica de provisión.
 - **BR-HUB-APP-002** — el secret solo se genera porque esta regla asegura que hay una única ruta de provisión.
+
+---
+
+## BR-HUB-APP-004 — El dashboard y los endpoints de preferencias requieren `hub.dashboard.access`
+
+| Campo     | Valor                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                           |
+| Severidad | `blocking`                                                                                         |
+| Origen    | openspec/changes/archive/2026-06-10-add-hub-app-favorites/proposal.md                             |
+
+### Enunciado
+
+Los endpoints de lectura del dashboard (`hubGetApps`) y los endpoints de preferencias de usuario (`toggle-favorite`, `reorder-apps`, `my-preferences`) están protegidos por el permiso `hub.dashboard.access`. Cualquier cuenta autenticada a la que se le asigne este permiso puede usar el dashboard; no se requieren permisos administrativos `hub.app.*`. Las operaciones administrativas de `hub/app` (create, update, delete) y el CRUD generado del pivot `hub/app-account` mantienen sus permisos `hub.app.*` / `hub.app-account.*` sin cambios.
+
+### Diagrama de cascada
+
+```
+Request → @Auth('hub.dashboard.access')
+  │
+  ├─ hubGetApps        → hub-get-apps.resolver.ts / hub-get-apps.controller.ts
+  ├─ toggle-favorite   → hub-toggle-favorite-app.resolver.ts / .controller.ts
+  ├─ reorder-apps      → hub-reorder-apps-app.resolver.ts / .controller.ts
+  └─ my-preferences    → hub-my-preferences-app.resolver.ts / .controller.ts
+
+Request → @Auth('hub.app.create/update/delete')
+  └─ CRUD admin hub/app → inalterado
+
+Request → @Auth('hub.app-account.*')
+  └─ CRUD pivot hub/app-account → inalterado
+```
+
+### Casos exhaustivos
+
+| # | Rol / permisos del llamante | Endpoint                  | Resultado                                            |
+| - | --------------------------- | ------------------------- | ---------------------------------------------------- |
+| 1 | Cuenta con `hub.dashboard.access` | `hubGetApps` / `toggle-favorite` / `reorder-apps` / `my-preferences` | Autorizado; retorna datos |
+| 2 | Cuenta sin `hub.dashboard.access` ni `hub.app.*` | `hubGetApps` | 403 — no tiene el permiso de dashboard |
+| 3 | Cuenta con `hub.dashboard.access` pero sin `hub.app.create` | `HubCreateApp` mutation | 403 — el CRUD admin sigue protegido |
+| 4 | Cuenta con `hub.app.create` pero sin `hub.dashboard.access` | `hubGetApps` | 403 — el permiso admin no cubre el dashboard |
+| 5 | Administrador con todos los permisos | Cualquier endpoint        | Autorizado en todos los casos                        |
+
+### Implementa
+
+- `backend/src/@api/hub/app/resolvers/hub-get-apps.resolver.ts:15` — `@Auth('hub.dashboard.access')` — protege la lectura del dashboard.
+- `backend/src/@api/hub/app/resolvers/hub-toggle-favorite-app.resolver.ts:19` — `@Auth('hub.dashboard.access')`.
+- `backend/src/@api/hub/app/resolvers/hub-reorder-apps-app.resolver.ts:18` — `@Auth('hub.dashboard.access')`.
+- `backend/src/@api/hub/app/resolvers/hub-my-preferences-app.resolver.ts:19` — `@Auth('hub.dashboard.access')`.
+- `backend/src/@app/hub/hub.seed.ts:109-113` — seed del permiso `hub.dashboard.access` (id `c3a8f2d1-4e7b-4a0c-9b6e-8d5f2e1a3c7b`).
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:22-28` — `sanitizeIncludes()` — strips `include` del QueryStatement para impedir eager-load de `OAuthApplication.secret` (mitigación de seguridad asociada al mismo endpoint).
+
+### Reglas relacionadas
+
+- **BR-HUB-APP-ACCOUNT-001** — los endpoints de preferencias son seguros precisamente porque combinan `hub.dashboard.access` con `@CurrentAccount()` (sin posibilidad de acceder a otra cuenta).
+- **BR-HUB-APP-001**, **BR-HUB-APP-002**, **BR-HUB-APP-003** — complementarias: definen la operación de registro/provisión OAuth que sigue protegida por sus propios permisos admin.
+
+---
+
+## BR-HUB-APP-005 — El input de `reorder-apps` está acotado: máx 200 entradas, sin duplicados, UUIDs válidos
+
+| Campo     | Valor                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                           |
+| Severidad | `blocking`                                                                                         |
+| Origen    | openspec/changes/archive/2026-06-10-add-hub-app-favorites/proposal.md                             |
+
+### Enunciado
+
+El array `appIds` recibido por `reorder-apps` debe cumplir tres invariantes antes de que se ejecute cualquier escritura en base de datos: (1) longitud máxima de 200 entradas (el `sort` se persiste como `smallint` y el número de apps registradas en el HUB tiene un techo práctico que no justifica arrays mayores), (2) no puede contener `appId`s duplicados (dos entradas para la misma app producirían dos escrituras sobre la misma fila con resultados no deterministas), y (3) todas las entradas deben ser UUIDs válidos (el campo `appId` es `uuid` en PostgreSQL; un valor malformado causaría un error de base de datos o corrompería el `sort`). Si cualquiera de las tres condiciones no se cumple, el handler lanza `BadRequestException` antes de abrir ninguna conexión a la base de datos.
+
+### Casos exhaustivos
+
+| # | `appIds` recibido                              | Condición violada | Resultado                                      |
+| - | ---------------------------------------------- | ----------------- | ---------------------------------------------- |
+| 1 | `[]` (lista vacía)                             | Ninguna           | Éxito; no se ejecuta ningún upsert             |
+| 2 | Lista de 1–200 UUIDs únicos válidos            | Ninguna           | Éxito; upsert para cada par (`appId`, `accountId`) |
+| 3 | Lista de 201 o más UUIDs                       | Longitud > 200    | `BadRequestException` antes de cualquier escritura |
+| 4 | Lista con dos o más `appId`s iguales           | Duplicados        | `BadRequestException` antes de cualquier escritura |
+| 5 | Lista con una entrada que no es UUID           | Formato UUID      | `BadRequestException` antes de cualquier escritura |
+| 6 | Lista de exactamente 200 UUIDs únicos válidos  | Ninguna (en el límite) | Éxito                                     |
+
+### Implementa
+
+- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.ts:23` — `const MAX_REORDER_LENGTH = 200;` — constante del límite.
+- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.ts:44-48` — guard de longitud: lanza `BadRequestException` si `appIds.length > MAX_REORDER_LENGTH`.
+- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.ts:50-53` — guard de duplicados: `new Set(appIds).size !== appIds.length` → `BadRequestException`.
+- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.ts:55-59` — guard de formato UUID: `UUID_RE.test(id)` sobre todas las entradas → `BadRequestException` si alguna falla.
+
+### Tests
+
+- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.spec.ts:'FIX 5 — input hardening > rejects arrays longer than 200 with BadRequestException'`
+- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.spec.ts:'FIX 5 — input hardening > rejects arrays with duplicate appIds with BadRequestException'`
+- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.spec.ts:'FIX 5 — input hardening > rejects arrays with non-UUID entries with BadRequestException'`
+- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.spec.ts:'FIX 5 — input hardening > accepts a valid list of 200 entries without throwing'`
+- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.spec.ts:'handles an empty appIds list without calling create or update'`
+
+### Reglas relacionadas
+
+- **BR-HUB-APP-ACCOUNT-002** — los guards se ejecutan antes del loop de upsert que esta regla describe; son una precondición de su idempotencia segura.
+- **BR-HUB-APP-ACCOUNT-001** — los guards protegen la integridad sin depender del `accountId` del cliente (el `accountId` sigue siendo `currentAccount.id`).
