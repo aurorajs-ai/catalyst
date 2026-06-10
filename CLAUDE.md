@@ -88,6 +88,8 @@ Resolve `<test_command>` from the touched workspace's `test` script (`pnpm --fil
 
 **Verification gate (after implementation, before commit/PR).** Run the tier's review in FRESH context (independent judgment) and fix confirmed findings. The review MUST judge TEST QUALITY, not just presence: for each new test, ask "would this test FAIL if I broke the logic it covers?". A tautological test (passes regardless, asserts the mock) is a finding to fix — TDD theater grants false confidence.
 
+**Security gate (surface-based, orthogonal to tier).** If the diff touches the security surface — authentication/authorization (`o-auth/`, `iam/`, guards, `@Auth`/permissions wiring), secrets or sensitive config (SOPS, env), new public endpoints, file uploads, raw queries, crypto/token/session handling — run `/security-review` in fresh context and fix confirmed findings BEFORE the tier's verification gate, whatever the tier: a one-line Minor change in a guard outranks a Complex UI module. Also fires from debugging: if the bug turns out to BE a vulnerability, its fix passes `/security-review` even if trivial — where there was one hole there are usually two. If the surface is untouched, the gate does not run (an alarm that always fires alerts nobody). In the opsx flow this gate is materialized as a task by `openspec/config.yaml`.
+
 ### Delegation Rules
 
 Core principle: **does this inflate my context without need?** If yes → delegate. If no → do it inline.
