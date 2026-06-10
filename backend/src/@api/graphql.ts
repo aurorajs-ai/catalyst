@@ -485,7 +485,6 @@ export interface OAuthCreateClientInput {
     scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
     name: GraphQLString;
     isMaster: GraphQLBoolean;
-    secret: GraphQLString;
     authUrl?: Nullable<GraphQLString>;
     redirect?: Nullable<GraphQLString>;
     accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
@@ -500,7 +499,6 @@ export interface OAuthUpdateClientByIdInput {
     scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
     name?: Nullable<GraphQLString>;
     isMaster?: Nullable<GraphQLBoolean>;
-    secret?: Nullable<GraphQLString>;
     authUrl?: Nullable<GraphQLString>;
     redirect?: Nullable<GraphQLString>;
     accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
@@ -515,7 +513,6 @@ export interface OAuthUpdateClientsInput {
     scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
     name?: Nullable<GraphQLString>;
     isMaster?: Nullable<GraphQLBoolean>;
-    secret?: Nullable<GraphQLString>;
     authUrl?: Nullable<GraphQLString>;
     redirect?: Nullable<GraphQLString>;
     accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
@@ -1007,7 +1004,6 @@ export interface OAuthClient {
     scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
     name: GraphQLString;
     isMaster: GraphQLBoolean;
-    secret: GraphQLString;
     authUrl?: Nullable<GraphQLString>;
     redirect?: Nullable<GraphQLString>;
     accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;

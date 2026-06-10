@@ -76,13 +76,6 @@ export class OAuthClientModel extends Model<OAuthClientModel> {
   isMaster: boolean;
 
   @Column({
-    field: 'secret',
-    allowNull: false,
-    type: DataTypes.STRING(128),
-  })
-  secret: string;
-
-  @Column({
     field: 'auth_url',
     allowNull: true,
     type: DataTypes.STRING(2046),
