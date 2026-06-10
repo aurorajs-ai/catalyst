@@ -90,6 +90,20 @@ export type HubApp = {
   url: Scalars['GraphQLString']['output'];
 };
 
+export type HubAppAccount = {
+  __typename?: 'HubAppAccount';
+  account?: Maybe<IamAccount>;
+  /** Foreign-key reference to the IamAccount that owns this preference. Composite PK together with appId. avoidConstraint because IamAccount lives in the iam bounded context; the account is always resolved from the JWT principal, never from the wire. */
+  accountId: Scalars['ID']['output'];
+  app?: Maybe<HubApp>;
+  /** Foreign-key reference to the HubApp this preference row belongs to. Composite PK together with accountId. avoidConstraint mirrors HubApp.applicationId convention for cross-BC decoupling. */
+  appId: Scalars['ID']['output'];
+  /** Whether the account has marked this app as a favorite. Defaults to false on lazy upsert when the first interaction is a drag-and-drop reorder (not a star). Flipped by toggle-favorite; never deleted. */
+  isFavorite: Scalars['GraphQLBoolean']['output'];
+  /** The account's personal position for this app within its group (favorites or non-favorites). Null until the user performs a drag-and-drop reorder. Lower values appear first within the group. Falls back to HubApp.sort (global) when null. */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+};
+
 /**
  * One-time credential bundle returned on HubApp creation.
  * The secret is shown ONCE and never retrievable again.
@@ -104,6 +118,21 @@ export type HubAppCredentials = {
   redirectUri: Scalars['GraphQLString']['output'];
   /** Client secret for the satellite OAuth application. Used as OAUTH_APPLICATION_SECRET. SHOWN ONCE — copy before closing. */
   secret: Scalars['GraphQLString']['output'];
+};
+
+/** A single per-user preference row returned by my-preferences. */
+export type HubAppPreference = {
+  __typename?: 'HubAppPreference';
+  appId: Scalars['ID']['output'];
+  isFavorite: Scalars['GraphQLBoolean']['output'];
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+};
+
+export type HubCreateAppAccountInput = {
+  accountId: Scalars['ID']['input'];
+  appId: Scalars['ID']['input'];
+  isFavorite: Scalars['GraphQLBoolean']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type HubCreateAppInput = {
@@ -124,6 +153,33 @@ export type HubCreateAppInput = {
   url: Scalars['GraphQLString']['input'];
 };
 
+/**
+ * Input for reorder-apps: an ordered list of app IDs — the account's personal sort order for one group.
+ * accountId is always derived from the JWT principal.
+ */
+export type HubReorderAppsInput = {
+  appIds: Array<Scalars['ID']['input']>;
+};
+
+/** Input for toggle-favorite: only the app identifier — accountId is always derived from the JWT principal. */
+export type HubToggleFavoriteAppInput = {
+  appId: Scalars['ID']['input'];
+};
+
+/** Result of a toggle-favorite operation: the new favorite state for the affected app. */
+export type HubToggleFavoriteResult = {
+  __typename?: 'HubToggleFavoriteResult';
+  appId: Scalars['ID']['output'];
+  isFavorite: Scalars['GraphQLBoolean']['output'];
+};
+
+export type HubUpdateAppAccountByIdInput = {
+  accountId: Scalars['ID']['input'];
+  appId: Scalars['ID']['input'];
+  isFavorite?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
 export type HubUpdateAppByIdInput = {
   applicationId?: InputMaybe<Scalars['ID']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -135,6 +191,13 @@ export type HubUpdateAppByIdInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
   url?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type HubUpdateAppsAccountsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  appId?: InputMaybe<Scalars['ID']['input']>;
+  isFavorite?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type HubUpdateAppsInput = {
@@ -693,7 +756,14 @@ export type LibraryUpdateBooksInput = {
 export type Mutation = {
   __typename?: 'Mutation';
   hubCreateApp?: Maybe<HubApp>;
+  hubCreateAppAccount?: Maybe<HubAppAccount>;
+  hubCreateAppsAccounts: Scalars['Boolean']['output'];
+  hubDeleteAppAccountById?: Maybe<HubAppAccount>;
   hubDeleteAppById?: Maybe<HubApp>;
+  hubDeleteAppsAccounts: Array<Maybe<HubAppAccount>>;
+  hubReorderAppsApp: Scalars['GraphQLBoolean']['output'];
+  hubToggleFavoriteApp: HubToggleFavoriteResult;
+  hubUpdateAppAccountById?: Maybe<HubAppAccount>;
   hubUpdateAppById?: Maybe<HubApp>;
   iamCreateAccount?: Maybe<IamAccount>;
   iamCreateBoundedContext?: Maybe<IamBoundedContext>;
@@ -803,9 +873,48 @@ export type MutationHubCreateAppArgs = {
 };
 
 
+export type MutationHubCreateAppAccountArgs = {
+  payload: HubCreateAppAccountInput;
+};
+
+
+export type MutationHubCreateAppsAccountsArgs = {
+  payload: Array<InputMaybe<HubCreateAppAccountInput>>;
+};
+
+
+export type MutationHubDeleteAppAccountByIdArgs = {
+  accountId: Scalars['ID']['input'];
+  appId: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatement>;
+};
+
+
 export type MutationHubDeleteAppByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationHubDeleteAppsAccountsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationHubReorderAppsAppArgs = {
+  payload: HubReorderAppsInput;
+};
+
+
+export type MutationHubToggleFavoriteAppArgs = {
+  payload: HubToggleFavoriteAppInput;
+};
+
+
+export type MutationHubUpdateAppAccountByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: HubUpdateAppAccountByIdInput;
 };
 
 
@@ -1796,9 +1905,14 @@ export type Query = {
   coreGetSearchKeyLang?: Maybe<CoreSearchKeyLang>;
   hello?: Maybe<Scalars['String']['output']>;
   hubFindApp?: Maybe<HubApp>;
+  hubFindAppAccount?: Maybe<HubAppAccount>;
+  hubFindAppAccountById?: Maybe<HubAppAccount>;
   hubFindAppById?: Maybe<HubApp>;
   hubGetApps: Array<Maybe<HubApp>>;
+  hubGetAppsAccounts: Array<Maybe<HubAppAccount>>;
+  hubMyPreferencesApp: Array<HubAppPreference>;
   hubPaginateApps: Pagination;
+  hubPaginateAppsAccounts: Pagination;
   iamCheckPasswordMeAccount: Array<Maybe<IamAccount>>;
   iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
   iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
@@ -1898,6 +2012,19 @@ export type QueryHubFindAppArgs = {
 };
 
 
+export type QueryHubFindAppAccountArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryHubFindAppAccountByIdArgs = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  appId?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatement>;
+};
+
+
 export type QueryHubFindAppByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -1910,7 +2037,19 @@ export type QueryHubGetAppsArgs = {
 };
 
 
+export type QueryHubGetAppsAccountsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
 export type QueryHubPaginateAppsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryHubPaginateAppsAccountsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };

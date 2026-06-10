@@ -17,6 +17,9 @@ export {
   HubGetAppsController,
   HubPaginateAppsController,
   HubUpdateAppByIdController,
+  HubToggleFavoriteAppController,
+  HubReorderAppsAppController,
+  HubMyPreferencesAppController,
 };
 
 // 3 - export resolvers
@@ -28,6 +31,9 @@ export {
   HubGetAppsResolver,
   HubPaginateAppsResolver,
   HubUpdateAppByIdResolver,
+  HubToggleFavoriteAppResolver,
+  HubReorderAppsAppResolver,
+  HubMyPreferencesAppResolver,
 };
 
 // 4 - import controllers
@@ -36,7 +42,10 @@ import { HubDeleteAppByIdController } from './controllers/hub-delete-app-by-id.c
 import { HubFindAppByIdController } from './controllers/hub-find-app-by-id.controller';
 import { HubFindAppController } from './controllers/hub-find-app.controller';
 import { HubGetAppsController } from './controllers/hub-get-apps.controller';
+import { HubMyPreferencesAppController } from './controllers/hub-my-preferences-app.controller';
 import { HubPaginateAppsController } from './controllers/hub-paginate-apps.controller';
+import { HubReorderAppsAppController } from './controllers/hub-reorder-apps-app.controller';
+import { HubToggleFavoriteAppController } from './controllers/hub-toggle-favorite-app.controller';
 import { HubUpdateAppByIdController } from './controllers/hub-update-app-by-id.controller';
 
 // 5 - import resolvers
@@ -45,7 +54,10 @@ import { HubDeleteAppByIdResolver } from './resolvers/hub-delete-app-by-id.resol
 import { HubFindAppByIdResolver } from './resolvers/hub-find-app-by-id.resolver';
 import { HubFindAppResolver } from './resolvers/hub-find-app.resolver';
 import { HubGetAppsResolver } from './resolvers/hub-get-apps.resolver';
+import { HubMyPreferencesAppResolver } from './resolvers/hub-my-preferences-app.resolver';
 import { HubPaginateAppsResolver } from './resolvers/hub-paginate-apps.resolver';
+import { HubReorderAppsAppResolver } from './resolvers/hub-reorder-apps-app.resolver';
+import { HubToggleFavoriteAppResolver } from './resolvers/hub-toggle-favorite-app.resolver';
 import { HubUpdateAppByIdResolver } from './resolvers/hub-update-app-by-id.resolver';
 
 export const HubAppApiControllers = [
@@ -56,6 +68,9 @@ export const HubAppApiControllers = [
   HubFindAppController,
   HubUpdateAppByIdController,
   HubDeleteAppByIdController,
+  HubToggleFavoriteAppController,
+  HubReorderAppsAppController,
+  HubMyPreferencesAppController,
 ];
 
 export const HubAppApiResolvers = [
@@ -66,4 +81,7 @@ export const HubAppApiResolvers = [
   HubFindAppResolver,
   HubUpdateAppByIdResolver,
   HubDeleteAppByIdResolver,
+  HubToggleFavoriteAppResolver,
+  HubReorderAppsAppResolver,
+  HubMyPreferencesAppResolver,
 ];

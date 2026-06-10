@@ -58,4 +58,58 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion hub.app */
+
+  /* #region hub.app-account */
+  // FIX 6: renamed from hub.app-account.* → hub.appAccount.* to match the @Auth strings
+  //         emitted by the code generator (camelCase aggregate name). IDs are preserved
+  //         so existing grants are not revoked on re-seed.
+  {
+    id: '591027a7-3c5e-4854-8b2f-71fec26025ff',
+    name: 'hub.appAccount.access',
+    boundedContextId: '50821669-908b-47f9-ba62-e99a560e0e44',
+    roleIds: [],
+  },
+  {
+    id: 'f556a67f-cd4e-42dc-a1a1-f36aee5e356a',
+    name: 'hub.appAccount.get',
+    boundedContextId: '50821669-908b-47f9-ba62-e99a560e0e44',
+    roleIds: [],
+  },
+  {
+    id: 'b1babc8f-a50c-4a18-8e8d-27b4b8cce5ab',
+    name: 'hub.appAccount.create',
+    boundedContextId: '50821669-908b-47f9-ba62-e99a560e0e44',
+    roleIds: [],
+  },
+  {
+    id: 'ada93323-f82a-46cf-aa4d-f00188fb357c',
+    name: 'hub.appAccount.update',
+    boundedContextId: '50821669-908b-47f9-ba62-e99a560e0e44',
+    roleIds: [],
+  },
+  {
+    id: '1e6cde11-4049-44fb-a180-746b8a581ea7',
+    name: 'hub.appAccount.upsert',
+    boundedContextId: '50821669-908b-47f9-ba62-e99a560e0e44',
+    roleIds: [],
+  },
+  {
+    id: '6eb986c4-e8b1-4780-9d70-18dcf9ea2408',
+    name: 'hub.appAccount.delete',
+    boundedContextId: '50821669-908b-47f9-ba62-e99a560e0e44',
+    roleIds: [],
+  },
+  /* #endregion hub.app-account */
+
+  /* #region hub.dashboard */
+  // FIX 3: hub.dashboard.access gates all user-facing dashboard endpoints (get-apps,
+  //         toggle-favorite, reorder-apps, my-preferences). Any authenticated account
+  //         that should see the hub dashboard must hold this permission.
+  {
+    id: 'c3a8f2d1-4e7b-4a0c-9b6e-8d5f2e1a3c7b',
+    name: 'hub.dashboard.access',
+    boundedContextId: '50821669-908b-47f9-ba62-e99a560e0e44',
+    roleIds: [],
+  },
+  /* #endregion hub.dashboard */
 ];

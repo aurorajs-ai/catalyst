@@ -32,6 +32,11 @@
     "Loading": "Cargando aplicaciones...",
     "NoApps": "No hay aplicaciones registradas",
     "NoAppsDescription": "Registra aplicaciones satélite desde el panel de administración de HUB.",
-    "Open": "Abrir"
+    "Open": "Abrir",
+    "Favorites": "Favoritos",
+    "AllApps": "Todas las aplicaciones",
+    "Favorite": "Añadir a favoritos",
+    "Unfavorite": "Quitar de favoritos",
+    "DragHandle": "Arrastrar para reordenar"
   }
 }

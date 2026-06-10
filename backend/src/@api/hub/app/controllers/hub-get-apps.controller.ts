@@ -12,7 +12,9 @@ import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs
 
 @ApiTags('[hub] app')
 @Controller('hub/apps/get')
-@Auth('hub.app.get')
+// FIX 3: hub.dashboard.access gates all user-facing dashboard endpoints.
+// Re-apply after regen — bare @Auth() was replaced with the scoped permission.
+@Auth('hub.dashboard.access')
 export class HubGetAppsController {
   constructor(private readonly handler: HubGetAppsHandler) {}
 

@@ -124,6 +124,38 @@ input HubUpdateAppsInput {
   applicationId: ID
   isActive: GraphQLBoolean
 }
+"""
+Input for toggle-favorite: only the app identifier — accountId is always derived from the JWT principal.
+"""
+input HubToggleFavoriteAppInput {
+  appId: ID!
+}
+
+"""
+Result of a toggle-favorite operation: the new favorite state for the affected app.
+"""
+type HubToggleFavoriteResult {
+  appId: ID!
+  isFavorite: GraphQLBoolean!
+}
+
+"""
+Input for reorder-apps: an ordered list of app IDs — the account's personal sort order for one group.
+accountId is always derived from the JWT principal.
+"""
+input HubReorderAppsInput {
+  appIds: [ID!]!
+}
+
+"""
+A single per-user preference row returned by my-preferences.
+"""
+type HubAppPreference {
+  appId: ID!
+  isFavorite: GraphQLBoolean!
+  sort: GraphQLInt
+}
+
 type Query {
   hubFindApp(query: QueryStatement, constraint: QueryStatement): HubApp
 
@@ -132,6 +164,8 @@ type Query {
   hubGetApps(query: QueryStatement, constraint: QueryStatement): [HubApp]!
 
   hubPaginateApps(query: QueryStatement, constraint: QueryStatement): Pagination!
+
+  hubMyPreferencesApp: [HubAppPreference!]!
 }
 
 type Mutation {
@@ -140,4 +174,8 @@ type Mutation {
   hubUpdateAppById(payload: HubUpdateAppByIdInput!, constraint: QueryStatement): HubApp
 
   hubDeleteAppById(id: ID!, constraint: QueryStatement): HubApp
+
+  hubToggleFavoriteApp(payload: HubToggleFavoriteAppInput!): HubToggleFavoriteResult!
+
+  hubReorderAppsApp(payload: HubReorderAppsInput!): GraphQLBoolean!
 }

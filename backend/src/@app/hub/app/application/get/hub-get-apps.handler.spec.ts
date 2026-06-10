@@ -1,0 +1,167 @@
+/**
+ * TDD spec — HubGetAppsHandler: include-stripping security fix.
+ *
+ * Security context:
+ *   hubGetApps is gated by hub.dashboard.access (public dashboard read).
+ *   The handler forwards queryStatement + constraint to HubGetAppsService, which
+ *   passes them straight into the repository's get() call.  The repository honors
+ *   `constraint.include` for eager-loading relations.  OAuthApplication carries a
+ *   plaintext `secret` column — a client that sends
+ *     constraint: { include: [{ association: 'application' }] }
+ *   would receive the OAuthApplication record, including the secret.
+ *
+ * Fix: the handler MUST strip `include` from BOTH queryStatement and constraint
+ * before calling the service.  `where` / `order` / `limit` / `offset` are
+ * legitimate filters and MUST be preserved.
+ *
+ * ESM cascade workaround — same jest.mock pattern as hub-create-app.handler.spec.ts:
+ *   @api/graphql, @app/hub/app, @app/hub/app/domain, @aurorajs.dev/core-back
+ *   all pull in ESM that ts-jest cannot transform; we replace them with no-op shims.
+ *   @Format is shimmed to a no-op so the handler's return value is not transformed;
+ *   the tests assert on service call arguments, not on formatted output.
+ */
+
+// Block the ESM cascade before any imports.
+// The handler imports QueryStatement from @aurorajs.dev/core-common, which transitively
+// pulls in mime (an ESM-only package) that ts-jest cannot transform.
+// We mock the whole chain to prevent the ESM parse error.
+jest.mock('@api/graphql', () => ({}));
+jest.mock('@app/hub/app', () => ({
+  HubGetAppsService: class HubGetAppsService {},
+}));
+jest.mock('@app/hub/app/domain', () => ({}));
+jest.mock('@aurorajs.dev/core-back', () => ({
+  Format: () => (_t: unknown, _k: unknown, d: unknown) => d,
+  HandlerMeta: class {},
+}));
+jest.mock('@aurorajs.dev/core-common', () => ({
+  QueryStatement: class QueryStatement {},
+}));
+
+import { Test, TestingModule } from '@nestjs/testing';
+import { HubGetAppsService } from '@app/hub/app';
+import { HubGetAppsHandler } from './hub-get-apps.handler';
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+
+// ---------------------------------------------------------------------------
+// Suite
+// ---------------------------------------------------------------------------
+
+describe('HubGetAppsHandler — include-stripping security fix', () => {
+  let handler: HubGetAppsHandler;
+  const getService = { main: jest.fn() };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    getService.main.mockResolvedValue([]);
+
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        HubGetAppsHandler,
+        { provide: HubGetAppsService, useValue: getService },
+      ],
+    }).compile();
+
+    handler = moduleRef.get(HubGetAppsHandler);
+  });
+
+  // ── Security: include must be stripped ───────────────────────────────────
+
+  it('(sec-1) strips `include` from constraint before calling the service', async () => {
+    await handler.main(
+      undefined,
+      { include: [{ association: 'application' }] },
+      handlerMeta as any,
+    );
+
+    const [, receivedConstraint] = getService.main.mock.calls[0];
+    expect(receivedConstraint).not.toHaveProperty('include');
+  });
+
+  it('(sec-2) strips `include` from queryStatement before calling the service', async () => {
+    await handler.main(
+      { include: [{ association: 'application' }] },
+      undefined,
+      handlerMeta as any,
+    );
+
+    const [receivedQuery] = getService.main.mock.calls[0];
+    expect(receivedQuery).not.toHaveProperty('include');
+  });
+
+  it('(sec-3) strips `include` from BOTH queryStatement and constraint simultaneously', async () => {
+    await handler.main(
+      { include: [{ association: 'someRelation' }] },
+      { include: [{ association: 'application' }] },
+      handlerMeta as any,
+    );
+
+    const [receivedQuery, receivedConstraint] = getService.main.mock.calls[0];
+    expect(receivedQuery).not.toHaveProperty('include');
+    expect(receivedConstraint).not.toHaveProperty('include');
+  });
+
+  // ── Preservation: legitimate filters must survive sanitization ────────────
+
+  it('(pres-1) preserves `where` in constraint after stripping include', async () => {
+    const constraint = {
+      where: { isActive: { eq: true } },
+      include: [{ association: 'application' }],
+    };
+
+    await handler.main(undefined, constraint, handlerMeta as any);
+
+    const [, receivedConstraint] = getService.main.mock.calls[0];
+    expect(receivedConstraint).toMatchObject({ where: { isActive: { eq: true } } });
+  });
+
+  it('(pres-2) preserves `where` in queryStatement after stripping include', async () => {
+    const queryStatement = {
+      where: { name: { like: '%portal%' } },
+      include: [{ association: 'someOther' }],
+    };
+
+    await handler.main(queryStatement, undefined, handlerMeta as any);
+
+    const [receivedQuery] = getService.main.mock.calls[0];
+    expect(receivedQuery).toMatchObject({ where: { name: { like: '%portal%' } } });
+  });
+
+  it('(pres-3) preserves `limit` and `offset` in queryStatement', async () => {
+    const queryStatement = {
+      limit: 10,
+      offset: 20,
+      include: [{ association: 'other' }],
+    };
+
+    await handler.main(queryStatement, undefined, handlerMeta as any);
+
+    const [receivedQuery] = getService.main.mock.calls[0];
+    expect(receivedQuery).toMatchObject({ limit: 10, offset: 20 });
+    expect(receivedQuery).not.toHaveProperty('include');
+  });
+
+  it('(pres-4) passes undefined through unmodified when no statements are provided', async () => {
+    await handler.main(undefined, undefined, handlerMeta as any);
+
+    const [receivedQuery, receivedConstraint] = getService.main.mock.calls[0];
+    expect(receivedQuery).toBeUndefined();
+    expect(receivedConstraint).toBeUndefined();
+  });
+
+  it('(pres-5) passes statements unchanged when they carry no include', async () => {
+    const queryStatement = { where: { isActive: { eq: true } }, limit: 5 };
+    const constraint = { where: { deletedAt: null } };
+
+    await handler.main(queryStatement, constraint, handlerMeta as any);
+
+    const [receivedQuery, receivedConstraint] = getService.main.mock.calls[0];
+    expect(receivedQuery).toEqual(queryStatement);
+    expect(receivedConstraint).toEqual(constraint);
+  });
+});

@@ -38,6 +38,27 @@ export enum CoreSearchKeyLang {
     ietf = "ietf"
 }
 
+export interface HubCreateAppAccountInput {
+    appId: string;
+    accountId: string;
+    isFavorite: GraphQLBoolean;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface HubUpdateAppAccountByIdInput {
+    appId: string;
+    accountId: string;
+    isFavorite?: Nullable<GraphQLBoolean>;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface HubUpdateAppsAccountsInput {
+    appId?: Nullable<string>;
+    accountId?: Nullable<string>;
+    isFavorite?: Nullable<GraphQLBoolean>;
+    sort?: Nullable<GraphQLInt>;
+}
+
 export interface HubCreateAppInput {
     id: string;
     code: GraphQLString;
@@ -76,6 +97,14 @@ export interface HubUpdateAppsInput {
     sort?: Nullable<GraphQLInt>;
     applicationId?: Nullable<string>;
     isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface HubToggleFavoriteAppInput {
+    appId: string;
+}
+
+export interface HubReorderAppsInput {
+    appIds: string[];
 }
 
 export interface IamCreateAccountInput {
@@ -602,37 +631,25 @@ export interface QueryStatement {
     col?: Nullable<GraphQLString>;
 }
 
-export interface HubApp {
-    id: string;
-    rowId: GraphQLInt;
-    code: GraphQLString;
-    name: GraphQLString;
-    description?: Nullable<GraphQLString>;
-    url: GraphQLString;
-    icon?: Nullable<GraphQLString>;
-    color?: Nullable<GraphQLString>;
+export interface HubAppAccount {
+    appId: string;
+    app?: Nullable<HubApp>;
+    accountId: string;
+    account?: Nullable<IamAccount>;
+    isFavorite: GraphQLBoolean;
     sort?: Nullable<GraphQLInt>;
-    applicationId: string;
-    application?: Nullable<OAuthApplication>;
-    isActive: GraphQLBoolean;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
-    credentials?: Nullable<HubAppCredentials>;
-}
-
-export interface HubAppCredentials {
-    issuerUrl: GraphQLString;
-    code: GraphQLString;
-    secret: GraphQLString;
-    redirectUri: GraphQLString;
 }
 
 export interface IQuery {
+    hubFindAppAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
+    hubFindAppAccountById(appId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
+    hubGetAppsAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
+    hubPaginateAppsAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     hubFindApp(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubFindAppById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubGetApps(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubApp>[] | Promise<Nullable<HubApp>[]>;
     hubPaginateApps(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    hubMyPreferencesApp(): HubAppPreference[] | Promise<HubAppPreference[]>;
     iamFindAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamFindAccountById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamGetAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
@@ -725,9 +742,16 @@ export interface IQuery {
 }
 
 export interface IMutation {
+    hubCreateAppAccount(payload: HubCreateAppAccountInput): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
+    hubCreateAppsAccounts(payload: Nullable<HubCreateAppAccountInput>[]): boolean | Promise<boolean>;
+    hubUpdateAppAccountById(payload: HubUpdateAppAccountByIdInput, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
+    hubDeleteAppAccountById(appId: string, accountId: string, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
+    hubDeleteAppsAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
     hubCreateApp(payload: HubCreateAppInput): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubUpdateAppById(payload: HubUpdateAppByIdInput, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubDeleteAppById(id: string, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
+    hubToggleFavoriteApp(payload: HubToggleFavoriteAppInput): HubToggleFavoriteResult | Promise<HubToggleFavoriteResult>;
+    hubReorderAppsApp(payload: HubReorderAppsInput): GraphQLBoolean | Promise<GraphQLBoolean>;
     iamCreateAccount(payload: IamCreateAccountInput): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamUpdateAccountById(payload: IamUpdateAccountByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamUpdateAccounts(payload: IamUpdateAccountsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
@@ -815,6 +839,43 @@ export interface IMutation {
     oAuthCreateScope(payload: OAuthCreateScopeInput): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthUpdateScopeById(payload: OAuthUpdateScopeByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthDeleteScopeById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
+}
+
+export interface HubApp {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    url: GraphQLString;
+    icon?: Nullable<GraphQLString>;
+    color?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    applicationId: string;
+    application?: Nullable<OAuthApplication>;
+    isActive: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLTimestamp>;
+    updatedAt?: Nullable<GraphQLTimestamp>;
+    deletedAt?: Nullable<GraphQLTimestamp>;
+    credentials?: Nullable<HubAppCredentials>;
+}
+
+export interface HubAppCredentials {
+    issuerUrl: GraphQLString;
+    code: GraphQLString;
+    secret: GraphQLString;
+    redirectUri: GraphQLString;
+}
+
+export interface HubToggleFavoriteResult {
+    appId: string;
+    isFavorite: GraphQLBoolean;
+}
+
+export interface HubAppPreference {
+    appId: string;
+    isFavorite: GraphQLBoolean;
+    sort?: Nullable<GraphQLInt>;
 }
 
 export interface IamAccount {

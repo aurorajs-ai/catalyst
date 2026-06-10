@@ -99,6 +99,79 @@ aggregateProperties:
     nullable: true
     description: |
       Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion.
+  - name: accounts
+    type: relationship
+    nullable: true
+    description: |
+      Per-user dashboard preferences: the set of IamAccount records that have starred or reordered this app. Each pivot row carries isFavorite (favorite flag) and sort (personal ordering position). Created lazily on first interaction (starring or drag-and-drop). avoidConstraint because IamAccount lives in another bounded context.
+    relationship:
+      type: many-to-many
+      singularName: account
+      aggregateName: IamAccount
+      modulePath: iam/account
+      avoidConstraint: true
+      pivot:
+        boundedContextName: hub
+        moduleName: app-account
+        moduleNames: apps-accounts
+        aggregateName: HubAppAccount
+        hasOAuth: true
+        hasAuditing: false
+        aggregateProperties:
+          - name: appId
+            type: id
+            primaryKey: true
+            nullable: false
+            description: |
+              Foreign-key reference to the HubApp this preference row belongs to. Composite PK together with accountId. avoidConstraint mirrors HubApp.applicationId convention for cross-BC decoupling.
+            relationship:
+              type: many-to-one
+              aggregateName: HubApp
+              modulePath: hub/app
+              field: app
+              avoidConstraint: true
+          - name: accountId
+            type: id
+            primaryKey: true
+            nullable: false
+            description: |
+              Foreign-key reference to the IamAccount that owns this preference. Composite PK together with appId. avoidConstraint because IamAccount lives in the iam bounded context; the account is always resolved from the JWT principal, never from the wire.
+            relationship:
+              type: many-to-one
+              aggregateName: IamAccount
+              modulePath: iam/account
+              field: account
+              avoidConstraint: true
+          - name: isFavorite
+            type: boolean
+            nullable: false
+            defaultValue: false
+            description: |
+              Whether the account has marked this app as a favorite. Defaults to false on lazy upsert when the first interaction is a drag-and-drop reorder (not a star). Flipped by toggle-favorite; never deleted.
+          - name: sort
+            type: smallint
+            nullable: true
+            description: |
+              The account's personal position for this app within its group (favorites or non-favorites). Null until the user performs a drag-and-drop reorder. Lower values appear first within the group. Falls back to HubApp.sort (global) when null.
+        excludedOperations:
+          - count
+          - getRaw
+          - max
+          - min
+          - sum
+          - update
+          - updateAndIncrement
+          - upsert
+additionalApis:
+  - path: hub/app/toggle-favorite
+    resolverType: mutation
+    httpMethod: post
+  - path: hub/app/reorder-apps
+    resolverType: mutation
+    httpMethod: post
+  - path: hub/app/my-preferences
+    resolverType: query
+    httpMethod: post
 excludedOperations:
   - count
   - createBatch

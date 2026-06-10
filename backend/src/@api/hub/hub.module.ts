@@ -7,11 +7,19 @@ import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { HubAppApiControllers, HubAppApiResolvers } from './app';
+import { HubAppAccountApiControllers, HubAppAccountApiResolvers } from './app-account';
 import { HubSeeder } from './hub.seeder';
 
 @Module({
   imports: [SharedModule, SequelizeModule.forFeature([...HubModels])],
-  controllers: [...HubAppApiControllers],
-  providers: [HubSeeder, ...HubHandlers, ...HubServices, ...HubRepositories, ...HubAppApiResolvers],
+  controllers: [...HubAppApiControllers, ...HubAppAccountApiControllers],
+  providers: [
+    HubSeeder,
+    ...HubHandlers,
+    ...HubServices,
+    ...HubRepositories,
+    ...HubAppApiResolvers,
+    ...HubAppAccountApiResolvers,
+  ],
 })
 export class HubModule {}

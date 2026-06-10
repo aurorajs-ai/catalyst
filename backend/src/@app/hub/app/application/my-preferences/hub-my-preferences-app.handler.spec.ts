@@ -1,0 +1,125 @@
+/**
+ * TDD spec for HubMyPreferencesAppHandler.
+ *
+ * Business rules tested:
+ *   1. Returns only the caller's preference rows (scoped to currentAccount.id).
+ *   2. Each row carries appId + isFavorite + sort.
+ *   3. Returns an empty array (not an error) when the account has no preferences.
+ *   4. Two different accounts each get only their own rows.
+ *
+ * ESM cascade workaround: same jest.mock pattern as hub-create-app.handler.spec.ts.
+ */
+
+jest.mock('@api/graphql', () => ({}));
+jest.mock('@app/hub/app', () => ({}));
+jest.mock('@app/hub/app/domain', () => ({}));
+jest.mock('@app/hub/app-account', () => ({
+  HubGetAppsAccountsService: class HubGetAppsAccountsService {},
+}));
+jest.mock('@aurorajs.dev/core-back', () => ({
+  ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
+  EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
+  HandlerMeta: class {},
+  CurrentAccount: () => (_t: unknown, _k: unknown) => {},
+}));
+
+import { Test, TestingModule } from '@nestjs/testing';
+import { HubGetAppsAccountsService } from '@app/hub/app-account';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { HubMyPreferencesAppHandler } from './hub-my-preferences-app.handler';
+
+const ACCOUNT_ID_A = 'acc-AAAA-0000-0000-000000000001';
+const ACCOUNT_ID_B = 'acc-BBBB-0000-0000-000000000002';
+const APP_ID_1 = 'app-0001-0000-0000-000000000001';
+const APP_ID_2 = 'app-0002-0000-0000-000000000002';
+
+function makePrefRow(
+  accountId: string,
+  appId: string,
+  isFavorite: boolean,
+  sort: number | null,
+): Record<string, unknown> {
+  return { accountId, appId, isFavorite, sort };
+}
+
+describe('HubMyPreferencesAppHandler', () => {
+  let handler: HubMyPreferencesAppHandler;
+
+  const getService = { main: jest.fn() };
+  const eventEmitter = { emit: jest.fn() };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        HubMyPreferencesAppHandler,
+        { provide: HubGetAppsAccountsService, useValue: getService },
+        { provide: EventEmitter2, useValue: eventEmitter },
+      ],
+    }).compile();
+
+    handler = moduleRef.get(HubMyPreferencesAppHandler);
+  });
+
+  it('returns only the preference rows belonging to currentAccount.id', async () => {
+    const rows = [
+      makePrefRow(ACCOUNT_ID_A, APP_ID_1, true, 0),
+      makePrefRow(ACCOUNT_ID_A, APP_ID_2, false, 1),
+    ];
+    getService.main.mockResolvedValue(rows);
+
+    const currentAccount = { id: ACCOUNT_ID_A };
+    const result = await handler.main(currentAccount as any);
+
+    const queryArg = getService.main.mock.calls[0][0];
+    expect(queryArg).toMatchObject({
+      where: expect.objectContaining({ accountId: ACCOUNT_ID_A }),
+    });
+    expect(result).toHaveLength(2);
+  });
+
+  it('returns rows with the expected shape: appId + isFavorite + sort', async () => {
+    const rows = [makePrefRow(ACCOUNT_ID_A, APP_ID_1, true, 3)];
+    getService.main.mockResolvedValue(rows);
+
+    const currentAccount = { id: ACCOUNT_ID_A };
+    const result = await handler.main(currentAccount as any);
+
+    expect(result[0]).toMatchObject({ appId: APP_ID_1, isFavorite: true, sort: 3 });
+  });
+
+  it('returns an empty array (not an error) when the account has no preferences', async () => {
+    getService.main.mockResolvedValue([]);
+
+    const currentAccount = { id: ACCOUNT_ID_A };
+    const result = await handler.main(currentAccount as any);
+
+    expect(result).toEqual([]);
+  });
+
+  it('scopes the query to currentAccount.id so account B never receives account A rows', async () => {
+    const rowsA = [makePrefRow(ACCOUNT_ID_A, APP_ID_1, true, 0)];
+    const rowsB = [makePrefRow(ACCOUNT_ID_B, APP_ID_2, false, null)];
+
+    getService.main
+      .mockResolvedValueOnce(rowsA)
+      .mockResolvedValueOnce(rowsB);
+
+    const resultA = await handler.main({ id: ACCOUNT_ID_A } as any);
+    const resultB = await handler.main({ id: ACCOUNT_ID_B } as any);
+
+    expect(getService.main.mock.calls[0][0]).toMatchObject({
+      where: expect.objectContaining({ accountId: ACCOUNT_ID_A }),
+    });
+    expect(getService.main.mock.calls[1][0]).toMatchObject({
+      where: expect.objectContaining({ accountId: ACCOUNT_ID_B }),
+    });
+
+    expect(resultA).toHaveLength(1);
+    expect(resultB).toHaveLength(1);
+
+    const aIds = resultA.map((r: any) => r.appId);
+    const bIds = resultB.map((r: any) => r.appId);
+    expect(aIds).not.toEqual(expect.arrayContaining(bIds));
+  });
+});

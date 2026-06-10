@@ -10,7 +10,9 @@ import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()
-@Auth('hub.app.get')
+// FIX 3: hub.dashboard.access gates all user-facing dashboard endpoints.
+// Re-apply after regen — bare @Auth() was replaced with the scoped permission.
+@Auth('hub.dashboard.access')
 export class HubGetAppsResolver {
   constructor(private readonly handler: HubGetAppsHandler) {}
 
