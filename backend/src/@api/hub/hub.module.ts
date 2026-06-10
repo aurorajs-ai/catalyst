@@ -1,0 +1,17 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/hub
+ */
+import { HubHandlers, HubModels, HubRepositories, HubServices } from '@app/hub';
+import { SharedModule } from '@aurora/shared.module';
+import { Module } from '@nestjs/common';
+import { SequelizeModule } from '@nestjs/sequelize';
+import { HubAppApiControllers, HubAppApiResolvers } from './app';
+import { HubSeeder } from './hub.seeder';
+
+@Module({
+  imports: [SharedModule, SequelizeModule.forFeature([...HubModels])],
+  controllers: [...HubAppApiControllers],
+  providers: [HubSeeder, ...HubHandlers, ...HubServices, ...HubRepositories, ...HubAppApiResolvers],
+})
+export class HubModule {}

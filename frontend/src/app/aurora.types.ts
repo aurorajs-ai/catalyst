@@ -52,6 +52,72 @@ export enum CoreSearchKeyLang {
   iso6393 = 'iso6393'
 }
 
+export type HubApp = {
+  __typename?: 'HubApp';
+  /** Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the public OAuth client_id (the code of the OAuthApplication provisioned in o-auth) and as the app's reference across the HUB. Must be lowercase, alphanumeric with hyphens only. Immutable after registration to keep the OAuth client_id stable. */
+  code: Scalars['GraphQLString']['output'];
+  /** Hex color code for the app card in the HUB dashboard (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color. */
+  color?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp when the app was registered in the HUB. Automatically set on record creation. Used for tracking when apps were added to the ecosystem. */
+  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  /** Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion. */
+  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  /** Free-text description of the app's purpose and functionality. Displayed in the HUB app catalog to help users understand what each app does. NULL indicates no description provided. */
+  description?: Maybe<Scalars['GraphQLString']['output']>;
+  /** URL to the app's logo (SVG or raster image) shown in the HUB dashboard card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI. */
+  icon?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the registered app. UUID v4 format, generated automatically on creation. Used as primary key for referencing this app across the HUB, in SSO token claims, and CLI provisioning workflows. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB dashboard and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB dashboard, app launcher, and navigation menus. Can be updated without affecting infrastructure. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier for the app. Used for internal ordering, human-readable reference in admin interfaces, and optimized database queries. Not exposed in external APIs. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Display order of the app in the HUB dashboard and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps. */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Timestamp of the last modification to this app record. Automatically updated on any field change. Used for cache invalidation and audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  /** Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB dashboard. Must include protocol (https). Provided at registration time. */
+  url: Scalars['GraphQLString']['output'];
+};
+
+export type HubCreateAppInput = {
+  code: Scalars['GraphQLString']['input'];
+  color?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  icon?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  name: Scalars['GraphQLString']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  url: Scalars['GraphQLString']['input'];
+};
+
+export type HubUpdateAppByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  color?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  icon?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  url?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type HubUpdateAppsInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  color?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  icon?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  url?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
 export type IamAccount = {
   __typename?: 'IamAccount';
   client?: Maybe<OAuthClient>;
@@ -594,6 +660,9 @@ export type LibraryUpdateBooksInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  hubCreateApp?: Maybe<HubApp>;
+  hubDeleteAppById?: Maybe<HubApp>;
+  hubUpdateAppById?: Maybe<HubApp>;
   iamCreateAccount?: Maybe<IamAccount>;
   iamCreateBoundedContext?: Maybe<IamBoundedContext>;
   iamCreateBoundedContexts: Scalars['Boolean']['output'];
@@ -694,6 +763,23 @@ export type Mutation = {
   oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
   oAuthUpdateClientById?: Maybe<OAuthClient>;
   oAuthUpdateScopeById?: Maybe<OAuthScope>;
+};
+
+
+export type MutationHubCreateAppArgs = {
+  payload: HubCreateAppInput;
+};
+
+
+export type MutationHubDeleteAppByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationHubUpdateAppByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: HubUpdateAppByIdInput;
 };
 
 
@@ -1682,6 +1768,10 @@ export type Query = {
   coreGetLangs: Array<Maybe<CoreLang>>;
   coreGetSearchKeyLang?: Maybe<CoreSearchKeyLang>;
   hello?: Maybe<Scalars['String']['output']>;
+  hubFindApp?: Maybe<HubApp>;
+  hubFindAppById?: Maybe<HubApp>;
+  hubGetApps: Array<Maybe<HubApp>>;
+  hubPaginateApps: Pagination;
   iamCheckPasswordMeAccount: Array<Maybe<IamAccount>>;
   iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
   iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
@@ -1772,6 +1862,30 @@ export type Query = {
 export type QueryCoreGetBase64FromFileArgs = {
   filename: Scalars['GraphQLString']['input'];
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
+};
+
+
+export type QueryHubFindAppArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryHubFindAppByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryHubGetAppsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryHubPaginateAppsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
 };
 
 

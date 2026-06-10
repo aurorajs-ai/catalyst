@@ -1,15 +1,11 @@
+import { hubNavigation } from './bounded-contexts/hub';
 import { iamNavigation } from './bounded-contexts/iam';
 import { oAuthNavigation } from './bounded-contexts/o-auth';
 import type { NavItem } from './layout/sidebar/types';
 
 export const navigationData = () => ({
   navMain: [
-    {
-      title: 'Dashboard',
-      translation: 'navigation.Dashboard',
-      url: '/dashboard',
-      icon: 'lucideLayoutDashboard',
-    },
+    ...hubNavigation,
     ...iamNavigation,
     ...oAuthNavigation,
   ] satisfies NavItem[],

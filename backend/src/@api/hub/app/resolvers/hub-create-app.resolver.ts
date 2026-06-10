@@ -1,0 +1,27 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/hub/app.aurora.yaml
+ */
+import { HubApp, HubCreateAppInput } from '@api/graphql';
+import { HubCreateAppHandler } from '@app/hub/app';
+import { Auth } from '@aurora/decorators';
+import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('hub.app.create')
+export class HubCreateAppResolver {
+  constructor(private readonly handler: HubCreateAppHandler) {}
+
+  @Mutation('hubCreateApp')
+  async main(
+    @Args('payload') payload: HubCreateAppInput,
+    @Timezone() timezone?: string,
+    @Auditing() auditing?: AuditingMeta,
+  ): Promise<HubApp> {
+    return await this.handler.main(payload, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
+  }
+}

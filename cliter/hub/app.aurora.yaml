@@ -51,10 +51,10 @@ aggregateProperties:
       Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB dashboard. Must include protocol (https). Provided at registration time.
   - name: icon
     type: varchar
-    maxLength: 255
+    maxLength: 2046
     nullable: true
     description: |
-      Icon reference for the app in the HUB dashboard. Can be a Material Design icon name (e.g., "mat_outline:receipt_long") or a URL to a custom image. NULL defaults to a generic app icon in the UI.
+      URL to the app's logo (SVG or raster image) shown in the HUB dashboard card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI.
   - name: color
     type: varchar
     maxLength: 8
@@ -66,18 +66,6 @@ aggregateProperties:
     nullable: true
     description: |
       Display order of the app in the HUB dashboard and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps.
-  - name: oauthClientId
-    type: id
-    nullable: true
-    index: unique
-    description: |
-      Reference to the OAuth client registered in IAM for this app. Used as the client_id parameter in the Authorization Code Flow. The lite app uses this value along with OAUTH_ISSUER_URL to discover all OAuth endpoints via OIDC Discovery (/.well-known/openid-configuration). One-to-one relationship with the IAM OAuth client. NULL when the app is registered but OAuth has not been configured yet (development phase). Set during the authentication setup step of CLI provisioning.
-  - name: oauthRedirectUri
-    type: varchar
-    maxLength: 2046
-    nullable: true
-    description: |
-      Authorized redirect URI for the OAuth Authorization Code Flow (e.g., "https://facturacion.com/auth/callback"). The Authorization Server only redirects authorization codes to this exact URI. Must match the redirect_uri parameter sent during authorization requests. NULL when OAuth is not configured. Set during CLI provisioning based on the app URL. Critical for security — prevents authorization code interception attacks.
   - name: isActive
     type: boolean
     nullable: false
@@ -101,9 +89,12 @@ aggregateProperties:
       Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion.
 excludedOperations:
   - count
+  - createBatch
+  - delete
   - getRaw
   - max
   - min
-  - rawSql
   - sum
+  - update
   - updateAndIncrement
+  - upsert

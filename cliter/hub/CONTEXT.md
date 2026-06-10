@@ -170,7 +170,7 @@ $ (alta desde el dashboard del HUB, o vía API)
       - Crea la OAuthApplication (client_id público = code) + el OAuthClient (grantType)
       - Asocia su set de scopes/permisos
       - Registra el redirect_uri autorizado
-      - Guarda la referencia en HubApp (oauthClientId)
+      - Guarda la referencia en HubApp (applicationId -- one-to-one a la OAuthApplication)
 
    3. Entrega de credenciales a la app satélite (.env)
       OAUTH_ISSUER_URL=https://central.dominio.com   # inmutable; el resto se descubre vía OIDC
@@ -192,33 +192,37 @@ apuntando a `OAUTH_ISSUER_URL` y autentica a sus usuarios contra el hub.
 
 | Module | Aggregate | Responsibility                                                                                                  |
 | ------ | --------- | --------------------------------------------------------------------------------------------------------------- |
-| `app`  | HubApp    | Registro de aplicaciones satélite: metadatos (code, name, url, icon, color, sort), referencia al cliente OAuth (oauthClientId) y estado (isActive). |
+| `app`  | HubApp    | Registro de aplicaciones satélite: metadatos (code, name, url, icon, color, sort), referencia 1:1 a la `OAuthApplication` (applicationId) y estado (isActive). |
 
 ## Entity Relationships
 
 ```
                 BC: o-auth
-                +----------------------+
-                | OAuthApplication     |  (code = client_id público)
-                | OAuthClient          |  (grantType: authorization_code)
-                | OAuthScope           |  (set de permisos por app)
-                +----------+-----------+
-                           ^
-              oauthClientId | (referencia, SIN FK constraint)
-                           |
-                    +------+-------+
-                    |   HubApp     |
-                    | (Registry)   |
-                    +--------------+
-                    | code (unique)|
-                    | url          |
-                    | oauthClientId|
-                    | isActive     |
-                    +--------------+
+                +--------------------------------------------+
+                | OAuthApplication   (code = client_id)      |
+                |      | M2M (pivot OAuthApplicationClient,   |
+                |      v       avoidConstraint)               |
+                | OAuthClient(authorization_code)            |  redirect, scopeOptions, lifetimes
+                | OAuthScope                                  |  (set de permisos por app)
+                +---------------------+----------------------+
+                                      ^
+              applicationId           | one-to-one (avoidConstraint: sin FK física)
+                                      |
+                            +---------+---------+
+                            |     HubApp        |
+                            |   (Registry)      |
+                            +-------------------+
+                            | code (unique)     |
+                            | url               |
+                            | applicationId     |
+                            | isActive          |
+                            +-------------------+
 ```
 
-La referencia a `o-auth` es **por valor, sin foreign key**, para no acoplar dos bounded contexts a
-nivel de base de datos. La integridad se mantiene en la capa de aplicación (el puerto de provisión).
+El enlace a `o-auth` es una relación **one-to-one a `OAuthApplication`** con `avoidConstraint`
+(navegable, **sin FK física**), para no acoplar dos bounded contexts a nivel de base de datos. La
+lógica de provisión va por el puerto cross-BC; la identidad (`code` = client_id, `secret` =
+client_secret) vive en la `OAuthApplication`.
 
 ## Key Business Rules
 
@@ -226,14 +230,14 @@ nivel de base de datos. La integridad se mantiene en la capa de aplicación (el 
 
 - **Unicidad de `code`**: cada app tiene un `code` único, inmutable después del registro (es el
   `client_id` público del flujo OAuth)
-- **`oauthClientId` único**: relación 1:1 entre una app y su cliente OAuth
+- **`applicationId` único**: relación 1:1 entre una app y su `OAuthApplication`
 - **Soft delete**: `deletedAt` preserva el historial; revocar el cliente OAuth es una operación
   separada que debe ocurrir antes del soft delete
 
 ### SSO Rules
 
-- **Sin `oauthClientId`, sin SSO**: una app registrada pero sin cliente OAuth configurado
-  (`oauthClientId = NULL`) no participa del flujo de autorización
+- **Sin OAuth, sin SSO**: una app sin su `OAuthApplication` asociada no participa del flujo de
+  autorización
 - **Apps inactivas**: con `isActive = false` la app se oculta del dashboard y el Authorization Server
   rechaza los requests con su `client_id`
 - **Validación de token**: las apps satélite DEBEN validar el JWT vía JWKS (RS256), nunca con secreto
@@ -247,8 +251,8 @@ nivel de base de datos. La integridad se mantiene en la capa de aplicación (el 
 
 ### Uses (imports from)
 
-- **o-auth** (vía puerto cross-BC): provisión del cliente OAuth (OAuthApplication + OAuthClient +
-  scopes) en el registro de una app. Referencia almacenada sin FK constraint.
+- **o-auth** (vía puerto cross-BC): provisión de la `OAuthApplication` + su `OAuthClient`
+  (authorization_code) + scopes en el registro de una app. Enlace one-to-one con `avoidConstraint`.
 - **iam** (referencia): roles/permisos que respaldan los scopes OAuth y los usuarios que se
   autentican.
 

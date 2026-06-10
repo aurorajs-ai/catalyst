@@ -8,6 +8,18 @@ export default [
     canActivateChild: [authenticationGuard],
     loadComponent: () => import('./layout/layout.component'),
     children: [
+      // Hub dashboard is the default landing route for authenticated users (H0 decision: D2).
+      // Redirects root to hub/dashboard so that the app launcher is the first thing they see.
+      {
+        path: '',
+        redirectTo: 'hub/dashboard',
+        pathMatch: 'full',
+      },
+      {
+        path: 'hub',
+        loadChildren: () =>
+          import('./bounded-contexts/hub/hub.routes').then((m) => m.hubRoutes),
+      },
       {
         path: 'dashboard',
         loadChildren: () =>

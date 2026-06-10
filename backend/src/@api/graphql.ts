@@ -38,6 +38,42 @@ export enum CoreSearchKeyLang {
     ietf = "ietf"
 }
 
+export interface HubCreateAppInput {
+    id: string;
+    code: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    url: GraphQLString;
+    icon?: Nullable<GraphQLString>;
+    color?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    isActive: GraphQLBoolean;
+}
+
+export interface HubUpdateAppByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
+    url?: Nullable<GraphQLString>;
+    icon?: Nullable<GraphQLString>;
+    color?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface HubUpdateAppsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
+    url?: Nullable<GraphQLString>;
+    icon?: Nullable<GraphQLString>;
+    color?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
 export interface IamCreateAccountInput {
     id: string;
     type: IamAccountTypeEnum;
@@ -565,31 +601,27 @@ export interface QueryStatement {
     col?: Nullable<GraphQLString>;
 }
 
-export interface IamAccount {
+export interface HubApp {
     id: string;
     rowId: GraphQLInt;
-    type: IamAccountTypeEnum;
-    code?: Nullable<GraphQLString>;
-    email?: Nullable<GraphQLString>;
-    username: GraphQLString;
+    code: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    url: GraphQLString;
+    icon?: Nullable<GraphQLString>;
+    color?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
     isActive: GraphQLBoolean;
-    clientId: string;
-    client?: Nullable<OAuthClient>;
-    tags?: Nullable<Nullable<GraphQLString>[]>;
-    scopes?: Nullable<Nullable<GraphQLString>[]>;
-    dApplicationCodes: Nullable<GraphQLString>[];
-    dPermissions: JSON;
-    dTenants: Nullable<string>[];
-    meta?: Nullable<JSON>;
-    roles?: Nullable<Nullable<IamRole>[]>;
-    tenants?: Nullable<Nullable<IamTenant>[]>;
-    user?: Nullable<IamUser>;
     createdAt?: Nullable<GraphQLTimestamp>;
     updatedAt?: Nullable<GraphQLTimestamp>;
     deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface IQuery {
+    hubFindApp(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
+    hubFindAppById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
+    hubGetApps(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubApp>[] | Promise<Nullable<HubApp>[]>;
+    hubPaginateApps(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     iamFindAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamFindAccountById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamGetAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
@@ -682,6 +714,9 @@ export interface IQuery {
 }
 
 export interface IMutation {
+    hubCreateApp(payload: HubCreateAppInput): Nullable<HubApp> | Promise<Nullable<HubApp>>;
+    hubUpdateAppById(payload: HubUpdateAppByIdInput, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
+    hubDeleteAppById(id: string, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     iamCreateAccount(payload: IamCreateAccountInput): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamUpdateAccountById(payload: IamUpdateAccountByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamUpdateAccounts(payload: IamUpdateAccountsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
@@ -769,6 +804,30 @@ export interface IMutation {
     oAuthCreateScope(payload: OAuthCreateScopeInput): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthUpdateScopeById(payload: OAuthUpdateScopeByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthDeleteScopeById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
+}
+
+export interface IamAccount {
+    id: string;
+    rowId: GraphQLInt;
+    type: IamAccountTypeEnum;
+    code?: Nullable<GraphQLString>;
+    email?: Nullable<GraphQLString>;
+    username: GraphQLString;
+    isActive: GraphQLBoolean;
+    clientId: string;
+    client?: Nullable<OAuthClient>;
+    tags?: Nullable<Nullable<GraphQLString>[]>;
+    scopes?: Nullable<Nullable<GraphQLString>[]>;
+    dApplicationCodes: Nullable<GraphQLString>[];
+    dPermissions: JSON;
+    dTenants: Nullable<string>[];
+    meta?: Nullable<JSON>;
+    roles?: Nullable<Nullable<IamRole>[]>;
+    tenants?: Nullable<Nullable<IamTenant>[]>;
+    user?: Nullable<IamUser>;
+    createdAt?: Nullable<GraphQLTimestamp>;
+    updatedAt?: Nullable<GraphQLTimestamp>;
+    deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface IamBoundedContext {

@@ -1,0 +1,26 @@
+{
+  "app": {
+    "Title": "Applications",
+    "App": "Application",
+    "NoAppsFound": "No applications found",
+    "AppDetailsDescription": "Register a new satellite application in the Aurora Catalyst ecosystem.",
+    "Code": "Code",
+    "Name": "Name",
+    "Description": "Description",
+    "Url": "URL",
+    "Icon": "Icon",
+    "IconPlaceholder": "https://example.com/logo.svg",
+    "Color": "Color",
+    "Sort": "Sort",
+    "RowId": "Row ID",
+    "IsActive": "Active"
+  },
+  "dashboard": {
+    "Title": "Applications",
+    "Subtitle": "Select an application to open it",
+    "Loading": "Loading applications...",
+    "NoApps": "No applications registered",
+    "NoAppsDescription": "Register satellite applications from the HUB admin panel.",
+    "Open": "Open"
+  }
+}

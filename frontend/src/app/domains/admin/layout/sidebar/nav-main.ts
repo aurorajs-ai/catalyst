@@ -13,6 +13,7 @@ import {
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map } from 'rxjs';
+import { hubIcons } from '../../bounded-contexts/hub/hub-icons.providers';
 import { iamIcons } from '../../bounded-contexts/iam/iam-icons.providers';
 import { oAuthIcons } from '../../bounded-contexts/o-auth/o-auth-icons.providers';
 import { NavSubItems } from './nav-sub-items';
@@ -32,6 +33,7 @@ import type { NavItem, NavSubItem } from './types';
       lucideSettings2,
       lucideChevronRight,
       lucideLayoutDashboard,
+      ...hubIcons,
       ...iamIcons,
       ...oAuthIcons,
     }),
