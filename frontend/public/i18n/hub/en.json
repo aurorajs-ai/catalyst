@@ -13,7 +13,18 @@
     "Color": "Color",
     "Sort": "Sort",
     "RowId": "Row ID",
-    "IsActive": "Active"
+    "IsActive": "Active",
+    "Application": "OAuth Application",
+    "RedirectUri": "Redirect URI",
+    "RedirectUriPlaceholder": "https://your-app.example.com/auth/callback",
+    "RedirectUriHint": "The OAuth callback URL for this satellite app (http or https, no fragment).",
+    "CredentialsTitle": "Application Registered",
+    "CredentialsDescription": "Copy the credentials below to your satellite app's .env file.",
+    "CredentialsWarning": "The secret is shown only once and cannot be recovered. Copy it now.",
+    "CopyEnvBlock": "Copy .env block",
+    "CredentialsDone": "I have copied the credentials",
+    "CopiedToClipboard": "Copied to clipboard",
+    "CopyFailed": "Could not copy to clipboard. Copy the block manually."
   },
   "dashboard": {
     "Title": "Applications",

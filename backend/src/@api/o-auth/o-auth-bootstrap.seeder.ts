@@ -130,7 +130,8 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
       id: BOOTSTRAP_OAUTH_CLIENT_ID,
       grantType: OAuthClientGrantTypeEnum.PASSWORD,
       name: 'Aurora Password Client',
-      secret: BOOTSTRAP_OAUTH_APP_SECRET,
+      // Note: OAuthClient.secret was removed (refactor b359028/d5a0b48).
+      // Authentication uses OAuthApplication.secret; the client is grant-type config only.
       isMaster: true,
       isActive: true,
       scopeOptions: null,

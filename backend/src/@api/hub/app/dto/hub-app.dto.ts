@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
  */
+import { OAuthApplicationDto } from '@api/o-auth/application';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class HubAppDto {
@@ -67,6 +68,21 @@ export class HubAppDto {
       'Display order of the app in the HUB dashboard and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps.',
   })
   sort?: number;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Foreign-key reference to the OAuthApplication provisioned for this satellite app. One-to-one (avoidConstraint: no physical FK, keeping hub and o-auth decoupled at the DB level). Set during registration by the HUB create-app handler and never updated afterwards. The referenced OAuthApplication holds code = client_id and secret = client_secret used by the satellite's .env.",
+    example: 'b2084ffc-d9b4-5588-a334-6a602d4cb4dc',
+  })
+  applicationId: string;
+
+  @ApiProperty({
+    type: () => OAuthApplicationDto,
+    description:
+      "Foreign-key reference to the OAuthApplication provisioned for this satellite app. One-to-one (avoidConstraint: no physical FK, keeping hub and o-auth decoupled at the DB level). Set during registration by the HUB create-app handler and never updated afterwards. The referenced OAuthApplication holds code = client_id and secret = client_secret used by the satellite's .env.",
+  })
+  application?: OAuthApplicationDto;
 
   @ApiProperty({
     type: Boolean,

@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
  */
+import { OAuthApplicationModel } from '@app/o-auth/application';
 import { Auditable } from '@aurorajs.dev/core-back';
 import { DataTypes } from 'sequelize';
-import { Column, Model, Table } from 'sequelize-typescript';
+import { BelongsTo, Column, ForeignKey, Model, Table } from 'sequelize-typescript';
 
 @Auditable()
 @Table({
@@ -19,6 +20,10 @@ import { Column, Model, Table } from 'sequelize-typescript';
     },
     {
       fields: ['code'],
+      unique: true,
+    },
+    {
+      fields: ['application_id'],
       unique: true,
     },
   ],
@@ -88,6 +93,20 @@ export class HubAppModel extends Model<HubAppModel> {
     type: DataTypes.SMALLINT,
   })
   sort: number;
+
+  @ForeignKey(() => OAuthApplicationModel)
+  @Column({
+    field: 'application_id',
+    allowNull: false,
+    type: DataTypes.UUID,
+  })
+  applicationId: string;
+
+  @BelongsTo(() => OAuthApplicationModel, {
+    constraints: false,
+    foreignKey: 'application_id',
+  })
+  application: OAuthApplicationModel;
 
   @Column({
     field: 'is_active',

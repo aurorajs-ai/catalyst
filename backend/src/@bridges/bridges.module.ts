@@ -2,12 +2,14 @@ import { IamModule } from '@api/iam/iam.module';
 import { OAuthModule } from '@api/o-auth/o-auth.module';
 import { ACCOUNT_LOADER, CREDENTIAL_VERIFIER } from '@aurora/modules/authentication/domain/ports';
 import { IAM_BOUNDED_CONTEXT_SEEDER, IAM_CLIENT_READER, IAM_PERMISSION_SEEDER } from '@bridges/iam';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
 import {
   accountLoaderBridge,
   credentialVerifierBridge,
   iamBoundedContextSeederBridge,
   iamClientReaderBridge,
   iamPermissionSeederBridge,
+  oAuthApplicationProvisionerBridge,
 } from '@bridges/providers';
 import { Global, Module } from '@nestjs/common';
 
@@ -15,7 +17,7 @@ import { Global, Module } from '@nestjs/common';
  * Composition root for cross-bounded-context dependencies (zero-leak variant).
  *
  * Imports the supplier modules where the cross-BC adapters live (registered in their
- * own @app/<supplier-bc>/<module>/cross-bc/ folders and exported from each supplier module).
+ * own @bridges/<supplier-bc>/<module>/adapters/ folders and exported from each supplier module).
  * Registers ONLY the bridge entries — the provider mappings that bind port tokens to the
  * adapter instances via `useExisting`. The adapters themselves are NOT providers of this
  * module; they are imported transitively through the supplier modules.
@@ -36,6 +38,7 @@ import { Global, Module } from '@nestjs/common';
     accountLoaderBridge,
     iamBoundedContextSeederBridge,
     iamPermissionSeederBridge,
+    oAuthApplicationProvisionerBridge,
   ],
   exports: [
     IAM_CLIENT_READER,
@@ -43,6 +46,7 @@ import { Global, Module } from '@nestjs/common';
     ACCOUNT_LOADER,
     IAM_BOUNDED_CONTEXT_SEEDER,
     IAM_PERMISSION_SEEDER,
+    OAUTH_APPLICATION_PROVISIONER,
   ],
 })
 export class BridgesModule {}

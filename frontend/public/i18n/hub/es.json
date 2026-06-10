@@ -13,7 +13,18 @@
     "Color": "Color",
     "Sort": "Orden",
     "RowId": "ID de fila",
-    "IsActive": "Activo"
+    "IsActive": "Activo",
+    "Application": "Aplicación OAuth",
+    "RedirectUri": "URI de redirección",
+    "RedirectUriPlaceholder": "https://tu-app.ejemplo.com/auth/callback",
+    "RedirectUriHint": "La URL de callback OAuth de esta aplicación satélite (http o https, sin fragmento).",
+    "CredentialsTitle": "Aplicación registrada",
+    "CredentialsDescription": "Copia las credenciales en el archivo .env de tu aplicación satélite.",
+    "CredentialsWarning": "El secreto se muestra solo una vez y no se puede recuperar. Cópialo ahora.",
+    "CopyEnvBlock": "Copiar bloque .env",
+    "CredentialsDone": "He copiado las credenciales",
+    "CopiedToClipboard": "Copiado al portapapeles",
+    "CopyFailed": "No se pudo copiar al portapapeles. Copia el bloque manualmente."
   },
   "dashboard": {
     "Title": "Aplicaciones",

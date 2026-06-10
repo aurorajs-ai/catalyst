@@ -13,6 +13,12 @@ export const fields = `
   icon
   color
   sort
+  applicationId
+  application {
+    id
+    code
+    name
+  }
   isActive
   createdAt
   updatedAt
@@ -61,7 +67,14 @@ export const createMutation = gql`
     hubCreateApp (
       payload: $payload
     ) {
+      id
       ${fields}
+      credentials {
+        issuerUrl
+        code
+        secret
+        redirectUri
+      }
     }
   }
 `;

@@ -66,6 +66,18 @@ aggregateProperties:
     nullable: true
     description: |
       Display order of the app in the HUB dashboard and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps.
+  - name: applicationId
+    type: id
+    nullable: false
+    index: unique
+    description: |
+      Foreign-key reference to the OAuthApplication provisioned for this satellite app. One-to-one (avoidConstraint: no physical FK, keeping hub and o-auth decoupled at the DB level). Set during registration by the HUB create-app handler and never updated afterwards. The referenced OAuthApplication holds code = client_id and secret = client_secret used by the satellite's .env.
+    relationship:
+      type: one-to-one
+      aggregateName: OAuthApplication
+      modulePath: o-auth/application
+      field: application
+      avoidConstraint: true
   - name: isActive
     type: boolean
     nullable: false

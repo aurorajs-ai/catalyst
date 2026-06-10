@@ -62,6 +62,21 @@ export class HubCreateAppDto {
   sort?: number;
 
   @ApiProperty({
+    type: String,
+    description:
+      "Foreign-key reference to the OAuthApplication provisioned for this satellite app. One-to-one (avoidConstraint: no physical FK, keeping hub and o-auth decoupled at the DB level). Set during registration by the HUB create-app handler and never updated afterwards. The referenced OAuthApplication holds code = client_id and secret = client_secret used by the satellite's .env.",
+    example: 'b2084ffc-d9b4-5588-a334-6a602d4cb4dc',
+  })
+  applicationId: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Redirect URI for the OAuth Authorization Code flow. Must be an absolute http(s) URL without fragment. Validated server-side before provisioning. Used as OAuthClient.redirect (read by BR-OAUTH-AUTHCODE-005).',
+  })
+  redirectUri: string;
+
+  @ApiProperty({
     type: Boolean,
     description:
       'Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB dashboard and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true.',

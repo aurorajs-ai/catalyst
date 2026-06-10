@@ -39,6 +39,11 @@ type HubApp {
   """
   sort: GraphQLInt
   """
+  Foreign-key reference to the OAuthApplication provisioned for this satellite app. One-to-one (avoidConstraint: no physical FK, keeping hub and o-auth decoupled at the DB level). Set during registration by the HUB create-app handler and never updated afterwards. The referenced OAuthApplication holds code = client_id and secret = client_secret used by the satellite's .env.
+  """
+  applicationId: ID!
+  application: OAuthApplication
+  """
   Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB dashboard and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true.
   """
   isActive: GraphQLBoolean!
@@ -54,6 +59,26 @@ type HubApp {
   Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion.
   """
   deletedAt: GraphQLTimestamp
+  """
+  One-time credential bundle. Populated ONLY on the create mutation response; always NULL on all
+  other queries and mutations. The secret is never stored or retrievable — copy before closing the dialog.
+  """
+  credentials: HubAppCredentials
+}
+
+"""
+One-time credential bundle returned on HubApp creation.
+The secret is shown ONCE and never retrievable again.
+"""
+type HubAppCredentials {
+  """OAuth issuer URL (the HUB base URL). Used as OAUTH_ISSUER_URL in the satellite .env."""
+  issuerUrl: GraphQLString!
+  """Public OAuth client_id (= HubApp.code = OAuthApplication.code). Used as OAUTH_APPLICATION_CODE."""
+  code: GraphQLString!
+  """Client secret for the satellite OAuth application. Used as OAUTH_APPLICATION_SECRET. SHOWN ONCE — copy before closing."""
+  secret: GraphQLString!
+  """Redirect URI registered for this satellite app. Used as OAUTH_REDIRECT_URI."""
+  redirectUri: GraphQLString!
 }
 
 input HubCreateAppInput {
@@ -65,6 +90,12 @@ input HubCreateAppInput {
   icon: GraphQLString
   color: GraphQLString
   sort: GraphQLInt
+  applicationId: ID!
+  """
+  Redirect URI for the OAuth Authorization Code flow. Must be an absolute http(s) URL without fragment.
+  Validated server-side before provisioning. Used as OAuthClient.redirect (read by BR-OAUTH-AUTHCODE-005).
+  """
+  redirectUri: GraphQLString!
   isActive: GraphQLBoolean!
 }
 
@@ -77,6 +108,7 @@ input HubUpdateAppByIdInput {
   icon: GraphQLString
   color: GraphQLString
   sort: GraphQLInt
+  applicationId: ID
   isActive: GraphQLBoolean
 }
 
@@ -89,6 +121,7 @@ input HubUpdateAppsInput {
   icon: GraphQLString
   color: GraphQLString
   sort: GraphQLInt
+  applicationId: ID
   isActive: GraphQLBoolean
 }
 type Query {

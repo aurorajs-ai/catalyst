@@ -47,6 +47,8 @@ export interface HubCreateAppInput {
     icon?: Nullable<GraphQLString>;
     color?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
+    applicationId: string;
+    redirectUri: GraphQLString;
     isActive: GraphQLBoolean;
 }
 
@@ -59,6 +61,7 @@ export interface HubUpdateAppByIdInput {
     icon?: Nullable<GraphQLString>;
     color?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
+    applicationId?: Nullable<string>;
     isActive?: Nullable<GraphQLBoolean>;
 }
 
@@ -71,6 +74,7 @@ export interface HubUpdateAppsInput {
     icon?: Nullable<GraphQLString>;
     color?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
+    applicationId?: Nullable<string>;
     isActive?: Nullable<GraphQLBoolean>;
 }
 
@@ -608,10 +612,20 @@ export interface HubApp {
     icon?: Nullable<GraphQLString>;
     color?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
+    applicationId: string;
+    application?: Nullable<OAuthApplication>;
     isActive: GraphQLBoolean;
     createdAt?: Nullable<GraphQLTimestamp>;
     updatedAt?: Nullable<GraphQLTimestamp>;
     deletedAt?: Nullable<GraphQLTimestamp>;
+    credentials?: Nullable<HubAppCredentials>;
+}
+
+export interface HubAppCredentials {
+    issuerUrl: GraphQLString;
+    code: GraphQLString;
+    secret: GraphQLString;
+    redirectUri: GraphQLString;
 }
 
 export interface IQuery {

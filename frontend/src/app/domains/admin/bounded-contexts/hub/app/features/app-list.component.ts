@@ -1,6 +1,10 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
+ *
+ * MANUALLY MAINTAINED (H1):
+ *   - Added credential dialog shown once after successful registration (design D6).
+ *   - onDialogSave now extracts credentials from the create response and shows them.
  */
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -27,15 +31,16 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLayoutGrid, lucidePlus } from '@ng-icons/lucide';
+import { lucideCopy, lucideLayoutGrid, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type HubApp } from '@src/src/app/aurora.types';
+import { type HubApp, type HubAppCredentials } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { lastValueFrom } from 'rxjs';
+import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { APP_DETAIL_CONFIG } from '../data-access/app.detail-config';
 import { APP_LIST_CONFIG } from '../data-access/app.list-config';
 import { getAppStandaloneColumns } from '../app.columns';
@@ -55,11 +60,12 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
+    HlmDialogImports,
     HlmIconImports,
     HlmSpinnerImports,
     AppFormComponent,
   ],
-  providers: [provideIcons({ lucidePlus, lucideLayoutGrid }), provideTranslocoScope('hub')],
+  providers: [provideIcons({ lucidePlus, lucideCopy, lucideLayoutGrid }), provideTranslocoScope('hub')],
   host: { class: 'block' },
   template: `
     <div
@@ -194,6 +200,54 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </hlm-alert-dialog>
+
+      <!-- MANUALLY MAINTAINED (H1): Show-once credential dialog (design D6).
+           Appears ONCE after successful registration. Secret is never shown again. -->
+      <hlm-dialog
+        [state]="credentialDialogOpen() ? 'open' : 'closed'"
+        (closed)="credentialDialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>{{ t('hub.app.CredentialsTitle') }}</h3>
+            <p hlmDialogDescription>{{ t('hub.app.CredentialsDescription') }}</p>
+          </hlm-dialog-header>
+
+          @if (lastCredentials()) {
+            <div class="space-y-4">
+              <p class="rounded-md bg-yellow-50 border border-yellow-200 px-3 py-2 text-sm text-yellow-800">
+                {{ t('hub.app.CredentialsWarning') }}
+              </p>
+              <pre
+                class="rounded-md bg-muted px-4 py-3 text-sm font-mono whitespace-pre-wrap break-all"
+                aria-label="Credentials .env block"
+              >{{ envBlock() }}</pre>
+            </div>
+          }
+
+          <hlm-dialog-footer class="mt-4 gap-2">
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="onCopyCredentials()"
+            >
+              <ng-icon name="lucideCopy" class="mr-2" hlm size="sm" />
+              {{ t('hub.app.CopyEnvBlock') }}
+            </button>
+            <button
+              type="button"
+              hlmBtn
+              (click)="ctx.close()"
+            >
+              {{ t('hub.app.CredentialsDone') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
     </div>
   `,
 })
@@ -213,6 +267,19 @@ export default class AppListComponent {
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<HubApp | null>(null);
+  // MANUALLY MAINTAINED (H1): one-time credential dialog state
+  readonly credentialDialogOpen = signal(false);
+  readonly lastCredentials = signal<HubAppCredentials | null>(null);
+  readonly envBlock = () => {
+    const c = this.lastCredentials();
+    if (!c) return '';
+    return [
+      `OAUTH_ISSUER_URL=${c.issuerUrl}`,
+      `OAUTH_APPLICATION_CODE=${c.code}`,
+      `OAUTH_APPLICATION_SECRET=${c.secret}`,
+      `OAUTH_REDIRECT_URI=${c.redirectUri}`,
+    ].join('\n');
+  };
 
   // columns
   private readonly baseColumns = getAppStandaloneColumns({ translator: this.transloco });
@@ -275,15 +342,46 @@ export default class AppListComponent {
 
   async onDialogSave(value: HubApp) {
     try {
-      await this.shell.save(value, this.dialogMode());
-      toast.success(
-        `${this.transloco.translate('Created.M')} ${this.transloco.translate('Successfully')}`,
-      );
-      this.dialogOpen.set(false);
-      await this.paginated.refetch();
+      if (this.dialogMode() === 'new') {
+        // MANUALLY MAINTAINED (H1): use detail.create directly to capture credentials (design D6).
+        // shell.save() discards the result; we need the GraphQL response to show the one-time bundle.
+        const result = await firstValueFrom(
+          this.shell.detail.create(value as unknown as Record<string, unknown>),
+        );
+        const saved = (result?.data?.['hubCreateApp'] as HubApp | null) ?? null;
+
+        toast.success(
+          `${this.transloco.translate('Created.M')} ${this.transloco.translate('Successfully')}`,
+        );
+        this.dialogOpen.set(false);
+        await this.paginated.refetch();
+
+        const credentials = saved?.credentials;
+        if (credentials) {
+          this.lastCredentials.set(credentials);
+          this.credentialDialogOpen.set(true);
+        }
+      } else {
+        await this.shell.save(value, this.dialogMode());
+        toast.success(
+          `${this.transloco.translate('Updated.M')} ${this.transloco.translate('Successfully')}`,
+        );
+        this.dialogOpen.set(false);
+        await this.paginated.refetch();
+      }
     } catch {
       // error displayed by GRAPHQL_ERROR_HANDLER
     }
+  }
+
+  onCopyCredentials(): void {
+    const block = this.envBlock();
+    if (!block) return;
+    navigator.clipboard.writeText(block).then(() => {
+      toast.success(this.transloco.translate('hub.app.CopiedToClipboard'));
+    }).catch(() => {
+      toast.error(this.transloco.translate('hub.app.CopyFailed'));
+    });
   }
 
   onDelete(app: HubApp) {

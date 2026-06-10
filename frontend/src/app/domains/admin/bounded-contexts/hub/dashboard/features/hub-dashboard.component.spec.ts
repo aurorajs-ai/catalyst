@@ -14,6 +14,7 @@ function makeApp(overrides: Partial<HubApp>): HubApp {
     rowId: 1,
     code: 'test',
     name: 'Test App',
+    applicationId: 'test-application-id',
     description: null,
     url: 'https://test.example.com',
     icon: null,

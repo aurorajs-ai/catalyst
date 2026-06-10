@@ -7,6 +7,7 @@ import { OAuthFlowsHandlers, OAuthFlowsServices } from '@app/o-auth/flows';
 import { TokenRetentionService } from '@app/o-auth/shared';
 import { AuthenticationModule } from '@aurora/modules/authentication';
 import { SharedModule } from '@aurora/shared.module';
+import { OAuthApplicationProvisionerAdapter } from '@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter';
 import { OAuthClientReaderAdapter } from '@bridges/o-auth/client';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -68,7 +69,8 @@ import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope';
     ...OAuthFlowsServices,
     TokenRetentionService,
     OAuthClientReaderAdapter,
+    OAuthApplicationProvisionerAdapter,
   ],
-  exports: [OAuthClientReaderAdapter],
+  exports: [OAuthClientReaderAdapter, OAuthApplicationProvisionerAdapter],
 })
 export class OAuthModule {}

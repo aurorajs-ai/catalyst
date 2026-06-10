@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
  */
+import { OAuthApplicationFieldSchema } from '@app/o-auth/application';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -57,6 +58,18 @@ export const HubAppFieldSchema: FieldSchema[] = [
     name: 'sort',
     type: 'smallint',
     nullable: true,
+  },
+  {
+    name: 'applicationId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'application',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => OAuthApplicationFieldSchema,
   },
   {
     name: 'isActive',

@@ -54,10 +54,19 @@ export enum CoreSearchKeyLang {
 
 export type HubApp = {
   __typename?: 'HubApp';
+  /** Foreign-key reference to the OAuthApplication provisioned for this satellite app. */
+  applicationId: Scalars['ID']['output'];
+  /** The OAuthApplication provisioned for this satellite app (navigable, no physical FK). */
+  application?: Maybe<OAuthApplication>;
   /** Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the public OAuth client_id (the code of the OAuthApplication provisioned in o-auth) and as the app's reference across the HUB. Must be lowercase, alphanumeric with hyphens only. Immutable after registration to keep the OAuth client_id stable. */
   code: Scalars['GraphQLString']['output'];
   /** Hex color code for the app card in the HUB dashboard (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color. */
   color?: Maybe<Scalars['GraphQLString']['output']>;
+  /**
+   * One-time credential bundle. Populated ONLY on the create mutation response; always null on
+   * all other queries and mutations. The secret is never stored or retrievable again.
+   */
+  credentials?: Maybe<HubAppCredentials>;
   /** Timestamp when the app was registered in the HUB. Automatically set on record creation. Used for tracking when apps were added to the ecosystem. */
   createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   /** Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion. */
@@ -82,7 +91,20 @@ export type HubApp = {
   url: Scalars['GraphQLString']['output'];
 };
 
+export type HubAppCredentials = {
+  __typename?: 'HubAppCredentials';
+  /** OAuth issuer URL (the HUB base URL). Used as OAUTH_ISSUER_URL in the satellite .env. */
+  issuerUrl: Scalars['GraphQLString']['output'];
+  /** Public OAuth client_id (= HubApp.code). Used as OAUTH_APPLICATION_CODE. */
+  code: Scalars['GraphQLString']['output'];
+  /** Client secret. SHOWN ONCE — copy before closing. Used as OAUTH_APPLICATION_SECRET. */
+  secret: Scalars['GraphQLString']['output'];
+  /** Redirect URI registered for this satellite app. Used as OAUTH_REDIRECT_URI. */
+  redirectUri: Scalars['GraphQLString']['output'];
+};
+
 export type HubCreateAppInput = {
+  applicationId: Scalars['ID']['input'];
   code: Scalars['GraphQLString']['input'];
   color?: InputMaybe<Scalars['GraphQLString']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -90,6 +112,8 @@ export type HubCreateAppInput = {
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
   name: Scalars['GraphQLString']['input'];
+  /** Redirect URI for the OAuth Authorization Code flow. Must be an absolute http(s) URL without fragment. */
+  redirectUri: Scalars['GraphQLString']['input'];
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
   url: Scalars['GraphQLString']['input'];
 };
