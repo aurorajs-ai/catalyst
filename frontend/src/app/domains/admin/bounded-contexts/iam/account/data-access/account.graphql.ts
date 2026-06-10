@@ -235,6 +235,7 @@ export const meAccountQuery = gql`
     iamMeAccount {
       email
       username
+      dPermissions
       user {
         name
         surname
