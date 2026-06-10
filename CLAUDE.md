@@ -190,6 +190,62 @@ ALWAYS read the CLAUDE.md of the target project directory before modifying its c
 - Working in `frontend/` → Read `frontend/CLAUDE.md`
 <!-- /catalyst-ai:orchestrator -->
 
+## Escalation Contract (sub-agent ↔ orchestrator consultation)
+
+Sub-agents are one-turn workers: they CANNOT interrupt the orchestrator mid-task. The
+consultation point is the turn boundary — instead of guessing, a sub-agent ends its turn
+returning questions, and the orchestrator resumes THE SAME agent (SendMessage to its agent
+id/name) with the answers, context intact. Never answer by launching a fresh agent: that
+discards everything the agent already read and built.
+
+This contract mirrors `skill_resolution` (see Skill Discovery below): both are mandatory
+fields of the same final report, on every code-touching delegation.
+
+### What the orchestrator injects into every delegation prompt
+
+```
+## Escalation protocol
+If you hit a situation in the "MUST escalate" list, do NOT assume or improvise.
+Stop working and end your final report with:
+
+status: needs-guidance
+questions:
+  - question: <concrete, closed question>
+    context: <what you found that triggered it>
+    hypothesis: <your best option and why — MANDATORY>
+
+MUST escalate:
+- Requirement ambiguity that changes the design or the public surface
+- Contradiction between existing code and a skill / harness rule / business rule
+- Architectural decision not covered by your prompt or the injected skills
+
+Do NOT escalate (resolve yourself):
+- Mechanical details (naming, imports, formatting, file placement covered by skills)
+- Anything the injected skills or the target CLAUDE.md already answer
+
+Batch ALL pending questions into ONE report — never one at a time.
+If you finished with no open doubts: status: completed
+```
+
+### What the orchestrator does with the returned status
+
+| Returned `status` | Action                                                                                                                                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `completed`       | ✅ Accept and continue (still check `skill_resolution` as usual).                                                                                                                                                   |
+| `needs-guidance`  | Answer EVERY question — decide with your own context first; escalate to the USER (AskUserQuestion) only what you cannot decide either. Then resume the SAME agent via SendMessage with the answers. Repeat until `completed`. |
+| field missing     | Protocol violation: the orchestrator did not inject the escalation block. Accept the result only after an adversarial check of its assumptions, and fix the prompt template before the next delegation.            |
+
+### Non-negotiables
+
+- `hypothesis` is mandatory per question. An escalation is a cheap validation ("am I right
+  with A?"), not a work handback ("you decide"). Reject question lists without hypotheses
+  and ask the agent to re-submit them.
+- Resume the same agent; never re-launch. A new agent call starts with zero context.
+- Three `needs-guidance` rounds from the same agent means the task brief was
+  under-specified: stop the ping-pong, reabsorb or re-delegate with a fuller brief.
+- The orchestrator is the filter: the user only sees questions that neither the sub-agent
+  nor the orchestrator can decide.
+
 <!-- catalyst-ai:skill-discovery -->
 ## Skill Discovery for Sub-Agents
 
