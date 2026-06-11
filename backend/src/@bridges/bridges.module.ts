@@ -1,14 +1,22 @@
 import { IamModule } from '@api/iam/iam.module';
 import { OAuthModule } from '@api/o-auth/o-auth.module';
 import { ACCOUNT_LOADER, CREDENTIAL_VERIFIER } from '@aurora/modules/authentication/domain/ports';
-import { IAM_BOUNDED_CONTEXT_SEEDER, IAM_CLIENT_READER, IAM_PERMISSION_SEEDER } from '@bridges/iam';
+import {
+  IAM_BOUNDED_CONTEXT_SEEDER,
+  IAM_BOUNDED_CONTEXT_WRITER,
+  IAM_CLIENT_READER,
+  IAM_PERMISSION_SEEDER,
+  IAM_PERMISSION_WRITER,
+} from '@bridges/iam';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
 import {
   accountLoaderBridge,
   credentialVerifierBridge,
   iamBoundedContextSeederBridge,
+  iamBoundedContextWriterBridge,
   iamClientReaderBridge,
   iamPermissionSeederBridge,
+  iamPermissionWriterBridge,
   oAuthApplicationProvisionerBridge,
 } from '@bridges/providers';
 import { Global, Module } from '@nestjs/common';
@@ -37,7 +45,9 @@ import { Global, Module } from '@nestjs/common';
     credentialVerifierBridge,
     accountLoaderBridge,
     iamBoundedContextSeederBridge,
+    iamBoundedContextWriterBridge,
     iamPermissionSeederBridge,
+    iamPermissionWriterBridge,
     oAuthApplicationProvisionerBridge,
   ],
   exports: [
@@ -45,7 +55,9 @@ import { Global, Module } from '@nestjs/common';
     CREDENTIAL_VERIFIER,
     ACCOUNT_LOADER,
     IAM_BOUNDED_CONTEXT_SEEDER,
+    IAM_BOUNDED_CONTEXT_WRITER,
     IAM_PERMISSION_SEEDER,
+    IAM_PERMISSION_WRITER,
     OAUTH_APPLICATION_PROVISIONER,
   ],
 })

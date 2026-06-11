@@ -31,7 +31,7 @@ aggregateProperties:
     nullable: false
     index: unique
     description: |
-      Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the public OAuth client_id (the code of the OAuthApplication provisioned in o-auth) and as the app's reference across the HUB. Must be lowercase, alphanumeric with hyphens only. Immutable after registration to keep the OAuth client_id stable.
+      Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the public OAuth client_id (the code of the OAuthApplication provisioned in o-auth) and as the app's reference across the HUB. Must match ^[a-z0-9-]+$ (lowercase letters, digits, and hyphens only — no dots, no uppercase, no spaces, no unicode). Enforced at the handler level (HubCreateAppHandler) since field-schema `rules` do not support pattern/regex today. Immutable after registration to keep the OAuth client_id stable.
   - name: name
     type: varchar
     maxLength: 128

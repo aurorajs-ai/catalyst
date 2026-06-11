@@ -1,1 +1,2 @@
-export * from './adapters/iam-permission-seeder.adapter';
+export * from './adapters';
+export * from './ports';

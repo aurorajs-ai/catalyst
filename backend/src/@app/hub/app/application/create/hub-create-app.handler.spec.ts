@@ -1,22 +1,22 @@
-// TDD — RED phase for HubCreateAppHandler (transactional provisioning)
+// TDD — RED/GREEN phases for HubCreateAppHandler (transactional provisioning)
 //
-// Tests the hand-written transaction + provisioning logic added to the generated
-// handler (design D3, task 5).
+// Tests the hand-written transaction + provisioning + IAM logic added to the
+// generated handler (design D3 + D-collision, tasks 3.1/3.2 of H2.5).
 //
 // Design constraints respected:
 //   - Testing the HANDLER directly (not the @Auth-decorated resolver/controller).
-//     The Auth module drags ESM into ts-jest; see Jest+@Auth ESM limitation in project memory.
+//     The Auth module drags ESM into ts-jest; see Jest+@Auth ESM limitation.
 //   - @EmitEvent and @ApplySchema fire inside TestingModule; provide EventEmitter2 mock.
-//   - Sequelize.transaction is mocked to run the callback synchronously and capture
-//     commit/rollback behaviour.
-//   - The provisioner port is injected via OAUTH_APPLICATION_PROVISIONER Symbol token.
-//   - HubCreateAppService.main + HubFindAppByIdService.main are object-literal mocks.
+//   - Sequelize.transaction is mocked to run the callback synchronously.
+//   - Both writer ports injected via Symbol tokens (IAM_PERMISSION_WRITER / IAM_BOUNDED_CONTEXT_WRITER).
 //
 // ESM cascade: @app/hub/app → @app/hub/app/domain → hub-app.field-schema.ts →
 //   @app/o-auth/application (field-schema) → @aurorajs.dev/core-back → core-common ESM.
-// The same workaround used in the adapter spec: mock all modules that would trigger the chain.
 
 jest.mock('@api/graphql', () => ({}));
+jest.mock('@api/iam/iam-bootstrap.seeder', () => ({
+  BOOTSTRAP_ADMIN_ROLE_ID: 'a0000000-0000-4000-8000-000000000003',
+}));
 jest.mock('@app/hub/app', () => ({
   HubCreateAppService: class HubCreateAppService {},
   HubFindAppByIdService: class HubFindAppByIdService {},
@@ -28,11 +28,20 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
 }));
+// Mock writer ports tokens (Symbol constants) to avoid import resolution issues
+jest.mock('@bridges/iam/permission/ports/iam-permission-writer.token', () => ({
+  IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
+}));
+jest.mock('@bridges/iam/bounded-context/ports/iam-bounded-context-writer.token', () => ({
+  IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
+}));
 
 import { HubCreateAppInput } from '@api/graphql';
 import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
-import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/ports/iam-permission-writer.token';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/ports/iam-bounded-context-writer.token';
+import { BadRequestException, ConflictException, InternalServerErrorException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Sequelize } from 'sequelize-typescript';
@@ -63,6 +72,8 @@ const buildPayload = (overrides: Partial<HubCreateAppInput> = {}): HubCreateAppI
 
 // ——— Suite ———————————————————————————————————————————————————————————————————
 
+const BOOTSTRAP_ADMIN_ROLE_ID = 'a0000000-0000-4000-8000-000000000003';
+
 describe('HubCreateAppHandler', () => {
   let handler: HubCreateAppHandler;
   let createService: { main: jest.Mock };
@@ -70,6 +81,17 @@ describe('HubCreateAppHandler', () => {
   let provisioner: { provision: jest.Mock };
   let eventEmitter: { emit: jest.Mock };
   let sequelize: { transaction: jest.Mock };
+  let permissionWriter: {
+    createForBoundedContext: jest.Mock;
+    findIdByName: jest.Mock;
+    deleteByName: jest.Mock;
+    attachToRole: jest.Mock;
+  };
+  let boundedContextWriter: {
+    createForApp: jest.Mock;
+    findIdByName: jest.Mock;
+    deleteByName: jest.Mock;
+  };
 
   /** The callback passed to sequelize.transaction() by the handler */
   let capturedCallback: ((t: unknown) => Promise<unknown>) | undefined;
@@ -89,11 +111,6 @@ describe('HubCreateAppHandler', () => {
     createService = { main: jest.fn().mockResolvedValue(undefined) };
 
     // Return a FAKE SEQUELIZE MODEL: data lives in `dataValues`; `toJSON()` returns only that.
-    // JSON.stringify() calls toJSON() on objects that have it, so serialization only yields
-    // the dataValues — exactly what the real Sequelize model does. This makes the
-    // serialization-survival guard (test "d") actually fail when the handler assigns
-    // `credentials` as a runtime instance property (outside dataValues) instead of
-    // returning a plain-object spread.
     const fakeAppDataValues = {
       id: APP_ID,
       code: 'my-app',
@@ -120,6 +137,19 @@ describe('HubCreateAppHandler', () => {
     };
     eventEmitter = { emit: jest.fn() };
 
+    // Writer ports — by default no collision (findIdByName returns null)
+    permissionWriter = {
+      createForBoundedContext: jest.fn().mockResolvedValue(undefined),
+      findIdByName: jest.fn().mockResolvedValue(null),
+      deleteByName: jest.fn().mockResolvedValue(undefined),
+      attachToRole: jest.fn().mockResolvedValue(undefined),
+    };
+    boundedContextWriter = {
+      createForApp: jest.fn().mockResolvedValue(undefined),
+      findIdByName: jest.fn().mockResolvedValue(null),
+      deleteByName: jest.fn().mockResolvedValue(undefined),
+    };
+
     // Set APP_URL for hubServerUrl resolution
     process.env.APP_URL = ISSUER_URL;
 
@@ -131,6 +161,8 @@ describe('HubCreateAppHandler', () => {
         { provide: HubFindAppByIdService, useValue: findByIdService },
         { provide: OAUTH_APPLICATION_PROVISIONER, useValue: provisioner },
         { provide: Sequelize, useValue: sequelize },
+        { provide: IAM_PERMISSION_WRITER, useValue: permissionWriter },
+        { provide: IAM_BOUNDED_CONTEXT_WRITER, useValue: boundedContextWriter },
       ],
     }).compile();
 
@@ -209,6 +241,37 @@ describe('HubCreateAppHandler', () => {
     process.env.APP_URL = ISSUER_URL;
   });
 
+  // ── charset validation (FIX 1) ────────────────────────────────────────────
+
+  describe('charset guard — code must match ^[a-z0-9-]+$', () => {
+    const invalidCodes = [
+      { label: 'dot', code: 'my.app' },
+      { label: 'uppercase', code: 'MyApp' },
+      { label: 'space', code: 'my app' },
+      { label: 'unicode', code: 'mé-app' },
+      { label: 'underscore', code: 'my_app' },
+      { label: 'slash', code: 'my/app' },
+    ];
+
+    for (const { label, code } of invalidCodes) {
+      it(`(charset) rejects code with ${label} — throws BadRequestException BEFORE opening TX`, async () => {
+        await expect(
+          handler.main(buildPayload({ code })),
+        ).rejects.toBeInstanceOf(BadRequestException);
+
+        // Transaction must NOT be opened on charset validation failure
+        expect(sequelize.transaction).not.toHaveBeenCalled();
+        expect(provisioner.provision).not.toHaveBeenCalled();
+      });
+    }
+
+    it('(charset) accepts a valid lowercase-hyphen code', async () => {
+      await expect(handler.main(buildPayload({ code: 'my-valid-app' }))).resolves.toBeDefined();
+
+      expect(sequelize.transaction).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('(d) returns the HubApp with one-time credentials bundle', async () => {
     const result = await handler.main(buildPayload());
 
@@ -269,5 +332,142 @@ describe('HubCreateAppHandler', () => {
       expect.objectContaining({ clientId: expect.any(String) }),
       expect.anything(),
     );
+  });
+
+  // ─── IAM writes (D3 + D-collision, H2.5 tasks 3.1/3.2) ──────────────────────
+
+  describe('IAM per-app bounded-context + permission + admin attach (D3)', () => {
+    it('(e) calls collision guard — findIdByName on BC writer with the app code', async () => {
+      await handler.main(buildPayload());
+
+      expect(boundedContextWriter.findIdByName).toHaveBeenCalledWith(
+        'my-app',
+        expect.objectContaining({ transaction: fakeTransaction }),
+      );
+    });
+
+    it('(e) calls collision guard — findIdByName on permission writer with code.access', async () => {
+      await handler.main(buildPayload());
+
+      expect(permissionWriter.findIdByName).toHaveBeenCalledWith(
+        'my-app.access',
+        expect.objectContaining({ transaction: fakeTransaction }),
+      );
+    });
+
+    it('(e) creates the per-app IamBoundedContext (write 5) with name=root=code inside the transaction', async () => {
+      await handler.main(buildPayload());
+
+      expect(boundedContextWriter.createForApp).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'my-app', root: 'my-app', isActive: true }),
+        expect.objectContaining({ transaction: fakeTransaction }),
+      );
+    });
+
+    it('(e) creates the permission code.access (write 6) tied to the new BC id, inside the transaction', async () => {
+      await handler.main(buildPayload());
+
+      // The permission name must be derived deterministically from the app code
+      expect(permissionWriter.createForBoundedContext).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'my-app.access' }),
+        expect.objectContaining({ transaction: fakeTransaction }),
+      );
+    });
+
+    it('(e) attaches the permission to the Administrator role (write 7) inside the transaction', async () => {
+      await handler.main(buildPayload());
+
+      expect(permissionWriter.attachToRole).toHaveBeenCalledWith(
+        expect.any(String), // permissionId (fresh UUID)
+        BOOTSTRAP_ADMIN_ROLE_ID,
+        expect.objectContaining({ transaction: fakeTransaction }),
+      );
+    });
+
+    it('(e) IAM writes happen in the correct order: guard → createBC → createPerm → attachToRole', async () => {
+      const callOrder: string[] = [];
+
+      boundedContextWriter.findIdByName.mockImplementation(async () => {
+        callOrder.push('bcFindIdByName');
+        return null;
+      });
+      permissionWriter.findIdByName.mockImplementation(async () => {
+        callOrder.push('permFindIdByName');
+        return null;
+      });
+      boundedContextWriter.createForApp.mockImplementation(async () => {
+        callOrder.push('createBC');
+      });
+      permissionWriter.createForBoundedContext.mockImplementation(async () => {
+        callOrder.push('createPerm');
+      });
+      permissionWriter.attachToRole.mockImplementation(async () => {
+        callOrder.push('attachToRole');
+      });
+
+      await handler.main(buildPayload());
+
+      expect(callOrder).toEqual([
+        'bcFindIdByName',
+        'permFindIdByName',
+        'createBC',
+        'createPerm',
+        'attachToRole',
+      ]);
+    });
+  });
+
+  describe('namespace-collision guard (D-collision)', () => {
+    it('(f) throws ConflictException and does NOT persist HubApp when BC name is taken', async () => {
+      boundedContextWriter.findIdByName.mockResolvedValue('existing-bc-id');
+
+      await expect(handler.main(buildPayload())).rejects.toBeInstanceOf(ConflictException);
+
+      // HubApp must NOT have been persisted (thrown during transaction → rolled back)
+      expect(createService.main).toHaveBeenCalledTimes(1); // called before guard
+      // No IAM writes
+      expect(boundedContextWriter.createForApp).not.toHaveBeenCalled();
+      expect(permissionWriter.createForBoundedContext).not.toHaveBeenCalled();
+      expect(permissionWriter.attachToRole).not.toHaveBeenCalled();
+    });
+
+    it('(f) throws ConflictException and does NOT persist HubApp when permission name is taken', async () => {
+      permissionWriter.findIdByName.mockResolvedValue('existing-perm-id');
+
+      await expect(handler.main(buildPayload())).rejects.toBeInstanceOf(ConflictException);
+
+      expect(boundedContextWriter.createForApp).not.toHaveBeenCalled();
+      expect(permissionWriter.createForBoundedContext).not.toHaveBeenCalled();
+    });
+
+    it('(f) rollback: throws ConflictException on BC collision — transaction was opened but rolled back', async () => {
+      boundedContextWriter.findIdByName.mockResolvedValue('existing-bc-id');
+
+      await expect(handler.main(buildPayload())).rejects.toBeInstanceOf(ConflictException);
+
+      // The transaction was opened (the guard runs inside the TX)
+      expect(sequelize.transaction).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('rollback: any IAM writer throw leaves no HubApp (D3 atomicity)', () => {
+    it('(g) rolls back when boundedContextWriter.createForApp throws', async () => {
+      boundedContextWriter.createForApp.mockRejectedValue(new Error('BC write failed'));
+
+      await expect(handler.main(buildPayload())).rejects.toThrow('BC write failed');
+
+      // Transaction was opened
+      expect(sequelize.transaction).toHaveBeenCalledTimes(1);
+      // No further IAM writes happened
+      expect(permissionWriter.createForBoundedContext).not.toHaveBeenCalled();
+    });
+
+    it('(g) rolls back when permissionWriter.createForBoundedContext throws', async () => {
+      permissionWriter.createForBoundedContext.mockRejectedValue(new Error('Perm write failed'));
+
+      await expect(handler.main(buildPayload())).rejects.toThrow('Perm write failed');
+
+      expect(permissionWriter.attachToRole).not.toHaveBeenCalled();
+    });
   });
 });

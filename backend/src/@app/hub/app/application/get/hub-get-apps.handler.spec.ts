@@ -165,3 +165,81 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
     expect(receivedConstraint).toEqual(constraint);
   });
 });
+
+// ─── Dashboard filter (H2.5 task 5, design D5) ────────────────────────────────
+
+describe('HubGetAppsHandler — per-app permission dashboard filter', () => {
+  let handler: HubGetAppsHandler;
+  const getService = { main: jest.fn() };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        HubGetAppsHandler,
+        { provide: HubGetAppsService, useValue: getService },
+      ],
+    }).compile();
+
+    handler = moduleRef.get(HubGetAppsHandler);
+  });
+
+  it('(filter-1) returns only apps whose <code>.access is present in currentAccount.dPermissions.all', async () => {
+    const apps = [
+      { id: '1', code: 'myapp', name: 'My App' },
+      { id: '2', code: 'otherapp', name: 'Other App' },
+      { id: '3', code: 'noaccess', name: 'No Access App' },
+    ];
+    getService.main.mockResolvedValue(apps);
+
+    const currentAccount = {
+      dPermissions: { all: ['myapp.access', 'otherapp.access', 'hub.dashboard.access'] },
+    };
+
+    const result = await handler.main(undefined, undefined, handlerMeta as any, currentAccount as any);
+
+    expect(result).toHaveLength(2);
+    expect(result.map((a: any) => a.code)).toEqual(expect.arrayContaining(['myapp', 'otherapp']));
+    expect(result.map((a: any) => a.code)).not.toContain('noaccess');
+  });
+
+  it('(filter-2) returns an empty array when no apps match the current account permissions', async () => {
+    const apps = [
+      { id: '1', code: 'appA', name: 'App A' },
+      { id: '2', code: 'appB', name: 'App B' },
+    ];
+    getService.main.mockResolvedValue(apps);
+
+    const currentAccount = {
+      dPermissions: { all: ['hub.dashboard.access'] },
+    };
+
+    const result = await handler.main(undefined, undefined, handlerMeta as any, currentAccount as any);
+
+    expect(result).toHaveLength(0);
+  });
+
+  it('(filter-3) returns [] when currentAccount is not provided (fail-closed — FIX 5)', async () => {
+    const apps = [
+      { id: '1', code: 'appA', name: 'App A' },
+      { id: '2', code: 'appB', name: 'App B' },
+    ];
+    getService.main.mockResolvedValue(apps);
+
+    const result = await handler.main(undefined, undefined, handlerMeta as any, undefined);
+
+    expect(result).toHaveLength(0);
+  });
+
+  it('(filter-4) returns [] when dPermissions is missing (fail-closed — FIX 5)', async () => {
+    const apps = [{ id: '1', code: 'appA', name: 'App A' }];
+    getService.main.mockResolvedValue(apps);
+
+    const currentAccount = { dPermissions: undefined };
+
+    const result = await handler.main(undefined, undefined, handlerMeta as any, currentAccount as any);
+
+    expect(result).toHaveLength(0);
+  });
+});

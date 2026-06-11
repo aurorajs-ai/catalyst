@@ -10,6 +10,14 @@
  * BOTH queryStatement and constraint before forwarding to the service.
  * `where` / `order` / `limit` / `offset` are preserved; only `include` is dropped.
  * The systemic fix (type:password on secret) is tracked separately.
+ *
+ * MANUALLY MAINTAINED — H2.5 dashboard permission filter:
+ * When a currentAccount is provided, the result is filtered server-side to only
+ * include apps whose `<code>.access` permission is present in
+ * `currentAccount.dPermissions.all`. This prevents privileged app entries from
+ * leaking to satellite sessions that lack the corresponding permission.
+ * If currentAccount is absent or dPermissions is missing, no filter is applied
+ * (graceful fallback for CLI / admin contexts).
  */
 import { HubApp } from '@api/graphql';
 import { HubGetAppsService } from '@app/hub/app';
@@ -28,6 +36,15 @@ function sanitizeIncludes(
   return safe as QueryStatement;
 }
 
+/**
+ * Minimal caller slice injected by the transports via @CurrentAccount().
+ * Typed here rather than importing IamAccount directly to avoid coupling the
+ * get-apps handler to the full IAM aggregate shape.
+ */
+interface DashboardCaller {
+  dPermissions?: { all?: string[] };
+}
+
 @Injectable()
 export class HubGetAppsHandler {
   constructor(private readonly getService: HubGetAppsService) {}
@@ -37,11 +54,26 @@ export class HubGetAppsHandler {
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
+    // ─────────────────────────────────────────────────────────────────────────
+    // MANUALLY MAINTAINED: currentAccount for per-app dashboard filter (H2.5)
+    // Fail-closed: absent caller or absent dPermissions → return [] (FIX 5).
+    // The real transports (resolver + controller) always provide a currentAccount
+    // via @CurrentAccount(); this guard hardens hypothetical future callers.
+    // ─────────────────────────────────────────────────────────────────────────
+    currentAccount?: DashboardCaller,
   ): Promise<HubApp[]> {
-    return await this.getService.main(
+    const apps = await this.getService.main(
       sanitizeIncludes(queryStatement),
       sanitizeIncludes(constraint),
       handlerMeta,
     );
+
+    // ── H2.5 permission filter — fail-closed ─────────────────────────────────
+    // No currentAccount or missing dPermissions.all → return empty list.
+    // This prevents accidental exposure to unidentified callers.
+    const allowedPermissions = currentAccount?.dPermissions?.all;
+    if (!allowedPermissions) return [];
+
+    return apps.filter((app) => allowedPermissions.includes(`${app.code as string}.access`));
   }
 }

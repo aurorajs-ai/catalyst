@@ -29,6 +29,10 @@ import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
 import { HubAppFieldSchema } from '@app/hub/app/domain';
 import { EmitEvent, Format, HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
+import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context/ports';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/ports/iam-bounded-context-writer.token';
+import type { IIamPermissionWriter } from '@bridges/iam/permission/ports';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/ports/iam-permission-writer.token';
 import type { IOAuthApplicationProvisioner } from '@bridges/o-auth/application/ports';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/ports/o-auth-application-provisioner.token';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
@@ -47,6 +51,14 @@ export class HubDeleteAppByIdHandler {
     @Inject(OAUTH_APPLICATION_PROVISIONER)
     private readonly provisioner: IOAuthApplicationProvisioner,
     private readonly sequelize: Sequelize,
+    // ─────────────────────────────────────────────────────────────────────────
+    // MANUALLY MAINTAINED: cross-BC IAM writer ports (H2.5, design D4)
+    // Leaf-first deprovision: permission_role pivots → permission → bounded_context
+    // ─────────────────────────────────────────────────────────────────────────
+    @Inject(IAM_PERMISSION_WRITER)
+    private readonly permissionWriter: IIamPermissionWriter,
+    @Inject(IAM_BOUNDED_CONTEXT_WRITER)
+    private readonly boundedContextWriter: IIamBoundedContextWriter,
   ) {}
 
   @EmitEvent('hub.app.deleted')
@@ -84,6 +96,25 @@ export class HubDeleteAppByIdHandler {
 
       // 2. Delete the HubApp (joins the same transaction)
       await this.deleteByIdService.main(id, constraint, txMeta);
+
+      // ───────────────────────────────────────────────────────────────────────
+      // MANUALLY MAINTAINED: IAM deprovision (H2.5, design D4)
+      // Leaf-first order: permission_role pivots are removed inside
+      // permissionWriter.deleteByName, then the permission row, then the
+      // bounded-context row. Any throw here rolls back the entire TX.
+      // ───────────────────────────────────────────────────────────────────────
+
+      // 3. Remove the per-app permission (and its role pivots) first
+      await this.permissionWriter.deleteByName(
+        `${app.code as string}.access`,
+        txMeta.repositoryOptions ?? {},
+      );
+
+      // 4. Remove the per-app bounded-context last (after permission is gone)
+      await this.boundedContextWriter.deleteByName(
+        app.code as string,
+        txMeta.repositoryOptions ?? {},
+      );
     });
 
     return app;
