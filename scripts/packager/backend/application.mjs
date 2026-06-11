@@ -178,7 +178,13 @@ function cleanBridgesModule() {
 
   codeWriter.removeImport(sourceFile, '@api/iam/iam.module');
   codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module');
-  codeWriter.removeImport(sourceFile, '@bridges/iam');
+  // removeImport matches the exact module specifier: keep this list in sync with the
+  // granular per-module contract imports of bridges.module.ts (HR-BARRELS-002), or the
+  // published template ships unresolvable imports (the copy glob excludes these subtrees).
+  codeWriter.removeImport(sourceFile, '@bridges/iam/bounded-context');
+  codeWriter.removeImport(sourceFile, '@bridges/iam/client');
+  codeWriter.removeImport(sourceFile, '@bridges/iam/permission');
+  codeWriter.removeImport(sourceFile, '@bridges/o-auth/application');
   codeWriter.removeImport(sourceFile, '@bridges/providers');
   codeWriter.removeImport(sourceFile, '@aurora/modules/authentication/domain/ports');
 
@@ -189,11 +195,17 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'credentialVerifierBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountLoaderBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamBoundedContextSeederBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamBoundedContextWriterBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamPermissionSeederBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamPermissionWriterBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'oAuthApplicationProvisionerBridge');
 
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_CLIENT_READER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_SEEDER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_WRITER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_PERMISSION_SEEDER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_PERMISSION_WRITER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'OAUTH_APPLICATION_PROVISIONER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'CREDENTIAL_VERIFIER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_LOADER');
 
