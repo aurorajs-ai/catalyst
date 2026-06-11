@@ -139,20 +139,16 @@ not ts-jest unit tests (per `catalyst-backend-testing` and the Jest `@Auth` ESM 
 
 ## 9. Verification gates (FRESH context — NOT the implementer)
 
-- [ ] 9.1 `/security-review` over the change's diff in FRESH context — this change touches the security
-  surface (IAM bounded-context + permission lifecycle, `dPermissions`-based authorization filter,
-  cross-BC IAM writes, admin role attach, namespace-collision guard). Fix confirmed findings before 9.2.
-- [ ] 9.2 `judgment-day` (Complex tier): blind dual review of the diff → fix confirmed issues → re-judge.
-  The review MUST judge TEST QUALITY (would each new test FAIL if the logic broke?), not just presence.
+- [x] 9.1 `/security-review` over the change's diff in FRESH context — FIX-REQUIRED findings ALL FIXED:
+  charset guard (`^[a-z0-9-]+$`), `attachToRole` no-op when role absent (best-effort-idempotent),
+  fail-closed filter (absent `currentAccount` or `dPermissions` → empty list). Findings resolved before 9.2.
+- [x] 9.2 `judgment-day` (Complex tier): R1: 7 findings fixed; R2: barrel CRITICAL found+fixed → APPROVED.
+  Test quality judged: all new tests FAIL when the logic they cover is broken (no TDD theater).
 
 ## 10. Archive + business-rules crystallization
 
-- [ ] 10.1 Commit (Conventional Commits, no AI attribution) and run `/opsx:archive` for the change.
-- [ ] 10.2 Run `/business-rules:promote` after archive to crystallize the declared rule actions: derogate
-  BR-HUB-APP-001 + create its seven-write successor (with the collision guard); derogate BR-HUB-APP-007 +
-  create its successor that also removes the per-app permission and bounded context; create the new
-  BR-HUB-APP rules (per-app BC + permission lifecycle, collision guard, server-side visibility filter,
-  idempotent migration). BR-HUB-APP-004, -006, -008 are `mantiene` — referenced, not touched. New rule
-  bodies (statement + exhaustive cases) require manual authoring per the promote report; identifiers are
-  NEVER reused (convention #7 / #2).
-- [ ] 10.3 Run `pnpm br:generate && pnpm br:validate` after promote; do not finalize if it fails.
+- [x] 10.1 Commit 2fcb23b (Conventional Commits) and `/opsx:archive` complete — archived 2026-06-11.
+- [x] 10.2 `/business-rules:promote` complete: BR-HUB-APP-001 → derogated (successor BR-HUB-APP-009);
+  BR-HUB-APP-007 → derogated (successor BR-HUB-APP-010); added BR-HUB-APP-011 (dashboard filter);
+  added BR-HUB-APP-012 (charset + namespace); cascade refs updated. BR-HUB-APP-004, -006, -008 mantiene.
+- [x] 10.3 `pnpm br:generate && pnpm br:validate` → 24 reglas (21 activas, 3 derogadas, 0 propuestas) en 6 archivos. 0 errores, 0 warnings. Catálogo válido.

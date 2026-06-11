@@ -2,11 +2,14 @@
 bounded_contexts:
   - hub
   - o-auth
+  - iam
 aggregates:
   - hub/app
   - o-auth/application
   - o-auth/client
   - o-auth/application-client
+  - iam/bounded-context
+  - iam/permission
 last_updated: 2026-06-11
 keywords:
   - app satélite
@@ -43,6 +46,22 @@ keywords:
   - dashboard access
   - reorder input bounds
   - límite de entrada reorder
+  - bounded context por app
+  - per-app bounded context
+  - permiso dinámico
+  - dynamic permission
+  - IamBoundedContext
+  - IamPermission
+  - namespace collision
+  - colisión de namespace
+  - charset guard
+  - filtro de visibilidad
+  - visibility filter
+  - dPermissions
+  - migración idempotente
+  - idempotent migration
+  - seeder de boot
+  - boot seeder
 paths:
   - backend/src/@app/hub/app/application/create/**
   - backend/src/@app/hub/app/application/delete/**
@@ -52,10 +71,16 @@ paths:
   - backend/src/@app/hub/app/application/my-preferences/**
   - backend/src/@bridges/o-auth/application/adapters/**
   - backend/src/@bridges/o-auth/application/ports/**
+  - backend/src/@bridges/iam/permission/adapters/**
+  - backend/src/@bridges/iam/permission/ports/**
+  - backend/src/@bridges/iam/bounded-context/adapters/**
+  - backend/src/@bridges/iam/bounded-context/ports/**
   - backend/src/@api/hub/app/resolvers/**
+  - backend/src/@api/hub/hub-per-app-permission.seeder.ts
   - backend/src/@app/hub/hub.seed.ts
   - backend/test/hub-app-provisioning.e2e-spec.ts
   - backend/test/hub-app-deprovisioning.e2e-spec.ts
+  - backend/test/hub-per-app-access.e2e-spec.ts
   - frontend/src/app/domains/admin/bounded-contexts/hub/app/**
 ---
 
@@ -74,6 +99,12 @@ paths:
 > - **access token**: token de corta duración. La deprovisión NO los borra; expiran solos y los purga `TokenRetentionService`.
 > - **cliente compartido**: `OAuthClient` referenciado por más de una `OAuthApplication` vía la tabla pivot. La deprovisión NO lo borra — solo elimina el enlace (fila pivot) y deja el cliente y sus tokens intactos.
 > - **avoidConstraint**: bandera Aurora que suprime la FK física entre `HubApp.applicationId` y `OAuthApplication.id`; permite que un `HubApp` archivado conserve su `applicationId` apuntando a un registro ya borrado sin error de base de datos.
+> - **IamBoundedContext por-app**: fila en `iam_bounded_context` cuyo `name` es igual al `code` del `HubApp`; convierte la app satélite en un bounded context de primera clase en el namespace de permisos de la plataforma.
+> - **permiso dinámico**: permiso IAM con nombre `<code>.access` creado al registrar un `HubApp` y borrado al deprovisionar; sigue la misma forma `<bc>.access` que cualquier BC estático de la plataforma.
+> - **guard de colisión de namespace**: verificación de existencia explícita (dos lecturas COMMITTED dentro de la TX) que impide registrar un `HubApp` cuyo `code` ya esté tomado como nombre de BC o permiso.
+> - **filtro de visibilidad**: filtro server-side post-autorización en `hubGetApps` que reduce el resultado a las apps cuyo `<code>.access` ∈ `dPermissions.all` del llamante.
+> - **dPermissions**: snapshot de permisos del token JWT de la cuenta autenticada; se regenera en cada emisión de token (login / refresh). La frescura la garantiza BR-IAM-ACCOUNT-001.
+> - **seeder de migración**: `HubPerAppPermissionSeeder`; pase de boot idempotente que crea el BC y el permiso `<code>.access` faltantes para `HubApp` registrados antes del despliegue de H2.5.
 
 ---
 
@@ -81,7 +112,7 @@ paths:
 
 | Campo     | Valor                                                                               |
 | --------- | ----------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                            |
+| Estado    | `derogated`                                                                         |
 | Severidad | `blocking`                                                                          |
 | Origen    | openspec/changes/archive/2026-06-10-add-hub-oauth-provisioning/proposal.md          |
 
@@ -149,6 +180,13 @@ HubCreateAppHandler.main()
 - **BR-OAUTH-HUBSESSION-002** — el mismo `redirect` persiste como base del `post_logout_redirect_uri` same-origin check en logout. H1 escribe el valor; BR-OAUTH-HUBSESSION-002 lo consume en runtime.
 - **BR-HUB-APP-006** — complementaria: define que el create-app del HUB es la única ruta de provisión Y el delete-app la única de deprovisión (dueño bidireccional). Reemplaza a BR-HUB-APP-002.
 - **BR-HUB-APP-003** — complementaria: define que el `secret` generado en esta transacción se expone una sola vez.
+- **BR-HUB-APP-009** — regla sustituta; amplía la transacción de provisión a siete escrituras con guard de colisión de namespace e integración IAM.
+
+### Derogación
+
+Derogada el 2026-06-11 a partir del cambio archivado
+`openspec/changes/archive/2026-06-11-add-hub-per-app-access-permission/`. Reemplazada por **BR-HUB-APP-009**.
+Razón: el cambio `add-hub-per-app-access-permission` extiende la transacción de provisión de cuatro a siete escrituras (añadiendo `IamBoundedContext`, permiso dinámico y attach al rol Administrator) más un guard de colisión de namespace previo a las escrituras IAM. La semántica de atomicidad cambia, lo que constituye un cambio semántico que exige derogar + crear nueva per convención #7 del catálogo.
 
 ---
 
@@ -246,7 +284,7 @@ un cambio semántico que exige derogar + crear nueva per convención #7 del cat�
 
 ### Reglas relacionadas
 
-- **BR-HUB-APP-001** — la generación del secret ocurre dentro de la transacción atómica de provisión.
+- **BR-HUB-APP-009** — la generación del secret ocurre dentro de la transacción atómica de provisión (sucesora de BR-HUB-APP-001, derogada).
 - **BR-HUB-APP-006** — el secret solo se genera porque esta regla asegura que hay una única ruta de provisión (y deprovisión). Reemplaza a BR-HUB-APP-002.
 
 ---
@@ -302,7 +340,8 @@ Request → @Auth('hub.app-account.*')
 ### Reglas relacionadas
 
 - **BR-HUB-APP-ACCOUNT-001** — los endpoints de preferencias son seguros precisamente porque combinan `hub.dashboard.access` con `@CurrentAccount()` (sin posibilidad de acceder a otra cuenta).
-- **BR-HUB-APP-001**, **BR-HUB-APP-006**, **BR-HUB-APP-003** — complementarias: definen la operación de registro/provisión OAuth que sigue protegida por sus propios permisos admin.
+- **BR-HUB-APP-009**, **BR-HUB-APP-006**, **BR-HUB-APP-003** — complementarias: definen la operación de registro/provisión OAuth que sigue protegida por sus propios permisos admin. (BR-HUB-APP-009 es la sucesora de BR-HUB-APP-001, derogada).
+- **BR-HUB-APP-011** — define el filtro de visibilidad server-side que se aplica DESPUÉS de que esta regla autorice el acceso al endpoint.
 
 ---
 
@@ -391,8 +430,8 @@ El caso de uso `create-app` del bounded context `hub` es la **única ruta** que 
 ### Reglas relacionadas
 
 - **BR-HUB-APP-002** — derogada por esta regla; cubría solo la provisión.
-- **BR-HUB-APP-001** — define la atomicidad de la transacción de provisión reservada por esta regla.
-- **BR-HUB-APP-007** — define la atomicidad de la transacción de deprovisión reservada por esta regla.
+- **BR-HUB-APP-009** — define la atomicidad de la transacción de provisión (7 escrituras) reservada por esta regla; sucesora de BR-HUB-APP-001 (derogada).
+- **BR-HUB-APP-010** — define la atomicidad de la transacción de deprovisión ampliada reservada por esta regla; sucesora de BR-HUB-APP-007 (derogada).
 
 ---
 
@@ -400,7 +439,7 @@ El caso de uso `create-app` del bounded context `hub` es la **única ruta** que 
 
 | Campo      | Valor                                                                                                       |
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                                                    |
+| Estado     | `derogated`                                                                                                 |
 | Severidad  | `blocking`                                                                                                  |
 | Origen     | openspec/changes/archive/2026-06-11-add-hub-app-deprovisioning/proposal.md                                 |
 | Trigger en | hub/app                                                                                                     |
@@ -480,10 +519,17 @@ HubDeleteAppByIdHandler.main(id)
 ### Reglas relacionadas
 
 - **BR-HUB-APP-006** — reserva este handler como único dueño de la deprovisión; esta regla describe cómo se implementa esa deprovisión.
-- **BR-HUB-APP-001** — regla espejo para la provisión; comparten el patrón transaccional y el puerto cross-BC.
+- **BR-HUB-APP-001** — regla espejo para la provisión (también derogada por BR-HUB-APP-009); comparten el patrón transaccional y el puerto cross-BC.
 - **BR-HUB-APP-008** — describe la asimetría de borrado (HubApp historial vs OAuth hard-delete) y el `applicationId` colgante consecuencia de esta deprovisión.
 - **BR-OAUTH-AUTHCODE-005** — el `redirect_uri` validado por esta regla en runtime desaparece al borrar el `OAuthClient` en la deprovisión.
 - **BR-OAUTH-HUBSESSION-002** — ídem; el `redirect` base del same-origin check en logout desaparece con el borrado del `OAuthClient`.
+- **BR-HUB-APP-010** — regla sustituta; amplía la transacción de deprovisión con la eliminación del permiso dinámico y del `IamBoundedContext` por-app.
+
+### Derogación
+
+Derogada el 2026-06-11 a partir del cambio archivado
+`openspec/changes/archive/2026-06-11-add-hub-per-app-access-permission/`. Reemplazada por **BR-HUB-APP-010**.
+Razón: el cambio `add-hub-per-app-access-permission` extiende la transacción de deprovisión añadiendo la eliminación del permiso dinámico `<code>.access` y sus filas `permission_role` (pivot primero) y la eliminación de la fila `IamBoundedContext` por-app. La semántica de atomicidad cambia, lo que exige derogar + crear nueva per convención #7 del catálogo.
 
 ---
 
@@ -507,7 +553,7 @@ Cuando se borra un `HubApp`, sus credenciales OAuth desaparecen de forma física
 | 2 | Nuevo `HubApp` registrado con el mismo `code` tras el borrado          | Registro exitoso: el hard-delete liberó el `code` del unique index de `o_auth_application`             |
 | 3 | Lectura de un `HubApp` borrado con `include: application`              | El `HubApp` se devuelve con `application: null`; sin error de FK porque `avoidConstraint: true`        |
 | 4 | Borrado de `OAuthApplication` vía soft delete (hipotético)             | No aplica: la deprovisión usa `force: true` deliberadamente; el `code` quedaría ocupado indefinidamente si fuera soft delete |
-| 5 | Intento de re-registro del mismo `code` sin borrar antes el `HubApp`   | Falla por unicidad del `code` en `o_auth_application` (per BR-HUB-APP-001 caso 4)                     |
+| 5 | Intento de re-registro del mismo `code` sin borrar antes el `HubApp`   | Falla por unicidad del `code` en `o_auth_application` (per BR-HUB-APP-009 caso 7 / BR-HUB-APP-001 derogada)                     |
 
 ### Implementa
 
@@ -523,5 +569,297 @@ Cuando se borra un `HubApp`, sus credenciales OAuth desaparecen de forma física
 
 ### Reglas relacionadas
 
-- **BR-HUB-APP-007** — describe la transacción atómica que produce esta asimetría.
+- **BR-HUB-APP-010** — describe la transacción atómica que produce esta asimetría (sucesora de BR-HUB-APP-007, derogada).
 - **BR-HUB-APP-006** — el hard-delete de `OAuthApplication` solo puede ocurrir vía el delete-app del HUB (dueño único bidireccional).
+
+---
+
+## BR-HUB-APP-009 — Provisión atómica de siete escrituras al registrar un HubApp (con guard de colisión)
+
+| Campo     | Valor                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                                            |
+| Severidad | `blocking`                                                                                                          |
+| Origen    | openspec/changes/archive/2026-06-11-add-hub-per-app-access-permission/proposal.md                                  |
+
+### Enunciado
+
+Registrar un `HubApp` ejecuta **siete escrituras en una única transacción Sequelize todo-o-nada**: el propio `HubApp`, más — a través del puerto cross-BC `IOAuthApplicationProvisioner` — un `OAuthApplication`, un `OAuthClient` (`AUTHORIZATION_CODE`) y el pivot `OAuthApplicationClient`; y, a través de los puertos cross-BC IAM, la creación de un `IamBoundedContext` por-app (`name = code`), la creación del permiso dinámico `<code>.access` ligado a ese BC, y el attach de ese permiso al rol Administrator (`BOOTSTRAP_ADMIN_ROLE_ID`). Antes de las escrituras IAM, la transacción ejecuta un **guard de colisión de namespace**: dos lecturas COMMITTED (vía `findIdByName`) que abortan la TX con `ConflictException` si el `code` o `<code>.access` ya existen como nombre de BC o permiso en IAM. El attach al Administrator es best-effort-idempotente: si el rol no existe, no lanza error. Las validaciones previas (`redirectUri` absoluta y `APP_URL` presente, charset `^[a-z0-9-]+$`) se ejecutan **antes de abrir la transacción**. Cualquier fallo en alguna de las siete escrituras o en el guard revierte la operación completa.
+
+### Diagrama de cascada
+
+```
+HubCreateAppHandler.main()
+  │
+  ▼ charset guard: /^[a-z0-9-]+$/.test(code)     → BadRequestException (sin TX)
+  │ validateRedirectUri(payload.redirectUri)        → BadRequestException (sin TX)
+  │ !APP_URL                                        → InternalServerErrorException (sin TX)
+  │
+  ▼ sequelize.transaction(async (t) => {
+      1. HubCreateAppService.main(payload, { tx: t })        → INSERT hub_app
+      2. provisioner.provision(input, { tx: t })
+           2a. OAuthCreateApplicationHandler                 → INSERT o_auth_application
+           2b. OAuthCreateClientHandler                      → INSERT o_auth_client
+           2c. OAuthCreateApplicationClientService           → INSERT o_auth_application_client
+      Guard-BC:  boundedContextWriter.findIdByName(code)     → ConflictException si existe
+      Guard-Perm: permissionWriter.findIdByName(code.access) → ConflictException si existe
+      5. boundedContextWriter.createForApp({ name=code })    → INSERT iam_bounded_context
+      6. permissionWriter.createForBoundedContext(...)       → INSERT iam_permission
+      7. permissionWriter.attachToRole(permId, adminRoleId)  → INSERT iam_permission_role (no-op si rol ausente)
+    })
+  │
+  ▼ cualquier throw → rollback completo (0 filas comprometidas)
+  │
+  ▼ HubFindAppByIdService.main()   → SELECT post-commit con include application
+```
+
+### Casos exhaustivos
+
+| # | `code` charset | `redirectUri` | `APP_URL` | Guard BC | Guard Perm | Resultado |
+| - | -------------- | ------------- | --------- | -------- | ---------- | --------- |
+| 1 | válido (`^[a-z0-9-]+$`) | válida | presente | libre | libre | TX confirma: 7 escrituras; devuelve credential bundle |
+| 2 | inválido (mayúsculas, espacio, etc.) | cualquiera | cualquiera | — | — | `BadRequestException` antes de abrir TX; 0 filas |
+| 3 | válido | relativa o con fragmento | cualquiera | — | — | `BadRequestException` antes de abrir TX; 0 filas |
+| 4 | válido | válida | ausente | — | — | `InternalServerErrorException` antes de abrir TX; 0 filas |
+| 5 | válido | válida | presente | tomado (ej. `hub`) | — | `ConflictException` dentro de TX; rollback completo: 0 filas HubApp ni OAuth ni IAM |
+| 6 | válido | válida | presente | libre | tomado (ej. `hub.access`) | `ConflictException` dentro de TX; rollback completo: 0 filas |
+| 7 | válido | válida | presente | libre | libre | error en alguna de las 7 escrituras | rollback completo: 0 filas comprometidas |
+| 8 | válido | válida | presente | libre | libre | rol Administrator ausente | TX confirma: 6 escrituras; attach es no-op sin error |
+
+### Implementa
+
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:64-68` — charset guard `^[a-z0-9-]+$`; lanza `BadRequestException` antes de abrir TX.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:74` — `validateRedirectUri(payload.redirectUri)` antes de abrir TX.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:84-89` — guard de `APP_URL`; lanza `InternalServerErrorException` antes de abrir TX.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:102-189` — `this.sequelize.transaction(async (t) => { ... })` que une las siete escrituras; cualquier throw hace rollback automático.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:153-158` — guard de colisión de nombre BC: `boundedContextWriter.findIdByName(code)` → `ConflictException` si existe.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:162-167` — guard de colisión de permiso: `permissionWriter.findIdByName(code + '.access')` → `ConflictException` si existe.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:170-173` — Write 5: `boundedContextWriter.createForApp({ id: bcId, name: code, root: code })`.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:177-181` — Write 6: `permissionWriter.createForBoundedContext({ id: permId, name: code+'.access', boundedContextId: bcId })`.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:188` — Write 7: `permissionWriter.attachToRole(permId, BOOTSTRAP_ADMIN_ROLE_ID, txRepoOptions)` — best-effort no-op si el rol no existe.
+- `backend/src/@bridges/iam/bounded-context/adapters/iam-bounded-context-writer.adapter.ts:31` — `createForApp`: INSERT en `iam_bounded_context` via `IamCreateBoundedContextsService`.
+- `backend/src/@bridges/iam/bounded-context/adapters/iam-bounded-context-writer.adapter.ts:44` — `findIdByName`: SELECT por `where: { name }` via `IamFindBoundedContextService`.
+- `backend/src/@bridges/iam/permission/adapters/iam-permission-writer.adapter.ts:43` — `createForBoundedContext`: INSERT en `iam_permission` via `IamCreatePermissionsService`.
+- `backend/src/@bridges/iam/permission/adapters/iam-permission-writer.adapter.ts:56` — `findIdByName`: SELECT por `where: { name }` via `IamFindPermissionService`.
+- `backend/src/@bridges/iam/permission/adapters/iam-permission-writer.adapter.ts:95` — `attachToRole`: INSERT en `iam_permission_role`; no-op si el rol no existe (FIX 4).
+
+### Tests
+
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'charset guard — code must match ^[a-z0-9-]+$ > (charset) rejects code with ... — throws BadRequestException BEFORE opening TX'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'IAM per-app bounded-context + permission + admin attach (D3) > (e) calls collision guard — findIdByName on BC writer with the app code'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'IAM per-app bounded-context + permission + admin attach (D3) > (e) calls collision guard — findIdByName on permission writer with code.access'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'IAM per-app bounded-context + permission + admin attach (D3) > (e) creates the per-app IamBoundedContext (write 5) with name=root=code inside the transaction'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'IAM per-app bounded-context + permission + admin attach (D3) > (e) creates the permission code.access (write 6) tied to the new BC id, inside the transaction'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'IAM per-app bounded-context + permission + admin attach (D3) > (e) attaches the permission to the Administrator role (write 7) inside the transaction'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'IAM per-app bounded-context + permission + admin attach (D3) > (e) IAM writes happen in the correct order: guard → createBC → createPerm → attachToRole'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'namespace-collision guard (D-collision) > (f) throws ConflictException and does NOT persist HubApp when BC name is taken'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'namespace-collision guard (D-collision) > (f) throws ConflictException and does NOT persist HubApp when permission name is taken'`
+- `backend/src/@bridges/iam/bounded-context/adapters/iam-bounded-context-writer.adapter.spec.ts:'IamBoundedContextWriterAdapter > createForApp > calls IamCreateBoundedContextsService.main with a single-item array and the repositoryOptions'`
+- `backend/src/@bridges/iam/permission/adapters/iam-permission-writer.adapter.spec.ts:'IamPermissionWriterAdapter > attachToRole > (FIX 4) does NOT insert pivot when the role does not exist — logs + returns without throwing'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.1 — registration creates per-app BC + permission + admin attachment > iam_bounded_context row exists with name = code'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.1 — registration creates per-app BC + permission + admin attachment > iam_permission row exists with name = <code>.access'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.1 — registration creates per-app BC + permission + admin attachment > iam_permission is tied to the per-app iam_bounded_context'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.1 — registration creates per-app BC + permission + admin attachment > permission_role pivot attaches <code>.access to the Administrator role'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.1 — rollback: late-TX failure leaves ALL 7 writes absent > NO hub_app row persisted after rollback'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.2 — collision: pre-existing BC name causes atomic REJECTION > handler.main() rejects with ConflictException'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.2 — collision: pre-existing BC name causes atomic REJECTION > NO hub_app row was written (atomic rollback)'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > FIX-1 — charset guard: invalid code rejected before any row is written > rejects code "..." with BadRequestException — no rows in hub_app'`
+
+### Reglas relacionadas
+
+- **BR-HUB-APP-001** — derogada por esta regla; describía cuatro escrituras sin IAM ni guard de colisión.
+- **BR-HUB-APP-006** — dueño único bidireccional: esta regla describe la atomicidad de la provisión reservada por BR-HUB-APP-006.
+- **BR-HUB-APP-012** — complementaria: define el charset del `code` y la política de unicidad de namespace que el guard de esta regla implementa en runtime.
+- **BR-HUB-APP-010** — regla espejo para la deprovisión; comparten el patrón transaccional y los puertos cross-BC.
+- **BR-HUB-APP-003** — el secret generado en esta transacción se expone una sola vez.
+
+---
+
+## BR-HUB-APP-010 — Deprovisión atómica ampliada al borrar un HubApp (con eliminación IAM)
+
+| Campo      | Valor                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                            |
+| Severidad  | `blocking`                                                                                                          |
+| Origen     | openspec/changes/archive/2026-06-11-add-hub-per-app-access-permission/proposal.md                                  |
+| Trigger en | hub/app                                                                                                             |
+| Efecto en  | o-auth/application, o-auth/client, o-auth/application-client, o-auth/refresh-token, iam/permission, iam/bounded-context |
+
+### Enunciado
+
+El borrado de un `HubApp` ejecuta en una **única transacción Sequelize todo-o-nada**: el borrado del `HubApp`; la deprovisión OAuth (HARD delete de `OAuthApplication`, `OAuthClient`(s), pivots `OAuthApplicationClient` y revocación de refresh tokens) vía el puerto `IOAuthApplicationProvisioner.deprovision()`; la eliminación del permiso dinámico `<code>.access` junto con todas sus filas `permission_role` (leaf-first: pivot antes que permiso) vía el puerto `IIamPermissionWriter.deleteByName()`; y la eliminación de la fila `IamBoundedContext` por-app vía el puerto `IIamBoundedContextWriter.deleteByName()`. El orden de eliminación IAM es permiso (tras sus pivots) → bounded context, porque la `boundedContextId` del permiso referencia el BC por-app. El guard de clients compartidos de la deprovisión OAuth se mantiene. Cualquier fallo en cualquier escritura revierte la operación completa.
+
+### Diagrama de cascada
+
+```
+HubDeleteAppByIdHandler.main(id)
+  │
+  ▼ findByIdService.main(id)  →  NotFoundException si no existe (sin abrir TX)
+  │
+  ▼ sequelize.transaction(async (t) => {
+      1. provisioner.deprovision(app.applicationId, { tx: t })
+           1a. resolve clientIds vía pivot
+           1b. filterOwnedClients (blast-radius guard)
+           1c. resolve accessTokenIds
+           1d. refreshTokenRepo.destroy(accessTokenIds, force:true, tx)
+           1e. pivotRepo.destroy(applicationId, force:true, tx)
+           1f. clientRepo.destroy(ownedClientIds, force:true, tx)
+           1g. applicationRepo.destroy(applicationId, force:true, tx)
+      2. deleteByIdService.main(id, constraint, { tx: t })   → DELETE hub_app
+      3. permissionWriter.deleteByName(code + '.access', { tx: t })
+           3a. findIdByName(code + '.access')               → resuelve permId
+           3b. permissionsRolesRepo.destroy({ where: { permissionId } }, force:true, tx)
+           3c. permissionsRepo.destroy({ where: { id: permId } }, force:true, tx)
+      4. boundedContextWriter.deleteByName(code, { tx: t })
+           4a. findIdByName(code)                           → resuelve bcId
+           4b. boundedContextRepo.destroy({ where: { id: bcId } }, force:true, tx)
+    })
+  │
+  ▼ cualquier throw → rollback completo (0 filas modificadas)
+  │
+  ▼ retorna el app pre-fetched (ya no existe en DB)
+```
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | `HubApp` con `OAuthClient` propio, refresh tokens, permiso con `permission_role` y BC por-app | TX confirma: HubApp + OAuthApplication + OAuthClient + pivot + refresh tokens + permission_role + permission + IamBoundedContext eliminados |
+| 2 | `HubApp` sin tokens emitidos | TX confirma; pasos de tokens son no-op sin error |
+| 3 | `HubApp` cuyo `OAuthApplication` no tiene `OAuthClient` | TX confirma; pasos de client/pivot/token son no-op sin error |
+| 4 | `HubApp` con `OAuthClient` compartido con otra `OAuthApplication` | TX confirma: client compartido y sus tokens NO borrados (blast-radius guard); permiso + BC por-app sí borrados |
+| 5 | `HubApp` cuyo permiso `<code>.access` no existe (pre-migración) | TX confirma; `deleteByName` es no-op para el permiso ausente |
+| 6 | `HubApp` cuyo BC por-app no existe (pre-migración) | TX confirma; `deleteByName` es no-op para el BC ausente |
+| 7 | Cualquier write dentro de la TX lanza excepción | Rollback completo: HubApp, OAuth, IAM permission + pivots + BC permanecen intactos |
+| 8 | `HubApp` no encontrado (id inexistente) | `NotFoundException` antes de abrir TX; 0 filas afectadas |
+
+### Implementa
+
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.ts:67-72` — lectura previa del app; lanza `NotFoundException` si no existe.
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.ts:81-118` — `this.sequelize.transaction(async (t) => { ... })` que une deprovisión OAuth + borrado del `HubApp` + eliminación IAM; cualquier throw hace rollback automático.
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.ts:92-95` — `this.provisioner.deprovision(app.applicationId, ...)` — primera parte de la TX (deprovisión OAuth).
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.ts:98` — `this.deleteByIdService.main(id, constraint, txMeta)` — borrado del `HubApp` dentro de la TX.
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.ts:108-111` — `this.permissionWriter.deleteByName(code + '.access', ...)` — elimina permiso + pivots.
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.ts:114-117` — `this.boundedContextWriter.deleteByName(code, ...)` — elimina BC por-app.
+- `backend/src/@bridges/iam/permission/adapters/iam-permission-writer.adapter.ts:68` — `deleteByName`: leaf-first delete de `permission_role` luego `permission`.
+- `backend/src/@bridges/iam/bounded-context/adapters/iam-bounded-context-writer.adapter.ts:56` — `deleteByName`: resuelve id por nombre, luego elimina el BC.
+
+### Tests
+
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.spec.ts:'IAM permission + bounded-context removal inside deprovisioning TX (D4) > (d) calls permissionWriter.deleteByName with code.access inside the transaction'`
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.spec.ts:'IAM permission + bounded-context removal inside deprovisioning TX (D4) > (d) calls boundedContextWriter.deleteByName with the app code inside the transaction'`
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.spec.ts:'IAM permission + bounded-context removal inside deprovisioning TX (D4) > (d) deletes permission BEFORE bounded-context (leaf-first order)'`
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.spec.ts:'IAM permission + bounded-context removal inside deprovisioning TX (D4) > (d) IAM removals happen AFTER OAuth deprovision and HubApp delete'`
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.spec.ts:'IAM permission + bounded-context removal inside deprovisioning TX (D4) > (d) rollback: permissionWriter.deleteByName throwing rolls back the whole TX'`
+- `backend/src/@app/hub/app/application/delete/hub-delete-app-by-id.handler.spec.ts:'IAM permission + bounded-context removal inside deprovisioning TX (D4) > (d) rollback: boundedContextWriter.deleteByName throwing leaves HubApp + permission + BC intact'`
+- `backend/src/@bridges/iam/permission/adapters/iam-permission-writer.adapter.spec.ts:'IamPermissionWriterAdapter > deleteByName > first deletes permission_role pivot rows then the permission — in that order'`
+- `backend/src/@bridges/iam/bounded-context/adapters/iam-bounded-context-writer.adapter.spec.ts:'IamBoundedContextWriterAdapter > deleteByName > looks up by name then deletes by id, threading the transaction'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.3 — deletion removes per-app permission + BC (IAM side) > hub_app row is gone after delete'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.3 — deletion removes per-app permission + BC (IAM side) > iam_permission row is gone after delete'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.3 — deletion removes per-app permission + BC (IAM side) > iam_permission_role pivot rows are gone after delete'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.3 — deletion removes per-app permission + BC (IAM side) > iam_bounded_context row is gone after delete'`
+
+### Reglas relacionadas
+
+- **BR-HUB-APP-007** — derogada por esta regla; cubría la deprovisión OAuth sin la eliminación IAM.
+- **BR-HUB-APP-006** — reserva este handler como único dueño de la deprovisión; esta regla describe cómo se implementa esa deprovisión.
+- **BR-HUB-APP-009** — regla espejo para la provisión; comparten el patrón transaccional y los puertos cross-BC.
+- **BR-HUB-APP-008** — describe la asimetría de borrado; el permiso dinámico y el BC por-app siguen el mismo principio de hard-delete que las credenciales OAuth.
+
+---
+
+## BR-HUB-APP-011 — Filtro de visibilidad server-side del dashboard por `<code>.access`
+
+| Campo     | Valor                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                                            |
+| Severidad | `blocking`                                                                                                          |
+| Origen    | openspec/changes/archive/2026-06-11-add-hub-per-app-access-permission/proposal.md                                  |
+
+### Enunciado
+
+El endpoint `hubGetApps`, una vez autorizado por `hub.dashboard.access` (BR-HUB-APP-004, sin cambios), aplica un segundo nivel de filtrado server-side: devuelve únicamente las apps cuyo permiso dinámico `<code>.access` esté presente en `@CurrentAccount().dPermissions.all`. La condición es `(a.code + '.access') ∈ dPermissions.all`. El filtro es uniforme sin special-casing de administradores: el admin ve todas las apps porque POSEE todos los permisos (attach en registro y en migración de boot), no por un bypass. La frescura de `dPermissions` depende del ciclo de emisión de tokens (BR-IAM-ACCOUNT-001). El filtro es fail-closed: si `currentAccount` está ausente o `dPermissions.all` es falsy, el handler devuelve una lista vacía.
+
+### Casos exhaustivos
+
+| # | Caller | `dPermissions.all` | Apps en catálogo | Resultado devuelto |
+| - | ------ | ------------------- | ---------------- | ------------------ |
+| 1 | Usuario con `facturacion.access` y `hub.dashboard.access` | `['facturacion.access', ...]` | facturacion, nominas | Solo `facturacion` |
+| 2 | Administrador con todos los permisos | `['facturacion.access', 'nominas.access', ...]` | facturacion, nominas | Ambas apps |
+| 3 | Usuario con `hub.dashboard.access` pero sin ningún `<code>.access` | `['hub.dashboard.access', ...]` | facturacion, nominas | Lista vacía `[]` |
+| 4 | App con `<code>.access` inexistente en IAM (ventana pre-migración) | cualquiera | esa app | App omitida para todos; admin incluido |
+| 5 | Caller sin `currentAccount` (ruta no-auth hipotética, FIX 5) | — | cualquiera | Lista vacía `[]` (fail-closed) |
+| 6 | Caller con `dPermissions` falsy (FIX 5) | — | cualquiera | Lista vacía `[]` (fail-closed) |
+
+### Implementa
+
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:44-46` — interfaz `DashboardCaller` con `dPermissions?: { all?: string[] }`; narrowing localizado sin `Raw*` ni double cast (HR-ACL-001).
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:63` — parámetro `currentAccount?: DashboardCaller` en `main()`.
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:74-75` — fail-closed: `if (!allowedPermissions) return []`.
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:77` — filtro: `apps.filter((app) => allowedPermissions.includes(app.code + '.access'))`.
+
+### Tests
+
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission dashboard filter > (filter-1) returns only apps whose <code>.access is present in currentAccount.dPermissions.all'`
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission dashboard filter > (filter-2) returns an empty array when no apps match the current account permissions'`
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission dashboard filter > (filter-3) returns [] when currentAccount is not provided (fail-closed — FIX 5)'`
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission dashboard filter > (filter-4) returns [] when dPermissions is missing (fail-closed — FIX 5)'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — dashboard filter: only permitted apps returned > caller holding only <codeA>.access sees only app A'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — dashboard filter: only permitted apps returned > caller holding both permissions sees both apps'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — dashboard filter: only permitted apps returned > caller with empty dPermissions.all sees no apps (from this test run)'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — dashboard filter: only permitted apps returned > caller with no currentAccount receives empty list (fail-closed — FIX 5)'`
+
+### Reglas relacionadas
+
+- **BR-HUB-APP-004** — precondición: `hub.dashboard.access` autoriza el acceso al endpoint antes de que este filtro se ejecute. Esta regla no modifica BR-HUB-APP-004.
+- **BR-IAM-ACCOUNT-001** — goberna la frescura de `dPermissions.all`; un permiso recién concedido llega al usuario en su próximo login o refresh. Esta regla depende de esa mecánica sin duplicarla.
+- **BR-HUB-APP-009** — el permiso `<code>.access` que este filtro evalúa lo crea BR-HUB-APP-009 al registrar el `HubApp`.
+- **BR-HUB-APP-010** — el permiso `<code>.access` desaparece con el `HubApp`; apps borradas ya no serán visibles porque el permiso no existe.
+- **BR-HUB-APP-012** — complementaria: define el `code` como namespace estable y determinista del que este filtro deriva el nombre del permiso.
+
+---
+
+## BR-HUB-APP-012 — El `code` es el namespace: charset estricto y unicidad forzada en registro
+
+| Campo     | Valor                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                                            |
+| Severidad | `blocking`                                                                                                          |
+| Origen    | openspec/changes/archive/2026-06-11-add-hub-per-app-access-permission/proposal.md                                  |
+
+### Enunciado
+
+El `code` de un `HubApp` es el namespace de la app satélite en IAM: de él se derivan determinísticamente el nombre del `IamBoundedContext` (= `code`) y el permiso dinámico (`code + '.access'`). Para que esos identificadores sean seguros, humano-legibles y no generen colisiones silenciosas, el sistema impone dos invariantes: (1) **charset estricto** — el `code` debe cumplir `^[a-z0-9-]+$` (solo minúsculas, dígitos y guiones; sin puntos, sin mayúsculas, sin unicode, sin underscore); el handler rechaza cualquier valor que no pase el regex con `BadRequestException` antes de abrir la transacción; (2) **unicidad de namespace** — antes de escribir las filas IAM, la transacción ejecuta un check de existencia explícito (dos `findIdByName` COMMITTED) sobre el nombre de BC y sobre el nombre del permiso; si alguno existe, lanza `ConflictException` y revierte la TX completa. La unicidad del `code` a nivel de `HubApp` / `OAuthApplication` (índice único en `o_auth_application.code`) sirve de serialización natural: dos registros concurrentes con el mismo `code` solo logran uno; el perdedor recibe error de índice único. No existe índice único de nombre en `iam_bounded_context` ni en `iam_permission` hoy (verificado); el guard explícito es el único mecanismo de unicidad de namespace IAM.
+
+### Casos exhaustivos
+
+| # | `code` recibido | Estado de IAM | Resultado |
+| - | --------------- | ------------- | --------- |
+| 1 | `facturacion` (válido) | sin BC ni permiso `facturacion` / `facturacion.access` | Guard pasa; TX crea BC + permiso |
+| 2 | `Facturacion` (mayúscula) | cualquiera | `BadRequestException` antes de TX |
+| 3 | `facturacion_v2` (underscore) | cualquiera | `BadRequestException` antes de TX |
+| 4 | `facturacion.module` (punto) | cualquiera | `BadRequestException` antes de TX |
+| 5 | `hub` (válido pero BC ya existe) | BC `hub` existe en IAM | `ConflictException` dentro de TX; rollback completo |
+| 6 | `mipermiso` (válido pero `mipermiso.access` ya existe) | permiso `mipermiso.access` existe en IAM | `ConflictException` dentro de TX; rollback completo |
+| 7 | Dos registros concurrentes con `code = facturacion` (carrera) | sin BC ni permiso previo | Un registro gana (índice único en `o_auth_application.code`); el otro recibe error de DB y rollback |
+
+### Implementa
+
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:64-68` — charset guard: `/^[a-z0-9-]+$/.test(code)` → `BadRequestException` si falla, antes de abrir TX.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:153-167` — guard de colisión de namespace: `findIdByName(code)` y `findIdByName(code + '.access')` → `ConflictException` si alguno existe.
+
+### Tests
+
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'charset guard — code must match ^[a-z0-9-]+$ > (charset) rejects code with ... — throws BadRequestException BEFORE opening TX'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'charset guard — code must match ^[a-z0-9-]+$ > (charset) accepts a valid lowercase-hyphen code'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'namespace-collision guard (D-collision) > (f) throws ConflictException and does NOT persist HubApp when BC name is taken'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'namespace-collision guard (D-collision) > (f) throws ConflictException and does NOT persist HubApp when permission name is taken'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > FIX-1 — charset guard: invalid code rejected before any row is written > rejects code "..." with BadRequestException — no rows in hub_app'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.2 — collision: pre-existing BC name causes atomic REJECTION > handler.main() rejects with ConflictException'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.2 — collision: pre-existing BC name causes atomic REJECTION > the pre-created iam_bounded_context is still there (collider row untouched)'`
+
+### Reglas relacionadas
+
+- **BR-HUB-APP-009** — implementa ambas invariantes en runtime durante la provisión.
+- **BR-HUB-APP-010** — al deprovisionarse, el `code` liberado puede reutilizarse; el guard de la siguiente provisión garantiza que no exista colisión residual.
+- **BR-HUB-APP-011** — el filtro de visibilidad deriva `code + '.access'` del mismo `code` que esta regla rige; depende de que el nombre sea estable y determinista.
