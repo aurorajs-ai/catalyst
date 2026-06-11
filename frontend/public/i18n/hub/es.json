@@ -24,7 +24,8 @@
     "CopyEnvBlock": "Copiar bloque .env",
     "CredentialsDone": "He copiado las credenciales",
     "CopiedToClipboard": "Copiado al portapapeles",
-    "CopyFailed": "No se pudo copiar al portapapeles. Copia el bloque manualmente."
+    "CopyFailed": "No se pudo copiar al portapapeles. Copia el bloque manualmente.",
+    "DeleteWarning": "Atención: eliminar esta aplicación revocará de forma inmediata e irreversible sus credenciales OAuth y el acceso SSO. Cualquier sesión satélite activa no podrá renovarse."
   },
   "dashboard": {
     "Title": "Aplicaciones",

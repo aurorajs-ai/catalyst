@@ -24,7 +24,8 @@
     "CopyEnvBlock": "Copy .env block",
     "CredentialsDone": "I have copied the credentials",
     "CopiedToClipboard": "Copied to clipboard",
-    "CopyFailed": "Could not copy to clipboard. Copy the block manually."
+    "CopyFailed": "Could not copy to clipboard. Copy the block manually.",
+    "DeleteWarning": "Warning: deleting this application will immediately and irreversibly revoke its OAuth credentials and SSO access. Any satellite session using this client will be unable to renew."
   },
   "dashboard": {
     "Title": "Applications",

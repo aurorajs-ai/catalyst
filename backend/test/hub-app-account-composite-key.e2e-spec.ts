@@ -42,16 +42,27 @@ import { randomUUID } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { AppModule } from '../src/app.module';
+import { HubCreateAppHandler } from '../src/@app/hub/app/application/create/hub-create-app.handler';
+import { HubDeleteAppByIdHandler } from '../src/@app/hub/app/application/delete/hub-delete-app-by-id.handler';
 import { HubToggleFavoriteAppHandler } from '../src/@app/hub/app/application/toggle-favorite/hub-toggle-favorite-app.handler';
 import { HubReorderAppsAppHandler } from '../src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler';
 
 // ---------------------------------------------------------------------------
-// IDs — unique per run to avoid collisions
+// IDs — unique per run to avoid collisions with seed data
 // ---------------------------------------------------------------------------
 
-// App IDs are resolved from existing hub_app rows in the DB (see beforeAll).
-let APP_ID_A: string;
-let APP_ID_B: string;
+const CK_APP_ID_A = randomUUID();
+const CK_APP_ID_B = randomUUID();
+const CK_APPLICATION_ID_A = randomUUID();
+const CK_APPLICATION_ID_B = randomUUID();
+const CK_CODE_A = `e2e-ck-a-${randomUUID().slice(0, 8)}`;
+const CK_CODE_B = `e2e-ck-b-${randomUUID().slice(0, 8)}`;
+const CK_REDIRECT_URI_A = `https://ck-a-${randomUUID().slice(0, 8)}.example.com/cb`;
+const CK_REDIRECT_URI_B = `https://ck-b-${randomUUID().slice(0, 8)}.example.com/cb`;
+
+// App IDs used by tests (set from the provisioned IDs above).
+const APP_ID_A = CK_APP_ID_A;
+const APP_ID_B = CK_APP_ID_B;
 
 type Row = Record<string, unknown>;
 
@@ -65,6 +76,8 @@ async function selectRows(seq: Sequelize, sql: string, replacements: Record<stri
 
 describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
   let app: INestApplication;
+  let createHandler: HubCreateAppHandler;
+  let deleteHandler: HubDeleteAppByIdHandler;
   let toggleHandler: HubToggleFavoriteAppHandler;
   let reorderHandler: HubReorderAppsAppHandler;
   let seq: Sequelize;
@@ -86,6 +99,8 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
     await app.init();
 
     seq = moduleRef.get(Sequelize, { strict: false });
+    createHandler = moduleRef.get(HubCreateAppHandler, { strict: false });
+    deleteHandler = moduleRef.get(HubDeleteAppByIdHandler, { strict: false });
     toggleHandler = moduleRef.get(HubToggleFavoriteAppHandler, { strict: false });
     reorderHandler = moduleRef.get(HubReorderAppsAppHandler, { strict: false });
 
@@ -105,33 +120,61 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
     accountId1 = accounts[0]['id'] as string;
     accountId2 = accounts[1]['id'] as string;
 
-    // Use two EXISTING hub_app rows from the DB.
-    // hub_app.application_id is NOT NULL + FK to o_auth_application so raw INSERT is brittle.
-    // The provisioning e2e suite (hub-app-provisioning.e2e-spec.ts) guarantees at least
-    // one row exists. We pick any 2 active rows.
-    const hubApps = await selectRows(
-      seq,
-      `SELECT id FROM hub_app WHERE is_active = true ORDER BY created_at LIMIT 2`,
-      {},
+    // Provision two fresh hub_app rows so this suite is self-contained.
+    // hub_app.application_id is NOT NULL + FK to o_auth_application — raw INSERT is brittle.
+    // HubCreateAppHandler handles the full OAuth provisioning atomically.
+    await createHandler.main(
+      {
+        id: CK_APP_ID_A,
+        code: CK_CODE_A,
+        name: 'E2E Composite-key App A',
+        description: 'Provisioned by composite-key e2e test',
+        url: 'https://ck-a.example.com',
+        icon: null,
+        color: null,
+        sort: null,
+        applicationId: CK_APPLICATION_ID_A,
+        redirectUri: CK_REDIRECT_URI_A,
+        isActive: true,
+      },
+      meta,
     );
-    if (hubApps.length < 2) {
-      throw new Error(
-        `Expected at least 2 active hub_app rows in test DB. ` +
-        `Run hub-app-provisioning.e2e-spec.ts first to seed hub_app rows.`,
-      );
-    }
-    APP_ID_A = hubApps[0]['id'] as string;
-    APP_ID_B = hubApps[1]['id'] as string;
+    await createHandler.main(
+      {
+        id: CK_APP_ID_B,
+        code: CK_CODE_B,
+        name: 'E2E Composite-key App B',
+        description: 'Provisioned by composite-key e2e test',
+        url: 'https://ck-b.example.com',
+        icon: null,
+        color: null,
+        sort: null,
+        applicationId: CK_APPLICATION_ID_B,
+        redirectUri: CK_REDIRECT_URI_B,
+        isActive: true,
+      },
+      meta,
+    );
   });
 
   afterAll(async () => {
-    if (seq && APP_ID_A && APP_ID_B) {
-      // Only clean up the pivot rows we created; hub_app rows belong to other tests.
+    if (seq) {
+      // Remove pivot rows created during the suite (defensive — tests clean per-case but
+      // if a test fails early the pivot rows may remain).
       await seq.query(
         `DELETE FROM hub_app_account
-         WHERE app_id IN (:appIds) AND account_id IN (:accountIds)`,
-        { replacements: { appIds: [APP_ID_A, APP_ID_B], accountIds: [accountId1, accountId2] } },
+         WHERE app_id IN (:appIds)`,
+        { replacements: { appIds: [APP_ID_A, APP_ID_B] } },
       );
+
+      // Deprovision the two hub_app rows we provisioned in beforeAll.
+      // HubDeleteAppByIdHandler atomically removes hub_app + OAuthApplication + OAuthClient + pivot.
+      try {
+        await deleteHandler.main(CK_APP_ID_A, undefined, meta);
+      } catch { /* already deleted or never created — ignore */ }
+      try {
+        await deleteHandler.main(CK_APP_ID_B, undefined, meta);
+      } catch { /* already deleted or never created — ignore */ }
     }
     delete process.env.OAUTH_STRATEGY;
     delete process.env.APP_URL;

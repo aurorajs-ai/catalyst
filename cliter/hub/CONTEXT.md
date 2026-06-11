@@ -232,8 +232,15 @@ client_secret) vive en la `OAuthApplication`.
 - **Unicidad de `code`**: cada app tiene un `code` único, inmutable después del registro (es el
   `client_id` público del flujo OAuth)
 - **`applicationId` único**: relación 1:1 entre una app y su `OAuthApplication`
-- **Soft delete**: `deletedAt` preserva el historial; revocar el cliente OAuth es una operación
-  separada que debe ocurrir antes del soft delete
+- **Delete atómico con deprovisión OAuth**: borrar un `HubApp` ejecuta en UNA transacción
+  Sequelize el borrado físico del `HubApp` + el HARD delete de su `OAuthApplication`, `OAuthClient`(s),
+  pivot `OAuthApplicationClient` y los refresh tokens de esos clients. Los access tokens se dejan
+  expirar (los purga `TokenRetentionService`). Cualquier fallo revierte todo (sin estado parcial).
+  **Asimetría deliberada**: el `HubApp` no tiene `paranoid: true` en runtime (el campo `deletedAt`
+  existe como intención documentada, no como comportamiento activo); las credenciales OAuth
+  desaparecen físicamente (`force: true`), liberando el `code` único para re-registro.
+  Un `HubApp` ya borrado conserva su `applicationId` apuntando a un `OAuthApplication` físicamente
+  borrado — sin error de FK por `avoidConstraint`; los reads con `include` devuelven `null`.
 
 ### SSO Rules
 

@@ -51,4 +51,25 @@ export interface IOAuthApplicationProvisioner {
    * carried by `options.transaction`. Any throw rolls the entire transaction back.
    */
   provision(input: OAuthProvisionInput, options: RepositoryOptions): Promise<OAuthProvisionResult>;
+
+  /**
+   * Atomically deprovisions the OAuth identity linked to a HUB satellite app.
+   *
+   * Executes in the SAME Sequelize transaction carried by `options.transaction`
+   * (design D6 — transaction originates in HubDeleteAppByIdHandler, travels through the port).
+   * Any throw rolls back the entire sequence, including the HubApp delete.
+   *
+   * Deletion order (leaf → root):
+   *   refresh tokens → pivot (application_client) → client(s) → application
+   *
+   * Access tokens are deliberately NOT deleted (D5 — short-lived; purged later by
+   * TokenRetentionService). Refresh tokens ARE hard-deleted because they are the
+   * renewal vector and would allow a deleted app's session to be renewed indefinitely.
+   *
+   * Single-owner invariant (HR-BRIDGES-001): HubDeleteAppByIdHandler is the ONLY
+   * caller; no other handler/service/script may deprovision a satellite OAuth identity.
+   *
+   * @see openspec/changes/add-hub-app-deprovisioning/design.md — decisions D2, D4, D5, D6
+   */
+  deprovision(applicationId: string, options: RepositoryOptions): Promise<void>;
 }
