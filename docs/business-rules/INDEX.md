@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-06-10T20:35:49.258Z`
-- Reglas totales: **15**
-  - Activas: 15
+- Generado: `2026-06-11T07:16:47.430Z`
+- Reglas totales: **16**
+  - Activas: 16
   - Derogadas: 0
   - Propuestas: 0
-- Archivos: 4
+- Archivos: 5
 
 ## Catálogo
 
@@ -21,6 +21,7 @@
 | `BR-HUB-APP-ACCOUNT-001` | La preferencia pertenece exclusivamente a la cuenta autenticada | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `active` | `informational` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
+| `BR-IAM-ACCOUNT-001` | `dPermissions` se recalcula en cada emisión de token | iam, o-auth | account, application | `active` | `blocking` | 2026-06-11 | [link](../../cliter/iam/business-rules/account.md) |
 | `BR-OAUTH-AUTHCODE-001` | Código de autorización de un solo uso (consumo atómico) | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-002` | Expiración del código en ventana corta | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-003` | Binding exacto de clientId y redirect_uri en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
