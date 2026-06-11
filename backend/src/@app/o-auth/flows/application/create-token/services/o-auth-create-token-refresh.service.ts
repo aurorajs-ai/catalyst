@@ -74,7 +74,10 @@ export class OAuthCreateTokenRefreshService {
     const accountId = accessRow.accountId;
 
     // 5. Confirm the account is still loadable.
-    const account = await this.accountLoader.loadById(accountId);
+    // Also refreshes dPermissions from the account's current roles → permissions (opt-in
+    // recompute path on the IAccountLoader port). Fail-soft: the loader never throws on
+    // a refresh failure — it returns the stored snapshot and logs the error.
+    const account = await this.accountLoader.loadById(accountId, { refreshPermissions: true });
     if (!account) throw new InvalidGrantError();
 
     // 6. Single-use rotation (RFC 6819 §5.2.2.3): mark BOTH old tokens as revoked

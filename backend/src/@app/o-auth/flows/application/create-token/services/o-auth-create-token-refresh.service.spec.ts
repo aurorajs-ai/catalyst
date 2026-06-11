@@ -167,6 +167,17 @@ describe('OAuthCreateTokenRefreshService', () => {
     });
   });
 
+  describe('refreshPermissions flag', () => {
+    it('calls accountLoader.loadById with { refreshPermissions: true } at step 5', async () => {
+      await handler.main(buildInput());
+
+      expect(accountLoader.loadById).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        { refreshPermissions: true },
+      );
+    });
+  });
+
   describe('invalid_client', () => {
     it('throws InvalidClientError when the application is not found', async () => {
       findApplication.main.mockRejectedValue(new Error('NotFound'));

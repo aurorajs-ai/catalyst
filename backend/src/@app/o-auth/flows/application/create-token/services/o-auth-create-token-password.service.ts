@@ -53,7 +53,10 @@ export class OAuthCreateTokenPasswordService {
 
     // 3. Confirm the account is still loadable. Catches edge cases where the user exists
     // but the account was deleted between verify() and load().
-    const account = await this.accountLoader.loadById(verified.accountId);
+    // Also refreshes dPermissions from the account's current roles → permissions (opt-in
+    // recompute path on the IAccountLoader port). Fail-soft: the loader never throws on
+    // a refresh failure — it returns the stored snapshot and logs the error.
+    const account = await this.accountLoader.loadById(verified.accountId, { refreshPermissions: true });
     if (!account) throw new InvalidGrantError();
 
     // 4. Sign the access JWT + opaque refresh token.

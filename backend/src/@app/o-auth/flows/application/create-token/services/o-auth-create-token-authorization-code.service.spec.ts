@@ -176,6 +176,21 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
   });
 
   // ────────────────────────────────────────────────────────────────────────────
+  // refreshPermissions flag
+  // ────────────────────────────────────────────────────────────────────────────
+
+  describe('refreshPermissions flag', () => {
+    it('calls accountLoader.loadById with { refreshPermissions: true } at step 7', async () => {
+      await service.main(buildInput());
+
+      expect(accountLoader.loadById).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        { refreshPermissions: true },
+      );
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────────────────
   // invalid_grant — code reuse (atomic update returns false: 0 rows affected)
   // ────────────────────────────────────────────────────────────────────────────
 

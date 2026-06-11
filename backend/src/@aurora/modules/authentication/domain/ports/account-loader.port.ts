@@ -37,6 +37,14 @@ export interface AuthenticatedAccount {
   deletedAt: string | null;
 }
 
+export interface IAccountLoaderOptions {
+  /** When true, the adapter recomputes `dPermissions` from the account's current
+   * roles → permissions and persists it if changed before returning the account.
+   * Fail-soft: a recompute failure never blocks the load — the stored snapshot is returned.
+   * Leave absent or false for the normal (non-refresh) path. */
+  refreshPermissions?: boolean;
+}
+
 export interface IAccountLoader {
-  loadById(accountId: string): Promise<AuthenticatedAccount | null>;
+  loadById(accountId: string, options?: IAccountLoaderOptions): Promise<AuthenticatedAccount | null>;
 }

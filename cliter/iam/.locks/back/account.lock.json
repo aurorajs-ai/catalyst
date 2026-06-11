@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:4eaf989c826d0b26ba24d77f16c4dd6e275a0262",
+      "integrity": "sha1:c1603b0ba10998b42ef8eefa650ef24b6aae1622",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -103,10 +103,6 @@
     {
       "integrity": "sha1:714d95bec3443d447d6c1dd645b5489c29a29e91",
       "path": "backend/src/@app/iam/account/infrastructure/sequelize/iam-sequelize-account.repository.ts"
-    },
-    {
-      "integrity": "sha1:7ca49169747f112f0d6dbbd2d2211f7308adfd41",
-      "path": "backend/src/@app/iam/index.ts"
     },
     {
       "integrity": "sha1:33942c3437afd91a0f3d3af140e394300565b3bc",
@@ -341,11 +337,11 @@
       "path": "backend/src/@api/iam/account/controllers/iam-update-accounts.controller.ts"
     },
     {
-      "integrity": "sha1:33391027f47d4e4e9aaf3b4bc33934fa47af1227",
+      "integrity": "sha1:5e492d03e27e5ba429995c9c7e49170bc6d2641e",
       "path": "backend/src/@api/iam/account/dto/iam-account.dto.ts"
     },
     {
-      "integrity": "sha1:b2e782691737b1b6019f533c4e102e027b8aedaf",
+      "integrity": "sha1:cfa493c15bc039453698a8713525ed4406f9e922",
       "path": "backend/src/@api/iam/account/dto/iam-update-accounts.dto.ts"
     },
     {
@@ -383,10 +379,6 @@
     {
       "integrity": "sha1:a7e8ed9a3fa6be07d7a3bcb48976fe689061cd99",
       "path": "backend/src/@api/iam/account/resolvers/iam-update-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:bafd22401615a6f984b4557f6b09e0dd0a3c0ab2",
-      "path": "backend/src/@api/iam/iam.module.ts"
     },
     {
       "integrity": "sha1:dd80129b8516d4fc6674521f71f9dc32cbf7f3f2",
@@ -499,10 +491,6 @@
     {
       "integrity": "sha1:44fdc1155afe38384a3123983b8bd54d930315d4",
       "path": "backend/src/@api/iam/role-account/resolvers/iam-update-roles-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:bafd22401615a6f984b4557f6b09e0dd0a3c0ab2",
-      "path": "backend/src/@api/iam/iam.module.ts"
     },
     {
       "integrity": "sha1:dd80129b8516d4fc6674521f71f9dc32cbf7f3f2",

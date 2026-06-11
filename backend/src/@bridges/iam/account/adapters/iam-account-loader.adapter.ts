@@ -1,22 +1,76 @@
-import { IamAccount } from '@api/graphql';
-import { IamFindAccountService } from '@app/iam/account';
+import { IamAccount, IamRole } from '@api/graphql';
+import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account';
+import { iamCreatePermissionsFromRoles } from '@app/iam/shared';
 import type {
   AuthenticatedAccount,
   IAccountLoader,
+  IAccountLoaderOptions,
 } from '@aurora/modules/authentication/domain/ports';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { Obj } from '@aurorajs.dev/core-common';
 
 @Injectable()
 export class IamAccountLoaderAdapter implements IAccountLoader {
-  constructor(private readonly findAccount: IamFindAccountService) {}
+  private readonly logger = new Logger(IamAccountLoaderAdapter.name);
 
-  async loadById(accountId: string): Promise<AuthenticatedAccount | null> {
+  constructor(
+    private readonly findAccount: IamFindAccountService,
+    private readonly updateAccountById: IamUpdateAccountByIdService,
+  ) {}
+
+  async loadById(accountId: string, options?: IAccountLoaderOptions): Promise<AuthenticatedAccount | null> {
+    const refreshPermissions = options?.refreshPermissions === true;
+
+    // Build the include array: deepen the roles association only on the refresh path (D-include).
+    // On the non-refresh path the roles include is shallow (no permissions), keeping it cheap
+    // for the per-request guard cache-miss callers.
+    const rolesInclude = refreshPermissions
+      ? { association: 'roles', include: [{ association: 'permissions' }] }
+      : { association: 'roles' };
+
     const account = await this.findAccount.main({
       where: { id: accountId },
-      include: [{ association: 'user' }, { association: 'roles' }, { association: 'tenants' }],
+      include: [{ association: 'user' }, rolesInclude, { association: 'tenants' }],
     });
 
     if (!account) return null;
+
+    // Opt-in recompute path (D1): recompute dPermissions from the loaded roles+permissions,
+    // persist only if changed (D2), fail-soft on any error (D3).
+    if (refreshPermissions) {
+      try {
+        const roles = (account.roles ?? []).filter((role): role is IamRole => role !== null && role !== undefined);
+        const recomputed = iamCreatePermissionsFromRoles(roles);
+
+        // D2: write-only-if-changed. Use symmetric key comparison: Obj.diff only iterates
+        // keys present in `recomputed`, so an orphan key that exists only in `stored` (e.g. a
+        // detached role's [roleId] entry) would produce an empty diff → false negative.
+        // Checking key counts first catches that case. Tradeoff: array element reorder still
+        // triggers a redundant idempotent write — accepted, it's correct and rare.
+        const stored = (account.dPermissions ?? {}) as Record<string, string[]>;
+        const valueDiff = Obj.diff(recomputed, stored);
+        const hasChanges =
+          Object.keys(recomputed).length !== Object.keys(stored).length ||
+          Object.keys(valueDiff).length > 0;
+
+        if (hasChanges) {
+          await this.updateAccountById.main(
+            { id: accountId, dPermissions: recomputed },
+            undefined,
+            undefined,
+          );
+          // Return the freshened snapshot.
+          return mapToAuthenticatedAccount({ ...account, dPermissions: recomputed });
+        }
+      } catch (error) {
+        // D3: fail-soft. Log the error and fall through to return the stored snapshot.
+        // Token issuance MUST NOT fail because the denormalization refresh failed.
+        this.logger.error(
+          `[IamAccountLoaderAdapter] dPermissions refresh failed for account ${accountId} — falling back to stored snapshot`,
+          error instanceof Error ? error.stack : String(error),
+        );
+      }
+    }
 
     return mapToAuthenticatedAccount(account);
   }
@@ -38,14 +92,14 @@ function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAccount {
     dTenants: account.dTenants ?? [],
     meta: (account.meta ?? null) as Record<string, unknown> | null,
     roles: (account.roles ?? []).map((role) => ({
-      id: role.id,
-      name: role.name,
-      defaultRedirection: role.defaultRedirection ?? null,
-      hasHiddenVerticalNavigation: role.hasHiddenVerticalNavigation ?? null,
+      id: role!.id,
+      name: role!.name,
+      defaultRedirection: role!.defaultRedirection ?? null,
+      hasHiddenVerticalNavigation: role!.hasHiddenVerticalNavigation ?? null,
     })),
     tenants: (account.tenants ?? []).map((tenant) => ({
-      id: tenant.id,
-      name: tenant.name,
+      id: tenant!.id,
+      name: tenant!.name,
     })),
     user: account.user
       ? {

@@ -172,6 +172,17 @@ describe('OAuthCreateTokenPasswordService', () => {
     });
   });
 
+  describe('refreshPermissions flag', () => {
+    it('calls accountLoader.loadById with { refreshPermissions: true } at step 3', async () => {
+      await handler.main(buildInput());
+
+      expect(accountLoader.loadById).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        { refreshPermissions: true },
+      );
+    });
+  });
+
   describe('invalid_grant', () => {
     it('throws InvalidGrantError when credentialVerifier returns null (user not found / wrong password / inactive)', async () => {
       credentialVerifier.verify.mockResolvedValue(null);
