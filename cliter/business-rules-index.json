@@ -1,53 +1,11 @@
 {
-  "generatedAt": "2026-06-11T07:23:00.193Z",
+  "generatedAt": "2026-06-11T09:27:52.384Z",
   "totalFiles": 5,
-  "totalRules": 16,
-  "activeRules": 16,
-  "derogatedRules": 0,
+  "totalRules": 19,
+  "activeRules": 18,
+  "derogatedRules": 1,
   "proposedRules": 0,
   "byId": {
-    "BR-IAM-ACCOUNT-001": {
-      "id": "BR-IAM-ACCOUNT-001",
-      "title": "`dPermissions` se recalcula en cada emisión de token",
-      "filePath": "cliter/iam/business-rules/account.md",
-      "bounded_contexts": [
-        "iam",
-        "o-auth"
-      ],
-      "aggregates": [
-        "iam/account",
-        "o-auth/application"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
-        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
-        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
-        "backend/src/@app/o-auth/flows/application/create-token/services/**",
-        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
-        "cliter/iam/account.aurora.yaml"
-      ],
-      "keywords": [
-        "dPermissions",
-        "permisos denormalizados",
-        "denormalized permissions",
-        "emisión de token",
-        "token issuance",
-        "recompute",
-        "recálculo de permisos",
-        "permission refresh",
-        "write-only-if-changed",
-        "fail-soft",
-        "snapshot",
-        "iamCreatePermissionsFromRoles",
-        "IAccountLoader",
-        "IamAccountLoaderAdapter",
-        "orphan key",
-        "clave huérfana"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-11"
-    },
     "BR-HUB-APP-ACCOUNT-001": {
       "id": "BR-HUB-APP-ACCOUNT-001",
       "title": "La preferencia pertenece exclusivamente a la cuenta autenticada",
@@ -199,6 +157,7 @@
       ],
       "paths": [
         "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/reorder-apps/**",
@@ -208,6 +167,7 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@app/hub/hub.seed.ts",
         "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/hub-app-deprovisioning.e2e-spec.ts",
         "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
       ],
       "keywords": [
@@ -215,10 +175,14 @@
         "satellite app",
         "provisión OAuth",
         "OAuth provisioning",
+        "deprovisión OAuth",
+        "OAuth deprovisioning",
         "transacción atómica",
         "atomic transaction",
         "dueño único",
         "single owner",
+        "dueño bidireccional",
+        "two-directional owner",
         "secret de un solo envío",
         "one-time secret",
         "credential bundle",
@@ -228,6 +192,13 @@
         "OAuthClient",
         "autorización",
         "authorization code",
+        "refresh token revocation",
+        "revocación refresh token",
+        "asimetría de borrado",
+        "delete asymmetry",
+        "code liberado",
+        "freed code",
+        "dangling applicationId",
         "dashboard",
         "hub.dashboard.access",
         "acceso al dashboard",
@@ -237,7 +208,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-10"
+      "last_updated": "2026-06-11"
     },
     "BR-HUB-APP-002": {
       "id": "BR-HUB-APP-002",
@@ -255,6 +226,7 @@
       ],
       "paths": [
         "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/reorder-apps/**",
@@ -264,6 +236,7 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@app/hub/hub.seed.ts",
         "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/hub-app-deprovisioning.e2e-spec.ts",
         "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
       ],
       "keywords": [
@@ -271,10 +244,14 @@
         "satellite app",
         "provisión OAuth",
         "OAuth provisioning",
+        "deprovisión OAuth",
+        "OAuth deprovisioning",
         "transacción atómica",
         "atomic transaction",
         "dueño único",
         "single owner",
+        "dueño bidireccional",
+        "two-directional owner",
         "secret de un solo envío",
         "one-time secret",
         "credential bundle",
@@ -284,6 +261,13 @@
         "OAuthClient",
         "autorización",
         "authorization code",
+        "refresh token revocation",
+        "revocación refresh token",
+        "asimetría de borrado",
+        "delete asymmetry",
+        "code liberado",
+        "freed code",
+        "dangling applicationId",
         "dashboard",
         "hub.dashboard.access",
         "acceso al dashboard",
@@ -291,9 +275,9 @@
         "reorder input bounds",
         "límite de entrada reorder"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-10"
+      "last_updated": "2026-06-11"
     },
     "BR-HUB-APP-003": {
       "id": "BR-HUB-APP-003",
@@ -311,6 +295,7 @@
       ],
       "paths": [
         "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/reorder-apps/**",
@@ -320,6 +305,7 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@app/hub/hub.seed.ts",
         "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/hub-app-deprovisioning.e2e-spec.ts",
         "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
       ],
       "keywords": [
@@ -327,10 +313,14 @@
         "satellite app",
         "provisión OAuth",
         "OAuth provisioning",
+        "deprovisión OAuth",
+        "OAuth deprovisioning",
         "transacción atómica",
         "atomic transaction",
         "dueño único",
         "single owner",
+        "dueño bidireccional",
+        "two-directional owner",
         "secret de un solo envío",
         "one-time secret",
         "credential bundle",
@@ -340,6 +330,13 @@
         "OAuthClient",
         "autorización",
         "authorization code",
+        "refresh token revocation",
+        "revocación refresh token",
+        "asimetría de borrado",
+        "delete asymmetry",
+        "code liberado",
+        "freed code",
+        "dangling applicationId",
         "dashboard",
         "hub.dashboard.access",
         "acceso al dashboard",
@@ -349,7 +346,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-10"
+      "last_updated": "2026-06-11"
     },
     "BR-HUB-APP-004": {
       "id": "BR-HUB-APP-004",
@@ -367,6 +364,7 @@
       ],
       "paths": [
         "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/reorder-apps/**",
@@ -376,6 +374,7 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@app/hub/hub.seed.ts",
         "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/hub-app-deprovisioning.e2e-spec.ts",
         "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
       ],
       "keywords": [
@@ -383,10 +382,14 @@
         "satellite app",
         "provisión OAuth",
         "OAuth provisioning",
+        "deprovisión OAuth",
+        "OAuth deprovisioning",
         "transacción atómica",
         "atomic transaction",
         "dueño único",
         "single owner",
+        "dueño bidireccional",
+        "two-directional owner",
         "secret de un solo envío",
         "one-time secret",
         "credential bundle",
@@ -396,6 +399,13 @@
         "OAuthClient",
         "autorización",
         "authorization code",
+        "refresh token revocation",
+        "revocación refresh token",
+        "asimetría de borrado",
+        "delete asymmetry",
+        "code liberado",
+        "freed code",
+        "dangling applicationId",
         "dashboard",
         "hub.dashboard.access",
         "acceso al dashboard",
@@ -405,7 +415,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-10"
+      "last_updated": "2026-06-11"
     },
     "BR-HUB-APP-005": {
       "id": "BR-HUB-APP-005",
@@ -423,6 +433,7 @@
       ],
       "paths": [
         "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/reorder-apps/**",
@@ -432,6 +443,7 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@app/hub/hub.seed.ts",
         "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/hub-app-deprovisioning.e2e-spec.ts",
         "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
       ],
       "keywords": [
@@ -439,10 +451,14 @@
         "satellite app",
         "provisión OAuth",
         "OAuth provisioning",
+        "deprovisión OAuth",
+        "OAuth deprovisioning",
         "transacción atómica",
         "atomic transaction",
         "dueño único",
         "single owner",
+        "dueño bidireccional",
+        "two-directional owner",
         "secret de un solo envío",
         "one-time secret",
         "credential bundle",
@@ -452,6 +468,13 @@
         "OAuthClient",
         "autorización",
         "authorization code",
+        "refresh token revocation",
+        "revocación refresh token",
+        "asimetría de borrado",
+        "delete asymmetry",
+        "code liberado",
+        "freed code",
+        "dangling applicationId",
         "dashboard",
         "hub.dashboard.access",
         "acceso al dashboard",
@@ -461,7 +484,256 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-10"
+      "last_updated": "2026-06-11"
+    },
+    "BR-HUB-APP-006": {
+      "id": "BR-HUB-APP-006",
+      "title": "Dueño único bidireccional de la identidad OAuth de satélites",
+      "filePath": "cliter/hub/business-rules/app.md",
+      "bounded_contexts": [
+        "hub",
+        "o-auth"
+      ],
+      "aggregates": [
+        "hub/app",
+        "o-auth/application",
+        "o-auth/client",
+        "o-auth/application-client"
+      ],
+      "paths": [
+        "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@app/hub/app/application/delete/**",
+        "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/toggle-favorite/**",
+        "backend/src/@app/hub/app/application/reorder-apps/**",
+        "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@bridges/o-auth/application/adapters/**",
+        "backend/src/@bridges/o-auth/application/ports/**",
+        "backend/src/@api/hub/app/resolvers/**",
+        "backend/src/@app/hub/hub.seed.ts",
+        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/hub-app-deprovisioning.e2e-spec.ts",
+        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+      ],
+      "keywords": [
+        "app satélite",
+        "satellite app",
+        "provisión OAuth",
+        "OAuth provisioning",
+        "deprovisión OAuth",
+        "OAuth deprovisioning",
+        "transacción atómica",
+        "atomic transaction",
+        "dueño único",
+        "single owner",
+        "dueño bidireccional",
+        "two-directional owner",
+        "secret de un solo envío",
+        "one-time secret",
+        "credential bundle",
+        "applicationId",
+        "HubApp",
+        "OAuthApplication",
+        "OAuthClient",
+        "autorización",
+        "authorization code",
+        "refresh token revocation",
+        "revocación refresh token",
+        "asimetría de borrado",
+        "delete asymmetry",
+        "code liberado",
+        "freed code",
+        "dangling applicationId",
+        "dashboard",
+        "hub.dashboard.access",
+        "acceso al dashboard",
+        "dashboard access",
+        "reorder input bounds",
+        "límite de entrada reorder"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-11"
+    },
+    "BR-HUB-APP-007": {
+      "id": "BR-HUB-APP-007",
+      "title": "Deprovisión OAuth atómica al borrar un HubApp",
+      "filePath": "cliter/hub/business-rules/app.md",
+      "bounded_contexts": [
+        "hub",
+        "o-auth"
+      ],
+      "aggregates": [
+        "hub/app",
+        "o-auth/application",
+        "o-auth/client",
+        "o-auth/application-client"
+      ],
+      "paths": [
+        "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@app/hub/app/application/delete/**",
+        "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/toggle-favorite/**",
+        "backend/src/@app/hub/app/application/reorder-apps/**",
+        "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@bridges/o-auth/application/adapters/**",
+        "backend/src/@bridges/o-auth/application/ports/**",
+        "backend/src/@api/hub/app/resolvers/**",
+        "backend/src/@app/hub/hub.seed.ts",
+        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/hub-app-deprovisioning.e2e-spec.ts",
+        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+      ],
+      "keywords": [
+        "app satélite",
+        "satellite app",
+        "provisión OAuth",
+        "OAuth provisioning",
+        "deprovisión OAuth",
+        "OAuth deprovisioning",
+        "transacción atómica",
+        "atomic transaction",
+        "dueño único",
+        "single owner",
+        "dueño bidireccional",
+        "two-directional owner",
+        "secret de un solo envío",
+        "one-time secret",
+        "credential bundle",
+        "applicationId",
+        "HubApp",
+        "OAuthApplication",
+        "OAuthClient",
+        "autorización",
+        "authorization code",
+        "refresh token revocation",
+        "revocación refresh token",
+        "asimetría de borrado",
+        "delete asymmetry",
+        "code liberado",
+        "freed code",
+        "dangling applicationId",
+        "dashboard",
+        "hub.dashboard.access",
+        "acceso al dashboard",
+        "dashboard access",
+        "reorder input bounds",
+        "límite de entrada reorder"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-11"
+    },
+    "BR-HUB-APP-008": {
+      "id": "BR-HUB-APP-008",
+      "title": "Asimetría deliberada del borrado: historial HubApp vs credenciales OAuth hard-deleted",
+      "filePath": "cliter/hub/business-rules/app.md",
+      "bounded_contexts": [
+        "hub",
+        "o-auth"
+      ],
+      "aggregates": [
+        "hub/app",
+        "o-auth/application",
+        "o-auth/client",
+        "o-auth/application-client"
+      ],
+      "paths": [
+        "backend/src/@app/hub/app/application/create/**",
+        "backend/src/@app/hub/app/application/delete/**",
+        "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/toggle-favorite/**",
+        "backend/src/@app/hub/app/application/reorder-apps/**",
+        "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@bridges/o-auth/application/adapters/**",
+        "backend/src/@bridges/o-auth/application/ports/**",
+        "backend/src/@api/hub/app/resolvers/**",
+        "backend/src/@app/hub/hub.seed.ts",
+        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/hub-app-deprovisioning.e2e-spec.ts",
+        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+      ],
+      "keywords": [
+        "app satélite",
+        "satellite app",
+        "provisión OAuth",
+        "OAuth provisioning",
+        "deprovisión OAuth",
+        "OAuth deprovisioning",
+        "transacción atómica",
+        "atomic transaction",
+        "dueño único",
+        "single owner",
+        "dueño bidireccional",
+        "two-directional owner",
+        "secret de un solo envío",
+        "one-time secret",
+        "credential bundle",
+        "applicationId",
+        "HubApp",
+        "OAuthApplication",
+        "OAuthClient",
+        "autorización",
+        "authorization code",
+        "refresh token revocation",
+        "revocación refresh token",
+        "asimetría de borrado",
+        "delete asymmetry",
+        "code liberado",
+        "freed code",
+        "dangling applicationId",
+        "dashboard",
+        "hub.dashboard.access",
+        "acceso al dashboard",
+        "dashboard access",
+        "reorder input bounds",
+        "límite de entrada reorder"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-06-11"
+    },
+    "BR-IAM-ACCOUNT-001": {
+      "id": "BR-IAM-ACCOUNT-001",
+      "title": "`dPermissions` se recalcula en cada emisión de token",
+      "filePath": "cliter/iam/business-rules/account.md",
+      "bounded_contexts": [
+        "iam",
+        "o-auth"
+      ],
+      "aggregates": [
+        "iam/account",
+        "o-auth/application"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+        "cliter/iam/account.aurora.yaml"
+      ],
+      "keywords": [
+        "dPermissions",
+        "permisos denormalizados",
+        "denormalized permissions",
+        "emisión de token",
+        "token issuance",
+        "recompute",
+        "recálculo de permisos",
+        "permission refresh",
+        "write-only-if-changed",
+        "fail-soft",
+        "snapshot",
+        "iamCreatePermissionsFromRoles",
+        "IAccountLoader",
+        "IamAccountLoaderAdapter",
+        "orphan key",
+        "clave huérfana"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-11"
     },
     "BR-OAUTH-AUTHCODE-001": {
       "id": "BR-OAUTH-AUTHCODE-001",
@@ -707,27 +979,6 @@
     }
   },
   "byBoundedContext": {
-    "iam": [
-      "BR-IAM-ACCOUNT-001",
-      "BR-HUB-APP-ACCOUNT-001",
-      "BR-HUB-APP-ACCOUNT-002",
-      "BR-HUB-APP-ACCOUNT-003"
-    ],
-    "o-auth": [
-      "BR-IAM-ACCOUNT-001",
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
     "hub": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
@@ -736,24 +987,37 @@
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
-    ]
-  },
-  "byAggregate": {
-    "iam/account": [
-      "BR-IAM-ACCOUNT-001",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "iam": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
-      "BR-HUB-APP-ACCOUNT-003"
+      "BR-HUB-APP-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-001"
     ],
-    "o-auth/application": [
-      "BR-IAM-ACCOUNT-001",
+    "o-auth": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
-    ],
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-IAM-ACCOUNT-001",
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ]
+  },
+  "byAggregate": {
     "hub/app-account": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
@@ -767,21 +1031,47 @@
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "iam/account": [
+      "BR-HUB-APP-ACCOUNT-001",
+      "BR-HUB-APP-ACCOUNT-002",
+      "BR-HUB-APP-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "o-auth/application": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-IAM-ACCOUNT-001"
     ],
     "o-auth/client": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "o-auth/application-client": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "o-auth/authorization-code": [
       "BR-OAUTH-AUTHCODE-001",
@@ -796,54 +1086,6 @@
     ]
   },
   "byKeyword": {
-    "dpermissions": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "permisos denormalizados": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "denormalized permissions": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "emisión de token": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "token issuance": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "recompute": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "recálculo de permisos": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "permission refresh": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "write-only-if-changed": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "fail-soft": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "snapshot": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iamcreatepermissionsfromroles": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iaccountloader": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iamaccountloaderadapter": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "orphan key": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "clave huérfana": [
-      "BR-IAM-ACCOUNT-001"
-    ],
     "preferencia de dashboard": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
@@ -937,119 +1179,210 @@
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "app satélite": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "satellite app": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "provisión oauth": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "oauth provisioning": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "deprovisión oauth": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "oauth deprovisioning": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "transacción atómica": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "atomic transaction": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "dueño único": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "single owner": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "dueño bidireccional": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "two-directional owner": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "secret de un solo envío": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "one-time secret": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "credential bundle": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "applicationid": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "hubapp": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "oauthapplication": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "oauthclient": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "autorización": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "authorization code": [
       "BR-HUB-APP-001",
@@ -1057,46 +1390,182 @@
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
       "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005"
     ],
+    "refresh token revocation": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "revocación refresh token": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "asimetría de borrado": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "delete asymmetry": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "code liberado": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "freed code": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "dangling applicationid": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
     "dashboard": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "hub.dashboard.access": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "acceso al dashboard": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "dashboard access": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
     ],
     "límite de entrada reorder": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
       "BR-HUB-APP-004",
-      "BR-HUB-APP-005"
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008"
+    ],
+    "dpermissions": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "permisos denormalizados": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "denormalized permissions": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "emisión de token": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "token issuance": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "recompute": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "recálculo de permisos": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "permission refresh": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "write-only-if-changed": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "fail-soft": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "snapshot": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iamcreatepermissionsfromroles": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iaccountloader": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iamaccountloaderadapter": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "orphan key": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "clave huérfana": [
+      "BR-IAM-ACCOUNT-001"
     ],
     "código de autorización": [
       "BR-OAUTH-AUTHCODE-001",
@@ -1225,6 +1694,203 @@
   },
   "byPath": [
     {
+      "pattern": "backend/src/@app/hub/app/application/toggle-favorite/**",
+      "ruleIds": [
+        "BR-HUB-APP-ACCOUNT-001",
+        "BR-HUB-APP-ACCOUNT-002",
+        "BR-HUB-APP-ACCOUNT-003",
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/hub/app/application/reorder-apps/**",
+      "ruleIds": [
+        "BR-HUB-APP-ACCOUNT-001",
+        "BR-HUB-APP-ACCOUNT-002",
+        "BR-HUB-APP-ACCOUNT-003",
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/hub/app/application/my-preferences/**",
+      "ruleIds": [
+        "BR-HUB-APP-ACCOUNT-001",
+        "BR-HUB-APP-ACCOUNT-002",
+        "BR-HUB-APP-ACCOUNT-003",
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/hub/app-account/**",
+      "ruleIds": [
+        "BR-HUB-APP-ACCOUNT-001",
+        "BR-HUB-APP-ACCOUNT-002",
+        "BR-HUB-APP-ACCOUNT-003"
+      ]
+    },
+    {
+      "pattern": "backend/test/hub-app-account-composite-key.e2e-spec.ts",
+      "ruleIds": [
+        "BR-HUB-APP-ACCOUNT-001",
+        "BR-HUB-APP-ACCOUNT-002",
+        "BR-HUB-APP-ACCOUNT-003"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/bounded-contexts/hub/app/**",
+      "ruleIds": [
+        "BR-HUB-APP-ACCOUNT-001",
+        "BR-HUB-APP-ACCOUNT-002",
+        "BR-HUB-APP-ACCOUNT-003",
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/hub/app/application/create/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/hub/app/application/delete/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/hub/app/application/get/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/o-auth/application/adapters/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/o-auth/application/ports/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/hub/app/resolvers/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/hub/hub.seed.ts",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/test/hub-app-provisioning.e2e-spec.ts",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
+      "pattern": "backend/test/hub-app-deprovisioning.e2e-spec.ts",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008"
+      ]
+    },
+    {
       "pattern": "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
       "ruleIds": [
         "BR-IAM-ACCOUNT-001"
@@ -1263,144 +1929,6 @@
       "pattern": "cliter/iam/account.aurora.yaml",
       "ruleIds": [
         "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/hub/app/application/toggle-favorite/**",
-      "ruleIds": [
-        "BR-HUB-APP-ACCOUNT-001",
-        "BR-HUB-APP-ACCOUNT-002",
-        "BR-HUB-APP-ACCOUNT-003",
-        "BR-HUB-APP-001",
-        "BR-HUB-APP-002",
-        "BR-HUB-APP-003",
-        "BR-HUB-APP-004",
-        "BR-HUB-APP-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/hub/app/application/reorder-apps/**",
-      "ruleIds": [
-        "BR-HUB-APP-ACCOUNT-001",
-        "BR-HUB-APP-ACCOUNT-002",
-        "BR-HUB-APP-ACCOUNT-003",
-        "BR-HUB-APP-001",
-        "BR-HUB-APP-002",
-        "BR-HUB-APP-003",
-        "BR-HUB-APP-004",
-        "BR-HUB-APP-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/hub/app/application/my-preferences/**",
-      "ruleIds": [
-        "BR-HUB-APP-ACCOUNT-001",
-        "BR-HUB-APP-ACCOUNT-002",
-        "BR-HUB-APP-ACCOUNT-003",
-        "BR-HUB-APP-001",
-        "BR-HUB-APP-002",
-        "BR-HUB-APP-003",
-        "BR-HUB-APP-004",
-        "BR-HUB-APP-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/hub/app-account/**",
-      "ruleIds": [
-        "BR-HUB-APP-ACCOUNT-001",
-        "BR-HUB-APP-ACCOUNT-002",
-        "BR-HUB-APP-ACCOUNT-003"
-      ]
-    },
-    {
-      "pattern": "backend/test/hub-app-account-composite-key.e2e-spec.ts",
-      "ruleIds": [
-        "BR-HUB-APP-ACCOUNT-001",
-        "BR-HUB-APP-ACCOUNT-002",
-        "BR-HUB-APP-ACCOUNT-003"
-      ]
-    },
-    {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/hub/app/**",
-      "ruleIds": [
-        "BR-HUB-APP-ACCOUNT-001",
-        "BR-HUB-APP-ACCOUNT-002",
-        "BR-HUB-APP-ACCOUNT-003",
-        "BR-HUB-APP-001",
-        "BR-HUB-APP-002",
-        "BR-HUB-APP-003",
-        "BR-HUB-APP-004",
-        "BR-HUB-APP-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/hub/app/application/create/**",
-      "ruleIds": [
-        "BR-HUB-APP-001",
-        "BR-HUB-APP-002",
-        "BR-HUB-APP-003",
-        "BR-HUB-APP-004",
-        "BR-HUB-APP-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/hub/app/application/get/**",
-      "ruleIds": [
-        "BR-HUB-APP-001",
-        "BR-HUB-APP-002",
-        "BR-HUB-APP-003",
-        "BR-HUB-APP-004",
-        "BR-HUB-APP-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@bridges/o-auth/application/adapters/**",
-      "ruleIds": [
-        "BR-HUB-APP-001",
-        "BR-HUB-APP-002",
-        "BR-HUB-APP-003",
-        "BR-HUB-APP-004",
-        "BR-HUB-APP-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@bridges/o-auth/application/ports/**",
-      "ruleIds": [
-        "BR-HUB-APP-001",
-        "BR-HUB-APP-002",
-        "BR-HUB-APP-003",
-        "BR-HUB-APP-004",
-        "BR-HUB-APP-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@api/hub/app/resolvers/**",
-      "ruleIds": [
-        "BR-HUB-APP-001",
-        "BR-HUB-APP-002",
-        "BR-HUB-APP-003",
-        "BR-HUB-APP-004",
-        "BR-HUB-APP-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/hub/hub.seed.ts",
-      "ruleIds": [
-        "BR-HUB-APP-001",
-        "BR-HUB-APP-002",
-        "BR-HUB-APP-003",
-        "BR-HUB-APP-004",
-        "BR-HUB-APP-005"
-      ]
-    },
-    {
-      "pattern": "backend/test/hub-app-provisioning.e2e-spec.ts",
-      "ruleIds": [
-        "BR-HUB-APP-001",
-        "BR-HUB-APP-002",
-        "BR-HUB-APP-003",
-        "BR-HUB-APP-004",
-        "BR-HUB-APP-005"
       ]
     },
     {

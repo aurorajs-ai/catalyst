@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-06-11T07:23:00.193Z`
-- Reglas totales: **16**
-  - Activas: 16
-  - Derogadas: 0
+- Generado: `2026-06-11T09:27:52.384Z`
+- Reglas totales: **19**
+  - Activas: 18
+  - Derogadas: 1
   - Propuestas: 0
 - Archivos: 5
 
@@ -13,11 +13,14 @@
 
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
-| `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app.md) |
-| `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app.md) |
-| `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app.md) |
-| `BR-HUB-APP-004` | El dashboard y los endpoints de preferencias requieren `hub.dashboard.access` | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app.md) |
-| `BR-HUB-APP-005` | El input de `reorder-apps` está acotado: máx 200 entradas, sin duplicados, UUIDs válidos | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth | app, application, client, application-client | `derogated` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-004` | El dashboard y los endpoints de preferencias requieren `hub.dashboard.access` | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-005` | El input de `reorder-apps` está acotado: máx 200 entradas, sin duplicados, UUIDs válidos | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-006` | Dueño único bidireccional de la identidad OAuth de satélites | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-007` | Deprovisión OAuth atómica al borrar un HubApp | hub, o-auth | app, application, client, application-client | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-008` | Asimetría deliberada del borrado: historial HubApp vs credenciales OAuth hard-deleted | hub, o-auth | app, application, client, application-client | `active` | `informational` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-ACCOUNT-001` | La preferencia pertenece exclusivamente a la cuenta autenticada | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `active` | `informational` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |

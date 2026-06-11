@@ -88,25 +88,35 @@
 
 ## 7. Security review (FRESH context, NOT the implementer — destructive auth surface)
 
-- [ ] 7.1 Run `/security-review` over the change's diff in fresh context. Focus: refresh-token deletion
+- [x] 7.1 Run `/security-review` over the change's diff in fresh context. Focus: refresh-token deletion
   is strictly scoped by `applicationId` (no cross-app contamination), access tokens are NOT deleted,
   the hard-delete `where` clauses cannot be widened by malformed input, the transaction truly rolls
   back on partial failure, and no o-auth internals leak outside the zero-leak adapter. Fix confirmed
   findings BEFORE the verification gate.
+  **Result: SECURE. MEDIUM severity finding (shared-client blast-radius guard) was implemented and
+  verified: `filterOwnedClients()` in the adapter excludes clients referenced by other applications
+  from deletion and token collection; their tokens are untouched. All other checks passed.**
 
 ## 8. Verification gate (FRESH context, NOT the implementer)
 
-- [ ] 8.1 Run `judgment-day` (blind dual review → fix → re-judge) over the full diff. The destructive
+- [x] 8.1 Run `judgment-day` (blind dual review → fix → re-judge) over the full diff. The destructive
   cross-BC cascade + token revocation + rule derogation justify dual scrutiny over a single
   `/code-review` pass. The review MUST judge TEST QUALITY: each new test must FAIL if its target
   delete/rollback logic is broken (no tautological assertions). Fix confirmed findings and re-judge
   until clean.
+  **Result: Round 1 — 5 confirmed findings fixed, including replacement of relabeled happy-path
+  with a REAL mid-cascade DB rollback test (spy on `OAuthSequelizeApplicationRepository.repository.destroy`
+  at Step 7 inside the transaction). Round 2 — both judges returned CLEAR → APPROVED.**
 
 ## 9. Archive and crystallize rules
 
-- [ ] 9.1 Commit (conventional commit) → run `/opsx:archive` for `add-hub-app-deprovisioning`.
-- [ ] 9.2 Run `/business-rules:promote` to crystallize the declared rule changes: DEROGATE
+- [x] 9.1 Commit (conventional commit) → run `/opsx:archive` for `add-hub-app-deprovisioning`.
+  **Commit: 7b44725**
+- [x] 9.2 Run `/business-rules:promote` to crystallize the declared rule changes: DEROGATE
   BR-HUB-APP-002 (provisioning-only single-owner) and create the 3 new HUB rules (two-directional
   single ownership; atomic deprovision + refresh revocation; deliberate delete asymmetry + freed code +
   dangling applicationId). Fill the scaffolded bodies (statement + exhaustive cases) and set state to
   `active`; then `pnpm br:generate && pnpm br:validate`.
+  **Result: BR-HUB-APP-002 derogated → BR-HUB-APP-006 (bidireccional single owner), BR-HUB-APP-007
+  (atomic deprovisioning + refresh revocation), BR-HUB-APP-008 (deliberate delete asymmetry) all
+  active. `pnpm br:generate && pnpm br:validate` passed.**
