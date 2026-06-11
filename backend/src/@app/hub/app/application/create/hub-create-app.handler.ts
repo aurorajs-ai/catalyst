@@ -50,14 +50,16 @@ export class HubCreateAppHandler {
 
     // ————————————————————————————————————————————————————————————————————————
     // MANUALLY MAINTAINED: fail fast if APP_URL is not configured.
-    // The issuerUrl is shown once in the credential bundle — an empty value
+    // APP_URL = this central backend's public base URL.
+    // Satellites consume it as OAUTH_HUB_SERVER_URL in their .env.
+    // hubServerUrl is shown once in the credential bundle — an empty value
     // produces a broken .env for the operator. Throw before opening the
     // transaction so no rows are written under a misconfigured environment.
     // ————————————————————————————————————————————————————————————————————————
-    const issuerUrl = process.env.APP_URL;
-    if (!issuerUrl) {
+    const hubServerUrl = process.env.APP_URL;
+    if (!hubServerUrl) {
       throw new InternalServerErrorException(
-        'APP_URL environment variable is not set. Cannot build the credential bundle issuerUrl.',
+        'APP_URL environment variable is not set. Cannot build the credential bundle hubServerUrl (satellite env: OAUTH_HUB_SERVER_URL).',
       );
     }
 
@@ -129,7 +131,7 @@ export class HubCreateAppHandler {
 
     const credentials: HubAppCredentials | null = credentialBundle
       ? {
-          issuerUrl,
+          hubServerUrl,
           code: credentialBundle.code,
           secret: credentialBundle.secret,
           redirectUri: credentialBundle.redirectUri,

@@ -274,10 +274,11 @@ export default class AppListComponent {
     const c = this.lastCredentials();
     if (!c) return '';
     return [
-      `OAUTH_ISSUER_URL=${c.issuerUrl}`,
+      `OAUTH_STRATEGY=aurora-hub`,
       `OAUTH_APPLICATION_CODE=${c.code}`,
       `OAUTH_APPLICATION_SECRET=${c.secret}`,
       `OAUTH_REDIRECT_URI=${c.redirectUri}`,
+      `OAUTH_HUB_SERVER_URL=${c.hubServerUrl}`,
     ].join('\n');
   };
 

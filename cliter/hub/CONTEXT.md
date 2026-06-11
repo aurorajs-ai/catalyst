@@ -121,26 +121,25 @@ Cuando el `access_token` expira en una app satélite, su backend renueva server-
 usuario. Si el `refresh_token` también expiró, se repite el flujo de autorización (paso 2); si la
 `hub_session` sigue viva, el code se emite sin login.
 
-### OpenID Connect Discovery
+### OpenID Connect Discovery (FUTURO — no implementado)
 
-Las apps satélite NO necesitan conocer las URLs individuales de los endpoints OAuth. Solo necesitan
-`OAUTH_ISSUER_URL`. Al arrancar, la app consulta:
+> **Estado actual:** las apps satélite NO usan OIDC Discovery. El contrato real es la estrategia
+> `aurora-hub` del módulo de autenticación: el satélite configura `OAUTH_HUB_SERVER_URL` (la URL
+> base del backend central) y los endpoints se derivan de ella. La variable `OAUTH_ISSUER_URL` no
+> existe y ningún consumidor la lee. Esta sección describe una evolución futura posible.
+
+En una futura iteración, las apps satélite podrían descubrir los endpoints automáticamente:
 
 ```
-GET {OAUTH_ISSUER_URL}/.well-known/openid-configuration
+GET {hub}/​.well-known/openid-configuration
 ->
 {
   "issuer": "https://central.dominio.com",
   "authorization_endpoint": ".../oauth/authorize",
   "token_endpoint": ".../oauth/token",
-  "jwks_uri": ".../.well-known/jwks.json",
-  "grant_types_supported": ["authorization_code", "refresh_token"],
-  "response_types_supported": ["code"]
+  "jwks_uri": ".../.well-known/jwks.json"
 }
 ```
-
-**Ventaja:** si cambia la estructura de URLs del Authorization Server, las apps satélite no tocan su
-`.env`. Solo `OAUTH_ISSUER_URL` es inmutable.
 
 ### Consideraciones cross-domain y PKCE
 
@@ -172,17 +171,19 @@ $ (alta desde el dashboard del HUB, o vía API)
       - Registra el redirect_uri autorizado
       - Guarda la referencia en HubApp (applicationId -- one-to-one a la OAuthApplication)
 
-   3. Entrega de credenciales a la app satélite (.env)
-      OAUTH_ISSUER_URL=https://central.dominio.com   # inmutable; el resto se descubre vía OIDC
+   3. Entrega de credenciales a la app satélite (.env) — el contrato de la estrategia aurora-hub
+      OAUTH_STRATEGY=aurora-hub
       OAUTH_APPLICATION_CODE=facturacion
       OAUTH_APPLICATION_SECRET=generated-secret
       OAUTH_REDIRECT_URI=https://facturacion.com/auth/callback
+      OAUTH_HUB_SERVER_URL=https://central.dominio.com   # URL base del backend central (APP_URL de la central)
 
    4. La app aparece en el dashboard y puede hacer SSO
 ```
 
 A partir de aquí, la app satélite se desarrolla con normalidad: se configura en modo `satellite`
-apuntando a `OAUTH_ISSUER_URL` y autentica a sus usuarios contra el hub.
+(`OAUTH_STRATEGY=aurora-hub`) apuntando a `OAUTH_HUB_SERVER_URL` y autentica a sus usuarios contra
+el hub.
 
 > **Dueño único de la provisión OAuth:** el caso de uso "registrar app" del HUB es el único punto que
 > crea el cliente OAuth de una app satélite (vía un puerto cross-BC hacia `o-auth`). No debe existir

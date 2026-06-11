@@ -861,7 +861,7 @@ export interface HubApp {
 }
 
 export interface HubAppCredentials {
-    issuerUrl: GraphQLString;
+    hubServerUrl: GraphQLString;
     code: GraphQLString;
     secret: GraphQLString;
     redirectUri: GraphQLString;

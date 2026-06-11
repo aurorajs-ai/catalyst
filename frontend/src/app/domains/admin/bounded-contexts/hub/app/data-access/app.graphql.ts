@@ -70,7 +70,7 @@ export const createMutation = gql`
       id
       ${fields}
       credentials {
-        issuerUrl
+        hubServerUrl
         code
         secret
         redirectUri

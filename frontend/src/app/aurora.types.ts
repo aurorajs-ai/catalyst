@@ -112,8 +112,8 @@ export type HubAppCredentials = {
   __typename?: 'HubAppCredentials';
   /** Public OAuth client_id (= HubApp.code = OAuthApplication.code). Used as OAUTH_APPLICATION_CODE. */
   code: Scalars['GraphQLString']['output'];
-  /** OAuth issuer URL (the HUB base URL). Used as OAUTH_ISSUER_URL in the satellite .env. */
-  issuerUrl: Scalars['GraphQLString']['output'];
+  /** This central backend's public base URL. Satellites consume it as OAUTH_HUB_SERVER_URL in their .env. */
+  hubServerUrl: Scalars['GraphQLString']['output'];
   /** Redirect URI registered for this satellite app. Used as OAUTH_REDIRECT_URI. */
   redirectUri: Scalars['GraphQLString']['output'];
   /** Client secret for the satellite OAuth application. Used as OAUTH_APPLICATION_SECRET. SHOWN ONCE — copy before closing. */

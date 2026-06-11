@@ -54,7 +54,7 @@ paths:
 > - **OAuthApplication**: entidad del bounded context `o-auth` que representa la identidad OAuth de una aplicación (portadora del `client_id` público y el `secret`).
 > - **OAuthClient**: configuración técnica de un tipo de concesión (`grantType`) para una `OAuthApplication`. La provisión crea siempre uno de tipo `AUTHORIZATION_CODE`.
 > - **pivot**: fila en `o_auth_application_client` que liga `OAuthApplication` ↔ `OAuthClient` en una relación M2M.
-> - **credential bundle**: objeto `{ issuerUrl, code, secret, redirectUri }` devuelto UNA sola vez en la respuesta de creación del `HubApp`. El `secret` no se persiste en ninguna ruta de lectura del HUB.
+> - **credential bundle**: objeto `{ hubServerUrl, code, secret, redirectUri }` devuelto UNA sola vez en la respuesta de creación del `HubApp`. El `secret` no se persiste en ninguna ruta de lectura del HUB.
 > - **puerto cross-BC**: `IOAuthApplicationProvisioner`; la interfaz que el handler del HUB inyecta para escribir en `o-auth` sin importar directamente ningún repositorio de ese BC.
 
 ---
@@ -187,7 +187,7 @@ Esta regla garantiza que no existe drift entre el registro visible en el HUB y l
 
 ### Enunciado
 
-`OAuthApplication.secret` se autogenera en el backend durante la provisión (`generateApplicationSecret()`: 32 bytes aleatorios codificados como 64 caracteres hex) y se incluye **una sola vez** en el `credential bundle` de la respuesta de creación del `HubApp` (`{ issuerUrl, code, secret, redirectUri }`). El frontend lo muestra en un diálogo de muestra-única con un bloque `.env` listo para copiar. Ningún camino de lectura del HUB (`hubFindAppById`, `hubGetApps`, `hubPaginateApps`) selecciona el campo `secret` de `OAuthApplication`; la query GraphQL de creación es la única que incluye el sub-campo `credentials { secret }`.
+`OAuthApplication.secret` se autogenera en el backend durante la provisión (`generateApplicationSecret()`: 32 bytes aleatorios codificados como 64 caracteres hex) y se incluye **una sola vez** en el `credential bundle` de la respuesta de creación del `HubApp` (`{ hubServerUrl, code, secret, redirectUri }`). El frontend lo muestra en un diálogo de muestra-única con un bloque `.env` listo para copiar. Ningún camino de lectura del HUB (`hubFindAppById`, `hubGetApps`, `hubPaginateApps`) selecciona el campo `secret` de `OAuthApplication`; la query GraphQL de creación es la única que incluye el sub-campo `credentials { secret }`.
 
 ### Casos exhaustivos
 
@@ -203,7 +203,7 @@ Esta regla garantiza que no existe drift entre el registro visible en el HUB y l
 - `backend/src/@bridges/o-auth/application/adapters/generate-application-secret.ts:16-18` — `generateApplicationSecret()`: `randomBytes(32).toString('hex')` — 64 caracteres hex, criptográficamente seguros.
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:56` — invocación de `generateApplicationSecret()` dentro del adapter; el secret forma parte del bundle devuelto al handler.
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:128-139` — construcción del `credentials` en el objeto plano de respuesta; `credentialBundle` tiene el secret solo en el camino create.
-- `frontend/src/app/domains/admin/bounded-contexts/hub/app/data-access/app.graphql.ts:63-80` — `createMutation` incluye `credentials { issuerUrl code secret redirectUri }`; ninguna otra query o mutación del archivo lo hace.
+- `frontend/src/app/domains/admin/bounded-contexts/hub/app/data-access/app.graphql.ts:63-80` — `createMutation` incluye `credentials { hubServerUrl code secret redirectUri }`; ninguna otra query o mutación del archivo lo hace.
 - `frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-list.component.ts:271-282` — `lastCredentials` signal + `envBlock()` que construye el bloque `.env`; solo se establece tras el create (línea 360-363).
 
 ### Tests

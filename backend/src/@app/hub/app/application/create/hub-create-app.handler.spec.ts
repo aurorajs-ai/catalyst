@@ -120,7 +120,7 @@ describe('HubCreateAppHandler', () => {
     };
     eventEmitter = { emit: jest.fn() };
 
-    // Set APP_URL for issuerUrl resolution
+    // Set APP_URL for hubServerUrl resolution
     process.env.APP_URL = ISSUER_URL;
 
     const module: TestingModule = await Test.createTestingModule({
@@ -213,18 +213,18 @@ describe('HubCreateAppHandler', () => {
     const result = await handler.main(buildPayload());
 
     expect(result.credentials).toEqual({
-      issuerUrl: ISSUER_URL,
+      hubServerUrl: ISSUER_URL,
       code: 'my-app',
       secret: FIXED_SECRET,
       redirectUri: 'https://my-app.example.com/auth/callback',
     });
   });
 
-  it('(d) credentials.issuerUrl uses APP_URL env var', async () => {
+  it('(d) credentials.hubServerUrl uses APP_URL env var (satellite consumes it as OAUTH_HUB_SERVER_URL)', async () => {
     process.env.APP_URL = 'https://hub.custom-domain.com';
     const result = await handler.main(buildPayload());
 
-    expect(result.credentials?.issuerUrl).toBe('https://hub.custom-domain.com');
+    expect(result.credentials?.hubServerUrl).toBe('https://hub.custom-domain.com');
   });
 
   /**
@@ -250,7 +250,7 @@ describe('HubCreateAppHandler', () => {
     expect(serialized.credentials.code).toBe('my-app');
     expect(serialized.credentials.secret).toBe(FIXED_SECRET);
     expect(serialized.credentials.redirectUri).toBe('https://my-app.example.com/auth/callback');
-    expect(serialized.credentials.issuerUrl).toBe(ISSUER_URL);
+    expect(serialized.credentials.hubServerUrl).toBe(ISSUER_URL);
   });
 
   it('provisioner receives applicationId from the payload', async () => {

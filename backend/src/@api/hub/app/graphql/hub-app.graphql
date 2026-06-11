@@ -71,8 +71,8 @@ One-time credential bundle returned on HubApp creation.
 The secret is shown ONCE and never retrievable again.
 """
 type HubAppCredentials {
-  """OAuth issuer URL (the HUB base URL). Used as OAUTH_ISSUER_URL in the satellite .env."""
-  issuerUrl: GraphQLString!
+  """This central backend's public base URL. Satellites consume it as OAUTH_HUB_SERVER_URL in their .env."""
+  hubServerUrl: GraphQLString!
   """Public OAuth client_id (= HubApp.code = OAuthApplication.code). Used as OAUTH_APPLICATION_CODE."""
   code: GraphQLString!
   """Client secret for the satellite OAuth application. Used as OAUTH_APPLICATION_SECRET. SHOWN ONCE — copy before closing."""
