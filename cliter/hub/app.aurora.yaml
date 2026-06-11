@@ -7,8 +7,8 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:apps
-  solidIcon: mat_solid:apps
+  outlineIcon: lucideBlocks
+  solidIcon: lucideBlocks
 description: |
   Registry of satellite Aurora Catalyst applications. Each registered app is an independent Catalyst application (deployed in satellite mode) that delegates authentication to this central app. The HUB provides centralized visibility and SSO access to all registered apps via the OAuth 2.0 Authorization Code Flow (RS256 + JWKS), reusing the o-auth bounded context. Registering an app does NOT provision infrastructure: the app already exists; the HUB records its metadata and provisions its OAuth client for SSO. Related modules: o-auth (OAuth client provisioning), iam (roles/permissions backing the OAuth scopes).
 aggregateProperties:

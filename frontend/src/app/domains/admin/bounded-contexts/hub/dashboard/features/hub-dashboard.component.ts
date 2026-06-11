@@ -1,3 +1,4 @@
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,14 +9,13 @@ import {
   runInInjectionContext,
   signal,
 } from '@angular/core';
-import { CdkDragDrop, CdkDropList, CdkDrag, moveItemInArray } from '@angular/cdk/drag-drop';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLayoutGrid } from '@ng-icons/lucide';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type HubApp, type HubAppPreference } from '@src/src/app/aurora.types';
 import { queryGet, useBreadcrumbs } from '@aurora';
 import { Operator } from '@aurorajs.dev/core-common';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideLayoutDashboard } from '@ng-icons/lucide';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { type HubApp, type HubAppPreference } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
@@ -51,17 +51,20 @@ import { sortAppsWithPreferences } from './hub-dashboard.helpers';
     CdkDropList,
     CdkDrag,
   ],
-  providers: [
-    provideIcons({ lucideLayoutGrid }),
-    provideTranslocoScope('hub'),
-  ],
+  providers: [provideIcons({ lucideLayoutDashboard }), provideTranslocoScope('hub')],
   host: { class: 'block' },
   template: `
-    <div *transloco="let t; scope: 'hub'" class="px-6 pb-6">
+    <div
+      *transloco="let t; scope: 'hub'"
+      class="px-6 pb-6"
+    >
       <!-- Page header -->
       <div class="mb-6">
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <ng-icon name="lucideLayoutGrid" class="text-[1em]" />
+          <ng-icon
+            name="lucideLayoutDashboard"
+            class="text-[1em]"
+          />
           {{ t('hub.dashboard.Title') }}
         </h1>
         <p class="text-muted-foreground mt-1 text-sm">{{ t('hub.dashboard.Subtitle') }}</p>
@@ -77,7 +80,10 @@ import { sortAppsWithPreferences } from './hub-dashboard.helpers';
       <!-- Empty state -->
       @if (!loading() && sortedApps().length === 0) {
         <div class="flex flex-col items-center justify-center gap-3 py-16 text-center">
-          <ng-icon name="lucideLayoutGrid" class="text-muted-foreground/40 text-5xl" />
+          <ng-icon
+            name="lucideLayoutDashboard"
+            class="text-muted-foreground/40 text-5xl"
+          />
           <p class="text-muted-foreground text-lg font-medium">{{ t('hub.dashboard.NoApps') }}</p>
           <p class="text-muted-foreground/70 max-w-sm text-sm">
             {{ t('hub.dashboard.NoAppsDescription') }}
@@ -88,15 +94,15 @@ import { sortAppsWithPreferences } from './hub-dashboard.helpers';
       <!-- Favorites group -->
       @if (!loading() && favoriteApps().length > 0) {
         <section class="mb-8">
-          <h2 class="mb-3 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          <h2 class="text-muted-foreground mb-3 text-sm font-semibold tracking-widest uppercase">
             {{ t('hub.dashboard.Favorites') }}
           </h2>
           <ul
-            cdkDropList
-            [cdkDropListData]="favoriteApps()"
-            class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             role="list"
+            class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             [attr.aria-label]="t('hub.dashboard.Favorites')"
+            [cdkDropListData]="favoriteApps()"
+            cdkDropList
             (cdkDropListDropped)="onDrop($event, true)"
           >
             @for (app of favoriteApps(); track app.id) {
@@ -116,16 +122,16 @@ import { sortAppsWithPreferences } from './hub-dashboard.helpers';
       @if (!loading() && otherApps().length > 0) {
         <section>
           @if (favoriteApps().length > 0) {
-            <h2 class="mb-3 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            <h2 class="text-muted-foreground mb-3 text-sm font-semibold tracking-widest uppercase">
               {{ t('hub.dashboard.AllApps') }}
             </h2>
           }
           <ul
-            cdkDropList
-            [cdkDropListData]="otherApps()"
-            class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             role="list"
+            class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             [attr.aria-label]="t('hub.dashboard.Title')"
+            [cdkDropListData]="otherApps()"
+            cdkDropList
             (cdkDropListDropped)="onDrop($event, false)"
           >
             @for (app of otherApps(); track app.id) {
@@ -154,14 +160,10 @@ export default class HubDashboardComponent implements OnInit {
   private readonly preferences = signal<HubAppPreference[]>([]);
 
   // preference lookup — O(1) access by appId
-  private readonly prefMap = computed(
-    () => new Map(this.preferences().map((p) => [p.appId, p])),
-  );
+  private readonly prefMap = computed(() => new Map(this.preferences().map((p) => [p.appId, p])));
 
   // computed — full sorted list (favorites-first, personal sort, global fallback)
-  readonly sortedApps = computed(() =>
-    sortAppsWithPreferences(this.apps(), this.preferences()),
-  );
+  readonly sortedApps = computed(() => sortAppsWithPreferences(this.apps(), this.preferences()));
 
   // computed — two groups
   readonly favoriteApps = computed(() =>
@@ -195,9 +197,7 @@ export default class HubDashboardComponent implements OnInit {
         .query<{ objects: HubAppPreference[] }>({
           query: myPreferencesQuery,
         })
-        .pipe(
-          catchError(() => of({ data: { objects: [] as HubAppPreference[] } })),
-        );
+        .pipe(catchError(() => of({ data: { objects: [] as HubAppPreference[] } })));
 
       forkJoin({ apps: apps$, prefs: prefs$ })
         .pipe(finalize(() => this.loading.set(false)))
@@ -207,7 +207,8 @@ export default class HubDashboardComponent implements OnInit {
             // Apollo wraps in { data: { objects } } — unwrap if needed
             const rows =
               (prefs as { data?: { objects: HubAppPreference[] } }).data?.objects ??
-              (prefs as unknown as HubAppPreference[]) ?? [];
+              (prefs as unknown as HubAppPreference[]) ??
+              [];
             this.preferences.set(rows);
           },
           error: () => {
@@ -310,5 +311,4 @@ export default class HubDashboardComponent implements OnInit {
     moveItemInArray(group, event.previousIndex, event.currentIndex);
     this.applyReorder(group, isFavoriteGroup);
   }
-
 }

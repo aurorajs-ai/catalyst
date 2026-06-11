@@ -31,7 +31,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCopy, lucideLayoutGrid, lucidePlus } from '@ng-icons/lucide';
+import { lucideBlocks, lucideCopy, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -41,9 +41,9 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type HubApp, type HubAppCredentials } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { firstValueFrom, lastValueFrom } from 'rxjs';
+import { getAppStandaloneColumns } from '../app.columns';
 import { APP_DETAIL_CONFIG } from '../data-access/app.detail-config';
 import { APP_LIST_CONFIG } from '../data-access/app.list-config';
-import { getAppStandaloneColumns } from '../app.columns';
 import { AppFormComponent } from './app-form.component';
 import { AppListActionsCell } from './app-list-actions-cell.component';
 
@@ -65,7 +65,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
     HlmSpinnerImports,
     AppFormComponent,
   ],
-  providers: [provideIcons({ lucidePlus, lucideCopy, lucideLayoutGrid }), provideTranslocoScope('hub')],
+  providers: [provideIcons({ lucidePlus, lucideCopy, lucideBlocks }), provideTranslocoScope('hub')],
   host: { class: 'block' },
   template: `
     <div
@@ -75,7 +75,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
       <div class="mb-2 flex items-center justify-between">
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
-            name="lucideLayoutGrid"
+            name="lucideBlocks"
             class="text-[1em]"
           />
           {{ t('hub.app.Title') }}
@@ -139,9 +139,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
           class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
         >
           <hlm-dialog-header>
-            <h3 hlmDialogTitle>
-              {{ t('Create') }} {{ t('hub.app.App') }}
-            </h3>
+            <h3 hlmDialogTitle>{{ t('Create') }} {{ t('hub.app.App') }}</h3>
             <p hlmDialogDescription>{{ t('hub.app.AppDetailsDescription') }}</p>
           </hlm-dialog-header>
           <au-app-form
@@ -183,6 +181,12 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
             <p hlmAlertDialogDescription>
               {{ t('DeleteConfirmation', { name: appToDelete()?.name }) }}
             </p>
+            <!-- MANUALLY MAINTAINED (H2): warn that OAuth credentials + SSO die immediately -->
+            <p
+              class="mt-2 rounded-md border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800"
+            >
+              {{ t('hub.app.DeleteWarning') }}
+            </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
             <button
@@ -218,13 +222,16 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
 
           @if (lastCredentials()) {
             <div class="space-y-4">
-              <p class="rounded-md bg-yellow-50 border border-yellow-200 px-3 py-2 text-sm text-yellow-800">
+              <p
+                class="rounded-md border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800"
+              >
                 {{ t('hub.app.CredentialsWarning') }}
               </p>
               <pre
-                class="rounded-md bg-muted px-4 py-3 text-sm font-mono whitespace-pre-wrap break-all"
                 aria-label="Credentials .env block"
-              >{{ envBlock() }}</pre>
+                class="bg-muted rounded-md px-4 py-3 font-mono text-sm break-all whitespace-pre-wrap"
+                >{{ envBlock() }}</pre
+              >
             </div>
           }
 
@@ -235,7 +242,12 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
               variant="outline"
               (click)="onCopyCredentials()"
             >
-              <ng-icon name="lucideCopy" class="mr-2" hlm size="sm" />
+              <ng-icon
+                name="lucideCopy"
+                class="mr-2"
+                hlm
+                size="sm"
+              />
               {{ t('hub.app.CopyEnvBlock') }}
             </button>
             <button
@@ -378,11 +390,14 @@ export default class AppListComponent {
   onCopyCredentials(): void {
     const block = this.envBlock();
     if (!block) return;
-    navigator.clipboard.writeText(block).then(() => {
-      toast.success(this.transloco.translate('hub.app.CopiedToClipboard'));
-    }).catch(() => {
-      toast.error(this.transloco.translate('hub.app.CopyFailed'));
-    });
+    navigator.clipboard
+      .writeText(block)
+      .then(() => {
+        toast.success(this.transloco.translate('hub.app.CopiedToClipboard'));
+      })
+      .catch(() => {
+        toast.error(this.transloco.translate('hub.app.CopyFailed'));
+      });
   }
 
   onDelete(app: HubApp) {

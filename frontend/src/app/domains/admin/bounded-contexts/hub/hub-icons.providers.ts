@@ -2,11 +2,14 @@
  * @aurora-catalyst-generated
  * @source frontend/src/app/domains/admin/bounded-contexts/hub/hub-icons.providers.ts
  */
-import { lucideLayoutGrid } from '@ng-icons/lucide';
+import { lucideBlocks, lucideBox, lucideLayoutDashboard } from '@ng-icons/lucide';
 
-// The YAML schema declares mat_outline:apps / mat_solid:apps but the project
-// only ships @ng-icons/lucide. lucideLayoutGrid is the closest semantic match
-// (grid of app tiles = app launcher icon).
+// lucideBlocks mirrors the YAML schema (front.outlineIcon/solidIcon in
+// cliter/hub/app.aurora.yaml). lucideBox (Hub group) and lucideLayoutDashboard
+// (Dashboard item) are hand-picked in hub.navigation.ts and registered here so
+// the hub bounded context owns every icon its navigation declares.
 export const hubIcons = {
-  lucideLayoutGrid,
+  lucideBlocks,
+  lucideBox,
+  lucideLayoutDashboard,
 };
