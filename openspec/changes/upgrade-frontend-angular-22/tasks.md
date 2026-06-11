@@ -39,4 +39,11 @@
 
 ## 7. Verificación final — fresh context (NO el implementador)
 
-- [ ] 7.1 `judgment-day` sobre el diff completo (blind dual review → fix → re-judge), por ser un cambio **Complex**. Debe juzgar también que el smoke de flujos cubra regresiones reales, no solo que compile.
+- [x] 7.1 `judgment-day` ejecutado: Round 1 → 1 WARNING(real) confirmado (gap de tests en hlm-checkbox/switch migrados) + 5 INFO; fix agent añadió 17 tests (suite 275 verde) + comentarios de rationale; Round 2 → ambos jueces CLEAN con mutation-testing (tests probados no-tautológicos). **JUDGMENT: APPROVED ✅**. INFO residual documentado abajo (§8).
+
+## 8. Deuda registrada por el juicio (no bloqueante, post-archive)
+
+- [ ] 8.1 Limpiar los 29 marcadores `$safeNavigationMigration(...)` de templates (sustituir por expresiones null-safe reales) y retirar la supresión de `nullishCoalescingNotNullable`/`optionalChainNotNullable` en tsconfig.app.json.
+- [ ] 8.2 Investigar el leak de aislamiento entre spec files detectado bajo mutación (romper checkbox hizo fallar tests de switch, conteo no determinista): confirmar `isolate` de Vitest en el builder o `TestBed.resetTestingModule()` defensivo.
+- [ ] 8.3 Cosmético: retirar scaffolding muerto `lastEmit` en los 2 specs nuevos (o hacerlo load-bearing con una aserción host-level).
+- [ ] 8.4 Vigilar regen de Spartan CLI sobre libs/ui: los edits del schematic model-output en hlm-checkbox/hlm-switch divergen del upstream vendorizado; un futuro regen podría revertirlos.

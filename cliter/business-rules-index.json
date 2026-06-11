@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-06-11T09:27:52.384Z",
-  "totalFiles": 5,
-  "totalRules": 19,
-  "activeRules": 18,
+  "generatedAt": "2026-06-11T11:11:48.468Z",
+  "totalFiles": 6,
+  "totalRules": 20,
+  "activeRules": 19,
   "derogatedRules": 1,
   "proposedRules": 0,
   "byId": {
@@ -735,6 +735,55 @@
       "severity": "blocking",
       "last_updated": "2026-06-11"
     },
+    "BR-OAUTH-APPLICATION-001": {
+      "id": "BR-OAUTH-APPLICATION-001",
+      "title": "El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible",
+      "filePath": "cliter/o-auth/business-rules/application.md",
+      "bounded_contexts": [
+        "o-auth",
+        "hub"
+      ],
+      "aggregates": [
+        "o-auth/application",
+        "hub/app"
+      ],
+      "paths": [
+        "cliter/o-auth/application.aurora.yaml",
+        "backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts",
+        "backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts",
+        "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts",
+        "backend/src/@app/o-auth/application/application/find/**",
+        "backend/src/@app/o-auth/application/application/get/**",
+        "backend/src/@app/o-auth/application/application/paginate/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts",
+        "backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts",
+        "backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts"
+      ],
+      "keywords": [
+        "secret hasheado",
+        "bcrypt hash",
+        "enmascarado",
+        "masked secret",
+        "bcrypt.compare",
+        "tipo password",
+        "password type",
+        "idempotencia del seeder",
+        "seeder idempotency",
+        "migración de secretos",
+        "secret migration",
+        "masked overwrite guard",
+        "guarda contra sobreescritura enmascarada",
+        "OAuthApplication",
+        "autenticación de cliente",
+        "client authentication",
+        "invalid_client",
+        "dummy compare",
+        "timing equalization"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-11"
+    },
     "BR-OAUTH-AUTHCODE-001": {
       "id": "BR-OAUTH-AUTHCODE-001",
       "title": "Código de autorización de un solo uso (consumo atómico)",
@@ -990,7 +1039,8 @@
       "BR-HUB-APP-005",
       "BR-HUB-APP-006",
       "BR-HUB-APP-007",
-      "BR-HUB-APP-008"
+      "BR-HUB-APP-008",
+      "BR-OAUTH-APPLICATION-001"
     ],
     "iam": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -1008,6 +1058,7 @@
       "BR-HUB-APP-007",
       "BR-HUB-APP-008",
       "BR-IAM-ACCOUNT-001",
+      "BR-OAUTH-APPLICATION-001",
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
@@ -1034,7 +1085,8 @@
       "BR-HUB-APP-005",
       "BR-HUB-APP-006",
       "BR-HUB-APP-007",
-      "BR-HUB-APP-008"
+      "BR-HUB-APP-008",
+      "BR-OAUTH-APPLICATION-001"
     ],
     "iam/account": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -1051,7 +1103,8 @@
       "BR-HUB-APP-006",
       "BR-HUB-APP-007",
       "BR-HUB-APP-008",
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-OAUTH-APPLICATION-001"
     ],
     "o-auth/client": [
       "BR-HUB-APP-001",
@@ -1362,7 +1415,8 @@
       "BR-HUB-APP-005",
       "BR-HUB-APP-006",
       "BR-HUB-APP-007",
-      "BR-HUB-APP-008"
+      "BR-HUB-APP-008",
+      "BR-OAUTH-APPLICATION-001"
     ],
     "oauthclient": [
       "BR-HUB-APP-001",
@@ -1566,6 +1620,60 @@
     ],
     "clave huérfana": [
       "BR-IAM-ACCOUNT-001"
+    ],
+    "secret hasheado": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "bcrypt hash": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "enmascarado": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "masked secret": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "bcrypt.compare": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "tipo password": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "password type": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "idempotencia del seeder": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "seeder idempotency": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "migración de secretos": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "secret migration": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "masked overwrite guard": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "guarda contra sobreescritura enmascarada": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "autenticación de cliente": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "client authentication": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "invalid_client": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "dummy compare": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "timing equalization": [
+      "BR-OAUTH-APPLICATION-001"
     ],
     "código de autorización": [
       "BR-OAUTH-AUTHCODE-001",
@@ -1929,6 +2037,66 @@
       "pattern": "cliter/iam/account.aurora.yaml",
       "ruleIds": [
         "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "cliter/o-auth/application.aurora.yaml",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/application/find/**",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/application/get/**",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/application/paginate/**",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
       ]
     },
     {
