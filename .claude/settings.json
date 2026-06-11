@@ -70,6 +70,19 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-with-prettier.ts\"",
+            "timeout": 30,
+            "statusMessage": "Formateando con Prettier…"
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
