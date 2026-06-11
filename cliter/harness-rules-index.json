@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-06-03T14:23:44.421Z",
+  "generatedAt": "2026-06-11T17:22:00.558Z",
   "totalFiles": 9,
-  "totalRules": 9,
-  "activeRules": 9,
+  "totalRules": 10,
+  "activeRules": 10,
   "derogatedRules": 0,
   "proposedRules": 0,
   "byId": {
@@ -33,11 +33,56 @@
         "superficie pública del módulo",
         "module encapsulation",
         "encapsulamiento de módulo",
-        "bounded-contexts frontend"
+        "bounded-contexts frontend",
+        "bridges barrel",
+        "superficie de consumo",
+        "consumer surface",
+        "wiring surface",
+        "superficie de wiring",
+        "adapters sub-barrel"
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-06-03"
+      "last_updated": "2026-06-11"
+    },
+    "HR-BARRELS-002": {
+      "id": "HR-BARRELS-002",
+      "title": "@bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel",
+      "filePath": "cliter/harness-rules/barrels.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@api/**",
+        "backend/src/@app/**",
+        "backend/src/@bridges/**",
+        "backend/src/@aurora/**",
+        "frontend/src/@aurora/**",
+        "frontend/src/app/domains/admin/bounded-contexts/**"
+      ],
+      "keywords": [
+        "barrel",
+        "barrel import",
+        "import por barrel",
+        "sub-barrel",
+        "deep import",
+        "deep-path import",
+        "import profundo",
+        "index.ts",
+        "public module surface",
+        "superficie pública del módulo",
+        "module encapsulation",
+        "encapsulamiento de módulo",
+        "bounded-contexts frontend",
+        "bridges barrel",
+        "superficie de consumo",
+        "consumer surface",
+        "wiring surface",
+        "superficie de wiring",
+        "adapters sub-barrel"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-11"
     },
     "HR-BRIDGES-001": {
       "id": "HR-BRIDGES-001",
@@ -257,43 +302,80 @@
   "byAggregate": {},
   "byKeyword": {
     "barrel": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "barrel import": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "import por barrel": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "sub-barrel": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "deep import": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "deep-path import": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "import profundo": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "index.ts": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "public module surface": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "superficie pública del módulo": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "module encapsulation": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "encapsulamiento de módulo": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "bounded-contexts frontend": [
-      "HR-BARRELS-001"
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
+    ],
+    "bridges barrel": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
+    ],
+    "superficie de consumo": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
+    ],
+    "consumer surface": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
+    ],
+    "wiring surface": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
+    ],
+    "superficie de wiring": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
+    ],
+    "adapters sub-barrel": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-002"
     ],
     "cross-bc": [
       "HR-BRIDGES-001"
@@ -532,6 +614,7 @@
       "pattern": "backend/src/@api/**",
       "ruleIds": [
         "HR-BARRELS-001",
+        "HR-BARRELS-002",
         "HR-CODEGEN-001",
         "HR-FLOWS-001"
       ]
@@ -540,6 +623,7 @@
       "pattern": "backend/src/@app/**",
       "ruleIds": [
         "HR-BARRELS-001",
+        "HR-BARRELS-002",
         "HR-MODES-001",
         "HR-CODEGEN-001",
         "HR-FLOWS-001",
@@ -550,6 +634,7 @@
       "pattern": "backend/src/@bridges/**",
       "ruleIds": [
         "HR-BARRELS-001",
+        "HR-BARRELS-002",
         "HR-BRIDGES-001",
         "HR-ACL-001"
       ]
@@ -558,6 +643,7 @@
       "pattern": "backend/src/@aurora/**",
       "ruleIds": [
         "HR-BARRELS-001",
+        "HR-BARRELS-002",
         "HR-PORTS-001"
       ]
     },
@@ -565,13 +651,15 @@
       "pattern": "frontend/src/@aurora/**",
       "ruleIds": [
         "HR-BARRELS-001",
+        "HR-BARRELS-002",
         "HR-PORTS-001"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/bounded-contexts/**",
       "ruleIds": [
-        "HR-BARRELS-001"
+        "HR-BARRELS-001",
+        "HR-BARRELS-002"
       ]
     },
     {

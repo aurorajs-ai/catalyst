@@ -1,5 +1,5 @@
-import { IamBoundedContextWriterAdapter } from '@bridges/iam/bounded-context/adapters/iam-bounded-context-writer.adapter';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/ports/iam-bounded-context-writer.token';
+import { IamBoundedContextWriterAdapter } from '@bridges/iam/bounded-context/adapters';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import { Provider } from '@nestjs/common';
 
 export const iamBoundedContextWriterBridge: Provider = {

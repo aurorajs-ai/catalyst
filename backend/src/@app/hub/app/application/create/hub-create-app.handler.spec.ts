@@ -29,18 +29,18 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   HandlerMeta: class {},
 }));
 // Mock writer ports tokens (Symbol constants) to avoid import resolution issues
-jest.mock('@bridges/iam/permission/ports/iam-permission-writer.token', () => ({
+jest.mock('@bridges/iam/permission', () => ({
   IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
 }));
-jest.mock('@bridges/iam/bounded-context/ports/iam-bounded-context-writer.token', () => ({
+jest.mock('@bridges/iam/bounded-context', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
 }));
 
 import { HubCreateAppInput } from '@api/graphql';
 import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/ports/iam-permission-writer.token';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/ports/iam-bounded-context-writer.token';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import { BadRequestException, ConflictException, InternalServerErrorException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';

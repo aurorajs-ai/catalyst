@@ -59,7 +59,7 @@ import { HubCreateAppHandler } from '../src/@app/hub/app/application/create/hub-
 import { HubDeleteAppByIdHandler } from '../src/@app/hub/app/application/delete/hub-delete-app-by-id.handler';
 import { HubGetAppsHandler } from '../src/@app/hub/app/application/get/hub-get-apps.handler';
 import { HubPerAppPermissionSeeder } from '../src/@api/hub/hub-per-app-permission.seeder';
-import { IamPermissionWriterAdapter } from '../src/@bridges/iam/permission/adapters/iam-permission-writer.adapter';
+import { IamPermissionWriterAdapter } from '../src/@bridges/iam/permission/adapters';
 
 // ─── Typed DB query helper ───────────────────────────────────────────────────
 

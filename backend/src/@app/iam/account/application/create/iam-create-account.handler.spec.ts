@@ -8,7 +8,7 @@ import { IamGetRolesService } from '@app/iam/role';
 import { IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamCreateUserService } from '@app/iam/user';
-import { IAM_CLIENT_READER } from '@bridges/iam/client/ports';
+import { IAM_CLIENT_READER } from '@bridges/iam/client';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';

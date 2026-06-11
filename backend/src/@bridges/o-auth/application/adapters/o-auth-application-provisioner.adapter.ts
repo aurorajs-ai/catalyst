@@ -38,7 +38,7 @@ import type {
   IOAuthApplicationProvisioner,
   OAuthProvisionInput,
   OAuthProvisionResult,
-} from '@bridges/o-auth/application/ports';
+} from '../ports';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { Op, Transaction } from 'sequelize';
 import { generateApplicationSecret } from './generate-application-secret';

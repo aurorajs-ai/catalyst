@@ -1,7 +1,7 @@
 ---
 scope: project
 bounded_contexts: []
-last_updated: 2026-06-03
+last_updated: 2026-06-11
 keywords:
   - barrel
   - barrel import
@@ -16,6 +16,12 @@ keywords:
   - module encapsulation
   - encapsulamiento de módulo
   - bounded-contexts frontend
+  - bridges barrel
+  - superficie de consumo
+  - consumer surface
+  - wiring surface
+  - superficie de wiring
+  - adapters sub-barrel
 paths:
   - backend/src/@api/**
   - backend/src/@app/**
@@ -112,13 +118,77 @@ falsos positivos en sub-barrels):
 ### Implementa
 
 - `backend/src/@app/o-auth/shared/index.ts` — expone `TokenRetentionService`.
-- `backend/src/@bridges/o-auth/client/index.ts` — expone `OAuthClientReaderAdapter`.
-- `backend/src/@bridges/iam/account/index.ts`, `bounded-context/index.ts`, `permission/index.ts`, `user/index.ts` — exponen sus adapters.
-- `backend/src/@api/o-auth/o-auth.module.ts`, `backend/src/@api/iam/iam.module.ts` — importan esos activos por barrel.
+- `backend/src/@bridges/iam/permission/index.ts` — barrel de consumo de un módulo de `@bridges` (la composición de superficies de `@bridges` la gobierna HR-BARRELS-002).
+- `backend/src/@api/o-auth/o-auth.module.ts`, `backend/src/@api/iam/iam.module.ts` — importan los adapters por sub-barrel público.
 
 ### Reglas relacionadas
 
+- **HR-BARRELS-002** — composición de superficies en `@bridges`: qué exporta el barrel de módulo y qué el sub-barrel `adapters/`. HR-BARRELS-001 gobierna la FORMA del import; la 002, el CONTENIDO de cada barrel.
 - **HR-BRIDGES-001** — gobierna QUÉ se importa cross-BC (vía port en `@bridges/`); HR-BARRELS-001 gobierna la FORMA (barrel) del import legítimo, sin relevar fronteras.
 - **HR-MODGRAPH-001** — la razón por la que un sub-barrel acotado (`domain/ports`) es a veces obligatorio: importar por el barrel raíz arrastraría el `AuthenticationModule` (hoja) y arriesgaría un ciclo.
 - **HR-MODULES-001** — barrel-and-spread para el registro en módulos; misma filosofía del barrel como superficie pública.
 - **HR-FLOWS-001** — barrel-and-spread de flows hand-written; consistente con esta convención.
+
+---
+
+## HR-BARRELS-002 — @bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel
+
+| Campo     | Valor                                                                                                                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                                                                                                                            |
+| Severidad | `blocking`                                                                                                                                                                                          |
+| Origen    | Decisión de equipo (sesión 2026-06-11): estandarización de barrels de `@bridges` tras detectar 28 formas de import distintas para 9 módulos y barrels de módulo re-exportando adapters (riesgo de ciclo análogo al de `AuthenticationModule`, ver HR-MODGRAPH-001). |
+
+### Enunciado
+
+Un módulo de `@bridges/<bc>/<module>` tiene DOS públicos y DOS superficies separadas. El barrel del
+módulo (`index.ts`) es la **superficie de consumo**: exporta SOLO contratos — ports (interfaces +
+tokens Symbol) y helpers públicos (funciones sueltas sin DI ni side-effects de carga) — y NUNCA
+adapters. El sub-barrel `adapters/index.ts` es la **superficie de wiring**: exporta los adapters
+concretos y lo importan exclusivamente los composition roots (`@bridges/providers/*.bridge.ts`,
+`@bridges/bridges.module.ts` y los `@api/<supplier-bc>/*.module.ts` que registran el adapter).
+Motivo: un barrel se ejecuta ENTERO en runtime; si re-exporta adapters, el consumidor que importa
+un token arrastra los services del supplier (`@app/<supplier-bc>`) a su grafo de módulos —
+acoplamiento consumidor→implementación y riesgo de ciclo. Corolarios: un módulo adapter-only (sin
+ports propios — porque el port que implementa vive en `@aurora`, como `iam/account`, o en OTRO
+módulo de `@bridges`, como `o-auth/client` que implementa el port de `iam/client`) NO tiene
+superficie de consumo y por tanto NO lleva `index.ts` de módulo; y NO existen barrels de BC
+(`@bridges/<bc>/index.ts`) — la unidad de import es siempre `[bc]/[module]`.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                                                  | ¿Permitido? | Acción correcta                                                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| 1   | Un consumidor importa un port/token/helper puro: `from '@bridges/iam/permission'`                            | SÍ          | Forma canónica de consumo: el barrel del módulo solo contiene contratos, es seguro por construcción.                |
+| 2   | Un composition root importa un adapter: `from '@bridges/iam/permission/adapters'`                            | SÍ          | Forma canónica de wiring: sub-barrel público acotado (sancionado por HR-BARRELS-001, caso 2).                       |
+| 3   | Re-exportar un adapter desde el `index.ts` del módulo (`export * from './adapters'`)                        | **NO**      | Moverlo a `adapters/index.ts`. El barrel de consumo nunca arrastra implementación del supplier.                     |
+| 4   | Un handler/service de `@app/<consumer>` importa de `…/adapters`                                              | **NO**      | Inyectar el port por token (HR-BRIDGES-001). Si lo que necesita es un helper puro, exponerlo en el barrel del módulo. |
+| 5   | Crear o usar un barrel de BC (`@bridges/iam/index.ts`)                                                       | **NO**      | Importar del módulo concreto: `@bridges/iam/<module>` (o su `/adapters` desde un composition root).                 |
+| 6   | Módulo adapter-only con `index.ts` de módulo                                                                 | **NO**      | Eliminar el `index.ts`; el wiring importa de `…/adapters` y no hay superficie de consumo que exponer.               |
+| 7   | Helper público (función suelta sin DI) cuyo fichero vive bajo `adapters/`                                    | SÍ          | Re-export explícito en el `index.ts` del módulo (`export * from './adapters/validate-redirect-uri'`); no entra en `adapters/index.ts`. |
+| 8   | Un adapter de `@bridges/<supplier-bc>` importa el contrato de `@bridges/<otro-bc>` por su barrel de módulo   | SÍ          | Es el seam del bridge (el supplier implementa el port del consumidor): `o-auth/client/adapters/*` importa `from '@bridges/iam/client'`. |
+
+### Anchor patterns
+
+Un futuro guard (lint) debe vigilar:
+
+- Un `backend/src/@bridges/<bc>/<module>/index.ts` que contenga `export * from './adapters'` o un
+  re-export de un fichero `*.adapter` — adapter filtrado a la superficie de consumo (caso 3).
+- Un import `from '@bridges/<bc>/<module>/adapters'` en un fichero que NO sea
+  `@bridges/providers/*.bridge.ts`, `@bridges/bridges.module.ts` ni `@api/**/*.module.ts` —
+  implementación consumida fuera del wiring (caso 4).
+- Un fichero `backend/src/@bridges/<bc>/index.ts` — barrel de BC prohibido (caso 5).
+
+### Implementa
+
+- `backend/src/@bridges/iam/permission/index.ts` — superficie de consumo (`export * from './ports'`).
+- `backend/src/@bridges/iam/permission/adapters/index.ts` — superficie de wiring.
+- `backend/src/@bridges/o-auth/application/index.ts` — ports + helper puro público (`validate-redirect-uri`).
+- `backend/src/@bridges/iam/account/adapters/index.ts` — módulo adapter-only: sub-barrel de wiring sin barrel de módulo.
+
+### Reglas relacionadas
+
+- **HR-BARRELS-001** — gobierna la FORMA del import (barrel vs deep-path); esta regla gobierna el CONTENIDO de cada barrel de `@bridges`.
+- **HR-BRIDGES-001** — la frontera cross-BC: el consumidor inyecta el port por token; esta regla garantiza que el barrel que le da el token no le cuele el adapter.
+- **HR-MODGRAPH-001** — el mismo riesgo (arrastrar un módulo entero vía barrel) que motivó el sub-barrel de ports de authentication.
+- **HR-PORTS-001** — los módulos adapter-only de `@bridges` implementan ports que viven en `@aurora`; por eso no tienen superficie de consumo propia.

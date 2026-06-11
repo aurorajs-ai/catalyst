@@ -28,10 +28,10 @@
 import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
 import { HubGetAppsService } from '@app/hub/app';
 import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
-import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context/ports';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/ports/iam-bounded-context-writer.token';
-import type { IIamPermissionWriter } from '@bridges/iam/permission/ports';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/ports/iam-permission-writer.token';
+import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
+import type { IIamPermissionWriter } from '@bridges/iam/permission';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 

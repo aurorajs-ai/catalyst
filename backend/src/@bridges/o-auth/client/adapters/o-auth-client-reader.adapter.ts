@@ -1,5 +1,5 @@
 import { OAuthFindClientByIdService } from '@app/o-auth/client';
-import { IamClientWithApplications, IIamClientReader } from '@bridges/iam/client/ports';
+import { IamClientWithApplications, IIamClientReader } from '@bridges/iam/client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()

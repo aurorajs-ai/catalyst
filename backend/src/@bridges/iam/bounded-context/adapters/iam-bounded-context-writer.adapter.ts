@@ -18,7 +18,7 @@ import {
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import { Operator } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
-import type { IamBoundedContextWriterInput, IIamBoundedContextWriter } from '@bridges/iam/bounded-context/ports';
+import type { IamBoundedContextWriterInput, IIamBoundedContextWriter } from '../ports';
 
 @Injectable()
 export class IamBoundedContextWriterAdapter implements IIamBoundedContextWriter {

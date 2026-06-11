@@ -20,10 +20,10 @@ jest.mock('@app/hub/app', () => ({
 }));
 jest.mock('@aurorajs.dev/core-back', () => ({}));
 jest.mock('@aurorajs.dev/core-common', () => ({}));
-jest.mock('@bridges/iam/permission/ports/iam-permission-writer.token', () => ({
+jest.mock('@bridges/iam/permission', () => ({
   IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
 }));
-jest.mock('@bridges/iam/bounded-context/ports/iam-bounded-context-writer.token', () => ({
+jest.mock('@bridges/iam/bounded-context', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
 }));
 jest.mock('@aurora/services/bootstrap-gate', () => ({
@@ -32,8 +32,8 @@ jest.mock('@aurora/services/bootstrap-gate', () => ({
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubGetAppsService } from '@app/hub/app';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/ports/iam-permission-writer.token';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/ports/iam-bounded-context-writer.token';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
 import { HubPerAppPermissionSeeder } from './hub-per-app-permission.seeder';
 

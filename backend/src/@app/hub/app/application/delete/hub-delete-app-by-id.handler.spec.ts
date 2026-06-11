@@ -20,16 +20,14 @@ jest.mock('@app/hub/app', () => ({
 jest.mock('@app/hub/app/domain', () => ({
   HubAppFieldSchema: [],
 }));
-jest.mock('@bridges/o-auth/application/ports', () => ({
+jest.mock('@bridges/o-auth/application', () => ({
   IOAuthApplicationProvisioner: class IOAuthApplicationProvisioner {},
-}));
-jest.mock('@bridges/o-auth/application/ports/o-auth-application-provisioner.token', () => ({
   OAUTH_APPLICATION_PROVISIONER: 'OAUTH_APPLICATION_PROVISIONER',
 }));
-jest.mock('@bridges/iam/permission/ports/iam-permission-writer.token', () => ({
+jest.mock('@bridges/iam/permission', () => ({
   IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
 }));
-jest.mock('@bridges/iam/bounded-context/ports/iam-bounded-context-writer.token', () => ({
+jest.mock('@bridges/iam/bounded-context', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
 }));
 jest.mock('sequelize-typescript', () => ({
@@ -41,9 +39,9 @@ import { NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
-import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/ports/o-auth-application-provisioner.token';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/ports/iam-permission-writer.token';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/ports/iam-bounded-context-writer.token';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import { Sequelize } from 'sequelize-typescript';
 import { HubDeleteAppByIdHandler } from './hub-delete-app-by-id.handler';
 
