@@ -1,3 +1,10 @@
+// Mock bcrypt.compare so tests can use plaintext-vs-plaintext fixtures.
+// oAuthAuthenticateApplication now uses bcrypt.compare(presented, stored);
+// stubbing it to do a simple equality check preserves match/mismatch semantics.
+jest.mock('bcrypt', () => ({
+  compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
+}));
+
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/application/create/o-auth-create-credential.service';

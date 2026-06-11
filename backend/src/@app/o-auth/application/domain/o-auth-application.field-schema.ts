@@ -32,10 +32,9 @@ export const OAuthApplicationFieldSchema: FieldSchema[] = [
   },
   {
     name: 'secret',
-    type: 'varchar',
+    type: 'password',
     nullable: false,
-    maxLength: 128,
-    rules: { minLength: 1 },
+    maxLength: 255,
   },
   {
     name: 'isMaster',

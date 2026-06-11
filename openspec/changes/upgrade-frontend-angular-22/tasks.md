@@ -7,25 +7,25 @@
 
 ## 2. Gate externo — Spartan (bloquea el cutover)
 
-- [ ] 2.1 Monitorizar el alpha de `@spartan-ng/brain` con el PR #1428 mergeado (peer `>=22` + fix de *duplicate outputs* en `brn-*`). No iniciar la sección 4 hasta que esté publicado (Vía A, sin `patch-package`).
+- [x] 2.1 RESUELTO — `@spartan-ng/brain@0.0.1-alpha.710` publica peer `@angular/core >=21.0.0 <23.0.0` (verificado en npm); PR #1428 incluido. Angular `22.0.1` es `latest`. Gate abierto → §4 desbloqueada. Nota: alpha.710 declara peer `luxon >=3.0.0` (no presente en package.json; vigilar warning).
 
 ## 3. Prep paralelizable (sin Angular 22 aún)
 
-- [ ] 3.1 Subir Node de CI y entorno local a `>=22.22.3` (o `^24.15` / `^26`).
-- [ ] 3.2 Dejar preparada la entrada `pnpm.peerDependencyRules.allowedVersions` para `apollo-angular` sobre `@angular/core@22`, marcada como **temporal** (retirar tras el merge del PR #2405).
+- [ ] 3.1 Subir Node de CI y entorno local a `>=22.22.3` (o `^24.15` / `^26`). ⚠️ PENDIENTE Y AHORA URGENTE: local = v24.14.0, una décima por debajo; el CLI 22 lo rechaza (el writer lo puenteó con un parche NO committeado en node_modules que desaparecerá al próximo install).
+- [x] 3.2 Override temporal aplicado en `pnpm-workspace.yaml` raíz (pnpm lo exige ahí, no en frontend/package.json): `apollo-angular>@angular/core: "22"`. Retirar tras merge del PR #2405 (tarea 6.1).
 
-## 4. Cutover a Angular 22 (cuando brain publique)
+## 4. Cutover a Angular 22 ✅ COMPLETADA (worktree `feat/upgrade-frontend-angular-22`, 5 commits)
 
-- [ ] 4.1 `ng update @angular/core@22 @angular/cli@22` y aplicar los *schematics* automáticos.
-- [ ] 4.2 Subir `typescript` al rango `>=6.0 <6.1`. El spike 1.1 dio 0 errores de TS puro en src+libs → no se espera resolución masiva; atención a 4.8–4.10.
-- [ ] 4.3 Bumps de ecosistema: `@angular/cdk@22`, `embla-carousel-angular@22`, `@ng-icons/*@33.x`, `@jsverse/transloco@8.3`; subir `@spartan-ng/brain` al alpha compatible.
-- [ ] 4.4 Anotar `changeDetection: ChangeDetectionStrategy.OnPush` explícito en `@aurora/components/data-table/head-selection.component.ts` y `row-selection.component.ts` (hand-written; OnPush pasa a default en 22).
-- [ ] 4.5 Resolver lo que afloren los *schematics* en archivos generados: editar **en sitio** y reconciliar `.origin` (HR-CODEGEN-001) — nunca un *shadow module*.
-- [ ] 4.6 Build de producción verde: `pnpm --filter aurora-front build`.
-- [ ] 4.7 Suite Vitest verde (red de regresión del salto): `pnpm --filter aurora-front test`.
-- [ ] 4.8 Configurar `types` explícito en `tsconfig.spec.json` (TS6 cambia el default a `types: []`: los `@types/*` globales dejan de auto-inyectarse; los tests perderían `node`/globals del runner si no se declaran). Descubierto en el spike 1.x.
-- [ ] 4.9 Auditar `moduleResolution` en los tsconfig transitivos (TS6 depreca `node`/elimina `classic`); confirmar `bundler`.
-- [ ] 4.10 Verificar `noUncheckedSideEffectImports` (nuevo default TS6) sobre `import 'zone.js'` en `main.ts` — genera warnings, no errores; confirmar comportamiento.
+- [x] 4.1 `ng update @angular/core@22 @angular/cli@22` ejecutado. Schematics aplicados: `http-xhr-backend` (añadió `withXhr()` en app.config.ts), `model-output` (duplicate outputs en hlm-checkbox/hlm-switch), `safe-optional-chaining` (29 templates), `strict-safe-navigation-narrow` (2 diagnostics off en tsconfig.app.json); `change-detection-eager`/`incremental-hydration`/`canMatch` sin cambios.
+- [x] 4.2 `typescript@~6.0.3` instalado; como predijo el spike, sin resolución masiva de errores.
+- [x] 4.3 Bumps: cdk 22.0.1, embla ^22, ng-icons ^33.2.3, transloco ^8.3, brain+cli spartan `0.0.1-alpha.710`. Hallazgo: brain .710 ENSANCHÓ tipos (`ComboboxItemEqualToValue<T>` y `BrnSelect.valueChange` ahora `T | null | undefined`) → fix en 4 wrappers de `@aurora/components` + account-form.
+- [x] 4.4 `OnPush` explícito añadido a head-selection y row-selection.
+- [x] 4.5 28 archivos `@aurora-catalyst-generated` tocados EN SITIO por `safe-optional-chaining` (HR-CODEGEN-001 OK, sin shadow files).
+- [x] 4.6 Build de producción VERDE.
+- [x] 4.7 Suite Vitest VERDE: 254/254 tests.
+- [x] 4.8 `types` ya explícito en tsconfig.spec.json (`vitest/globals`) y tsconfig.app.json (`[]`) — sin cambios necesarios.
+- [x] 4.9 Sin `moduleResolution: node`/`classic`; `module: preserve` → bundler. Limpio.
+- [x] 4.10 No hay `import 'zone.js'` en el proyecto — N/A.
 
 ## 5. Verificación de flujos clave (smoke manual)
 

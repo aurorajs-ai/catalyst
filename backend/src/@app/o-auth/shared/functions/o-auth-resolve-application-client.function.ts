@@ -62,8 +62,9 @@ const findApplicationByCode = async (findApplication: OAuthFindApplicationPort, 
  * Two-phase client resolution (RFC 6749 §2.2/§2.3.1 + Aurora's Application/Client model):
  *
  *   1. AUTHENTICATE: delegate to `oAuthAuthenticateApplication` — find the `OAuthApplication`
- *      by `code` (the public client_id) and timing-safe compare its `secret`. Not-found and
- *      mismatch both raise `InvalidClientError`, indistinguishable to the caller.
+ *      by `code` (the public client_id) and verify the presented `secret` against the stored
+ *      bcrypt hash via `bcrypt.compare`. Not-found and mismatch both raise
+ *      `InvalidClientError`, indistinguishable to the caller (dummy compare on not-found).
  *   2. AUTHORIZE/RESOLVE: from the application's linked clients, select the one whose
  *      `grantType` matches the flow. `grantType` is single-valued, so this MUST resolve to
  *      exactly one client: zero → `UnauthorizedClientError`; more than one → ambiguous
@@ -100,7 +101,7 @@ export const oAuthResolveApplicationClient = async (
  *      Zero or ambiguous clients → thrown as above.
  *
  * Secret comparison is intentionally absent. Do NOT replace this with
- * `oAuthResolveApplicationClient` + `clientSecret: ''`: `oAuthSafeStringCompare(secret, '')`
+ * `oAuthResolveApplicationClient` + `clientSecret: ''`: `bcrypt.compare('', storedHash)`
  * always fails for any real application secret, breaking the Authorization Code flow (RFC
  * 6749 §4.1.1 correctness regression).
  */

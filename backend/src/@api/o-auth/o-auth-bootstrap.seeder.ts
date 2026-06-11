@@ -23,7 +23,7 @@ import { OAuthClientGrantTypeEnum } from '@api/graphql';
 import {
   OAuthCreateApplicationHandler,
   OAuthFindApplicationService,
-  OAuthUpdateApplicationByIdService,
+  OAuthUpdateApplicationByIdHandler,
 } from '@app/o-auth/application';
 import {
   OAuthCreateApplicationClientService,
@@ -31,6 +31,7 @@ import {
 } from '@app/o-auth/application-client';
 import { OAuthCreateClientHandler, OAuthFindClientService } from '@app/o-auth/client';
 import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
+import * as bcrypt from 'bcrypt';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 
 // ---------------------------------------------------------------------------
@@ -40,12 +41,12 @@ import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 export const BOOTSTRAP_OAUTH_APP_ID =
   process.env.BOOTSTRAP_OAUTH_APP_ID ?? '8bb03dc8-c97b-4e06-b1b0-3c62e108fd80';
 export const BOOTSTRAP_OAUTH_APP_CODE = process.env.BOOTSTRAP_OAUTH_APP_CODE ?? 'aurora';
-// Must match the frontend's `environment.*.ts` oAuth.applicationSecret EXACTLY: the backend
-// compares the application secret literally (oAuthAuthenticateApplication), so any mismatch
-// yields `invalid_client`. This is the value the frontend ships across all environments.
+// PLAINTEXT secret presented by the frontend on the password grant.
+// The create handler's @ApplySchema hashes it via the password type handler before storing.
+// Must match the `oAuth.applicationSecret` in all frontend environment*.ts files.
+// Override with env var in production (use a strong random value, NOT this dev default).
 export const BOOTSTRAP_OAUTH_APP_SECRET =
-  process.env.BOOTSTRAP_OAUTH_APP_SECRET ??
-  '$2y$10$EOA/SKEwKRgHPw64kO4LZ.6oy5b8kl6JzW/mCROMfSq6S38/IiywG';
+  process.env.BOOTSTRAP_OAUTH_APP_SECRET ?? 'aurora-dev-secret';
 export const BOOTSTRAP_OAUTH_CLIENT_ID =
   process.env.BOOTSTRAP_OAUTH_CLIENT_ID ?? '333910d9-394b-42d7-b3e0-0c7ae7a54478';
 
@@ -56,7 +57,10 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
   constructor(
     private readonly findApplicationService: OAuthFindApplicationService,
     private readonly createApplicationHandler: OAuthCreateApplicationHandler,
-    private readonly updateApplicationByIdService: OAuthUpdateApplicationByIdService,
+    // Uses the UPDATE HANDLER (which carries @ApplySchema → hashes on write),
+    // NOT the bare service (which has no hashing). Using the service would store
+    // the plaintext and break bcrypt.compare on the next boot — the double-hash trap.
+    private readonly updateApplicationByIdHandler: OAuthUpdateApplicationByIdHandler,
     private readonly findClientService: OAuthFindClientService,
     private readonly createClientHandler: OAuthCreateClientHandler,
     private readonly findApplicationClientByIdService: OAuthFindApplicationClientByIdService,
@@ -91,11 +95,19 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
       where: { code: BOOTSTRAP_OAUTH_APP_CODE },
     });
     if (existing) {
-      // Reconcile the secret: heal an install seeded with an out-of-sync secret. The backend
-      // compares it literally against what the frontend sends, so a drift = invalid_client.
-      if (existing.secret !== BOOTSTRAP_OAUTH_APP_SECRET) {
-        this.logger.log('OAuthApplication secret drift — updating to the frontend-aligned secret');
-        await this.updateApplicationByIdService.main({
+      // Reconcile the secret using bcrypt.compare:
+      // - bcrypt.compare(plaintext, storedHash) === true → stored hash already matches the
+      //   configured plaintext → healthy second boot, do nothing.
+      // - bcrypt.compare(plaintext, storedHash) === false → stored value is a legacy pre-computed
+      //   hash-literal or a genuinely drifted value → write exactly ONE hashing update.
+      //
+      // Routing the write through the UPDATE HANDLER (not the service) ensures the plaintext
+      // is hashed by @ApplySchema before it is stored. A second boot after this update will
+      // find bcrypt.compare true and skip the write — convergent and idempotent.
+      const alreadyMatches = await bcrypt.compare(BOOTSTRAP_OAUTH_APP_SECRET, existing.secret);
+      if (!alreadyMatches) {
+        this.logger.log('OAuthApplication secret drift — updating to the configured plaintext (will be hashed by handler)');
+        await this.updateApplicationByIdHandler.main({
           id: existing.id,
           secret: BOOTSTRAP_OAUTH_APP_SECRET,
         });

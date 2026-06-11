@@ -303,4 +303,65 @@ describe('IamAccountLoaderAdapter', () => {
       expect(Object.keys(result!.dPermissions)).not.toContain(ROLE_ID_B);
     });
   });
+
+  // ─── Regression guard: Sequelize-instance shape on the hasChanges path ────
+  //
+  // Real Sequelize instances expose columns via PROTOTYPE getters backed by
+  // `dataValues` — they are NOT own enumerable properties, so a naive spread
+  // (`{ ...account, dPermissions }`) silently drops every column (id included).
+  // That exact bug shipped once: the hasChanges path returned an account with
+  // `id: undefined`, breaking the first login after a role change
+  // (OAuthCredential.accountId NOT NULL violation). The fix materializes via
+  // JSON.parse(JSON.stringify(account)) — which calls toJSON() — BEFORE the
+  // dPermissions override. This suite uses a getter-backed fake model so the
+  // test FAILS if anyone reintroduces the spread.
+
+  describe('refreshPermissions: true — Sequelize-instance fixture (getter-backed columns)', () => {
+    /** Builds a fake Sequelize model: columns ONLY via prototype getters + toJSON(). */
+    const buildGetterBackedAccount = (data: Record<string, unknown>) => {
+      const proto: Record<string, unknown> = {
+        toJSON(this: { dataValues: Record<string, unknown> }) {
+          return this.dataValues;
+        },
+      };
+      for (const key of Object.keys(data)) {
+        Object.defineProperty(proto, key, {
+          get(this: { dataValues: Record<string, unknown> }) {
+            return this.dataValues[key];
+          },
+          enumerable: false,
+          configurable: true,
+        });
+      }
+      const instance = Object.create(proto) as { dataValues: Record<string, unknown> };
+      instance.dataValues = data;
+      return instance;
+    };
+
+    it('returns a complete account (id present) when the snapshot is stale and the row is a model instance', async () => {
+      const account = buildGetterBackedAccount(
+        buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_STALE }),
+      );
+
+      // Sentinel: prove the fixture reproduces the bug class — a naive spread
+      // loses the getter-backed id. If this ever passes with a defined id, the
+      // fixture no longer guards anything and must be fixed.
+      expect(({ ...account } as Record<string, unknown>).id).toBeUndefined();
+
+      findAccount.main.mockResolvedValue(account);
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      // hasChanges path taken: the stale snapshot triggers a persist
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+
+      // THE regression: the returned account must carry the real column values
+      expect(result).not.toBeNull();
+      expect(result!.id).toBe(ACCOUNT_ID);
+      expect(result!.username).toBe('testuser');
+      expect(result!.dPermissions.all).toEqual(
+        expect.arrayContaining(['iam.account.get', 'iam.role.get']),
+      );
+    });
+  });
 });

@@ -60,7 +60,14 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
             undefined,
           );
           // Return the freshened snapshot.
-          return mapToAuthenticatedAccount({ ...account, dPermissions: recomputed });
+          // `account` is a Sequelize model instance at runtime whose column values
+          // are backed by `dataValues` getters, NOT own enumerable properties.
+          // Spreading `{ ...account }` loses those getter values (e.g. `id` becomes
+          // undefined). Re-serialising through JSON.parse(JSON.stringify()) forces
+          // all getter-backed values into own properties of a plain object before we
+          // override `dPermissions` with the freshly recomputed value.
+          const plain = JSON.parse(JSON.stringify(account)) as IamAccount;
+          return mapToAuthenticatedAccount({ ...plain, dPermissions: recomputed });
         }
       } catch (error) {
         // D3: fail-soft. Log the error and fall through to return the stored snapshot.
