@@ -15,11 +15,11 @@ export {
   HubFindAppByIdController,
   HubFindAppController,
   HubGetAppsController,
-  HubPaginateAppsController,
-  HubUpdateAppByIdController,
-  HubToggleFavoriteAppController,
-  HubReorderAppsAppController,
   HubMyPreferencesAppController,
+  HubPaginateAppsController,
+  HubReorderAppsAppController,
+  HubToggleFavoriteAppController,
+  HubUpdateAppByIdController,
 };
 
 // 3 - export resolvers
@@ -29,11 +29,11 @@ export {
   HubFindAppByIdResolver,
   HubFindAppResolver,
   HubGetAppsResolver,
-  HubPaginateAppsResolver,
-  HubUpdateAppByIdResolver,
-  HubToggleFavoriteAppResolver,
-  HubReorderAppsAppResolver,
   HubMyPreferencesAppResolver,
+  HubPaginateAppsResolver,
+  HubReorderAppsAppResolver,
+  HubToggleFavoriteAppResolver,
+  HubUpdateAppByIdResolver,
 };
 
 // 4 - import controllers

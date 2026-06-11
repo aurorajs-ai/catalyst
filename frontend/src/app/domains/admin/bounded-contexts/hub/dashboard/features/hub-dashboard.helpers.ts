@@ -26,13 +26,8 @@ import type { HubApp, HubAppPreference } from '@src/src/app/aurora.types';
  * @param apps        Full list of active HubApp records from the API.
  * @param preferences Personal preference rows for the current account.
  */
-export function sortAppsWithPreferences(
-  apps: HubApp[],
-  preferences: HubAppPreference[],
-): HubApp[] {
-  const prefMap = new Map<string, HubAppPreference>(
-    preferences.map((p) => [p.appId, p]),
-  );
+export function sortAppsWithPreferences(apps: HubApp[], preferences: HubAppPreference[]): HubApp[] {
+  const prefMap = new Map<string, HubAppPreference>(preferences.map((p) => [p.appId, p]));
 
   const favorites: HubApp[] = [];
   const rest: HubApp[] = [];

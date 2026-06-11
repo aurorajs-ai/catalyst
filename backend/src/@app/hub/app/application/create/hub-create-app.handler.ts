@@ -15,17 +15,23 @@
  * @see openspec/changes/add-hub-oauth-provisioning/design.md — decision D3
  */
 import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql';
+import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
 import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app';
 import { HubAppFieldSchema } from '@app/hub/app/domain';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import type { IIamPermissionWriter } from '@bridges/iam/permission';
 import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import type { IOAuthApplicationProvisioner } from '@bridges/o-auth/application';
 import { OAUTH_APPLICATION_PROVISIONER, validateRedirectUri } from '@bridges/o-auth/application';
-import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { BadRequestException, ConflictException, Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { randomUUID } from 'node:crypto';
 import { Sequelize } from 'sequelize-typescript';
@@ -96,7 +102,9 @@ export class HubCreateAppHandler {
     // Any throw inside the callback rolls the whole operation back (atomicity).
     // D3: transaction originates here, travels through the port as repositoryOptions.transaction.
     // ————————————————————————————————————————————————————————————————————————
-    let credentialBundle: { applicationId: string; code: string; secret: string; redirectUri: string } | undefined;
+    let credentialBundle:
+      | { applicationId: string; code: string; secret: string; redirectUri: string }
+      | undefined;
 
     await this.sequelize.transaction(async (t) => {
       const txOptions: HandlerMeta = {
@@ -158,7 +166,10 @@ export class HubCreateAppHandler {
       }
 
       // Guard — permission name collision
-      const existingPermId = await this.permissionWriter.findIdByName(`${code}.access`, txRepoOptions);
+      const existingPermId = await this.permissionWriter.findIdByName(
+        `${code}.access`,
+        txRepoOptions,
+      );
       if (existingPermId) {
         throw new ConflictException(
           `Permission "${code}.access" already exists; choose a different app code`,
@@ -184,7 +195,11 @@ export class HubCreateAppHandler {
       // this new permission in their dPermissions snapshot immediately. dPermissions is a
       // snapshot embedded in the JWT at token issuance time; the admin will see the new app
       // in their dashboard only after their next token issuance (login or token refresh).
-      await this.permissionWriter.attachToRole(permissionId, BOOTSTRAP_ADMIN_ROLE_ID, txRepoOptions);
+      await this.permissionWriter.attachToRole(
+        permissionId,
+        BOOTSTRAP_ADMIN_ROLE_ID,
+        txRepoOptions,
+      );
     });
 
     // 3. Fetch the committed HubApp post-transaction with the application association

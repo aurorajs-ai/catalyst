@@ -21,9 +21,7 @@ export class HubMyPreferencesAppResolver {
   constructor(private readonly handler: HubMyPreferencesAppHandler) {}
 
   @Query('hubMyPreferencesApp')
-  async main(
-    @CurrentAccount() currentAccount: IamAccount,
-  ): Promise<HubAppPreference[]> {
+  async main(@CurrentAccount() currentAccount: IamAccount): Promise<HubAppPreference[]> {
     return await this.handler.main(currentAccount);
   }
 }

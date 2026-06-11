@@ -1,4 +1,3 @@
-
 /*
  * -------------------------------------------------------
  * THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
@@ -9,1155 +8,1688 @@
 /* eslint-disable */
 
 export enum IamAccountTypeEnum {
-    USER = "USER",
-    SERVICE = "SERVICE"
+  USER = 'USER',
+  SERVICE = 'SERVICE',
 }
 
 export enum OAuthClientGrantTypeEnum {
-    AUTHORIZATION_CODE = "AUTHORIZATION_CODE",
-    CLIENT_CREDENTIALS = "CLIENT_CREDENTIALS",
-    PASSWORD = "PASSWORD",
-    REFRESH_TOKEN = "REFRESH_TOKEN"
+  AUTHORIZATION_CODE = 'AUTHORIZATION_CODE',
+  CLIENT_CREDENTIALS = 'CLIENT_CREDENTIALS',
+  PASSWORD = 'PASSWORD',
+  REFRESH_TOKEN = 'REFRESH_TOKEN',
 }
 
 export enum OAuthCredentialGrantTypeEnum {
-    PASSWORD = "PASSWORD",
-    REFRESH_TOKEN = "REFRESH_TOKEN",
-    AUTHORIZATION_CODE = "AUTHORIZATION_CODE"
+  PASSWORD = 'PASSWORD',
+  REFRESH_TOKEN = 'REFRESH_TOKEN',
+  AUTHORIZATION_CODE = 'AUTHORIZATION_CODE',
 }
 
 export enum CoreLangDir {
-    LTR = "LTR",
-    RTL = "RTL"
+  LTR = 'LTR',
+  RTL = 'RTL',
 }
 
 export enum CoreSearchKeyLang {
-    id = "id",
-    iso6392 = "iso6392",
-    iso6393 = "iso6393",
-    ietf = "ietf"
+  id = 'id',
+  iso6392 = 'iso6392',
+  iso6393 = 'iso6393',
+  ietf = 'ietf',
 }
 
 export interface HubCreateAppAccountInput {
-    appId: string;
-    accountId: string;
-    isFavorite: GraphQLBoolean;
-    sort?: Nullable<GraphQLInt>;
+  appId: string;
+  accountId: string;
+  isFavorite: GraphQLBoolean;
+  sort?: Nullable<GraphQLInt>;
 }
 
 export interface HubUpdateAppAccountByIdInput {
-    appId: string;
-    accountId: string;
-    isFavorite?: Nullable<GraphQLBoolean>;
-    sort?: Nullable<GraphQLInt>;
+  appId: string;
+  accountId: string;
+  isFavorite?: Nullable<GraphQLBoolean>;
+  sort?: Nullable<GraphQLInt>;
 }
 
 export interface HubUpdateAppsAccountsInput {
-    appId?: Nullable<string>;
-    accountId?: Nullable<string>;
-    isFavorite?: Nullable<GraphQLBoolean>;
-    sort?: Nullable<GraphQLInt>;
+  appId?: Nullable<string>;
+  accountId?: Nullable<string>;
+  isFavorite?: Nullable<GraphQLBoolean>;
+  sort?: Nullable<GraphQLInt>;
 }
 
 export interface HubCreateAppInput {
-    id: string;
-    code: GraphQLString;
-    name: GraphQLString;
-    description?: Nullable<GraphQLString>;
-    url: GraphQLString;
-    icon?: Nullable<GraphQLString>;
-    color?: Nullable<GraphQLString>;
-    sort?: Nullable<GraphQLInt>;
-    applicationId: string;
-    redirectUri: GraphQLString;
-    isActive: GraphQLBoolean;
+  id: string;
+  code: GraphQLString;
+  name: GraphQLString;
+  description?: Nullable<GraphQLString>;
+  url: GraphQLString;
+  icon?: Nullable<GraphQLString>;
+  color?: Nullable<GraphQLString>;
+  sort?: Nullable<GraphQLInt>;
+  applicationId: string;
+  redirectUri: GraphQLString;
+  isActive: GraphQLBoolean;
 }
 
 export interface HubUpdateAppByIdInput {
-    id: string;
-    code?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    description?: Nullable<GraphQLString>;
-    url?: Nullable<GraphQLString>;
-    icon?: Nullable<GraphQLString>;
-    color?: Nullable<GraphQLString>;
-    sort?: Nullable<GraphQLInt>;
-    applicationId?: Nullable<string>;
-    isActive?: Nullable<GraphQLBoolean>;
+  id: string;
+  code?: Nullable<GraphQLString>;
+  name?: Nullable<GraphQLString>;
+  description?: Nullable<GraphQLString>;
+  url?: Nullable<GraphQLString>;
+  icon?: Nullable<GraphQLString>;
+  color?: Nullable<GraphQLString>;
+  sort?: Nullable<GraphQLInt>;
+  applicationId?: Nullable<string>;
+  isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface HubUpdateAppsInput {
-    id?: Nullable<string>;
-    code?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    description?: Nullable<GraphQLString>;
-    url?: Nullable<GraphQLString>;
-    icon?: Nullable<GraphQLString>;
-    color?: Nullable<GraphQLString>;
-    sort?: Nullable<GraphQLInt>;
-    applicationId?: Nullable<string>;
-    isActive?: Nullable<GraphQLBoolean>;
+  id?: Nullable<string>;
+  code?: Nullable<GraphQLString>;
+  name?: Nullable<GraphQLString>;
+  description?: Nullable<GraphQLString>;
+  url?: Nullable<GraphQLString>;
+  icon?: Nullable<GraphQLString>;
+  color?: Nullable<GraphQLString>;
+  sort?: Nullable<GraphQLInt>;
+  applicationId?: Nullable<string>;
+  isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface HubToggleFavoriteAppInput {
-    appId: string;
+  appId: string;
 }
 
 export interface HubReorderAppsInput {
-    appIds: string[];
+  appIds: string[];
 }
 
 export interface IamCreateAccountInput {
-    id: string;
-    type: IamAccountTypeEnum;
-    code?: Nullable<GraphQLString>;
-    email?: Nullable<GraphQLString>;
-    username: GraphQLString;
-    isActive: GraphQLBoolean;
-    clientId: string;
-    tags?: Nullable<Nullable<GraphQLString>[]>;
-    scopes?: Nullable<Nullable<GraphQLString>[]>;
-    dApplicationCodes: Nullable<GraphQLString>[];
-    dPermissions: JSON;
-    dTenants: Nullable<string>[];
-    meta?: Nullable<JSON>;
-    roleIds?: Nullable<Nullable<string>[]>;
-    tenantIds?: Nullable<Nullable<string>[]>;
-    hasAddChildTenants?: Nullable<GraphQLBoolean>;
-    user?: Nullable<IamCreateUserInput>;
+  id: string;
+  type: IamAccountTypeEnum;
+  code?: Nullable<GraphQLString>;
+  email?: Nullable<GraphQLString>;
+  username: GraphQLString;
+  isActive: GraphQLBoolean;
+  clientId: string;
+  tags?: Nullable<Nullable<GraphQLString>[]>;
+  scopes?: Nullable<Nullable<GraphQLString>[]>;
+  dApplicationCodes: Nullable<GraphQLString>[];
+  dPermissions: JSON;
+  dTenants: Nullable<string>[];
+  meta?: Nullable<JSON>;
+  roleIds?: Nullable<Nullable<string>[]>;
+  tenantIds?: Nullable<Nullable<string>[]>;
+  hasAddChildTenants?: Nullable<GraphQLBoolean>;
+  user?: Nullable<IamCreateUserInput>;
 }
 
 export interface IamUpdateAccountByIdInput {
-    id: string;
-    type?: Nullable<IamAccountTypeEnum>;
-    code?: Nullable<GraphQLString>;
-    email?: Nullable<GraphQLString>;
-    username?: Nullable<GraphQLString>;
-    isActive?: Nullable<GraphQLBoolean>;
-    clientId?: Nullable<string>;
-    tags?: Nullable<Nullable<GraphQLString>[]>;
-    scopes?: Nullable<Nullable<GraphQLString>[]>;
-    dApplicationCodes?: Nullable<Nullable<GraphQLString>[]>;
-    dPermissions?: Nullable<JSON>;
-    dTenants?: Nullable<Nullable<string>[]>;
-    meta?: Nullable<JSON>;
-    roleIds?: Nullable<Nullable<string>[]>;
-    tenantIds?: Nullable<Nullable<string>[]>;
-    hasAddChildTenants?: Nullable<GraphQLBoolean>;
-    user?: Nullable<IamUpdateUserByIdInput>;
+  id: string;
+  type?: Nullable<IamAccountTypeEnum>;
+  code?: Nullable<GraphQLString>;
+  email?: Nullable<GraphQLString>;
+  username?: Nullable<GraphQLString>;
+  isActive?: Nullable<GraphQLBoolean>;
+  clientId?: Nullable<string>;
+  tags?: Nullable<Nullable<GraphQLString>[]>;
+  scopes?: Nullable<Nullable<GraphQLString>[]>;
+  dApplicationCodes?: Nullable<Nullable<GraphQLString>[]>;
+  dPermissions?: Nullable<JSON>;
+  dTenants?: Nullable<Nullable<string>[]>;
+  meta?: Nullable<JSON>;
+  roleIds?: Nullable<Nullable<string>[]>;
+  tenantIds?: Nullable<Nullable<string>[]>;
+  hasAddChildTenants?: Nullable<GraphQLBoolean>;
+  user?: Nullable<IamUpdateUserByIdInput>;
 }
 
 export interface IamUpdateAccountsInput {
-    id?: Nullable<string>;
-    type?: Nullable<IamAccountTypeEnum>;
-    code?: Nullable<GraphQLString>;
-    email?: Nullable<GraphQLString>;
-    username?: Nullable<GraphQLString>;
-    isActive?: Nullable<GraphQLBoolean>;
-    clientId?: Nullable<string>;
-    tags?: Nullable<Nullable<GraphQLString>[]>;
-    scopes?: Nullable<Nullable<GraphQLString>[]>;
-    dApplicationCodes?: Nullable<Nullable<GraphQLString>[]>;
-    dPermissions?: Nullable<JSON>;
-    dTenants?: Nullable<Nullable<string>[]>;
-    meta?: Nullable<JSON>;
-    roleIds?: Nullable<Nullable<string>[]>;
-    tenantIds?: Nullable<Nullable<string>[]>;
-    user?: Nullable<IamUpdateUsersInput>;
+  id?: Nullable<string>;
+  type?: Nullable<IamAccountTypeEnum>;
+  code?: Nullable<GraphQLString>;
+  email?: Nullable<GraphQLString>;
+  username?: Nullable<GraphQLString>;
+  isActive?: Nullable<GraphQLBoolean>;
+  clientId?: Nullable<string>;
+  tags?: Nullable<Nullable<GraphQLString>[]>;
+  scopes?: Nullable<Nullable<GraphQLString>[]>;
+  dApplicationCodes?: Nullable<Nullable<GraphQLString>[]>;
+  dPermissions?: Nullable<JSON>;
+  dTenants?: Nullable<Nullable<string>[]>;
+  meta?: Nullable<JSON>;
+  roleIds?: Nullable<Nullable<string>[]>;
+  tenantIds?: Nullable<Nullable<string>[]>;
+  user?: Nullable<IamUpdateUsersInput>;
 }
 
 export interface IamCreateBoundedContextInput {
-    id: string;
-    name: GraphQLString;
-    root: GraphQLString;
-    sort?: Nullable<GraphQLInt>;
-    isActive: GraphQLBoolean;
+  id: string;
+  name: GraphQLString;
+  root: GraphQLString;
+  sort?: Nullable<GraphQLInt>;
+  isActive: GraphQLBoolean;
 }
 
 export interface IamUpdateBoundedContextByIdInput {
-    id: string;
-    name?: Nullable<GraphQLString>;
-    root?: Nullable<GraphQLString>;
-    sort?: Nullable<GraphQLInt>;
-    isActive?: Nullable<GraphQLBoolean>;
+  id: string;
+  name?: Nullable<GraphQLString>;
+  root?: Nullable<GraphQLString>;
+  sort?: Nullable<GraphQLInt>;
+  isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface IamUpdateBoundedContextsInput {
-    id?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
-    root?: Nullable<GraphQLString>;
-    sort?: Nullable<GraphQLInt>;
-    isActive?: Nullable<GraphQLBoolean>;
+  id?: Nullable<string>;
+  name?: Nullable<GraphQLString>;
+  root?: Nullable<GraphQLString>;
+  sort?: Nullable<GraphQLInt>;
+  isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface IamCreatePermissionRoleInput {
-    permissionId: string;
-    roleId: string;
+  permissionId: string;
+  roleId: string;
 }
 
 export interface IamUpdatePermissionRoleByIdInput {
-    permissionId: string;
-    roleId: string;
+  permissionId: string;
+  roleId: string;
 }
 
 export interface IamUpdatePermissionsRolesInput {
-    permissionId?: Nullable<string>;
-    roleId?: Nullable<string>;
+  permissionId?: Nullable<string>;
+  roleId?: Nullable<string>;
 }
 
 export interface IamCreatePermissionInput {
-    id: string;
-    name: GraphQLString;
-    boundedContextId: string;
-    roleIds?: Nullable<Nullable<string>[]>;
+  id: string;
+  name: GraphQLString;
+  boundedContextId: string;
+  roleIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface IamUpdatePermissionByIdInput {
-    id: string;
-    name?: Nullable<GraphQLString>;
-    boundedContextId?: Nullable<string>;
-    roleIds?: Nullable<Nullable<string>[]>;
+  id: string;
+  name?: Nullable<GraphQLString>;
+  boundedContextId?: Nullable<string>;
+  roleIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface IamUpdatePermissionsInput {
-    id?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
-    boundedContextId?: Nullable<string>;
-    roleIds?: Nullable<Nullable<string>[]>;
+  id?: Nullable<string>;
+  name?: Nullable<GraphQLString>;
+  boundedContextId?: Nullable<string>;
+  roleIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface IamCreateRoleAccountInput {
-    roleId: string;
-    accountId: string;
+  roleId: string;
+  accountId: string;
 }
 
 export interface IamUpdateRoleAccountByIdInput {
-    roleId: string;
-    accountId: string;
+  roleId: string;
+  accountId: string;
 }
 
 export interface IamUpdateRolesAccountsInput {
-    roleId?: Nullable<string>;
-    accountId?: Nullable<string>;
+  roleId?: Nullable<string>;
+  accountId?: Nullable<string>;
 }
 
 export interface IamCreateRoleInput {
-    id: string;
-    name: GraphQLString;
-    code?: Nullable<GraphQLString>;
-    defaultRedirection?: Nullable<GraphQLString>;
-    hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
-    isMaster: GraphQLBoolean;
-    permissionIds?: Nullable<Nullable<string>[]>;
-    accountIds?: Nullable<Nullable<string>[]>;
+  id: string;
+  name: GraphQLString;
+  code?: Nullable<GraphQLString>;
+  defaultRedirection?: Nullable<GraphQLString>;
+  hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
+  isMaster: GraphQLBoolean;
+  permissionIds?: Nullable<Nullable<string>[]>;
+  accountIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface IamUpdateRoleByIdInput {
-    id: string;
-    name?: Nullable<GraphQLString>;
-    code?: Nullable<GraphQLString>;
-    defaultRedirection?: Nullable<GraphQLString>;
-    hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
-    isMaster?: Nullable<GraphQLBoolean>;
-    permissionIds?: Nullable<Nullable<string>[]>;
-    accountIds?: Nullable<Nullable<string>[]>;
+  id: string;
+  name?: Nullable<GraphQLString>;
+  code?: Nullable<GraphQLString>;
+  defaultRedirection?: Nullable<GraphQLString>;
+  hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
+  isMaster?: Nullable<GraphQLBoolean>;
+  permissionIds?: Nullable<Nullable<string>[]>;
+  accountIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface IamUpdateRolesInput {
-    id?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
-    code?: Nullable<GraphQLString>;
-    defaultRedirection?: Nullable<GraphQLString>;
-    hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
-    isMaster?: Nullable<GraphQLBoolean>;
-    permissionIds?: Nullable<Nullable<string>[]>;
-    accountIds?: Nullable<Nullable<string>[]>;
+  id?: Nullable<string>;
+  name?: Nullable<GraphQLString>;
+  code?: Nullable<GraphQLString>;
+  defaultRedirection?: Nullable<GraphQLString>;
+  hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
+  isMaster?: Nullable<GraphQLBoolean>;
+  permissionIds?: Nullable<Nullable<string>[]>;
+  accountIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface IamCreateTagInput {
-    id: string;
-    name: GraphQLString;
+  id: string;
+  name: GraphQLString;
 }
 
 export interface IamUpdateTagByIdInput {
-    id: string;
-    name?: Nullable<GraphQLString>;
+  id: string;
+  name?: Nullable<GraphQLString>;
 }
 
 export interface IamUpdateTagsInput {
-    id?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
+  id?: Nullable<string>;
+  name?: Nullable<GraphQLString>;
 }
 
 export interface IamCreateTenantAccountInput {
-    tenantId: string;
-    accountId: string;
+  tenantId: string;
+  accountId: string;
 }
 
 export interface IamUpdateTenantAccountByIdInput {
-    tenantId: string;
-    accountId: string;
+  tenantId: string;
+  accountId: string;
 }
 
 export interface IamUpdateTenantsAccountsInput {
-    tenantId?: Nullable<string>;
-    accountId?: Nullable<string>;
+  tenantId?: Nullable<string>;
+  accountId?: Nullable<string>;
 }
 
 export interface IamCreateTenantInput {
-    id: string;
-    parentId?: Nullable<string>;
-    name: GraphQLString;
-    code?: Nullable<GraphQLString>;
-    logo?: Nullable<JSON>;
-    isActive: GraphQLBoolean;
-    meta?: Nullable<JSON>;
-    accountIds?: Nullable<Nullable<string>[]>;
+  id: string;
+  parentId?: Nullable<string>;
+  name: GraphQLString;
+  code?: Nullable<GraphQLString>;
+  logo?: Nullable<JSON>;
+  isActive: GraphQLBoolean;
+  meta?: Nullable<JSON>;
+  accountIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface IamUpdateTenantByIdInput {
-    id: string;
-    parentId?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
-    code?: Nullable<GraphQLString>;
-    logo?: Nullable<JSON>;
-    isActive?: Nullable<GraphQLBoolean>;
-    meta?: Nullable<JSON>;
-    accountIds?: Nullable<Nullable<string>[]>;
+  id: string;
+  parentId?: Nullable<string>;
+  name?: Nullable<GraphQLString>;
+  code?: Nullable<GraphQLString>;
+  logo?: Nullable<JSON>;
+  isActive?: Nullable<GraphQLBoolean>;
+  meta?: Nullable<JSON>;
+  accountIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface IamUpdateTenantsInput {
-    id?: Nullable<string>;
-    parentId?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
-    code?: Nullable<GraphQLString>;
-    logo?: Nullable<JSON>;
-    isActive?: Nullable<GraphQLBoolean>;
-    meta?: Nullable<JSON>;
-    accountIds?: Nullable<Nullable<string>[]>;
+  id?: Nullable<string>;
+  parentId?: Nullable<string>;
+  name?: Nullable<GraphQLString>;
+  code?: Nullable<GraphQLString>;
+  logo?: Nullable<JSON>;
+  isActive?: Nullable<GraphQLBoolean>;
+  meta?: Nullable<JSON>;
+  accountIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface IamCreateUserInput {
-    id: string;
-    accountId: string;
-    name: GraphQLString;
-    surname?: Nullable<GraphQLString>;
-    avatar?: Nullable<GraphQLString>;
-    mobile?: Nullable<GraphQLString>;
-    langId?: Nullable<string>;
-    password: GraphQLString;
-    isTwoFactorAuthenticationEnabled: GraphQLBoolean;
-    twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
-    rememberToken?: Nullable<GraphQLString>;
-    meta?: Nullable<JSON>;
+  id: string;
+  accountId: string;
+  name: GraphQLString;
+  surname?: Nullable<GraphQLString>;
+  avatar?: Nullable<GraphQLString>;
+  mobile?: Nullable<GraphQLString>;
+  langId?: Nullable<string>;
+  password: GraphQLString;
+  isTwoFactorAuthenticationEnabled: GraphQLBoolean;
+  twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
+  rememberToken?: Nullable<GraphQLString>;
+  meta?: Nullable<JSON>;
 }
 
 export interface IamUpdateUserByIdInput {
-    id: string;
-    accountId?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
-    surname?: Nullable<GraphQLString>;
-    avatar?: Nullable<GraphQLString>;
-    mobile?: Nullable<GraphQLString>;
-    langId?: Nullable<string>;
-    password?: Nullable<GraphQLString>;
-    isTwoFactorAuthenticationEnabled?: Nullable<GraphQLBoolean>;
-    twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
-    rememberToken?: Nullable<GraphQLString>;
-    meta?: Nullable<JSON>;
+  id: string;
+  accountId?: Nullable<string>;
+  name?: Nullable<GraphQLString>;
+  surname?: Nullable<GraphQLString>;
+  avatar?: Nullable<GraphQLString>;
+  mobile?: Nullable<GraphQLString>;
+  langId?: Nullable<string>;
+  password?: Nullable<GraphQLString>;
+  isTwoFactorAuthenticationEnabled?: Nullable<GraphQLBoolean>;
+  twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
+  rememberToken?: Nullable<GraphQLString>;
+  meta?: Nullable<JSON>;
 }
 
 export interface IamUpdateUsersInput {
-    id?: Nullable<string>;
-    accountId?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
-    surname?: Nullable<GraphQLString>;
-    avatar?: Nullable<GraphQLString>;
-    mobile?: Nullable<GraphQLString>;
-    langId?: Nullable<string>;
-    password?: Nullable<GraphQLString>;
-    isTwoFactorAuthenticationEnabled?: Nullable<GraphQLBoolean>;
-    twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
-    rememberToken?: Nullable<GraphQLString>;
-    meta?: Nullable<JSON>;
+  id?: Nullable<string>;
+  accountId?: Nullable<string>;
+  name?: Nullable<GraphQLString>;
+  surname?: Nullable<GraphQLString>;
+  avatar?: Nullable<GraphQLString>;
+  mobile?: Nullable<GraphQLString>;
+  langId?: Nullable<string>;
+  password?: Nullable<GraphQLString>;
+  isTwoFactorAuthenticationEnabled?: Nullable<GraphQLBoolean>;
+  twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
+  rememberToken?: Nullable<GraphQLString>;
+  meta?: Nullable<JSON>;
 }
 
 export interface LibraryCreateBookInput {
-    id: string;
-    name: GraphQLString;
+  id: string;
+  name: GraphQLString;
 }
 
 export interface LibraryUpdateBookByIdInput {
-    id: string;
-    name?: Nullable<GraphQLString>;
+  id: string;
+  name?: Nullable<GraphQLString>;
 }
 
 export interface LibraryUpdateBooksInput {
-    id?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
+  id?: Nullable<string>;
+  name?: Nullable<GraphQLString>;
 }
 
 export interface OAuthCreateAccessTokenInput {
-    id: string;
-    clientId: string;
-    accountId?: Nullable<string>;
-    token: GraphQLString;
-    name?: Nullable<GraphQLString>;
-    isRevoked: GraphQLBoolean;
-    expiresAt?: Nullable<GraphQLTimestamp>;
-    refreshToken?: Nullable<OAuthCreateRefreshTokenInput>;
+  id: string;
+  clientId: string;
+  accountId?: Nullable<string>;
+  token: GraphQLString;
+  name?: Nullable<GraphQLString>;
+  isRevoked: GraphQLBoolean;
+  expiresAt?: Nullable<GraphQLTimestamp>;
+  refreshToken?: Nullable<OAuthCreateRefreshTokenInput>;
 }
 
 export interface OAuthUpdateAccessTokenByIdInput {
-    id: string;
-    clientId?: Nullable<string>;
-    accountId?: Nullable<string>;
-    token?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    isRevoked?: Nullable<GraphQLBoolean>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
-    refreshToken?: Nullable<OAuthUpdateRefreshTokenByIdInput>;
+  id: string;
+  clientId?: Nullable<string>;
+  accountId?: Nullable<string>;
+  token?: Nullable<GraphQLString>;
+  name?: Nullable<GraphQLString>;
+  isRevoked?: Nullable<GraphQLBoolean>;
+  expiresAt?: Nullable<GraphQLTimestamp>;
+  refreshToken?: Nullable<OAuthUpdateRefreshTokenByIdInput>;
 }
 
 export interface OAuthUpdateAccessTokensInput {
-    id?: Nullable<string>;
-    clientId?: Nullable<string>;
-    accountId?: Nullable<string>;
-    token?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    isRevoked?: Nullable<GraphQLBoolean>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
-    refreshToken?: Nullable<OAuthUpdateRefreshTokensInput>;
+  id?: Nullable<string>;
+  clientId?: Nullable<string>;
+  accountId?: Nullable<string>;
+  token?: Nullable<GraphQLString>;
+  name?: Nullable<GraphQLString>;
+  isRevoked?: Nullable<GraphQLBoolean>;
+  expiresAt?: Nullable<GraphQLTimestamp>;
+  refreshToken?: Nullable<OAuthUpdateRefreshTokensInput>;
 }
 
 export interface OAuthCreateApplicationClientInput {
-    applicationId: string;
-    clientId: string;
+  applicationId: string;
+  clientId: string;
 }
 
 export interface OAuthUpdateApplicationClientByIdInput {
-    applicationId: string;
-    clientId: string;
+  applicationId: string;
+  clientId: string;
 }
 
 export interface OAuthUpdateApplicationsClientsInput {
-    applicationId?: Nullable<string>;
-    clientId?: Nullable<string>;
+  applicationId?: Nullable<string>;
+  clientId?: Nullable<string>;
 }
 
 export interface OAuthCreateApplicationInput {
-    id: string;
-    code: GraphQLString;
-    name: GraphQLString;
-    secret: GraphQLString;
-    isMaster: GraphQLBoolean;
-    clientIds?: Nullable<Nullable<string>[]>;
+  id: string;
+  code: GraphQLString;
+  name: GraphQLString;
+  secret: GraphQLString;
+  isMaster: GraphQLBoolean;
+  clientIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface OAuthUpdateApplicationByIdInput {
-    id: string;
-    code?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    secret?: Nullable<GraphQLString>;
-    isMaster?: Nullable<GraphQLBoolean>;
-    clientIds?: Nullable<Nullable<string>[]>;
+  id: string;
+  code?: Nullable<GraphQLString>;
+  name?: Nullable<GraphQLString>;
+  secret?: Nullable<GraphQLString>;
+  isMaster?: Nullable<GraphQLBoolean>;
+  clientIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface OAuthUpdateApplicationsInput {
-    id?: Nullable<string>;
-    code?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    secret?: Nullable<GraphQLString>;
-    isMaster?: Nullable<GraphQLBoolean>;
-    clientIds?: Nullable<Nullable<string>[]>;
+  id?: Nullable<string>;
+  code?: Nullable<GraphQLString>;
+  name?: Nullable<GraphQLString>;
+  secret?: Nullable<GraphQLString>;
+  isMaster?: Nullable<GraphQLBoolean>;
+  clientIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface OAuthCreateAuthorizationCodeInput {
-    id: string;
-    code: GraphQLString;
-    clientId: string;
-    accountId: string;
-    redirectUri: GraphQLString;
-    scopes?: Nullable<JSON>;
-    codeChallenge?: Nullable<GraphQLString>;
-    codeChallengeMethod?: Nullable<GraphQLString>;
-    expiresAt: GraphQLTimestamp;
-    isUsed: GraphQLBoolean;
+  id: string;
+  code: GraphQLString;
+  clientId: string;
+  accountId: string;
+  redirectUri: GraphQLString;
+  scopes?: Nullable<JSON>;
+  codeChallenge?: Nullable<GraphQLString>;
+  codeChallengeMethod?: Nullable<GraphQLString>;
+  expiresAt: GraphQLTimestamp;
+  isUsed: GraphQLBoolean;
 }
 
 export interface OAuthUpdateAuthorizationCodeByIdInput {
-    id: string;
-    code?: Nullable<GraphQLString>;
-    clientId?: Nullable<string>;
-    accountId?: Nullable<string>;
-    redirectUri?: Nullable<GraphQLString>;
-    scopes?: Nullable<JSON>;
-    codeChallenge?: Nullable<GraphQLString>;
-    codeChallengeMethod?: Nullable<GraphQLString>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
-    isUsed?: Nullable<GraphQLBoolean>;
+  id: string;
+  code?: Nullable<GraphQLString>;
+  clientId?: Nullable<string>;
+  accountId?: Nullable<string>;
+  redirectUri?: Nullable<GraphQLString>;
+  scopes?: Nullable<JSON>;
+  codeChallenge?: Nullable<GraphQLString>;
+  codeChallengeMethod?: Nullable<GraphQLString>;
+  expiresAt?: Nullable<GraphQLTimestamp>;
+  isUsed?: Nullable<GraphQLBoolean>;
 }
 
 export interface OAuthUpdateAuthorizationCodesInput {
-    id?: Nullable<string>;
-    code?: Nullable<GraphQLString>;
-    clientId?: Nullable<string>;
-    accountId?: Nullable<string>;
-    redirectUri?: Nullable<GraphQLString>;
-    scopes?: Nullable<JSON>;
-    codeChallenge?: Nullable<GraphQLString>;
-    codeChallengeMethod?: Nullable<GraphQLString>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
-    isUsed?: Nullable<GraphQLBoolean>;
+  id?: Nullable<string>;
+  code?: Nullable<GraphQLString>;
+  clientId?: Nullable<string>;
+  accountId?: Nullable<string>;
+  redirectUri?: Nullable<GraphQLString>;
+  scopes?: Nullable<JSON>;
+  codeChallenge?: Nullable<GraphQLString>;
+  codeChallengeMethod?: Nullable<GraphQLString>;
+  expiresAt?: Nullable<GraphQLTimestamp>;
+  isUsed?: Nullable<GraphQLBoolean>;
 }
 
 export interface OAuthCreateClientInput {
-    id: string;
-    grantType: OAuthClientGrantTypeEnum;
-    applicationIds?: Nullable<Nullable<string>[]>;
-    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
-    name: GraphQLString;
-    isMaster: GraphQLBoolean;
-    authUrl?: Nullable<GraphQLString>;
-    redirect?: Nullable<GraphQLString>;
-    accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
-    refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
-    isActive: GraphQLBoolean;
+  id: string;
+  grantType: OAuthClientGrantTypeEnum;
+  applicationIds?: Nullable<Nullable<string>[]>;
+  scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
+  name: GraphQLString;
+  isMaster: GraphQLBoolean;
+  authUrl?: Nullable<GraphQLString>;
+  redirect?: Nullable<GraphQLString>;
+  accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
+  refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
+  isActive: GraphQLBoolean;
 }
 
 export interface OAuthUpdateClientByIdInput {
-    id: string;
-    grantType?: Nullable<OAuthClientGrantTypeEnum>;
-    applicationIds?: Nullable<Nullable<string>[]>;
-    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
-    name?: Nullable<GraphQLString>;
-    isMaster?: Nullable<GraphQLBoolean>;
-    authUrl?: Nullable<GraphQLString>;
-    redirect?: Nullable<GraphQLString>;
-    accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
-    refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
-    isActive?: Nullable<GraphQLBoolean>;
+  id: string;
+  grantType?: Nullable<OAuthClientGrantTypeEnum>;
+  applicationIds?: Nullable<Nullable<string>[]>;
+  scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
+  name?: Nullable<GraphQLString>;
+  isMaster?: Nullable<GraphQLBoolean>;
+  authUrl?: Nullable<GraphQLString>;
+  redirect?: Nullable<GraphQLString>;
+  accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
+  refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
+  isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface OAuthUpdateClientsInput {
-    id?: Nullable<string>;
-    grantType?: Nullable<OAuthClientGrantTypeEnum>;
-    applicationIds?: Nullable<Nullable<string>[]>;
-    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
-    name?: Nullable<GraphQLString>;
-    isMaster?: Nullable<GraphQLBoolean>;
-    authUrl?: Nullable<GraphQLString>;
-    redirect?: Nullable<GraphQLString>;
-    accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
-    refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
-    isActive?: Nullable<GraphQLBoolean>;
+  id?: Nullable<string>;
+  grantType?: Nullable<OAuthClientGrantTypeEnum>;
+  applicationIds?: Nullable<Nullable<string>[]>;
+  scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
+  name?: Nullable<GraphQLString>;
+  isMaster?: Nullable<GraphQLBoolean>;
+  authUrl?: Nullable<GraphQLString>;
+  redirect?: Nullable<GraphQLString>;
+  accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
+  refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
+  isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface OAuthCreateTokenInput {
-    grantType: OAuthCredentialGrantTypeEnum;
-    username?: Nullable<string>;
-    password?: Nullable<string>;
-    refreshToken?: Nullable<string>;
-    code?: Nullable<string>;
-    redirectUri?: Nullable<string>;
-    codeVerifier?: Nullable<string>;
+  grantType: OAuthCredentialGrantTypeEnum;
+  username?: Nullable<string>;
+  password?: Nullable<string>;
+  refreshToken?: Nullable<string>;
+  code?: Nullable<string>;
+  redirectUri?: Nullable<string>;
+  codeVerifier?: Nullable<string>;
 }
 
 export interface OAuthRevokeTokenInput {
-    token: string;
-    tokenTypeHint?: Nullable<string>;
+  token: string;
+  tokenTypeHint?: Nullable<string>;
 }
 
 export interface OAuthCreateRefreshTokenInput {
-    id: string;
-    accessTokenId: string;
-    token: GraphQLString;
-    isRevoked: GraphQLBoolean;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  accessTokenId: string;
+  token: GraphQLString;
+  isRevoked: GraphQLBoolean;
+  expiresAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface OAuthUpdateRefreshTokenByIdInput {
-    id: string;
-    accessTokenId?: Nullable<string>;
-    token?: Nullable<GraphQLString>;
-    isRevoked?: Nullable<GraphQLBoolean>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  accessTokenId?: Nullable<string>;
+  token?: Nullable<GraphQLString>;
+  isRevoked?: Nullable<GraphQLBoolean>;
+  expiresAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface OAuthUpdateRefreshTokensInput {
-    id?: Nullable<string>;
-    accessTokenId?: Nullable<string>;
-    token?: Nullable<GraphQLString>;
-    isRevoked?: Nullable<GraphQLBoolean>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+  id?: Nullable<string>;
+  accessTokenId?: Nullable<string>;
+  token?: Nullable<GraphQLString>;
+  isRevoked?: Nullable<GraphQLBoolean>;
+  expiresAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface OAuthCreateScopeInput {
-    id: string;
-    code: GraphQLString;
-    name: GraphQLString;
-    roleIds?: Nullable<Nullable<string>[]>;
+  id: string;
+  code: GraphQLString;
+  name: GraphQLString;
+  roleIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface OAuthUpdateScopeByIdInput {
-    id: string;
-    code?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    roleIds?: Nullable<Nullable<string>[]>;
+  id: string;
+  code?: Nullable<GraphQLString>;
+  name?: Nullable<GraphQLString>;
+  roleIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface OAuthUpdateScopesInput {
-    id?: Nullable<string>;
-    code?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    roleIds?: Nullable<Nullable<string>[]>;
+  id?: Nullable<string>;
+  code?: Nullable<GraphQLString>;
+  name?: Nullable<GraphQLString>;
+  roleIds?: Nullable<Nullable<string>[]>;
 }
 
 export interface QueryStatement {
-    where?: Nullable<JSON>;
-    attributes?: Nullable<JSON>;
-    include?: Nullable<JSON>;
-    order?: Nullable<JSON>;
-    group?: Nullable<JSON>;
-    limit?: Nullable<GraphQLInt>;
-    offset?: Nullable<GraphQLInt>;
-    lock?: Nullable<Any>;
-    skipLocked?: Nullable<GraphQLBoolean>;
-    raw?: Nullable<GraphQLBoolean>;
-    having?: Nullable<Any>;
-    subQuery?: Nullable<GraphQLBoolean>;
-    indexHints?: Nullable<JSON>;
-    distinct?: Nullable<GraphQLBoolean>;
-    col?: Nullable<GraphQLString>;
+  where?: Nullable<JSON>;
+  attributes?: Nullable<JSON>;
+  include?: Nullable<JSON>;
+  order?: Nullable<JSON>;
+  group?: Nullable<JSON>;
+  limit?: Nullable<GraphQLInt>;
+  offset?: Nullable<GraphQLInt>;
+  lock?: Nullable<Any>;
+  skipLocked?: Nullable<GraphQLBoolean>;
+  raw?: Nullable<GraphQLBoolean>;
+  having?: Nullable<Any>;
+  subQuery?: Nullable<GraphQLBoolean>;
+  indexHints?: Nullable<JSON>;
+  distinct?: Nullable<GraphQLBoolean>;
+  col?: Nullable<GraphQLString>;
 }
 
 export interface HubAppAccount {
-    appId: string;
-    app?: Nullable<HubApp>;
-    accountId: string;
-    account?: Nullable<IamAccount>;
-    isFavorite: GraphQLBoolean;
-    sort?: Nullable<GraphQLInt>;
+  appId: string;
+  app?: Nullable<HubApp>;
+  accountId: string;
+  account?: Nullable<IamAccount>;
+  isFavorite: GraphQLBoolean;
+  sort?: Nullable<GraphQLInt>;
 }
 
 export interface IQuery {
-    hubFindAppAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
-    hubFindAppAccountById(appId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
-    hubGetAppsAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
-    hubPaginateAppsAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    hubFindApp(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
-    hubFindAppById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
-    hubGetApps(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubApp>[] | Promise<Nullable<HubApp>[]>;
-    hubPaginateApps(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    hubMyPreferencesApp(): HubAppPreference[] | Promise<HubAppPreference[]>;
-    iamFindAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
-    iamFindAccountById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
-    iamGetAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
-    iamPaginateAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    iamMeAccount(): IamAccount | Promise<IamAccount>;
-    iamCheckPasswordMeAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
-    iamCheckUniqueUsernameAccount(username: string, avoidUsernames?: Nullable<string[]>): boolean | Promise<boolean>;
-    iamCheckUniqueEmailAccount(email: string, avoidEmails?: Nullable<string[]>): boolean | Promise<boolean>;
-    iamPaginateWithTenantConstraintAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
-    iamFindBoundedContext(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
-    iamFindBoundedContextById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
-    iamGetBoundedContexts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
-    iamPaginateBoundedContexts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    iamFindPermissionRole(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
-    iamFindPermissionRoleById(permissionId?: Nullable<string>, roleId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
-    iamGetPermissionsRoles(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamPermissionRole>[] | Promise<Nullable<IamPermissionRole>[]>;
-    iamPaginatePermissionsRoles(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    iamFindPermission(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
-    iamFindPermissionById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
-    iamGetPermissions(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamPermission>[] | Promise<Nullable<IamPermission>[]>;
-    iamPaginatePermissions(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    iamFindRoleAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
-    iamFindRoleAccountById(roleId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
-    iamGetRolesAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamRoleAccount>[] | Promise<Nullable<IamRoleAccount>[]>;
-    iamPaginateRolesAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    iamFindRole(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamRole> | Promise<Nullable<IamRole>>;
-    iamFindRoleById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamRole> | Promise<Nullable<IamRole>>;
-    iamGetRoles(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamRole>[] | Promise<Nullable<IamRole>[]>;
-    iamPaginateRoles(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    iamFindTag(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
-    iamFindTagById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
-    iamGetTags(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTag>[] | Promise<Nullable<IamTag>[]>;
-    iamPaginateTags(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    iamFindTenantAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
-    iamFindTenantAccountById(tenantId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
-    iamGetTenantsAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTenantAccount>[] | Promise<Nullable<IamTenantAccount>[]>;
-    iamPaginateTenantsAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    iamFindTenant(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
-    iamFindTenantById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
-    iamGetTenants(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
-    iamPaginateTenants(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    iamGetWithTenantConstraintTenants(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
-    iamPaginateWithTenantConstraintTenants(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
-    iamFindUser(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
-    iamFindUserById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
-    iamGetUsers(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
-    iamPaginateUsers(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    libraryFindBook(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryFindBookById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryGetBooks(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook>[] | Promise<Nullable<LibraryBook>[]>;
-    libraryGetRawBooks(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<Any> | Promise<Nullable<Any>>;
-    libraryPaginateBooks(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    oAuthFindAccessToken(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
-    oAuthFindAccessTokenById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
-    oAuthGetAccessTokens(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken>[] | Promise<Nullable<OAuthAccessToken>[]>;
-    oAuthPaginateAccessTokens(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    oAuthFindApplicationClient(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
-    oAuthFindApplicationClientById(applicationId?: Nullable<string>, clientId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
-    oAuthGetApplicationsClients(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthApplicationClient>[] | Promise<Nullable<OAuthApplicationClient>[]>;
-    oAuthPaginateApplicationsClients(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    oAuthFindApplication(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
-    oAuthFindApplicationById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
-    oAuthGetApplications(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthApplication>[] | Promise<Nullable<OAuthApplication>[]>;
-    oAuthPaginateApplications(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    oAuthFindAuthorizationCode(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
-    oAuthFindAuthorizationCodeById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
-    oAuthGetAuthorizationCodes(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAuthorizationCode>[] | Promise<Nullable<OAuthAuthorizationCode>[]>;
-    oAuthPaginateAuthorizationCodes(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    oAuthFindClient(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
-    oAuthFindClientById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
-    oAuthGetClients(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthClient>[] | Promise<Nullable<OAuthClient>[]>;
-    oAuthPaginateClients(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    oAuthFindCredential(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthCredential> | Promise<Nullable<OAuthCredential>>;
-    oAuthFindCredentialById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthCredential> | Promise<Nullable<OAuthCredential>>;
-    oAuthGetCredentials(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthCredential>[] | Promise<Nullable<OAuthCredential>[]>;
-    oAuthPaginateCredentials(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    oAuthFindRefreshToken(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
-    oAuthFindRefreshTokenById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
-    oAuthGetRefreshTokens(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthRefreshToken>[] | Promise<Nullable<OAuthRefreshToken>[]>;
-    oAuthPaginateRefreshTokens(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    oAuthFindScope(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
-    oAuthFindScopeById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
-    oAuthGetScopes(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope>[] | Promise<Nullable<OAuthScope>[]>;
-    oAuthPaginateScopes(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    coreGetLangs(): Nullable<CoreLang>[] | Promise<Nullable<CoreLang>[]>;
-    coreGetFallbackLang(): Nullable<CoreLang> | Promise<Nullable<CoreLang>>;
-    coreGetSearchKeyLang(): Nullable<CoreSearchKeyLang> | Promise<Nullable<CoreSearchKeyLang>>;
-    coreGetBase64FromFile(relativePathSegments: GraphQLString[], filename: GraphQLString): Nullable<GraphQLString> | Promise<Nullable<GraphQLString>>;
-    hello(): Nullable<string> | Promise<Nullable<string>>;
+  hubFindAppAccount(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
+  hubFindAppAccountById(
+    appId?: Nullable<string>,
+    accountId?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
+  hubGetAppsAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
+  hubPaginateAppsAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  hubFindApp(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<HubApp> | Promise<Nullable<HubApp>>;
+  hubFindAppById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<HubApp> | Promise<Nullable<HubApp>>;
+  hubGetApps(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<HubApp>[] | Promise<Nullable<HubApp>[]>;
+  hubPaginateApps(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  hubMyPreferencesApp(): HubAppPreference[] | Promise<HubAppPreference[]>;
+  iamFindAccount(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
+  iamFindAccountById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
+  iamGetAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
+  iamPaginateAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  iamMeAccount(): IamAccount | Promise<IamAccount>;
+  iamCheckPasswordMeAccount(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
+  iamCheckUniqueUsernameAccount(
+    username: string,
+    avoidUsernames?: Nullable<string[]>,
+  ): boolean | Promise<boolean>;
+  iamCheckUniqueEmailAccount(
+    email: string,
+    avoidEmails?: Nullable<string[]>,
+  ): boolean | Promise<boolean>;
+  iamPaginateWithTenantConstraintAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
+  iamFindBoundedContext(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
+  iamFindBoundedContextById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
+  iamGetBoundedContexts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
+  iamPaginateBoundedContexts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  iamFindPermissionRole(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
+  iamFindPermissionRoleById(
+    permissionId?: Nullable<string>,
+    roleId?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
+  iamGetPermissionsRoles(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermissionRole>[] | Promise<Nullable<IamPermissionRole>[]>;
+  iamPaginatePermissionsRoles(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  iamFindPermission(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
+  iamFindPermissionById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
+  iamGetPermissions(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermission>[] | Promise<Nullable<IamPermission>[]>;
+  iamPaginatePermissions(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  iamFindRoleAccount(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
+  iamFindRoleAccountById(
+    roleId?: Nullable<string>,
+    accountId?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
+  iamGetRolesAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRoleAccount>[] | Promise<Nullable<IamRoleAccount>[]>;
+  iamPaginateRolesAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  iamFindRole(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRole> | Promise<Nullable<IamRole>>;
+  iamFindRoleById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRole> | Promise<Nullable<IamRole>>;
+  iamGetRoles(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRole>[] | Promise<Nullable<IamRole>[]>;
+  iamPaginateRoles(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  iamFindTag(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTag> | Promise<Nullable<IamTag>>;
+  iamFindTagById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTag> | Promise<Nullable<IamTag>>;
+  iamGetTags(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTag>[] | Promise<Nullable<IamTag>[]>;
+  iamPaginateTags(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  iamFindTenantAccount(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
+  iamFindTenantAccountById(
+    tenantId?: Nullable<string>,
+    accountId?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
+  iamGetTenantsAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenantAccount>[] | Promise<Nullable<IamTenantAccount>[]>;
+  iamPaginateTenantsAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  iamFindTenant(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
+  iamFindTenantById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
+  iamGetTenants(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
+  iamPaginateTenants(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  iamGetWithTenantConstraintTenants(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
+  iamPaginateWithTenantConstraintTenants(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
+  iamFindUser(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamUser> | Promise<Nullable<IamUser>>;
+  iamFindUserById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamUser> | Promise<Nullable<IamUser>>;
+  iamGetUsers(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
+  iamPaginateUsers(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  libraryFindBook(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
+  libraryFindBookById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
+  libraryGetBooks(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<LibraryBook>[] | Promise<Nullable<LibraryBook>[]>;
+  libraryGetRawBooks(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<Any> | Promise<Nullable<Any>>;
+  libraryPaginateBooks(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  oAuthFindAccessToken(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
+  oAuthFindAccessTokenById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
+  oAuthGetAccessTokens(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthAccessToken>[] | Promise<Nullable<OAuthAccessToken>[]>;
+  oAuthPaginateAccessTokens(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  oAuthFindApplicationClient(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
+  oAuthFindApplicationClientById(
+    applicationId?: Nullable<string>,
+    clientId?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
+  oAuthGetApplicationsClients(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthApplicationClient>[] | Promise<Nullable<OAuthApplicationClient>[]>;
+  oAuthPaginateApplicationsClients(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  oAuthFindApplication(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
+  oAuthFindApplicationById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
+  oAuthGetApplications(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthApplication>[] | Promise<Nullable<OAuthApplication>[]>;
+  oAuthPaginateApplications(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  oAuthFindAuthorizationCode(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
+  oAuthFindAuthorizationCodeById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
+  oAuthGetAuthorizationCodes(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthAuthorizationCode>[] | Promise<Nullable<OAuthAuthorizationCode>[]>;
+  oAuthPaginateAuthorizationCodes(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  oAuthFindClient(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
+  oAuthFindClientById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
+  oAuthGetClients(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthClient>[] | Promise<Nullable<OAuthClient>[]>;
+  oAuthPaginateClients(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  oAuthFindCredential(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthCredential> | Promise<Nullable<OAuthCredential>>;
+  oAuthFindCredentialById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthCredential> | Promise<Nullable<OAuthCredential>>;
+  oAuthGetCredentials(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthCredential>[] | Promise<Nullable<OAuthCredential>[]>;
+  oAuthPaginateCredentials(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  oAuthFindRefreshToken(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
+  oAuthFindRefreshTokenById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
+  oAuthGetRefreshTokens(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthRefreshToken>[] | Promise<Nullable<OAuthRefreshToken>[]>;
+  oAuthPaginateRefreshTokens(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  oAuthFindScope(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
+  oAuthFindScopeById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
+  oAuthGetScopes(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthScope>[] | Promise<Nullable<OAuthScope>[]>;
+  oAuthPaginateScopes(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Pagination | Promise<Pagination>;
+  coreGetLangs(): Nullable<CoreLang>[] | Promise<Nullable<CoreLang>[]>;
+  coreGetFallbackLang(): Nullable<CoreLang> | Promise<Nullable<CoreLang>>;
+  coreGetSearchKeyLang(): Nullable<CoreSearchKeyLang> | Promise<Nullable<CoreSearchKeyLang>>;
+  coreGetBase64FromFile(
+    relativePathSegments: GraphQLString[],
+    filename: GraphQLString,
+  ): Nullable<GraphQLString> | Promise<Nullable<GraphQLString>>;
+  hello(): Nullable<string> | Promise<Nullable<string>>;
 }
 
 export interface IMutation {
-    hubCreateAppAccount(payload: HubCreateAppAccountInput): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
-    hubCreateAppsAccounts(payload: Nullable<HubCreateAppAccountInput>[]): boolean | Promise<boolean>;
-    hubUpdateAppAccountById(payload: HubUpdateAppAccountByIdInput, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
-    hubDeleteAppAccountById(appId: string, accountId: string, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
-    hubDeleteAppsAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
-    hubCreateApp(payload: HubCreateAppInput): Nullable<HubApp> | Promise<Nullable<HubApp>>;
-    hubUpdateAppById(payload: HubUpdateAppByIdInput, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
-    hubDeleteAppById(id: string, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
-    hubToggleFavoriteApp(payload: HubToggleFavoriteAppInput): HubToggleFavoriteResult | Promise<HubToggleFavoriteResult>;
-    hubReorderAppsApp(payload: HubReorderAppsInput): GraphQLBoolean | Promise<GraphQLBoolean>;
-    iamCreateAccount(payload: IamCreateAccountInput): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
-    iamUpdateAccountById(payload: IamUpdateAccountByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
-    iamUpdateAccounts(payload: IamUpdateAccountsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
-    iamDeleteAccountById(id: string, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
-    iamDeleteAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
-    iamUpdateMeAccount(payload: IamUpdateAccountByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
-    iamCreateBoundedContext(payload: IamCreateBoundedContextInput): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
-    iamCreateBoundedContexts(payload: Nullable<IamCreateBoundedContextInput>[]): boolean | Promise<boolean>;
-    iamUpdateBoundedContextById(payload: IamUpdateBoundedContextByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
-    iamUpdateBoundedContexts(payload: IamUpdateBoundedContextsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
-    iamDeleteBoundedContextById(id: string, constraint?: Nullable<QueryStatement>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
-    iamDeleteBoundedContexts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
-    iamCreatePermissionRole(payload: IamCreatePermissionRoleInput): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
-    iamCreatePermissionsRoles(payload: Nullable<IamCreatePermissionRoleInput>[]): boolean | Promise<boolean>;
-    iamUpdatePermissionRoleById(payload: IamUpdatePermissionRoleByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
-    iamUpdatePermissionsRoles(payload: IamUpdatePermissionsRolesInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamPermissionRole>[] | Promise<Nullable<IamPermissionRole>[]>;
-    iamDeletePermissionRoleById(permissionId: string, roleId: string, constraint?: Nullable<QueryStatement>): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
-    iamDeletePermissionsRoles(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamPermissionRole>[] | Promise<Nullable<IamPermissionRole>[]>;
-    iamCreatePermission(payload: IamCreatePermissionInput): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
-    iamCreatePermissions(payload: Nullable<IamCreatePermissionInput>[]): boolean | Promise<boolean>;
-    iamUpdatePermissionById(payload: IamUpdatePermissionByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
-    iamUpdatePermissions(payload: IamUpdatePermissionsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamPermission>[] | Promise<Nullable<IamPermission>[]>;
-    iamDeletePermissionById(id: string, constraint?: Nullable<QueryStatement>): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
-    iamDeletePermissions(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamPermission>[] | Promise<Nullable<IamPermission>[]>;
-    iamCreateRoleAccount(payload: IamCreateRoleAccountInput): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
-    iamCreateRolesAccounts(payload: Nullable<IamCreateRoleAccountInput>[]): boolean | Promise<boolean>;
-    iamUpdateRoleAccountById(payload: IamUpdateRoleAccountByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
-    iamUpdateRolesAccounts(payload: IamUpdateRolesAccountsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamRoleAccount>[] | Promise<Nullable<IamRoleAccount>[]>;
-    iamDeleteRoleAccountById(roleId: string, accountId: string, constraint?: Nullable<QueryStatement>): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
-    iamDeleteRolesAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamRoleAccount>[] | Promise<Nullable<IamRoleAccount>[]>;
-    iamCreateRole(payload: IamCreateRoleInput): Nullable<IamRole> | Promise<Nullable<IamRole>>;
-    iamCreateRoles(payload: Nullable<IamCreateRoleInput>[]): boolean | Promise<boolean>;
-    iamUpdateRoleById(payload: IamUpdateRoleByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamRole> | Promise<Nullable<IamRole>>;
-    iamUpdateRoles(payload: IamUpdateRolesInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamRole>[] | Promise<Nullable<IamRole>[]>;
-    iamDeleteRoleById(id: string, constraint?: Nullable<QueryStatement>): Nullable<IamRole> | Promise<Nullable<IamRole>>;
-    iamDeleteRoles(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamRole>[] | Promise<Nullable<IamRole>[]>;
-    iamInheritPermissionsRoleRole(payload: IamUpdateRoleByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
-    iamCreateTag(payload: IamCreateTagInput): Nullable<IamTag> | Promise<Nullable<IamTag>>;
-    iamUpdateTagById(payload: IamUpdateTagByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
-    iamDeleteTagById(id: string, constraint?: Nullable<QueryStatement>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
-    iamCreateTenantAccount(payload: IamCreateTenantAccountInput): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
-    iamCreateTenantsAccounts(payload: Nullable<IamCreateTenantAccountInput>[]): boolean | Promise<boolean>;
-    iamUpdateTenantAccountById(payload: IamUpdateTenantAccountByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
-    iamUpdateTenantsAccounts(payload: IamUpdateTenantsAccountsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTenantAccount>[] | Promise<Nullable<IamTenantAccount>[]>;
-    iamDeleteTenantAccountById(tenantId: string, accountId: string, constraint?: Nullable<QueryStatement>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
-    iamDeleteTenantsAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTenantAccount>[] | Promise<Nullable<IamTenantAccount>[]>;
-    iamCreateTenant(payload: IamCreateTenantInput): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
-    iamCreateTenants(payload: Nullable<IamCreateTenantInput>[]): boolean | Promise<boolean>;
-    iamUpdateTenantById(payload: IamUpdateTenantByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
-    iamUpdateTenants(payload: IamUpdateTenantsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
-    iamDeleteTenantById(id: string, constraint?: Nullable<QueryStatement>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
-    iamDeleteTenants(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
-    iamUpdateUserById(payload: IamUpdateUserByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
-    iamUpdateUsers(payload: IamUpdateUsersInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
-    iamDeleteUserById(id: string, constraint?: Nullable<QueryStatement>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
-    iamDeleteUsers(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
-    iamForgotPasswordUser(payload: IamUpdateUserByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
-    iamResetPasswordUser(payload: IamUpdateUserByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
-    libraryCreateBook(payload: LibraryCreateBookInput): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryCreateBooks(payload: Nullable<LibraryCreateBookInput>[]): boolean | Promise<boolean>;
-    libraryUpdateBookById(payload: LibraryUpdateBookByIdInput, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryUpdateBooks(payload: LibraryUpdateBooksInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook>[] | Promise<Nullable<LibraryBook>[]>;
-    libraryUpsertBook(payload: LibraryUpdateBookByIdInput): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryDeleteBookById(id: string, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryDeleteBooks(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook>[] | Promise<Nullable<LibraryBook>[]>;
-    oAuthDeleteAccessTokenById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
-    oAuthCreateApplicationClient(payload: OAuthCreateApplicationClientInput): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
-    oAuthCreateApplicationsClients(payload: Nullable<OAuthCreateApplicationClientInput>[]): boolean | Promise<boolean>;
-    oAuthUpdateApplicationClientById(payload: OAuthUpdateApplicationClientByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
-    oAuthDeleteApplicationClientById(applicationId: string, clientId: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
-    oAuthDeleteApplicationsClients(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthApplicationClient>[] | Promise<Nullable<OAuthApplicationClient>[]>;
-    oAuthCreateApplication(payload: OAuthCreateApplicationInput): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
-    oAuthUpdateApplicationById(payload: OAuthUpdateApplicationByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
-    oAuthDeleteApplicationById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
-    oAuthCreateAuthorizationCode(payload: OAuthCreateAuthorizationCodeInput): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
-    oAuthUpdateAuthorizationCodeById(payload: OAuthUpdateAuthorizationCodeByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
-    oAuthDeleteAuthorizationCodeById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
-    oAuthDeleteAuthorizationCodes(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAuthorizationCode>[] | Promise<Nullable<OAuthAuthorizationCode>[]>;
-    oAuthCreateClient(payload: OAuthCreateClientInput): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
-    oAuthUpdateClientById(payload: OAuthUpdateClientByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
-    oAuthDeleteClientById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
-    oAuthCreateToken(payload: OAuthCreateTokenInput): OAuthTokens | Promise<OAuthTokens>;
-    oAuthRevokeToken(payload: OAuthRevokeTokenInput): boolean | Promise<boolean>;
-    oAuthDeleteRefreshTokenById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
-    oAuthCreateScope(payload: OAuthCreateScopeInput): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
-    oAuthUpdateScopeById(payload: OAuthUpdateScopeByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
-    oAuthDeleteScopeById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
+  hubCreateAppAccount(
+    payload: HubCreateAppAccountInput,
+  ): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
+  hubCreateAppsAccounts(payload: Nullable<HubCreateAppAccountInput>[]): boolean | Promise<boolean>;
+  hubUpdateAppAccountById(
+    payload: HubUpdateAppAccountByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
+  hubDeleteAppAccountById(
+    appId: string,
+    accountId: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
+  hubDeleteAppsAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
+  hubCreateApp(payload: HubCreateAppInput): Nullable<HubApp> | Promise<Nullable<HubApp>>;
+  hubUpdateAppById(
+    payload: HubUpdateAppByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<HubApp> | Promise<Nullable<HubApp>>;
+  hubDeleteAppById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<HubApp> | Promise<Nullable<HubApp>>;
+  hubToggleFavoriteApp(
+    payload: HubToggleFavoriteAppInput,
+  ): HubToggleFavoriteResult | Promise<HubToggleFavoriteResult>;
+  hubReorderAppsApp(payload: HubReorderAppsInput): GraphQLBoolean | Promise<GraphQLBoolean>;
+  iamCreateAccount(
+    payload: IamCreateAccountInput,
+  ): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
+  iamUpdateAccountById(
+    payload: IamUpdateAccountByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
+  iamUpdateAccounts(
+    payload: IamUpdateAccountsInput,
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
+  iamDeleteAccountById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
+  iamDeleteAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
+  iamUpdateMeAccount(
+    payload: IamUpdateAccountByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): boolean | Promise<boolean>;
+  iamCreateBoundedContext(
+    payload: IamCreateBoundedContextInput,
+  ): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
+  iamCreateBoundedContexts(
+    payload: Nullable<IamCreateBoundedContextInput>[],
+  ): boolean | Promise<boolean>;
+  iamUpdateBoundedContextById(
+    payload: IamUpdateBoundedContextByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
+  iamUpdateBoundedContexts(
+    payload: IamUpdateBoundedContextsInput,
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
+  iamDeleteBoundedContextById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
+  iamDeleteBoundedContexts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
+  iamCreatePermissionRole(
+    payload: IamCreatePermissionRoleInput,
+  ): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
+  iamCreatePermissionsRoles(
+    payload: Nullable<IamCreatePermissionRoleInput>[],
+  ): boolean | Promise<boolean>;
+  iamUpdatePermissionRoleById(
+    payload: IamUpdatePermissionRoleByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
+  iamUpdatePermissionsRoles(
+    payload: IamUpdatePermissionsRolesInput,
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermissionRole>[] | Promise<Nullable<IamPermissionRole>[]>;
+  iamDeletePermissionRoleById(
+    permissionId: string,
+    roleId: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
+  iamDeletePermissionsRoles(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermissionRole>[] | Promise<Nullable<IamPermissionRole>[]>;
+  iamCreatePermission(
+    payload: IamCreatePermissionInput,
+  ): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
+  iamCreatePermissions(payload: Nullable<IamCreatePermissionInput>[]): boolean | Promise<boolean>;
+  iamUpdatePermissionById(
+    payload: IamUpdatePermissionByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
+  iamUpdatePermissions(
+    payload: IamUpdatePermissionsInput,
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermission>[] | Promise<Nullable<IamPermission>[]>;
+  iamDeletePermissionById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
+  iamDeletePermissions(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamPermission>[] | Promise<Nullable<IamPermission>[]>;
+  iamCreateRoleAccount(
+    payload: IamCreateRoleAccountInput,
+  ): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
+  iamCreateRolesAccounts(
+    payload: Nullable<IamCreateRoleAccountInput>[],
+  ): boolean | Promise<boolean>;
+  iamUpdateRoleAccountById(
+    payload: IamUpdateRoleAccountByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
+  iamUpdateRolesAccounts(
+    payload: IamUpdateRolesAccountsInput,
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRoleAccount>[] | Promise<Nullable<IamRoleAccount>[]>;
+  iamDeleteRoleAccountById(
+    roleId: string,
+    accountId: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
+  iamDeleteRolesAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRoleAccount>[] | Promise<Nullable<IamRoleAccount>[]>;
+  iamCreateRole(payload: IamCreateRoleInput): Nullable<IamRole> | Promise<Nullable<IamRole>>;
+  iamCreateRoles(payload: Nullable<IamCreateRoleInput>[]): boolean | Promise<boolean>;
+  iamUpdateRoleById(
+    payload: IamUpdateRoleByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRole> | Promise<Nullable<IamRole>>;
+  iamUpdateRoles(
+    payload: IamUpdateRolesInput,
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRole>[] | Promise<Nullable<IamRole>[]>;
+  iamDeleteRoleById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRole> | Promise<Nullable<IamRole>>;
+  iamDeleteRoles(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamRole>[] | Promise<Nullable<IamRole>[]>;
+  iamInheritPermissionsRoleRole(
+    payload: IamUpdateRoleByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): boolean | Promise<boolean>;
+  iamCreateTag(payload: IamCreateTagInput): Nullable<IamTag> | Promise<Nullable<IamTag>>;
+  iamUpdateTagById(
+    payload: IamUpdateTagByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTag> | Promise<Nullable<IamTag>>;
+  iamDeleteTagById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTag> | Promise<Nullable<IamTag>>;
+  iamCreateTenantAccount(
+    payload: IamCreateTenantAccountInput,
+  ): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
+  iamCreateTenantsAccounts(
+    payload: Nullable<IamCreateTenantAccountInput>[],
+  ): boolean | Promise<boolean>;
+  iamUpdateTenantAccountById(
+    payload: IamUpdateTenantAccountByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
+  iamUpdateTenantsAccounts(
+    payload: IamUpdateTenantsAccountsInput,
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenantAccount>[] | Promise<Nullable<IamTenantAccount>[]>;
+  iamDeleteTenantAccountById(
+    tenantId: string,
+    accountId: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
+  iamDeleteTenantsAccounts(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenantAccount>[] | Promise<Nullable<IamTenantAccount>[]>;
+  iamCreateTenant(
+    payload: IamCreateTenantInput,
+  ): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
+  iamCreateTenants(payload: Nullable<IamCreateTenantInput>[]): boolean | Promise<boolean>;
+  iamUpdateTenantById(
+    payload: IamUpdateTenantByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
+  iamUpdateTenants(
+    payload: IamUpdateTenantsInput,
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
+  iamDeleteTenantById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
+  iamDeleteTenants(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
+  iamUpdateUserById(
+    payload: IamUpdateUserByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamUser> | Promise<Nullable<IamUser>>;
+  iamUpdateUsers(
+    payload: IamUpdateUsersInput,
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
+  iamDeleteUserById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamUser> | Promise<Nullable<IamUser>>;
+  iamDeleteUsers(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
+  iamForgotPasswordUser(
+    payload: IamUpdateUserByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): boolean | Promise<boolean>;
+  iamResetPasswordUser(
+    payload: IamUpdateUserByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): boolean | Promise<boolean>;
+  libraryCreateBook(
+    payload: LibraryCreateBookInput,
+  ): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
+  libraryCreateBooks(payload: Nullable<LibraryCreateBookInput>[]): boolean | Promise<boolean>;
+  libraryUpdateBookById(
+    payload: LibraryUpdateBookByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
+  libraryUpdateBooks(
+    payload: LibraryUpdateBooksInput,
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<LibraryBook>[] | Promise<Nullable<LibraryBook>[]>;
+  libraryUpsertBook(
+    payload: LibraryUpdateBookByIdInput,
+  ): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
+  libraryDeleteBookById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
+  libraryDeleteBooks(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<LibraryBook>[] | Promise<Nullable<LibraryBook>[]>;
+  oAuthDeleteAccessTokenById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
+  oAuthCreateApplicationClient(
+    payload: OAuthCreateApplicationClientInput,
+  ): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
+  oAuthCreateApplicationsClients(
+    payload: Nullable<OAuthCreateApplicationClientInput>[],
+  ): boolean | Promise<boolean>;
+  oAuthUpdateApplicationClientById(
+    payload: OAuthUpdateApplicationClientByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
+  oAuthDeleteApplicationClientById(
+    applicationId: string,
+    clientId: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
+  oAuthDeleteApplicationsClients(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthApplicationClient>[] | Promise<Nullable<OAuthApplicationClient>[]>;
+  oAuthCreateApplication(
+    payload: OAuthCreateApplicationInput,
+  ): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
+  oAuthUpdateApplicationById(
+    payload: OAuthUpdateApplicationByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
+  oAuthDeleteApplicationById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
+  oAuthCreateAuthorizationCode(
+    payload: OAuthCreateAuthorizationCodeInput,
+  ): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
+  oAuthUpdateAuthorizationCodeById(
+    payload: OAuthUpdateAuthorizationCodeByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
+  oAuthDeleteAuthorizationCodeById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
+  oAuthDeleteAuthorizationCodes(
+    query?: Nullable<QueryStatement>,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthAuthorizationCode>[] | Promise<Nullable<OAuthAuthorizationCode>[]>;
+  oAuthCreateClient(
+    payload: OAuthCreateClientInput,
+  ): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
+  oAuthUpdateClientById(
+    payload: OAuthUpdateClientByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
+  oAuthDeleteClientById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
+  oAuthCreateToken(payload: OAuthCreateTokenInput): OAuthTokens | Promise<OAuthTokens>;
+  oAuthRevokeToken(payload: OAuthRevokeTokenInput): boolean | Promise<boolean>;
+  oAuthDeleteRefreshTokenById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
+  oAuthCreateScope(
+    payload: OAuthCreateScopeInput,
+  ): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
+  oAuthUpdateScopeById(
+    payload: OAuthUpdateScopeByIdInput,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
+  oAuthDeleteScopeById(
+    id: string,
+    constraint?: Nullable<QueryStatement>,
+  ): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
 }
 
 export interface HubApp {
-    id: string;
-    rowId: GraphQLInt;
-    code: GraphQLString;
-    name: GraphQLString;
-    description?: Nullable<GraphQLString>;
-    url: GraphQLString;
-    icon?: Nullable<GraphQLString>;
-    color?: Nullable<GraphQLString>;
-    sort?: Nullable<GraphQLInt>;
-    applicationId: string;
-    application?: Nullable<OAuthApplication>;
-    isActive: GraphQLBoolean;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
-    credentials?: Nullable<HubAppCredentials>;
+  id: string;
+  rowId: GraphQLInt;
+  code: GraphQLString;
+  name: GraphQLString;
+  description?: Nullable<GraphQLString>;
+  url: GraphQLString;
+  icon?: Nullable<GraphQLString>;
+  color?: Nullable<GraphQLString>;
+  sort?: Nullable<GraphQLInt>;
+  applicationId: string;
+  application?: Nullable<OAuthApplication>;
+  isActive: GraphQLBoolean;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
+  credentials?: Nullable<HubAppCredentials>;
 }
 
 export interface HubAppCredentials {
-    hubServerUrl: GraphQLString;
-    code: GraphQLString;
-    secret: GraphQLString;
-    redirectUri: GraphQLString;
+  hubServerUrl: GraphQLString;
+  code: GraphQLString;
+  secret: GraphQLString;
+  redirectUri: GraphQLString;
 }
 
 export interface HubToggleFavoriteResult {
-    appId: string;
-    isFavorite: GraphQLBoolean;
+  appId: string;
+  isFavorite: GraphQLBoolean;
 }
 
 export interface HubAppPreference {
-    appId: string;
-    isFavorite: GraphQLBoolean;
-    sort?: Nullable<GraphQLInt>;
+  appId: string;
+  isFavorite: GraphQLBoolean;
+  sort?: Nullable<GraphQLInt>;
 }
 
 export interface IamAccount {
-    id: string;
-    rowId: GraphQLInt;
-    type: IamAccountTypeEnum;
-    code?: Nullable<GraphQLString>;
-    email?: Nullable<GraphQLString>;
-    username: GraphQLString;
-    isActive: GraphQLBoolean;
-    clientId: string;
-    client?: Nullable<OAuthClient>;
-    tags?: Nullable<Nullable<GraphQLString>[]>;
-    scopes?: Nullable<Nullable<GraphQLString>[]>;
-    dApplicationCodes: Nullable<GraphQLString>[];
-    dPermissions: JSON;
-    dTenants: Nullable<string>[];
-    meta?: Nullable<JSON>;
-    roles?: Nullable<Nullable<IamRole>[]>;
-    tenants?: Nullable<Nullable<IamTenant>[]>;
-    user?: Nullable<IamUser>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  type: IamAccountTypeEnum;
+  code?: Nullable<GraphQLString>;
+  email?: Nullable<GraphQLString>;
+  username: GraphQLString;
+  isActive: GraphQLBoolean;
+  clientId: string;
+  client?: Nullable<OAuthClient>;
+  tags?: Nullable<Nullable<GraphQLString>[]>;
+  scopes?: Nullable<Nullable<GraphQLString>[]>;
+  dApplicationCodes: Nullable<GraphQLString>[];
+  dPermissions: JSON;
+  dTenants: Nullable<string>[];
+  meta?: Nullable<JSON>;
+  roles?: Nullable<Nullable<IamRole>[]>;
+  tenants?: Nullable<Nullable<IamTenant>[]>;
+  user?: Nullable<IamUser>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface IamBoundedContext {
-    id: string;
-    rowId: GraphQLInt;
-    name: GraphQLString;
-    root: GraphQLString;
-    sort?: Nullable<GraphQLInt>;
-    isActive: GraphQLBoolean;
-    permissions?: Nullable<Nullable<IamPermission>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  name: GraphQLString;
+  root: GraphQLString;
+  sort?: Nullable<GraphQLInt>;
+  isActive: GraphQLBoolean;
+  permissions?: Nullable<Nullable<IamPermission>[]>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface IamPermissionRole {
-    permissionId: string;
-    permission?: Nullable<IamPermission>;
-    roleId: string;
-    role?: Nullable<IamRole>;
+  permissionId: string;
+  permission?: Nullable<IamPermission>;
+  roleId: string;
+  role?: Nullable<IamRole>;
 }
 
 export interface IamPermission {
-    id: string;
-    rowId: GraphQLInt;
-    name: GraphQLString;
-    boundedContextId: string;
-    boundedContext?: Nullable<IamBoundedContext>;
-    roles?: Nullable<Nullable<IamRole>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  name: GraphQLString;
+  boundedContextId: string;
+  boundedContext?: Nullable<IamBoundedContext>;
+  roles?: Nullable<Nullable<IamRole>[]>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface IamRoleAccount {
-    roleId: string;
-    role?: Nullable<IamRole>;
-    accountId: string;
-    account?: Nullable<IamAccount>;
+  roleId: string;
+  role?: Nullable<IamRole>;
+  accountId: string;
+  account?: Nullable<IamAccount>;
 }
 
 export interface IamRole {
-    id: string;
-    rowId: GraphQLInt;
-    name: GraphQLString;
-    code?: Nullable<GraphQLString>;
-    defaultRedirection?: Nullable<GraphQLString>;
-    hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
-    isMaster: GraphQLBoolean;
-    permissions?: Nullable<Nullable<IamPermission>[]>;
-    accounts?: Nullable<Nullable<IamAccount>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  name: GraphQLString;
+  code?: Nullable<GraphQLString>;
+  defaultRedirection?: Nullable<GraphQLString>;
+  hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
+  isMaster: GraphQLBoolean;
+  permissions?: Nullable<Nullable<IamPermission>[]>;
+  accounts?: Nullable<Nullable<IamAccount>[]>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface IamTag {
-    id: string;
-    rowId: GraphQLInt;
-    name: GraphQLString;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  name: GraphQLString;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface IamTenantAccount {
-    tenantId: string;
-    tenant?: Nullable<IamTenant>;
-    accountId: string;
-    account?: Nullable<IamAccount>;
+  tenantId: string;
+  tenant?: Nullable<IamTenant>;
+  accountId: string;
+  account?: Nullable<IamAccount>;
 }
 
 export interface IamTenant {
-    id: string;
-    rowId: GraphQLInt;
-    parentId?: Nullable<string>;
-    parent?: Nullable<IamTenant>;
-    name: GraphQLString;
-    code?: Nullable<GraphQLString>;
-    logo?: Nullable<JSON>;
-    isActive: GraphQLBoolean;
-    meta?: Nullable<JSON>;
-    accounts?: Nullable<Nullable<IamAccount>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  parentId?: Nullable<string>;
+  parent?: Nullable<IamTenant>;
+  name: GraphQLString;
+  code?: Nullable<GraphQLString>;
+  logo?: Nullable<JSON>;
+  isActive: GraphQLBoolean;
+  meta?: Nullable<JSON>;
+  accounts?: Nullable<Nullable<IamAccount>[]>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface IamUser {
-    id: string;
-    rowId: GraphQLInt;
-    accountId: string;
-    account?: Nullable<IamAccount>;
-    name: GraphQLString;
-    surname?: Nullable<GraphQLString>;
-    avatar?: Nullable<GraphQLString>;
-    mobile?: Nullable<GraphQLString>;
-    langId?: Nullable<string>;
-    password: GraphQLString;
-    isTwoFactorAuthenticationEnabled: GraphQLBoolean;
-    twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
-    rememberToken?: Nullable<GraphQLString>;
-    meta?: Nullable<JSON>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  accountId: string;
+  account?: Nullable<IamAccount>;
+  name: GraphQLString;
+  surname?: Nullable<GraphQLString>;
+  avatar?: Nullable<GraphQLString>;
+  mobile?: Nullable<GraphQLString>;
+  langId?: Nullable<string>;
+  password: GraphQLString;
+  isTwoFactorAuthenticationEnabled: GraphQLBoolean;
+  twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
+  rememberToken?: Nullable<GraphQLString>;
+  meta?: Nullable<JSON>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface LibraryBook {
-    id: string;
-    rowId: GraphQLInt;
-    name: GraphQLString;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  name: GraphQLString;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface OAuthAccessToken {
-    id: string;
-    rowId: GraphQLInt;
-    clientId: string;
-    client?: Nullable<OAuthClient>;
-    accountId?: Nullable<string>;
-    token: GraphQLString;
-    name?: Nullable<GraphQLString>;
-    isRevoked: GraphQLBoolean;
-    expiresAt?: Nullable<GraphQLTimestamp>;
-    refreshToken?: Nullable<OAuthRefreshToken>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  clientId: string;
+  client?: Nullable<OAuthClient>;
+  accountId?: Nullable<string>;
+  token: GraphQLString;
+  name?: Nullable<GraphQLString>;
+  isRevoked: GraphQLBoolean;
+  expiresAt?: Nullable<GraphQLTimestamp>;
+  refreshToken?: Nullable<OAuthRefreshToken>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface OAuthApplicationClient {
-    applicationId: string;
-    application?: Nullable<OAuthApplication>;
-    clientId: string;
-    client?: Nullable<OAuthClient>;
+  applicationId: string;
+  application?: Nullable<OAuthApplication>;
+  clientId: string;
+  client?: Nullable<OAuthClient>;
 }
 
 export interface OAuthApplication {
-    id: string;
-    rowId: GraphQLInt;
-    code: GraphQLString;
-    name: GraphQLString;
-    secret: GraphQLString;
-    isMaster: GraphQLBoolean;
-    clients?: Nullable<Nullable<OAuthClient>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  code: GraphQLString;
+  name: GraphQLString;
+  secret: GraphQLString;
+  isMaster: GraphQLBoolean;
+  clients?: Nullable<Nullable<OAuthClient>[]>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface OAuthAuthorizationCode {
-    id: string;
-    rowId: GraphQLInt;
-    code: GraphQLString;
-    clientId: string;
-    client?: Nullable<OAuthClient>;
-    accountId: string;
-    redirectUri: GraphQLString;
-    scopes?: Nullable<JSON>;
-    codeChallenge?: Nullable<GraphQLString>;
-    codeChallengeMethod?: Nullable<GraphQLString>;
-    expiresAt: GraphQLTimestamp;
-    isUsed: GraphQLBoolean;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  code: GraphQLString;
+  clientId: string;
+  client?: Nullable<OAuthClient>;
+  accountId: string;
+  redirectUri: GraphQLString;
+  scopes?: Nullable<JSON>;
+  codeChallenge?: Nullable<GraphQLString>;
+  codeChallengeMethod?: Nullable<GraphQLString>;
+  expiresAt: GraphQLTimestamp;
+  isUsed: GraphQLBoolean;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface OAuthClient {
-    id: string;
-    rowId: GraphQLInt;
-    grantType: OAuthClientGrantTypeEnum;
-    applications?: Nullable<Nullable<OAuthApplication>[]>;
-    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
-    name: GraphQLString;
-    isMaster: GraphQLBoolean;
-    authUrl?: Nullable<GraphQLString>;
-    redirect?: Nullable<GraphQLString>;
-    accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
-    refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
-    isActive: GraphQLBoolean;
-    accessTokens?: Nullable<Nullable<OAuthAccessToken>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  grantType: OAuthClientGrantTypeEnum;
+  applications?: Nullable<Nullable<OAuthApplication>[]>;
+  scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
+  name: GraphQLString;
+  isMaster: GraphQLBoolean;
+  authUrl?: Nullable<GraphQLString>;
+  redirect?: Nullable<GraphQLString>;
+  accessTokenLifetimeSeconds?: Nullable<GraphQLInt>;
+  refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
+  isActive: GraphQLBoolean;
+  accessTokens?: Nullable<Nullable<OAuthAccessToken>[]>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface OAuthCredential {
-    id: string;
-    rowId: GraphQLInt;
-    grantType: OAuthCredentialGrantTypeEnum;
-    accountId: string;
-    account?: Nullable<IamAccount>;
-    accessTokenId?: Nullable<string>;
-    accessToken?: Nullable<OAuthAccessToken>;
-    refreshTokenId?: Nullable<string>;
-    refreshToken?: Nullable<OAuthRefreshToken>;
-    ipAddress?: Nullable<GraphQLString>;
-    userAgent?: Nullable<GraphQLString>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  grantType: OAuthCredentialGrantTypeEnum;
+  accountId: string;
+  account?: Nullable<IamAccount>;
+  accessTokenId?: Nullable<string>;
+  accessToken?: Nullable<OAuthAccessToken>;
+  refreshTokenId?: Nullable<string>;
+  refreshToken?: Nullable<OAuthRefreshToken>;
+  ipAddress?: Nullable<GraphQLString>;
+  userAgent?: Nullable<GraphQLString>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface OAuthTokens {
-    accessToken: string;
-    refreshToken: string;
-    tokenType: string;
-    expiresIn: number;
+  accessToken: string;
+  refreshToken: string;
+  tokenType: string;
+  expiresIn: number;
 }
 
 export interface OAuthRefreshToken {
-    id: string;
-    rowId: GraphQLInt;
-    accessTokenId: string;
-    accessToken?: Nullable<OAuthAccessToken>;
-    token: GraphQLString;
-    isRevoked: GraphQLBoolean;
-    expiresAt?: Nullable<GraphQLTimestamp>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  accessTokenId: string;
+  accessToken?: Nullable<OAuthAccessToken>;
+  token: GraphQLString;
+  isRevoked: GraphQLBoolean;
+  expiresAt?: Nullable<GraphQLTimestamp>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface OAuthScope {
-    id: string;
-    rowId: GraphQLInt;
-    code: GraphQLString;
-    name: GraphQLString;
-    roleIds?: Nullable<Nullable<string>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+  id: string;
+  rowId: GraphQLInt;
+  code: GraphQLString;
+  name: GraphQLString;
+  roleIds?: Nullable<Nullable<string>[]>;
+  createdAt?: Nullable<GraphQLTimestamp>;
+  updatedAt?: Nullable<GraphQLTimestamp>;
+  deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface CoreLang {
-    id: GraphQLString;
-    name: GraphQLString;
-    image?: Nullable<GraphQLString>;
-    iso6392: GraphQLString;
-    iso6393: GraphQLString;
-    ietf: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
-    dir: CoreLangDir;
-    sort?: Nullable<GraphQLInt>;
-    isActive: GraphQLBoolean;
-    createdAt?: Nullable<GraphQLString>;
-    updatedAt?: Nullable<GraphQLString>;
-    deletedAt?: Nullable<GraphQLString>;
+  id: GraphQLString;
+  name: GraphQLString;
+  image?: Nullable<GraphQLString>;
+  iso6392: GraphQLString;
+  iso6393: GraphQLString;
+  ietf: GraphQLString;
+  customCode?: Nullable<GraphQLString>;
+  dir: CoreLangDir;
+  sort?: Nullable<GraphQLInt>;
+  isActive: GraphQLBoolean;
+  createdAt?: Nullable<GraphQLString>;
+  updatedAt?: Nullable<GraphQLString>;
+  deletedAt?: Nullable<GraphQLString>;
 }
 
 export interface Pagination {
-    total: GraphQLInt;
-    count: GraphQLInt;
-    rows: Nullable<JSON>[];
+  total: GraphQLInt;
+  count: GraphQLInt;
+  rows: Nullable<JSON>[];
 }
 
 export type JSON = any;

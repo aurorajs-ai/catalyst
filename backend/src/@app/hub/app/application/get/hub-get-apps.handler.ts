@@ -27,9 +27,7 @@ import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
 
 /** Strip the `include` key from a QueryStatement without mutating the original. */
-function sanitizeIncludes(
-  statement: QueryStatement | undefined,
-): QueryStatement | undefined {
+function sanitizeIncludes(statement: QueryStatement | undefined): QueryStatement | undefined {
   if (!statement) return statement;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { include: _dropped, ...safe } = statement as QueryStatement & { include?: unknown };

@@ -29,6 +29,11 @@ export class HubGetAppsResolver {
   ): Promise<HubApp[]> {
     // Narrow IamAccount.dPermissions (typed JSON) to the DashboardCaller slice the handler expects.
     // IamAccount always carries dPermissions at runtime; the cast is safe and avoids double-cast via `as unknown as`.
-    return await this.handler.main(queryStatement, constraint, { timezone }, currentAccount as { dPermissions?: { all?: string[] } });
+    return await this.handler.main(
+      queryStatement,
+      constraint,
+      { timezone },
+      currentAccount as { dPermissions?: { all?: string[] } },
+    );
   }
 }

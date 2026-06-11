@@ -38,8 +38,8 @@ jest.mock('@aurorajs.dev/core-common', () => ({
   QueryStatement: class QueryStatement {},
 }));
 
-import { Test, TestingModule } from '@nestjs/testing';
 import { HubGetAppsService } from '@app/hub/app';
+import { Test, TestingModule } from '@nestjs/testing';
 import { HubGetAppsHandler } from './hub-get-apps.handler';
 
 // ---------------------------------------------------------------------------
@@ -61,10 +61,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
     getService.main.mockResolvedValue([]);
 
     const moduleRef: TestingModule = await Test.createTestingModule({
-      providers: [
-        HubGetAppsHandler,
-        { provide: HubGetAppsService, useValue: getService },
-      ],
+      providers: [HubGetAppsHandler, { provide: HubGetAppsService, useValue: getService }],
     }).compile();
 
     handler = moduleRef.get(HubGetAppsHandler);
@@ -176,10 +173,7 @@ describe('HubGetAppsHandler — per-app permission dashboard filter', () => {
     jest.clearAllMocks();
 
     const moduleRef: TestingModule = await Test.createTestingModule({
-      providers: [
-        HubGetAppsHandler,
-        { provide: HubGetAppsService, useValue: getService },
-      ],
+      providers: [HubGetAppsHandler, { provide: HubGetAppsService, useValue: getService }],
     }).compile();
 
     handler = moduleRef.get(HubGetAppsHandler);
@@ -197,7 +191,12 @@ describe('HubGetAppsHandler — per-app permission dashboard filter', () => {
       dPermissions: { all: ['myapp.access', 'otherapp.access', 'hub.dashboard.access'] },
     };
 
-    const result = await handler.main(undefined, undefined, handlerMeta as any, currentAccount as any);
+    const result = await handler.main(
+      undefined,
+      undefined,
+      handlerMeta as any,
+      currentAccount as any,
+    );
 
     expect(result).toHaveLength(2);
     expect(result.map((a: any) => a.code)).toEqual(expect.arrayContaining(['myapp', 'otherapp']));
@@ -215,7 +214,12 @@ describe('HubGetAppsHandler — per-app permission dashboard filter', () => {
       dPermissions: { all: ['hub.dashboard.access'] },
     };
 
-    const result = await handler.main(undefined, undefined, handlerMeta as any, currentAccount as any);
+    const result = await handler.main(
+      undefined,
+      undefined,
+      handlerMeta as any,
+      currentAccount as any,
+    );
 
     expect(result).toHaveLength(0);
   });
@@ -238,7 +242,12 @@ describe('HubGetAppsHandler — per-app permission dashboard filter', () => {
 
     const currentAccount = { dPermissions: undefined };
 
-    const result = await handler.main(undefined, undefined, handlerMeta as any, currentAccount as any);
+    const result = await handler.main(
+      undefined,
+      undefined,
+      handlerMeta as any,
+      currentAccount as any,
+    );
 
     expect(result).toHaveLength(0);
   });

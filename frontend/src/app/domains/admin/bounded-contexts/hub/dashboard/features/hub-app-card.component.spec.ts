@@ -72,8 +72,8 @@ describe('buildCardAccentStyle', () => {
 import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { HubAppCardComponent } from './hub-app-card.component';
 import type { HubApp } from '@src/src/app/aurora.types';
+import { HubAppCardComponent } from './hub-app-card.component';
 
 function makeApp(overrides: Partial<HubApp> = {}): HubApp {
   return {
@@ -121,19 +121,25 @@ describe('HubAppCardComponent — star / favorite feature', () => {
 
   it('renders a star button element in the card', () => {
     setup(false);
-    const starBtn: HTMLElement | null = fixture.nativeElement.querySelector('[data-testid="favorite-btn"]');
+    const starBtn: HTMLElement | null = fixture.nativeElement.querySelector(
+      '[data-testid="favorite-btn"]',
+    );
     expect(starBtn).not.toBeNull();
   });
 
   it('star button has aria-pressed=false when isFavorite is false', () => {
     setup(false);
-    const starBtn: HTMLElement = fixture.nativeElement.querySelector('[data-testid="favorite-btn"]');
+    const starBtn: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="favorite-btn"]',
+    );
     expect(starBtn.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('star button has aria-pressed=true when isFavorite is true', () => {
     setup(true);
-    const starBtn: HTMLElement = fixture.nativeElement.querySelector('[data-testid="favorite-btn"]');
+    const starBtn: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="favorite-btn"]',
+    );
     expect(starBtn.getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -142,7 +148,9 @@ describe('HubAppCardComponent — star / favorite feature', () => {
     const emitted: HubApp[] = [];
     component.favoriteToggle.subscribe((app: HubApp) => emitted.push(app));
 
-    const starBtn: HTMLElement = fixture.nativeElement.querySelector('[data-testid="favorite-btn"]');
+    const starBtn: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="favorite-btn"]',
+    );
     starBtn.click();
 
     expect(emitted).toHaveLength(1);
@@ -153,9 +161,13 @@ describe('HubAppCardComponent — star / favorite feature', () => {
     setup(false);
     let linkClicked = false;
     const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
-    link.addEventListener('click', () => { linkClicked = true; });
+    link.addEventListener('click', () => {
+      linkClicked = true;
+    });
 
-    const starBtn: HTMLElement = fixture.nativeElement.querySelector('[data-testid="favorite-btn"]');
+    const starBtn: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="favorite-btn"]',
+    );
     starBtn.click();
 
     // Because the star handler calls stopPropagation, the click must NOT bubble to the anchor.

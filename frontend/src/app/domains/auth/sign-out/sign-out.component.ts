@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthenticationService, TokenStore } from '@aurora';
-import { catchError, of, switchMap } from 'rxjs';
 import { environment } from 'environments/environment';
-import { AUTH_STRATEGY, type AuthStrategy } from '../../../../environments/environment.type';
+import { AUTH_STRATEGY, type AuthStrategy } from 'environments/environment.type';
+import { catchError, of, switchMap } from 'rxjs';
 
 /**
  * Returns the Angular router path the app should navigate to after a local sign-out,
@@ -106,11 +106,9 @@ export default class SignOutComponent implements OnInit {
       // Steps 3 + 4: after best-effort revocation (regardless of outcome), signOut()
       // clears local credentials and then we navigate to the BFF GET /auth/logout
       // to terminate the hub session.
-      revoke$
-        .pipe(switchMap(() => this.authenticationService.signOut()))
-        .subscribe(() => {
-          window.location.href = buildBffLogoutUrl(environment.api.rest);
-        });
+      revoke$.pipe(switchMap(() => this.authenticationService.signOut())).subscribe(() => {
+        window.location.href = buildBffLogoutUrl(environment.api.rest);
+      });
 
       return;
     }

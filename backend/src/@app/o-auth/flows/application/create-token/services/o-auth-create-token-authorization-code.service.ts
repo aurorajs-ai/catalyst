@@ -102,7 +102,9 @@ export class OAuthCreateTokenAuthorizationCodeService {
     // Also refreshes dPermissions from the account's current roles → permissions (opt-in
     // recompute path on the IAccountLoader port). Fail-soft: the loader never throws on
     // a refresh failure — it returns the stored snapshot and logs the error.
-    const account = await this.accountLoader.loadById(authCode.accountId, { refreshPermissions: true });
+    const account = await this.accountLoader.loadById(authCode.accountId, {
+      refreshPermissions: true,
+    });
     if (!account) throw new InvalidGrantError();
 
     // 8. Sign the access JWT + opaque refresh token.

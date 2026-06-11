@@ -30,11 +30,11 @@ jest.mock('@aurora/services/bootstrap-gate', () => ({
   bootstrapSeederIsEnabled: jest.fn().mockReturnValue(true),
 }));
 
-import { Test, TestingModule } from '@nestjs/testing';
 import { HubGetAppsService } from '@app/hub/app';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
+import { Test, TestingModule } from '@nestjs/testing';
 import { HubPerAppPermissionSeeder } from './hub-per-app-permission.seeder';
 
 // ─── helpers ────────────────────────────────────────────────────────────────

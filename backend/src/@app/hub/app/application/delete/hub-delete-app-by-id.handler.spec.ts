@@ -35,13 +35,13 @@ jest.mock('sequelize-typescript', () => ({
 }));
 
 // — imports ——————————————————————————————————————————————————————————————————
+import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
 import { NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
-import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import { Sequelize } from 'sequelize-typescript';
 import { HubDeleteAppByIdHandler } from './hub-delete-app-by-id.handler';
 

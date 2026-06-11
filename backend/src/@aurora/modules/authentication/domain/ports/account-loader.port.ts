@@ -46,5 +46,8 @@ export interface IAccountLoaderOptions {
 }
 
 export interface IAccountLoader {
-  loadById(accountId: string, options?: IAccountLoaderOptions): Promise<AuthenticatedAccount | null>;
+  loadById(
+    accountId: string,
+    options?: IAccountLoaderOptions,
+  ): Promise<AuthenticatedAccount | null>;
 }

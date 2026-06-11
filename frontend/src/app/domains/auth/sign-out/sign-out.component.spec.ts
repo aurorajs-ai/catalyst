@@ -19,8 +19,8 @@
  * to the component. They FAIL until the component reads the refresh token from TokenStore and
  * calls POST /auth/logout before delegating to authenticationService.signOut().
  */
-import '@angular/compiler';
 import { HttpClient } from '@angular/common/http';
+import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AuthenticationService, TokenStore } from '@aurora';
@@ -185,9 +185,9 @@ describe('SignOutComponent — authorization-code strategy — navigates to BFF 
     new Promise<void>((resolve) => {
       const callOrder: string[] = [];
 
-      const signOutSpy = vi.fn().mockReturnValue(
-        of(true).pipe(tap(() => callOrder.push('signOut'))),
-      );
+      const signOutSpy = vi
+        .fn()
+        .mockReturnValue(of(true).pipe(tap(() => callOrder.push('signOut'))));
 
       const navigateSpy = vi.fn();
 
@@ -370,9 +370,9 @@ describe('Task 5.3 — AUTHORIZATION_CODE navigates to BFF /auth/logout (not hub
     new Promise<void>((resolve) => {
       const callOrder: string[] = [];
 
-      const signOutSpy = vi.fn().mockReturnValue(
-        of(true).pipe(tap(() => callOrder.push('signOut'))),
-      );
+      const signOutSpy = vi
+        .fn()
+        .mockReturnValue(of(true).pipe(tap(() => callOrder.push('signOut'))));
 
       vi.stubGlobal('location', {
         ...window.location,
@@ -495,9 +495,9 @@ describe('Task 6.2 — AUTHORIZATION_CODE strategy revokes hub token via POST /a
       };
 
       // signOut tracks when it runs.
-      const signOutSpy = vi.fn().mockReturnValue(
-        of(true).pipe(tap(() => callOrder.push('signOut'))),
-      );
+      const signOutSpy = vi
+        .fn()
+        .mockReturnValue(of(true).pipe(tap(() => callOrder.push('signOut'))));
 
       httpPostSpy = vi.fn().mockReturnValue(of(null));
 
@@ -527,7 +527,9 @@ describe('Task 6.2 — AUTHORIZATION_CODE strategy revokes hub token via POST /a
   it('does NOT block navigation when the hub revocation call fails (best-effort)', () =>
     new Promise<void>((resolve) => {
       // Simulate a network failure on the revocation POST.
-      const failingHttpPostSpy = vi.fn().mockReturnValue(throwError(() => new Error('Network error')));
+      const failingHttpPostSpy = vi
+        .fn()
+        .mockReturnValue(throwError(() => new Error('Network error')));
 
       const tokenStoreMock = { refreshToken: vi.fn().mockReturnValue(REFRESH_TOKEN) };
       const signOutSpy = vi.fn().mockReturnValue(of(true));

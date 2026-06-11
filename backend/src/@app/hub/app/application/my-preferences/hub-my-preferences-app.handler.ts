@@ -11,22 +11,13 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class HubMyPreferencesAppHandler {
-  constructor(
-    private readonly getService: HubGetAppsAccountsService,
-  ) {}
+  constructor(private readonly getService: HubGetAppsAccountsService) {}
 
-  async main(
-    currentAccount: IamAccount,
-    handlerMeta?: any,
-  ): Promise<HubAppPreference[]> {
+  async main(currentAccount: IamAccount, handlerMeta?: any): Promise<HubAppPreference[]> {
     const accountId = currentAccount.id;
 
     // Retrieve only the rows that belong to this account
-    const rows = await this.getService.main(
-      { where: { accountId } },
-      undefined,
-      handlerMeta,
-    );
+    const rows = await this.getService.main({ where: { accountId } }, undefined, handlerMeta);
 
     // Map to the agreed return shape: appId + isFavorite + sort
     return (rows ?? []).map((row: any) => ({

@@ -43,9 +43,7 @@ describe('PKCE helpers', () => {
       const challenge = generatePkceChallenge(verifier);
 
       // Compute the expected value independently.
-      const expected = createHash('sha256')
-        .update(verifier)
-        .digest('base64url');
+      const expected = createHash('sha256').update(verifier).digest('base64url');
 
       expect(challenge).toBe(expected);
     });

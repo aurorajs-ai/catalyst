@@ -5,7 +5,14 @@
  * MANUALLY MAINTAINED (H1): added redirectUri field + UUID pre-generation for id/applicationId.
  */
 import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -53,67 +60,148 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
         (ngSubmit)="submit()"
       >
         <hlm-field class="col-span-12 md:col-span-6">
-          <label hlmLabel for="code">
+          <label
+            hlmLabel
+            for="code"
+          >
             {{ t('hub.app.Code') }}
-            <span aria-hidden="true" class="text-muted-foreground/70 align-top text-xs">*</span>
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
-          <input id="code" aria-required="true" hlmInput formControlName="code" maxlength="64" />
+          <input
+            id="code"
+            aria-required="true"
+            hlmInput
+            formControlName="code"
+            maxlength="64"
+          />
           <hlm-field-error>
             {{ signalForm.get('code')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label hlmLabel for="name">
+          <label
+            hlmLabel
+            for="name"
+          >
             {{ t('hub.app.Name') }}
-            <span aria-hidden="true" class="text-muted-foreground/70 align-top text-xs">*</span>
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
-          <input id="name" aria-required="true" hlmInput formControlName="name" maxlength="128" />
+          <input
+            id="name"
+            aria-required="true"
+            hlmInput
+            formControlName="name"
+            maxlength="128"
+          />
           <hlm-field-error>
             {{ signalForm.get('name')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
         <hlm-field class="col-span-12">
-          <label hlmLabel for="url">
+          <label
+            hlmLabel
+            for="url"
+          >
             {{ t('hub.app.Url') }}
-            <span aria-hidden="true" class="text-muted-foreground/70 align-top text-xs">*</span>
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
-          <input id="url" aria-required="true" hlmInput formControlName="url" maxlength="2046" />
+          <input
+            id="url"
+            aria-required="true"
+            hlmInput
+            formControlName="url"
+            maxlength="2046"
+          />
           <hlm-field-error>
             {{ signalForm.get('url')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
         <hlm-field class="col-span-12">
-          <label hlmLabel for="description">{{ t('hub.app.Description') }}</label>
-          <input id="description" hlmInput formControlName="description" />
+          <label
+            hlmLabel
+            for="description"
+          >
+            {{ t('hub.app.Description') }}
+          </label>
+          <input
+            id="description"
+            hlmInput
+            formControlName="description"
+          />
           <hlm-field-error>
             {{ signalForm.get('description')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label hlmLabel for="icon">{{ t('hub.app.Icon') }}</label>
-          <input id="icon" hlmInput formControlName="icon" maxlength="2046"
-            [placeholder]="t('hub.app.IconPlaceholder')" />
+          <label
+            hlmLabel
+            for="icon"
+          >
+            {{ t('hub.app.Icon') }}
+          </label>
+          <input
+            id="icon"
+            [placeholder]="t('hub.app.IconPlaceholder')"
+            hlmInput
+            formControlName="icon"
+            maxlength="2046"
+          />
           <hlm-field-error>
             {{ signalForm.get('icon')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label hlmLabel for="color">{{ t('hub.app.Color') }}</label>
-          <input id="color" hlmInput formControlName="color" maxlength="8"
-            placeholder="#3B82F6" />
+          <label
+            hlmLabel
+            for="color"
+          >
+            {{ t('hub.app.Color') }}
+          </label>
+          <input
+            id="color"
+            hlmInput
+            formControlName="color"
+            maxlength="8"
+            placeholder="#3B82F6"
+          />
           <hlm-field-error>
             {{ signalForm.get('color')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label hlmLabel for="sort">{{ t('hub.app.Sort') }}</label>
-          <input id="sort" hlmInput type="number" formControlName="sort" />
+          <label
+            hlmLabel
+            for="sort"
+          >
+            {{ t('hub.app.Sort') }}
+          </label>
+          <input
+            id="sort"
+            type="number"
+            hlmInput
+            formControlName="sort"
+          />
           <hlm-field-error>
             {{ signalForm.get('sort')?.errors | validationMessage }}
           </hlm-field-error>
@@ -121,16 +209,24 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
 
         <!-- MANUALLY MAINTAINED (H1): redirectUri required for OAuth provisioning -->
         <hlm-field class="col-span-12">
-          <label hlmLabel for="redirectUri">
+          <label
+            hlmLabel
+            for="redirectUri"
+          >
             {{ t('hub.app.RedirectUri') }}
-            <span aria-hidden="true" class="text-muted-foreground/70 align-top text-xs">*</span>
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <input
             id="redirectUri"
             aria-required="true"
+            [placeholder]="t('hub.app.RedirectUriPlaceholder')"
             hlmInput
             formControlName="redirectUri"
-            [placeholder]="t('hub.app.RedirectUriPlaceholder')"
           />
           <p hlmFieldDescription>{{ t('hub.app.RedirectUriHint') }}</p>
           <hlm-field-error>

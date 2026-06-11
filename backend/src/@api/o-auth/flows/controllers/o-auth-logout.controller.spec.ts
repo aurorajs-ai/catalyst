@@ -39,10 +39,10 @@ jest.mock('@app/o-auth/shared', () => ({
   oAuthResolveApplicationClientWithoutSecret: jest.fn(),
 }));
 
-import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import type { OAuthFindApplicationService } from '@app/o-auth/application';
 import type { OAuthHubSessionService } from '@app/o-auth/flows/application/session/o-auth-hub-session.service';
 import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
+import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import type { Response } from 'express';
 import { OAuthLogoutController } from './o-auth-logout.controller';
 
@@ -139,7 +139,12 @@ describe('OAuthLogoutController', () => {
     it('echoes state as a query parameter on the redirect URL when state is supplied', async () => {
       const res = makeRes();
 
-      await controller.main(CLIENT_ID, ALLOWED_REDIRECT, 'csrf-state-token', res as unknown as Response);
+      await controller.main(
+        CLIENT_ID,
+        ALLOWED_REDIRECT,
+        'csrf-state-token',
+        res as unknown as Response,
+      );
 
       const redirectUrl = new URL(res.redirect.mock.calls[0][0] as unknown as string);
       expect(redirectUrl.searchParams.get('state')).toBe('csrf-state-token');
@@ -191,7 +196,12 @@ describe('OAuthLogoutController', () => {
       const res = makeRes();
 
       await expect(
-        controller.main(CLIENT_ID, 'https://evil.example.com/phish', undefined, res as unknown as Response),
+        controller.main(
+          CLIENT_ID,
+          'https://evil.example.com/phish',
+          undefined,
+          res as unknown as Response,
+        ),
       ).rejects.toThrow(BadRequestException);
 
       expect(res.redirect).not.toHaveBeenCalled();
@@ -217,7 +227,12 @@ describe('OAuthLogoutController', () => {
       const res = makeRes();
 
       await expect(
-        controller.main(CLIENT_ID, 'http://attacker.example.com/phish', undefined, res as unknown as Response),
+        controller.main(
+          CLIENT_ID,
+          'http://attacker.example.com/phish',
+          undefined,
+          res as unknown as Response,
+        ),
       ).rejects.toThrow(BadRequestException);
 
       expect(res.redirect).not.toHaveBeenCalled();
@@ -229,7 +244,12 @@ describe('OAuthLogoutController', () => {
       const res = makeRes();
 
       try {
-        await controller.main(CLIENT_ID, 'http://evil.example.com', undefined, res as unknown as Response);
+        await controller.main(
+          CLIENT_ID,
+          'http://evil.example.com',
+          undefined,
+          res as unknown as Response,
+        );
       } catch {
         // expected BadRequestException
       }
@@ -262,7 +282,12 @@ describe('OAuthLogoutController', () => {
       const res = makeRes();
 
       await expect(
-        controller.main(CLIENT_ID, 'ftp://files.example.com/out', undefined, res as unknown as Response),
+        controller.main(
+          CLIENT_ID,
+          'ftp://files.example.com/out',
+          undefined,
+          res as unknown as Response,
+        ),
       ).rejects.toThrow(BadRequestException);
 
       expect(res.redirect).not.toHaveBeenCalled();

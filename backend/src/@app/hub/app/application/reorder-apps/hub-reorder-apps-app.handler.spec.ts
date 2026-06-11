@@ -27,20 +27,20 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
 }));
 
-import { Test, TestingModule } from '@nestjs/testing';
 import {
   HubCreateAppAccountService,
   HubFindAppAccountByIdService,
   HubUpdateAppAccountByIdService,
 } from '@app/hub/app-account';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { HubReorderAppsAppHandler } from './hub-reorder-apps-app.handler';
 
 const ACCOUNT_ID = 'acc02222-0000-4000-8000-000000000002';
-const APP_ID_1   = 'a0000001-0000-4000-8000-000000000001';
-const APP_ID_2   = 'a0000002-0000-4000-8000-000000000002';
-const APP_ID_3   = 'a0000003-0000-4000-8000-000000000003';
+const APP_ID_1 = 'a0000001-0000-4000-8000-000000000001';
+const APP_ID_2 = 'a0000002-0000-4000-8000-000000000002';
+const APP_ID_3 = 'a0000003-0000-4000-8000-000000000003';
 
 function makePivotRow(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -139,8 +139,12 @@ describe('HubReorderAppsAppHandler', () => {
     await handler.main({ appIds: [APP_ID_1] }, currentAccount as any);
 
     const createCalls = createService.main.mock.calls.map((c: any[]) => c[0]);
-    expect(createCalls.every((p: Record<string, unknown>) => p.accountId === ACCOUNT_ID)).toBe(true);
-    expect(createCalls.every((p: Record<string, unknown>) => p.accountId !== FOREIGN_ACCOUNT_ID)).toBe(true);
+    expect(createCalls.every((p: Record<string, unknown>) => p.accountId === ACCOUNT_ID)).toBe(
+      true,
+    );
+    expect(
+      createCalls.every((p: Record<string, unknown>) => p.accountId !== FOREIGN_ACCOUNT_ID),
+    ).toBe(true);
   });
 
   it('returns true on successful completion', async () => {
@@ -167,25 +171,25 @@ describe('HubReorderAppsAppHandler', () => {
     it('rejects arrays longer than 200 with BadRequestException', async () => {
       const { BadRequestException } = await import('@nestjs/common');
       const tooMany = Array.from({ length: 201 }, () => randomUUID());
-      await expect(
-        handler.main({ appIds: tooMany }, { id: ACCOUNT_ID } as any),
-      ).rejects.toThrow(BadRequestException);
+      await expect(handler.main({ appIds: tooMany }, { id: ACCOUNT_ID } as any)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('rejects arrays with duplicate appIds with BadRequestException', async () => {
       const { BadRequestException } = await import('@nestjs/common');
       const duplicates = [APP_ID_1, APP_ID_1, APP_ID_2];
-      await expect(
-        handler.main({ appIds: duplicates }, { id: ACCOUNT_ID } as any),
-      ).rejects.toThrow(BadRequestException);
+      await expect(handler.main({ appIds: duplicates }, { id: ACCOUNT_ID } as any)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('rejects arrays with non-UUID entries with BadRequestException', async () => {
       const { BadRequestException } = await import('@nestjs/common');
       const invalid = ['not-a-uuid', APP_ID_2];
-      await expect(
-        handler.main({ appIds: invalid }, { id: ACCOUNT_ID } as any),
-      ).rejects.toThrow(BadRequestException);
+      await expect(handler.main({ appIds: invalid }, { id: ACCOUNT_ID } as any)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('accepts a valid list of 200 entries without throwing', async () => {
@@ -193,9 +197,9 @@ describe('HubReorderAppsAppHandler', () => {
       createService.main.mockResolvedValue(undefined);
 
       const exactly200 = Array.from({ length: 200 }, () => randomUUID());
-      await expect(
-        handler.main({ appIds: exactly200 }, { id: ACCOUNT_ID } as any),
-      ).resolves.toBe(true);
+      await expect(handler.main({ appIds: exactly200 }, { id: ACCOUNT_ID } as any)).resolves.toBe(
+        true,
+      );
     });
   });
 });

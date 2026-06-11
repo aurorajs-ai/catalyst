@@ -53,19 +53,23 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { AppModule } from '../src/app.module';
+import { HubPerAppPermissionSeeder } from '../src/@api/hub/hub-per-app-permission.seeder';
 import { BOOTSTRAP_ADMIN_ROLE_ID } from '../src/@api/iam/iam-bootstrap.seeder';
 import { HubCreateAppHandler } from '../src/@app/hub/app/application/create/hub-create-app.handler';
 import { HubDeleteAppByIdHandler } from '../src/@app/hub/app/application/delete/hub-delete-app-by-id.handler';
 import { HubGetAppsHandler } from '../src/@app/hub/app/application/get/hub-get-apps.handler';
-import { HubPerAppPermissionSeeder } from '../src/@api/hub/hub-per-app-permission.seeder';
 import { IamPermissionWriterAdapter } from '../src/@bridges/iam/permission/adapters';
+import { AppModule } from '../src/app.module';
 
 // ─── Typed DB query helper ───────────────────────────────────────────────────
 
 type Row = Record<string, unknown>;
 
-async function selectRows(sequelize: Sequelize, sql: string, replacements: Record<string, unknown>): Promise<Row[]> {
+async function selectRows(
+  sequelize: Sequelize,
+  sql: string,
+  replacements: Record<string, unknown>,
+): Promise<Row[]> {
   return sequelize.query<Row>(sql, { replacements, type: QueryTypes.SELECT });
 }
 
@@ -108,15 +112,18 @@ async function cleanupApp(seq: Sequelize, code: string, appId: string, applicati
     { replacements: { permName } },
   );
   // iam_permission
-  await seq.query(`DELETE FROM iam_permission WHERE name = :name`, { replacements: { name: permName } });
+  await seq.query(`DELETE FROM iam_permission WHERE name = :name`, {
+    replacements: { name: permName },
+  });
   // iam_bounded_context (name = code)
-  await seq.query(`DELETE FROM iam_bounded_context WHERE name = :name`, { replacements: { name: code } });
+  await seq.query(`DELETE FROM iam_bounded_context WHERE name = :name`, {
+    replacements: { name: code },
+  });
 
   // OAuth pivot, client(s), application, hub_app
-  await seq.query(
-    `DELETE FROM o_auth_application_client WHERE application_id = :applicationId`,
-    { replacements: { applicationId } },
-  );
+  await seq.query(`DELETE FROM o_auth_application_client WHERE application_id = :applicationId`, {
+    replacements: { applicationId },
+  });
   await seq.query(
     `DELETE FROM o_auth_client
      WHERE id IN (
@@ -124,7 +131,9 @@ async function cleanupApp(seq: Sequelize, code: string, appId: string, applicati
      )`,
     { replacements: { applicationId } },
   );
-  await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, { replacements: { id: applicationId } });
+  await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, {
+    replacements: { id: applicationId },
+  });
   await seq.query(`DELETE FROM hub_app WHERE id = :id`, { replacements: { id: appId } });
 }
 
@@ -234,7 +243,9 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     await cleanupApp(seq, CODE_71_RB, APP_ID_71_RB, APP_OID_71_RB);
 
     // 7.2 — collision pre-seeded BC (app rows should not exist)
-    await seq.query(`DELETE FROM iam_bounded_context WHERE id = :id`, { replacements: { id: COLLIDER_BC_ID } });
+    await seq.query(`DELETE FROM iam_bounded_context WHERE id = :id`, {
+      replacements: { id: COLLIDER_BC_ID },
+    });
     await cleanupApp(seq, CODE_72, APP_ID_72, APP_OID_72);
 
     // 7.3 — deprovisioned rows should already be gone but clean defensively
@@ -248,18 +259,15 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     // for environments that didn't have it before). Must delete permission_role pivot
     // rows referencing it first (FK constraint leaf-first).
     if (bootstrapRoleWasInserted) {
-      await seq.query(
-        `DELETE FROM iam_permission_role WHERE role_id = :id`,
-        { replacements: { id: BOOTSTRAP_ADMIN_ROLE_ID } },
-      );
-      await seq.query(
-        `DELETE FROM iam_role_account WHERE role_id = :id`,
-        { replacements: { id: BOOTSTRAP_ADMIN_ROLE_ID } },
-      );
-      await seq.query(
-        `DELETE FROM iam_role WHERE id = :id`,
-        { replacements: { id: BOOTSTRAP_ADMIN_ROLE_ID } },
-      );
+      await seq.query(`DELETE FROM iam_permission_role WHERE role_id = :id`, {
+        replacements: { id: BOOTSTRAP_ADMIN_ROLE_ID },
+      });
+      await seq.query(`DELETE FROM iam_role_account WHERE role_id = :id`, {
+        replacements: { id: BOOTSTRAP_ADMIN_ROLE_ID },
+      });
+      await seq.query(`DELETE FROM iam_role WHERE id = :id`, {
+        replacements: { id: BOOTSTRAP_ADMIN_ROLE_ID },
+      });
     }
 
     delete process.env.OAUTH_STRATEGY;
@@ -270,9 +278,9 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
 
   describe('FIX-1 — charset guard: invalid code rejected before any row is written', () => {
     const invalidCodes = [
-      `e2e-UPPER-${RUN_ID}`,    // uppercase
-      `e2e.dot.${RUN_ID}`,      // dot
-      `e2e space ${RUN_ID}`,    // space
+      `e2e-UPPER-${RUN_ID}`, // uppercase
+      `e2e.dot.${RUN_ID}`, // dot
+      `e2e space ${RUN_ID}`, // space
     ];
 
     for (const invalidCode of invalidCodes) {
@@ -280,9 +288,7 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
         const badId = randomUUID();
         const badOauthId = randomUUID();
 
-        await expect(
-          provisionApp(createHandler, invalidCode, badId, badOauthId),
-        ).rejects.toThrow();
+        await expect(provisionApp(createHandler, invalidCode, badId, badOauthId)).rejects.toThrow();
 
         // Cheap raw assertion: no hub_app row committed
         const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, { id: badId });
@@ -369,10 +375,14 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
 
     it('handler.main() rejects when write 6 (createForBoundedContext) throws mid-TX', async () => {
       const TARGET_CODE = CODE_71_RB;
-      originalCreateForBoundedContext = permissionWriterAdapter.createForBoundedContext.bind(permissionWriterAdapter);
+      originalCreateForBoundedContext =
+        permissionWriterAdapter.createForBoundedContext.bind(permissionWriterAdapter);
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (permissionWriterAdapter as any).createForBoundedContext = async function (input: any, options: any): Promise<void> {
+      (permissionWriterAdapter as any).createForBoundedContext = async function (
+        input: any,
+        options: any,
+      ): Promise<void> {
         if (input.name === `${TARGET_CODE}.access`) {
           throw new Error('[e2e-rb] Simulated mid-TX failure at write 6 (createForBoundedContext)');
         }
@@ -390,30 +400,30 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     }, 30_000);
 
     it('NO hub_app row persisted after rollback', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, { id: APP_ID_71_RB });
+      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
+        id: APP_ID_71_RB,
+      });
       expect(rows).toHaveLength(0);
     });
 
     it('NO o_auth_application row persisted after rollback', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, { id: APP_OID_71_RB });
+      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, {
+        id: APP_OID_71_RB,
+      });
       expect(rows).toHaveLength(0);
     });
 
     it('NO iam_bounded_context row persisted after rollback', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id FROM iam_bounded_context WHERE name = :name`,
-        { name: CODE_71_RB },
-      );
+      const rows = await selectRows(seq, `SELECT id FROM iam_bounded_context WHERE name = :name`, {
+        name: CODE_71_RB,
+      });
       expect(rows).toHaveLength(0);
     });
 
     it('NO iam_permission row persisted after rollback', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id FROM iam_permission WHERE name = :name`,
-        { name: `${CODE_71_RB}.access` },
-      );
+      const rows = await selectRows(seq, `SELECT id FROM iam_permission WHERE name = :name`, {
+        name: `${CODE_71_RB}.access`,
+      });
       expect(rows).toHaveLength(0);
     });
   });
@@ -448,30 +458,30 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     }, 30_000);
 
     it('NO hub_app row was written (atomic rollback)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, { id: APP_ID_72 });
+      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
+        id: APP_ID_72,
+      });
       expect(rows).toHaveLength(0);
     });
 
     it('NO o_auth_application row was written (atomic rollback)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, { id: APP_OID_72 });
+      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, {
+        id: APP_OID_72,
+      });
       expect(rows).toHaveLength(0);
     });
 
     it('NO iam_permission row was written (atomic rollback)', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id FROM iam_permission WHERE name = :name`,
-        { name: `${CODE_72}.access` },
-      );
+      const rows = await selectRows(seq, `SELECT id FROM iam_permission WHERE name = :name`, {
+        name: `${CODE_72}.access`,
+      });
       expect(rows).toHaveLength(0);
     });
 
     it('the pre-created iam_bounded_context is still there (collider row untouched)', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id FROM iam_bounded_context WHERE id = :id`,
-        { id: COLLIDER_BC_ID },
-      );
+      const rows = await selectRows(seq, `SELECT id FROM iam_bounded_context WHERE id = :id`, {
+        id: COLLIDER_BC_ID,
+      });
       expect(rows).toHaveLength(1);
     });
   });
@@ -495,30 +505,37 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
       clientId73 = pivotRows[0]['client_id'] as string;
 
       // Run the delete handler
-      await deleteHandler.main(APP_ID_73, undefined, { timezone: 'UTC', repositoryOptions: { auditing: null } });
+      await deleteHandler.main(APP_ID_73, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+      });
     }, 30_000);
 
     it('hub_app row is gone after delete', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, { id: APP_ID_73 });
+      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
+        id: APP_ID_73,
+      });
       expect(rows).toHaveLength(0);
     });
 
     it('o_auth_application row is gone after delete', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, { id: APP_OID_73 });
+      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, {
+        id: APP_OID_73,
+      });
       expect(rows).toHaveLength(0);
     });
 
     it('o_auth_client row is gone after delete', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_client WHERE id = :id`, { id: clientId73 });
+      const rows = await selectRows(seq, `SELECT id FROM o_auth_client WHERE id = :id`, {
+        id: clientId73,
+      });
       expect(rows).toHaveLength(0);
     });
 
     it('iam_permission row is gone after delete', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id FROM iam_permission WHERE name = :name`,
-        { name: `${CODE_73}.access` },
-      );
+      const rows = await selectRows(seq, `SELECT id FROM iam_permission WHERE name = :name`, {
+        name: `${CODE_73}.access`,
+      });
       expect(rows).toHaveLength(0);
     });
 
@@ -538,11 +555,9 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     });
 
     it('iam_bounded_context row is gone after delete', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id FROM iam_bounded_context WHERE name = :name`,
-        { name: CODE_73 },
-      );
+      const rows = await selectRows(seq, `SELECT id FROM iam_bounded_context WHERE name = :name`, {
+        name: CODE_73,
+      });
       expect(rows).toHaveLength(0);
     });
   });
@@ -627,20 +642,16 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     }, 30_000);
 
     it('iam_bounded_context for CODE_71 still exists after 2nd seeder run (count = 1)', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id FROM iam_bounded_context WHERE name = :name`,
-        { name: CODE_71 },
-      );
+      const rows = await selectRows(seq, `SELECT id FROM iam_bounded_context WHERE name = :name`, {
+        name: CODE_71,
+      });
       expect(rows).toHaveLength(1);
     });
 
     it('iam_permission for CODE_71.access still exists after 2nd seeder run (count = 1)', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id FROM iam_permission WHERE name = :name`,
-        { name: `${CODE_71}.access` },
-      );
+      const rows = await selectRows(seq, `SELECT id FROM iam_permission WHERE name = :name`, {
+        name: `${CODE_71}.access`,
+      });
       expect(rows).toHaveLength(1);
     });
 

@@ -41,11 +41,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { AppModule } from '../src/app.module';
 import { HubCreateAppHandler } from '../src/@app/hub/app/application/create/hub-create-app.handler';
 import { HubDeleteAppByIdHandler } from '../src/@app/hub/app/application/delete/hub-delete-app-by-id.handler';
-import { HubToggleFavoriteAppHandler } from '../src/@app/hub/app/application/toggle-favorite/hub-toggle-favorite-app.handler';
 import { HubReorderAppsAppHandler } from '../src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler';
+import { HubToggleFavoriteAppHandler } from '../src/@app/hub/app/application/toggle-favorite/hub-toggle-favorite-app.handler';
+import { AppModule } from '../src/app.module';
 
 // ---------------------------------------------------------------------------
 // IDs — unique per run to avoid collisions with seed data
@@ -66,7 +66,11 @@ const APP_ID_B = CK_APP_ID_B;
 
 type Row = Record<string, unknown>;
 
-async function selectRows(seq: Sequelize, sql: string, replacements: Record<string, unknown>): Promise<Row[]> {
+async function selectRows(
+  seq: Sequelize,
+  sql: string,
+  replacements: Record<string, unknown>,
+): Promise<Row[]> {
   return seq.query<Row>(sql, { replacements, type: QueryTypes.SELECT });
 }
 
@@ -114,7 +118,7 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
     if (accounts.length < 2) {
       throw new Error(
         `Expected at least 2 active iam_account rows in test DB. ` +
-        `Run the application once to trigger the bootstrap seeder.`,
+          `Run the application once to trigger the bootstrap seeder.`,
       );
     }
     accountId1 = accounts[0]['id'] as string;
@@ -171,10 +175,14 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
       // HubDeleteAppByIdHandler atomically removes hub_app + OAuthApplication + OAuthClient + pivot.
       try {
         await deleteHandler.main(CK_APP_ID_A, undefined, meta);
-      } catch { /* already deleted or never created — ignore */ }
+      } catch {
+        /* already deleted or never created — ignore */
+      }
       try {
         await deleteHandler.main(CK_APP_ID_B, undefined, meta);
-      } catch { /* already deleted or never created — ignore */ }
+      } catch {
+        /* already deleted or never created — ignore */
+      }
     }
     delete process.env.OAUTH_STRATEGY;
     delete process.env.APP_URL;
@@ -288,7 +296,7 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
   // ── FIX-1c: two accounts are isolated ───────────────────────────────────
 
   describe('FIX-1c — two accounts share the same app; their pivot rows are isolated', () => {
-    it('toggling for account 2 does NOT change account 1\'s row', async () => {
+    it("toggling for account 2 does NOT change account 1's row", async () => {
       // Ensure account 1 has a known state for APP_ID_B: isFavorite=true, sort=5
       await seq.query(
         `UPDATE hub_app_account SET is_favorite = true, sort = 5

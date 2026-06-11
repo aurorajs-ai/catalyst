@@ -54,7 +54,7 @@ export class HubReorderAppsAppHandler {
     }
     // 3. UUID format guard: the column is uuid type in PostgreSQL — a malformed value
     //    would either throw a DB error or (if cast) corrupt sort data.
-    if (!appIds.every(id => UUID_RE.test(id))) {
+    if (!appIds.every((id) => UUID_RE.test(id))) {
       throw new BadRequestException('reorder-apps: appIds contains non-UUID entries');
     }
 

@@ -24,8 +24,7 @@ export const hubRoutes: Routes = [
   {
     path: 'dashboard',
     canActivate: [permissionGuard('hub.dashboard.access')],
-    loadComponent: () =>
-      import('./dashboard/features/hub-dashboard.component'),
+    loadComponent: () => import('./dashboard/features/hub-dashboard.component'),
   },
   {
     path: 'app',

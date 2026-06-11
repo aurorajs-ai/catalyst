@@ -31,17 +31,17 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
 }));
 
-import { Test, TestingModule } from '@nestjs/testing';
 import {
   HubCreateAppAccountService,
   HubFindAppAccountByIdService,
   HubUpdateAppAccountByIdService,
 } from '@app/hub/app-account';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test, TestingModule } from '@nestjs/testing';
 import { HubToggleFavoriteAppHandler } from './hub-toggle-favorite-app.handler';
 
 const ACCOUNT_ID = 'acc01111-0000-4000-8000-000000000001';
-const APP_ID_A   = 'a000aaaa-0000-4000-8000-000000000001';
+const APP_ID_A = 'a000aaaa-0000-4000-8000-000000000001';
 
 /** Plain-object pivot row — no Sequelize model wrapping needed for unit tests */
 function makePivotRow(overrides: Record<string, unknown> = {}): Record<string, unknown> {

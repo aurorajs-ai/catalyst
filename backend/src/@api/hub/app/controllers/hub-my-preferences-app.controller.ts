@@ -25,9 +25,7 @@ export class HubMyPreferencesAppController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Return personal preferences for the current account' })
   @ApiOkResponse({ description: 'The operation has been successfully executed.' })
-  async main(
-    @CurrentAccount() currentAccount: IamAccount,
-  ) {
+  async main(@CurrentAccount() currentAccount: IamAccount) {
     return await this.handler.main(currentAccount);
   }
 }

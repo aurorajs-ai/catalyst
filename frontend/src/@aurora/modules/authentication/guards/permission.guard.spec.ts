@@ -15,12 +15,12 @@
  * Angular test environment.
  */
 import '@angular/compiler';
-import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { firstValueFrom, isObservable, type Observable } from 'rxjs';
-import { permissionGuard } from './permission.guard';
 import { CurrentAccountService } from '../shared/current-account.service';
+import { permissionGuard } from './permission.guard';
 
 // ── Test helpers ─────────────────────────────────────────────────────────────
 

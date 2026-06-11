@@ -1,8 +1,8 @@
+import { resolveAuthenticationMode } from '@aurora/modules/authentication/domain/resolve-authentication-mode';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { resolveAuthenticationMode } from '@aurora/modules/authentication/domain/resolve-authentication-mode';
 
 const DEFAULT_PUBLIC_KEY_PATH = './.keys/oauth-public.key';
 

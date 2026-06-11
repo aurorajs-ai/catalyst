@@ -29,10 +29,7 @@ export class HubReorderAppsAppController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Persist personal sort order for a group (current account only)' })
   @ApiOkResponse({ description: 'The operation has been successfully executed.' })
-  async main(
-    @Body() payload: HubReorderAppsDto,
-    @CurrentAccount() currentAccount: IamAccount,
-  ) {
+  async main(@Body() payload: HubReorderAppsDto, @CurrentAccount() currentAccount: IamAccount) {
     return await this.handler.main(payload, currentAccount);
   }
 }

@@ -23,9 +23,9 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
 }));
 
-import { Test, TestingModule } from '@nestjs/testing';
 import { HubGetAppsAccountsService } from '@app/hub/app-account';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test, TestingModule } from '@nestjs/testing';
 import { HubMyPreferencesAppHandler } from './hub-my-preferences-app.handler';
 
 const ACCOUNT_ID_A = 'acc-AAAA-0000-0000-000000000001';
@@ -101,9 +101,7 @@ describe('HubMyPreferencesAppHandler', () => {
     const rowsA = [makePrefRow(ACCOUNT_ID_A, APP_ID_1, true, 0)];
     const rowsB = [makePrefRow(ACCOUNT_ID_B, APP_ID_2, false, null)];
 
-    getService.main
-      .mockResolvedValueOnce(rowsA)
-      .mockResolvedValueOnce(rowsB);
+    getService.main.mockResolvedValueOnce(rowsA).mockResolvedValueOnce(rowsB);
 
     const resultA = await handler.main({ id: ACCOUNT_ID_A } as any);
     const resultB = await handler.main({ id: ACCOUNT_ID_B } as any);

@@ -1,11 +1,11 @@
-import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
+import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code';
 import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
 import { BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { InvalidRequestError } from '../../domain/errors';
-import type { OAuthAuthorizeInput, OAuthAuthorizeCodeResult } from '../../domain/flows.types';
+import type { OAuthAuthorizeCodeResult, OAuthAuthorizeInput } from '../../domain/flows.types';
 import { OAuthAuthorizeHandler } from './o-auth-authorize.handler';
 
 // NOTE: the real oAuthResolveApplicationClientWithoutSecret throws InvalidRequestError (400) —
@@ -34,7 +34,8 @@ const BASE_INPUT: OAuthAuthorizeInput = {
   codeChallenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
   codeChallengeMethod: 'S256',
   accountId: 'account-uuid-1',
-  authorizeUrl: '/api/o-auth/authorize?client_id=aurora-app&response_type=code&state=xyz-state-opaque&redirect_uri=https%3A%2F%2Fsatellite.example.com%2Fcallback&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256',
+  authorizeUrl:
+    '/api/o-auth/authorize?client_id=aurora-app&response_type=code&state=xyz-state-opaque&redirect_uri=https%3A%2F%2Fsatellite.example.com%2Fcallback&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256',
 };
 
 describe('OAuthAuthorizeHandler', () => {
@@ -139,9 +140,9 @@ describe('OAuthAuthorizeHandler', () => {
 
   describe('response_type validation', () => {
     it('throws BadRequestException when response_type is not "code"', async () => {
-      await expect(
-        handler.main({ ...BASE_INPUT, responseType: 'token' }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(handler.main({ ...BASE_INPUT, responseType: 'token' })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
       expect(createAuthCodeService.main).not.toHaveBeenCalled();
     });
   });
@@ -180,16 +181,16 @@ describe('OAuthAuthorizeHandler', () => {
         redirect: null,
       });
 
-      await expect(
-        handler.main({ ...BASE_INPUT, redirectUri: '' }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(handler.main({ ...BASE_INPUT, redirectUri: '' })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
       expect(createAuthCodeService.main).not.toHaveBeenCalled();
     });
 
     it('throws BadRequestException when presented redirect_uri is empty', async () => {
-      await expect(
-        handler.main({ ...BASE_INPUT, redirectUri: '' }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(handler.main({ ...BASE_INPUT, redirectUri: '' })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
       expect(createAuthCodeService.main).not.toHaveBeenCalled();
     });
 
@@ -211,18 +212,18 @@ describe('OAuthAuthorizeHandler', () => {
 
   describe('state validation', () => {
     it('throws BadRequestException when state is empty', async () => {
-      await expect(
-        handler.main({ ...BASE_INPUT, state: '' }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(handler.main({ ...BASE_INPUT, state: '' })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
       expect(createAuthCodeService.main).not.toHaveBeenCalled();
     });
   });
 
   describe('PKCE validation', () => {
     it('throws InvalidRequestError when codeChallenge is missing', async () => {
-      await expect(
-        handler.main({ ...BASE_INPUT, codeChallenge: '' }),
-      ).rejects.toBeInstanceOf(InvalidRequestError);
+      await expect(handler.main({ ...BASE_INPUT, codeChallenge: '' })).rejects.toBeInstanceOf(
+        InvalidRequestError,
+      );
       expect(createAuthCodeService.main).not.toHaveBeenCalled();
     });
 
@@ -234,9 +235,9 @@ describe('OAuthAuthorizeHandler', () => {
     });
 
     it('throws InvalidRequestError when codeChallengeMethod is missing', async () => {
-      await expect(
-        handler.main({ ...BASE_INPUT, codeChallengeMethod: '' }),
-      ).rejects.toBeInstanceOf(InvalidRequestError);
+      await expect(handler.main({ ...BASE_INPUT, codeChallengeMethod: '' })).rejects.toBeInstanceOf(
+        InvalidRequestError,
+      );
       expect(createAuthCodeService.main).not.toHaveBeenCalled();
     });
   });

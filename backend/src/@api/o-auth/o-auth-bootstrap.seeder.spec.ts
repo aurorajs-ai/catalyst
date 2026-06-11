@@ -18,9 +18,9 @@ jest.mock('bcrypt', () => ({
   compareSync: jest.fn(),
 }));
 
-import * as bcrypt from 'bcrypt';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
+import * as bcrypt from 'bcrypt';
 
 import {
   OAuthCreateApplicationHandler,

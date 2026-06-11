@@ -47,7 +47,6 @@ import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { AppModule } from '../src/app.module';
 import { IamBootstrapSeeder } from '../src/@api/iam/iam-bootstrap.seeder';
 import {
   BOOTSTRAP_OAUTH_APP_CODE,
@@ -56,6 +55,7 @@ import {
   OAuthBootstrapSeeder,
 } from '../src/@api/o-auth/o-auth-bootstrap.seeder';
 import { OAuthCreateTokenHandler } from '../src/@app/o-auth/flows/application/create-token/o-auth-create-token.handler';
+import { AppModule } from '../src/app.module';
 
 // ---------------------------------------------------------------------------
 // Test-specific IAM credentials — inserted via raw SQL; cleaned in afterAll

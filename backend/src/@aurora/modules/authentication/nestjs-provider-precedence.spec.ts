@@ -53,10 +53,7 @@ class Consumer {
 // Host module provides the SAME token (module-scoped, shadows @Global if module wins)
 @Module({
   imports: [GlobalProviderModule],
-  providers: [
-    { provide: TOKEN, useValue: 'module-value' },
-    Consumer,
-  ],
+  providers: [{ provide: TOKEN, useValue: 'module-value' }, Consumer],
 })
 class HostModuleWithOwnProvider {}
 

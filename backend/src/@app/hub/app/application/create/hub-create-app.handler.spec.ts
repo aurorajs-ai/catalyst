@@ -38,10 +38,14 @@ jest.mock('@bridges/iam/bounded-context', () => ({
 
 import { HubCreateAppInput } from '@api/graphql';
 import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app';
-import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
-import { BadRequestException, ConflictException, InternalServerErrorException } from '@nestjs/common';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
+import {
+  BadRequestException,
+  ConflictException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Sequelize } from 'sequelize-typescript';
@@ -229,9 +233,7 @@ describe('HubCreateAppHandler', () => {
   it('(c) throws InternalServerErrorException when APP_URL is missing before opening the transaction', async () => {
     delete process.env.APP_URL;
 
-    await expect(handler.main(buildPayload())).rejects.toBeInstanceOf(
-      InternalServerErrorException,
-    );
+    await expect(handler.main(buildPayload())).rejects.toBeInstanceOf(InternalServerErrorException);
 
     // Transaction must NOT be opened when APP_URL is absent
     expect(sequelize.transaction).not.toHaveBeenCalled();
@@ -255,9 +257,9 @@ describe('HubCreateAppHandler', () => {
 
     for (const { label, code } of invalidCodes) {
       it(`(charset) rejects code with ${label} — throws BadRequestException BEFORE opening TX`, async () => {
-        await expect(
-          handler.main(buildPayload({ code })),
-        ).rejects.toBeInstanceOf(BadRequestException);
+        await expect(handler.main(buildPayload({ code }))).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
 
         // Transaction must NOT be opened on charset validation failure
         expect(sequelize.transaction).not.toHaveBeenCalled();

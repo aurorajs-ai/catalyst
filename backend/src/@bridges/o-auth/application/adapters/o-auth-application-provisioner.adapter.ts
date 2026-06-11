@@ -34,13 +34,13 @@ import { OAuthCreateClientHandler, OAuthSequelizeClientRepository } from '@app/o
 import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import { Operator } from '@aurorajs.dev/core-common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Op, Transaction } from 'sequelize';
 import type {
   IOAuthApplicationProvisioner,
   OAuthProvisionInput,
   OAuthProvisionResult,
 } from '../ports';
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { Op, Transaction } from 'sequelize';
 import { generateApplicationSecret } from './generate-application-secret';
 
 @Injectable()

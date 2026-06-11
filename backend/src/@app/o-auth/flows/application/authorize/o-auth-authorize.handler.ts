@@ -1,15 +1,12 @@
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
-import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
+import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code';
 import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { InvalidRequestError } from '../../domain/errors';
-import type {
-  OAuthAuthorizeInput,
-  OAuthAuthorizeResult,
-} from '../../domain/flows.types';
+import type { OAuthAuthorizeInput, OAuthAuthorizeResult } from '../../domain/flows.types';
 
 const CODE_TTL_SECONDS_DEFAULT = 60;
 
@@ -44,9 +41,7 @@ export class OAuthAuthorizeHandler {
   async main(input: OAuthAuthorizeInput): Promise<OAuthAuthorizeResult> {
     // 1. Validate response_type — must be 'code' (RFC 6749 §4.1.1).
     if (input.responseType !== 'code') {
-      throw new BadRequestException(
-        'Invalid response_type. Only "code" is supported.',
-      );
+      throw new BadRequestException('Invalid response_type. Only "code" is supported.');
     }
 
     // 2. Validate state — must be non-empty (D5: satellite validates it for CSRF defense).
@@ -85,14 +80,10 @@ export class OAuthAuthorizeHandler {
     // '/callback' would make new URL(input.redirectUri) below throw a TypeError → 500.
     // Fail-closed: reject with 400 rather than exposing a 500 to the client.
     if (!/^https?:\/\//i.test(client.redirect)) {
-      throw new BadRequestException(
-        'Registered redirect_uri must be an absolute http(s) URL.',
-      );
+      throw new BadRequestException('Registered redirect_uri must be an absolute http(s) URL.');
     }
     if (client.redirect !== input.redirectUri) {
-      throw new BadRequestException(
-        'redirect_uri does not match client configuration.',
-      );
+      throw new BadRequestException('redirect_uri does not match client configuration.');
     }
     // RFC 6749 §3.1.2 forbids fragments in redirect URIs. If the registered redirect
     // contains '#', appending ?code=&state= would place them inside the fragment and

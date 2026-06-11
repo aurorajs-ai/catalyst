@@ -17,8 +17,7 @@ export default [
       },
       {
         path: 'hub',
-        loadChildren: () =>
-          import('./bounded-contexts/hub/hub.routes').then((m) => m.hubRoutes),
+        loadChildren: () => import('./bounded-contexts/hub/hub.routes').then((m) => m.hubRoutes),
       },
       {
         path: 'dashboard',

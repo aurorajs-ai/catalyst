@@ -25,9 +25,7 @@ export function buildIconFallback(name: string): string {
  * Returns an empty object when color is null/undefined so the CSS variable
  * for the platform primary color takes effect via the default stylesheet rule.
  */
-export function buildCardAccentStyle(
-  color: string | null | undefined,
-): Record<string, string> {
+export function buildCardAccentStyle(color: string | null | undefined): Record<string, string> {
   if (!color) return {};
   return { borderTopColor: color };
 }

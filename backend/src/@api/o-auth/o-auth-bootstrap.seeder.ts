@@ -31,8 +31,8 @@ import {
 } from '@app/o-auth/application-client';
 import { OAuthCreateClientHandler, OAuthFindClientService } from '@app/o-auth/client';
 import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
-import * as bcrypt from 'bcrypt';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 
 // ---------------------------------------------------------------------------
 // Shared bootstrap constants — must match IamBootstrapSeeder exactly.
@@ -106,7 +106,9 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
       // find bcrypt.compare true and skip the write — convergent and idempotent.
       const alreadyMatches = await bcrypt.compare(BOOTSTRAP_OAUTH_APP_SECRET, existing.secret);
       if (!alreadyMatches) {
-        this.logger.log('OAuthApplication secret drift — updating to the configured plaintext (will be hashed by handler)');
+        this.logger.log(
+          'OAuthApplication secret drift — updating to the configured plaintext (will be hashed by handler)',
+        );
         await this.updateApplicationByIdHandler.main({
           id: existing.id,
           secret: BOOTSTRAP_OAUTH_APP_SECRET,

@@ -54,8 +54,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { AppModule } from '../src/app.module';
 import { HubCreateAppHandler } from '../src/@app/hub/app/application/create/hub-create-app.handler';
+import { AppModule } from '../src/app.module';
 
 // ---------------------------------------------------------------------------
 // Test IDs — unique per suite run to avoid collisions with seed data
@@ -123,10 +123,9 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
 
     // Clean up happy-path rows
     // Pivot first (composite PK; deleting application also cascades nothing in o_auth_client)
-    await seq.query(
-      `DELETE FROM o_auth_application_client WHERE application_id = :applicationId`,
-      { replacements: { applicationId: E2E_APPLICATION_ID } },
-    );
+    await seq.query(`DELETE FROM o_auth_application_client WHERE application_id = :applicationId`, {
+      replacements: { applicationId: E2E_APPLICATION_ID },
+    });
     // Client: identified via pivot (we don't have its ID here; clean by application join)
     await seq.query(
       `DELETE FROM o_auth_client
@@ -136,29 +135,22 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
        )`,
       { replacements: { applicationId: E2E_APPLICATION_ID } },
     );
-    await seq.query(
-      `DELETE FROM o_auth_application WHERE id = :id`,
-      { replacements: { id: E2E_APPLICATION_ID } },
-    );
-    await seq.query(
-      `DELETE FROM hub_app WHERE id = :id`,
-      { replacements: { id: E2E_APP_ID } },
-    );
+    await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, {
+      replacements: { id: E2E_APPLICATION_ID },
+    });
+    await seq.query(`DELETE FROM hub_app WHERE id = :id`, { replacements: { id: E2E_APP_ID } });
 
     // Clean up rollback-scenario rows
-    await seq.query(
-      `DELETE FROM o_auth_application WHERE id = :id`,
-      { replacements: { id: ROLLBACK_COLLIDER_ID } },
-    );
+    await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, {
+      replacements: { id: ROLLBACK_COLLIDER_ID },
+    });
     // Defensive: these should not exist after the rollback, but clean anyway
-    await seq.query(
-      `DELETE FROM hub_app WHERE id = :id`,
-      { replacements: { id: ROLLBACK_APP_ID } },
-    );
-    await seq.query(
-      `DELETE FROM o_auth_application WHERE id = :id`,
-      { replacements: { id: ROLLBACK_APPLICATION_ID } },
-    );
+    await seq.query(`DELETE FROM hub_app WHERE id = :id`, {
+      replacements: { id: ROLLBACK_APP_ID },
+    });
+    await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, {
+      replacements: { id: ROLLBACK_APPLICATION_ID },
+    });
 
     delete process.env.OAUTH_STRATEGY;
     await app.close();
@@ -197,31 +189,25 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
     });
 
     it('7.1 — HubApp row exists in the DB', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id, code FROM hub_app WHERE id = :id`,
-        { id: E2E_APP_ID },
-      );
+      const rows = await selectRows(seq, `SELECT id, code FROM hub_app WHERE id = :id`, {
+        id: E2E_APP_ID,
+      });
       expect(rows).toHaveLength(1);
       expect(rows[0]['code']).toBe(E2E_CODE);
     });
 
     it('7.1 — OAuthApplication row exists with the same code as the HubApp', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id, code FROM o_auth_application WHERE id = :id`,
-        { id: E2E_APPLICATION_ID },
-      );
+      const rows = await selectRows(seq, `SELECT id, code FROM o_auth_application WHERE id = :id`, {
+        id: E2E_APPLICATION_ID,
+      });
       expect(rows).toHaveLength(1);
       expect(rows[0]['code']).toBe(E2E_CODE);
     });
 
     it('7.1 — HubApp.applicationId links to OAuthApplication.id', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT application_id FROM hub_app WHERE id = :id`,
-        { id: E2E_APP_ID },
-      );
+      const rows = await selectRows(seq, `SELECT application_id FROM hub_app WHERE id = :id`, {
+        id: E2E_APP_ID,
+      });
       expect(rows).toHaveLength(1);
       expect(rows[0]['application_id']).toBe(E2E_APPLICATION_ID);
     });
@@ -265,8 +251,7 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
       expect(rows).toHaveLength(1);
       const scopeOptions = rows[0]['scope_options'];
       const isEmpty =
-        scopeOptions === null ||
-        (Array.isArray(scopeOptions) && scopeOptions.length === 0);
+        scopeOptions === null || (Array.isArray(scopeOptions) && scopeOptions.length === 0);
       expect(isEmpty).toBe(true);
     });
 
@@ -369,20 +354,16 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
     });
 
     it('NO HubApp row with ROLLBACK_APP_ID was committed (real rollback)', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id FROM hub_app WHERE id = :id`,
-        { id: ROLLBACK_APP_ID },
-      );
+      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
+        id: ROLLBACK_APP_ID,
+      });
       expect(rows).toHaveLength(0);
     });
 
     it('NO OAuthApplication row with ROLLBACK_APPLICATION_ID was committed (real rollback)', async () => {
-      const rows = await selectRows(
-        seq,
-        `SELECT id FROM o_auth_application WHERE id = :id`,
-        { id: ROLLBACK_APPLICATION_ID },
-      );
+      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, {
+        id: ROLLBACK_APPLICATION_ID,
+      });
       expect(rows).toHaveLength(0);
     });
   });

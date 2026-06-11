@@ -1,8 +1,8 @@
 /**
  * TDD spec for hub-dashboard.helpers.ts pure functions.
  */
-import { sortAppsBySort, sortAppsWithPreferences } from './hub-dashboard.helpers';
 import type { HubApp, HubAppPreference } from '@src/src/app/aurora.types';
+import { sortAppsBySort, sortAppsWithPreferences } from './hub-dashboard.helpers';
 
 function makeApp(overrides: Partial<HubApp>): HubApp {
   return {
@@ -43,9 +43,7 @@ describe('sortAppsWithPreferences — favorites before non-favorites', () => {
     const appB = makeApp({ id: 'b', code: 'b', name: 'B', sort: 2 });
     const appC = makeApp({ id: 'c', code: 'c', name: 'C', sort: 3 });
 
-    const preferences = [
-      makePreference({ appId: 'b', isFavorite: true, sort: 1 }),
-    ];
+    const preferences = [makePreference({ appId: 'b', isFavorite: true, sort: 1 })];
 
     const result = sortAppsWithPreferences([appA, appB, appC], preferences);
 

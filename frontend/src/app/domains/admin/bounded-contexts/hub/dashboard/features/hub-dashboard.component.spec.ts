@@ -4,8 +4,8 @@
  * The component's loading/empty-state rendering is tested in the describe blocks below
  * using a lightweight TestBed harness that mocks Apollo and Transloco.
  */
-import { sortAppsBySort } from './hub-dashboard.helpers';
 import type { HubApp } from '@src/src/app/aurora.types';
+import { sortAppsBySort } from './hub-dashboard.helpers';
 
 function makeApp(overrides: Partial<HubApp>): HubApp {
   return {
@@ -112,8 +112,8 @@ describe('sortAppsBySort', () => {
 
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { Apollo } from 'apollo-angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { Apollo } from 'apollo-angular';
 import { of, throwError } from 'rxjs';
 import HubDashboardComponent from './hub-dashboard.component';
 
@@ -127,9 +127,7 @@ describe('HubDashboardComponent — fetchActiveApps orchestration', () => {
           translocoConfig: { defaultLang: 'en' },
         }),
       ],
-      providers: [
-        { provide: Apollo, useValue: { query: apolloQueryResult } },
-      ],
+      providers: [{ provide: Apollo, useValue: { query: apolloQueryResult } }],
     });
 
     const fixture = TestBed.createComponent(HubDashboardComponent);
@@ -138,9 +136,11 @@ describe('HubDashboardComponent — fetchActiveApps orchestration', () => {
   }
 
   it('(a) loading() starts true and transitions to false after the fetch succeeds', () => {
-    const apolloQuerySpy = vi.fn().mockReturnValue(
-      of({ data: { objects: [{ id: '1', name: 'App A', sort: 1, isActive: true }] } }),
-    );
+    const apolloQuerySpy = vi
+      .fn()
+      .mockReturnValue(
+        of({ data: { objects: [{ id: '1', name: 'App A', sort: 1, isActive: true }] } }),
+      );
 
     const { component } = setupWithApollo(apolloQuerySpy);
 
@@ -155,9 +155,9 @@ describe('HubDashboardComponent — fetchActiveApps orchestration', () => {
   });
 
   it('(b) loading() becomes false and sortedApps() is [] on GraphQL error (no stuck spinner)', () => {
-    const apolloQuerySpy = vi.fn().mockReturnValue(
-      throwError(() => new Error('GraphQL network error')),
-    );
+    const apolloQuerySpy = vi
+      .fn()
+      .mockReturnValue(throwError(() => new Error('GraphQL network error')));
 
     const { component } = setupWithApollo(apolloQuerySpy);
 
@@ -207,11 +207,10 @@ describe('HubDashboardComponent — preference map', () => {
 
   it('(c) isFavoriteFor returns true for apps whose preference has isFavorite=true', () => {
     // First call = getApps, second = my-preferences
-    const apolloQuerySpy = vi.fn()
+    const apolloQuerySpy = vi
+      .fn()
       .mockReturnValueOnce(of({ data: { objects: [APP_A, APP_B] } }))
-      .mockReturnValueOnce(
-        of({ data: { objects: [{ appId: 'a', isFavorite: true, sort: 0 }] } }),
-      );
+      .mockReturnValueOnce(of({ data: { objects: [{ appId: 'a', isFavorite: true, sort: 0 }] } }));
 
     const { component } = setupWithPreferences(apolloQuerySpy);
     TestBed.runInInjectionContext(() => component.ngOnInit());
@@ -253,11 +252,14 @@ describe('HubDashboardComponent — optimistic toggle', () => {
   }
 
   it('(d) optimistic toggle: state updates immediately before mutation resolves', () => {
-    const apolloQuerySpy = vi.fn()
+    const apolloQuerySpy = vi
+      .fn()
       .mockReturnValueOnce(of({ data: { objects: [APP_A] } }))
       .mockReturnValueOnce(of({ data: { objects: [] } })); // no preferences
 
-    const mutateSpy = vi.fn().mockReturnValue(of({ data: { hubToggleFavoriteApp: { appId: 'a', isFavorite: true } } }));
+    const mutateSpy = vi
+      .fn()
+      .mockReturnValue(of({ data: { hubToggleFavoriteApp: { appId: 'a', isFavorite: true } } }));
     const { component } = setupWithPreferences(apolloQuerySpy, mutateSpy);
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
@@ -272,14 +274,13 @@ describe('HubDashboardComponent — optimistic toggle', () => {
   });
 
   it('(d-revert) optimistic toggle REVERTS to prior state when mutation errors', () => {
-    const apolloQuerySpy = vi.fn()
+    const apolloQuerySpy = vi
+      .fn()
       .mockReturnValueOnce(of({ data: { objects: [APP_A] } }))
       .mockReturnValueOnce(of({ data: { objects: [] } }));
 
     // Mutation fails
-    const mutateSpy = vi.fn().mockReturnValue(
-      throwError(() => new Error('network error')),
-    );
+    const mutateSpy = vi.fn().mockReturnValue(throwError(() => new Error('network error')));
     const { component } = setupWithPreferences(apolloQuerySpy, mutateSpy);
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
@@ -343,7 +344,8 @@ describe('HubDashboardComponent — FIX 4: optimistic toggle resets sort', () =>
     const APP_X1 = makeApp({ id: 'x1', code: 'x1', name: 'X1', sort: 0 });
     const APP_X2 = makeApp({ id: 'x2', code: 'x2', name: 'X2', sort: 2 });
 
-    const apolloQuerySpy = vi.fn()
+    const apolloQuerySpy = vi
+      .fn()
       .mockReturnValueOnce(of({ data: { objects: [APP_A, APP_X1, APP_X2] } }))
       .mockReturnValueOnce(
         of({
@@ -353,9 +355,9 @@ describe('HubDashboardComponent — FIX 4: optimistic toggle resets sort', () =>
         }),
       );
 
-    const mutateSpy = vi.fn().mockReturnValue(
-      of({ data: { hubToggleFavoriteApp: { appId: 'a', isFavorite: false } } }),
-    );
+    const mutateSpy = vi
+      .fn()
+      .mockReturnValue(of({ data: { hubToggleFavoriteApp: { appId: 'a', isFavorite: false } } }));
     const { component } = setupWithPreferences(apolloQuerySpy, mutateSpy);
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
@@ -408,7 +410,8 @@ describe('HubDashboardComponent — optimistic reorder', () => {
   }
 
   it('(e) optimistic reorder: applies new order immediately', () => {
-    const apolloQuerySpy = vi.fn()
+    const apolloQuerySpy = vi
+      .fn()
       .mockReturnValueOnce(of({ data: { objects: [APP_A, APP_B, APP_C] } }))
       .mockReturnValueOnce(of({ data: { objects: [] } }));
 
@@ -417,9 +420,7 @@ describe('HubDashboardComponent — optimistic reorder', () => {
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
     // Reorder: move C to front [C, A, B]
-    TestBed.runInInjectionContext(() =>
-      component.applyReorder([APP_C, APP_A, APP_B], false),
-    );
+    TestBed.runInInjectionContext(() => component.applyReorder([APP_C, APP_A, APP_B], false));
 
     const sortedIds = component.sortedApps().map((a) => a.id);
     // C is now first (personal sort 0), A second (sort 1), B last (sort 2)
@@ -428,22 +429,19 @@ describe('HubDashboardComponent — optimistic reorder', () => {
   });
 
   it('(e-revert) optimistic reorder REVERTS to prior order when mutation errors', () => {
-    const apolloQuerySpy = vi.fn()
+    const apolloQuerySpy = vi
+      .fn()
       .mockReturnValueOnce(of({ data: { objects: [APP_A, APP_B, APP_C] } }))
       .mockReturnValueOnce(of({ data: { objects: [] } }));
 
     // Mutation fails
-    const mutateSpy = vi.fn().mockReturnValue(
-      throwError(() => new Error('network error')),
-    );
+    const mutateSpy = vi.fn().mockReturnValue(throwError(() => new Error('network error')));
     const { component } = setupWithPreferences(apolloQuerySpy, mutateSpy);
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
     const beforeIds = component.sortedApps().map((a) => a.id);
 
-    TestBed.runInInjectionContext(() =>
-      component.applyReorder([APP_C, APP_A, APP_B], false),
-    );
+    TestBed.runInInjectionContext(() => component.applyReorder([APP_C, APP_A, APP_B], false));
 
     // Revert: must go back to original order.
     // This test FAILS if the revert logic is removed.
