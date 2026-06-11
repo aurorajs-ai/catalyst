@@ -23,8 +23,10 @@ async function copyApplication() {
       '!coverage/**',
       '!dist/**',
       '!node_modules/**',
+      '!public/i18n/hub/**',
       '!public/i18n/iam/**',
       '!public/i18n/o-auth/**',
+      '!src/app/domains/admin/bounded-contexts/hub/**',
       '!src/app/domains/admin/bounded-contexts/iam/**',
       '!src/app/domains/admin/bounded-contexts/o-auth/**',
       '.editorconfig',
@@ -53,7 +55,19 @@ async function editPackageJson() {
   console.log('✓ Edited package.json');
 }
 
-function cleanAppRoutes(pathsToRemove) {
+/**
+ * Remove bounded-context routes and retarget the root redirect.
+ *
+ * The dev app's root redirect points to `hub/dashboard` (the app launcher). The hub
+ * bounded context is stripped from the scaffold, so the redirect is rewritten to the
+ * `dashboard` placeholder that DOES ship. Its leading comment references the hub
+ * decision (H0/D2) — meaningless in a clean scaffold — so it is rewritten too.
+ *
+ * @param pathsToRemove Route `path` values whose child entries are removed.
+ * @param redirect `{ from, to, comment }` — rewrite the child whose `redirectTo`
+ *   equals `from`, and replace its leading comment block with `comment`.
+ */
+function cleanAppRoutes(pathsToRemove, redirect) {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
@@ -82,8 +96,41 @@ function cleanAppRoutes(pathsToRemove) {
 
   codeWriter.removeObjectItemsByPropertyValue(childrenArray, 'path', pathsToRemove);
 
+  // Retarget the root redirect child ({ path: '', redirectTo: redirect.from }).
+  // Fail loudly if it is missing: a silently skipped retarget would ship a scaffold
+  // whose root redirect points at a stripped route, and no later assertion covers it
+  // (routes.ts legitimately contains 'bounded-contexts' via the dashboard loadChildren).
+  const redirectChild = childrenArray
+    .getElements()
+    .find(
+      (element) =>
+        element.getKind() === SyntaxKind.ObjectLiteralExpression &&
+        element.getProperty('redirectTo')?.getInitializer()?.getText() === `'${redirect.from}'`,
+    );
+  if (!redirectChild) {
+    throw new Error(
+      `Packager regression: routes.ts has no child route with redirectTo: '${redirect.from}'. ` +
+        'The dev app changed its root redirect — update the redirect config passed to ' +
+        'cleanAppRoutes before publishing.',
+    );
+  }
+  redirectChild.getProperty('redirectTo').setInitializer(`'${redirect.to}'`);
+
+  // Replace the redirect's leading comment block. Comments are trivia, not AST
+  // nodes, so this is the one place a positional text replacement is required —
+  // done LAST because replaceText() re-parses and forgets previously held nodes.
+  const commentRanges = redirectChild.getLeadingCommentRanges();
+  if (commentRanges.length > 0) {
+    sourceFile.replaceText(
+      [commentRanges[0].getPos(), commentRanges[commentRanges.length - 1].getEnd()],
+      redirect.comment,
+    );
+  }
+
   sourceFile.saveSync();
-  console.log('✓ Cleaned routes.ts — removed paths:', pathsToRemove.join(', '));
+  console.log(
+    `✓ Cleaned routes.ts — removed paths: ${pathsToRemove.join(', ')}; root redirect → '${redirect.to}'`,
+  );
 }
 
 /**
@@ -93,8 +140,11 @@ function cleanAppRoutes(pathsToRemove) {
  *
  * @param navigations Array of objects with { importPath, spreadName }
  *   e.g. [{ importPath: './bounded-contexts/iam', spreadName: 'iamNavigation' }]
+ * @param navMainItemsToAdd Literal NavItem object texts appended to navMain after the
+ *   spreads are removed. Used to restore entries that the dev app contributes through a
+ *   stripped bounded context (e.g. the Dashboard item, owned by `hubNavigation`).
  */
-function cleanAdminNavigation(navigations) {
+function cleanAdminNavigation(navigations, navMainItemsToAdd = []) {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
@@ -128,6 +178,13 @@ function cleanAdminNavigation(navigations) {
     navigations.map(({ spreadName }) => `...${spreadName}`),
   );
 
+  // Restore scaffold-owned entries lost with the stripped spreads
+  for (const itemText of navMainItemsToAdd) {
+    codeWriter.addArrayItem(navMainArray, itemText);
+  }
+
+  // Normalise ts-morph insertions (4-space project setting) to the file's 2-space style
+  sourceFile.formatText({ indentSize: 2 });
   sourceFile.saveSync();
   console.log(
     '✓ Cleaned navigation-data.ts — removed:',
@@ -171,12 +228,15 @@ function cleanEnvironments() {
 /**
  * Remove per-bounded-context icon imports and their spread entries from nav-main.ts.
  *
- * nav-main.ts registers BC icons via `provideIcons({ ...iamIcons, ...oAuthIcons })` inside the
- * component `providers` array. In a clean scaffold (no IAM/o-auth BCs), those imports would
- * resolve to missing modules. This step:
- *  - Removes the `iamIcons` and `oAuthIcons` named imports from their BC import declarations.
- *  - Removes the `...iamIcons` and `...oAuthIcons` spread assignments from the `provideIcons`
- *    ObjectLiteralExpression argument.
+ * nav-main.ts registers BC icons via `provideIcons({ ...hubIcons, ...iamIcons, ...oAuthIcons })`
+ * inside the component `providers` array. In a clean scaffold (no hub/IAM/o-auth BCs), those
+ * imports would resolve to missing modules. This step:
+ *  - Removes the `hubIcons`, `iamIcons` and `oAuthIcons` named imports from their BC import
+ *    declarations.
+ *  - Removes the `...hubIcons`, `...iamIcons` and `...oAuthIcons` spread assignments from the
+ *    `provideIcons` ObjectLiteralExpression argument.
+ *  - Re-adds `lucideLayoutDashboard` inline (import + provideIcons entry): in the dev app it
+ *    arrives via `hubIcons`, but the scaffold's Dashboard nav item still needs it.
  */
 function cleanNavMainIcons() {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
@@ -191,25 +251,70 @@ function cleanNavMainIcons() {
     'nav-main.ts',
   ]);
 
+  // The provideIcons({...}) call expression lives inside the @Component providers array:
+  // providers: [ provideIcons({ ... ...hubIcons ...iamIcons ...oAuthIcons }) ]
+  const findProvideIconsObject = () => {
+    const call = sourceFile
+      .getDescendantsOfKind(SyntaxKind.CallExpression)
+      .find((c) => c.getExpression().getText() === 'provideIcons');
+    const arg = call?.getArguments()[0];
+    return arg?.getKind() === SyntaxKind.ObjectLiteralExpression ? arg : undefined;
+  };
+
+  // FIRST: drop the stale 'lucideLayoutDashboard llega vía hubIcons' comment — once hubIcons
+  // is stripped and the icon re-added inline, it would state the opposite of the code.
+  // Comments are trivia, so this needs a positional text replacement; sourceFile.replaceText()
+  // forgets every previously navigated node, hence it runs before any AST edit.
+  const hubSpread = findProvideIconsObject()
+    ?.getProperties()
+    .find(
+      (prop) =>
+        prop.getKind() === SyntaxKind.SpreadAssignment &&
+        prop.getExpression().getText() === 'hubIcons',
+    );
+  const commentRanges = hubSpread?.getLeadingCommentRanges() ?? [];
+  if (commentRanges.length > 0) {
+    // Start at the preceding newline so the whole comment line (indentation included) goes away.
+    const lineStart = sourceFile
+      .getFullText()
+      .lastIndexOf('\n', commentRanges[0].getPos());
+    sourceFile.replaceText([lineStart, commentRanges[commentRanges.length - 1].getEnd()], '');
+  }
+
   // Remove the BC-specific icon imports
+  codeWriter.removeImport(sourceFile, '../../bounded-contexts/hub/hub-icons.providers');
   codeWriter.removeImport(sourceFile, '../../bounded-contexts/iam/iam-icons.providers');
   codeWriter.removeImport(sourceFile, '../../bounded-contexts/o-auth/o-auth-icons.providers');
 
-  // Find the provideIcons({...}) call expression inside the @Component providers array.
-  // The component class decorator has: providers: [ provideIcons({ ... ...iamIcons ...oAuthIcons }) ]
-  const callExpressions = sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression);
-  for (const call of callExpressions) {
-    if (call.getExpression().getText() === 'provideIcons') {
-      const args = call.getArguments();
-      if (args.length > 0 && args[0].getKind() === SyntaxKind.ObjectLiteralExpression) {
-        codeWriter.removeSpreadAssignmentsFromObjectLiteral(args[0], ['iamIcons', 'oAuthIcons']);
-      }
-      break;
-    }
+  const provideIconsObject = findProvideIconsObject();
+  if (provideIconsObject) {
+    codeWriter.removeSpreadAssignmentsFromObjectLiteral(provideIconsObject, [
+      'hubIcons',
+      'iamIcons',
+      'oAuthIcons',
+    ]);
+    provideIconsObject.addShorthandPropertyAssignment({ name: 'lucideLayoutDashboard' });
   }
 
+  // Re-add lucideLayoutDashboard to the @ng-icons/lucide import, keeping it sorted.
+  // Same replaceWithText approach as cleanAuroraProvider: ts-morph's addNamedImport appends
+  // inline and collapses the multi-line format.
+  const lucideImport = sourceFile.getImportDeclarationOrThrow('@ng-icons/lucide');
+  const existingIcons = lucideImport.getNamedImports().map((s) => s.getName());
+  if (!existingIcons.includes('lucideLayoutDashboard')) {
+    const allIcons = [...existingIcons, 'lucideLayoutDashboard'].sort();
+    lucideImport.replaceWithText(
+      `import {\n  ${allIcons.join(',\n  ')},\n} from '@ng-icons/lucide';`,
+    );
+  }
+
+  // Normalise ts-morph insertions (4-space project setting) to the file's 2-space style.
+  // The inline Angular template is a template literal: formatText never touches its content.
+  sourceFile.formatText({ indentSize: 2 });
   sourceFile.saveSync();
-  console.log('✓ Cleaned nav-main.ts — removed iamIcons/oAuthIcons imports and provideIcons spreads');
+  console.log(
+    '✓ Cleaned nav-main.ts — removed hub/iam/o-auth icon spreads, restored lucideLayoutDashboard inline',
+  );
 }
 
 /**
@@ -283,11 +388,28 @@ function cleanAuroraProvider() {
 cleanSourceDirectory();
 await copyApplication();
 await editPackageJson();
-cleanAppRoutes(['iam', 'o-auth']);
-cleanAdminNavigation([
-  { importPath: './bounded-contexts/iam', spreadName: 'iamNavigation' },
-  { importPath: './bounded-contexts/o-auth', spreadName: 'oAuthNavigation' },
-]);
+cleanAppRoutes(['hub', 'iam', 'o-auth'], {
+  from: 'hub/dashboard',
+  to: 'dashboard',
+  comment: "// Redirects root to the dashboard so '/' resolves for authenticated users.",
+});
+cleanAdminNavigation(
+  [
+    { importPath: './bounded-contexts/hub', spreadName: 'hubNavigation' },
+    { importPath: './bounded-contexts/iam', spreadName: 'iamNavigation' },
+    { importPath: './bounded-contexts/o-auth', spreadName: 'oAuthNavigation' },
+  ],
+  [
+    // In the dev app the Dashboard entry is contributed by hubNavigation (stripped above);
+    // the scaffold keeps a plain entry pointing at the placeholder dashboard BC, which ships.
+    `{
+      title: 'Dashboard',
+      translation: 'navigation.Dashboard',
+      url: '/dashboard',
+      icon: 'lucideLayoutDashboard',
+    }`,
+  ],
+);
 cleanEnvironments();
 cleanNavMainIcons();
 cleanAuroraProvider();
