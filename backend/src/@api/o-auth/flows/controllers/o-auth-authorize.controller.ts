@@ -1,9 +1,5 @@
-import { OAuthAuthorizeHandler } from '@app/o-auth/flows/application/authorize/o-auth-authorize.handler';
-import { OAuthHubSessionService } from '@app/o-auth/flows/application/session/o-auth-hub-session.service';
-import type {
-  OAuthAuthorizeCodeResult,
-  OAuthAuthorizeRedirectResult,
-} from '@app/o-auth/flows/domain/flows.types';
+import type { OAuthAuthorizeCodeResult, OAuthAuthorizeRedirectResult } from '@app/o-auth/flows';
+import { OAuthAuthorizeHandler, OAuthHubSessionService } from '@app/o-auth/flows';
 import { Controller, Get, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';

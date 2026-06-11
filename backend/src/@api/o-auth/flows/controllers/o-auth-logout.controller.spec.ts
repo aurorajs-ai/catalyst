@@ -20,16 +20,17 @@
  *
  * ESM break: `@app/o-auth/application` barrel pulls in field-schema → @aurorajs.dev/core-back
  * → aurora-core-common → mime/lite (ESM-only). Mock the barrel so ts-jest stays in CJS mode.
- * Similarly, `@app/o-auth/flows/application/session/o-auth-hub-session.service` pulls in
- * @aurora/modules/authentication ports which also pull in ESM.
+ * Similarly, the `@app/o-auth/flows` barrel (the import surface mandated by HR-BARRELS-001)
+ * pulls in `OAuthHubSessionService` → @aurora/modules/authentication ports which also pull in
+ * ESM — mocking the barrel cuts that whole chain at the specifier the controller imports.
  * `@app/o-auth/shared` is mocked to isolate the controller from the resolver's DB call.
  */
 
-// Break the ESM import chain via the application barrel and the hub session service.
+// Break the ESM import chain via the application and flows barrels.
 jest.mock('@app/o-auth/application', () => ({
   OAuthFindApplicationService: class OAuthFindApplicationService {},
 }));
-jest.mock('@app/o-auth/flows/application/session/o-auth-hub-session.service', () => ({
+jest.mock('@app/o-auth/flows', () => ({
   OAuthHubSessionService: class OAuthHubSessionService {},
 }));
 
@@ -40,7 +41,7 @@ jest.mock('@app/o-auth/shared', () => ({
 }));
 
 import type { OAuthFindApplicationService } from '@app/o-auth/application';
-import type { OAuthHubSessionService } from '@app/o-auth/flows/application/session/o-auth-hub-session.service';
+import type { OAuthHubSessionService } from '@app/o-auth/flows';
 import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import type { Response } from 'express';

@@ -1,7 +1,7 @@
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
+import { OAuthHubSessionService } from '@app/o-auth/flows';
 import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
-import { OAuthHubSessionService } from '@app/o-auth/flows/application/session/o-auth-hub-session.service';
 import { BadRequestException, Controller, Get, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 
@@ -94,9 +94,7 @@ export class OAuthLogoutController {
     // A relative URL (e.g. '/signed-out') would cause new URL() to throw a TypeError → 500.
     // Fail-closed: reject with 400 so callers receive a clear client-error response.
     if (!/^https?:\/\//i.test(postLogoutRedirectUri)) {
-      throw new BadRequestException(
-        'post_logout_redirect_uri must be an absolute http(s) URL.',
-      );
+      throw new BadRequestException('post_logout_redirect_uri must be an absolute http(s) URL.');
     }
 
     // Same-origin check (D4) — OAuthClient.redirect is single-valued and holds the login
