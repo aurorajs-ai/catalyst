@@ -38,7 +38,7 @@ import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 // Override with env vars before first production deployment.
 // ---------------------------------------------------------------------------
 export const BOOTSTRAP_OAUTH_APP_ID =
-  process.env.BOOTSTRAP_OAUTH_APP_ID ?? 'a0000000-0000-4000-8000-000000000010';
+  process.env.BOOTSTRAP_OAUTH_APP_ID ?? '8bb03dc8-c97b-4e06-b1b0-3c62e108fd80';
 export const BOOTSTRAP_OAUTH_APP_CODE = process.env.BOOTSTRAP_OAUTH_APP_CODE ?? 'aurora';
 // Must match the frontend's `environment.*.ts` oAuth.applicationSecret EXACTLY: the backend
 // compares the application secret literally (oAuthAuthenticateApplication), so any mismatch
@@ -47,7 +47,7 @@ export const BOOTSTRAP_OAUTH_APP_SECRET =
   process.env.BOOTSTRAP_OAUTH_APP_SECRET ??
   '$2y$10$EOA/SKEwKRgHPw64kO4LZ.6oy5b8kl6JzW/mCROMfSq6S38/IiywG';
 export const BOOTSTRAP_OAUTH_CLIENT_ID =
-  process.env.BOOTSTRAP_OAUTH_CLIENT_ID ?? 'a0000000-0000-4000-8000-000000000011';
+  process.env.BOOTSTRAP_OAUTH_CLIENT_ID ?? '333910d9-394b-42d7-b3e0-0c7ae7a54478';
 
 @Injectable()
 export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
@@ -129,7 +129,7 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
     await this.createClientHandler.main({
       id: BOOTSTRAP_OAUTH_CLIENT_ID,
       grantType: OAuthClientGrantTypeEnum.PASSWORD,
-      name: 'Aurora Password Client',
+      name: 'Aurora Password Grant Client',
       // Note: OAuthClient.secret was removed (refactor b359028/d5a0b48).
       // Authentication uses OAuthApplication.secret; the client is grant-type config only.
       isMaster: true,
