@@ -7,8 +7,23 @@
  *   - Added HlmSwitch for isActive boolean field.
  *   - In edit mode: code control is disabled (immutable client_id, BR-HUB-APP-012); redirectUri
  *     is hidden and its validators are cleared (create-only OAuth provisioning field).
+ * MANUALLY MAINTAINED (H3 — color-picker):
+ *   - Removed sort field from template and FormGroup (order managed via drag-and-drop in launchpad).
+ *   - icon field expanded to col-span-12 md:col-span-9 to fill the freed space.
+ *   - color input replaced with <au-color-picker> wired via [value] + (valueChange).
+ *   - Added valueChanges → markForCheck() bridge so the picker refreshes on form reset in
+ *     OnPush. Same pattern as client-form.component.ts (established precedent in this project).
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -17,7 +32,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { ValidationMessagePipe } from '@aurora';
+import { ColorPickerImports, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -54,6 +69,7 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
     HlmInputImports,
     HlmLabelImports,
     HlmSwitchImports,
+    ColorPickerImports,
   ],
   providers: [provideTranslocoScope('hub')],
   template: `
@@ -158,7 +174,7 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
           </hlm-field-error>
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-9">
           <label
             hlmLabel
             for="icon"
@@ -184,33 +200,14 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
           >
             {{ t('hub.app.Color') }}
           </label>
-          <input
-            id="color"
-            hlmInput
-            formControlName="color"
-            maxlength="8"
-            placeholder="#3B82F6"
+          <au-color-picker
+            [value]="signalForm.controls['color'].value"
+            [placeholder]="'#3B82F6'"
+            inputId="color"
+            (valueChange)="signalForm.controls['color'].setValue($event)"
           />
           <hlm-field-error>
             {{ signalForm.get('color')?.errors | validationMessage }}
-          </hlm-field-error>
-        </hlm-field>
-
-        <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="sort"
-          >
-            {{ t('hub.app.Sort') }}
-          </label>
-          <input
-            id="sort"
-            type="number"
-            hlmInput
-            formControlName="sort"
-          />
-          <hlm-field-error>
-            {{ signalForm.get('sort')?.errors | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
@@ -266,6 +263,7 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
 export class AppFormComponent {
   // injections
   private readonly fb = inject(FormBuilder);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   // inputs
   readonly initial = input<HubApp | null>(null);
@@ -285,13 +283,21 @@ export class AppFormComponent {
     description: [null],
     icon: [null],
     color: [null],
-    sort: [null],
     // MANUALLY MAINTAINED (H1): redirectUri for OAuth provisioning (new mode only)
     redirectUri: ['', [Validators.required, absoluteHttpUrl]],
     isActive: [true],
   });
 
   constructor() {
+    // Bridge FormControl.valueChanges to OnPush change detection. au-color-picker uses
+    // [value]/(valueChange) bindings instead of formControlName, so it doesn't subscribe
+    // to value changes through Angular's reactive-forms directive. Without this, the
+    // form's effect-driven reset() in edit mode silently leaves the picker view stale.
+    // Same pattern as client-form.component.ts (established precedent in this project).
+    this.signalForm.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.cdr.markForCheck());
+
     effect(() => {
       const init = this.initial();
       const currentMode = this.mode();
