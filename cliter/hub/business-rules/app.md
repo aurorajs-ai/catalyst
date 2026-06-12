@@ -79,7 +79,7 @@ paths:
   - backend/src/@api/hub/hub-per-app-permission.seeder.ts
   - backend/src/@app/hub/hub.seed.ts
   - backend/test/hub-app-provisioning.e2e-spec.ts
-  - backend/test/hub-app-deprovisioning.e2e-spec.ts
+  - backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts
   - backend/test/hub-per-app-access.e2e-spec.ts
   - frontend/src/app/domains/admin/bounded-contexts/hub/app/**
 ---
@@ -425,7 +425,7 @@ El caso de uso `create-app` del bounded context `hub` es la **única ruta** que 
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'should call the three handlers in order (application → client → pivot)'`
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'deprovision() > (d3) hard-deletes application with force:true and threaded transaction'`
 - `backend/test/hub-app-provisioning.e2e-spec.ts:'7.1 / 7.2 — happy path: register a HubApp end-to-end > 7.1 — OAuthApplication row exists with the same code as the HubApp'`
-- `backend/test/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (b) OAuthApplication is physically gone'`
+- `backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (b) OAuthApplication is physically gone'`
 
 ### Reglas relacionadas
 
@@ -509,12 +509,12 @@ HubDeleteAppByIdHandler.main(id)
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'deprovision() > shared-client blast radius guard > shared client is NOT destroyed; exclusively-owned client IS destroyed'`
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'deprovision() > shared-client blast radius guard > shared client tokens are NOT collected (accessToken.get excludes shared clientId)'`
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'deprovision() > shared-client blast radius guard > pivot rows for this application are still deleted (the link dies; shared client survives)'`
-- `backend/test/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (a) HubApp is gone after delete'`
-- `backend/test/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (b) OAuthApplication is physically gone'`
-- `backend/test/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (c) refresh tokens are revoked (physically gone)'`
-- `backend/test/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (d) ACCESS tokens still present (not deleted)'`
-- `backend/test/hub-app-deprovisioning.e2e-spec.ts:'5.1b — rollback: mid-cascade failure leaves ALL rows intact > 5.1b hub_app row still exists (transaction rolled back)'`
-- `backend/test/hub-app-deprovisioning.e2e-spec.ts:'5.1b — rollback: mid-cascade failure leaves ALL rows intact > 5.1b refresh token still exists (transaction rolled back)'`
+- `backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (a) HubApp is gone after delete'`
+- `backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (b) OAuthApplication is physically gone'`
+- `backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (c) refresh tokens are revoked (physically gone)'`
+- `backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (d) ACCESS tokens still present (not deleted)'`
+- `backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts:'5.1b — rollback: mid-cascade failure leaves ALL rows intact > 5.1b hub_app row still exists (transaction rolled back)'`
+- `backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts:'5.1b — rollback: mid-cascade failure leaves ALL rows intact > 5.1b refresh token still exists (transaction rolled back)'`
 
 ### Reglas relacionadas
 
@@ -559,13 +559,13 @@ Cuando se borra un `HubApp`, sus credenciales OAuth desaparecen de forma física
 
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:204-209` — `applicationRepo.repository.destroy({ where: { id: applicationId }, force: true, transaction })` — hard delete explícito de la `OAuthApplication`.
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:196-202` — `clientRepo.repository.destroy({ where: { id: IN ownedClientIds }, force: true, transaction })` — hard delete de client(s).
-- `backend/test/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (e) freed code can be re-registered (same code, new IDs)'` — verifica que el `code` queda libre para re-registro.
+- `backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (e) freed code can be re-registered (same code, new IDs)'` — verifica que el `code` queda libre para re-registro.
 
 ### Tests
 
-- `backend/test/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (e) freed code can be re-registered (same code, new IDs)'`
-- `backend/test/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (b) OAuthApplication is physically gone'`
-- `backend/test/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (b) OAuthClient(s) are physically gone'`
+- `backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (e) freed code can be re-registered (same code, new IDs)'`
+- `backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (b) OAuthApplication is physically gone'`
+- `backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts:'5.1a — happy path: provision → seed tokens → delete → verify deprovision > (b) OAuthClient(s) are physically gone'`
 
 ### Reglas relacionadas
 
@@ -863,3 +863,47 @@ El `code` de un `HubApp` es el namespace de la app satélite en IAM: de él se d
 - **BR-HUB-APP-009** — implementa ambas invariantes en runtime durante la provisión.
 - **BR-HUB-APP-010** — al deprovisionarse, el `code` liberado puede reutilizarse; el guard de la siguiente provisión garantiza que no exista colisión residual.
 - **BR-HUB-APP-011** — el filtro de visibilidad deriva `code + '.access'` del mismo `code` que esta regla rige; depende de que el nombre sea estable y determinista.
+
+---
+
+## BR-HUB-APP-013 — `code` y `applicationId` son inmutables en el update de HubApp: el handler los elimina del payload (strip silencioso) antes de calcular el delta, y la UI deshabilita `code` en modo edición.
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-06-12-add-hub-app-edit/proposal.md`                |
+
+### Enunciado
+
+Los campos `code` y `applicationId` de un `HubApp` son inmutables tras el registro. `HubUpdateAppByIdHandler` los elimina del payload (*strip* silencioso) antes de calcular el delta con `Obj.diff`, de modo que nunca se persisten aunque lleguen por API (REST o GraphQL); la petición no se rechaza y el response devuelve siempre los valores persistidos. En el frontend, el formulario de edición deshabilita el control `code` (un control disabled queda fuera de `form.value`). `code` es el `client_id` OAuth público del satélite y `applicationId` el vínculo 1:1 con su `OAuthApplication`: mutarlos desincronizaría el SSO.
+
+### Casos exhaustivos
+
+| #   | Operación                                                                  | Resultado |
+| --- | -------------------------------------------------------------------------- | --------- |
+| 1   | `hubUpdateAppById` con `code` distinto al persistido (GraphQL o REST)      | El strip lo elimina antes de `Obj.diff`; el response devuelve el `code` persistido |
+| 2   | `hubUpdateAppById` con `applicationId` distinto (UUID sintácticamente válido) | Ídem: nunca llega al service de persistencia; el vínculo 1:1 con `OAuthApplication` queda intacto |
+| 3   | `hubUpdateAppById` solo con campos mutables (`name`, `url`, `isActive`, …)  | Pasan por `Obj.diff` y se persisten con normalidad |
+| 4   | Edición desde la UI (`/hub/app`)                                            | El control `code` está disabled y ni siquiera viaja en el payload; `redirectUri` (campo create-only, no existe en `HubUpdateAppByIdInput`) también disabled |
+| 5   | Update bulk `hubUpdateApps`                                                 | Inalcanzable: no existe resolver, controller ni handler (artefactos generados muertos; `excludedOperations: update` excluye el bulk) |
+
+### Implementa
+
+- `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.ts:47-48` — `delete` de `code` y `applicationId` del payload, antes del `Obj.diff` de la línea 50; cubre ambos transportes porque controller y resolver convergen en este handler.
+- `frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-form.component.ts:306` — `disable()` del control `code` en modo edición.
+- `frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-form.component.ts:311` — `disable()` del control `redirectUri` (create-only): un control habilitado viaja en `form.value` aunque no se renderice, y provocaría un GraphQL 400.
+
+### Tests
+
+- `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.spec.ts:'strips code from the payload before calling the update service'`
+- `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.spec.ts:'strips applicationId from the payload before calling the update service'`
+- `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.spec.ts:'returns the persisted code and applicationId unchanged'`
+- `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.spec.ts:'lets other mutable fields pass through Obj.diff and reach the update service'`
+
+### Reglas relacionadas
+
+- **BR-HUB-APP-006** — el strip de `applicationId` materializa en el update el dueño único bidireccional de la identidad OAuth que esa regla declara.
+- **BR-HUB-APP-009** — su tabla de casos asume "update no reprovisiona OAuth; `applicationId` permanece intacto"; esta regla convierte esa asunción en invariante con código y tests.
+- **BR-HUB-APP-012** — la inmutabilidad de `code` protege el namespace y la unicidad que esa regla fuerza en el registro.
+

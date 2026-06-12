@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-06-11T16:14:59.328Z`
-- Reglas totales: **24**
-  - Activas: 21
+- Generado: `2026-06-12T17:02:08.787Z`
+- Reglas totales: **25**
+  - Activas: 22
   - Derogadas: 3
   - Propuestas: 0
 - Archivos: 6
@@ -25,6 +25,7 @@
 | `BR-HUB-APP-010` | Deprovisión atómica ampliada al borrar un HubApp (con eliminación IAM) | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-011` | Filtro de visibilidad server-side del dashboard por `<code>.access` | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-012` | El `code` es el namespace: charset estricto y unicidad forzada en registro | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-013` | `code` y `applicationId` son inmutables en el update de HubApp: el handler los elimina del payload (strip silencioso) antes de calcular el delta, y la UI deshabilita `code` en modo edición. | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-ACCOUNT-001` | La preferencia pertenece exclusivamente a la cuenta autenticada | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `active` | `informational` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
