@@ -59,7 +59,7 @@ export class OAuthApplicationModel extends Model<OAuthApplicationModel> {
   @Column({
     field: 'secret',
     allowNull: false,
-    type: DataTypes.STRING(128),
+    type: DataTypes.STRING(undefined),
   })
   secret: string;
 

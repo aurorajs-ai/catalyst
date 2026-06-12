@@ -13,6 +13,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCommand } from '@ng-icons/lucide';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { navigationData } from '../../navigation-data';
+import { filterNavItems } from './nav-filter';
 import { NavMain } from './nav-main';
 import { NavProjects } from './nav-projects';
 import { NavSecondary } from './nav-secondary';
@@ -96,9 +97,27 @@ export class AppSidebar {
   // Cannot use *transloco directive here (blocks ng-content render).
   readonly platformLabel = signal(this.transloco.translate('navigation.Platform'));
   readonly projectsLabel = signal(this.transloco.translate('navigation.Projects'));
-  readonly navMain = signal(this.translateItems(this.data.navMain));
+
+  // Raw translated nav items (without permission filtering) — updated on language change.
+  private readonly translatedNavMain = signal(this.translateItems(this.data.navMain));
   readonly navSecondary = signal(this.translateItems(this.data.navSecondary));
   readonly projects = signal(this.translateItems(this.data.projects));
+
+  /**
+   * Permission-filtered nav items, derived reactively from the translated items and the
+   * current session permission state. Only recomputes when `permissions()`,
+   * `permissionsLoaded()`, or the translated items change (design D4, D5).
+   *
+   * - While `permissionsLoaded()` is false, permission-gated entries are hidden (neutral state).
+   * - Items WITHOUT a `permission` are always visible (backwards compatible).
+   */
+  readonly navMain = computed(() =>
+    filterNavItems(
+      this.translatedNavMain(),
+      this.currentAccount.permissions(),
+      this.currentAccount.permissionsLoaded(),
+    ),
+  );
 
   constructor() {
     // Re-evaluate when navigation translations are ready (initial load + language change)
@@ -108,7 +127,7 @@ export class AppSidebar {
       .subscribe(() => {
         this.platformLabel.set(this.transloco.translate('navigation.Platform'));
         this.projectsLabel.set(this.transloco.translate('navigation.Projects'));
-        this.navMain.set(this.translateItems(this.data.navMain));
+        this.translatedNavMain.set(this.translateItems(this.data.navMain));
         this.navSecondary.set(this.translateItems(this.data.navSecondary));
         this.projects.set(this.translateItems(this.data.projects));
       });

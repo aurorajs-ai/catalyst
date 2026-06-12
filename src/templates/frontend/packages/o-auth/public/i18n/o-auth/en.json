@@ -25,6 +25,7 @@
     "NoApplicationsFound": "No applications found.",
     "RowId": "RowId",
     "Secret": "Secret",
+    "SecretLeaveEmptyToKeep": "Leave empty to keep the current secret",
     "Title": "Applications"
   },
   "authorization-code": {

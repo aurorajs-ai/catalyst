@@ -1,3 +1,11 @@
+// Mock bcrypt.compare so tests can use plaintext-vs-plaintext fixtures.
+// The real bcrypt.compare(plaintext, hash) would always fail with plaintext stored.
+// Stubbing it to return true only when presented value equals stored value preserves
+// the test semantics (match / mismatch) without requiring real hashes in fixtures.
+jest.mock('bcrypt', () => ({
+  compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
+}));
+
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
 import { BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common';
 import { InvalidClientError, InvalidRequestError, UnauthorizedClientError } from '../../flows/domain/errors';

@@ -47,13 +47,6 @@ export const OAuthClientFieldSchema: FieldSchema[] = [
     nullable: false,
   },
   {
-    name: 'secret',
-    type: 'varchar',
-    nullable: false,
-    maxLength: 128,
-    rules: { minLength: 1 },
-  },
-  {
     name: 'authUrl',
     type: 'varchar',
     nullable: true,

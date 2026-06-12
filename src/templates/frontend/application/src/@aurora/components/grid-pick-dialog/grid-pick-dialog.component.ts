@@ -41,13 +41,7 @@ import {
 @Component({
   selector: 'au-grid-pick-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    HlmButtonImports,
-    HlmDialogImports,
-    DataTable,
-    TablePagination,
-    TableSearch,
-  ],
+  imports: [HlmButtonImports, HlmDialogImports, DataTable, TablePagination, TableSearch],
   providers: [provideIcons({ lucideCheck })],
   host: { class: 'block' },
   template: `

@@ -4,10 +4,10 @@
  */
 import { IamHandlers, IamModels, IamRepositories, IamServices } from '@app/iam';
 import { SharedModule } from '@aurora/shared.module';
-import { IamAccountLoaderAdapter } from '@bridges/iam/account';
-import { IamBoundedContextSeederAdapter } from '@bridges/iam/bounded-context';
-import { IamPermissionSeederAdapter } from '@bridges/iam/permission';
-import { IamCredentialVerifierAdapter } from '@bridges/iam/user';
+import { IamAccountLoaderAdapter } from '@bridges/iam/account/adapters';
+import { IamBoundedContextSeederAdapter, IamBoundedContextWriterAdapter } from '@bridges/iam/bounded-context/adapters';
+import { IamPermissionSeederAdapter, IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters';
+import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { IamAccountApiControllers, IamAccountApiResolvers } from './account';
@@ -62,13 +62,17 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user';
     IamCredentialVerifierAdapter,
     IamAccountLoaderAdapter,
     IamBoundedContextSeederAdapter,
+    IamBoundedContextWriterAdapter,
     IamPermissionSeederAdapter,
+    IamPermissionWriterAdapter,
   ],
   exports: [
     IamCredentialVerifierAdapter,
     IamAccountLoaderAdapter,
     IamBoundedContextSeederAdapter,
+    IamBoundedContextWriterAdapter,
     IamPermissionSeederAdapter,
+    IamPermissionWriterAdapter,
   ],
 })
 export class IamModule {}

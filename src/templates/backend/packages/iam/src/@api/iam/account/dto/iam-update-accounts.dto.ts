@@ -83,7 +83,7 @@ export class IamUpdateAccountsDto {
   @ApiProperty({
     type: Object,
     description:
-      'Denormalized JSON structure containing the flattened permission tree for this account. Combines permissions from all assigned roles for fast authorization checks. Structure: { "permission.key": true, "resource:action": true } Automatically recalculated when roles or role permissions change. Required field - empty object indicates no permissions granted. Uses JSONB for efficient querying and indexing in PostgreSQL.',
+      'Denormalized JSON structure containing the flattened permission tree for this account. Combines permissions from all assigned roles for fast authorization checks. Structure: { "all": ["permission.name", ...], "[roleId]": ["permission.name", ...] }. Recalculated on account create, on account update with roleIds, and on every token issuance (password / authorization_code / refresh_token grants). Persist is write-only-if-changed: no UPDATE is issued when the snapshot is already current. A recalculation failure at token issuance is fail-soft (the stored snapshot is returned and the error is logged; the token issuance always succeeds). Required field - empty object indicates no permissions granted. Uses JSONB for efficient querying and indexing in PostgreSQL.',
   })
   dPermissions?: any;
 

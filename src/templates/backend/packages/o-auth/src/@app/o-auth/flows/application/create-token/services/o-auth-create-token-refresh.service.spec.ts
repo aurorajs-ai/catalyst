@@ -1,3 +1,10 @@
+// Mock bcrypt.compare so tests can use plaintext-vs-plaintext fixtures.
+// oAuthAuthenticateApplication now uses bcrypt.compare(presented, stored);
+// stubbing it to do a simple equality check preserves match/mismatch semantics.
+jest.mock('bcrypt', () => ({
+  compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
+}));
+
 import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
@@ -164,6 +171,17 @@ describe('OAuthCreateTokenRefreshService', () => {
         userAgent: string;
       };
       expect(credentialPayload.userAgent).toHaveLength(255);
+    });
+  });
+
+  describe('refreshPermissions flag', () => {
+    it('calls accountLoader.loadById with { refreshPermissions: true } at step 5', async () => {
+      await handler.main(buildInput());
+
+      expect(accountLoader.loadById).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        { refreshPermissions: true },
+      );
     });
   });
 

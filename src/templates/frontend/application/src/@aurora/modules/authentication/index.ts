@@ -5,6 +5,7 @@ export * from './guards/adapters/no-local-auth.guard';
 export * from './guards/authorization-code-callback.guard';
 export * from './guards/authentication.guard';
 export * from './guards/no-authentication.guard';
+export * from './guards/permission.guard';
 export * from './shared/adapters/anonymous-current-account.adapter';
 export * from './shared/adapters/authentication-aurora-adapter.service';
 export * from './shared/adapters/authentication-disabled.service';

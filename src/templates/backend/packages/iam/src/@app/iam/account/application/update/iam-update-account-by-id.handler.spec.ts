@@ -8,7 +8,7 @@ import { IamGetRolesService } from '@app/iam/role';
 import { IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamUpdateUserByIdService } from '@app/iam/user';
-import { IAM_CLIENT_READER } from '@bridges/iam/client/ports';
+import { IAM_CLIENT_READER } from '@bridges/iam/client';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamUpdateAccountByIdHandler } from './iam-update-account-by-id.handler';

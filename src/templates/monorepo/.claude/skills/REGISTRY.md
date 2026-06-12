@@ -49,6 +49,7 @@ Apply to the whole project, stack-agnostic.
 
 | Skill                            | Trigger                                                                          | Path                                                     |
 | -------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `catalyst-delegation`            | BEFORE the first Agent/Task call of every session; after compaction; or when a sub-agent report returns `fallback-*` / `none` / missing contract fields. Defines skill injection, `skill_resolution` + escalation contracts, and the model table | `.claude/skills/catalyst-delegation/SKILL.md`            |
 | `catalyst-skill-creator`         | Create new skills following the Agent Skills spec, document AI patterns          | `.claude/skills/catalyst-skill-creator/SKILL.md`         |
 | `catalyst-update-skill-registry` | Regenerate this `REGISTRY.md` after creating/editing/deleting/renaming any skill | `.claude/skills/catalyst-update-skill-registry/SKILL.md` |
 

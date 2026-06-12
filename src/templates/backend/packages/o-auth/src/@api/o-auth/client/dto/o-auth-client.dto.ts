@@ -60,13 +60,6 @@ export class OAuthClientDto {
   @ApiProperty({
     type: String,
     description:
-      'Client secret used for authentication. SECURITY: Must be stored securely, hashed, and only shared with confidential clients. Not used for public clients (e.g., mobile apps).',
-  })
-  secret: string;
-
-  @ApiProperty({
-    type: String,
-    description:
       "Authorization URL for the OAuth flow. Used in authorization_code grant to redirect users for authentication. NULL for grant types that don't require user authorization.",
   })
   authUrl?: string;
