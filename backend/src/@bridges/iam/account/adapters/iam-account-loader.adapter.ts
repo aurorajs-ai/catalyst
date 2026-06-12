@@ -1,5 +1,6 @@
 import { IamAccount, IamRole } from '@api/graphql';
 import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account';
+import { IamGetRolesService } from '@app/iam/role';
 import { iamCreatePermissionsFromRoles } from '@app/iam/shared';
 import type {
   AuthenticatedAccount,
@@ -16,6 +17,7 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
   constructor(
     private readonly findAccount: IamFindAccountService,
     private readonly updateAccountById: IamUpdateAccountByIdService,
+    private readonly getRoles: IamGetRolesService,
   ) {}
 
   async loadById(
@@ -24,28 +26,41 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
   ): Promise<AuthenticatedAccount | null> {
     const refreshPermissions = options?.refreshPermissions === true;
 
-    // Build the include array: deepen the roles association only on the refresh path (D-include).
-    // On the non-refresh path the roles include is shallow (no permissions), keeping it cheap
-    // for the per-request guard cache-miss callers.
-    const rolesInclude = refreshPermissions
-      ? { association: 'roles', include: [{ association: 'permissions' }] }
-      : { association: 'roles' };
-
+    // Main query: always shallow roles (no nested permissions include).
+    // Sibling collection includes (roles × tenants) produce a cartesian product;
+    // pulling permissions here multiplied to 511 perms × 15 tenants = 7 665 rows
+    // and ~291 MB serialized per login. The permissions are loaded separately below
+    // on the refresh path only.
     const account = await this.findAccount.main({
       where: { id: accountId },
-      include: [{ association: 'user' }, rolesInclude, { association: 'tenants' }],
+      include: [{ association: 'user' }, { association: 'roles' }, { association: 'tenants' }],
     });
 
     if (!account) return null;
 
-    // Opt-in recompute path (D1): recompute dPermissions from the loaded roles+permissions,
-    // persist only if changed (D2), fail-soft on any error (D3).
+    // Opt-in recompute path (D1): load roles WITH permissions in a separate decoupled
+    // query, recompute dPermissions, persist only if changed (D2), fail-soft on any
+    // error (D3).
     if (refreshPermissions) {
       try {
-        const roles = (account.roles ?? []).filter(
+        const shallowRoles = (account.roles ?? []).filter(
           (role): role is IamRole => role !== null && role !== undefined,
         );
-        const recomputed = iamCreatePermissionsFromRoles(roles);
+
+        // Load roles with permissions only when there are roles to query.
+        // Skipping the query when roleIds is empty avoids a `WHERE id IN ()` which
+        // is invalid on some databases and semantically wrong in all of them.
+        let rolesWithPermissions: IamRole[] = [];
+        if (shallowRoles.length > 0) {
+          const roleIds = shallowRoles.map((role) => role.id);
+
+          rolesWithPermissions = await this.getRoles.main({
+            where: { id: roleIds },
+            include: [{ association: 'permissions' }],
+          });
+        }
+
+        const recomputed = iamCreatePermissionsFromRoles(rolesWithPermissions);
 
         // D2: write-only-if-changed. Use symmetric key comparison: Obj.diff only iterates
         // keys present in `recomputed`, so an orphan key that exists only in `stored` (e.g. a
