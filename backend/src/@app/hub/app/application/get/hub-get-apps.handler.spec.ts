@@ -2,7 +2,7 @@
  * TDD spec — HubGetAppsHandler: include-stripping security fix.
  *
  * Security context:
- *   hubGetApps is gated by hub.dashboard.access (public dashboard read).
+ *   hubGetApps is gated by hub.launchpad.access (public launchpad read).
  *   The handler forwards queryStatement + constraint to HubGetAppsService, which
  *   passes them straight into the repository's get() call.  The repository honors
  *   `constraint.include` for eager-loading relations.  OAuthApplication carries a
@@ -163,9 +163,9 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
   });
 });
 
-// ─── Dashboard filter (H2.5 task 5, design D5) ────────────────────────────────
+// ─── Launchpad filter (H2.5 task 5, design D5) ───────────────────────────────
 
-describe('HubGetAppsHandler — per-app permission dashboard filter', () => {
+describe('HubGetAppsHandler — per-app permission launchpad filter', () => {
   let handler: HubGetAppsHandler;
   const getService = { main: jest.fn() };
 
@@ -188,7 +188,7 @@ describe('HubGetAppsHandler — per-app permission dashboard filter', () => {
     getService.main.mockResolvedValue(apps);
 
     const currentAccount = {
-      dPermissions: { all: ['myapp.access', 'otherapp.access', 'hub.dashboard.access'] },
+      dPermissions: { all: ['myapp.access', 'otherapp.access', 'hub.launchpad.access'] },
     };
 
     const result = await handler.main(
@@ -211,7 +211,7 @@ describe('HubGetAppsHandler — per-app permission dashboard filter', () => {
     getService.main.mockResolvedValue(apps);
 
     const currentAccount = {
-      dPermissions: { all: ['hub.dashboard.access'] },
+      dPermissions: { all: ['hub.launchpad.access'] },
     };
 
     const result = await handler.main(

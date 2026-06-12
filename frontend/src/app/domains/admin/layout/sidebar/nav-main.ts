@@ -31,7 +31,7 @@ import type { NavItem, NavSubItem } from './types';
       lucideBookOpen,
       lucideSettings2,
       lucideChevronRight,
-      // lucideLayoutDashboard llega vía hubIcons (declararlo aquí además duplica la clave: TS2783)
+      // lucideGamepadDirectional llega vía hubIcons (declararlo aquí además duplica la clave: TS2783)
       ...hubIcons,
       ...iamIcons,
       ...oAuthIcons,

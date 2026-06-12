@@ -59,7 +59,7 @@ export type HubApp = {
   applicationId: Scalars['ID']['output'];
   /** Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the public OAuth client_id (the code of the OAuthApplication provisioned in o-auth) and as the app's reference across the HUB. Must be lowercase, alphanumeric with hyphens only. Immutable after registration to keep the OAuth client_id stable. */
   code: Scalars['GraphQLString']['output'];
-  /** Hex color code for the app card in the HUB dashboard (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color. */
+  /** Hex color code for the app card in the HUB launchpad (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color. */
   color?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the app was registered in the HUB. Automatically set on record creation. Used for tracking when apps were added to the ecosystem. */
   createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
@@ -72,21 +72,21 @@ export type HubApp = {
   deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   /** Free-text description of the app's purpose and functionality. Displayed in the HUB app catalog to help users understand what each app does. NULL indicates no description provided. */
   description?: Maybe<Scalars['GraphQLString']['output']>;
-  /** URL to the app's logo (SVG or raster image) shown in the HUB dashboard card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI. */
+  /** URL to the app's logo (SVG or raster image) shown in the HUB launchpad card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI. */
   icon?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the registered app. UUID v4 format, generated automatically on creation. Used as primary key for referencing this app across the HUB, in SSO token claims, and CLI provisioning workflows. */
   id: Scalars['ID']['output'];
-  /** Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB dashboard and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true. */
+  /** Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB launchpad and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true. */
   isActive: Scalars['GraphQLBoolean']['output'];
-  /** Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB dashboard, app launcher, and navigation menus. Can be updated without affecting infrastructure. */
+  /** Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB launchpad, app launcher, and navigation menus. Can be updated without affecting infrastructure. */
   name: Scalars['GraphQLString']['output'];
   /** Auto-incrementing sequential identifier for the app. Used for internal ordering, human-readable reference in admin interfaces, and optimized database queries. Not exposed in external APIs. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Display order of the app in the HUB dashboard and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps. */
+  /** Display order of the app in the HUB launchpad and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps. */
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Timestamp of the last modification to this app record. Automatically updated on any field change. Used for cache invalidation and audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  /** Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB dashboard. Must include protocol (https). Provided at registration time. */
+  /** Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB launchpad. Must include protocol (https). Provided at registration time. */
   url: Scalars['GraphQLString']['output'];
 };
 

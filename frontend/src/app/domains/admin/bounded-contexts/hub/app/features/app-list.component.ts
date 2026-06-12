@@ -335,7 +335,7 @@ export default class AppListComponent {
   ];
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Hub' }]);
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Apps' }]);
   readonly shell = useAggregateShell<HubApp>({
     listConfig: APP_LIST_CONFIG,
     detailConfig: APP_DETAIL_CONFIG,

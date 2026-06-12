@@ -194,7 +194,7 @@ export class HubCreateAppHandler {
       // Visibility note (@rule BR-IAM-ACCOUNT-001): an already-logged-in admin does NOT see
       // this new permission in their dPermissions snapshot immediately. dPermissions is a
       // snapshot embedded in the JWT at token issuance time; the admin will see the new app
-      // in their dashboard only after their next token issuance (login or token refresh).
+      // in their launchpad only after their next token issuance (login or token refresh).
       await this.permissionWriter.attachToRole(
         permissionId,
         BOOTSTRAP_ADMIN_ROLE_ID,

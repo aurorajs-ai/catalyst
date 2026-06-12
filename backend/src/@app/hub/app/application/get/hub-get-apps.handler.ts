@@ -3,7 +3,7 @@
  * @source cliter/hub/app.aurora.yaml
  *
  * SECURITY DIVERGENCE — do NOT remove this block on regeneration.
- * Threat: hubGetApps is a public dashboard read gated by hub.dashboard.access.
+ * Threat: hubGetApps is a public launchpad read gated by hub.launchpad.access.
  * A client that supplies `constraint: { include: [{ association: 'application' }] }`
  * would trigger eager-loading of OAuthApplication, whose `secret` column is stored
  * as plaintext varchar.  The sanitizeIncludes() call below strips `include` from
@@ -11,7 +11,7 @@
  * `where` / `order` / `limit` / `offset` are preserved; only `include` is dropped.
  * The systemic fix (type:password on secret) is tracked separately.
  *
- * MANUALLY MAINTAINED — H2.5 dashboard permission filter:
+ * MANUALLY MAINTAINED — H2.5 launchpad permission filter:
  * When a currentAccount is provided, the result is filtered server-side to only
  * include apps whose `<code>.access` permission is present in
  * `currentAccount.dPermissions.all`. This prevents privileged app entries from
@@ -39,7 +39,7 @@ function sanitizeIncludes(statement: QueryStatement | undefined): QueryStatement
  * Typed here rather than importing IamAccount directly to avoid coupling the
  * get-apps handler to the full IAM aggregate shape.
  */
-interface DashboardCaller {
+interface LaunchpadCaller {
   dPermissions?: { all?: string[] };
 }
 
@@ -53,12 +53,12 @@ export class HubGetAppsHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
     // ─────────────────────────────────────────────────────────────────────────
-    // MANUALLY MAINTAINED: currentAccount for per-app dashboard filter (H2.5)
+    // MANUALLY MAINTAINED: currentAccount for per-app launchpad filter (H2.5)
     // Fail-closed: absent caller or absent dPermissions → return [] (FIX 5).
     // The real transports (resolver + controller) always provide a currentAccount
     // via @CurrentAccount(); this guard hardens hypothetical future callers.
     // ─────────────────────────────────────────────────────────────────────────
-    currentAccount?: DashboardCaller,
+    currentAccount?: LaunchpadCaller,
   ): Promise<HubApp[]> {
     const apps = await this.getService.main(
       sanitizeIncludes(queryStatement),

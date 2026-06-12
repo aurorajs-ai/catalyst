@@ -70,7 +70,7 @@ describe('CurrentAccountIamAdapter — permissions on successful load', () => {
   });
 
   it('populates permissions from dPermissions.all on a successful query', () => {
-    const perms = ['hub.access', 'hub.dashboard.access', 'hub.app.get'];
+    const perms = ['hub.access', 'hub.launchpad.access', 'hub.app.get'];
     apolloMock.query.mockReturnValue(of(makeIamAccountResponse(perms)));
     const adapter = makeAdapter(apolloMock);
 
@@ -91,12 +91,12 @@ describe('CurrentAccountIamAdapter — permissions on successful load', () => {
   });
 
   it('hasPermission returns true for a permission that was loaded', () => {
-    apolloMock.query.mockReturnValue(of(makeIamAccountResponse(['hub.dashboard.access'])));
+    apolloMock.query.mockReturnValue(of(makeIamAccountResponse(['hub.launchpad.access'])));
     const adapter = makeAdapter(apolloMock);
 
     adapter.load();
 
-    expect(adapter.hasPermission('hub.dashboard.access')).toBe(true);
+    expect(adapter.hasPermission('hub.launchpad.access')).toBe(true);
   });
 
   it('hasPermission returns false for a permission NOT in the loaded set', () => {
@@ -106,7 +106,7 @@ describe('CurrentAccountIamAdapter — permissions on successful load', () => {
     adapter.load();
 
     // Non-tautological: if hasPermission always returned true, this would FAIL.
-    expect(adapter.hasPermission('hub.dashboard.access')).toBe(false);
+    expect(adapter.hasPermission('hub.launchpad.access')).toBe(false);
   });
 
   it('permissions array mirrors dPermissions.all exactly (order and values)', () => {

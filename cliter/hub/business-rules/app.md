@@ -10,7 +10,7 @@ aggregates:
   - o-auth/application-client
   - iam/bounded-context
   - iam/permission
-last_updated: 2026-06-11
+last_updated: 2026-06-12
 keywords:
   - app satélite
   - satellite app
@@ -44,6 +44,10 @@ keywords:
   - hub.dashboard.access
   - acceso al dashboard
   - dashboard access
+  - launchpad
+  - hub.launchpad.access
+  - acceso al launchpad
+  - launchpad access
   - reorder input bounds
   - límite de entrada reorder
   - bounded context por app
@@ -289,7 +293,7 @@ un cambio semántico que exige derogar + crear nueva per convención #7 del cat�
 
 ---
 
-## BR-HUB-APP-004 — El dashboard y los endpoints de preferencias requieren `hub.dashboard.access`
+## BR-HUB-APP-004 — El launchpad y los endpoints de preferencias requieren `hub.launchpad.access`
 
 | Campo     | Valor                                                                                              |
 | --------- | -------------------------------------------------------------------------------------------------- |
@@ -299,12 +303,12 @@ un cambio semántico que exige derogar + crear nueva per convención #7 del cat�
 
 ### Enunciado
 
-Los endpoints de lectura del dashboard (`hubGetApps`) y los endpoints de preferencias de usuario (`toggle-favorite`, `reorder-apps`, `my-preferences`) están protegidos por el permiso `hub.dashboard.access`. Cualquier cuenta autenticada a la que se le asigne este permiso puede usar el dashboard; no se requieren permisos administrativos `hub.app.*`. Las operaciones administrativas de `hub/app` (create, update, delete) y el CRUD generado del pivot `hub/app-account` mantienen sus permisos `hub.app.*` / `hub.app-account.*` sin cambios.
+Los endpoints de lectura del launchpad (`hubGetApps`) y los endpoints de preferencias de usuario (`toggle-favorite`, `reorder-apps`, `my-preferences`) están protegidos por el permiso `hub.launchpad.access`. Cualquier cuenta autenticada a la que se le asigne este permiso puede usar el launchpad; no se requieren permisos administrativos `hub.app.*`. Las operaciones administrativas de `hub/app` (create, update, delete) y el CRUD generado del pivot `hub/app-account` mantienen sus permisos `hub.app.*` / `hub.app-account.*` sin cambios.
 
 ### Diagrama de cascada
 
 ```
-Request → @Auth('hub.dashboard.access')
+Request → @Auth('hub.launchpad.access')
   │
   ├─ hubGetApps        → hub-get-apps.resolver.ts / hub-get-apps.controller.ts
   ├─ toggle-favorite   → hub-toggle-favorite-app.resolver.ts / .controller.ts
@@ -322,24 +326,24 @@ Request → @Auth('hub.app-account.*')
 
 | # | Rol / permisos del llamante | Endpoint                  | Resultado                                            |
 | - | --------------------------- | ------------------------- | ---------------------------------------------------- |
-| 1 | Cuenta con `hub.dashboard.access` | `hubGetApps` / `toggle-favorite` / `reorder-apps` / `my-preferences` | Autorizado; retorna datos |
-| 2 | Cuenta sin `hub.dashboard.access` ni `hub.app.*` | `hubGetApps` | 403 — no tiene el permiso de dashboard |
-| 3 | Cuenta con `hub.dashboard.access` pero sin `hub.app.create` | `HubCreateApp` mutation | 403 — el CRUD admin sigue protegido |
-| 4 | Cuenta con `hub.app.create` pero sin `hub.dashboard.access` | `hubGetApps` | 403 — el permiso admin no cubre el dashboard |
+| 1 | Cuenta con `hub.launchpad.access` | `hubGetApps` / `toggle-favorite` / `reorder-apps` / `my-preferences` | Autorizado; retorna datos |
+| 2 | Cuenta sin `hub.launchpad.access` ni `hub.app.*` | `hubGetApps` | 403 — no tiene el permiso de launchpad |
+| 3 | Cuenta con `hub.launchpad.access` pero sin `hub.app.create` | `HubCreateApp` mutation | 403 — el CRUD admin sigue protegido |
+| 4 | Cuenta con `hub.app.create` pero sin `hub.launchpad.access` | `hubGetApps` | 403 — el permiso admin no cubre el launchpad |
 | 5 | Administrador con todos los permisos | Cualquier endpoint        | Autorizado en todos los casos                        |
 
 ### Implementa
 
-- `backend/src/@api/hub/app/resolvers/hub-get-apps.resolver.ts:15` — `@Auth('hub.dashboard.access')` — protege la lectura del dashboard.
-- `backend/src/@api/hub/app/resolvers/hub-toggle-favorite-app.resolver.ts:19` — `@Auth('hub.dashboard.access')`.
-- `backend/src/@api/hub/app/resolvers/hub-reorder-apps-app.resolver.ts:18` — `@Auth('hub.dashboard.access')`.
-- `backend/src/@api/hub/app/resolvers/hub-my-preferences-app.resolver.ts:19` — `@Auth('hub.dashboard.access')`.
-- `backend/src/@app/hub/hub.seed.ts:109-113` — seed del permiso `hub.dashboard.access` (id `c3a8f2d1-4e7b-4a0c-9b6e-8d5f2e1a3c7b`).
+- `backend/src/@api/hub/app/resolvers/hub-get-apps.resolver.ts:15` — `@Auth('hub.launchpad.access')` — protege la lectura del launchpad.
+- `backend/src/@api/hub/app/resolvers/hub-toggle-favorite-app.resolver.ts:19` — `@Auth('hub.launchpad.access')`.
+- `backend/src/@api/hub/app/resolvers/hub-reorder-apps-app.resolver.ts:18` — `@Auth('hub.launchpad.access')`.
+- `backend/src/@api/hub/app/resolvers/hub-my-preferences-app.resolver.ts:19` — `@Auth('hub.launchpad.access')`.
+- `backend/src/@app/hub/hub.seed.ts:109-113` — seed del permiso `hub.launchpad.access` (id `c3a8f2d1-4e7b-4a0c-9b6e-8d5f2e1a3c7b`).
 - `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:22-28` — `sanitizeIncludes()` — strips `include` del QueryStatement para impedir eager-load de `OAuthApplication.secret` (mitigación de seguridad asociada al mismo endpoint).
 
 ### Reglas relacionadas
 
-- **BR-HUB-APP-ACCOUNT-001** — los endpoints de preferencias son seguros precisamente porque combinan `hub.dashboard.access` con `@CurrentAccount()` (sin posibilidad de acceder a otra cuenta).
+- **BR-HUB-APP-ACCOUNT-001** — los endpoints de preferencias son seguros precisamente porque combinan `hub.launchpad.access` con `@CurrentAccount()` (sin posibilidad de acceder a otra cuenta).
 - **BR-HUB-APP-009**, **BR-HUB-APP-006**, **BR-HUB-APP-003** — complementarias: definen la operación de registro/provisión OAuth que sigue protegida por sus propios permisos admin. (BR-HUB-APP-009 es la sucesora de BR-HUB-APP-001, derogada).
 - **BR-HUB-APP-011** — define el filtro de visibilidad server-side que se aplica DESPUÉS de que esta regla autorice el acceso al endpoint.
 
@@ -768,7 +772,7 @@ HubDeleteAppByIdHandler.main(id)
 
 ---
 
-## BR-HUB-APP-011 — Filtro de visibilidad server-side del dashboard por `<code>.access`
+## BR-HUB-APP-011 — Filtro de visibilidad server-side del launchpad por `<code>.access`
 
 | Campo     | Valor                                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -778,40 +782,40 @@ HubDeleteAppByIdHandler.main(id)
 
 ### Enunciado
 
-El endpoint `hubGetApps`, una vez autorizado por `hub.dashboard.access` (BR-HUB-APP-004, sin cambios), aplica un segundo nivel de filtrado server-side: devuelve únicamente las apps cuyo permiso dinámico `<code>.access` esté presente en `@CurrentAccount().dPermissions.all`. La condición es `(a.code + '.access') ∈ dPermissions.all`. El filtro es uniforme sin special-casing de administradores: el admin ve todas las apps porque POSEE todos los permisos (attach en registro y en migración de boot), no por un bypass. La frescura de `dPermissions` depende del ciclo de emisión de tokens (BR-IAM-ACCOUNT-001). El filtro es fail-closed: si `currentAccount` está ausente o `dPermissions.all` es falsy, el handler devuelve una lista vacía.
+El endpoint `hubGetApps`, una vez autorizado por `hub.launchpad.access` (BR-HUB-APP-004, sin cambios), aplica un segundo nivel de filtrado server-side: devuelve únicamente las apps cuyo permiso dinámico `<code>.access` esté presente en `@CurrentAccount().dPermissions.all`. La condición es `(a.code + '.access') ∈ dPermissions.all`. El filtro es uniforme sin special-casing de administradores: el admin ve todas las apps porque POSEE todos los permisos (attach en registro y en migración de boot), no por un bypass. La frescura de `dPermissions` depende del ciclo de emisión de tokens (BR-IAM-ACCOUNT-001). El filtro es fail-closed: si `currentAccount` está ausente o `dPermissions.all` es falsy, el handler devuelve una lista vacía.
 
 ### Casos exhaustivos
 
 | # | Caller | `dPermissions.all` | Apps en catálogo | Resultado devuelto |
 | - | ------ | ------------------- | ---------------- | ------------------ |
-| 1 | Usuario con `facturacion.access` y `hub.dashboard.access` | `['facturacion.access', ...]` | facturacion, nominas | Solo `facturacion` |
+| 1 | Usuario con `facturacion.access` y `hub.launchpad.access` | `['facturacion.access', ...]` | facturacion, nominas | Solo `facturacion` |
 | 2 | Administrador con todos los permisos | `['facturacion.access', 'nominas.access', ...]` | facturacion, nominas | Ambas apps |
-| 3 | Usuario con `hub.dashboard.access` pero sin ningún `<code>.access` | `['hub.dashboard.access', ...]` | facturacion, nominas | Lista vacía `[]` |
+| 3 | Usuario con `hub.launchpad.access` pero sin ningún `<code>.access` | `['hub.launchpad.access', ...]` | facturacion, nominas | Lista vacía `[]` |
 | 4 | App con `<code>.access` inexistente en IAM (ventana pre-migración) | cualquiera | esa app | App omitida para todos; admin incluido |
 | 5 | Caller sin `currentAccount` (ruta no-auth hipotética, FIX 5) | — | cualquiera | Lista vacía `[]` (fail-closed) |
 | 6 | Caller con `dPermissions` falsy (FIX 5) | — | cualquiera | Lista vacía `[]` (fail-closed) |
 
 ### Implementa
 
-- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:44-46` — interfaz `DashboardCaller` con `dPermissions?: { all?: string[] }`; narrowing localizado sin `Raw*` ni double cast (HR-ACL-001).
-- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:63` — parámetro `currentAccount?: DashboardCaller` en `main()`.
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:44-46` — interfaz `LaunchpadCaller` con `dPermissions?: { all?: string[] }`; narrowing localizado sin `Raw*` ni double cast (HR-ACL-001).
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:63` — parámetro `currentAccount?: LaunchpadCaller` en `main()`.
 - `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:74-75` — fail-closed: `if (!allowedPermissions) return []`.
 - `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:77` — filtro: `apps.filter((app) => allowedPermissions.includes(app.code + '.access'))`.
 
 ### Tests
 
-- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission dashboard filter > (filter-1) returns only apps whose <code>.access is present in currentAccount.dPermissions.all'`
-- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission dashboard filter > (filter-2) returns an empty array when no apps match the current account permissions'`
-- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission dashboard filter > (filter-3) returns [] when currentAccount is not provided (fail-closed — FIX 5)'`
-- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission dashboard filter > (filter-4) returns [] when dPermissions is missing (fail-closed — FIX 5)'`
-- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — dashboard filter: only permitted apps returned > caller holding only <codeA>.access sees only app A'`
-- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — dashboard filter: only permitted apps returned > caller holding both permissions sees both apps'`
-- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — dashboard filter: only permitted apps returned > caller with empty dPermissions.all sees no apps (from this test run)'`
-- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — dashboard filter: only permitted apps returned > caller with no currentAccount receives empty list (fail-closed — FIX 5)'`
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission launchpad filter > (filter-1) returns only apps whose <code>.access is present in currentAccount.dPermissions.all'`
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission launchpad filter > (filter-2) returns an empty array when no apps match the current account permissions'`
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission launchpad filter > (filter-3) returns [] when currentAccount is not provided (fail-closed — FIX 5)'`
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'HubGetAppsHandler — per-app permission launchpad filter > (filter-4) returns [] when dPermissions is missing (fail-closed — FIX 5)'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — launchpad filter: only permitted apps returned > caller holding only <codeA>.access sees only app A'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — launchpad filter: only permitted apps returned > caller holding both permissions sees both apps'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — launchpad filter: only permitted apps returned > caller with empty dPermissions.all sees no apps (from this test run)'`
+- `backend/test/hub-per-app-access.e2e-spec.ts:'HUB — per-app IAM access permission (e2e) > 7.4 — launchpad filter: only permitted apps returned > caller with no currentAccount receives empty list (fail-closed — FIX 5)'`
 
 ### Reglas relacionadas
 
-- **BR-HUB-APP-004** — precondición: `hub.dashboard.access` autoriza el acceso al endpoint antes de que este filtro se ejecute. Esta regla no modifica BR-HUB-APP-004.
+- **BR-HUB-APP-004** — precondición: `hub.launchpad.access` autoriza el acceso al endpoint antes de que este filtro se ejecute. Esta regla no modifica BR-HUB-APP-004.
 - **BR-IAM-ACCOUNT-001** — goberna la frescura de `dPermissions.all`; un permiso recién concedido llega al usuario en su próximo login o refresh. Esta regla depende de esa mecánica sin duplicarla.
 - **BR-HUB-APP-009** — el permiso `<code>.access` que este filtro evalúa lo crea BR-HUB-APP-009 al registrar el `HubApp`.
 - **BR-HUB-APP-010** — el permiso `<code>.access` desaparece con el `HubApp`; apps borradas ya no serán visibles porque el permiso no existe.

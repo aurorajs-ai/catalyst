@@ -3,7 +3,7 @@
  * @source cliter/hub/app.aurora.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
- *   - @Auth('hub.dashboard.access') — FIX 3: replaces bare @Auth().
+ *   - @Auth('hub.launchpad.access') — FIX 3: replaces bare @Auth().
  *   - Payload type: inline DTO with appId only.
  *   - @CurrentAccount() param decorator for account injection.
  */
@@ -20,8 +20,8 @@ class HubToggleFavoriteAppDto {
 
 @ApiTags('[hub] app')
 @Controller('hub/app/toggle-favorite')
-// FIX 3: hub.dashboard.access gates all user-facing dashboard endpoints.
-@Auth('hub.dashboard.access')
+// FIX 3: hub.launchpad.access gates all user-facing launchpad endpoints.
+@Auth('hub.launchpad.access')
 export class HubToggleFavoriteAppController {
   constructor(private readonly handler: HubToggleFavoriteAppHandler) {}
 

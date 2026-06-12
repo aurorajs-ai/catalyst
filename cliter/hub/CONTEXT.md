@@ -13,13 +13,13 @@ volver a autenticarse.
 - Registro y catálogo de aplicaciones satélite en el ecosistema
 - SSO (Single Sign-On) entre la aplicación central y las satélite vía OAuth 2.0 Authorization Code
   Flow (RS256 + JWKS), reutilizando el bounded context `o-auth`
-- Dashboard centralizado para acceder a todas las aplicaciones registradas
+- Launchpad centralizado para acceder a todas las aplicaciones registradas
 - Provisión del cliente OAuth de cada aplicación (con su set de permisos/scopes) en el momento del
   registro
 
 **El HUB NO aprovisiona infraestructura.** La aplicación satélite ya existe — instalación previa o
 limpia. El HUB la **registra** (metadatos + cliente OAuth para el SSO) y la hace visible en el
-dashboard. El desarrollo de la app satélite es independiente: una vez registrada, se desarrolla sobre
+launchpad. El desarrollo de la app satélite es independiente: una vez registrada, se desarrolla sobre
 ella con normalidad, autenticando contra el hub.
 
 ## Modos de despliegue de Aurora Catalyst
@@ -83,7 +83,7 @@ entre dominios distintos por las restricciones de cookies de terceros y CORS.
 ### Flujo de autenticación (Authorization Code Flow)
 
 ```
-1. Usuario en la app central hace click en "Abrir Facturación" (en el dashboard del HUB)
+1. Usuario en la app central hace click en "Abrir Facturación" (en el launchpad del HUB)
 
 2. La app satélite redirige al Authorization Server de la central:
    GET central.dominio.com/oauth/authorize
@@ -160,7 +160,7 @@ El HUB no crea infraestructura. La app satélite **ya está desplegada**. El reg
 **alta en el catálogo + configuración del SSO**:
 
 ```
-$ (alta desde el dashboard del HUB, o vía API)
+$ (alta desde el launchpad del HUB, o vía API)
 
    1. Alta del HubApp
       - Metadatos: code, name, url, icon, color, sort
@@ -178,7 +178,7 @@ $ (alta desde el dashboard del HUB, o vía API)
       OAUTH_REDIRECT_URI=https://facturacion.com/auth/callback
       OAUTH_HUB_SERVER_URL=https://central.dominio.com   # URL base del backend central (APP_URL de la central)
 
-   4. La app aparece en el dashboard y puede hacer SSO
+   4. La app aparece en el launchpad y puede hacer SSO
 ```
 
 A partir de aquí, la app satélite se desarrolla con normalidad: se configura en modo `satellite`
@@ -246,7 +246,7 @@ client_secret) vive en la `OAuthApplication`.
 
 - **Sin OAuth, sin SSO**: una app sin su `OAuthApplication` asociada no participa del flujo de
   autorización
-- **Apps inactivas**: con `isActive = false` la app se oculta del dashboard y el Authorization Server
+- **Apps inactivas**: con `isActive = false` la app se oculta del launchpad y el Authorization Server
   rechaza los requests con su `client_id`
 - **Validación de token**: las apps satélite DEBEN validar el JWT vía JWKS (RS256), nunca con secreto
   compartido (HS256)
@@ -266,7 +266,7 @@ client_secret) vive en la `OAuthApplication`.
 
 ### Used by (consumers)
 
-- **Frontend (dashboard del HUB)**: lista las apps registradas y permite saltar a ellas.
+- **Frontend (launchpad del HUB)**: lista las apps registradas y permite saltar a ellas.
 - **Apps satélite**: consumen el SSO (authorization_code) contra el Authorization Server de la
   central.
 
@@ -285,7 +285,7 @@ client_secret) vive en la `OAuthApplication`.
 ## Future Considerations
 
 1. **Favoritos por usuario**: módulo pivot `IamAccount <-> HubApp` para que cada usuario marque sus
-   apps favoritas en el dashboard
+   apps favoritas en el launchpad
 2. **KPIs / Usage Analytics**: métricas por app favorita (logins, uso) — segunda iteración
 3. **Control de acceso usuario-app**: qué usuarios ven/acceden a qué apps
 4. **App Health Checks**: monitoreo de disponibilidad de las apps satélite desde el HUB

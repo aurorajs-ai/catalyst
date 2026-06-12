@@ -1,11 +1,11 @@
 /**
- * TDD spec for HubDashboardComponent pure logic.
+ * TDD spec for HubLaunchpadComponent pure logic.
  * Tests the sort function: sort ascending with null values last.
  * The component's loading/empty-state rendering is tested in the describe blocks below
  * using a lightweight TestBed harness that mocks Apollo and Transloco.
  */
 import type { HubApp } from '@src/src/app/aurora.types';
-import { sortAppsBySort } from './hub-dashboard.helpers';
+import { sortAppsBySort } from './hub-launchpad.helpers';
 
 function makeApp(overrides: Partial<HubApp>): HubApp {
   return {
@@ -100,7 +100,7 @@ describe('sortAppsBySort', () => {
   });
 });
 
-// ── HubDashboardComponent orchestration — TestBed harness ───────────────────
+// ── HubLaunchpadComponent orchestration — TestBed harness ───────────────────
 //
 // Tests the fetchActiveApps() orchestration inside the component:
 //   (a) loading() is true before the fetch resolves, false after success.
@@ -115,13 +115,13 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
 import { of, throwError } from 'rxjs';
-import HubDashboardComponent from './hub-dashboard.component';
+import HubLaunchpadComponent from './hub-launchpad.component';
 
-describe('HubDashboardComponent — fetchActiveApps orchestration', () => {
+describe('HubLaunchpadComponent — fetchActiveApps orchestration', () => {
   function setupWithApollo(apolloQueryResult: ReturnType<typeof vi.fn>) {
     TestBed.configureTestingModule({
       imports: [
-        HubDashboardComponent,
+        HubLaunchpadComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {}, es: {} },
           translocoConfig: { defaultLang: 'en' },
@@ -130,7 +130,7 @@ describe('HubDashboardComponent — fetchActiveApps orchestration', () => {
       providers: [{ provide: Apollo, useValue: { query: apolloQueryResult } }],
     });
 
-    const fixture = TestBed.createComponent(HubDashboardComponent);
+    const fixture = TestBed.createComponent(HubLaunchpadComponent);
     const component = fixture.componentInstance;
     return { fixture, component };
   }
@@ -171,9 +171,9 @@ describe('HubDashboardComponent — fetchActiveApps orchestration', () => {
   });
 });
 
-// ── HubDashboardComponent — preferences + optimistic behavior ────────────────
+// ── HubLaunchpadComponent — preferences + optimistic behavior ────────────────
 
-describe('HubDashboardComponent — preference map', () => {
+describe('HubLaunchpadComponent — preference map', () => {
   const APP_A = makeApp({ id: 'a', code: 'a', name: 'A', sort: 1 });
   const APP_B = makeApp({ id: 'b', code: 'b', name: 'B', sort: 2 });
 
@@ -183,7 +183,7 @@ describe('HubDashboardComponent — preference map', () => {
   ) {
     TestBed.configureTestingModule({
       imports: [
-        HubDashboardComponent,
+        HubLaunchpadComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {}, es: {} },
           translocoConfig: { defaultLang: 'en' },
@@ -200,7 +200,7 @@ describe('HubDashboardComponent — preference map', () => {
       ],
     });
 
-    const fixture = TestBed.createComponent(HubDashboardComponent);
+    const fixture = TestBed.createComponent(HubLaunchpadComponent);
     const component = fixture.componentInstance;
     return { fixture, component, mutateSpy: apolloMutateSpy };
   }
@@ -220,7 +220,7 @@ describe('HubDashboardComponent — preference map', () => {
   });
 });
 
-describe('HubDashboardComponent — optimistic toggle', () => {
+describe('HubLaunchpadComponent — optimistic toggle', () => {
   const APP_A = makeApp({ id: 'a', code: 'a', name: 'A', sort: 1 });
 
   function setupWithPreferences(
@@ -229,7 +229,7 @@ describe('HubDashboardComponent — optimistic toggle', () => {
   ) {
     TestBed.configureTestingModule({
       imports: [
-        HubDashboardComponent,
+        HubLaunchpadComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {}, es: {} },
           translocoConfig: { defaultLang: 'en' },
@@ -246,7 +246,7 @@ describe('HubDashboardComponent — optimistic toggle', () => {
       ],
     });
 
-    const fixture = TestBed.createComponent(HubDashboardComponent);
+    const fixture = TestBed.createComponent(HubLaunchpadComponent);
     const component = fixture.componentInstance;
     return { fixture, component, mutateSpy: apolloMutateSpy };
   }
@@ -299,7 +299,7 @@ describe('HubDashboardComponent — optimistic toggle', () => {
 // sort position is meaningless in the new group. The optimistic update must set
 // sort: null so the app appears at the end of the new group.
 
-describe('HubDashboardComponent — FIX 4: optimistic toggle resets sort', () => {
+describe('HubLaunchpadComponent — FIX 4: optimistic toggle resets sort', () => {
   const APP_A = makeApp({ id: 'a', code: 'a', name: 'A', sort: 1 });
 
   function setupWithPreferences(
@@ -308,7 +308,7 @@ describe('HubDashboardComponent — FIX 4: optimistic toggle resets sort', () =>
   ) {
     TestBed.configureTestingModule({
       imports: [
-        HubDashboardComponent,
+        HubLaunchpadComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {}, es: {} },
           translocoConfig: { defaultLang: 'en' },
@@ -325,7 +325,7 @@ describe('HubDashboardComponent — FIX 4: optimistic toggle resets sort', () =>
       ],
     });
 
-    const fixture = TestBed.createComponent(HubDashboardComponent);
+    const fixture = TestBed.createComponent(HubLaunchpadComponent);
     const component = fixture.componentInstance;
     return { fixture, component, mutateSpy: apolloMutateSpy };
   }
@@ -376,7 +376,7 @@ describe('HubDashboardComponent — FIX 4: optimistic toggle resets sort', () =>
   });
 });
 
-describe('HubDashboardComponent — optimistic reorder', () => {
+describe('HubLaunchpadComponent — optimistic reorder', () => {
   const APP_A = makeApp({ id: 'a', code: 'a', name: 'A', sort: 1 });
   const APP_B = makeApp({ id: 'b', code: 'b', name: 'B', sort: 2 });
   const APP_C = makeApp({ id: 'c', code: 'c', name: 'C', sort: 3 });
@@ -387,7 +387,7 @@ describe('HubDashboardComponent — optimistic reorder', () => {
   ) {
     TestBed.configureTestingModule({
       imports: [
-        HubDashboardComponent,
+        HubLaunchpadComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {}, es: {} },
           translocoConfig: { defaultLang: 'en' },
@@ -404,7 +404,7 @@ describe('HubDashboardComponent — optimistic reorder', () => {
       ],
     });
 
-    const fixture = TestBed.createComponent(HubDashboardComponent);
+    const fixture = TestBed.createComponent(HubLaunchpadComponent);
     const component = fixture.componentInstance;
     return { fixture, component, mutateSpy: apolloMutateSpy };
   }

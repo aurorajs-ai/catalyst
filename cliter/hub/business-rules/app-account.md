@@ -8,8 +8,8 @@ aggregates:
   - iam/account
 last_updated: 2026-06-10
 keywords:
-  - preferencia de dashboard
-  - dashboard preference
+  - preferencia de launchpad
+  - launchpad preference
   - favorito
   - favorite
   - orden personal
@@ -35,15 +35,15 @@ paths:
   - frontend/src/app/domains/admin/bounded-contexts/hub/app/**
 ---
 
-# Reglas de HubAppAccount (preferencias de dashboard)
+# Reglas de HubAppAccount (preferencias de launchpad)
 
 > **Glosario**:
 >
-> - **HubAppAccount**: pivot aggregate `hub/app-account`. Representa la preferencia de dashboard de una `IamAccount` para una `HubApp`. Clave compuesta `appId` + `accountId`.
+> - **HubAppAccount**: pivot aggregate `hub/app-account`. Representa la preferencia de launchpad de una `IamAccount` para una `HubApp`. Clave compuesta `appId` + `accountId`.
 > - **isFavorite**: booleano en la fila pivot. `true` = la cuenta ha marcado la app como favorita.
 > - **sort**: entero smallint nullable en la fila pivot. Almacena el orden personal de la cuenta dentro de su grupo (favoritos o no favoritos). `null` = la cuenta no ha asignado un orden personal; se usa el `HubApp.sort` global como fallback.
 > - **lazy upsert**: la fila pivot se crea en la primera interacción de la cuenta con la app (favoritar O reordenar). No se crea de forma anticipada.
-> - **grupo**: las apps se dividen en dos grupos en el dashboard: favoritas y no favoritas. El `sort` es personal dentro de cada grupo.
+> - **grupo**: las apps se dividen en dos grupos en el launchpad: favoritas y no favoritas. El `sort` es personal dentro de cada grupo.
 
 ---
 
@@ -86,7 +86,7 @@ La fila de preferencia `HubAppAccount` se crea y modifica **exclusivamente para 
 
 - **BR-HUB-APP-ACCOUNT-002** — define que la fila se crea de forma perezosa y nunca se duplica.
 - **BR-HUB-APP-ACCOUNT-003** — define que alternar el grupo resetea el `sort` personal.
-- **BR-HUB-APP-004** — define la política de autorización de los endpoints de preferencias (`hub.dashboard.access`).
+- **BR-HUB-APP-004** — define la política de autorización de los endpoints de preferencias (`hub.launchpad.access`).
 
 ---
 
@@ -151,7 +151,7 @@ Cuando `toggle-favorite` mueve una app de un grupo a otro (favoritas ↔ no favo
 
 ### Casos exhaustivos
 
-| # | Estado previo (`isFavorite`, `sort`) | Operación          | Estado posterior (`isFavorite`, `sort`)         | Posición visual en el dashboard           |
+| # | Estado previo (`isFavorite`, `sort`) | Operación          | Estado posterior (`isFavorite`, `sort`)         | Posición visual en el launchpad           |
 | - | ------------------------------------ | ------------------ | ----------------------------------------------- | ----------------------------------------- |
 | 1 | `false`, `null` (sin preferencia)    | `toggle-favorite`  | `true`, `null`                                  | Al final del grupo de favoritas (fallback global `HubApp.sort`) |
 | 2 | `true`, `2` (favorita, orden 3°)     | `toggle-favorite`  | `false`, `null`                                 | Al final del grupo de no favoritas (fallback global `HubApp.sort`) |

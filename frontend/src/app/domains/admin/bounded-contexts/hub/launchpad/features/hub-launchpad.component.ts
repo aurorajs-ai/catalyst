@@ -9,11 +9,11 @@ import {
   runInInjectionContext,
   signal,
 } from '@angular/core';
-import { queryGet, useBreadcrumbs } from '@aurora';
+import { listContainerClass, queryGet, useBreadcrumbs } from '@aurora';
 import { Operator } from '@aurorajs.dev/core-common';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLayoutDashboard } from '@ng-icons/lucide';
+import { lucideGamepadDirectional } from '@ng-icons/lucide';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type HubApp, type HubAppPreference } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
@@ -24,12 +24,12 @@ import {
   myPreferencesQuery,
   reorderAppsMutation,
   toggleFavoriteMutation,
-} from '../data-access/dashboard.graphql';
+} from '../data-access/launchpad.graphql';
 import { HubAppCardComponent } from './hub-app-card.component';
-import { sortAppsWithPreferences } from './hub-dashboard.helpers';
+import { sortAppsWithPreferences } from './hub-launchpad.helpers';
 
 /**
- * HUB app-launcher dashboard (H2 — per-user favorites + drag & drop ordering).
+ * HUB app-launcher launchpad (H2 — per-user favorites + drag & drop ordering).
  *
  * Fetches all active HubApp records AND the current account's preference rows in
  * parallel, merges them client-side using `sortAppsWithPreferences` (favorites-first,
@@ -41,7 +41,7 @@ import { sortAppsWithPreferences } from './hub-dashboard.helpers';
  *   - Reorder: moves the item in-memory immediately; reverts on mutation error.
  */
 @Component({
-  selector: 'hub-dashboard',
+  selector: 'hub-launchpad',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,
@@ -51,23 +51,26 @@ import { sortAppsWithPreferences } from './hub-dashboard.helpers';
     CdkDropList,
     CdkDrag,
   ],
-  providers: [provideIcons({ lucideLayoutDashboard }), provideTranslocoScope('hub')],
+  providers: [provideIcons({ lucideGamepadDirectional }), provideTranslocoScope('hub')],
   host: { class: 'block' },
   template: `
     <div
       *transloco="let t; scope: 'hub'"
-      class="px-6 pb-6"
+      [class]="containerClass"
     >
-      <!-- Page header -->
-      <div class="mb-6">
-        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <ng-icon
-            name="lucideLayoutDashboard"
-            class="text-[1em]"
-          />
-          {{ t('hub.dashboard.Title') }}
-        </h1>
-        <p class="text-muted-foreground mt-1 text-sm">{{ t('hub.dashboard.Subtitle') }}</p>
+      <!-- Page header: same composition as the list screens (e.g. app-list) so the
+           title keeps the exact same position when navigating between screens -->
+      <div class="mb-2 flex items-center justify-between">
+        <div>
+          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <ng-icon
+              name="lucideGamepadDirectional"
+              class="text-[1em]"
+            />
+            {{ t('hub.launchpad.Title') }}
+          </h1>
+          <p class="text-muted-foreground mt-1 text-sm">{{ t('hub.launchpad.Subtitle') }}</p>
+        </div>
       </div>
 
       <!-- Loading state -->
@@ -81,12 +84,12 @@ import { sortAppsWithPreferences } from './hub-dashboard.helpers';
       @if (!loading() && sortedApps().length === 0) {
         <div class="flex flex-col items-center justify-center gap-3 py-16 text-center">
           <ng-icon
-            name="lucideLayoutDashboard"
+            name="lucideGamepadDirectional"
             class="text-muted-foreground/40 text-5xl"
           />
-          <p class="text-muted-foreground text-lg font-medium">{{ t('hub.dashboard.NoApps') }}</p>
+          <p class="text-muted-foreground text-lg font-medium">{{ t('hub.launchpad.NoApps') }}</p>
           <p class="text-muted-foreground/70 max-w-sm text-sm">
-            {{ t('hub.dashboard.NoAppsDescription') }}
+            {{ t('hub.launchpad.NoAppsDescription') }}
           </p>
         </div>
       }
@@ -95,12 +98,12 @@ import { sortAppsWithPreferences } from './hub-dashboard.helpers';
       @if (!loading() && favoriteApps().length > 0) {
         <section class="mb-8">
           <h2 class="text-muted-foreground mb-3 text-sm font-semibold tracking-widest uppercase">
-            {{ t('hub.dashboard.Favorites') }}
+            {{ t('hub.launchpad.Favorites') }}
           </h2>
           <ul
             role="list"
             class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-            [attr.aria-label]="t('hub.dashboard.Favorites')"
+            [attr.aria-label]="t('hub.launchpad.Favorites')"
             [cdkDropListData]="favoriteApps()"
             cdkDropList
             (cdkDropListDropped)="onDrop($event, true)"
@@ -123,13 +126,13 @@ import { sortAppsWithPreferences } from './hub-dashboard.helpers';
         <section>
           @if (favoriteApps().length > 0) {
             <h2 class="text-muted-foreground mb-3 text-sm font-semibold tracking-widest uppercase">
-              {{ t('hub.dashboard.AllApps') }}
+              {{ t('hub.launchpad.AllApps') }}
             </h2>
           }
           <ul
             role="list"
             class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-            [attr.aria-label]="t('hub.dashboard.Title')"
+            [attr.aria-label]="t('hub.launchpad.Title')"
             [cdkDropListData]="otherApps()"
             cdkDropList
             (cdkDropListDropped)="onDrop($event, false)"
@@ -149,10 +152,13 @@ import { sortAppsWithPreferences } from './hub-dashboard.helpers';
     </div>
   `,
 })
-export default class HubDashboardComponent implements OnInit {
+export default class HubLaunchpadComponent implements OnInit {
   // injections
   private readonly injector = inject(Injector);
   private readonly apollo = inject(Apollo);
+
+  // layout — same container as the list screens so headers align across navigation
+  protected readonly containerClass = listContainerClass('standalone');
 
   // state
   readonly loading = signal(true);
@@ -174,7 +180,7 @@ export default class HubDashboardComponent implements OnInit {
   );
 
   // breadcrumbs
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Dashboard' }]);
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.HubLaunchpad' }]);
 
   /** Returns whether a given appId is currently marked as favorite. */
   isFavoriteFor(appId: string): boolean {

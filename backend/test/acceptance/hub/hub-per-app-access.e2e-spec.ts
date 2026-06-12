@@ -20,7 +20,7 @@
  *       registration REJECTS with ConflictException AND zero rows (hub_app, oauth, iam).
  *   7.3 Deletion removes the `permission_role` rows, the `iam_permission`, and the
  *       `iam_bounded_context` while the existing OAuth deprovision still works.
- *   7.4 Dashboard filter: call HubGetAppsHandler with a fake currentAccount holding only
+ *   7.4 Launchpad filter: call HubGetAppsHandler with a fake currentAccount holding only
  *       `<codeA>.access` → only A returned; both codes → both apps returned.
  *   7.5 Boot reconciliation: registration creates rows; seeder run again (2nd boot) →
  *       dynamic BC + permission still exist, count = 1 each (no duplicates).
@@ -562,9 +562,9 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     });
   });
 
-  // ─── 7.4 Dashboard filter ──────────────────────────────────────────────────
+  // ─── 7.4 Launchpad filter ─────────────────────────────────────────────────
 
-  describe('7.4 — dashboard filter: only permitted apps returned', () => {
+  describe('7.4 — launchpad filter: only permitted apps returned', () => {
     beforeAll(async () => {
       // Provision two apps
       await provisionApp(createHandler, CODE_74A, APP_ID_74A, APP_OID_74A);

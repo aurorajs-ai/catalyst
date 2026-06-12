@@ -27,8 +27,8 @@
     "CopyFailed": "No se pudo copiar al portapapeles. Copia el bloque manualmente.",
     "DeleteWarning": "Atención: eliminar esta aplicación revocará de forma inmediata e irreversible sus credenciales OAuth y el acceso SSO. Cualquier sesión satélite activa no podrá renovarse."
   },
-  "dashboard": {
-    "Title": "Aplicaciones",
+  "launchpad": {
+    "Title": "Launchpad",
     "Subtitle": "Selecciona una aplicación para acceder a ella",
     "Loading": "Cargando aplicaciones...",
     "NoApps": "No hay aplicaciones registradas",

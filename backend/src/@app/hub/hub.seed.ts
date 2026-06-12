@@ -101,15 +101,17 @@ export const permissions = [
   },
   /* #endregion hub.app-account */
 
-  /* #region hub.dashboard */
-  // FIX 3: hub.dashboard.access gates all user-facing dashboard endpoints (get-apps,
+  /* #region hub.launchpad */
+  // FIX 3: hub.launchpad.access gates all user-facing launchpad endpoints (get-apps,
   //         toggle-favorite, reorder-apps, my-preferences). Any authenticated account
-  //         that should see the hub dashboard must hold this permission.
+  //         that should see the hub launchpad must hold this permission.
+  // NOTE: renamed from hub.dashboard.access (FIX 6 pattern); ID preserved so existing
+  //       grants are not revoked on re-seed.
   {
     id: 'c3a8f2d1-4e7b-4a0c-9b6e-8d5f2e1a3c7b',
-    name: 'hub.dashboard.access',
+    name: 'hub.launchpad.access',
     boundedContextId: '50821669-908b-47f9-ba62-e99a560e0e44',
     roleIds: [],
   },
-  /* #endregion hub.dashboard */
+  /* #endregion hub.launchpad */
 ];

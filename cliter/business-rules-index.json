@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-12T17:02:08.787Z",
+  "generatedAt": "2026-06-12T18:03:35.226Z",
   "totalFiles": 6,
   "totalRules": 25,
   "activeRules": 22,
@@ -70,8 +70,8 @@
         "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
       ],
       "keywords": [
-        "preferencia de dashboard",
-        "dashboard preference",
+        "preferencia de launchpad",
+        "launchpad preference",
         "favorito",
         "favorite",
         "orden personal",
@@ -115,8 +115,8 @@
         "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
       ],
       "keywords": [
-        "preferencia de dashboard",
-        "dashboard preference",
+        "preferencia de launchpad",
+        "launchpad preference",
         "favorito",
         "favorite",
         "orden personal",
@@ -160,8 +160,8 @@
         "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
       ],
       "keywords": [
-        "preferencia de dashboard",
-        "dashboard preference",
+        "preferencia de launchpad",
+        "launchpad preference",
         "favorito",
         "favorite",
         "orden personal",
@@ -254,6 +254,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -275,7 +279,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-002": {
       "id": "BR-HUB-APP-002",
@@ -348,6 +352,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -369,7 +377,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-003": {
       "id": "BR-HUB-APP-003",
@@ -442,6 +450,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -463,11 +475,11 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-004": {
       "id": "BR-HUB-APP-004",
-      "title": "El dashboard y los endpoints de preferencias requieren `hub.dashboard.access`",
+      "title": "El launchpad y los endpoints de preferencias requieren `hub.launchpad.access`",
       "filePath": "cliter/hub/business-rules/app.md",
       "bounded_contexts": [
         "hub",
@@ -536,6 +548,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -557,7 +573,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-005": {
       "id": "BR-HUB-APP-005",
@@ -630,6 +646,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -651,7 +671,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-006": {
       "id": "BR-HUB-APP-006",
@@ -724,6 +744,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -745,7 +769,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-007": {
       "id": "BR-HUB-APP-007",
@@ -818,6 +842,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -839,7 +867,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-008": {
       "id": "BR-HUB-APP-008",
@@ -912,6 +940,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -933,7 +965,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-009": {
       "id": "BR-HUB-APP-009",
@@ -1006,6 +1038,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -1027,7 +1063,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-010": {
       "id": "BR-HUB-APP-010",
@@ -1100,6 +1136,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -1121,11 +1161,11 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-011": {
       "id": "BR-HUB-APP-011",
-      "title": "Filtro de visibilidad server-side del dashboard por `<code>.access`",
+      "title": "Filtro de visibilidad server-side del launchpad por `<code>.access`",
       "filePath": "cliter/hub/business-rules/app.md",
       "bounded_contexts": [
         "hub",
@@ -1194,6 +1234,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -1215,7 +1259,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-012": {
       "id": "BR-HUB-APP-012",
@@ -1288,6 +1332,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -1309,7 +1357,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-HUB-APP-013": {
       "id": "BR-HUB-APP-013",
@@ -1382,6 +1430,10 @@
         "hub.dashboard.access",
         "acceso al dashboard",
         "dashboard access",
+        "launchpad",
+        "hub.launchpad.access",
+        "acceso al launchpad",
+        "launchpad access",
         "reorder input bounds",
         "límite de entrada reorder",
         "bounded context por app",
@@ -1403,7 +1455,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "BR-OAUTH-APPLICATION-001": {
       "id": "BR-OAUTH-APPLICATION-001",
@@ -1943,12 +1995,12 @@
     "clave huérfana": [
       "BR-IAM-ACCOUNT-001"
     ],
-    "preferencia de dashboard": [
+    "preferencia de launchpad": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
       "BR-HUB-APP-ACCOUNT-003"
     ],
-    "dashboard preference": [
+    "launchpad preference": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
       "BR-HUB-APP-ACCOUNT-003"
@@ -2518,6 +2570,66 @@
       "BR-HUB-APP-013"
     ],
     "dashboard access": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013"
+    ],
+    "launchpad": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013"
+    ],
+    "hub.launchpad.access": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013"
+    ],
+    "acceso al launchpad": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013"
+    ],
+    "launchpad access": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",

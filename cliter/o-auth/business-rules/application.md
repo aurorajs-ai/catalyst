@@ -157,5 +157,5 @@ Seeder (reconcile-on-boot):
 
 - **BR-HUB-APP-003** — la entrega one-time del plaintext en el credential bundle (provisión de satélites) es el único momento en que el plaintext sale del sistema; esta regla complementa que, desde ese momento, solo existe el hash en DB.
 - **BR-HUB-APP-001** — la transacción de provisión llama a `OAuthCreateApplicationHandler`, que lleva `@ApplySchema`; esta regla cubre lo que sucede con el `secret` en esa misma llamada.
-- **BR-HUB-APP-007** — el reorden de apps del dashboard no toca el modelo de OAuthApplication; sin impacto en esta regla.
+- **BR-HUB-APP-007** — el reorden de apps del launchpad no toca el modelo de OAuthApplication; sin impacto en esta regla.
 - **BR-OAUTH-AUTHCODE-003** — la verificación de cliente en el authorization-code grant pasa por `oAuthAuthenticateApplication` (misma función cubierta aquí).

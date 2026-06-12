@@ -140,4 +140,4 @@ grant_type=password|authorization_code|refresh_token
 - **BR-OAUTH-AUTHCODE-003** — binding de clientId y redirect_uri; el recompute es posterior y fail-soft, no puede afectarlo.
 - **BR-OAUTH-AUTHCODE-004** — verificación PKCE S256; misma razón que BR-OAUTH-AUTHCODE-003.
 - **BR-OAUTH-AUTHCODE-005** — validación en `/authorize`; el recompute vive en el canje (token endpoint), no en el authorize endpoint.
-- **BR-HUB-APP-004** — los permisos que esta regla mantiene frescos incluyen `hub.dashboard.access`; los usuarios del dashboard siempre reciben el snapshot actualizado en su próximo login o renovación.
+- **BR-HUB-APP-004** — los permisos que esta regla mantiene frescos incluyen `hub.launchpad.access`; los usuarios del launchpad siempre reciben el snapshot actualizado en su próximo login o renovación.
