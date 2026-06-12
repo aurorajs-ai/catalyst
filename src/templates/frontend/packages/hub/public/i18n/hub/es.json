@@ -1,0 +1,43 @@
+{
+  "app": {
+    "Title": "Aplicaciones",
+    "App": "Aplicación",
+    "NoAppsFound": "No se encontraron aplicaciones",
+    "AppDetailsDescription": "Registra una nueva aplicación satélite en el ecosistema Aurora Catalyst.",
+    "Code": "Código",
+    "Name": "Nombre",
+    "Description": "Descripción",
+    "Url": "URL",
+    "Icon": "Icono",
+    "IconPlaceholder": "https://ejemplo.com/logo.svg",
+    "Color": "Color",
+    "Sort": "Orden",
+    "RowId": "ID de fila",
+    "IsActive": "Activo",
+    "Application": "Aplicación OAuth",
+    "RedirectUri": "URI de redirección",
+    "RedirectUriPlaceholder": "https://tu-app.ejemplo.com/auth/callback",
+    "RedirectUriHint": "La URL de callback OAuth de esta aplicación satélite (http o https, sin fragmento).",
+    "CredentialsTitle": "Aplicación registrada",
+    "CredentialsDescription": "Copia las credenciales en el archivo .env de tu aplicación satélite.",
+    "CredentialsWarning": "El secreto se muestra solo una vez y no se puede recuperar. Cópialo ahora.",
+    "CopyEnvBlock": "Copiar bloque .env",
+    "CredentialsDone": "He copiado las credenciales",
+    "CopiedToClipboard": "Copiado al portapapeles",
+    "CopyFailed": "No se pudo copiar al portapapeles. Copia el bloque manualmente.",
+    "DeleteWarning": "Atención: eliminar esta aplicación revocará de forma inmediata e irreversible sus credenciales OAuth y el acceso SSO. Cualquier sesión satélite activa no podrá renovarse."
+  },
+  "dashboard": {
+    "Title": "Aplicaciones",
+    "Subtitle": "Selecciona una aplicación para acceder a ella",
+    "Loading": "Cargando aplicaciones...",
+    "NoApps": "No hay aplicaciones registradas",
+    "NoAppsDescription": "Registra aplicaciones satélite desde el panel de administración de HUB.",
+    "Open": "Abrir",
+    "Favorites": "Favoritos",
+    "AllApps": "Todas las aplicaciones",
+    "Favorite": "Añadir a favoritos",
+    "Unfavorite": "Quitar de favoritos",
+    "DragHandle": "Arrastrar para reordenar"
+  }
+}
