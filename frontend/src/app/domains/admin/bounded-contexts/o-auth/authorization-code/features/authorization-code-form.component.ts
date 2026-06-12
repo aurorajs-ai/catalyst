@@ -56,7 +56,7 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
             maxlength="64"
           />
           <hlm-field-error>
-            {{ signalForm.get('code')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('code')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
@@ -80,7 +80,9 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
             maxlength="2046"
           />
           <hlm-field-error>
-            {{ signalForm.get('redirectUri')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('redirectUri')?.errors) | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
 
@@ -98,7 +100,9 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
             maxlength="128"
           />
           <hlm-field-error>
-            {{ signalForm.get('codeChallenge')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('codeChallenge')?.errors) | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
@@ -115,7 +119,10 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
             maxlength="16"
           />
           <hlm-field-error>
-            {{ signalForm.get('codeChallengeMethod')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('codeChallengeMethod')?.errors)
+                | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
@@ -140,7 +147,7 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
             </hlm-date-picker-trigger>
           </hlm-date-picker>
           <hlm-field-error>
-            {{ signalForm.get('expiresAt')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('expiresAt')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-5">

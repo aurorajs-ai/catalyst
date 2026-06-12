@@ -183,7 +183,11 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
               {{ t('Delete') }} {{ t('o-auth.access-token.AccessToken') }}
             </h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: accessTokenToDelete()?.name }) }}
+              {{
+                t('DeleteConfirmation', {
+                  name: $safeNavigationMigration(accessTokenToDelete()?.name),
+                })
+              }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

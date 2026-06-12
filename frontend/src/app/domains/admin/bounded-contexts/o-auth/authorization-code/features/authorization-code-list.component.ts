@@ -185,7 +185,11 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
               {{ t('Delete') }} {{ t('o-auth.authorization-code.AuthorizationCode') }}
             </h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: authorizationCodeToDelete()?.code }) }}
+              {{
+                t('DeleteConfirmation', {
+                  name: $safeNavigationMigration(authorizationCodeToDelete()?.code),
+                })
+              }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

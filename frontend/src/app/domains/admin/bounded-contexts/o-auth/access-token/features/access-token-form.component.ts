@@ -57,7 +57,7 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
             formControlName="token"
           ></textarea>
           <hlm-field-error>
-            {{ signalForm.get('token')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('token')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
@@ -74,7 +74,7 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
             maxlength="128"
           />
           <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('name')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 pt-5 md:col-span-3">
@@ -105,7 +105,7 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
             </hlm-date-picker-trigger>
           </hlm-date-picker>
           <hlm-field-error>
-            {{ signalForm.get('expiresAt')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('expiresAt')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
       </form>

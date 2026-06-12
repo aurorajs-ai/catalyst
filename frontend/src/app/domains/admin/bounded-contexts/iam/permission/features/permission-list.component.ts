@@ -228,7 +228,11 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.permission.Permission') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: permissionToDelete()?.name }) }}
+              {{
+                t('DeleteConfirmation', {
+                  name: $safeNavigationMigration(permissionToDelete()?.name),
+                })
+              }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

@@ -125,7 +125,9 @@ import { RoleListActionsCell } from './role-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.role.Role') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: roleToDelete()?.name }) }}
+              {{
+                t('DeleteConfirmation', { name: $safeNavigationMigration(roleToDelete()?.name) })
+              }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

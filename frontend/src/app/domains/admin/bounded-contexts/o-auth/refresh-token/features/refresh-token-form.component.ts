@@ -55,7 +55,7 @@ import { type OAuthRefreshToken } from '@src/src/app/aurora.types';
             formControlName="token"
           ></textarea>
           <hlm-field-error>
-            {{ signalForm.get('token')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('token')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 pt-5 md:col-span-3">
@@ -86,7 +86,7 @@ import { type OAuthRefreshToken } from '@src/src/app/aurora.types';
             </hlm-date-picker-trigger>
           </hlm-date-picker>
           <hlm-field-error>
-            {{ signalForm.get('expiresAt')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('expiresAt')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
       </form>

@@ -194,7 +194,9 @@ import { ClientListActionsCell } from './client-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('o-auth.client.Client') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: clientToDelete()?.name }) }}
+              {{
+                t('DeleteConfirmation', { name: $safeNavigationMigration(clientToDelete()?.name) })
+              }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

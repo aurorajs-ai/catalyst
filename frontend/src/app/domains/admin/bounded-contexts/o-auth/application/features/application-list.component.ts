@@ -180,7 +180,11 @@ import { ApplicationListActionsCell } from './application-list-actions-cell.comp
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('o-auth.application.Application') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: applicationToDelete()?.name }) }}
+              {{
+                t('DeleteConfirmation', {
+                  name: $safeNavigationMigration(applicationToDelete()?.name),
+                })
+              }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

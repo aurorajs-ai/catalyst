@@ -52,7 +52,7 @@ import { type IamTag } from '@src/src/app/aurora.types';
             maxlength="64"
           />
           <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('name')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
       </form>

@@ -47,7 +47,7 @@ import { type IamUser } from '@src/src/app/aurora.types';
             maxlength="128"
           />
           <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('name')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
@@ -64,7 +64,7 @@ import { type IamUser } from '@src/src/app/aurora.types';
             maxlength="255"
           />
           <hlm-field-error>
-            {{ signalForm.get('surname')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('surname')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
@@ -81,7 +81,7 @@ import { type IamUser } from '@src/src/app/aurora.types';
             maxlength="255"
           />
           <hlm-field-error>
-            {{ signalForm.get('avatar')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('avatar')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
@@ -98,7 +98,7 @@ import { type IamUser } from '@src/src/app/aurora.types';
             maxlength="64"
           />
           <hlm-field-error>
-            {{ signalForm.get('mobile')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('mobile')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
@@ -116,7 +116,7 @@ import { type IamUser } from '@src/src/app/aurora.types';
             maxlength="255"
           />
           <hlm-field-error>
-            {{ signalForm.get('password')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('password')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 pt-5 md:col-span-3">
@@ -148,7 +148,10 @@ import { type IamUser } from '@src/src/app/aurora.types';
             maxlength="32"
           />
           <hlm-field-error>
-            {{ signalForm.get('twoFactorAuthenticationSecret')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('twoFactorAuthenticationSecret')?.errors)
+                | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
@@ -165,7 +168,9 @@ import { type IamUser } from '@src/src/app/aurora.types';
             maxlength="255"
           />
           <hlm-field-error>
-            {{ signalForm.get('rememberToken')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('rememberToken')?.errors) | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
       </form>

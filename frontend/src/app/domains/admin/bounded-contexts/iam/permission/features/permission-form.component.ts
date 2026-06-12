@@ -61,7 +61,7 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
             maxlength="128"
           />
           <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('name')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
@@ -90,7 +90,10 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
             (touched)="signalForm.controls['boundedContextId'].markAsTouched()"
           />
           <hlm-field-error>
-            {{ signalForm.get('boundedContextId')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('boundedContextId')?.errors)
+                | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
       </form>

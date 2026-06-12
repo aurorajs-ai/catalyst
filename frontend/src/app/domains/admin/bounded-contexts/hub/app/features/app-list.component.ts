@@ -185,7 +185,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('hub.app.App') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: appToDelete()?.name }) }}
+              {{ t('DeleteConfirmation', { name: $safeNavigationMigration(appToDelete()?.name) }) }}
             </p>
             <!-- MANUALLY MAINTAINED (H2): warn that OAuth credentials + SSO die immediately -->
             <p

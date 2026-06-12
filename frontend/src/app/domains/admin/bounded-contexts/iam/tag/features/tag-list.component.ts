@@ -177,7 +177,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.tag.Tag') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: tagToDelete()?.name }) }}
+              {{ t('DeleteConfirmation', { name: $safeNavigationMigration(tagToDelete()?.name) }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

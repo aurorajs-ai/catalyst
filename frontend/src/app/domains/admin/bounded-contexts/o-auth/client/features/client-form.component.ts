@@ -88,7 +88,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             </hlm-select-content>
           </hlm-select>
           <hlm-field-error>
-            {{ signalForm.get('grantType')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('grantType')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
@@ -111,7 +111,9 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             (touched)="signalForm.controls['applicationIds'].markAsTouched()"
           />
           <hlm-field-error>
-            {{ signalForm.get('applicationIds')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('applicationIds')?.errors) | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
 
@@ -134,7 +136,9 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             (touched)="signalForm.controls['scopeOptions'].markAsTouched()"
           />
           <hlm-field-error>
-            {{ signalForm.get('scopeOptions')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('scopeOptions')?.errors) | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
 
@@ -159,7 +163,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             maxlength="128"
           />
           <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('name')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-4">
@@ -191,7 +195,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             maxlength="2046"
           />
           <hlm-field-error>
-            {{ signalForm.get('authUrl')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('authUrl')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
@@ -208,7 +212,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             maxlength="2046"
           />
           <hlm-field-error>
-            {{ signalForm.get('redirect')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('redirect')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
@@ -226,7 +230,10 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             formControlName="accessTokenLifetimeSeconds"
           />
           <hlm-field-error>
-            {{ signalForm.get('accessTokenLifetimeSeconds')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('accessTokenLifetimeSeconds')?.errors)
+                | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
@@ -244,7 +251,10 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             formControlName="refreshTokenLifetimeSeconds"
           />
           <hlm-field-error>
-            {{ signalForm.get('refreshTokenLifetimeSeconds')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('refreshTokenLifetimeSeconds')?.errors)
+                | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-4">

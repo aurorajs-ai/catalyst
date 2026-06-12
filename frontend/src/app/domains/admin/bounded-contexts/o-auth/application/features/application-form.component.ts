@@ -64,7 +64,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             maxlength="64"
           />
           <hlm-field-error>
-            {{ signalForm.get('code')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('code')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
@@ -88,7 +88,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             maxlength="128"
           />
           <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('name')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
@@ -119,7 +119,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             maxlength="255"
           />
           <hlm-field-error>
-            {{ signalForm.get('secret')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('secret')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 pt-5 md:col-span-3">

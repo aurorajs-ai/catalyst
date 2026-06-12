@@ -121,7 +121,9 @@ import { UserListActionsCell } from './user-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.user.User') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: userToDelete()?.name }) }}
+              {{
+                t('DeleteConfirmation', { name: $safeNavigationMigration(userToDelete()?.name) })
+              }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

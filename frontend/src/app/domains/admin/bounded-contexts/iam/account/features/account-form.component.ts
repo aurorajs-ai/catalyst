@@ -127,7 +127,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             </hlm-select-content>
           </hlm-select>
           <hlm-field-error>
-            {{ signalForm.get('type')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('type')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
@@ -145,7 +145,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             maxlength="64"
           />
           <hlm-field-error>
-            {{ signalForm.get('code')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('code')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
@@ -178,7 +178,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               </hlm-select-content>
             </hlm-select>
             <hlm-field-error>
-              {{ signalForm.get('clientId')?.errors | validationMessage }}
+              {{ $safeNavigationMigration(signalForm.get('clientId')?.errors) | validationMessage }}
             </hlm-field-error>
           </hlm-field>
         }
@@ -199,7 +199,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             style="text-transform: lowercase"
           />
           <hlm-field-error>
-            {{ signalForm.get('email')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('email')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
@@ -226,7 +226,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               style="text-transform: lowercase"
             />
             <hlm-field-error>
-              {{ signalForm.get('username')?.errors | validationMessage }}
+              {{ $safeNavigationMigration(signalForm.get('username')?.errors) | validationMessage }}
             </hlm-field-error>
           </hlm-field>
         }
@@ -270,7 +270,9 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               </hlm-select-content>
             </hlm-select-multiple>
             <hlm-field-error>
-              {{ signalForm.get('tenantIds')?.errors | validationMessage }}
+              {{
+                $safeNavigationMigration(signalForm.get('tenantIds')?.errors) | validationMessage
+              }}
             </hlm-field-error>
           </hlm-field>
 
@@ -432,7 +434,9 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                 maxlength="128"
               />
               <hlm-field-error>
-                {{ signalForm.get('user.name')?.errors | validationMessage }}
+                {{
+                  $safeNavigationMigration(signalForm.get('user.name')?.errors) | validationMessage
+                }}
               </hlm-field-error>
             </hlm-field>
 
@@ -456,7 +460,10 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                 maxlength="255"
               />
               <hlm-field-error>
-                {{ signalForm.get('user.surname')?.errors | validationMessage }}
+                {{
+                  $safeNavigationMigration(signalForm.get('user.surname')?.errors)
+                    | validationMessage
+                }}
               </hlm-field-error>
             </hlm-field>
           </ng-container>
@@ -483,7 +490,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               style="text-transform: lowercase"
             />
             <hlm-field-error>
-              {{ signalForm.get('username')?.errors | validationMessage }}
+              {{ $safeNavigationMigration(signalForm.get('username')?.errors) | validationMessage }}
             </hlm-field-error>
           </hlm-field>
 
@@ -569,7 +576,10 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                 </button>
               </div>
               <hlm-field-error>
-                {{ signalForm.get('user.password')?.errors | validationMessage }}
+                {{
+                  $safeNavigationMigration(signalForm.get('user.password')?.errors)
+                    | validationMessage
+                }}
               </hlm-field-error>
             </hlm-field>
 
@@ -596,7 +606,10 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                 autocomplete="new-password"
               />
               <hlm-field-error>
-                {{ signalForm.get('user.repeatPassword')?.errors | validationMessage }}
+                {{
+                  $safeNavigationMigration(signalForm.get('user.repeatPassword')?.errors)
+                    | validationMessage
+                }}
               </hlm-field-error>
             </hlm-field>
           </ng-container>

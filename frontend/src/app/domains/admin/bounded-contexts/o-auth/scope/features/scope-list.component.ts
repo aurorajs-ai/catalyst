@@ -177,7 +177,9 @@ import { ScopeListActionsCell } from './scope-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('o-auth.scope.Scope') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: scopeToDelete()?.name }) }}
+              {{
+                t('DeleteConfirmation', { name: $safeNavigationMigration(scopeToDelete()?.name) })
+              }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

@@ -54,7 +54,7 @@ import { type IamRole } from '@src/src/app/aurora.types';
             maxlength="128"
           />
           <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('name')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
@@ -71,7 +71,7 @@ import { type IamRole } from '@src/src/app/aurora.types';
             maxlength="64"
           />
           <hlm-field-error>
-            {{ signalForm.get('code')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('code')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
@@ -88,7 +88,10 @@ import { type IamRole } from '@src/src/app/aurora.types';
             maxlength="2046"
           />
           <hlm-field-error>
-            {{ signalForm.get('defaultRedirection')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('defaultRedirection')?.errors)
+                | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
         <hlm-field class="col-span-12 pt-5 md:col-span-3">

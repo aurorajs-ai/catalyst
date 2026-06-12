@@ -179,7 +179,9 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.tenant.Tenant') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: tenantToDelete()?.name }) }}
+              {{
+                t('DeleteConfirmation', { name: $safeNavigationMigration(tenantToDelete()?.name) })
+              }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

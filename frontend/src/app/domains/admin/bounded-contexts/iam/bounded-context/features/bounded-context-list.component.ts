@@ -129,7 +129,11 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
               {{ t('Delete') }} {{ t('iam.bounded-context.BoundedContext') }}
             </h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: boundedContextToDelete()?.name }) }}
+              {{
+                t('DeleteConfirmation', {
+                  name: $safeNavigationMigration(boundedContextToDelete()?.name),
+                })
+              }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

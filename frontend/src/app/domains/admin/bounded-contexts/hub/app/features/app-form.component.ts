@@ -103,7 +103,7 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
             maxlength="64"
           />
           <hlm-field-error>
-            {{ signalForm.get('code')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('code')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
@@ -128,7 +128,7 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
             maxlength="128"
           />
           <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('name')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
@@ -153,7 +153,7 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
             maxlength="2046"
           />
           <hlm-field-error>
-            {{ signalForm.get('url')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('url')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
@@ -170,7 +170,9 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
             formControlName="description"
           />
           <hlm-field-error>
-            {{ signalForm.get('description')?.errors | validationMessage }}
+            {{
+              $safeNavigationMigration(signalForm.get('description')?.errors) | validationMessage
+            }}
           </hlm-field-error>
         </hlm-field>
 
@@ -189,7 +191,7 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
             maxlength="2046"
           />
           <hlm-field-error>
-            {{ signalForm.get('icon')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('icon')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
@@ -207,7 +209,7 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
             (valueChange)="signalForm.controls['color'].setValue($event)"
           />
           <hlm-field-error>
-            {{ signalForm.get('color')?.errors | validationMessage }}
+            {{ $safeNavigationMigration(signalForm.get('color')?.errors) | validationMessage }}
           </hlm-field-error>
         </hlm-field>
 
@@ -235,7 +237,9 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
             />
             <p hlmFieldDescription>{{ t('hub.app.RedirectUriHint') }}</p>
             <hlm-field-error>
-              {{ signalForm.get('redirectUri')?.errors | validationMessage }}
+              {{
+                $safeNavigationMigration(signalForm.get('redirectUri')?.errors) | validationMessage
+              }}
             </hlm-field-error>
           </hlm-field>
         }
