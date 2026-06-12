@@ -1,6 +1,16 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — the following sections diverge from the generated output
+ * and must be reconciled deliberately on next regeneration:
+ *   - Component inputs: `initial` (OAuthApplication|null), `mode` ('new'|'edit') — required.
+ *   - Component outputs: `save` (OAuthApplication), `cancel` (void).
+ *   - signalForm: field `secret` uses dynamic required validator (added/removed via effect).
+ *   - constructor(): two effects — (1) resets form on `initial()` change, clearing secret;
+ *     (2) adds/removes Validators.required on `secret` based on `mode()`.
+ *   - submit(): overridden to omit `secret` from the emitted payload in 'edit' mode when
+ *     the field is blank, preventing the masked placeholder from overwriting the stored hash.
  */
 import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -87,19 +97,26 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             for="secret"
           >
             {{ t('o-auth.application.Secret') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
+            @if (mode() === 'new') {
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
+              >
+                *
+              </span>
+            }
+            @if (mode() === 'edit') {
+              <span class="text-muted-foreground/70 text-xs ml-1">
+                {{ t('o-auth.application.SecretLeaveEmptyToKeep') }}
+              </span>
+            }
           </label>
           <input
             id="secret"
-            aria-required="true"
+            [attr.aria-required]="mode() === 'new'"
             hlmInput
             formControlName="secret"
-            maxlength="128"
+            maxlength="255"
           />
           <hlm-field-error>
             {{ signalForm.get('secret')?.errors | validationMessage }}
@@ -139,14 +156,34 @@ export class ApplicationFormComponent {
     id: [null],
     code: ['', [Validators.required, Validators.maxLength(64)]],
     name: ['', [Validators.required, Validators.maxLength(128)]],
-    secret: ['', [Validators.required, Validators.maxLength(128)]],
+    // In 'new' mode: required — the secret must be provided on creation.
+    // In 'edit' mode: optional — leave blank to keep the existing stored hash unchanged.
+    // submit() omits the field from the emitted value when mode is 'edit' and secret is empty.
+    secret: ['', [Validators.maxLength(255)]],
     isMaster: [false],
   });
 
   constructor() {
     effect(() => {
       const init = this.initial();
-      if (init) this.signalForm.reset(init);
+      if (init) {
+        // Reset with an empty string for secret so the field is empty in edit mode
+        // (the stored value is masked to undefined — we don't prefill it).
+        this.signalForm.reset({ ...init, secret: '' });
+      }
+    });
+
+    // Dynamically apply/remove the 'required' validator on the secret field
+    // based on whether the form is in 'new' or 'edit' mode.
+    effect(() => {
+      const secretControl = this.signalForm.get('secret');
+      if (!secretControl) return;
+      if (this.mode() === 'new') {
+        secretControl.addValidators(Validators.required);
+      } else {
+        secretControl.removeValidators(Validators.required);
+      }
+      secretControl.updateValueAndValidity({ emitEvent: false });
     });
   }
 
@@ -155,6 +192,19 @@ export class ApplicationFormComponent {
       this.signalForm.markAllAsTouched();
       return;
     }
-    this.save.emit(this.signalForm.value as OAuthApplication);
+
+    const value = this.signalForm.value as OAuthApplication;
+
+    // In edit mode: if secret is empty or whitespace, omit it from the payload.
+    // This prevents writing the masked placeholder back as the stored hash.
+    // The update handler's Obj.diff will not encounter 'secret' and will leave
+    // the stored bcrypt hash intact.
+    if (this.mode() === 'edit' && !value.secret?.trim()) {
+      const { secret: _omitted, ...valueWithoutSecret } = value as Record<string, unknown>;
+      this.save.emit(valueWithoutSecret as OAuthApplication);
+      return;
+    }
+
+    this.save.emit(value);
   }
 }

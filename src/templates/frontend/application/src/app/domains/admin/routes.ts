@@ -8,6 +8,12 @@ export default [
     canActivateChild: [authenticationGuard],
     loadComponent: () => import('./layout/layout.component'),
     children: [
+      // Redirects root to the dashboard so '/' resolves for authenticated users.
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full',
+      },
       {
         path: 'dashboard',
         loadChildren: () =>

@@ -52,6 +52,167 @@ export enum CoreSearchKeyLang {
   iso6393 = 'iso6393'
 }
 
+export type HubApp = {
+  __typename?: 'HubApp';
+  application?: Maybe<OAuthApplication>;
+  /** Foreign-key reference to the OAuthApplication provisioned for this satellite app. One-to-one (avoidConstraint: no physical FK, keeping hub and o-auth decoupled at the DB level). Set during registration by the HUB create-app handler and never updated afterwards. The referenced OAuthApplication holds code = client_id and secret = client_secret used by the satellite's .env. */
+  applicationId: Scalars['ID']['output'];
+  /** Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the public OAuth client_id (the code of the OAuthApplication provisioned in o-auth) and as the app's reference across the HUB. Must be lowercase, alphanumeric with hyphens only. Immutable after registration to keep the OAuth client_id stable. */
+  code: Scalars['GraphQLString']['output'];
+  /** Hex color code for the app card in the HUB dashboard (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color. */
+  color?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp when the app was registered in the HUB. Automatically set on record creation. Used for tracking when apps were added to the ecosystem. */
+  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  /**
+   * One-time credential bundle. Populated ONLY on the create mutation response; always NULL on all
+   * other queries and mutations. The secret is never stored or retrievable — copy before closing the dialog.
+   */
+  credentials?: Maybe<HubAppCredentials>;
+  /** Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion. */
+  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  /** Free-text description of the app's purpose and functionality. Displayed in the HUB app catalog to help users understand what each app does. NULL indicates no description provided. */
+  description?: Maybe<Scalars['GraphQLString']['output']>;
+  /** URL to the app's logo (SVG or raster image) shown in the HUB dashboard card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI. */
+  icon?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the registered app. UUID v4 format, generated automatically on creation. Used as primary key for referencing this app across the HUB, in SSO token claims, and CLI provisioning workflows. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB dashboard and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB dashboard, app launcher, and navigation menus. Can be updated without affecting infrastructure. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier for the app. Used for internal ordering, human-readable reference in admin interfaces, and optimized database queries. Not exposed in external APIs. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Display order of the app in the HUB dashboard and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps. */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Timestamp of the last modification to this app record. Automatically updated on any field change. Used for cache invalidation and audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  /** Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB dashboard. Must include protocol (https). Provided at registration time. */
+  url: Scalars['GraphQLString']['output'];
+};
+
+export type HubAppAccount = {
+  __typename?: 'HubAppAccount';
+  account?: Maybe<IamAccount>;
+  /** Foreign-key reference to the IamAccount that owns this preference. Composite PK together with appId. avoidConstraint because IamAccount lives in the iam bounded context; the account is always resolved from the JWT principal, never from the wire. */
+  accountId: Scalars['ID']['output'];
+  app?: Maybe<HubApp>;
+  /** Foreign-key reference to the HubApp this preference row belongs to. Composite PK together with accountId. avoidConstraint mirrors HubApp.applicationId convention for cross-BC decoupling. */
+  appId: Scalars['ID']['output'];
+  /** Whether the account has marked this app as a favorite. Defaults to false on lazy upsert when the first interaction is a drag-and-drop reorder (not a star). Flipped by toggle-favorite; never deleted. */
+  isFavorite: Scalars['GraphQLBoolean']['output'];
+  /** The account's personal position for this app within its group (favorites or non-favorites). Null until the user performs a drag-and-drop reorder. Lower values appear first within the group. Falls back to HubApp.sort (global) when null. */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+};
+
+/**
+ * One-time credential bundle returned on HubApp creation.
+ * The secret is shown ONCE and never retrievable again.
+ */
+export type HubAppCredentials = {
+  __typename?: 'HubAppCredentials';
+  /** Public OAuth client_id (= HubApp.code = OAuthApplication.code). Used as OAUTH_APPLICATION_CODE. */
+  code: Scalars['GraphQLString']['output'];
+  /** This central backend's public base URL. Satellites consume it as OAUTH_HUB_SERVER_URL in their .env. */
+  hubServerUrl: Scalars['GraphQLString']['output'];
+  /** Redirect URI registered for this satellite app. Used as OAUTH_REDIRECT_URI. */
+  redirectUri: Scalars['GraphQLString']['output'];
+  /** Client secret for the satellite OAuth application. Used as OAUTH_APPLICATION_SECRET. SHOWN ONCE — copy before closing. */
+  secret: Scalars['GraphQLString']['output'];
+};
+
+/** A single per-user preference row returned by my-preferences. */
+export type HubAppPreference = {
+  __typename?: 'HubAppPreference';
+  appId: Scalars['ID']['output'];
+  isFavorite: Scalars['GraphQLBoolean']['output'];
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+};
+
+export type HubCreateAppAccountInput = {
+  accountId: Scalars['ID']['input'];
+  appId: Scalars['ID']['input'];
+  isFavorite: Scalars['GraphQLBoolean']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type HubCreateAppInput = {
+  applicationId: Scalars['ID']['input'];
+  code: Scalars['GraphQLString']['input'];
+  color?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  icon?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  name: Scalars['GraphQLString']['input'];
+  /**
+   * Redirect URI for the OAuth Authorization Code flow. Must be an absolute http(s) URL without fragment.
+   * Validated server-side before provisioning. Used as OAuthClient.redirect (read by BR-OAUTH-AUTHCODE-005).
+   */
+  redirectUri: Scalars['GraphQLString']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  url: Scalars['GraphQLString']['input'];
+};
+
+/**
+ * Input for reorder-apps: an ordered list of app IDs — the account's personal sort order for one group.
+ * accountId is always derived from the JWT principal.
+ */
+export type HubReorderAppsInput = {
+  appIds: Array<Scalars['ID']['input']>;
+};
+
+/** Input for toggle-favorite: only the app identifier — accountId is always derived from the JWT principal. */
+export type HubToggleFavoriteAppInput = {
+  appId: Scalars['ID']['input'];
+};
+
+/** Result of a toggle-favorite operation: the new favorite state for the affected app. */
+export type HubToggleFavoriteResult = {
+  __typename?: 'HubToggleFavoriteResult';
+  appId: Scalars['ID']['output'];
+  isFavorite: Scalars['GraphQLBoolean']['output'];
+};
+
+export type HubUpdateAppAccountByIdInput = {
+  accountId: Scalars['ID']['input'];
+  appId: Scalars['ID']['input'];
+  isFavorite?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type HubUpdateAppByIdInput = {
+  applicationId?: InputMaybe<Scalars['ID']['input']>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  color?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  icon?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  url?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type HubUpdateAppsAccountsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  appId?: InputMaybe<Scalars['ID']['input']>;
+  isFavorite?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type HubUpdateAppsInput = {
+  applicationId?: InputMaybe<Scalars['ID']['input']>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  color?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  icon?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  url?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
 export type IamAccount = {
   __typename?: 'IamAccount';
   client?: Maybe<OAuthClient>;
@@ -594,6 +755,16 @@ export type LibraryUpdateBooksInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  hubCreateApp?: Maybe<HubApp>;
+  hubCreateAppAccount?: Maybe<HubAppAccount>;
+  hubCreateAppsAccounts: Scalars['Boolean']['output'];
+  hubDeleteAppAccountById?: Maybe<HubAppAccount>;
+  hubDeleteAppById?: Maybe<HubApp>;
+  hubDeleteAppsAccounts: Array<Maybe<HubAppAccount>>;
+  hubReorderAppsApp: Scalars['GraphQLBoolean']['output'];
+  hubToggleFavoriteApp: HubToggleFavoriteResult;
+  hubUpdateAppAccountById?: Maybe<HubAppAccount>;
+  hubUpdateAppById?: Maybe<HubApp>;
   iamCreateAccount?: Maybe<IamAccount>;
   iamCreateBoundedContext?: Maybe<IamBoundedContext>;
   iamCreateBoundedContexts: Scalars['Boolean']['output'];
@@ -694,6 +865,62 @@ export type Mutation = {
   oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
   oAuthUpdateClientById?: Maybe<OAuthClient>;
   oAuthUpdateScopeById?: Maybe<OAuthScope>;
+};
+
+
+export type MutationHubCreateAppArgs = {
+  payload: HubCreateAppInput;
+};
+
+
+export type MutationHubCreateAppAccountArgs = {
+  payload: HubCreateAppAccountInput;
+};
+
+
+export type MutationHubCreateAppsAccountsArgs = {
+  payload: Array<InputMaybe<HubCreateAppAccountInput>>;
+};
+
+
+export type MutationHubDeleteAppAccountByIdArgs = {
+  accountId: Scalars['ID']['input'];
+  appId: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationHubDeleteAppByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationHubDeleteAppsAccountsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationHubReorderAppsAppArgs = {
+  payload: HubReorderAppsInput;
+};
+
+
+export type MutationHubToggleFavoriteAppArgs = {
+  payload: HubToggleFavoriteAppInput;
+};
+
+
+export type MutationHubUpdateAppAccountByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: HubUpdateAppAccountByIdInput;
+};
+
+
+export type MutationHubUpdateAppByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: HubUpdateAppByIdInput;
 };
 
 
@@ -1252,7 +1479,7 @@ export type OAuthApplication = {
   name: Scalars['GraphQLString']['output'];
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Application secret used for authentication. SECURITY: Must be stored securely, hashed, and never exposed to clients. Used as client_secret in confidential OAuth flows. */
+  /** Application secret used for authentication. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically. */
   secret: Scalars['GraphQLString']['output'];
   /** Timestamp when the application was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
@@ -1331,8 +1558,6 @@ export type OAuthClient = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available. */
   scopeOptions?: Maybe<Array<Maybe<Scalars['GraphQLString']['output']>>>;
-  /** Client secret used for authentication. SECURITY: Must be stored securely, hashed, and only shared with confidential clients. Not used for public clients (e.g., mobile apps). */
-  secret: Scalars['GraphQLString']['output'];
   /** Timestamp when the client was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
 };
@@ -1394,7 +1619,6 @@ export type OAuthCreateClientInput = {
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
   scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  secret: Scalars['GraphQLString']['input'];
 };
 
 export type OAuthCreateRefreshTokenInput = {
@@ -1617,7 +1841,6 @@ export type OAuthUpdateClientByIdInput = {
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
   scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  secret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type OAuthUpdateClientsInput = {
@@ -1632,7 +1855,6 @@ export type OAuthUpdateClientsInput = {
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
   scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  secret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type OAuthUpdateRefreshTokenByIdInput = {
@@ -1682,6 +1904,15 @@ export type Query = {
   coreGetLangs: Array<Maybe<CoreLang>>;
   coreGetSearchKeyLang?: Maybe<CoreSearchKeyLang>;
   hello?: Maybe<Scalars['String']['output']>;
+  hubFindApp?: Maybe<HubApp>;
+  hubFindAppAccount?: Maybe<HubAppAccount>;
+  hubFindAppAccountById?: Maybe<HubAppAccount>;
+  hubFindAppById?: Maybe<HubApp>;
+  hubGetApps: Array<Maybe<HubApp>>;
+  hubGetAppsAccounts: Array<Maybe<HubAppAccount>>;
+  hubMyPreferencesApp: Array<HubAppPreference>;
+  hubPaginateApps: Pagination;
+  hubPaginateAppsAccounts: Pagination;
   iamCheckPasswordMeAccount: Array<Maybe<IamAccount>>;
   iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
   iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
@@ -1772,6 +2003,55 @@ export type Query = {
 export type QueryCoreGetBase64FromFileArgs = {
   filename: Scalars['GraphQLString']['input'];
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
+};
+
+
+export type QueryHubFindAppArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryHubFindAppAccountArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryHubFindAppAccountByIdArgs = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  appId?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryHubFindAppByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryHubGetAppsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryHubGetAppsAccountsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryHubPaginateAppsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryHubPaginateAppsAccountsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
 };
 
 

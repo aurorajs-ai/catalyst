@@ -15,15 +15,14 @@ export const fields = `
     secret
     isMaster
   }
+  scopeOptions
   name
-  secret
+  isMaster
   authUrl
   redirect
-  scopeOptions
   accessTokenLifetimeSeconds
   refreshTokenLifetimeSeconds
   isActive
-  isMaster
   createdAt
   updatedAt
 `;

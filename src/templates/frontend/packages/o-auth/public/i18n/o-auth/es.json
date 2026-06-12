@@ -26,6 +26,7 @@
     "NoApplicationsFound": "No se encontraron aplicaciones.",
     "RowId": "Row Id",
     "Secret": "Secreto",
+    "SecretLeaveEmptyToKeep": "Déjalo vacío para mantener el secreto actual",
     "Title": "Aplicaciones"
   },
   "authorization-code": {

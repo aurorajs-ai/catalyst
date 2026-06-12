@@ -2,17 +2,34 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-06-09T07:56:35.978Z`
-- Reglas totales: **7**
-  - Activas: 7
-  - Derogadas: 0
+- Generado: `2026-06-11T16:14:59.328Z`
+- Reglas totales: **24**
+  - Activas: 21
+  - Derogadas: 3
   - Propuestas: 0
-- Archivos: 2
+- Archivos: 6
 
 ## Catálogo
 
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
+| `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-004` | El dashboard y los endpoints de preferencias requieren `hub.dashboard.access` | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-005` | El input de `reorder-apps` está acotado: máx 200 entradas, sin duplicados, UUIDs válidos | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-006` | Dueño único bidireccional de la identidad OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-007` | Deprovisión OAuth atómica al borrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-008` | Asimetría deliberada del borrado: historial HubApp vs credenciales OAuth hard-deleted | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `informational` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-009` | Provisión atómica de siete escrituras al registrar un HubApp (con guard de colisión) | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-010` | Deprovisión atómica ampliada al borrar un HubApp (con eliminación IAM) | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-011` | Filtro de visibilidad server-side del dashboard por `<code>.access` | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-012` | El `code` es el namespace: charset estricto y unicidad forzada en registro | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-11 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-ACCOUNT-001` | La preferencia pertenece exclusivamente a la cuenta autenticada | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
+| `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
+| `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `active` | `informational` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
+| `BR-IAM-ACCOUNT-001` | `dPermissions` se recalcula en cada emisión de token | iam, o-auth | account, application | `active` | `blocking` | 2026-06-11 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-OAUTH-APPLICATION-001` | El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible | o-auth, hub | application, app | `active` | `blocking` | 2026-06-11 | [link](../../cliter/o-auth/business-rules/application.md) |
 | `BR-OAUTH-AUTHCODE-001` | Código de autorización de un solo uso (consumo atómico) | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-002` | Expiración del código en ventana corta | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-003` | Binding exacto de clientId y redirect_uri en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |

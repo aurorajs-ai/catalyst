@@ -15,7 +15,7 @@ export const environment: Environment = {
   },
   oAuth: {
     applicationCode: 'aurora',
-    applicationSecret: '$2y$10$EOA/SKEwKRgHPw64kO4LZ.6oy5b8kl6JzW/mCROMfSq6S38/IiywG',
+    applicationSecret: 'aurora-dev-secret',
   },
   appearance: {
     theme: 'theme-default',

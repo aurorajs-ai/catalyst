@@ -16,7 +16,7 @@ import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamCreateUserService } from '@app/iam/user';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Arr, Obj, Operator, uuid } from '@aurorajs.dev/core-common';
-import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client/ports';
+import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client';
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

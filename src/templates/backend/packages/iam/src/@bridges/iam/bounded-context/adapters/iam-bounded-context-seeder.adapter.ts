@@ -1,6 +1,6 @@
 import { IamCreateBoundedContextsHandler } from '@app/iam/bounded-context';
 import type { RepositoryOptions, SeederBoundedContext } from '@aurorajs.dev/core-back';
-import type { IIamBoundedContextSeeder } from '@bridges/iam/bounded-context/ports';
+import type { IIamBoundedContextSeeder } from '../ports';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

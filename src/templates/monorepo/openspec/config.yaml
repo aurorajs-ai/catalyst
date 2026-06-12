@@ -243,3 +243,12 @@ rules:
       Complex change (blind dual review → fix → re-judge), `/code-review` for a
       Medium change. Skip only for Minor (trivial diff). This keeps the quality
       gate auditable in `tasks.md` and preserves the independent-judgment rule.
+    - If the change touches the SECURITY SURFACE — authentication/authorization
+      paths (`o-auth/`, `iam/`, guards, `@Auth`/permissions wiring), secrets or
+      sensitive configuration (SOPS, env), new public endpoints, file uploads,
+      raw queries, or crypto/token/session handling — include a security-review
+      task (`/security-review` over the change's diff, run in FRESH context, NOT
+      by the implementer) placed BEFORE the final verification task, regardless
+      of tier; confirmed findings are fixed before that gate runs. If the
+      security surface is NOT touched, do NOT add this task — the gate is
+      surface-based, not per-change.
