@@ -13,7 +13,7 @@
  *
  * MANUALLY MAINTAINED — H2.5 launchpad permission filter:
  * When a currentAccount is provided, the result is filtered server-side to only
- * include apps whose `<code>.access` permission is present in
+ * include apps whose `hub.app.<code>.access` permission is present in
  * `currentAccount.dPermissions.all`. This prevents privileged app entries from
  * leaking to satellite sessions that lack the corresponding permission.
  * If currentAccount is absent or dPermissions is missing, no filter is applied
@@ -21,7 +21,7 @@
  */
 import { HubApp } from '@api/graphql';
 import { HubGetAppsService } from '@app/hub/app';
-import { HubAppFieldSchema } from '@app/hub/app/domain';
+import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
 import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
 import { Injectable } from '@nestjs/common';
@@ -72,6 +72,8 @@ export class HubGetAppsHandler {
     const allowedPermissions = currentAccount?.dPermissions?.all;
     if (!allowedPermissions) return [];
 
-    return apps.filter((app) => allowedPermissions.includes(`${app.code as string}.access`));
+    return apps.filter((app) =>
+      allowedPermissions.includes(hubAppAccessPermissionName(app.code as string)),
+    );
   }
 }

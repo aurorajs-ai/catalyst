@@ -4,7 +4,7 @@ Deleting a `HubApp` SHALL deprovision its `o-auth` identity AND remove its per-a
 bounded context in a single all-or-nothing Sequelize transaction that wraps: the `HubApp` deletion, the
 HARD deletion of the linked `OAuthApplication`, the HARD deletion of its `OAuthClient`(s), the HARD
 deletion of the `OAuthApplicationClient` pivot row(s), the revocation (HARD deletion) of every REFRESH
-token belonging to those clients, the removal of the dynamic IAM permission `<code>.access` together
+token belonging to those clients, the removal of the dynamic IAM permission `hub.app.<code>.access` together
 with all of its `permission_role` attachments, and the removal of the per-app `IamBoundedContext` row
 (`name = code`). If ANY write fails, the entire deletion SHALL roll back, leaving the `HubApp`, all
 `o-auth` records, the IAM permission and its attachments, and the per-app bounded context intact. There
@@ -21,7 +21,7 @@ discipline. The per-app bounded-context and permission lifecycle is specified in
 #### Scenario: Deletion deprovisions the full OAuth identity and removes the per-app permission and bounded context
 
 - **WHEN** an operator deletes a registered `HubApp` whose `applicationId` links a provisioned
-  `OAuthApplication` with one `OAuthClient` and a pivot row, and which has a `<code>.access` permission
+  `OAuthApplication` with one `OAuthClient` and a pivot row, and which has a `hub.app.<code>.access` permission
   tied to a per-app `IamBoundedContext`
 - **THEN** the system commits one transaction that deletes the `HubApp`, hard-deletes the
   `OAuthApplication`, its `OAuthClient`, the `OAuthApplicationClient` pivot row, the per-app permission

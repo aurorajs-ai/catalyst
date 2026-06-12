@@ -29,7 +29,9 @@ jest.mock('@api/graphql', () => ({}));
 jest.mock('@app/hub/app', () => ({
   HubGetAppsService: class HubGetAppsService {},
 }));
-jest.mock('@app/hub/app/domain', () => ({}));
+jest.mock('@app/hub/app/domain', () => ({
+  hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
+}));
 jest.mock('@aurorajs.dev/core-back', () => ({
   Format: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
@@ -70,22 +72,14 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
   // ── Security: include must be stripped ───────────────────────────────────
 
   it('(sec-1) strips `include` from constraint before calling the service', async () => {
-    await handler.main(
-      undefined,
-      { include: [{ association: 'application' }] },
-      handlerMeta as any,
-    );
+    await handler.main(undefined, { include: [{ association: 'application' }] }, handlerMeta);
 
     const [, receivedConstraint] = getService.main.mock.calls[0];
     expect(receivedConstraint).not.toHaveProperty('include');
   });
 
   it('(sec-2) strips `include` from queryStatement before calling the service', async () => {
-    await handler.main(
-      { include: [{ association: 'application' }] },
-      undefined,
-      handlerMeta as any,
-    );
+    await handler.main({ include: [{ association: 'application' }] }, undefined, handlerMeta);
 
     const [receivedQuery] = getService.main.mock.calls[0];
     expect(receivedQuery).not.toHaveProperty('include');
@@ -95,7 +89,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
     await handler.main(
       { include: [{ association: 'someRelation' }] },
       { include: [{ association: 'application' }] },
-      handlerMeta as any,
+      handlerMeta,
     );
 
     const [receivedQuery, receivedConstraint] = getService.main.mock.calls[0];
@@ -111,7 +105,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
       include: [{ association: 'application' }],
     };
 
-    await handler.main(undefined, constraint, handlerMeta as any);
+    await handler.main(undefined, constraint, handlerMeta);
 
     const [, receivedConstraint] = getService.main.mock.calls[0];
     expect(receivedConstraint).toMatchObject({ where: { isActive: { eq: true } } });
@@ -123,7 +117,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
       include: [{ association: 'someOther' }],
     };
 
-    await handler.main(queryStatement, undefined, handlerMeta as any);
+    await handler.main(queryStatement, undefined, handlerMeta);
 
     const [receivedQuery] = getService.main.mock.calls[0];
     expect(receivedQuery).toMatchObject({ where: { name: { like: '%portal%' } } });
@@ -136,7 +130,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
       include: [{ association: 'other' }],
     };
 
-    await handler.main(queryStatement, undefined, handlerMeta as any);
+    await handler.main(queryStatement, undefined, handlerMeta);
 
     const [receivedQuery] = getService.main.mock.calls[0];
     expect(receivedQuery).toMatchObject({ limit: 10, offset: 20 });
@@ -144,7 +138,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
   });
 
   it('(pres-4) passes undefined through unmodified when no statements are provided', async () => {
-    await handler.main(undefined, undefined, handlerMeta as any);
+    await handler.main(undefined, undefined, handlerMeta);
 
     const [receivedQuery, receivedConstraint] = getService.main.mock.calls[0];
     expect(receivedQuery).toBeUndefined();
@@ -155,7 +149,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
     const queryStatement = { where: { isActive: { eq: true } }, limit: 5 };
     const constraint = { where: { deletedAt: null } };
 
-    await handler.main(queryStatement, constraint, handlerMeta as any);
+    await handler.main(queryStatement, constraint, handlerMeta);
 
     const [receivedQuery, receivedConstraint] = getService.main.mock.calls[0];
     expect(receivedQuery).toEqual(queryStatement);
@@ -179,7 +173,7 @@ describe('HubGetAppsHandler — per-app permission launchpad filter', () => {
     handler = moduleRef.get(HubGetAppsHandler);
   });
 
-  it('(filter-1) returns only apps whose <code>.access is present in currentAccount.dPermissions.all', async () => {
+  it('(filter-1) returns only apps whose hub.app.<code>.access is present in currentAccount.dPermissions.all', async () => {
     const apps = [
       { id: '1', code: 'myapp', name: 'My App' },
       { id: '2', code: 'otherapp', name: 'Other App' },
@@ -188,22 +182,19 @@ describe('HubGetAppsHandler — per-app permission launchpad filter', () => {
     getService.main.mockResolvedValue(apps);
 
     const currentAccount = {
-      dPermissions: { all: ['myapp.access', 'otherapp.access', 'hub.launchpad.access'] },
+      dPermissions: {
+        all: ['hub.app.myapp.access', 'hub.app.otherapp.access', 'hub.launchpad.access'],
+      },
     };
 
-    const result = await handler.main(
-      undefined,
-      undefined,
-      handlerMeta as any,
-      currentAccount as any,
-    );
+    const result = await handler.main(undefined, undefined, handlerMeta, currentAccount);
 
     expect(result).toHaveLength(2);
     expect(result.map((a: any) => a.code)).toEqual(expect.arrayContaining(['myapp', 'otherapp']));
     expect(result.map((a: any) => a.code)).not.toContain('noaccess');
   });
 
-  it('(filter-2) returns an empty array when no apps match the current account permissions', async () => {
+  it('(filter-2) returns an empty array when no apps match the current account permissions (new format)', async () => {
     const apps = [
       { id: '1', code: 'appA', name: 'App A' },
       { id: '2', code: 'appB', name: 'App B' },
@@ -214,12 +205,7 @@ describe('HubGetAppsHandler — per-app permission launchpad filter', () => {
       dPermissions: { all: ['hub.launchpad.access'] },
     };
 
-    const result = await handler.main(
-      undefined,
-      undefined,
-      handlerMeta as any,
-      currentAccount as any,
-    );
+    const result = await handler.main(undefined, undefined, handlerMeta, currentAccount);
 
     expect(result).toHaveLength(0);
   });
@@ -231,7 +217,7 @@ describe('HubGetAppsHandler — per-app permission launchpad filter', () => {
     ];
     getService.main.mockResolvedValue(apps);
 
-    const result = await handler.main(undefined, undefined, handlerMeta as any, undefined);
+    const result = await handler.main(undefined, undefined, handlerMeta, undefined);
 
     expect(result).toHaveLength(0);
   });
@@ -242,12 +228,7 @@ describe('HubGetAppsHandler — per-app permission launchpad filter', () => {
 
     const currentAccount = { dPermissions: undefined };
 
-    const result = await handler.main(
-      undefined,
-      undefined,
-      handlerMeta as any,
-      currentAccount as any,
-    );
+    const result = await handler.main(undefined, undefined, handlerMeta, currentAccount);
 
     expect(result).toHaveLength(0);
   });

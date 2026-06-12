@@ -4,11 +4,11 @@ Registering a `HubApp` SHALL provision its `o-auth` identity AND its per-app IAM
 permission in a single all-or-nothing Sequelize transaction that wraps SEVEN writes: the `HubApp`
 record, an `OAuthApplication`, an `OAuthClient` with grant type `AUTHORIZATION_CODE`, the
 `OAuthApplicationClient` pivot linking the two, the per-app `IamBoundedContext` (`name = code`), the
-dynamic IAM permission `<code>.access` tied to that bounded context, and the `permission_role`
+dynamic IAM permission `hub.app.<code>.access` tied to that bounded context, and the `permission_role`
 attaching that permission to the bootstrap `Administrator` role. Before the bounded-context and
 permission writes, the transaction SHALL run a namespace-collision guard: an explicit pre-write
 existence check (via the cross-BC write ports) that throws an operator-clear error when `code` collides
-with an existing bounded-context name or when `<code>.access` collides with an existing permission name
+with an existing bounded-context name or when `hub.app.<code>.access` collides with an existing permission name
 — there is no database-level unique index on either `name`, so the guard SHALL NOT rely on a constraint
 violation. If the guard throws, or if ANY of the seven writes fails, the entire registration SHALL roll
 back, leaving no `HubApp`, no orphan `o-auth` records, and no orphan bounded context, permission, or
@@ -27,7 +27,7 @@ no-ops without failing the transaction.
   environment where the `Administrator` role exists and `code` collides with no existing name
 - **THEN** the system commits one transaction containing the `HubApp`, an `OAuthApplication` (with
   `code` equal to `HubApp.code`), an `OAuthClient` (`AUTHORIZATION_CODE`), the `OAuthApplicationClient`
-  pivot, the per-app `IamBoundedContext` (`name = code`), the IAM permission `<code>.access` tied to
+  pivot, the per-app `IamBoundedContext` (`name = code`), the IAM permission `hub.app.<code>.access` tied to
   that bounded context, and a `permission_role` attaching that permission to the `Administrator` role
 - **AND** the `HubApp.applicationId` references the created `OAuthApplication`
 
@@ -43,7 +43,7 @@ no-ops without failing the transaction.
 #### Scenario: Colliding code fails the whole registration
 
 - **WHEN** an operator registers a `HubApp` whose `code` collides with an existing bounded-context name
-  or whose `<code>.access` collides with an existing permission name
+  or whose `hub.app.<code>.access` collides with an existing permission name
 - **THEN** the namespace-collision guard throws an operator-clear error and the transaction rolls back
 - **AND** no `HubApp`, OAuth record, bounded context, or permission row is persisted
 

@@ -65,7 +65,7 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
       isActive: false,
     };
 
-    await handler.main(payload as never, undefined, handlerMeta);
+    await handler.main(payload, undefined, handlerMeta);
 
     const receivedPayload = updateByIdService.main.mock.calls[0][0] as Record<string, unknown>;
     expect(receivedPayload).not.toHaveProperty('code');
@@ -106,7 +106,7 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
       name: 'Updated Name',
     };
 
-    await handler.main(payload as never, undefined, handlerMeta);
+    await handler.main(payload, undefined, handlerMeta);
 
     const receivedPayload = updateByIdService.main.mock.calls[0][0] as Record<string, unknown>;
     expect(receivedPayload).not.toHaveProperty('applicationId');
@@ -140,7 +140,7 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
       name: 'Updated Name',
     };
 
-    const result = await handler.main(payload as never, undefined, handlerMeta);
+    const result = await handler.main(payload, undefined, handlerMeta);
 
     // Response returns the persisted record (code/applicationId from DB, not from payload)
     expect(result.code).toBe('my-satellite');
@@ -176,7 +176,7 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
       sort: 5,
     };
 
-    await handler.main(payload as never, undefined, handlerMeta);
+    await handler.main(payload, undefined, handlerMeta);
 
     const receivedPayload = updateByIdService.main.mock.calls[0][0] as Record<string, unknown>;
     expect(receivedPayload.id).toBe(APP_ID);

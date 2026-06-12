@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-06-12T18:03:35.226Z`
-- Reglas totales: **25**
+- Generado: `2026-06-12T21:22:12.422Z`
+- Reglas totales: **29**
   - Activas: 22
-  - Derogadas: 3
+  - Derogadas: 7
   - Propuestas: 0
 - Archivos: 6
 
@@ -21,11 +21,15 @@
 | `BR-HUB-APP-006` | Dueño único bidireccional de la identidad OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-007` | Deprovisión OAuth atómica al borrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-008` | Asimetría deliberada del borrado: historial HubApp vs credenciales OAuth hard-deleted | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `informational` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
-| `BR-HUB-APP-009` | Provisión atómica de siete escrituras al registrar un HubApp (con guard de colisión) | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
-| `BR-HUB-APP-010` | Deprovisión atómica ampliada al borrar un HubApp (con eliminación IAM) | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
-| `BR-HUB-APP-011` | Filtro de visibilidad server-side del launchpad por `<code>.access` | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
-| `BR-HUB-APP-012` | El `code` es el namespace: charset estricto y unicidad forzada en registro | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-009` | Provisión atómica de siete escrituras al registrar un HubApp (con guard de colisión) | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-010` | Deprovisión atómica ampliada al borrar un HubApp (con eliminación IAM) | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-011` | Filtro de visibilidad server-side del launchpad por `<code>.access` | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-012` | El `code` es el namespace: charset estricto y unicidad forzada en registro | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-013` | `code` y `applicationId` son inmutables en el update de HubApp: el handler los elimina del payload (strip silencioso) antes de calcular el delta, y la UI deshabilita `code` en modo edición. | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-014` | Provisión atómica de siete escrituras al registrar un HubApp (permiso `hub.app.<code>.access`) | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-015` | Deprovisión atómica ampliada al borrar un HubApp (permiso `hub.app.<code>.access`) | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-016` | Filtro de visibilidad server-side del launchpad por `hub.app.<code>.access` | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
+| `BR-HUB-APP-017` | El `code` es el namespace: charset estricto y unicidad forzada en registro (`hub.app.<code>.access`) | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-12 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-ACCOUNT-001` | La preferencia pertenece exclusivamente a la cuenta autenticada | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `active` | `informational` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |

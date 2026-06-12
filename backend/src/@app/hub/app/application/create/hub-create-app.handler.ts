@@ -17,7 +17,7 @@
 import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql';
 import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
 import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app';
-import { HubAppFieldSchema } from '@app/hub/app/domain';
+import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
@@ -145,16 +145,17 @@ export class HubCreateAppHandler {
       //   A DB-level unique constraint on iam_bounded_context.name / iam_permission.name
       //   would provide an additional hard guarantee but remains a noted non-goal (Q4).
       //
-      //   If code or code.access already exists as a committed BC/permission name → throw
+      //   If code or hub.app.<code>.access already exists as a committed BC/permission name → throw
       //   ConflictException. The throw rolls back the entire TX: no HubApp, no OAuthApp,
       //   no BC, no permission.
       //
       // Writes 5–7 (inside the same TX):
       //   5. Create the per-app IamBoundedContext (name = code)
-      //   6. Create the dynamic permission <code>.access tied to the new BC
+      //   6. Create the dynamic permission hub.app.<code>.access tied to the new BC
       //   7. Attach it to the bootstrap Administrator role (best-effort, no-op if absent)
       // ──────────────────────────────────────────────────────────────────────
       const code = payload.code as string;
+      const permissionName = hubAppAccessPermissionName(code);
       const txRepoOptions = txOptions.repositoryOptions ?? {};
 
       // Guard — BC name collision
@@ -167,12 +168,12 @@ export class HubCreateAppHandler {
 
       // Guard — permission name collision
       const existingPermId = await this.permissionWriter.findIdByName(
-        `${code}.access`,
+        permissionName,
         txRepoOptions,
       );
       if (existingPermId) {
         throw new ConflictException(
-          `Permission "${code}.access" already exists; choose a different app code`,
+          `Permission "${permissionName}" already exists; choose a different app code`,
         );
       }
 
@@ -183,10 +184,10 @@ export class HubCreateAppHandler {
         txRepoOptions,
       );
 
-      // Write 6 — dynamic permission <code>.access tied to the new BC
+      // Write 6 — dynamic permission hub.app.<code>.access tied to the new BC
       const permissionId = randomUUID();
       await this.permissionWriter.createForBoundedContext(
-        { id: permissionId, name: `${code}.access`, boundedContextId: bcId },
+        { id: permissionId, name: permissionName, boundedContextId: bcId },
         txRepoOptions,
       );
 

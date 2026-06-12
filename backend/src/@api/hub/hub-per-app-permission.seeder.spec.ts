@@ -1,10 +1,11 @@
-// TDD — RED phase for HubPerAppPermissionSeeder (H2.5 task 6)
+// TDD — spec for HubPerAppPermissionSeeder (H2.5 boot reconciliation)
 //
 // The seeder runs on every boot, iterates all existing HubApps, and for each app
-// ensures a per-app IamBoundedContext (name=app.code) and an IamPermission
-// (name=app.code+'.access') exist via the writer ports. It is idempotent:
-//   - If the BC already exists (findIdByName returns non-null) → skip BC + permission creation.
-//   - If the permission already exists (findIdByName returns non-null) → skip permission creation.
+// ensures the canonical `hub.app.<code>.access` IamPermission and its IamBoundedContext
+// (name=code) exist via the writer ports. Two paths per app:
+//   1. Canonical `hub.app.<code>.access` exists → skip entirely (no BC write, no attach).
+//   2. Permission missing → resolve or create BC (idempotent), create permission with
+//      canonical name, and attach to the bootstrap Administrator role.
 //
 // Gate: only runs when bootstrapSeederIsEnabled() returns true.
 // Registration: OnApplicationBootstrap provider in HubModule.
@@ -25,6 +26,9 @@ jest.mock('@bridges/iam/permission', () => ({
 }));
 jest.mock('@bridges/iam/bounded-context', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
+}));
+jest.mock('@app/hub/app/domain', () => ({
+  hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
 }));
 jest.mock('@aurora/services/bootstrap-gate', () => ({
   bootstrapSeederIsEnabled: jest.fn().mockReturnValue(true),
@@ -131,7 +135,7 @@ describe('HubPerAppPermissionSeeder', () => {
     expect(permissionWriter.createForBoundedContext).toHaveBeenCalledTimes(2);
   });
 
-  it('(create) creates BC with name=code and permission with name=code.access', async () => {
+  it('(create) creates BC with name=code and permission with name=hub.app.<code>.access', async () => {
     getAppsService.main.mockResolvedValue([makeApp('portal')]);
     boundedContextWriter.findIdByName.mockResolvedValue(null);
     permissionWriter.findIdByName.mockResolvedValue(null);
@@ -143,42 +147,48 @@ describe('HubPerAppPermissionSeeder', () => {
       expect.anything(),
     );
     expect(permissionWriter.createForBoundedContext).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'portal.access' }),
+      expect.objectContaining({ name: 'hub.app.portal.access' }),
       expect.anything(),
     );
   });
 
   // ── idempotency ───────────────────────────────────────────────────────────
 
-  it('(idempotent) skips BC creation when BC already exists, BUT still creates permission if it is missing', async () => {
+  it('(idempotent) skips BC creation when BC already exists, BUT still checks permission if it is missing', async () => {
     getAppsService.main.mockResolvedValue([makeApp('portal')]);
     // BC already exists but permission is missing (half-converged state)
     boundedContextWriter.findIdByName.mockResolvedValue('existing-bc-uuid');
-    permissionWriter.findIdByName.mockResolvedValue(null); // permission missing
+    permissionWriter.findIdByName.mockResolvedValue(null);
 
     await seeder.onApplicationBootstrap();
 
     // BC creation skipped (already exists)
     expect(boundedContextWriter.createForApp).not.toHaveBeenCalled();
-    // Permission MUST be created using the existing BC id
+    // Permission MUST be created with the new name using the existing BC id
     expect(permissionWriter.createForBoundedContext).toHaveBeenCalledTimes(1);
     expect(permissionWriter.createForBoundedContext).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'portal.access', boundedContextId: 'existing-bc-uuid' }),
+      expect.objectContaining({
+        name: 'hub.app.portal.access',
+        boundedContextId: 'existing-bc-uuid',
+      }),
       expect.anything(),
     );
     // Admin attach must also fire
     expect(permissionWriter.attachToRole).toHaveBeenCalledTimes(1);
   });
 
-  it('(idempotent) skips permission creation when permission already exists (BC absent = BC created)', async () => {
+  it('(idempotent) skips entirely when canonical permission already exists — BC is never touched', async () => {
     getAppsService.main.mockResolvedValue([makeApp('portal')]);
-    boundedContextWriter.findIdByName.mockResolvedValue(null); // BC not found → create
-    permissionWriter.findIdByName.mockResolvedValue('existing-perm-uuid'); // but perm exists
+    boundedContextWriter.findIdByName.mockResolvedValue(null);
+    // Canonical name already exists → path 1: skip entirely
+    permissionWriter.findIdByName.mockResolvedValue('existing-perm-uuid');
 
     await seeder.onApplicationBootstrap();
 
-    expect(boundedContextWriter.createForApp).toHaveBeenCalledTimes(1);
+    // Path 1 skips before BC check — no BC writes, no permission writes, no attach
+    expect(boundedContextWriter.createForApp).not.toHaveBeenCalled();
     expect(permissionWriter.createForBoundedContext).not.toHaveBeenCalled();
+    expect(permissionWriter.attachToRole).not.toHaveBeenCalled();
   });
 
   // ── admin attach ──────────────────────────────────────────────────────────
@@ -193,7 +203,7 @@ describe('HubPerAppPermissionSeeder', () => {
     expect(permissionWriter.attachToRole).toHaveBeenCalledTimes(2);
   });
 
-  it('(admin) does NOT call attachToRole when permission already existed', async () => {
+  it('(admin) does NOT call attachToRole when permission already existed (canonical format)', async () => {
     getAppsService.main.mockResolvedValue([makeApp('portal')]);
     boundedContextWriter.findIdByName.mockResolvedValue(null);
     permissionWriter.findIdByName.mockResolvedValue('existing-perm-uuid');
@@ -201,5 +211,13 @@ describe('HubPerAppPermissionSeeder', () => {
     await seeder.onApplicationBootstrap();
 
     expect(permissionWriter.attachToRole).not.toHaveBeenCalled();
+  });
+
+  // ── error resilience ──────────────────────────────────────────────────────
+
+  it('(error) does not throw when an error occurs — seeder failure is non-fatal', async () => {
+    getAppsService.main.mockRejectedValue(new Error('DB connection error'));
+
+    await expect(seeder.onApplicationBootstrap()).resolves.toBeUndefined();
   });
 });

@@ -21,8 +21,10 @@ jest.mock('@app/hub/app', () => ({
   HubCreateAppService: class HubCreateAppService {},
   HubFindAppByIdService: class HubFindAppByIdService {},
 }));
-// Prevent the field-schema cascade
-jest.mock('@app/hub/app/domain', () => ({}));
+// Prevent the field-schema cascade, but expose domain helpers the handler needs
+jest.mock('@app/hub/app/domain', () => ({
+  hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
+}));
 jest.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
@@ -348,11 +350,11 @@ describe('HubCreateAppHandler', () => {
       );
     });
 
-    it('(e) calls collision guard — findIdByName on permission writer with code.access', async () => {
+    it('(e) calls collision guard — findIdByName on permission writer with hub.app.<code>.access', async () => {
       await handler.main(buildPayload());
 
       expect(permissionWriter.findIdByName).toHaveBeenCalledWith(
-        'my-app.access',
+        'hub.app.my-app.access',
         expect.objectContaining({ transaction: fakeTransaction }),
       );
     });
@@ -366,12 +368,12 @@ describe('HubCreateAppHandler', () => {
       );
     });
 
-    it('(e) creates the permission code.access (write 6) tied to the new BC id, inside the transaction', async () => {
+    it('(e) creates the permission hub.app.<code>.access (write 6) tied to the new BC id, inside the transaction', async () => {
       await handler.main(buildPayload());
 
       // The permission name must be derived deterministically from the app code
       expect(permissionWriter.createForBoundedContext).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'my-app.access' }),
+        expect.objectContaining({ name: 'hub.app.my-app.access' }),
         expect.objectContaining({ transaction: fakeTransaction }),
       );
     });
