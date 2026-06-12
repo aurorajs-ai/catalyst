@@ -4,7 +4,7 @@ import { Global, Module } from '@nestjs/common';
  * Composition root for cross-bounded-context dependencies (zero-leak variant).
  *
  * Imports the supplier modules where the cross-BC adapters live (registered in their
- * own @app/<supplier-bc>/<module>/cross-bc/ folders and exported from each supplier module).
+ * own @bridges/<supplier-bc>/<module>/adapters/ folders and exported from each supplier module).
  * Registers ONLY the bridge entries — the provider mappings that bind port tokens to the
  * adapter instances via `useExisting`. The adapters themselves are NOT providers of this
  * module; they are imported transitively through the supplier modules.

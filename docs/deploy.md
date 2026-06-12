@@ -31,4 +31,4 @@ EXAMPLES
   $ catalyst deploy --env prod -c ../aurora.yaml
 ```
 
-_See code: [src/commands/deploy/index.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.1/src/commands/deploy/index.ts)_
+_See code: [src/commands/deploy/index.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.2/src/commands/deploy/index.ts)_

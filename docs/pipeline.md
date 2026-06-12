@@ -25,4 +25,4 @@ EXAMPLES
   $ catalyst pipeline --force
 ```
 
-_See code: [src/commands/pipeline/index.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.1/src/commands/pipeline/index.ts)_
+_See code: [src/commands/pipeline/index.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.2/src/commands/pipeline/index.ts)_
