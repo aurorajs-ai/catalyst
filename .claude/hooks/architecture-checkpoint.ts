@@ -1,10 +1,14 @@
 #!/usr/bin/env tsx
 /**
- * PreToolUse hook — a one-time NUDGE on creation of NEW architectural files in
- * backend/src/@(api|app|aurora|bridges)/... It surfaces the structural context
- * (path classification, the relevant `catalyst-project-structure` skill section,
- * and any governing harness rules) ONCE per path per session, then lets the
- * model proceed.
+ * PreToolUse hook — a one-time NUDGE on creation of NEW files that need a
+ * structural reminder:
+ *   • an architectural file under backend/src/@(api|app|aurora|bridges)/... — surfaces
+ *     the path classification, the relevant `catalyst-project-structure` skill section,
+ *     and any governing harness rules.
+ *   • a MISPLACED e2e/acceptance spec under backend/test/ — fires ONLY when a new
+ *     `*.e2e-spec.ts` breaks the `test/acceptance/<bc>/` convention; a correctly placed
+ *     spec (or the `app.e2e-spec.ts` scaffold at root) proceeds silently.
+ * It nudges ONCE per path per session, then lets the model proceed.
  *
  * This is a NUDGE, NOT a verification gate. There is NO verification signal
  * between attempts: the path is cached at the FIRST block (before `exit(2)`), so
@@ -48,8 +52,16 @@
  *
  * Failsafe: any error in the hook itself exits 0 (never block on hook bugs).
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   loadCatalogIndex,
   rulesByPath,
@@ -79,6 +91,7 @@ type PathClassification =
   | { kind: 'hand-written-flow'; bc: string; flow: string; layer: 'api' | 'app' }
   | { kind: 'cross-bc' }
   | { kind: 'framework' }
+  | { kind: 'misplaced-e2e' }
   | { kind: 'unknown' };
 
 const WATCHED_PATTERN = /backend\/src\/@(api|app|aurora|bridges)\//;
@@ -86,7 +99,46 @@ const API_APP_BC_FOLDER = /backend\/src\/@(api|app)\/([^/]+)\/([^/]+)\//;
 const BRIDGES_PATTERN = /backend\/src\/@bridges\//;
 const AURORA_PATTERN = /backend\/src\/@aurora\//;
 
-main();
+// A NEW `*.e2e-spec.ts` under backend/test/ is "well placed" only as the app-level
+// scaffold (`test/app.e2e-spec.ts`) or under a BC folder (`test/acceptance/<bc>/…`).
+// Anything else is misplaced and gets nudged toward the convention.
+// See skill catalyst-project-structure → "Test file placement".
+const TEST_E2E_PATTERN = /backend\/test\/.*\.e2e-spec\.ts$/;
+const TEST_E2E_WELL_PLACED =
+  /backend\/test\/(app\.e2e-spec\.ts$|acceptance\/[^/]+\/.+\.e2e-spec\.ts$)/;
+
+if (isInvokedDirectly()) main();
+
+/**
+ * True when a `*.e2e-spec.ts` under backend/test/ violates the
+ * `test/acceptance/<bc>/` convention — i.e. it is neither the `app.e2e-spec.ts`
+ * scaffold at root nor placed under a BC folder. Exported as a pure predicate so
+ * it can be unit-tested without invoking the hook (see
+ * `architecture-checkpoint.test.ts`).
+ */
+export function isMisplacedE2eSpec(filePath: string): boolean {
+  return TEST_E2E_PATTERN.test(filePath) && !TEST_E2E_WELL_PLACED.test(filePath);
+}
+
+/**
+ * Run main() ONLY when this file is the process entrypoint (the real hook
+ * invocation via `npx tsx architecture-checkpoint.ts`), NOT when it is imported
+ * (e.g. by the unit test). Without this guard, importing the module to test
+ * `isMisplacedE2eSpec` would execute main() and block on `readFileSync(0)`.
+ */
+function isInvokedDirectly(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    // Resolution failure → default to NOT running main(). This upholds the
+    // "never block on hook bugs" failsafe (line 49): an errored guard must never
+    // be the reason a blocking exit(2) fires. A missed advisory nudge is the
+    // acceptable degradation; do NOT flip this to `true`.
+    return false;
+  }
+}
 
 function main(): void {
   let raw = '';
@@ -106,7 +158,14 @@ function main(): void {
   if (input.tool_name !== 'Write') process.exit(0);
   const rawFilePath = input.tool_input?.file_path;
   if (!rawFilePath) process.exit(0);
-  if (!WATCHED_PATTERN.test(rawFilePath)) process.exit(0);
+
+  // Two independent gates feed this hook:
+  //   • an architectural file under backend/src/@(api|app|aurora|bridges)/ (always nudged once)
+  //   • a MISPLACED new e2e spec under backend/test/ — nudged ONLY when it breaks the
+  //     test/acceptance/<bc>/ convention; a correctly placed spec proceeds silently.
+  const isArchitecturalSrc = WATCHED_PATTERN.test(rawFilePath);
+  const isMisplacedE2e = isMisplacedE2eSpec(rawFilePath);
+  if (!isArchitecturalSrc && !isMisplacedE2e) process.exit(0);
 
   // Resolve to an absolute path against the TRUE repo root before the
   // new-vs-existing `existsSync` check. Today's `file_path` is already absolute
@@ -148,7 +207,9 @@ function main(): void {
     // Non-fatal — proceed to block message anyway.
   }
 
-  const classification = classifyPath(filePath, projectDir);
+  const classification: PathClassification = isMisplacedE2e
+    ? { kind: 'misplaced-e2e' }
+    : classifyPath(filePath, projectDir);
   // Rule-aware messaging: resolve the active HR rules that GOVERN this path and
   // surface their IDs in the (already-firing) block message. This adds NO new
   // blocking condition — the exit(2) below stays governed solely by the
@@ -293,8 +354,9 @@ function buildMessage(
   governingHrIds: string[],
   contentViolations: ContentViolation[],
 ): string {
+  const scope = classification.kind === 'misplaced-e2e' ? 'backend/test/' : 'backend/src/';
   const header = `
-🏗 Architecture checkpoint · new file under backend/src/
+🏗 Architecture checkpoint · new file under ${scope}
    Target: ${filePath}
    Type:   ${describeClassification(classification)}
 `;
@@ -339,12 +401,26 @@ function describeClassification(c: PathClassification): string {
       return 'Cross-BC bridge / port / adapter';
     case 'framework':
       return 'Framework / shared infrastructure (@aurora)';
+    case 'misplaced-e2e':
+      return 'MISPLACED e2e/acceptance test (belongs under test/acceptance/<bc>/)';
     case 'unknown':
       return 'Unclassified path under backend/src/';
   }
 }
 
 function bodyFor(c: PathClassification): string {
+  if (c.kind === 'misplaced-e2e') {
+    return `
+This is an e2e/acceptance spec outside the convention. BC e2e tests live under
+\`backend/test/acceptance/<bc>/\` (one folder per bounded context), NOT loose in \`test/\`.
+  • Skill 'catalyst-project-structure' → "Test file placement"
+  • Move it under \`test/acceptance/<bc>/\` — name the folder after the cliter BC, or after the
+    @aurora/@app module for hand-written features with no cliter entry (e.g. \`authentication\`).
+    The \`app.e2e-spec.ts\` scaffold is the ONLY spec that stays at \`test/\` root.
+  • Import via the \`@\`-aliases (@api/@app/@aurora/@bridges/@config), not relative \`../src/…\`.
+`;
+  }
+
   if (c.kind === 'hand-written-flow') {
     return `
 Hand-written protocol-flow under \`@${c.layer}/${c.bc}/${c.flow}/\` — not a Cliter aggregate; it

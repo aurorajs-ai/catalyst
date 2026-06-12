@@ -26,7 +26,8 @@
     "hr:validate": "tsx scripts/harness-rules/validate-catalog.ts",
     "hr:check": "tsx scripts/harness-rules/check.ts",
     "hr:lint-barrels": "tsx scripts/harness-rules/lint-barrels.ts",
-    "test:packager": "node --test \"scripts/packager/**/*.test.mjs\""
+    "test:packager": "node --test \"scripts/packager/**/*.test.mjs\"",
+    "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\""
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
