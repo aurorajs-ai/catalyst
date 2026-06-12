@@ -12,7 +12,6 @@ export const fields = `
     rowId
     grantType
     name
-    secret
     authUrl
     redirect
     scopeOptions
