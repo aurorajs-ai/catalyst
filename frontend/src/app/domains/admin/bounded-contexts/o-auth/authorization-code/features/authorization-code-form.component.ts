@@ -133,10 +133,11 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
           </label>
           <hlm-date-picker
             aria-required="true"
-            [buttonId]="'expiresAt'"
             formControlName="expiresAt"
           >
-            {{ t('SelectDate') }}
+            <hlm-date-picker-trigger buttonId="expiresAt">
+              {{ t('SelectDate') }}
+            </hlm-date-picker-trigger>
           </hlm-date-picker>
           <hlm-field-error>
             {{ signalForm.get('expiresAt')?.errors | validationMessage }}

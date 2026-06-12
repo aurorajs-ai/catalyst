@@ -853,7 +853,7 @@ export class AccountFormComponent {
     }
   }
 
-  protected onClientChange(clientId: string | null): void {
+  protected onClientChange(clientId: string | null | undefined): void {
     const client = this.clientOptions().find((option) => option.id === clientId);
     this.scopeOptions.set(client ? this.extractScopeOptions(client) : []);
   }

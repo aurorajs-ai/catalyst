@@ -80,11 +80,10 @@ import { type OAuthRefreshToken } from '@src/src/app/aurora.types';
           >
             {{ t('o-auth.refresh-token.ExpiresAt') }}
           </label>
-          <hlm-date-picker
-            [buttonId]="'expiresAt'"
-            formControlName="expiresAt"
-          >
-            {{ t('SelectDate') }}
+          <hlm-date-picker formControlName="expiresAt">
+            <hlm-date-picker-trigger buttonId="expiresAt">
+              {{ t('SelectDate') }}
+            </hlm-date-picker-trigger>
           </hlm-date-picker>
           <hlm-field-error>
             {{ signalForm.get('expiresAt')?.errors | validationMessage }}

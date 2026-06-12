@@ -129,7 +129,8 @@ export class AsyncMultipleSearchSelect implements OnInit {
 
   protected readonly noopFilter = () => true;
   protected readonly optionToString = (opt: Option | null) => opt?.label ?? '';
-  protected readonly optionEqual = (a: Option | null, b: Option | null) => a?.value === b?.value;
+  protected readonly optionEqual = (a: Option | null, b: Option | null | undefined) =>
+    a?.value === b?.value;
 
   private readonly search$ = new Subject<string>();
 
@@ -165,7 +166,7 @@ export class AsyncMultipleSearchSelect implements OnInit {
       .subscribe((value) => this.searchChange.emit(value));
   }
 
-  protected onValueChange(options: Option[] | null): void {
+  protected onValueChange(options: Option[] | null | undefined): void {
     this.valueChange.emit((options ?? []).map((o) => o.value));
   }
 
