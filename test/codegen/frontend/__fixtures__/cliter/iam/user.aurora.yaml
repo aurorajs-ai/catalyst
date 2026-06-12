@@ -1,0 +1,42 @@
+boundedContextName: iam
+moduleName: user
+moduleNames: users
+aggregateName: IamUser
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: email
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: email
+    type: varchar
+    nullable: false
+    length: 120
+  - name: primaryPermissionId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: primaryPermission
+      singularName: primaryPermission
+      modulePath: iam/permission
+    widget:
+      type: search-select
+  - name: secondaryPermissionId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: secondaryPermission
+      singularName: secondaryPermission
+      modulePath: iam/permission
+    widget:
+      type: search-select
