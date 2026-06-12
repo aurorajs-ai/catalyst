@@ -66,7 +66,6 @@ const DP_APPLICATION_ID = randomUUID();
 const DP_REDIRECT_URI = `https://dp-${randomUUID().slice(0, 8)}.example.com/cb`;
 
 // IDs for seeded tokens (created via raw SQL)
-const DP_CLIENT_ID_SEEDED = randomUUID(); // we'll read the real client ID from the DB
 const DP_ACCESS_TOKEN_ID = randomUUID();
 const DP_REFRESH_TOKEN_ID = randomUUID();
 
