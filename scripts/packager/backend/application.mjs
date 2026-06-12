@@ -104,6 +104,10 @@ function cleanAppModule() {
   codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'OAuthModule');
 
+  // remove HubModule
+  codeWriter.removeImport(sourceFile, '@api/hub/hub.module');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'HubModule');
+
   // remove LibraryModule, module to test AI capabilities in code modification
   codeWriter.removeImport(sourceFile, '@api/library/library.module');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'LibraryModule');
