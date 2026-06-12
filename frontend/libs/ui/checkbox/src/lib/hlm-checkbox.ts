@@ -37,7 +37,6 @@ export const HLM_CHECKBOX_VALUE_ACCESSOR = {
   host: {
     class: 'contents peer',
     'data-slot': 'checkbox',
-    '[attr.id]': 'null',
     '[attr.aria-label]': 'null',
     '[attr.aria-labelledby]': 'null',
     '[attr.data-disabled]': '_disabled() ? "" : null',
@@ -45,7 +44,7 @@ export const HLM_CHECKBOX_VALUE_ACCESSOR = {
   template: `
     <brn-checkbox
       [(indeterminate)]="indeterminate"
-      [id]="id()"
+      [id]="inputId()"
       [name]="name()"
       [class]="_computedClass()"
       [checked]="checked()"
@@ -75,15 +74,14 @@ export class HlmCheckbox implements ControlValueAccessor {
 
   protected readonly _computedClass = computed(() =>
     hlm(
-      'border-input dark:bg-input/30 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:data-[state=checked]:bg-primary data-[state=checked]:border-primary focus-visible:border-ring focus-visible:ring-ring/50 peer size-4 shrink-0 cursor-default rounded-[4px] border shadow-xs transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+      'border-input dark:bg-input/30 data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary data-checked:border-primary data-[matches-spartan-invalid=true]:aria-checked:border-primary data-[matches-spartan-invalid=true]:border-destructive dark:data-[matches-spartan-invalid=true]:border-destructive/50 focus-visible:border-ring focus-visible:ring-ring/50 data-[matches-spartan-invalid=true]:ring-destructive/20 dark:data-[matches-spartan-invalid=true]:ring-destructive/40 flex size-4 items-center justify-center rounded-[4px] border shadow-xs transition-shadow group-has-disabled/field:opacity-50 focus-visible:ring-3 data-[matches-spartan-invalid=true]:ring-3 peer shrink-0 cursor-default outline-none disabled:cursor-not-allowed disabled:opacity-50',
       this.userClass(),
-      this._disabled() ? 'cursor-not-allowed opacity-50' : '',
       this._errorStateClass(),
     ),
   );
 
   /** Used to set the id on the underlying brn element. */
-  public readonly id = input<string | null>(null);
+  public readonly inputId = input<string | null>(null);
 
   /** Used to set the aria-label attribute on the underlying brn element. */
   public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
@@ -95,7 +93,11 @@ export class HlmCheckbox implements ControlValueAccessor {
   public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
 
   /** The checked state of the checkbox. */
-  public readonly checked = model<boolean>(false);
+  public readonly checkedInput = input<boolean, BooleanInput>(false, {
+    alias: 'checked',
+    transform: booleanAttribute,
+  });
+  public readonly checked = linkedSignal(this.checkedInput);
 
   /** Emits when checked state changes. */
   public readonly checkedChange = output<boolean>();
