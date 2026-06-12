@@ -106,7 +106,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
               </span>
             }
             @if (mode() === 'edit') {
-              <span class="text-muted-foreground/70 text-xs ml-1">
+              <span class="text-muted-foreground/70 ml-1 text-xs">
                 {{ t('o-auth.application.SecretLeaveEmptyToKeep') }}
               </span>
             }

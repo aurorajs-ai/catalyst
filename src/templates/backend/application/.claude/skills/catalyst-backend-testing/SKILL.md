@@ -385,6 +385,9 @@ pulling the ids you need, rather than hand-writing strings.
 - **`catalyst-nestjs-primitives`** — the dual-context pattern. Testing a catalyst guard means faking
   an `ExecutionContext` for both REST and GraphQL; the primitive itself is documented in
   nestjs-primitives, and this skill's guard section points back to it.
-- **`catalyst-project-structure`** — where test files live on disk (co-located `.spec.ts` next to
-  the handler they test, or under `test/` for e2e). The structure skill is the source of truth; this
-  skill assumes it.
+- **`catalyst-project-structure`** — where test files live on disk: co-located `.spec.ts` next to
+  the handler they test; BC e2e/acceptance specs under `backend/test/acceptance/<bc>/` (one folder
+  per bounded context), while the `app.e2e-spec.ts` scaffold smoke stays at `test/` root. The
+  structure skill is the source of truth; this skill assumes it. Inside an acceptance spec, prefer
+  the `@`-aliases (`@api/`, `@app/`, `@aurora/`, `@bridges/`, `@config/`) over relative `../src/`
+  imports so a spec's location never dictates its import depth.

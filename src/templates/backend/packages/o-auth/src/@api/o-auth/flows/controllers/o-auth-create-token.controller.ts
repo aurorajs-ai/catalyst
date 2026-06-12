@@ -1,8 +1,5 @@
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler';
-import type {
-  OAuthCreateTokenInput,
-  OAuthCreateTokenResponse,
-} from '@app/o-auth/flows/domain/flows.types';
+import type { OAuthCreateTokenInput, OAuthCreateTokenResponse } from '@app/o-auth/flows';
+import { OAuthCreateTokenHandler } from '@app/o-auth/flows';
 import { oAuthParseBasicAuth } from '@app/o-auth/shared';
 import {
   Body,

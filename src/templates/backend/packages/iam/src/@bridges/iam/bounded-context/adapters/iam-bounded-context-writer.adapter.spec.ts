@@ -17,12 +17,12 @@ jest.mock('@app/iam/bounded-context', () => ({
 }));
 jest.mock('@bridges/iam/bounded-context/ports', () => ({}));
 
-import { Test, TestingModule } from '@nestjs/testing';
 import {
   IamCreateBoundedContextsService,
   IamDeleteBoundedContextByIdService,
   IamFindBoundedContextService,
 } from '@app/iam/bounded-context';
+import { Test, TestingModule } from '@nestjs/testing';
 import { IamBoundedContextWriterAdapter } from './iam-bounded-context-writer.adapter';
 
 // ─── Test data ───────────────────────────────────────────────────────────────

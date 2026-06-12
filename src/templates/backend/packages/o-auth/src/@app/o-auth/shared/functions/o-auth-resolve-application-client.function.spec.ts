@@ -8,7 +8,11 @@ jest.mock('bcrypt', () => ({
 
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
 import { BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common';
-import { InvalidClientError, InvalidRequestError, UnauthorizedClientError } from '../../flows/domain/errors';
+import {
+  InvalidClientError,
+  InvalidRequestError,
+  UnauthorizedClientError,
+} from '../../flows/domain/errors';
 import { type OAuthFindApplicationPort } from './o-auth-authenticate-application.function';
 import {
   oAuthResolveApplicationClient,
@@ -168,9 +172,9 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
   it('resolves the AUTHORIZATION_CODE client even when the application has a NON-EMPTY secret (RFC 6749 §4.1.1)', async () => {
     const APPLICATION_WITH_REAL_SECRET = 'app-secret-123';
     const findApplication = buildFind(
-      jest.fn().mockResolvedValue(
-        buildAppWithAuthCodeClient({ secret: APPLICATION_WITH_REAL_SECRET }),
-      ),
+      jest
+        .fn()
+        .mockResolvedValue(buildAppWithAuthCodeClient({ secret: APPLICATION_WITH_REAL_SECRET })),
     );
 
     // This MUST succeed — no secret is required at /authorize.
@@ -183,9 +187,7 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
   });
 
   it('resolves the client matching AUTHORIZATION_CODE grant', async () => {
-    const findApplication = buildFind(
-      jest.fn().mockResolvedValue(buildAppWithAuthCodeClient()),
-    );
+    const findApplication = buildFind(jest.fn().mockResolvedValue(buildAppWithAuthCodeClient()));
 
     const client = await oAuthResolveApplicationClientWithoutSecret(
       findApplication,
@@ -238,9 +240,9 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
 
   it('throws UnauthorizedClientError when no client has AUTHORIZATION_CODE grant', async () => {
     const findApplication = buildFind(
-      jest.fn().mockResolvedValue(
-        buildApplication({ clients: [{ id: 'cli-x', grantType: 'PASSWORD' }] }),
-      ),
+      jest
+        .fn()
+        .mockResolvedValue(buildApplication({ clients: [{ id: 'cli-x', grantType: 'PASSWORD' }] })),
     );
 
     await expect(

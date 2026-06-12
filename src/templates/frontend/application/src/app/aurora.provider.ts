@@ -8,9 +8,9 @@ import type { CanActivateFn } from '@angular/router';
 import {
   AUTH_GUARD,
   AuthenticationAuroraAdapterService,
-  authorizationCodeGuard,
   authenticationPasswordGuard,
   AuthenticationService,
+  authorizationCodeGuard,
   CurrentAccountService,
   LangService,
   provideApollo,

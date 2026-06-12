@@ -6,8 +6,8 @@ import type {
   IAccountLoader,
   IAccountLoaderOptions,
 } from '@aurora/modules/authentication/domain/ports';
-import { Injectable, Logger } from '@nestjs/common';
 import { Obj } from '@aurorajs.dev/core-common';
+import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class IamAccountLoaderAdapter implements IAccountLoader {
@@ -18,7 +18,10 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     private readonly updateAccountById: IamUpdateAccountByIdService,
   ) {}
 
-  async loadById(accountId: string, options?: IAccountLoaderOptions): Promise<AuthenticatedAccount | null> {
+  async loadById(
+    accountId: string,
+    options?: IAccountLoaderOptions,
+  ): Promise<AuthenticatedAccount | null> {
     const refreshPermissions = options?.refreshPermissions === true;
 
     // Build the include array: deepen the roles association only on the refresh path (D-include).
@@ -39,7 +42,9 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     // persist only if changed (D2), fail-soft on any error (D3).
     if (refreshPermissions) {
       try {
-        const roles = (account.roles ?? []).filter((role): role is IamRole => role !== null && role !== undefined);
+        const roles = (account.roles ?? []).filter(
+          (role): role is IamRole => role !== null && role !== undefined,
+        );
         const recomputed = iamCreatePermissionsFromRoles(roles);
 
         // D2: write-only-if-changed. Use symmetric key comparison: Obj.diff only iterates

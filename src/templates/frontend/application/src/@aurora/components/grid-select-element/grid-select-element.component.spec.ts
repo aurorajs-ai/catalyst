@@ -31,9 +31,7 @@ describe('GridSelectElement', () => {
       imports: [GridSelectElement],
     });
 
-    fixture = TestBed.createComponent<GridSelectElement<Client>>(
-      GridSelectElement,
-    );
+    fixture = TestBed.createComponent<GridSelectElement<Client>>(GridSelectElement);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
     componentRef.setInput('columns', COLUMNS);

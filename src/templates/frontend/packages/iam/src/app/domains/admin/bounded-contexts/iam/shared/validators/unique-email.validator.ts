@@ -3,7 +3,7 @@ import { AsyncValidatorFn } from '@angular/forms';
 import { uniqueValueValidator } from '@aurora';
 import { Apollo } from 'apollo-angular';
 import { map } from 'rxjs';
-import { checkUniqueEmailAccountQuery } from '../../account/data-access/account.graphql';
+import { checkUniqueEmailAccountQuery } from '../../account';
 
 /**
  * Async validator that consults `iamCheckUniqueEmailAccount` to verify the

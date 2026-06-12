@@ -1,4 +1,4 @@
-import { OAuthHubSessionService } from '@app/o-auth/flows/application/session/o-auth-hub-session.service';
+import { OAuthHubSessionService } from '@app/o-auth/flows';
 import {
   Body,
   Controller,

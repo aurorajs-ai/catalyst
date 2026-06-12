@@ -30,7 +30,10 @@ export interface IIamPermissionWriter {
    * Threads `options` (carrying the Sequelize transaction) into the repository
    * insert so the write joins the caller's transaction.
    */
-  createForBoundedContext(input: IamPermissionWriterInput, options: RepositoryOptions): Promise<void>;
+  createForBoundedContext(
+    input: IamPermissionWriterInput,
+    options: RepositoryOptions,
+  ): Promise<void>;
 
   /**
    * Looks up a permission by name and returns its `id`, or `null` if not found.

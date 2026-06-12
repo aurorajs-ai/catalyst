@@ -30,7 +30,6 @@ jest.mock('@app/iam/role', () => ({
 }));
 jest.mock('@bridges/iam/permission/ports', () => ({}));
 
-import { Test, TestingModule } from '@nestjs/testing';
 import {
   IamCreatePermissionsService,
   IamDeletePermissionByIdService,
@@ -42,6 +41,7 @@ import {
   IamGetPermissionsRolesService,
 } from '@app/iam/permission-role';
 import { IamFindRoleByIdService } from '@app/iam/role';
+import { Test, TestingModule } from '@nestjs/testing';
 import { IamPermissionWriterAdapter } from './iam-permission-writer.adapter';
 
 // ─── Test data ───────────────────────────────────────────────────────────────
@@ -233,7 +233,9 @@ describe('IamPermissionWriterAdapter', () => {
 
     it('is a no-op when the pivot already exists (idempotent)', async () => {
       findRoleByIdService.main.mockResolvedValue({ id: ROLE_ID, name: 'Administrator' });
-      getPermissionsRolesService.main.mockResolvedValue([{ permissionId: PERM_ID, roleId: ROLE_ID }]);
+      getPermissionsRolesService.main.mockResolvedValue([
+        { permissionId: PERM_ID, roleId: ROLE_ID },
+      ]);
 
       await adapter.attachToRole(PERM_ID, ROLE_ID, txOptions);
 

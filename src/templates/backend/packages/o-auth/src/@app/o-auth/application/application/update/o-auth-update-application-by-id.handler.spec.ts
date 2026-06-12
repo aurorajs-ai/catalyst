@@ -32,13 +32,13 @@ jest.mock('bcrypt', () => ({
   compareSync: jest.fn(),
 }));
 
-import { NotFoundException } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Test } from '@nestjs/testing';
 import {
   OAuthFindApplicationByIdService,
   OAuthUpdateApplicationByIdService,
 } from '@app/o-auth/application';
+import { NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test } from '@nestjs/testing';
 import { OAuthUpdateApplicationByIdHandler } from './o-auth-update-application-by-id.handler';
 
 describe('OAuthUpdateApplicationByIdHandler — masked-overwrite guard (D6)', () => {
