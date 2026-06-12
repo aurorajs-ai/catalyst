@@ -1,6 +1,7 @@
 export * from './async-multiple-search-select';
 export * from './async-search-select';
 export * from './breadcrumb';
+export * from './color-picker';
 export * from './data-table';
 export * from './grid-pick-dialog';
 export * from './grid-select-element';
