@@ -23,7 +23,7 @@
 
 // Block ESM cascade before any imports
 jest.mock(
-  '../src/@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -36,16 +36,16 @@ jest.mock(
   }),
 );
 
+import { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
+import { HubDeleteAppByIdHandler } from '@app/hub/app/application/delete/hub-delete-app-by-id.handler';
+import { HubReorderAppsAppHandler } from '@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler';
+import { HubToggleFavoriteAppHandler } from '@app/hub/app/application/toggle-favorite/hub-toggle-favorite-app.handler';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { HubCreateAppHandler } from '../src/@app/hub/app/application/create/hub-create-app.handler';
-import { HubDeleteAppByIdHandler } from '../src/@app/hub/app/application/delete/hub-delete-app-by-id.handler';
-import { HubReorderAppsAppHandler } from '../src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler';
-import { HubToggleFavoriteAppHandler } from '../src/@app/hub/app/application/toggle-favorite/hub-toggle-favorite-app.handler';
-import { AppModule } from '../src/app.module';
+import { AppModule } from '../../../src/app.module';
 
 // ---------------------------------------------------------------------------
 // IDs — unique per run to avoid collisions with seed data

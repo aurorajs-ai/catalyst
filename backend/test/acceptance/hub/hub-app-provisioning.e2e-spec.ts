@@ -36,7 +36,7 @@
 
 // The aurora-hub-consumer adapter imports jwks-rsa (ESM). Mock it before any import.
 jest.mock(
-  '../src/@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -49,13 +49,13 @@ jest.mock(
   }),
 );
 
+import { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { HubCreateAppHandler } from '../src/@app/hub/app/application/create/hub-create-app.handler';
-import { AppModule } from '../src/app.module';
+import { AppModule } from '../../../src/app.module';
 
 // ---------------------------------------------------------------------------
 // Test IDs — unique per suite run to avoid collisions with seed data

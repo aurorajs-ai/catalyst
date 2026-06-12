@@ -28,7 +28,7 @@
 
 // Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
 jest.mock(
-  '../src/@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -41,21 +41,21 @@ jest.mock(
   }),
 );
 
+import { IamBootstrapSeeder } from '@api/iam/iam-bootstrap.seeder';
+import {
+  BOOTSTRAP_OAUTH_APP_CODE,
+  BOOTSTRAP_OAUTH_APP_SECRET,
+  BOOTSTRAP_OAUTH_CLIENT_ID,
+  OAuthBootstrapSeeder,
+} from '@api/o-auth/o-auth-bootstrap.seeder';
+import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { IamBootstrapSeeder } from '../src/@api/iam/iam-bootstrap.seeder';
-import {
-  BOOTSTRAP_OAUTH_APP_CODE,
-  BOOTSTRAP_OAUTH_APP_SECRET,
-  BOOTSTRAP_OAUTH_CLIENT_ID,
-  OAuthBootstrapSeeder,
-} from '../src/@api/o-auth/o-auth-bootstrap.seeder';
-import { OAuthCreateTokenHandler } from '../src/@app/o-auth/flows/application/create-token/o-auth-create-token.handler';
-import { AppModule } from '../src/app.module';
+import { AppModule } from '../../../src/app.module';
 
 // ---------------------------------------------------------------------------
 // Test-specific IAM credentials — inserted via raw SQL; cleaned in afterAll

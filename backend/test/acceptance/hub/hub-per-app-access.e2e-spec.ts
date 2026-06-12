@@ -35,7 +35,7 @@
 
 // Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
 jest.mock(
-  '../src/@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -48,18 +48,18 @@ jest.mock(
   }),
 );
 
+import { HubPerAppPermissionSeeder } from '@api/hub/hub-per-app-permission.seeder';
+import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
+import { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
+import { HubDeleteAppByIdHandler } from '@app/hub/app/application/delete/hub-delete-app-by-id.handler';
+import { HubGetAppsHandler } from '@app/hub/app/application/get/hub-get-apps.handler';
+import { IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters';
 import { ConflictException, INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { HubPerAppPermissionSeeder } from '../src/@api/hub/hub-per-app-permission.seeder';
-import { BOOTSTRAP_ADMIN_ROLE_ID } from '../src/@api/iam/iam-bootstrap.seeder';
-import { HubCreateAppHandler } from '../src/@app/hub/app/application/create/hub-create-app.handler';
-import { HubDeleteAppByIdHandler } from '../src/@app/hub/app/application/delete/hub-delete-app-by-id.handler';
-import { HubGetAppsHandler } from '../src/@app/hub/app/application/get/hub-get-apps.handler';
-import { IamPermissionWriterAdapter } from '../src/@bridges/iam/permission/adapters';
-import { AppModule } from '../src/app.module';
+import { AppModule } from '../../../src/app.module';
 
 // ─── Typed DB query helper ───────────────────────────────────────────────────
 

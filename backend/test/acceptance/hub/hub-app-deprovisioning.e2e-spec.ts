@@ -33,7 +33,7 @@
 
 // Mock the aurora-hub-consumer adapter (imports jwks-rsa ESM) before any import.
 jest.mock(
-  '../src/@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -46,15 +46,15 @@ jest.mock(
   }),
 );
 
+import { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
+import { HubDeleteAppByIdHandler } from '@app/hub/app/application/delete/hub-delete-app-by-id.handler';
+import { OAuthSequelizeApplicationRepository } from '@app/o-auth/application';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { HubCreateAppHandler } from '../src/@app/hub/app/application/create/hub-create-app.handler';
-import { HubDeleteAppByIdHandler } from '../src/@app/hub/app/application/delete/hub-delete-app-by-id.handler';
-import { OAuthSequelizeApplicationRepository } from '../src/@app/o-auth/application';
-import { AppModule } from '../src/app.module';
+import { AppModule } from '../../../src/app.module';
 
 // ---------------------------------------------------------------------------
 // Test IDs — unique per suite run to avoid collisions with seed data
