@@ -54,6 +54,10 @@
     "F": "Saved",
     "M": "Saved"
   },
+  "Updated": {
+    "F": "Updated",
+    "M": "Updated"
+  },
   "SearchPlaceholder": "Filter...",
   "Select": "Select",
   "SomethingWentWrong": "Something went wrong.",

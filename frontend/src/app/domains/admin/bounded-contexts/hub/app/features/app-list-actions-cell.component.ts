@@ -1,23 +1,26 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
+ *
+ * MANUALLY MAINTAINED: added Edit menu item and onRequestEdit input.
+ *   The stale comment "HubApp excludes update" has been removed — update is supported
+ *   via hubUpdateAppById (add-hub-app-edit change).
  */
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoreHorizontal, lucideTrash2 } from '@ng-icons/lucide';
+import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type HubApp } from '@src/src/app/aurora.types';
 import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
-// HubApp excludes update — this actions cell only exposes delete (soft-delete).
 @Component({
   selector: 'au-app-list-actions-cell',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports, HlmIconImports],
-  providers: [provideIcons({ lucideMoreHorizontal, lucideTrash2 })],
+  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -37,6 +40,18 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
         </button>
         <ng-template #menu>
           <hlm-dropdown-menu class="w-40">
+            <button
+              hlmDropdownMenuItem
+              (click)="onEdit()"
+            >
+              <ng-icon
+                name="lucidePencil"
+                class="mr-2"
+                hlm
+                size="sm"
+              />
+              {{ t('Edit') }}
+            </button>
             <button
               class="text-destructive"
               hlmDropdownMenuItem
@@ -60,8 +75,13 @@ export class AppListActionsCell {
   // injections
   private readonly context = injectFlexRenderContext<CellContext<HubApp, unknown>>();
 
-  // inputs — no onRequestEdit because update is excluded for HubApp
+  // inputs
+  readonly onRequestEdit = input.required<(app: HubApp) => void>();
   readonly onRequestDelete = input.required<(app: HubApp) => void>();
+
+  onEdit() {
+    this.onRequestEdit()(this.context.row.original);
+  }
 
   onDelete() {
     this.onRequestDelete()(this.context.row.original);

@@ -3,6 +3,10 @@
  * @source cliter/hub/app.aurora.yaml
  *
  * MANUALLY MAINTAINED (H1): added redirectUri field + UUID pre-generation for id/applicationId.
+ * MANUALLY MAINTAINED (H2 — add-hub-app-edit):
+ *   - Added HlmSwitch for isActive boolean field.
+ *   - In edit mode: code control is disabled (immutable client_id, BR-HUB-APP-012); redirectUri
+ *     is hidden and its validators are cleared (create-only OAuth provisioning field).
  */
 import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
 import {
@@ -18,6 +22,7 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type HubApp } from '@src/src/app/aurora.types';
 
 /** Validates that the value is an absolute http(s) URL without a fragment. */
@@ -38,7 +43,6 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
   }
 }
 
-// HubApp excludes update — mode is always 'new', form supports create only.
 @Component({
   selector: 'au-app-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +53,7 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
+    HlmSwitchImports,
   ],
   providers: [provideTranslocoScope('hub')],
   template: `
@@ -65,16 +70,18 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
             for="code"
           >
             {{ t('hub.app.Code') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
+            @if (mode() === 'new') {
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
+              >
+                *
+              </span>
+            }
           </label>
           <input
             id="code"
-            aria-required="true"
+            [attr.aria-required]="mode() === 'new'"
             hlmInput
             formControlName="code"
             maxlength="64"
@@ -207,31 +214,49 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
           </hlm-field-error>
         </hlm-field>
 
-        <!-- MANUALLY MAINTAINED (H1): redirectUri required for OAuth provisioning -->
-        <hlm-field class="col-span-12">
-          <label
-            hlmLabel
-            for="redirectUri"
-          >
-            {{ t('hub.app.RedirectUri') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
+        <!-- MANUALLY MAINTAINED (H1): redirectUri required for OAuth provisioning (new mode only) -->
+        @if (mode() === 'new') {
+          <hlm-field class="col-span-12">
+            <label
+              hlmLabel
+              for="redirectUri"
             >
-              *
-            </span>
+              {{ t('hub.app.RedirectUri') }}
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
+              >
+                *
+              </span>
+            </label>
+            <input
+              id="redirectUri"
+              aria-required="true"
+              [placeholder]="t('hub.app.RedirectUriPlaceholder')"
+              hlmInput
+              formControlName="redirectUri"
+            />
+            <p hlmFieldDescription>{{ t('hub.app.RedirectUriHint') }}</p>
+            <hlm-field-error>
+              {{ signalForm.get('redirectUri')?.errors | validationMessage }}
+            </hlm-field-error>
+          </hlm-field>
+        }
+
+        <!-- MANUALLY MAINTAINED (H2): isActive switch -->
+        <hlm-field class="col-span-12 pt-5 md:col-span-6">
+          <label
+            class="flex items-center"
+            hlmLabel
+            for="isActive"
+          >
+            <hlm-switch
+              class="mr-2"
+              inputId="isActive"
+              formControlName="isActive"
+            />
+            {{ t('hub.app.IsActive') }}
           </label>
-          <input
-            id="redirectUri"
-            aria-required="true"
-            [placeholder]="t('hub.app.RedirectUriPlaceholder')"
-            hlmInput
-            formControlName="redirectUri"
-          />
-          <p hlmFieldDescription>{{ t('hub.app.RedirectUriHint') }}</p>
-          <hlm-field-error>
-            {{ signalForm.get('redirectUri')?.errors | validationMessage }}
-          </hlm-field-error>
         </hlm-field>
       </form>
       <!-- #endregion AURORA:FORM-FIELDS-END -->
@@ -261,7 +286,7 @@ export class AppFormComponent {
     icon: [null],
     color: [null],
     sort: [null],
-    // MANUALLY MAINTAINED (H1): redirectUri for OAuth provisioning
+    // MANUALLY MAINTAINED (H1): redirectUri for OAuth provisioning (new mode only)
     redirectUri: ['', [Validators.required, absoluteHttpUrl]],
     isActive: [true],
   });
@@ -269,8 +294,25 @@ export class AppFormComponent {
   constructor() {
     effect(() => {
       const init = this.initial();
-      if (!init) return;
-      this.signalForm.reset(init);
+      const currentMode = this.mode();
+
+      if (init) {
+        this.signalForm.reset(init);
+      }
+
+      if (currentMode === 'edit') {
+        // code is the OAuth client_id — immutable after registration (BR-HUB-APP-012).
+        // Disabling the control excludes it from form.value, so it is never sent in the payload.
+        this.signalForm.get('code')?.disable();
+
+        // redirectUri is a create-only provisioning field — not stored on HubApp and NOT part
+        // of HubUpdateAppByIdInput: if it travels in form.value the mutation fails with a
+        // GraphQL 400. Disabling drops it from form.value AND from validation.
+        this.signalForm.get('redirectUri')?.disable();
+      } else {
+        this.signalForm.get('code')?.enable();
+        this.signalForm.get('redirectUri')?.enable();
+      }
     });
   }
 

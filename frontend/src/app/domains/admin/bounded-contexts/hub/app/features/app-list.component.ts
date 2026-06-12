@@ -5,6 +5,9 @@
  * MANUALLY MAINTAINED (H1):
  *   - Added credential dialog shown once after successful registration (design D6).
  *   - onDialogSave now extracts credentials from the create response and shows them.
+ * MANUALLY MAINTAINED (H2 — add-hub-app-edit):
+ *   - Added Edit item wiring: onEdit(), onRequestEdit input on actions cell, mode-dependent
+ *     dialog title and submit button label (t('Create') vs t('Save')).
  */
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -139,7 +142,10 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
           class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
         >
           <hlm-dialog-header>
-            <h3 hlmDialogTitle>{{ t('Create') }} {{ t('hub.app.App') }}</h3>
+            <h3 hlmDialogTitle>
+              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }}
+              {{ t('hub.app.App') }}
+            </h3>
             <p hlmDialogDescription>{{ t('hub.app.AppDetailsDescription') }}</p>
           </hlm-dialog-header>
           <au-app-form
@@ -167,7 +173,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
               @if (shell.loading()) {
                 <hlm-spinner class="text-sm" />
               }
-              {{ t('Create') }}
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
             </button>
           </hlm-dialog-footer>
         </hlm-dialog-content>
@@ -311,6 +317,7 @@ export default class AppListComponent {
       cell: () =>
         flexRenderComponent(AppListActionsCell, {
           inputs: {
+            onRequestEdit: (app: HubApp) => this.onEdit(app),
             onRequestDelete: (app: HubApp) => this.onDelete(app),
           },
         }),
@@ -350,6 +357,13 @@ export default class AppListComponent {
   onNew() {
     this.dialogMode.set('new');
     this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+  async onEdit(app: HubApp) {
+    const obj = await this.shell.fetchForEdit(app.id);
+    this.dialogInitial.set(obj);
+    this.dialogMode.set('edit');
     this.dialogOpen.set(true);
   }
 

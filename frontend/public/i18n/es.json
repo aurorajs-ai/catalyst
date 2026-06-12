@@ -54,6 +54,10 @@
     "F": "Guardada",
     "M": "Guardado"
   },
+  "Updated": {
+    "F": "Actualizada",
+    "M": "Actualizado"
+  },
   "SearchPlaceholder": "Filtrar...",
   "Select": "Seleccionar",
   "SomethingWentWrong": "Algo salió mal.",
