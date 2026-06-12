@@ -6,6 +6,7 @@ import {
   lucideBookOpen,
   lucideBot,
   lucideChevronRight,
+  lucideLayoutDashboard,
   lucideSettings2,
   lucideSquareTerminal,
 } from '@ng-icons/lucide';
@@ -31,6 +32,7 @@ import type { NavItem, NavSubItem } from './types';
       lucideBookOpen,
       lucideSettings2,
       lucideChevronRight,
+      lucideLayoutDashboard,
       // lucideGamepadDirectional llega vía hubIcons (declararlo aquí además duplica la clave: TS2783)
       ...hubIcons,
       ...iamIcons,

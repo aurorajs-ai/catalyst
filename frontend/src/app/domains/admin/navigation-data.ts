@@ -4,7 +4,17 @@ import { oAuthNavigation } from './bounded-contexts/o-auth';
 import type { NavItem } from './layout/sidebar/types';
 
 export const navigationData = () => ({
-  navMain: [...hubNavigation, ...iamNavigation, ...oAuthNavigation] satisfies NavItem[],
+  navMain: [
+    {
+      title: 'Dashboard',
+      translation: 'navigation.Dashboard',
+      url: '/dashboard',
+      icon: 'lucideLayoutDashboard',
+    },
+    ...hubNavigation,
+    ...iamNavigation,
+    ...oAuthNavigation,
+  ] satisfies NavItem[],
   navSecondary: [
     {
       title: 'Support',
