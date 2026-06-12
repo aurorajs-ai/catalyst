@@ -1,0 +1,68 @@
+# @aurora-catalyst-generated
+# @source cliter/hub/app-account.aurora.yaml
+
+type HubAppAccount {
+  """
+  Foreign-key reference to the HubApp this preference row belongs to. Composite PK together with accountId. avoidConstraint mirrors HubApp.applicationId convention for cross-BC decoupling.
+  """
+  appId: ID!
+  app: HubApp
+  """
+  Foreign-key reference to the IamAccount that owns this preference. Composite PK together with appId. avoidConstraint because IamAccount lives in the iam bounded context; the account is always resolved from the JWT principal, never from the wire.
+  """
+  accountId: ID!
+  account: IamAccount
+  """
+  Whether the account has marked this app as a favorite. Defaults to false on lazy upsert when the first interaction is a drag-and-drop reorder (not a star). Flipped by toggle-favorite; never deleted.
+  """
+  isFavorite: GraphQLBoolean!
+  """
+  The account's personal position for this app within its group (favorites or non-favorites). Null until the user performs a drag-and-drop reorder. Lower values appear first within the group. Falls back to HubApp.sort (global) when null.
+  """
+  sort: GraphQLInt
+}
+
+input HubCreateAppAccountInput {
+  appId: ID!
+  accountId: ID!
+  isFavorite: GraphQLBoolean!
+  sort: GraphQLInt
+}
+
+input HubUpdateAppAccountByIdInput {
+  appId: ID!
+  accountId: ID!
+  isFavorite: GraphQLBoolean
+  sort: GraphQLInt
+}
+
+input HubUpdateAppsAccountsInput {
+  appId: ID
+  accountId: ID
+  isFavorite: GraphQLBoolean
+  sort: GraphQLInt
+}
+type Query {
+  hubFindAppAccount(query: QueryStatement, constraint: QueryStatement): HubAppAccount
+
+  hubFindAppAccountById(appId: ID, accountId: ID, constraint: QueryStatement): HubAppAccount
+
+  hubGetAppsAccounts(query: QueryStatement, constraint: QueryStatement): [HubAppAccount]!
+
+  hubPaginateAppsAccounts(query: QueryStatement, constraint: QueryStatement): Pagination!
+}
+
+type Mutation {
+  hubCreateAppAccount(payload: HubCreateAppAccountInput!): HubAppAccount
+
+  hubCreateAppsAccounts(payload: [HubCreateAppAccountInput]!): Boolean!
+
+  hubUpdateAppAccountById(
+    payload: HubUpdateAppAccountByIdInput!
+    constraint: QueryStatement
+  ): HubAppAccount
+
+  hubDeleteAppAccountById(appId: ID!, accountId: ID!, constraint: QueryStatement): HubAppAccount
+
+  hubDeleteAppsAccounts(query: QueryStatement, constraint: QueryStatement): [HubAppAccount]!
+}

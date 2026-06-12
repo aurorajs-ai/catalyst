@@ -1,0 +1,85 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/hub/app.aurora.yaml
+ */
+import { ApiProperty } from '@nestjs/swagger';
+
+export class HubCreateAppDto {
+  @ApiProperty({
+    type: String,
+    description:
+      'Unique identifier for the registered app. UUID v4 format, generated automatically on creation. Used as primary key for referencing this app across the HUB, in SSO token claims, and CLI provisioning workflows.',
+  })
+  id: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the public OAuth client_id (the code of the OAuthApplication provisioned in o-auth) and as the app\'s reference across the HUB. Must be lowercase, alphanumeric with hyphens only. Immutable after registration to keep the OAuth client_id stable.',
+  })
+  code: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB dashboard, app launcher, and navigation menus. Can be updated without affecting infrastructure.',
+  })
+  name: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Free-text description of the app's purpose and functionality. Displayed in the HUB app catalog to help users understand what each app does. NULL indicates no description provided.",
+  })
+  description?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB dashboard. Must include protocol (https). Provided at registration time.',
+  })
+  url: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "URL to the app's logo (SVG or raster image) shown in the HUB dashboard card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI.",
+  })
+  icon?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Hex color code for the app card in the HUB dashboard (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform\'s primary color.',
+  })
+  color?: string;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Display order of the app in the HUB dashboard and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps.',
+  })
+  sort?: number;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Foreign-key reference to the OAuthApplication provisioned for this satellite app. One-to-one (avoidConstraint: no physical FK, keeping hub and o-auth decoupled at the DB level). Set during registration by the HUB create-app handler and never updated afterwards. The referenced OAuthApplication holds code = client_id and secret = client_secret used by the satellite's .env.",
+    example: 'b2084ffc-d9b4-5588-a334-6a602d4cb4dc',
+  })
+  applicationId: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Redirect URI for the OAuth Authorization Code flow. Must be an absolute http(s) URL without fragment. Validated server-side before provisioning. Used as OAuthClient.redirect (read by BR-OAUTH-AUTHCODE-005).',
+  })
+  redirectUri: string;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB dashboard and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true.',
+  })
+  isActive: boolean;
+}

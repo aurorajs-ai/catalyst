@@ -1,0 +1,29 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/hub/app.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — handler body implementing the my-preferences business logic.
+ * Re-apply after regen: currentAccount injection, account-scoped query.
+ */
+import { HubAppPreference, IamAccount } from '@api/graphql';
+import { HubGetAppsAccountsService } from '@app/hub/app-account';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class HubMyPreferencesAppHandler {
+  constructor(private readonly getService: HubGetAppsAccountsService) {}
+
+  async main(currentAccount: IamAccount, handlerMeta?: any): Promise<HubAppPreference[]> {
+    const accountId = currentAccount.id;
+
+    // Retrieve only the rows that belong to this account
+    const rows = await this.getService.main({ where: { accountId } }, undefined, handlerMeta);
+
+    // Map to the agreed return shape: appId + isFavorite + sort
+    return (rows ?? []).map((row: any) => ({
+      appId: row.appId,
+      isFavorite: row.isFavorite,
+      sort: row.sort ?? null,
+    }));
+  }
+}

@@ -1,0 +1,205 @@
+// TDD — RED phase for HubPerAppPermissionSeeder (H2.5 task 6)
+//
+// The seeder runs on every boot, iterates all existing HubApps, and for each app
+// ensures a per-app IamBoundedContext (name=app.code) and an IamPermission
+// (name=app.code+'.access') exist via the writer ports. It is idempotent:
+//   - If the BC already exists (findIdByName returns non-null) → skip BC + permission creation.
+//   - If the permission already exists (findIdByName returns non-null) → skip permission creation.
+//
+// Gate: only runs when bootstrapSeederIsEnabled() returns true.
+// Registration: OnApplicationBootstrap provider in HubModule.
+//
+// ESM workarounds: mock the packages that pull ESM into the test environment.
+
+jest.mock('@api/graphql', () => ({}));
+jest.mock('@api/iam/iam-bootstrap.seeder', () => ({
+  BOOTSTRAP_ADMIN_ROLE_ID: 'a0000000-0000-4000-8000-000000000003',
+}));
+jest.mock('@app/hub/app', () => ({
+  HubGetAppsService: class HubGetAppsService {},
+}));
+jest.mock('@aurorajs.dev/core-back', () => ({}));
+jest.mock('@aurorajs.dev/core-common', () => ({}));
+jest.mock('@bridges/iam/permission', () => ({
+  IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
+}));
+jest.mock('@bridges/iam/bounded-context', () => ({
+  IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
+}));
+jest.mock('@aurora/services/bootstrap-gate', () => ({
+  bootstrapSeederIsEnabled: jest.fn().mockReturnValue(true),
+}));
+
+import { HubGetAppsService } from '@app/hub/app';
+import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
+import { Test, TestingModule } from '@nestjs/testing';
+import { HubPerAppPermissionSeeder } from './hub-per-app-permission.seeder';
+
+// ─── helpers ────────────────────────────────────────────────────────────────
+
+function makeApp(code: string, id: string = `app-${code}-uuid`) {
+  return { id, code, name: `App ${code}`, isActive: true };
+}
+
+// ─── suite ──────────────────────────────────────────────────────────────────
+
+describe('HubPerAppPermissionSeeder', () => {
+  let seeder: HubPerAppPermissionSeeder;
+
+  const getAppsService = { main: jest.fn() };
+  const permissionWriter = {
+    createForBoundedContext: jest.fn(),
+    findIdByName: jest.fn(),
+    deleteByName: jest.fn(),
+    attachToRole: jest.fn(),
+  };
+  const boundedContextWriter = {
+    createForApp: jest.fn(),
+    findIdByName: jest.fn(),
+    deleteByName: jest.fn(),
+  };
+
+  const mockBootstrapSeederIsEnabled = bootstrapSeederIsEnabled as jest.Mock;
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    mockBootstrapSeederIsEnabled.mockReturnValue(true);
+    getAppsService.main.mockResolvedValue([]);
+    permissionWriter.findIdByName.mockResolvedValue(null);
+    permissionWriter.createForBoundedContext.mockResolvedValue(undefined);
+    permissionWriter.attachToRole.mockResolvedValue(undefined);
+    boundedContextWriter.findIdByName.mockResolvedValue(null);
+    boundedContextWriter.createForApp.mockResolvedValue(undefined);
+
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        HubPerAppPermissionSeeder,
+        { provide: HubGetAppsService, useValue: getAppsService },
+        { provide: IAM_PERMISSION_WRITER, useValue: permissionWriter },
+        { provide: IAM_BOUNDED_CONTEXT_WRITER, useValue: boundedContextWriter },
+      ],
+    }).compile();
+
+    seeder = moduleRef.get(HubPerAppPermissionSeeder);
+  });
+
+  // ── gate ─────────────────────────────────────────────────────────────────
+
+  it('(gate) does NOT run when bootstrapSeederIsEnabled returns false', async () => {
+    mockBootstrapSeederIsEnabled.mockReturnValue(false);
+
+    await seeder.onApplicationBootstrap();
+
+    expect(getAppsService.main).not.toHaveBeenCalled();
+    expect(boundedContextWriter.createForApp).not.toHaveBeenCalled();
+    expect(permissionWriter.createForBoundedContext).not.toHaveBeenCalled();
+  });
+
+  it('(gate) runs when bootstrapSeederIsEnabled returns true', async () => {
+    getAppsService.main.mockResolvedValue([makeApp('portal')]);
+    boundedContextWriter.findIdByName.mockResolvedValue(null);
+    permissionWriter.findIdByName.mockResolvedValue(null);
+
+    await seeder.onApplicationBootstrap();
+
+    expect(getAppsService.main).toHaveBeenCalledTimes(1);
+  });
+
+  // ── no apps ───────────────────────────────────────────────────────────────
+
+  it('(noop) does nothing when no HubApps exist', async () => {
+    getAppsService.main.mockResolvedValue([]);
+
+    await seeder.onApplicationBootstrap();
+
+    expect(boundedContextWriter.createForApp).not.toHaveBeenCalled();
+    expect(permissionWriter.createForBoundedContext).not.toHaveBeenCalled();
+  });
+
+  // ── creation ──────────────────────────────────────────────────────────────
+
+  it('(create) creates BC and permission for each app that has no existing IAM rows', async () => {
+    getAppsService.main.mockResolvedValue([makeApp('portal'), makeApp('crm')]);
+    boundedContextWriter.findIdByName.mockResolvedValue(null);
+    permissionWriter.findIdByName.mockResolvedValue(null);
+
+    await seeder.onApplicationBootstrap();
+
+    expect(boundedContextWriter.createForApp).toHaveBeenCalledTimes(2);
+    expect(permissionWriter.createForBoundedContext).toHaveBeenCalledTimes(2);
+  });
+
+  it('(create) creates BC with name=code and permission with name=code.access', async () => {
+    getAppsService.main.mockResolvedValue([makeApp('portal')]);
+    boundedContextWriter.findIdByName.mockResolvedValue(null);
+    permissionWriter.findIdByName.mockResolvedValue(null);
+
+    await seeder.onApplicationBootstrap();
+
+    expect(boundedContextWriter.createForApp).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'portal' }),
+      expect.anything(),
+    );
+    expect(permissionWriter.createForBoundedContext).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'portal.access' }),
+      expect.anything(),
+    );
+  });
+
+  // ── idempotency ───────────────────────────────────────────────────────────
+
+  it('(idempotent) skips BC creation when BC already exists, BUT still creates permission if it is missing', async () => {
+    getAppsService.main.mockResolvedValue([makeApp('portal')]);
+    // BC already exists but permission is missing (half-converged state)
+    boundedContextWriter.findIdByName.mockResolvedValue('existing-bc-uuid');
+    permissionWriter.findIdByName.mockResolvedValue(null); // permission missing
+
+    await seeder.onApplicationBootstrap();
+
+    // BC creation skipped (already exists)
+    expect(boundedContextWriter.createForApp).not.toHaveBeenCalled();
+    // Permission MUST be created using the existing BC id
+    expect(permissionWriter.createForBoundedContext).toHaveBeenCalledTimes(1);
+    expect(permissionWriter.createForBoundedContext).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'portal.access', boundedContextId: 'existing-bc-uuid' }),
+      expect.anything(),
+    );
+    // Admin attach must also fire
+    expect(permissionWriter.attachToRole).toHaveBeenCalledTimes(1);
+  });
+
+  it('(idempotent) skips permission creation when permission already exists (BC absent = BC created)', async () => {
+    getAppsService.main.mockResolvedValue([makeApp('portal')]);
+    boundedContextWriter.findIdByName.mockResolvedValue(null); // BC not found → create
+    permissionWriter.findIdByName.mockResolvedValue('existing-perm-uuid'); // but perm exists
+
+    await seeder.onApplicationBootstrap();
+
+    expect(boundedContextWriter.createForApp).toHaveBeenCalledTimes(1);
+    expect(permissionWriter.createForBoundedContext).not.toHaveBeenCalled();
+  });
+
+  // ── admin attach ──────────────────────────────────────────────────────────
+
+  it('(admin) calls attachToRole for each newly-created permission', async () => {
+    getAppsService.main.mockResolvedValue([makeApp('portal'), makeApp('crm')]);
+    boundedContextWriter.findIdByName.mockResolvedValue(null);
+    permissionWriter.findIdByName.mockResolvedValue(null);
+
+    await seeder.onApplicationBootstrap();
+
+    expect(permissionWriter.attachToRole).toHaveBeenCalledTimes(2);
+  });
+
+  it('(admin) does NOT call attachToRole when permission already existed', async () => {
+    getAppsService.main.mockResolvedValue([makeApp('portal')]);
+    boundedContextWriter.findIdByName.mockResolvedValue(null);
+    permissionWriter.findIdByName.mockResolvedValue('existing-perm-uuid');
+
+    await seeder.onApplicationBootstrap();
+
+    expect(permissionWriter.attachToRole).not.toHaveBeenCalled();
+  });
+});
