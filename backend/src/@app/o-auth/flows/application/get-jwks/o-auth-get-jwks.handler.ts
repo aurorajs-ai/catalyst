@@ -1,4 +1,4 @@
-import { resolveAuthenticationMode } from '@aurora/modules/authentication/domain/resolve-authentication-mode';
+import { resolveAuthenticationMode } from '@aurora/modules/authentication/domain';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, createPublicKey } from 'node:crypto';

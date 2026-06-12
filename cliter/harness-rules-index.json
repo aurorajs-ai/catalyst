@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-11T17:22:00.558Z",
+  "generatedAt": "2026-06-12T06:49:10.063Z",
   "totalFiles": 9,
   "totalRules": 10,
   "activeRules": 10,
@@ -43,7 +43,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "HR-BARRELS-002": {
       "id": "HR-BARRELS-002",
@@ -82,7 +82,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-06-12"
     },
     "HR-BRIDGES-001": {
       "id": "HR-BRIDGES-001",

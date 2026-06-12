@@ -1,7 +1,7 @@
 import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
-import { AuthController } from './controllers/auth.controller';
-import { PkceVerifierStoreService } from './pkce/pkce-verifier-store.service';
+import { AuthController } from './controllers';
+import { PkceVerifierStoreService } from './pkce';
 
 @Module({
   imports: [SharedModule],

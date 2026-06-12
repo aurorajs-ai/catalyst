@@ -19,7 +19,7 @@ import { type HubApp, type HubAppPreference } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
-import { APP_LIST_CONFIG } from '../../app/data-access/app.list-config';
+import { APP_LIST_CONFIG } from '../../app';
 import {
   myPreferencesQuery,
   reorderAppsMutation,

@@ -18,7 +18,7 @@ import type { AxiosError } from 'axios';
 import type { Response } from 'express';
 import { of, throwError } from 'rxjs';
 
-import { PkceVerifierStoreService } from '../pkce/pkce-verifier-store.service';
+import { PkceVerifierStoreService } from '../pkce';
 import { AuthController } from './auth.controller';
 
 /**

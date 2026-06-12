@@ -80,6 +80,12 @@
             "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-with-prettier.ts\"",
             "timeout": 30,
             "statusMessage": "Formateando con Prettier…"
+          },
+          {
+            "type": "command",
+            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-barrels.ts\"",
+            "timeout": 30,
+            "statusMessage": "Lint de barrels (HR-BARRELS)…"
           }
         ]
       }

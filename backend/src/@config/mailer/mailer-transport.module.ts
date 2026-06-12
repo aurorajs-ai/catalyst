@@ -1,4 +1,4 @@
-import { MailerSMTPTransportService } from '@aurora/modules/mailer/mailer-smtp-transport.service';
+import { MailerSMTPTransportService } from '@aurora/modules/mailer';
 import { MailerTransportService } from '@aurorajs.dev/core-back';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';

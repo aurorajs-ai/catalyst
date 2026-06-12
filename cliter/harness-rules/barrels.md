@@ -1,7 +1,7 @@
 ---
 scope: project
 bounded_contexts: []
-last_updated: 2026-06-11
+last_updated: 2026-06-12
 keywords:
   - barrel
   - barrel import
@@ -120,6 +120,7 @@ falsos positivos en sub-barrels):
 - `backend/src/@app/o-auth/shared/index.ts` — expone `TokenRetentionService`.
 - `backend/src/@bridges/iam/permission/index.ts` — barrel de consumo de un módulo de `@bridges` (la composición de superficies de `@bridges` la gobierna HR-BARRELS-002).
 - `backend/src/@api/o-auth/o-auth.module.ts`, `backend/src/@api/iam/iam.module.ts` — importan los adapters por sub-barrel público.
+- `scripts/harness-rules/lint-barrels.ts` — lint determinista de los anchor patterns de HR-BARRELS-001 y HR-BARRELS-002; superficies: `pnpm hr:lint-barrels` (full/staged), pre-commit staged (`.husky/pre-commit`), PostToolUse por-fichero (`.claude/hooks/lint-barrels.ts`).
 
 ### Reglas relacionadas
 
@@ -185,6 +186,7 @@ Un futuro guard (lint) debe vigilar:
 - `backend/src/@bridges/iam/permission/adapters/index.ts` — superficie de wiring.
 - `backend/src/@bridges/o-auth/application/index.ts` — ports + helper puro público (`validate-redirect-uri`).
 - `backend/src/@bridges/iam/account/adapters/index.ts` — módulo adapter-only: sub-barrel de wiring sin barrel de módulo.
+- `scripts/harness-rules/lint-barrels.ts` — lint determinista de los anchor patterns de HR-BARRELS-001 y HR-BARRELS-002; superficies: `pnpm hr:lint-barrels` (full/staged), pre-commit staged (`.husky/pre-commit`), PostToolUse por-fichero (`.claude/hooks/lint-barrels.ts`).
 
 ### Reglas relacionadas
 

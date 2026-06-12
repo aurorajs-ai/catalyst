@@ -17,8 +17,7 @@ import type { Request, Response } from 'express';
 import { randomBytes } from 'node:crypto';
 import { lastValueFrom } from 'rxjs';
 
-import { generatePkceChallenge, generatePkceVerifier } from '../pkce/pkce-helpers';
-import { PkceVerifierStoreService } from '../pkce/pkce-verifier-store.service';
+import { generatePkceChallenge, generatePkceVerifier, PkceVerifierStoreService } from '../pkce';
 
 /**
  * Response shape from the hub's RFC 6749 POST /api/o-auth/token endpoint.

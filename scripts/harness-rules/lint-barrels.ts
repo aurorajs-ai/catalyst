@@ -1,0 +1,892 @@
+/**
+ * lint-barrels.ts — Linter determinista para HR-BARRELS-001 y HR-BARRELS-002.
+ *
+ * Estructura (D9 del design):
+ *   - Funciones puras exportadas: `unitOf`, `resolveSpecifier`, `extractSpecifiers`,
+ *     `classifyImport`, `checkBarrels002` — testeables sin tocar disco.
+ *   - `main()` — orquesta E/S: escanea ficheros, lee catálogo, formatea salida, gestiona exit code.
+ *
+ * Alias pnpm: `hr:lint-barrels`
+ * Runner de tests: `node --import tsx --test scripts/harness-rules/lint-barrels.test.ts`
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+// ---------------------------------------------------------------------------
+// Tipos públicos
+// ---------------------------------------------------------------------------
+
+/** Un specifier extraído del código fuente con su número de línea. */
+export interface ExtractedSpecifier {
+  specifier: string;
+  line: number;
+}
+
+/** Resultado de un chequeo 002 sobre un fichero o especificador. */
+export interface Check002Violation {
+  /** Identificador del anchor pattern (A/B/C). */
+  anchor: '002-A' | '002-B' | '002-C';
+  /** El specifier o export que viola la regla. */
+  specifier: string;
+  /** Línea en el fichero donde aparece (0 si es chequeo de existencia de fichero). */
+  line: number;
+  message: string;
+}
+
+/** Clasificación de un import: 'ok' o 'violation'. */
+export type ImportClassification = 'ok' | 'violation';
+
+// ---------------------------------------------------------------------------
+// Tipos de la forma del tsconfig paths y de findings del orquestador
+// ---------------------------------------------------------------------------
+
+/** Mapa `alias → [path de expansión]` extraído de tsconfig.compilerOptions.paths */
+export type TsconfigPaths = Record<string, string[]>;
+
+// ---------------------------------------------------------------------------
+// unitOf()
+// ---------------------------------------------------------------------------
+
+/**
+ * Determina la "unidad gobernada" a la que pertenece un fichero absoluto.
+ *
+ * Reglas (D2 del design):
+ *   backend  @api|@app|@bridges / <bc> / <module> / **  → "<alias>/<bc>/<module>"
+ *   backend  @aurora/modules/<module>/**                 → "@aurora/modules/<module>"
+ *   frontend bounded-contexts/<bc>/<module>/**           → "<bc>/<module>"
+ *   resto (raíz de BC/alias, layout/, @config, seeds…)  → undefined
+ *
+ * El parámetro `repoRoot` permite instanciar la función con raíces distintas en tests.
+ */
+export function unitOf(absolutePath: string, repoRoot: string): string | undefined {
+  const backendSrc = path.join(repoRoot, 'backend', 'src');
+  const frontendBc = path.join(
+    repoRoot,
+    'frontend',
+    'src',
+    'app',
+    'domains',
+    'admin',
+    'bounded-contexts',
+  );
+
+  // Backend @api|@app|@bridges
+  for (const alias of ['@api', '@app', '@bridges']) {
+    const prefix = path.join(backendSrc, alias) + path.sep;
+    if (absolutePath.startsWith(prefix)) {
+      const relative = absolutePath.slice(prefix.length);
+      const segments = relative.split(path.sep);
+      // Necesitamos al menos 3 segmentos: <bc>/<module>/<fichero-o-sub>
+      // Si hay sólo 2 segmentos, el fichero está directamente en <bc>/ → sin unidad
+      if (segments.length >= 3) {
+        return `${alias}/${segments[0]}/${segments[1]}`;
+      }
+      return undefined;
+    }
+  }
+
+  // Backend @aurora/modules/<module>
+  const auroraModulesPrefix = path.join(backendSrc, '@aurora', 'modules') + path.sep;
+  if (absolutePath.startsWith(auroraModulesPrefix)) {
+    const relative = absolutePath.slice(auroraModulesPrefix.length);
+    const segments = relative.split(path.sep);
+    if (segments.length >= 1 && segments[0] !== '') {
+      return `@aurora/modules/${segments[0]}`;
+    }
+    return undefined;
+  }
+
+  // Frontend bounded-contexts/<bc>/<module>
+  const frontendPrefix = frontendBc + path.sep;
+  if (absolutePath.startsWith(frontendPrefix)) {
+    const relative = absolutePath.slice(frontendPrefix.length);
+    const segments = relative.split(path.sep);
+    // Necesitamos al menos 3 segmentos: <bc>/<module>/<fichero-o-sub>
+    // Con 2 segmentos el fichero está directamente en <bc>/ → sin unidad (raíz de BC)
+    if (segments.length >= 3) {
+      return `${segments[0]}/${segments[1]}`;
+    }
+    return undefined;
+  }
+
+  return undefined;
+}
+
+// ---------------------------------------------------------------------------
+// resolveSpecifier()
+// ---------------------------------------------------------------------------
+
+/**
+ * Resuelve un specifier de import a una ruta absoluta en disco.
+ *
+ * Estrategia:
+ *  1. Si el specifier comienza con '.' → resolución relativa desde el directorio del importador.
+ *  2. Si hay un alias en `tsconfigPaths` que casa → sustitución y búsqueda en disco.
+ *  3. Candidatos de extensión: sin extensión (carpeta/index.ts), .ts, /index.ts.
+ *
+ * El predicado `exists` es inyectable para testear sin disco.
+ */
+export function resolveSpecifier(
+  specifier: string,
+  importerAbsPath: string,
+  tsconfigPaths: TsconfigPaths,
+  exists: (absPath: string) => boolean,
+): string | undefined {
+  const importerDir = path.dirname(importerAbsPath);
+
+  if (specifier.startsWith('.')) {
+    // Resolución relativa
+    const base = path.resolve(importerDir, specifier);
+    return resolveWithExtensions(base, exists);
+  }
+
+  // Intenta casar alias del tsconfig
+  for (const [pattern, targets] of Object.entries(tsconfigPaths)) {
+    if (!pattern.endsWith('/*')) continue;
+    const prefix = pattern.slice(0, -2); // quita "/*"
+    if (!specifier.startsWith(prefix + '/')) continue;
+    const rest = specifier.slice(prefix.length + 1); // lo que va tras el alias
+    for (const target of targets) {
+      const targetBase = target.slice(0, -2); // quita "/*"
+      const candidate = path.join(targetBase, rest);
+      const resolved = resolveWithExtensions(candidate, exists);
+      if (resolved !== undefined) return resolved;
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * Prueba las extensiones/index habituales para un path base.
+ * Orden: directorio con index.ts, .ts directo, /index.ts explícito.
+ */
+function resolveWithExtensions(
+  base: string,
+  exists: (p: string) => boolean,
+): string | undefined {
+  // Candidatos en orden de preferencia
+  const candidates = [
+    base + '/index.ts', // carpeta con index
+    base + '.ts',       // fichero con extensión
+    base,               // ruta literal (si ya tiene extensión)
+  ];
+
+  for (const candidate of candidates) {
+    if (exists(candidate)) return candidate;
+  }
+  return undefined;
+}
+
+// ---------------------------------------------------------------------------
+// extractSpecifiers()
+// ---------------------------------------------------------------------------
+
+/**
+ * Extrae todos los specifiers de import/export/import()/jest.mock() con su número de línea.
+ * Opera sobre el texto fuente (string puro, sin tocar disco).
+ *
+ * Superficies cubiertas (D5 del design):
+ *   - import ... from '...'
+ *   - export ... from '...'
+ *   - import('...')  dinámico con literal
+ *   - jest.mock('...')
+ */
+export function extractSpecifiers(source: string): ExtractedSpecifier[] {
+  const results: ExtractedSpecifier[] = [];
+  const lines = source.split('\n');
+
+  // Construimos un mapa de offset de inicio de línea para el cálculo rápido de nº de línea
+  const lineOffsets: number[] = [];
+  let offset = 0;
+  for (const line of lines) {
+    lineOffsets.push(offset);
+    offset += line.length + 1; // +1 por el '\n'
+  }
+
+  /** Dado un offset en el texto, devuelve el número de línea (1-based). */
+  function lineAt(charOffset: number): number {
+    let lo = 0;
+    let hi = lineOffsets.length - 1;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi + 1) / 2);
+      if (lineOffsets[mid] <= charOffset) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    return lo + 1;
+  }
+
+  // Para imports/exports estáticos buscamos el "from '...'" y reportamos la línea del from.
+  // Para import() y jest.mock() reportamos la línea del paréntesis de apertura.
+  //
+  // Regex 1: import('<specifier>') dinámico con literal
+  const DYNAMIC_RE = /\bimport\(\s*(['"])(.*?)\1\s*\)/g;
+  // Regex 2: jest.mock('<specifier>')
+  const MOCK_RE = /jest\.mock\(\s*(['"])(.*?)\1\s*[,)]/g;
+
+  // Verificamos que un "from '...'" esté precedido de import/export (no el from de otros contextos)
+  // Usamos una segunda regex para confirmar el contexto del "from" encontrado.
+  const IMPORT_EXPORT_RE =
+    /\b(?:import|export)\b(?:[\s\S]*?)\bfrom\s+(['"])(.*?)\1/gs;
+
+  let match: RegExpExecArray | null;
+
+  // from-specifiers
+  while ((match = IMPORT_EXPORT_RE.exec(source)) !== null) {
+    const specifier = match[2];
+    // Localizar la posición exacta del 'from' dentro del match para el número de línea
+    const matchText = match[0];
+    const fromIndex = matchText.lastIndexOf('from');
+    const specifierOffset = match.index + fromIndex;
+    results.push({
+      specifier,
+      line: lineAt(specifierOffset),
+    });
+  }
+
+  // import() dinámico con literal
+  while ((match = DYNAMIC_RE.exec(source)) !== null) {
+    results.push({
+      specifier: match[2],
+      line: lineAt(match.index),
+    });
+  }
+
+  // jest.mock()
+  while ((match = MOCK_RE.exec(source)) !== null) {
+    results.push({
+      specifier: match[2],
+      line: lineAt(match.index),
+    });
+  }
+
+  // Ordenar por línea de aparición
+  results.sort((a, b) => a.line - b.line);
+
+  return results;
+}
+
+// ---------------------------------------------------------------------------
+// classifyImport()
+// ---------------------------------------------------------------------------
+
+/**
+ * Clasifica un import individual como 'ok' o 'violation' según HR-BARRELS-001 (D2-D4).
+ *
+ * Algoritmo (D2 del design):
+ *   T = resolveSpecifier(specifier)
+ *   unidad(T) = undefined       → OK (target sin unidad: @api/graphql, seeds, @aurora/decorators…)
+ *   unidad(T) = unidad(importer)→ OK (mismo módulo, cualquier forma)
+ *   distinto                    → T debe ser carpeta con index.ts (barrel o sub-barrel)
+ *                                  si T es fichero de implementación → VIOLATION
+ */
+export function classifyImport(
+  importerAbsPath: string,
+  specifier: string,
+  tsconfigPaths: TsconfigPaths,
+  exists: (absPath: string) => boolean,
+  repoRoot: string,
+): ImportClassification {
+  const resolved = resolveSpecifier(specifier, importerAbsPath, tsconfigPaths, exists);
+  if (resolved === undefined) {
+    // No se pudo resolver → no bloquear (fail-open en cero info)
+    return 'ok';
+  }
+
+  const targetUnit = unitOf(resolved, repoRoot);
+  if (targetUnit === undefined) {
+    // Target fuera de cualquier unidad gobernada → OK (caso 7, @api/graphql, seeds…)
+    return 'ok';
+  }
+
+  const importerUnit = unitOf(importerAbsPath, repoRoot);
+  if (importerUnit === targetUnit) {
+    // Mismo módulo → OK (caso 6)
+    return 'ok';
+  }
+
+  // Cross-unit: el target debe ser un barrel (index.ts) o sub-barrel (carpeta con index.ts)
+  // Si resolveSpecifier devolvió una ruta que termina en index.ts → es barrel → OK
+  if (resolved.endsWith(`${path.sep}index.ts`) || resolved.endsWith('/index.ts')) {
+    return 'ok';
+  }
+
+  // Target es un fichero de implementación → VIOLATION
+  return 'violation';
+}
+
+// ---------------------------------------------------------------------------
+// suggestBarrel()
+// ---------------------------------------------------------------------------
+
+/**
+ * Devuelve el barrel sugerido (raíz de la unidad destino) para un mensaje de error accionable.
+ * Ejemplo: target en "@app/o-auth/access-token" → "@app/o-auth/access-token"
+ */
+export function suggestBarrel(
+  resolvedTargetPath: string,
+  repoRoot: string,
+): string | undefined {
+  const backendSrc = path.join(repoRoot, 'backend', 'src');
+  const frontendBc = path.join(
+    repoRoot,
+    'frontend',
+    'src',
+    'app',
+    'domains',
+    'admin',
+    'bounded-contexts',
+  );
+
+  for (const alias of ['@api', '@app', '@bridges']) {
+    const prefix = path.join(backendSrc, alias) + path.sep;
+    if (resolvedTargetPath.startsWith(prefix)) {
+      const relative = resolvedTargetPath.slice(prefix.length);
+      const segments = relative.split(path.sep);
+      if (segments.length >= 2) {
+        return `${alias}/${segments[0]}/${segments[1]}`;
+      }
+    }
+  }
+
+  const auroraModulesPrefix = path.join(backendSrc, '@aurora', 'modules') + path.sep;
+  if (resolvedTargetPath.startsWith(auroraModulesPrefix)) {
+    const relative = resolvedTargetPath.slice(auroraModulesPrefix.length);
+    const segments = relative.split(path.sep);
+    if (segments.length >= 1 && segments[0] !== '') {
+      return `@aurora/modules/${segments[0]}`;
+    }
+  }
+
+  const frontendPrefix = frontendBc + path.sep;
+  if (resolvedTargetPath.startsWith(frontendPrefix)) {
+    const relative = resolvedTargetPath.slice(frontendPrefix.length);
+    const segments = relative.split(path.sep);
+    if (segments.length >= 2) {
+      return `${segments[0]}/${segments[1]}`;
+    }
+  }
+
+  return undefined;
+}
+
+// ---------------------------------------------------------------------------
+// checkBarrels002
+// ---------------------------------------------------------------------------
+
+/**
+ * Agrupa los tres chequeos estructurales de HR-BARRELS-002 como funciones puras.
+ * Cada función recibe solo lo que necesita para operar sin leer disco directamente,
+ * permitiendo tests unitarios sin filesystem.
+ */
+export const checkBarrels002 = {
+  /**
+   * 002-A: barrel de módulo @bridges que re-exporta desde './adapters' o un '*.adapter'.
+   * Recibe la ruta absoluta del fichero y su contenido en texto.
+   */
+  checkAdapterLeakInBarrel(
+    filePath: string,
+    content: string,
+    repoRoot: string,
+  ): Check002Violation[] {
+    const bridgesBarrelPattern = buildBridgesModuleBarrelPattern(repoRoot);
+    if (!bridgesBarrelPattern.test(filePath)) return [];
+
+    const violations: Check002Violation[] = [];
+    const lines = content.split('\n');
+
+    lines.forEach((lineText, idx) => {
+      const lineNum = idx + 1;
+      // Detecta "export ... from './adapters'" (el sub-barrel completo) — caso 3 prohibido
+      // NO detecta './adapters/validate-redirect-uri' (helper puro, caso 7 permitido)
+      if (/export\s+.*\s+from\s+['"]\.\/adapters['"]/.test(lineText)) {
+        const specMatch = lineText.match(/from\s+['"]([^'"]+)['"]/);
+        const specifier = specMatch ? specMatch[1] : './adapters';
+        violations.push({
+          anchor: '002-A',
+          specifier,
+          line: lineNum,
+          message: `HR-BARRELS-002 (002-A): barrel de módulo @bridges re-exporta el sub-barrel adapters/ → mover wiring a adapters/index.ts`,
+        });
+        return;
+      }
+      // Detecta re-export de fichero *.adapter (p.ej. './adapters/x.adapter')
+      // Pero NO detecta helpers puros (sin sufijo .adapter)
+      if (/export\s+.*\s+from\s+['"][^'"]*\.adapter['"]/.test(lineText)) {
+        const specMatch = lineText.match(/from\s+['"]([^'"]+)['"]/);
+        const specifier = specMatch ? specMatch[1] : '*.adapter';
+        violations.push({
+          anchor: '002-A',
+          specifier,
+          line: lineNum,
+          message: `HR-BARRELS-002 (002-A): barrel de módulo @bridges re-exporta *.adapter → mover a adapters/index.ts`,
+        });
+      }
+    });
+
+    return violations;
+  },
+
+  /**
+   * 002-B: import de '@bridges/<bc>/<module>/adapters' desde fichero fuera de composition roots.
+   * Composition roots permitidos:
+   *   - @bridges/providers/[x].bridge.ts
+   *   - @bridges/bridges.module.ts
+   *   - @api/[cualquier-subruta]/[x].module.ts
+   */
+  checkAdaptersImportOutsideCompositionRoots(
+    importerAbsPath: string,
+    specifier: string,
+    repoRoot: string,
+  ): Check002Violation[] {
+    // Solo chequear cuando el specifier termina en '/adapters'
+    if (!/^@bridges\/[^/]+\/[^/]+\/adapters$/.test(specifier)) return [];
+
+    if (isCompositionRoot(importerAbsPath, repoRoot)) return [];
+
+    return [
+      {
+        anchor: '002-B',
+        specifier,
+        line: 0, // la línea la determina extractSpecifiers() en el orquestador
+        message: `HR-BARRELS-002 (002-B): import de ${specifier} fuera de composition roots → usar el barrel del módulo e inyectar por token`,
+      },
+    ];
+  },
+
+  /**
+   * 002-C: existencia de barrel de BC en @bridges → @bridges/<bc>/index.ts
+   * El fichero en sí ya es la violación; recibe su ruta absoluta.
+   *
+   * @param hasSubdirFn — predicado inyectable: dado el directorio del fichero, devuelve true
+   *   si contiene subdirectorios (indica que es un BC real con módulos). Por defecto usa
+   *   `fs.readdirSync` para verificar en disco. Los tests inyectan su propio predicado.
+   */
+  checkBcBarrelInBridges(
+    filePath: string,
+    repoRoot: string,
+    hasSubdirFn?: (dir: string) => boolean,
+  ): Check002Violation[] {
+    const bridgesSrc = path.join(repoRoot, 'backend', 'src', '@bridges') + path.sep;
+    if (!filePath.startsWith(bridgesSrc)) return [];
+    const relative = filePath.slice(bridgesSrc.length);
+    const segments = relative.split(path.sep);
+    // Es barrel de BC si la ruta tiene EXACTAMENTE 2 segmentos: <bc>/index.ts
+    if (segments.length !== 2 || segments[1] !== 'index.ts') return [];
+
+    const dir = path.dirname(filePath);
+    const checkHasSubdir = hasSubdirFn ?? defaultHasSubdir;
+
+    // Solo es una violación si el directorio contiene subdirectorios (es un BC real con módulos).
+    // 'providers/' contiene únicamente .bridge.ts; no es un BC → no se reporta.
+    if (!checkHasSubdir(dir)) return [];
+
+    return [
+      {
+        anchor: '002-C',
+        specifier: filePath,
+        line: 0,
+        message: `HR-BARRELS-002 (002-C): barrel de BC prohibido en @bridges → eliminar ${relative}; importar del módulo concreto @bridges/${segments[0]}/<module>`,
+      },
+    ];
+  },
+};
+
+/** Implementación real de hasSubdir: verifica si hay subdirectorios en el directorio dado. */
+function defaultHasSubdir(dir: string): boolean {
+  try {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    return entries.some((e) => e.isDirectory());
+  } catch {
+    return false;
+  }
+}
+
+/** Patrón para detectar si un fichero es un index.ts de módulo en @bridges (no de sub-directorio). */
+function buildBridgesModuleBarrelPattern(repoRoot: string): RegExp {
+  const bridgesSrc = path.join(repoRoot, 'backend', 'src', '@bridges');
+  // Escapa los separadores para la regex
+  const escaped = bridgesSrc.replace(/[\\[\]^$.|?*+()]/g, '\\$&');
+  const sep = path.sep === '\\' ? '\\\\' : '/';
+  // Acepta @bridges/<bc>/<module>/index.ts (exactamente 3 segmentos más index.ts)
+  return new RegExp(`^${escaped}${sep}[^${sep}]+${sep}[^${sep}]+${sep}index\\.ts$`);
+}
+
+/** True si el fichero es un composition root de @bridges. */
+function isCompositionRoot(absPath: string, repoRoot: string): boolean {
+  const backendSrc = path.join(repoRoot, 'backend', 'src');
+
+  // @bridges/providers/*.bridge.ts
+  const bridgesProviders = path.join(backendSrc, '@bridges', 'providers') + path.sep;
+  if (absPath.startsWith(bridgesProviders) && absPath.endsWith('.bridge.ts')) return true;
+
+  // @bridges/bridges.module.ts (exacto)
+  const bridgesModule = path.join(backendSrc, '@bridges', 'bridges.module.ts');
+  if (absPath === bridgesModule) return true;
+
+  // @api/**/*.module.ts
+  const apiPrefix = path.join(backendSrc, '@api') + path.sep;
+  if (absPath.startsWith(apiPrefix) && absPath.endsWith('.module.ts')) return true;
+
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// Utilidades internas del orquestador
+// ---------------------------------------------------------------------------
+
+/** Lee el índice del catálogo y devuelve la severidad y estado de HR-BARRELS-001 y 002. */
+interface RuleMeta {
+  severity: 'blocking' | 'informational';
+  state: string;
+}
+
+function loadRuleMeta(repoRoot: string): { rule001: RuleMeta; rule002: RuleMeta } {
+  const indexPath = path.join(repoRoot, 'cliter', 'harness-rules-index.json');
+  const raw = fs.readFileSync(indexPath, 'utf-8');
+  const index = JSON.parse(raw) as { byId: Record<string, { severity: string; state: string }> };
+
+  function toMeta(id: string): RuleMeta {
+    const entry = index.byId[id];
+    if (!entry) {
+      return { severity: 'informational', state: 'active' };
+    }
+    return {
+      severity: (entry.severity as RuleMeta['severity']) ?? 'informational',
+      state: entry.state ?? 'active',
+    };
+  }
+
+  return {
+    rule001: toMeta('HR-BARRELS-001'),
+    rule002: toMeta('HR-BARRELS-002'),
+  };
+}
+
+/** Lee los paths del tsconfig del backend. */
+function loadBackendPaths(repoRoot: string): TsconfigPaths {
+  const tsconfig = path.join(repoRoot, 'backend', 'tsconfig.json');
+  const raw = fs.readFileSync(tsconfig, 'utf-8');
+  const parsed = JSON.parse(raw) as {
+    compilerOptions?: { paths?: Record<string, string[]> };
+  };
+  const relativePaths = parsed.compilerOptions?.paths ?? {};
+
+  // Convierte los paths relativos del tsconfig a absolutos respecto a backend/
+  const backendDir = path.join(repoRoot, 'backend');
+  const result: TsconfigPaths = {};
+  for (const [pattern, targets] of Object.entries(relativePaths)) {
+    result[pattern] = targets.map((t) => path.join(backendDir, t));
+  }
+  return result;
+}
+
+/** Recopila todos los ficheros .ts bajo las raíces gobernadas. */
+function collectGoverned(repoRoot: string): string[] {
+  const files: string[] = [];
+
+  const backendRoots = ['@api', '@app', '@bridges', '@aurora'].map((alias) =>
+    path.join(repoRoot, 'backend', 'src', alias),
+  );
+  const frontendRoot = path.join(
+    repoRoot,
+    'frontend',
+    'src',
+    'app',
+    'domains',
+    'admin',
+    'bounded-contexts',
+  );
+
+  for (const root of [...backendRoots, frontendRoot]) {
+    if (fs.existsSync(root)) {
+      collectTsFiles(root, files);
+    }
+  }
+
+  return files;
+}
+
+function collectTsFiles(dir: string, accumulator: string[]): void {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.name === 'node_modules') continue;
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      collectTsFiles(fullPath, accumulator);
+    } else if (entry.isFile() && entry.name.endsWith('.ts')) {
+      accumulator.push(fullPath);
+    }
+  }
+}
+
+/** Detecta si un fichero tiene el header @aurora-catalyst-generated en las primeras 3 líneas. */
+export function isGeneratedFile(content: string): boolean {
+  const firstLines = content.split('\n').slice(0, 3).join('\n');
+  return firstLines.includes('@aurora-catalyst-generated');
+}
+
+/**
+ * Calcula el exit code a partir de los findings y la configuración de reglas (D6/D7).
+ * Los findings de ficheros generados NUNCA contribuyen al exit code (D7).
+ */
+export function computeExitCode(
+  findings: Array<{ kind: '001' | '002'; isGenerated: boolean }>,
+  rule001Severity: 'blocking' | 'informational',
+  rule002Severity: 'blocking' | 'informational',
+  rule001Active: boolean,
+  rule002Active: boolean,
+): 0 | 1 | 2 {
+  let worstSeverity: 'clean' | 'informational' | 'blocking' = 'clean';
+
+  for (const f of findings) {
+    if (f.isGenerated) continue; // D7: generados no afectan exit code
+
+    if (f.kind === '001' && rule001Active) {
+      if (rule001Severity === 'blocking' && worstSeverity !== 'blocking') {
+        worstSeverity = 'blocking';
+      } else if (rule001Severity === 'informational' && worstSeverity === 'clean') {
+        worstSeverity = 'informational';
+      }
+    }
+
+    if (f.kind === '002' && rule002Active) {
+      if (rule002Severity === 'blocking' && worstSeverity !== 'blocking') {
+        worstSeverity = 'blocking';
+      } else if (rule002Severity === 'informational' && worstSeverity === 'clean') {
+        worstSeverity = 'informational';
+      }
+    }
+  }
+
+  return worstSeverity === 'blocking' ? 1 : worstSeverity === 'informational' ? 2 : 0;
+}
+
+// ---------------------------------------------------------------------------
+// Tipos de findings internos del orquestador
+// ---------------------------------------------------------------------------
+
+interface Finding001 {
+  kind: '001';
+  file: string;
+  line: number;
+  specifier: string;
+  suggestedBarrel: string | undefined;
+}
+
+interface Finding002 {
+  kind: '002';
+  file: string;
+  anchor: '002-A' | '002-B' | '002-C';
+  line: number;
+  specifier: string;
+  message: string;
+}
+
+type Finding = Finding001 | Finding002;
+
+// ---------------------------------------------------------------------------
+// lintFile() — analiza un fichero y devuelve sus findings
+// ---------------------------------------------------------------------------
+
+export function lintFile(
+  absolutePath: string,
+  content: string,
+  tsconfigPaths: TsconfigPaths,
+  repoRoot: string,
+  existsFn?: (p: string) => boolean,
+  hasSubdirFn?: (dir: string) => boolean,
+): Finding[] {
+  const existsOnDisk = existsFn ?? ((p: string) => fs.existsSync(p));
+  const findings: Finding[] = [];
+
+  const specifiers = extractSpecifiers(content);
+
+  // Chequeo 002-C: ¿es este fichero un barrel de BC en @bridges?
+  const bcBarrelViolations = checkBarrels002.checkBcBarrelInBridges(absolutePath, repoRoot, hasSubdirFn);
+  for (const v of bcBarrelViolations) {
+    findings.push({
+      kind: '002',
+      file: absolutePath,
+      anchor: v.anchor,
+      line: v.line,
+      specifier: v.specifier,
+      message: v.message,
+    });
+  }
+
+  // Chequeo 002-A: si es un index.ts de módulo en @bridges, revisar su contenido
+  const adapterLeaks = checkBarrels002.checkAdapterLeakInBarrel(absolutePath, content, repoRoot);
+  for (const v of adapterLeaks) {
+    findings.push({
+      kind: '002',
+      file: absolutePath,
+      anchor: v.anchor,
+      line: v.line,
+      specifier: v.specifier,
+      message: v.message,
+    });
+  }
+
+  // Chequeos por especificador
+  for (const { specifier, line } of specifiers) {
+    // Chequeo 002-B: import de .../adapters fuera de composition roots
+    const adapterImportViolations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      absolutePath,
+      specifier,
+      repoRoot,
+    );
+    for (const v of adapterImportViolations) {
+      findings.push({
+        kind: '002',
+        file: absolutePath,
+        anchor: v.anchor,
+        line,
+        specifier: v.specifier,
+        message: v.message,
+      });
+    }
+
+    // Chequeo 001: classificación de import
+    const classification = classifyImport(
+      absolutePath,
+      specifier,
+      tsconfigPaths,
+      existsOnDisk,
+      repoRoot,
+    );
+
+    if (classification === 'violation') {
+      const resolved = resolveSpecifier(specifier, absolutePath, tsconfigPaths, existsOnDisk);
+      const suggested = resolved ? suggestBarrel(resolved, repoRoot) : undefined;
+      findings.push({
+        kind: '001',
+        file: absolutePath,
+        line,
+        specifier,
+        suggestedBarrel: suggested,
+      });
+    }
+  }
+
+  return findings;
+}
+
+// ---------------------------------------------------------------------------
+// main() — orquestador de E/S
+// ---------------------------------------------------------------------------
+
+export function main(): void {
+  const repoRoot = process.cwd();
+  const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+  const files = args.length > 0 ? args.map((a) => path.resolve(a)) : collectGoverned(repoRoot);
+
+  const { rule001, rule002 } = loadRuleMeta(repoRoot);
+  const tsconfigPaths = loadBackendPaths(repoRoot);
+
+  // Apagar chequeos de reglas no activas
+  const check001Active = rule001.state === 'active';
+  const check002Active = rule002.state === 'active';
+
+  interface FileFindings {
+    file: string;
+    generated: boolean;
+    findings001: Finding001[];
+    findings002: Finding002[];
+  }
+
+  const allFileFindings: FileFindings[] = [];
+
+  for (const file of files) {
+    if (!file.endsWith('.ts')) continue;
+
+    let content: string;
+    try {
+      content = fs.readFileSync(file, 'utf-8');
+    } catch {
+      continue;
+    }
+
+    const generated = isGeneratedFile(content);
+    const rawFindings = lintFile(file, content, tsconfigPaths, repoRoot);
+
+    const findings001 = check001Active
+      ? (rawFindings.filter((f) => f.kind === '001') as Finding001[])
+      : [];
+    const findings002 = check002Active
+      ? (rawFindings.filter((f) => f.kind === '002') as Finding002[])
+      : [];
+
+    if (findings001.length > 0 || findings002.length > 0) {
+      allFileFindings.push({ file, generated, findings001, findings002 });
+    }
+  }
+
+  // Separa generados de manuales
+  const manualFindings = allFileFindings.filter((f) => !f.generated);
+  const generatedFindings = allFileFindings.filter((f) => f.generated);
+
+  // Determina el exit code basado en severidad (D6) — única fuente de verdad:
+  // computeExitCode (cubierta por la suite), en vez de duplicar la regla inline.
+  const exitCode = computeExitCode(
+    manualFindings.flatMap((ff) => [
+      ...ff.findings001.map(() => ({ kind: '001' as const, isGenerated: false })),
+      ...ff.findings002.map(() => ({ kind: '002' as const, isGenerated: false })),
+    ]),
+    rule001.severity,
+    rule002.severity,
+    check001Active,
+    check002Active,
+  );
+
+  // Formato de salida
+  if (manualFindings.length === 0 && generatedFindings.length === 0) {
+    console.log('✔ hr:lint-barrels — sin violaciones\n');
+  } else {
+    if (manualFindings.length > 0) {
+      console.log('\n=== HR-BARRELS: Violaciones ===\n');
+      for (const ff of manualFindings) {
+        const relFile = path.relative(repoRoot, ff.file);
+        for (const f of ff.findings001) {
+          const barrel = f.suggestedBarrel ? ` → barrel sugerido: ${f.suggestedBarrel}` : '';
+          console.log(`  HR-BARRELS-001  ${relFile}:${f.line}  ${f.specifier}${barrel}`);
+        }
+        for (const f of ff.findings002) {
+          const lineStr = f.line > 0 ? `:${f.line}` : '';
+          console.log(`  HR-BARRELS-002  ${relFile}${lineStr}  ${f.message}`);
+        }
+      }
+    }
+
+    if (generatedFindings.length > 0) {
+      console.log('\n=== HR-BARRELS: Ficheros generados (informativo — fix pertenece al CLI) ===\n');
+      for (const ff of generatedFindings) {
+        const relFile = path.relative(repoRoot, ff.file);
+        for (const f of ff.findings001) {
+          const barrel = f.suggestedBarrel ? ` → barrel sugerido: ${f.suggestedBarrel}` : '';
+          console.log(`  [generado] HR-BARRELS-001  ${relFile}:${f.line}  ${f.specifier}${barrel}`);
+        }
+        for (const f of ff.findings002) {
+          const lineStr = f.line > 0 ? `:${f.line}` : '';
+          console.log(`  [generado] HR-BARRELS-002  ${relFile}${lineStr}  ${f.message}`);
+        }
+      }
+    }
+  }
+
+  // Exit code (D6): blocking → 1, informational → 2, limpio → 0; los generados
+  // NO contribuyen (D7) — calculado arriba por computeExitCode sobre los manuales.
+  process.exit(exitCode);
+}
+
+// Entry point: solo se ejecuta cuando este fichero es el script principal invocado.
+// La comprobación usa la ruta absoluta resuelta para evitar que un importador cuyo
+// nombre termina en 'lint-barrels.ts' (p.ej. el hook PostToolUse) dispare main().
+// tsx opera en modo CJS-compatible: __filename está disponible y da la ruta absoluta
+// del FICHERO ACTUAL sin importar quién lo importa.
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename)) {
+  main();
+}

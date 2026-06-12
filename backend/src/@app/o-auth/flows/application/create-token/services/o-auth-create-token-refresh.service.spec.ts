@@ -5,12 +5,16 @@ jest.mock('bcrypt', () => ({
   compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
-import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';
+import {
+  OAuthCreateAccessTokenService,
+  OAuthSequelizeAccessTokenRepository,
+} from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthCreateCredentialService } from '@app/o-auth/credential/application/create/o-auth-create-credential.service';
-import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
-import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.service';
+import { OAuthCreateCredentialService } from '@app/o-auth/credential';
+import {
+  OAuthCreateRefreshTokenService,
+  OAuthSequelizeRefreshTokenRepository,
+} from '@app/o-auth/refresh-token';
 import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
 import { Test, TestingModule } from '@nestjs/testing';
 import {

@@ -25,6 +25,7 @@
     "hr:generate": "tsx scripts/harness-rules/generate-index.ts",
     "hr:validate": "tsx scripts/harness-rules/validate-catalog.ts",
     "hr:check": "tsx scripts/harness-rules/check.ts",
+    "hr:lint-barrels": "tsx scripts/harness-rules/lint-barrels.ts",
     "test:packager": "node --test \"scripts/packager/**/*.test.mjs\""
   },
   "devDependencies": {

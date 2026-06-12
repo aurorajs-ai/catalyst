@@ -6,11 +6,11 @@ jest.mock('bcrypt', () => ({
 }));
 
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
-import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';
+import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthSequelizeAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
-import { OAuthCreateCredentialService } from '@app/o-auth/credential/application/create/o-auth-create-credential.service';
-import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.service';
+import { OAuthCreateCredentialService } from '@app/o-auth/credential';
+import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token';
 import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
 import { Test, TestingModule } from '@nestjs/testing';
 import { createHash } from 'node:crypto';
