@@ -126,16 +126,15 @@ export class IamPermissionWriterAdapter implements IIamPermissionWriter {
 
     // Idempotent: check for existing pivot before inserting
     const existing = await this.getPermissionsRolesService.main(
-      { where: { permissionId: { [Operator.eq]: permissionId }, roleId: { [Operator.eq]: roleId } } },
+      {
+        where: { permissionId: { [Operator.eq]: permissionId }, roleId: { [Operator.eq]: roleId } },
+      },
       undefined,
       handlerMeta,
     );
 
     if (existing && existing.length > 0) return;
 
-    await this.createPermissionsRolesService.main(
-      [{ permissionId, roleId }],
-      handlerMeta,
-    );
+    await this.createPermissionsRolesService.main([{ permissionId, roleId }], handlerMeta);
   }
 }

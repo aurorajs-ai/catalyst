@@ -5,8 +5,14 @@
 import { IamHandlers, IamModels, IamRepositories, IamServices } from '@app/iam';
 import { SharedModule } from '@aurora/shared.module';
 import { IamAccountLoaderAdapter } from '@bridges/iam/account/adapters';
-import { IamBoundedContextSeederAdapter, IamBoundedContextWriterAdapter } from '@bridges/iam/bounded-context/adapters';
-import { IamPermissionSeederAdapter, IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters';
+import {
+  IamBoundedContextSeederAdapter,
+  IamBoundedContextWriterAdapter,
+} from '@bridges/iam/bounded-context/adapters';
+import {
+  IamPermissionSeederAdapter,
+  IamPermissionWriterAdapter,
+} from '@bridges/iam/permission/adapters';
 import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';

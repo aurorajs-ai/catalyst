@@ -1,5 +1,4 @@
-import { IamFindAccountService } from '@app/iam/account';
-import { IamUpdateAccountByIdService } from '@app/iam/account';
+import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamAccountLoaderAdapter } from './iam-account-loader.adapter';
 
@@ -94,7 +93,7 @@ describe('IamAccountLoaderAdapter', () => {
 
   // ─── (d) No refresh flag — shallow include, no recompute, no write ────────
 
-  describe('refreshPermissions absent / false (today\'s baseline behavior)', () => {
+  describe("refreshPermissions absent / false (today's baseline behavior)", () => {
     it('calls findAccount.main without a nested permissions include when no options given', async () => {
       findAccount.main.mockResolvedValue(buildFakeAccount());
 
@@ -203,7 +202,9 @@ describe('IamAccountLoaderAdapter', () => {
 
   describe('return value mapping', () => {
     it('maps IamAccount fields to AuthenticatedAccount shape correctly', async () => {
-      findAccount.main.mockResolvedValue(buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_MATCH }));
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_MATCH }),
+      );
 
       const result = await adapter.loadById(ACCOUNT_ID);
 

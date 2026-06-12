@@ -14,7 +14,7 @@
  * breaks ts-jest (ESM-unresolved dependencies). The controller is therefore instantiated
  * directly (not via TestingModule) with mocked dependencies.
  */
-import type { OAuthHubSessionService } from '@app/o-auth/flows/application/session/o-auth-hub-session.service';
+import type { OAuthHubSessionService } from '@app/o-auth/flows';
 import type { Response } from 'express';
 import { OAuthSessionController, resolveAccessToken } from './o-auth-session.controller';
 

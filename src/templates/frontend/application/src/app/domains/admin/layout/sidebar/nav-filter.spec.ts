@@ -23,9 +23,7 @@ const untaggedItem: NavItem = {
   translation: 'navigation.IAM',
   url: '/iam',
   icon: 'lucideUsers',
-  items: [
-    { title: 'Users', translation: 'navigation.Users', url: '/iam/users' },
-  ],
+  items: [{ title: 'Users', translation: 'navigation.Users', url: '/iam/users' }],
 };
 
 const hubGroup: NavItem = {
@@ -198,11 +196,7 @@ describe('filterNavItems — mixed untagged and tagged items', () => {
 
   it('shows untagged items alongside permitted tagged items when loaded', () => {
     const nav = [untaggedItem, hubGroup];
-    const result = filterNavItems(
-      nav,
-      ['hub.access', 'hub.dashboard.access'],
-      true,
-    );
+    const result = filterNavItems(nav, ['hub.access', 'hub.dashboard.access'], true);
     // IAM (untagged) + Hub (tagged, permission held) = 2
     expect(result).toHaveLength(2);
   });

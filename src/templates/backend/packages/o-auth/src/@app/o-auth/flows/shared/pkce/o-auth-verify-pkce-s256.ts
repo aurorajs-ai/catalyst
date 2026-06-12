@@ -1,5 +1,5 @@
+import { oAuthSafeStringCompare } from '@app/o-auth/shared';
 import { createHash } from 'node:crypto';
-import { oAuthSafeStringCompare } from '../../../shared/functions/o-auth-safe-string-compare.function';
 import { InvalidRequestError } from '../../domain/errors';
 
 interface VerifyPkceS256Args {

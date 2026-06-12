@@ -14,10 +14,9 @@
  * breaks ts-jest (ESM-unresolved dependencies). The controller is therefore instantiated
  * directly (not via TestingModule) with mocked dependencies.
  */
-import { OAuthAuthorizeController, parseHubSessionCookie } from './o-auth-authorize.controller';
-import type { OAuthAuthorizeHandler } from '@app/o-auth/flows/application/authorize/o-auth-authorize.handler';
-import type { OAuthHubSessionService } from '@app/o-auth/flows/application/session/o-auth-hub-session.service';
+import type { OAuthAuthorizeHandler, OAuthHubSessionService } from '@app/o-auth/flows';
 import type { Request, Response } from 'express';
+import { OAuthAuthorizeController, parseHubSessionCookie } from './o-auth-authorize.controller';
 
 // ---------------------------------------------------------------------------
 // Controller-level tests: Cache-Control header and redirect behaviour
@@ -59,9 +58,15 @@ describe('OAuthAuthorizeController', () => {
     const req = makeReq();
 
     await controller.main(
-      'app', 'http://localhost:4200/callback', 'code', 'state123',
-      undefined, 'challenge', 'S256',
-      req as Request, res as unknown as Response,
+      'app',
+      'http://localhost:4200/callback',
+      'code',
+      'state123',
+      undefined,
+      'challenge',
+      'S256',
+      req as Request,
+      res as unknown as Response,
     );
 
     expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
@@ -79,9 +84,15 @@ describe('OAuthAuthorizeController', () => {
     const req = makeReq('hub_session=valid.jwt.token');
 
     await controller.main(
-      'app', 'http://localhost:4200/callback', 'code', 'state123',
-      undefined, 'challenge', 'S256',
-      req as Request, res as unknown as Response,
+      'app',
+      'http://localhost:4200/callback',
+      'code',
+      'state123',
+      undefined,
+      'challenge',
+      'S256',
+      req as Request,
+      res as unknown as Response,
     );
 
     expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
@@ -127,15 +138,11 @@ describe('parseHubSessionCookie', () => {
     });
 
     it('extracts hub_session when it is the middle cookie', () => {
-      expect(
-        parseHubSessionCookie('a=1; hub_session=middle-token; b=2'),
-      ).toBe('middle-token');
+      expect(parseHubSessionCookie('a=1; hub_session=middle-token; b=2')).toBe('middle-token');
     });
 
     it('extracts hub_session when it is the last cookie', () => {
-      expect(
-        parseHubSessionCookie('foo=bar; baz=qux; hub_session=last-token'),
-      ).toBe('last-token');
+      expect(parseHubSessionCookie('foo=bar; baz=qux; hub_session=last-token')).toBe('last-token');
     });
 
     it('extracts hub_session when multiple spaces follow the semicolon', () => {

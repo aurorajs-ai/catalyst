@@ -4,8 +4,8 @@ import {
   InvalidRequestError,
   UnsupportedGrantTypeError,
 } from '../../domain/errors';
-import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service';
 import { OAuthCreateTokenHandler } from './o-auth-create-token.handler';
+import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service';
 import { OAuthCreateTokenPasswordService } from './services/o-auth-create-token-password.service';
 import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service';
 

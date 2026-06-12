@@ -1,2 +1,2 @@
-export * from './ports';
 export * from './adapters/validate-redirect-uri';
+export * from './ports';

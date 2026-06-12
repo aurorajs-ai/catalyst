@@ -42,6 +42,6 @@ describe('AnonymousAccountLoaderAdapter', () => {
     const result2 = await adapter.loadById('x');
 
     expect(result1).not.toBe(result2); // different object references
-    expect(result1).toEqual(result2);  // same shape
+    expect(result1).toEqual(result2); // same shape
   });
 });

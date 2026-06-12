@@ -128,9 +128,7 @@ export interface OAuthAuthorizeInput {
 }
 
 /** Discriminated result returned by `OAuthAuthorizeHandler`. */
-export type OAuthAuthorizeResult =
-  | OAuthAuthorizeCodeResult
-  | OAuthAuthorizeRedirectResult;
+export type OAuthAuthorizeResult = OAuthAuthorizeCodeResult | OAuthAuthorizeRedirectResult;
 
 /**
  * Session is present and valid — code has been minted and the handler has computed

@@ -38,20 +38,23 @@ jest.mock('@app/o-auth/refresh-token', () => ({
 jest.mock('./generate-application-secret');
 
 // — imports (load after jest.mock hoisting resolves to stubs) ——————————————
-import { Test } from '@nestjs/testing';
-import { InternalServerErrorException } from '@nestjs/common';
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
-import { Op } from 'sequelize';
-import { OAuthCreateApplicationHandler } from '@app/o-auth/application';
-import { OAuthCreateClientHandler } from '@app/o-auth/client';
-import { OAuthCreateApplicationClientService } from '@app/o-auth/application-client';
 import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
-import { OAuthSequelizeApplicationRepository } from '@app/o-auth/application';
-import { OAuthSequelizeApplicationClientRepository } from '@app/o-auth/application-client';
-import { OAuthSequelizeClientRepository } from '@app/o-auth/client';
+import {
+  OAuthCreateApplicationHandler,
+  OAuthSequelizeApplicationRepository,
+} from '@app/o-auth/application';
+import {
+  OAuthCreateApplicationClientService,
+  OAuthSequelizeApplicationClientRepository,
+} from '@app/o-auth/application-client';
+import { OAuthCreateClientHandler, OAuthSequelizeClientRepository } from '@app/o-auth/client';
 import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
-import { OAuthApplicationProvisionerAdapter } from './o-auth-application-provisioner.adapter';
+import { InternalServerErrorException } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { Op } from 'sequelize';
 import { generateApplicationSecret } from './generate-application-secret';
+import { OAuthApplicationProvisionerAdapter } from './o-auth-application-provisioner.adapter';
 
 describe('OAuthApplicationProvisionerAdapter', () => {
   let adapter: OAuthApplicationProvisionerAdapter;
@@ -105,11 +108,26 @@ describe('OAuthApplicationProvisionerAdapter', () => {
           useValue: mockCreateApplicationClientService,
         },
         // Deprovision repositories — provided as no-ops so provision() tests compile
-        { provide: OAuthSequelizeApplicationClientRepository, useValue: { get: jest.fn(), repository: { destroy: jest.fn() } } },
-        { provide: OAuthSequelizeAccessTokenRepository, useValue: { get: jest.fn(), repository: { destroy: jest.fn() } } },
-        { provide: OAuthSequelizeRefreshTokenRepository, useValue: { get: jest.fn(), repository: { destroy: jest.fn() } } },
-        { provide: OAuthSequelizeClientRepository, useValue: { get: jest.fn(), repository: { destroy: jest.fn() } } },
-        { provide: OAuthSequelizeApplicationRepository, useValue: { get: jest.fn(), repository: { destroy: jest.fn() } } },
+        {
+          provide: OAuthSequelizeApplicationClientRepository,
+          useValue: { get: jest.fn(), repository: { destroy: jest.fn() } },
+        },
+        {
+          provide: OAuthSequelizeAccessTokenRepository,
+          useValue: { get: jest.fn(), repository: { destroy: jest.fn() } },
+        },
+        {
+          provide: OAuthSequelizeRefreshTokenRepository,
+          useValue: { get: jest.fn(), repository: { destroy: jest.fn() } },
+        },
+        {
+          provide: OAuthSequelizeClientRepository,
+          useValue: { get: jest.fn(), repository: { destroy: jest.fn() } },
+        },
+        {
+          provide: OAuthSequelizeApplicationRepository,
+          useValue: { get: jest.fn(), repository: { destroy: jest.fn() } },
+        },
       ],
     }).compile();
 
@@ -432,7 +450,9 @@ describe('OAuthApplicationProvisionerAdapter', () => {
       // and cover both token IDs.
       const call = mockRefreshTokenRepo.repository.destroy.mock.calls[0][0];
       const atCondition = call.where.accessTokenId;
-      expect(atCondition[Op.in]).toEqual(expect.arrayContaining([ACCESS_TOKEN_ID_1, ACCESS_TOKEN_ID_2]));
+      expect(atCondition[Op.in]).toEqual(
+        expect.arrayContaining([ACCESS_TOKEN_ID_1, ACCESS_TOKEN_ID_2]),
+      );
     });
 
     it('(d1) hard-deletes pivot with force:true and threaded transaction', async () => {
@@ -513,7 +533,9 @@ describe('OAuthApplicationProvisionerAdapter', () => {
       const transaction = Symbol('tx') as any;
       mockPivotRepo.get.mockResolvedValue([]); // empty pivot — no shared-client check
 
-      await expect(deprovisionAdapter.deprovision(APPLICATION_ID, { transaction })).resolves.toBeUndefined();
+      await expect(
+        deprovisionAdapter.deprovision(APPLICATION_ID, { transaction }),
+      ).resolves.toBeUndefined();
 
       // Refresh-token step and client step must not be called
       expect(mockRefreshTokenRepo.repository.destroy).not.toHaveBeenCalled();
@@ -532,7 +554,9 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         .mockResolvedValueOnce([]);
       mockAccessTokenRepo.get.mockResolvedValue([]); // no access tokens
 
-      await expect(deprovisionAdapter.deprovision(APPLICATION_ID, { transaction })).resolves.toBeUndefined();
+      await expect(
+        deprovisionAdapter.deprovision(APPLICATION_ID, { transaction }),
+      ).resolves.toBeUndefined();
 
       expect(mockRefreshTokenRepo.repository.destroy).not.toHaveBeenCalled();
       // But pivot, client, and application must still be deleted
@@ -623,9 +647,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
             { clientId: SHARED_CLIENT_ID },
             { clientId: EXCLUSIVE_CLIENT_ID },
           ])
-          .mockResolvedValueOnce([
-            { clientId: SHARED_CLIENT_ID, applicationId: OTHER_APP_ID },
-          ]);
+          .mockResolvedValueOnce([{ clientId: SHARED_CLIENT_ID, applicationId: OTHER_APP_ID }]);
 
         sharedAccessTokenRepo.get.mockResolvedValue([]);
 

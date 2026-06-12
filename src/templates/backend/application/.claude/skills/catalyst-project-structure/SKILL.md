@@ -488,6 +488,16 @@ If you add a new BC to `cliter/`, run `catalyst generate back module ...` and up
 
 ---
 
+## Test file placement
+
+| Kind | Location | Notes |
+| ---- | -------- | ----- |
+| Unit `.spec.ts` | Co-located next to the file under test (e.g. `handler.spec.ts` beside `handler.ts`) | Discovered by the default Jest config |
+| App-level scaffold smoke | `backend/test/app.e2e-spec.ts` | Stays at `test/` root; not a BC acceptance test |
+| BC e2e / acceptance | `backend/test/acceptance/<bounded-context>/` | One folder per bounded context (or shared module) under test. Name it after the `cliter/<bc>` directory for Cliter-managed BCs (e.g. `o-auth`, `iam`, `hub`), or after the `@aurora`/`@app` module for hand-written features with no `cliter/` entry (e.g. `authentication`) |
+
+**Import style in acceptance tests**: use the `@`-aliases (`@api/`, `@app/`, `@aurora/`, `@bridges/`, `@config/`) for anything inside `src/@…/`. Both `test/jest-e2e.json` and `tsconfig.json` map these aliases to `src/@…/`, so the imports are location-independent — depth from `test/acceptance/<bc>/` does not matter. Only `src/app.module` and other top-level `src/` files that have no alias need a relative path (`../../../src/…`).
+
 ## Reference
 
 - **YAML schemas**: `<project-root>/cliter/<bc>/<module>.aurora.yaml`

@@ -1,4 +1,4 @@
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler';
+import { OAuthCreateTokenHandler } from '@app/o-auth/flows';
 import { UnsupportedMediaTypeException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ThrottlerGuard } from '@nestjs/throttler';

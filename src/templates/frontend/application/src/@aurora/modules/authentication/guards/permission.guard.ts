@@ -46,18 +46,20 @@ import { CurrentAccountService } from '../shared/current-account.service';
  * @param permission - The permission key the session must hold to navigate the protected route.
  * @returns A `CanActivateFn` that resolves to `true` (allow) or a `UrlTree` for `/` (redirect).
  */
-export const permissionGuard = (permission: string): CanActivateFn => () => {
-  const account = inject(CurrentAccountService);
-  const router = inject(Router);
+export const permissionGuard =
+  (permission: string): CanActivateFn =>
+  () => {
+    const account = inject(CurrentAccountService);
+    const router = inject(Router);
 
-  // If permissions are already loaded, decide immediately (sync path via Observable).
-  // If not, wait for the first `true` emission and then decide.
-  return toObservable(account.permissionsLoaded).pipe(
-    filter((loaded) => loaded),
-    take(1),
-    map(() => {
-      const allowed = account.hasPermission(permission);
-      return allowed ? true : router.parseUrl('/');
-    }),
-  );
-};
+    // If permissions are already loaded, decide immediately (sync path via Observable).
+    // If not, wait for the first `true` emission and then decide.
+    return toObservable(account.permissionsLoaded).pipe(
+      filter((loaded) => loaded),
+      take(1),
+      map(() => {
+        const allowed = account.hasPermission(permission);
+        return allowed ? true : router.parseUrl('/');
+      }),
+    );
+  };

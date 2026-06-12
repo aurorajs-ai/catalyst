@@ -11,14 +11,14 @@ jest.mock('@aurora/decorators', () => ({
 }));
 
 import { HttpService } from '@nestjs/axios';
-import { BadRequestException, HttpException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import type { AxiosError } from 'axios';
 import type { Response } from 'express';
 import { of, throwError } from 'rxjs';
 
-import { PkceVerifierStoreService } from '../pkce/pkce-verifier-store.service';
+import { PkceVerifierStoreService } from '../pkce';
 import { AuthController } from './auth.controller';
 
 /**
@@ -418,9 +418,9 @@ describe('AuthController', () => {
         throwError(() => makeAxiosError(401, { error: 'invalid_client' })),
       );
 
-      await expect(
-        controller.refreshToken({ refreshToken: 'bad-token' }),
-      ).rejects.toBeInstanceOf(UnauthorizedException);
+      await expect(controller.refreshToken({ refreshToken: 'bad-token' })).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
     });
 
     it('thrown error from refreshToken does NOT expose axios config, headers, or the secret', async () => {
@@ -564,9 +564,7 @@ describe('AuthController', () => {
       controller.logoutRedirect(fakeRes);
 
       const redirectUrl = new URL(redirectSpy.mock.calls[0][0] as string);
-      expect(redirectUrl.origin + redirectUrl.pathname).toBe(
-        'http://hub:8080/api/o-auth/logout',
-      );
+      expect(redirectUrl.origin + redirectUrl.pathname).toBe('http://hub:8080/api/o-auth/logout');
     });
 
     it('redirect URL contains client_id equal to the application code', () => {

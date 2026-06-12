@@ -88,9 +88,9 @@ describe('oAuthAuthenticateApplication — bcrypt.compare verification', () => {
     const findApplication = buildFind(jest.fn().mockResolvedValue(null));
     bcryptCompareMock.mockResolvedValue(false);
 
-    await expect(
-      oAuthAuthenticateApplication(findApplication, args()),
-    ).rejects.toBeInstanceOf(InvalidClientError);
+    await expect(oAuthAuthenticateApplication(findApplication, args())).rejects.toBeInstanceOf(
+      InvalidClientError,
+    );
 
     // Dummy bcrypt.compare must run even when the application was not found
     expect(bcryptCompareMock).toHaveBeenCalledTimes(1);

@@ -46,8 +46,7 @@ import {
   type OAuthClient,
 } from '@src/src/app/aurora.types';
 import { Subscription } from 'rxjs';
-import { uniqueEmailValidator } from '../../shared/validators/unique-email.validator';
-import { uniqueUsernameValidator } from '../../shared/validators/unique-username.validator';
+import { uniqueEmailValidator, uniqueUsernameValidator } from '../../shared';
 
 const PASSWORD_GENERATOR_DEFAULTS = {
   length: 10,

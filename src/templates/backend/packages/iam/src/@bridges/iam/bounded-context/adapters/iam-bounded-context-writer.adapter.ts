@@ -33,7 +33,15 @@ export class IamBoundedContextWriterAdapter implements IIamBoundedContextWriter 
     options: RepositoryOptions,
   ): Promise<void> {
     await this.createService.main(
-      [{ id: input.id, name: input.name, root: input.root, sort: input.sort, isActive: input.isActive }],
+      [
+        {
+          id: input.id,
+          name: input.name,
+          root: input.root,
+          sort: input.sort,
+          isActive: input.isActive,
+        },
+      ],
       {
         timezone: process.env.TZ,
         repositoryOptions: options,

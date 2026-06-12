@@ -44,10 +44,7 @@ function makeIamAccountResponse(permissions: string[] = []) {
 
 function makeAdapter(apolloMock: { query: ReturnType<typeof vi.fn> }): CurrentAccountIamAdapter {
   TestBed.configureTestingModule({
-    providers: [
-      CurrentAccountIamAdapter,
-      { provide: Apollo, useValue: apolloMock },
-    ],
+    providers: [CurrentAccountIamAdapter, { provide: Apollo, useValue: apolloMock }],
   });
   return TestBed.inject(CurrentAccountIamAdapter);
 }

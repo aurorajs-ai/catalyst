@@ -1,8 +1,8 @@
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
-import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';
+import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthCreateCredentialService } from '@app/o-auth/credential/application/create/o-auth-create-credential.service';
-import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.service';
+import { OAuthCreateCredentialService } from '@app/o-auth/credential';
+import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token';
 import { oAuthResolveApplicationClient } from '@app/o-auth/shared';
 import {
   ACCOUNT_LOADER,
@@ -56,7 +56,9 @@ export class OAuthCreateTokenPasswordService {
     // Also refreshes dPermissions from the account's current roles → permissions (opt-in
     // recompute path on the IAccountLoader port). Fail-soft: the loader never throws on
     // a refresh failure — it returns the stored snapshot and logs the error.
-    const account = await this.accountLoader.loadById(verified.accountId, { refreshPermissions: true });
+    const account = await this.accountLoader.loadById(verified.accountId, {
+      refreshPermissions: true,
+    });
     if (!account) throw new InvalidGrantError();
 
     // 4. Sign the access JWT + opaque refresh token.
