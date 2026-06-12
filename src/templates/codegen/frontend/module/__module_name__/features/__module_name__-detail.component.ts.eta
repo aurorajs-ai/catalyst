@@ -50,9 +50,11 @@
     const ownModulePath = it.schema.boundedContextName + '/' + it.schema.moduleName;
     const fkField = it.crossSchema.resolveChildFkField(ownModulePath, targetModulePath);
     const sameBc = childBcKebab === it.fmt.toKebabCase(it.schema.boundedContextName);
+    // Import through the features sub-barrel — not directly to the component
+    // file — so consumers respect HR-BARRELS-001 (D1 / D3 in design).
     const listImportPath = sameBc
-      ? '../../' + childModKebab + '/features/' + childModKebab + '-list.component'
-      : '../../../' + childBcKebab + '/' + childModKebab + '/features/' + childModKebab + '-list.component';
+      ? '../../' + childModKebab + '/features'
+      : '../../../' + childBcKebab + '/' + childModKebab + '/features';
     return {
       childBcKebab,
       childModKebab,
@@ -191,9 +193,10 @@
     for (const meta of relMeta) {
       if (!meta.needsColumns && !meta.isAsync) continue;
       const sameBc = meta.targetBcKebab === bcKebab;
+      // Import columns factory through module barrel (HR-BARRELS-001).
       const colsImportPath = sameBc
-        ? `../../${meta.targetModKebab}/${meta.targetModKebab}.columns`
-        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}/${meta.targetModKebab}.columns`;
+        ? `../../${meta.targetModKebab}`
+        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}`;
       const fnName = `get${meta.targetPascal}StandaloneColumns`;
       const key = colsImportPath + '::' + fnName;
       if (seenCols.has(key)) continue;
@@ -210,9 +213,10 @@
       for (const meta of relMeta) {
         if (!meta.isAsync) continue;
         const sameBc = meta.targetBcKebab === bcKebab;
+        // Import list-config through module barrel (HR-BARRELS-001).
         const lcPath = sameBc
-          ? `../../${meta.targetModKebab}/data-access/${meta.targetModKebab}.list-config`
-          : `../../../${meta.targetBcKebab}/${meta.targetModKebab}/data-access/${meta.targetModKebab}.list-config`;
+          ? `../../${meta.targetModKebab}`
+          : `../../../${meta.targetBcKebab}/${meta.targetModKebab}`;
         const lcName = `${meta.targetUpperSnake}_LIST_CONFIG`;
         const key = lcPath + '::' + lcName;
         if (seenLc.has(key)) continue;
@@ -249,9 +253,10 @@
     for (const meta of gridMultiMeta) {
       // Target aggregate's list-config (candidates table data source).
       const sameTargetBc = meta.targetBcKebab === bcKebab;
+      // Import list-config through module barrel (HR-BARRELS-001).
       const targetLcPath = sameTargetBc
-        ? `../../${meta.targetModKebab}/data-access/${meta.targetModKebab}.list-config`
-        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}/data-access/${meta.targetModKebab}.list-config`;
+        ? `../../${meta.targetModKebab}`
+        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}`;
       const targetLcName = `${meta.targetUpperSnake}_LIST_CONFIG`;
       const lcKey = targetLcPath + '::' + targetLcName;
       if (!seenLcGm.has(lcKey)) {
@@ -259,9 +264,10 @@
         importsArray.push({ items: [targetLcName], path: targetLcPath });
       }
       // Target aggregate's columns factory (used for both linked and candidates columns).
+      // Import through module barrel (HR-BARRELS-001).
       const targetColsPath = sameTargetBc
-        ? `../../${meta.targetModKebab}/${meta.targetModKebab}.columns`
-        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}/${meta.targetModKebab}.columns`;
+        ? `../../${meta.targetModKebab}`
+        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}`;
       const targetColsFn = `get${meta.targetPascal}StandaloneColumns`;
       const colsKey = targetColsPath + '::' + targetColsFn;
       if (!seenColsGm.has(colsKey)) {

@@ -43,14 +43,15 @@
     const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(targetModulePath) ?? p.relationship.aggregateName;
     const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p));
 
-    // Path relative from `<ownBc>/<ownMod>/data-access/` to
-    // `<targetBc>/<targetMod>/data-access/<targetMod>.list-config`. When the
-    // target lives in the same BC, we go `../../<targetMod>/...`. When the
-    // target lives in a different BC, `../../../<targetBc>/<targetMod>/...`.
+    // Path relative from `<ownBc>/<ownMod>/data-access/` to the TARGET
+    // MODULE'S BARREL. When the target lives in the same BC, we go
+    // `../../<targetMod>`. When the target lives in a different BC,
+    // `../../../<targetBc>/<targetMod>`. Never use deep data-access paths for
+    // cross-module references (HR-BARRELS-001).
     const sameBc = targetBcKebab === ownBcKebab;
     const listConfigPath = sameBc
-      ? `../../${targetModKebab}/data-access/${targetModKebab}.list-config`
-      : `../../../${targetBcKebab}/${targetModKebab}/data-access/${targetModKebab}.list-config`;
+      ? `../../${targetModKebab}`
+      : `../../../${targetBcKebab}/${targetModKebab}`;
 
     return {
       relSingular,
@@ -120,13 +121,21 @@
     const rxjsItems = ['forkJoin'];
     if (hasAsyncOptionRel) rxjsItems.push('map');
     importsArray.push({ items: rxjsItems, path: 'rxjs' });
-    // dedup target list-config imports
-    const seen = new Set();
+    // Dedup target list-config imports — group symbols by barrel path so that
+    // two FKs targeting the same module produce ONE import with two symbols
+    // instead of two separate imports (D4 in the design).
+    const barrelSymbols = new Map();
     for (const meta of relMeta) {
-      const key = meta.listConfigPath + '::' + meta.targetUpperSnake;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      importsArray.push({ items: [meta.targetUpperSnake + '_LIST_CONFIG'], path: meta.listConfigPath });
+      const symbol = meta.targetUpperSnake + '_LIST_CONFIG';
+      const existing = barrelSymbols.get(meta.listConfigPath);
+      if (existing) {
+        if (!existing.includes(symbol)) existing.push(symbol);
+      } else {
+        barrelSymbols.set(meta.listConfigPath, [symbol]);
+      }
+    }
+    for (const [barrelPath, symbols] of barrelSymbols) {
+      importsArray.push({ items: symbols, path: barrelPath });
     }
   }
 _%>
