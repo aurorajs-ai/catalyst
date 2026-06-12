@@ -1,4 +1,5 @@
 import { System, setTimeZoneApplication } from '@aurorajs.dev/core-back';
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -100,6 +101,17 @@ async function bootstrap(): Promise<void> {
       credentials: true,
     });
   } else {
+    // Open (credential-less) CORS responds with a wildcard origin, which the CORS spec
+    // forbids on credentialed requests: the SSO continue-flow (sign-in with ?continue= →
+    // POST /api/o-auth/session with withCredentials for the hub_session cookie) is blocked
+    // by the browser AT PREFLIGHT, so the request never reaches this server and no backend
+    // log reveals the failure. Bootstrap is the only layer where it can be surfaced.
+    new Logger('Bootstrap').warn(
+      'APP_CORS_ORIGIN is not set: falling back to open CORS without credentials. ' +
+        'Logins with OAUTH_STRATEGY=local-provider keep working, but the SSO continue-flow ' +
+        '(satellites with OAUTH_STRATEGY=aurora-hub) will fail silently at the browser preflight. ' +
+        'Set APP_CORS_ORIGIN to the hub frontend origin(s), comma-separated.',
+    );
     app.enableCors();
   }
 
