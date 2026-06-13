@@ -368,7 +368,7 @@ _%>
     // Signal Forms `submit()` marks every field touched and runs the action
     // only when the form is valid. The parent FK is injected here because it is
     // not part of the embedded form model.
-    submit(this.signalForm, () => {
+    submit(this.signalForm, async () => {
       const payload = { ...this.model(), <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
       this.save.emit(payload);
     });
