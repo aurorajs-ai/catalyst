@@ -74,8 +74,11 @@ function captureFieldsBlock(rendered: string): string {
 }
 
 function captureSignalForm(rendered: string): string {
+  // Signal Forms (Angular 22): `new FormGroup({ ... })` whose controls are
+  // `new SignalFormControl(...)`. The control callbacks contain nested `})`, so
+  // anchor the capture on the FormGroup's own closing `});` at 2-space indent.
   const match = rendered.match(
-    /signalForm:\s*FormGroup\s*=\s*this\.fb\.group\(\{([\s\S]*?)\}\)/,
+    /signalForm:\s*FormGroup\s*=\s*new FormGroup\(\{([\s\S]*?)\n {2}\}\);/,
   );
   expect(match, 'signalForm group must be present').to.not.equal(null);
   return match![1];
