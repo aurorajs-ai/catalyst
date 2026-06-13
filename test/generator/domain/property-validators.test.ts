@@ -220,6 +220,18 @@ describe('property-validators', () => {
       ]);
     });
 
+    it('omits length validators for non-length-bearing types (numeric default is null)', () => {
+      // A numeric control defaults to `null`, which does not satisfy Signal
+      // Forms' ValueWithLengthOrSize — emitting maxLength would not type-check.
+      const prop = makeProperty({ maxLength: 10, nullable: false, type: 'int' });
+      expect(getSignalFormValidators(prop)).to.deep.equal(['required(path)']);
+    });
+
+    it('emits length validators for array types (arrays have .length)', () => {
+      const prop = makeProperty({ minLength: 1, nullable: true, type: 'array' });
+      expect(getSignalFormValidators(prop)).to.deep.equal(['minLength(path, 1)']);
+    });
+
     it('emits required + minLength(path, 1) for non-nullable m2m', () => {
       const prop = makeProperty({
         name: 'applications',
