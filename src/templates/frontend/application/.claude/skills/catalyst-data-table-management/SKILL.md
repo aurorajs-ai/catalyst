@@ -31,9 +31,7 @@ capabilities explicitly:
 
 ```typescript
 // tag.columns.ts
-export const getTagBaseColumns = (properties?: {
-  translator?: TranslocoService;
-}): GridColumnDef<IamTag>[] => {
+export const getTagBaseColumns = (properties?: { translator?: TranslocoService }): GridColumnDef<IamTag>[] => {
   const { translator = null } = properties ?? {};
 
   return [
@@ -128,7 +126,6 @@ access row data:
 
 ```typescript
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button (click)="onEdit()">Edit</button>
     <button (click)="onDelete()">Delete</button>
@@ -226,14 +223,8 @@ Inside `*transloco="let t; scope: 'scopeName'"`, the column functions are called
 ```html
 <div *transloco="let t; scope: 'iam'">
   <au-table-filters [columns]="filterableColumns()" />
-  <au-column-toggle
-    [table]="table"
-    [columns]="toggleableColumns()"
-  />
-  <au-table-export
-    [table]="table"
-    [columns]="exportableColumns()"
-  />
+  <au-column-toggle [table]="table" [columns]="toggleableColumns()" />
+  <au-table-export [table]="table" [columns]="exportableColumns()" />
   <au-table-search [placeholder]="t('FilterPlaceholder')" />
 </div>
 ```

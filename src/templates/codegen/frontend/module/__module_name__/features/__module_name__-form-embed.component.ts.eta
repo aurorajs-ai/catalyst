@@ -149,7 +149,7 @@
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
-  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'input', 'output', 'signal'];
+  const angularCoreItems = ['Component', 'effect', 'input', 'output', 'signal'];
   if (useFormTabs) angularCoreItems.push('computed');
 
   // Signal Forms validators used across this form's controls — added to the
@@ -244,7 +244,6 @@ _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
   selector: 'au-<%= modKebab %>-form-embed',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
 <% for (const imp of componentImports) { -%>
     <%= imp %>,
