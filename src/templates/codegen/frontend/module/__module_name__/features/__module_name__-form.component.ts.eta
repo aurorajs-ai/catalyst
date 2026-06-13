@@ -135,25 +135,16 @@
   const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'password'].includes(p.type));
   const hasNonBooleanField = renderedFields.some(p => p.type !== 'boolean');
 
-  // Search-select-family widgets (sync/async, single/multi) AND grid-select-element
-  // bind via [value]="signalForm.controls[X].value" instead of formControlName,
-  // so they need a bridge from FormControl.valueChanges to OnPush change detection.
-  // Without it, programmatic reset() in edit mode does NOT refresh the widget view.
-  const hasValueBoundWidget = hasAnySearchSelectField || hasGridSelectElementField;
-
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
-  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'input', 'output'];
+  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'input', 'output', 'signal'];
   if (useFormTabs) angularCoreItems.push('computed');
-  if (useFormTabs) angularCoreItems.push('signal');
-  if (hasValueBoundWidget) angularCoreItems.push('ChangeDetectorRef');
-  if (hasValueBoundWidget) angularCoreItems.push('inject');
 
-  // Signal Forms validator functions actually used across this form's controls
-  // (required, maxLength, minLength) — drives the @angular/forms/signals import.
-  // Mirrors the m2m/allow gate of the control-emission loop below so a validator
-  // is imported only when its control is emitted.
+  // Signal Forms validators used across this form's controls (required,
+  // maxLength, minLength) — added to the @angular/forms/signals import. Mirrors
+  // the m2m/allow gate of the control-emission loop below so a validator is
+  // imported only when its control is emitted.
   const signalFormValidatorNames = [...new Set(
     formGroupFields
       .filter((property) => {
@@ -163,9 +154,11 @@
       })
       .flatMap((property) => it.validators.getSignalFormValidatorNames(property))
   )].sort();
+  // `form`, `FormField` and `submit` are always needed for a Signal Form.
+  const signalsImports = ['form', 'FormField', 'submit', ...signalFormValidatorNames];
 
   const auroraImports = [];
-  if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
+  if (hasNonBooleanField) auroraImports.push('SignalValidationMessagePipe');
   if (hasAnySearchSelectField) auroraImports.push('ToOptionsPipe');
   if (hasSearchSelectField) auroraImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelect');
@@ -173,6 +166,9 @@
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
   if (hasSelectField) auroraImports.push('itemLabelOf');
+  // Date fields render via <au-date-field> (@aurora) — a FormValueControl
+  // wrapper around hlm-date-picker — so the date-picker is NOT imported here.
+  if (hasDateField) auroraImports.push('DateField');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
 
   const aggregateTypeItems = ['type ' + aggregate];
@@ -184,22 +180,11 @@
 
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
-    { items: ['FormGroup', 'ReactiveFormsModule'], path: '@angular/forms' },
+    { items: signalsImports, path: '@angular/forms/signals' },
     { items: auroraImports, path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
     { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
   ];
-
-  // Signal Forms (Angular 22): validation rules from @angular/forms/signals,
-  // bound to Spartan CVA controls through the SignalFormControl compat bridge.
-  if (signalFormValidatorNames.length > 0) {
-    importsArray.push({ items: signalFormValidatorNames, path: '@angular/forms/signals' });
-  }
-  importsArray.push({ items: ['SignalFormControl'], path: '@angular/forms/signals/compat' });
-
-  if (hasValueBoundWidget) {
-    importsArray.push({ items: ['takeUntilDestroyed'], path: '@angular/core/rxjs-interop' });
-  }
 
   // Conditional Spartan imports — only emit what at least one rendered field uses.
   if (hasAnyRenderedField) {
@@ -220,9 +205,6 @@
   if (hasEnumField || hasSelectField) {
     importsArray.push({ items: ['HlmSelectImports'], path: '@spartan-ng/helm/select' });
   }
-  if (hasDateField) {
-    importsArray.push({ items: ['HlmDatePickerImports'], path: '@spartan-ng/helm/date-picker' });
-  }
   if (useFormTabs) {
     importsArray.push({ items: ['HlmTabsImports'], path: '@spartan-ng/helm/tabs' });
     importsArray.push({ items: ['HlmCardImports'], path: '@spartan-ng/helm/card' });
@@ -232,10 +214,10 @@
   // Build component imports list for @Component.imports — mirrors importsArray
   // ================================================================
   const componentImports = [
-    'ReactiveFormsModule',
+    'FormField',
     'TranslocoDirective',
   ];
-  if (hasNonBooleanField) componentImports.push('ValidationMessagePipe');
+  if (hasNonBooleanField) componentImports.push('SignalValidationMessagePipe');
   if (hasAnyRenderedField) componentImports.push('HlmFieldImports');
   if (hasInputField) componentImports.push('HlmInputImports');
   if (hasNonBooleanField) componentImports.push('HlmLabelImports');
@@ -244,7 +226,7 @@
   if (hasEnumField || hasSelectField) {
     componentImports.push('HlmSelectImports');
   }
-  if (hasDateField) componentImports.push('HlmDatePickerImports');
+  if (hasDateField) componentImports.push('DateField');
   if (hasSearchSelectField) componentImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelect');
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');
@@ -275,11 +257,6 @@ _%>
   `,
 })
 export class <%= modPascal %>FormComponent {
-<% if (hasValueBoundWidget) { -%>
-  // injections
-  private readonly cdr = inject(ChangeDetectorRef);
-
-<% } -%>
   // inputs
   readonly initial = input<<%= aggregate %> | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -315,105 +292,95 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 
 <% } -%>
-  // Signal Forms via the compat bridge: every control is a SignalFormControl
-  // (an AbstractControl) validated by @angular/forms/signals rules, kept in a
-  // plain FormGroup so the Spartan CVA widgets keep binding via formControlName.
-  readonly signalForm: FormGroup = new FormGroup({
-<% for (const property of formGroupFields) { -%>
 <%_
-  // M2M properties only emit a control when they declare a widget — opt-in
-  // per side of the relationship. Without a widget, no UI, no control.
-  const isM2m = property.relationship?.type === 'many-to-many';
-  const m2mGateOpen = !isM2m || Boolean(property.widget?.type);
+  // Build the emitted controls once (M2M opts in only with a widget; same
+  // allow gate), so the signal model type, its defaults, and the form() schema
+  // stay in lockstep.
+  const emittedFields = formGroupFields
+    .filter((property) => {
+      const isM2m = property.relationship?.type === 'many-to-many';
+      const m2mGateOpen = !isM2m || Boolean(property.widget?.type);
+      return m2mGateOpen && it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: true });
+    })
+    .map((property) => {
+      const name = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+      return {
+        property,
+        name,
+        valueType: it.pickModel.getControlValueType(property),
+        default: it.pickModel.getPickModelDefault(property),
+        validators: it.validators.getSignalFormValidators(property, 'path.' + name),
+      };
+    });
+  const hasAnyValidator = emittedFields.some((f) => f.validators.length > 0);
 _%>
-<% if (m2mGateOpen && it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: true })) { -%>
-<%
-  const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
-  const propDefault = it.pickModel.getPickModelDefault(property);
-  const sfValidators = it.validators.getSignalFormValidators(property);
-  // Collection defaults ([]) infer `never[]`; pin them to `string[]` (FK-id
-  // arrays). Scalar defaults ('', false, null, number) infer correctly and are
-  // erased at the loose `FormGroup` boundary, so they need no explicit generic.
-  const ctorType = propDefault === '[]' ? '<string[]>' : '';
--%>
-<% if (sfValidators.length > 0) { -%>
-    <%= propName %>: new SignalFormControl<%= ctorType %>(<%= propDefault %>, (path) => {
-<% for (const validator of sfValidators) { -%>
-      <%= validator %>;
+  // Signal Forms (Angular 22): a signal model + form() schema. Spartan controls
+  // bind via [formField]; the schema declares only the rules, and messages
+  // resolve from each error's kind via SignalValidationMessagePipe (transloco).
+  protected readonly model = signal<{
+<% for (const f of emittedFields) { -%>
+    <%= f.name %>: <%= f.valueType %>;
 <% } -%>
-    }),
-<% } else { -%>
-    <%= propName %>: new SignalFormControl<%= ctorType %>(<%= propDefault %>),
+  }>({
+<% for (const f of emittedFields) { -%>
+    <%= f.name %>: <%= f.default %>,
 <% } -%>
+  });
+
+<% if (hasAnyValidator) { -%>
+  readonly signalForm = form(this.model, (path) => {
+<% for (const f of emittedFields) { -%>
+<% for (const validator of f.validators) { -%>
+    <%= validator %>;
 <% } -%>
 <% } -%>
   });
+<% } else { -%>
+  readonly signalForm = form(this.model);
+<% } -%>
 <% if (useFormTabs) { -%>
 
   readonly activeTab = signal<string>('<%= tabMeta[0].id %>');
 
 <% for (const tab of tabMeta) { -%>
   protected readonly <%= tab.camel %>HasErrors = computed<boolean>(() => {
-    const fields = [<%= tab.fieldNames.map(n => `'${n}'`).join(', ') %>];
-    return fields.some((name) => {
-      const c = this.signalForm.get(name);
-      return !!(c && c.invalid && c.touched);
-    });
+    const states = [<%= tab.fieldNames.map(n => `this.signalForm.${n}()`).join(', ') %>];
+    return states.some((s) => s.invalid() && s.touched());
   });
 <% } -%>
 <% } -%>
 
-<%_
-  // M2M projections — for each m2m property with a widget, the form must
-  // translate the denormalized read shape (`init.<plural>: T[]`) into the
-  // normalized FormControl shape (`<singularName>Ids: string[]`) before
-  // `signalForm.reset(...)`. Codegen-driven; deterministic per aggregate.
-  // Filters relMeta to keep only m2m entries (m2o passes through unchanged
-  // because the FK id is already named the same in both read and write).
-  const m2mProjections = relMeta.filter(meta =>
-    meta.property.relationship?.type === 'many-to-many'
-  );
-  const hasM2mProjection = m2mProjections.length > 0;
-_%>
   constructor() {
+    // Edit mode: project the denormalized read shape into the form model. M2M
+    // relations (`init.<plural>: T[]`) become the normalized `<singular>Ids:
+    // string[]`; every other field maps straight across, coalescing null to the
+    // control default. Signal Forms binds the controls — no manual change
+    // detection bridge is needed.
     effect(() => {
       const init = this.initial();
       if (!init) return;
-<% if (hasM2mProjection) { -%>
-      this.signalForm.reset({
-        ...init,
-<% for (const meta of m2mProjections) { -%>
-        <%= meta.propCamel %>: (init.<%= it.fmt.toCamelCase(meta.property.name) %> ?? []).flatMap((<%= meta.relSingular %>) => (<%= meta.relSingular %>?.id ? [<%= meta.relSingular %>.id] : [])),
+      this.model.set({
+<% for (const f of emittedFields) { -%>
+<% if (f.property.relationship?.type === 'many-to-many') { -%>
+        <%= f.name %>: (init.<%= it.fmt.toCamelCase(f.property.name) %> ?? []).flatMap((item) => (item?.id ? [item.id] : [])),
+<% } else { -%>
+        <%= f.name %>: init.<%= f.name %> ?? <%= f.default %>,
+<% } -%>
 <% } -%>
       });
-<% } else { -%>
-      this.signalForm.reset(init);
-<% } -%>
     });
-<% if (hasValueBoundWidget) { -%>
-
-    // Bridge FormControl.valueChanges to OnPush change detection. Aurora wrapper
-    // widgets (search-select family, grid-select-element) use [value]/(valueChange)
-    // bindings instead of formControlName, so they don't subscribe to value
-    // changes through Angular's reactive-forms directive. Without this, the
-    // form's effect-driven reset() in edit mode silently leaves the widget view
-    // stale.
-    this.signalForm.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.cdr.markForCheck());
-<% } -%>
   }
 
   submit(): void {
-    if (this.signalForm.invalid) {
+    // Signal Forms `submit()` marks every field touched (revealing errors) and
+    // runs the action only when the form is valid.
+    submit(this.signalForm, () => {
+      this.save.emit(this.model() as unknown as <%= aggregate %>);
+    });
 <% if (useFormTabs) { -%>
-      const firstErroredTab = this.findFirstTabWithErrors();
-      if (firstErroredTab !== null) this.activeTab.set(firstErroredTab);
+    const firstErroredTab = this.findFirstTabWithErrors();
+    if (firstErroredTab !== null) this.activeTab.set(firstErroredTab);
 <% } -%>
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-    this.save.emit(this.signalForm.value as <%= aggregate %>);
   }
 <% if (useFormTabs) { -%>
 

@@ -16,7 +16,7 @@ _%>
 <hlm-field class="<%= it.colSpan %>">
   <%~ include('/partials/form/field-label', it) %>
   <hlm-select-multiple
-    formControlName="<%= it.propCamel %>"
+    [formField]="signalForm.<%= it.propCamel %>"
     [itemToString]="<%= relSingular %>ItemToString"
   >
     <hlm-select-trigger buttonId="<%= it.propCamel %>"<% if (isRequired) { %> aria-required="true"<% } %>>
@@ -36,7 +36,5 @@ _%>
       }
     </hlm-select-content>
   </hlm-select-multiple>
-  <hlm-field-error>
-    {{ signalForm.get('<%= it.propCamel %>')?.errors | validationMessage }}
-  </hlm-field-error>
+  <%~ include('/partials/form/field-errors', it) %>
 </hlm-field>

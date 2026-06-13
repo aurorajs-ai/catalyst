@@ -24,17 +24,13 @@ _%>
   <%~ include('/partials/form/field-label', it) %>
   <au-multiple-search-select
     [inputId]="'<%= it.propCamel %>'"
-    [value]="signalForm.controls['<%= it.propCamel %>'].value ?? []"
+    [formField]="signalForm.<%= it.propCamel %>"
     [options]="<%= optionsName %>()<% if (displayFieldTemplate) { %> | toOptions:'<%= displayFieldTemplate %>'<% } %>"
     [placeholder]="t('Select')"
     [emptyMessage]="t('NoResults')"
 <% if (isRequired) { -%>
     aria-required="true"
 <% } -%>
-    (valueChange)="signalForm.controls['<%= it.propCamel %>'].setValue($event); signalForm.markAsDirty()"
-    (touched)="signalForm.controls['<%= it.propCamel %>'].markAsTouched()"
   />
-  <hlm-field-error>
-    {{ signalForm.get('<%= it.propCamel %>')?.errors | validationMessage }}
-  </hlm-field-error>
+  <%~ include('/partials/form/field-errors', it) %>
 </hlm-field>

@@ -149,21 +149,21 @@
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
-  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'input', 'output'];
+  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'input', 'output', 'signal'];
   if (useFormTabs) angularCoreItems.push('computed');
-  if (useFormTabs) angularCoreItems.push('signal');
 
-  // Signal Forms validator functions actually used across this form's controls
-  // (required, maxLength, minLength) — drives the @angular/forms/signals import.
-  // Mirrors the allow gate of the control-emission loop below.
+  // Signal Forms validators used across this form's controls — added to the
+  // @angular/forms/signals import. Mirrors the allow gate of the
+  // control-emission loop below.
   const signalFormValidatorNames = [...new Set(
     formGroupFields
       .filter((property) => it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false }))
       .flatMap((property) => it.validators.getSignalFormValidatorNames(property))
   )].sort();
+  const signalsImports = ['form', 'FormField', 'submit', ...signalFormValidatorNames];
 
   const auroraImports = [];
-  if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
+  if (hasNonBooleanField) auroraImports.push('SignalValidationMessagePipe');
   if (hasAnySearchSelectField) auroraImports.push('ToOptionsPipe');
   if (hasSearchSelectField) auroraImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelect');
@@ -171,6 +171,7 @@
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
   if (hasSelectField) auroraImports.push('itemLabelOf');
+  if (hasDateField) auroraImports.push('DateField');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
 
   const aggregateTypeItems = ['type ' + aggregate];
@@ -182,18 +183,11 @@
 
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
-    { items: ['FormGroup', 'ReactiveFormsModule'], path: '@angular/forms' },
+    { items: signalsImports, path: '@angular/forms/signals' },
     { items: auroraImports, path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
     { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
   ];
-
-  // Signal Forms (Angular 22): validation rules from @angular/forms/signals,
-  // bound to Spartan CVA controls through the SignalFormControl compat bridge.
-  if (signalFormValidatorNames.length > 0) {
-    importsArray.push({ items: signalFormValidatorNames, path: '@angular/forms/signals' });
-  }
-  importsArray.push({ items: ['SignalFormControl'], path: '@angular/forms/signals/compat' });
 
   // Conditional Spartan imports — only emit what at least one rendered field uses.
   if (hasAnyRenderedField) {
@@ -214,9 +208,6 @@
   if (hasEnumField || hasSelectField) {
     importsArray.push({ items: ['HlmSelectImports'], path: '@spartan-ng/helm/select' });
   }
-  if (hasDateField) {
-    importsArray.push({ items: ['HlmDatePickerImports'], path: '@spartan-ng/helm/date-picker' });
-  }
   if (useFormTabs) {
     importsArray.push({ items: ['HlmTabsImports'], path: '@spartan-ng/helm/tabs' });
     importsArray.push({ items: ['HlmCardImports'], path: '@spartan-ng/helm/card' });
@@ -226,10 +217,10 @@
   // Build component imports list for @Component.imports — mirrors importsArray
   // ================================================================
   const componentImports = [
-    'ReactiveFormsModule',
+    'FormField',
     'TranslocoDirective',
   ];
-  if (hasNonBooleanField) componentImports.push('ValidationMessagePipe');
+  if (hasNonBooleanField) componentImports.push('SignalValidationMessagePipe');
   if (hasAnyRenderedField) componentImports.push('HlmFieldImports');
   if (hasInputField) componentImports.push('HlmInputImports');
   if (hasNonBooleanField) componentImports.push('HlmLabelImports');
@@ -238,7 +229,7 @@
   if (hasEnumField || hasSelectField) {
     componentImports.push('HlmSelectImports');
   }
-  if (hasDateField) componentImports.push('HlmDatePickerImports');
+  if (hasDateField) componentImports.push('DateField');
   if (hasSearchSelectField) componentImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelect');
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');
@@ -305,64 +296,86 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } -%>
 
 <% } -%>
-  // Signal Forms via the compat bridge: every control is a SignalFormControl
-  // (an AbstractControl) validated by @angular/forms/signals rules, kept in a
-  // plain FormGroup so the Spartan CVA widgets keep binding via formControlName.
-  readonly signalForm: FormGroup = new FormGroup({
-<% for (const property of formGroupFields) { -%>
-<% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
-<%
-  const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
-  const propDefault = it.pickModel.getPickModelDefault(property);
-  const sfValidators = it.validators.getSignalFormValidators(property);
-  const ctorType = propDefault === '[]' ? '<string[]>' : '';
--%>
-<% if (sfValidators.length > 0) { -%>
-    <%= propName %>: new SignalFormControl<%= ctorType %>(<%= propDefault %>, (path) => {
-<% for (const validator of sfValidators) { -%>
-      <%= validator %>;
+<%_
+  // Build the emitted controls once so the signal model type, its defaults, and
+  // the form() schema stay in lockstep. The embed never carries m2m controls
+  // (allowManyToManyRelationShip: false).
+  const emittedFields = formGroupFields
+    .filter((property) => it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false }))
+    .map((property) => {
+      const name = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+      return {
+        property,
+        name,
+        valueType: it.pickModel.getControlValueType(property),
+        default: it.pickModel.getPickModelDefault(property),
+        validators: it.validators.getSignalFormValidators(property, 'path.' + name),
+      };
+    });
+  const hasAnyValidator = emittedFields.some((f) => f.validators.length > 0);
+_%>
+  // Signal Forms (Angular 22): a signal model + form() schema. Spartan controls
+  // bind via [formField]; the schema declares only the rules, and messages
+  // resolve from each error's kind via SignalValidationMessagePipe (transloco).
+  protected readonly model = signal<{
+<% for (const f of emittedFields) { -%>
+    <%= f.name %>: <%= f.valueType %>;
 <% } -%>
-    }),
-<% } else { -%>
-    <%= propName %>: new SignalFormControl<%= ctorType %>(<%= propDefault %>),
+  }>({
+<% for (const f of emittedFields) { -%>
+    <%= f.name %>: <%= f.default %>,
 <% } -%>
+  });
+
+<% if (hasAnyValidator) { -%>
+  readonly signalForm = form(this.model, (path) => {
+<% for (const f of emittedFields) { -%>
+<% for (const validator of f.validators) { -%>
+    <%= validator %>;
 <% } -%>
 <% } -%>
   });
+<% } else { -%>
+  readonly signalForm = form(this.model);
+<% } -%>
 <% if (useFormTabs) { -%>
 
   readonly activeTab = signal<string>('<%= tabMeta[0].id %>');
 
 <% for (const tab of tabMeta) { -%>
   protected readonly <%= tab.camel %>HasErrors = computed<boolean>(() => {
-    const fields = [<%= tab.fieldNames.map(n => `'${n}'`).join(', ') %>];
-    return fields.some((name) => {
-      const c = this.signalForm.get(name);
-      return !!(c && c.invalid && c.touched);
-    });
+    const states = [<%= tab.fieldNames.map(n => `this.signalForm.${n}()`).join(', ') %>];
+    return states.some((s) => s.invalid() && s.touched());
   });
 <% } -%>
 <% } -%>
 
   constructor() {
+    // Edit mode: map the read shape into the form model, coalescing null to the
+    // control default. Signal Forms binds the controls — no manual CD bridge.
     effect(() => {
       const init = this.initial();
-      if (init) this.signalForm.reset(init);
+      if (!init) return;
+      this.model.set({
+<% for (const f of emittedFields) { -%>
+        <%= f.name %>: init.<%= f.name %> ?? <%= f.default %>,
+<% } -%>
+      });
     });
   }
 
   submit(): void {
-    if (this.signalForm.invalid) {
+    // Signal Forms `submit()` marks every field touched and runs the action
+    // only when the form is valid. The parent FK is injected here because it is
+    // not part of the embedded form model.
+    submit(this.signalForm, () => {
+      const payload = { ...this.model(), <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
+      this.save.emit(payload);
+    });
 <% if (useFormTabs) { -%>
-      const firstErroredTab = this.findFirstTabWithErrors();
-      if (firstErroredTab !== null) this.activeTab.set(firstErroredTab);
+    const firstErroredTab = this.findFirstTabWithErrors();
+    if (firstErroredTab !== null) this.activeTab.set(firstErroredTab);
 <% } -%>
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-    // FK injected here because the control is not in the FormGroup.
-    const payload = { ...this.signalForm.value, <%= embedFkField %>: this.parentValue() } as <%= aggregate %>;
-    this.save.emit(payload);
   }
 <% if (useFormTabs) { -%>
 

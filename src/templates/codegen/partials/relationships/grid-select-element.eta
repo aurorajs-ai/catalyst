@@ -18,7 +18,7 @@ _%>
   <%~ include('/partials/form/field-label', it) %>
   <aurora-grid-select-element
     [inputId]="'<%= it.propCamel %>'"
-    [value]="signalForm.controls['<%= it.propCamel %>'].value"
+    [formField]="signalForm.<%= it.propCamel %>"
     [options]="<%= optionsName %>()"
     [columns]="<%= columnsName %>()"
     [placeholder]="t('Select')"
@@ -26,9 +26,6 @@ _%>
 <% if (isRequired) { -%>
     aria-required="true"
 <% } -%>
-    (valueChange)="signalForm.controls['<%= it.propCamel %>'].setValue($event); signalForm.markAsDirty()"
   />
-  <hlm-field-error>
-    {{ signalForm.get('<%= it.propCamel %>')?.errors | validationMessage }}
-  </hlm-field-error>
+  <%~ include('/partials/form/field-errors', it) %>
 </hlm-field>
