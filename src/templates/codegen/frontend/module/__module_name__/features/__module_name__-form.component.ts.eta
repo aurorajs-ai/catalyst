@@ -122,14 +122,10 @@
   const hasAnyRelationalField = relationalFields.length > 0;
   const needsDataTableColumnDef = hasGridSelectElementField;
 
-  // M2M with widget and `nullable: false` triggers `arrayMinLengthValidator(1)`
-  // emission in getValidators — the form must import the validator from @aurora.
-  // Nullable m2m emits no validators, so the import is skipped.
-  const hasNonNullableM2mField = (it.schema.aggregateProperties || []).some(p =>
-    p.relationship?.type === 'many-to-many' &&
-    p.widget?.type &&
-    p.nullable === false,
-  );
+  // Non-nullable m2m ("at least one selection") is now expressed with the Signal
+  // Forms `minLength(path, 1)` rule (arrays satisfy ValueWithLengthOrSize),
+  // imported from @angular/forms/signals via signalFormValidatorNames below —
+  // no longer the hand-authored arrayMinLengthValidator from @aurora.
 
   const hasAnyRenderedField = renderedFields.length > 0;
   const hasTextField = renderedFields.some(p => p.type === 'text');
@@ -148,10 +144,25 @@
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
-  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'inject', 'input', 'output'];
+  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'input', 'output'];
   if (useFormTabs) angularCoreItems.push('computed');
   if (useFormTabs) angularCoreItems.push('signal');
   if (hasValueBoundWidget) angularCoreItems.push('ChangeDetectorRef');
+  if (hasValueBoundWidget) angularCoreItems.push('inject');
+
+  // Signal Forms validator functions actually used across this form's controls
+  // (required, maxLength, minLength) — drives the @angular/forms/signals import.
+  // Mirrors the m2m/allow gate of the control-emission loop below so a validator
+  // is imported only when its control is emitted.
+  const signalFormValidatorNames = [...new Set(
+    formGroupFields
+      .filter((property) => {
+        const isM2m = property.relationship?.type === 'many-to-many';
+        const m2mGateOpen = !isM2m || Boolean(property.widget?.type);
+        return m2mGateOpen && it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: true });
+      })
+      .flatMap((property) => it.validators.getSignalFormValidatorNames(property))
+  )].sort();
 
   const auroraImports = [];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
@@ -163,7 +174,6 @@
   if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
   if (hasSelectField) auroraImports.push('itemLabelOf');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
-  if (hasNonNullableM2mField) auroraImports.push('arrayMinLengthValidator');
 
   const aggregateTypeItems = ['type ' + aggregate];
   for (const meta of relMeta) {
@@ -174,11 +184,18 @@
 
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
-    { items: ['FormBuilder', 'FormGroup', 'ReactiveFormsModule', 'Validators'], path: '@angular/forms' },
+    { items: ['FormGroup', 'ReactiveFormsModule'], path: '@angular/forms' },
     { items: auroraImports, path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
     { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
   ];
+
+  // Signal Forms (Angular 22): validation rules from @angular/forms/signals,
+  // bound to Spartan CVA controls through the SignalFormControl compat bridge.
+  if (signalFormValidatorNames.length > 0) {
+    importsArray.push({ items: signalFormValidatorNames, path: '@angular/forms/signals' });
+  }
+  importsArray.push({ items: ['SignalFormControl'], path: '@angular/forms/signals/compat' });
 
   if (hasValueBoundWidget) {
     importsArray.push({ items: ['takeUntilDestroyed'], path: '@angular/core/rxjs-interop' });
@@ -258,12 +275,11 @@ _%>
   `,
 })
 export class <%= modPascal %>FormComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
 <% if (hasValueBoundWidget) { -%>
+  // injections
   private readonly cdr = inject(ChangeDetectorRef);
-<% } -%>
 
+<% } -%>
   // inputs
   readonly initial = input<<%= aggregate %> | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -299,7 +315,10 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 
 <% } -%>
-  readonly signalForm: FormGroup = this.fb.group({
+  // Signal Forms via the compat bridge: every control is a SignalFormControl
+  // (an AbstractControl) validated by @angular/forms/signals rules, kept in a
+  // plain FormGroup so the Spartan CVA widgets keep binding via formControlName.
+  readonly signalForm: FormGroup = new FormGroup({
 <% for (const property of formGroupFields) { -%>
 <%_
   // M2M properties only emit a control when they declare a widget — opt-in
@@ -311,12 +330,20 @@ _%>
 <%
   const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
   const propDefault = it.pickModel.getPickModelDefault(property);
-  const validators = it.validators.getValidators(property);
+  const sfValidators = it.validators.getSignalFormValidators(property);
+  // Collection defaults ([]) infer `never[]`; pin them to `string[]` (FK-id
+  // arrays). Scalar defaults ('', false, null, number) infer correctly and are
+  // erased at the loose `FormGroup` boundary, so they need no explicit generic.
+  const ctorType = propDefault === '[]' ? '<string[]>' : '';
 -%>
-<% if (validators.length > 0) { -%>
-    <%= propName %>: [<%= propDefault %>, [<%= validators.join(', ') %>]],
+<% if (sfValidators.length > 0) { -%>
+    <%= propName %>: new SignalFormControl<%= ctorType %>(<%= propDefault %>, (path) => {
+<% for (const validator of sfValidators) { -%>
+      <%= validator %>;
+<% } -%>
+    }),
 <% } else { -%>
-    <%= propName %>: [<%= propDefault %>],
+    <%= propName %>: new SignalFormControl<%= ctorType %>(<%= propDefault %>),
 <% } -%>
 <% } -%>
 <% } -%>

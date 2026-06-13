@@ -2,7 +2,11 @@ import { expect } from 'chai';
 
 import type { Property, PropertyWidget } from '../../../src/generator/domain/model.js';
 
-import { getValidators } from '../../../src/generator/domain/property-validators.js';
+import {
+  getSignalFormValidatorNames,
+  getSignalFormValidators,
+  getValidators,
+} from '../../../src/generator/domain/property-validators.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
@@ -157,6 +161,142 @@ describe('property-validators', () => {
         const prop = makeProperty({ nullable: true });
         expect(getValidators(prop)).to.deep.equal([]);
       });
+    });
+  });
+
+  describe('getSignalFormValidators', () => {
+    it('returns empty array for id type (PK is opaque to the user)', () => {
+      const prop = makeProperty({ maxLength: 36, nullable: false, type: 'id' });
+      expect(getSignalFormValidators(prop)).to.deep.equal([]);
+    });
+
+    it('emits required(path) for non-nullable non-boolean property', () => {
+      const prop = makeProperty({ nullable: false });
+      expect(getSignalFormValidators(prop)).to.include('required(path)');
+    });
+
+    it('omits required when property is nullable', () => {
+      const prop = makeProperty({ nullable: true });
+      expect(getSignalFormValidators(prop)).to.not.include('required(path)');
+    });
+
+    it('omits required for boolean even when not nullable', () => {
+      const prop = makeProperty({ nullable: false, type: 'boolean' });
+      expect(getSignalFormValidators(prop)).to.deep.equal([]);
+    });
+
+    it('emits maxLength(path, n) when maxLength is defined', () => {
+      const prop = makeProperty({ maxLength: 50, nullable: true });
+      expect(getSignalFormValidators(prop)).to.deep.equal(['maxLength(path, 50)']);
+    });
+
+    it('emits minLength(path, n) when minLength is defined', () => {
+      const prop = makeProperty({ minLength: 3, nullable: true });
+      expect(getSignalFormValidators(prop)).to.deep.equal(['minLength(path, 3)']);
+    });
+
+    it('emits both min and max length for fixed length', () => {
+      const prop = makeProperty({ length: 10, nullable: true });
+      expect(getSignalFormValidators(prop)).to.deep.equal([
+        'minLength(path, 10)',
+        'maxLength(path, 10)',
+      ]);
+    });
+
+    it('combines required with length validators in declaration order', () => {
+      const prop = makeProperty({ maxLength: 100, minLength: 2, nullable: false });
+      expect(getSignalFormValidators(prop)).to.deep.equal([
+        'required(path)',
+        'maxLength(path, 100)',
+        'minLength(path, 2)',
+      ]);
+    });
+
+    it('honors a custom path variable name', () => {
+      const prop = makeProperty({ maxLength: 8, nullable: false });
+      expect(getSignalFormValidators(prop, 'p')).to.deep.equal([
+        'required(p)',
+        'maxLength(p, 8)',
+      ]);
+    });
+
+    it('emits required + minLength(path, 1) for non-nullable m2m', () => {
+      const prop = makeProperty({
+        name: 'applications',
+        nullable: false,
+        relationship: {
+          aggregateName: 'OAuthApplication',
+          avoidConstraint: true,
+          field: '',
+          modulePath: 'o-auth/application',
+          singularName: 'application',
+          type: 'many-to-many',
+        },
+        type: 'relationship',
+      });
+      expect(getSignalFormValidators(prop)).to.deep.equal([
+        'required(path)',
+        'minLength(path, 1)',
+      ]);
+    });
+
+    it('emits empty validators for nullable m2m', () => {
+      const prop = makeProperty({
+        name: 'applications',
+        nullable: true,
+        relationship: {
+          aggregateName: 'OAuthApplication',
+          avoidConstraint: true,
+          field: '',
+          modulePath: 'o-auth/application',
+          singularName: 'application',
+          type: 'many-to-many',
+        },
+        type: 'relationship',
+      });
+      expect(getSignalFormValidators(prop)).to.deep.equal([]);
+    });
+  });
+
+  describe('getSignalFormValidatorNames', () => {
+    it('returns the distinct validator function names used by a property', () => {
+      const prop = makeProperty({ maxLength: 100, minLength: 2, nullable: false });
+      expect(getSignalFormValidatorNames(prop)).to.deep.equal([
+        'required',
+        'maxLength',
+        'minLength',
+      ]);
+    });
+
+    it('deduplicates names for a fixed-length property (min+max length)', () => {
+      const prop = makeProperty({ length: 10, nullable: false });
+      expect(getSignalFormValidatorNames(prop)).to.deep.equal([
+        'required',
+        'minLength',
+        'maxLength',
+      ]);
+    });
+
+    it('returns required + minLength for a non-nullable m2m', () => {
+      const prop = makeProperty({
+        name: 'applications',
+        nullable: false,
+        relationship: {
+          aggregateName: 'OAuthApplication',
+          avoidConstraint: true,
+          field: '',
+          modulePath: 'o-auth/application',
+          singularName: 'application',
+          type: 'many-to-many',
+        },
+        type: 'relationship',
+      });
+      expect(getSignalFormValidatorNames(prop)).to.deep.equal(['required', 'minLength']);
+    });
+
+    it('returns an empty array when the property has no validators', () => {
+      const prop = makeProperty({ nullable: true });
+      expect(getSignalFormValidatorNames(prop)).to.deep.equal([]);
     });
   });
 });

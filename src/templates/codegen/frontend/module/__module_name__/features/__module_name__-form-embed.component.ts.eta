@@ -149,9 +149,18 @@
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
-  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'inject', 'input', 'output'];
+  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'effect', 'input', 'output'];
   if (useFormTabs) angularCoreItems.push('computed');
   if (useFormTabs) angularCoreItems.push('signal');
+
+  // Signal Forms validator functions actually used across this form's controls
+  // (required, maxLength, minLength) — drives the @angular/forms/signals import.
+  // Mirrors the allow gate of the control-emission loop below.
+  const signalFormValidatorNames = [...new Set(
+    formGroupFields
+      .filter((property) => it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false }))
+      .flatMap((property) => it.validators.getSignalFormValidatorNames(property))
+  )].sort();
 
   const auroraImports = [];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
@@ -173,11 +182,18 @@
 
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
-    { items: ['FormBuilder', 'FormGroup', 'ReactiveFormsModule', 'Validators'], path: '@angular/forms' },
+    { items: ['FormGroup', 'ReactiveFormsModule'], path: '@angular/forms' },
     { items: auroraImports, path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
     { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
   ];
+
+  // Signal Forms (Angular 22): validation rules from @angular/forms/signals,
+  // bound to Spartan CVA controls through the SignalFormControl compat bridge.
+  if (signalFormValidatorNames.length > 0) {
+    importsArray.push({ items: signalFormValidatorNames, path: '@angular/forms/signals' });
+  }
+  importsArray.push({ items: ['SignalFormControl'], path: '@angular/forms/signals/compat' });
 
   // Conditional Spartan imports — only emit what at least one rendered field uses.
   if (hasAnyRenderedField) {
@@ -253,9 +269,6 @@ _%>
   `,
 })
 export class <%= modPascal %>FormEmbedComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-
   // inputs
   readonly initial = input<<%= aggregate %> | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -292,18 +305,26 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } -%>
 
 <% } -%>
-  readonly signalForm: FormGroup = this.fb.group({
+  // Signal Forms via the compat bridge: every control is a SignalFormControl
+  // (an AbstractControl) validated by @angular/forms/signals rules, kept in a
+  // plain FormGroup so the Spartan CVA widgets keep binding via formControlName.
+  readonly signalForm: FormGroup = new FormGroup({
 <% for (const property of formGroupFields) { -%>
 <% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
 <%
   const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
   const propDefault = it.pickModel.getPickModelDefault(property);
-  const validators = it.validators.getValidators(property);
+  const sfValidators = it.validators.getSignalFormValidators(property);
+  const ctorType = propDefault === '[]' ? '<string[]>' : '';
 -%>
-<% if (validators.length > 0) { -%>
-    <%= propName %>: [<%= propDefault %>, [<%= validators.join(', ') %>]],
+<% if (sfValidators.length > 0) { -%>
+    <%= propName %>: new SignalFormControl<%= ctorType %>(<%= propDefault %>, (path) => {
+<% for (const validator of sfValidators) { -%>
+      <%= validator %>;
+<% } -%>
+    }),
 <% } else { -%>
-    <%= propName %>: [<%= propDefault %>],
+    <%= propName %>: new SignalFormControl<%= ctorType %>(<%= propDefault %>),
 <% } -%>
 <% } -%>
 <% } -%>
