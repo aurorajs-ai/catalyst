@@ -158,7 +158,9 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
             </button>
             <button
               type="button"
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
               hlmBtn
               (click)="form.submit()"
             >
@@ -177,7 +179,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.tag.Tag') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: $safeNavigationMigration(tagToDelete()?.name) }) }}
+              {{ t('DeleteConfirmation', { name: tagToDelete()?.name }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
