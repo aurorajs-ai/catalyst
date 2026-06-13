@@ -76,7 +76,7 @@
 
   // @angular/core imports — `computed` only when the embed-aware containerClass
   // signal is emitted; `input` and `OnInit` only when the list supports embed.
-  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'inject', 'signal', 'viewChild'];
+  const angularCoreItems = ['Component', 'inject', 'signal', 'viewChild'];
   if (supportsEmbed) {
     angularCoreItems.push('computed', 'input', 'type OnInit');
   }
@@ -233,7 +233,6 @@ _%>
 <% if (supportsEmbed) { -%>
   selector: 'au-<%= modKebab %>-list',
 <% } -%>
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
 <% for (const imp of componentImports) { -%>
     <%= imp %>,

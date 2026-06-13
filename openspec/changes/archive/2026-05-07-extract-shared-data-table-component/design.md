@@ -16,12 +16,12 @@ All three share:
 
 What they currently disagree on:
 
-| Concern | Standalone list | grid-select-multiple-elements | grid-pick-dialog |
-|---|---|---|---|
-| Loading state | NEVER replaces rows during refetch — keeps old rows visible | (FIXED) NEVER replaces rows; spinner only inside `@empty` | (FIXED) same |
-| Empty + loading | shows `NoXFound` text always (no spinner) | shows spinner inside `@empty` when `loading` | shows spinner inside `@empty` when `loading` |
-| Row click | none | none | conditional `[class.cursor-pointer]` + `(click)` for single-pick |
-| Wrapper extras | `<div hlmTableContainer>` between scroll-wrapper and `<table>` | none | `<div hlmTableContainer>` |
+| Concern         | Standalone list                                                | grid-select-multiple-elements                             | grid-pick-dialog                                                 |
+| --------------- | -------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------- |
+| Loading state   | NEVER replaces rows during refetch — keeps old rows visible    | (FIXED) NEVER replaces rows; spinner only inside `@empty` | (FIXED) same                                                     |
+| Empty + loading | shows `NoXFound` text always (no spinner)                      | shows spinner inside `@empty` when `loading`              | shows spinner inside `@empty` when `loading`                     |
+| Row click       | none                                                           | none                                                      | conditional `[class.cursor-pointer]` + `(click)` for single-pick |
+| Wrapper extras  | `<div hlmTableContainer>` between scroll-wrapper and `<table>` | none                                                      | `<div hlmTableContainer>`                                        |
 
 The `grid-multi-render-as-shell-section` archive memo flagged the duplication explicitly: bugs solved in the standalone list resurfaced in the widgets and had to be re-fixed. This change closes that loop by extracting the shared markup into `<au-data-table>`.
 
@@ -55,12 +55,7 @@ The Aurora convention (see CLAUDE.md "Cells folder convention" section): `@auror
 ```ts
 @Component({
   selector: 'au-data-table',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    HlmTableImports,
-    HlmSpinnerImports,
-    FlexRenderDirective,
-  ],
+  imports: [HlmTableImports, HlmSpinnerImports, FlexRenderDirective],
   template: `
     <div class="max-h-[700px] w-full overflow-auto rounded-md border">
       <table hlmTable>
@@ -69,12 +64,20 @@ The Aurora convention (see CLAUDE.md "Cells folder convention" section): `@auror
             <tr hlmTr>
               @for (header of group.headers; track header.id) {
                 <th
-                  [style.width.px]="header.getSize() !== 150 ? header.getSize() : null"
+                  [style.width.px]="
+                    header.getSize() !== 150 ? header.getSize() : null
+                  "
                   [attr.colSpan]="header.colSpan"
                   hlmTh
                 >
                   @if (!header.isPlaceholder) {
-                    <ng-container *flexRender="header.column.columnDef.header; props: header.getContext(); let headerText">
+                    <ng-container
+                      *flexRender="
+                        header.column.columnDef.header;
+                        props: header.getContext();
+                        let headerText
+                      "
+                    >
                       <div [innerHTML]="headerText"></div>
                     </ng-container>
                   }
@@ -93,7 +96,13 @@ The Aurora convention (see CLAUDE.md "Cells folder convention" section): `@auror
             >
               @for (cell of row.getVisibleCells(); track cell.id) {
                 <td class="py-2 pr-0 pl-2" hlmTd>
-                  <ng-container *flexRender="cell.column.columnDef.cell; props: cell.getContext(); let cellText">
+                  <ng-container
+                    *flexRender="
+                      cell.column.columnDef.cell;
+                      props: cell.getContext();
+                      let cellText
+                    "
+                  >
                     <div [innerHTML]="cellText"></div>
                   </ng-container>
                 </td>
@@ -151,7 +160,9 @@ The standalone list-component template currently has:
 ```html
 <div class="max-h-[700px] w-full overflow-auto rounded-md border">
   <div hlmTableContainer>
-    <table hlmTable>...</table>
+    <table hlmTable>
+      ...
+    </table>
   </div>
 </div>
 ```

@@ -15,6 +15,7 @@ El módulo `iam/tenant` tiene una solución manual: `tenant-list-active-cell.com
 3. El componente está acoplado a `IamTenant` (línea 6: `type IamTenant`, línea 34: `CellContext<IamTenant, boolean>`) — no es reutilizable cross-module sin generalización.
 
 El frontend lib ya tiene infraestructura cell-renderer probada en `@aurora/components/data-table/components/`:
+
 - `row-selection.component.ts` — `injectFlexRenderContext<CellContext<unknown, unknown>>`.
 - `head-selection.component.ts` — `injectFlexRenderContext<HeaderContext<unknown, unknown>>`.
 
@@ -48,10 +49,10 @@ Crear `aurora-catalyst/frontend/src/@aurora/components/data-table/cells/` como h
 
 `data-table/components/` queda para **chrome interactivo** (toolbar pieces y selection): `column-toggle`, `sort-button`, `table-pagination`, `table-search`, `table-export`, `table-filters`, `row-selection`, `head-selection`.
 
-| Carpeta | Rol | Side effects | Patrón |
-|---|---|---|---|
-| `cells/` | Formato/visualización | Read-only — derivan render del valor | `CellContext<T, V>` → template visual |
-| `components/` | Chrome + interacción | Mutan estado de tabla (visibility, order, selection) | Reciben `Table<T>` o handler refs |
+| Carpeta       | Rol                   | Side effects                                         | Patrón                                |
+| ------------- | --------------------- | ---------------------------------------------------- | ------------------------------------- |
+| `cells/`      | Formato/visualización | Read-only — derivan render del valor                 | `CellContext<T, V>` → template visual |
+| `components/` | Chrome + interacción  | Mutan estado de tabla (visibility, order, selection) | Reciben `Table<T>` o handler refs     |
 
 **Rationale**:
 
@@ -70,7 +71,6 @@ Crear `aurora-catalyst/frontend/src/@aurora/components/data-table/cells/` como h
 ```typescript
 @Component({
   selector: 'au-boolean-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, HlmIconImports],
   providers: [provideIcons({ lucideCheck, lucideMinus })],
   template: `
@@ -132,6 +132,7 @@ export class BooleanCell<T = unknown> {
 ```
 
 Imports añadidos vía `it.gen.importManager()` (memoria `feedback_use_import_manager.md`):
+
 - `flexRenderComponent` desde `@tanstack/angular-table`.
 - `BooleanCell` desde `@aurora` (re-exportado vía barrel).
 

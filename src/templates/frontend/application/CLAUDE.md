@@ -30,7 +30,10 @@ practices.
 - Keep components small and focused on a single responsibility
 - Use `input()` and `output()` functions instead of decorators
 - Use `computed()` for derived state
-- Set `changeDetection: ChangeDetectionStrategy.OnPush` in `@Component` decorator
+- Do NOT set `changeDetection` — `OnPush` is the default in Angular 22 (the old
+  `Default`/CheckAlways is now `Eager`, deprecated). Set
+  `changeDetection: ChangeDetectionStrategy.Eager` only for components that host
+  dynamically-created children (e.g. flexRender cells) which must be checked eagerly
 - Prefer inline templates for small components
 - Prefer Reactive forms instead of Template-driven ones
 - Do NOT use `ngClass`, use `class` bindings instead

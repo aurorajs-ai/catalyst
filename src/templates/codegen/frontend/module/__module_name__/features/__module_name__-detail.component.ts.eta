@@ -159,7 +159,7 @@
   });
   const hasGridMulti = gridMultiMeta.length > 0 && it.schema.front?.detailMode !== 'dialog';
 
-  const angularCoreItems = ['ChangeDetectionStrategy', 'Component', 'inject', 'signal'];
+  const angularCoreItems = ['Component', 'inject', 'signal'];
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
     { items: ['ActivatedRoute', 'Router'], path: '@angular/router' },
@@ -341,7 +341,6 @@
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
 <% for (const imp of componentImports) { -%>
     <%= imp %>,
