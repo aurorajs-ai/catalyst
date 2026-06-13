@@ -6,6 +6,13 @@
 import type { Property } from './model.js';
 
 /**
+ * Value types whose control value satisfies Signal Forms' `ValueWithLengthOrSize`
+ * (has a `.length`): string-backed scalars and arrays. Length validators
+ * (`minLength`/`maxLength`) are only emitted for these.
+ */
+const LENGTH_BEARING_TYPES = new Set(['char', 'varchar', 'text', 'password', 'array']);
+
+/**
  * Build the list of Angular `Validators.*` expressions for the generated form control.
  *
  * Primary-key ids (`type === 'id'` with no `widget`) are opaque and never editable — they
@@ -76,16 +83,23 @@ export function getSignalFormValidators(property: Property, pathVar = 'path'): s
     validators.push(`required(${pathVar})`);
   }
 
-  if (property.maxLength) {
-    validators.push(`maxLength(${pathVar}, ${property.maxLength})`);
-  }
+  // Signal Forms `minLength`/`maxLength` are constrained to `ValueWithLengthOrSize`
+  // (string | array). Only emit them for length-bearing value types — on a
+  // numeric/date/enum/id control (default `null`) the rule would not type-check.
+  // The classic `Validators.*` had no such value constraint, so this guard is
+  // new with the Signal Forms migration. (m2m string[] is handled above.)
+  if (LENGTH_BEARING_TYPES.has(property.type)) {
+    if (property.maxLength) {
+      validators.push(`maxLength(${pathVar}, ${property.maxLength})`);
+    }
 
-  if (property.minLength) {
-    validators.push(`minLength(${pathVar}, ${property.minLength})`);
-  }
+    if (property.minLength) {
+      validators.push(`minLength(${pathVar}, ${property.minLength})`);
+    }
 
-  if (property.length !== undefined && property.length > 0) {
-    validators.push(`minLength(${pathVar}, ${property.length})`, `maxLength(${pathVar}, ${property.length})`);
+    if (property.length !== undefined && property.length > 0) {
+      validators.push(`minLength(${pathVar}, ${property.length})`, `maxLength(${pathVar}, ${property.length})`);
+    }
   }
 
   return validators;
