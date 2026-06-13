@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
+import { Component, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -14,7 +14,6 @@ import { type IamRole } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-role-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,

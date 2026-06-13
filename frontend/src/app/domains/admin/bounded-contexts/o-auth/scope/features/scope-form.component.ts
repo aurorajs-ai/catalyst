@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/scope.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
+import { Component, effect, input, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { maxLength, required } from '@angular/forms/signals';
 import { SignalFormControl } from '@angular/forms/signals/compat';
@@ -15,7 +15,6 @@ import { type OAuthScope } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-scope-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,

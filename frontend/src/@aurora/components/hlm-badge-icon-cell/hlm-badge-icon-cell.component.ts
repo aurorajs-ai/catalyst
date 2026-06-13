@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
@@ -23,7 +23,6 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
  */
 @Component({
   selector: 'au-hlm-badge-icon-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmIconImports, HlmTooltipImports],
   host: { class: 'inline-flex items-center' },
   template: `

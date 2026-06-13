@@ -1,6 +1,5 @@
 import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -42,7 +41,6 @@ import { sortAppsWithPreferences } from './hub-launchpad.helpers';
  */
 @Component({
   selector: 'hub-launchpad',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,
     NgIcon,

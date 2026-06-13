@@ -14,15 +14,7 @@
  *   - Added valueChanges → markForCheck() bridge so the picker refreshes on form reset in
  *     OnPush. Same pattern as client-form.component.ts (established precedent in this project).
  */
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  effect,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -60,7 +52,6 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'au-app-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,

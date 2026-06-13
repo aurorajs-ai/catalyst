@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   AbstractControl,
   FormGroup,
@@ -26,7 +26,6 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
     NgIcon,
   ],
   providers: [provideIcons({ lucideGithub })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form
       [formGroup]="form"

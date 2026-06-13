@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 
 /**
@@ -15,7 +15,6 @@ import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
  */
 @Component({
   selector: 'au-date-field',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmDatePickerImports],
   host: { class: 'block' },
   template: `

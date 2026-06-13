@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -39,7 +38,6 @@ import type { Option } from '../types';
  */
 @Component({
   selector: 'au-async-multiple-search-select',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmComboboxImports, HlmSpinnerImports],
   host: { class: 'block' },
   template: `

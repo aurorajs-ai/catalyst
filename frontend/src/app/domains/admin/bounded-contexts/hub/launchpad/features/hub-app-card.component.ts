@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { type HubApp } from '@src/src/app/aurora.types';
@@ -18,7 +18,6 @@ import { buildCardAccentStyle, buildIconFallback, resolveAppIcon } from './hub-a
  */
 @Component({
   selector: 'hub-app-card',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoDirective, HlmCardImports],
   providers: [provideTranslocoScope('hub')],
   host: { class: 'block' },

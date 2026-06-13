@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -39,7 +39,6 @@ import type { NavItem, NavSubItem } from './types';
       ...oAuthIcons,
     }),
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <hlm-sidebar-group>
       <div hlmSidebarGroupLabel>{{ label() }}</div>

@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  model,
-  OnInit,
-  output,
-} from '@angular/core';
+import { Component, computed, input, model, OnInit, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -42,7 +34,6 @@ import type { DataTableColumnDef } from '../data-table/types';
  */
 @Component({
   selector: 'aurora-grid-select-element',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgIcon,
     FlexRenderDirective,

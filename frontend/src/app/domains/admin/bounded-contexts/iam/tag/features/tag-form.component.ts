@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
+import { Component, effect, input, output, signal } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { SignalValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -13,7 +13,6 @@ import { type IamTag } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-tag-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormField,
     TranslocoDirective,

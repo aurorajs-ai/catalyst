@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BreadcrumbService, LangService } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -49,7 +49,6 @@ type Theme = 'light' | 'dark' | 'system';
       lucideSun,
     }),
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="flex h-16 shrink-0 items-center justify-between gap-2 px-4">
       <div class="flex items-center gap-2">

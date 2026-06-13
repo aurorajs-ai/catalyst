@@ -3,7 +3,7 @@
  * Overrides the codegen scaffold (excludedFiles in cliter/iam/account.aurora.yaml).
  * See `openspec/specs/iam-account-management-ui/spec.md`.
  */
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -26,7 +26,6 @@ import { ACCOUNT_LIST_CONFIG } from '../data-access/account.list-config';
 import { AccountFormComponent } from './account-form.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,
     NgIcon,

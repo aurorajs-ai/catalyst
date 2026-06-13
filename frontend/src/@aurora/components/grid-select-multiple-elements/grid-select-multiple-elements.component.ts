@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLink2Off, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -52,7 +44,6 @@ export interface ManagerLoadingState {
  */
 @Component({
   selector: 'au-grid-select-multiple-elements',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgIcon,
     HlmButtonImports,
@@ -281,7 +272,6 @@ export class GridSelectMultipleElements<
 
 @Component({
   selector: 'au-grid-manager-row-actions-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, HlmButtonImports, HlmIconImports],
   providers: [provideIcons({ lucideLink2Off })],
   host: { class: 'flex' },
@@ -314,7 +304,6 @@ export class GridManagerRowActionsCell {
 
 @Component({
   selector: 'au-grid-manager-row-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmCheckboxImports],
   host: { class: 'flex' },
   template: `
@@ -330,7 +319,6 @@ export class GridManagerRowCell {
 
 @Component({
   selector: 'au-grid-manager-head-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmCheckboxImports],
   host: { class: 'flex' },
   template: `

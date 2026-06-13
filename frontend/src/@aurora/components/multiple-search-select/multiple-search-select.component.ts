@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import type { Option } from '../types';
 
@@ -21,7 +21,6 @@ import type { Option } from '../types';
  */
 @Component({
   selector: 'au-multiple-search-select',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmComboboxImports],
   host: { class: 'block' },
   template: `

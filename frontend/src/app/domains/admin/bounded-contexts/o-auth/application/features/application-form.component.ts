@@ -12,7 +12,7 @@
  *   - submit(): overridden to omit `secret` from the emitted payload in 'edit' mode when
  *     the field is blank, preventing the masked placeholder from overwriting the stored hash.
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
+import { Component, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -24,7 +24,6 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-application-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,

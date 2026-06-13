@@ -9,7 +9,7 @@
  *   - Added Edit item wiring: onEdit(), onRequestEdit input on actions cell, mode-dependent
  *     dialog title and submit button label (t('Create') vs t('Save')).
  */
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -51,7 +51,6 @@ import { AppFormComponent } from './app-form.component';
 import { AppListActionsCell } from './app-list-actions-cell.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,
     NgIcon,

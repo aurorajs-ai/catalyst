@@ -2,15 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  effect,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MultipleSearchSelect, ToOptionsPipe, ValidationMessagePipe, type Option } from '@aurora';
@@ -24,7 +16,6 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
 
 @Component({
   selector: 'au-client-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,

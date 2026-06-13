@@ -4,7 +4,6 @@
  * See `openspec/specs/iam-account-management-ui/spec.md` for the contract.
  */
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -68,7 +67,6 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
 
 @Component({
   selector: 'au-account-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,

@@ -6,7 +6,7 @@
  *   The stale comment "HubApp excludes update" has been removed — update is supported
  *   via hubUpdateAppById (add-hub-app-edit change).
  */
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
@@ -18,7 +18,6 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 
 @Component({
   selector: 'au-app-list-actions-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports, HlmIconImports],
   providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
   template: `
