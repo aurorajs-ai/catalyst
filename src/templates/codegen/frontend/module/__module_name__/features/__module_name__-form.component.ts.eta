@@ -312,7 +312,8 @@ export class <%= modPascal %>FormComponent {
       };
     });
   const hasAnyValidator = emittedFields.some((f) => f.validators.length > 0);
-_%>
+-%>
+
   // form
   protected readonly model = signal<{
 <% for (const f of emittedFields) { -%>
