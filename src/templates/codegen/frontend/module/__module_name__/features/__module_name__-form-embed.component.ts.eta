@@ -312,10 +312,9 @@ export class <%= modPascal %>FormEmbedComponent {
       };
     });
   const hasAnyValidator = emittedFields.some((f) => f.validators.length > 0);
-_%>
-  // Signal Forms (Angular 22): a signal model + form() schema. Spartan controls
-  // bind via [formField]; the schema declares only the rules, and messages
-  // resolve from each error's kind via SignalValidationMessagePipe (transloco).
+-%>
+
+  // form
   protected readonly model = signal<{
 <% for (const f of emittedFields) { -%>
     <%= f.name %>: <%= f.valueType %>;
