@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   AbstractControl,
-  FormBuilder,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
   ValidatorFn,
-  Validators,
 } from '@angular/forms';
+import { email, minLength, required } from '@angular/forms/signals';
+import { SignalFormControl } from '@angular/forms/signals/compat';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGithub } from '@ng-icons/lucide';
@@ -111,7 +112,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
               @if (form.controls.password.errors?.['required']) {
                 Password is required.
               }
-              @if (form.controls.password.errors?.['minlength']) {
+              @if (form.controls.password.errors?.['minLength']) {
                 Password must be at least 8 characters long.
               }
             </hlm-field-error>
@@ -190,14 +191,27 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
   `,
 })
 export class SignupForm {
-  private readonly _fb = inject(FormBuilder);
-
-  readonly form = this._fb.group(
+  // Signal Forms via the compat bridge: each field is a SignalFormControl
+  // validated by @angular/forms/signals rules, kept in a plain FormGroup so the
+  // Spartan CVA inputs keep binding via formControlName. The cross-field
+  // password match stays a classic group-level validator (the FormGroup accepts
+  // it; expressing it per-control is impossible — controls don't share a tree).
+  readonly form = new FormGroup(
     {
-      name: ['', [Validators.required]],
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-      confirmPassword: ['', [Validators.required]],
+      name: new SignalFormControl('', (path) => {
+        required(path);
+      }),
+      email: new SignalFormControl('', (path) => {
+        required(path);
+        email(path);
+      }),
+      password: new SignalFormControl('', (path) => {
+        required(path);
+        minLength(path, 8);
+      }),
+      confirmPassword: new SignalFormControl('', (path) => {
+        required(path);
+      }),
     },
     { validators: passwordMatch() },
   );
