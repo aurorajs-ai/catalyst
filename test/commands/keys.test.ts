@@ -1,25 +1,33 @@
 import { runCommand } from '@oclif/test';
 import { expect } from 'chai';
-import { existsSync, readFileSync, rmSync, unlinkSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 describe('keys', () => {
-  afterEach(() => {
-    for (const file of ['oauth-private.key', 'oauth-public.key']) {
-      if (existsSync(file)) unlinkSync(file);
+  it('generates RSA key pair files in the default backend/.keys directory', async () => {
+    const originalCwd = process.cwd();
+    const workDir = mkdtempSync(join(tmpdir(), 'catalyst-keys-'));
+
+    try {
+      process.chdir(workDir);
+      const { stdout } = await runCommand('keys');
+      expect(stdout).to.contain('Private key saved in');
+
+      const keysDir = join(workDir, 'backend', '.keys');
+      const privatePath = join(keysDir, 'oauth-private.key');
+      const publicPath = join(keysDir, 'oauth-public.key');
+      expect(existsSync(privatePath)).to.be.true;
+      expect(existsSync(publicPath)).to.be.true;
+
+      const privateKey = readFileSync(privatePath, 'utf8');
+      const publicKey = readFileSync(publicPath, 'utf8');
+      expect(privateKey).to.contain('-----BEGIN RSA PRIVATE KEY-----');
+      expect(publicKey).to.contain('-----BEGIN RSA PUBLIC KEY-----');
+    } finally {
+      process.chdir(originalCwd);
+      rmSync(workDir, { force: true, recursive: true });
     }
-  });
-
-  it('generates RSA key pair files in current directory', async () => {
-    const { stdout } = await runCommand('keys');
-    expect(stdout).to.contain('Private key saved in');
-    expect(existsSync('oauth-private.key')).to.be.true;
-    expect(existsSync('oauth-public.key')).to.be.true;
-
-    const privateKey = readFileSync('oauth-private.key', 'utf8');
-    const publicKey = readFileSync('oauth-public.key', 'utf8');
-    expect(privateKey).to.contain('-----BEGIN RSA PRIVATE KEY-----');
-    expect(publicKey).to.contain('-----BEGIN RSA PUBLIC KEY-----');
   });
 
   it('generates RSA key pair files in specified directory', async () => {
