@@ -82,7 +82,7 @@ _%>
             <button
               type="button"
               hlmBtn
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
               (click)="form.submit()"
             >
               @if (shell.loading()) {
@@ -124,7 +124,7 @@ _%>
             <button
               type="button"
               hlmBtn
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
               (click)="form.submit()"
             >
               @if (shell.loading()) {
@@ -167,7 +167,7 @@ _%>
           <button
             type="button"
             hlmBtn
-            [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+            [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
             (click)="form.submit()"
           >
             @if (shell.loading()) {

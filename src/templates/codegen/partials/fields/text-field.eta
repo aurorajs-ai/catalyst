@@ -6,15 +6,10 @@
   <textarea
     id="<%= it.propCamel %>"
     hlmTextarea
-    formControlName="<%= it.propCamel %>"
-<% if (it.property.maxLength) { -%>
-    maxlength="<%= it.property.maxLength %>"
-<% } -%>
+    [formField]="signalForm.<%= it.propCamel %>"
 <% if (isRequired) { -%>
     aria-required="true"
 <% } -%>
   ></textarea>
-  <hlm-field-error>
-    {{ signalForm.get('<%= it.propCamel %>')?.errors | validationMessage }}
-  </hlm-field-error>
+  <%~ include('/partials/form/field-errors', it) %>
 </hlm-field>

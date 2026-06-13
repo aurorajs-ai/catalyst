@@ -151,10 +151,7 @@ _%>
   }
 _%>
 <% if (useFormTabs) { -%>
-      <form
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form>
         <div hlmTabs [tab]="activeTab()" (tabChange)="activeTab.set($event)">
           <hlm-tabs-list class="w-full">
 <% for (const tab of tabsData) { -%>
@@ -196,11 +193,7 @@ _%>
         </div>
       </form>
 <% } else { -%>
-      <form
-        class="<%= FORM_GRID_CLASS %>"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="<%= FORM_GRID_CLASS %>">
 <% let isFirstGroup = true; -%>
 <% for (const [groupKey, fields] of groupedFields) { -%>
 <% if (hasGroups && groupKey !== NO_GROUP) { -%>

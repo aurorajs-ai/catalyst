@@ -14,7 +14,7 @@
 <hlm-field class="<%= it.colSpan %>">
   <%~ include('/partials/form/field-label', it) %>
 <% if (isMultiple) { -%>
-  <hlm-select-multiple formControlName="<%= it.propCamel %>">
+  <hlm-select-multiple [formField]="signalForm.<%= it.propCamel %>">
     <hlm-select-trigger buttonId="<%= it.propCamel %>"<% if (isRequired) { %> aria-required="true"<% } %>>
       <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
       <ng-template hlmSelectValues let-values>
@@ -35,7 +35,7 @@
     </hlm-select-content>
   </hlm-select-multiple>
 <% } else { -%>
-  <hlm-select formControlName="<%= it.propCamel %>">
+  <hlm-select [formField]="signalForm.<%= it.propCamel %>">
     <hlm-select-trigger buttonId="<%= it.propCamel %>"<% if (isRequired) { %> aria-required="true"<% } %>>
       <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
       <ng-template hlmSelectValueTemplate let-value>
@@ -51,7 +51,5 @@
     </hlm-select-content>
   </hlm-select>
 <% } -%>
-  <hlm-field-error>
-    {{ signalForm.get('<%= it.propCamel %>')?.errors | validationMessage }}
-  </hlm-field-error>
+  <%~ include('/partials/form/field-errors', it) %>
 </hlm-field>

@@ -53,3 +53,50 @@ export function getPickModelDefault(property: Property): string {
     }
   }
 }
+
+/**
+ * TypeScript type for `property` inside the Signal Forms model signal
+ * (`signal<{ ... }>(...)`). The companion of {@link getPickModelDefault} — the
+ * type MUST accept that default. String-backed fields are `string` (default
+ * `''`, coalesced from null on reset); numeric/date/enum/id fields are
+ * `<t> | null` (default `null`); collection/m2m fields are `string[]`.
+ *
+ * Kept narrow on purpose: `minLength`/`maxLength` rules require a
+ * length-bearing path (`string`/array), so string fields must not widen to
+ * `string | null`.
+ */
+export function getControlValueType(property: Property): string {
+  if (property.relationship?.type === 'many-to-many') {
+    return 'string[]';
+  }
+
+  switch (property.type) {
+    case 'array': {
+      return 'string[]';
+    }
+
+    case 'boolean': {
+      return 'boolean';
+    }
+
+    case 'char':
+    case 'password':
+    case 'text':
+    case 'varchar': {
+      return 'string';
+    }
+
+    case 'bigint':
+    case 'decimal':
+    case 'float':
+    case 'int':
+    case 'smallint': {
+      return 'number | null';
+    }
+
+    default: {
+      // date, timestamp, enum, id, and any future scalar: nullable string.
+      return 'string | null';
+    }
+  }
+}

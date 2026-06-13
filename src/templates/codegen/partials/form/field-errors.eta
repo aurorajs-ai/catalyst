@@ -1,0 +1,10 @@
+<%_
+  // Shared validation-error display for Signal Forms (Angular 22). Iterates the
+  // reactive errors of the field; each hlm-field-error gates visibility by its
+  // validator (error.kind). The message resolves from the kind via the
+  // SignalValidationMessagePipe (transloco) -- the schema declares only rules.
+  // Context: it.propCamel, the field name on signalForm.
+-%>
+@for (error of signalForm.<%= it.propCamel %>().errors(); track error.kind) {
+  <hlm-field-error [validator]="error.kind">{{ error | signalValidationMessage }}</hlm-field-error>
+}

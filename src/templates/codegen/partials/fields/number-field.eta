@@ -9,12 +9,10 @@
     type="number"
     step="<%= step %>"
     hlmInput
-    formControlName="<%= it.propCamel %>"
+    [formField]="signalForm.<%= it.propCamel %>"
 <% if (isRequired) { -%>
     aria-required="true"
 <% } -%>
   />
-  <hlm-field-error>
-    {{ signalForm.get('<%= it.propCamel %>')?.errors | validationMessage }}
-  </hlm-field-error>
+  <%~ include('/partials/form/field-errors', it) %>
 </hlm-field>
