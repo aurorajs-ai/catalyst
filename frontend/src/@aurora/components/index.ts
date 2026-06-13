@@ -3,6 +3,7 @@ export * from './async-search-select';
 export * from './breadcrumb';
 export * from './color-picker';
 export * from './data-table';
+export * from './date-field';
 export * from './grid-pick-dialog';
 export * from './grid-select-element';
 export * from './grid-select-multiple-elements';
