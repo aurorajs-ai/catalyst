@@ -1,18 +1,30 @@
 import { inject, Pipe, type PipeTransform } from '@angular/core';
+import { ValidationError } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
 import { VALIDATION_MESSAGE_RULES } from './validation-message.pipe';
 
-/**
- * A Signal Forms (`@angular/forms/signals`) validation error. Carries a `kind`
- * (the validator that failed, e.g. `'required'`, `'maxLength'`) plus the
- * validator-specific payload (e.g. `maxLength: 64`) and an optional schema
- * `message`.
- */
-export interface SignalFormValidationError {
+/** Loose structural shape — for unit-test fixtures and dynamic param access. */
+interface LooseValidationError {
   kind: string;
-  message?: string;
   [key: string]: unknown;
 }
+
+/**
+ * A Signal Forms (`@angular/forms/signals`) validation error: a `kind` (the
+ * validator that failed, e.g. `'required'`, `'maxLength'`) plus its payload
+ * (e.g. `maxLength: 64`).
+ *
+ * A UNION on purpose. `ValidationError.WithFieldTree` is what `field().errors()`
+ * yields in form templates — a SEALED type with no index signature. A type
+ * without its own index signature is NOT assignable to a loose
+ * `{ [key: string]: unknown }` (even when every property would satisfy
+ * `unknown`), so a loose supertype alone breaks the template type-check;
+ * `WithFieldTree` alone breaks the unit tests (plain `{ kind, maxLength }`
+ * fixtures don't satisfy the sealed shape). The union accepts both. `message`
+ * is read through a local `as { message?: string }` cast (Signal Forms types it
+ * `string | LogicFn<…>`, not assignable to a narrow `string`).
+ */
+export type SignalFormValidationError = ValidationError.WithFieldTree | LooseValidationError;
 
 /**
  * Impure pipe that resolves a single Signal Forms validation error to a
@@ -79,7 +91,7 @@ export class SignalValidationMessagePipe implements PipeTransform {
 
     const message: string = rule
       ? (this.transloco.translate(rule.key, params) ?? '')
-      : ((error.message as string | undefined) ??
+      : ((error as { message?: string }).message ??
         this.transloco.translate('Validations.Default') ??
         '');
 
