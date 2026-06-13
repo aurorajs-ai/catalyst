@@ -30,7 +30,15 @@ practices.
 - Keep components small and focused on a single responsibility
 - Use `input()` and `output()` functions instead of decorators
 - Use `computed()` for derived state
-- Set `changeDetection: ChangeDetectionStrategy.OnPush` in `@Component` decorator
+- Do NOT set `changeDetection` — `OnPush` is the default in Angular 22 (the old
+  `Default`/CheckAlways is now the deprecated alias `Eager`). Set
+  `changeDetection: ChangeDetectionStrategy.Eager` ONLY when a template reads
+  external state mutated in place with no Angular trigger — no input change, no
+  signal, no local event. Today the only cases are the TanStack selection cells
+  (`au-row-selection`, `au-head-selection`): "select all" mutates sibling rows
+  without re-rendering them, so OnPush would leave their checkboxes stale. Most
+  flexRender cells (e.g. `BooleanCell`) do NOT need it — their value changes only
+  when flexRender re-renders the cell, which already triggers OnPush
 - Prefer inline templates for small components
 - Prefer Reactive forms instead of Template-driven ones
 - Do NOT use `ngClass`, use `class` bindings instead

@@ -115,8 +115,8 @@ Each bounded context under `domains/admin/bounded-contexts/` follows this patter
 | `[context].navigation.ts`        | Exports `NavItem[]` consumed by the sidebar                       |
 | `[context].routes.ts`            | Defines lazy-loaded routes for all modules in the context         |
 | `[module].columns-config.ts`     | Column definitions for list/grid views                            |
-| `features/*-list.component.ts`   | List page component (standalone, OnPush, default export)          |
-| `features/*-detail.component.ts` | Create + Edit page component (standalone, OnPush, default export) |
+| `features/*-list.component.ts`   | List page component (standalone, default export)                  |
+| `features/*-detail.component.ts` | Create + Edit page component (standalone, default export)         |
 | `data-access/*.graphql.ts`       | GraphQL query/mutation strings (overrideable by user)             |
 | `data-access/*.resolvers.ts`     | Angular Router `ResolveFn` for pre-loading data                   |
 | `data-access/*.service.ts`       | Injectable service with CRUD operations                           |
@@ -192,7 +192,7 @@ Modifying navigation menu for a context?
 
 | Convention         | Rule                                                |
 | ------------------ | --------------------------------------------------- |
-| Change detection   | Always `ChangeDetectionStrategy.OnPush`             |
+| Change detection   | NEVER set explicitly (`OnPush` is default in Angular 22); use `Eager` only for cells reading in-place-mutated state |
 | State              | Use `signal()`, `computed()`, `input()`, `output()` |
 | Modules            | Standalone only — no `NgModule`                     |
 | `standalone: true` | NEVER set explicitly (default in Angular 20+)       |

@@ -128,7 +128,6 @@ access row data:
 
 ```typescript
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button (click)="onEdit()">Edit</button>
     <button (click)="onDelete()">Delete</button>

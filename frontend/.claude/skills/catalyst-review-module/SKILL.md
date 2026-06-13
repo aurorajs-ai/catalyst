@@ -65,7 +65,7 @@ Review each dimension and report findings:
 #### B. Structural Consistency
 
 - Components follow the same internal structure (signals, inputs, outputs, inject, computed order)
-- All components use `ChangeDetectionStrategy.OnPush`
+- Components do NOT set `changeDetection` (OnPush is the Angular 22 default); `Eager` appears only on cells that read in-place-mutated state (e.g. row/head selection)
 - Services follow the same dependency injection pattern (`inject()` not constructor)
 - Routes follow lazy loading patterns
 - No orphaned files (created but never imported/used)
