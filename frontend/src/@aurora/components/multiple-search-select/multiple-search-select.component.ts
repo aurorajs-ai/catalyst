@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import type { Option } from '../types';
 
@@ -70,7 +70,10 @@ import type { Option } from '../types';
   `,
 })
 export class MultipleSearchSelect {
-  readonly value = input<string[]>([]);
+  // `value` is a `model()` so this component satisfies the structural
+  // `FormValueControl<string[]>` and binds via `[formField]` (Signal Forms).
+  // The legacy `[value]` + `(valueChange)` binding still works.
+  readonly value = model<string[]>([]);
   readonly options = input<Option[]>([]);
   readonly inputId = input<string>('');
   readonly placeholder = input<string>('Search...');
@@ -78,7 +81,6 @@ export class MultipleSearchSelect {
   readonly emptyMessage = input<string>('No results');
   readonly errorMessage = input<string | null>(null);
 
-  readonly valueChange = output<string[]>();
   readonly touched = output<void>();
 
   protected readonly selectedOptions = computed<Option[]>(() => {
@@ -91,6 +93,6 @@ export class MultipleSearchSelect {
     a?.value === b?.value;
 
   protected onValueChange(options: Option[] | null | undefined): void {
-    this.valueChange.emit((options ?? []).map((o) => o.value));
+    this.value.set((options ?? []).map((o) => o.value));
   }
 }

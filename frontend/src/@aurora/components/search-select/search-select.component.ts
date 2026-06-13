@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import type { Option } from '../types';
 
@@ -10,14 +10,15 @@ import type { Option } from '../types';
  * For multi-select, see `<au-multiple-search-select>`.
  * For server-side search (>500 options), see `<au-async-search-select>`.
  *
+ * Signal Forms (native): bind the field with `[formField]` — `value` is a
+ * `model()`, so the component satisfies `FormValueControl<string | null>`.
+ *
  * @example
  * <au-search-select
- *   [inputId]="'clientId'"
- *   [value]="form.controls.clientId.value"
+ *   inputId="clientId"
+ *   [formField]="form.clientId"
  *   [options]="clientOptions()"
  *   [emptyMessage]="t('Aurora.NoResults')"
- *   (valueChange)="form.controls.clientId.setValue($event)"
- *   (touched)="form.controls.clientId.markAsTouched()"
  * />
  */
 @Component({
@@ -60,7 +61,11 @@ import type { Option } from '../types';
   `,
 })
 export class SearchSelect {
-  readonly value = input<string | null>(null);
+  // `value` is a `model()` so this component satisfies Angular's structural
+  // `FormValueControl<string | null>` and binds via `[formField]` (Signal
+  // Forms). The legacy `[value]` + `(valueChange)` binding still works — a
+  // model is exactly that input/output pair.
+  readonly value = model<string | null>(null);
   readonly options = input<Option[]>([]);
   readonly inputId = input<string>('');
   readonly placeholder = input<string>('Search...');
@@ -68,7 +73,6 @@ export class SearchSelect {
   readonly emptyMessage = input<string>('No results');
   readonly errorMessage = input<string | null>(null);
 
-  readonly valueChange = output<string | null>();
   readonly touched = output<void>();
 
   protected readonly selectedOption = computed<Option | null>(() => {
@@ -82,6 +86,6 @@ export class SearchSelect {
     a?.value === b?.value;
 
   protected onValueChange(option: Option | null | undefined): void {
-    this.valueChange.emit(option?.value ?? null);
+    this.value.set(option?.value ?? null);
   }
 }

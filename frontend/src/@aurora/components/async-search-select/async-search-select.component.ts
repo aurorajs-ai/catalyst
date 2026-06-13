@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  model,
   OnInit,
   output,
   viewChild,
@@ -95,7 +96,10 @@ import type { Option } from '../types';
 export class AsyncSearchSelect implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly value = input<string | null>(null);
+  // `value` is a `model()` so this component satisfies the structural
+  // `FormValueControl<string | null>` and binds via `[formField]` (Signal
+  // Forms). The legacy `[value]` + `(valueChange)` binding still works.
+  readonly value = model<string | null>(null);
   readonly options = input<Option[]>([]);
   readonly loading = input<boolean>(false);
   readonly inputId = input<string>('');
@@ -105,7 +109,6 @@ export class AsyncSearchSelect implements OnInit {
   readonly errorMessage = input<string | null>(null);
   readonly debounce = input<number>(300);
 
-  readonly valueChange = output<string | null>();
   readonly searchChange = output<string>();
   readonly loadMore = output<void>();
   readonly touched = output<void>();
@@ -159,7 +162,7 @@ export class AsyncSearchSelect implements OnInit {
   }
 
   protected onComboboxValueChange(option: Option | null | undefined): void {
-    this.valueChange.emit(option?.value ?? null);
+    this.value.set(option?.value ?? null);
   }
 
   protected onComboboxSearchChange(value: string): void {

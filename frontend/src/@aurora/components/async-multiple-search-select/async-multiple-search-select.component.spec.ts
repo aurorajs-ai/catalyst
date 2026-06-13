@@ -33,18 +33,15 @@ describe('AsyncMultipleSearchSelect', () => {
     });
   });
 
-  describe('valueChange output', () => {
-    it('should emit ids array when options selected', () => {
-      const emitted: string[][] = [];
-      component.valueChange.subscribe((v) => emitted.push(v));
-
+  describe('value model', () => {
+    it('should set the ids array when options selected', () => {
       // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
       (component as any).onValueChange([
         { value: 'x', label: 'X' },
         { value: 'y', label: 'Y' },
       ]);
 
-      expect(emitted).toEqual([['x', 'y']]);
+      expect(component.value()).toEqual(['x', 'y']);
     });
   });
 

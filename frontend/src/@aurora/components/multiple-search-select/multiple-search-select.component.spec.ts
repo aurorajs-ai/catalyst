@@ -50,28 +50,23 @@ describe('MultipleSearchSelect', () => {
     });
   });
 
-  describe('valueChange output', () => {
-    it('should emit ids array when options are selected', () => {
-      const emitted: string[][] = [];
-      component.valueChange.subscribe((v) => emitted.push(v));
-
+  describe('value model', () => {
+    it('should set the ids array when options are selected', () => {
       // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
       (component as any).onValueChange([
         { value: 'x', label: 'X' },
         { value: 'y', label: 'Y' },
       ]);
 
-      expect(emitted).toEqual([['x', 'y']]);
+      expect(component.value()).toEqual(['x', 'y']);
     });
 
-    it('should emit empty array when nothing is selected', () => {
-      const emitted: string[][] = [];
-      component.valueChange.subscribe((v) => emitted.push(v));
-
+    it('should set an empty array when nothing is selected', () => {
+      componentRef.setInput('value', ['x']);
       // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
       (component as any).onValueChange([]);
 
-      expect(emitted).toEqual([[]]);
+      expect(component.value()).toEqual([]);
     });
   });
 

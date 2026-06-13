@@ -49,25 +49,20 @@ describe('SearchSelect', () => {
     });
   });
 
-  describe('valueChange output', () => {
-    it('should emit the option value when a selection happens', () => {
-      const emitted: (string | null)[] = [];
-      component.valueChange.subscribe((v) => emitted.push(v));
-
+  describe('value model', () => {
+    it('should set the model to the option value when a selection happens', () => {
       // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
       (component as any).onValueChange({ value: 'x', label: 'X' });
 
-      expect(emitted).toEqual(['x']);
+      expect(component.value()).toBe('x');
     });
 
-    it('should emit null when selection is cleared', () => {
-      const emitted: (string | null)[] = [];
-      component.valueChange.subscribe((v) => emitted.push(v));
-
+    it('should set the model to null when selection is cleared', () => {
+      componentRef.setInput('value', 'x');
       // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
       (component as any).onValueChange(null);
 
-      expect(emitted).toEqual([null]);
+      expect(component.value()).toBeNull();
     });
   });
 

@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  model,
   OnInit,
   output,
   viewChild,
@@ -105,7 +106,10 @@ import type { Option } from '../types';
 export class AsyncMultipleSearchSelect implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly value = input<string[]>([]);
+  // `value` is a `model()` so this component satisfies the structural
+  // `FormValueControl<string[]>` and binds via `[formField]` (Signal Forms).
+  // The legacy `[value]` + `(valueChange)` binding still works.
+  readonly value = model<string[]>([]);
   readonly options = input<Option[]>([]);
   readonly loading = input<boolean>(false);
   readonly inputId = input<string>('');
@@ -115,7 +119,6 @@ export class AsyncMultipleSearchSelect implements OnInit {
   readonly errorMessage = input<string | null>(null);
   readonly debounce = input<number>(300);
 
-  readonly valueChange = output<string[]>();
   readonly searchChange = output<string>();
   readonly loadMore = output<void>();
   readonly touched = output<void>();
@@ -167,7 +170,7 @@ export class AsyncMultipleSearchSelect implements OnInit {
   }
 
   protected onValueChange(options: Option[] | null | undefined): void {
-    this.valueChange.emit((options ?? []).map((o) => o.value));
+    this.value.set((options ?? []).map((o) => o.value));
   }
 
   protected onSearchChange(value: string): void {

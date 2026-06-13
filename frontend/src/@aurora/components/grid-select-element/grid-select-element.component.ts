@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, OnInit, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  model,
+  OnInit,
+  output,
+} from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -163,7 +171,10 @@ import type { DataTableColumnDef } from '../data-table/types';
   `,
 })
 export class GridSelectElement<T extends { id: string }> implements OnInit {
-  readonly value = input<string | null>(null);
+  // `value` is a `model()` so this component satisfies the structural
+  // `FormValueControl<string | null>` and binds via `[formField]` (Signal
+  // Forms). The legacy `[value]` + `(valueChange)` binding still works.
+  readonly value = model<string | null>(null);
   readonly options = input<T[]>([]);
   readonly columns = input.required<DataTableColumnDef<T>[]>();
   readonly inputId = input<string>('');
@@ -175,7 +186,6 @@ export class GridSelectElement<T extends { id: string }> implements OnInit {
   readonly emptyMessage = input<string>('No results');
   readonly displayWith = input<(entity: T) => string>((e) => e.id);
 
-  readonly valueChange = output<string | null>();
   readonly searchChange = output<string>();
 
   protected table!: Table<T>;
@@ -199,7 +209,7 @@ export class GridSelectElement<T extends { id: string }> implements OnInit {
   }
 
   protected onRowSelect(row: T, ctx: { close: () => void }): void {
-    this.valueChange.emit(row.id);
+    this.value.set(row.id);
     ctx.close();
   }
 
