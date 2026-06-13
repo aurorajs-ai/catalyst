@@ -26,11 +26,21 @@ export interface ValidationMessageRule {
 export type ValidationMessageRules = Record<string, ValidationMessageRule>;
 
 /**
- * Default rules for built-in Angular validators.
+ * Default rules for built-in validators.
+ *
+ * Covers BOTH form systems so messages survive the gradual Signal Forms
+ * migration: classic Reactive Forms emit lowercase keys (`minlength`,
+ * `maxlength`) carrying a `requiredLength` payload, while Signal Forms
+ * (`@angular/forms/signals`) emit `kind`-cased keys (`minLength`, `maxLength`)
+ * whose limit lives on a same-named property. The `required`, `min`, `max`,
+ * `email` and `pattern` keys are shared verbatim — both systems agree on the
+ * casing and on where the numeric limit sits.
+ *
  * Override or extend via `provideValidationMessages()`.
  */
 export const DEFAULT_VALIDATION_RULES: ValidationMessageRules = {
   required: { key: 'Validations.Required' },
+  // Classic Reactive Forms keys.
   minlength: {
     key: 'Validations.MinLength',
     params: (err: { requiredLength: number }) => ({ min: err.requiredLength }),
@@ -38,6 +48,15 @@ export const DEFAULT_VALIDATION_RULES: ValidationMessageRules = {
   maxlength: {
     key: 'Validations.MaxLength',
     params: (err: { requiredLength: number }) => ({ max: err.requiredLength }),
+  },
+  // Signal Forms keys (validation error `kind`).
+  minLength: {
+    key: 'Validations.MinLength',
+    params: (err: { minLength: number }) => ({ min: err.minLength }),
+  },
+  maxLength: {
+    key: 'Validations.MaxLength',
+    params: (err: { maxLength: number }) => ({ max: err.maxLength }),
   },
   min: {
     key: 'Validations.Min',

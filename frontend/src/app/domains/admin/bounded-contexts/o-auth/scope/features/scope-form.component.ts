@@ -2,8 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/scope.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { maxLength, required } from '@angular/forms/signals';
+import { SignalFormControl } from '@angular/forms/signals/compat';
 import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -85,9 +87,6 @@ import { type OAuthScope } from '@src/src/app/aurora.types';
   `,
 })
 export class ScopeFormComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-
   // inputs
   readonly initial = input<OAuthScope | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -95,11 +94,22 @@ export class ScopeFormComponent {
   // outputs
   readonly save = output<OAuthScope>();
   readonly cancel = output<void>();
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    code: ['', [Validators.required, Validators.maxLength(64)]],
-    name: ['', [Validators.required, Validators.maxLength(128)]],
-    roleIds: [[]],
+
+  // Signal Forms via the compat bridge: every field is a `SignalFormControl`
+  // (an `AbstractControl`) validated by `@angular/forms/signals` rules, held in
+  // a plain `FormGroup` so the Spartan CVA controls keep binding through
+  // `formControlName` with no template change.
+  readonly signalForm: FormGroup = new FormGroup({
+    id: new SignalFormControl<string | null>(null),
+    code: new SignalFormControl('', (path) => {
+      required(path);
+      maxLength(path, 64);
+    }),
+    name: new SignalFormControl('', (path) => {
+      required(path);
+      maxLength(path, 128);
+    }),
+    roleIds: new SignalFormControl<string[]>([]),
   });
 
   constructor() {
