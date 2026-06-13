@@ -92,7 +92,7 @@ describe('frontend codegen — required-marker on form fields', () => {
       const out = render('partials/form/field-label.eta', labelCtx(REQUIRED_VARCHAR));
 
       expect(out).to.include(
-        '<span aria-hidden="true" class="text-muted-foreground/70 text-xs align-top ml-0.5">*</span>',
+        '<span aria-hidden="true" class="text-muted-foreground/70 align-top text-xs">*</span>',
       );
       expect(out).to.include("{{ t('iam.user.Name') }}");
       expect(out).to.match(/<label[^>]*hlmLabel/);

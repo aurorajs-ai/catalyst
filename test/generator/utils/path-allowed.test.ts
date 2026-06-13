@@ -1,46 +1,23 @@
 import { expect } from 'chai';
 
 import {
-  isAllowPath,
   isFilePathAllowed,
-  notInArray,
+  isPathAllowedByExclusions,
 } from '../../../src/generator/utils/path-allowed.js';
 
 describe('path-allowed', () => {
-  describe('notInArray', () => {
-    it('returns false when item is in the array', () => {
-      expect(notInArray(['foo', 'bar'], 'foo')).to.be.false;
-    });
-
-    it('returns true when item is not in the array', () => {
-      expect(notInArray(['foo', 'bar'], 'baz')).to.be.true;
-    });
-
-    it('returns true when array is undefined', () => {
-      expect(notInArray(undefined, 'foo')).to.be.true;
-    });
-
-    it('returns true when array is null', () => {
-      expect(notInArray(null, 'foo')).to.be.true;
-    });
-
-    it('returns true for empty array', () => {
-      expect(notInArray([], 'foo')).to.be.true;
-    });
-  });
-
-  describe('isAllowPath', () => {
+  describe('isPathAllowedByExclusions', () => {
     it('returns true when no exclusions', () => {
       expect(
-        isAllowPath(undefined, undefined, 'iam', 'user', 'users', 'create', 'src', '@api', 'iam', 'user', 'controllers'),
+        isPathAllowedByExclusions(undefined, undefined, 'iam', 'user', 'users', 'create', 'src', '@api', 'iam', 'user', 'controllers'),
       ).to.be.true;
     });
 
     it('returns false when file is in excluded files', () => {
       const filePath = ['src', '@api', 'iam'].join('/');
-      // isAllowPath joins pathSegments with path.join
+      // isPathAllowedByExclusions joins pathSegments with path.join
       expect(
-        isAllowPath(
+        isPathAllowedByExclusions(
           [filePath],
           undefined,
           'iam',
@@ -54,7 +31,7 @@ describe('path-allowed', () => {
 
     it('returns true when file is not in excluded files', () => {
       expect(
-        isAllowPath(
+        isPathAllowedByExclusions(
           ['some/other/path'],
           undefined,
           'iam',
@@ -70,7 +47,7 @@ describe('path-allowed', () => {
       // The 'create' operation has pattern paths that include controller files
       // After resolution: src/@api/iam/user/controllers/iam-create-user.controller.ts
       expect(
-        isAllowPath(
+        isPathAllowedByExclusions(
           undefined,
           ['create'],
           'iam',
@@ -84,7 +61,7 @@ describe('path-allowed', () => {
 
     it('returns true when operation is excluded but path does not match', () => {
       expect(
-        isAllowPath(
+        isPathAllowedByExclusions(
           undefined,
           ['create'],
           'iam',

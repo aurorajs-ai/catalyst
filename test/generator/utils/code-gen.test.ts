@@ -199,7 +199,8 @@ describe('code-gen', () => {
         { index: 'index', indexFields: ['firstName', 'lastName'], name: 'fullName', type: 'varchar' },
       ];
       const result = indexesManager({ indexProperties: props });
-      expect(result).to.contain("'firstName', 'lastName'");
+      // indexesManager snake-cases field names (DB column convention).
+      expect(result).to.contain("'first_name', 'last_name'");
     });
 
     it('includes indexName when specified', () => {
