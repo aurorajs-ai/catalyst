@@ -1,4 +1,5 @@
-import { Component, input, model } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
+import { provideUtcDateAdapter } from '@spartan-ng/brain/date-time';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 
 /**
@@ -8,7 +9,23 @@ import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
  * exposes `value` as a `model()` — satisfying the structural
  * `FormValueControl<string | null>` — and bridges it to the picker's `date`
  * input / `dateChange` output, keeping the existing value shape (the GraphQL
- * scalar) untouched.
+ * ISO date scalar) untouched.
+ *
+ * **Single UTC frame.** The component provides `BrnUtcDateAdapter` so the
+ * picker operates entirely in UTC: its display, navigation, and `dateChange`
+ * output all use UTC components. The model's ISO string scalar (date-only
+ * `YYYY-MM-DD` or full timestamp `YYYY-MM-DDTHH:mm:ssZ`) is also in UTC, so
+ * no local-timezone shift can cause an off-by-one drift between the displayed
+ * calendar day and the stored value.
+ *
+ * The component converts:
+ * - Inbound: ISO string → `Date` via `valueAsDate` computed (fed to `[date]`).
+ *   `new Date(iso)` correctly places date-only strings at UTC midnight and full
+ *   timestamps at their exact instant — both align with the UTC adapter frame.
+ * - Outbound: `Date` → ISO string via `onDateChange`, using UTC getters
+ *   (`getUTCFullYear` / `getUTCMonth` / `getUTCDate`) to build the date prefix
+ *   from the UTC calendar day that the UTC adapter encoded. Shape is preserved:
+ *   date-only inputs stay date-only; timestamp inputs keep their time suffix.
  *
  * @example
  * <au-date-field inputId="expiresAt" [triggerLabel]="t('SelectDate')" [formField]="form.expiresAt" />
@@ -16,12 +33,13 @@ import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 @Component({
   selector: 'au-date-field',
   imports: [HlmDatePickerImports],
+  providers: [provideUtcDateAdapter()],
   host: { class: 'block' },
   template: `
     <hlm-date-picker
-      [date]="value()"
+      [date]="valueAsDate()"
       [disabled]="disabled()"
-      (dateChange)="value.set($event ?? null)"
+      (dateChange)="onDateChange($event)"
     >
       <hlm-date-picker-trigger [buttonId]="inputId()">
         {{ triggerLabel() }}
@@ -36,4 +54,66 @@ export class DateField {
   readonly inputId = input<string>('');
   readonly triggerLabel = input<string>('Select date');
   readonly disabled = input<boolean>(false);
+
+  /**
+   * Derived `Date` for the picker's `[date]` input. Parses the ISO string from
+   * the model; returns `undefined` when value is null so the picker shows no
+   * selection.
+   *
+   * `new Date(iso)` is correct for both shapes in the UTC frame:
+   * - Date-only `YYYY-MM-DD` → parsed as UTC midnight (ECMAScript spec).
+   *   `BrnUtcDateAdapter` reads UTC components, so June 13 UTC midnight
+   *   displays as June 13 in the picker — no off-by-one.
+   * - Full timestamp `YYYY-MM-DDTHH:mm:ssZ` → exact UTC instant; the UTC
+   *   adapter reads its UTC date components to determine the calendar day.
+   */
+  protected readonly valueAsDate = computed<Date | undefined>(() => {
+    const iso = this.value();
+    if (!iso) return undefined;
+
+    const date = new Date(iso);
+    return isNaN(date.getTime()) ? undefined : date;
+  });
+
+  /**
+   * Converts the `Date` emitted by the UTC-frame picker back to an ISO string
+   * before storing it in the model. Keeps the model contract exactly
+   * `string | null`.
+   *
+   * Uses UTC getters (`getUTCFullYear` / `getUTCMonth` / `getUTCDate`) so the
+   * date prefix always reflects the UTC calendar day that the picker encoded —
+   * never a local-timezone shift.
+   *
+   * Preserves the original value's **shape**:
+   * - Null or date-only input (`YYYY-MM-DD`) → emits `YYYY-MM-DD`.
+   * - Full ISO timestamp input (value starts with `YYYY-MM-DDTH...`) →
+   *   combines the picked UTC date prefix with the original time suffix
+   *   (`currentValue.slice(10)`) so the field keeps its time when only the
+   *   date portion is changed by the user.
+   * - Non-canonical / unexpected input → falls back to bare `YYYY-MM-DD`
+   *   (safe; does NOT blindly slice(10) which would append garbage).
+   */
+  protected onDateChange(date: Date | undefined): void {
+    if (!date) {
+      this.value.set(null);
+      return;
+    }
+
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    const pickedDatePrefix = `${year}-${month}-${day}`;
+
+    const currentValue = this.value();
+    const isTimestamp = currentValue !== null && /^\d{4}-\d{2}-\d{2}T/.test(currentValue);
+
+    if (isTimestamp) {
+      // Preserve the original time suffix (everything after 'YYYY-MM-DD').
+      const timeSuffix = currentValue.slice(10);
+      this.value.set(`${pickedDatePrefix}${timeSuffix}`);
+    } else {
+      // Null, date-only, or non-canonical input → emit bare date.
+      this.value.set(pickedDatePrefix);
+    }
+  }
 }

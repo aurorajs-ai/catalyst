@@ -352,6 +352,42 @@ describe('ColorPicker', () => {
 
       expect(priv(component).rawText()).toBe('#22C55E');
     });
+
+    it('form.reset() to the same canonical value after user typed something else must resync rawText', () => {
+      // Scenario: value starts at #AABBCC.  User types ff0000 (→ emits #FF0000).
+      // The form echo lands (re-entrant).  Later the form resets to #AABBCC then
+      // patches back to #FF0000.  Because _lastEmitted should have been cleared
+      // after the first echo, the second arrival of #FF0000 must resync rawText.
+
+      // 1. Start from a different canonical value.
+      componentRef.setInput('value', '#AABBCC');
+      fixture.detectChanges();
+      expect(priv(component).rawText()).toBe('#AABBCC');
+
+      // 2. User types 'ff0000' → component emits #FF0000; _lastEmitted = '#FF0000'.
+      priv(component).onTextInput('ff0000');
+      expect(priv(component).rawText()).toBe('ff0000');
+
+      // 3. Re-entrant echo: form receives valueChange and echoes #FF0000 back.
+      //    The ONE-SHOT guard consumes this echo (skips rawText) and clears _lastEmitted.
+      componentRef.setInput('value', '#FF0000');
+      fixture.detectChanges();
+      // rawText preserved — the echo was suppressed correctly.
+      expect(priv(component).rawText()).toBe('ff0000');
+      // After the fix, _lastEmitted must be null now.
+      expect(priv(component)._lastEmitted).toBeNull();
+
+      // 4. Form resets to the original value #AABBCC (different — clears rawText).
+      componentRef.setInput('value', '#AABBCC');
+      fixture.detectChanges();
+      expect(priv(component).rawText()).toBe('#AABBCC');
+
+      // 5. Form patches back to #FF0000.  This is a GENUINE external set — NOT an echo.
+      //    Because _lastEmitted is null, rawText MUST resync to '#FF0000'.
+      componentRef.setInput('value', '#FF0000');
+      fixture.detectChanges();
+      expect(priv(component).rawText()).toBe('#FF0000');
+    });
   });
 
   // ─── Keyboard on sliders ─────────────────────────────────────────────────

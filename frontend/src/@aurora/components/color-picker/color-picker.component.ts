@@ -567,10 +567,14 @@ export class ColorPicker {
         const rgb = hexToRgb(normalized) as Rgb;
         this.hsv.set(rgbToHsv(rgb.r, rgb.g, rgb.b));
 
-        // Skip rawText update when the incoming value is the re-entrant echo of
-        // the last emission (e.g. form doing setValue after value.set).
-        // This preserves the raw text the user is currently typing.
-        if (incoming !== this._lastEmitted) {
+        // Skip rawText update ONLY for the immediate re-entrant echo: the form
+        // doing setValue($event) right after the component called value.set().
+        // The guard is ONE-SHOT — clear it after consuming the echo so that a
+        // subsequent form.reset() to the same canonical value is treated as a
+        // legitimate external set and does resync rawText.
+        const isReentrantEcho = incoming === this._lastEmitted;
+        this._lastEmitted = null;
+        if (!isReentrantEcho) {
           this.rawText.set(normalized);
         }
       } else if (!incoming) {

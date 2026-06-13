@@ -11,8 +11,7 @@ import { VALIDATION_MESSAGE_RULES } from './validation-message.pipe';
 export interface SignalFormValidationError {
   kind: string;
   message?: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /**
@@ -37,15 +36,60 @@ export class SignalValidationMessagePipe implements PipeTransform {
   private readonly transloco = inject(TranslocoService);
   private readonly rules = inject(VALIDATION_MESSAGE_RULES);
 
-  transform(error: SignalFormValidationError | null | undefined): string {
-    if (!error) return '';
+  // Cache fields — mirrors the memoization in ValidationMessagePipe.
+  // Cache key: (error object reference, active language, resolved params signature).
+  // The params signature detects mutations on the same error object reference
+  // (e.g. a dynamically-updated maxLength) that would produce a stale message
+  // if only the reference and language were compared.
+  private lastError: SignalFormValidationError | null = null;
+  private lastLang = '';
+  private lastParamsSig = '';
+  private lastMessage = '';
 
-    const rule = this.rules[error.kind];
-    if (!rule) {
-      return error.message ?? this.transloco.translate('Validations.Default');
+  transform(error: SignalFormValidationError | null | undefined): string {
+    if (!error) {
+      this.lastError = null;
+      this.lastLang = '';
+      this.lastParamsSig = '';
+      this.lastMessage = '';
+      return '';
     }
 
-    const params = rule.params ? rule.params(error) : {};
-    return this.transloco.translate(rule.key, params);
+    const lang = this.transloco.getActiveLang();
+    const rule = this.rules[error.kind];
+
+    // params() and JSON.stringify() can both throw for custom validators
+    // (e.g. BigInt values or circular references passed via provideValidationMessages).
+    // A throw here would propagate into Angular change detection and crash the view.
+    // Fall back to a reference-only sentinel so the cache still invalidates on
+    // new error objects; the translate() call below will still resolve the message.
+    let params: Record<string, unknown>;
+    let paramsSig: string;
+    try {
+      params = rule?.params ? rule.params(error) : {};
+      paramsSig = JSON.stringify(params);
+    } catch {
+      params = {};
+      paramsSig = `__unserializable__${String(error)}`;
+    }
+
+    if (error === this.lastError && lang === this.lastLang && paramsSig === this.lastParamsSig) {
+      return this.lastMessage;
+    }
+
+    const message: string = rule
+      ? (this.transloco.translate(rule.key, params) ?? '')
+      : ((error.message as string | undefined) ??
+        this.transloco.translate('Validations.Default') ??
+        '');
+
+    // Assign cache fields ONLY after translate() succeeds — avoids poisoning
+    // the cache if translate() throws for any reason.
+    this.lastError = error;
+    this.lastLang = lang;
+    this.lastParamsSig = paramsSig;
+    this.lastMessage = message;
+
+    return this.lastMessage;
   }
 }
