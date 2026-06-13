@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DOCUMENT,
   DestroyRef,
@@ -7,7 +6,7 @@ import {
   effect,
   inject,
   input,
-  output,
+  model,
   signal,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -76,13 +75,20 @@ interface DragState {
  * - **advanced**: like selector, plus a HEX/RGB format toggle and a copy button.
  *
  * State is kept canonically in HSV to avoid round-trip drift during drag.
- * `valueChange` emits `#RRGGBB` (uppercase) on every valid parse:
+ * The `value` model emits `#RRGGBB` (uppercase) on every valid parse:
  * keystroke, drag, preset click.
  *
- * The component is a **pure input/output** element (no CVA). Wire it to a
- * reactive form via `[value]` + `(valueChange)`.
+ * The component is a **pure input/output** element (no CVA): `value` is a
+ * `model<string | null>`, so it satisfies `FormValueControl` and binds to a
+ * Signal Forms field via `[formField]`. The legacy `[value]` + `(valueChange)`
+ * two-way pair still works — a model is exactly that input/output pair.
  *
- * @example
+ * @example Signal Forms (preferred)
+ * ```html
+ * <au-color-picker inputId="color" [formField]="form.color" />
+ * ```
+ *
+ * @example Legacy two-way binding
  * ```html
  * <au-color-picker
  *   inputId="color"
@@ -94,7 +100,6 @@ interface DragState {
  */
 @Component({
   selector: 'au-color-picker',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, HlmIconImports, HlmInputGroupImports, HlmPopoverImports],
   providers: [provideIcons({ lucideChevronDown, lucideCopy, lucideCheck, lucideCircleAlert })],
   host: { class: 'block' },
@@ -403,8 +408,13 @@ interface DragState {
 export class ColorPicker {
   // ─── Inputs ────────────────────────────────────────────────────────────────
 
-  /** Current color value. Accepts `#RRGGBB` or `null`. */
-  readonly value = input<string | null>(null);
+  /**
+   * Current color value (`#RRGGBB` or `null`). A `model()` so the component
+   * satisfies the structural `FormValueControl<string | null>` and binds via
+   * `[formField]` (Signal Forms). The legacy `[value]` + `(valueChange)`
+   * binding still works — a model is exactly that input/output pair.
+   */
+  readonly value = model<string | null>(null);
 
   /** Component variant: `'basic'` | `'selector'` (default) | `'advanced'`. */
   readonly variant = input<ColorPickerVariant>(VARIANT.SELECTOR);
@@ -438,12 +448,6 @@ export class ColorPicker {
   readonly errorMessage = input<string>('Introduce un código HEX válido.');
 
   // ─── Outputs ───────────────────────────────────────────────────────────────
-
-  /**
-   * Emitted with an uppercase `#RRGGBB` string on every valid parse
-   * (keystroke, drag, preset click). NOT emitted for invalid input.
-   */
-  readonly valueChange = output<string>();
 
   // ─── Internal state ────────────────────────────────────────────────────────
 
@@ -542,8 +546,9 @@ export class ColorPicker {
   private _copyTimeout: ReturnType<typeof setTimeout> | null = null;
 
   /**
-   * Tracks the last value emitted via `valueChange.emit(...)`.
-   * When the `[value]` input echoes that exact string back (re-entrant binding),
+   * Tracks the last value pushed via `value.set(...)`.
+   * When the model echoes that exact string back through its input side
+   * (re-entrant binding — a form doing `setValue` after the change emits),
    * the effect skips the rawText update so the user's typed text is preserved.
    */
   private _lastEmitted: string | null = null;
@@ -563,7 +568,7 @@ export class ColorPicker {
         this.hsv.set(rgbToHsv(rgb.r, rgb.g, rgb.b));
 
         // Skip rawText update when the incoming value is the re-entrant echo of
-        // the last emission (e.g. form doing setValue after valueChange.emit).
+        // the last emission (e.g. form doing setValue after value.set).
         // This preserves the raw text the user is currently typing.
         if (incoming !== this._lastEmitted) {
           this.rawText.set(normalized);
@@ -595,7 +600,7 @@ export class ColorPicker {
       const rgb = hexToRgb(exactHex) as Rgb;
       this.hsv.set(rgbToHsv(rgb.r, rgb.g, rgb.b));
       this._lastEmitted = exactHex;
-      this.valueChange.emit(exactHex);
+      this.value.set(exactHex);
       return;
     }
 
@@ -605,7 +610,7 @@ export class ColorPicker {
       this.hsv.set(rgbToHsv(rgb.r, rgb.g, rgb.b));
       const hex = hsvToHex(this.hsv());
       this._lastEmitted = hex;
-      this.valueChange.emit(hex);
+      this.value.set(hex);
     }
   }
 
@@ -619,7 +624,7 @@ export class ColorPicker {
     this.hsv.set(rgbToHsv(rgb.r, rgb.g, rgb.b));
     this.rawText.set(this._displayText(normalized));
     this._lastEmitted = normalized;
-    this.valueChange.emit(normalized);
+    this.value.set(normalized);
   }
 
   // ─── Format toggle (advanced) ────────────────────────────────────────────
@@ -783,7 +788,7 @@ export class ColorPicker {
     const hex = hsvToHex(newHsv);
     this.rawText.set(this._displayText(hex));
     this._lastEmitted = hex;
-    this.valueChange.emit(hex);
+    this.value.set(hex);
   }
 
   /** Returns the text to display based on the current format (advanced) or hex (others). */

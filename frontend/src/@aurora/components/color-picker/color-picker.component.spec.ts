@@ -147,7 +147,7 @@ describe('ColorPicker', () => {
   describe('onTextInput() — parse on keystroke', () => {
     it('should emit valueChange with uppercase #RRGGBB when valid hex is typed', () => {
       const emitted: string[] = [];
-      component.valueChange.subscribe((v: string) => emitted.push(v));
+      component.value.subscribe((v) => emitted.push(v!));
 
       priv(component).onTextInput('#3b82f6');
 
@@ -156,7 +156,7 @@ describe('ColorPicker', () => {
 
     it('should NOT emit valueChange when the typed text is invalid', () => {
       const emitted: string[] = [];
-      component.valueChange.subscribe((v: string) => emitted.push(v));
+      component.value.subscribe((v) => emitted.push(v!));
 
       priv(component).onTextInput('#ZZZ');
 
@@ -165,7 +165,7 @@ describe('ColorPicker', () => {
 
     it('should NOT emit for partial input that has fewer than 6 chars', () => {
       const emitted: string[] = [];
-      component.valueChange.subscribe((v: string) => emitted.push(v));
+      component.value.subscribe((v) => emitted.push(v!));
 
       priv(component).onTextInput('#3B8');
 
@@ -174,7 +174,7 @@ describe('ColorPicker', () => {
 
     it('should emit when hex is typed without leading #', () => {
       const emitted: string[] = [];
-      component.valueChange.subscribe((v: string) => emitted.push(v));
+      component.value.subscribe((v) => emitted.push(v!));
 
       priv(component).onTextInput('FF0000');
 
@@ -183,7 +183,7 @@ describe('ColorPicker', () => {
 
     it('should emit when an rgb triplet is typed', () => {
       const emitted: string[] = [];
-      component.valueChange.subscribe((v: string) => emitted.push(v));
+      component.value.subscribe((v) => emitted.push(v!));
 
       priv(component).onTextInput('255, 0, 0');
 
@@ -263,7 +263,7 @@ describe('ColorPicker', () => {
   describe('onPresetClick()', () => {
     it('should emit the preset hex value', () => {
       const emitted: string[] = [];
-      component.valueChange.subscribe((v: string) => emitted.push(v));
+      component.value.subscribe((v) => emitted.push(v!));
 
       priv(component).onPresetClick('#EF4444');
 
