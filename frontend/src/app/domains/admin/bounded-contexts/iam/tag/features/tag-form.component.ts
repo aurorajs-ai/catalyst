@@ -65,9 +65,13 @@ export class TagFormComponent {
   // outputs
   readonly save = output<IamTag>();
   readonly cancel = output<void>();
-
-  // form
-  protected readonly model = signal<{ id: string | null; name: string }>({
+  // Signal Forms (Angular 22): a signal model + form() schema. Spartan controls
+  // bind via [formField]; the schema declares only the rules, and messages
+  // resolve from each error's kind via SignalValidationMessagePipe (transloco).
+  protected readonly model = signal<{
+    id: string | null;
+    name: string;
+  }>({
     id: null,
     name: '',
   });
@@ -78,14 +82,24 @@ export class TagFormComponent {
   });
 
   constructor() {
+    // Edit mode: project the denormalized read shape into the form model. M2M
+    // relations (`init.<plural>: T[]`) become the normalized `<singular>Ids:
+    // string[]`; every other field maps straight across, coalescing null to the
+    // control default. Signal Forms binds the controls — no manual change
+    // detection bridge is needed.
     effect(() => {
       const init = this.initial();
       if (!init) return;
-      this.model.set({ id: init.id, name: init.name });
+      this.model.set({
+        id: init.id ?? null,
+        name: init.name ?? '',
+      });
     });
   }
 
   submit(): void {
+    // Signal Forms `submit()` marks every field touched (revealing errors) and
+    // runs the action only when the form is valid.
     submit(this.signalForm, async () => {
       this.save.emit(this.model() as unknown as IamTag);
     });
