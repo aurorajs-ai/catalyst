@@ -1,13 +1,12 @@
 # Aurora Catalyst — Form Composition Rules
 
-This document is the **authoritative rule set** for composing and auditing detail/form
-components in Aurora Catalyst projects. It is self-contained — the skill does not depend on
-any external file to operate.
+This document is the **authoritative rule set** for composing and auditing detail/form components in
+Aurora Catalyst projects. It is self-contained — the skill does not depend on any external file to
+operate.
 
-> **Historical note**: these rules were originally synthesized from the Aurora Catalyst CLI
-> PRD ("Frontend Detail/Form Component Code Generation"). This document IS the source of
-> truth from the skill's perspective. If the original PRD evolves, the update must be
-> reflected here.
+> **Historical note**: these rules were originally synthesized from the Aurora Catalyst CLI PRD
+> ("Frontend Detail/Form Component Code Generation"). This document IS the source of truth from the
+> skill's perspective. If the original PRD evolves, the update must be reflected here.
 
 ---
 
@@ -22,40 +21,40 @@ front:
   solidIcon: mat_solid:tag
 ```
 
-| | Dialog Mode | View Mode |
-|---|---|---|
-| **Container** | `HlmDialog` overlay on list | `hlmCard` on dedicated route |
-| **Available grids** | grid-2, grid-6 | grid-2, grid-6, grid-12 |
-| **Max width** | Set by dialog (~640px) | `max-w-lg`, `max-w-3xl`, or full |
-| **Tabs support** | **No** (space too limited) | **Yes**, via `hlm-tabs` |
-| **Sections (groups)** | Yes | Yes |
-| **Shareable URL** | Via query param (`?action=edit&id=uuid`) | Via route (`/tag/edit/:id`) |
-| **List context** | Visible behind the dialog | Lost (navigated away) |
+|                       | Dialog Mode                              | View Mode                        |
+| --------------------- | ---------------------------------------- | -------------------------------- |
+| **Container**         | `HlmDialog` overlay on list              | `hlmCard` on dedicated route     |
+| **Available grids**   | grid-2, grid-6                           | grid-2, grid-6, grid-12          |
+| **Max width**         | Set by dialog (~640px)                   | `max-w-lg`, `max-w-3xl`, or full |
+| **Tabs support**      | **No** (space too limited)               | **Yes**, via `hlm-tabs`          |
+| **Sections (groups)** | Yes                                      | Yes                              |
+| **Shareable URL**     | Via query param (`?action=edit&id=uuid`) | Via route (`/tag/edit/:id`)      |
+| **List context**      | Visible behind the dialog                | Lost (navigated away)            |
 
-**Rule**: `widget.tab` is **ignored** in dialog mode. If a schema has tabs but the
-detail mode is `dialog`, that is a PRD violation — flag it.
+**Rule**: `widget.tab` is **ignored** in dialog mode. If a schema has tabs but the detail mode is
+`dialog`, that is a PRD violation — flag it.
 
 ---
 
 ## 2. Module-Level Fields (under `front`)
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `front.detailMode` | `'dialog' \| 'view'` | `'view'` | Render as full page (view) or dialog overlay |
-| `front.outlineIcon` | `string` | — | Icon identifier (e.g., `mat_outline:tag`) used in headers |
-| `front.solidIcon` | `string` | — | Solid variant of the icon |
+| Field               | Type                 | Default  | Description                                               |
+| ------------------- | -------------------- | -------- | --------------------------------------------------------- |
+| `front.detailMode`  | `'dialog' \| 'view'` | `'view'` | Render as full page (view) or dialog overlay              |
+| `front.outlineIcon` | `string`             | —        | Icon identifier (e.g., `mat_outline:tag`) used in headers |
+| `front.solidIcon`   | `string`             | —        | Solid variant of the icon                                 |
 
 ---
 
 ## 3. Property-Level Fields (under `widget`)
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `widget.tab` | `string` | — | Tab identifier. Fields sharing `tab` render in the same tab panel. **View mode only.** |
-| `widget.group` | `string` | — | Section identifier. Fields sharing `group` render under a common section title with visual separator. **Both modes.** |
-| `widget.detailSort` | `number` | `Infinity` | Ordering within the group (ascending) |
-| `widget.isDetailHidden` | `boolean` | `false` | Hides the field from the detail form |
-| `widget.type` | `string` | — | Component selector for relationship fields (`select`, `multiple-select`, `grid-select-element`, etc.) |
+| Field                   | Type      | Default    | Description                                                                                                           |
+| ----------------------- | --------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| `widget.tab`            | `string`  | —          | Tab identifier. Fields sharing `tab` render in the same tab panel. **View mode only.**                                |
+| `widget.group`          | `string`  | —          | Section identifier. Fields sharing `group` render under a common section title with visual separator. **Both modes.** |
+| `widget.detailSort`     | `number`  | `Infinity` | Ordering within the group (ascending)                                                                                 |
+| `widget.isDetailHidden` | `boolean` | `false`    | Hides the field from the detail form                                                                                  |
+| `widget.type`           | `string`  | —          | Component selector for relationship fields (`select`, `multiple-select`, `grid-select-element`, etc.)                 |
 
 Example:
 
@@ -90,9 +89,9 @@ for property in getFormDetailFieldsProperties(aggregateProperties):
     -> partials/fields/{property.type}-field
 ```
 
-The `widget.type` acts as the **component selector** — declaring which UI component
-handles each relationship. The dispatch is **deterministic**: the same input always produces
-the same partial selection.
+The `widget.type` acts as the **component selector** — declaring which UI component handles each
+relationship. The dispatch is **deterministic**: the same input always produces the same partial
+selection.
 
 ---
 
@@ -101,8 +100,8 @@ the same partial selection.
 Two optional organizers:
 
 - **`tab`**: container for a set of fields. Only applies in **view mode**.
-- **`group`**: section within a tab (or within the form if no tabs). Renders a section
-  title + visual separator. Applies in **both modes**.
+- **`group`**: section within a tab (or within the form if no tabs). Renders a section title +
+  visual separator. Applies in **both modes**.
 
 ### Rendering hierarchy
 
@@ -124,19 +123,25 @@ Has any field with `tab`?
 ### Generated HTML — tabs + groups (view mode)
 
 ```html
-<div hlmTabs tab="personal-data">
+<div
+  hlmTabs
+  tab="personal-data"
+>
   <hlm-tabs-list>
     <button hlmTabsTrigger="personal-data">Personal Data</button>
     <button hlmTabsTrigger="password-change">Password</button>
   </hlm-tabs-list>
 
   <div hlmTabsContent="personal-data">
-    <section class="max-w-lg" hlmCard>
+    <section
+      class="max-w-lg"
+      hlmCard
+    >
       <div hlmCardHeader>
         <h3 hlmCardTitle>Personal Information</h3>
       </div>
       <div hlmCardContent>
-        <form class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
+        <form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
           <!-- name, email fields -->
         </form>
       </div>
@@ -152,7 +157,7 @@ Has any field with `tab`?
 ### Generated HTML — groups only (dialog mode or view without tabs)
 
 ```html
-<form class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
+<form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
   <!-- Section: general -->
   <h4 class="col-span-full text-sm font-semibold">General</h4>
   <!-- fields with group: 'general' -->
@@ -171,34 +176,43 @@ Has any field with `tab`?
 
 The grid adapts to the detail mode and the number of visible fields:
 
-| Field count | Dialog mode | View mode |
-|---|---|---|
-| ≤5 | `compact` (grid-2) | `compact` (grid-2 + `max-w-lg`) |
-| 6–10 | `medium` (grid-6) | `medium` (grid-6 + `max-w-3xl`) |
-| >10 | `medium` (capped for dialog) | `full` (grid-12, full width) |
+| Field count | Dialog mode                  | View mode                       |
+| ----------- | ---------------------------- | ------------------------------- |
+| ≤5          | `compact` (grid-2)           | `compact` (grid-2 + `max-w-lg`) |
+| 6–10        | `medium` (grid-6)            | `medium` (grid-6 + `max-w-3xl`) |
+| >10         | `medium` (capped for dialog) | `full` (grid-12, full width)    |
 
 ### Form wrapper by mode and tier
 
 ```html
 <!-- VIEW MODE -->
 <!-- compact: ≤5 fields -->
-<section class="max-w-lg" hlmCard>
-  <form class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
-
-<!-- medium: 6–10 fields -->
-<section class="max-w-3xl" hlmCard>
-  <form class="grid grid-cols-2 md:grid-cols-6 gap-x-4 gap-y-5">
-
-<!-- full: >10 fields -->
-<section hlmCard>
-  <form class="grid grid-cols-6 md:grid-cols-12 gap-x-4 gap-y-5">
-
-<!-- DIALOG MODE -->
-<!-- compact: ≤5 fields -->
-<form class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
-
-<!-- medium: ≥6 fields (max for dialog) -->
-<form class="grid grid-cols-2 md:grid-cols-6 gap-x-4 gap-y-5">
+<section
+  class="max-w-lg"
+  hlmCard
+>
+  <form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+    <!-- medium: 6–10 fields -->
+    <section
+      class="max-w-3xl"
+      hlmCard
+    >
+      <form class="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-6">
+        <!-- full: >10 fields -->
+        <section hlmCard>
+          <form class="grid grid-cols-6 gap-x-4 gap-y-5 md:grid-cols-12">
+            <!-- DIALOG MODE -->
+            <!-- compact: ≤5 fields -->
+            <form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+              <!-- medium: ≥6 fields (max for dialog) -->
+              <form class="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-6"></form>
+            </form>
+          </form>
+        </section>
+      </form>
+    </section>
+  </form>
+</section>
 ```
 
 ### Tier decision logic
@@ -208,29 +222,26 @@ const fields = getFormDetailFieldsProperties(aggregateProperties);
 const fieldCount = fields.length;
 const isDialog = schema.front?.detailMode === 'dialog';
 
-const gridMode = fieldCount <= 5
-  ? 'compact'
-  : fieldCount <= 10
-    ? 'medium'
-    : isDialog ? 'medium' : 'full';  // dialog caps at medium
+const gridMode =
+  fieldCount <= 5 ? 'compact' : fieldCount <= 10 ? 'medium' : isDialog ? 'medium' : 'full'; // dialog caps at medium
 ```
 
 ---
 
 ## 7. Column Span Calculation
 
-Every field receives a `col-span-*` class. The same **semantic proportion** (third, half,
-twoThirds, full) maps to different concrete values per tier — preserving visual proportion
-across responsive contexts.
+Every field receives a `col-span-*` class. The same **semantic proportion** (third, half, twoThirds,
+full) maps to different concrete values per tier — preserving visual proportion across responsive
+contexts.
 
 ### Proportion → col-span per tier
 
-| Proportion | compact (grid-2) | medium (grid-6) | full (grid-12) |
-|---|---|---|---|
-| third (1/3) | 1 | 2 | 4 |
-| half (1/2) | 1 | 3 | 6 |
-| twoThirds (2/3) | 1 | 4 | 8 |
-| full (100%) | 2 | 6 | 12 |
+| Proportion      | compact (grid-2) | medium (grid-6) | full (grid-12) |
+| --------------- | ---------------- | --------------- | -------------- |
+| third (1/3)     | 1                | 2               | 4              |
+| half (1/2)      | 1                | 3               | 6              |
+| twoThirds (2/3) | 1                | 4               | 8              |
+| full (100%)     | 2                | 6               | 12             |
 
 ### Length → proportion
 
@@ -246,27 +257,30 @@ function lengthToProportion(length: number | undefined): 'third' | 'half' | 'two
 
 ### Type → proportion
 
-| Type | Proportion |
-|---|---|
-| `boolean` | third |
-| `date`, `timestamp` | third |
-| `enum` | third |
-| `password` | half |
-| `char` | `lengthToProportion(property.length)` |
-| `varchar`, `int`, `smallint`, `bigint` | `lengthToProportion(property.maxLength)` |
-| `decimal`, `float` | `lengthToProportion(property.decimals?.[0])` |
-| `text` | full |
-| `id`, `relationship` | half (full if `widget.type` includes "grid") |
+| Type                                   | Proportion                                   |
+| -------------------------------------- | -------------------------------------------- |
+| `boolean`                              | third                                        |
+| `date`, `timestamp`                    | third                                        |
+| `enum`                                 | third                                        |
+| `password`                             | half                                         |
+| `char`                                 | `lengthToProportion(property.length)`        |
+| `varchar`, `int`, `smallint`, `bigint` | `lengthToProportion(property.maxLength)`     |
+| `decimal`, `float`                     | `lengthToProportion(property.decimals?.[0])` |
+| `text`                                 | full                                         |
+| `id`, `relationship`                   | half (full if `widget.type` includes "grid") |
 
 ### Reference implementation
 
 ```typescript
 type GridMode = 'compact' | 'medium' | 'full';
 
-const SPAN_TABLE: Record<GridMode, { third: number; half: number; twoThirds: number; full: number }> = {
+const SPAN_TABLE: Record<
+  GridMode,
+  { third: number; half: number; twoThirds: number; full: number }
+> = {
   compact: { third: 1, half: 1, twoThirds: 1, full: 2 },
-  medium:  { third: 2, half: 3, twoThirds: 4, full: 6 },
-  full:    { third: 4, half: 6, twoThirds: 8, full: 12 },
+  medium: { third: 2, half: 3, twoThirds: 4, full: 6 },
+  full: { third: 4, half: 6, twoThirds: 8, full: 12 },
 };
 
 function calculateFieldColSpan(property: Property, gridMode: GridMode): string {
@@ -309,8 +323,8 @@ function calculateFieldColSpan(property: Property, gridMode: GridMode): string {
 }
 ```
 
-**Invariant**: partials never know the grid mode. They receive a pre-calculated `colSpan`
-string and apply it as-is to `<hlm-field class="{{ colSpan }}">`.
+**Invariant**: partials never know the grid mode. They receive a pre-calculated `colSpan` string and
+apply it as-is to `<hlm-field class="{{ colSpan }}">`.
 
 ---
 
@@ -320,11 +334,17 @@ Every field partial follows the same structure:
 
 ```html
 <hlm-field class="{{ colSpan }}">
-  <label hlmLabel for="{{ fieldId }}">{{ label }}</label>
-  <CONTROL formControlName="{{ fieldName }}" ... />
-  <hlm-field-error>
-    {{ signalForm.get('fieldName')?.errors | validationMessage }}
-  </hlm-field-error>
+  <label
+    hlmLabel
+    for="{{ fieldId }}"
+  >
+    {{ label }}
+  </label>
+  <CONTROL
+    formControlName="{{ fieldName }}"
+    ...
+  />
+  <hlm-field-error>{{ signalForm.get('fieldName')?.errors | validationMessage }}</hlm-field-error>
 </hlm-field>
 ```
 
@@ -341,31 +361,31 @@ Rules:
 
 ### Basic fields (Phase 1)
 
-| YAML Type | Spartan Control | HTML | Validators |
-|---|---|---|---|
-| `varchar` | `hlmInput` | `<input hlmInput>` | required?, maxLength?, minLength? |
-| `char` | `hlmInput` | `<input hlmInput>` | required?, maxLength (= length) |
-| `text` | `hlmTextarea` | `<textarea hlmTextarea>` | required?, maxLength? |
-| `int`, `smallint`, `bigint` | `hlmInput` | `<input hlmInput type="number">` | required? |
-| `decimal`, `float` | `hlmInput` | `<input hlmInput type="number" step="0.01">` | required? |
-| `boolean` | `hlm-switch` | `<hlm-switch>` | — |
-| `enum` | `hlm-select` | `<brn-select>` + `<hlm-option>` | required? |
-| `enum` (array) | `hlm-select` | `<brn-select multiple>` | — |
-| `password` | `hlmInput` | `<input hlmInput type="password">` | required?, maxLength? |
-| `date` | `hlm-date-picker` | Spartan date-picker (calendar + popover) | required? |
-| `timestamp` | `hlm-date-picker` | Spartan date-picker (calendar + popover) | required? |
+| YAML Type                   | Spartan Control   | HTML                                         | Validators                        |
+| --------------------------- | ----------------- | -------------------------------------------- | --------------------------------- |
+| `varchar`                   | `hlmInput`        | `<input hlmInput>`                           | required?, maxLength?, minLength? |
+| `char`                      | `hlmInput`        | `<input hlmInput>`                           | required?, maxLength (= length)   |
+| `text`                      | `hlmTextarea`     | `<textarea hlmTextarea>`                     | required?, maxLength?             |
+| `int`, `smallint`, `bigint` | `hlmInput`        | `<input hlmInput type="number">`             | required?                         |
+| `decimal`, `float`          | `hlmInput`        | `<input hlmInput type="number" step="0.01">` | required?                         |
+| `boolean`                   | `hlm-switch`      | `<hlm-switch>`                               | —                                 |
+| `enum`                      | `hlm-select`      | `<brn-select>` + `<hlm-option>`              | required?                         |
+| `enum` (array)              | `hlm-select`      | `<brn-select multiple>`                      | —                                 |
+| `password`                  | `hlmInput`        | `<input hlmInput type="password">`           | required?, maxLength?             |
+| `date`                      | `hlm-date-picker` | Spartan date-picker (calendar + popover)     | required?                         |
+| `timestamp`                 | `hlm-date-picker` | Spartan date-picker (calendar + popover)     | required?                         |
 
 ### Relationship fields (Phase 2+)
 
-| `widget.type` | Spartan Control | Phase |
-|---|---|---|
-| `select` | `<brn-select>` with observable data source | 2 |
-| `multiple-select` | `<brn-select multiple>` | 2 |
-| `async-search-select` | Composable `useAsyncSearch` + select | 3 |
-| `async-search-multiple-select` | Composable `useAsyncSearch` + multi-select | 3 |
-| `grid-select-element` | Composable `useGridSelect` + dialog | 3 |
-| `grid-select-multiple-elements` | Composable `useGridSelect` + pivot table | 3 |
-| `grid-elements-manager` | Composable `useGridManager` + inline CRUD | 3 |
+| `widget.type`                   | Spartan Control                            | Phase |
+| ------------------------------- | ------------------------------------------ | ----- |
+| `select`                        | `<brn-select>` with observable data source | 2     |
+| `multiple-select`               | `<brn-select multiple>`                    | 2     |
+| `async-search-select`           | Composable `useAsyncSearch` + select       | 3     |
+| `async-search-multiple-select`  | Composable `useAsyncSearch` + multi-select | 3     |
+| `grid-select-element`           | Composable `useGridSelect` + dialog        | 3     |
+| `grid-select-multiple-elements` | Composable `useGridSelect` + pivot table   | 3     |
+| `grid-elements-manager`         | Composable `useGridManager` + inline CRUD  | 3     |
 
 ---
 
@@ -373,15 +393,15 @@ Rules:
 
 Initial FormGroup values by property type:
 
-| YAML Type | Default |
-|---|---|
-| `varchar`, `char`, `text`, `password` | `''` |
-| `int`, `smallint`, `bigint`, `decimal`, `float` | `null` |
-| `boolean` | `false` |
-| `enum` | `null` |
-| `enum` (array) | `[]` |
-| `date`, `timestamp` | `null` |
-| `id` | `''` |
+| YAML Type                                       | Default |
+| ----------------------------------------------- | ------- |
+| `varchar`, `char`, `text`, `password`           | `''`    |
+| `int`, `smallint`, `bigint`, `decimal`, `float` | `null`  |
+| `boolean`                                       | `false` |
+| `enum`                                          | `null`  |
+| `enum` (array)                                  | `[]`    |
+| `date`, `timestamp`                             | `null`  |
+| `id`                                            | `''`    |
 
 ---
 
@@ -428,8 +448,7 @@ Fields are rendered in the order returned by `getFormDetailFieldsProperties()`:
 Within the form, render order is:
 
 1. Group by `tab` (if any) — tabs render in order of first field appearance
-2. Within each tab, group by `group` (if any) — sections render in order of first field
-   appearance
+2. Within each tab, group by `group` (if any) — sections render in order of first field appearance
 3. Within each group, sort by `detailSort`
 
 ---
@@ -440,23 +459,34 @@ Within the form, render order is:
 
 ```typescript
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule, RouterLink, NgIcon,
-    HlmButtonImports, HlmCardImports, HlmFieldImports,
-    HlmInputImports, HlmLabelImports, HlmSpinnerImports,
+    ReactiveFormsModule,
+    RouterLink,
+    NgIcon,
+    HlmButtonImports,
+    HlmCardImports,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmSpinnerImports,
   ],
   providers: [provideIcons({ lucideTag })],
   template: `
     <div class="space-y-3 px-6 pt-2 pb-6">
-      <section class="max-w-lg" hlmCard>
+      <section
+        class="max-w-lg"
+        hlmCard
+      >
         <div hlmCardHeader>
           <h3 hlmCardTitle>Tag Details</h3>
           <p hlmCardDescription>Tag configuration</p>
         </div>
         <div hlmCardContent>
-          <form class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5"
-                [formGroup]="signalForm" (ngSubmit)="onSubmit()">
+          <form
+            class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2"
+            [formGroup]="signalForm"
+            (ngSubmit)="onSubmit()"
+          >
             <!-- field partials -->
           </form>
         </div>
@@ -464,7 +494,9 @@ Within the form, render order is:
     </div>
   `,
 })
-export default class TagDetailComponent { /* ... */ }
+export default class TagDetailComponent {
+  /* ... */
+}
 ```
 
 ### Dialog mode, medium, with groups
@@ -472,11 +504,15 @@ export default class TagDetailComponent { /* ... */ }
 ```typescript
 @Component({
   selector: 'au-restaurant-detail-dialog',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
-    HlmDialogImports, HlmFieldImports, HlmInputImports, HlmLabelImports,
-    HlmButtonImports, HlmSpinnerImports, HlmFieldSeparatorImports,
+    HlmDialogImports,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmButtonImports,
+    HlmSpinnerImports,
+    HlmFieldSeparatorImports,
   ],
   template: `
     <hlm-dialog-header>
@@ -484,8 +520,11 @@ export default class TagDetailComponent { /* ... */ }
       <p hlmDialogDescription>Restaurant configuration</p>
     </hlm-dialog-header>
 
-    <form class="grid grid-cols-2 md:grid-cols-6 gap-x-4 gap-y-5"
-          [formGroup]="signalForm" (ngSubmit)="onSubmit()">
+    <form
+      class="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-6"
+      [formGroup]="signalForm"
+      (ngSubmit)="onSubmit()"
+    >
       <!-- group: general -->
       <h4 class="col-span-full text-sm font-semibold">General</h4>
       <!-- name, owner, city, address, phone, email fields -->
@@ -498,12 +537,25 @@ export default class TagDetailComponent { /* ... */ }
     </form>
 
     <hlm-dialog-footer>
-      <button hlmBtn variant="outline" (click)="close()">Cancel</button>
-      <button hlmBtn (click)="onSubmit()">Save</button>
+      <button
+        hlmBtn
+        variant="outline"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        (click)="onSubmit()"
+      >
+        Save
+      </button>
     </hlm-dialog-footer>
   `,
 })
-export class RestaurantDetailDialog { /* ... */ }
+export class RestaurantDetailDialog {
+  /* ... */
+}
 ```
 
 ### View mode with tabs, compact
@@ -543,21 +595,23 @@ template: `
 
 ## 15. Prototype-Specific Adaptations
 
-This skill runs inside `aurora-catalyst-prototype`. When composing or auditing here, all
-rules above apply **with these substitutions**:
+This skill runs inside `aurora-catalyst-prototype`. When composing or auditing here, all rules above
+apply **with these substitutions**:
 
 - **No Transloco** → use direct string labels (e.g., `Name`, not `{{ t('iam.tag.Name') }}`)
 - **No codegen types** → use local `.types.ts` interfaces
 - **No GraphQL composables** → use Signal-based mock services
-- **Standalone components**, **OnPush**, **inline templates**, **tab indentation**
+- **Standalone components**, **inline templates**, **tab indentation**
 
 What migrates from prototype to catalyst:
+
 - Layout and composition (grid tiers, col-span, tabs, groups)
 - FormGroup structure (validators, pickModel)
 - Component selection (which Spartan controls for which types)
 - Visual hierarchy decisions
 
 What does NOT migrate:
+
 - Mock services (replaced by Aurora codegen)
 - Direct string labels (replaced by Transloco)
 
@@ -575,6 +629,6 @@ A composed form is correct when:
 6. `id` is in FormGroup but NOT rendered
 7. Ordering follows: tab → group → detailSort
 8. The partial contract (`hlm-field` → `hlmLabel` → control → `hlm-field-error`) is intact
-9. Switching between dialog/view mode requires only changing `front.detailMode` — no
-   template structural changes needed
+9. Switching between dialog/view mode requires only changing `front.detailMode` — no template
+   structural changes needed
 10. Tabs are present ONLY in view mode

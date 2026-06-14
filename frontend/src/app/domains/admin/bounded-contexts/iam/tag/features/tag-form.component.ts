@@ -24,7 +24,6 @@ import { type IamTag } from '@src/src/app/aurora.types';
   providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <!-- #region AURORA:FORM-FIELDS-START -->
       <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-12">
           <label
@@ -52,7 +51,6 @@ import { type IamTag } from '@src/src/app/aurora.types';
           }
         </hlm-field>
       </form>
-      <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
 })
@@ -64,9 +62,8 @@ export class TagFormComponent {
   // outputs
   readonly save = output<IamTag>();
   readonly cancel = output<void>();
-  // Signal Forms (Angular 22): a signal model + form() schema. Spartan controls
-  // bind via [formField]; the schema declares only the rules, and messages
-  // resolve from each error's kind via SignalValidationMessagePipe (transloco).
+
+  // form
   protected readonly model = signal<{
     id: string | null;
     name: string;
