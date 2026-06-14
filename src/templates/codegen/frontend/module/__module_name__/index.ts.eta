@@ -1,8 +1,7 @@
 /**
-* @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
-*/
-export * from './data-access/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.graphql';
-export * from './data-access/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.list-config';
-export * from './data-access/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolvers';
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
+export * from './data-access';
+export * from './features';
 export * from './<%= it.fmt.toKebabCase(it.schema.moduleName) %>.columns';

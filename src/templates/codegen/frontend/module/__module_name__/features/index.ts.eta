@@ -1,5 +1,17 @@
+<%_ const modKebab = it.fmt.toKebabCase(it.schema.moduleName); _%>
+<%_ const modPascal = it.fmt.toPascalCase(it.schema.moduleName); _%>
+<%_ const isDialog = it.schema.front?.detailMode === 'dialog'; _%>
+<%_ const supportsEmbed = it.schema.front?.embedSupport === true; _%>
 /**
  * @aurora-catalyst-generated
- * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= modKebab %>.aurora.yaml
  */
-export * from './<%= it.fmt.toKebabCase(it.schema.moduleName) %>-list.component';
+export { default as <%= modPascal %>ListComponent } from './<%= modKebab %>-list.component';
+<% if (!isDialog) { -%>
+export { default as <%= modPascal %>DetailComponent } from './<%= modKebab %>-detail.component';
+<% } -%>
+export * from './<%= modKebab %>-form.component';
+<% if (supportsEmbed) { -%>
+export * from './<%= modKebab %>-form-embed.component';
+<% } -%>
+export * from './<%= modKebab %>-list-actions-cell.component';

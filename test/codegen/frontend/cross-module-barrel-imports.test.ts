@@ -5,14 +5,19 @@
  * and its related requirements for module barrel and features sub-barrel.
  *
  * Scenarios covered (all cite their spec scenario):
- *   Spec-Resolver-SameBC:  resolver imports target list-config via module barrel
- *   Spec-Resolver-CrossBC: resolver imports target via cross-BC barrel
- *   Spec-Resolver-Dedup:   two FKs to same target → one import with two symbols
- *   Spec-Detail-Grid:      detail component imports columns+list-config via module barrel
- *   Spec-Detail-Child:     detail component imports child list via features sub-barrel
- *   Spec-Barrel-ListConfig: module barrel exports list-config
- *   Spec-Features-Content:  features barrel exports only the list component
- *   Spec-Features-Detail:   detail component uses features sub-barrel for child embed
+ *   Spec-Resolver-SameBC:       resolver imports target list-config via module barrel
+ *   Spec-Resolver-CrossBC:      resolver imports target via cross-BC barrel
+ *   Spec-Resolver-Dedup:        two FKs to same target → one import with two symbols
+ *   Spec-Detail-Grid:           detail component imports columns+list-config via module barrel
+ *   Spec-Detail-Child:          detail component imports child list via features sub-barrel
+ *   Spec-Detail-Child-Named:    detail component embeds child list as NAMED (not default) import
+ *   Spec-Barrel-ListConfig:     module barrel re-exports data-access and features leaf barrels
+ *   Spec-Features-Content:      features barrel exports list+detail as named, form/* as star
+ *   Spec-Features-Detail:       detail component uses features sub-barrel for child embed
+ *   Spec-Features-Named:        features barrel exports * form and list-actions-cell (always)
+ *   Spec-Features-Dialog-Embed: features barrel in dialog+embedSupport exports form-embed
+ *   Spec-DataAccess-Content:    data-access barrel exports all data-access files
+ *   Spec-Pivot-Exclusion:       getPivotFrontendExcludedFiles includes data-access/index.ts
  */
 
 import { expect } from 'chai';
@@ -26,6 +31,7 @@ import {
     PROPERTY_TYPE,
     RELATIONSHIP_TYPE,
 } from '../../../src/generator/domain/config.js';
+import { getPivotFrontendExcludedFiles } from '../../../src/generator/domain/pivot.js';
 import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
 import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
@@ -41,6 +47,8 @@ const TEMPLATE_DETAIL =
 const TEMPLATE_INDEX = 'frontend/module/__module_name__/index.ts.eta';
 const TEMPLATE_FEATURES_INDEX =
     'frontend/module/__module_name__/features/index.ts.eta';
+const TEMPLATE_DATA_ACCESS_INDEX =
+    'frontend/module/__module_name__/data-access/index.ts.eta';
 
 /** Mirror of the runtime `templateData` bag in `handler-utils.ts::buildOptions`. */
 function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
@@ -151,27 +159,64 @@ describe('frontend codegen — cross-module barrel imports', () => {
             // Must NOT use deep component path
             expect(out).to.not.match(/from '\.\.\/\.\.\/.+\/features\/.+-list\.component'/);
         });
+
+        it('[Spec-Detail-Child-Named] detail component embeds child list as NAMED (not default) import', () => {
+            // Scenario: WHEN iam/tenant has a grid-elements-manager targeting iam/tag
+            // THEN import is a NAMED import: `import { TagListComponent } from '../../tag/features'`
+            // AND it is NOT a default import: `import TagListComponent from '../../tag/features'`
+            const out = withFixturesCwd(() => {
+                const schema = loadSchema('iam', 'tenant');
+                return render(TEMPLATE_DETAIL, buildTemplateData(schema));
+            });
+
+            // Named import (braces around symbol)
+            expect(out).to.include("import { TagListComponent }");
+            // Must NOT be a bare default import (no braces)
+            expect(out).to.not.match(/import TagListComponent from/);
+        });
     });
 
     // ──────────────────────────────────────────────────────────────────────────
-    // Requirement: Module barrel exports the list-config
+    // Requirement: Module barrel exports the leaf barrels
     // ──────────────────────────────────────────────────────────────────────────
 
-    describe('Module barrel (index.ts) — list-config export', () => {
-        it('[Spec-Barrel-ListConfig] barrel includes export of list-config alongside existing exports', () => {
+    describe('Module barrel (index.ts) — leaf barrel re-exports', () => {
+        it('[Spec-Barrel-ListConfig] barrel composes data-access and features leaf barrels (no deep paths)', () => {
             // Scenario: barrel content after generation
             // WHEN a module generates its index.ts
-            // THEN it contains export * from './data-access/<mod>.list-config'
+            // THEN it re-exports from leaf barrels (./data-access and ./features)
+            // AND retains the columns export
+            // AND does NOT use deep paths like ./data-access/<mod>.list-config
             const out = withFixturesCwd(() => {
                 const schema = loadSchema('iam', 'permission');
                 return render(TEMPLATE_INDEX, buildTemplateData(schema));
             });
 
-            expect(out).to.include("export * from './data-access/permission.list-config';");
-            // Existing exports must still be present
-            expect(out).to.include("export * from './data-access/permission.graphql'");
-            expect(out).to.include("export * from './data-access/permission.resolvers'");
-            expect(out).to.include("export * from './permission.columns'");
+            expect(out).to.include("export * from './data-access';");
+            expect(out).to.include("export * from './features';");
+            expect(out).to.include("export * from './permission.columns';");
+            // Must NOT use deep data-access paths
+            expect(out).to.not.include("export * from './data-access/permission.list-config'");
+        });
+    });
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // Requirement: data-access leaf barrel exports all data-access files
+    // ──────────────────────────────────────────────────────────────────────────
+
+    describe('Data-access barrel (data-access/index.ts) — content', () => {
+        it('[Spec-DataAccess-Content] data-access barrel exports all data-access files', () => {
+            // Scenario: WHEN iam/permission generates its data-access/index.ts
+            // THEN it contains exports for graphql, list-config, detail-config, and resolvers
+            const out = withFixturesCwd(() => {
+                const schema = loadSchema('iam', 'permission');
+                return render(TEMPLATE_DATA_ACCESS_INDEX, buildTemplateData(schema));
+            });
+
+            expect(out).to.include("export * from './permission.graphql';");
+            expect(out).to.include("export * from './permission.list-config';");
+            expect(out).to.include("export * from './permission.detail-config';");
+            expect(out).to.include("export * from './permission.resolvers';");
         });
     });
 
@@ -180,31 +225,82 @@ describe('frontend codegen — cross-module barrel imports', () => {
     // ──────────────────────────────────────────────────────────────────────────
 
     describe('Features barrel (features/index.ts) — embeddable surface', () => {
-        it('[Spec-Features-Content] features barrel exports only the list component', () => {
-            // Scenario: features barrel content
-            // WHEN a module generates in either detailMode
-            // THEN features/index.ts exports the list component and nothing else
+        it('[Spec-Features-Content] features barrel exports list and detail as named, form as star (view mode)', () => {
+            // Scenario: WHEN iam/permission (view mode) generates features/index.ts
+            // THEN list and detail are named re-exports (not export *)
+            // AND form component is star-exported
             const out = withFixturesCwd(() => {
                 const schema = loadSchema('iam', 'permission');
                 return render(TEMPLATE_FEATURES_INDEX, buildTemplateData(schema));
             });
 
-            expect(out).to.include("export * from './permission-list.component';");
-            // Form and detail MUST NOT be exported
-            expect(out).to.not.include('form.component');
-            expect(out).to.not.include('detail.component');
+            // Named re-exports for list and detail (view mode includes detail)
+            expect(out).to.include("export { default as PermissionListComponent } from './permission-list.component';");
+            expect(out).to.include("export { default as PermissionDetailComponent } from './permission-detail.component';");
+            // Must NOT use broken export * for list or detail
+            expect(out).to.not.include("export * from './permission-list.component';");
+            // Whitespace discipline: JSDoc close sits on its own line, NOT glued to the first export
+            expect(out).to.match(/\*\/\nexport \{ default as PermissionListComponent }/);
         });
 
-        it('[Spec-Features-Content] features barrel works for dialog detailMode too', () => {
-            // Scenario: features barrel content — WHEN a module generates in dialog detailMode
+        it('[Spec-Features-Content] features barrel works for dialog detailMode too (no DetailComponent)', () => {
+            // Scenario: WHEN iam/tag (dialog detailMode) generates features/index.ts
+            // THEN list is a named re-export
+            // AND there is NO DetailComponent (dialog mode has no detail page)
             const out = withFixturesCwd(() => {
                 const schema = loadSchema('iam', 'tag');
                 return render(TEMPLATE_FEATURES_INDEX, buildTemplateData(schema));
             });
 
-            expect(out).to.include("export * from './tag-list.component';");
-            expect(out).to.not.include('form.component');
-            expect(out).to.not.include('detail.component');
+            expect(out).to.include("export { default as TagListComponent } from './tag-list.component';");
+            // dialog mode: no detail component
+            expect(out).to.not.include('TagDetailComponent');
+            // Must NOT use broken export * for list
+            expect(out).to.not.include("export * from './tag-list.component';");
+        });
+
+        it('[Spec-Features-Named] features barrel always exports * form and list-actions-cell', () => {
+            // Scenario: WHEN iam/permission (view mode, no embedSupport) generates features/index.ts
+            // THEN form component and list-actions-cell component are star-exported
+            const out = withFixturesCwd(() => {
+                const schema = loadSchema('iam', 'permission');
+                return render(TEMPLATE_FEATURES_INDEX, buildTemplateData(schema));
+            });
+
+            expect(out).to.include("export * from './permission-form.component';");
+            expect(out).to.include("export * from './permission-list-actions-cell.component';");
+        });
+
+        it('[Spec-Features-Dialog-Embed] features barrel in dialog mode with embedSupport exports form-embed', () => {
+            // Scenario: WHEN iam/tag (dialog mode, embedSupport: true) generates features/index.ts
+            // THEN form-embed component is also star-exported
+            // AND list-actions-cell and form are star-exported
+            // AND list is a named re-export
+            // AND there is no DetailComponent (dialog mode)
+            const out = withFixturesCwd(() => {
+                const schema = loadSchema('iam', 'tag');
+                return render(TEMPLATE_FEATURES_INDEX, buildTemplateData(schema));
+            });
+
+            expect(out).to.include("export * from './tag-form.component';");
+            expect(out).to.include("export * from './tag-form-embed.component';");
+            expect(out).to.include("export * from './tag-list-actions-cell.component';");
+            expect(out).to.include("export { default as TagListComponent } from './tag-list.component';");
+            expect(out).to.not.include('TagDetailComponent');
+        });
+    });
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // Requirement: Pivot exclusion includes data-access/index.ts
+    // ──────────────────────────────────────────────────────────────────────────
+
+    describe('Pivot exclusion list', () => {
+        it('[Spec-Pivot-Exclusion] getPivotFrontendExcludedFiles includes data-access/index.ts', () => {
+            // Scenario: data-access leaf barrel must also be excluded for pivots
+            // because it re-exports resolvers which is already excluded
+            const excluded = getPivotFrontendExcludedFiles('permission-role');
+
+            expect(excluded).to.include('data-access/index.ts');
         });
     });
 });
