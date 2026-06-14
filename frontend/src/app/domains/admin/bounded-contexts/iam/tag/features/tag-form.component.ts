@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { Component, effect, input, output, signal } from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { SignalValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -64,34 +64,21 @@ export class TagFormComponent {
   readonly cancel = output<void>();
 
   // form
-  protected readonly model = signal<{
+  protected readonly model = linkedSignal<{
     id: string | null;
     name: string;
-  }>({
-    id: null,
-    name: '',
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      name: init?.name ?? '',
+    };
   });
 
   readonly signalForm = form(this.model, (path) => {
     required(path.name);
     maxLength(path.name, 64);
   });
-
-  constructor() {
-    // Edit mode: project the denormalized read shape into the form model. M2M
-    // relations (`init.<plural>: T[]`) become the normalized `<singular>Ids:
-    // string[]`; every other field maps straight across, coalescing null to the
-    // control default. Signal Forms binds the controls — no manual change
-    // detection bridge is needed.
-    effect(() => {
-      const init = this.initial();
-      if (!init) return;
-      this.model.set({
-        id: init.id ?? null,
-        name: init.name ?? '',
-      });
-    });
-  }
 
   submit(): void {
     // Signal Forms `submit()` marks every field touched (revealing errors) and
