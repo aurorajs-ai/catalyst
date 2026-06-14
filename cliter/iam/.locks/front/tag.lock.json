@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.detail-config.ts"
     },
     {
-      "integrity": "sha1:82e2971d5166da15a5a60b92b502dd646be94792",
+      "integrity": "sha1:dae81859bea1fb2b662bf23fed27b7c0e7b0b6df",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.graphql.ts"
     },
     {
@@ -23,6 +23,10 @@
     {
       "integrity": "sha1:ac8df221ec8aefe050a3d031a2f7548e670c5c77",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:79a2cbc247ec9e1a783c2243fa4693aca8a10156",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/index.ts"
     },
     {
       "integrity": "sha1:13d0cf13a500099f171c0c9f9639a158dd5eaebf",
@@ -37,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-list.component.ts"
     },
     {
-      "integrity": "sha1:3c025fea1bda9919ab795e4927f7e49f2562ec97",
+      "integrity": "sha1:57c6fa8139a46c63b3db4023102212b928952c0d",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/index.ts"
     },
     {
-      "integrity": "sha1:48877d75d9cd8b2982da5a54fbe243ab271176ef",
+      "integrity": "sha1:e8bf11fc59e144116bc5f83953eefba45f1890ce",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/index.ts"
     }
   ],

@@ -30,6 +30,7 @@ export const getQuery = gql`
     }
   }
 `;
+
 export const findByIdQuery = gql`
   query IamFindTagById($id: ID, $constraint: QueryStatement) {
     object: iamFindTagById(id: $id, constraint: $constraint) {
@@ -38,6 +39,7 @@ export const findByIdQuery = gql`
     }
   }
 `;
+
 export const findQuery = gql`
   query IamFindTag($query: QueryStatement, $constraint: QueryStatement) {
     object: iamFindTag(query: $query, constraint: $constraint) {
