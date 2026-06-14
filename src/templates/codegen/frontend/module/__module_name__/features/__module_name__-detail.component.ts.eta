@@ -299,15 +299,16 @@
   }
 
   // SPEC-15: each grid-elements-manager widget needs the child list-component
-  // imported as default (the list emits `export default class XListComponent`
-  // for compat with router lazy-loading).
+  // imported as NAMED from the child's features sub-barrel. The features barrel
+  // re-exports the file's default export under `<Mod>ListComponent` (named binding),
+  // so a named import compiles and satisfies upstream `export *` aggregation.
   if (hasGem) {
     const seenGemImports = new Set();
     for (const gem of gemMeta) {
       const key = gem.listImportPath + '::' + gem.listClassName;
       if (seenGemImports.has(key)) continue;
       seenGemImports.add(key);
-      importsArray.push({ defaultImport: true, items: [gem.listClassName], path: gem.listImportPath });
+      importsArray.push({ items: [gem.listClassName], path: gem.listImportPath });
     }
   }
 

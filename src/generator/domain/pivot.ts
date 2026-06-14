@@ -72,6 +72,10 @@ export const getPivotFrontendExcludedFiles = (modKebab: string): string[] => [
   // barrel would dangle (TS2305). Skip it entirely; nothing imports the
   // pivot's barrel (verified by grep).
   `index.ts`,
+  // The data-access leaf barrel re-exports `<mod>.resolvers`, which is excluded
+  // above. Emitting a barrel that references a non-emitted file would dangle
+  // (TS2307). Skip it for the same reason as the module index.ts.
+  `data-access/index.ts`,
   // Pivot resolvers are dead code: pivots have no standalone routes (no list /
   // detail components that consume a route resolver). The emitted resolvers
   // file imports `<mod>.columns` which is excluded above, so emitting it

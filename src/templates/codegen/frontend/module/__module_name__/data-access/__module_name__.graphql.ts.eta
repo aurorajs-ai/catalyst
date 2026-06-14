@@ -80,6 +80,7 @@ export const getQuery = gql`
     }
   }
 `;
+
 export const findByIdQuery = gql`
   query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
@@ -100,6 +101,7 @@ export const findByIdQuery = gql`
     }
   }
 `;
+
 export const findQuery = gql`
   query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
     $query: QueryStatement

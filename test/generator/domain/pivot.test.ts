@@ -179,8 +179,8 @@ describe('isPivotAggregate', () => {
 });
 
 describe('getPivotFrontendExcludedFiles', () => {
-  it('returns 8 paths', () => {
-    expect(getPivotFrontendExcludedFiles('permission-role')).to.have.lengthOf(8);
+  it('returns 9 paths', () => {
+    expect(getPivotFrontendExcludedFiles('permission-role')).to.have.lengthOf(9);
   });
 
   it('paths are prefixed with the kebab-case module name', () => {
@@ -192,6 +192,7 @@ describe('getPivotFrontendExcludedFiles', () => {
     expect(paths).to.include('permission-role-list-actions-cell.component.ts');
     expect(paths).to.include('permission-role.columns.ts');
     expect(paths).to.include('index.ts');
+    expect(paths).to.include('data-access/index.ts');
     expect(paths).to.include('permission-role.resolvers.ts');
   });
 });
