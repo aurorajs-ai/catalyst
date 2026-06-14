@@ -27,7 +27,6 @@ import { type IamUser } from '@src/src/app/aurora.types';
   providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <!-- #region AURORA:FORM-FIELDS-START -->
       <form
         class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
         [formGroup]="signalForm"
@@ -169,7 +168,6 @@ import { type IamUser } from '@src/src/app/aurora.types';
           </hlm-field-error>
         </hlm-field>
       </form>
-      <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
 })

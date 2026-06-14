@@ -29,7 +29,6 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
   providers: [provideTranslocoScope('o-auth')],
   template: `
     <ng-container *transloco="let t; scope: 'o-auth'">
-      <!-- #region AURORA:FORM-FIELDS-START -->
       <form
         class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
         [formGroup]="signalForm"
@@ -157,7 +156,6 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
           </label>
         </hlm-field>
       </form>
-      <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
 })

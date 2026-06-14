@@ -2,9 +2,9 @@
  * File writer — handles writing a single template file with
  * overwrite/lock logic, binary copy, and .origin file creation.
  *
- * Preservation regions: when a file has AURORA:<NAME>-START/END markers,
- * per-region hashes in the lockfile decide (on regeneration) whether to
- * propagate template improvements or to preserve the user's custom body.
+ * When a file's sha1(currentContent) matches the lockfile integrity, it is
+ * overwritten in place. When it diverges (user modified), a .origin file is
+ * created with the new template content for manual review.
  */
 
 import chalk from 'chalk';
@@ -21,11 +21,7 @@ import {
 import { replaceFilename } from './filename-resolver.js';
 import {
   findLockFile,
-  hashRegionBodies,
-  mergePreservationRegions,
-  type MergeResult,
   sha1,
-  sha1WithPreservation,
 } from './lock-file.js';
 import { formatCode } from './prettier-engine.js';
 import { render } from './template-engine.js';
@@ -73,8 +69,6 @@ export async function writeFile(
   }
 
   // IMPORTANT: format with the consumer project's Prettier BEFORE writing & hashing.
-  // Region bodies are never reformatted — preserved bodies are copied byte-for-byte
-  // after Prettier has run on the full newContent.
   contents = await formatCode(contents, writePath);
 
   if (existFile && !options.force) {
@@ -91,31 +85,23 @@ export async function writeFile(
       writePath,
     });
   } else {
-    // New file — no merge; template body is canonical
+    // New file — template body is canonical
     const dir = path.dirname(writePath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(writePath, contents, 'utf8');
     logger.log('%s %s', chalk.green.bold('[FILE CREATED]'), nameReplaced);
   }
 
-  // Track in lock files — integrity and region hashes reflect the TEMPLATE
-  // output (`contents`), NOT the merged on-disk content. This is critical:
-  // priorHashes must represent "what the template last produced" so that
-  // the next regeneration can detect user edits (disk ≠ last template body).
-  // Hashing the merged disk content would corrupt priorHashes when a user
-  // body is preserved — on the next template change the preserved body
-  // would look unchanged and be silently overwritten.
+  // Track in lock files — integrity reflects the TEMPLATE output (`contents`),
+  // NOT any merged or modified on-disk content. This is critical: the next
+  // regeneration compares disk against this hash to detect user edits.
   const posixPath =
     path.sep === '\\' ? relativeFilePath.replaceAll('\\', '/') : relativeFilePath;
 
-  const regions = hashRegionBodies(contents);
   const lockEntry: LockFile = {
-    integrity: `sha1:${sha1WithPreservation(contents)}`,
+    integrity: `sha1:${sha1(contents)}`,
     path: posixPath,
   };
-  if (Object.keys(regions).length > 0) {
-    lockEntry.regions = regions;
-  }
 
   ctx.result.lockFiles.push(lockEntry);
 }
@@ -131,49 +117,13 @@ interface ExistingFileParams {
   writePath: string;
 }
 
-function logRegionOutcomes(
-  logger: FileLogger,
-  params: ExistingFileParams,
-  merge: MergeResult,
-): void {
-  if (params.verbose) {
-    for (const name of merge.updated) {
-      logger.log(
-        '%s %s: %s',
-        chalk.magenta.bold('[REGION UPDATED]'),
-        params.nameReplaced,
-        name,
-      );
-    }
-
-    for (const name of merge.preserved) {
-      logger.log(
-        '%s %s: %s',
-        chalk.cyan.bold('[REGION PRESERVED]'),
-        params.nameReplaced,
-        name,
-      );
-    }
-  }
-
-  // Dropped is always shown, regardless of --verbose
-  for (const name of merge.dropped) {
-    logger.log(
-      '%s %s: %s',
-      chalk.redBright.bold('[REGION DROPPED]'),
-      params.nameReplaced,
-      name,
-    );
-  }
-}
-
 function handleExistingFile(
   logger: FileLogger,
   params: ExistingFileParams,
 ): void {
   const currentFile = fs.readFileSync(params.writePath, 'utf8');
 
-  // FILE_TAGS sentinels are static full-file hashes — not region-aware.
+  // FILE_TAGS sentinels are static full-file hashes.
   // Ignored files skip the entire pipeline (no merge, no .origin).
   const currentFileHash = sha1(currentFile);
   const firstLine = currentFile.split(/\r?\n/)[0] ?? '';
@@ -197,22 +147,12 @@ function handleExistingFile(
     return;
   }
 
-  // Region-aware merge: decide per-region body (template vs disk) using
-  // priorHashes from the lockfile. If priorHashes is absent (legacy lockfile
-  // or no entry), mergePreservationRegions falls back to "preserve all".
   const lockEntry = findLockFile(params.lockFiles, params.relativeFilePath);
-  const merge = mergePreservationRegions(
-    params.contents,
-    currentFile,
-    lockEntry?.regions,
-  );
+  const fileUnchanged =
+    !lockEntry || lockEntry.integrity === `sha1:${sha1(currentFile)}`;
 
-  const currentSkeletonHash = sha1WithPreservation(currentFile);
-  const skeletonUnchanged =
-    !lockEntry || lockEntry.integrity === `sha1:${currentSkeletonHash}`;
-
-  if (skeletonUnchanged) {
-    fs.writeFileSync(params.writePath, merge.content, 'utf8');
+  if (fileUnchanged) {
+    fs.writeFileSync(params.writePath, params.contents, 'utf8');
     if (params.verbose) {
       logger.log(
         '%s %s',
@@ -221,14 +161,13 @@ function handleExistingFile(
       );
     }
 
-    logRegionOutcomes(logger, params, merge);
     return;
   }
 
-  // Skeleton was modified by user → create .origin with merged regions so
-  // the manual merge already carries the user's custom bodies.
+  // File was modified by user → create .origin with new template content so
+  // the user can review and apply the diff manually.
   const originPath = params.writePath.replace(/\.(?=[^.]*$)/, '.origin.');
-  fs.writeFileSync(originPath, merge.content, 'utf8');
+  fs.writeFileSync(originPath, params.contents, 'utf8');
 
   const originFileName = params.nameReplaced.replace(/\.(?=[^.]*$)/, '.origin.');
   params.result.originFiles.push(
@@ -240,5 +179,4 @@ function handleExistingFile(
     chalk.redBright.bold('[ORIGIN FILE CREATED]'),
     originFileName,
   );
-  logRegionOutcomes(logger, params, merge);
 }

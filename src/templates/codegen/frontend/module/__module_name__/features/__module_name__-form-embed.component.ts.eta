@@ -34,8 +34,6 @@
 
   // ================================================================
   // Detect which field types are present (for conditional imports).
-  // Custom form bodies are supported via the AURORA:FORM-FIELDS preservation
-  // region below — the dev edits inside the markers and regens preserve it.
   // ================================================================
   const formFields = it.filters.getFormDetailFieldsProperties(embedAggregateProperties);
   const formGroupFields = it.filters.getFormGroupFieldsProperties(embedAggregateProperties);
@@ -127,11 +125,29 @@
     };
   });
 
+  // Scalar-array fields carrying a search-select-family widget (no relationship field).
+  // These need an Option[] input declared (the partial already binds [options]="propCamel()").
+  // Scoped to SEARCH_SELECT_TYPES only: select/multiple-select/grid-select-element partials
+  // compute relSingular+Options unconditionally and do NOT support the no-relationship path.
+  const scalarArrayRelFields = formFields.filter(p =>
+    p.type === it.propertyType.ARRAY &&
+    !p.relationship &&
+    SEARCH_SELECT_TYPES.has(p.widget?.type)
+  );
+  const hasScalarArrayRelFields = scalarArrayRelFields.length > 0;
+
   const hasSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT);
-  const hasSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SEARCH_SELECT);
-  const hasMultipleSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.MULTIPLE_SEARCH_SELECT);
-  const hasAsyncSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT);
-  const hasAsyncMultipleSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT);
+  // Directive-import predicates check the UNION of relational fields (with relationship) AND
+  // scalar-array search-select fields (no relationship) — both emit the directive in the template.
+  const hasSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SEARCH_SELECT) ||
+    scalarArrayRelFields.some(p => p.widget?.type === it.widgetType.SEARCH_SELECT);
+  const hasMultipleSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.MULTIPLE_SEARCH_SELECT) ||
+    scalarArrayRelFields.some(p => p.widget?.type === it.widgetType.MULTIPLE_SEARCH_SELECT);
+  const hasAsyncSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT) ||
+    scalarArrayRelFields.some(p => p.widget?.type === it.widgetType.ASYNC_SEARCH_SELECT);
+  const hasAsyncMultipleSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT) ||
+    scalarArrayRelFields.some(p => p.widget?.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT);
+  // ToOptionsPipe is only needed by relational fields (scalar-array binds [options]="propCamel()" directly).
   const hasAnySearchSelectField = relationalFields.some(p => SEARCH_SELECT_TYPES.has(p.widget.type));
   const hasAnyAsyncSearchField = hasAsyncSearchSelectField || hasAsyncMultipleSearchSelectField;
   const hasGridSelectElementField = relationalFields.some(p => p.widget.type === it.widgetType.GRID_SELECT_ELEMENT);
@@ -173,6 +189,7 @@
   if (hasSelectField) auroraImports.push('itemLabelOf');
   if (hasDateField) auroraImports.push('DateField');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
+  if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
 
   const aggregateTypeItems = ['type ' + aggregate];
   for (const meta of relMeta) {
@@ -252,9 +269,7 @@ _%>
   providers: [provideTranslocoScope('<%= bcKebab %>')],
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
-      <!-- #region AURORA:FORM-FIELDS-START -->
 <%~ include('/partials/form/form-body', { ...it, schema: embedSchema }) -%>
-      <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
 })
@@ -294,6 +309,11 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } -%>
 <% } -%>
 
+<% } -%>
+<% if (hasScalarArrayRelFields) { -%>
+<% for (const p of scalarArrayRelFields) { -%>
+  readonly <%= it.fmt.toCamelCase(p.name) %> = input<Option[]>([]);
+<% } -%>
 <% } -%>
 <%_
   // Build the emitted controls once so the signal model type, its defaults, and
@@ -356,7 +376,11 @@ export class <%= modPascal %>FormEmbedComponent {
       if (!init) return;
       this.model.set({
 <% for (const f of emittedFields) { -%>
+<% if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
+        <%= f.name %>: (init.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
+<% } else { -%>
         <%= f.name %>: init.<%= f.name %> ?? <%= f.default %>,
+<% } -%>
 <% } -%>
       });
     });

@@ -45,8 +45,7 @@ export type Gender = 'feminine' | 'masculine';
  * - `dialog`: detail lives inside the list as an `<hlm-dialog>` modal;
  *   no detail component file is emitted.
  *
- * Custom form bodies are supported via the `AURORA:FORM-FIELDS-START/END`
- * preservation region inside `*-form.component.ts`, independent of detailMode.
+ * Custom form bodies are reconciled via `.origin` on regen.
  */
 export type DetailMode = 'dialog' | 'view';
 
@@ -355,22 +354,14 @@ export function buildPivotSchema(
 /**
  * Entry persisted in `cliter/<bc>/.locks/<scope>/<module>.lock.json`.
  *
- * Records the integrity hash of a generated file so subsequent regenerations
- * can tell whether the user edited it. The optional `regions` map enables
- * per-preservation-region hashing — see the `lock-file.ts` utilities.
+ * Records the SHA-1 hash of a generated file's full content so subsequent
+ * regenerations can tell whether the user edited it.
  */
 export interface LockFile {
-  /** SHA-1 hash of the skeleton (body of preservation regions excluded), prefixed with `sha1:`. */
+  /** SHA-1 hash of the full file content, prefixed with `sha1:`. */
   integrity: string;
   /** Relative path of the file, using POSIX separators. */
   path: string;
-  /**
-   * Map of preservation region name → SHA-1 of the normalized body the
-   * template produced on the previous generation. Absence means the entry
-   * predates preservation-regions support; the merge falls back to preserving
-   * all region bodies to stay safe.
-   */
-  regions?: Record<string, string>;
 }
 
 /**
