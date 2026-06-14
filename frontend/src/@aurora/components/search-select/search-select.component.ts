@@ -33,7 +33,7 @@ import type { Option } from '../types';
       [itemToString]="optionToString"
       [isItemEqualToValue]="optionEqual"
       (valueChange)="onValueChange($event)"
-      (closed)="touched.emit()"
+      (closed)="touch.emit()"
     >
       <hlm-combobox-input
         [inputId]="inputId()"
@@ -53,10 +53,6 @@ import type { Option } from '../types';
         </div>
       </hlm-combobox-content>
     </hlm-combobox>
-
-    @if (errorMessage(); as err) {
-      <p class="text-destructive mt-1 text-xs">{{ err }}</p>
-    }
   `,
 })
 export class SearchSelect {
@@ -70,9 +66,8 @@ export class SearchSelect {
   readonly placeholder = input<string>('Search...');
   readonly disabled = input<boolean>(false);
   readonly emptyMessage = input<string>('No results');
-  readonly errorMessage = input<string | null>(null);
 
-  readonly touched = output<void>();
+  readonly touch = output<void>();
 
   protected readonly selectedOption = computed<Option | null>(() => {
     const current = this.value();

@@ -34,7 +34,7 @@ import type { Option } from '../types';
  *   [emptyMessage]="t('Aurora.NoResults')"
  *   (valueChange)="form.controls.clientId.setValue($event)"
  *   (searchChange)="onClientSearch($event)"
- *   (touched)="form.controls.clientId.markAsTouched()"
+ *   (touch)="form.controls.clientId.markAsTouched()"
  * />
  */
 @Component({
@@ -52,7 +52,7 @@ import type { Option } from '../types';
       [isItemEqualToValue]="optionEqual"
       (valueChange)="onComboboxValueChange($event)"
       (searchChange)="onComboboxSearchChange($event)"
-      (closed)="touched.emit()"
+      (closed)="touch.emit()"
     >
       <hlm-combobox-input
         [inputId]="inputId()"
@@ -85,10 +85,6 @@ import type { Option } from '../types';
         </div>
       </hlm-combobox-content>
     </hlm-combobox>
-
-    @if (errorMessage(); as err) {
-      <p class="text-destructive mt-1 text-xs">{{ err }}</p>
-    }
   `,
 })
 export class AsyncSearchSelect implements OnInit {
@@ -104,12 +100,11 @@ export class AsyncSearchSelect implements OnInit {
   readonly placeholder = input<string>('Search...');
   readonly disabled = input<boolean>(false);
   readonly emptyMessage = input<string>('No results');
-  readonly errorMessage = input<string | null>(null);
   readonly debounce = input<number>(300);
 
   readonly searchChange = output<string>();
   readonly loadMore = output<void>();
-  readonly touched = output<void>();
+  readonly touch = output<void>();
 
   protected readonly loadMoreSentinel = viewChild<ElementRef<HTMLElement>>('loadMoreSentinel');
 

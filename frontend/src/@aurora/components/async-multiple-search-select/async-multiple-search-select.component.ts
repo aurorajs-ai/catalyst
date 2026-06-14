@@ -33,7 +33,7 @@ import type { Option } from '../types';
  *   [emptyMessage]="t('Aurora.NoResults')"
  *   (valueChange)="form.controls.tagIds.setValue($event)"
  *   (searchChange)="onTagSearch($event)"
- *   (touched)="form.controls.tagIds.markAsTouched()"
+ *   (touch)="form.controls.tagIds.markAsTouched()"
  * />
  */
 @Component({
@@ -51,7 +51,7 @@ import type { Option } from '../types';
       [isItemEqualToValue]="optionEqual"
       (valueChange)="onValueChange($event)"
       (searchChange)="onSearchChange($event)"
-      (closed)="touched.emit()"
+      (closed)="touch.emit()"
     >
       <hlm-combobox-chips class="w-full">
         <ng-template
@@ -95,10 +95,6 @@ import type { Option } from '../types';
         </div>
       </hlm-combobox-content>
     </hlm-combobox-multiple>
-
-    @if (errorMessage(); as err) {
-      <p class="text-destructive mt-1 text-xs">{{ err }}</p>
-    }
   `,
 })
 export class AsyncMultipleSearchSelect implements OnInit {
@@ -114,12 +110,11 @@ export class AsyncMultipleSearchSelect implements OnInit {
   readonly placeholder = input<string>('Search...');
   readonly disabled = input<boolean>(false);
   readonly emptyMessage = input<string>('No results');
-  readonly errorMessage = input<string | null>(null);
   readonly debounce = input<number>(300);
 
   readonly searchChange = output<string>();
   readonly loadMore = output<void>();
-  readonly touched = output<void>();
+  readonly touch = output<void>();
 
   protected readonly loadMoreSentinel = viewChild<ElementRef<HTMLElement>>('loadMoreSentinel');
 

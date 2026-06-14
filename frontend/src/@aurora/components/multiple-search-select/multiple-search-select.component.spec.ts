@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import type { Option } from '../types';
 import { MultipleSearchSelect } from './multiple-search-select.component';
 
@@ -70,11 +71,14 @@ describe('MultipleSearchSelect', () => {
     });
   });
 
-  describe('touched output', () => {
-    it('should fire when emitted', () => {
+  describe('touch output', () => {
+    it('should emit touch when the combobox closes', () => {
+      fixture.detectChanges();
       let emittedCount = 0;
-      component.touched.subscribe(() => emittedCount++);
-      component.touched.emit();
+      component.touch.subscribe(() => emittedCount++);
+      // Trigger the template binding (closed)="touch.emit()"; this FAILS if the
+      // binding is removed (no listener → handler never runs).
+      fixture.debugElement.query(By.css('hlm-combobox-multiple')).triggerEventHandler('closed');
       expect(emittedCount).toBe(1);
     });
   });

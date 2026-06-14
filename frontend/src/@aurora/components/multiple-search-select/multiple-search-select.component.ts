@@ -16,7 +16,7 @@ import type { Option } from '../types';
  *   [options]="tagOptions()"
  *   [emptyMessage]="t('Aurora.NoResults')"
  *   (valueChange)="form.controls.tagIds.setValue($event)"
- *   (touched)="form.controls.tagIds.markAsTouched()"
+ *   (touch)="form.controls.tagIds.markAsTouched()"
  * />
  */
 @Component({
@@ -31,7 +31,7 @@ import type { Option } from '../types';
       [itemToString]="optionToString"
       [isItemEqualToValue]="optionEqual"
       (valueChange)="onValueChange($event)"
-      (closed)="touched.emit()"
+      (closed)="touch.emit()"
     >
       <hlm-combobox-chips class="w-full">
         <ng-template
@@ -62,10 +62,6 @@ import type { Option } from '../types';
         </div>
       </hlm-combobox-content>
     </hlm-combobox-multiple>
-
-    @if (errorMessage(); as err) {
-      <p class="text-destructive mt-1 text-xs">{{ err }}</p>
-    }
   `,
 })
 export class MultipleSearchSelect {
@@ -78,9 +74,8 @@ export class MultipleSearchSelect {
   readonly placeholder = input<string>('Search...');
   readonly disabled = input<boolean>(false);
   readonly emptyMessage = input<string>('No results');
-  readonly errorMessage = input<string | null>(null);
 
-  readonly touched = output<void>();
+  readonly touch = output<void>();
 
   protected readonly selectedOptions = computed<Option[]>(() => {
     const ids = this.value();
