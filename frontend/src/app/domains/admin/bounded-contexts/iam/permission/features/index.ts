@@ -2,4 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-export * from './permission-list.component';
+export * from './permission-form-embed.component';
+export * from './permission-form.component';
+export * from './permission-list-actions-cell.component';
+export { default as PermissionListComponent } from './permission-list.component';

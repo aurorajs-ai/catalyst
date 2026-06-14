@@ -168,7 +168,9 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
               </button>
               <button
                 type="button"
-                [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+                [disabled]="
+                  form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+                "
                 hlmBtn
                 (click)="form.submit()"
               >
@@ -220,11 +222,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.permission.Permission') }}</h2>
             <p hlmAlertDialogDescription>
-              {{
-                t('DeleteConfirmation', {
-                  name: $safeNavigationMigration(permissionToDelete()?.name),
-                })
-              }}
+              {{ t('DeleteConfirmation', { name: permissionToDelete()?.name }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

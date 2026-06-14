@@ -21,9 +21,6 @@ export const fields = `
   }
 `;
 
-export const relationsFields = `
-`;
-
 // default methods
 export const paginationQuery = gql`
   query IamPaginatePermissionsRoles($query: QueryStatement, $constraint: QueryStatement) {
