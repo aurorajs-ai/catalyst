@@ -105,9 +105,8 @@ _%>
 <%_
   // Field partials emit from column 0; the caller passes their rendered output
   // through `it.fmt.indent(out, n)` to align with the surrounding wrapper.
-  // Indentation contract: caller (form-component.ts.eta) places the
-  // <!-- #region --> markers at column 6, so <form> opens at column 6 and its
-  // direct children sit at column 8. The tabbed branch nests fields inside
+  // Indentation contract: the caller (form-component.ts.eta) opens <form> at
+  // column 6, so its direct children sit at column 8. The tabbed branch nests fields inside
   // <hlm-tabs-list>/<hlm-tabs-content>/<section hlmCard>/.../<div class="grid">,
   // landing them at column 18.
   const FIELD_INDENT_NO_TABS = 8;

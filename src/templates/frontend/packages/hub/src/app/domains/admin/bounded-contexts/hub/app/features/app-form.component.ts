@@ -53,7 +53,6 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
   providers: [provideTranslocoScope('hub')],
   template: `
     <ng-container *transloco="let t; scope: 'hub'">
-      <!-- #region AURORA:FORM-FIELDS-START -->
       <form
         class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
         [formGroup]="signalForm"
@@ -234,7 +233,6 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
           </hlm-field-error>
         </hlm-field>
       </form>
-      <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
 })

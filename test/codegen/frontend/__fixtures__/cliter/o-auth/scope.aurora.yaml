@@ -1,0 +1,25 @@
+boundedContextName: o-auth
+moduleName: scope
+moduleNames: scopes
+aggregateName: OAuthScope
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: code
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: code
+    type: varchar
+    nullable: false
+    length: 120
+  - name: scopeOptions
+    type: array
+    nullable: true
+    arrayOptions:
+      type: varchar
+    widget:
+      type: multiple-search-select

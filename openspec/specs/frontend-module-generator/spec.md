@@ -40,11 +40,11 @@ The generator SHALL decide which module feature files to emit based on
 | `view` (default)     | emitted (fields populated)  | emitted (shell + `<au-form/>`)  | standalone list                       |
 | `dialog`             | emitted (fields populated)  | NOT emitted                     | list + `<hlm-dialog>` + `<au-form/>`  |
 
-`*-form.component.ts` SHALL be emitted in BOTH cells. Custom form bodies
-are supported via the `AURORA:FORM-FIELDS-START/END` preservation region
-inside `*-form.component.ts` — a separate `formMode` schema field is NOT
-introduced because the region already provides full body customization with
-byte-for-byte preservation across regens (see the preservation-regions spec).
+`*-form.component.ts` SHALL be emitted in BOTH cells. The field body is plain
+template markup (no preservation region) — custom edits are reconciled via the
+`.origin` flow on regen: a user-modified form diverges from its lock, so the
+regen emits a `.origin` proposal, and the developer applies their custom hunk
+on top of the accepted template via `catalyst origin diff`.
 
 #### Scenario: View mode emits detail shell importing the form
 
@@ -56,146 +56,54 @@ byte-for-byte preservation across regens (see the preservation-regions spec).
 - **WHEN** a module has `detailMode: 'dialog'`
 - **THEN** the generator does NOT emit `*-detail.component.ts`; the list template embeds `<hlm-dialog>` and `<au-module-form />` instead
 
-#### Scenario: Fields populated by default, customizable via preservation region
+#### Scenario: Fields populated by default, customizable via the .origin flow
 
 - **WHEN** a module is generated (either `detailMode` value) for the first time
-- **THEN** `*-form.component.ts` is emitted with every allowed aggregate property rendered as its matching field partial inside the `AURORA:FORM-FIELDS-START/END` region
+- **THEN** `*-form.component.ts` is emitted with every allowed aggregate property rendered as its matching field partial in the form body
 
-#### Scenario: Custom form body preserved across regens
+#### Scenario: Custom form body reconciled via .origin on regen
 
-- **WHEN** the developer edits the body inside `AURORA:FORM-FIELDS-START/END` (adds, removes, or reorders fields, or authors a fully bespoke layout) and regenerates
-- **THEN** the edited body is preserved byte-for-byte per the preservation-regions contract; the rest of `*-form.component.ts` (imports, class, `submit()`) is re-emitted from the template
+- **WHEN** the developer has edited `*-form.component.ts` (adds, removes, or reorders fields, or authors a fully bespoke layout) and regenerates
+- **THEN** the regen produces a `.origin` proposal because the modified file diverges from its lock; the developer reconciles via `catalyst origin diff`, re-applying their custom hunk on top of the re-emitted template
 
 ### Requirement: `*-form.component.ts` contract
 
-The emitted form component SHALL be a DUMB component that owns its
-`FormGroup`, validators, and the `<form>` body layout (the field grid). It
-SHALL NOT own mutations (no `useGraphqlDetail`, no Apollo) AND SHALL NOT
-own any frame — no `<section hlmCard>`, no `<hlm-dialog-content>`, no
-page header, no action buttons. Chrome and action buttons are the
-responsibility of the shell that embeds the form.
+The emitted form component SHALL be a DUMB component that owns its FormGroup, validators, and the `<form>` body layout (the field grid), and SHALL emit that field body as PLAIN template markup — NOT wrapped in any `AURORA:FORM-FIELDS` preservation region. The component SHALL NOT own mutations (no `useGraphqlDetail`, no Apollo) and SHALL NOT own any frame (no `<section hlmCard>`, no `<hlm-dialog-content>`, no page header, no action buttons). Chrome and action buttons are the responsibility of the shell that embeds the form. The field block is reconciled across regenerations through the standard `.origin` flow, identical to every other generated file — there is no per-region merge.
 
-It SHALL expose this surface, using Angular's signal-based `input()` /
-`output()` API (NOT the legacy `@Input()` / `@Output()` decorators), to stay
-consistent with the rest of the Aurora runtime:
+It SHALL expose this surface, using Angular's signal-based `input()` / `output()` API:
 
 ```typescript
-import { input, output, signal, computed } from '@angular/core';
-
 readonly initial = input<T | null>(null);               // default null = "new"; object = "edit"
 readonly mode = input.required<'new' | 'edit'>();       // required — shell must pass it explicitly (compile error otherwise)
-readonly save = output<T>();                            // emits FormGroup value when submit() validates
+readonly save = output<T>();                            // emits the model value when submit() validates
 readonly cancel = output<void>();                       // emitted when the shell requests cancel
-submit(): void;                                          // public method; validates and emits `save` if valid, marks touched otherwise
+submit(): void;                                          // public; validates and emits `save` if valid, marks touched otherwise
 
-// Per relational property — added by SPEC-09
+// Per relational property — one options input
 readonly <relSingularName>Options = input<TargetAggregate[]>([]);
-// Additionally, when widget.type is grid-select-element or
-// grid-select-multiple-elements, the form gains a Columns input:
-readonly <relSingularName>Columns = input<DataTableColumnDef<TargetAggregate>[]>([]);
-
-// Per tab — added by SPEC-12 (only when the module declares any widget.tab)
-readonly activeTab = signal<string>('<firstTabId>');
-protected readonly <tabIdCamel>HasErrors = computed<boolean>(() => {
-  const fields = ['<field1>', '<field2>'];
-  return fields.some(name => {
-    const c = this.signalForm.get(name);
-    return !!(c && c.invalid && c.touched);
-  });
-});
 ```
 
-For each aggregate property whose `widget.type` is one of the 5
-relational types (`select`, `multiple-select`, `async-search-select`,
-`grid-select-element`, `grid-select-multiple-elements`), the form component
-SHALL declare an additional `input<T[]>()` named `<relSingularName>Options`
-where `relSingularName` is the camelCase form of `relationship.singularName`
-(or `relationship.field` as fallback for many-to-one). The form does NOT load
-these values — the shell, fed by the route resolver, passes them in.
+The field markup produced by `form-body.eta` SHALL appear directly inside the `<ng-container *transloco>` of the component template, with no `<!-- #region AURORA:FORM-FIELDS-START -->` / `<!-- #endregion AURORA:FORM-FIELDS-END -->` delimiters. `mode` remains `input.required()` so a shell forgetting to pass it is a compile-time error. The public form-component I/O is otherwise unchanged from the pre-change contract.
 
-For relations using `grid-select-element` or `grid-select-multiple-elements`,
-the form SHALL ALSO declare `<relSingularName>Columns: input<DataTableColumnDef<T>[]>([])`
-because those Spartan components require `[columns]` as `input.required`. The
-shell sources the columns from the target aggregate's
-`get<TargetPascal>BaseColumns({ translator })` factory (already shipped in
-SPEC-06).
+#### Scenario: Field body is emitted without preservation-region markers
 
-When the module declares any `widget.tab` (added by SPEC-12), the form
-component SHALL ALSO declare:
+- **WHEN** the generator emits `*-form.component.ts` for any module
+- **THEN** the rendered field body sits directly inside `<ng-container *transloco>` and the file contains NO `AURORA:FORM-FIELDS-START` or `AURORA:FORM-FIELDS-END` markers
 
-- `activeTab = signal<string>('<firstTabId>')` — initialized to the first
-  tab in render order; bound to `<hlm-tabs>` `[tab]` and `(tabChange)`.
-- One `<tabIdCamel>HasErrors = computed<boolean>(...)` per tab, returning
-  `true` when any FormControl bound to a field of that tab is
-  `invalid && touched`. Used by the trigger badge and by `submit()`.
+#### Scenario: A customized form body is reconciled via `.origin`
 
-`mode` is `input.required()` specifically so that a shell forgetting to
-pass it becomes a compile-time error rather than a silent default.
-
-The component SHALL be embeddable without modification in any of these shells:
-the routed detail shell (view mode), the list-with-dialog shell (dialog mode),
-and the SPEC-06 `grid-elements-manager` (relational child form, deferred to
-SPEC-10 in production).
-
-The `submit()` method SHALL behave as follows:
-
-- If `signalForm.valid`: emit `save` with the FormGroup value.
-- If `signalForm.invalid` AND module has tabs: identify the first tab (in
-  render order) whose `<tabIdCamel>HasErrors` returns `true`, set
-  `activeTab.set(thatTabId)`, then `signalForm.markAllAsTouched()`. Do NOT
-  emit `save`.
-- If `signalForm.invalid` AND module has no tabs: simply
-  `signalForm.markAllAsTouched()`. Do NOT emit `save`.
+- **WHEN** a developer edits the field body of an emitted `*-form.component.ts` and regenerates the module
+- **THEN** the regeneration produces an `.origin` carrying the new template body (because the file diverged from its lock `integrity`), and the developer reconciles it with `catalyst origin diff/accept/reject` — the body is NEVER overwritten in place
 
 #### Scenario: Form does not import Apollo or detail config
 
 - **WHEN** the generator emits `*-form.component.ts`
 - **THEN** the file does NOT import `useGraphqlDetail`, any Apollo symbol, or `*_DETAIL_CONFIG`
 
-#### Scenario: Mode is passed explicitly, not derived
-
-- **WHEN** the parent shell wants to clone an existing row as a new record
-- **THEN** it can pass `[initial]="existingRow"` together with `[mode]="'new'"` and the form treats it as a new record, not an edit
-
 #### Scenario: Submit emits form value when valid
 
-- **WHEN** a shell calls the form's public `submit()` method and `signalForm.valid` is true
-- **THEN** the component emits `(save)` with the current FormGroup value; it does NOT call any mutation
-
-#### Scenario: Submit is a no-op when invalid in non-tabbed form
-
-- **WHEN** a shell calls `submit()` and `signalForm.valid` is false on a form without tabs
-- **THEN** the component does NOT emit `(save)`; it marks invalid controls as touched so field-level validation messages appear; activeTab is NOT involved
-
-#### Scenario: Submit jumps to first tab with errors when invalid in tabbed form
-
-- **WHEN** a shell calls `submit()` and `signalForm.valid` is false on a form WITH tabs, and the first tab in render order with errors is `security`
-- **THEN** the component sets `activeTab.set('security')` BEFORE `markAllAsTouched()`, and does NOT emit `(save)`
-
-#### Scenario: Cancel emits without side effects
-
-- **WHEN** the user clicks the cancel button
-- **THEN** the component emits `(cancel)` with no payload; it does NOT navigate or close any dialog
-
-#### Scenario: Form gains options input per relational widget
-
-- **WHEN** an aggregate has a property with `widget.type: 'select'` (or any other relational type) and `relationship.singularName: 'boundedContext'` (or `relationship.field` for many-to-one)
-- **THEN** the emitted form component declares `readonly boundedContextOptions = input<IamBoundedContext[]>([])` alongside the other inputs
-
-#### Scenario: Form without relational widgets has no relation inputs
-
-- **WHEN** an aggregate has no relational `widget.type` (e.g. a pivot or a flat aggregate)
-- **THEN** the emitted form component declares ONLY `initial`, `mode`, `save`, `cancel`, `submit` — no `*Options` inputs
-
-#### Scenario: Form without tabs declares no activeTab
-
-- **WHEN** a module has no `widget.tab` declared on any field
-- **THEN** the emitted form component does NOT declare `activeTab` or any `<X>HasErrors` computed
-
-#### Scenario: Tabbed form declares activeTab and HasErrors per tab
-
-- **WHEN** a module declares two tabs `personal-data` and `security`
-- **THEN** the emitted form declares `activeTab = signal<string>('personal-data')`, `personalDataHasErrors = computed(...)`, and `securityHasErrors = computed(...)`
+- **WHEN** a shell calls the form's public `submit()` method and the form is valid
+- **THEN** the component emits `(save)` with the current model value; it does NOT call any mutation
 
 ### Requirement: Shell frame partials (`view-frame.eta`, `dialog-frame.eta`)
 
@@ -377,28 +285,19 @@ Unit tests covering each exposed method SHALL ship alongside the composable.
 
 ### Requirement: Preservation region `AURORA:FORM-FIELDS` relocates to form component
 
-The generator SHALL declare the `AURORA:FORM-FIELDS-START` / `AURORA:FORM-FIELDS-END`
-preservation region inside `*-form.component.ts` (NOT `*-detail.component.ts`).
-The region SHALL wrap the rendered field body produced by `form-body.eta`.
+The generator SHALL NO LONGER declare any `AURORA:FORM-FIELDS` preservation region in the form component (this requirement previously relocated the region from the detail component into `*-form.component.ts`; the region is now removed entirely). The preservation-region engine is gone; `*-form.component.ts` and `*-form-embed.component.ts` carry the field markup as plain template content. Customization is reconciled exclusively through the `.origin` three-way flow on regeneration — there is no region wrapper, no per-region hash, and no `[REGION ...]` logging.
 
-The system SHALL NOT perform any automated migration of user-edited region
-bodies from the old host file to the new host file. Developers upgrading to
-SPEC-08 with a pre-existing custom `FORM-FIELDS` body inside a detail component
-MUST copy that body into the new form component manually before regenerating.
+The generator SHALL NOT perform any automated migration of previously region-wrapped bodies. On the first regeneration after this change, an existing form file (whose on-disk content still contains the old markers) diverges from its lock entry and produces an `.origin` with the new region-free template body; the developer reconciles it manually.
 
-The CLI SHALL emit `[REGION DROPPED] <detail-component-path>: FORM-FIELDS`
-on the first regeneration after SPEC-08 (as per existing preservation-regions
-semantics) so the developer is made aware the detail-hosted body was abandoned.
-
-#### Scenario: New emission places region in form file
+#### Scenario: Fresh emission has no region markers anywhere
 
 - **WHEN** the generator emits a fresh module
-- **THEN** the `AURORA:FORM-FIELDS-START`/`END` markers appear inside `*-form.component.ts` and do NOT appear in `*-detail.component.ts`
+- **THEN** neither `*-form.component.ts` nor `*-form-embed.component.ts` contains `AURORA:FORM-FIELDS-START`/`END` markers, and no `[REGION ...]` log line is ever printed
 
-#### Scenario: Upgrade regeneration flags dropped region in detail
+#### Scenario: Regenerating a module that still has on-disk markers yields an `.origin`
 
-- **WHEN** a module is regenerated on a working copy where the previous generation hosted `AURORA:FORM-FIELDS` inside `*-detail.component.ts`
-- **THEN** the CLI emits `[REGION DROPPED] <detail-file>: FORM-FIELDS` and writes a fresh form file with the standard populated field body inside the new region
+- **WHEN** a module is regenerated on a working copy whose form file still contains the old `AURORA:FORM-FIELDS` markers
+- **THEN** the CLI writes `<form-file>.origin.<ext>` with the new region-free body and leaves the current file untouched, so the developer reviews the diff via `catalyst origin diff` (standard forms accept; custom bodies are re-applied on top)
 
 ### Requirement: Zero regression for pre-SPEC-08 projects
 
@@ -568,30 +467,29 @@ The partial `partials/relationships/grid-select-multiple-elements.eta` SHALL be 
 
 ### Requirement: Form component receives one `<rel>Options` input per relational property
 
-The generator SHALL declare, for every aggregate property with a relational
-`widget.type` (one of the 5 listed above), a signal-based input named
-`<relSingularName>Options` on the emitted `*-form.component.ts`, typed as
-`<TargetAggregate>[]`, where `relSingularName` is the camelCase form of
-`relationship.singularName` (or `relationship.field` as fallback for
-many-to-one relationships). The shell that embeds the form MUST pass the
-option list (loaded by the route resolver). The form remains dumb regarding
-data fetching — it does NOT call `useGraphqlList` or any Apollo client; it
-only consumes the input signal.
+The generator SHALL declare a signal-based options input on the emitted `*-form.component.ts` for every aggregate property whose `widget.type` is relational, covering BOTH the relational-property case AND the scalar-array case. For a property backed by a `relationship`, the input is named `<relSingularName>Options` (camelCase of `relationship.singularName`, or `relationship.field` for many-to-one) and typed `<TargetAggregate>[]`. For a scalar `array` property that carries a relational `widget.type` but has NO `relationship` (e.g. `scopeOptions` with `widget.type: 'multiple-search-select'`), the input is named `<propCamel>` (the camelCase property name, matching the `[options]="<propCamel>()"` binding the relationship partial already emits) and typed `Option[]`. The form remains dumb regarding data fetching — it only consumes the input signal.
 
-#### Scenario: form gains one input per relational widget
+For the scalar-array-with-relational-widget case, the form's `init` projection in the constructor `effect` SHALL null-filter the array element-wise — `(init.<propCamel> ?? []).flatMap((v) => (v != null ? [v] : []))` — so the `Maybe<string>[]` read shape is coerced to the control's `string[]` type without violating Angular strict-mode null checks, mirroring the many-to-many `flatMap` null-guard.
+
+#### Scenario: form gains one input per relational property
 
 - **WHEN** an aggregate has two relational FKs (e.g. `boundedContextId` with `select` and `roleId` with `select`)
 - **THEN** the emitted `*-form.component.ts` declares `readonly boundedContextOptions = input<IamBoundedContext[]>([])` AND `readonly roleOptions = input<IamRole[]>([])`
 
-#### Scenario: form does not own data fetching for relations
+#### Scenario: scalar-array field with a relational widget gains an Option options input
 
-- **WHEN** the generator emits a form with relational inputs
-- **THEN** the file does NOT import `useGraphqlList`, `useGraphqlPaginate`, or any list fetcher; it only declares the input signals and lets the shell pass values
+- **WHEN** an aggregate has a scalar `array` property `scopeOptions` carrying `widget.type: 'multiple-search-select'` and NO `relationship`
+- **THEN** the emitted `*-form.component.ts` declares `readonly scopeOptions = input<Option[]>([])`, imports `Option` from `@aurora`, and the relationship partial's `[options]="scopeOptions()"` binding resolves
 
-#### Scenario: pivot form without relational widgets has no relation inputs
+#### Scenario: scalar-array init projection is null-filtered
 
-- **WHEN** an aggregate has only basic-type fields and no FK with `widget`
-- **THEN** the emitted `*-form.component.ts` declares NO `<rel>Options` inputs (zero regression for non-relational modules)
+- **WHEN** the form projects an edit-mode `initial` value into the model for a scalar-array-with-relational-widget field
+- **THEN** the emitted projection is `(init.scopeOptions ?? []).flatMap((v) => (v != null ? [v] : []))`, producing a clean `string[]` from the `Maybe<string>[]` read shape
+
+#### Scenario: form without relational widgets has no options inputs
+
+- **WHEN** an aggregate has no relational `widget.type` (e.g. a pivot or a flat aggregate)
+- **THEN** the emitted form declares ONLY `initial`, `mode`, `save`, `cancel`, `submit` — no `*Options` inputs
 
 ### Requirement: Form template extends conditional imports for relational types
 

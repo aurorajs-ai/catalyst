@@ -14,7 +14,7 @@ export const AURORA_CORE_FRONT = '@aurorajs.dev/core-front';
 export const AURORA_LOCAL_PACKAGE = '@aurora';
 export const SCHEMA_DEFINITION_EXTENSION = '.aurora.yaml';
 export const CONFIG_YAML_VERSION = '0.0.1';
-export const LOCK_JSON_VERSION = '0.1.0';
+export const LOCK_JSON_VERSION = '0.2.0';
 
 export const TIMESTAMP_FIELDS = ['createdAt', 'updatedAt', 'deletedAt'];
 export const DELETED_AT_FIELD = ['deletedAt'];

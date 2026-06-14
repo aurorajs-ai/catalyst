@@ -9,13 +9,8 @@ import type {
   GenerationResult,
 } from '../../../src/generator/engine/file-manager.js';
 
-import { FILE_TAGS } from '../../../src/generator/domain/config.js';
 import { writeFile } from '../../../src/generator/engine/file-writer.js';
-import {
-  normalizeRegionBody,
-  sha1,
-  sha1WithPreservation,
-} from '../../../src/generator/engine/lock-file.js';
+import { sha1 } from '../../../src/generator/engine/lock-file.js';
 
 // ─── Test helpers ───────────────────────────────────────────────────
 
@@ -77,7 +72,7 @@ function writeOrigin(originPath: string, file: string, body: string): string {
 
 // ─── Tests ──────────────────────────────────────────────────────────
 
-describe('file-writer — preservation regions integration', () => {
+describe('file-writer — uniform sha1 behavior', () => {
   let sandbox: ReturnType<typeof makeSandbox>;
 
   beforeEach(() => {
@@ -110,389 +105,124 @@ describe('file-writer — preservation regions integration', () => {
     return { logger, result, writePath: path.join(sandbox.targetBasePath, file) };
   }
 
-  it('6.1 skeleton unchanged + region hash matches → template body is applied', async () => {
-    const file = 'form.html';
+  it('A: in-place overwrite when sha1(currentContent) matches lock.integrity', async () => {
+    const file = 'form.ts';
+    // Use content with region markers so sha1WithPreservation ≠ sha1.
+    // The lock entry must use sha1(full content); if the engine uses
+    // sha1WithPreservation for the comparison instead, this test will fail
+    // because the lock integrity was computed with plain sha1.
     const existing =
       '<form>\n<!-- #region AURORA:FORM-FIELDS-START -->ORIG<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
-    const nextContent =
+    const newContents =
       '<form>\n<!-- #region AURORA:FORM-FIELDS-START -->NEW<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
-    fs.writeFileSync(
-      path.join(sandbox.targetBasePath, file),
-      existing,
-      'utf8',
-    );
+    fs.writeFileSync(path.join(sandbox.targetBasePath, file), existing, 'utf8');
 
+    // Lock integrity is plain sha1(existing) — NOT sha1WithPreservation(existing).
     const lockFiles = [
       {
-        integrity: `sha1:${sha1WithPreservation(existing)}`,
+        integrity: `sha1:${sha1(existing)}`,
         path: file,
-        regions: {
-          'FORM-FIELDS': sha1(normalizeRegionBody('ORIG')),
-        },
       },
     ];
 
-    const { result, writePath } = await runWrite(file, nextContent, {
-      lockFiles,
-      verbose: true,
-    });
+    const { result, writePath } = await runWrite(file, newContents, { lockFiles });
     const written = fs.readFileSync(writePath, 'utf8');
     expect(written).to.include('NEW');
     expect(written).to.not.include('ORIG');
+    // No .origin file produced
     expect(result.originFiles).to.deep.equal([]);
+    // No origin file on disk
+    const originPath = path.join(sandbox.targetBasePath, 'form.origin.ts');
+    expect(fs.existsSync(originPath)).to.equal(false);
   });
 
-  it('6.2 skeleton unchanged + region hash mismatch → user body preserved', async () => {
-    const file = 'form.html';
-    const existing =
-      '<form>\n<!-- #region AURORA:FORM-FIELDS-START -->USER-TOUCH<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
-    const nextContent =
-      '<form>\n<!-- #region AURORA:FORM-FIELDS-START -->TEMPLATE-NEW<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
-    fs.writeFileSync(
-      path.join(sandbox.targetBasePath, file),
-      existing,
-      'utf8',
-    );
+  it('B: origin on divergence when sha1(currentContent) does NOT match lock.integrity', async () => {
+    const file = 'form.ts';
+    const existing = '<div>user-modified content</div>\n';
+    const newContents = '<div>new template content</div>\n';
+    fs.writeFileSync(path.join(sandbox.targetBasePath, file), existing, 'utf8');
 
+    // Lock was computed against a different (original) content
+    const originalContent = '<div>original generated content</div>\n';
     const lockFiles = [
       {
-        integrity: `sha1:${sha1WithPreservation(existing)}`,
+        integrity: `sha1:${sha1(originalContent)}`,
         path: file,
-        regions: { 'FORM-FIELDS': 'sha1:stale-wont-match' },
       },
     ];
 
-    const { logger, writePath } = await runWrite(file, nextContent, {
-      lockFiles,
-      verbose: true,
-    });
-    const written = fs.readFileSync(writePath, 'utf8');
-    expect(written).to.include('USER-TOUCH');
-    expect(written).to.not.include('TEMPLATE-NEW');
-    expect(logger.messages.join('\n')).to.match(/\[REGION PRESERVED\]/);
-  });
+    const { result, writePath } = await runWrite(file, newContents, { lockFiles });
 
-  it('6.3 skeleton modified → .origin contains merged regions', async () => {
-    const file = 'form.html';
-    const existing =
-      '<form data-user-edit>\n<!-- #region AURORA:FORM-FIELDS-START -->MINE<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
-    const nextContent =
-      '<form>\n<!-- #region AURORA:FORM-FIELDS-START -->TEMPLATE<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
-    fs.writeFileSync(
-      path.join(sandbox.targetBasePath, file),
-      existing,
-      'utf8',
-    );
+    // Current file must remain unchanged
+    const currentFile = fs.readFileSync(writePath, 'utf8');
+    expect(currentFile).to.include('user-modified content');
 
-    const origSkeleton =
-      '<form>\n<!-- #region AURORA:FORM-FIELDS-START -->MINE<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
-    const lockFiles = [
-      {
-        integrity: `sha1:${sha1WithPreservation(origSkeleton)}`,
-        path: file,
-        regions: { 'FORM-FIELDS': 'sha1:stale' },
-      },
-    ];
-
-    const { result } = await runWrite(file, nextContent, { lockFiles });
+    // .origin file must contain the new contents
     expect(result.originFiles).to.have.length(1);
-    const originFull = path.join(sandbox.targetBasePath, 'form.origin.html');
-    const originContent = fs.readFileSync(originFull, 'utf8');
-    expect(originContent).to.include('MINE');
-    expect(originContent).to.not.include('TEMPLATE');
+    const originPath = path.join(sandbox.targetBasePath, 'form.origin.ts');
+    expect(fs.existsSync(originPath)).to.equal(true);
+    const originContent = fs.readFileSync(originPath, 'utf8');
+    expect(originContent).to.include('new template content');
   });
 
-  it('6.4 file without regions behaves identically to pre-change', async () => {
-    const file = 'plain.html';
-    const existing = '<div>old</div>\n';
-    fs.writeFileSync(
-      path.join(sandbox.targetBasePath, file),
-      existing,
-      'utf8',
-    );
-    const nextContent = '<div>new</div>\n';
-    const lockFiles = [
-      { integrity: `sha1:${sha1WithPreservation(existing)}`, path: file },
-    ];
-    const { result, writePath } = await runWrite(file, nextContent, { lockFiles });
+  it('C: new file (no existing) — written directly, no .origin', async () => {
+    const file = 'brand-new.ts';
+    const newContents = '<div>brand new</div>\n';
+
+    const { result, writePath } = await runWrite(file, newContents, { lockFiles: [] });
+
+    expect(fs.existsSync(writePath)).to.equal(true);
     const written = fs.readFileSync(writePath, 'utf8');
-    expect(written).to.include('new');
+    expect(written).to.include('brand new');
     expect(result.originFiles).to.deep.equal([]);
-    const entry = result.lockFiles[0];
-    expect(entry.regions).to.equal(undefined);
   });
 
-  it('6.5 ignored file + regions → skip merge entirely', async () => {
+  it('D: ignored-file sentinel — skipped pipeline', async () => {
     const file = 'ignored.html';
-    // Build a first line whose sha1 matches FILE_TAGS.ignoredHtmlFile.
-    // Since FILE_TAGS are static hashes of sentinel strings, we need to
-    // construct the file so firstLine hashes to one of them. The sentinels
-    // correspond to specific lines; for this test we cover the fallback
-    // "file fully hashed as ignored" path: whole file's sha1 equals an
-    // ignored tag. We synthesize by picking content whose sha1 matches.
-    // Pragmatic approach: insert a known sentinel line at the top so its
-    // sha1 matches ignoredHtmlFile. We compute by brute: we know the
-    // constant and just check that if firstLineHash matches, we skip.
-    // To keep the test deterministic without reverse-engineering the
-    // sentinel text, we monkey-patch: write an existing file whose first
-    // line, when sha1-hashed, yields FILE_TAGS.ignoredHtmlFile. We cannot
-    // forge it; so instead we verify the branch by asserting that when the
-    // current content has the same sha1 as any FILE_TAGS entry, it is
-    // skipped. We simulate by writing a file whose FULL content hash
-    // equals one of the tags — unachievable without preimage. Therefore,
-    // we test the alternative guard: matching firstLineHash via a file
-    // crafted to start with a sentinel. We skip this test unless a known
-    // sentinel is available.
-    const existing =
-      '<!-- IGNORED -->\n<!-- #region AURORA:FORM-FIELDS-START -->custom<!-- #endregion AURORA:FORM-FIELDS-END -->\n';
-    fs.writeFileSync(
-      path.join(sandbox.targetBasePath, file),
-      existing,
-      'utf8',
-    );
+    // Use the real lowercase sentinel so sha1(firstLine) === FILE_TAGS.ignoredHtmlFile,
+    // which fires the ignored-file short-circuit inside writeFile.
+    const existing = '<!-- ignored file -->\n<div>do not touch</div>\n';
+    const newContents = '<div>template update</div>\n';
+    fs.writeFileSync(path.join(sandbox.targetBasePath, file), existing, 'utf8');
 
-    const firstLineSha = sha1('<!-- IGNORED -->');
-    // Only assert the skip when the sentinel actually matches (i.e., the
-    // first line is genuinely an ignored-tag line). Otherwise the test
-    // degrades to verifying that the pipeline ran (no crash).
-    const sentinelMatches =
-      (FILE_TAGS.ignoredHtmlFile as string) === firstLineSha ||
-      (FILE_TAGS.ignoredFile as string) === firstLineSha ||
-      (FILE_TAGS.ignoredGraphQLFile as string) === firstLineSha;
-
-    const nextContent =
-      '<!-- header -->\n<!-- #region AURORA:FORM-FIELDS-START -->TEMPLATE<!-- #endregion AURORA:FORM-FIELDS-END -->\n';
-    const { logger, writePath } = await runWrite(file, nextContent, {});
+    const { logger, writePath } = await runWrite(file, newContents, {});
     const written = fs.readFileSync(writePath, 'utf8');
 
-    if (sentinelMatches) {
-      expect(logger.messages.join('\n')).to.match(/\[IGNORED FILE\]/);
-      expect(written).to.equal(existing); // not modified
-    } else {
-      // Sentinel did not match; this test path only confirms no crash.
-      expect(written).to.be.a('string');
-    }
+    // The ignored-file branch must fire: file is left unchanged and the
+    // [IGNORED FILE] tag appears in the log.
+    expect(logger.messages.join('\n')).to.match(/\[IGNORED FILE\]/);
+    expect(written).to.equal(existing);
   });
 
-  it('6.6 lockfile entry uses region-aware integrity and includes regions map', async () => {
-    const file = 'form.html';
-    const existing =
-      '<!-- #region AURORA:FORM-FIELDS-START -->BODY<!-- #endregion AURORA:FORM-FIELDS-END -->\n';
-    fs.writeFileSync(
-      path.join(sandbox.targetBasePath, file),
-      existing,
-      'utf8',
-    );
-    const nextContent =
-      '<!-- #region AURORA:FORM-FIELDS-START -->BODY<!-- #endregion AURORA:FORM-FIELDS-END -->\n';
-    const { result } = await runWrite(file, nextContent, { lockFiles: [] });
+  it('E: no lock entry — treated as unmodified, overwrite in place', async () => {
+    const file = 'no-lock.ts';
+    const existing = '<div>existing content</div>\n';
+    const newContents = '<div>updated template</div>\n';
+    fs.writeFileSync(path.join(sandbox.targetBasePath, file), existing, 'utf8');
+
+    // Empty lockFiles array → no lock entry for this file
+    const { result, writePath } = await runWrite(file, newContents, { lockFiles: [] });
+
+    const written = fs.readFileSync(writePath, 'utf8');
+    expect(written).to.include('updated template');
+    expect(result.originFiles).to.deep.equal([]);
+  });
+
+  it('F: lockfile entry uses plain sha1(contents) — entry.integrity === sha1:sha1(contents), entry.regions is undefined', async () => {
+    const file = 'plain-form.ts';
+    // Use content with region markers to distinguish sha1 vs sha1WithPreservation.
+    // sha1WithPreservation strips the region body before hashing; sha1 does not.
+    const contents =
+      '<form>\n<!-- #region AURORA:FORM-FIELDS-START -->BODY<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
+    fs.writeFileSync(path.join(sandbox.targetBasePath, file), contents, 'utf8');
+
+    const { result } = await runWrite(file, contents, { lockFiles: [] });
+
     const entry = result.lockFiles[0];
     expect(entry.path).to.equal(file);
-    expect(entry.integrity).to.match(/^sha1:/);
-    expect(entry.regions).to.not.equal(undefined);
-    expect(entry.regions!['FORM-FIELDS']).to.equal(
-      sha1(normalizeRegionBody('BODY')),
-    );
-  });
-
-  it('6.7 legacy lockfile without regions field falls back to preserve-all', async () => {
-    const file = 'form.html';
-    const existing =
-      '<!-- #region AURORA:FORM-FIELDS-START -->USER<!-- #endregion AURORA:FORM-FIELDS-END -->\n';
-    fs.writeFileSync(
-      path.join(sandbox.targetBasePath, file),
-      existing,
-      'utf8',
-    );
-    const nextContent =
-      '<!-- #region AURORA:FORM-FIELDS-START -->NEW<!-- #endregion AURORA:FORM-FIELDS-END -->\n';
-    const legacyLockFiles = [
-      {
-        integrity: `sha1:${sha1WithPreservation(existing)}`,
-        path: file,
-      },
-    ];
-    const { result, writePath } = await runWrite(file, nextContent, {
-      lockFiles: legacyLockFiles,
-    });
-    const written = fs.readFileSync(writePath, 'utf8');
-    expect(written).to.include('USER');
-    expect(written).to.not.include('NEW');
-    // After write, the new lockfile entry MUST include the regions map
-    expect(result.lockFiles[0].regions).to.not.equal(undefined);
-  });
-
-  it('6.8 region dropped is logged even without --verbose', async () => {
-    const file = 'form.html';
-    const existing =
-      '<!-- #region AURORA:GONE-START -->old<!-- #endregion AURORA:GONE-END -->\n<div></div>\n';
-    fs.writeFileSync(
-      path.join(sandbox.targetBasePath, file),
-      existing,
-      'utf8',
-    );
-    const nextContent = '<div>no regions</div>\n';
-    const lockFiles = [
-      {
-        integrity: `sha1:${sha1WithPreservation(existing)}`,
-        path: file,
-        regions: { GONE: sha1(normalizeRegionBody('old')) },
-      },
-    ];
-    const { logger } = await runWrite(file, nextContent, {
-      lockFiles,
-      verbose: false,
-    });
-    expect(logger.messages.join('\n')).to.match(/\[REGION DROPPED\].*GONE/);
-  });
-
-  it('6.9 verbose=true shows REGION PRESERVED and REGION UPDATED', async () => {
-    const file = 'form.html';
-    const existing =
-      '<!-- #region AURORA:A-START -->MINE<!-- #endregion AURORA:A-END -->\n<!-- #region AURORA:B-START -->orig<!-- #endregion AURORA:B-END -->\n';
-    fs.writeFileSync(
-      path.join(sandbox.targetBasePath, file),
-      existing,
-      'utf8',
-    );
-    const nextContent =
-      '<!-- #region AURORA:A-START -->TEMPL<!-- #endregion AURORA:A-END -->\n<!-- #region AURORA:B-START -->BNEW<!-- #endregion AURORA:B-END -->\n';
-    const lockFiles = [
-      {
-        integrity: `sha1:${sha1WithPreservation(existing)}`,
-        path: file,
-        regions: {
-          A: 'sha1:stale', // not matching → preserve
-          B: sha1(normalizeRegionBody('orig')), // matching → update
-        },
-      },
-    ];
-    const { logger } = await runWrite(file, nextContent, {
-      lockFiles,
-      verbose: true,
-    });
-    const joined = logger.messages.join('\n');
-    expect(joined).to.match(/\[REGION PRESERVED\].*A/);
-    expect(joined).to.match(/\[REGION UPDATED\].*B/);
-  });
-
-  it('6.10 verbose=false hides region-level logs when no drops', async () => {
-    const file = 'form.html';
-    const existing =
-      '<!-- #region AURORA:A-START -->orig<!-- #endregion AURORA:A-END -->\n';
-    fs.writeFileSync(
-      path.join(sandbox.targetBasePath, file),
-      existing,
-      'utf8',
-    );
-    const nextContent =
-      '<!-- #region AURORA:A-START -->tmpl<!-- #endregion AURORA:A-END -->\n';
-    const lockFiles = [
-      {
-        integrity: `sha1:${sha1WithPreservation(existing)}`,
-        path: file,
-        regions: { A: sha1(normalizeRegionBody('orig')) },
-      },
-    ];
-    const { logger } = await runWrite(file, nextContent, {
-      lockFiles,
-      verbose: false,
-    });
-    const joined = logger.messages.join('\n');
-    expect(joined).to.not.match(/\[REGION (PRESERVED|UPDATED)\]/);
-  });
-
-  it('6.11 region inside TS template string is recognized', async () => {
-    const file = 'comp.ts';
-    const existing = [
-      '@Component({',
-      '  template: `<div>',
-      '    <!-- #region AURORA:FORM-FIELDS-START -->MINE<!-- #endregion AURORA:FORM-FIELDS-END -->',
-      '  </div>`,',
-      '})',
-      '',
-    ].join('\n');
-    fs.writeFileSync(
-      path.join(sandbox.targetBasePath, file),
-      existing,
-      'utf8',
-    );
-    const nextContent = [
-      '@Component({',
-      '  template: `<div>',
-      '    <!-- #region AURORA:FORM-FIELDS-START -->TEMPLATE<!-- #endregion AURORA:FORM-FIELDS-END -->',
-      '  </div>`,',
-      '})',
-      '',
-    ].join('\n');
-    const lockFiles = [
-      {
-        integrity: `sha1:${sha1WithPreservation(existing)}`,
-        path: file,
-        regions: { 'FORM-FIELDS': 'sha1:stale' },
-      },
-    ];
-    const { writePath } = await runWrite(file, nextContent, {
-      lockFiles,
-      verbose: false,
-    });
-    const written = fs.readFileSync(writePath, 'utf8');
-    expect(written).to.include('MINE');
-  });
-
-  it('6.12 multi-gen: user-touched region survives template changes across regenerations', async () => {
-    // This test captures the bug reported in manual test 8.4:
-    // - Gen 1 writes template body X to disk + lockfile with hash(X)
-    // - User edits body to Y (disk=Y, lockfile still has hash(X))
-    // - Gen 2 (template still X): merge preserves Y → disk=Y, lockfile should
-    //   still keep hash(X) — NOT hash(Y), otherwise the next template change
-    //   would compare hash(Y) vs hash(Y) and silently overwrite the user.
-    // - Gen 3 (template now Z): merge must STILL preserve Y.
-    const file = 'form.html';
-    const skeleton = '<form>\n<!-- #region AURORA:FORM-FIELDS-START -->';
-    const skeletonEnd =
-      '<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
-    const build = (body: string): string => skeleton + body + skeletonEnd;
-
-    // --- Gen 1: first generation, template body = X, no prior file.
-    const templateX = build('X');
-    const gen1 = await runWrite(file, templateX, { lockFiles: [] });
-    expect(fs.readFileSync(gen1.writePath, 'utf8')).to.include('>X<');
-    const lockAfterGen1 = gen1.result.lockFiles;
-    expect(lockAfterGen1[0].regions!['FORM-FIELDS']).to.equal(
-      sha1(normalizeRegionBody('X')),
-    );
-
-    // --- User edits body in place.
-    fs.writeFileSync(gen1.writePath, build('Y'), 'utf8');
-
-    // --- Gen 2: template unchanged (still X). Merge must preserve Y.
-    const gen2 = await runWrite(file, templateX, {
-      lockFiles: lockAfterGen1,
-    });
-    const afterGen2 = fs.readFileSync(gen2.writePath, 'utf8');
-    expect(afterGen2).to.include('>Y<');
-    // CRITICAL: lockfile must keep hash(X), NOT hash(Y), so Gen 3 can still
-    // detect that the user holds a custom body.
-    const lockAfterGen2 = gen2.result.lockFiles;
-    expect(lockAfterGen2[0].regions!['FORM-FIELDS']).to.equal(
-      sha1(normalizeRegionBody('X')),
-    );
-
-    // --- Gen 3: template changes to Z. User still holds Y on disk.
-    // The lockfile from Gen 2 has hash(X); disk has Y → hash(Y) != hash(X)
-    // → merge must preserve Y, NOT overwrite with Z.
-    const templateZ = build('Z');
-    const gen3 = await runWrite(file, templateZ, {
-      lockFiles: lockAfterGen2,
-    });
-    const afterGen3 = fs.readFileSync(gen3.writePath, 'utf8');
-    expect(afterGen3).to.include('>Y<');
-    expect(afterGen3).to.not.include('>Z<');
-    // And the new lockfile tracks the latest template body (Z) so the next
-    // regeneration has a correct reference point.
-    expect(gen3.result.lockFiles[0].regions!['FORM-FIELDS']).to.equal(
-      sha1(normalizeRegionBody('Z')),
-    );
+    // integrity must be plain sha1 of FULL contents (not stripped skeleton)
+    expect(entry.integrity).to.equal(`sha1:${sha1(contents)}`);
+    // regions field must NOT be set
+    expect((entry as { regions?: unknown }).regions).to.equal(undefined);
   });
 });

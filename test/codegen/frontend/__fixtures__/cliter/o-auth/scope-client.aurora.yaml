@@ -1,0 +1,30 @@
+boundedContextName: o-auth
+moduleName: scope-client
+moduleNames: scope-clients
+aggregateName: OAuthScopeClient
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: id
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: clientId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: OAuthClient
+      avoidConstraint: false
+      field: clientId
+      modulePath: o-auth/client
+  - name: scopeOptions
+    type: array
+    nullable: true
+    arrayOptions:
+      type: varchar
+    widget:
+      type: multiple-search-select

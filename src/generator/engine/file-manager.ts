@@ -59,7 +59,7 @@ export interface GenerateOptions {
   templateData?: TemplateData;
   /** If false, skip Eta rendering and copy the template contents verbatim. */
   useTemplateEngine?: boolean;
-  /** If true, log per-file and per-region detail under INFO/OVERWRITE/REGION tags. */
+  /** If true, log per-file detail under INFO/OVERWRITE tags. */
   verbose?: boolean;
 }
 
@@ -79,7 +79,7 @@ function createGenerationResult(): GenerationResult {
  * Generate every file under a template element into the consumer project.
  * Main programmatic entry point of the generator engine.
  *
- * @param logger - Sink for `[FILE CREATED]`, `[FILE OVERWRITE]`, `[REGION ...]` logs.
+ * @param logger - Sink for `[FILE CREATED]`, `[FILE OVERWRITE]`, `[IGNORED FILE]` logs.
  * @param templateElement - Which template tree to expand (see {@link TemplateElement}).
  * @param relativeTargetBasePath - Output tree relative to `process.cwd()` (`backend`, `frontend`).
  * @param relativeTargetPath - Subdirectory under the base.

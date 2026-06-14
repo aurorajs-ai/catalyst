@@ -12,7 +12,7 @@
  * Contract: when there is no `relationship`, the partial renders WITHOUT the
  * `| toOptions:'...'` pipe (the pre-regression behaviour), so codegen completes
  * and the existing module can be regenerated (the user's body is kept via the
- * `.origin` flow + the AURORA:FORM-FIELDS preservation region).
+ * `.origin` flow).
  */
 
 import { expect } from 'chai';
