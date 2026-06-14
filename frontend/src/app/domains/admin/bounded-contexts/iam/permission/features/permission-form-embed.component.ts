@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { Component, effect, inject, input, output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ValidationMessagePipe } from '@aurora';
+import { Component, effect, input, output, signal } from '@angular/core';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { SignalValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -14,9 +14,9 @@ import { type IamPermission } from '@src/src/app/aurora.types';
 @Component({
   selector: 'au-permission-form-embed',
   imports: [
-    ReactiveFormsModule,
+    FormField,
     TranslocoDirective,
-    ValidationMessagePipe,
+    SignalValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
@@ -24,12 +24,7 @@ import { type IamPermission } from '@src/src/app/aurora.types';
   providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <!-- #region AURORA:FORM-FIELDS-START -->
-      <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
@@ -46,23 +41,20 @@ import { type IamPermission } from '@src/src/app/aurora.types';
           <input
             id="name"
             aria-required="true"
+            [formField]="signalForm.name"
             hlmInput
-            formControlName="name"
-            maxlength="128"
           />
-          <hlm-field-error>
-            {{ $safeNavigationMigration(signalForm.get('name')?.errors) | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | signalValidationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
       </form>
-      <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
 })
 export class PermissionFormEmbedComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-
   // inputs
   readonly initial = input<IamPermission | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -71,28 +63,44 @@ export class PermissionFormEmbedComponent {
   // outputs
   readonly save = output<IamPermission>();
   readonly cancel = output<void>();
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    name: ['', [Validators.required, Validators.maxLength(128)]],
+
+  // form
+  protected readonly model = signal<{
+    id: string | null;
+    name: string;
+  }>({
+    id: null,
+    name: '',
+  });
+
+  readonly signalForm = form(this.model, (path) => {
+    required(path.name);
+    maxLength(path.name, 128);
   });
 
   constructor() {
+    // Edit mode: map the read shape into the form model, coalescing null to the
+    // control default. Signal Forms binds the controls — no manual CD bridge.
     effect(() => {
       const init = this.initial();
-      if (init) this.signalForm.reset(init);
+      if (!init) return;
+      this.model.set({
+        id: init.id ?? null,
+        name: init.name ?? '',
+      });
     });
   }
 
   submit(): void {
-    if (this.signalForm.invalid) {
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-    // FK injected here because the control is not in the FormGroup.
-    const payload = {
-      ...this.signalForm.value,
-      boundedContextId: this.parentValue(),
-    } as IamPermission;
-    this.save.emit(payload);
+    // Signal Forms `submit()` marks every field touched and runs the action
+    // only when the form is valid. The parent FK is injected here because it is
+    // not part of the embedded form model.
+    submit(this.signalForm, async () => {
+      const payload = {
+        ...this.model(),
+        boundedContextId: this.parentValue(),
+      } as unknown as IamPermission;
+      this.save.emit(payload);
+    });
   }
 }

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { Component, effect, inject, input, output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ValidationMessagePipe } from '@aurora';
+import { Component, effect, input, output, signal } from '@angular/core';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { SignalValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -15,9 +15,9 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
 @Component({
   selector: 'au-bounded-context-form',
   imports: [
-    ReactiveFormsModule,
+    FormField,
     TranslocoDirective,
-    ValidationMessagePipe,
+    SignalValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
@@ -26,12 +26,7 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
   providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <!-- #region AURORA:FORM-FIELDS-START -->
-      <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
@@ -48,13 +43,14 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
           <input
             id="name"
             aria-required="true"
+            [formField]="signalForm.name"
             hlmInput
-            formControlName="name"
-            maxlength="128"
           />
-          <hlm-field-error>
-            {{ $safeNavigationMigration(signalForm.get('name')?.errors) | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | signalValidationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-8">
           <label
@@ -72,13 +68,14 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
           <input
             id="root"
             aria-required="true"
+            [formField]="signalForm.root"
             hlmInput
-            formControlName="root"
-            maxlength="64"
           />
-          <hlm-field-error>
-            {{ $safeNavigationMigration(signalForm.get('root')?.errors) | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.root().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | signalValidationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
           <label
@@ -90,15 +87,17 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
           <input
             id="sort"
             type="number"
+            [formField]="signalForm.sort"
             step="1"
             hlmInput
-            formControlName="sort"
           />
-          <hlm-field-error>
-            {{ $safeNavigationMigration(signalForm.get('sort')?.errors) | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.sort().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | signalValidationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
-        <hlm-field class="col-span-12 pt-5 md:col-span-12">
+        <hlm-field class="col-span-12 pt-9 md:col-span-12">
           <label
             class="flex items-center"
             hlmLabel
@@ -106,21 +105,17 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
           >
             <hlm-switch
               class="mr-2"
+              [formField]="signalForm.isActive"
               inputId="isActive"
-              formControlName="isActive"
             />
             {{ t('iam.bounded-context.IsActive') }}
           </label>
         </hlm-field>
       </form>
-      <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
 })
 export class BoundedContextFormComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-
   // inputs
   readonly initial = input<IamBoundedContext | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -128,26 +123,53 @@ export class BoundedContextFormComponent {
   // outputs
   readonly save = output<IamBoundedContext>();
   readonly cancel = output<void>();
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    name: ['', [Validators.required, Validators.maxLength(128)]],
-    root: ['', [Validators.required, Validators.maxLength(64)]],
-    sort: [null],
-    isActive: [false],
+
+  // form
+  protected readonly model = signal<{
+    id: string | null;
+    name: string;
+    root: string;
+    sort: number | null;
+    isActive: boolean;
+  }>({
+    id: null,
+    name: '',
+    root: '',
+    sort: null,
+    isActive: false,
+  });
+
+  readonly signalForm = form(this.model, (path) => {
+    required(path.name);
+    maxLength(path.name, 128);
+    required(path.root);
+    maxLength(path.root, 64);
   });
 
   constructor() {
+    // Edit mode: project the denormalized read shape into the form model. M2M
+    // relations (`init.<plural>: T[]`) become the normalized `<singular>Ids:
+    // string[]`; every other field maps straight across, coalescing null to the
+    // control default. Signal Forms binds the controls — no manual change
+    // detection bridge is needed.
     effect(() => {
       const init = this.initial();
-      if (init) this.signalForm.reset(init);
+      if (!init) return;
+      this.model.set({
+        id: init.id ?? null,
+        name: init.name ?? '',
+        root: init.root ?? '',
+        sort: init.sort ?? null,
+        isActive: init.isActive ?? false,
+      });
     });
   }
 
   submit(): void {
-    if (this.signalForm.invalid) {
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-    this.save.emit(this.signalForm.value as IamBoundedContext);
+    // Signal Forms `submit()` marks every field touched (revealing errors) and
+    // runs the action only when the form is valid.
+    submit(this.signalForm, async () => {
+      this.save.emit(this.model() as unknown as IamBoundedContext);
+    });
   }
 }
