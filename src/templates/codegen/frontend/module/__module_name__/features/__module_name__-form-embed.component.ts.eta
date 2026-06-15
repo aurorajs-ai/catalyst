@@ -187,7 +187,7 @@
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
   if (hasSelectField) auroraImports.push('itemLabelOf');
-  if (hasDateField) auroraImports.push('DateField');
+  if (hasDateField) auroraImports.push('DatePicker');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
 
@@ -246,7 +246,7 @@
   if (hasEnumField || hasSelectField) {
     componentImports.push('HlmSelectImports');
   }
-  if (hasDateField) componentImports.push('DateField');
+  if (hasDateField) componentImports.push('DatePicker');
   if (hasSearchSelectField) componentImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelect');
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');

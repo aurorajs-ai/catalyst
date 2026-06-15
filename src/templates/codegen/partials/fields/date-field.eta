@@ -1,6 +1,6 @@
 <hlm-field class="<%= it.colSpan %>">
   <%~ include('/partials/form/field-label', it) %>
-  <au-date-field
+  <au-date-picker
     inputId="<%= it.propCamel %>"
     [triggerLabel]="t('SelectDate')"
     [formField]="signalForm.<%= it.propCamel %>"
