@@ -46,7 +46,7 @@ import { type IamTag } from '@src/src/app/aurora.types';
           />
           @for (error of signalForm.name().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>

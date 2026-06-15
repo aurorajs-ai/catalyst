@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/index.ts"
     },
     {
-      "integrity": "sha1:1d101640851b6672fa07e8de65ab79847e5fda76",
+      "integrity": "sha1:66f263342367b9ba09a99311ec98539af7bd48ec",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-form.component.ts"
     },
     {
