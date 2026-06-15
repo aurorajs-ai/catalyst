@@ -160,7 +160,9 @@ import { ApplicationListActionsCell } from './application-list-actions-cell.comp
             </button>
             <button
               type="button"
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
               hlmBtn
               (click)="form.submit()"
             >
@@ -179,11 +181,7 @@ import { ApplicationListActionsCell } from './application-list-actions-cell.comp
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('o-auth.application.Application') }}</h2>
             <p hlmAlertDialogDescription>
-              {{
-                t('DeleteConfirmation', {
-                  name: $safeNavigationMigration(applicationToDelete()?.name),
-                })
-              }}
+              {{ t('DeleteConfirmation', { name: applicationToDelete()?.name }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
