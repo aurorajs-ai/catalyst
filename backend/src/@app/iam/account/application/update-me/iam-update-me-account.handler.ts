@@ -10,9 +10,8 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamUpdateMeAccountHandler {
-  constructor() {
-    // TODO: inject services needed for this operation
-  }
+  // TODO: inject services needed for this operation
+  constructor() {}
 
   async main(
     payload: IamUpdateAccountByIdInput | IamUpdateAccountByIdDto,

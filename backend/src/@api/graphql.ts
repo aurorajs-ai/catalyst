@@ -115,15 +115,14 @@ export interface IamCreateAccountInput {
     username: GraphQLString;
     isActive: GraphQLBoolean;
     clientId: string;
-    tags?: Nullable<Nullable<GraphQLString>[]>;
-    scopes?: Nullable<Nullable<GraphQLString>[]>;
-    dApplicationCodes: Nullable<GraphQLString>[];
+    tags?: Nullable<GraphQLString[]>;
+    scopes?: Nullable<GraphQLString[]>;
+    dApplicationCodes: GraphQLString[];
     dPermissions: JSON;
-    dTenants: Nullable<string>[];
+    dTenants: string[];
     meta?: Nullable<JSON>;
-    roleIds?: Nullable<Nullable<string>[]>;
-    tenantIds?: Nullable<Nullable<string>[]>;
-    hasAddChildTenants?: Nullable<GraphQLBoolean>;
+    roleIds?: Nullable<string[]>;
+    tenantIds?: Nullable<string[]>;
     user?: Nullable<IamCreateUserInput>;
 }
 
@@ -135,15 +134,14 @@ export interface IamUpdateAccountByIdInput {
     username?: Nullable<GraphQLString>;
     isActive?: Nullable<GraphQLBoolean>;
     clientId?: Nullable<string>;
-    tags?: Nullable<Nullable<GraphQLString>[]>;
-    scopes?: Nullable<Nullable<GraphQLString>[]>;
-    dApplicationCodes?: Nullable<Nullable<GraphQLString>[]>;
+    tags?: Nullable<GraphQLString[]>;
+    scopes?: Nullable<GraphQLString[]>;
+    dApplicationCodes?: Nullable<GraphQLString[]>;
     dPermissions?: Nullable<JSON>;
-    dTenants?: Nullable<Nullable<string>[]>;
+    dTenants?: Nullable<string[]>;
     meta?: Nullable<JSON>;
-    roleIds?: Nullable<Nullable<string>[]>;
-    tenantIds?: Nullable<Nullable<string>[]>;
-    hasAddChildTenants?: Nullable<GraphQLBoolean>;
+    roleIds?: Nullable<string[]>;
+    tenantIds?: Nullable<string[]>;
     user?: Nullable<IamUpdateUserByIdInput>;
 }
 
@@ -155,14 +153,14 @@ export interface IamUpdateAccountsInput {
     username?: Nullable<GraphQLString>;
     isActive?: Nullable<GraphQLBoolean>;
     clientId?: Nullable<string>;
-    tags?: Nullable<Nullable<GraphQLString>[]>;
-    scopes?: Nullable<Nullable<GraphQLString>[]>;
-    dApplicationCodes?: Nullable<Nullable<GraphQLString>[]>;
+    tags?: Nullable<GraphQLString[]>;
+    scopes?: Nullable<GraphQLString[]>;
+    dApplicationCodes?: Nullable<GraphQLString[]>;
     dPermissions?: Nullable<JSON>;
-    dTenants?: Nullable<Nullable<string>[]>;
+    dTenants?: Nullable<string[]>;
     meta?: Nullable<JSON>;
-    roleIds?: Nullable<Nullable<string>[]>;
-    tenantIds?: Nullable<Nullable<string>[]>;
+    roleIds?: Nullable<string[]>;
+    tenantIds?: Nullable<string[]>;
     user?: Nullable<IamUpdateUsersInput>;
 }
 
@@ -451,7 +449,7 @@ export interface OAuthCreateApplicationInput {
     name: GraphQLString;
     secret: GraphQLString;
     isMaster: GraphQLBoolean;
-    clientIds?: Nullable<Nullable<string>[]>;
+    clientIds?: Nullable<string[]>;
 }
 
 export interface OAuthUpdateApplicationByIdInput {
@@ -460,7 +458,7 @@ export interface OAuthUpdateApplicationByIdInput {
     name?: Nullable<GraphQLString>;
     secret?: Nullable<GraphQLString>;
     isMaster?: Nullable<GraphQLBoolean>;
-    clientIds?: Nullable<Nullable<string>[]>;
+    clientIds?: Nullable<string[]>;
 }
 
 export interface OAuthUpdateApplicationsInput {
@@ -469,7 +467,7 @@ export interface OAuthUpdateApplicationsInput {
     name?: Nullable<GraphQLString>;
     secret?: Nullable<GraphQLString>;
     isMaster?: Nullable<GraphQLBoolean>;
-    clientIds?: Nullable<Nullable<string>[]>;
+    clientIds?: Nullable<string[]>;
 }
 
 export interface OAuthCreateAuthorizationCodeInput {
@@ -654,10 +652,10 @@ export interface IQuery {
     iamFindAccountById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamGetAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamPaginateAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    iamMeAccount(): IamAccount | Promise<IamAccount>;
+    iamMeAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamCheckPasswordMeAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
-    iamCheckUniqueUsernameAccount(username: string, avoidUsernames?: Nullable<string[]>): boolean | Promise<boolean>;
-    iamCheckUniqueEmailAccount(email: string, avoidEmails?: Nullable<string[]>): boolean | Promise<boolean>;
+    iamCheckUniqueUsernameAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
+    iamCheckUniqueEmailAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamPaginateWithTenantConstraintAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamFindBoundedContext(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamFindBoundedContextById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
@@ -888,11 +886,11 @@ export interface IamAccount {
     isActive: GraphQLBoolean;
     clientId: string;
     client?: Nullable<OAuthClient>;
-    tags?: Nullable<Nullable<GraphQLString>[]>;
-    scopes?: Nullable<Nullable<GraphQLString>[]>;
-    dApplicationCodes: Nullable<GraphQLString>[];
+    tags?: Nullable<GraphQLString[]>;
+    scopes?: Nullable<GraphQLString[]>;
+    dApplicationCodes: GraphQLString[];
     dPermissions: JSON;
-    dTenants: Nullable<string>[];
+    dTenants: string[];
     meta?: Nullable<JSON>;
     roles?: Nullable<Nullable<IamRole>[]>;
     tenants?: Nullable<Nullable<IamTenant>[]>;
@@ -1045,7 +1043,7 @@ export interface OAuthApplication {
     rowId: GraphQLInt;
     code: GraphQLString;
     name: GraphQLString;
-    secret: GraphQLString;
+    secret?: Nullable<GraphQLString>;
     isMaster: GraphQLBoolean;
     clients?: Nullable<Nullable<OAuthClient>[]>;
     createdAt?: Nullable<GraphQLTimestamp>;

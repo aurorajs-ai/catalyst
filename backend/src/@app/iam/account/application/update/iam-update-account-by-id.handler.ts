@@ -1,3 +1,7 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/account.aurora.yaml
+ */
 import { IamAccount, IamAccountTypeEnum, IamUpdateAccountByIdInput } from '@api/graphql';
 import {
   IamFindAccountByIdService,
@@ -30,7 +34,7 @@ export class IamUpdateAccountByIdHandler {
   ) {}
 
   @EmitEvent('iam.account.updated')
-  @ApplySchema({ schema: IamAccountFieldSchema, payloadIndex: 1 })
+  @ApplySchema(IamAccountFieldSchema)
   async main(
     currentAccount: IamAccount,
     payload: IamUpdateAccountByIdInput,
