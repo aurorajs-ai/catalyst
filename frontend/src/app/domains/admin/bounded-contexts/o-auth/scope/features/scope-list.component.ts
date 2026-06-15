@@ -157,7 +157,9 @@ import { ScopeListActionsCell } from './scope-list-actions-cell.component';
             </button>
             <button
               type="button"
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
               hlmBtn
               (click)="form.submit()"
             >
@@ -176,9 +178,7 @@ import { ScopeListActionsCell } from './scope-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('o-auth.scope.Scope') }}</h2>
             <p hlmAlertDialogDescription>
-              {{
-                t('DeleteConfirmation', { name: $safeNavigationMigration(scopeToDelete()?.name) })
-              }}
+              {{ t('DeleteConfirmation', { name: scopeToDelete()?.name }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
