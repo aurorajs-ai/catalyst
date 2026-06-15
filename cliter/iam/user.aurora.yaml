@@ -124,21 +124,9 @@ excludedOperations:
   - updateAndIncrement
   - upsert
 excludedFiles:
-  - src/@api/iam/user/handlers/iam-create-user.handler.spec.ts
-  - src/@api/iam/user/handlers/iam-create-user.handler.ts
-  - src/@api/iam/user/controllers/iam-create-users.controller.spec.ts
-  - src/@api/iam/user/controllers/iam-create-users.controller.ts
-  - src/@api/iam/user/controllers/iam-create-user.controller.spec.ts
   - src/@api/iam/user/controllers/iam-create-user.controller.ts
-  - src/@api/iam/user/handlers/iam-create-users.handler.spec.ts
-  - src/@api/iam/user/handlers/iam-create-users.handler.ts
-  - src/@api/iam/user/resolvers/iam-create-user.resolver.spec.ts
   - src/@api/iam/user/resolvers/iam-create-user.resolver.ts
-  - src/@api/iam/user/resolvers/iam-create-users.resolver.spec.ts
+  - src/@api/iam/user/controllers/iam-create-users.controller.ts
   - src/@api/iam/user/resolvers/iam-create-users.resolver.ts
-  - src/app/modules/admin/apps/iam/user/user-detail.component.html
-  - src/app/modules/admin/apps/iam/user/user-detail.component.ts
-  - src/app/modules/admin/apps/iam/user/user-list.component.html
-  - src/app/modules/admin/apps/iam/user/user-list.component.ts
-  - src/app/modules/admin/apps/iam/user/user.columns-config.ts
-  - src/app/modules/admin/apps/iam/user/user.resolvers.ts
+  - src/@app/iam/user/application/create/iam-create-users.handler.ts
+  - src/app/domains/admin/bounded-contexts/iam/user/features/user-detail.component.ts

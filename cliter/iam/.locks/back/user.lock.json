@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:90cd05897eab20e99294f7b9c4aeb01df0e4179a",
+      "integrity": "sha1:4600a759ccd87bdd112fc3e9862c6e4139a1ad76",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -19,10 +19,6 @@
     {
       "integrity": "sha1:0dce3a81b7a586788865fab403ec3ae34277c488",
       "path": "backend/src/@app/iam/user/application/create/iam-create-user.service.ts"
-    },
-    {
-      "integrity": "sha1:c978ee3682797057b61bc0530b87507ccda35431",
-      "path": "backend/src/@app/iam/user/application/create/iam-create-users.handler.ts"
     },
     {
       "integrity": "sha1:27c9cd0496bccfc70c78e1158a088961d64f2bfa",
@@ -101,7 +97,7 @@
       "path": "backend/src/@app/iam/user/domain/index.ts"
     },
     {
-      "integrity": "sha1:afa3af419c14c19dbe6d4011fa43c4328ef345d2",
+      "integrity": "sha1:d05a3476ec69efdb845231dc8556e1f447863966",
       "path": "backend/src/@app/iam/user/index.ts"
     },
     {
@@ -113,7 +109,7 @@
       "path": "backend/src/@app/iam/user/infrastructure/sequelize/iam-sequelize-user.repository.ts"
     },
     {
-      "integrity": "sha1:54fcae709b66d0d243406cf2c82afc197a2c594b",
+      "integrity": "sha1:dd80129b8516d4fc6674521f71f9dc32cbf7f3f2",
       "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
@@ -217,7 +213,7 @@
       "path": "backend/src/@api/iam/user/resolvers/iam-forgot-password-user.resolver.ts"
     },
     {
-      "integrity": "sha1:017c459575df39d00f259ce1019d857ba1c1fe72",
+      "integrity": "sha1:3bd0a3f5faf753a37407088a86cc4188ea6867d5",
       "path": "backend/src/@app/iam/user/application/forgot-password/iam-forgot-password-user.handler.ts"
     },
     {
@@ -229,9 +225,9 @@
       "path": "backend/src/@api/iam/user/resolvers/iam-reset-password-user.resolver.ts"
     },
     {
-      "integrity": "sha1:fed7c33ced2476b4f476256ccde5b20621aae24b",
+      "integrity": "sha1:02d150103c5ed4cc0021510027a0d76482dce4e2",
       "path": "backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
