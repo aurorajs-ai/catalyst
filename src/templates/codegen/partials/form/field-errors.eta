@@ -6,5 +6,5 @@
   // Context: it.propCamel, the field name on signalForm.
 -%>
 @for (error of signalForm.<%= it.propCamel %>().errors(); track error.kind) {
-  <hlm-field-error [validator]="error.kind">{{ error | signalValidationMessage }}</hlm-field-error>
+  <hlm-field-error [validator]="error.kind">{{ error | validationMessage }}</hlm-field-error>
 }
