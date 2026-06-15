@@ -23,7 +23,7 @@ import {
   passwordRulesValidator,
   usePasswordGenerator,
   usePasswordToggle,
-  ValidationMessagePipe,
+  ValidationMessageLegacyPipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -72,7 +72,7 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,
-    ValidationMessagePipe,
+    ValidationMessageLegacyPipe,
     NgIcon,
     HlmFieldImports,
     HlmInputImports,
