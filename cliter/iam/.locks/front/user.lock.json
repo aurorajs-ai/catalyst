@@ -25,11 +25,11 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/data-access/index.ts"
     },
     {
-      "integrity": "sha1:797c5c56a6b0cf9bcd8adb180425585a443bd5fb",
+      "integrity": "sha1:0825479e274bff714e82f2ea34e3a448bb20da89",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/index.ts"
     },
     {
-      "integrity": "sha1:bd7f5ee0c7106cca2b8f76f97e86e68d470ebb28",
+      "integrity": "sha1:8eff565b5911f435c778e458781437d588bb19d2",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/index.ts"
     }
   ],
