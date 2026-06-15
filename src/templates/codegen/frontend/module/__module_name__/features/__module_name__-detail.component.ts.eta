@@ -450,13 +450,9 @@ export default class <%= modPascal %>DetailComponent {
   });
   private readonly <%= meta.relSingular %>LinkedTable = usePaginatedDataTable<<%= meta.targetAggregate %>>({
     paginate: (input) =>
-      // Short-circuit when membership is empty: no point hitting the backend
-      // with `id IN (...)` over an empty set. Sequelize/Postgres reject empty
-      // arrays in `IN` (or any sentinel value cast against the UUID column),
-      // so we just return an empty page locally. Caller paths covered:
-      // `init()` for roles with no linked rows, `unlink()` that removes the
-      // last row, and any user-driven refetch (search/sort/paginate) on a
-      // freshly-emptied table.
+      // Short-circuit when membership is empty: an `id IN (...)` over an empty
+      // set is wasteful and fragile (the empty/sentinel array breaks against the
+      // UUID column), so we return an empty page locally instead.
       this.<%= meta.relSingular %>Membership.linkedIds().size === 0
         ? of({ count: 0, total: 0, rows: [] })
         : this.<%= meta.relSingular %>List.paginate(input),
@@ -487,15 +483,11 @@ export default class <%= modPascal %>DetailComponent {
       await this.<%= meta.relSingular %>Membership.unlink(childIds);
       await this.<%= meta.relSingular %>LinkedTable.refetch();
     },
-    // Widget emits a single ServerTableState aggregating sort + pagination
-    // + filters + search. We set the underlying atoms DIRECTLY (bypassing
-    // setSearch / setFilters wrappers, which reset pagination as a UX
-    // convenience for *user-initiated* search/filter — that convenience is
-    // wrong here because the widget already provides the desired pagination
-    // in `state.pagination`). Then refetch ONCE with the final state.
-    // Note: the atom `set()` mutators do NOT trigger the table's
-    // onSortingChange / onPaginationChange callbacks (those fire only on
-    // TanStack-driven mutations), so manual refetch is required.
+    // Set the atoms DIRECTLY instead of via setSearch/setFilters: those
+    // wrappers reset pagination (a convenience for user-initiated search),
+    // but the widget already sends the pagination it wants in `state.pagination`.
+    // `set()` doesn't fire TanStack's change callbacks, so refetch once
+    // manually with the final state.
     setLinkedState: (state: ServerTableState): void => {
       this.<%= meta.relSingular %>LinkedTable.sort.set(state.sorting);
       this.<%= meta.relSingular %>LinkedTable.pagination.set(state.pagination);
@@ -511,17 +503,11 @@ export default class <%= modPascal %>DetailComponent {
       void this.<%= meta.relSingular %>CandidatesTable.refetch();
     },
     init: async (): Promise<void> => {
-      // SEQUENTIAL on purpose: linkedTable's paginate / constraint read
-      // membership.linkedIds() — refetching linked BEFORE membership has
-      // populated linkedIds short-circuits to an empty page (per the
-      // paginate guard above) and the user sees no rows even though
-      // permissions are assigned. Refresh the membership Set first, then
-      // refetch linked with the populated set. Differs from the runtime
-      // useRelationshipPivot.init() (which assumes linked.paginate hits
-      // the pivot directly with a parentField filter — independent of
-      // membership state).
-      // Candidates table is independent (no membership constraint) so it
-      // can refetch in parallel with the membership refresh.
+      // SEQUENTIAL on purpose: linkedTable reads membership.linkedIds(), so
+      // refetching it before membership is populated hits the empty-set guard
+      // above and shows no rows even though links exist. Refresh membership
+      // first, then linked. Candidates has no membership constraint, so it
+      // refetches in parallel.
       const candidatesPromise = this.<%= meta.relSingular %>CandidatesTable.refetch();
       await this.<%= meta.relSingular %>Membership.refresh();
       await this.<%= meta.relSingular %>LinkedTable.refetch();
