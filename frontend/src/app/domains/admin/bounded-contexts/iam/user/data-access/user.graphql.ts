@@ -7,6 +7,21 @@ import gql from 'graphql-tag';
 export const fields = `
   rowId
   accountId
+  account {
+    id
+    rowId
+    type
+    code
+    email
+    username
+    isActive
+    tags
+    scopes
+    dApplicationCodes
+    dPermissions
+    dTenants
+    meta
+  }
   name
   surname
   avatar
@@ -19,9 +34,6 @@ export const fields = `
   meta
   createdAt
   updatedAt
-`;
-
-export const relationsFields = `
 `;
 
 // default methods

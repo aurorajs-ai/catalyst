@@ -5,19 +5,15 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:ab45481d1d6524c51ef077d0980ed65b3b345639",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/user.columns.ts"
-    },
-    {
       "integrity": "sha1:f673570eb1105d6c879cef9cc29235dc060d754d",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/data-access/user.detail-config.ts"
     },
     {
-      "integrity": "sha1:cce8aa4fb3642343017642268a42cf4ed99ee625",
+      "integrity": "sha1:5d26dd682c6570cce44a6b0080c4de562f47dfac",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/data-access/user.graphql.ts"
     },
     {
-      "integrity": "sha1:cdd82b808e363441133e564f19057f0d3e6566b2",
+      "integrity": "sha1:ea399f6fbfa8b31d76c3f922475564b66b394099",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/data-access/user.list-config.ts"
     },
     {
@@ -25,28 +21,17 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/data-access/user.resolvers.ts"
     },
     {
-      "integrity": "sha1:d4e4c36bc371560c130ab070a07ced5fd8139065",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-detail.component.ts"
+      "integrity": "sha1:fbb20e62245a2301b5b98699927b4e7b47263bb1",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/data-access/index.ts"
     },
     {
-      "integrity": "sha1:cb0abb4a5458afbcdf45b64376f69caf14b922e0",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-form.component.ts",
-      "regions": {
-        "FORM-FIELDS": "acfb0ed7f5907040275db52f77f1a4a083f48f75"
-      }
+      "integrity": "sha1:797c5c56a6b0cf9bcd8adb180425585a443bd5fb",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/index.ts"
     },
     {
-      "integrity": "sha1:10b15b4918119026f486e9e0935f360ed48c3974",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-list-actions-cell.component.ts"
-    },
-    {
-      "integrity": "sha1:4380cab1aaeefddbc5ebb030db51fd3546ff3dea",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-list.component.ts"
-    },
-    {
-      "integrity": "sha1:d86c115b396f5d5679b85cbfad836251adda7af4",
+      "integrity": "sha1:bd7f5ee0c7106cca2b8f76f97e86e68d470ebb28",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/user/index.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

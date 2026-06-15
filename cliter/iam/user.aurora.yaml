@@ -130,3 +130,7 @@ excludedFiles:
   - src/@api/iam/user/resolvers/iam-create-users.resolver.ts
   - src/@app/iam/user/application/create/iam-create-users.handler.ts
   - src/app/domains/admin/bounded-contexts/iam/user/features/user-detail.component.ts
+  - src/app/domains/admin/bounded-contexts/iam/user/features/user-form.component.ts
+  - src/app/domains/admin/bounded-contexts/iam/user/features/user-list-actions-cell.component.ts
+  - src/app/domains/admin/bounded-contexts/iam/user/features/user-list.component.ts
+  - src/app/domains/admin/bounded-contexts/iam/user/user.columns.ts
