@@ -1,27 +1,26 @@
 import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DateField } from './date-field.component';
 
 /** Access protected/internal members via any-cast — standard Angular test pattern. */
 // biome-ignore lint/suspicious/noExplicitAny: test-only access to internals
-function priv(component: DateField): any {
+function priv(component: DatePicker): any {
   return component as unknown as Record<string, unknown>;
 }
 
 // ─── Suite ────────────────────────────────────────────────────────────────────
 
-describe('DateField', () => {
-  let fixture: ComponentFixture<DateField>;
-  let component: DateField;
-  let componentRef: ComponentRef<DateField>;
+describe('DatePicker', () => {
+  let fixture: ComponentFixture<DatePicker>;
+  let component: DatePicker;
+  let componentRef: ComponentRef<DatePicker>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [DateField],
+      imports: [DatePicker],
     });
 
-    fixture = TestBed.createComponent(DateField);
+    fixture = TestBed.createComponent(DatePicker);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
     fixture.detectChanges();

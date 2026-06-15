@@ -28,10 +28,10 @@ import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
  *   date-only inputs stay date-only; timestamp inputs keep their time suffix.
  *
  * @example
- * <au-date-field inputId="expiresAt" [triggerLabel]="t('SelectDate')" [formField]="form.expiresAt" />
+ * <au-date-picker inputId="expiresAt" [triggerLabel]="t('SelectDate')" [formField]="form.expiresAt" />
  */
 @Component({
-  selector: 'au-date-field',
+  selector: 'au-date-picker',
   imports: [HlmDatePickerImports],
   providers: [provideUtcDateAdapter()],
   host: { class: 'block' },
@@ -47,7 +47,7 @@ import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
     </hlm-date-picker>
   `,
 })
-export class DateField {
+export class DatePicker {
   // `value` is a `model()` so this component satisfies the structural
   // `FormValueControl<string | null>` and binds via `[formField]`.
   readonly value = model<string | null>(null);
