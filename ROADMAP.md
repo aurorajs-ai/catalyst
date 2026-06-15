@@ -8,8 +8,10 @@
 ## Estado actual
 
 El CLI genera codigo determinista para backend (maduro, ~90 templates) y frontend.
-El sistema de hash/lock detecta ficheros modificados por el usuario y evita
-sobreescrituras (preservation regions, SPEC-01 ✅).
+El sistema de hash/lock detecta ficheros modificados por el usuario y los
+reconcilia vía `.origin` en lugar de sobreescribirlos (integridad = `sha1` del
+fichero completo). El antiguo motor de preservation regions (SPEC-01) fue
+eliminado — ver SPEC-01 más abajo.
 
 **Frontend status (post SPEC-08, 2026-04-25):**
 - Form extraction: ✅ — el `<form>` vive en `*-form.component.ts` standalone, signal-based,
@@ -26,150 +28,13 @@ relacionales (SPEC-09) para desbloquear CRUDs con FKs. El resto de la pipeline e
 
 ---
 
-## SPEC-01: Preservation Regions en el engine de generacion — ✅ COMPLETADO
+## SPEC-01: Preservation Regions en el engine de generacion — ⛔ ELIMINADO
 
-**Estado:** Completo (archivado `2026-04-18-preservation-regions`). Scope v1 = sólo HTML; per-region hash tracking con fallback "preservar todo" para lockfiles legacy. El formato `#region AI-generated code` mencionado en SPEC-04 queda DESCARTADO en favor del canónico `AURORA:<NAME>-START/END`. El soporte de `/* */` para TS/JS/CSS queda para un change futuro.
+**Estado:** Completado el 2026-04-18 (`archive/2026-04-18-preservation-regions`) y **eliminado por completo** el 2026-06-14 (`archive/2026-06-14-drop-preservation-region-engine`). El motor de preservation regions ya no existe: se borraron los marcadores de preservación, las funciones del engine (`sha1WithPreservation`, `stripPreservationRegions`, `mergePreservationRegions`, …) y el campo `LockFile.regions`.
 
-**Prioridad:** P0 — bloquea todo lo demas
-**Dependencias:** ninguna
+**Por qué se retiró:** la única region que el codegen llegó a emitir (la que envolvía el bloque de campos del form) era redundante con la reconciliación vía `.origin` y además **dañina** — congelaba ese bloque, así que las mejoras de plantilla nunca se propagaban al regenerar.
 
-### Objetivo
-
-Permitir que ficheros generados contengan "zonas protegidas" (preservation
-regions) cuyo contenido se preserva al regenerar. El hash de integridad debe
-calcularse EXCLUYENDO el contenido de las zonas protegidas.
-
-### Contexto
-
-**Ficheros clave del engine actual:**
-
-- `src/generator/engine/lock-file.ts` — `sha1()`, `isFileUnmodified()`,
-  `findLockFile()`, `loadLockFiles()`, `saveLockFiles()`
-- `src/generator/engine/file-writer.ts` — `writeFile()` renderiza template,
-  formatea con Prettier, compara hash, escribe o crea `.origin`
-- `src/generator/domain/model.ts` — `LockFile { integrity, path }`
-
-**Flujo actual (file-writer.ts:116-173):**
-
-1. Lee fichero existente en disco
-2. Calcula `sha1(currentFile)`
-3. Compara con `lockEntry.integrity`
-4. Si coinciden: overwrite seguro. Si no: crea `.origin`
-
-**Marcadores a soportar:**
-
-```
-// Frontend (HTML inline en template string):
-<!-- #region AURORA:FORM-BODY-START -->
-...contenido custom...
-<!-- #endregion AURORA:FORM-BODY-END -->
-
-// Backend (TypeScript):
-/* #region AURORA:BUSINESS-LOGIC-START  */
-...contenido custom...
-/* #endregion AURORA:BUSINESS-LOGIC-END */
-```
-
-### Implementacion
-
-#### 1. Nuevas funciones en `lock-file.ts`
-
-```typescript
-// Regex para detectar y extraer bloques protegidos
-const PRESERVATION_PATTERNS = [
-  // HTML
-  /<!--\s*#region\s+AURORA:(\w[\w-]*)-START\s*-->[\s\S]*?<!--\s*#endregion\s+AURORA:\1-END\s*-->/g,
-  // TS
-  /\/\*\s*#region\s+AURORA:(\w[\w-]*)-START\s*\*\/[\s\S]*?\/\*\s*#endregion\s+AURORA:\1-END\s*\*\//g,
-];
-
-/**
- * Strip preservation regions from content before hashing.
- * Returns content with region bodies replaced by empty markers.
- */
-export function stripPreservationRegions(content: string): string { ... }
-
-/**
- * Extract preservation regions from existing file on disk.
- * Returns a Map<markerName, regionContent>.
- */
-export function extractPreservationRegions(
-  content: string
-): Map<string, string> { ... }
-
-/**
- * Merge newly generated content with preserved regions from disk.
- * Replaces empty/placeholder regions in newContent with
- * extracted regions from existingContent.
- */
-export function mergePreservationRegions(
-  newContent: string,
-  existingContent: string,
-): string { ... }
-
-/**
- * Compute integrity hash EXCLUDING preservation region bodies.
- */
-export function sha1WithPreservation(content: string): string {
-  return sha1(stripPreservationRegions(content));
-}
-```
-
-#### 2. Modificar `file-writer.ts` — funcion `handleExistingFile`
-
-Cambiar el flujo de la linea 120-173:
-
-```
-ANTES:
-  currentFileHash = sha1(currentFile)
-  compara con lockEntry.integrity
-  si coincide → overwrite
-  si no → .origin
-
-DESPUES:
-  skeletonHash = sha1WithPreservation(currentFile)
-  compara con lockEntry.integrity (que TAMBIEN se calcula sin regions)
-  si coincide → mergePreservationRegions(newContent, currentFile) → write
-  si no → .origin (pero incluyendo las regions preservadas en el .origin)
-```
-
-#### 3. Modificar calculo de integrity al guardar lockfile
-
-En `file-writer.ts:94-101`, cambiar:
-
-```typescript
-// ANTES
-ctx.result.lockFiles.push({
-  integrity: `sha1:${sha1(contents)}`,
-  path: posixPath,
-});
-
-// DESPUES
-ctx.result.lockFiles.push({
-  integrity: `sha1:${sha1WithPreservation(contents)}`,
-  path: posixPath,
-});
-```
-
-### Tests
-
-- Fichero sin regions: comportamiento identico al actual
-- Fichero con `<!-- AURORA:FORM-BODY-START -->...<!-- AURORA:FORM-BODY-END -->`:
-  - Hash ignora contenido entre marcadores
-  - Regeneracion preserva contenido custom
-  - Skeleton modificado por usuario → `.origin` se genera con regions preservadas
-- Fichero con `/* #region AI-generated code */.../* #endregion AI-generated code */`:
-  - Mismos tests que HTML markers
-- Multiples regions en un fichero
-- Region vacia (solo marcadores sin contenido) → se preserva sin error
-
-### Criterios de aceptacion
-
-- [x] `sha1WithPreservation` produce hash identico para ficheros con distinto contenido en regions pero mismo skeleton
-- [x] `mergePreservationRegions` inyecta regions del fichero existente en el nuevo
-- [x] Regenerar un modulo NO destruye codigo entre marcadores
-- [x] Ficheros sin marcadores funcionan exactamente igual que antes (backward compatible)
-- [x] Tests unitarios para las 3 nuevas funciones (5 funciones finales: `stripPreservationRegions`, `extractPreservationRegions`, `hashRegionBodies`, `mergePreservationRegions`, `sha1WithPreservation`)
+**Modelo vigente:** la integridad de cada fichero generado es `sha1(contenido completo)`. Si coincide con el lockfile → overwrite in-place; si diverge (el usuario lo tocó) → se escribe `.origin` con la propuesta nueva y el fichero del usuario queda intacto. Uniforme para todos los ficheros, sin regiones. Fuente de verdad: `src/generator/engine/file-writer.ts` y el spec activo `openspec/specs/frontend-module-generator/`.
 
 ---
 
@@ -487,7 +352,7 @@ CQRS CommandHandler con execute()).
 **Estado:** Parcial con scope redistribuido tras SPEC-08 (archivado 2026-04-25).
 - **Shipped:** `front.detailMode` como hint de grid tier, `widget.isDetailHidden` (per-property), `widget.group`.
 - **Absorbido por SPEC-08 ✅:** `detailMode: 'dialog'` como variant real de componente (no hint).
-- **Rechazado en SPEC-08:** `formMode: 'composed' | 'generated'` — el preservation region `AURORA:FORM-FIELDS-START/END` ya cubre el caso "form custom" byte-a-byte. Un flag de schema duplicaba el mecanismo sin añadir capacidad. Decisión documentada en `archive/2026-04-25-spec-08-.../design.md` Decision 2.
+- **Rechazado en SPEC-08:** `formMode: 'composed' | 'generated'` — la customización byte-a-byte del form ya se cubre por la reconciliación vía `.origin`. Un flag de schema duplicaba el mecanismo sin añadir capacidad. Decisión documentada en `archive/2026-04-25-spec-08-.../design.md` Decision 2.
 - **Queda pendiente independiente:** `moduleType: 'crud' | 'custom'`, tabs (`widget.tab` / `front.groups[].asTab`).
 - **Rechazado por alternativa landed:** `front.hideInDetail` module-level (en su lugar `widget.isDetailHidden` per-property); `front.groups` module-level (en su lugar `widget.group` per-property).
 
@@ -576,7 +441,7 @@ if (hideList.includes(field.name)) continue;
 ```javascript
 // Si formMode === 'composed', generar marcadores vacios en vez del include
 if (it.schema.front?.formMode === 'composed') {
-  // render: <!-- AURORA:FORM-BODY-START -->\n<!-- AURORA:FORM-BODY-END -->
+  // render: bloque vacío (el dev compone el form a mano)
 } else {
   // render: include('/partials/form/form-body', it)  (comportamiento actual)
 }
@@ -603,7 +468,7 @@ front:
 
 - [x] `ModuleDefinitionSchema` acepta `front.detailMode` y `widget.isDetailHidden` sin romper schemas existentes
 - [x] YAMLs existentes (sin los campos nuevos) siguen funcionando identico
-- [✗ rechazado en SPEC-08] `formMode: composed` genera marcadores vacios — el preservation region ya cubre el caso, flag descartado
+- [✗ rechazado en SPEC-08] `formMode: composed` — descartado; la customización del form se cubre por la reconciliación `.origin`, sin flag
 - [✗ rechazado en SPEC-08] `formMode: generated` (o ausencia) mantiene comportamiento actual — N/A, el flag no existe
 - [x] `isDetailHidden` (per-property, en `widget`) filtra campos en form-body.eta — alternativa landed al `hideInDetail` module-level original
 - [ ] `moduleType: custom` es reconocido (aunque la logica que lo usa sea de otra spec)
@@ -742,7 +607,7 @@ Tras el upgrade del CLI y la regeneracion, un `findByIdService.main` con
 **Proyecto destino:** `aurora-catalyst-cli` + `aurora-catalyst/frontend` (composable)
 **Estado:** Completo (archivado `2026-04-25-spec-08-form-extraction-detail-mode`, capability `frontend-module-generator`).
 **Scope ajustado durante apply:**
-- `formMode` **descartado**: el preservation region `AURORA:FORM-FIELDS-START/END` ya cubre formularios 100% custom byte-a-byte. Añadir un flag de schema duplicaba el mecanismo. Matriz pasa de 2×2 a **1×2** (solo `detailMode`).
+- `formMode` **descartado**: la customización 100% custom del form ya se cubre por la reconciliación vía `.origin`. Añadir un flag de schema duplicaba el mecanismo. Matriz pasa de 2×2 a **1×2** (solo `detailMode`).
 - **Routes fuera de scope**: las rutas las genera un codewriter `ts-morph`, no `.eta`. Adaptar el codewriter a `detailMode` queda como follow-up change.
 **Caveat conocido (SPEC-09):** FK selects (`widget.type: 'select' | 'multiple-select'`) siguen renderizando markup Material legacy. Bug preexistente — no introducido por SPEC-08; documentado en `CLAUDE.md`.
 
@@ -774,7 +639,7 @@ Tras el upgrade del CLI y la regeneracion, un `findByIdService.main` con
 7. **Schema:** `front.detailMode: 'view' | 'dialog'` con validación en
    `validateFrontBlock`, default en `addDefaults`, strip en `stripDefaults`. Sigue
    el patrón de `front.gender`. Constante `DETAIL_MODE` en `config.ts`.
-8. **Preservation region** `AURORA:FORM-FIELDS-START/END` movida de detail → form.
+8. **Región preservable del form** reubicada de detail → form (mecanismo eliminado por completo más tarde — ver SPEC‑01).
 
 ### Matriz de emisión final (1×2)
 
