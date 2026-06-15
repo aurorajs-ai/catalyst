@@ -35,9 +35,6 @@ export const fields = `
   updatedAt
 `;
 
-export const relationsFields = `
-`;
-
 // default methods
 export const paginationQuery = gql`
   query IamPaginateRoles($query: QueryStatement, $constraint: QueryStatement) {
@@ -64,50 +61,6 @@ export const findByIdQuery = gql`
       id
       #FIELDS
     }
-  }
-`;
-
-export const findByIdWithRelationsQuery = gql`
-  query IamFindRoleByIdWithRelations (
-    $id: ID
-    $constraint: QueryStatement
-    $queryPaginatePermissionsRoles: QueryStatement
-    $constraintPaginatePermissionsRoles: QueryStatement
-    $queryPaginatePermissions: QueryStatement
-    $constraintPaginatePermissions: QueryStatement
-    $queryGetPermissionsRoles: QueryStatement
-    $constraintGetPermissionsRoles: QueryStatement
-  ) {
-    object: iamFindRoleById (
-      id: $id
-      constraint: $constraint
-    ) {
-      id
-      #FIELDS
-    }
-    iamPaginatePermissionsRoles (
-      query: $queryPaginatePermissionsRoles
-      constraint: $constraintPaginatePermissionsRoles
-    ) {
-      total
-      rows
-      count
-    }
-    iamPaginatePermissions (
-      query: $queryPaginatePermissions
-      constraint: $constraintPaginatePermissions
-    ) {
-      total
-      rows
-      count
-    }
-    iamGetPermissionsRoles (
-      query: $queryGetPermissionsRoles
-      constraint: $constraintGetPermissionsRoles
-    ) {
-      permissionId
-    }
-    ${relationsFields}
   }
 `;
 

@@ -13,38 +13,43 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/data-access/role.detail-config.ts"
     },
     {
-      "integrity": "sha1:2bda9c1b31959930b0de5bf6162445124618aed8",
+      "integrity": "sha1:a26b8c4a0ba9505a2b8369fa3c4300143e2acfd6",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/data-access/role.graphql.ts"
     },
     {
-      "integrity": "sha1:749abc2e89b4ec3ddd765efe10e4078fa97f185d",
+      "integrity": "sha1:b127dd66a91b54e40d73c9dfc0ca799eeaa692a7",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/data-access/role.list-config.ts"
     },
     {
-      "integrity": "sha1:cdca718f4557143ea9151992f8cc6d595497b683",
+      "integrity": "sha1:20774d3781452264d435ea2119bdd5302eaaf1a7",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/data-access/role.resolvers.ts"
     },
     {
-      "integrity": "sha1:66a70723299f20b66b59dc6019f617138c3dac4b",
+      "integrity": "sha1:aa2e39948aa5889a1e3b0170db38a2ff1c509e9c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:fa8327afa1fd0eda3299bc935b73479832675657",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-detail.component.ts"
     },
     {
-      "integrity": "sha1:c6d90b87e4554d0d4f92ce7620c50cfc5988c0d5",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-form.component.ts",
-      "regions": {
-        "FORM-FIELDS": "59be98fdee131b0b6cddc8784e3b5b0d3f37a064"
-      }
+      "integrity": "sha1:ca19ad137e3dae1994797c8e6ce19474aaac45c1",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-form.component.ts"
     },
     {
-      "integrity": "sha1:923caf08ddc25bf27b8d1d3a8051a4536548b6fe",
+      "integrity": "sha1:c7c07794461f46d378afc58e8f7ceebcca300c77",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:28a7af3d3ac2ea6e9074481db6305da96a589706",
+      "integrity": "sha1:5ebcf4992b84e9846e1bbf4c4e4ecbd0b155af57",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-list.component.ts"
     },
     {
-      "integrity": "sha1:1933e9add2de9cd4e1e539b446857315862064e6",
+      "integrity": "sha1:dbf26a2754e876ef89e58648aa5dbc3813972cfb",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/index.ts"
+    },
+    {
+      "integrity": "sha1:920985380319c663a87d8f0c34052f6ab333444b",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/index.ts"
     },
     {
@@ -56,11 +61,11 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.detail-config.ts"
     },
     {
-      "integrity": "sha1:c67b756281fe4ad06cb098084125d6d396e5f791",
+      "integrity": "sha1:1cf77b5b452e8a1015ebd5c80417e19a19e7bd9a",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.graphql.ts"
     },
     {
-      "integrity": "sha1:bdf4426ecb50f48f97ca56cb558773cc41100734",
+      "integrity": "sha1:ee743a1316f0fff3b1834b219ffaec29d940ef8e",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission-role/data-access/permission-role.list-config.ts"
     },
     {
@@ -72,13 +77,13 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role-account/data-access/role-account.detail-config.ts"
     },
     {
-      "integrity": "sha1:8facd3d3a52077d1eab7f914abd7e5bac796ac8d",
+      "integrity": "sha1:efbb9a09b8931f14988259b3d4f79b445025700c",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role-account/data-access/role-account.graphql.ts"
     },
     {
-      "integrity": "sha1:f04739d3d390e89d3f07f93ace5fe5e490acade5",
+      "integrity": "sha1:c8aa4bd0b35f749b0aa20e07b2ebbda79b8c4973",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role-account/data-access/role-account.list-config.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
