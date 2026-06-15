@@ -596,21 +596,21 @@ export interface OAuthCreateScopeInput {
     id: string;
     code: GraphQLString;
     name: GraphQLString;
-    roleIds?: Nullable<Nullable<string>[]>;
+    roleIds?: Nullable<string[]>;
 }
 
 export interface OAuthUpdateScopeByIdInput {
     id: string;
     code?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
-    roleIds?: Nullable<Nullable<string>[]>;
+    roleIds?: Nullable<string[]>;
 }
 
 export interface OAuthUpdateScopesInput {
     id?: Nullable<string>;
     code?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
-    roleIds?: Nullable<Nullable<string>[]>;
+    roleIds?: Nullable<string[]>;
 }
 
 export interface QueryStatement {
@@ -1132,7 +1132,7 @@ export interface OAuthScope {
     rowId: GraphQLInt;
     code: GraphQLString;
     name: GraphQLString;
-    roleIds?: Nullable<Nullable<string>[]>;
+    roleIds?: Nullable<string[]>;
     createdAt?: Nullable<GraphQLTimestamp>;
     updatedAt?: Nullable<GraphQLTimestamp>;
     deletedAt?: Nullable<GraphQLTimestamp>;
