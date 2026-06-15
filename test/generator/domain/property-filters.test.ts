@@ -17,6 +17,7 @@ import {
   hasEnumProperties,
   hasFormTabsProperties,
   hasI18nProperties,
+  isAllowFile,
   singleLine,
   uuid,
 } from '../../../src/generator/domain/property-filters.js';
@@ -294,6 +295,43 @@ describe('property-filters', () => {
         ];
         expect(hasFormTabsProperties(props)).to.be.false;
       });
+    });
+  });
+
+  describe('isAllowFile', () => {
+    // Real iam/user excludedFiles entries used as fixtures
+    const iamUserExcludedFiles = [
+      'src/app/domains/admin/bounded-contexts/iam/user/features/user-detail.component.ts',
+      'src/app/domains/admin/bounded-contexts/iam/user/features/user-list-actions-cell.component.ts',
+      'src/app/domains/admin/bounded-contexts/iam/user/user.columns.ts',
+    ];
+
+    it('returns true when excludedFiles is undefined', () => {
+      expect(isAllowFile('user-detail.component.ts')).to.be.true;
+    });
+
+    it('returns true when excludedFiles is empty', () => {
+      expect(isAllowFile('user-detail.component.ts', [])).to.be.true;
+    });
+
+    it('returns false when bare name matches a full path entry (user-detail.component.ts)', () => {
+      expect(isAllowFile('user-detail.component.ts', iamUserExcludedFiles)).to.be.false;
+    });
+
+    it('returns false when bare name matches a full path entry (user.columns.ts)', () => {
+      expect(isAllowFile('user.columns.ts', iamUserExcludedFiles)).to.be.false;
+    });
+
+    it('returns true when bare name is not in excludedFiles', () => {
+      expect(isAllowFile('user-list.component.ts', iamUserExcludedFiles)).to.be.true;
+    });
+
+    it('returns true for a name that is a textual suffix of another entry but NOT the file (suffix false-positive guard)', () => {
+      // Only 'user-list.component.ts' is excluded, NOT 'list.component.ts'
+      const excludedWithList = [
+        'src/app/domains/admin/bounded-contexts/iam/user/features/user-list.component.ts',
+      ];
+      expect(isAllowFile('list.component.ts', excludedWithList)).to.be.true;
     });
   });
 });
