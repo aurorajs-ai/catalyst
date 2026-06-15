@@ -44,10 +44,10 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
   @TenantPolicy()
   <% } -%>
   async main(
+    @Args('payload') payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input[],
     <% if (it.schema.hasTenant) { -%>
     @CurrentAccount() account: IamAccountResponse,
     <% } -%>
-    @Args('payload') payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input[],
     @Timezone() timezone?: string,
     <% if (it.schema.hasAuditing) { -%>
     @Auditing() auditing?: AuditingMeta,
@@ -55,10 +55,10 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
   ): Promise<boolean>
   {
     return await this.handler.main(
+      payload,
       <% if (it.schema.hasTenant) { -%>
       account,
       <% } -%>
-      payload,
       {
         timezone,
         <% if (it.schema.hasAuditing) { -%>

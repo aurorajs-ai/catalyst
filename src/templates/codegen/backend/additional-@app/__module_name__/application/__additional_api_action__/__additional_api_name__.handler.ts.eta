@@ -43,14 +43,17 @@ export class <%= apiClass %>Handler
   constructor() {}
 
   async main(
+<% if (isQuery) { -%>
 <% if (it.schema.hasTenant) { -%>
     account: IamAccountResponse,
 <% } -%>
-<% if (isQuery) { -%>
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
 <% } else { -%>
     payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput | <%= bcPascal %>Update<%= modPascal %>ByIdDto,
+<% if (it.schema.hasTenant) { -%>
+    account: IamAccountResponse,
+<% } -%>
     constraint?: QueryStatement,
 <% } -%>
     handlerMeta?: HandlerMeta,
