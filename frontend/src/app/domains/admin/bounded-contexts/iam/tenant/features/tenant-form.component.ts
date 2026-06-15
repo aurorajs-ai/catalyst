@@ -4,7 +4,7 @@
  */
 import { Component, effect, input, output, signal } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { SearchSelect, SignalValidationMessagePipe, ToOptionsPipe } from '@aurora';
+import { SearchSelect, ValidationMessagePipe, ToOptionsPipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -17,7 +17,7 @@ import { type IamTenant } from '@src/src/app/aurora.types';
   imports: [
     FormField,
     TranslocoDirective,
-    SignalValidationMessagePipe,
+    ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,

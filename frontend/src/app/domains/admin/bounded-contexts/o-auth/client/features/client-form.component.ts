@@ -6,7 +6,7 @@ import { Component, effect, input, output, signal } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import {
   MultipleSearchSelect,
-  SignalValidationMessagePipe,
+  ValidationMessagePipe,
   ToOptionsPipe,
   type Option,
 } from '@aurora';
@@ -23,7 +23,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
   imports: [
     FormField,
     TranslocoDirective,
-    SignalValidationMessagePipe,
+    ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
