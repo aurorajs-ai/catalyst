@@ -4,4 +4,6 @@
  */
 export * from './data-access';
 export * from './features';
+<% if (it.filters.isAllowFile(`${it.fmt.toKebabCase(it.schema.moduleName)}.columns.ts`, it.schema.excludedFiles)) { -%>
 export * from './<%= it.fmt.toKebabCase(it.schema.moduleName) %>.columns';
+<% } -%>

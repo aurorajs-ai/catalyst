@@ -660,6 +660,29 @@ export function hasAdditionalApiMutations(apis: AdditionalApi[]): boolean {
 }
 
 /**
+ * Suffix-match a bare file name against the module's excludedFiles list.
+ * Returns true when the file is NOT excluded (i.e. it SHALL be emitted /
+ * re-exported). Mirrors the endsWith semantics of isFilePathAllowed, but takes a
+ * bare file name (e.g. 'user-detail.component.ts') because frontend barrel
+ * templates only know the bare name, not the full repo-relative path.
+ *
+ * The anchor `endsWith('/' + fileName)` prevents false positives between names
+ * where one is a textual suffix of another (e.g. 'list.component.ts' vs
+ * 'user-list.component.ts').
+ *
+ * Templates call: it.filters.isAllowFile('user-detail.component.ts', it.schema.excludedFiles)
+ */
+export function isAllowFile(
+  fileName: string,
+  excludedFiles?: string[],
+): boolean {
+  if (!excludedFiles || excludedFiles.length === 0) return true;
+  return !excludedFiles.some(
+    (excluded) => excluded === fileName || excluded.endsWith(`/${fileName}`),
+  );
+}
+
+/**
  * Unified path exclusion check for templates.
  * Evaluates both `excludedFiles` and `excludedOperations` from the schema.
  * Templates call: `it.filters.isAllowPath(it.schema, operation, ...pathSegments)`
