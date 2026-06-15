@@ -33,6 +33,7 @@
       .filter(p => it.predicates.isAllowProperty(it.schema.moduleName, p))
       .filter(p => !(p.type === it.propertyType.ID && !p.widget))
       .filter(p => p.widget?.type !== it.widgetType.GRID_ELEMENTS_MANAGER)
+      .filter(p => p.widget?.type !== it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS)
       .map(p => it.fmt.toCamelCase(it.mappers.getPropertyName(p)));
     return {
       id,
@@ -165,7 +166,10 @@
     formGroupFields
       .filter((property) => {
         const isM2m = property.relationship?.type === 'many-to-many';
-        const m2mGateOpen = !isM2m || Boolean(property.widget?.type);
+        const m2mGateOpen =
+          !isM2m ||
+          (Boolean(property.widget?.type) &&
+            property.widget?.type !== it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS);
         return m2mGateOpen && it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: true });
       })
       .flatMap((property) => it.validators.getSignalFormValidatorNames(property))
@@ -318,7 +322,10 @@ export class <%= modPascal %>FormComponent {
   const emittedFields = formGroupFields
     .filter((property) => {
       const isM2m = property.relationship?.type === 'many-to-many';
-      const m2mGateOpen = !isM2m || Boolean(property.widget?.type);
+      const m2mGateOpen =
+        !isM2m ||
+        (Boolean(property.widget?.type) &&
+          property.widget?.type !== it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS);
       return m2mGateOpen && it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: true });
     })
     .map((property) => {
