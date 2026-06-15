@@ -10,6 +10,10 @@
   const ownBcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
 
   // Relational widget types — pre-load options for each in the resolver.
+  // NOTE: GRID_SELECT_MULTIPLE_ELEMENTS is intentionally excluded — the pivot
+  // manager (useRelationshipPivot) fetches its own candidates and membership
+  // data independently. Neither the Sequelize include nor an options loader is
+  // emitted for GSME relations.
   const RELATIONAL_TYPES = new Set([
     it.widgetType.SELECT,
     it.widgetType.MULTIPLE_SELECT,
@@ -18,7 +22,6 @@
     it.widgetType.ASYNC_SEARCH_SELECT,
     it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
     it.widgetType.GRID_SELECT_ELEMENT,
-    it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
   ]);
 
   // Async types fetch the first page only (server-side search via host).
