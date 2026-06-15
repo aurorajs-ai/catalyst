@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DatePicker } from './date-picker.component';
 
 /** Access protected/internal members via any-cast — standard Angular test pattern. */
 // biome-ignore lint/suspicious/noExplicitAny: test-only access to internals
