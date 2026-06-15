@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:ca57235c89e4992f342f170a8c8d4cab4727ec95",
+      "integrity": "sha1:2847ee76f5a75beceed03529cffc766bd9870930",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
@@ -79,10 +79,6 @@
     {
       "integrity": "sha1:5522408a7561b1420c5861e1efedd561243852b6",
       "path": "backend/src/@app/o-auth/application/infrastructure/sequelize/o-auth-sequelize-application.repository.ts"
-    },
-    {
-      "integrity": "sha1:5b7b744668c2331ed3b9aadf57a97ce448757cab",
-      "path": "backend/src/@app/o-auth/index.ts"
     },
     {
       "integrity": "sha1:50b0f6fd86e83c04edeb399cc83c3b56d32df50a",
@@ -177,10 +173,6 @@
       "path": "backend/src/@app/o-auth/application-client/infrastructure/sequelize/o-auth-sequelize-application-client.repository.ts"
     },
     {
-      "integrity": "sha1:f556875e05fc2f0b6c5a05bcad8f217acdf8213f",
-      "path": "backend/src/@api/o-auth/o-auth.module.ts"
-    },
-    {
       "integrity": "sha1:55cece91921ad2514d87997559a5a3b75066cbd6",
       "path": "backend/src/@api/o-auth/o-auth.seeder.ts"
     },
@@ -233,7 +225,7 @@
       "path": "backend/src/@api/o-auth/application/dto/index.ts"
     },
     {
-      "integrity": "sha1:f1e3f3580e970b505319ec0ccb34dc54e49f6a36",
+      "integrity": "sha1:faa1271dbe9436a1721127637fd6cc1ea0fcf830",
       "path": "backend/src/@api/o-auth/application/graphql/o-auth-application.graphql"
     },
     {
@@ -267,10 +259,6 @@
     {
       "integrity": "sha1:a90d2b24bc9059cb1d824d10dea0ef49542b9585",
       "path": "backend/src/@api/o-auth/application/resolvers/o-auth-update-application-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:f556875e05fc2f0b6c5a05bcad8f217acdf8213f",
-      "path": "backend/src/@api/o-auth/o-auth.module.ts"
     },
     {
       "integrity": "sha1:55cece91921ad2514d87997559a5a3b75066cbd6",
@@ -377,5 +365,5 @@
       "path": "backend/src/@api/o-auth/application-client/resolvers/o-auth-update-application-client-by-id.resolver.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

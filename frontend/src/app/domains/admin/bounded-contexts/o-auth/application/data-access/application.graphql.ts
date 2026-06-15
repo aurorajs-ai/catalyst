@@ -8,7 +8,6 @@ export const fields = `
   rowId
   code
   name
-  secret
   isMaster
   clients {
     id

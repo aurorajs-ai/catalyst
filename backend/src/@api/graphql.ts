@@ -998,7 +998,7 @@ export interface IamUser {
     avatar?: Nullable<GraphQLString>;
     mobile?: Nullable<GraphQLString>;
     langId?: Nullable<string>;
-    password: GraphQLString;
+    password?: Nullable<GraphQLString>;
     isTwoFactorAuthenticationEnabled: GraphQLBoolean;
     twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
     rememberToken?: Nullable<GraphQLString>;

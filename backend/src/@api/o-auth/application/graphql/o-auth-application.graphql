@@ -19,9 +19,9 @@ type OAuthApplication {
   """
   name: GraphQLString!
   """
-  Application secret used for authentication. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically.
+  Application secret used for authentication. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically. Always masked to undefined by @Format on read — declared nullable here to tolerate that.
   """
-  secret: GraphQLString!
+  secret: GraphQLString
   """
   Indicates whether this is a master application with elevated privileges. Master applications typically have access to all scopes and bypass certain restrictions.
   """
@@ -50,7 +50,7 @@ input OAuthCreateApplicationInput {
   name: GraphQLString!
   secret: GraphQLString!
   isMaster: GraphQLBoolean!
-  clientIds: [ID]
+  clientIds: [ID!]
 }
 
 input OAuthUpdateApplicationByIdInput {
@@ -59,7 +59,7 @@ input OAuthUpdateApplicationByIdInput {
   name: GraphQLString
   secret: GraphQLString
   isMaster: GraphQLBoolean
-  clientIds: [ID]
+  clientIds: [ID!]
 }
 
 input OAuthUpdateApplicationsInput {
@@ -68,7 +68,7 @@ input OAuthUpdateApplicationsInput {
   name: GraphQLString
   secret: GraphQLString
   isMaster: GraphQLBoolean
-  clientIds: [ID]
+  clientIds: [ID!]
 }
 type Query {
   oAuthFindApplication(query: QueryStatement, constraint: QueryStatement): OAuthApplication
