@@ -1,16 +1,25 @@
 /**
  * Regression guard — grid-select-multiple-elements m2m MUST NOT emit a
- * `<singularName>Ids` FormControl in the form component.
+ * `<singularName>Ids` FormControl in the form component, NOR must it emit
+ * `<relSingular>Options` loaders or m2m `{ association: '<rel>' }` includes
+ * in the resolver.
  *
  * Background: `grid-select-multiple-elements` is disabled at codegen — the pivot
  * manager lives in the detail shell, NOT in the form. Emitting a `permissionIds`
  * control in the form is a phantom that breaks type-checking and bundle integrity.
+ * Likewise, the resolver must not prefetch `permissionOptions` or add a
+ * Sequelize include for the GSME relation, because the pivot manager fetches
+ * its own data.
  *
- * Two sides of the gate are tested:
+ * Two sides of the gate are tested for the form:
  *   1. m2m with widget.type === 'grid-select-multiple-elements'
  *      → MUST NOT appear in the model type or the defaults initializer.
  *   2. m2m with widget.type === 'multiple-select' (a valid m2m select variant)
  *      → MUST still appear in the model type and the defaults initializer.
+ *
+ * Two sides of the gate are tested for the resolver:
+ *   1. GSME m2m → MUST NOT emit `{ association: 'permissions' }` or `permissionOptions`.
+ *   2. multiple-select m2m (tags) → MUST still emit `{ association: 'tags' }` and `tagOptions`.
  *
  * Fixture: `test/codegen/frontend/__fixtures__/cliter/iam/role-with-gsme.aurora.yaml`
  * (a minimal IamRoleWithGsme schema with both a GSME and a multiple-select m2m).
@@ -50,6 +59,10 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
 
 const TEMPLATE_FORM =
   'frontend/module/__module_name__/features/__module_name__-form.component.ts.eta';
+const TEMPLATE_RESOLVERS =
+  'frontend/module/__module_name__/data-access/__module_name__.resolvers.ts.eta';
+const TEMPLATE_LIST =
+  'frontend/module/__module_name__/features/__module_name__-list.component.ts.eta';
 
 function withFixturesCwd<T>(fn: () => T): T {
   const previous = process.cwd();
@@ -122,6 +135,134 @@ describe('frontend codegen — m2m gate: grid-select-multiple-elements excluded 
           .split('\n')
           .find(line => line.includes('@angular/forms/signals')) ?? '';
         expect(signalsImportLine).to.not.include('minLength');
+      });
+    });
+  });
+
+  describe('__module_name__.resolvers.ts.eta — GSME excluded from include + option loaders', () => {
+    // NEGATIVE: GSME m2m must NOT emit a Sequelize include or an options loader.
+    // Fixture: role-with-gsme — has permissions (GSME) AND tags (multiple-select).
+    it('(f) does NOT emit { association: \'permissions\' } include for GSME m2m', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme');
+        const out = render(TEMPLATE_RESOLVERS, buildTemplateData(schema));
+
+        // The Sequelize include for the GSME relation must be absent.
+        expect(out).to.not.include("{ association: 'permissions' }");
+      });
+    });
+
+    it('(g) does NOT emit a permissionOptions loader or field for GSME m2m', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme');
+        const out = render(TEMPLATE_RESOLVERS, buildTemplateData(schema));
+
+        // Neither the forkJoin key nor the return-type field nor the loader
+        // variable must mention permissionOptions.
+        expect(out).to.not.include('permissionOptions');
+      });
+    });
+
+    // POSITIVE: the multiple-select m2m (tags) must still be present.
+    it('(h) STILL emits { association: \'tags\' } include for multiple-select m2m (regression guard)', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme');
+        const out = render(TEMPLATE_RESOLVERS, buildTemplateData(schema));
+
+        // The Sequelize include for the valid m2m relation must still be present.
+        expect(out).to.include("{ association: 'tags' }");
+      });
+    });
+
+    it('(i) STILL emits tagOptions loader for multiple-select m2m (regression guard)', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme');
+        const out = render(TEMPLATE_RESOLVERS, buildTemplateData(schema));
+
+        // The options loader for the valid m2m relation must still be present.
+        expect(out).to.include('tagOptions');
+      });
+    });
+
+    // OPTIONAL: GSME-only schema collapses to the scalar resolver shape.
+    it('(j) GSME-only schema (role-with-gsme-nonnullable) emits the scalar ListResolver shape', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme-nonnullable');
+        const out = render(TEMPLATE_RESOLVERS, buildTemplateData(schema));
+
+        // No relational fields remain after excluding GSME → scalar shape.
+        // The scalar ListResolver is typed as ResolveFn<DataTableData<T>>,
+        // NOT as ResolveFn<{ pagination: DataTableData<T>; ... }>.
+        expect(out).to.include(
+          'export const roleWithGsmeNonnullableListResolver: ResolveFn<DataTableData<IamRoleWithGsmeNonnullable>>',
+        );
+        // No options in return type
+        expect(out).to.not.include('permissionOptions');
+      });
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // LIST COMPONENT — GSME excluded from m2mIncludeEntries + RELATIONAL_TYPES
+  // ────────────────────────────────────────────────────────────────────────────
+  describe('__module_name__-list.component.ts.eta — GSME excluded from relation plumbing', () => {
+    // NEGATIVE — Leak A: m2mIncludeEntries must filter out GSME.
+    // Fixture: role-with-gsme — permissions (GSME) + tags (multiple-select).
+    it('(k) does NOT emit { association: \'permissions\' } in relationIncludes for GSME m2m', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme');
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        // The GSME relation must NOT be eager-loaded in usePaginatedDataTable.
+        expect(out).to.not.include("{ association: 'permissions' }");
+      });
+    });
+
+    // POSITIVE — Leak A: the valid multiple-select m2m (tags) must still be included.
+    it('(l) STILL emits { association: \'tags\' } in relationIncludes for multiple-select m2m', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme');
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        // The non-GSME m2m must still be eager-loaded.
+        expect(out).to.include("{ association: 'tags' }");
+      });
+    });
+
+    // NEGATIVE — Leak B: RELATIONAL_TYPES must exclude GSME so hasRelational
+    // is false for GSME-only modules, preventing orphan type imports and dead
+    // dataResolved annotation fields.
+    // Fixture: role-with-gsme-nonnullable — GSME-only relational module.
+    it('(m) GSME-only schema does NOT emit permissionOptions in dataResolved type cast', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme-nonnullable');
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        // No options field in the route data type alias for a GSME-only module.
+        expect(out).to.not.include('permissionOptions');
+      });
+    });
+
+    it('(n) GSME-only schema does NOT import IamPermission as an orphaned type', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme-nonnullable');
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        // IamPermission must not appear as an import target — it has no role
+        // in the list component once GSME is excluded from RELATIONAL_TYPES.
+        expect(out).to.not.include('IamPermission');
+      });
+    });
+
+    it('(o) GSME-only schema does NOT emit a relationIncludes: key at all', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme-nonnullable');
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        // No m2m widget remains after GSME exclusion → hasM2mInclude false.
+        // hasManyToOneFk is also false (no m2o FK in this fixture) → no
+        // relationIncludes: key should appear in usePaginatedDataTable.
+        expect(out).to.not.include('relationIncludes:');
       });
     });
   });

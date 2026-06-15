@@ -23,6 +23,10 @@
 
   // Relational widget metadata — only consumed when isDialog (the form
   // is embedded; the list shell forwards options/columns from route data).
+  // NOTE: GRID_SELECT_MULTIPLE_ELEMENTS is intentionally excluded — the pivot
+  // manager (useRelationshipPivot) fetches its own data independently. Including
+  // GSME here would emit orphaned <rel>Options fields in dataResolved and
+  // dead IamXxx type imports for GSME-only modules.
   const RELATIONAL_TYPES = new Set([
     it.widgetType.SELECT,
     it.widgetType.MULTIPLE_SELECT,
@@ -31,7 +35,6 @@
     it.widgetType.ASYNC_SEARCH_SELECT,
     it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
     it.widgetType.GRID_SELECT_ELEMENT,
-    it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
   ]);
   const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
     p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
@@ -69,8 +72,11 @@
   // These get merged with m2o entries from getRelationIncludes(...) inside the
   // usePaginatedDataTable callback. Used by both the interactive paginate
   // (sort/page/search) and forwarded as constraint on shell.fetchForEdit.
+  // NOTE: GRID_SELECT_MULTIPLE_ELEMENTS is excluded — the pivot manager fetches
+  // its own data. Keep select-variant m2m (multiple-select etc.) which still
+  // need the include for dialog-mode fetchForEdit edit projection.
   const m2mIncludeEntries = (it.schema.aggregateProperties || [])
-    .filter(p => p.relationship?.type === 'many-to-many' && p.widget?.type)
+    .filter(p => p.relationship?.type === 'many-to-many' && p.widget?.type && p.widget.type !== it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS)
     .map(p => `{ association: '${it.fmt.toCamelCase(p.name)}' }`);
   const hasM2mInclude = m2mIncludeEntries.length > 0;
 
