@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/features/bounded-context-detail.component.ts"
     },
     {
-      "integrity": "sha1:90636ef99b00e8b0793532311fb05ea76b6ed180",
+      "integrity": "sha1:2d2eaebcee112fd565c92cf32f0f9f12f455e12e",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/features/bounded-context-form.component.ts"
     },
     {

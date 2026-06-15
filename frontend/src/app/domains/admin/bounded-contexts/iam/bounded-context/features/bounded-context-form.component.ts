@@ -150,8 +150,6 @@ export class BoundedContextFormComponent {
   });
 
   submit(): void {
-    // Signal Forms `submit()` marks every field touched (revealing errors) and
-    // runs the action only when the form is valid.
     submit(this.signalForm, async () => {
       this.save.emit(this.model() as unknown as IamBoundedContext);
     });
