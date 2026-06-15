@@ -40,9 +40,6 @@ export const fields = `
   updatedAt
 `;
 
-export const relationsFields = `
-`;
-
 // default methods
 export const paginationQuery = gql`
   query IamPaginateTenants($query: QueryStatement, $constraint: QueryStatement) {
@@ -69,22 +66,6 @@ export const findByIdQuery = gql`
       id
       #FIELDS
     }
-  }
-`;
-
-export const findByIdWithRelationsQuery = gql`
-  query IamFindTenantByIdWithRelations (
-    $id: ID
-    $constraint: QueryStatement
-  ) {
-    object: iamFindTenantById (
-      id: $id
-      constraint: $constraint
-    ) {
-      id
-      #FIELDS
-    }
-    ${relationsFields}
   }
 `;
 

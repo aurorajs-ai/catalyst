@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { Component, effect, input, output, signal } from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -28,7 +28,6 @@ import { type IamTenant } from '@src/src/app/aurora.types';
   providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <!-- #region AURORA:FORM-FIELDS-START -->
       <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-12">
           <label
@@ -110,7 +109,6 @@ import { type IamTenant } from '@src/src/app/aurora.types';
           </label>
         </hlm-field>
       </form>
-      <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
 })
@@ -125,20 +123,23 @@ export class TenantFormComponent {
   readonly parentOptions = input<IamTenant[]>([]);
 
   // form
-  protected readonly model = signal<{
+  protected readonly model = linkedSignal<{
     id: string | null;
     parentId: string | null;
     name: string;
     code: string;
     logo: string | null;
     isActive: boolean;
-  }>({
-    id: null,
-    parentId: null,
-    name: '',
-    code: '',
-    logo: null,
-    isActive: false,
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      parentId: init?.parentId ?? null,
+      name: init?.name ?? '',
+      code: init?.code ?? '',
+      logo: init?.logo ?? null,
+      isActive: init?.isActive ?? false,
+    };
   });
 
   readonly signalForm = form(this.model, (path) => {
@@ -146,26 +147,6 @@ export class TenantFormComponent {
     maxLength(path.name, 128);
     maxLength(path.code, 64);
   });
-
-  constructor() {
-    // Edit mode: project the denormalized read shape into the form model. M2M
-    // relations (`init.<plural>: T[]`) become the normalized `<singular>Ids:
-    // string[]`; every other field maps straight across, coalescing null to the
-    // control default. Signal Forms binds the controls — no manual change
-    // detection bridge is needed.
-    effect(() => {
-      const init = this.initial();
-      if (!init) return;
-      this.model.set({
-        id: init.id ?? null,
-        parentId: init.parentId ?? null,
-        name: init.name ?? '',
-        code: init.code ?? '',
-        logo: init.logo ?? null,
-        isActive: init.isActive ?? false,
-      });
-    });
-  }
 
   submit(): void {
     // Signal Forms `submit()` marks every field touched (revealing errors) and

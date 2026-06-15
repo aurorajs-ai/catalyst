@@ -2,4 +2,6 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-export * from './tenant-list.component';
+export * from './tenant-form.component';
+export * from './tenant-list-actions-cell.component';
+export { default as TenantListComponent } from './tenant-list.component';

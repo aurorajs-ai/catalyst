@@ -31,9 +31,6 @@ export const fields = `
   }
 `;
 
-export const relationsFields = `
-`;
-
 // default methods
 export const paginationQuery = gql`
   query IamPaginateTenantsAccounts($query: QueryStatement, $constraint: QueryStatement) {
