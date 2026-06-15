@@ -32,7 +32,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import { type IamPermission, type IamRole } from '@src/src/app/aurora.types';
+import { type IamRole } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { ROLE_LIST_CONFIG } from '../data-access/role.list-config';
@@ -124,9 +124,7 @@ import { RoleListActionsCell } from './role-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.role.Role') }}</h2>
             <p hlmAlertDialogDescription>
-              {{
-                t('DeleteConfirmation', { name: $safeNavigationMigration(roleToDelete()?.name) })
-              }}
+              {{ t('DeleteConfirmation', { name: roleToDelete()?.name }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
@@ -161,12 +159,6 @@ export default class RoleListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
-  private readonly dataResolved = this.route.snapshot.data['pagination'] as
-    | {
-        pagination: DataTableData<IamRole>;
-        permissionOptions: IamPermission[];
-      }
-    | undefined;
   readonly roleToDelete = signal<IamRole | null>(null);
 
   // columns
@@ -214,9 +206,8 @@ export default class RoleListComponent {
   });
 
   constructor() {
-    if (this.dataResolved?.pagination) {
-      this.paginated.seed(this.dataResolved.pagination);
-    }
+    const seed = this.route.snapshot.data['pagination'] as DataTableData<IamRole> | undefined;
+    if (seed) this.paginated.seed(seed);
   }
 
   // ─── methods ────────────────────────────────────────────────

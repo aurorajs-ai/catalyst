@@ -10,59 +10,27 @@ import {
   queryPaginate,
   type DataTableData,
 } from '@aurora';
-import { type IamPermission, type IamRole } from '@src/src/app/aurora.types';
-import { forkJoin, map } from 'rxjs';
-import { PERMISSION_LIST_CONFIG } from '../../permission/data-access/permission.list-config';
+import { type IamRole } from '@src/src/app/aurora.types';
 import { ROLE_DETAIL_CONFIG } from './role.detail-config';
 import { ROLE_LIST_CONFIG } from './role.list-config';
-export const roleListResolver: ResolveFn<{
-  pagination: DataTableData<IamRole>;
-  permissionOptions: IamPermission[];
-}> = () => {
+export const roleListResolver: ResolveFn<DataTableData<IamRole>> = () => {
   const { queryPagination, paginationKey, fields } = ROLE_LIST_CONFIG;
-  const pagination$ = queryPaginate<IamRole>(queryPagination, paginationKey, fields, {
+  return queryPaginate<IamRole>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
     },
   });
-  const permissionOptions$ = queryPaginate<IamPermission>(
-    PERMISSION_LIST_CONFIG.queryPagination,
-    PERMISSION_LIST_CONFIG.paginationKey,
-    PERMISSION_LIST_CONFIG.fields,
-    { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
-  ).pipe(map((d) => d.rows));
-  return forkJoin({ pagination: pagination$, permissionOptions: permissionOptions$ });
 };
 
-export const roleNewResolver: ResolveFn<{
-  permissionOptions: IamPermission[];
-}> = () => {
-  const permissionOptions$ = queryPaginate<IamPermission>(
-    PERMISSION_LIST_CONFIG.queryPagination,
-    PERMISSION_LIST_CONFIG.paginationKey,
-    PERMISSION_LIST_CONFIG.fields,
-    { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
-  ).pipe(map((d) => d.rows));
-  return forkJoin({ permissionOptions: permissionOptions$ });
+export const roleNewResolver: ResolveFn<boolean> = () => {
+  return true;
 };
 
-export const roleDetailResolver: ResolveFn<
-  {
-    item: IamRole | null;
-    permissionOptions: IamPermission[];
-  } | null
-> = (route) => {
+export const roleDetailResolver: ResolveFn<IamRole | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey, fields } = ROLE_DETAIL_CONFIG;
-  const item$ = queryFindById<IamRole>(queryObject, objectKey, id, fields);
-  const permissionOptions$ = queryPaginate<IamPermission>(
-    PERMISSION_LIST_CONFIG.queryPagination,
-    PERMISSION_LIST_CONFIG.paginationKey,
-    PERMISSION_LIST_CONFIG.fields,
-    { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
-  ).pipe(map((d) => d.rows));
-  return forkJoin({ item: item$, permissionOptions: permissionOptions$ });
+  return queryFindById<IamRole>(queryObject, objectKey, id, fields);
 };
