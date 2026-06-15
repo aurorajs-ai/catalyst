@@ -336,10 +336,11 @@ training-memory instincts, reach for the alternative instead.
    still receives `EventEmitter2` via DI because the decorator reads it from the instance, but you
    do not call it yourself.
 
-5. **`/* #region AI-generated code */` markers in TypeScript.** → Omit them. Catalyst's
-   preservation-regions engine parses HTML only (`<!-- #region AURORA:<NAME>-START -->`); TypeScript
-   support has been deferred. A marker in TS gives false safety — regeneration ignores it and the
-   custom code is overwritten.
+5. **`#region`-style "preserve this" markers (HTML or TS) around custom code.** → Omit them.
+   Catalyst has NO preservation-region engine — markers give false safety. Custom code inside a
+   generated file is reconciled on regen through the `.origin` flow (the file's full-content `sha1`
+   stops matching the lockfile, so the codegen writes its proposal to `<file>.origin.<ext>` and
+   leaves your file untouched), NOT through any in-file marker. See the `catalyst-cli` skill.
 
 6. **Hardcoded enum values as string literals.** → Import the enum type from
    `@app/<pkg>/<module>/domain/` (or wherever the YAML-generated enum lives) and use the typed
