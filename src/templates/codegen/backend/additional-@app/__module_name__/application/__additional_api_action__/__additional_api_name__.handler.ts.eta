@@ -39,9 +39,8 @@ _%>
 @Injectable()
 export class <%= apiClass %>Handler
 {
-  constructor(
-    // TODO: inject services needed for this operation
-  ) {}
+  // TODO: inject services needed for this operation
+  constructor() {}
 
   async main(
 <% if (it.schema.hasTenant) { -%>
