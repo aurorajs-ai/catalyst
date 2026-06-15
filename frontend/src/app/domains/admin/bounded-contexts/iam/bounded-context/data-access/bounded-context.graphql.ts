@@ -33,6 +33,7 @@ export const getQuery = gql`
     }
   }
 `;
+
 export const findByIdQuery = gql`
   query IamFindBoundedContextById($id: ID, $constraint: QueryStatement) {
     object: iamFindBoundedContextById(id: $id, constraint: $constraint) {
@@ -41,6 +42,7 @@ export const findByIdQuery = gql`
     }
   }
 `;
+
 export const findQuery = gql`
   query IamFindBoundedContext($query: QueryStatement, $constraint: QueryStatement) {
     object: iamFindBoundedContext(query: $query, constraint: $constraint) {

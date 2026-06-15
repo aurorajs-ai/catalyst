@@ -4,12 +4,7 @@
  */
 import { Component, effect, input, output, signal } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import {
-  MultipleSearchSelect,
-  ValidationMessagePipe,
-  ToOptionsPipe,
-  type Option,
-} from '@aurora';
+import { MultipleSearchSelect, ToOptionsPipe, ValidationMessagePipe, type Option } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -80,7 +75,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           </hlm-select>
           @for (error of signalForm.grantType().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -101,7 +96,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           />
           @for (error of signalForm.applicationIds().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -122,7 +117,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           />
           @for (error of signalForm.scopeOptions().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -148,7 +143,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           />
           @for (error of signalForm.name().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -181,7 +176,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           />
           @for (error of signalForm.authUrl().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -199,7 +194,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           />
           @for (error of signalForm.redirect().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -219,7 +214,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           />
           @for (error of signalForm.accessTokenLifetimeSeconds().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -239,7 +234,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           />
           @for (error of signalForm.refreshTokenLifetimeSeconds().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>

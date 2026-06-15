@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { Component, effect, input, output, signal } from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -46,7 +46,7 @@ import { type IamPermission } from '@src/src/app/aurora.types';
           />
           @for (error of signalForm.name().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -65,31 +65,21 @@ export class PermissionFormEmbedComponent {
   readonly cancel = output<void>();
 
   // form
-  protected readonly model = signal<{
+  protected readonly model = linkedSignal<{
     id: string | null;
     name: string;
-  }>({
-    id: null,
-    name: '',
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      name: init?.name ?? '',
+    };
   });
 
   readonly signalForm = form(this.model, (path) => {
     required(path.name);
     maxLength(path.name, 128);
   });
-
-  constructor() {
-    // Edit mode: map the read shape into the form model, coalescing null to the
-    // control default. Signal Forms binds the controls — no manual CD bridge.
-    effect(() => {
-      const init = this.initial();
-      if (!init) return;
-      this.model.set({
-        id: init.id ?? null,
-        name: init.name ?? '',
-      });
-    });
-  }
 
   submit(): void {
     // Signal Forms `submit()` marks every field touched and runs the action

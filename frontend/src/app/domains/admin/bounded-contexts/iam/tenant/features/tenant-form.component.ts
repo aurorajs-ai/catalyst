@@ -4,7 +4,7 @@
  */
 import { Component, effect, input, output, signal } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { SearchSelect, ValidationMessagePipe, ToOptionsPipe } from '@aurora';
+import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -46,7 +46,7 @@ import { type IamTenant } from '@src/src/app/aurora.types';
           />
           @for (error of signalForm.parentId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -72,7 +72,7 @@ import { type IamTenant } from '@src/src/app/aurora.types';
           />
           @for (error of signalForm.name().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
@@ -90,7 +90,7 @@ import { type IamTenant } from '@src/src/app/aurora.types';
           />
           @for (error of signalForm.code().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
-              {{ error | signalValidationMessage }}
+              {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
