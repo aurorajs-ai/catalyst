@@ -35,7 +35,7 @@ export class IamCreateAccountHandler {
   ) {}
 
   @EmitEvent('iam.account.created')
-  @ApplySchema(IamAccountFieldSchema)
+  @ApplySchema({ schema: IamAccountFieldSchema, payloadIndex: 1 })
   async main(
     currentAccount: IamAccount,
     payload: IamCreateAccountInput,

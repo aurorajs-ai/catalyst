@@ -30,7 +30,7 @@ export class IamUpdateAccountByIdHandler {
   ) {}
 
   @EmitEvent('iam.account.updated')
-  @ApplySchema(IamAccountFieldSchema)
+  @ApplySchema({ schema: IamAccountFieldSchema, payloadIndex: 1 })
   async main(
     currentAccount: IamAccount,
     payload: IamUpdateAccountByIdInput,

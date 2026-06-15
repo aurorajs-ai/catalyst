@@ -1633,7 +1633,7 @@ export type OAuthCreateScopeInput = {
   code: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
   name: Scalars['GraphQLString']['input'];
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type OAuthCreateTokenInput = {
@@ -1737,7 +1737,7 @@ export type OAuthScope = {
   /** Human-readable name for the scope. Displayed in authorization prompts and admin interfaces. */
   name: Scalars['GraphQLString']['output'];
   /** Array of role IDs that have access to this scope. Links scopes to the IAM role system for permission management. NULL means no role restrictions. */
-  roleIds?: Maybe<Array<Maybe<Scalars['ID']['output']>>>;
+  roleIds?: Maybe<Array<Scalars['ID']['output']>>;
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp when the scope was last updated. Automatically updated on modification. */
@@ -1877,14 +1877,14 @@ export type OAuthUpdateScopeByIdInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type OAuthUpdateScopesInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type Pagination = {

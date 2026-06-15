@@ -159,8 +159,8 @@ describe('IamUpdateAccountByIdHandler', () => {
     const userPayload = userUpdateByIdService.main.mock.calls[0][0];
     expect(userPayload.id).toBe(USER_ID);
     expect(userPayload.name).toBe('New Name');
-    expect(userPayload.password).toBeDefined();
-    expect(userPayload.password).not.toBe('');
+    expect(userPayload.password).not.toBe('NewPass1!'); // not plaintext
+    expect(userPayload.password).toMatch(/^\$2[aby]\$/); // bcrypt hash format
   });
 
   it('updates user without touching password when payload.user.password is omitted', async () => {

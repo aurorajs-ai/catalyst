@@ -135,8 +135,8 @@ describe('IamCreateAccountHandler', () => {
     const userPayload = userCreateService.main.mock.calls[0][0];
     expect(userPayload.accountId).toBe(payload.id);
     expect(userPayload.name).toBe('Jane');
-    expect(userPayload.password).toBeDefined();
-    expect(userPayload.password).not.toBe('');
+    expect(userPayload.password).not.toBe('Abc12345!'); // not plaintext
+    expect(userPayload.password).toMatch(/^\$2[aby]\$/); // bcrypt hash format
   });
 
   it('rejects USER account creation when user block is missing', async () => {
