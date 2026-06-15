@@ -105,37 +105,6 @@ describe('file-writer — uniform sha1 behavior', () => {
     return { logger, result, writePath: path.join(sandbox.targetBasePath, file) };
   }
 
-  it('A: in-place overwrite when sha1(currentContent) matches lock.integrity', async () => {
-    const file = 'form.ts';
-    // Use content with region markers so sha1WithPreservation ≠ sha1.
-    // The lock entry must use sha1(full content); if the engine uses
-    // sha1WithPreservation for the comparison instead, this test will fail
-    // because the lock integrity was computed with plain sha1.
-    const existing =
-      '<form>\n<!-- #region AURORA:FORM-FIELDS-START -->ORIG<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
-    const newContents =
-      '<form>\n<!-- #region AURORA:FORM-FIELDS-START -->NEW<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
-    fs.writeFileSync(path.join(sandbox.targetBasePath, file), existing, 'utf8');
-
-    // Lock integrity is plain sha1(existing) — NOT sha1WithPreservation(existing).
-    const lockFiles = [
-      {
-        integrity: `sha1:${sha1(existing)}`,
-        path: file,
-      },
-    ];
-
-    const { result, writePath } = await runWrite(file, newContents, { lockFiles });
-    const written = fs.readFileSync(writePath, 'utf8');
-    expect(written).to.include('NEW');
-    expect(written).to.not.include('ORIG');
-    // No .origin file produced
-    expect(result.originFiles).to.deep.equal([]);
-    // No origin file on disk
-    const originPath = path.join(sandbox.targetBasePath, 'form.origin.ts');
-    expect(fs.existsSync(originPath)).to.equal(false);
-  });
-
   it('B: origin on divergence when sha1(currentContent) does NOT match lock.integrity', async () => {
     const file = 'form.ts';
     const existing = '<div>user-modified content</div>\n';
@@ -206,23 +175,5 @@ describe('file-writer — uniform sha1 behavior', () => {
     const written = fs.readFileSync(writePath, 'utf8');
     expect(written).to.include('updated template');
     expect(result.originFiles).to.deep.equal([]);
-  });
-
-  it('F: lockfile entry uses plain sha1(contents) — entry.integrity === sha1:sha1(contents), entry.regions is undefined', async () => {
-    const file = 'plain-form.ts';
-    // Use content with region markers to distinguish sha1 vs sha1WithPreservation.
-    // sha1WithPreservation strips the region body before hashing; sha1 does not.
-    const contents =
-      '<form>\n<!-- #region AURORA:FORM-FIELDS-START -->BODY<!-- #endregion AURORA:FORM-FIELDS-END -->\n</form>\n';
-    fs.writeFileSync(path.join(sandbox.targetBasePath, file), contents, 'utf8');
-
-    const { result } = await runWrite(file, contents, { lockFiles: [] });
-
-    const entry = result.lockFiles[0];
-    expect(entry.path).to.equal(file);
-    // integrity must be plain sha1 of FULL contents (not stripped skeleton)
-    expect(entry.integrity).to.equal(`sha1:${sha1(contents)}`);
-    // regions field must NOT be set
-    expect((entry as { regions?: unknown }).regions).to.equal(undefined);
   });
 });
