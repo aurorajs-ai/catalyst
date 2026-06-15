@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLink2Off, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -219,9 +219,15 @@ export class GridSelectMultipleElements<
   protected readonly selectedCount = computed(() => this.binding.selection.ids().size);
 
   constructor() {
+    // React ONLY to the debounced search value. `emitLinkedStateChange` reads
+    // `sort`/`pagination` too, so it must run inside `untracked` — otherwise the
+    // effect would also fire on pagination/sort changes (e.g. the page reset in
+    // `onLinkedSearch`), emitting a stale state and triggering a duplicate fetch.
+    // Sort and pagination have their own emit paths (`onSortingChange` /
+    // `onPaginationChange`).
     effect(() => {
       this.search.debouncedValue();
-      this.emitLinkedStateChange();
+      untracked(() => this.emitLinkedStateChange());
     });
   }
 
