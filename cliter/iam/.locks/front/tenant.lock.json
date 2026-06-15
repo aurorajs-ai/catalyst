@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/data-access/index.ts"
     },
     {
-      "integrity": "sha1:e810c406a9c1328896be92000d536df9b9e6a5fb",
+      "integrity": "sha1:e43f8cd7a0fae0418034db259a129fdd563d74df",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant/features/tenant-form.component.ts"
     },
     {
