@@ -165,8 +165,8 @@
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
-  const angularCoreItems = ['Component', 'effect', 'input', 'output', 'signal'];
-  if (useFormTabs) angularCoreItems.push('computed');
+  const angularCoreItems = ['Component', 'input', 'linkedSignal', 'output'];
+  if (useFormTabs) angularCoreItems.push('computed', 'signal');
 
   // Signal Forms validators used across this form's controls — added to the
   // @angular/forms/signals import. Mirrors the allow gate of the
@@ -335,14 +335,21 @@ export class <%= modPascal %>FormEmbedComponent {
 -%>
 
   // form
-  protected readonly model = signal<{
+  protected readonly model = linkedSignal<{
 <% for (const f of emittedFields) { -%>
     <%= f.name %>: <%= f.valueType %>;
 <% } -%>
-  }>({
+  }>(() => {
+    const init = this.initial();
+    return {
 <% for (const f of emittedFields) { -%>
-    <%= f.name %>: <%= f.default %>,
+<% if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
+      <%= f.name %>: (init?.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
+<% } else { -%>
+      <%= f.name %>: init?.<%= f.name %> ?? <%= f.default %>,
 <% } -%>
+<% } -%>
+    };
   });
 
 <% if (hasAnyValidator) { -%>
@@ -367,24 +374,6 @@ export class <%= modPascal %>FormEmbedComponent {
   });
 <% } -%>
 <% } -%>
-
-  constructor() {
-    // Edit mode: map the read shape into the form model, coalescing null to the
-    // control default. Signal Forms binds the controls — no manual CD bridge.
-    effect(() => {
-      const init = this.initial();
-      if (!init) return;
-      this.model.set({
-<% for (const f of emittedFields) { -%>
-<% if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
-        <%= f.name %>: (init.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
-<% } else { -%>
-        <%= f.name %>: init.<%= f.name %> ?? <%= f.default %>,
-<% } -%>
-<% } -%>
-      });
-    });
-  }
 
   submit(): void {
     // Signal Forms `submit()` marks every field touched and runs the action
