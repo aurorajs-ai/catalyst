@@ -3489,3 +3489,10 @@ Matching between a barrel's bare file name (e.g. `user-detail.component.ts`, kno
 - **WHEN** the barrel checks whether to emit `<mod>-detail.component.ts` and `excludedFiles` contains the repo-relative path `.../iam/user/features/user-detail.component.ts`
 - **THEN** the suffix-matching helper resolves the bare name against the full path and the export is omitted
 - **AND** a bare name that is only a textual suffix of an unrelated entry (e.g. `list.component.ts` vs an excluded `user-list.component.ts`) is NOT treated as excluded
+
+#### Scenario: features barrel emits export {}; when every feature component is excluded
+
+- **WHEN** every exportable feature component (`<mod>-list.component.ts`, `<mod>-detail.component.ts`, `<mod>-form.component.ts`, `<mod>-form-embed.component.ts`, `<mod>-list-actions-cell.component.ts`) of a module is present in `excludedFiles` (accounting for shape flags: `isDialog` suppresses `detail`, `supportsEmbed` controls `form-embed`)
+- **THEN** `features/index.ts` SHALL emit `export {};` as its sole export statement so the file remains a valid ES module under `isolatedModules` (TypeScript strict mode)
+- **AND** the file MUST NOT emit any `export { ... } from` or `export * from` lines for the excluded components
+- **Note**: a `.ts` file with no `import` or `export` statement is treated as a global script by TypeScript (`isolatedModules` TS1208), which causes `export * from './features'` in the parent module barrel to fail. `export {};` is the canonical ES-module marker that resolves this.
