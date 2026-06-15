@@ -2,11 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/access-token.aurora.yaml
  */
-import { Component, effect, inject, input, output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ValidationMessageLegacyPipe } from '@aurora';
+import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { DatePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
@@ -17,25 +16,20 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
 @Component({
   selector: 'au-access-token-form',
   imports: [
-    ReactiveFormsModule,
+    FormField,
     TranslocoDirective,
-    ValidationMessageLegacyPipe,
+    ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
     HlmTextareaImports,
     HlmSwitchImports,
-    HlmDatePickerImports,
+    DatePicker,
   ],
   providers: [provideTranslocoScope('o-auth')],
   template: `
     <ng-container *transloco="let t; scope: 'o-auth'">
-      <!-- #region AURORA:FORM-FIELDS-START -->
-      <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
@@ -52,12 +46,14 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
           <textarea
             id="token"
             aria-required="true"
+            [formField]="signalForm.token"
             hlmTextarea
-            formControlName="token"
           ></textarea>
-          <hlm-field-error>
-            {{ $safeNavigationMigration(signalForm.get('token')?.errors) | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.token().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label
@@ -68,15 +64,16 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
           </label>
           <input
             id="name"
+            [formField]="signalForm.name"
             hlmInput
-            formControlName="name"
-            maxlength="128"
           />
-          <hlm-field-error>
-            {{ $safeNavigationMigration(signalForm.get('name')?.errors) | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
-        <hlm-field class="col-span-12 pt-5 md:col-span-3">
+        <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
             class="flex items-center"
             hlmLabel
@@ -84,8 +81,8 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
           >
             <hlm-switch
               class="mr-2"
+              [formField]="signalForm.isRevoked"
               inputId="isRevoked"
-              formControlName="isRevoked"
             />
             {{ t('o-auth.access-token.IsRevoked') }}
           </label>
@@ -98,24 +95,22 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
           >
             {{ t('o-auth.access-token.ExpiresAt') }}
           </label>
-          <hlm-date-picker formControlName="expiresAt">
-            <hlm-date-picker-trigger buttonId="expiresAt">
-              {{ t('SelectDate') }}
-            </hlm-date-picker-trigger>
-          </hlm-date-picker>
-          <hlm-field-error>
-            {{ $safeNavigationMigration(signalForm.get('expiresAt')?.errors) | validationMessage }}
-          </hlm-field-error>
+          <au-date-picker
+            [triggerLabel]="t('SelectDate')"
+            [formField]="signalForm.expiresAt"
+            inputId="expiresAt"
+          />
+          @for (error of signalForm.expiresAt().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
       </form>
-      <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
 })
 export class AccessTokenFormComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-
   // inputs
   readonly initial = input<OAuthAccessToken | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -123,28 +118,37 @@ export class AccessTokenFormComponent {
   // outputs
   readonly save = output<OAuthAccessToken>();
   readonly cancel = output<void>();
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    clientId: [null],
-    accountId: [null],
-    token: ['', [Validators.required]],
-    name: ['', [Validators.maxLength(128)]],
-    isRevoked: [false],
-    expiresAt: [null],
+
+  // form
+  protected readonly model = linkedSignal<{
+    id: string | null;
+    clientId: string | null;
+    accountId: string | null;
+    token: string;
+    name: string;
+    isRevoked: boolean;
+    expiresAt: string | null;
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      clientId: init?.clientId ?? null,
+      accountId: init?.accountId ?? null,
+      token: init?.token ?? '',
+      name: init?.name ?? '',
+      isRevoked: init?.isRevoked ?? false,
+      expiresAt: init?.expiresAt ?? null,
+    };
   });
 
-  constructor() {
-    effect(() => {
-      const init = this.initial();
-      if (init) this.signalForm.reset(init);
-    });
-  }
+  readonly signalForm = form(this.model, (path) => {
+    required(path.token);
+    maxLength(path.name, 128);
+  });
 
   submit(): void {
-    if (this.signalForm.invalid) {
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-    this.save.emit(this.signalForm.value as OAuthAccessToken);
+    submit(this.signalForm, async () => {
+      this.save.emit(this.model() as unknown as OAuthAccessToken);
+    });
   }
 }

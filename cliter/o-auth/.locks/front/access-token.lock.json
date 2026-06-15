@@ -1,22 +1,6 @@
 {
   "files": [
     {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/o-auth/en.json"
-    },
-    {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/o-auth/es.json"
-    },
-    {
-      "integrity": "sha1:bc1130562b6d08f4b70f7a23ce2cb7a9217509ef",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.navigation.ts"
-    },
-    {
-      "integrity": "sha1:5ec7fee5c91922ded63236b608587295e3e87542",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.routes.ts"
-    },
-    {
       "integrity": "sha1:704b8f6b20e4535b28978c469d20920b4c46999d",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.types.ts"
     },
@@ -29,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/data-access/access-token.detail-config.ts"
     },
     {
-      "integrity": "sha1:ee09ee2eec67a54f81b21750262fd58fc7549e56",
+      "integrity": "sha1:a206cae8bef6ac945d5e0a64ddbe5add1332b2fb",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/data-access/access-token.graphql.ts"
     },
     {
@@ -41,28 +25,29 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/data-access/access-token.resolvers.ts"
     },
     {
-      "integrity": "sha1:ff4caf3dc2193d939a5cb2bedabe784f9c5b4c87",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/features/access-token-form.component.ts",
-      "regions": {
-        "FORM-FIELDS": "b31aaf771619e4a90abc8bfe8794ab76f597f41a"
-      }
+      "integrity": "sha1:dfca7939883afc137ddbbc710ba290c2acf0a4c0",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/data-access/index.ts"
     },
     {
-      "integrity": "sha1:35585e42d0e1b4d42476539c70f2fa75b299904d",
+      "integrity": "sha1:9bea827847b7fd2d4cba5a8a83ae3e5fecd6b864",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/features/access-token-form.component.ts"
+    },
+    {
+      "integrity": "sha1:2b3b8d9b7e78fe4cba141ed8f0face6175e2de47",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/features/access-token-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:8e9cff22a698d26f2b35a4f19e293827132e0e15",
+      "integrity": "sha1:3203ae35a1079ed6ac358692279d497724175ab3",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/features/access-token-list.component.ts"
     },
     {
-      "integrity": "sha1:d4d1d7aee851fb27adbe6bee72fde7f9f09591d1",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/index.ts"
+      "integrity": "sha1:ee96949fcc02315777c5e8937933577cd1774c9d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/features/index.ts"
     },
     {
-      "integrity": "sha1:c9147f66fa670bb2d6145a807283089e074d0196",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/index.ts"
+      "integrity": "sha1:04b949614d94b4dddd2e69f49d9e5be69c93a996",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/index.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

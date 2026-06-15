@@ -161,7 +161,9 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
             </button>
             <button
               type="button"
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
               hlmBtn
               (click)="form.submit()"
             >
@@ -182,11 +184,7 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
               {{ t('Delete') }} {{ t('o-auth.access-token.AccessToken') }}
             </h2>
             <p hlmAlertDialogDescription>
-              {{
-                t('DeleteConfirmation', {
-                  name: $safeNavigationMigration(accessTokenToDelete()?.name),
-                })
-              }}
+              {{ t('DeleteConfirmation', { name: accessTokenToDelete()?.name }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
