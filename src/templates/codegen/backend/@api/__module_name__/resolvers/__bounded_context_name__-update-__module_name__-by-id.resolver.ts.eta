@@ -49,10 +49,10 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
   @TenantPolicy()
   <% } -%>
   async main(
+    @Args('payload') payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput,
     <% if (it.schema.hasTenant) { -%>
     @CurrentAccount() account: IamAccountResponse,
     <% } -%>
-    @Args('payload') payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
@@ -64,10 +64,10 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
     return await this.handler.main(
+      payload,
       <% if (it.schema.hasTenant) { -%>
       account,
       <% } -%>
-      payload,
       constraint,
       {
         timezone,

@@ -85,14 +85,17 @@ export class <%= apiClass %>Controller
   @<%= isQuery ? 'TenantConstraint' : 'TenantPolicy' %>()
 <% } -%>
   async main(
+<% if (isQuery) { -%>
 <% if (it.schema.hasTenant) { -%>
     @CurrentAccount() account: IamAccountResponse,
 <% } -%>
-<% if (isQuery) { -%>
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
 <% } else { -%>
     @Body() payload: <%= bcPascal %>Update<%= modPascal %>ByIdDto,
+<% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+<% } -%>
     @Body('constraint') constraint?: QueryStatement,
 <% } -%>
     @Timezone() timezone?: string,
@@ -105,14 +108,17 @@ export class <%= apiClass %>Controller
   )
   {
     return await this.handler.main(
+<% if (isQuery) { -%>
 <% if (it.schema.hasTenant) { -%>
       account,
 <% } -%>
-<% if (isQuery) { -%>
       queryStatement,
       constraint,
 <% } else { -%>
       payload,
+<% if (it.schema.hasTenant) { -%>
+      account,
+<% } -%>
       constraint,
 <% } -%>
       {

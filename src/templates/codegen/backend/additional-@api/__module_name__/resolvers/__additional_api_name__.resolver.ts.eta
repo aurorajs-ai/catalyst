@@ -73,14 +73,17 @@ export class <%= apiClass %>Resolver
   @<%= isQuery ? 'TenantConstraint' : 'TenantPolicy' %>()
 <% } -%>
   async main(
+<% if (isQuery) { -%>
 <% if (it.schema.hasTenant) { -%>
     @CurrentAccount() account: IamAccountResponse,
 <% } -%>
-<% if (isQuery) { -%>
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
 <% } else { -%>
     @Args('payload') payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput,
+<% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+<% } -%>
     @Args('constraint') constraint?: QueryStatement,
 <% } -%>
     @Timezone() timezone?: string,
@@ -93,14 +96,17 @@ export class <%= apiClass %>Resolver
   ): Promise<<% if (isQuery) { %><%= bcPascal %><%= modPascal %>[]<% } else { %>boolean<% } %>>
   {
     return await this.handler.main(
+<% if (isQuery) { -%>
 <% if (it.schema.hasTenant) { -%>
       account,
 <% } -%>
-<% if (isQuery) { -%>
       queryStatement,
       constraint,
 <% } else { -%>
       payload,
+<% if (it.schema.hasTenant) { -%>
+      account,
+<% } -%>
       constraint,
 <% } -%>
       {
