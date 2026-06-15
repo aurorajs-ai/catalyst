@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:94d2f201c8e71bd125dade85f876ba6054d6c32e",
+      "integrity": "sha1:16466c00a5278ad73c85e1b558b147f19288ef42",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form.component.ts"
     },
     {
