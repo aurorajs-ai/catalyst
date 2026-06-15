@@ -4,7 +4,7 @@
  */
 import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ValidationMessagePipe } from '@aurora';
+import { ValidationMessageLegacyPipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -17,7 +17,7 @@ import { type OAuthScope } from '@src/src/app/aurora.types';
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,
-    ValidationMessagePipe,
+    ValidationMessageLegacyPipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,

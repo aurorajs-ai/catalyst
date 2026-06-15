@@ -12,7 +12,7 @@ import {
   output,
 } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { SearchSelect, ValidationMessagePipe, type Option } from '@aurora';
+import { SearchSelect, ValidationMessageLegacyPipe, type Option } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -25,7 +25,7 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,
-    ValidationMessagePipe,
+    ValidationMessageLegacyPipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,

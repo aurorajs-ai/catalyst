@@ -13,7 +13,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { ValidationMessagePipe } from '@aurora';
+import { ValidationMessageLegacyPipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -45,7 +45,7 @@ function absoluteHttpUrl(control: AbstractControl): ValidationErrors | null {
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,
-    ValidationMessagePipe,
+    ValidationMessageLegacyPipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,

@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MultipleSearchSelect, ToOptionsPipe, ValidationMessagePipe, type Option } from '@aurora';
+import { MultipleSearchSelect, ToOptionsPipe, ValidationMessageLegacyPipe, type Option } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -28,7 +28,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,
-    ValidationMessagePipe,
+    ValidationMessageLegacyPipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,

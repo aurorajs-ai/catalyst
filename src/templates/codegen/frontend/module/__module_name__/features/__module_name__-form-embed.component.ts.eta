@@ -179,7 +179,7 @@
   const signalsImports = ['form', 'FormField', 'submit', ...signalFormValidatorNames];
 
   const auroraImports = [];
-  if (hasNonBooleanField) auroraImports.push('SignalValidationMessagePipe');
+  if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
   if (hasAnySearchSelectField) auroraImports.push('ToOptionsPipe');
   if (hasSearchSelectField) auroraImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelect');
@@ -237,7 +237,7 @@
     'FormField',
     'TranslocoDirective',
   ];
-  if (hasNonBooleanField) componentImports.push('SignalValidationMessagePipe');
+  if (hasNonBooleanField) componentImports.push('ValidationMessagePipe');
   if (hasAnyRenderedField) componentImports.push('HlmFieldImports');
   if (hasInputField) componentImports.push('HlmInputImports');
   if (hasNonBooleanField) componentImports.push('HlmLabelImports');

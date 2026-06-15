@@ -105,6 +105,53 @@ The field markup produced by `form-body.eta` SHALL appear directly inside the `<
 - **WHEN** a shell calls the form's public `submit()` method and the form is valid
 - **THEN** the component emits `(save)` with the current model value; it does NOT call any mutation
 
+### Requirement: Canonical validation-message pipe scaffold and form import
+
+The scaffold (`catalyst init`, `@aurora/pipes/`) SHALL provide two validation-message pipes:
+
+- **`ValidationMessagePipe`** (canonical, Signal Forms) — class in `validation-message.pipe.ts`,
+  selector `signalValidationMessage`, hosts the shared motor: `VALIDATION_MESSAGE_RULES` token,
+  `DEFAULT_VALIDATION_RULES` (EXTENDED — covers both classic Reactive Forms keys `minlength`/
+  `maxlength` with `requiredLength` payload AND Signal Forms keys `minLength`/`maxLength` with
+  same-named payload, plus the shared `required`/`min`/`max`/`email`/`pattern` entries),
+  `provideValidationMessages()`, and the `ValidationMessageRule`/`ValidationMessageRules` types.
+- **`ValidationMessageLegacyPipe`** (Reactive Forms, legacy) — class in
+  `validation-message-legacy.pipe.ts`, selector `validationMessage`, imports its motor from
+  the canonical file (`VALIDATION_MESSAGE_RULES` from `./validation-message.pipe`), does NOT
+  re-declare the motor.
+
+The scaffold barrel `@aurora/pipes/index.ts` SHALL export both pipes plus `to-options.pipe`.
+
+The codegen (`*-form.component.ts` and `*-form-embed.component.ts` templates) SHALL import
+`ValidationMessagePipe` (canonical, Signal Forms) from `@aurora` — NOT `SignalValidationMessagePipe`
+— in both the TypeScript `import` statement and the `@Component.imports` array, whenever the
+module has at least one non-boolean field (`hasNonBooleanField`). This closes the drift between
+scaffold and codegen: what the codegen imports MUST exist in the scaffold barrel.
+
+The `signalValidationMessage` selector emitted by `partials/form/field-errors.eta` SHALL remain
+unchanged (Fase 2 deferred change); the canonical pipe retains that selector, so the binding
+resolves without modification.
+
+#### Scenario: Scaffold barrel exports canonical pipe
+
+- **WHEN** a project is initialised with `catalyst init`
+- **THEN** `@aurora/pipes/index.ts` exports `ValidationMessagePipe` (canonical, Signal Forms)
+  from `./validation-message.pipe` AND `ValidationMessageLegacyPipe` (Reactive Forms, legacy)
+  from `./validation-message-legacy.pipe`
+
+#### Scenario: Codegen form imports canonical pipe name for non-boolean modules
+
+- **WHEN** the generator emits `*-form.component.ts` or `*-form-embed.component.ts` for a module
+  that has at least one non-boolean field
+- **THEN** the emitted file imports `ValidationMessagePipe` from `@aurora` and lists it in
+  `@Component.imports`; it does NOT import `SignalValidationMessagePipe`
+
+#### Scenario: Codegen form does not import any validation pipe for boolean-only modules
+
+- **WHEN** the generator emits `*-form.component.ts` for a module where every field is boolean
+- **THEN** neither `ValidationMessagePipe` nor `SignalValidationMessagePipe` appears in the
+  `@aurora` import or `@Component.imports`
+
 ### Requirement: Shell frame partials (`view-frame.eta`, `dialog-frame.eta`)
 
 The generator SHALL provide three Eta partials under
