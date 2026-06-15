@@ -1,23 +1,19 @@
-<%_ const modKebab = it.fmt.toKebabCase(it.schema.moduleName); _%>
-<%_ const modPascal = it.fmt.toPascalCase(it.schema.moduleName); _%>
-<%_ const isDialog = it.schema.front?.detailMode === 'dialog'; _%>
-<%_ const supportsEmbed = it.schema.front?.embedSupport === true; _%>
+<%_
+const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+const isDialog = it.schema.front?.detailMode === 'dialog';
+const supportsEmbed = it.schema.front?.embedSupport === true;
+const excluded = it.schema.excludedFiles;
+const exportLines = [];
+if (it.filters.isAllowFile(`${modKebab}-list.component.ts`, excluded)) exportLines.push(`export { default as ${modPascal}ListComponent } from './${modKebab}-list.component';`);
+if (!isDialog && it.filters.isAllowFile(`${modKebab}-detail.component.ts`, excluded)) exportLines.push(`export { default as ${modPascal}DetailComponent } from './${modKebab}-detail.component';`);
+if (it.filters.isAllowFile(`${modKebab}-form.component.ts`, excluded)) exportLines.push(`export * from './${modKebab}-form.component';`);
+if (supportsEmbed && it.filters.isAllowFile(`${modKebab}-form-embed.component.ts`, excluded)) exportLines.push(`export * from './${modKebab}-form-embed.component';`);
+if (it.filters.isAllowFile(`${modKebab}-list-actions-cell.component.ts`, excluded)) exportLines.push(`export * from './${modKebab}-list-actions-cell.component';`);
+if (exportLines.length === 0) exportLines.push('export {};');
+_%>
 /**
  * @aurora-catalyst-generated
  * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= modKebab %>.aurora.yaml
  */
-<% if (it.filters.isAllowFile(`${modKebab}-list.component.ts`, it.schema.excludedFiles)) { -%>
-export { default as <%= modPascal %>ListComponent } from './<%= modKebab %>-list.component';
-<% } -%>
-<% if (!isDialog && it.filters.isAllowFile(`${modKebab}-detail.component.ts`, it.schema.excludedFiles)) { -%>
-export { default as <%= modPascal %>DetailComponent } from './<%= modKebab %>-detail.component';
-<% } -%>
-<% if (it.filters.isAllowFile(`${modKebab}-form.component.ts`, it.schema.excludedFiles)) { -%>
-export * from './<%= modKebab %>-form.component';
-<% } -%>
-<% if (supportsEmbed && it.filters.isAllowFile(`${modKebab}-form-embed.component.ts`, it.schema.excludedFiles)) { -%>
-export * from './<%= modKebab %>-form-embed.component';
-<% } -%>
-<% if (it.filters.isAllowFile(`${modKebab}-list-actions-cell.component.ts`, it.schema.excludedFiles)) { -%>
-export * from './<%= modKebab %>-list-actions-cell.component';
-<% } -%>
+<%~ exportLines.join('\n') %>

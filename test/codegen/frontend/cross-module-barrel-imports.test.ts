@@ -288,6 +288,23 @@ describe('frontend codegen — cross-module barrel imports', () => {
             expect(out).to.include("export { default as TagListComponent } from './tag-list.component';");
             expect(out).to.not.include('TagDetailComponent');
         });
+
+        it('[Spec-Features-AllExcluded] features barrel emits export {}; when ALL feature components are in excludedFiles', () => {
+            // Scenario: WHEN all five feature component files are in excludedFiles (e.g. iam/user pattern)
+            // THEN features/index.ts emits `export {};` so the file is a valid ES module
+            // AND it contains NONE of the component export lines
+            // (TS1208 / isolatedModules: a .ts file with no import/export is a global script, not a module)
+            const out = withFixturesCwd(() => {
+                const schema = loadSchema('iam', 'all-features-excluded');
+                return render(TEMPLATE_FEATURES_INDEX, buildTemplateData(schema));
+            });
+
+            // Must emit the canonical empty-module marker
+            expect(out).to.include('export {};');
+            // Must NOT emit any component export lines
+            expect(out).to.not.match(/export \* from '\.\/all-features-excluded-/);
+            expect(out).to.not.match(/export \{ default as AllFeaturesExcluded/);
+        });
     });
 
     // ──────────────────────────────────────────────────────────────────────────

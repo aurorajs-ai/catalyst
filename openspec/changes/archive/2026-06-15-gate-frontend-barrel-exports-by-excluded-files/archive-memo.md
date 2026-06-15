@@ -53,3 +53,26 @@ Pasos esperados:
 
 La CLI de `openspec` no estaba instalada en el entorno; este change se creó y
 archivó a mano espejando la estructura de los changes existentes.
+
+## Corrección (follow-up, mismo día 2026-06-15)
+
+El D-note original de este change asumía que "un barrel vacío es TypeScript válido"
+para justificar que `export * from './features'` y `export * from './data-access'` en
+el barrel de módulo (`index.ts`) permanecieran sin gate. Esa afirmación era correcta
+para ESOS dos re-exports de directorio en `index.ts`, pero era **incorrecta** aplicada
+al propio fichero `features/index.ts` cuando todos sus exports quedan suprimidos por
+el gate de `excludedFiles`.
+
+Un fichero `.ts` sin ninguna sentencia `import` ni `export` no es un módulo ES: es un
+script global (`isolatedModules` TS1208). Cuando `export * from './features'` en el
+barrel padre encuentra ese fichero, TypeScript lanza error de compilación.
+
+**Corrección aplicada:** `features/index.ts.eta` fue refactorizado para acumular las
+líneas de export en un array JS en el preámbulo `<%_ _%>` y, si el array queda vacío
+(todos los componentes excluidos), empujar `'export {};'` como marcador canónico de
+módulo ES vacío antes de emitir. Los módulos sin `excludedFiles` siguen siendo
+byte-idénticos a antes (el array se puebla íntegro y no se empuja `export {};`).
+
+El escenario fue añadido como requisito formal en
+`openspec/specs/frontend-module-generator/spec.md` (sección "Scenario: features barrel
+emits export {}; when every feature component is excluded").
