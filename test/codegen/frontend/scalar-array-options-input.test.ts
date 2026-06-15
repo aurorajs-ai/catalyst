@@ -113,14 +113,15 @@ describe('frontend codegen — scalar-array property with relational widget (no 
       });
     });
 
-    it('(c) init projection uses flatMap null-filter for scopeOptions', () => {
+    it('(c) init projection uses null-safe source + flatMap null-filter for scopeOptions', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('o-auth', 'scope');
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
-        // The effect() block must contain the null-filtered flatMap projection
+        // The linkedSignal computation must null-safe the source itself (init?.)
+        // because linkedSignal has no early-return guard when initial() is null.
         expect(out).to.include(
-          '(init.scopeOptions ?? []).flatMap((v) => (v != null ? [v] : []))',
+          '(init?.scopeOptions ?? []).flatMap((v) => (v != null ? [v] : []))',
         );
       });
     });
@@ -172,13 +173,15 @@ describe('frontend codegen — scalar-array property with relational widget (no 
       });
     });
 
-    it('(c) init projection uses flatMap null-filter for scopeOptions', () => {
+    it('(c) init projection uses null-safe source + flatMap null-filter for scopeOptions', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('o-auth', 'scope-client');
         const out = render(TEMPLATE_FORM_EMBED, buildTemplateData(schema));
 
+        // The linkedSignal computation must null-safe the source itself (init?.)
+        // because linkedSignal has no early-return guard when initial() is null.
         expect(out).to.include(
-          '(init.scopeOptions ?? []).flatMap((v) => (v != null ? [v] : []))',
+          '(init?.scopeOptions ?? []).flatMap((v) => (v != null ? [v] : []))',
         );
       });
     });

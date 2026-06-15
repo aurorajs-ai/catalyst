@@ -74,15 +74,14 @@ function captureFieldsBlock(rendered: string): string {
 }
 
 function captureSignalForm(rendered: string): string {
-  // Signal Forms (Angular 22): the controls live as keys of the model signal
-  // (`model = signal<{ ... }>({ ... })`). Capture the whole model declaration
-  // (type block + default object) — each control appears as `<name>:` in both,
-  // so presence/absence checks work against the captured text. The declaration
-  // closes on its own `});` at 2-space indent.
+  // Signal Forms (Angular 22): the model is declared as a `linkedSignal<{...}>()`
+  // whose computation derives from `initial()`. Capture the type block and
+  // computation body so presence/absence checks work against the captured text.
+  // The declaration closes on its own `});` at 2-space indent.
   const match = rendered.match(
-    /model = signal<([\s\S]*?)\n {2}\}\);/,
+    /model = linkedSignal<([\s\S]*?)\n {2}\}\);?/,
   );
-  expect(match, 'signal model must be present').to.not.equal(null);
+  expect(match, 'linkedSignal model must be present').to.not.equal(null);
   return match![1];
 }
 
@@ -139,6 +138,34 @@ describe('frontend codegen — one-to-one relationships', () => {
         // FormControl — HasOne nav has no FK column to bind to.
         const formGroup = captureSignalForm(out);
         expect(formGroup).to.not.match(/refreshToken\s*:/);
+      });
+    });
+
+    it('form.component.ts uses linkedSignal — no effect() or constructor()', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('o-auth', 'access-token');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        // The constructor + effect are removed: the model is now a linkedSignal
+        // whose computation replaces the effect body.
+        expect(out).to.not.include('effect(');
+        expect(out).to.not.include('constructor()');
+      });
+    });
+
+    it('form.component.ts (no tabs) @angular/core import: linkedSignal present, effect absent, signal absent', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('o-auth', 'access-token');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        const coreImportMatch = out.match(/import\s*\{([^}]*)\}\s*from\s*'@angular\/core'/);
+        expect(coreImportMatch, '@angular/core import must be present').to.not.equal(null);
+        const importedNames = coreImportMatch![1];
+
+        expect(importedNames).to.include('linkedSignal');
+        expect(importedNames).to.not.include('effect');
+        // No tabs fixture — `signal` must NOT be imported (only needed for activeTab in tabs mode)
+        expect(importedNames).to.not.include('signal');
       });
     });
   });
@@ -202,6 +229,26 @@ describe('frontend codegen — one-to-one relationships', () => {
         getTargetDisplayField('o-auth/refresh-token'),
       );
       expect(result).to.equal('token');
+    });
+  });
+
+  describe('import gates after linkedSignal migration', () => {
+    it('form.component.ts (tabs mode) @angular/core import: linkedSignal + computed + signal present, effect absent', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'scope-tabs');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        const coreImportMatch = out.match(/import\s*\{([^}]*)\}\s*from\s*'@angular\/core'/);
+        expect(coreImportMatch, '@angular/core import must be present').to.not.equal(null);
+        const importedNames = coreImportMatch![1];
+
+        // Tabs mode: signal is needed for activeTab, computed for tab error states.
+        expect(importedNames).to.include('linkedSignal');
+        expect(importedNames).to.include('computed');
+        expect(importedNames).to.include('signal');
+        // effect must never appear — the constructor effect is gone.
+        expect(importedNames).to.not.include('effect');
+      });
     });
   });
 });
