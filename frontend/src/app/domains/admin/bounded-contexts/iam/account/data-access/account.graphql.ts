@@ -16,14 +16,14 @@ export const fields = `
     id
     rowId
     grantType
+    scopeOptions
     name
+    isMaster
     authUrl
     redirect
-    scopeOptions
     accessTokenLifetimeSeconds
     refreshTokenLifetimeSeconds
     isActive
-    isMaster
   }
   tags
   scopes
@@ -35,6 +35,7 @@ export const fields = `
     id
     rowId
     name
+    code
     defaultRedirection
     hasHiddenVerticalNavigation
     isMaster
