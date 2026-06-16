@@ -163,7 +163,9 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
             </button>
             <button
               type="button"
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
               hlmBtn
               (click)="form.submit()"
             >
@@ -184,11 +186,7 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
               {{ t('Delete') }} {{ t('o-auth.authorization-code.AuthorizationCode') }}
             </h2>
             <p hlmAlertDialogDescription>
-              {{
-                t('DeleteConfirmation', {
-                  name: $safeNavigationMigration(authorizationCodeToDelete()?.code),
-                })
-              }}
+              {{ t('DeleteConfirmation', { name: authorizationCodeToDelete()?.code }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

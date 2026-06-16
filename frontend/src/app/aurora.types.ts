@@ -1507,11 +1507,11 @@ export type OAuthAuthorizationCode = {
   /** PKCE code challenge method. Reserved for future PKCE implementation. Expected values: 'S256' or 'plain' (RFC 7636). S256 is strongly recommended. */
   codeChallengeMethod?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the authorization code was created. Automatically set on creation. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active code. When set, code is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration timestamp for the authorization code. Codes are very short-lived (typically 60 seconds) to minimize the window for interception. After expiration, the code cannot be exchanged. */
-  expiresAt: Scalars['GraphQLTimestamp']['output'];
+  expiresAt: Scalars['GraphQLISODateTime']['output'];
   /** Unique identifier for the authorization code record. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   /** Indicates whether the authorization code has already been exchanged for tokens. Codes are single-use; if a used code is presented again, all tokens issued from it must be revoked (RFC 6749 Section 4.1.2). */
@@ -1523,7 +1523,7 @@ export type OAuthAuthorizationCode = {
   /** JSON array of scope strings requested by the client during authorization. Defines the permissions granted for the resulting access token. NULL means default scopes. */
   scopes?: Maybe<Scalars['JSON']['output']>;
   /** Timestamp when the authorization code was last updated. Automatically updated on modification. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type OAuthClient = {
@@ -1600,7 +1600,7 @@ export type OAuthCreateAuthorizationCodeInput = {
   code: Scalars['GraphQLString']['input'];
   codeChallenge?: InputMaybe<Scalars['GraphQLString']['input']>;
   codeChallengeMethod?: InputMaybe<Scalars['GraphQLString']['input']>;
-  expiresAt: Scalars['GraphQLTimestamp']['input'];
+  expiresAt: Scalars['GraphQLISODateTime']['input'];
   id: Scalars['ID']['input'];
   isUsed: Scalars['GraphQLBoolean']['input'];
   redirectUri: Scalars['GraphQLString']['input'];
@@ -1809,7 +1809,7 @@ export type OAuthUpdateAuthorizationCodeByIdInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   codeChallenge?: InputMaybe<Scalars['GraphQLString']['input']>;
   codeChallengeMethod?: InputMaybe<Scalars['GraphQLString']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isUsed?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   redirectUri?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1822,7 +1822,7 @@ export type OAuthUpdateAuthorizationCodesInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   codeChallenge?: InputMaybe<Scalars['GraphQLString']['input']>;
   codeChallengeMethod?: InputMaybe<Scalars['GraphQLString']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isUsed?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   redirectUri?: InputMaybe<Scalars['GraphQLString']['input']>;

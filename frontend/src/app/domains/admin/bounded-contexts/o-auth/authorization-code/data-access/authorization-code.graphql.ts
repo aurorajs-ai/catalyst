@@ -51,6 +51,7 @@ export const getQuery = gql`
     }
   }
 `;
+
 export const findByIdQuery = gql`
   query OAuthFindAuthorizationCodeById($id: ID, $constraint: QueryStatement) {
     object: oAuthFindAuthorizationCodeById(id: $id, constraint: $constraint) {
@@ -59,6 +60,7 @@ export const findByIdQuery = gql`
     }
   }
 `;
+
 export const findQuery = gql`
   query OAuthFindAuthorizationCode($query: QueryStatement, $constraint: QueryStatement) {
     object: oAuthFindAuthorizationCode(query: $query, constraint: $constraint) {
