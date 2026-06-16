@@ -205,6 +205,61 @@ describe('frontend codegen — m2m gate: grid-select-multiple-elements excluded 
   // ────────────────────────────────────────────────────────────────────────────
   // LIST COMPONENT — GSME excluded from m2mIncludeEntries + RELATIONAL_TYPES
   // ────────────────────────────────────────────────────────────────────────────
+  // ────────────────────────────────────────────────────────────────────────────
+  // DETAIL COMPONENT — constructor reads the resolver shape.
+  // The resolver template EXCLUDES GSME from its RELATIONAL_TYPES, so a GSME-
+  // only aggregate emits a SCALAR resolver (ResolveFn<Aggregate | null>). The
+  // detail template must match: the constructor must read the scalar route-data
+  // shape, NOT the composite { item?: Aggregate | null; ... } wrapper.
+  //
+  // Fixtures:
+  //   role-with-gsme-nonnullable → GSME-only → must produce the SCALAR constructor.
+  //   role-with-gsme             → GSME + tags (multiple-select) → COMPOSITE
+  //                                constructor (over-correction guard).
+  // ────────────────────────────────────────────────────────────────────────────
+  describe('__module_name__-detail.component.ts.eta — constructor matches resolver shape', () => {
+    const TEMPLATE_DETAIL =
+      'frontend/module/__module_name__/features/__module_name__-detail.component.ts.eta';
+
+    it('(p) GSME-only schema emits the SCALAR constructor (no data?.item)', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme-nonnullable');
+        const out = render(TEMPLATE_DETAIL, buildTemplateData(schema));
+
+        // The composite branch discriminates via `data?.item`. A GSME-only
+        // module must NOT have this because its resolver is scalar.
+        expect(out).to.not.include('data?.item');
+
+        // The scalar branch reads the route data directly without a wrapper.
+        expect(out).to.include(
+          "this.route.snapshot.data['item'] as IamRoleWithGsmeNonnullable | null | undefined",
+        );
+        expect(out).to.include('if (item) {');
+      });
+    });
+
+    it('(q) GSME-only schema STILL emits pivot init (Pivot.init())', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme-nonnullable');
+        const out = render(TEMPLATE_DETAIL, buildTemplateData(schema));
+
+        // The GSME manager must still be wired even though the resolver is scalar.
+        expect(out).to.include('Pivot.init()');
+      });
+    });
+
+    it('(r) GSME + non-GSME relation STILL emits the COMPOSITE constructor (over-correction guard)', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'role-with-gsme');
+        const out = render(TEMPLATE_DETAIL, buildTemplateData(schema));
+
+        // tags is a multiple-select m2m → resolver is composite → detail shell
+        // must read the composite { item?, tagOptions? } shape.
+        expect(out).to.include('data?.item');
+      });
+    });
+  });
+
   describe('__module_name__-list.component.ts.eta — GSME excluded from relation plumbing', () => {
     // NEGATIVE — Leak A: m2mIncludeEntries must filter out GSME.
     // Fixture: role-with-gsme — permissions (GSME) + tags (multiple-select).
