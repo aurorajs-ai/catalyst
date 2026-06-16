@@ -77,6 +77,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
+        <!-- #region customizations -->
         @if (mode() === 'new') {
           <hlm-field class="col-span-12 md:col-span-12">
             <label
@@ -104,6 +105,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             }
           </hlm-field>
         }
+        <!-- #endregion customizations -->
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
             class="flex items-center"
@@ -154,7 +156,7 @@ export class ApplicationFormComponent {
     maxLength(path.code, 64);
     required(path.name);
     maxLength(path.name, 128);
-    required(path.secret);
+    required(path.secret, { when: () => this.mode() === 'new' });
     maxLength(path.secret, 255);
   });
 
