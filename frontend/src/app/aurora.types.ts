@@ -333,14 +333,14 @@ export type IamCreateRoleAccountInput = {
 };
 
 export type IamCreateRoleInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   defaultRedirection?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasHiddenVerticalNavigation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
   isMaster: Scalars['GraphQLBoolean']['input'];
   name: Scalars['GraphQLString']['input'];
-  permissionIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  permissionIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamCreateTagInput = {
@@ -416,11 +416,11 @@ export type IamRole = {
   /** Optional unique identifier code for the role, typically used for short references, URL slugs, or integration identifiers. Must be unique across all roles when provided. Common formats: uppercase acronyms (e.g., "ADMIN"), lowercase slugs (e.g., "content-editor"), or external system IDs. NULL indicates no code assigned. Useful for API integrations, subdomain generation, or customer-facing role identification without exposing UUIDs. Maximum 64 characters for flexibility with various coding schemes. */
   code?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the role was created. Automatically set on record creation. Part of the audit trail for tracking role lifecycle and compliance requirements. Used for reporting on role creation patterns and security audits. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Default landing page URL after successful authentication. Users with this role will be redirected to this path after login. Must be a valid relative or absolute URL (max 2046 characters per RFC 3986 recommendations). NULL indicates system default redirection will be used. Used to create role-specific workflows and user experiences. Example values: /dashboard, /reports/overview, https://external-app.com/portal. */
   defaultRedirection?: Maybe<Scalars['GraphQLString']['output']>;
   /** Soft delete timestamp. NULL indicates an active role. When set, the role is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted roles cannot be assigned to new accounts, but existing assignments remain in the database for audit trails. Master roles (isMaster=true) are protected and cannot be deleted. Used for compliance with data retention policies while maintaining referential integrity. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Controls visibility of the vertical navigation menu in the UI for users with this role. When true, the left sidebar navigation is hidden, creating a simplified interface. Useful for restricted roles that should only access specific pages via direct links or custom dashboards (e.g., kiosk mode, limited-access users). Defaults to false (navigation visible). NULL treated as false. */
   hasHiddenVerticalNavigation?: Maybe<Scalars['GraphQLBoolean']['output']>;
   /** Unique identifier for the role. UUID v4 format, generated automatically on creation. Used as primary key for referencing this role across the system. */
@@ -434,7 +434,7 @@ export type IamRole = {
   /** Auto-incrementing sequential identifier for the role. Used for internal ordering and optimized queries. Unlike the UUID 'id', this provides a human-readable sequential number for database operations. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last modification to this role. Automatically updated on any field change. Used for tracking role evolution, cache invalidation, and audit compliance. Particularly important for security audits to track when role permissions or settings were modified. Critical for compliance with access control change tracking requirements. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type IamRoleAccount = {
@@ -587,14 +587,14 @@ export type IamUpdateRoleAccountByIdInput = {
 };
 
 export type IamUpdateRoleByIdInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   defaultRedirection?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasHiddenVerticalNavigation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
   isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  permissionIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  permissionIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamUpdateRolesAccountsInput = {
@@ -603,14 +603,14 @@ export type IamUpdateRolesAccountsInput = {
 };
 
 export type IamUpdateRolesInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   defaultRedirection?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasHiddenVerticalNavigation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  permissionIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  permissionIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamUpdateTagByIdInput = {

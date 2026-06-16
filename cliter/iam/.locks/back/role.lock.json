@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:de93192a41a2baa916387b9dc39d172618a26c96",
+      "integrity": "sha1:22f2eb70f20a265b7cca718449f0fbf629f4adfb",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -9,7 +9,7 @@
       "path": "backend/src/@app/iam/role/application/create/iam-create-role.handler.ts"
     },
     {
-      "integrity": "sha1:fc4ad99228b0756bd2acb301848636f906063e4a",
+      "integrity": "sha1:2c78ba00397fceaaaf41ddacd7324a059cba5e96",
       "path": "backend/src/@app/iam/role/application/create/iam-create-role.service.ts"
     },
     {
@@ -17,7 +17,7 @@
       "path": "backend/src/@app/iam/role/application/create/iam-create-roles.handler.ts"
     },
     {
-      "integrity": "sha1:c718ada22d5f76550728791fe1808beaa25189f2",
+      "integrity": "sha1:b89d08411395ae7b46edab94bc8cadcd054c4ef6",
       "path": "backend/src/@app/iam/role/application/create/iam-create-roles.service.ts"
     },
     {
@@ -73,7 +73,7 @@
       "path": "backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:ca9d2e3074c9ede046a80f1475ee9c7b7b10af6f",
+      "integrity": "sha1:36e4d259ead4869dffd465e19e120f24bd3fc759",
       "path": "backend/src/@app/iam/role/application/update/iam-update-role-by-id.service.ts"
     },
     {
@@ -81,11 +81,11 @@
       "path": "backend/src/@app/iam/role/application/update/iam-update-roles.handler.ts"
     },
     {
-      "integrity": "sha1:f80b4dead295572dd6682723d6003815326fab25",
+      "integrity": "sha1:3b47abfaad27c960999756090fda5c4ff1cf114b",
       "path": "backend/src/@app/iam/role/application/update/iam-update-roles.service.ts"
     },
     {
-      "integrity": "sha1:7be7779dc78860d3fed857cef4001e778c568cce",
+      "integrity": "sha1:0cd7da5a309a22136899878ac2f49d381a93fc85",
       "path": "backend/src/@app/iam/role/domain/iam-role.field-schema.ts"
     },
     {
@@ -101,7 +101,7 @@
       "path": "backend/src/@app/iam/role/infrastructure/sequelize/iam-sequelize-role.model.ts"
     },
     {
-      "integrity": "sha1:f9d0cbf4447086976a1a9b37171c1753d99a3047",
+      "integrity": "sha1:b6554df11251dc5c88a3e71d672d24c2ed05e681",
       "path": "backend/src/@app/iam/role/infrastructure/sequelize/iam-sequelize-role.repository.ts"
     },
     {
@@ -109,7 +109,7 @@
       "path": "backend/src/@app/iam/permission-role/application/create/iam-create-permission-role.handler.ts"
     },
     {
-      "integrity": "sha1:749b20cc55cc1b7f0185d8b911dc80d56b3ec7ad",
+      "integrity": "sha1:8614ef522b417122dba905aa75f302ddfc402bcc",
       "path": "backend/src/@app/iam/permission-role/application/create/iam-create-permission-role.service.ts"
     },
     {
@@ -117,7 +117,7 @@
       "path": "backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.handler.ts"
     },
     {
-      "integrity": "sha1:fcb2e46bf97e6a51efcc9b362c286ef1e10bf8c0",
+      "integrity": "sha1:2991bae6a4c4b4bb567d078de9f1c62bab8cc5e3",
       "path": "backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.service.ts"
     },
     {
@@ -173,7 +173,7 @@
       "path": "backend/src/@app/iam/permission-role/application/update/iam-update-permission-role-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:0a102377c86afc0af278529ebc18706ffe9d3eb3",
+      "integrity": "sha1:4d7a8253bc88ff5dfdbf87c37dc7a832cd93c835",
       "path": "backend/src/@app/iam/permission-role/application/update/iam-update-permission-role-by-id.service.ts"
     },
     {
@@ -181,7 +181,7 @@
       "path": "backend/src/@app/iam/permission-role/application/update/iam-update-permissions-roles.handler.ts"
     },
     {
-      "integrity": "sha1:71a74d61039be3f0d9ba4d4fcdaec8ab3ca5cdc8",
+      "integrity": "sha1:50d39b12c9449d8b09b58d2d01d7512ae1ef0d2b",
       "path": "backend/src/@app/iam/permission-role/application/update/iam-update-permissions-roles.service.ts"
     },
     {
@@ -201,7 +201,7 @@
       "path": "backend/src/@app/iam/permission-role/infrastructure/sequelize/iam-sequelize-permission-role.model.ts"
     },
     {
-      "integrity": "sha1:325e4cc25962a795e86d7603efdc61e4ef75e684",
+      "integrity": "sha1:ccd64f88991310c3b8b6009237d54d3a2349720c",
       "path": "backend/src/@app/iam/permission-role/infrastructure/sequelize/iam-sequelize-permission-role.repository.ts"
     },
     {
@@ -209,7 +209,7 @@
       "path": "backend/src/@app/iam/role-account/application/create/iam-create-role-account.handler.ts"
     },
     {
-      "integrity": "sha1:75bb5fbe3cb8ae6e492d36802d1c06c990f976ea",
+      "integrity": "sha1:31c3ca63d1422960851dbffb417e848ab655d556",
       "path": "backend/src/@app/iam/role-account/application/create/iam-create-role-account.service.ts"
     },
     {
@@ -217,7 +217,7 @@
       "path": "backend/src/@app/iam/role-account/application/create/iam-create-roles-accounts.handler.ts"
     },
     {
-      "integrity": "sha1:1301281802f93231919dfe98ee62d173ce213456",
+      "integrity": "sha1:d8cdf40fa2ffe47c87eaf5efa32044cb72923f81",
       "path": "backend/src/@app/iam/role-account/application/create/iam-create-roles-accounts.service.ts"
     },
     {
@@ -273,7 +273,7 @@
       "path": "backend/src/@app/iam/role-account/application/update/iam-update-role-account-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:c131a76c68bf05604ac485ff70fe28717b28a6da",
+      "integrity": "sha1:485fc0262bcfd3307b2c44cf42e8202329677fd7",
       "path": "backend/src/@app/iam/role-account/application/update/iam-update-role-account-by-id.service.ts"
     },
     {
@@ -281,7 +281,7 @@
       "path": "backend/src/@app/iam/role-account/application/update/iam-update-roles-accounts.handler.ts"
     },
     {
-      "integrity": "sha1:e56aab730ca6ec370f59fb5eb0282e1ed56dc62f",
+      "integrity": "sha1:018dfae34a6bdfa585c92645fc58402304a9d037",
       "path": "backend/src/@app/iam/role-account/application/update/iam-update-roles-accounts.service.ts"
     },
     {
@@ -301,11 +301,11 @@
       "path": "backend/src/@app/iam/role-account/infrastructure/sequelize/iam-sequelize-role-account.model.ts"
     },
     {
-      "integrity": "sha1:2d9e002935802d37ce1c20e23e6457014334fba8",
+      "integrity": "sha1:414fe913765af79b4d0eea51ba6bffda7a03925a",
       "path": "backend/src/@app/iam/role-account/infrastructure/sequelize/iam-sequelize-role-account.repository.ts"
     },
     {
-      "integrity": "sha1:54fcae709b66d0d243406cf2c82afc197a2c594b",
+      "integrity": "sha1:dd80129b8516d4fc6674521f71f9dc32cbf7f3f2",
       "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
@@ -369,7 +369,7 @@
       "path": "backend/src/@api/iam/role/dto/index.ts"
     },
     {
-      "integrity": "sha1:980f57b5132640ac376b54d2ac73e7d98d5d77e9",
+      "integrity": "sha1:f3c79c0b62d6cd111164b6159f7b3d5361d43ec2",
       "path": "backend/src/@api/iam/role/graphql/iam-role.graphql"
     },
     {
@@ -417,7 +417,7 @@
       "path": "backend/src/@api/iam/role/resolvers/iam-update-roles.resolver.ts"
     },
     {
-      "integrity": "sha1:54fcae709b66d0d243406cf2c82afc197a2c594b",
+      "integrity": "sha1:dd80129b8516d4fc6674521f71f9dc32cbf7f3f2",
       "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
@@ -529,7 +529,7 @@
       "path": "backend/src/@api/iam/permission-role/resolvers/iam-update-permissions-roles.resolver.ts"
     },
     {
-      "integrity": "sha1:54fcae709b66d0d243406cf2c82afc197a2c594b",
+      "integrity": "sha1:dd80129b8516d4fc6674521f71f9dc32cbf7f3f2",
       "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
@@ -649,9 +649,9 @@
       "path": "backend/src/@api/iam/role/resolvers/iam-inherit-permissions-role-role.resolver.ts"
     },
     {
-      "integrity": "sha1:7c43581a915ff474d4fc2c0b974738345e650068",
+      "integrity": "sha1:4b851d077ce124fbdc2fbdf55be78239f9c0c37a",
       "path": "backend/src/@app/iam/role/application/inherit-permissions-role/iam-inherit-permissions-role-role.handler.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

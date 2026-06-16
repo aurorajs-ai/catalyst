@@ -248,8 +248,8 @@ export interface IamCreateRoleInput {
     defaultRedirection?: Nullable<GraphQLString>;
     hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
     isMaster: GraphQLBoolean;
-    permissionIds?: Nullable<Nullable<string>[]>;
-    accountIds?: Nullable<Nullable<string>[]>;
+    permissionIds?: Nullable<string[]>;
+    accountIds?: Nullable<string[]>;
 }
 
 export interface IamUpdateRoleByIdInput {
@@ -259,8 +259,8 @@ export interface IamUpdateRoleByIdInput {
     defaultRedirection?: Nullable<GraphQLString>;
     hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
     isMaster?: Nullable<GraphQLBoolean>;
-    permissionIds?: Nullable<Nullable<string>[]>;
-    accountIds?: Nullable<Nullable<string>[]>;
+    permissionIds?: Nullable<string[]>;
+    accountIds?: Nullable<string[]>;
 }
 
 export interface IamUpdateRolesInput {
@@ -270,8 +270,8 @@ export interface IamUpdateRolesInput {
     defaultRedirection?: Nullable<GraphQLString>;
     hasHiddenVerticalNavigation?: Nullable<GraphQLBoolean>;
     isMaster?: Nullable<GraphQLBoolean>;
-    permissionIds?: Nullable<Nullable<string>[]>;
-    accountIds?: Nullable<Nullable<string>[]>;
+    permissionIds?: Nullable<string[]>;
+    accountIds?: Nullable<string[]>;
 }
 
 export interface IamCreateTagInput {
@@ -951,9 +951,9 @@ export interface IamRole {
     isMaster: GraphQLBoolean;
     permissions?: Nullable<Nullable<IamPermission>[]>;
     accounts?: Nullable<Nullable<IamAccount>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface IamTag {
