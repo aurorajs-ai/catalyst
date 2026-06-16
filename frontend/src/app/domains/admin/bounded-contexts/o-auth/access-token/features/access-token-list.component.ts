@@ -86,21 +86,6 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <button
-            hlmBtn
-            size="sm"
-            (click)="onNew()"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-              hlm
-              size="sm"
-            />
-            <span class="hidden sm:inline">
-              {{ t('New.M') }} {{ t('o-auth.access-token.AccessToken') }}
-            </span>
-          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
