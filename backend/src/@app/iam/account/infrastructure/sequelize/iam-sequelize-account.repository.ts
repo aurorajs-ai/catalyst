@@ -2,7 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount, IamCreateAccountInput, IamUpdateAccountByIdInput } from '@api/graphql';
+import {
+  IamAccount,
+  IamCreateAccountInput,
+  IamUpdateAccountByIdInput,
+  IamUpdateAccountsInput,
+} from '@api/graphql';
 import { IamAccountModel } from '@app/iam/account';
 import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
 import { LiteralObject } from '@aurorajs.dev/core-common';
@@ -12,7 +17,10 @@ import { InjectModel } from '@nestjs/sequelize';
 @Injectable()
 export class IamSequelizeAccountRepository extends SequelizeCatalystRepository<
   IamAccountModel,
-  IamAccount
+  IamAccount,
+  IamCreateAccountInput,
+  IamUpdateAccountByIdInput,
+  IamUpdateAccountsInput
 > {
   constructor(
     @InjectModel(IamAccountModel)
