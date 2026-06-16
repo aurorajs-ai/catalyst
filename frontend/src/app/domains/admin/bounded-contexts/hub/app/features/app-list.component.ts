@@ -1,13 +1,6 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
- *
- * MANUALLY MAINTAINED (H1):
- *   - Added credential dialog shown once after successful registration (design D6).
- *   - onDialogSave now extracts credentials from the create response and shows them.
- * MANUALLY MAINTAINED (H2 — add-hub-app-edit):
- *   - Added Edit item wiring: onEdit(), onRequestEdit input on actions cell, mode-dependent
- *     dialog title and submit button label (t('Create') vs t('Save')).
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -34,7 +27,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBlocks, lucideCopy, lucidePlus } from '@ng-icons/lucide';
+import { lucideBlocks, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -62,12 +55,12 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmDialogImports,
     HlmIconImports,
+    HlmDialogImports,
     HlmSpinnerImports,
     AppFormComponent,
   ],
-  providers: [provideIcons({ lucidePlus, lucideCopy, lucideBlocks }), provideTranslocoScope('hub')],
+  providers: [provideIcons({ lucidePlus, lucideBlocks }), provideTranslocoScope('hub')],
   host: { class: 'block' },
   template: `
     <div
@@ -116,7 +109,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
           <au-table-export
             [table]="paginated.table"
             [columns]="exportableColumns()"
-            filename="hub-apps"
+            filename="apps"
           />
         </div>
       </div>
@@ -131,7 +124,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
 
-      <!-- Create dialog -->
+      <!-- Create / edit dialog -->
       <hlm-dialog
         [state]="dialogOpen() ? 'open' : 'closed'"
         (closed)="dialogOpen.set(false)"
@@ -142,8 +135,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
-              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }}
-              {{ t('hub.app.App') }}
+              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }} {{ t('hub.app.App') }}
             </h3>
             <p hlmDialogDescription>{{ t('hub.app.AppDetailsDescription') }}</p>
           </hlm-dialog-header>
@@ -165,7 +157,9 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
             </button>
             <button
               type="button"
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
               hlmBtn
               (click)="form.submit()"
             >
@@ -186,12 +180,13 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
             <p hlmAlertDialogDescription>
               {{ t('DeleteConfirmation', { name: $safeNavigationMigration(appToDelete()?.name) }) }}
             </p>
-            <!-- MANUALLY MAINTAINED (H2): warn that OAuth credentials + SSO die immediately -->
+            <!-- #region customizations -->
             <p
               class="mt-2 rounded-md border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800"
             >
               {{ t('hub.app.DeleteWarning') }}
             </p>
+            <!-- #endregion customizations -->
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
             <button
@@ -209,9 +204,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </hlm-alert-dialog>
-
-      <!-- MANUALLY MAINTAINED (H1): Show-once credential dialog (design D6).
-           Appears ONCE after successful registration. Secret is never shown again. -->
+      <!-- #region customizations -->
       <hlm-dialog
         [state]="credentialDialogOpen() ? 'open' : 'closed'"
         (closed)="credentialDialogOpen.set(false)"
@@ -265,6 +258,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
           </hlm-dialog-footer>
         </hlm-dialog-content>
       </hlm-dialog>
+      <!-- #endregion customizations -->
     </div>
   `,
 })
@@ -284,7 +278,8 @@ export default class AppListComponent {
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<HubApp | null>(null);
-  // MANUALLY MAINTAINED (H1): one-time credential dialog state
+
+  /* #region customizations */
   readonly credentialDialogOpen = signal(false);
   readonly lastCredentials = signal<HubAppCredentials | null>(null);
   readonly envBlock = () => {
@@ -298,6 +293,7 @@ export default class AppListComponent {
       `OAUTH_HUB_SERVER_URL=${c.hubServerUrl}`,
     ].join('\n');
   };
+  /* #endregion customizations */
 
   // columns
   private readonly baseColumns = getAppStandaloneColumns({ translator: this.transloco });
@@ -368,8 +364,8 @@ export default class AppListComponent {
 
   async onDialogSave(value: HubApp) {
     try {
+      /* #region customizations */
       if (this.dialogMode() === 'new') {
-        // MANUALLY MAINTAINED (H1): use detail.create directly to capture credentials (design D6).
         // shell.save() discards the result; we need the GraphQL response to show the one-time bundle.
         const result = await firstValueFrom(
           this.shell.detail.create(value as unknown as Record<string, unknown>),
@@ -395,22 +391,10 @@ export default class AppListComponent {
         this.dialogOpen.set(false);
         await this.paginated.refetch();
       }
+      /* #endregion customizations */
     } catch {
       // error displayed by GRAPHQL_ERROR_HANDLER
     }
-  }
-
-  onCopyCredentials(): void {
-    const block = this.envBlock();
-    if (!block) return;
-    navigator.clipboard
-      .writeText(block)
-      .then(() => {
-        toast.success(this.transloco.translate('hub.app.CopiedToClipboard'));
-      })
-      .catch(() => {
-        toast.error(this.transloco.translate('hub.app.CopyFailed'));
-      });
   }
 
   onDelete(app: HubApp) {
@@ -434,4 +418,19 @@ export default class AppListComponent {
       this.appToDelete.set(null);
     }
   }
+
+  /* #region customizations */
+  onCopyCredentials(): void {
+    const block = this.envBlock();
+    if (!block) return;
+    navigator.clipboard
+      .writeText(block)
+      .then(() => {
+        toast.success(this.transloco.translate('hub.app.CopiedToClipboard'));
+      })
+      .catch(() => {
+        toast.error(this.transloco.translate('hub.app.CopyFailed'));
+      });
+  }
+  /* #endregion customizations */
 }
