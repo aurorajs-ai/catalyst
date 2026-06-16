@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:76f1ae9eb1e2365605570bfb89b663226b8d6bdb",
+      "integrity": "sha1:0bac22cd3b698b8b4a6c68ca7144e2c7666c4a12",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
@@ -9,7 +9,7 @@
       "path": "backend/src/@app/o-auth/scope/application/create/o-auth-create-scope.handler.ts"
     },
     {
-      "integrity": "sha1:8f5d7a7c0b1011b1e0f85b6c229619eb76a71de3",
+      "integrity": "sha1:98243f4c551e73e06c01e1d9056f9cab99d096dd",
       "path": "backend/src/@app/o-auth/scope/application/create/o-auth-create-scope.service.ts"
     },
     {
@@ -57,11 +57,11 @@
       "path": "backend/src/@app/o-auth/scope/application/update/o-auth-update-scope-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:bf1588f412d00d492b7977217d14e6ffaa6097e7",
+      "integrity": "sha1:c2d4b73bff8e056831056f95adf3da086b7c5dd5",
       "path": "backend/src/@app/o-auth/scope/application/update/o-auth-update-scope-by-id.service.ts"
     },
     {
-      "integrity": "sha1:fc3e0ab3a8367690dc9af251a9d69feef175d349",
+      "integrity": "sha1:0b46abe87885af27780be4b8b9234c4d645db0ee",
       "path": "backend/src/@app/o-auth/scope/domain/o-auth-scope.field-schema.ts"
     },
     {
@@ -77,11 +77,11 @@
       "path": "backend/src/@app/o-auth/scope/infrastructure/sequelize/o-auth-sequelize-scope.model.ts"
     },
     {
-      "integrity": "sha1:d9632367596ba02aa510905de3f6554a04094815",
+      "integrity": "sha1:a1a40987f68c8ee3b728cc0d8c139277344d5019",
       "path": "backend/src/@app/o-auth/scope/infrastructure/sequelize/o-auth-sequelize-scope.repository.ts"
     },
     {
-      "integrity": "sha1:7dac3c614d6433c282016d71f080311bbc6dbc0f",
+      "integrity": "sha1:55cece91921ad2514d87997559a5a3b75066cbd6",
       "path": "backend/src/@api/o-auth/o-auth.seeder.ts"
     },
     {
@@ -133,7 +133,7 @@
       "path": "backend/src/@api/o-auth/scope/dto/index.ts"
     },
     {
-      "integrity": "sha1:3f127746203dd101d99fc97b410ccbdd0d473e45",
+      "integrity": "sha1:2908e1bb93ae902acf76464ccfd7f542c5220f69",
       "path": "backend/src/@api/o-auth/scope/graphql/o-auth-scope.graphql"
     },
     {
@@ -169,5 +169,5 @@
       "path": "backend/src/@api/o-auth/scope/resolvers/o-auth-update-scope-by-id.resolver.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
