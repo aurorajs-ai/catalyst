@@ -34,7 +34,7 @@ type OAuthAccessToken {
   """
   Expiration timestamp for the access token. After this time, the token is invalid for API requests. Typically set to minutes or hours from creation for security.
   """
-  expiresAt: GraphQLTimestamp
+  expiresAt: GraphQLISODateTime
   """
   One-to-one relationship with a refresh token. When present, the refresh token can be used to obtain a new access token after this one expires.
   """
@@ -42,15 +42,15 @@ type OAuthAccessToken {
   """
   Timestamp when the access token was created. Automatically set on creation.
   """
-  createdAt: GraphQLTimestamp
+  createdAt: GraphQLISODateTime
   """
   Timestamp when the access token was last updated. Automatically updated on modification.
   """
-  updatedAt: GraphQLTimestamp
+  updatedAt: GraphQLISODateTime
   """
   Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail.
   """
-  deletedAt: GraphQLTimestamp
+  deletedAt: GraphQLISODateTime
 }
 
 input OAuthCreateAccessTokenInput {
@@ -60,7 +60,7 @@ input OAuthCreateAccessTokenInput {
   token: GraphQLString!
   name: GraphQLString
   isRevoked: GraphQLBoolean!
-  expiresAt: GraphQLTimestamp
+  expiresAt: GraphQLISODateTime
   refreshToken: OAuthCreateRefreshTokenInput
 }
 
@@ -71,7 +71,7 @@ input OAuthUpdateAccessTokenByIdInput {
   token: GraphQLString
   name: GraphQLString
   isRevoked: GraphQLBoolean
-  expiresAt: GraphQLTimestamp
+  expiresAt: GraphQLISODateTime
   refreshToken: OAuthUpdateRefreshTokenByIdInput
 }
 
@@ -82,7 +82,7 @@ input OAuthUpdateAccessTokensInput {
   token: GraphQLString
   name: GraphQLString
   isRevoked: GraphQLBoolean
-  expiresAt: GraphQLTimestamp
+  expiresAt: GraphQLISODateTime
   refreshToken: OAuthUpdateRefreshTokensInput
 }
 type Query {

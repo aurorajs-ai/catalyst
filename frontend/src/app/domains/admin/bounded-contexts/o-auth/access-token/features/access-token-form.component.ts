@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { DatePicker, ValidationMessagePipe } from '@aurora';
+import { DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -24,7 +24,7 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
     HlmLabelImports,
     HlmTextareaImports,
     HlmSwitchImports,
-    DatePicker,
+    DateTimePicker,
   ],
   providers: [provideTranslocoScope('o-auth')],
   template: `
@@ -95,7 +95,7 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
           >
             {{ t('o-auth.access-token.ExpiresAt') }}
           </label>
-          <au-date-picker
+          <au-datetime-picker
             [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.expiresAt"
             inputId="expiresAt"

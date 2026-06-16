@@ -1440,11 +1440,11 @@ export type OAuthAccessToken = {
   /** ID of the OAuth client that owns this access token. Links the token to the application and grant type used for authorization. */
   clientId: Scalars['ID']['output'];
   /** Timestamp when the access token was created. Automatically set on creation. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration timestamp for the access token. After this time, the token is invalid for API requests. Typically set to minutes or hours from creation for security. */
-  expiresAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  expiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the access token. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   /** Indicates whether the access token has been revoked. Revoked tokens are rejected for API authentication. Set to true on logout, security events, or manual revocation. */
@@ -1458,7 +1458,7 @@ export type OAuthAccessToken = {
   /** The access token string. JWT or opaque token value. SECURITY: Transmitted in Authorization headers for API authentication. Should be short-lived to minimize security risk. */
   token: Scalars['GraphQLString']['output'];
   /** Timestamp when the access token was last updated. Automatically updated on modification. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type OAuthApplication = {
@@ -1572,7 +1572,7 @@ export enum OAuthClientGrantTypeEnum {
 export type OAuthCreateAccessTokenInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   clientId: Scalars['ID']['input'];
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isRevoked: Scalars['GraphQLBoolean']['input'];
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1756,7 +1756,7 @@ export type OAuthTokens = {
 export type OAuthUpdateAccessTokenByIdInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   clientId?: InputMaybe<Scalars['ID']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1767,7 +1767,7 @@ export type OAuthUpdateAccessTokenByIdInput = {
 export type OAuthUpdateAccessTokensInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   clientId?: InputMaybe<Scalars['ID']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1914,8 +1914,8 @@ export type Query = {
   hubPaginateApps: Pagination;
   hubPaginateAppsAccounts: Pagination;
   iamCheckPasswordMeAccount: Array<Maybe<IamAccount>>;
-  iamCheckUniqueEmailAccount: Array<Maybe<IamAccount>>;
-  iamCheckUniqueUsernameAccount: Array<Maybe<IamAccount>>;
+  iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
+  iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
   iamFindAccount?: Maybe<IamAccount>;
   iamFindAccountById?: Maybe<IamAccount>;
   iamFindBoundedContext?: Maybe<IamBoundedContext>;
@@ -1947,7 +1947,7 @@ export type Query = {
   iamGetTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamGetUsers: Array<Maybe<IamUser>>;
   iamGetWithTenantConstraintTenants: Array<Maybe<IamTenant>>;
-  iamMeAccount: Array<Maybe<IamAccount>>;
+  iamMeAccount: IamAccount;
   iamPaginateAccounts: Pagination;
   iamPaginateBoundedContexts: Pagination;
   iamPaginatePermissions: Pagination;
@@ -2062,14 +2062,14 @@ export type QueryIamCheckPasswordMeAccountArgs = {
 
 
 export type QueryIamCheckUniqueEmailAccountArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  avoidEmails?: InputMaybe<Array<Scalars['String']['input']>>;
+  email: Scalars['String']['input'];
 };
 
 
 export type QueryIamCheckUniqueUsernameAccountArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  avoidUsernames?: InputMaybe<Array<Scalars['String']['input']>>;
+  username: Scalars['String']['input'];
 };
 
 
@@ -2257,12 +2257,6 @@ export type QueryIamGetUsersArgs = {
 
 
 export type QueryIamGetWithTenantConstraintTenantsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
-};
-
-
-export type QueryIamMeAccountArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };

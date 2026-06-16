@@ -404,7 +404,7 @@ export interface OAuthCreateAccessTokenInput {
     token: GraphQLString;
     name?: Nullable<GraphQLString>;
     isRevoked: GraphQLBoolean;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthCreateRefreshTokenInput>;
 }
 
@@ -415,7 +415,7 @@ export interface OAuthUpdateAccessTokenByIdInput {
     token?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     isRevoked?: Nullable<GraphQLBoolean>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthUpdateRefreshTokenByIdInput>;
 }
 
@@ -426,7 +426,7 @@ export interface OAuthUpdateAccessTokensInput {
     token?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     isRevoked?: Nullable<GraphQLBoolean>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthUpdateRefreshTokensInput>;
 }
 
@@ -654,10 +654,10 @@ export interface IQuery {
     iamFindAccountById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamGetAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamPaginateAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    iamMeAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
+    iamMeAccount(): IamAccount | Promise<IamAccount>;
     iamCheckPasswordMeAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
-    iamCheckUniqueUsernameAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
-    iamCheckUniqueEmailAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
+    iamCheckUniqueUsernameAccount(username: string, avoidUsernames?: Nullable<string[]>): boolean | Promise<boolean>;
+    iamCheckUniqueEmailAccount(email: string, avoidEmails?: Nullable<string[]>): boolean | Promise<boolean>;
     iamPaginateWithTenantConstraintAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamFindBoundedContext(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamFindBoundedContextById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
@@ -1026,11 +1026,11 @@ export interface OAuthAccessToken {
     token: GraphQLString;
     name?: Nullable<GraphQLString>;
     isRevoked: GraphQLBoolean;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthRefreshToken>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthApplicationClient {
