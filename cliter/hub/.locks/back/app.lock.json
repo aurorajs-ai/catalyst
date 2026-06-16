@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:3be88c39bee4b317dc8c2ac69988c3fb1b803d27",
+      "integrity": "sha1:509a384f0739e674fcde92f1eaf15333f003e27a",
       "path": "backend/src/@app/hub/hub.seed.ts"
     },
     {
@@ -9,7 +9,7 @@
       "path": "backend/src/@app/hub/app/application/create/hub-create-app.handler.ts"
     },
     {
-      "integrity": "sha1:d5cc7bbf4174da139ad4395b73a2acdda77e7e1c",
+      "integrity": "sha1:bbd01188b43a2af3b102586abfda77bb3d055fde",
       "path": "backend/src/@app/hub/app/application/create/hub-create-app.service.ts"
     },
     {
@@ -57,11 +57,11 @@
       "path": "backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:16c936196811cc46556e7d258bd73ca9d402334a",
+      "integrity": "sha1:be6c31fd9d807298e2a40918fd61a5625494b637",
       "path": "backend/src/@app/hub/app/application/update/hub-update-app-by-id.service.ts"
     },
     {
-      "integrity": "sha1:fd5f255e986732984782d26f464e5c340cfc7b13",
+      "integrity": "sha1:4519af6194a9db895d177a638bef81f37c248c44",
       "path": "backend/src/@app/hub/app/domain/hub-app.field-schema.ts"
     },
     {
@@ -77,19 +77,15 @@
       "path": "backend/src/@app/hub/app/infrastructure/sequelize/hub-sequelize-app.model.ts"
     },
     {
-      "integrity": "sha1:912d159065a854dffc570a6f7e7d5dc2df803f47",
+      "integrity": "sha1:00b7031d97c52f53a2ebbfbae3a157dac8a835e0",
       "path": "backend/src/@app/hub/app/infrastructure/sequelize/hub-sequelize-app.repository.ts"
-    },
-    {
-      "integrity": "sha1:da2cf853263e51937f74197ffd233836e1da86e0",
-      "path": "backend/src/@app/hub/index.ts"
     },
     {
       "integrity": "sha1:0658df1d5ba13c5e76710e76ed4c6db78fbeeb87",
       "path": "backend/src/@app/hub/app-account/application/create/hub-create-app-account.handler.ts"
     },
     {
-      "integrity": "sha1:a738f509bb0bab4457c5f46395b69cd52bddab13",
+      "integrity": "sha1:a54b84c905d21838b4754d24b7e777d4cd5b2cb2",
       "path": "backend/src/@app/hub/app-account/application/create/hub-create-app-account.service.ts"
     },
     {
@@ -97,7 +93,7 @@
       "path": "backend/src/@app/hub/app-account/application/create/hub-create-apps-accounts.handler.ts"
     },
     {
-      "integrity": "sha1:56e9933e66e54ab4ac5e80a0cee1ff31f552b45b",
+      "integrity": "sha1:d0d6e1384fcdfe76b6d4ce885a5f097f08ea33a5",
       "path": "backend/src/@app/hub/app-account/application/create/hub-create-apps-accounts.service.ts"
     },
     {
@@ -153,7 +149,7 @@
       "path": "backend/src/@app/hub/app-account/application/update/hub-update-app-account-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:ea75f4d802d8acdf93fdc365a66b1ef7e839494f",
+      "integrity": "sha1:f5e756e3771daa8df974ef1e90cb987bd7d98372",
       "path": "backend/src/@app/hub/app-account/application/update/hub-update-app-account-by-id.service.ts"
     },
     {
@@ -173,12 +169,8 @@
       "path": "backend/src/@app/hub/app-account/infrastructure/sequelize/hub-sequelize-app-account.model.ts"
     },
     {
-      "integrity": "sha1:ece7c40d33445560c68fada3561df9bcbd5333e2",
+      "integrity": "sha1:9ad9acc3f76845dc39f29156e74f881c55b9b597",
       "path": "backend/src/@app/hub/app-account/infrastructure/sequelize/hub-sequelize-app-account.repository.ts"
-    },
-    {
-      "integrity": "sha1:67e6798d0e71304efae28124b2c92f5bc8bdabe6",
-      "path": "backend/src/@api/hub/hub.module.ts"
     },
     {
       "integrity": "sha1:1e1f497a76b0134d6ab4e8472418816c6bec37c7",
@@ -213,19 +205,19 @@
       "path": "backend/src/@api/hub/app/controllers/hub-update-app-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:e288689f272bbce584d1f33ed50e9b8f46354556",
+      "integrity": "sha1:7cbbe0b20bcba11ea801195a8b1be8cb4eb056eb",
       "path": "backend/src/@api/hub/app/dto/hub-app.dto.ts"
     },
     {
-      "integrity": "sha1:fef15bf64d1af7c66991c98e851cf12406f01fd7",
+      "integrity": "sha1:ef29b5af8d400745b20d82396916a431fdc2484f",
       "path": "backend/src/@api/hub/app/dto/hub-create-app.dto.ts"
     },
     {
-      "integrity": "sha1:9b7e23131d7e68f418615839e02d840800ed4b8f",
+      "integrity": "sha1:5fcf0d0c0baf23da555392378bfba7f1554a69a1",
       "path": "backend/src/@api/hub/app/dto/hub-update-app-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:d544c8ea6ed95f41c8b76027c00777cfc3915c71",
+      "integrity": "sha1:d99b6ef2df4deb4a100b8bacb19f735bc3293208",
       "path": "backend/src/@api/hub/app/dto/hub-update-apps.dto.ts"
     },
     {
@@ -233,7 +225,7 @@
       "path": "backend/src/@api/hub/app/dto/index.ts"
     },
     {
-      "integrity": "sha1:5da0ad371153b13216334fad9a7b2f4050a33e4f",
+      "integrity": "sha1:830b527f32e1d2599aae6f37ada4b99b9500c8dd",
       "path": "backend/src/@api/hub/app/graphql/hub-app.graphql"
     },
     {
@@ -267,10 +259,6 @@
     {
       "integrity": "sha1:c87a7148884f53c71e8a77572c4ecb27ab525384",
       "path": "backend/src/@api/hub/app/resolvers/hub-update-app-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:67e6798d0e71304efae28124b2c92f5bc8bdabe6",
-      "path": "backend/src/@api/hub/hub.module.ts"
     },
     {
       "integrity": "sha1:1e1f497a76b0134d6ab4e8472418816c6bec37c7",
@@ -385,7 +373,7 @@
       "path": "backend/src/@api/hub/app/resolvers/hub-toggle-favorite-app.resolver.ts"
     },
     {
-      "integrity": "sha1:b9706cd1ef8ecb5d44d9a9aa3b3e545b3c6c9f53",
+      "integrity": "sha1:981ed5ffef1534612b031088bd637339be3da24d",
       "path": "backend/src/@app/hub/app/application/toggle-favorite/hub-toggle-favorite-app.handler.ts"
     },
     {
@@ -397,7 +385,7 @@
       "path": "backend/src/@api/hub/app/resolvers/hub-reorder-apps-app.resolver.ts"
     },
     {
-      "integrity": "sha1:1677d63220f67b38a227eea3263dfa47a6ba82e8",
+      "integrity": "sha1:ada0c8eee0e430efdee097230108fca870c4bc32",
       "path": "backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.ts"
     },
     {
@@ -409,9 +397,9 @@
       "path": "backend/src/@api/hub/app/resolvers/hub-my-preferences-app.resolver.ts"
     },
     {
-      "integrity": "sha1:de3c3fbf844f11b44726cedfbf826087c3e3119e",
+      "integrity": "sha1:18958be043db6cc71b95bb787025ab0a1928bc6f",
       "path": "backend/src/@app/hub/app/application/my-preferences/hub-my-preferences-app.handler.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

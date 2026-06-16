@@ -50,15 +50,15 @@ type HubApp {
   """
   Timestamp when the app was registered in the HUB. Automatically set on record creation. Used for tracking when apps were added to the ecosystem.
   """
-  createdAt: GraphQLTimestamp
+  createdAt: GraphQLISODateTime
   """
   Timestamp of the last modification to this app record. Automatically updated on any field change. Used for cache invalidation and audit trail.
   """
-  updatedAt: GraphQLTimestamp
+  updatedAt: GraphQLISODateTime
   """
   Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion.
   """
-  deletedAt: GraphQLTimestamp
+  deletedAt: GraphQLISODateTime
   """
   One-time credential bundle. Populated ONLY on the create mutation response; always NULL on all
   other queries and mutations. The secret is never stored or retrievable — copy before closing the dialog.
@@ -71,13 +71,21 @@ One-time credential bundle returned on HubApp creation.
 The secret is shown ONCE and never retrievable again.
 """
 type HubAppCredentials {
-  """This central backend's public base URL. Satellites consume it as OAUTH_HUB_SERVER_URL in their .env."""
+  """
+  This central backend's public base URL. Satellites consume it as OAUTH_HUB_SERVER_URL in their .env.
+  """
   hubServerUrl: GraphQLString!
-  """Public OAuth client_id (= HubApp.code = OAuthApplication.code). Used as OAUTH_APPLICATION_CODE."""
+  """
+  Public OAuth client_id (= HubApp.code = OAuthApplication.code). Used as OAUTH_APPLICATION_CODE.
+  """
   code: GraphQLString!
-  """Client secret for the satellite OAuth application. Used as OAUTH_APPLICATION_SECRET. SHOWN ONCE — copy before closing."""
+  """
+  Client secret for the satellite OAuth application. Used as OAUTH_APPLICATION_SECRET. SHOWN ONCE — copy before closing.
+  """
   secret: GraphQLString!
-  """Redirect URI registered for this satellite app. Used as OAUTH_REDIRECT_URI."""
+  """
+  Redirect URI registered for this satellite app. Used as OAUTH_REDIRECT_URI.
+  """
   redirectUri: GraphQLString!
 }
 

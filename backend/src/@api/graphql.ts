@@ -827,9 +827,9 @@ export interface HubApp {
     applicationId: string;
     application?: Nullable<OAuthApplication>;
     isActive: GraphQLBoolean;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
     credentials?: Nullable<HubAppCredentials>;
 }
 
