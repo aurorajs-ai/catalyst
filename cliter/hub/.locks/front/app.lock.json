@@ -1,0 +1,69 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:0e9565f335404b554274a192825e007d5317ef33",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/hub.types.ts"
+    },
+    {
+      "integrity": "sha1:2c3fd9664a904ae97ebf17f358fc6e501531acd5",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/app.columns.ts"
+    },
+    {
+      "integrity": "sha1:18fd1587456b6bab44b8934b443cd97d465f02dd",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/data-access/app.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:59840a9a8228d9221e5320975c55c44f1214106c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/data-access/app.graphql.ts"
+    },
+    {
+      "integrity": "sha1:0fda4e135d77b6d362d7a65f06f0b4a0c7e50811",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/data-access/app.list-config.ts"
+    },
+    {
+      "integrity": "sha1:e046cec679b2ea54db654f14a8eaca0d889a8b92",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/data-access/app.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:cc2431e445b5ad6ee8971a0630a732a8b9e92c04",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:6efe81d60736468d24eb7cb38aa7eaca496e128f",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-form.component.ts"
+    },
+    {
+      "integrity": "sha1:76ebfa71469a467a8a9fc21b82bc6772dd96ff01",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:08d6c7e167f78b0b5c8935dbf7022c52f36aa2aa",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-list.component.ts"
+    },
+    {
+      "integrity": "sha1:2bcd40056e6c366117acb430e5056b4d36701684",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/features/index.ts"
+    },
+    {
+      "integrity": "sha1:40961b65cee78017f0af9da72d9fea67d30c0b5a",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/index.ts"
+    },
+    {
+      "integrity": "sha1:0e9565f335404b554274a192825e007d5317ef33",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/hub.types.ts"
+    },
+    {
+      "integrity": "sha1:9bc2dbf4d4cbd728e49e2af0ff86eb5a5f5d4eb7",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app-account/data-access/app-account.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:e1753ef3cfa5d38eb5d7ed0226f44cc24415f98c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app-account/data-access/app-account.graphql.ts"
+    },
+    {
+      "integrity": "sha1:3571ab527b5edf903fbb095713773242af3d664f",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app-account/data-access/app-account.list-config.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

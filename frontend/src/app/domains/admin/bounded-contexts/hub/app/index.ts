@@ -3,6 +3,5 @@
  * @source cliter/hub/app.aurora.yaml
  */
 export * from './app.columns';
-export * from './data-access/app.graphql';
-export * from './data-access/app.list-config';
-export * from './data-access/app.resolvers';
+export * from './data-access';
+export * from './features';

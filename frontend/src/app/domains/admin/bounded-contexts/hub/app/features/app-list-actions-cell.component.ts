@@ -1,10 +1,6 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
- *
- * MANUALLY MAINTAINED: added Edit menu item and onRequestEdit input.
- *   The stale comment "HubApp excludes update" has been removed — update is supported
- *   via hubUpdateAppById (add-hub-app-edit change).
  */
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';

@@ -105,9 +105,8 @@ export const getAppStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    /* #region customizations */
     {
-      // MANUALLY MAINTAINED: accessorFn to handle nullable one-to-one (avoidConstraint).
-      // accessorKey with dot-path breaks when application is null (TanStack nested accessor bug).
       accessorFn: (row) => row.application?.name ?? '',
       id: 'application.name',
       size: 220,
@@ -120,6 +119,7 @@ export const getAppStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    /* #endregion customizations */
     {
       accessorKey: 'isActive',
       id: 'isActive',
