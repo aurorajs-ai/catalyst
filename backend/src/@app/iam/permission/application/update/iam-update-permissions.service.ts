@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
+import { IamUpdatePermissionsInput } from '@api/graphql';
 import { IamSequelizePermissionRepository } from '@app/iam/permission';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
@@ -12,7 +13,7 @@ export class IamUpdatePermissionsService {
   constructor(private readonly repository: IamSequelizePermissionRepository) {}
 
   async main(
-    payload: any,
+    payload: IamUpdatePermissionsInput,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,

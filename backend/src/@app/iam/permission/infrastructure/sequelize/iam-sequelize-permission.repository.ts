@@ -6,6 +6,7 @@ import {
   IamCreatePermissionInput,
   IamPermission,
   IamUpdatePermissionByIdInput,
+  IamUpdatePermissionsInput,
 } from '@api/graphql';
 import { IamPermissionModel } from '@app/iam/permission';
 import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
@@ -16,7 +17,10 @@ import { InjectModel } from '@nestjs/sequelize';
 @Injectable()
 export class IamSequelizePermissionRepository extends SequelizeCatalystRepository<
   IamPermissionModel,
-  IamPermission
+  IamPermission,
+  IamCreatePermissionInput,
+  IamUpdatePermissionByIdInput,
+  IamUpdatePermissionsInput
 > {
   constructor(
     @InjectModel(IamPermissionModel)

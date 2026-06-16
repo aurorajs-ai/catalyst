@@ -29,36 +29,36 @@ type IamPermission {
   """
   Timestamp when the permission was created. Automatically set on record creation. Part of the audit trail for tracking permission lifecycle.
   """
-  createdAt: GraphQLTimestamp
+  createdAt: GraphQLISODateTime
   """
   Timestamp of the last modification to this permission. Automatically updated on any change. Used for tracking permission evolution and cache invalidation.
   """
-  updatedAt: GraphQLTimestamp
+  updatedAt: GraphQLISODateTime
   """
   Soft delete timestamp. NULL indicates an active permission. When set, the permission is hidden from normal queries but preserved for audit purposes. Permissions with deletedAt set cannot be assigned to new roles.
   """
-  deletedAt: GraphQLTimestamp
+  deletedAt: GraphQLISODateTime
 }
 
 input IamCreatePermissionInput {
   id: ID!
   name: GraphQLString!
   boundedContextId: ID!
-  roleIds: [ID]
+  roleIds: [ID!]
 }
 
 input IamUpdatePermissionByIdInput {
   id: ID!
   name: GraphQLString
   boundedContextId: ID
-  roleIds: [ID]
+  roleIds: [ID!]
 }
 
 input IamUpdatePermissionsInput {
   id: ID
   name: GraphQLString
   boundedContextId: ID
-  roleIds: [ID]
+  roleIds: [ID!]
 }
 type Query {
   iamFindPermission(query: QueryStatement, constraint: QueryStatement): IamPermission

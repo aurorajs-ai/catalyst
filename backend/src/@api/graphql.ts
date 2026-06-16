@@ -209,21 +209,21 @@ export interface IamCreatePermissionInput {
     id: string;
     name: GraphQLString;
     boundedContextId: string;
-    roleIds?: Nullable<Nullable<string>[]>;
+    roleIds?: Nullable<string[]>;
 }
 
 export interface IamUpdatePermissionByIdInput {
     id: string;
     name?: Nullable<GraphQLString>;
     boundedContextId?: Nullable<string>;
-    roleIds?: Nullable<Nullable<string>[]>;
+    roleIds?: Nullable<string[]>;
 }
 
 export interface IamUpdatePermissionsInput {
     id?: Nullable<string>;
     name?: Nullable<GraphQLString>;
     boundedContextId?: Nullable<string>;
-    roleIds?: Nullable<Nullable<string>[]>;
+    roleIds?: Nullable<string[]>;
 }
 
 export interface IamCreateRoleAccountInput {
@@ -929,9 +929,9 @@ export interface IamPermission {
     boundedContextId: string;
     boundedContext?: Nullable<IamBoundedContext>;
     roles?: Nullable<Nullable<IamRole>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface IamRoleAccount {
