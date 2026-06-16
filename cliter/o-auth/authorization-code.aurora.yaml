@@ -9,7 +9,6 @@ hasAuditing: false
 front:
   displayField: code
   detailMode: dialog
-  gender: masculine
   solidIcon: lucideScanBarcode
   outlineIcon: lucideScanBarcode
 description: |

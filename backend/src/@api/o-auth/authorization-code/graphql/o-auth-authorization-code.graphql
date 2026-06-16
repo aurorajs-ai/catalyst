@@ -42,7 +42,7 @@ type OAuthAuthorizationCode {
   """
   Expiration timestamp for the authorization code. Codes are very short-lived (typically 60 seconds) to minimize the window for interception. After expiration, the code cannot be exchanged.
   """
-  expiresAt: GraphQLTimestamp!
+  expiresAt: GraphQLISODateTime!
   """
   Indicates whether the authorization code has already been exchanged for tokens. Codes are single-use; if a used code is presented again, all tokens issued from it must be revoked (RFC 6749 Section 4.1.2).
   """
@@ -50,15 +50,15 @@ type OAuthAuthorizationCode {
   """
   Timestamp when the authorization code was created. Automatically set on creation.
   """
-  createdAt: GraphQLTimestamp
+  createdAt: GraphQLISODateTime
   """
   Timestamp when the authorization code was last updated. Automatically updated on modification.
   """
-  updatedAt: GraphQLTimestamp
+  updatedAt: GraphQLISODateTime
   """
   Soft delete timestamp. NULL means active code. When set, code is excluded from normal queries but preserved for audit trail.
   """
-  deletedAt: GraphQLTimestamp
+  deletedAt: GraphQLISODateTime
 }
 
 input OAuthCreateAuthorizationCodeInput {
@@ -70,7 +70,7 @@ input OAuthCreateAuthorizationCodeInput {
   scopes: JSON
   codeChallenge: GraphQLString
   codeChallengeMethod: GraphQLString
-  expiresAt: GraphQLTimestamp!
+  expiresAt: GraphQLISODateTime!
   isUsed: GraphQLBoolean!
 }
 
@@ -83,7 +83,7 @@ input OAuthUpdateAuthorizationCodeByIdInput {
   scopes: JSON
   codeChallenge: GraphQLString
   codeChallengeMethod: GraphQLString
-  expiresAt: GraphQLTimestamp
+  expiresAt: GraphQLISODateTime
   isUsed: GraphQLBoolean
 }
 
@@ -96,7 +96,7 @@ input OAuthUpdateAuthorizationCodesInput {
   scopes: JSON
   codeChallenge: GraphQLString
   codeChallengeMethod: GraphQLString
-  expiresAt: GraphQLTimestamp
+  expiresAt: GraphQLISODateTime
   isUsed: GraphQLBoolean
 }
 type Query {

@@ -481,7 +481,7 @@ export interface OAuthCreateAuthorizationCodeInput {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
-    expiresAt: GraphQLTimestamp;
+    expiresAt: GraphQLISODateTime;
     isUsed: GraphQLBoolean;
 }
 
@@ -494,7 +494,7 @@ export interface OAuthUpdateAuthorizationCodeByIdInput {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
     isUsed?: Nullable<GraphQLBoolean>;
 }
 
@@ -507,7 +507,7 @@ export interface OAuthUpdateAuthorizationCodesInput {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
     isUsed?: Nullable<GraphQLBoolean>;
 }
 
@@ -1064,11 +1064,11 @@ export interface OAuthAuthorizationCode {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
-    expiresAt: GraphQLTimestamp;
+    expiresAt: GraphQLISODateTime;
     isUsed: GraphQLBoolean;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthClient {
