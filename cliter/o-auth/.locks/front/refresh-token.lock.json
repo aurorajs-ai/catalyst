@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/refresh-token/data-access/index.ts"
     },
     {
-      "integrity": "sha1:b4c316c71d0b6a8e7b84640cfe887e6941258513",
+      "integrity": "sha1:34e3b36115749f5826640fc05ea5d60ca49c1b17",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/refresh-token/features/refresh-token-form.component.ts"
     },
     {
