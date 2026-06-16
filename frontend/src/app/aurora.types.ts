@@ -1537,9 +1537,9 @@ export type OAuthClient = {
   /** Authorization URL for the OAuth flow. Used in authorization_code grant to redirect users for authentication. NULL for grant types that don't require user authorization. */
   authUrl?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the client was created. Automatically set on creation. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active client. When set, client is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** OAuth 2.0 grant type for this client. AUTHORIZATION_CODE: Web apps with server backend. CLIENT_CREDENTIALS: Machine-to-machine authentication. PASSWORD: Legacy username/password flow. REFRESH_TOKEN: Used to obtain new access tokens. */
   grantType: OAuthClientGrantTypeEnum;
   /** Unique identifier for the client. UUID v4 format, generated automatically on creation. */
@@ -1557,9 +1557,9 @@ export type OAuthClient = {
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available. */
-  scopeOptions?: Maybe<Array<Maybe<Scalars['GraphQLString']['output']>>>;
+  scopeOptions?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Timestamp when the client was last updated. Automatically updated on modification. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export enum OAuthClientGrantTypeEnum {
@@ -1609,7 +1609,7 @@ export type OAuthCreateAuthorizationCodeInput = {
 
 export type OAuthCreateClientInput = {
   accessTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  applicationIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  applicationIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   authUrl?: InputMaybe<Scalars['GraphQLString']['input']>;
   grantType: OAuthClientGrantTypeEnum;
   id: Scalars['ID']['input'];
@@ -1618,7 +1618,7 @@ export type OAuthCreateClientInput = {
   name: Scalars['GraphQLString']['input'];
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
+  scopeOptions?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type OAuthCreateRefreshTokenInput = {
@@ -1729,9 +1729,9 @@ export type OAuthScope = {
   /** Unique code identifier for the scope. Used in OAuth flows to request specific permissions. Convention: Uppercase, underscore-separated (e.g., READ_USERS, EDIT_POSTS). */
   code: Scalars['GraphQLString']['output'];
   /** Timestamp when the scope was created. Automatically set on creation. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active scope. When set, scope is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the scope. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   /** Human-readable name for the scope. Displayed in authorization prompts and admin interfaces. */
@@ -1741,7 +1741,7 @@ export type OAuthScope = {
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp when the scope was last updated. Automatically updated on modification. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 /** RFC 6749 §5.1 Successful Response payload, camelCase for GraphQL convention. */
@@ -1831,7 +1831,7 @@ export type OAuthUpdateAuthorizationCodesInput = {
 
 export type OAuthUpdateClientByIdInput = {
   accessTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  applicationIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  applicationIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   authUrl?: InputMaybe<Scalars['GraphQLString']['input']>;
   grantType?: InputMaybe<OAuthClientGrantTypeEnum>;
   id: Scalars['ID']['input'];
@@ -1840,12 +1840,12 @@ export type OAuthUpdateClientByIdInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
+  scopeOptions?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type OAuthUpdateClientsInput = {
   accessTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  applicationIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  applicationIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   authUrl?: InputMaybe<Scalars['GraphQLString']['input']>;
   grantType?: InputMaybe<OAuthClientGrantTypeEnum>;
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -1854,7 +1854,7 @@ export type OAuthUpdateClientsInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
+  scopeOptions?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type OAuthUpdateRefreshTokenByIdInput = {
