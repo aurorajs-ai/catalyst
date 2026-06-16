@@ -1045,7 +1045,7 @@ export interface OAuthApplication {
     rowId: GraphQLInt;
     code: GraphQLString;
     name: GraphQLString;
-    secret: GraphQLString;
+    secret?: Nullable<GraphQLString>;
     isMaster: GraphQLBoolean;
     clients?: Nullable<Nullable<OAuthClient>[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
@@ -1133,9 +1133,9 @@ export interface OAuthScope {
     code: GraphQLString;
     name: GraphQLString;
     roleIds?: Nullable<string[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface CoreLang {
