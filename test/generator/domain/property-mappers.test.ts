@@ -110,8 +110,8 @@ describe('property-mappers', () => {
       expect(getJavascriptType(makeProperty({ type: 'id' }))).to.equal('string');
     });
 
-    it('maps timestamp to string', () => {
-      expect(getJavascriptType(makeProperty({ type: 'timestamp' }))).to.equal('string');
+    it('maps timestamp to number (re-modeled to numeric epoch)', () => {
+      expect(getJavascriptType(makeProperty({ type: 'timestamp' }))).to.equal('number');
     });
 
     it('maps enum to string', () => {
