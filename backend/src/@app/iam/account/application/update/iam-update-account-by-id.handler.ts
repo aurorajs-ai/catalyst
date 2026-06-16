@@ -36,8 +36,8 @@ export class IamUpdateAccountByIdHandler {
   @EmitEvent('iam.account.updated')
   @ApplySchema(IamAccountFieldSchema)
   async main(
-    currentAccount: IamAccount,
     payload: IamUpdateAccountByIdInput,
+    currentAccount: IamAccount,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount> {
