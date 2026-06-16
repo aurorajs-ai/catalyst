@@ -33,9 +33,11 @@ export class OAuthUpdateClientByIdHandler {
 
     const dataToUpdate = Obj.diff(payload, client);
 
+    /* #region customizations */
     if ('scopeOptions' in dataToUpdate) {
       dataToUpdate['scopeOptions'] = payload.scopeOptions;
     }
+    /* #endregion customizations */
 
     await this.updateByIdService.main(
       {

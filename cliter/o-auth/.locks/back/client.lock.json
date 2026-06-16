@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:9f009f9d80e0bb0f75fa6303ebee39434c637ae4",
+      "integrity": "sha1:9982cbb4713af82646fc9d5e8cfa6bcd79eb22d0",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
@@ -9,7 +9,7 @@
       "path": "backend/src/@app/o-auth/client/application/create/o-auth-create-client.handler.ts"
     },
     {
-      "integrity": "sha1:65159e0c8fb7a33a77c547b76558d82696bdd203",
+      "integrity": "sha1:86b467b695b7f37b2726f098190c67b6eaad9fbf",
       "path": "backend/src/@app/o-auth/client/application/create/o-auth-create-client.service.ts"
     },
     {
@@ -57,11 +57,11 @@
       "path": "backend/src/@app/o-auth/client/application/update/o-auth-update-client-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:9580be3a9c717bbea5c17a6bfd51c6e54c348265",
+      "integrity": "sha1:3d0a64aa3f136afaf03480bcbf5f39f0ac4d4b79",
       "path": "backend/src/@app/o-auth/client/application/update/o-auth-update-client-by-id.service.ts"
     },
     {
-      "integrity": "sha1:8fee2ec2c52ccdbcd62fdc80aa1d8b73e8630a6b",
+      "integrity": "sha1:333094c6c58de7b60db22e58f2c9856651057d49",
       "path": "backend/src/@app/o-auth/client/domain/o-auth-client.field-schema.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/o-auth/client/infrastructure/sequelize/o-auth-sequelize-client.model.ts"
     },
     {
-      "integrity": "sha1:5011e7fa82ef0d42024d087ba66a49bab663b7e9",
+      "integrity": "sha1:831d6bf7f1efefa6f58b190cdba340087e8e1d3b",
       "path": "backend/src/@app/o-auth/client/infrastructure/sequelize/o-auth-sequelize-client.repository.ts"
     },
     {
@@ -85,7 +85,7 @@
       "path": "backend/src/@app/o-auth/application-client/application/create/o-auth-create-application-client.handler.ts"
     },
     {
-      "integrity": "sha1:e9e1c124bdb1ebdcfdbbd8a4616d2aceeb91f76b",
+      "integrity": "sha1:79422189cb36f5d38a84ed4d06095dc8b0d4ab7b",
       "path": "backend/src/@app/o-auth/application-client/application/create/o-auth-create-application-client.service.ts"
     },
     {
@@ -93,7 +93,7 @@
       "path": "backend/src/@app/o-auth/application-client/application/create/o-auth-create-applications-clients.handler.ts"
     },
     {
-      "integrity": "sha1:0cb15755cd5b10956f399ae077c4fcf34bab7376",
+      "integrity": "sha1:b6e3f537eb941ce887c4ee6135534fbf36c86c40",
       "path": "backend/src/@app/o-auth/application-client/application/create/o-auth-create-applications-clients.service.ts"
     },
     {
@@ -149,7 +149,7 @@
       "path": "backend/src/@app/o-auth/application-client/application/update/o-auth-update-application-client-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:49c473a374611c54974b6462a028dbc1adb4b6e9",
+      "integrity": "sha1:d8810ec271a8e40ea00324ce36d6dfc530d406e9",
       "path": "backend/src/@app/o-auth/application-client/application/update/o-auth-update-application-client-by-id.service.ts"
     },
     {
@@ -169,7 +169,7 @@
       "path": "backend/src/@app/o-auth/application-client/infrastructure/sequelize/o-auth-sequelize-application-client.model.ts"
     },
     {
-      "integrity": "sha1:f856986960771c86f4bcea00f8f2e58da636d543",
+      "integrity": "sha1:cd25654bc47c617bd035b456aa1fa91f364dbf4d",
       "path": "backend/src/@app/o-auth/application-client/infrastructure/sequelize/o-auth-sequelize-application-client.repository.ts"
     },
     {
@@ -225,7 +225,7 @@
       "path": "backend/src/@api/o-auth/client/dto/index.ts"
     },
     {
-      "integrity": "sha1:003828df4a177a44773effbb4da9344da06777ee",
+      "integrity": "sha1:0f23bc305dd99d0642a875dc8fe37553ef45601c",
       "path": "backend/src/@api/o-auth/client/graphql/o-auth-client.graphql"
     },
     {
@@ -365,5 +365,5 @@
       "path": "backend/src/@api/o-auth/application-client/resolvers/o-auth-update-application-client-by-id.resolver.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

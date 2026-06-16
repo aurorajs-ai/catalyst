@@ -514,8 +514,8 @@ export interface OAuthUpdateAuthorizationCodesInput {
 export interface OAuthCreateClientInput {
     id: string;
     grantType: OAuthClientGrantTypeEnum;
-    applicationIds?: Nullable<Nullable<string>[]>;
-    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
+    applicationIds?: Nullable<string[]>;
+    scopeOptions?: Nullable<GraphQLString[]>;
     name: GraphQLString;
     isMaster: GraphQLBoolean;
     authUrl?: Nullable<GraphQLString>;
@@ -528,8 +528,8 @@ export interface OAuthCreateClientInput {
 export interface OAuthUpdateClientByIdInput {
     id: string;
     grantType?: Nullable<OAuthClientGrantTypeEnum>;
-    applicationIds?: Nullable<Nullable<string>[]>;
-    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
+    applicationIds?: Nullable<string[]>;
+    scopeOptions?: Nullable<GraphQLString[]>;
     name?: Nullable<GraphQLString>;
     isMaster?: Nullable<GraphQLBoolean>;
     authUrl?: Nullable<GraphQLString>;
@@ -542,8 +542,8 @@ export interface OAuthUpdateClientByIdInput {
 export interface OAuthUpdateClientsInput {
     id?: Nullable<string>;
     grantType?: Nullable<OAuthClientGrantTypeEnum>;
-    applicationIds?: Nullable<Nullable<string>[]>;
-    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
+    applicationIds?: Nullable<string[]>;
+    scopeOptions?: Nullable<GraphQLString[]>;
     name?: Nullable<GraphQLString>;
     isMaster?: Nullable<GraphQLBoolean>;
     authUrl?: Nullable<GraphQLString>;
@@ -1076,7 +1076,7 @@ export interface OAuthClient {
     rowId: GraphQLInt;
     grantType: OAuthClientGrantTypeEnum;
     applications?: Nullable<Nullable<OAuthApplication>[]>;
-    scopeOptions?: Nullable<Nullable<GraphQLString>[]>;
+    scopeOptions?: Nullable<GraphQLString[]>;
     name: GraphQLString;
     isMaster: GraphQLBoolean;
     authUrl?: Nullable<GraphQLString>;
@@ -1085,9 +1085,9 @@ export interface OAuthClient {
     refreshTokenLifetimeSeconds?: Nullable<GraphQLInt>;
     isActive: GraphQLBoolean;
     accessTokens?: Nullable<Nullable<OAuthAccessToken>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthCredential {

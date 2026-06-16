@@ -2,7 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import { OAuthClient, OAuthCreateClientInput, OAuthUpdateClientByIdInput } from '@api/graphql';
+import {
+  OAuthClient,
+  OAuthCreateClientInput,
+  OAuthUpdateClientByIdInput,
+  OAuthUpdateClientsInput,
+} from '@api/graphql';
 import { OAuthClientModel } from '@app/o-auth/client';
 import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
 import { LiteralObject } from '@aurorajs.dev/core-common';
@@ -12,7 +17,10 @@ import { InjectModel } from '@nestjs/sequelize';
 @Injectable()
 export class OAuthSequelizeClientRepository extends SequelizeCatalystRepository<
   OAuthClientModel,
-  OAuthClient
+  OAuthClient,
+  OAuthCreateClientInput,
+  OAuthUpdateClientByIdInput,
+  OAuthUpdateClientsInput
 > {
   constructor(
     @InjectModel(OAuthClientModel)
