@@ -10,6 +10,9 @@ import { HandlerMeta, HookResponse } from '../../../../domain/types';
 export abstract class SequelizeCatalystRepository<
   ModelClass extends object,
   Aggregate extends Record<string, any> = Record<string, any>,
+  CreateInput extends Record<string, any> = Aggregate,
+  UpdateByIdInput extends Record<string, any> = Aggregate,
+  UpdateInput extends Record<string, any> = Aggregate,
 > implements IRepository {
   repository: any;
   criteria!: ICriteria;
@@ -358,18 +361,18 @@ export abstract class SequelizeCatalystRepository<
   // ******************
 
   async create(
-    aggregate: Aggregate,
+    aggregate: CreateInput,
     {
       createOptions = undefined,
-      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
+      dataFactory = (aggregate: CreateInput): LiteralObject => aggregate,
       // arguments to find object and check if object is duplicated
-      finderQueryStatement = (aggregate: Aggregate) => ({
+      finderQueryStatement = (aggregate: CreateInput) => ({
         where: { id: aggregate.id },
       }),
     }: {
       createOptions?: LiteralObject;
-      dataFactory?: (aggregate: Aggregate) => LiteralObject;
-      finderQueryStatement?: (aggregate: Aggregate) => QueryStatement;
+      dataFactory?: (aggregate: CreateInput) => LiteralObject;
+      finderQueryStatement?: (aggregate: CreateInput) => QueryStatement;
     } = {},
   ): Promise<void> {
     // check if exist object in database, if allow save aggregate with the same uuid, update this aggregate in database instead of create it
@@ -410,7 +413,7 @@ export abstract class SequelizeCatalystRepository<
 
   // hook called after create aggregate
   async createdAggregateHook(
-    _aggregate: Aggregate,
+    _aggregate: CreateInput,
     _model: Model<ModelClass>,
     _createOptions?: LiteralObject,
   ): Promise<void> {
@@ -418,13 +421,13 @@ export abstract class SequelizeCatalystRepository<
   }
 
   async insert(
-    aggregates: Aggregate[],
+    aggregates: CreateInput[],
     {
       insertOptions = undefined,
-      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
+      dataFactory = (aggregate: CreateInput): LiteralObject => aggregate,
     }: {
       insertOptions?: LiteralObject;
-      dataFactory?: (aggregate: Aggregate) => LiteralObject;
+      dataFactory?: (aggregate: CreateInput) => LiteralObject;
     } = {},
   ): Promise<void> {
     /********
@@ -456,26 +459,26 @@ export abstract class SequelizeCatalystRepository<
 
   // hook called after insert aggregates
   async insertedAggregateHook(
-    _aggregates: Aggregate[],
+    _aggregates: CreateInput[],
     _insertOptions?: LiteralObject,
   ): Promise<void> {
     /**/
   }
 
   async updateById(
-    aggregate: Aggregate,
+    aggregate: UpdateByIdInput,
     {
       updateByIdOptions = undefined,
       constraint = {},
       handlerMeta = undefined,
-      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
+      dataFactory = (aggregate: UpdateByIdInput): LiteralObject => aggregate,
       // arguments to find object to update, with i18n we use langId and id relationship with parent entity
       findArguments = { id: aggregate.id },
     }: {
       updateByIdOptions?: LiteralObject;
       constraint?: QueryStatement;
       handlerMeta?: HandlerMeta;
-      dataFactory?: (aggregate: Aggregate) => LiteralObject;
+      dataFactory?: (aggregate: UpdateByIdInput) => LiteralObject;
       findArguments?: LiteralObject;
     } = {},
   ): Promise<void> {
@@ -527,7 +530,7 @@ export abstract class SequelizeCatalystRepository<
 
   // hook called after update by id aggregate
   async updatedByIdAggregateHook(
-    _aggregate: Aggregate,
+    _aggregate: UpdateByIdInput,
     _model: Model<ModelClass>,
     _updateByIdOptions?: LiteralObject,
   ): Promise<void> {
@@ -535,19 +538,19 @@ export abstract class SequelizeCatalystRepository<
   }
 
   async update(
-    aggregate: Aggregate,
+    aggregate: UpdateInput,
     {
       updateOptions = undefined,
       queryStatement = {},
       constraint = {},
       handlerMeta = undefined,
-      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
+      dataFactory = (aggregate: UpdateInput): LiteralObject => aggregate,
     }: {
       updateOptions?: LiteralObject;
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
       handlerMeta?: HandlerMeta;
-      dataFactory?: (aggregate: Aggregate) => LiteralObject;
+      dataFactory?: (aggregate: UpdateInput) => LiteralObject;
     } = {},
   ): Promise<void> {
     // check allRows variable to allow update all rows
@@ -581,7 +584,7 @@ export abstract class SequelizeCatalystRepository<
 
   // hook called after update by id aggregate
   async updatedAggregateHook(
-    _aggregate: Aggregate,
+    _aggregate: UpdateInput,
     _model: Model<ModelClass>,
     _updateOptions?: LiteralObject,
   ): Promise<void> {
@@ -589,19 +592,19 @@ export abstract class SequelizeCatalystRepository<
   }
 
   async updateAndIncrement(
-    aggregate: Aggregate,
+    aggregate: UpdateInput,
     {
       updateAndIncrementOptions = undefined,
       queryStatement = {},
       constraint = {},
       handlerMeta = undefined,
-      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
+      dataFactory = (aggregate: UpdateInput): LiteralObject => aggregate,
     }: {
       updateAndIncrementOptions?: LiteralObject;
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
       handlerMeta?: HandlerMeta;
-      dataFactory?: (aggregate: Aggregate) => LiteralObject;
+      dataFactory?: (aggregate: UpdateInput) => LiteralObject;
     } = {},
   ): Promise<void> {
     // check allRows variable to allow update all rows
@@ -636,7 +639,7 @@ export abstract class SequelizeCatalystRepository<
 
   // hook called after increment aggregate
   async updateAndIncrementAggregateHook(
-    _aggregate: Aggregate,
+    _aggregate: UpdateInput,
     _model: Model<ModelClass>,
     _updateAndIncrementOptions?: LiteralObject,
   ): Promise<void> {
@@ -644,13 +647,13 @@ export abstract class SequelizeCatalystRepository<
   }
 
   async upsert(
-    aggregate: Aggregate,
+    aggregate: CreateInput,
     {
       upsertOptions = undefined,
-      dataFactory = (aggregate: Aggregate): LiteralObject => aggregate,
+      dataFactory = (aggregate: CreateInput): LiteralObject => aggregate,
     }: {
       upsertOptions?: LiteralObject;
-      dataFactory?: (aggregate: Aggregate) => LiteralObject;
+      dataFactory?: (aggregate: CreateInput) => LiteralObject;
     } = {},
   ): Promise<void> {
     // set auditingRunner to implement DI in model
@@ -667,7 +670,7 @@ export abstract class SequelizeCatalystRepository<
 
   // hook called after upsert aggregates
   async upsertedAggregateHook(
-    _aggregates: Aggregate,
+    _aggregates: CreateInput,
     _upsertOptions?: LiteralObject,
   ): Promise<void> {
     /**/

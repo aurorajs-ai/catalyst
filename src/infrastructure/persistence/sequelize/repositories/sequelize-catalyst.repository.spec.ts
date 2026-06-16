@@ -34,6 +34,103 @@ type MockAggregate = Record<string, any>;
 class TestRepository extends SequelizeCatalystRepository<MockModel, MockAggregate> {}
 
 // ────────────────────────────────────────────────────────────────────
+// Type-level fixtures — masked-field create input (task 1.2 / 1.3)
+//
+// Mirrors the OAuthApplication masked-field pattern:
+//   - ReadType:    secret is OPTIONAL (masked on read)
+//   - CreateInput: secret is REQUIRED (must be provided on write)
+//
+// On the OLD single-generic signature <ModelClass, Aggregate>, overriding
+// createdAggregateHook(aggregate: AppCreateInput, ...) triggers TS2416
+// because AppCreateInput is not assignable to AppReadType in either direction:
+//   AppReadType → AppCreateInput fails (secret?: string ≠ secret: string)
+//   AppCreateInput → AppReadType  fails (no rowId on CreateInput)
+// ────────────────────────────────────────────────────────────────────
+
+/** Read type — secret is optional because it is masked on read */
+interface AppReadType {
+  id: string;
+  rowId: number;
+  name: string;
+  secret?: string;
+  clientIds?: string[];
+}
+
+/** Create input — secret is REQUIRED (must be provided on write) */
+interface AppCreateInput {
+  id: string;
+  name: string;
+  secret: string;
+  clientIds: string[];
+}
+
+/** Update-by-id input */
+interface AppUpdateByIdInput {
+  id: string;
+  name?: string;
+  secret?: string;
+}
+
+/** Bulk update input */
+interface AppUpdateInput {
+  id: string;
+  name?: string;
+}
+
+// ── Task 1.2 RED: five-generic form with masked-field create input ──
+// On the OLD signature this class triggers TS2416 because
+// createdAggregateHook overrides with AppCreateInput but the base
+// declares (aggregate: Aggregate) where Aggregate = AppReadType —
+// the two types are not mutually assignable.
+//
+// On the NEW five-generic signature this resolves cleanly because
+// the base declares (aggregate: CreateInput) and the override provides
+// the exact same type.
+class AppRepository extends SequelizeCatalystRepository<
+  MockModel,
+  AppReadType,
+  AppCreateInput,
+  AppUpdateByIdInput,
+  AppUpdateInput
+> {
+  override async createdAggregateHook(aggregate: AppCreateInput): Promise<void> {
+    // access required field — this must be typed as AppCreateInput, not AppReadType
+    void aggregate.secret;
+    void aggregate.clientIds;
+  }
+
+  override async insertedAggregateHook(aggregates: AppCreateInput[]): Promise<void> {
+    void aggregates[0]?.secret;
+  }
+
+  override async upsertedAggregateHook(aggregate: AppCreateInput): Promise<void> {
+    void aggregate.secret;
+  }
+
+  override async updatedByIdAggregateHook(aggregate: AppUpdateByIdInput): Promise<void> {
+    void aggregate.id;
+  }
+
+  override async updatedAggregateHook(aggregate: AppUpdateInput): Promise<void> {
+    void aggregate.id;
+  }
+
+  override async updateAndIncrementAggregateHook(aggregate: AppUpdateInput): Promise<void> {
+    void aggregate.id;
+  }
+}
+
+// ── Task 1.3 RED (backward-compat guard): two-arg form still resolves ──
+// A subclass with only two type arguments (the current pattern for all
+// generated repositories) MUST compile — generics 3/4/5 default to Aggregate.
+// This class must NEVER fail even on the old signature.
+class LegacyRepository extends SequelizeCatalystRepository<MockModel, MockAggregate> {
+  override async createdAggregateHook(aggregate: MockAggregate): Promise<void> {
+    void aggregate;
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────
 // Helpers
 // ────────────────────────────────────────────────────────────────────
 const createMockRepository = () => ({
@@ -904,6 +1001,57 @@ describe('SequelizeCatalystRepository', () => {
         queryStatement: qs,
         handlerMeta: undefined,
       });
+    });
+  });
+
+  // ──────────────────────────────────────────────────────────────────
+  // Type-level generic contract tests (tasks 1.2 / 1.3)
+  //
+  // These tests have a dual purpose:
+  //   1. Their mere presence as class declarations above causes ts-jest
+  //      to type-check the fixture classes — TS2416 fires if the base
+  //      class signature doesn't accept the five-generic form.
+  //   2. The runtime assertions below confirm the fixture repositories
+  //      are instantiable and callable — proving the new generics do
+  //      not break runtime behavior.
+  // ──────────────────────────────────────────────────────────────────
+  describe('five-generic type contract', () => {
+    const createAppRepo = () => {
+      const appRepo = new AppRepository();
+      appRepo.repository = createMockRepository();
+      appRepo.criteria = createMockCriteria() as any;
+      appRepo.aggregateName = 'App';
+      appRepo.auditingRunner = { create: jest.fn() } as any;
+      return appRepo;
+    };
+
+    test('AppRepository (masked-field) is instantiable with five generics', () => {
+      const appRepo = createAppRepo();
+      expect(appRepo).toBeInstanceOf(SequelizeCatalystRepository);
+    });
+
+    test('createdAggregateHook on AppRepository receives required secret field', async () => {
+      const appRepo = createAppRepo();
+      const createInput: AppCreateInput = {
+        id: 'app-1',
+        name: 'My App',
+        secret: 's3cr3t',
+        clientIds: ['c-1'],
+      };
+      // should resolve without error — the hook accepts AppCreateInput
+      await expect(appRepo.createdAggregateHook(createInput)).resolves.toBeUndefined();
+    });
+
+    test('LegacyRepository (two-arg form) backward-compat: createdAggregateHook still works', async () => {
+      const legacyRepo = new LegacyRepository();
+      legacyRepo.repository = createMockRepository();
+      legacyRepo.criteria = createMockCriteria() as any;
+      legacyRepo.aggregateName = 'Legacy';
+      legacyRepo.auditingRunner = { create: jest.fn() } as any;
+
+      await expect(
+        legacyRepo.createdAggregateHook({ id: '1', name: 'test' }),
+      ).resolves.toBeUndefined();
     });
   });
 });
