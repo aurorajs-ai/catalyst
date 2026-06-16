@@ -6,11 +6,13 @@ import { ScopeFormComponent } from './scope-form.component';
 
 /**
  * Pilot for the Angular 22 Signal Forms migration. These tests prove the
- * compat bridge works at runtime: `@angular/forms/signals` validation rules
- * (`required`, `maxLength`) drive the validity and error `kind` of the
- * `SignalFormControl`s held inside a classic `FormGroup`. The component
- * template is intentionally NOT rendered (no `detectChanges`) so the lazy
- * transloco scope loader is never invoked — only the form model is exercised.
+ * Signal Forms validation rules (`required`, `maxLength`) drive the validity
+ * and error `kind` of the `FieldTree` fields. The component template is
+ * intentionally NOT rendered (no `detectChanges`) so the lazy transloco scope
+ * loader is never invoked — only the form model is exercised.
+ *
+ * Field access pattern: `signalForm.fieldName().errors()` for errors,
+ * `signalForm.fieldName().value.set(v)` for setting values.
  */
 describe('ScopeFormComponent (Signal Forms pilot)', () => {
   let fixture: ComponentFixture<ScopeFormComponent>;
@@ -32,23 +34,24 @@ describe('ScopeFormComponent (Signal Forms pilot)', () => {
   });
 
   it('starts invalid: required code and name are empty', () => {
-    expect(component.signalForm.get('code')?.errors).toEqual({ required: expect.anything() });
-    expect(component.signalForm.get('name')?.errors).toEqual({ required: expect.anything() });
-    expect(component.signalForm.invalid).toBe(true);
+    const codeErrors = component.signalForm.code().errors();
+    const nameErrors = component.signalForm.name().errors();
+    expect(codeErrors.some((e) => e.kind === 'required')).toBe(true);
+    expect(nameErrors.some((e) => e.kind === 'required')).toBe(true);
+    expect(component.signalForm.code().invalid()).toBe(true);
   });
 
   it('becomes valid once required fields hold values within their length limits', () => {
-    component.signalForm.get('code')?.setValue('read');
-    component.signalForm.get('name')?.setValue('Read access');
-    expect(component.signalForm.valid).toBe(true);
-    expect(component.signalForm.get('code')?.errors).toBeNull();
+    component.signalForm.code().value.set('read');
+    component.signalForm.name().value.set('Read access');
+    expect(component.signalForm.code().errors()).toHaveLength(0);
+    expect(component.signalForm.name().errors()).toHaveLength(0);
   });
 
   it('flags a maxLength violation with the Signal Forms "maxLength" kind', () => {
-    component.signalForm.get('code')?.setValue('x'.repeat(65));
-    const errors = component.signalForm.get('code')?.errors;
-    expect(errors).not.toBeNull();
-    expect(Object.keys(errors ?? {})).toContain('maxLength');
+    component.signalForm.code().value.set('x'.repeat(65));
+    const errors = component.signalForm.code().errors();
+    expect(errors.some((e) => e.kind === 'maxLength')).toBe(true);
   });
 
   it('submit() does not emit save while the form is invalid', () => {
@@ -61,8 +64,8 @@ describe('ScopeFormComponent (Signal Forms pilot)', () => {
   it('submit() emits the aggregated value when the form is valid', () => {
     const saved: OAuthScope[] = [];
     component.save.subscribe((v) => saved.push(v));
-    component.signalForm.get('code')?.setValue('read');
-    component.signalForm.get('name')?.setValue('Read access');
+    component.signalForm.code().value.set('read');
+    component.signalForm.name().value.set('Read access');
 
     component.submit();
 
