@@ -960,9 +960,9 @@ export interface IamTag {
     id: string;
     rowId: GraphQLInt;
     name: GraphQLString;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface IamTenantAccount {
@@ -1045,12 +1045,12 @@ export interface OAuthApplication {
     rowId: GraphQLInt;
     code: GraphQLString;
     name: GraphQLString;
-    secret?: Nullable<GraphQLString>;
+    secret: GraphQLString;
     isMaster: GraphQLBoolean;
     clients?: Nullable<Nullable<OAuthClient>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthAuthorizationCode {
