@@ -62,14 +62,14 @@ export type HubApp = {
   /** Hex color code for the app card in the HUB launchpad (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color. */
   color?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the app was registered in the HUB. Automatically set on record creation. Used for tracking when apps were added to the ecosystem. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /**
    * One-time credential bundle. Populated ONLY on the create mutation response; always NULL on all
    * other queries and mutations. The secret is never stored or retrievable — copy before closing the dialog.
    */
   credentials?: Maybe<HubAppCredentials>;
   /** Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Free-text description of the app's purpose and functionality. Displayed in the HUB app catalog to help users understand what each app does. NULL indicates no description provided. */
   description?: Maybe<Scalars['GraphQLString']['output']>;
   /** URL to the app's logo (SVG or raster image) shown in the HUB launchpad card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI. */
@@ -85,7 +85,7 @@ export type HubApp = {
   /** Display order of the app in the HUB launchpad and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps. */
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Timestamp of the last modification to this app record. Automatically updated on any field change. Used for cache invalidation and audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB launchpad. Must include protocol (https). Provided at registration time. */
   url: Scalars['GraphQLString']['output'];
 };
@@ -722,37 +722,6 @@ export type IamUser = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
-export type LibraryBook = {
-  __typename?: 'LibraryBook';
-  /** Timestamp when the permission was created. Automatically set on record creation. Part of the audit trail for tracking permission lifecycle. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  /** Soft delete timestamp. NULL indicates an active permission. When set, the permission is hidden from normal queries but preserved for audit purposes. Permissions with deletedAt set cannot be assigned to new roles. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  /** Unique identifier for the permission. UUID v4 format, generated automatically on creation. Used as primary key for referencing this permission across the system. */
-  id: Scalars['ID']['output'];
-  /** Unique permission name used to evaluate authorization. Format follows convention: [BoundedContext].[Action][Resource] (e.g., 'Iam.CreateUser'). Used by the authorization system to check if a user can access specific resources or perform certain actions. */
-  name: Scalars['GraphQLString']['output'];
-  /** Unique sequential identifier for internal database operations. Auto-incremented integer used for ordering and optimized queries. Not exposed in the API. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp of the last modification to this permission. Automatically updated on any change. Used for tracking permission evolution and cache invalidation. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-};
-
-export type LibraryCreateBookInput = {
-  id: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
-};
-
-export type LibraryUpdateBookByIdInput = {
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type LibraryUpdateBooksInput = {
-  id?: InputMaybe<Scalars['ID']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
 export type Mutation = {
   __typename?: 'Mutation';
   hubCreateApp?: Maybe<HubApp>;
@@ -823,13 +792,6 @@ export type Mutation = {
   iamUpdateTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamUpdateUserById?: Maybe<IamUser>;
   iamUpdateUsers: Array<Maybe<IamUser>>;
-  libraryCreateBook?: Maybe<LibraryBook>;
-  libraryCreateBooks: Scalars['Boolean']['output'];
-  libraryDeleteBookById?: Maybe<LibraryBook>;
-  libraryDeleteBooks: Array<Maybe<LibraryBook>>;
-  libraryUpdateBookById?: Maybe<LibraryBook>;
-  libraryUpdateBooks: Array<Maybe<LibraryBook>>;
-  libraryUpsertBook?: Maybe<LibraryBook>;
   oAuthCreateApplication?: Maybe<OAuthApplication>;
   oAuthCreateApplicationClient?: Maybe<OAuthApplicationClient>;
   oAuthCreateApplicationsClients: Scalars['Boolean']['output'];
@@ -1265,46 +1227,6 @@ export type MutationIamUpdateUsersArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateUsersInput;
   query?: InputMaybe<QueryStatement>;
-};
-
-
-export type MutationLibraryCreateBookArgs = {
-  payload: LibraryCreateBookInput;
-};
-
-
-export type MutationLibraryCreateBooksArgs = {
-  payload: Array<InputMaybe<LibraryCreateBookInput>>;
-};
-
-
-export type MutationLibraryDeleteBookByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationLibraryDeleteBooksArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
-};
-
-
-export type MutationLibraryUpdateBookByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  payload: LibraryUpdateBookByIdInput;
-};
-
-
-export type MutationLibraryUpdateBooksArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  payload: LibraryUpdateBooksInput;
-  query?: InputMaybe<QueryStatement>;
-};
-
-
-export type MutationLibraryUpsertBookArgs = {
-  payload: LibraryUpdateBookByIdInput;
 };
 
 
@@ -1960,11 +1882,6 @@ export type Query = {
   iamPaginateUsers: Pagination;
   iamPaginateWithTenantConstraintAccounts: Array<Maybe<IamAccount>>;
   iamPaginateWithTenantConstraintTenants: Array<Maybe<IamTenant>>;
-  libraryFindBook?: Maybe<LibraryBook>;
-  libraryFindBookById?: Maybe<LibraryBook>;
-  libraryGetBooks: Array<Maybe<LibraryBook>>;
-  libraryGetRawBooks?: Maybe<Scalars['Any']['output']>;
-  libraryPaginateBooks: Pagination;
   oAuthFindAccessToken?: Maybe<OAuthAccessToken>;
   oAuthFindAccessTokenById?: Maybe<OAuthAccessToken>;
   oAuthFindApplication?: Maybe<OAuthApplication>;
@@ -2329,36 +2246,6 @@ export type QueryIamPaginateWithTenantConstraintAccountsArgs = {
 
 
 export type QueryIamPaginateWithTenantConstraintTenantsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
-};
-
-
-export type QueryLibraryFindBookArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
-};
-
-
-export type QueryLibraryFindBookByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
-export type QueryLibraryGetBooksArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
-};
-
-
-export type QueryLibraryGetRawBooksArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
-};
-
-
-export type QueryLibraryPaginateBooksArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
