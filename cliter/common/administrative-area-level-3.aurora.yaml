@@ -123,17 +123,17 @@ aggregateProperties:
     description: |
       Preferred map visualization type for this area. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the record was created. Automatically set on insertion. Part of audit trail.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp of the last update to the record. Automatically updated on modification. Part of audit trail.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit and recovery.

@@ -102,7 +102,7 @@ aggregateProperties:
       'premium-users', 'beta-testers'). NULL means no tag filtering. Users with
       any matching tag receive the message. Max 64 characters per tag.
   - name: sendAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Scheduled delivery timestamp for the message. NULL means immediate
@@ -193,21 +193,21 @@ aggregateProperties:
       no extra data. May include tracking info, A/B test variants, campaign IDs,
       or custom business attributes.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when the message record was created. Auto-set by Aurora
       auditing. NULL only in edge cases. Used for sorting and filtering messages
       chronologically.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp of last modification to the message. Auto-updated by Aurora
       auditing. NULL if never modified. Useful for tracking draft edits and
       change history.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Soft delete timestamp. NULL means active message. When set, message is

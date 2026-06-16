@@ -172,17 +172,17 @@ aggregateProperties:
     description: |
       Many-to-many relationship with IAM accounts representing operators assigned to this production order position. Each position can have multiple operators working on it, and each operator can be assigned to multiple positions. Used for workforce management, shift tracking, and production responsibility assignment.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the production order position was created. Automatically set by the system on record creation.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp of the last update to the production order position. Automatically updated by the system on any field modification.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery.

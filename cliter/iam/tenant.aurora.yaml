@@ -138,17 +138,17 @@ aggregateProperties:
   - name: createdAt
     description: |
       Timestamp when the tenant was created. Automatically set on record creation. Part of the audit trail for tracking organizational onboarding and lifecycle. Used for tenant age calculations, subscription start dates, and compliance reporting.
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: updatedAt
     description: |
       Timestamp of the last modification to this tenant. Automatically updated on any field change (name, code, logo, isActive, meta, or relationship changes). Used for tracking tenant evolution, cache invalidation, and audit compliance. Important for monitoring organizational changes and maintaining synchronization with external systems. Critical for compliance with organizational change tracking.
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: deletedAt
     description: |
       Soft delete timestamp. NULL indicates an active tenant. When set, the tenant is hidden from normal queries but preserved for audit purposes, historical data integrity, and potential recovery. Deleted tenants cannot authenticate or be selected in tenant context switches, but their data remains accessible for administrative review and compliance audits. Accounts associated with deleted tenants retain the relationship for historical tracking. Used for compliance with data retention policies while maintaining multi-tenancy referential integrity. Consider data archival before deletion.
-    type: timestamp
+    type: dateTime
     nullable: true
 additionalApis:
   - path: iam/tenants/get-with-tenant-constraint

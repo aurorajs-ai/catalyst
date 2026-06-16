@@ -41,15 +41,15 @@ aggregateProperties:
     example: true
   - name: createdAt
     description: Timestamp when the process was created
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: updatedAt
     description: Timestamp when the process was last updated
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: deletedAt
     description: Timestamp when the process was deleted
-    type: timestamp
+    type: dateTime
     nullable: true
 excludedOperations:
   - count

@@ -181,17 +181,17 @@ aggregateProperties:
     description: |
       Raw OCR extraction results from the processing system in JSON format. Contains structured data extracted from document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Used to create purchase invoice and for displaying extracted data to supplier for verification. Schema depends on processing system configuration.
   - name: sentForProcessingAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when document was transmitted to the external processing system. NULL until transmission occurs. Used for SLA tracking, processing time metrics, and troubleshooting delays. Set when status transitions to SENT_FOR_PROCESSING.
   - name: processedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt.
   - name: linkedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when purchase invoice was created and linked to this document. NULL until linking occurs. Set when status transitions to LINKED. Represents the moment the supplier's invoice becomes a registered purchase invoice in the system.
@@ -215,7 +215,7 @@ aggregateProperties:
     description: |
       Number of times processing has been retried after failure. Starts at 0. Incremented on each retry attempt. Used to limit automatic retries (e.g., max 3) and track problematic documents. High retry count indicates persistent issues requiring manual intervention.
   - name: lastRetryAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp of the last retry attempt. NULL if never retried. Used for retry scheduling (exponential backoff), preventing too-frequent retries, and audit trail. Updated each time a retry is initiated.
@@ -241,17 +241,17 @@ aggregateProperties:
     description: |
       Indicates if the document has been archived after successful processing. Archived documents may be moved to cold storage and excluded from active listings. Set to true after document is linked and retention period passes. Used for storage optimization and list filtering. Defaults to false.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the document record was created (upload initiated). Automatically set on record creation. Part of audit trail for tracking document lifecycle. Used for reporting on upload patterns and SLA calculations.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp of the last modification to this document record. Automatically updated on any field change. Used for tracking document state changes, cache invalidation, and audit compliance. Important for monitoring processing progress.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Soft delete timestamp. NULL indicates active document. When set, document is hidden from normal queries but preserved for audit purposes. Deleted documents remain accessible for compliance and historical queries. Physical file may be retained per retention policy even when record is soft-deleted.

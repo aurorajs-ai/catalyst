@@ -29,15 +29,15 @@ aggregateProperties:
     nullable: false
   - name: createdAt
     description: Timestamp when the issue type was created
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: updatedAt
     description: Timestamp when the issue type was last updated
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: deletedAt
     description: Timestamp when the issue type was deleted
-    type: timestamp
+    type: dateTime
     nullable: true
 excludedOperations:
   - count

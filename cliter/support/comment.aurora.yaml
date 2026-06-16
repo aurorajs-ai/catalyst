@@ -121,17 +121,17 @@ aggregateProperties:
     description: >
       Extensible metadata field for custom attributes or integration-specific data.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when the comment was created. Auto-set on record creation.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when the comment was last updated. Auto-set on record modification.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Soft delete timestamp. NULL indicates active record. When set, record is

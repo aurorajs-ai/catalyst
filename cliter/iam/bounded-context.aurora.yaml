@@ -72,17 +72,17 @@ aggregateProperties:
   - name: createdAt
     description: |
       Timestamp when the bounded context was created. Automatically set on record creation. Used for audit trail and historical tracking.
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: updatedAt
     description: |
       Timestamp when the bounded context was last updated. Automatically updated on any modification. Used for audit trail and change tracking.
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: deletedAt
     description: |
       Soft delete timestamp. NULL indicates active record. When set, the bounded context is excluded from normal queries but preserved for audit and recovery purposes. Cascade affects associated permissions.
-    type: timestamp
+    type: dateTime
     nullable: true
 excludedOperations:
   - count

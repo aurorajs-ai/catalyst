@@ -115,17 +115,17 @@ aggregateProperties:
     description: |
       Array of language IDs available for this country's i18n content. Determines which translations are required and displayed. Used for filtering and validation of country translations.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the record was created. Automatically set on insertion. Part of audit trail.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp of the last update to the record. Automatically updated on modification. Part of audit trail.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit and recovery.
@@ -213,19 +213,19 @@ aggregateProperties:
       Localized label for administrative area level 3 in this country and language (e.g., "City" in English, "Ville" in French, "Stadt" in German). Used for dynamic form labels.
   - name: createdAt
     isI18n: true
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the i18n record was created. Automatically set on insertion. Part of audit trail for translations.
   - name: updatedAt
     isI18n: true
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp of the last update to the i18n record. Automatically updated on modification. Part of audit trail for translations.
   - name: deletedAt
     isI18n: true
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Soft delete timestamp for i18n record. NULL indicates active translation. When set, translation is excluded but base country remains active.

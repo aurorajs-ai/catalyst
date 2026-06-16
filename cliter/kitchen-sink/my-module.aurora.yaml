@@ -120,13 +120,13 @@ aggregateProperties:
     type: jsonb
     nullable: true
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
 additionalApis:
   - path: kitchen-sink/my-module/my-custom-process

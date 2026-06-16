@@ -134,17 +134,17 @@ aggregateProperties:
     description: >
       Extensible metadata for custom attributes, labels, or priorities.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when the issue was created. Auto-set on record creation.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when the issue was last updated. Auto-set on record modification.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Soft delete timestamp. NULL indicates active record. When set, record is

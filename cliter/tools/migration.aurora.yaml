@@ -89,26 +89,26 @@ aggregateProperties:
       migrations without specific ordering requirements. Unsigned to prevent
       negative values. Useful for controlling migration sequence beyond version.
   - name: executedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when the migration was executed. NULL indicates not yet
       executed. Automatically set when isExecuted changes to TRUE. Used for
       audit trail and execution history.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when the migration record was created. NULL allowed. Standard
       audit field for tracking when the migration was registered in the system.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp of the last update to the migration record. NULL allowed.
       Standard audit field for tracking modifications to migration metadata.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Soft delete timestamp. NULL means active record. When set, migration is

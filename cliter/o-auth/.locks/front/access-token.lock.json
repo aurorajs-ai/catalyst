@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/data-access/index.ts"
     },
     {
-      "integrity": "sha1:9bea827847b7fd2d4cba5a8a83ae3e5fecd6b864",
+      "integrity": "sha1:f5d0141f514c8358a3faff0c984e7d41d7d54394",
       "path": "frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/features/access-token-form.component.ts"
     },
     {

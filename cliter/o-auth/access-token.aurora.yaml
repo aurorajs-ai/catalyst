@@ -65,7 +65,7 @@ aggregateProperties:
   - name: expiresAt
     description: |
       Expiration timestamp for the access token. After this time, the token is invalid for API requests. Typically set to minutes or hours from creation for security.
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: refreshToken
     description: |
@@ -80,17 +80,17 @@ aggregateProperties:
   - name: createdAt
     description: |
       Timestamp when the access token was created. Automatically set on creation.
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: updatedAt
     description: |
       Timestamp when the access token was last updated. Automatically updated on modification.
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: deletedAt
     description: |
       Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail.
-    type: timestamp
+    type: dateTime
     nullable: true
 excludedOperations:
   - count

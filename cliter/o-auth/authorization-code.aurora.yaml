@@ -78,7 +78,7 @@ aggregateProperties:
     description: |
       PKCE code challenge method. Reserved for future PKCE implementation. Expected values: 'S256' or 'plain' (RFC 7636). S256 is strongly recommended.
   - name: expiresAt
-    type: timestamp
+    type: dateTime
     nullable: false
     index: index
     indexName: o_auth_auth_code_expires_at
@@ -91,17 +91,17 @@ aggregateProperties:
     description: |
       Indicates whether the authorization code has already been exchanged for tokens. Codes are single-use; if a used code is presented again, all tokens issued from it must be revoked (RFC 6749 Section 4.1.2).
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the authorization code was created. Automatically set on creation.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the authorization code was last updated. Automatically updated on modification.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Soft delete timestamp. NULL means active code. When set, code is excluded from normal queries but preserved for audit trail.

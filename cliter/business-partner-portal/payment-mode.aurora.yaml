@@ -99,17 +99,17 @@ aggregateProperties:
     type: json
     nullable: true
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the payment mode was created. Automatically set on record creation. Part of the audit trail for tracking payment method configuration history. Used for reporting on payment method adoption patterns.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp of the last modification to this payment mode. Automatically updated on any field change. Used for tracking payment method configuration evolution, cache invalidation, and audit compliance. Important for monitoring changes to payment processing rules.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Soft delete timestamp. NULL indicates an active payment mode. When set, the payment mode is hidden from normal queries but preserved for audit purposes and historical transaction records. Deleted payment modes cannot be used in new payment-collection-mode configurations but existing configurations and historical data remain accessible. Used for compliance with data retention policies while maintaining referential integrity.

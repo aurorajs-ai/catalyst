@@ -52,19 +52,19 @@ aggregateProperties:
       for this timeline. Part of composite unique index with wabaPhoneNumberId
       ensuring each customer-business pair has exactly one timeline.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when this timeline was created. Automatically set on first
       message or conversation with this customer-business pair.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp of the last update to this timeline record. Automatically
       updated on any modification, such as account assignment changes.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Soft delete timestamp. NULL indicates active timeline. When set, timeline

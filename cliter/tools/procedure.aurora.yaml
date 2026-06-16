@@ -109,30 +109,30 @@ aggregateProperties:
       SHA-256 hash of the upScript content. Used to detect changes between local
       script and deployed version. Triggers isUpdated flag when mismatch detected.
   - name: executedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when the upScript was successfully executed. Automatically set
       by the run-scripts endpoint.
   - name: checkedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp of last hash verification against deployed database object.
       Updated by check-script endpoint.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when this procedure record was created in the system.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when this procedure record was last modified. Automatically
       updated on any field change.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Soft delete timestamp. When set, the procedure is marked for removal but

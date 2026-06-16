@@ -86,19 +86,19 @@ aggregateProperties:
       efficient array operations. Examples: ['priority:high', 'user:123', 'tenant:acme',
       'type:export'].
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when the job was registered in the system. Automatically set when
       job is added to queue.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp of the last modification to the job record. Updated on state changes
       and other modifications.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Soft delete timestamp. NULL indicates active job record. When set, job is

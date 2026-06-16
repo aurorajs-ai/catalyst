@@ -133,17 +133,17 @@ aggregateProperties:
     widget:
       type: grid-elements-manager
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the production order header was created. Automatically set by the system on record creation.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp of the last update to the production order header. Automatically updated by the system on any field modification.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery.

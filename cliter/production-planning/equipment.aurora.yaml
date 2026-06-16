@@ -95,16 +95,16 @@ aggregateProperties:
       type: grid-elements-manager
   - name: createdAt
     description: Timestamp when the equipment was created
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: updatedAt
     description: Timestamp when the equipment was last updated
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: deletedAt
     description: |
       Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery.
-    type: timestamp
+    type: dateTime
     nullable: true
 excludedOperations:
   - count

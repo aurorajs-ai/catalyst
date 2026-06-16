@@ -81,19 +81,19 @@ aggregateProperties:
       how the conversation is billed (e.g., CBP - Conversation-Based Pricing).
       Used for billing calculations and cost attribution.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when this conversation record was created in the system. Automatically
       set on insertion.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp of the last update to this conversation record. Automatically
       updated on any modification.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Soft delete timestamp. NULL indicates active record. When set, conversation

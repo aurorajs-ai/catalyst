@@ -34,15 +34,15 @@ aggregateProperties:
   - name: createdAt
     description: |
       Timestamp when the permission was created. Automatically set on record creation. Part of the audit trail for tracking permission lifecycle.
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: updatedAt
     description: |
       Timestamp of the last modification to this permission. Automatically updated on any change. Used for tracking permission evolution and cache invalidation.
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: deletedAt
     description: |
       Soft delete timestamp. NULL indicates an active permission. When set, the permission is hidden from normal queries but preserved for audit purposes. Permissions with deletedAt set cannot be assigned to new roles.
-    type: timestamp
+    type: dateTime
     nullable: true

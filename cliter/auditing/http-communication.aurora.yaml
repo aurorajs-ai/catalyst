@@ -102,18 +102,18 @@ aggregateProperties:
     description: >
       Reference to the original HTTP communication being reprocessed. NULL for original requests. Indexed for linking retry chains.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     index: index
     description: >
       Timestamp when the HTTP communication was recorded. Indexed for time-range queries.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp of the last update to this record. Automatically set on modifications.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit.

@@ -173,17 +173,17 @@ aggregateProperties:
     description: |
       One-to-many relationship with sales invoice positions. Each invoice contains one or more positions representing products, services, or charges. NULL or empty is invalid for a complete invoice (at least one position is required). Positions contain detailed information about quantities, prices, taxes, and discounts. Used to calculate invoice totals and provide itemized breakdown to customers.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the sales invoice was created. Automatically set on record creation. Part of the audit trail for tracking invoice lifecycle and workflow. Used for reporting on invoice creation patterns and aging analysis.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp of the last modification to this sales invoice. Automatically updated on any field change. Used for tracking invoice data evolution, cache invalidation, and audit compliance. Important for monitoring invoice workflow and identifying stale or problematic invoices.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Soft delete timestamp. NULL indicates an active invoice. When set, the invoice is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted invoices cannot be modified but remain accessible for reporting and compliance. Used for data retention policies while maintaining referential integrity. Consider using CANCELLED status instead for voided invoices.

@@ -184,18 +184,18 @@ aggregateProperties:
       Reference to the side effect that was rolled back. NULL for non-rollback
       operations.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     index: index
     description: >
       Timestamp when the side effect occurred. Indexed for time-range queries.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp of the last update to this audit record.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Soft delete timestamp. NULL indicates active record. Audit records should

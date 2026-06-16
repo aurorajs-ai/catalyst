@@ -51,17 +51,17 @@ aggregateProperties:
   - name: createdAt
     description: |
       Timestamp when the scope was created. Automatically set on creation.
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: updatedAt
     description: |
       Timestamp when the scope was last updated. Automatically updated on modification.
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: deletedAt
     description: |
       Soft delete timestamp. NULL means active scope. When set, scope is excluded from normal queries but preserved for audit trail.
-    type: timestamp
+    type: dateTime
     nullable: true
 excludedOperations:
   - count

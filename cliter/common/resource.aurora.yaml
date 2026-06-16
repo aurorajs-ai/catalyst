@@ -49,17 +49,17 @@ aggregateProperties:
     description: |
       Indicates if this resource type supports file attachments. TRUE: Attachments can be associated with entities of this type. FALSE: Resource type exists but doesn't support attachments. Used for resource classification and validation.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp when the record was created. Automatically set on insertion. Part of audit trail.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Timestamp of the last update to the record. Automatically updated on modification. Part of audit trail.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: |
       Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit and data integrity of existing attachments.

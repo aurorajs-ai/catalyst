@@ -44,15 +44,15 @@ aggregateProperties:
       type: select
   - name: createdAt
     description: Timestamp when the room was created
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: updatedAt
     description: Timestamp when the room was last updated
-    type: timestamp
+    type: dateTime
     nullable: true
   - name: deletedAt
     description: Timestamp when the room was deleted
-    type: timestamp
+    type: dateTime
     nullable: true
 excludedOperations:
   - count

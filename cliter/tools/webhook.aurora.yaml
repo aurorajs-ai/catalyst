@@ -93,19 +93,19 @@ aggregateProperties:
       headers, authentication tokens, retry policies, or transformation rules.
       Schema varies by service type.
   - name: createdAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp when the webhook was registered. Automatically set by the
       system. Part of the audit trail.
   - name: updatedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Timestamp of the last configuration update. Automatically updated by
       the system on each modification. Part of the audit trail.
   - name: deletedAt
-    type: timestamp
+    type: dateTime
     nullable: true
     description: >
       Soft delete timestamp. NULL indicates active webhook. When set, the
