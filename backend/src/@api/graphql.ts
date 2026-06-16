@@ -382,21 +382,6 @@ export interface IamUpdateUsersInput {
     meta?: Nullable<JSON>;
 }
 
-export interface LibraryCreateBookInput {
-    id: string;
-    name: GraphQLString;
-}
-
-export interface LibraryUpdateBookByIdInput {
-    id: string;
-    name?: Nullable<GraphQLString>;
-}
-
-export interface LibraryUpdateBooksInput {
-    id?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
-}
-
 export interface OAuthCreateAccessTokenInput {
     id: string;
     clientId: string;
@@ -697,11 +682,6 @@ export interface IQuery {
     iamFindUserById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
     iamGetUsers(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
     iamPaginateUsers(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    libraryFindBook(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryFindBookById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryGetBooks(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook>[] | Promise<Nullable<LibraryBook>[]>;
-    libraryGetRawBooks(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<Any> | Promise<Nullable<Any>>;
-    libraryPaginateBooks(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     oAuthFindAccessToken(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
     oAuthFindAccessTokenById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
     oAuthGetAccessTokens(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken>[] | Promise<Nullable<OAuthAccessToken>[]>;
@@ -810,13 +790,6 @@ export interface IMutation {
     iamDeleteUsers(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
     iamForgotPasswordUser(payload: IamUpdateUserByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
     iamResetPasswordUser(payload: IamUpdateUserByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
-    libraryCreateBook(payload: LibraryCreateBookInput): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryCreateBooks(payload: Nullable<LibraryCreateBookInput>[]): boolean | Promise<boolean>;
-    libraryUpdateBookById(payload: LibraryUpdateBookByIdInput, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryUpdateBooks(payload: LibraryUpdateBooksInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook>[] | Promise<Nullable<LibraryBook>[]>;
-    libraryUpsertBook(payload: LibraryUpdateBookByIdInput): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryDeleteBookById(id: string, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook> | Promise<Nullable<LibraryBook>>;
-    libraryDeleteBooks(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<LibraryBook>[] | Promise<Nullable<LibraryBook>[]>;
     oAuthDeleteAccessTokenById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
     oAuthCreateApplicationClient(payload: OAuthCreateApplicationClientInput): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
     oAuthCreateApplicationsClients(payload: Nullable<OAuthCreateApplicationClientInput>[]): boolean | Promise<boolean>;
@@ -1006,15 +979,6 @@ export interface IamUser {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
-}
-
-export interface LibraryBook {
-    id: string;
-    rowId: GraphQLInt;
-    name: GraphQLString;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface OAuthAccessToken {
