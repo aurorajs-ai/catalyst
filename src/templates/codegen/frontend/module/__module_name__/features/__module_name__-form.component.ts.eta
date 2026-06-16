@@ -148,8 +148,9 @@
   const hasTextField = renderedFields.some(p => p.type === 'text');
   const hasBooleanField = renderedFields.some(p => p.type === 'boolean');
   const hasEnumField = renderedFields.some(p => p.type === 'enum' || (p.type === 'array' && p.arrayOptions?.type === 'enum'));
-  const hasDateField = renderedFields.some(p => p.type === 'date' || p.type === 'timestamp');
-  const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'password'].includes(p.type));
+  const hasDateField = renderedFields.some(p => p.type === 'date');
+  const hasDateTimeField = renderedFields.some(p => p.type === 'dateTime');
+  const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'password', 'timestamp'].includes(p.type));
   const hasNonBooleanField = renderedFields.some(p => p.type !== 'boolean');
 
   // ================================================================
@@ -189,6 +190,8 @@
   // Date fields render via <au-date-picker> (@aurora) — a FormValueControl
   // wrapper around hlm-date-picker — so the date-picker is NOT imported here.
   if (hasDateField) auroraImports.push('DatePicker');
+  // DateTime fields render via <au-datetime-picker> (@aurora).
+  if (hasDateTimeField) auroraImports.push('DateTimePicker');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
 
@@ -248,6 +251,7 @@
     componentImports.push('HlmSelectImports');
   }
   if (hasDateField) componentImports.push('DatePicker');
+  if (hasDateTimeField) componentImports.push('DateTimePicker');
   if (hasSearchSelectField) componentImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelect');
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');

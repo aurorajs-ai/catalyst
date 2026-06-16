@@ -63,6 +63,7 @@ export const JAVASCRIPT_TYPES: Record<string, string> = {
   boolean: 'boolean',
   char: 'string',
   date: 'string',
+  dateTime: 'string',
   decimal: 'number',
   encrypted: 'string',
   enum: 'string',
@@ -75,7 +76,7 @@ export const JAVASCRIPT_TYPES: Record<string, string> = {
   password: 'string',
   smallint: 'number',
   text: 'string',
-  timestamp: 'string',
+  timestamp: 'number',
   varchar: 'string',
 };
 
@@ -90,6 +91,7 @@ export const JAVASCRIPT_MODEL_TYPES: Record<string, string> = {
   boolean: 'boolean',
   char: 'string',
   date: 'string',
+  dateTime: 'string',
   decimal: 'number',
   encrypted: 'string',
   enum: 'string',
@@ -102,7 +104,7 @@ export const JAVASCRIPT_MODEL_TYPES: Record<string, string> = {
   password: 'string',
   smallint: 'number',
   text: 'string',
-  timestamp: 'string',
+  timestamp: 'number',
   varchar: 'string',
 };
 
@@ -117,6 +119,7 @@ export const SWAGGER_TYPES: Record<string, string> = {
   boolean: 'Boolean',
   char: 'String',
   date: 'String',
+  dateTime: 'String',
   decimal: 'Number',
   encrypted: 'String',
   enum: 'String',
@@ -129,7 +132,7 @@ export const SWAGGER_TYPES: Record<string, string> = {
   password: 'String',
   smallint: 'Number',
   text: 'String',
-  timestamp: 'String',
+  timestamp: 'Number',
   varchar: 'String',
 };
 
@@ -143,6 +146,7 @@ export const GRAPHQL_TYPES: Record<string, string> = {
   boolean: 'GraphQLBoolean',
   char: 'GraphQLString',
   date: 'GraphQLISODateTime',
+  dateTime: 'GraphQLISODateTime',
   decimal: 'GraphQLFloat',
   encrypted: 'GraphQLString',
   enum: 'GraphQLString',
@@ -170,6 +174,7 @@ export const DASHBOARD_COLUMN_TYPES: Record<string, string> = {
   boolean: 'BOOLEAN',
   char: 'STRING',
   date: 'DATE',
+  dateTime: 'DATE',
   decimal: 'NUMBER',
   encrypted: 'STRING',
   enum: 'ENUM',
@@ -197,6 +202,7 @@ export const UNACCENT_MAP: Record<string, boolean> = {
   boolean: false,
   char: true,
   date: false,
+  dateTime: false,
   decimal: false,
   encrypted: false,
   enum: false,
@@ -223,6 +229,7 @@ export const QUOTATION_TYPES: Record<string, boolean> = {
   boolean: false,
   char: true,
   date: true,
+  dateTime: true,
   decimal: false,
   encrypted: true,
   enum: false,
@@ -234,7 +241,7 @@ export const QUOTATION_TYPES: Record<string, boolean> = {
   password: true,
   smallint: false,
   text: true,
-  timestamp: true,
+  timestamp: false,
   varchar: true,
 };
 
@@ -269,6 +276,7 @@ export const SEQUELIZE_TYPES: Record<string, SequelizeTypeBuilder> = {
   boolean: () => 'DataTypes.BOOLEAN',
   char: (length) => `DataTypes.CHAR(${String(length)})`,
   date: () => 'DataTypes.DATE',
+  dateTime: () => 'DataTypes.DATE',
   decimal: (decimals) =>
     `DataTypes.DECIMAL(${(decimals as number[]).join(',')})`,
   encrypted: () => 'DataTypes.TEXT',
@@ -282,7 +290,7 @@ export const SEQUELIZE_TYPES: Record<string, SequelizeTypeBuilder> = {
   password: (length) => `DataTypes.STRING(${String(length)})`,
   smallint: () => 'DataTypes.SMALLINT',
   text: () => 'DataTypes.TEXT',
-  timestamp: () => 'DataTypes.DATE',
+  timestamp: () => 'DataTypes.BIGINT',
   varchar(prop) {
     const p = prop as Property;
     return `DataTypes.STRING(${p.maxLength ? String(p.maxLength) : ''})`;
@@ -301,6 +309,7 @@ export const DTO_TYPES: Record<string, DtoTypeBuilder> = {
   boolean: () => 'boolean',
   char: () => 'string',
   date: () => 'string',
+  dateTime: () => 'string',
   decimal: () => 'number',
   encrypted: () => 'string',
   enum: () => 'string',
@@ -313,7 +322,7 @@ export const DTO_TYPES: Record<string, DtoTypeBuilder> = {
   password: () => 'string',
   smallint: () => 'number',
   text: () => 'string',
-  timestamp: () => 'string',
+  timestamp: () => 'number',
   varchar: () => 'string',
 };
 
@@ -354,6 +363,7 @@ export const PROPERTY_TYPE = {
   BOOLEAN: 'boolean' as const,
   CHAR: 'char' as const,
   DATE: 'date' as const,
+  DATE_TIME: 'dateTime' as const,
   DECIMAL: 'decimal' as const,
   ENCRYPTED: 'encrypted' as const,
   ENUM: 'enum' as const,

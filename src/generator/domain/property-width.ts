@@ -41,13 +41,14 @@ export function getDefaultSpan(property: Property): number {
     case 'decimal':
     case 'float':
     case 'int':
-    case 'smallint': {
+    case 'smallint':
+    case 'timestamp': {
       return 4;
     }
 
     case 'boolean':
     case 'date':
-    case 'timestamp': {
+    case 'dateTime': {
       return 3;
     }
 

@@ -26,10 +26,10 @@ describe('getColumnSizingForProperty', () => {
       });
     });
 
-    it('timestamp → size 140, no minSize', () => {
+    it('timestamp → size 100, no minSize (re-modeled to numeric group)', () => {
       expect(
         getColumnSizingForProperty(prop({ type: 'timestamp' })),
-      ).to.deep.equal({ size: 140 });
+      ).to.deep.equal({ size: 100 });
     });
 
     it('enum → size 120, no minSize', () => {

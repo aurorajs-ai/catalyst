@@ -564,6 +564,10 @@ function getPropertyImports(p: Property): string[] {
       return ['MatDatepickerModule'];
     }
 
+    case 'dateTime': {
+      return ['AuDatetimePickerComponent'];
+    }
+
     case 'enum': {
       return ['MatSelectModule'];
     }
@@ -577,7 +581,8 @@ function getPropertyImports(p: Property): string[] {
     }
 
     case 'timestamp': {
-      return ['MtxDatetimepickerModule'];
+      // timestamp is now a numeric epoch — no date/time picker import needed.
+      return [];
     }
 
     default: {
