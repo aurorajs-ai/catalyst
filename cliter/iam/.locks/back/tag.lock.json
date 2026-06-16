@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:8a345c8d49e54789e44f44d1ec24eafd204b0c2e",
+      "integrity": "sha1:f12e862a6593f11a8fc3654170b6e940a9431da9",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -9,7 +9,7 @@
       "path": "backend/src/@app/iam/tag/application/create/iam-create-tag.handler.ts"
     },
     {
-      "integrity": "sha1:6b188a31584009e3d792bfcd473f24661d507af9",
+      "integrity": "sha1:fbcb1ada34bc254a8ae18f38bf2641ce2da1c982",
       "path": "backend/src/@app/iam/tag/application/create/iam-create-tag.service.ts"
     },
     {
@@ -57,11 +57,11 @@
       "path": "backend/src/@app/iam/tag/application/update/iam-update-tag-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:1470377d71085b76e646d470a9e1b60c351c6540",
+      "integrity": "sha1:b9e45c844689777e6ff590dbf84fc2481a2e1c6f",
       "path": "backend/src/@app/iam/tag/application/update/iam-update-tag-by-id.service.ts"
     },
     {
-      "integrity": "sha1:407f53f2fe5742db605d30495f5e354af32a5d4f",
+      "integrity": "sha1:39be5d04e5f31469d20ce8fe6f21441d3077097d",
       "path": "backend/src/@app/iam/tag/domain/iam-tag.field-schema.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/iam/tag/infrastructure/sequelize/iam-sequelize-tag.model.ts"
     },
     {
-      "integrity": "sha1:276dae3dfe5caaae6d7636971eac70c5f65362b2",
+      "integrity": "sha1:c3fe6ada025709a210f7ed20b017930f672412d7",
       "path": "backend/src/@app/iam/tag/infrastructure/sequelize/iam-sequelize-tag.repository.ts"
     },
     {
@@ -133,7 +133,7 @@
       "path": "backend/src/@api/iam/tag/dto/index.ts"
     },
     {
-      "integrity": "sha1:c334bd7c4230aea6d4704666e59ba3c69f4d9ebf",
+      "integrity": "sha1:c1d1f355b290801b7547fe0f045bed6dc35da53b",
       "path": "backend/src/@api/iam/tag/graphql/iam-tag.graphql"
     },
     {
@@ -169,5 +169,5 @@
       "path": "backend/src/@api/iam/tag/resolvers/iam-update-tag-by-id.resolver.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
