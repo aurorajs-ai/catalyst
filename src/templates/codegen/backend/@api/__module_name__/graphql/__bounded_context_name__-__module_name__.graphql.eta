@@ -28,7 +28,7 @@ type <%= it.schema.aggregateName %> {
 <% } -%>
   <%= it.fmt.toCamelCase(prop.name) %>: [<%= it.filters.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath) %>]<%= !prop.nullable ? '!' : '' %>
 <% if (prop.relationship.isDenormalized) { -%>
-  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [GraphQLString<%= !prop.nullable ? '!' : '' %>]<%= !prop.nullable ? '!' : '' %>
+  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [GraphQLString!]<%= !prop.nullable ? '!' : '' %>
 <% } -%>
 <% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_MANY) { -%>
 <% if (prop.description) { -%>
@@ -77,7 +77,7 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.t
 <% if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
   <%= it.fmt.toCamelCase(prop.name) %>: ID<%= !prop.nullable ? '!' : '' %>
 <% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_MANY) { -%>
-  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [ID]<%= !prop.nullable ? '!' : '' %>
+  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [ID!]<%= !prop.nullable ? '!' : '' %>
 <% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_MANY) { -%>
 <% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_ONE) { -%>
 <% if (prop.type === it.propertyType.ID) { -%>
@@ -100,7 +100,7 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.t
 <% if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
   <%= it.fmt.toCamelCase(prop.name) %>: ID<%= it.filters.isPrimaryKeyProperty(prop) ? '!' : '' %>
 <% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_MANY) { -%>
-  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [ID]
+  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [ID!]
 <% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_MANY) { -%>
 <% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_ONE) { -%>
 <% if (prop.type === it.propertyType.ID) { -%>
@@ -123,7 +123,7 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.t
 <% if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
   <%= it.fmt.toCamelCase(prop.name) %>: ID
 <% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_MANY) { -%>
-  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [ID]
+  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [ID!]
 <% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_MANY) { -%>
 <% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_ONE) { -%>
 <% if (prop.type === it.propertyType.ID) { -%>
