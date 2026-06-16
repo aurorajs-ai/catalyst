@@ -1623,7 +1623,7 @@ export type OAuthCreateClientInput = {
 
 export type OAuthCreateRefreshTokenInput = {
   accessTokenId: Scalars['ID']['input'];
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isRevoked: Scalars['GraphQLBoolean']['input'];
   token: Scalars['GraphQLString']['input'];
@@ -1697,11 +1697,11 @@ export type OAuthRefreshToken = {
   /** ID of the associated access token. One-to-one relationship ensures each refresh token is tied to a specific access token instance. */
   accessTokenId: Scalars['ID']['output'];
   /** Timestamp when the refresh token was created. Automatically set on creation. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration timestamp for the refresh token. After this time, the token cannot be used to obtain new access tokens. NULL means no expiration (not recommended for security). */
-  expiresAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  expiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the refresh token. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   /** Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set to true on logout or security events. */
@@ -1711,7 +1711,7 @@ export type OAuthRefreshToken = {
   /** The refresh token string. JWT or opaque token value. SECURITY: Must be stored securely and treated as a sensitive credential. Used to request new access tokens. */
   token: Scalars['GraphQLString']['output'];
   /** Timestamp when the refresh token was last updated. Automatically updated on modification. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 /**
@@ -1859,7 +1859,7 @@ export type OAuthUpdateClientsInput = {
 
 export type OAuthUpdateRefreshTokenByIdInput = {
   accessTokenId?: InputMaybe<Scalars['ID']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   token?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1867,7 +1867,7 @@ export type OAuthUpdateRefreshTokenByIdInput = {
 
 export type OAuthUpdateRefreshTokensInput = {
   accessTokenId?: InputMaybe<Scalars['ID']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   token?: InputMaybe<Scalars['GraphQLString']['input']>;
