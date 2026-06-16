@@ -77,38 +77,33 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="secret"
-          >
-            {{ t('o-auth.application.Secret') }}
-            @if (mode() === 'new') {
+        @if (mode() === 'new') {
+          <hlm-field class="col-span-12 md:col-span-12">
+            <label
+              hlmLabel
+              for="secret"
+            >
+              {{ t('o-auth.application.Secret') }}
               <span
                 aria-hidden="true"
                 class="text-muted-foreground/70 align-top text-xs"
               >
                 *
               </span>
+            </label>
+            <input
+              id="secret"
+              [attr.aria-required]="mode() === 'new'"
+              [formField]="signalForm.secret"
+              hlmInput
+            />
+            @for (error of signalForm.secret().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
             }
-            @if (mode() === 'edit') {
-              <span class="text-muted-foreground/70 ml-1 text-xs">
-                {{ t('o-auth.application.SecretLeaveEmptyToKeep') }}
-              </span>
-            }
-          </label>
-          <input
-            id="secret"
-            [attr.aria-required]="mode() === 'new'"
-            [formField]="signalForm.secret"
-            hlmInput
-          />
-          @for (error of signalForm.secret().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
+          </hlm-field>
+        }
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
             class="flex items-center"

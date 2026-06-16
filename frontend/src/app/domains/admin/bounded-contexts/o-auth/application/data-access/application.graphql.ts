@@ -8,25 +8,23 @@ export const fields = `
   rowId
   code
   name
+  secret
   isMaster
   clients {
     id
     rowId
     grantType
+    scopeOptions
     name
+    isMaster
     authUrl
     redirect
-    scopeOptions
     accessTokenLifetimeSeconds
     refreshTokenLifetimeSeconds
     isActive
-    isMaster
   }
   createdAt
   updatedAt
-`;
-
-export const relationsFields = `
 `;
 
 // default methods
