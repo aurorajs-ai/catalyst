@@ -312,7 +312,7 @@ export interface IamCreateTenantInput {
     logo?: Nullable<JSON>;
     isActive: GraphQLBoolean;
     meta?: Nullable<JSON>;
-    accountIds?: Nullable<Nullable<string>[]>;
+    accountIds?: Nullable<string[]>;
 }
 
 export interface IamUpdateTenantByIdInput {
@@ -323,7 +323,7 @@ export interface IamUpdateTenantByIdInput {
     logo?: Nullable<JSON>;
     isActive?: Nullable<GraphQLBoolean>;
     meta?: Nullable<JSON>;
-    accountIds?: Nullable<Nullable<string>[]>;
+    accountIds?: Nullable<string[]>;
 }
 
 export interface IamUpdateTenantsInput {
@@ -334,7 +334,7 @@ export interface IamUpdateTenantsInput {
     logo?: Nullable<JSON>;
     isActive?: Nullable<GraphQLBoolean>;
     meta?: Nullable<JSON>;
-    accountIds?: Nullable<Nullable<string>[]>;
+    accountIds?: Nullable<string[]>;
 }
 
 export interface IamCreateUserInput {
@@ -983,9 +983,9 @@ export interface IamTenant {
     isActive: GraphQLBoolean;
     meta?: Nullable<JSON>;
     accounts?: Nullable<Nullable<IamAccount>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface IamUser {

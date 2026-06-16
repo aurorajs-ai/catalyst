@@ -319,7 +319,7 @@ export type IamCreatePermissionInput = {
   boundedContextId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   name: Scalars['GraphQLString']['input'];
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamCreatePermissionRoleInput = {
@@ -386,9 +386,9 @@ export type IamPermission = {
   /** Foreign key reference to the bounded context this permission belongs to. Each permission is scoped to a specific bounded context, grouping all permissions related to a particular business domain. Used to organize permissions by functional areas of the application. */
   boundedContextId: Scalars['ID']['output'];
   /** Timestamp when the permission was created. Automatically set on record creation. Part of the audit trail for tracking permission lifecycle. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL indicates an active permission. When set, the permission is hidden from normal queries but preserved for audit purposes. Permissions with deletedAt set cannot be assigned to new roles. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the permission. UUID v4 format, generated automatically on creation. Used as primary key for referencing this permission across the system. */
   id: Scalars['ID']['output'];
   /** Unique permission name used to evaluate authorization. Format follows convention: [BoundedContext].[Action][Resource] (e.g., 'Iam.CreateUser'). Used by the authorization system to check if a user can access specific resources or perform certain actions. */
@@ -398,7 +398,7 @@ export type IamPermission = {
   /** Unique sequential identifier for internal database operations. Auto-incremented integer used for ordering and optimized queries. Not exposed in the API. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last modification to this permission. Automatically updated on any change. Used for tracking permission evolution and cache invalidation. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type IamPermissionRole = {
@@ -561,7 +561,7 @@ export type IamUpdatePermissionByIdInput = {
   boundedContextId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamUpdatePermissionRoleByIdInput = {
@@ -573,7 +573,7 @@ export type IamUpdatePermissionsInput = {
   boundedContextId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamUpdatePermissionsRolesInput = {

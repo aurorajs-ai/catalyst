@@ -2,7 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { IamCreateTenantInput, IamTenant, IamUpdateTenantByIdInput } from '@api/graphql';
+import {
+  IamCreateTenantInput,
+  IamTenant,
+  IamUpdateTenantByIdInput,
+  IamUpdateTenantsInput,
+} from '@api/graphql';
 import { IamTenantModel } from '@app/iam/tenant';
 import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
 import { LiteralObject } from '@aurorajs.dev/core-common';
@@ -12,7 +17,10 @@ import { InjectModel } from '@nestjs/sequelize';
 @Injectable()
 export class IamSequelizeTenantRepository extends SequelizeCatalystRepository<
   IamTenantModel,
-  IamTenant
+  IamTenant,
+  IamCreateTenantInput,
+  IamUpdateTenantByIdInput,
+  IamUpdateTenantsInput
 > {
   constructor(
     @InjectModel(IamTenantModel)
