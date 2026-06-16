@@ -12,7 +12,6 @@ export const fields = `
     rowId
     code
     name
-    secret
     isMaster
   }
   scopeOptions
@@ -46,6 +45,7 @@ export const getQuery = gql`
     }
   }
 `;
+
 export const findByIdQuery = gql`
   query OAuthFindClientById($id: ID, $constraint: QueryStatement) {
     object: oAuthFindClientById(id: $id, constraint: $constraint) {
@@ -54,6 +54,7 @@ export const findByIdQuery = gql`
     }
   }
 `;
+
 export const findQuery = gql`
   query OAuthFindClient($query: QueryStatement, $constraint: QueryStatement) {
     object: oAuthFindClient(query: $query, constraint: $constraint) {

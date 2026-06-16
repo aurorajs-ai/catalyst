@@ -35,11 +35,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import {
-  type OAuthApplication,
-  type OAuthClient,
-  type OAuthScope,
-} from '@src/src/app/aurora.types';
+import { OAuthScope, type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getClientStandaloneColumns } from '../client.columns';
@@ -188,9 +184,7 @@ import { ClientListActionsCell } from './client-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('o-auth.client.Client') }}</h2>
             <p hlmAlertDialogDescription>
-              {{
-                t('DeleteConfirmation', { name: $safeNavigationMigration(clientToDelete()?.name) })
-              }}
+              {{ t('DeleteConfirmation', { name: clientToDelete()?.name }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

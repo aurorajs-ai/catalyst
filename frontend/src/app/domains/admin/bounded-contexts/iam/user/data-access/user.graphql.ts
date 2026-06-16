@@ -27,7 +27,6 @@ export const fields = `
   avatar
   mobile
   langId
-  password
   isTwoFactorAuthenticationEnabled
   twoFactorAuthenticationSecret
   rememberToken

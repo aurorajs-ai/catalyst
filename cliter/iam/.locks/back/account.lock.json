@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:c1603b0ba10998b42ef8eefa650ef24b6aae1622",
+      "integrity": "sha1:9cfb72cb19971c9a1ff7335622da02437d91e063",
       "path": "backend/src/@app/iam/iam.seed.ts"
     },
     {
@@ -13,12 +13,12 @@
       "path": "backend/src/@app/iam/account/application/count/iam-count-account.service.ts"
     },
     {
-      "integrity": "sha1:f8f24993ca560672cbba648fd8144a9e976b2201",
-      "path": "backend/src/@app/iam/account/application/create/iam-create-account.service.ts"
+      "integrity": "sha1:e06e7ac99a29a1afb2dce3a030ee636a0d8df4a1",
+      "path": "backend/src/@app/iam/account/application/create/iam-create-account.handler.ts"
     },
     {
-      "integrity": "sha1:aac87d6b3cfb4d69d2f7987f331428d8a196abb8",
-      "path": "backend/src/@app/iam/account/application/create/iam-create-accounts.handler.ts"
+      "integrity": "sha1:f8f24993ca560672cbba648fd8144a9e976b2201",
+      "path": "backend/src/@app/iam/account/application/create/iam-create-account.service.ts"
     },
     {
       "integrity": "sha1:2a0ddc745675a5a6491ff65440bbaf04d5c892e9",
@@ -73,6 +73,10 @@
       "path": "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.service.ts"
     },
     {
+      "integrity": "sha1:8bb546b0d1e7ba48771b5352e037c5991f73de60",
+      "path": "backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts"
+    },
+    {
       "integrity": "sha1:60ad20c458856a3a97a2ed128a29d2cd67903982",
       "path": "backend/src/@app/iam/account/application/update/iam-update-account-by-id.service.ts"
     },
@@ -93,7 +97,7 @@
       "path": "backend/src/@app/iam/account/domain/index.ts"
     },
     {
-      "integrity": "sha1:e4b0367f452358ef84449c304f2edb8a9ab0d414",
+      "integrity": "sha1:09967135068ea0413916ddbb0e65eca6498cea7b",
       "path": "backend/src/@app/iam/account/index.ts"
     },
     {
@@ -309,6 +313,10 @@
       "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
+      "integrity": "sha1:96eddc0af00442643b09ba84502e32f65fa2b7e1",
+      "path": "backend/src/@api/iam/account/controllers/iam-create-account.controller.ts"
+    },
+    {
       "integrity": "sha1:882005f07d89ece804e27a80b39ce3da4c23d215",
       "path": "backend/src/@api/iam/account/controllers/iam-delete-account-by-id.controller.ts"
     },
@@ -333,6 +341,10 @@
       "path": "backend/src/@api/iam/account/controllers/iam-paginate-accounts.controller.ts"
     },
     {
+      "integrity": "sha1:03067fbadf67bcaf84b122ef6e835f64c40894b8",
+      "path": "backend/src/@api/iam/account/controllers/iam-update-account-by-id.controller.ts"
+    },
+    {
       "integrity": "sha1:9fbe8df7cdc041d45b26055f96c46c20e423b580",
       "path": "backend/src/@api/iam/account/controllers/iam-update-accounts.controller.ts"
     },
@@ -341,16 +353,32 @@
       "path": "backend/src/@api/iam/account/dto/iam-account.dto.ts"
     },
     {
+      "integrity": "sha1:94c23e952e921d470c147bd163478b8e629c64d3",
+      "path": "backend/src/@api/iam/account/dto/iam-create-account.dto.ts"
+    },
+    {
+      "integrity": "sha1:c2f46aeb1131b17907abf2a2819668bbe169ebc4",
+      "path": "backend/src/@api/iam/account/dto/iam-update-account-by-id.dto.ts"
+    },
+    {
       "integrity": "sha1:cfa493c15bc039453698a8713525ed4406f9e922",
       "path": "backend/src/@api/iam/account/dto/iam-update-accounts.dto.ts"
     },
     {
-      "integrity": "sha1:7e43a0a6a75c27c79e92217a482d88a685294fc9",
+      "integrity": "sha1:a68b15a2449fc21a6880880dead12742171be75d",
       "path": "backend/src/@api/iam/account/dto/index.ts"
     },
     {
-      "integrity": "sha1:5dc00da5888526e3eb9b78694279ec3a11abae4d",
+      "integrity": "sha1:e0a3185a337bbbf25f14d2923f8f0a9e91235980",
+      "path": "backend/src/@api/iam/account/graphql/iam-account.graphql"
+    },
+    {
+      "integrity": "sha1:5ca20b7e6ca056eb7e2557906c9f2a06cc6a0eaa",
       "path": "backend/src/@api/iam/account/index.ts"
+    },
+    {
+      "integrity": "sha1:e0e720cc90201da323c13825ecb6681175173bd3",
+      "path": "backend/src/@api/iam/account/resolvers/iam-create-account.resolver.ts"
     },
     {
       "integrity": "sha1:9ddcfb8b7eb3ea8ae6c2adaf2b3925a2efd02ffc",
@@ -375,6 +403,10 @@
     {
       "integrity": "sha1:ad849d993e92af3228835c431663cd13a7f0b198",
       "path": "backend/src/@api/iam/account/resolvers/iam-paginate-accounts.resolver.ts"
+    },
+    {
+      "integrity": "sha1:78982443a90330054c15c7d0d53bebd237be4148",
+      "path": "backend/src/@api/iam/account/resolvers/iam-update-account-by-id.resolver.ts"
     },
     {
       "integrity": "sha1:a7e8ed9a3fa6be07d7a3bcb48976fe689061cd99",
@@ -613,7 +645,7 @@
       "path": "backend/src/@api/iam/account/resolvers/iam-me-account.resolver.ts"
     },
     {
-      "integrity": "sha1:ab6f8c96f9f0b0d3d4a9d612bdf01b7529741489",
+      "integrity": "sha1:5fc482fb472ceb748e472e5b71ada78ea8ae27f0",
       "path": "backend/src/@app/iam/account/application/me/iam-me-account.handler.ts"
     },
     {
@@ -625,7 +657,7 @@
       "path": "backend/src/@api/iam/account/resolvers/iam-update-me-account.resolver.ts"
     },
     {
-      "integrity": "sha1:d9a465455a3d6860cbc5f41d741d3f65450e4b89",
+      "integrity": "sha1:6bcdea2ad55ef8876b2ad7e37e45716132a25424",
       "path": "backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts"
     },
     {
@@ -637,7 +669,7 @@
       "path": "backend/src/@api/iam/account/resolvers/iam-check-password-me-account.resolver.ts"
     },
     {
-      "integrity": "sha1:8f18c233be76598369827179ef17c0e3b8a00e5e",
+      "integrity": "sha1:241d634363c4918991d70ff4c1e26d6481548f24",
       "path": "backend/src/@app/iam/account/application/check-password-me/iam-check-password-me-account.handler.ts"
     },
     {
@@ -649,7 +681,7 @@
       "path": "backend/src/@api/iam/account/resolvers/iam-check-unique-username-account.resolver.ts"
     },
     {
-      "integrity": "sha1:4592d4ca21c0fa46a07c46679cc15425cf4b2b30",
+      "integrity": "sha1:06789d93b8b453d966c3887420449ffcd98136d9",
       "path": "backend/src/@app/iam/account/application/check-unique-username/iam-check-unique-username-account.handler.ts"
     },
     {
@@ -661,7 +693,7 @@
       "path": "backend/src/@api/iam/account/resolvers/iam-check-unique-email-account.resolver.ts"
     },
     {
-      "integrity": "sha1:b1ba16dd650d74535f049cd13ea634086186a452",
+      "integrity": "sha1:4560226b38efeffec71d3c8043a2249de9c00674",
       "path": "backend/src/@app/iam/account/application/check-unique-email/iam-check-unique-email-account.handler.ts"
     },
     {
@@ -671,11 +703,7 @@
     {
       "integrity": "sha1:4d6298aeef5d76979ec292c3d5da129b874d1eac",
       "path": "backend/src/@api/iam/account/resolvers/iam-paginate-with-tenant-constraint-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:89dfe96c9044e82f8a96a6081e5117290ae13884",
-      "path": "backend/src/@app/iam/account/application/paginate-with-tenant-constraint/iam-paginate-with-tenant-constraint-accounts.handler.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

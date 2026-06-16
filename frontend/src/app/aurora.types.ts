@@ -223,11 +223,11 @@ export type IamAccount = {
   /** Timestamp when the account was created. Automatically set on record insertion. Part of audit trail. */
   createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   /** Denormalized array of application codes that this account has access to. Stored for query performance optimization to avoid joins. Should be kept in sync with the account's roles and permissions. Updated automatically when roles or permissions change. Required field - empty array indicates no application access. */
-  dApplicationCodes: Array<Maybe<Scalars['GraphQLString']['output']>>;
-  /** Denormalized JSON structure containing the flattened permission tree for this account. Combines permissions from all assigned roles for fast authorization checks. Structure: { "permission.key": true, "resource:action": true } Automatically recalculated when roles or role permissions change. Required field - empty object indicates no permissions granted. Uses JSONB for efficient querying and indexing in PostgreSQL. */
+  dApplicationCodes: Array<Scalars['GraphQLString']['output']>;
+  /** Denormalized JSON structure containing the flattened permission tree for this account. Combines permissions from all assigned roles for fast authorization checks. Structure: { "all": ["permission.name", ...], "[roleId]": ["permission.name", ...] }. Recalculated on account create, on account update with roleIds, and on every token issuance (password / authorization_code / refresh_token grants). Persist is write-only-if-changed: no UPDATE is issued when the snapshot is already current. A recalculation failure at token issuance is fail-soft (the stored snapshot is returned and the error is logged; the token issuance always succeeds). Required field - empty object indicates no permissions granted. Uses JSONB for efficient querying and indexing in PostgreSQL. */
   dPermissions: Scalars['JSON']['output'];
   /** Denormalized array of tenant IDs that this account belongs to. Stored for query performance to quickly filter data by tenant access. Should match the many-to-many relationship in the tenants field. Updated automatically when tenant associations change. Required field - empty array indicates no tenant access. */
-  dTenants: Array<Maybe<Scalars['ID']['output']>>;
+  dTenants: Array<Scalars['ID']['output']>;
   /** Soft delete timestamp. NULL indicates an active (non-deleted) account. When set, the account is excluded from normal queries but preserved for audit trail and potential recovery. Soft-deleted accounts cannot authenticate. This is different from isActive=false: deleted accounts are permanently removed from operations, while inactive accounts can be reactivated. */
   deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   /** Primary email address for the account. Used for authentication and notifications. Must be unique across all accounts. Can be NULL for service accounts that don't require email-based communication. Validated against RFC 5322 format. */
@@ -243,9 +243,9 @@ export type IamAccount = {
   /** Auto-incrementing sequential identifier for the account. Used for internal ordering and legacy system compatibility. Unlike the UUID 'id', this provides a human-readable sequential number. */
   rowId: Scalars['GraphQLInt']['output'];
   /** OAuth 2.0 scopes defining the access permissions for this account. Scopes limit what resources and operations the account can access. Each scope is a string up to 64 characters (e.g., "read:users", "write:posts"). NULL indicates default scope set. Used by OAuth authorization flows. */
-  scopes?: Maybe<Array<Maybe<Scalars['GraphQLString']['output']>>>;
+  scopes?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Optional array of tags for categorizing and filtering accounts. Each tag is limited to 64 characters. Uses GIN index for efficient array search operations. Common uses: department tags, customer segments, feature flags, or custom organizational categories. NULL indicates no tags assigned. */
-  tags?: Maybe<Array<Maybe<Scalars['GraphQLString']['output']>>>;
+  tags?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Many-to-many relationship defining which tenants (organizations) this account belongs to. Enables multi-tenancy where one account can access multiple organizations. NULL or empty indicates no tenant associations. When tenants change, denormalizedTenantIds is automatically updated. Used for data isolation and access control in multi-tenant environments. */
   tenants?: Maybe<Array<Maybe<IamTenant>>>;
   /** Type of account determining authentication and authorization behavior. USER: Regular user account with login credentials, associated with a person. SERVICE: Service account for API integrations and automated systems, typically without login UI access. Service accounts may have different permission scopes. */
@@ -290,18 +290,18 @@ export type IamBoundedContext = {
 export type IamCreateAccountInput = {
   clientId: Scalars['ID']['input'];
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  dApplicationCodes: Array<InputMaybe<Scalars['GraphQLString']['input']>>;
+  dApplicationCodes: Array<Scalars['GraphQLString']['input']>;
   dPermissions: Scalars['JSON']['input'];
-  dTenants: Array<InputMaybe<Scalars['ID']['input']>>;
+  dTenants: Array<Scalars['ID']['input']>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasAddChildTenants?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
   meta?: InputMaybe<Scalars['JSON']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  scopes?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tags?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tenantIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  scopes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tags?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tenantIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   type: IamAccountTypeEnum;
   user?: InputMaybe<IamCreateUserInput>;
   username: Scalars['GraphQLString']['input'];
@@ -505,18 +505,18 @@ export type IamTenantAccount = {
 export type IamUpdateAccountByIdInput = {
   clientId?: InputMaybe<Scalars['ID']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  dApplicationCodes?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
+  dApplicationCodes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   dPermissions?: InputMaybe<Scalars['JSON']['input']>;
-  dTenants?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  dTenants?: InputMaybe<Array<Scalars['ID']['input']>>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasAddChildTenants?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  scopes?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tags?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tenantIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  scopes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tags?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tenantIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   type?: InputMaybe<IamAccountTypeEnum>;
   user?: InputMaybe<IamUpdateUserByIdInput>;
   username?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -525,17 +525,17 @@ export type IamUpdateAccountByIdInput = {
 export type IamUpdateAccountsInput = {
   clientId?: InputMaybe<Scalars['ID']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  dApplicationCodes?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
+  dApplicationCodes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   dPermissions?: InputMaybe<Scalars['JSON']['input']>;
-  dTenants?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  dTenants?: InputMaybe<Array<Scalars['ID']['input']>>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  scopes?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tags?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tenantIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  scopes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tags?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tenantIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   type?: InputMaybe<IamAccountTypeEnum>;
   user?: InputMaybe<IamUpdateUsersInput>;
   username?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -708,8 +708,8 @@ export type IamUser = {
   mobile?: Maybe<Scalars['GraphQLString']['output']>;
   /** User's first name or given name. Required field for all user accounts. Used in UI displays, email communications, and audit logs. Maximum 128 characters to accommodate international names with special characters. Should be stored as provided by the user without normalization to respect cultural naming conventions. This is separate from the account username used for authentication. */
   name: Scalars['GraphQLString']['output'];
-  /** Hashed password for user authentication. NEVER stored in plain text. Aurora automatically applies bcrypt hashing with salt (work factor 10-12). Maximum 255 characters to accommodate hashed output (bcrypt produces 60 chars, but allows room for future algorithm changes). Required field - users must set password on creation. Updated through secure password change flows with current password verification. Used in authentication middleware for login validation. Password reset flows bypass this through token-based validation (see rememberToken). Minimum requirements enforced at application layer: 8+ characters, complexity rules. */
-  password: Scalars['GraphQLString']['output'];
+  /** Hashed password for user authentication. NEVER stored in plain text. Aurora automatically applies bcrypt hashing with salt (work factor 10-12). Maximum 255 characters to accommodate hashed output (bcrypt produces 60 chars, but allows room for future algorithm changes). Required field - users must set password on creation. Updated through secure password change flows with current password verification. Used in authentication middleware for login validation. Password reset flows bypass this through token-based validation (see rememberToken). Minimum requirements enforced at application layer: 8+ characters, complexity rules. Always masked to undefined by @Format on read — declared nullable here to tolerate that. */
+  password?: Maybe<Scalars['GraphQLString']['output']>;
   /** Secure token for "remember me" functionality and password reset workflows. NULL when not in use. Generated as cryptographically secure random string (recommended: 64+ characters, URL-safe). Used for two purposes: 1) Password reset: Temporary token sent via email, single-use, expires after 15-60 minutes. Invalidated after use or password change.2) Remember me: Long-lived token stored in browser cookie for auto-login, expires after 30-90 days of inactivity.Should be hashed before storage for security. Regenerated on each use or invalidated on security events (password change, logout from all devices). NEVER expose in logs or error messages. */
   rememberToken?: Maybe<Scalars['GraphQLString']['output']>;
   /** Auto-incrementing sequential identifier for the user. Used for internal ordering, optimized queries, and legacy system compatibility. Unlike the UUID 'id', this provides a human-readable sequential number. */
@@ -1479,8 +1479,8 @@ export type OAuthApplication = {
   name: Scalars['GraphQLString']['output'];
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Application secret used for authentication. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically. */
-  secret: Scalars['GraphQLString']['output'];
+  /** Application secret used for authentication. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically. Always masked to undefined by @Format on read — declared nullable here to tolerate that. */
+  secret?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the application was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
 };
@@ -1586,7 +1586,7 @@ export type OAuthCreateApplicationClientInput = {
 };
 
 export type OAuthCreateApplicationInput = {
-  clientIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
   isMaster: Scalars['GraphQLBoolean']['input'];
@@ -1776,7 +1776,7 @@ export type OAuthUpdateAccessTokensInput = {
 };
 
 export type OAuthUpdateApplicationByIdInput = {
-  clientIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -1795,7 +1795,7 @@ export type OAuthUpdateApplicationsClientsInput = {
 };
 
 export type OAuthUpdateApplicationsInput = {
-  clientIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -1914,8 +1914,8 @@ export type Query = {
   hubPaginateApps: Pagination;
   hubPaginateAppsAccounts: Pagination;
   iamCheckPasswordMeAccount: Array<Maybe<IamAccount>>;
-  iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
-  iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
+  iamCheckUniqueEmailAccount: Array<Maybe<IamAccount>>;
+  iamCheckUniqueUsernameAccount: Array<Maybe<IamAccount>>;
   iamFindAccount?: Maybe<IamAccount>;
   iamFindAccountById?: Maybe<IamAccount>;
   iamFindBoundedContext?: Maybe<IamBoundedContext>;
@@ -1947,7 +1947,7 @@ export type Query = {
   iamGetTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamGetUsers: Array<Maybe<IamUser>>;
   iamGetWithTenantConstraintTenants: Array<Maybe<IamTenant>>;
-  iamMeAccount: IamAccount;
+  iamMeAccount: Array<Maybe<IamAccount>>;
   iamPaginateAccounts: Pagination;
   iamPaginateBoundedContexts: Pagination;
   iamPaginatePermissions: Pagination;
@@ -2062,14 +2062,14 @@ export type QueryIamCheckPasswordMeAccountArgs = {
 
 
 export type QueryIamCheckUniqueEmailAccountArgs = {
-  avoidEmails?: InputMaybe<Array<Scalars['String']['input']>>;
-  email: Scalars['String']['input'];
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
 };
 
 
 export type QueryIamCheckUniqueUsernameAccountArgs = {
-  avoidUsernames?: InputMaybe<Array<Scalars['String']['input']>>;
-  username: Scalars['String']['input'];
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
 };
 
 
@@ -2257,6 +2257,12 @@ export type QueryIamGetUsersArgs = {
 
 
 export type QueryIamGetWithTenantConstraintTenantsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryIamMeAccountArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };

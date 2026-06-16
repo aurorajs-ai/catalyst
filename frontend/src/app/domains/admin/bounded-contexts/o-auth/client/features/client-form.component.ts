@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import { Component, effect, input, output, signal } from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { MultipleSearchSelect, ToOptionsPipe, ValidationMessagePipe, type Option } from '@aurora';
+import { MultipleSearchSelect, Option, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -30,7 +30,6 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
   providers: [provideTranslocoScope('o-auth')],
   template: `
     <ng-container *transloco="let t; scope: 'o-auth'">
-      <!-- #region AURORA:FORM-FIELDS-START -->
       <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-12">
           <label
@@ -253,7 +252,6 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           </label>
         </hlm-field>
       </form>
-      <!-- #endregion AURORA:FORM-FIELDS-END -->
     </ng-container>
   `,
 })
@@ -266,10 +264,11 @@ export class ClientFormComponent {
   readonly save = output<OAuthClient>();
   readonly cancel = output<void>();
   readonly applicationOptions = input<OAuthApplication[]>([]);
+
   readonly scopeOptions = input<Option[]>([]);
 
   // form
-  protected readonly model = signal<{
+  protected readonly model = linkedSignal<{
     id: string | null;
     grantType: string | null;
     applicationIds: string[];
@@ -281,18 +280,21 @@ export class ClientFormComponent {
     accessTokenLifetimeSeconds: number | null;
     refreshTokenLifetimeSeconds: number | null;
     isActive: boolean;
-  }>({
-    id: null,
-    grantType: null,
-    applicationIds: [],
-    scopeOptions: [],
-    name: '',
-    isMaster: false,
-    authUrl: '',
-    redirect: '',
-    accessTokenLifetimeSeconds: null,
-    refreshTokenLifetimeSeconds: null,
-    isActive: false,
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      grantType: init?.grantType ?? null,
+      applicationIds: (init?.applications ?? []).flatMap((item) => (item?.id ? [item.id] : [])),
+      scopeOptions: (init?.scopeOptions ?? []).flatMap((v) => (v != null ? [v] : [])),
+      name: init?.name ?? '',
+      isMaster: init?.isMaster ?? false,
+      authUrl: init?.authUrl ?? '',
+      redirect: init?.redirect ?? '',
+      accessTokenLifetimeSeconds: init?.accessTokenLifetimeSeconds ?? null,
+      refreshTokenLifetimeSeconds: init?.refreshTokenLifetimeSeconds ?? null,
+      isActive: init?.isActive ?? false,
+    };
   });
 
   readonly signalForm = form(this.model, (path) => {
@@ -303,34 +305,7 @@ export class ClientFormComponent {
     maxLength(path.redirect, 2046);
   });
 
-  constructor() {
-    // Edit mode: project the denormalized read shape into the form model. M2M
-    // relations (`init.<plural>: T[]`) become the normalized `<singular>Ids:
-    // string[]`; every other field maps straight across, coalescing null to the
-    // control default. Signal Forms binds the controls — no manual change
-    // detection bridge is needed.
-    effect(() => {
-      const init = this.initial();
-      if (!init) return;
-      this.model.set({
-        id: init.id ?? null,
-        grantType: init.grantType ?? null,
-        applicationIds: (init.applications ?? []).flatMap((item) => (item?.id ? [item.id] : [])),
-        scopeOptions: (init.scopeOptions ?? []).filter((id): id is string => id !== null),
-        name: init.name ?? '',
-        isMaster: init.isMaster ?? false,
-        authUrl: init.authUrl ?? '',
-        redirect: init.redirect ?? '',
-        accessTokenLifetimeSeconds: init.accessTokenLifetimeSeconds ?? null,
-        refreshTokenLifetimeSeconds: init.refreshTokenLifetimeSeconds ?? null,
-        isActive: init.isActive ?? false,
-      });
-    });
-  }
-
   submit(): void {
-    // Signal Forms `submit()` marks every field touched (revealing errors) and
-    // runs the action only when the form is valid.
     submit(this.signalForm, async () => {
       this.save.emit(this.model() as unknown as OAuthClient);
     });
