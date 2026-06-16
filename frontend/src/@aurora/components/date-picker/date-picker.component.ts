@@ -1,6 +1,7 @@
 import { Component, computed, input, model } from '@angular/core';
 import { provideUtcDateAdapter } from '@spartan-ng/brain/date-time';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
+import { utcDatePrefix } from './utc-date-prefix';
 
 /**
  * Date field for Angular 22 Signal Forms. Spartan's `hlm-date-picker` is a
@@ -22,10 +23,10 @@ import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
  * - Inbound: ISO string → `Date` via `valueAsDate` computed (fed to `[date]`).
  *   `new Date(iso)` correctly places date-only strings at UTC midnight and full
  *   timestamps at their exact instant — both align with the UTC adapter frame.
- * - Outbound: `Date` → ISO string via `onDateChange`, using UTC getters
- *   (`getUTCFullYear` / `getUTCMonth` / `getUTCDate`) to build the date prefix
- *   from the UTC calendar day that the UTC adapter encoded. Shape is preserved:
- *   date-only inputs stay date-only; timestamp inputs keep their time suffix.
+ * - Outbound: `Date` → ISO string via `onDateChange`, using `utcDatePrefix()`
+ *   from the shared helper to build the date prefix from the UTC calendar day
+ *   that the UTC adapter encoded. Shape is preserved: date-only inputs stay
+ *   date-only; timestamp inputs keep their time suffix.
  *
  * @example
  * <au-date-picker inputId="expiresAt" [triggerLabel]="t('SelectDate')" [formField]="form.expiresAt" />
@@ -80,9 +81,9 @@ export class DatePicker {
    * before storing it in the model. Keeps the model contract exactly
    * `string | null`.
    *
-   * Uses UTC getters (`getUTCFullYear` / `getUTCMonth` / `getUTCDate`) so the
-   * date prefix always reflects the UTC calendar day that the picker encoded —
-   * never a local-timezone shift.
+   * Delegates the UTC date-prefix extraction to the shared `utcDatePrefix()`
+   * helper so the logic is not duplicated between `au-date-picker` and
+   * `au-datetime-picker`.
    *
    * Preserves the original value's **shape**:
    * - Null or date-only input (`YYYY-MM-DD`) → emits `YYYY-MM-DD`.
@@ -99,10 +100,7 @@ export class DatePicker {
       return;
     }
 
-    const year = date.getUTCFullYear();
-    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-    const day = String(date.getUTCDate()).padStart(2, '0');
-    const pickedDatePrefix = `${year}-${month}-${day}`;
+    const pickedDatePrefix = utcDatePrefix(date);
 
     const currentValue = this.value();
     const isTimestamp = currentValue !== null && /^\d{4}-\d{2}-\d{2}T/.test(currentValue);

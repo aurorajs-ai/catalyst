@@ -4,6 +4,7 @@ export * from './breadcrumb';
 export * from './color-picker';
 export * from './data-table';
 export * from './date-picker';
+export * from './datetime-picker';
 export * from './grid-pick-dialog';
 export * from './grid-select-element';
 export * from './grid-select-multiple-elements';
