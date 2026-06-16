@@ -3,6 +3,7 @@ import { BigintTypeHandler } from '../handlers/bigint.type-handler';
 import { BooleanTypeHandler } from '../handlers/boolean.type-handler';
 import { CharTypeHandler } from '../handlers/char.type-handler';
 import { DateTypeHandler } from '../handlers/date.type-handler';
+import { DateTimeTypeHandler } from '../handlers/datetime.type-handler';
 import { DecimalTypeHandler } from '../handlers/decimal.type-handler';
 import { EnumTypeHandler } from '../handlers/enum.type-handler';
 import { IdTypeHandler } from '../handlers/id.type-handler';
@@ -31,6 +32,7 @@ export const typeHandlers: Record<string, TypeHandler> = {
   decimal: DecimalTypeHandler,
   boolean: BooleanTypeHandler,
   date: DateTypeHandler,
+  dateTime: DateTimeTypeHandler,
   timestamp: TimestampTypeHandler,
   enum: EnumTypeHandler,
   json: JsonTypeHandler,
