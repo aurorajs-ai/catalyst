@@ -1,0 +1,136 @@
+## ADDED Requirements
+
+### Requirement: Account type selection and edit-mode lock
+
+The form SHALL require an account `type` of either `USER` or `SERVICE`, and SHALL lock the `type` control in edit mode while still submitting its value.
+
+#### Scenario: Type is required
+
+- **WHEN** the form is submitted with no `type` selected
+- **THEN** submission is blocked and a required-validation error is shown on the `type` field
+
+#### Scenario: Type is locked but preserved in edit mode
+
+- **WHEN** the form is opened in `edit` mode with an existing account
+- **THEN** the `type` control is non-editable (read-only) for the user
+- **AND** the submitted payload still carries the original `type` value
+
+### Requirement: Conditional client selector
+
+The form SHALL show the `clientId` selector only in `new` mode when more than one client matches the selected `type`, and SHALL require it while shown.
+
+#### Scenario: Client selector hidden in edit mode
+
+- **WHEN** the form is opened in `edit` mode
+- **THEN** the `clientId` selector is not rendered
+
+#### Scenario: Single matching client auto-selected in new mode
+
+- **WHEN** the form is in `new` mode and exactly one client matches the selected `type`
+- **THEN** that client is auto-selected and the selector is not shown
+
+### Requirement: Asynchronous email and username uniqueness
+
+The form SHALL validate `email` and `username` for server-side uniqueness asynchronously, excluding the account's own current value when in `edit` mode.
+
+#### Scenario: Duplicate email rejected
+
+- **WHEN** the user enters an email already used by another account
+- **THEN** a uniqueness error is shown on the `email` field and submission is blocked
+
+#### Scenario: Own email accepted in edit mode
+
+- **WHEN** the account is edited and the `email` keeps its original value
+- **THEN** no uniqueness error is raised for that value
+
+### Requirement: Username rendering per account type
+
+The form SHALL render the `username` field bound to a single control regardless of whether the visible block is the `SERVICE` block or the `USER` block.
+
+#### Scenario: Service account shows username
+
+- **WHEN** the selected `type` is `SERVICE`
+- **THEN** the `username` field is shown and required
+
+#### Scenario: User account shows username
+
+- **WHEN** the selected `type` is `USER`
+- **THEN** the `username` field is shown and required
+
+### Requirement: Tenant assignment
+
+The form SHALL show the `tenantIds` multi-select and require at least one tenant when more than one tenant option exists, and SHALL auto-select the only tenant in `new` mode when a single option exists.
+
+#### Scenario: Tenant required when multiple options
+
+- **WHEN** more than one tenant option is available and none is selected
+- **THEN** submission is blocked with a required-validation error on `tenantIds`
+
+#### Scenario: Single tenant auto-selected
+
+- **WHEN** the form is in `new` mode and exactly one tenant option exists
+- **THEN** that tenant is pre-selected
+
+### Requirement: Password requirement scoped to user accounts
+
+The form SHALL require `password` and `repeatPassword` only when `type` is `USER` and `mode` is `new`, and SHALL clear those validators for `SERVICE` accounts.
+
+#### Scenario: Password required for new user account
+
+- **WHEN** `type` is `USER`, `mode` is `new`, and `password` is empty
+- **THEN** submission is blocked with a required-validation error on `password`
+
+#### Scenario: Password not required for service account
+
+- **WHEN** `type` is `SERVICE`
+- **THEN** `password` and `repeatPassword` carry no validation errors when empty
+
+### Requirement: Password strength rules
+
+The `password` field SHALL satisfy the strength rules — minimum length 8, at least one digit, one special character, one lowercase and one uppercase letter — when validated for a `USER` account.
+
+#### Scenario: Weak password rejected
+
+- **WHEN** a `USER` account password fails any strength rule
+- **THEN** a password-rule error is shown and submission is blocked
+
+### Requirement: Password confirmation match
+
+The `repeatPassword` field SHALL equal the `password` field value.
+
+#### Scenario: Mismatched confirmation rejected
+
+- **WHEN** `repeatPassword` differs from `password`
+- **THEN** a match error is shown on `repeatPassword` and submission is blocked
+
+### Requirement: User identity fields for user accounts
+
+The form SHALL require `name` and `surname` when `type` is `USER`.
+
+#### Scenario: Missing name rejected for user account
+
+- **WHEN** `type` is `USER` and `name` or `surname` is empty
+- **THEN** submission is blocked with a required-validation error on the empty field
+
+### Requirement: Submit payload assembly and sanitization
+
+On submit, the form SHALL lowercase `email` and `username`, strip `repeatPassword`, null the `user` object for `SERVICE` accounts, and generate client-side UUIDs for new account and user records.
+
+#### Scenario: Service submit nulls the user object
+
+- **WHEN** a valid `SERVICE` account is submitted
+- **THEN** the emitted payload has `user` set to `null`
+
+#### Scenario: New user submit carries generated ids and sanitized values
+
+- **WHEN** a valid new `USER` account is submitted
+- **THEN** the emitted payload has a generated account `id`, a generated `user.id` whose `accountId` matches the account `id`, lowercased `email`/`username`, and no `repeatPassword`
+
+### Requirement: Per-field validation feedback
+
+The form SHALL surface validation errors per field through the Signal Forms error model so each invalid control displays its own messages.
+
+#### Scenario: Field error displayed
+
+- **WHEN** a control becomes invalid and is touched
+- **THEN** that control's field shows its validation message(s)
