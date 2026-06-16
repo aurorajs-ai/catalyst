@@ -1045,7 +1045,7 @@ export interface OAuthApplication {
     rowId: GraphQLInt;
     code: GraphQLString;
     name: GraphQLString;
-    secret?: Nullable<GraphQLString>;
+    secret: GraphQLString;
     isMaster: GraphQLBoolean;
     clients?: Nullable<Nullable<OAuthClient>[]>;
     createdAt?: Nullable<GraphQLISODateTime>;

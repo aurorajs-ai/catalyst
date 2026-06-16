@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:2a4cab1bffede2e4518f821fb0f6ee334e854a73",
+      "integrity": "sha1:4acfa115f2cb2dc95d36b62d937adbd176b8c50d",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
