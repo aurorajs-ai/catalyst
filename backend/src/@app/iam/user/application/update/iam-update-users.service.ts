@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/user.aurora.yaml
  */
+import { IamUpdateUsersInput } from '@api/graphql';
 import { IamSequelizeUserRepository } from '@app/iam/user';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { QueryStatement } from '@aurorajs.dev/core-common';
@@ -12,7 +13,7 @@ export class IamUpdateUsersService {
   constructor(private readonly repository: IamSequelizeUserRepository) {}
 
   async main(
-    payload: any,
+    payload: IamUpdateUsersInput,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,

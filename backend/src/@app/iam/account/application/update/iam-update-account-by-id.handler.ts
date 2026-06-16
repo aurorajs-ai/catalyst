@@ -2,7 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount, IamAccountTypeEnum, IamUpdateAccountByIdInput } from '@api/graphql';
+import {
+  IamAccount,
+  IamAccountTypeEnum,
+  IamUpdateAccountByIdInput,
+  IamUpdateUserByIdInput,
+} from '@api/graphql';
 import {
   IamFindAccountByIdService,
   IamGetAccountsService,
@@ -176,7 +181,7 @@ export class IamUpdateAccountByIdHandler {
     // #region update user (if USER and payload.user provided)
     const existingUser = (existing as IamAccount & { user?: { id?: string } }).user;
     if (existing.type === IamAccountTypeEnum.USER && payload.user && existingUser?.id) {
-      const userPayload: Record<string, unknown> = {
+      const userPayload: IamUpdateUserByIdInput = {
         ...payload.user,
         id: existingUser.id,
       };
