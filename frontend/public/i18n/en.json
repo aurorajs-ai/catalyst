@@ -67,6 +67,7 @@
   "Unlink": "Unlink",
   "UnlinkSelected": "Unlink selected",
   "Validations": {
+    "AbsoluteHttpUrl": "Enter an absolute http(s) URL without a fragment.",
     "Default": "This field is invalid.",
     "Email": "Enter a valid email address.",
     "MatchOther": "Values do not match.",

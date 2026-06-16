@@ -57,6 +57,7 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
     uniqueUsername: { key: 'Validations.UniqueUsername' },
     matchOther: { key: 'Validations.MatchOther' },
     passwordRule: { key: 'Validations.PasswordRule' },
+    absoluteHttpUrl: { key: 'Validations.AbsoluteHttpUrl' },
   }),
   // Non-blocking: kick off lang load at boot. The signal hydrates synchronously
   // from SessionService localStorage; this just refreshes/warms when stale.
