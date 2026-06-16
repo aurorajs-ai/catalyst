@@ -14,6 +14,12 @@
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
+  {
+    items: [
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleNames)}Input`,
+    ],
+    path: '@api/graphql',
+  },
 ]; _%>
 <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
 <%_ importsArray.push({
@@ -31,7 +37,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
   ) {}
 
   async main(
-    payload: any,
+    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
