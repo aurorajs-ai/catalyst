@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, output } from '@angular/core';
+import { Component, computed, effect, input, output, untracked } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideLink2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -185,10 +185,12 @@ export class GridPickDialog<T extends { id: string }> {
   protected readonly canPickRow = (row: Row<T>): boolean => !this.multi() && row.getCanSelect();
 
   constructor() {
-    // Emit stateChange when debounced search settles.
+    // Emit stateChange when debounced search settles. The emission reads sort/pagination
+    // state; wrap it in untracked() so the effect subscribes ONLY to debouncedValue and does
+    // not re-fire (double-emit) on sort/pagination changes, which emit via their own callbacks.
     effect(() => {
       this.search.debouncedValue();
-      this.emitStateChange();
+      untracked(() => this.emitStateChange());
     });
 
     // Reset selection and search when the dialog closes.
