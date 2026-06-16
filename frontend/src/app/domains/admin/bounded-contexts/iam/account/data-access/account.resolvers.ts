@@ -33,6 +33,21 @@ import { getAccountStandaloneColumns } from '../account.columns';
 import { ACCOUNT_DETAIL_CONFIG } from './account.detail-config';
 import { ACCOUNT_LIST_CONFIG } from './account.list-config';
 
+/**
+ * Resolved data for the account detail page. `item` is present only in edit
+ * mode (the `edit/:id` route resolves it); the `new` route omits it. Both
+ * routes provide every option list because the combined form needs them in
+ * both modes. Shared by the resolvers and `AccountDetailComponent`.
+ */
+export interface AccountResolverData {
+  item?: IamAccount | null;
+  tenantOptions: IamTenant[];
+  roleOptions: IamRole[];
+  tagOptions: IamTag[];
+  clientOptions: OAuthClient[];
+  langOptions: CoreLang[];
+}
+
 const optionList$ = <T>(config: {
   queryPagination: unknown;
   paginationKey: string;
@@ -72,13 +87,7 @@ export const accountListResolver: ResolveFn<{
   });
 };
 
-export const accountNewResolver: ResolveFn<{
-  tenantOptions: IamTenant[];
-  roleOptions: IamRole[];
-  tagOptions: IamTag[];
-  clientOptions: OAuthClient[];
-  langOptions: CoreLang[];
-}> = () =>
+export const accountNewResolver: ResolveFn<AccountResolverData> = () =>
   forkJoin({
     tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG),
     roleOptions: optionList$<IamRole>(ROLE_LIST_CONFIG),
@@ -87,16 +96,7 @@ export const accountNewResolver: ResolveFn<{
     langOptions: langOptions$(),
   });
 
-export const accountDetailResolver: ResolveFn<
-  {
-    item: IamAccount | null;
-    tenantOptions: IamTenant[];
-    roleOptions: IamRole[];
-    tagOptions: IamTag[];
-    clientOptions: OAuthClient[];
-    langOptions: CoreLang[];
-  } | null
-> = (route) => {
+export const accountDetailResolver: ResolveFn<AccountResolverData | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey, fields } = ACCOUNT_DETAIL_CONFIG;

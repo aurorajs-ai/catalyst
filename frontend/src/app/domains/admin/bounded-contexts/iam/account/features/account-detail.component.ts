@@ -1,7 +1,10 @@
 /**
  * Account detail page — combined account+user form.
  * Overrides the codegen scaffold (excludedFiles in cliter/iam/account.aurora.yaml).
- * See `openspec/specs/iam-account-management-ui/spec.md`.
+ * Form card is intentionally full-width (no max-w) — the 2-column form is wider
+ * than the other detail pages; this is a deliberate divergence from the
+ * `max-w-*` pattern used by role/bounded-context detail.
+ * See `openspec/specs/iam-account-form/spec.md` for the behavioral contract.
  */
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -23,6 +26,7 @@ import {
 } from '@src/src/app/aurora.types';
 import { ACCOUNT_DETAIL_CONFIG } from '../data-access/account.detail-config';
 import { ACCOUNT_LIST_CONFIG } from '../data-access/account.list-config';
+import { type AccountResolverData } from '../data-access/account.resolvers';
 import { AccountFormComponent } from './account-form.component';
 
 @Component({
@@ -60,7 +64,12 @@ import { AccountFormComponent } from './account-form.component';
             {{ t('Cancel') }}
           </button>
           <button
-            [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+            [disabled]="
+              form.signalForm().invalid() ||
+              form.signalForm().pending() ||
+              !form.signalForm().dirty() ||
+              shell.loading()
+            "
             hlmBtn
             size="sm"
             (click)="form.submit()"
@@ -124,15 +133,11 @@ export default class AccountDetailComponent {
   ]);
 
   constructor() {
+    // Routes resolve different keys: `new` → `init`, `edit/:id` → `item`
+    // (both carry the option lists; only edit carries `item`). Read whichever
+    // the active route populated. Shape: AccountResolverData (see resolvers).
     const resolved = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
-      | {
-          item?: IamAccount | null;
-          tenantOptions?: IamTenant[];
-          roleOptions?: IamRole[];
-          tagOptions?: IamTag[];
-          clientOptions?: OAuthClient[];
-          langOptions?: CoreLang[];
-        }
+      | AccountResolverData
       | null
       | undefined;
     if (resolved?.item) {
