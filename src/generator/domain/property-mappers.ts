@@ -352,7 +352,11 @@ export function calculateFormGroupCol(property: Property): string {
     }
 
     case 'date':
-    case 'enum':
+    case 'dateTime':
+    case 'enum': {
+      return 'col-4';
+    }
+
     case 'timestamp': {
       return 'col-4';
     }
