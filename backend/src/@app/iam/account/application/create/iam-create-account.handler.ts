@@ -1,3 +1,7 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/account.aurora.yaml
+ */
 import {
   IamAccount,
   IamAccountTypeEnum,
