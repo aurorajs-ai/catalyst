@@ -134,7 +134,7 @@ _%>
       return include('/partials/fields/varchar-field', fieldCtx(property, colSpan));
     if (property.type === 'text')
       return include('/partials/fields/text-field', fieldCtx(property, colSpan));
-    if (property.type === 'int' || property.type === 'smallint' || property.type === 'bigint' || property.type === 'decimal' || property.type === 'float')
+    if (property.type === 'int' || property.type === 'smallint' || property.type === 'bigint' || property.type === 'decimal' || property.type === 'float' || property.type === 'timestamp')
       return include('/partials/fields/number-field', fieldCtx(property, colSpan));
     if (property.type === 'boolean')
       return include('/partials/fields/boolean-field', fieldCtx(property, colSpan));
@@ -144,8 +144,10 @@ _%>
       return include('/partials/fields/enum-field', fieldCtx(property, colSpan));
     if (property.type === 'password')
       return include('/partials/fields/password-field', fieldCtx(property, colSpan));
-    if (property.type === 'date' || property.type === 'timestamp')
+    if (property.type === 'date')
       return include('/partials/fields/date-field', fieldCtx(property, colSpan));
+    if (property.type === 'dateTime')
+      return include('/partials/fields/datetime-field', fieldCtx(property, colSpan));
     return '';
   }
 _%>

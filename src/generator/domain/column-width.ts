@@ -66,7 +66,7 @@ export function getColumnSizingForProperty(
     }
 
     case 'date':
-    case 'timestamp': {
+    case 'dateTime': {
       return { size: 140 };
     }
 
@@ -78,7 +78,8 @@ export function getColumnSizingForProperty(
     case 'decimal':
     case 'float':
     case 'int':
-    case 'smallint': {
+    case 'smallint':
+    case 'timestamp': {
       return { size: 100 };
     }
 

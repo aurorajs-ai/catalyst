@@ -24,6 +24,7 @@ export function getPickModelDefault(property: Property): string {
 
     case 'bigint':
     case 'date':
+    case 'dateTime':
     case 'decimal':
     case 'enum':
     case 'float':
@@ -94,8 +95,12 @@ export function getControlValueType(property: Property): string {
       return 'number | null';
     }
 
+    case 'timestamp': {
+      return 'number | null';
+    }
+
     default: {
-      // date, timestamp, enum, id, and any future scalar: nullable string.
+      // date, dateTime, enum, id, and any future scalar: nullable string.
       return 'string | null';
     }
   }

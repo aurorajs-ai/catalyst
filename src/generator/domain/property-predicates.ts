@@ -42,7 +42,7 @@ export const isBinary = (p: Property): boolean =>
 
 export const isTimezone = (p: Property): boolean => {
   if (p.applyTimezone === false) return false;
-  return p.type === 'timestamp';
+  return p.type === 'dateTime';
 };
 
 export const isUnaccent = (p: Property): boolean =>

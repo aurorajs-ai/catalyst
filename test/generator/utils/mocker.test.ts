@@ -66,12 +66,13 @@ describe('mocker', () => {
       expect(result).to.equal('2022-01-01');
     });
 
-    it('returns fixed timestamp for timestamp type', () => {
+    it('returns fixed epoch number for timestamp type (re-modeled to numeric)', () => {
       const result = mocker({
         property: makeProperty({ type: 'timestamp' }),
         type: 'fixedData',
       });
-      expect(result).to.equal('2022-01-01 00:00:00');
+      expect(result).to.be.a('number');
+      expect(result).to.equal(1_640_995_200_000);
     });
 
     it('returns JSON string for json type', () => {
@@ -135,13 +136,11 @@ describe('mocker', () => {
       expect(result).to.be.a('number');
     });
 
-    it('returns ISO-like timestamp for timestamp property', () => {
+    it('returns epoch number for timestamp property (re-modeled to numeric)', () => {
       const result = mocker({
         property: makeProperty({ type: 'timestamp' }),
       });
-      expect(result).to.be.a('string');
-      // Format: YYYY-MM-DD HH:MM:SS
-      expect(result as string).to.match(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+      expect(result).to.be.a('number');
     });
   });
 

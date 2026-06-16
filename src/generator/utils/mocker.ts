@@ -149,6 +149,10 @@ function mockRandom(
       return faker.date.recent().toISOString().slice(0, 10);
     }
 
+    case 'dateTime': {
+      return faker.date.recent().toISOString().replace('Z', '+00:00').slice(0, 19) + 'Z';
+    }
+
     case 'decimal': {
       return totalDigits && decimalDigits
         ? randomDecimalDigits(totalDigits, decimalDigits)
@@ -208,7 +212,7 @@ function mockRandom(
 
     case 'timestamp':
     case 'timestamp.recent': {
-      return faker.date.recent().toISOString().replace('T', ' ').slice(0, 19);
+      return faker.date.recent().getTime();
     }
 
     case 'tinyint':
@@ -277,6 +281,10 @@ function mockFixed(
       return '2022-01-01';
     }
 
+    case 'dateTime': {
+      return '2022-01-01T00:00:00Z';
+    }
+
     case 'decimal': {
       return totalDigits && decimalDigits
         ? Number.parseFloat(
@@ -340,7 +348,7 @@ function mockFixed(
 
     case 'timestamp':
     case 'timestamp.recent': {
-      return '2022-01-01 00:00:00';
+      return 1_640_995_200_000;
     }
 
     case 'tinyint':

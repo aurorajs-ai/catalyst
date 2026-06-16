@@ -18,6 +18,7 @@ export type PropertyType =
   | 'boolean'
   | 'char'
   | 'date'
+  | 'dateTime'
   | 'decimal'
   | 'encrypted'
   | 'enum'
@@ -186,7 +187,7 @@ export interface PropertyWidget {
 export interface Property {
   /** Owning aggregate name. Set by the loader; optional at author time. */
   aggregateName?: string;
-  /** For `timestamp`: store with timezone when true. */
+  /** For `dateTime` (and `timestamp`): store with timezone when true. */
   applyTimezone?: boolean;
   /** Element descriptor for `array` types. */
   arrayOptions?: PropertyArrayOptions;

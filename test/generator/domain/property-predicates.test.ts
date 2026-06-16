@@ -185,15 +185,19 @@ describe('property-predicates', () => {
   });
 
   describe('isTimezone', () => {
-    it('returns true for timestamp type', () => {
-      expect(isTimezone(makeProperty({ type: 'timestamp' }))).to.be.true;
+    it('returns true for dateTime type', () => {
+      expect(isTimezone(makeProperty({ type: 'dateTime' }))).to.be.true;
+    });
+
+    it('returns false for timestamp type (re-modeled: numeric epoch, no timezone)', () => {
+      expect(isTimezone(makeProperty({ type: 'timestamp' }))).to.be.false;
     });
 
     it('returns false when applyTimezone is false', () => {
-      expect(isTimezone(makeProperty({ applyTimezone: false, type: 'timestamp' }))).to.be.false;
+      expect(isTimezone(makeProperty({ applyTimezone: false, type: 'dateTime' }))).to.be.false;
     });
 
-    it('returns false for non-timestamp type', () => {
+    it('returns false for non-dateTime type', () => {
       expect(isTimezone(makeProperty({ type: 'varchar' }))).to.be.false;
     });
   });

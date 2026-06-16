@@ -21,9 +21,13 @@ describe('property-width', () => {
       expect(getDefaultSpan(makeProperty('boolean'))).to.equal(3);
     });
 
-    it('returns 3 for date / time / timestamp', () => {
+    it('returns 3 for date / dateTime (date group)', () => {
       expect(getDefaultSpan(makeProperty('date'))).to.equal(3);
-      expect(getDefaultSpan(makeProperty('timestamp'))).to.equal(3);
+      expect(getDefaultSpan(makeProperty('dateTime'))).to.equal(3);
+    });
+
+    it('returns 4 for timestamp (re-modeled to numeric group)', () => {
+      expect(getDefaultSpan(makeProperty('timestamp'))).to.equal(4);
     });
 
     it('returns 3 for enum with ≤5 options', () => {
