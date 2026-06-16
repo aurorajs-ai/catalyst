@@ -267,14 +267,9 @@ export default class RoleDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
-      | {
-          item?: IamRole | null;
-        }
-      | null
-      | undefined;
-    if (data?.item) {
-      this.shell.setInitial(data.item);
+    const item = this.route.snapshot.data['item'] as IamRole | null | undefined;
+    if (item) {
+      this.shell.setInitial(item);
     }
     void this.permissionPivot.init();
   }
