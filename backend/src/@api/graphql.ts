@@ -573,7 +573,7 @@ export interface OAuthCreateRefreshTokenInput {
     accessTokenId: string;
     token: GraphQLString;
     isRevoked: GraphQLBoolean;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthUpdateRefreshTokenByIdInput {
@@ -581,7 +581,7 @@ export interface OAuthUpdateRefreshTokenByIdInput {
     accessTokenId?: Nullable<string>;
     token?: Nullable<GraphQLString>;
     isRevoked?: Nullable<GraphQLBoolean>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthUpdateRefreshTokensInput {
@@ -589,7 +589,7 @@ export interface OAuthUpdateRefreshTokensInput {
     accessTokenId?: Nullable<string>;
     token?: Nullable<GraphQLString>;
     isRevoked?: Nullable<GraphQLBoolean>;
-    expiresAt?: Nullable<GraphQLTimestamp>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthCreateScopeInput {
@@ -1121,10 +1121,10 @@ export interface OAuthRefreshToken {
     accessToken?: Nullable<OAuthAccessToken>;
     token: GraphQLString;
     isRevoked: GraphQLBoolean;
-    expiresAt?: Nullable<GraphQLTimestamp>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthScope {

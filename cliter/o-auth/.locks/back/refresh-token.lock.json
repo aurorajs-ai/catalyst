@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:2b0f5836b18c64676b6297a6c925ee3fbec4b554",
+      "integrity": "sha1:2342c49c49c0276dbdb083cf4652cfa6252cb1ca",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "backend/src/@app/o-auth/refresh-token/application/paginate/o-auth-paginate-refresh-tokens.service.ts"
     },
     {
-      "integrity": "sha1:b9795b3268a412a4da6b83f131a6f65b4ce2e09a",
+      "integrity": "sha1:c4ebe7a1ae7717c604ebbdca2722e529d6d5f2f3",
       "path": "backend/src/@app/o-auth/refresh-token/domain/o-auth-refresh-token.field-schema.ts"
     },
     {
@@ -69,7 +69,7 @@
       "path": "backend/src/@app/o-auth/refresh-token/infrastructure/sequelize/o-auth-sequelize-refresh-token.repository.ts"
     },
     {
-      "integrity": "sha1:7dac3c614d6433c282016d71f080311bbc6dbc0f",
+      "integrity": "sha1:55cece91921ad2514d87997559a5a3b75066cbd6",
       "path": "backend/src/@api/o-auth/o-auth.seeder.ts"
     },
     {
@@ -113,7 +113,7 @@
       "path": "backend/src/@api/o-auth/refresh-token/dto/index.ts"
     },
     {
-      "integrity": "sha1:4e61bc588b868acf77bb8eee2f475ccd5dafe199",
+      "integrity": "sha1:4fed65754a6081930f1d5e26a6434254918f01f4",
       "path": "backend/src/@api/o-auth/refresh-token/graphql/o-auth-refresh-token.graphql"
     },
     {
@@ -141,5 +141,5 @@
       "path": "backend/src/@api/o-auth/refresh-token/resolvers/o-auth-paginate-refresh-tokens.resolver.ts"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
