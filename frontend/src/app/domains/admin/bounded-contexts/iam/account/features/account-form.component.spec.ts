@@ -674,4 +674,141 @@ describe('AccountFormComponent (Signal Forms)', () => {
       expect(user?.['repeatPassword']).toBeUndefined();
     });
   });
+
+  // ─── Scope options (client-derived) ─────────────────────────────────────
+
+  /**
+   * Probe type to access protected members without casting per test.
+   * `scopeOptions` is a WritableSignal (linkedSignal), so we call it as a function.
+   */
+  type ScopeProbe = {
+    scopeOptions: () => string[];
+    onClientChange: (id: string | null | undefined) => void;
+  };
+
+  describe('Scope options (client-derived)', () => {
+    /**
+     * Test A — MUST BE RED on the current effect-based code.
+     *
+     * The edit-mode scopeOptions effect runs asynchronously on the scheduler.
+     * Without `TestBed.tick()`, the effect has not run yet and `scopeOptions()`
+     * still returns `[]`. After the linkedSignal refactor, the initial value is
+     * computed pull-based (on read), so it is available synchronously — green.
+     *
+     * Non-tautology: if we revert to signal+effect the test fails again because
+     * the effect requires a tick that this test deliberately withholds.
+     */
+    it('A — edit mode: scopeOptions reflect initial client scopes SYNCHRONOUSLY (no tick)', () => {
+      fixture.componentRef.setInput('mode', 'edit');
+      fixture.componentRef.setInput('clientOptions', [
+        {
+          id: 'client-edit',
+          grantType: 'PASSWORD',
+          name: 'Edit Client',
+          scopeOptions: ['read', 'write'],
+        } as unknown as OAuthClient,
+      ]);
+      fixture.componentRef.setInput('initial', {
+        id: 'acc-edit',
+        type: IamAccountTypeEnum.USER,
+        email: 'edit@example.com',
+        username: 'edituser',
+        tenants: [{ id: 'tenant-1' }],
+        clientId: 'client-edit',
+        client: {
+          id: 'client-edit',
+          grantType: 'PASSWORD',
+          name: 'Edit Client',
+          scopeOptions: ['read', 'write'],
+        },
+      } as unknown as IamAccount);
+
+      // No TestBed.tick() — the linkedSignal must deliver the value synchronously.
+      const probe = component as unknown as ScopeProbe;
+      expect(probe.scopeOptions()).toEqual(['read', 'write']);
+    });
+
+    /**
+     * Test B — override preservation.
+     *
+     * After the initial hydration, a user-driven `onClientChange` call must
+     * overwrite scopeOptions with the new client's scopes, and a subsequent
+     * `onClientChange(undefined)` must reset it to `[]`.
+     *
+     * Non-tautology: if the linkedSignal loses writable semantics (i.e. reverts
+     * to a read-only computed), the `.set()` inside `onClientChange` would throw
+     * and/or the value would not update.
+     */
+    it('B — override: onClientChange updates scopeOptions; clearing sets to []', () => {
+      fixture.componentRef.setInput('mode', 'edit');
+      fixture.componentRef.setInput('clientOptions', [
+        {
+          id: 'client-edit',
+          grantType: 'PASSWORD',
+          name: 'Edit Client',
+          scopeOptions: ['read', 'write'],
+        } as unknown as OAuthClient,
+        {
+          id: 'client-other',
+          grantType: 'PASSWORD',
+          name: 'Other Client',
+          scopeOptions: ['admin', 'super'],
+        } as unknown as OAuthClient,
+      ]);
+      fixture.componentRef.setInput('initial', {
+        id: 'acc-edit',
+        type: IamAccountTypeEnum.USER,
+        email: 'edit@example.com',
+        username: 'edituser',
+        tenants: [{ id: 'tenant-1' }],
+        clientId: 'client-edit',
+        client: {
+          id: 'client-edit',
+          grantType: 'PASSWORD',
+          name: 'Edit Client',
+          scopeOptions: ['read', 'write'],
+        },
+      } as unknown as IamAccount);
+
+      const probe = component as unknown as ScopeProbe;
+
+      // Initial state: edit-mode client scopes hydrated.
+      expect(probe.scopeOptions()).toEqual(['read', 'write']);
+
+      // User picks a different client.
+      probe.onClientChange('client-other');
+      expect(probe.scopeOptions()).toEqual(['admin', 'super']);
+
+      // User clears the selection.
+      probe.onClientChange(undefined);
+      expect(probe.scopeOptions()).toEqual([]);
+    });
+
+    /**
+     * Test C — new-mode regression.
+     *
+     * In new mode the default is `[]` (no initial client). When a single client
+     * is available and filtered, the auto-select effect calls `scopeOptions.set()`
+     * — the write must survive (the linkedSignal computation for new mode returns
+     * `[]`, which means the effect's `.set()` is the override that sticks until
+     * `initial()` changes).
+     */
+    it('C — new mode: single-client auto-select effect can still set scopeOptions', () => {
+      fixture.componentRef.setInput('mode', 'new');
+      fixture.componentRef.setInput('clientOptions', [
+        {
+          id: 'client-only',
+          grantType: 'PASSWORD',
+          name: 'Only Client',
+          scopeOptions: ['scope-a'],
+        } as unknown as OAuthClient,
+      ]);
+
+      // Flush so the auto-select effect runs.
+      TestBed.tick();
+
+      const probe = component as unknown as ScopeProbe;
+      expect(probe.scopeOptions()).toEqual(['scope-a']);
+    });
+  });
 });

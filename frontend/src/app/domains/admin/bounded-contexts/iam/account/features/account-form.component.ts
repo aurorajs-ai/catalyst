@@ -10,16 +10,7 @@
  * D4: custom validate() callbacks for passwordRule + matchOther.
  * D5: au-multiple-search-select for tenantIds/roleIds/tags/scopes.
  */
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  linkedSignal,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, output } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
   debounce,
@@ -851,8 +842,18 @@ export class AccountFormComponent {
   protected readonly clientItemToString = itemLabelOf(this.clientOptions);
   protected readonly langItemToString = itemLabelOf(this.langOptions);
 
-  // scopeOptions derived from the selected client
-  protected readonly scopeOptions = signal<string[]>([]);
+  // scopeOptions derived from the selected client. linkedSignal (not signal+effect): the
+  // edit-mode initial value is computed declaratively from initial().client; user-driven
+  // writes (onClientChange / onTypeChange / single-client auto-select) override it between
+  // recomputations, and it re-seeds if `initial()` changes — same pattern as `model`.
+  protected readonly scopeOptions = linkedSignal<string[]>(() => {
+    const init = this.initial();
+    if (init && this.mode() === 'edit') {
+      const client = (init as IamAccount & { client?: OAuthClient | null }).client;
+      if (client) return this.extractScopeOptions(client);
+    }
+    return [];
+  });
 
   protected readonly scopeOptionsList = computed(() =>
     this.scopeOptions().map((s) => ({ value: s, label: s })),
@@ -885,17 +886,6 @@ export class AccountFormComponent {
         const id = clients[0].id;
         this.model.update((m) => (m.clientId === id ? m : { ...m, clientId: id }));
         this.scopeOptions.set(this.extractScopeOptions(clients[0]));
-      }
-    });
-
-    // Initialize scopeOptions from existing client in edit mode
-    effect(() => {
-      const init = this.initial();
-      if (init && this.mode() === 'edit') {
-        const client = (init as IamAccount & { client?: OAuthClient | null }).client;
-        if (client) {
-          this.scopeOptions.set(this.extractScopeOptions(client));
-        }
       }
     });
   }
