@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/data-access/index.ts"
     },
     {
-      "integrity": "sha1:e4a8a0f19d335322041fa1f7bd2afeabac0abcbb",
+      "integrity": "sha1:05705e7a571b4225265856f8c65028aeda454000",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-detail.component.ts"
     },
     {
