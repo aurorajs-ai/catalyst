@@ -14,6 +14,7 @@
   {
     items: [
       it.schema.aggregateName,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Input`,
     ],
     path: '@api/graphql',
   },
@@ -35,7 +36,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
   ) {}
 
   async main(
-    payload: any,
+    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input,
     handlerMeta?: HandlerMeta,
   ): Promise<void>
   {
