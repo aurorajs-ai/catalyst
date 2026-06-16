@@ -210,7 +210,7 @@ export function getGraphqlType(
   }
 
   if (property.type === 'array' && property.arrayOptions) {
-    return `[${GRAPHQL_TYPES[property.arrayOptions.type]}]`;
+    return `[${GRAPHQL_TYPES[property.arrayOptions.type]}!]`;
   }
 
   return GRAPHQL_TYPES[property.type];
@@ -237,7 +237,7 @@ export function getGraphqlCreateType(
   }
 
   if (property.type === 'array' && property.arrayOptions) {
-    return `[${GRAPHQL_TYPES[property.arrayOptions.type]}]`;
+    return `[${GRAPHQL_TYPES[property.arrayOptions.type]}!]`;
   }
 
   return GRAPHQL_TYPES[property.type];
@@ -264,7 +264,7 @@ export function getGraphqlUpdateType(
   }
 
   if (property.type === 'array' && property.arrayOptions) {
-    return `[${GRAPHQL_TYPES[property.arrayOptions.type]}]`;
+    return `[${GRAPHQL_TYPES[property.arrayOptions.type]}!]`;
   }
 
   return GRAPHQL_TYPES[property.type];

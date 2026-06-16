@@ -1,0 +1,27 @@
+# Tasks: generator-array-element-non-null
+
+## 1. Test en ROJO (render-level, patrón `render()` de `test/codegen/*`)
+
+- [x] 1.1 Crear `test/codegen/backend/array-element-non-null-graphql.test.ts`. Helper: `render(TEMPLATE_GRAPHQL, templateData)` sobre `@api/__module_name__/graphql/__bounded_context_name__-__module_name__.graphql.eta`, con un schema que contenga (a) un campo `type: array` con `arrayOptions.type: id`, (b) un `type: array` con `arrayOptions.type: enum` o `varchar`, y (c) una relación `many-to-many`. Reutilizar la fixture `o-auth/scope` (ya tiene `scopeOptions: array` + relación) vía `loadSchema` o un schema inline mínimo — seguir el patrón de carga de `test/codegen/frontend/scalar-array-options-input.test.ts`. Solo assertions de string (Chai), sin snapshots.
+- [x] 1.2 Test EN ROJO — **scalar array de id**: el tipo del agregado, el Create input y el Update input emiten `[ID!]` para el campo array; assertar la AUSENCIA del `[ID]` desnudo de elemento para ese campo.
+- [x] 1.3 Test EN ROJO — **scalar array de enum/varchar**: mismas tres ubicaciones emiten `[<MappedType>!]`; sin `[<MappedType>]` desnudo de elemento.
+- [x] 1.4 Test EN ROJO — **many-to-many `...Ids`**: el campo `<singular>Ids` emite `[ID!]` en el tipo del agregado, el Create input y el/los Update input(s); sin `[ID]` desnudo.
+- [x] 1.5 Test EN ROJO — **separación lista/elemento**: con `nullable: true` el campo emite `[X!]` (lista nullable, elemento no-null); con `nullable: false` emite `[X!]!`. El `!` de elemento está en ambos; el `!` de lista sigue el flag `nullable`.
+- [x] 1.6 (opcional, guard barato) Extender el bloque `describe('getGraphqlType')` de `test/generator/domain/property-mappers.test.ts` con una assertion de array: `expect(getGraphqlType(arrayProp)).to.equal('[ID!]')`. NO tocar las assertions existentes de one-to-many (`[Item]`) ni many-to-one (`Category`) — su presencia inalterada prueba que las ramas de relación no regresan.
+
+## 2. Verde (generador + plantilla)
+
+- [x] 2.1 `src/generator/domain/property-mappers.ts` — rama `type === 'array'` de las tres funciones, un token cada una: `getGraphqlType` (línea 212), `getGraphqlCreateType` (línea 239), `getGraphqlUpdateType` (línea 266): `[${GRAPHQL_TYPES[...type]}]` → `[${GRAPHQL_TYPES[...type]}!]`. NO tocar las ramas de relación. (`getGraphqlTypeProperty` es alias de `getGraphqlType`, hereda el fix.) Tests 1.2 / 1.3 / 1.5 (scalar) en verde.
+- [x] 2.2 `src/templates/codegen/backend/@api/__module_name__/graphql/__bounded_context_name__-__module_name__.graphql.eta` — las cuatro líneas m2m con acoplamiento de `!` de elemento al flag `nullable` se corrigen: (a) tipo del agregado: `[GraphQLString<%= !prop.nullable ? '!' : '' %>]` → `[GraphQLString!]` (element `!` incondicional; el acoplamiento era el bug); (b) Create input: `[ID]` → `[ID!]`; (c) Update inputs (×2): `[ID]` → `[ID!]`. Preservando `<%= !prop.nullable ? '!' : '' %>` de lista donde exista. Tests 1.4 y el nuevo gap del read-type del aggregate en verde. NOTA revisada (2026-06-15): el read-type del aggregate usaba `[GraphQLString...]` con el `!` de elemento ACOPLADO al flag nullable — ese era el finding del revisor, ahora cerrado. Todas las posiciones `...Ids` (aggregate type + 3 inputs) emiten elemento non-null.
+- [x] 2.3 Confirmar que NO se edita `GRAPHQL_TYPES.manyToMany` (`config.ts:154`): la plantilla SDL no enruta m2m por los mappers, así que editarlo sería un no-op (decisión D3). Sin cambios en `config.ts`.
+
+## 3. Build + suite completa
+
+- [x] 3.1 `pnpm build` (necesario: el dev-runner resuelve plantillas y generador desde `dist/`; el build copia `src/templates` a `dist/templates`).
+- [x] 3.2 Test individual en verde: `pnpm exec mocha --forbid-only "test/codegen/backend/array-element-non-null-graphql.test.ts"`.
+- [x] 3.3 `pnpm test` completo en verde (Mocha sobre `test/**/*.test.ts` + `pnpm lint` vía `posttest`); cero regresiones en `property-mappers.test.ts` ni en las suites de codegen existentes. NOTA: el lint tiene 559 errores pre-existentes (igual antes y después del change); no se introdujeron errores nuevos. Los tests Mocha: 936 passing, 0 failing.
+
+## 4. Verificación + cierre
+
+- [x] 4.1 `/code-review` (cambio Medium) en contexto fresco sobre el diff. Juzgar que los tests fallarían si la emisión volviera a `[X]` (elemento nullable) o si solo se arreglara uno de los dos paths (mapper sin m2m, o m2m sin mapper). El gate de seguridad NO aplica: la superficie tocada (mappers SDL + plantilla GraphQL) no toca auth/secrets/endpoints/uploads/queries crudas. RESULTADO (2026-06-16): cero bugs de corrección en el change. Doble cobertura confirmada — los tests unitarios de mapper (líneas 83-151) atrapan la regresión del mapper; los tests render-level de m2m (líneas 245-275) atrapan la regresión de plantilla; assertions negativas (`.not.match(/\[ID\][^!]/)`) atrapan el revert a `[X]`. Único hallazgo: el working tree mezcla 2 ediciones huérfanas del change dateTime ya archivado (`calculateFormGroupCol` caso `dateTime` + assertion `timestamp → number`) que deben commitearse aparte.
+- [x] 4.2 `archive-memo.md` preparado (convención del repo): el rollout (regenerar SOLO el módulo `scope` en `aurora-catalyst` con el CLI local + `pnpm codegen`) NO es parte de este change del CLI; el resto de BCs se endurecen al regenerarse de forma natural; documentado que `[ID!]` materializa `string[]` en el front y resuelve el TS2345 de `roleIds`.
