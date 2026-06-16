@@ -33,15 +33,15 @@ type IamBoundedContext {
   """
   Timestamp when the bounded context was created. Automatically set on record creation. Used for audit trail and historical tracking.
   """
-  createdAt: GraphQLTimestamp
+  createdAt: GraphQLISODateTime
   """
   Timestamp when the bounded context was last updated. Automatically updated on any modification. Used for audit trail and change tracking.
   """
-  updatedAt: GraphQLTimestamp
+  updatedAt: GraphQLISODateTime
   """
   Soft delete timestamp. NULL indicates active record. When set, the bounded context is excluded from normal queries but preserved for audit and recovery purposes. Cascade affects associated permissions.
   """
-  deletedAt: GraphQLTimestamp
+  deletedAt: GraphQLISODateTime
 }
 
 input IamCreateBoundedContextInput {

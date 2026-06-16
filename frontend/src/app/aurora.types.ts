@@ -266,9 +266,9 @@ export enum IamAccountTypeEnum {
 export type IamBoundedContext = {
   __typename?: 'IamBoundedContext';
   /** Timestamp when the bounded context was created. Automatically set on record creation. Used for audit trail and historical tracking. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL indicates active record. When set, the bounded context is excluded from normal queries but preserved for audit and recovery purposes. Cascade affects associated permissions. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the bounded context. UUID v4 format, generated automatically on creation. Used as primary key and for references. */
   id: Scalars['ID']['output'];
   /** Indicates if the bounded context is currently active and available. Inactive bounded contexts are hidden from UI and their permissions are not enforced. Use for temporary disabling without deletion. */
@@ -284,7 +284,7 @@ export type IamBoundedContext = {
   /** Display order for UI lists and navigation menus. Lower numbers appear first. NULL values are sorted last. Allows manual organization of bounded contexts in administrative interfaces. */
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Timestamp when the bounded context was last updated. Automatically updated on any modification. Used for audit trail and change tracking. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type IamCreateAccountInput = {
@@ -354,7 +354,7 @@ export type IamCreateTenantAccountInput = {
 };
 
 export type IamCreateTenantInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
@@ -470,9 +470,9 @@ export type IamTenant = {
   /** Optional unique identifier code for the tenant, typically used for short references, URL slugs, or integration identifiers. Must be unique across all tenants when provided. Common formats: uppercase acronyms (e.g., "ACME"), lowercase slugs (e.g., "acme-corp"), or external system IDs. NULL indicates no code assigned. Useful for API integrations, subdomain generation, or customer-facing tenant identification without exposing UUIDs. Maximum 64 characters for flexibility with various coding schemes. */
   code?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the tenant was created. Automatically set on record creation. Part of the audit trail for tracking organizational onboarding and lifecycle. Used for tenant age calculations, subscription start dates, and compliance reporting. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL indicates an active tenant. When set, the tenant is hidden from normal queries but preserved for audit purposes, historical data integrity, and potential recovery. Deleted tenants cannot authenticate or be selected in tenant context switches, but their data remains accessible for administrative review and compliance audits. Accounts associated with deleted tenants retain the relationship for historical tracking. Used for compliance with data retention policies while maintaining multi-tenancy referential integrity. Consider data archival before deletion. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the tenant. UUID v4 format, generated automatically on creation. Used as primary key for referencing this tenant across the system and in all tenant-scoped data queries. Critical for data isolation and multi-tenancy enforcement. */
   id: Scalars['ID']['output'];
   /** Indicates whether the tenant is currently active and allowed to access the system. Defaults to false (inactive) for controlled onboarding - tenants must be explicitly activated after setup, typically after subscription verification or configuration completion. Inactive tenants cannot authenticate or access any resources, effectively suspending the entire organization's access. Used for subscription management, payment enforcement, or temporary suspension scenarios. This is separate from soft-delete (deletedAt) - inactive tenants can be reactivated without data restoration. */
@@ -489,7 +489,7 @@ export type IamTenant = {
   /** Auto-incrementing sequential identifier for the tenant. Used for internal ordering, reporting, and legacy system compatibility. Unlike the UUID 'id', this provides a human-readable sequential number useful for tenant numbering schemes and administrative reference. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last modification to this tenant. Automatically updated on any field change (name, code, logo, isActive, meta, or relationship changes). Used for tracking tenant evolution, cache invalidation, and audit compliance. Important for monitoring organizational changes and maintaining synchronization with external systems. Critical for compliance with organizational change tracking. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type IamTenantAccount = {
@@ -629,7 +629,7 @@ export type IamUpdateTenantAccountByIdInput = {
 };
 
 export type IamUpdateTenantByIdInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -645,7 +645,7 @@ export type IamUpdateTenantsAccountsInput = {
 };
 
 export type IamUpdateTenantsInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;

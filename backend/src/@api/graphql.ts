@@ -910,9 +910,9 @@ export interface IamBoundedContext {
     sort?: Nullable<GraphQLInt>;
     isActive: GraphQLBoolean;
     permissions?: Nullable<Nullable<IamPermission>[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface IamPermissionRole {
