@@ -96,7 +96,7 @@ describe('IamUpdateAccountByIdHandler', () => {
   });
 
   it('does not refetch client/roles when only email changes', async () => {
-    await handler.main(buildCaller(), buildPayload({ email: 'new@example.com' }));
+    await handler.main(buildPayload({ email: 'new@example.com' }), buildCaller());
 
     expect(clientReader.findByIdWithApplications).not.toHaveBeenCalled();
     expect(getRolesService.main).not.toHaveBeenCalled();
@@ -109,7 +109,7 @@ describe('IamUpdateAccountByIdHandler', () => {
       applicationCodes: ['APP_NEW'],
     });
 
-    await handler.main(buildCaller(), buildPayload({ clientId: CLIENT_NEW }));
+    await handler.main(buildPayload({ clientId: CLIENT_NEW }), buildCaller());
 
     expect(clientReader.findByIdWithApplications).toHaveBeenCalledWith(CLIENT_NEW);
     const persisted = updateByIdService.main.mock.calls[0][0];
@@ -121,7 +121,7 @@ describe('IamUpdateAccountByIdHandler', () => {
       { id: ROLE_NEW, permissions: [{ name: 'p_new' }] },
     ]);
 
-    await handler.main(buildCaller(), buildPayload({ roleIds: [ROLE_NEW] }));
+    await handler.main(buildPayload({ roleIds: [ROLE_NEW] }), buildCaller());
 
     const persisted = updateByIdService.main.mock.calls[0][0];
     expect(persisted.dPermissions).toEqual({ all: ['p_new'], [ROLE_NEW]: ['p_new'] });
@@ -134,8 +134,8 @@ describe('IamUpdateAccountByIdHandler', () => {
 
     await expect(
       handler.main(
-        buildCaller({ dPermissions: { all: ['p1'] } }),
         buildPayload({ roleIds: [ROLE_NEW] }),
+        buildCaller({ dPermissions: { all: ['p1'] } }),
       ),
     ).rejects.toMatchObject({
       response: { translation: 'iam.error.insufficientPermissions' },
@@ -145,7 +145,6 @@ describe('IamUpdateAccountByIdHandler', () => {
 
   it('updates user with new password when payload.user.password is non-empty', async () => {
     await handler.main(
-      buildCaller(),
       buildPayload({
         user: {
           id: USER_ID,
@@ -153,6 +152,7 @@ describe('IamUpdateAccountByIdHandler', () => {
           password: 'NewPass1!',
         },
       }),
+      buildCaller(),
     );
 
     expect(userUpdateByIdService.main).toHaveBeenCalledTimes(1);
@@ -165,13 +165,13 @@ describe('IamUpdateAccountByIdHandler', () => {
 
   it('updates user without touching password when payload.user.password is omitted', async () => {
     await handler.main(
-      buildCaller(),
       buildPayload({
         user: {
           id: USER_ID,
           name: 'New Name',
         },
       }),
+      buildCaller(),
     );
 
     const userPayload = userUpdateByIdService.main.mock.calls[0][0];
@@ -185,13 +185,13 @@ describe('IamUpdateAccountByIdHandler', () => {
     );
 
     await handler.main(
-      buildCaller(),
       buildPayload({
         user: {
           id: USER_ID,
           name: 'Should be ignored',
         },
       }),
+      buildCaller(),
     );
 
     expect(userUpdateByIdService.main).not.toHaveBeenCalled();
@@ -203,20 +203,20 @@ describe('IamUpdateAccountByIdHandler', () => {
     ]);
 
     await expect(
-      handler.main(buildCaller(), buildPayload({ email: 'taken@example.com' })),
+      handler.main(buildPayload({ email: 'taken@example.com' }), buildCaller()),
     ).rejects.toMatchObject({
       response: { translation: 'iam.error.uniqueEmail' },
     });
   });
 
   it('skips uniqueness check when email matches existing (no change)', async () => {
-    await handler.main(buildCaller(), buildPayload({ email: 'old@example.com' }));
+    await handler.main(buildPayload({ email: 'old@example.com' }), buildCaller());
 
     expect(getAccountsService.main).not.toHaveBeenCalled();
   });
 
   it('emits iam.account.updated on success', async () => {
-    await handler.main(buildCaller(), buildPayload({ email: 'new@example.com' }));
+    await handler.main(buildPayload({ email: 'new@example.com' }), buildCaller());
 
     expect(eventEmitter.emit).toHaveBeenCalledWith('iam.account.updated', expect.any(Object));
   });
