@@ -41,8 +41,8 @@ export class IamCreateAccountHandler {
   @EmitEvent('iam.account.created')
   @ApplySchema({ schema: IamAccountFieldSchema, payloadIndex: 1 })
   async main(
-    currentAccount: IamAccount,
     payload: IamCreateAccountInput,
+    currentAccount: IamAccount,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount> {
     // #region pre-validate USER block

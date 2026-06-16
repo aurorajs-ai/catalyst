@@ -15,12 +15,12 @@ export class IamCreateAccountResolver {
 
   @Mutation('iamCreateAccount')
   async main(
-    @CurrentAccount() currentAccount: IamAccount,
     @Args('payload') payload: IamCreateAccountInput,
+    @CurrentAccount() currentAccount: IamAccount,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<IamAccount> {
-    return await this.handler.main(currentAccount, payload, {
+    return await this.handler.main(payload, currentAccount, {
       timezone,
       repositoryOptions: { auditing },
     });

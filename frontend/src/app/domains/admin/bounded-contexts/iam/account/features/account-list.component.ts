@@ -134,11 +134,7 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.account.Account') }}</h2>
             <p hlmAlertDialogDescription>
-              {{
-                t('DeleteConfirmation', {
-                  name: $safeNavigationMigration(accountToDelete()?.email),
-                })
-              }}
+              {{ t('DeleteConfirmation', { name: accountToDelete()?.email }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

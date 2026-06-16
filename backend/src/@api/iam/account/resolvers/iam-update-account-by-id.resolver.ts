@@ -16,13 +16,13 @@ export class IamUpdateAccountByIdResolver {
 
   @Mutation('iamUpdateAccountById')
   async main(
-    @CurrentAccount() currentAccount: IamAccount,
     @Args('payload') payload: IamUpdateAccountByIdInput,
+    @CurrentAccount() currentAccount: IamAccount,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<IamAccount> {
-    return await this.handler.main(currentAccount, payload, constraint, {
+    return await this.handler.main(payload, currentAccount, constraint, {
       timezone,
       repositoryOptions: { auditing },
     });

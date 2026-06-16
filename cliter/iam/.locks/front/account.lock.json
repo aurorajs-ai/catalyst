@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/account/features/account-list.component.ts"
     },
     {
-      "integrity": "sha1:c6d0a41131698c1a97eca9a894705747b8abe605",
+      "integrity": "sha1:cb8cd588e08fc99344771c4d2cfb423f9d446f67",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/account/features/index.ts"
     },
     {
-      "integrity": "sha1:406d852aa3dd2dbdf58b45921f671ad491bf19d6",
+      "integrity": "sha1:9f7722b4c58bac2f0884c3ce5b4b02d7ce8ba638",
       "path": "frontend/src/app/domains/admin/bounded-contexts/iam/account/index.ts"
     },
     {

@@ -21,13 +21,13 @@ export class IamUpdateAccountByIdController {
   @ApiOperation({ summary: 'Update account by id' })
   @ApiOkResponse({ description: 'The record has been successfully updated.', type: IamAccountDto })
   async main(
-    @CurrentAccount() currentAccount: IamAccount,
     @Body() payload: IamUpdateAccountByIdDto,
+    @CurrentAccount() currentAccount: IamAccount,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(currentAccount, payload, constraint, {
+    return await this.handler.main(payload, currentAccount, constraint, {
       timezone,
       repositoryOptions: { auditing },
     });
