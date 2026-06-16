@@ -54,7 +54,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     delete <%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs;
 
     <% } -%>
-    // update by id
     await this.repository.updateById(
       payload,
       {
