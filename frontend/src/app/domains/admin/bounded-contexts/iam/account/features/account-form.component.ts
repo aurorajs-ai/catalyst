@@ -26,21 +26,16 @@ import {
   validateAsync,
 } from '@angular/forms/signals';
 import {
+  AuroraPasswordInput,
   HlmPasswordStrength,
   HlmPasswordStrengthRules,
   itemLabelOf,
   MultipleSearchSelect,
   ToOptionsPipe,
-  usePasswordGenerator,
-  usePasswordToggle,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideEye, lucideEyeOff, lucideRefreshCw } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
@@ -63,16 +58,6 @@ import {
 } from '../../account/data-access/account.graphql';
 
 // ─── Constants ──────────────────────────────────────────────────────────────
-
-const PASSWORD_GENERATOR_DEFAULTS = {
-  length: 10,
-  numbers: true,
-  symbols: true,
-  lowercase: true,
-  uppercase: true,
-  exclude: '"\'~`^()-_=+[{]}\\|;:,<.>/',
-  strict: true,
-};
 
 const PASSWORD_RULES: HlmPasswordStrengthRules = {
   minLength: 8,
@@ -121,22 +106,17 @@ interface AccountFormModel {
     FormField,
     TranslocoDirective,
     ValidationMessagePipe,
-    NgIcon,
+    AuroraPasswordInput,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
     HlmSelectImports,
     HlmSwitchImports,
-    HlmButtonImports,
-    HlmIconImports,
     HlmPasswordStrength,
     MultipleSearchSelect,
     ToOptionsPipe,
   ],
-  providers: [
-    provideTranslocoScope('iam'),
-    provideIcons({ lucideEye, lucideEyeOff, lucideRefreshCw }),
-  ],
+  providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
       <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
@@ -533,48 +513,14 @@ interface AccountFormModel {
                 </span>
               }
             </label>
-            <div class="flex gap-2">
-              <input
-                id="user-password"
-                class="flex-1"
-                [type]="passwordToggle.type()"
-                [formField]="signalForm.user.password"
-                hlmInput
-                autocomplete="new-password"
-              />
-              <button
-                type="button"
-                [attr.aria-label]="
-                  passwordToggle.visible()
-                    ? t('iam.account.HidePassword')
-                    : t('iam.account.ShowPassword')
-                "
-                hlmBtn
-                variant="outline"
-                size="sm"
-                (click)="passwordToggle.toggle()"
-              >
-                <ng-icon
-                  [name]="passwordToggle.visible() ? 'lucideEyeOff' : 'lucideEye'"
-                  hlm
-                  size="sm"
-                />
-              </button>
-              <button
-                type="button"
-                [attr.aria-label]="t('iam.account.GeneratePassword')"
-                hlmBtn
-                variant="outline"
-                size="sm"
-                (click)="onGeneratePassword()"
-              >
-                <ng-icon
-                  name="lucideRefreshCw"
-                  hlm
-                  size="sm"
-                />
-              </button>
-            </div>
+            <aurora-password-input
+              [inputId]="'user-password'"
+              [formField]="signalForm.user.password"
+              [showPasswordLabel]="t('ShowPassword')"
+              [hidePasswordLabel]="t('HidePassword')"
+              [generatePasswordLabel]="t('GeneratePassword')"
+              (generated)="onGeneratePassword($event)"
+            />
             @for (error of signalForm.user.password().errors(); track error.kind) {
               <hlm-field-error [validator]="error.kind">
                 {{ error | validationMessage }}
@@ -635,10 +581,6 @@ export class AccountFormComponent {
   // outputs
   readonly save = output<IamAccount>();
   readonly cancel = output<void>();
-
-  // composables
-  protected readonly passwordToggle = usePasswordToggle();
-  private readonly passwordGenerator = usePasswordGenerator(PASSWORD_GENERATOR_DEFAULTS);
 
   // constants
   protected readonly passwordRules = PASSWORD_RULES;
@@ -922,11 +864,13 @@ export class AccountFormComponent {
     this.scopeOptions.set(client ? this.extractScopeOptions(client) : []);
   }
 
-  protected onGeneratePassword(): void {
-    const generated = this.passwordGenerator.generate();
+  protected onGeneratePassword(generated: string): void {
+    // The <aurora-password-input> component already wrote `generated` into
+    // signalForm.user.password (via formField().value.set). Mirror the same
+    // value into repeatPassword so the confirm field stays in sync.
     this.model.update((m) => ({
       ...m,
-      user: { ...m.user, password: generated, repeatPassword: generated },
+      user: { ...m.user, repeatPassword: generated },
     }));
   }
 

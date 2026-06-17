@@ -346,6 +346,47 @@ describe('AccountFormComponent (Signal Forms)', () => {
     });
   });
 
+  // ─── Generate password (aurora-password-input integration) ─────────────────
+
+  describe('onGeneratePassword — password/repeatPassword sync', () => {
+    /**
+     * When the user clicks the generate button inside <aurora-password-input>,
+     * the component writes the new value into signalForm.user.password and emits
+     * `(generated)`. The host handler receives the generated string and must mirror
+     * it into repeatPassword so the confirm field stays in sync.
+     *
+     * Non-tautology: if the handler were removed (or failed to update repeatPassword),
+     * the matchOther validator would raise an error because password !== repeatPassword.
+     */
+    type GenerateProbe = { onGeneratePassword: (v: string) => void };
+
+    it('calling onGeneratePassword mirrors the value into both password and repeatPassword', () => {
+      const probe = component as unknown as GenerateProbe;
+
+      // Simulate what <aurora-password-input> does internally before emitting (generated):
+      // it writes the new password into the Signal Forms field.
+      setField(() => component.signalForm.user.password, 'Strong!Gen1');
+
+      // Now call the host handler with the same generated string.
+      probe.onGeneratePassword('Strong!Gen1');
+
+      // Both model fields must hold the generated value.
+      expect(component.signalForm.user.password().value()).toBe('Strong!Gen1');
+      expect(component.signalForm.user.repeatPassword().value()).toBe('Strong!Gen1');
+    });
+
+    it('password === repeatPassword after generate — no matchOther error', () => {
+      const probe = component as unknown as GenerateProbe;
+      setField(() => component.signalForm.type, IamAccountTypeEnum.USER);
+
+      setField(() => component.signalForm.user.password, 'Strong!Gen1');
+      probe.onGeneratePassword('Strong!Gen1');
+
+      const errors = component.signalForm.user.repeatPassword().errors();
+      expect(errors.some((e) => e.kind === 'matchOther')).toBe(false);
+    });
+  });
+
   // ─── Name and surname required for USER accounts ─────────────────────────
 
   describe('User identity fields', () => {
