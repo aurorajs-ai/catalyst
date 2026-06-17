@@ -33,6 +33,11 @@ export default [
         loadChildren: () =>
           import('./bounded-contexts/o-auth/o-auth.routes').then((m) => m.oAuthRoutes),
       },
+      {
+        path: 'northwind',
+        loadChildren: () =>
+          import('./bounded-contexts/northwind/northwind.routes').then((m) => m.northwindRoutes),
+      },
     ],
   },
 ] satisfies Routes;

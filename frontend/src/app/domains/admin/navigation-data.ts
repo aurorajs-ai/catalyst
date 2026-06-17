@@ -1,5 +1,6 @@
 import { hubNavigation } from './bounded-contexts/hub';
 import { iamNavigation } from './bounded-contexts/iam';
+import { northwindNavigation } from './bounded-contexts/northwind';
 import { oAuthNavigation } from './bounded-contexts/o-auth';
 import type { NavItem } from './layout/sidebar/types';
 
@@ -14,6 +15,7 @@ export const navigationData = () => ({
     ...hubNavigation,
     ...iamNavigation,
     ...oAuthNavigation,
+    ...northwindNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     {

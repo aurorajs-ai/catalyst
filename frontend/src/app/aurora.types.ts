@@ -722,6 +722,62 @@ export type IamUser = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+export type NorthwindCreateShipmentInput = {
+  attemptNumber: Scalars['GraphQLInt']['input'];
+  executedAt: Scalars['GraphQLISODateTime']['input'];
+  id: Scalars['ID']['input'];
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  response?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status: NorthwindShipmentStatusEnum;
+};
+
+export type NorthwindShipment = {
+  __typename?: 'NorthwindShipment';
+  /** Ordinal number of this attempt within the scheduled run (1, 2, or 3). The sync policyallows up to 3 attempts with a 15-minute gap between each. Knowing the attempt numberlets operations staff determine whether a FAIL was a transient issue (attempt 1) or apersistent failure (attempt 3), and correlate multiple Shipment records to the samescheduled trigger. */
+  attemptNumber: Scalars['GraphQLInt']['output'];
+  /** Timestamp when the Shipment record was inserted into the database. Automatically seton creation. Part of the Aurora standard audit trail; distinct from executedAt (whichis the sync start time set by the cron service, not the DB insertion time). */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft-delete timestamp. NULL indicates an active record. When set, the record isexcluded from normal queries but preserved for audit trail and historical integrity.Shipment records are operational logs and should rarely be deleted; this field supportsthe Aurora soft-delete pattern for data-lifecycle compliance if needed. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp at which the synchronization attempt was executed (start time). Indexed toallow efficient filtering of the dashboard by date range. Stored as UTC; the frontendconverts to local time for display. Used together with attemptNumber to identify allattempts within a single scheduled run. */
+  executedAt: Scalars['GraphQLISODateTime']['output'];
+  /** Unique identifier for the shipment record. UUID v4 format, generated automatically oncreation. Used as primary key and for querying the detail of a specific sync attempt. */
+  id: Scalars['ID']['output'];
+  /** JSON body sent to the Northwind API in this attempt. Stored for forensic debugging: if aFAIL occurs, operations staff can inspect the exact data that was pushed withoutre-running the sync. NULL when the failure happened before the push step (e.g., duringSAP pull or transformation), meaning no payload was ever sent. */
+  payload?: Maybe<Scalars['JSON']['output']>;
+  /** Raw response body received from the Northwind API (or the error message when no HTTPresponse was available). Stored as text because the upstream API response format maychange over time and we want to preserve the exact string for debugging. NULL on apre-push failure or when the API returned an empty body. */
+  response?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing sequential identifier. Provides a human-readable insertion-ordernumber useful for pagination and correlating log lines with records during incidentinvestigation. Required by Aurora aggregate conventions. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Final outcome of the synchronization attempt. SUCCESS means the payload was acceptedby the Northwind API. FAIL means the attempt did not complete successfully (network error,upstream rejection, or unhandled exception). Indexed to support filtering the dashboardby outcome, which is the primary triage dimension for operations staff. */
+  status: NorthwindShipmentStatusEnum;
+  /** Timestamp of the last modification to this Shipment record. Automatically updated onany field change. In normal operation Shipment records are write-once, so this willequal createdAt. Present for Aurora standard compliance and soft-delete mechanics. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum NorthwindShipmentStatusEnum {
+  FAIL = 'FAIL',
+  SUCCESS = 'SUCCESS'
+}
+
+export type NorthwindUpdateShipmentByIdInput = {
+  attemptNumber?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  response?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<NorthwindShipmentStatusEnum>;
+};
+
+export type NorthwindUpdateShipmentsInput = {
+  attemptNumber?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  response?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<NorthwindShipmentStatusEnum>;
+};
+
 export type Mutation = {
   __typename?: 'Mutation';
   hubCreateApp?: Maybe<HubApp>;
@@ -792,6 +848,7 @@ export type Mutation = {
   iamUpdateTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamUpdateUserById?: Maybe<IamUser>;
   iamUpdateUsers: Array<Maybe<IamUser>>;
+  northwindCreateShipment?: Maybe<NorthwindShipment>;
   oAuthCreateApplication?: Maybe<OAuthApplication>;
   oAuthCreateApplicationClient?: Maybe<OAuthApplicationClient>;
   oAuthCreateApplicationsClients: Scalars['Boolean']['output'];
@@ -1227,6 +1284,11 @@ export type MutationIamUpdateUsersArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: IamUpdateUsersInput;
   query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationNorthwindCreateShipmentArgs = {
+  payload: NorthwindCreateShipmentInput;
 };
 
 
@@ -1882,6 +1944,10 @@ export type Query = {
   iamPaginateUsers: Pagination;
   iamPaginateWithTenantConstraintAccounts: Array<Maybe<IamAccount>>;
   iamPaginateWithTenantConstraintTenants: Array<Maybe<IamTenant>>;
+  northwindFindShipment?: Maybe<NorthwindShipment>;
+  northwindFindShipmentById?: Maybe<NorthwindShipment>;
+  northwindGetShipments: Array<Maybe<NorthwindShipment>>;
+  northwindPaginateShipments: Pagination;
   oAuthFindAccessToken?: Maybe<OAuthAccessToken>;
   oAuthFindAccessTokenById?: Maybe<OAuthAccessToken>;
   oAuthFindApplication?: Maybe<OAuthApplication>;
@@ -2246,6 +2312,30 @@ export type QueryIamPaginateWithTenantConstraintAccountsArgs = {
 
 
 export type QueryIamPaginateWithTenantConstraintTenantsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryNorthwindFindShipmentArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryNorthwindFindShipmentByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryNorthwindGetShipmentsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryNorthwindPaginateShipmentsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };

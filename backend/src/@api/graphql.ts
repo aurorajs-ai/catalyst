@@ -13,6 +13,11 @@ export enum IamAccountTypeEnum {
     SERVICE = "SERVICE"
 }
 
+export enum NorthwindShipmentStatusEnum {
+    SUCCESS = "SUCCESS",
+    FAIL = "FAIL"
+}
+
 export enum OAuthClientGrantTypeEnum {
     AUTHORIZATION_CODE = "AUTHORIZATION_CODE",
     CLIENT_CREDENTIALS = "CLIENT_CREDENTIALS",
@@ -382,6 +387,33 @@ export interface IamUpdateUsersInput {
     meta?: Nullable<JSON>;
 }
 
+export interface NorthwindCreateShipmentInput {
+    id: string;
+    executedAt: GraphQLISODateTime;
+    status: NorthwindShipmentStatusEnum;
+    attemptNumber: GraphQLInt;
+    payload?: Nullable<JSON>;
+    response?: Nullable<GraphQLString>;
+}
+
+export interface NorthwindUpdateShipmentByIdInput {
+    id: string;
+    executedAt?: Nullable<GraphQLISODateTime>;
+    status?: Nullable<NorthwindShipmentStatusEnum>;
+    attemptNumber?: Nullable<GraphQLInt>;
+    payload?: Nullable<JSON>;
+    response?: Nullable<GraphQLString>;
+}
+
+export interface NorthwindUpdateShipmentsInput {
+    id?: Nullable<string>;
+    executedAt?: Nullable<GraphQLISODateTime>;
+    status?: Nullable<NorthwindShipmentStatusEnum>;
+    attemptNumber?: Nullable<GraphQLInt>;
+    payload?: Nullable<JSON>;
+    response?: Nullable<GraphQLString>;
+}
+
 export interface OAuthCreateAccessTokenInput {
     id: string;
     clientId: string;
@@ -682,6 +714,10 @@ export interface IQuery {
     iamFindUserById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
     iamGetUsers(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
     iamPaginateUsers(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    northwindFindShipment(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<NorthwindShipment> | Promise<Nullable<NorthwindShipment>>;
+    northwindFindShipmentById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<NorthwindShipment> | Promise<Nullable<NorthwindShipment>>;
+    northwindGetShipments(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<NorthwindShipment>[] | Promise<Nullable<NorthwindShipment>[]>;
+    northwindPaginateShipments(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     oAuthFindAccessToken(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
     oAuthFindAccessTokenById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
     oAuthGetAccessTokens(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken>[] | Promise<Nullable<OAuthAccessToken>[]>;
@@ -790,6 +826,7 @@ export interface IMutation {
     iamDeleteUsers(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
     iamForgotPasswordUser(payload: IamUpdateUserByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
     iamResetPasswordUser(payload: IamUpdateUserByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
+    northwindCreateShipment(payload: NorthwindCreateShipmentInput): Nullable<NorthwindShipment> | Promise<Nullable<NorthwindShipment>>;
     oAuthDeleteAccessTokenById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
     oAuthCreateApplicationClient(payload: OAuthCreateApplicationClientInput): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
     oAuthCreateApplicationsClients(payload: Nullable<OAuthCreateApplicationClientInput>[]): boolean | Promise<boolean>;
@@ -976,6 +1013,19 @@ export interface IamUser {
     twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
     rememberToken?: Nullable<GraphQLString>;
     meta?: Nullable<JSON>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface NorthwindShipment {
+    id: string;
+    rowId: GraphQLInt;
+    executedAt: GraphQLISODateTime;
+    status: NorthwindShipmentStatusEnum;
+    attemptNumber: GraphQLInt;
+    payload?: Nullable<JSON>;
+    response?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

@@ -1,6 +1,7 @@
 import { AuthorizationCodeModule } from '@api/authorization-code/authorization-code.module';
 import { HubModule } from '@api/hub/hub.module';
 import { IamModule } from '@api/iam/iam.module';
+import { NorthwindModule } from '@api/northwind/northwind.module';
 import { OAuthModule } from '@api/o-auth/o-auth.module';
 import { CoreModule } from '@aurora/core.module';
 import { AuthenticationModule } from '@aurora/modules/authentication';
@@ -18,6 +19,7 @@ import { AppService } from './app.service';
     AuthorizationCodeModule,
     OAuthModule,
     HubModule,
+    NorthwindModule,
   ],
   controllers: [AppController],
   providers: [AppService],
