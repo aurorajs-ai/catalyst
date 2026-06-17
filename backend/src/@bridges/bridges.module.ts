@@ -1,6 +1,11 @@
 import { IamModule } from '@api/iam/iam.module';
 import { OAuthModule } from '@api/o-auth/o-auth.module';
-import { ACCOUNT_LOADER, CREDENTIAL_VERIFIER } from '@aurora/modules/authentication/domain/ports';
+import {
+  ACCOUNT_CACHE_INVALIDATOR,
+  ACCOUNT_LOADER,
+  AuthenticationModule,
+  CREDENTIAL_VERIFIER,
+} from '@aurora/modules/authentication';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
   IAM_BOUNDED_CONTEXT_WRITER,
@@ -9,6 +14,7 @@ import { IAM_CLIENT_READER } from '@bridges/iam/client';
 import { IAM_PERMISSION_SEEDER, IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
 import {
+  accountCacheInvalidatorBridge,
   accountLoaderBridge,
   credentialVerifierBridge,
   iamBoundedContextSeederBridge,
@@ -32,13 +38,16 @@ import { Global, Module } from '@nestjs/common';
  * Consumers inject ports via `@Inject(<TOKEN>)` without their own NestJS module importing
  * the supplier module — this stays true under the zero-leak variant.
  *
+ * `AuthenticationModule` is imported to access the exported `AuthenticationCacheInvalidatorAdapter`
+ * (zero-leak variant: the adapter is registered in its supplier module, not here).
+ *
  * See `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` for the full pattern,
  * including the "Alternative pattern: zero-leak" section that documents the trade-offs
  * vs. the canonical (curated-export) variant.
  */
 @Global()
 @Module({
-  imports: [OAuthModule, IamModule],
+  imports: [OAuthModule, IamModule, AuthenticationModule],
   providers: [
     iamClientReaderBridge,
     credentialVerifierBridge,
@@ -48,6 +57,7 @@ import { Global, Module } from '@nestjs/common';
     iamPermissionSeederBridge,
     iamPermissionWriterBridge,
     oAuthApplicationProvisionerBridge,
+    accountCacheInvalidatorBridge,
   ],
   exports: [
     IAM_CLIENT_READER,
@@ -58,6 +68,7 @@ import { Global, Module } from '@nestjs/common';
     IAM_PERMISSION_SEEDER,
     IAM_PERMISSION_WRITER,
     OAUTH_APPLICATION_PROVISIONER,
+    ACCOUNT_CACHE_INVALIDATOR,
   ],
 })
 export class BridgesModule {}

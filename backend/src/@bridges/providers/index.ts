@@ -1,3 +1,4 @@
+export * from './account-cache-invalidator.bridge';
 export * from './account-loader.bridge';
 export * from './credential-verifier.bridge';
 export * from './iam-bounded-context-seeder.bridge';
