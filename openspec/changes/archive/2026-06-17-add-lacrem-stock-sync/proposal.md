@@ -51,11 +51,11 @@ None de tipo existente (el BC `lacrem` no tenía reglas previas).
 
 ### Nuevas
 
-- en `lacrem/shipment` — La sincronización agrupa los registros de SAP por
+- BR-LACREM-SHIPMENT en `lacrem/shipment` — La sincronización agrupa los registros de SAP por
   centro+material y suma las cantidades (libre utilización, calidad, bloqueado).
-- en `lacrem/shipment` — Los registros con centro (WERKS) vacío se descartan y no se
+- BR-LACREM-SHIPMENT en `lacrem/shipment` — Los registros con centro (WERKS) vacío se descartan y no se
   envían a Lacrem.
-- en `lacrem/shipment` — Un envío fallido se reintenta hasta 3 veces con 15 minutos de
+- BR-LACREM-SHIPMENT en `lacrem/shipment` — Un envío fallido se reintenta hasta 3 veces con 15 minutos de
   espera entre intentos; cada intento (éxito o fallo) queda registrado como un
   `Shipment`.
 

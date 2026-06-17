@@ -28,8 +28,8 @@
 
 - [x] 6.1 Exportar los 5 servicios por el barrel del BC (`@app/lacrem/shared/...`, `HR-BARRELS-001`).
 - [x] 6.2 Editar el `@api/lacrem/lacrem.module.ts` generado: añadir `ScheduleModule.forRoot()` a `imports` y los servicios a `providers` (NO exportados), con comentario de mantenimiento manual (`HR-CODEGEN-001`, `HR-MODULES-001`; reconciliación `.origin`).
-- [ ] 6.3 Añadir las env vars `LACREM_*` (URLs/credenciales SAP y Lacrem, `LACREM_SCHEDULER_CRON`, `LACREM_SCHEDULER_ENABLED`) a `backend/.env` y re-cifrar con SOPS (`sops -e`).
-- [ ] 6.4 Smoke manual: arrancar backend, forzar una ejecución (cron de prueba o invocación directa del orquestador en dev) y verificar que se crea un `Shipment` y llega el push.
+- [x] 6.3 Añadir las env vars `LACREM_*` (URLs/credenciales SAP y Lacrem, `LACREM_SCHEDULER_CRON`, `LACREM_SCHEDULER_ENABLED`) a `backend/.env` y re-cifrar con SOPS (`sops -e`).
+- [x] 6.4 Smoke manual: arrancar backend, forzar una ejecución (cron de prueba o invocación directa del orquestador en dev) y verificar que se crea un `Shipment` y llega el push.
 
 ## 7. Puertas de calidad (contexto fresco — NO el implementador)
 
@@ -38,4 +38,4 @@
 
 ## 8. Cierre de catálogo (tras /opsx:archive)
 
-- [ ] 8.1 Ejecutar `/business-rules:promote` para crear los scaffolds de las 3 reglas nuevas declaradas en el proposal (`lacrem/shipment`).
+- [x] 8.1 Ejecutar `/business-rules:promote` para crear los scaffolds de las 3 reglas nuevas declaradas en el proposal (`lacrem/shipment`).

@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-06-12T21:22:12.422Z`
-- Reglas totales: **29**
-  - Activas: 22
+- Generado: `2026-06-17T21:01:13.183Z`
+- Reglas totales: **32**
+  - Activas: 25
   - Derogadas: 7
   - Propuestas: 0
-- Archivos: 6
+- Archivos: 7
 
 ## Catálogo
 
@@ -34,6 +34,9 @@
 | `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `active` | `informational` | 2026-06-10 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-IAM-ACCOUNT-001` | `dPermissions` se recalcula en cada emisión de token | iam, o-auth | account, application | `active` | `blocking` | 2026-06-11 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-LACREM-SHIPMENT-001` | La sincronización agrupa los registros de SAP por centro+material y suma las cantidades | lacrem | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/lacrem/business-rules/shipment.md) |
+| `BR-LACREM-SHIPMENT-002` | Los registros con centro (WERKS) vacío se descartan y no se envían a Lacrem | lacrem | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/lacrem/business-rules/shipment.md) |
+| `BR-LACREM-SHIPMENT-003` | Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera | lacrem | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/lacrem/business-rules/shipment.md) |
 | `BR-OAUTH-APPLICATION-001` | El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible | o-auth, hub | application, app | `active` | `blocking` | 2026-06-11 | [link](../../cliter/o-auth/business-rules/application.md) |
 | `BR-OAUTH-AUTHCODE-001` | Código de autorización de un solo uso (consumo atómico) | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-002` | Expiración del código en ventana corta | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
