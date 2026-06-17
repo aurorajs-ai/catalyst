@@ -28,7 +28,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBlocks, lucidePlus } from '@ng-icons/lucide';
+import { lucideBlocks, lucideCopy, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -61,7 +61,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
     HlmSpinnerImports,
     AppFormComponent,
   ],
-  providers: [provideIcons({ lucidePlus, lucideBlocks }), provideTranslocoScope('hub')],
+  providers: [provideIcons({ lucidePlus, lucideBlocks, lucideCopy }), provideTranslocoScope('hub')],
   host: { class: 'block' },
   template: `
     <div
