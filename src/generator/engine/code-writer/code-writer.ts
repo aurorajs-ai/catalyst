@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { IndentationText, Node, Project, QuoteKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
-import type { Property } from '../../domain/model.js';
+import type { DetailMode, Property } from '../../domain/model.js';
 
 import {
   ADMIN_CONTAINER,
@@ -20,6 +20,7 @@ import {
   APP_CONTAINER,
   DASHBOARD_CONTAINER,
   DASHBOARD_TRANSLATIONS,
+  DETAIL_MODE,
   SCHEMA_DEFINITION_EXTENSION,
 } from '../../domain/config.js';
 import {
@@ -43,6 +44,7 @@ export interface CodeWriterOptions {
   apiDirectory: string;
   appDirectory: string;
   boundedContextName: string;
+  detailMode?: DetailMode;
   hasI18n: boolean;
   moduleName: string;
   moduleNames: string;
@@ -54,6 +56,7 @@ export class CodeWriter {
   public readonly apiDirectory: string;
   public readonly appDirectory: string;
   public readonly boundedContextName: string;
+  public readonly detailMode?: DetailMode;
   public readonly hasI18n: boolean;
   public readonly moduleName: string;
   public readonly moduleNames: string;
@@ -66,6 +69,7 @@ export class CodeWriter {
     this.apiDirectory = opts.apiDirectory;
     this.appDirectory = opts.appDirectory;
     this.boundedContextName = opts.boundedContextName;
+    this.detailMode = opts.detailMode;
     this.hasI18n = opts.hasI18n;
     this.moduleName = opts.moduleName;
     this.moduleNames = opts.moduleNames;
@@ -707,35 +711,49 @@ export class CodeWriter {
       if (pathValue.getText() === `'${modKebab}'`) return;
     }
 
-    ImportDriver.createImportItems(
-      sourceFile,
-      `./${modKebab}/data-access/${modKebab}.resolvers`,
-      [
-        `${modCamel}DetailResolver`,
-        `${modCamel}ListResolver`,
-        `${modCamel}NewResolver`,
-      ],
-    );
+    if (this.detailMode === DETAIL_MODE.DIALOG) {
+      // dialog mode: list route only — no detail component is emitted.
+      ImportDriver.createImportItems(
+        sourceFile,
+        `./${modKebab}/data-access/${modKebab}.resolvers`,
+        [`${modCamel}ListResolver`],
+      );
 
-    // list, new, edit
-    routesArray.addElement(
-      `{\n  path: '${modKebab}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-list.component'),\n  resolve: { pagination: ${modCamel}ListResolver },\n}`,
-      { useNewLines: true },
-    );
+      routesArray.addElement(
+        `{\n  path: '${modKebab}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-list.component'),\n  resolve: { pagination: ${modCamel}ListResolver },\n}`,
+        { useNewLines: true },
+      );
+    } else {
+      // view mode (default): list + /new + /edit/:id
+      ImportDriver.createImportItems(
+        sourceFile,
+        `./${modKebab}/data-access/${modKebab}.resolvers`,
+        [
+          `${modCamel}DetailResolver`,
+          `${modCamel}ListResolver`,
+          `${modCamel}NewResolver`,
+        ],
+      );
 
-    routesArray.addElement(
-      `{\n  path: '${modKebab}/new',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
-      { useNewLines: true },
-    );
+      routesArray.addElement(
+        `{\n  path: '${modKebab}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-list.component'),\n  resolve: { pagination: ${modCamel}ListResolver },\n}`,
+        { useNewLines: true },
+      );
 
-    const editPath = this.hasI18n
-      ? `${modKebab}/edit/:id/:langId`
-      : `${modKebab}/edit/:id`;
+      routesArray.addElement(
+        `{\n  path: '${modKebab}/new',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
+        { useNewLines: true },
+      );
 
-    routesArray.addElement(
-      `{\n  path: '${editPath}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
-      { useNewLines: true },
-    );
+      const editPath = this.hasI18n
+        ? `${modKebab}/edit/:id/:langId`
+        : `${modKebab}/edit/:id`;
+
+      routesArray.addElement(
+        `{\n  path: '${editPath}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
+        { useNewLines: true },
+      );
+    }
 
     this.saveAndTrack(sourceFile);
   }

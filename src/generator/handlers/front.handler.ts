@@ -464,6 +464,7 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
     apiDirectory: APP_CONTAINER.replace('@', ''),
     appDirectory: join(APP_CONTAINER),
     boundedContextName: schema.boundedContextName.toLowerCase(),
+    detailMode: schema.front?.detailMode,
     hasI18n: hasI18nProperties(schema.aggregateProperties),
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),

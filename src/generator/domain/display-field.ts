@@ -44,6 +44,18 @@ export const getDisplayField = (
 ): DisplayFieldRef => {
   const value = schema.front?.displayField;
   if (value === undefined) {
+    const hasNameProperty = schema.aggregateProperties.some(
+      (p) => p.name === 'name',
+    );
+    if (!hasNameProperty) {
+      console.warn(
+        `[display-field] ${schema.boundedContextName}/${schema.aggregateName}: no "name" property found and no front.displayField declared. ` +
+          `Falling back to "id" as the display field. ` +
+          `Declare front.displayField in the aurora.yaml schema to suppress this warning.`,
+      );
+      return { field: 'id', kind: 'identifier' };
+    }
+
     return { field: 'name', kind: 'identifier' };
   }
 
