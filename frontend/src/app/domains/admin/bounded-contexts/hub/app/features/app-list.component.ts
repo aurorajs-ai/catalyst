@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
  */
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -10,6 +10,7 @@ import {
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
+  getRelationIncludes,
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelection,
@@ -282,7 +283,7 @@ export default class AppListComponent {
   /* #region customizations */
   readonly credentialDialogOpen = signal(false);
   readonly lastCredentials = signal<HubAppCredentials | null>(null);
-  readonly envBlock = () => {
+  readonly envBlock = computed(() => {
     const c = this.lastCredentials();
     if (!c) return '';
     return [
@@ -292,7 +293,7 @@ export default class AppListComponent {
       `OAUTH_REDIRECT_URI=${c.redirectUri}`,
       `OAUTH_HUB_SERVER_URL=${c.hubServerUrl}`,
     ].join('\n');
-  };
+  });
   /* #endregion customizations */
 
   // columns
@@ -301,6 +302,7 @@ export default class AppListComponent {
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
+  private readonly relationIncludes = getRelationIncludes(this.baseColumns);
   protected readonly columns: DataTableColumnDef<HubApp>[] = [
     {
       id: 'actions',
@@ -340,6 +342,7 @@ export default class AppListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    relationIncludes: () => (this.relationIncludes.length > 0 ? this.relationIncludes : []),
   });
 
   constructor() {

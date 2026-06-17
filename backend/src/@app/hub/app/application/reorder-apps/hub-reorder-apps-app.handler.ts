@@ -11,6 +11,7 @@ import {
   HubFindAppAccountByIdService,
   HubUpdateAppAccountByIdService,
 } from '@app/hub/app-account';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 /**
@@ -33,7 +34,7 @@ export class HubReorderAppsAppHandler {
   async main(
     payload: HubReorderAppsInput,
     currentAccount: IamAccount,
-    handlerMeta?: any,
+    handlerMeta?: HandlerMeta,
   ): Promise<boolean> {
     const { appIds } = payload;
     const accountId = currentAccount.id;

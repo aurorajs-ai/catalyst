@@ -248,18 +248,23 @@ export class AppFormComponent {
   }>(() => {
     const init = this.initial();
     return {
-      // MANUALLY MAINTAINED (H1): id and applicationId are pre-generated UUIDs for new apps
+      /* #region customizations */
+      // id and applicationId are pre-generated UUIDs so the create flow can link
+      // HubApp to its OAuthApplication before persisting (BR-HUB-APP-006/009).
       id: init?.id ?? crypto.randomUUID(),
       applicationId: init?.applicationId ?? crypto.randomUUID(),
+      /* #endregion customizations */
       code: init?.code ?? '',
       name: init?.name ?? '',
       url: init?.url ?? '',
       description: init?.description ?? '',
       icon: init?.icon ?? '',
       color: init?.color ?? null,
-      // MANUALLY MAINTAINED (H1): redirectUri is a create-only provisioning field,
-      // never stored on HubApp — always starts empty, never seeded from initial.
+      /* #region customizations */
+      // redirectUri is a create-only provisioning field, never stored on HubApp —
+      // always starts empty, never seeded from initial.
       redirectUri: '',
+      /* #endregion customizations */
       isActive: init?.isActive ?? true,
     };
   });
@@ -279,7 +284,8 @@ export class AppFormComponent {
 
     maxLength(path.icon, 2046);
 
-    // MANUALLY MAINTAINED (H1): redirectUri only exists in the create flow.
+    /* #region customizations */
+    // redirectUri only exists in the create flow.
     required(path.redirectUri, { when: () => this.mode() === 'new' });
     // Absolute http(s) URL without a fragment. Empty is left to required().
     validate(path.redirectUri, () => {
@@ -298,6 +304,7 @@ export class AppFormComponent {
         return [{ kind: 'absoluteHttpUrl' }];
       }
     });
+    /* #endregion customizations */
   });
 
   submit(): void {

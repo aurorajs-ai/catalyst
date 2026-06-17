@@ -1,7 +1,4 @@
-// TDD — RED phase for generateApplicationSecret
-// Tests written BEFORE the implementation exists.
-
-import { generateApplicationSecret } from './generate-application-secret';
+import { generateApplicationSecret } from './o-auth-generate-application-secret.function';
 
 describe('generateApplicationSecret', () => {
   it('should return a non-empty string', () => {

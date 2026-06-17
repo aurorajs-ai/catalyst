@@ -7,13 +7,14 @@
  */
 import { HubAppPreference, IamAccount } from '@api/graphql';
 import { HubGetAppsAccountsService } from '@app/hub/app-account';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class HubMyPreferencesAppHandler {
   constructor(private readonly getService: HubGetAppsAccountsService) {}
 
-  async main(currentAccount: IamAccount, handlerMeta?: any): Promise<HubAppPreference[]> {
+  async main(currentAccount: IamAccount, handlerMeta?: HandlerMeta): Promise<HubAppPreference[]> {
     const accountId = currentAccount.id;
 
     // Retrieve only the rows that belong to this account

@@ -35,13 +35,13 @@ export class HubGetAppsController {
     @Timezone() timezone?: string,
     @CurrentAccount() currentAccount?: IamAccount,
   ) {
-    // Narrow IamAccount.dPermissions (typed JSON) to the LaunchpadCaller slice the handler expects.
-    // IamAccount always carries dPermissions at runtime; the cast is safe and avoids double-cast via `as unknown as`.
+    // Narrow to the Pick<IamAccount, 'dPermissions'> slice the handler expects.
+    // IamAccount always carries dPermissions at runtime; the cast is safe.
     return await this.handler.main(
       queryStatement,
       constraint,
       { timezone },
-      currentAccount as { dPermissions?: { all?: string[] } },
+      currentAccount as Pick<IamAccount, 'dPermissions'>,
     );
   }
 }

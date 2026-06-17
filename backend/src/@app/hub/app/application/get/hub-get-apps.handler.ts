@@ -19,7 +19,7 @@
  * If currentAccount is absent or dPermissions is missing, no filter is applied
  * (graceful fallback for CLI / admin contexts).
  */
-import { HubApp } from '@api/graphql';
+import { HubApp, IamAccount } from '@api/graphql';
 import { HubGetAppsService } from '@app/hub/app';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
 import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
@@ -35,13 +35,11 @@ function sanitizeIncludes(statement: QueryStatement | undefined): QueryStatement
 }
 
 /**
- * Minimal caller slice injected by the transports via @CurrentAccount().
- * Typed here rather than importing IamAccount directly to avoid coupling the
- * get-apps handler to the full IAM aggregate shape.
+ * Narrow slice of IamAccount consumed by the launchpad permission filter.
+ * Uses Pick to stay decoupled from unrelated IAM fields while reusing the
+ * canonical type definition rather than redeclaring the shape.
  */
-interface LaunchpadCaller {
-  dPermissions?: { all?: string[] };
-}
+type LaunchpadCaller = Pick<IamAccount, 'dPermissions'>;
 
 @Injectable()
 export class HubGetAppsHandler {
@@ -69,7 +67,9 @@ export class HubGetAppsHandler {
     // ── H2.5 permission filter — fail-closed ─────────────────────────────────
     // No currentAccount or missing dPermissions.all → return empty list.
     // This prevents accidental exposure to unidentified callers.
-    const allowedPermissions = currentAccount?.dPermissions?.all;
+    // dPermissions is typed JSON on IamAccount; narrow to its runtime shape here.
+    const allowedPermissions = (currentAccount?.dPermissions as { all?: string[] } | undefined)
+      ?.all;
     if (!allowedPermissions) return [];
 
     return apps.filter((app) =>
