@@ -11,5 +11,6 @@ export * from './grid-select-multiple-elements';
 export * from './hlm-badge-icon-cell';
 export * from './hlm-password-strength';
 export * from './multiple-search-select';
+export * from './password-input';
 export * from './search-select';
 export * from './types';
