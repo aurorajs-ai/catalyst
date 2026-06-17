@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.js';
 
 import {
   getDisplayField,
@@ -9,12 +9,19 @@ import {
   getDisplayFieldTemplate,
 } from '../../../src/generator/domain/display-field.js';
 
+const NAME_PROPERTY: Property = { name: 'name', type: 'varchar' };
+
+/**
+ * Build a schema that has a 'name' property by default — the common case.
+ * Pass `aggregateProperties: []` explicitly to simulate a log-aggregate without 'name'.
+ */
 function makeSchema(
   front: ModuleDefinitionSchema['front'] = {},
+  aggregateProperties: Property[] = [NAME_PROPERTY],
 ): ModuleDefinitionSchema {
   return {
     aggregateName: 'IamTest',
-    aggregateProperties: [],
+    aggregateProperties,
     boundedContextName: 'iam',
     front,
     hasAuditing: false,
@@ -26,16 +33,33 @@ function makeSchema(
 }
 
 describe('getDisplayField', () => {
-  it('returns identifier-shape "name" when no front.displayField is declared', () => {
-    expect(getDisplayField(makeSchema())).to.deep.equal({
+  it('returns identifier-shape "name" when no front.displayField is declared and the aggregate has a "name" property', () => {
+    expect(getDisplayField(makeSchema({}, [NAME_PROPERTY]))).to.deep.equal({
       field: 'name',
       kind: 'identifier',
     });
   });
 
-  it('returns identifier-shape "name" when front is undefined', () => {
-    const schema = makeSchema();
+  it('returns identifier-shape "name" when front is undefined and the aggregate has a "name" property', () => {
+    const schema = makeSchema({}, [NAME_PROPERTY]);
     delete schema.front;
+    expect(getDisplayField(schema)).to.deep.equal({
+      field: 'name',
+      kind: 'identifier',
+    });
+  });
+
+  it('falls back to "id" when no displayField is declared and aggregate has no "name" property', () => {
+    // Log-aggregate or technical aggregate without a 'name' field.
+    const schema = makeSchema({}, [{ name: 'code', type: 'varchar' }, { name: 'value', type: 'int' }]);
+    expect(getDisplayField(schema)).to.deep.equal({
+      field: 'id',
+      kind: 'identifier',
+    });
+  });
+
+  it('returns "name" when aggregate has a "name" property and no displayField is declared (retrocompat)', () => {
+    const schema = makeSchema({}, [{ name: 'id', type: 'id' }, { name: 'name', type: 'varchar' }]);
     expect(getDisplayField(schema)).to.deep.equal({
       field: 'name',
       kind: 'identifier',
