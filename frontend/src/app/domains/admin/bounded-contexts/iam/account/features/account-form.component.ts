@@ -518,12 +518,14 @@ interface AccountFormModel {
               for="user-password"
             >
               {{ t('iam.account.Password') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
+              @if (mode() === 'new') {
+                <span
+                  aria-hidden="true"
+                  class="text-muted-foreground/70 align-top text-xs"
+                >
+                  *
+                </span>
+              }
             </label>
             <div class="flex gap-2">
               <input
@@ -958,13 +960,23 @@ export class AccountFormComponent {
         if (raw.type !== IamAccountTypeEnum.USER) {
           raw.user = null;
         } else if (raw.user) {
-          // Strip repeatPassword
+          // Strip repeatPassword (never part of the API payload).
           const { repeatPassword: _stripped, ...userWithoutRepeat } =
             raw.user as AccountFormUser & {
               accountId?: string;
               repeatPassword?: string;
             };
           raw.user = userWithoutRepeat as AccountFormUser;
+
+          // Edit mode + empty password = "keep the current password". The key must be
+          // ABSENT from the payload: sending '' hits the backend password validator
+          // (min length 8) and 400s before the handler's own skip-empty guard runs.
+          // Omitting it leaves the stored password untouched (the field is optional on
+          // the update input and sanitizeRecord skips absent fields).
+          if (this.mode() === 'edit' && !raw.user.password) {
+            const { password: _omittedPassword, ...userWithoutPassword } = raw.user;
+            raw.user = userWithoutPassword as AccountFormUser;
+          }
         }
 
         this.save.emit(raw as unknown as IamAccount);
