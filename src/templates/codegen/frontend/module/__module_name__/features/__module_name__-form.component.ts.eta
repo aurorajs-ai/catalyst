@@ -150,7 +150,8 @@
   const hasEnumField = renderedFields.some(p => p.type === 'enum' || (p.type === 'array' && p.arrayOptions?.type === 'enum'));
   const hasDateField = renderedFields.some(p => p.type === 'date');
   const hasDateTimeField = renderedFields.some(p => p.type === 'dateTime');
-  const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'password', 'timestamp'].includes(p.type));
+  const hasPasswordField = renderedFields.some(p => p.type === 'password');
+  const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'timestamp'].includes(p.type));
   const hasNonBooleanField = renderedFields.some(p => p.type !== 'boolean');
 
   // ================================================================
@@ -186,6 +187,8 @@
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
+  if (hasPasswordField) auroraImports.push('AuroraPasswordInput');
+  if (hasPasswordField) auroraImports.push('HlmPasswordStrength');
   if (hasSelectField) auroraImports.push('itemLabelOf');
   // Date fields render via <au-date-picker> (@aurora) — a FormValueControl
   // wrapper around hlm-date-picker — so the date-picker is NOT imported here.
@@ -257,6 +260,8 @@
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) componentImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) componentImports.push('GridSelectElement');
+  if (hasPasswordField) componentImports.push('AuroraPasswordInput');
+  if (hasPasswordField) componentImports.push('HlmPasswordStrength');
   if (hasAnySearchSelectField) componentImports.push('ToOptionsPipe');
   if (useFormTabs) {
     componentImports.push('HlmTabsImports');
@@ -375,6 +380,9 @@ export class <%= modPascal %>FormComponent {
   });
 <% } else { -%>
   readonly signalForm = form(this.model);
+<% } -%>
+<% if (hasPasswordField) { -%>
+  protected readonly passwordRules = { minLength: 8, digit: true, specialCharacter: true, lowerCase: true, upperCase: true };
 <% } -%>
 <% if (useFormTabs) { -%>
 
