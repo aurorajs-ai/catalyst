@@ -13,7 +13,7 @@ export const getPermissionRoleStandaloneColumns = (properties?: {
 
   return [
     {
-      accessorKey: 'permission.name',
+      accessorFn: (row) => row.permission?.name ?? '',
       id: 'permission.name',
       relation: { association: 'permission' },
       label: () => translator?.translate('iam.permission-role.Permission') ?? 'Permission',
@@ -24,7 +24,7 @@ export const getPermissionRoleStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'role.name',
+      accessorFn: (row) => row.role?.name ?? '',
       id: 'role.name',
       relation: { association: 'role' },
       label: () => translator?.translate('iam.permission-role.Role') ?? 'Role',

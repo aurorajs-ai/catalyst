@@ -35,7 +35,7 @@ export const getPermissionStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'boundedContext.name',
+      accessorFn: (row) => row.boundedContext?.name ?? '',
       id: 'boundedContext.name',
       size: 220,
       minSize: 140,

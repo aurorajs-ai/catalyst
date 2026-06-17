@@ -24,7 +24,7 @@ export const getAccessTokenStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'client.name',
+      accessorFn: (row) => row.client?.name ?? '',
       id: 'client.name',
       size: 220,
       minSize: 140,
