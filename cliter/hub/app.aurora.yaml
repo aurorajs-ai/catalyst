@@ -60,6 +60,8 @@ aggregateProperties:
     type: varchar
     maxLength: 8
     nullable: true
+    widget:
+      type: color-picker
     description: |
       Hex color code for the app card in the HUB launchpad (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color.
   - name: sort

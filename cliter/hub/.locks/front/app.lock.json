@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/hub/hub.types.ts"
     },
     {
-      "integrity": "sha1:2c3fd9664a904ae97ebf17f358fc6e501531acd5",
+      "integrity": "sha1:5b05c2da893c9747633a89459940414a3cd6c707",
       "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/app.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/data-access/index.ts"
     },
     {
-      "integrity": "sha1:6efe81d60736468d24eb7cb38aa7eaca496e128f",
+      "integrity": "sha1:84296f48ffe0e9aae7e87ea881c7bd9e5a47c935",
       "path": "frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-form.component.ts"
     },
     {
