@@ -1,0 +1,8 @@
+<hlm-field class="<%= it.colSpan %>">
+  <%~ include('/partials/form/field-label', it) %>
+  <au-color-picker
+    inputId="<%= it.propCamel %>"
+    [formField]="signalForm.<%= it.propCamel %>"
+  />
+  <%~ include('/partials/form/field-errors', it) %>
+</hlm-field>
