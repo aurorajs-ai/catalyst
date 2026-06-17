@@ -45,9 +45,7 @@ export class HubDeleteAppByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly deleteByIdService: HubDeleteAppByIdService,
     private readonly findByIdService: HubFindAppByIdService,
-    // ─────────────────────────────────────────────────────────────────────────
-    // MANUALLY MAINTAINED: cross-BC deprovisioner + Sequelize for the TX
-    // ─────────────────────────────────────────────────────────────────────────
+    /* #region customizations */
     @Inject(OAUTH_APPLICATION_PROVISIONER)
     private readonly provisioner: IOAuthApplicationProvisioner,
     private readonly sequelize: Sequelize,
@@ -59,6 +57,7 @@ export class HubDeleteAppByIdHandler {
     private readonly permissionWriter: IIamPermissionWriter,
     @Inject(IAM_BOUNDED_CONTEXT_WRITER)
     private readonly boundedContextWriter: IIamBoundedContextWriter,
+    /* #endregion customizations */
   ) {}
 
   @EmitEvent('hub.app.deleted')

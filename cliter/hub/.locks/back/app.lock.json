@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:509a384f0739e674fcde92f1eaf15333f003e27a",
+      "integrity": "sha1:1fd3ce3da3bd0e2cec484c0b92c2e722a9781587",
       "path": "backend/src/@app/hub/hub.seed.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:be6c31fd9d807298e2a40918fd61a5625494b637",
+      "integrity": "sha1:fedbd1feb93e0524826be0d85dab0b5009470ed3",
       "path": "backend/src/@app/hub/app/application/update/hub-update-app-by-id.service.ts"
     },
     {
@@ -149,7 +149,7 @@
       "path": "backend/src/@app/hub/app-account/application/update/hub-update-app-account-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:f5e756e3771daa8df974ef1e90cb987bd7d98372",
+      "integrity": "sha1:a5a67f9f08a285afc3f97f4072e2da512c000876",
       "path": "backend/src/@app/hub/app-account/application/update/hub-update-app-account-by-id.service.ts"
     },
     {

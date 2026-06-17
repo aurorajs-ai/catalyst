@@ -1,30 +1,19 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
- *
- * MANUALLY MAINTAINED BLOCK (design D3 — first multi-write transaction):
- *   The transaction ORIGINATES here and TRAVELS THROUGH THE PORT.
- *   Pattern for reuse: open the transaction in the handler that owns the use case;
- *   thread it as `repositoryOptions.transaction` through every service and cross-BC port;
- *   the port contract takes `RepositoryOptions` so the transaction crosses the BC boundary
- *   without leaking Sequelize types into the consumer.
- *
- *   Any throw inside the callback rolls back the entire sequence — HubApp + OAuthApplication
- *   + OAuthClient + pivot — leaving no orphan rows (atomicity, correctness-over-throughput).
- *
- * @see openspec/changes/add-hub-oauth-provisioning/design.md — decision D3
  */
 import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql';
 import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
 import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
+import { hubValidateRedirectUri } from '@app/hub/app/shared';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import type { IIamPermissionWriter } from '@bridges/iam/permission';
 import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import type { IOAuthApplicationProvisioner } from '@bridges/o-auth/application';
-import { OAUTH_APPLICATION_PROVISIONER, validateRedirectUri } from '@bridges/o-auth/application';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
 import {
   BadRequestException,
   ConflictException,
@@ -42,50 +31,30 @@ export class HubCreateAppHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: HubCreateAppService,
     private readonly findByIdService: HubFindAppByIdService,
-    // ───────────────────────────────────────────────────────────────────────
-    // MANUALLY MAINTAINED: cross-BC provisioner (zero-leak port, design D2/D3)
-    // ───────────────────────────────────────────────────────────────────────
+    /* #region customizations */
     @Inject(OAUTH_APPLICATION_PROVISIONER)
     private readonly provisioner: IOAuthApplicationProvisioner,
     private readonly sequelize: Sequelize,
-    // ───────────────────────────────────────────────────────────────────────
-    // MANUALLY MAINTAINED: cross-BC IAM writer ports (H2.5, design D2a/D2b)
-    // ───────────────────────────────────────────────────────────────────────
     @Inject(IAM_PERMISSION_WRITER)
     private readonly permissionWriter: IIamPermissionWriter,
     @Inject(IAM_BOUNDED_CONTEXT_WRITER)
     private readonly boundedContextWriter: IIamBoundedContextWriter,
+    /* #endregion customizations */
   ) {}
 
   @EmitEvent('hub.app.created')
   @ApplySchema(HubAppFieldSchema)
   async main(payload: HubCreateAppInput, handlerMeta?: HandlerMeta): Promise<HubApp> {
-    // ————————————————————————————————————————————————————————————————————————
-    // MANUALLY MAINTAINED: validate `code` charset — must match ^[a-z0-9-]+$
-    // (no dots, no uppercase, no spaces, no unicode, no underscores).
-    // Enforced at the handler level; the YAML description notes this constraint.
+    /* #region customizations */
     // Field-schema `rules` do not support pattern/regex today (handler-only).
-    // ————————————————————————————————————————————————————————————————————————
-    const codeValue = payload.code as string;
-    if (!/^[a-z0-9-]+$/.test(codeValue)) {
+    if (!/^[a-z0-9-]+$/.test(payload.code)) {
       throw new BadRequestException(
-        `App code "${codeValue}" is invalid. Codes must contain only lowercase letters, digits, and hyphens (^[a-z0-9-]+$).`,
+        `App code "${payload.code}" is invalid. Codes must contain only lowercase letters, digits, and hyphens (^[a-z0-9-]+$).`,
       );
     }
 
-    // ————————————————————————————————————————————————————————————————————————
-    // MANUALLY MAINTAINED: validate redirectUri before opening the transaction
-    // ————————————————————————————————————————————————————————————————————————
-    validateRedirectUri(payload.redirectUri);
+    hubValidateRedirectUri(payload.redirectUri);
 
-    // ————————————————————————————————————————————————————————————————————————
-    // MANUALLY MAINTAINED: fail fast if APP_URL is not configured.
-    // APP_URL = this central backend's public base URL.
-    // Satellites consume it as OAUTH_HUB_SERVER_URL in their .env.
-    // hubServerUrl is shown once in the credential bundle — an empty value
-    // produces a broken .env for the operator. Throw before opening the
-    // transaction so no rows are written under a misconfigured environment.
-    // ————————————————————————————————————————————————————————————————————————
     const hubServerUrl = process.env.APP_URL;
     if (!hubServerUrl) {
       throw new InternalServerErrorException(
