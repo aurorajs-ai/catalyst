@@ -379,6 +379,95 @@ Both `issue-token.controller.ts` (REST) and `issue-token.resolver.ts` (GraphQL) 
 
 ---
 
+## Auxiliary / helper functions — placement by scope
+
+Not every piece of logic is a handler, service, guard, or adapter. Sometimes you need a **pure
+auxiliary function**: a plain function with no dependency injection, no NestJS decorators, no
+state — it takes input and returns output (or throws). Real examples in this repo:
+`oAuthSafeStringCompare`, `oAuthParseBasicAuth`, `hubValidateRedirectUri`.
+
+Where such a function lives is decided by ONE question: **how widely is it reused?** Location
+follows the consumer, not the conceptual origin of the logic. (A redirect-URI validator is
+conceptually "OAuth-ish", but if only hub consumes it and its errors are `hub.error.*`, it is a
+hub function.)
+
+### The scope decision tree
+
+```
+Who consumes this function?
+├─ ONE module only
+│     → @app/<bc>/<module>/shared/functions/<bc>-<verb>-<noun>.function.ts
+│
+├─ SEVERAL modules of the SAME bounded context
+│     → @app/<bc>/shared/functions/<bc>-<verb>-<noun>.function.ts
+│
+├─ SEVERAL bounded contexts (backend only)
+│     → does NOT live in @app/. Upstream it to @aurorajs.dev/core-back.
+│       This is a SEPARATE, concrete task (a cross-package change) — open a task to
+│       upstream it; do NOT inline a core-back change into an unrelated feature PR.
+│
+└─ BOTH backend AND frontend
+      → upstream to @aurorajs.dev/core-common (also a SEPARATE, concrete task).
+```
+
+The first two tiers live inside the BC's `@app/` tree. The last two **leave the app** — they
+belong to the shared packages, and moving them is a deliberate cross-package task you schedule
+separately. WHY: an `@app/<bc>` function that another BC imports re-creates the cross-BC coupling
+the `@bridges/` layer exists to mediate; promoting a genuinely shared helper to `core-back` /
+`core-common` removes the coupling instead of hiding it.
+
+### Naming + the mandatory two-barrel rule
+
+| Aspect          | Convention                                  | Example                                       |
+| --------------- | ------------------------------------------- | --------------------------------------------- |
+| File            | `<bc>-<verb>-<noun>.function.ts`            | `hub-validate-redirect-uri.function.ts`       |
+| Exported symbol | `<bc><Verb><Noun>` (camelCase, bc-prefixed) | `hubValidateRedirectUri`                      |
+| Spec            | `<same>.function.spec.ts`, co-located       | `hub-validate-redirect-uri.function.spec.ts`  |
+
+When you create a `shared/` directory, it MUST carry BOTH barrels:
+
+- `shared/functions/index.ts` — re-exports each `*.function.ts`.
+- `shared/index.ts` — re-exports `./functions` (and any sibling like `./services`).
+
+Consumers import from the `shared` barrel (`@app/<bc>/<module>/shared`), not by reaching into the
+`functions/` file directly.
+
+> Note: `@app/o-auth/shared/` predates this convention — it has a single `shared/index.ts` that
+> re-exports each function file and NO `shared/functions/index.ts`. It is grandfathered; do NOT
+> retrofit it as part of unrelated work. New `shared/` directories use the two-barrel layout.
+
+### Anti-pattern — a pure function under `@bridges/.../adapters/`
+
+`@bridges/` is EXCLUSIVELY for cross-BC ports + adapters: injectable providers that bridge two
+bounded contexts (the 4-file port + token + adapter + bridge pattern — see skill
+`catalyst-cross-bounded-context-ports`). A pure stateless helper is NOT a bridge adapter: it has
+no port, it is not injectable, it does not bridge two BCs by itself. Placing it there mislabels a
+plain helper as cross-BC infrastructure plumbing.
+
+### Worked example — relocating `validateRedirectUri`
+
+`validateRedirectUri` (a pure URI validator that throws `BadRequestException`) originally sat at
+`@bridges/o-auth/application/adapters/validate-redirect-uri.ts` — wrong, because it is neither a
+port nor an adapter. Its only consumer is
+`@app/hub/app/application/create/hub-create-app.handler.ts`, and its error keys are `hub.error.*`.
+So its scope is **one module of hub** → tier 1:
+
+```
+@app/hub/app/shared/
+├── index.ts                                   ← export * from './functions'
+└── functions/
+    ├── index.ts                               ← export * from './hub-validate-redirect-uri.function'
+    ├── hub-validate-redirect-uri.function.ts  ← exports hubValidateRedirectUri
+    └── hub-validate-redirect-uri.function.spec.ts
+```
+
+The handler imports `hubValidateRedirectUri` from `@app/hub/app/shared`; the stale
+`@bridges/o-auth/application` re-export is removed. A new-file write of any
+`@app/**/shared/functions/*.function.ts` triggers an advisory nudge from the
+`architecture-checkpoint` hook restating this decision tree.
+
+---
+
 ## Decision trees
 
 ### "I need a new file. Where does it go?"
@@ -396,6 +485,14 @@ operation? (e.g., OAuth2 token endpoint, JWKS, custom webhooks, protocol flows)
 │         uses for aggregates (`controllers/`, `resolvers/`, `graphql/` subdirs) PLUS a
 │         dedicated `<flow>.module.ts`. Do NOT put hand-written code flat in the directory,
 │         and do NOT register it in the Cliter-generated `<bc>.module.ts`.
+└─ NO  → Continue ↓
+
+Is the file a PURE auxiliary/helper function (plain function, no DI, no NestJS decorators)?
+├─ YES → SEE "Auxiliary / helper functions — placement by scope" above. Place by reuse scope:
+│         one module → `@app/<bc>/<module>/shared/functions/`; several modules of the BC →
+│         `@app/<bc>/shared/functions/`; across BCs → upstream to `core-back` (separate task);
+│         back + front → `core-common` (separate task). Naming `<bc>-<verb>-<noun>.function.ts`,
+│         two barrels required. NEVER under `@bridges/.../adapters/` (that's ports+adapters only).
 └─ NO  → Continue ↓
 
 Is the file a NestJS provider/service that other BCs need to consume?

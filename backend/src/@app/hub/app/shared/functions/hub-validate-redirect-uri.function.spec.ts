@@ -1,9 +1,6 @@
-// TDD — RED phase for validateRedirectUri
-// Tests written BEFORE the implementation exists.
+import { hubValidateRedirectUri } from './hub-validate-redirect-uri.function';
 
-import { validateRedirectUri } from './validate-redirect-uri';
-
-describe('validateRedirectUri', () => {
+describe('hubValidateRedirectUri', () => {
   // Accepted: absolute http(s) URLs
   const validCases = [
     'https://example.com/callback',
@@ -35,10 +32,10 @@ describe('validateRedirectUri', () => {
   ];
 
   test.each(validCases)('accepts %s', (uri) => {
-    expect(() => validateRedirectUri(uri)).not.toThrow();
+    expect(() => hubValidateRedirectUri(uri)).not.toThrow();
   });
 
   test.each(invalidCases)('rejects %s', (uri) => {
-    expect(() => validateRedirectUri(uri)).toThrow();
+    expect(() => hubValidateRedirectUri(uri)).toThrow();
   });
 });

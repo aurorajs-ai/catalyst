@@ -107,6 +107,12 @@ const TEST_E2E_PATTERN = /backend\/test\/.*\.e2e-spec\.ts$/;
 const TEST_E2E_WELL_PLACED =
   /backend\/test\/(app\.e2e-spec\.ts$|acceptance\/[^/]+\/.+\.e2e-spec\.ts$)/;
 
+// A NEW *.function.ts (not a spec) under @app/**/shared/functions/ triggers an
+// ADVISORY nudge: the scope decision tree (module vs BC vs core-back vs core-common)
+// and the mandatory two-barrel requirement.
+// See skill catalyst-project-structure → "Auxiliary / helper functions — placement by scope".
+const HELPER_FUNCTION_PATTERN = /@app\/.*\/shared\/functions\/[^/]+\.function\.ts$/;
+
 if (isInvokedDirectly()) main();
 
 /**
@@ -118,6 +124,17 @@ if (isInvokedDirectly()) main();
  */
 export function isMisplacedE2eSpec(filePath: string): boolean {
   return TEST_E2E_PATTERN.test(filePath) && !TEST_E2E_WELL_PLACED.test(filePath);
+}
+
+/**
+ * True when the target file is a NEW helper function implementation (non-spec)
+ * under @app\/**\/shared/functions/ — triggers an ADVISORY nudge pointing at
+ * the scope decision tree and the mandatory two-barrel requirement documented in
+ * skill 'catalyst-project-structure' → "Auxiliary / helper functions — placement
+ * by scope". Exported as a pure predicate for unit testing.
+ */
+export function isHelperFunctionPath(filePath: string): boolean {
+  return HELPER_FUNCTION_PATTERN.test(filePath);
 }
 
 /**
@@ -159,13 +176,16 @@ function main(): void {
   const rawFilePath = input.tool_input?.file_path;
   if (!rawFilePath) process.exit(0);
 
-  // Two independent gates feed this hook:
+  // Three independent gates feed this hook:
   //   • an architectural file under backend/src/@(api|app|aurora|bridges)/ (always nudged once)
   //   • a MISPLACED new e2e spec under backend/test/ — nudged ONLY when it breaks the
   //     test/acceptance/<bc>/ convention; a correctly placed spec proceeds silently.
+  //   • a new *.function.ts under @app/**/shared/functions/ — ADVISORY only (no block).
   const isArchitecturalSrc = WATCHED_PATTERN.test(rawFilePath);
   const isMisplacedE2e = isMisplacedE2eSpec(rawFilePath);
-  if (!isArchitecturalSrc && !isMisplacedE2e) process.exit(0);
+  const isHelperFunction = isHelperFunctionPath(rawFilePath);
+
+  if (!isArchitecturalSrc && !isMisplacedE2e && !isHelperFunction) process.exit(0);
 
   // Resolve to an absolute path against the TRUE repo root before the
   // new-vs-existing `existsSync` check. Today's `file_path` is already absolute
@@ -185,6 +205,13 @@ function main(): void {
   // Editing an existing file is fine — the @aurora-catalyst-generated header
   // is editable; .origin reconciliation handles regen.
   if (existsSync(filePath)) process.exit(0);
+
+  // Advisory-only gate (informational, never blocks): nudge scope decision tree when
+  // a NEW helper function is created. Emits to stderr and exits 0 — does NOT block.
+  if (isHelperFunction) {
+    process.stderr.write(buildHelperFunctionAdvisory(filePath));
+    process.exit(0);
+  }
 
   const projectDir = process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? process.cwd();
   const stateFile = resolve(projectDir, '.claude/.cache/architecture-checkpoint.txt');
@@ -346,6 +373,36 @@ function listYamlAggregates(bcDir: string): string[] {
   } catch {
     return [];
   }
+}
+
+/**
+ * Builds the ADVISORY (non-blocking) message emitted when a new helper function
+ * file is written under @app\/**\/shared/functions/. Exits 0 — never blocks.
+ */
+function buildHelperFunctionAdvisory(filePath: string): string {
+  const lines = [
+    '',
+    'ℹ️  Helper function advisory · new file under @app/**/shared/functions/',
+    `   Target: ${filePath}`,
+    '',
+    'Antes de continuar, verifica el alcance de esta función según el árbol de decisión',
+    "documentado en skill 'catalyst-project-structure' → \"Auxiliary / helper functions — placement by scope\":",
+    '',
+    '  1. Usada por UN SOLO módulo         → @app/<bc>/<module>/shared/functions/<bc>-<verb>-<noun>.function.ts  ✓',
+    '  2. Usada por VARIOS módulos del MISMO BC → @app/<bc>/shared/functions/<bc>-<verb>-<noun>.function.ts',
+    '  3. Usada por VARIOS bounded contexts → NO vive en @app/; crear una tarea concreta para subirla a @aurorajs.dev/core-back',
+    '  4. Usada por back Y front            → derivar a @aurorajs.dev/core-common (tarea concreta separada)',
+    '',
+    'Convención: archivo <bc>-<verbo>-<sustantivo>.function.ts · símbolo <bc><Verbo><Sustantivo> (camelCase, bc-prefijado).',
+    '',
+    'Barrels OBLIGATORIOS al crear un directorio shared/functions/ nuevo:',
+    '  • shared/functions/index.ts  — re-exporta cada *.function.ts',
+    '  • shared/index.ts            — re-exporta ./functions (y cualquier ./services hermano)',
+    '',
+    'Advisory únicamente — el Write continúa.',
+    '',
+  ];
+  return lines.join('\n');
 }
 
 function buildMessage(
