@@ -130,6 +130,8 @@ _%>
       return include('/partials/relationships/grid-select-element', fieldCtx(property, colSpan));
     if (widgetType === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS)
       return include('/partials/relationships/grid-select-multiple-elements', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.COLOR_PICKER)
+      return include('/partials/fields/color-picker-field', fieldCtx(property, colSpan));
     if (property.type === 'varchar' || property.type === 'char')
       return include('/partials/fields/varchar-field', fieldCtx(property, colSpan));
     if (property.type === 'text')

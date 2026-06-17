@@ -1,0 +1,24 @@
+boundedContextName: hub
+moduleName: app
+moduleNames: apps
+aggregateName: HubApp
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    maxLength: 120
+    nullable: false
+  - name: color
+    type: varchar
+    maxLength: 8
+    nullable: true
+    widget:
+      type: color-picker

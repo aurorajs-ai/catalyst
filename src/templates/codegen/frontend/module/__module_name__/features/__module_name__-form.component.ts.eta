@@ -151,6 +151,7 @@
   const hasDateField = renderedFields.some(p => p.type === 'date');
   const hasDateTimeField = renderedFields.some(p => p.type === 'dateTime');
   const hasPasswordField = renderedFields.some(p => p.type === 'password');
+  const hasColorPickerField = renderedFields.some(p => p.widget?.type === it.widgetType.COLOR_PICKER);
   const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'timestamp'].includes(p.type));
   const hasNonBooleanField = renderedFields.some(p => p.type !== 'boolean');
 
@@ -195,6 +196,9 @@
   if (hasDateField) auroraImports.push('DatePicker');
   // DateTime fields render via <au-datetime-picker> (@aurora).
   if (hasDateTimeField) auroraImports.push('DateTimePicker');
+  // Color-picker fields render via <au-color-picker> (@aurora) — a Signal Forms-native
+  // FormValueControl wrapper for hex color selection.
+  if (hasColorPickerField) auroraImports.push('ColorPickerImports');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
 
@@ -255,6 +259,7 @@
   }
   if (hasDateField) componentImports.push('DatePicker');
   if (hasDateTimeField) componentImports.push('DateTimePicker');
+  if (hasColorPickerField) componentImports.push('ColorPickerImports');
   if (hasSearchSelectField) componentImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelect');
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');
