@@ -4,8 +4,9 @@
  * Covers two YAML shapes for one-to-one relations and verifies the three
  * affected templates emit the correct output:
  *   - `<module>.graphql.ts` `fields` constant — subfield block emission.
- *   - `<module>.columns.ts` — null-safe `accessorFn` for HasOne nav,
- *     `accessorKey` dot-path for BelongsTo (mirrors many-to-one).
+ *   - `<module>.columns.ts` — null-safe `accessorFn` for both HasOne nav
+ *     and BelongsTo (a non-null FK does not guarantee the relation object
+ *     is hydrated on the row).
  *   - `<module>-form.component.ts` — FormGroup excludes HasOne nav,
  *     keeps BelongsTo FK.
  *
@@ -120,12 +121,11 @@ describe('frontend codegen — one-to-one relationships', () => {
         expect(out).to.include("relation: { association: 'refreshToken' }");
 
         // No accessorKey for this column — null intermediates would crash
-        // TanStack's dot-path accessor.
-        const refreshTokenColumn =
-          out.match(/\{[^{}]*?refreshToken[^{}]*?\}/s)?.[0] ?? '';
-        expect(refreshTokenColumn).to.not.match(
-          /accessorKey:\s*['"]refreshToken/,
-        );
+        // TanStack's dot-path accessor. File-level negative: a revert to
+        // `accessorKey: 'refreshToken.token'` would re-match, whereas a scoped
+        // capture cannot cross the nested `relation: { association: 'refreshToken' }`
+        // brace and is vacuous.
+        expect(out).to.not.match(/accessorKey:\s*['"]refreshToken\.[^'"]+['"]/);
       });
     });
 
@@ -189,21 +189,30 @@ describe('frontend codegen — one-to-one relationships', () => {
       });
     });
 
-    it('columns.ts emits accessorKey dot-path matching the many-to-one shape', () => {
+    it('columns.ts emits a null-safe accessorFn for the BelongsTo column (same as HasOne)', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('o-auth', 'refresh-token');
         const out = render(TEMPLATE_COLUMNS, buildTemplateData(schema));
 
-        // BelongsTo FK is non-null → uses `accessorKey` dot-path, identical
-        // to the many-to-one branch.
-        expect(out).to.include("accessorKey: 'accessToken.token'");
+        // Both BelongsTo and HasOne now use a null-safe `accessorFn` because a
+        // non-null FK does not guarantee the nested relation object is hydrated
+        // on the row — the FK scalar being non-null only means the join exists,
+        // not that the ORM included the object in the current query result.
+        expect(out).to.match(
+          /accessorFn:\s*\(row\)\s*=>\s*row\.accessToken\?\.token\s*\?\?\s*''/,
+        );
+
+        // The dot-path `id` is kept unchanged so the backend sort/filter/search
+        // mapping via `toSequelizeWhereKey` (`$a.b$`) still works.
         expect(out).to.include("id: 'accessToken.token'");
         expect(out).to.include("relation: { association: 'accessToken' }");
 
-        // No accessorFn for BelongsTo (only HasOne uses accessorFn).
-        const accessTokenColumn =
-          out.match(/\{[^{}]*?accessToken\.token[^{}]*?\}/s)?.[0] ?? '';
-        expect(accessTokenColumn).to.not.match(/accessorFn:/);
+        // No accessorKey for BelongsTo — a non-null FK does not guarantee the
+        // related object is hydrated, so dot-path accessorKey must not be emitted.
+        // File-level negative: a revert to `accessorKey: 'accessToken.token'`
+        // would re-match this, whereas a scoped capture cannot cross the nested
+        // `relation: { association: 'accessToken' }` brace and is vacuous.
+        expect(out).to.not.match(/accessorKey:\s*['"]accessToken\.[^'"]+['"]/);
       });
     });
 
