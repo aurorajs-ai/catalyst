@@ -38,12 +38,13 @@ export const get<%= modPascal %>StandaloneColumns = (properties?: {
 <% for (const property of it.filters.getGridFieldsProperties(it.schema.aggregateProperties)) { -%>
 <% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
 <%_
-  // BelongsTo one-to-one (one-to-one WITH `field`) shares the FK-on-this-aggregate
-  // shape with many-to-one (FK is non-null at the row level), so both route
-  // through the same branch and emit `accessorKey` dot-path. HasOne navigation
-  // (one-to-one WITHOUT `field`) is handled by the dedicated branch below — it
-  // is nullable at the row level so it must use `accessorFn` with optional
-  // chaining to avoid TanStack crashes on null intermediates.
+  // Both many-to-one (FK owner) and BelongsTo one-to-one (one-to-one WITH `field`)
+  // use a null-safe `accessorFn` — identical to the HasOne branch below. A non-null
+  // FK scalar only means the join EXISTS; it does NOT guarantee that the ORM included
+  // the nested relation object in the current query result. Using `accessorKey` with
+  // a dot-path crashes/warns in TanStack Table whenever the relation object is absent
+  // from the row. The stable dot-path `id` (e.g. `rel.field`) is kept unchanged so
+  // the backend sort/filter/search mapping via `toSequelizeWhereKey` (`$a.b$`) works.
   const isBelongsToOneToOne = property.relationship?.type === 'one-to-one' && Boolean(property.relationship.field);
   const isFkOwnerRelation = property.relationship?.type === 'many-to-one' || isBelongsToOneToOne;
   const isHasOneNav = property.relationship?.type === 'one-to-one' && !property.relationship?.field;
@@ -53,15 +54,14 @@ _%>
   const targetCamel = it.fmt.toCamelCase(property.relationship.field);
   const targetMod = it.mappers.getModuleNameFromPropertyRelationship(property.relationship.modulePath) ?? '';
   const targetPascal = it.fmt.toPascalCase(targetMod);
-  // Resolve the target aggregate display-field property name (default name)
-  // via cross-schema lookup. Aggregates without a name property declare
-  // front.displayField in their YAML; FK columns to them use that field for
-  // accessorKey and cell rendering.
+  // Resolve the target aggregate display-field property name via cross-schema
+  // lookup. The dot-path `id` drives sort/filter/search; `accessorFn` provides
+  // null-safe access for rendering even when the relation object is not hydrated.
   const targetDisplayField = it.crossSchema.getTargetDisplayField(property.relationship.modulePath);
   const fkSizing = it.filters.getColumnSizingForProperty(property, { isFkLabel: true });
 _%>
     {
-      accessorKey: '<%= targetCamel %>.<%= targetDisplayField %>',
+      accessorFn: (row) => row.<%= targetCamel %>?.<%= targetDisplayField %> ?? '',
       id: '<%= targetCamel %>.<%= targetDisplayField %>',
       size: <%= fkSizing.size %>,
       minSize: <%= fkSizing.minSize %>,

@@ -13,7 +13,7 @@ export const getTenantAccountStandaloneColumns = (properties?: {
 
   return [
     {
-      accessorKey: 'tenant.name',
+      accessorFn: (row) => row.tenant?.name ?? '',
       id: 'tenant.name',
       relation: { association: 'tenant' },
       label: () => translator?.translate('iam.tenant-account.Tenant') ?? 'Tenant',
@@ -24,7 +24,7 @@ export const getTenantAccountStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'account.name',
+      accessorFn: (row) => row.account?.name ?? '',
       id: 'account.name',
       relation: { association: 'account' },
       label: () => translator?.translate('iam.tenant-account.Account') ?? 'Account',

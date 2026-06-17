@@ -78,7 +78,7 @@ export function findFkProperty(
  *   - **Default (unset)** → returns `'name'`.
  *
  * Used by the columns template's FK auto-include to emit the correct
- * `accessorKey: '<rel>.<targetDisplayField>'`.
+ * null-safe `accessorFn: (row) => row.<rel>?.<targetDisplayField> ?? ''`.
  *
  * @param targetModulePath path of the target aggregate, format `<bc>/<mod>`.
  * @param cwd              working directory (defaults to `process.cwd()`).

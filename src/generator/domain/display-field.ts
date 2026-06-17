@@ -5,8 +5,8 @@
  * aggregate and accepts two shapes (auto-detected at codegen time):
  *   - **Identifier shape**: a bare JS identifier (matches
  *     `/^[a-zA-Z_$][a-zA-Z0-9_$]*$/`) naming a single property —
- *     e.g. `'email'`. Returned as-is for accessor-key emission and
- *     property access.
+ *     e.g. `'email'`. Returned as-is for accessor-fn / accessor-key
+ *     emission and property access.
  *   - **Template shape**: an interpolation template containing one or
  *     more `{<identifier>}` placeholders — e.g. `'{code} - {name}'`.
  *     Substituted with `<rowExpr>.<identifier>` when composing a
@@ -105,7 +105,8 @@ export const getDisplayFieldExpr = (
  * Used by the search-select-family relationship partials to emit the pipe
  * argument inside the form-component template. Distinct from
  * `getDisplayFieldExpr`, which composes a `${rowExpr.x}` JS template-string
- * fragment for delete-toast / accessor-key consumers.
+ * fragment for delete-toast / accessor-fn / accessor-key consumers (relation
+ * columns emit `accessorFn`; scalar columns still use `accessorKey`).
  */
 export const getDisplayFieldTemplate = (
   schema: ModuleDefinitionSchema,
