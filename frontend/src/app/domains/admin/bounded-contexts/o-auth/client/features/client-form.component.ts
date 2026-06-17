@@ -47,6 +47,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           <hlm-select [formField]="signalForm.grantType">
             <hlm-select-trigger
               aria-required="true"
+              class="w-full"
               buttonId="grantType"
             >
               <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>

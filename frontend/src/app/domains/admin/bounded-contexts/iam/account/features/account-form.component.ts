@@ -141,7 +141,7 @@ interface AccountFormModel {
     <ng-container *transloco="let t; scope: 'iam'">
       <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <!-- #region ACCOUNT block ─────────────────────────────────────────── -->
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-8">
           <label
             hlmLabel
             for="type"
@@ -183,7 +183,7 @@ interface AccountFormModel {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label
             hlmLabel
             for="code"
@@ -203,7 +203,7 @@ interface AccountFormModel {
         </hlm-field>
 
         @if (showClientSelector()) {
-          <hlm-field class="col-span-12 md:col-span-6">
+          <hlm-field class="col-span-12 md:col-span-8">
             <label
               hlmLabel
               for="clientId"
@@ -221,7 +221,10 @@ interface AccountFormModel {
               [formField]="signalForm.clientId"
               (valueChange)="onClientChange($event)"
             >
-              <hlm-select-trigger buttonId="clientId">
+              <hlm-select-trigger
+                class="w-full"
+                buttonId="clientId"
+              >
                 <hlm-select-value placeholder="{{ t('Select') }}" />
               </hlm-select-trigger>
               <hlm-select-content *hlmSelectPortal>
@@ -500,7 +503,10 @@ interface AccountFormModel {
                 [itemToString]="langItemToString"
                 [formField]="signalForm.user.langId"
               >
-                <hlm-select-trigger buttonId="user-langId">
+                <hlm-select-trigger
+                  class="w-full"
+                  buttonId="user-langId"
+                >
                   <hlm-select-value placeholder="{{ t('Select') }}" />
                 </hlm-select-trigger>
                 <hlm-select-content *hlmSelectPortal>
