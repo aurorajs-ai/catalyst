@@ -1,0 +1,89 @@
+# @aurora-catalyst-generated
+# @source cliter/lacrem/shipment.aurora.yaml
+enum LacremShipmentStatusEnum {
+  SUCCESS
+  FAIL
+}
+
+type LacremShipment {
+  """
+  Unique identifier for the shipment record. UUID v4 format, generated automatically oncreation. Used as primary key and for querying the detail of a specific sync attempt.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier. Provides a human-readable insertion-ordernumber useful for pagination and correlating log lines with records during incidentinvestigation. Required by Aurora aggregate conventions.
+  """
+  rowId: GraphQLInt!
+  """
+  Timestamp at which the synchronization attempt was executed (start time). Indexed toallow efficient filtering of the dashboard by date range. Stored as UTC; the frontendconverts to local time for display. Used together with attemptNumber to identify allattempts within a single scheduled run.
+  """
+  executedAt: GraphQLISODateTime!
+  """
+  Final outcome of the synchronization attempt. SUCCESS means the payload was acceptedby the Lacrem API. FAIL means the attempt did not complete successfully (network error,upstream rejection, or unhandled exception). Indexed to support filtering the dashboardby outcome, which is the primary triage dimension for operations staff.
+  """
+  status: LacremShipmentStatusEnum!
+  """
+  Ordinal number of this attempt within the scheduled run (1, 2, or 3). The sync policyallows up to 3 attempts with a 15-minute gap between each. Knowing the attempt numberlets operations staff determine whether a FAIL was a transient issue (attempt 1) or apersistent failure (attempt 3), and correlate multiple Shipment records to the samescheduled trigger.
+  """
+  attemptNumber: GraphQLInt!
+  """
+  JSON body sent to the Lacrem API in this attempt. Stored for forensic debugging: if aFAIL occurs, operations staff can inspect the exact data that was pushed withoutre-running the sync. NULL when the failure happened before the push step (e.g., duringSAP pull or transformation), meaning no payload was ever sent.
+  """
+  payload: JSON
+  """
+  Raw response body received from the Lacrem API (or the error message when no HTTPresponse was available). Stored as text because the upstream API response format maychange over time and we want to preserve the exact string for debugging. NULL on apre-push failure or when the API returned an empty body.
+  """
+  response: GraphQLString
+  """
+  Timestamp when the Shipment record was inserted into the database. Automatically seton creation. Part of the Aurora standard audit trail; distinct from executedAt (whichis the sync start time set by the cron service, not the DB insertion time).
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification to this Shipment record. Automatically updated onany field change. In normal operation Shipment records are write-once, so this willequal createdAt. Present for Aurora standard compliance and soft-delete mechanics.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft-delete timestamp. NULL indicates an active record. When set, the record isexcluded from normal queries but preserved for audit trail and historical integrity.Shipment records are operational logs and should rarely be deleted; this field supportsthe Aurora soft-delete pattern for data-lifecycle compliance if needed.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input LacremCreateShipmentInput {
+  id: ID!
+  executedAt: GraphQLISODateTime!
+  status: LacremShipmentStatusEnum!
+  attemptNumber: GraphQLInt!
+  payload: JSON
+  response: GraphQLString
+}
+
+input LacremUpdateShipmentByIdInput {
+  id: ID!
+  executedAt: GraphQLISODateTime
+  status: LacremShipmentStatusEnum
+  attemptNumber: GraphQLInt
+  payload: JSON
+  response: GraphQLString
+}
+
+input LacremUpdateShipmentsInput {
+  id: ID
+  executedAt: GraphQLISODateTime
+  status: LacremShipmentStatusEnum
+  attemptNumber: GraphQLInt
+  payload: JSON
+  response: GraphQLString
+}
+type Query {
+  lacremFindShipment(query: QueryStatement, constraint: QueryStatement): LacremShipment
+
+  lacremFindShipmentById(id: ID, constraint: QueryStatement): LacremShipment
+
+  lacremGetShipments(query: QueryStatement, constraint: QueryStatement): [LacremShipment]!
+
+  lacremPaginateShipments(query: QueryStatement, constraint: QueryStatement): Pagination!
+}
+
+type Mutation {
+  lacremCreateShipment(payload: LacremCreateShipmentInput!): LacremShipment
+}

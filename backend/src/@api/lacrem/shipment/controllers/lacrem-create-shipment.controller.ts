@@ -1,0 +1,29 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/lacrem/shipment.aurora.yaml
+ */
+import { LacremCreateShipmentDto, LacremShipmentDto } from '@api/lacrem/shipment';
+import { LacremCreateShipmentHandler } from '@app/lacrem/shipment';
+import { Auth } from '@aurora/decorators';
+import { Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, Post } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[lacrem] shipment')
+@Controller('lacrem/shipment/create')
+@Auth('lacrem.shipment.create')
+export class LacremCreateShipmentController {
+  constructor(private readonly handler: LacremCreateShipmentHandler) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create shipment' })
+  @ApiCreatedResponse({
+    description: 'The record has been successfully created.',
+    type: LacremShipmentDto,
+  })
+  async main(@Body() payload: LacremCreateShipmentDto, @Timezone() timezone?: string) {
+    return await this.handler.main(payload, {
+      timezone,
+    });
+  }
+}

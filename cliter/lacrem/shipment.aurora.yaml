@@ -1,0 +1,127 @@
+version: 0.0.1
+boundedContextName: lacrem
+moduleName: shipment
+moduleNames: shipments
+aggregateName: LacremShipment
+hasOAuth: true
+hasTenant: false
+hasAuditing: false
+description: |
+  Audit log of each synchronization execution between SAP Datasphere and the Lacrem API.
+  Each attempt (success or failure) produces one Shipment record, enabling full observability
+  of the stock-sync flow: when it ran, whether it succeeded, which attempt number it was,
+  what payload was sent, and what response was received. This aggregate is the read-side
+  dashboard for the lacrem-stock-sync capability; it is written exclusively by the
+  LacremShipmentSyncService cron and read by operations staff via the list/detail UI.
+front:
+  detailMode: dialog
+  solidIcon: lucideAlarmCheck
+  outlineIcon: lucideAlarmCheck
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the shipment record. UUID v4 format, generated automatically on
+      creation. Used as primary key and for querying the detail of a specific sync attempt.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier. Provides a human-readable insertion-order
+      number useful for pagination and correlating log lines with records during incident
+      investigation. Required by Aurora aggregate conventions.
+  - name: executedAt
+    type: dateTime
+    index: index
+    nullable: false
+    description: |
+      Timestamp at which the synchronization attempt was executed (start time). Indexed to
+      allow efficient filtering of the dashboard by date range. Stored as UTC; the frontend
+      converts to local time for display. Used together with attemptNumber to identify all
+      attempts within a single scheduled run.
+  - name: status
+    type: enum
+    enumOptions:
+      - SUCCESS
+      - FAIL
+    index: index
+    nullable: false
+    description: |
+      Final outcome of the synchronization attempt. SUCCESS means the payload was accepted
+      by the Lacrem API. FAIL means the attempt did not complete successfully (network error,
+      upstream rejection, or unhandled exception). Indexed to support filtering the dashboard
+      by outcome, which is the primary triage dimension for operations staff.
+  - name: attemptNumber
+    type: int
+    nullable: false
+    defaultValue: 1
+    description: |
+      Ordinal number of this attempt within the scheduled run (1, 2, or 3). The sync policy
+      allows up to 3 attempts with a 15-minute gap between each. Knowing the attempt number
+      lets operations staff determine whether a FAIL was a transient issue (attempt 1) or a
+      persistent failure (attempt 3), and correlate multiple Shipment records to the same
+      scheduled trigger.
+  - name: payload
+    type: json
+    nullable: true
+    description: |
+      JSON body sent to the Lacrem API in this attempt. Stored for forensic debugging: if a
+      FAIL occurs, operations staff can inspect the exact data that was pushed without
+      re-running the sync. NULL when the failure happened before the push step (e.g., during
+      SAP pull or transformation), meaning no payload was ever sent.
+  - name: response
+    type: text
+    nullable: true
+    description: |
+      Raw response body received from the Lacrem API (or the error message when no HTTP
+      response was available). Stored as text because the upstream API response format may
+      change over time and we want to preserve the exact string for debugging. NULL on a
+      pre-push failure or when the API returned an empty body.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the Shipment record was inserted into the database. Automatically set
+      on creation. Part of the Aurora standard audit trail; distinct from executedAt (which
+      is the sync start time set by the cron service, not the DB insertion time).
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last modification to this Shipment record. Automatically updated on
+      any field change. In normal operation Shipment records are write-once, so this will
+      equal createdAt. Present for Aurora standard compliance and soft-delete mechanics.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft-delete timestamp. NULL indicates an active record. When set, the record is
+      excluded from normal queries but preserved for audit trail and historical integrity.
+      Shipment records are operational logs and should rarely be deleted; this field supports
+      the Aurora soft-delete pattern for data-lifecycle compliance if needed.
+excludedOperations:
+  - count
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert
+excludedFiles:
+  - src/@api/lacrem/shipment/controllers/lacrem-delete-shipment-by-id.controller.ts
+  - src/@api/lacrem/shipment/resolvers/lacrem-delete-shipment-by-id.resolver.ts
+  - src/@app/lacrem/shipment/application/delete/lacrem-delete-shipment-by-id.handler.ts
+  - src/@app/lacrem/shipment/application/delete/lacrem-delete-shipment-by-id.service.ts
+  - src/@api/lacrem/shipment/controllers/lacrem-update-shipment-by-id.controller.ts
+  - src/@api/lacrem/shipment/resolvers/lacrem-update-shipment-by-id.resolver.ts
+  - src/@api/lacrem/shipment/dto/lacrem-update-shipment-by-id.dto.ts
+  - src/@api/lacrem/shipment/dto/lacrem-update-shipments.dto.ts
+  - src/@app/lacrem/shipment/application/update/lacrem-update-shipment-by-id.handler.ts
+  - src/@app/lacrem/shipment/application/update/lacrem-update-shipment-by-id.service.ts

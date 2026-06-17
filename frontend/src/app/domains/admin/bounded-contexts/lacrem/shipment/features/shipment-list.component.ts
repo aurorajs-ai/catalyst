@@ -1,0 +1,218 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/lacrem/shipment.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — codegen drift fix (solution mode).
+ * Se ha eliminado a mano la UI/handlers de borrado: el template generado usa
+ * `shipmentToDelete()?.name`, pero LacremShipment NO tiene campo `name` (rompía el build), y
+ * además `delete` está excluido en backend (log write-once). El generador asume que todo
+ * agregado tiene `name`. ⚠️ Un `catalyst generate front --force` RE-ROMPE esto.
+ * Detalle: engram `codegen/frontend-log-module-drift`.
+ *
+ * MANUALLY MAINTAINED — creación deshabilitada (log write-once). Acción "Ver" en lugar de
+ * "Editar". Diálogo de detalle read-only: sin botón Guardar, sin submit.
+ */
+import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import {
+  ColumnToggle,
+  DataTable,
+  DEFAULT_PAGE_SIZE,
+  getExportableColumns,
+  getFilterableColumns,
+  getSearchableColumnIds,
+  getToggleableColumns,
+  HeadSelection,
+  listContainerClass,
+  RowSelection,
+  TableExport,
+  TableFilters,
+  TablePagination,
+  TableSearch,
+  useAggregateShell,
+  useBreadcrumbs,
+  usePaginatedDataTable,
+  type DataTableColumnDef,
+  type DataTableData,
+} from '@aurora';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucidePackage } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { type LacremShipment } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
+import { SHIPMENT_DETAIL_CONFIG } from '../data-access/shipment.detail-config';
+import { SHIPMENT_LIST_CONFIG } from '../data-access/shipment.list-config';
+import { getShipmentStandaloneColumns } from '../shipment.columns';
+import { ShipmentFormComponent } from './shipment-form.component';
+import { ShipmentListActionsCell } from './shipment-list-actions-cell.component';
+
+@Component({
+  imports: [
+    TranslocoDirective,
+    NgIcon,
+    ColumnToggle,
+    DataTable,
+    TableExport,
+    TableFilters,
+    TablePagination,
+    TableSearch,
+    HlmButtonImports,
+    HlmIconImports,
+    HlmDialogImports,
+    ShipmentFormComponent,
+  ],
+  providers: [provideIcons({ lucidePackage }), provideTranslocoScope('lacrem')],
+  host: { class: 'block' },
+  template: `
+    <div
+      *transloco="let t; scope: 'lacrem'"
+      [class]="containerClass"
+    >
+      <div class="mb-2 flex items-center justify-between">
+        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+          <ng-icon
+            name="lucidePackage"
+            class="text-[1em]"
+          />
+          {{ t('lacrem.shipment.Title') }}
+        </h1>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <au-table-search
+          [placeholder]="t('FilterPlaceholder')"
+          [value]="paginated.search.value()"
+          (search)="paginated.setSearch($event)"
+        />
+        <div class="flex items-center gap-2">
+          <au-table-filters
+            [columns]="filterableColumns()"
+            (filtersChange)="paginated.setFilters($event)"
+          />
+          <au-column-toggle
+            [table]="paginated.table"
+            [columns]="toggleableColumns()"
+          />
+          <au-table-export
+            [table]="paginated.table"
+            [columns]="exportableColumns()"
+            filename="shipments"
+          />
+        </div>
+      </div>
+
+      <!-- Table -->
+      <au-data-table
+        [table]="paginated.table"
+        [loading]="paginated.loading()"
+        [emptyMessage]="t('lacrem.shipment.NoShipmentsFound')"
+      />
+
+      <!-- Pagination -->
+      <au-table-pagination [table]="paginated.table" />
+
+      <!-- Detail dialog (read-only) -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>{{ t('lacrem.shipment.DetailTitle') }}</h3>
+          </hlm-dialog-header>
+          <au-shipment-form [initial]="dialogInitial()" />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('lacrem.shipment.ActionClose') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
+    </div>
+  `,
+})
+export default class ShipmentListComponent {
+  // injections
+  private readonly route = inject(ActivatedRoute);
+  private readonly transloco = inject(TranslocoService);
+
+  // layout
+  protected readonly containerClass = listContainerClass('standalone');
+
+  // state
+  readonly dialogOpen = signal(false);
+  readonly dialogInitial = signal<LacremShipment | null>(null);
+
+  // columns
+  private readonly baseColumns = getShipmentStandaloneColumns({ translator: this.transloco });
+  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
+  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
+  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
+  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
+  protected readonly columns: DataTableColumnDef<LacremShipment>[] = [
+    {
+      id: 'actions',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () =>
+        flexRenderComponent(ShipmentListActionsCell, {
+          inputs: {
+            onRequestView: (shipment: LacremShipment) => this.onView(shipment),
+          },
+        }),
+    },
+    {
+      id: 'select',
+      sticky: 'left',
+      size: 40,
+      enableHiding: false,
+      enableSorting: false,
+      header: () => flexRenderComponent(HeadSelection),
+      cell: () => flexRenderComponent(RowSelection),
+    },
+    ...this.baseColumns,
+  ];
+
+  // composables
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Shipments' }]);
+  readonly shell = useAggregateShell<LacremShipment>({
+    listConfig: SHIPMENT_LIST_CONFIG,
+    detailConfig: SHIPMENT_DETAIL_CONFIG,
+  });
+  protected readonly paginated = usePaginatedDataTable<LacremShipment>({
+    paginate: (input) => this.shell.list.paginate(input),
+    columns: this.columns,
+    searchableColumnIds: this.searchColumns,
+    defaultPageSize: DEFAULT_PAGE_SIZE,
+  });
+
+  constructor() {
+    const seed = this.route.snapshot.data['pagination'] as
+      | DataTableData<LacremShipment>
+      | undefined;
+    if (seed) this.paginated.seed(seed);
+  }
+
+  // ─── methods ────────────────────────────────────────────────
+
+  async onView(shipment: LacremShipment) {
+    const obj = await this.shell.fetchForEdit(shipment.id);
+    this.dialogInitial.set(obj);
+    this.dialogOpen.set(true);
+  }
+}

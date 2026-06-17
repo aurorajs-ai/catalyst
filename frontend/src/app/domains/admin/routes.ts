@@ -33,6 +33,11 @@ export default [
         loadChildren: () =>
           import('./bounded-contexts/o-auth/o-auth.routes').then((m) => m.oAuthRoutes),
       },
+      {
+        path: 'lacrem',
+        loadChildren: () =>
+          import('./bounded-contexts/lacrem/lacrem.routes').then((m) => m.lacremRoutes),
+      },
     ],
   },
 ] satisfies Routes;

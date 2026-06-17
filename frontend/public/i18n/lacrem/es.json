@@ -1,0 +1,22 @@
+{
+  "shipment": {
+    "ActionClose": "Cerrar",
+    "ActionView": "Ver",
+    "AttemptNumber": "Intentos",
+    "CopyPayload": "Copiar payload",
+    "DetailTitle": "Detalle del envío",
+    "ExecutedAt": "Ejecutado el",
+    "NoShipmentsFound": "No se encontraron shipments.",
+    "Payload": "Payload",
+    "PayloadCopied": "Copiado",
+    "Response": "Respuesta",
+    "RowId": "ID",
+    "Shipment": "Shipment",
+    "ShipmentDetails": "Detalles del shipment",
+    "ShipmentDetailsDescription": "Información del shipment.",
+    "Status": "Estado",
+    "Status.FAIL": "Error",
+    "Status.SUCCESS": "Éxito",
+    "Title": "Shipments"
+  }
+}

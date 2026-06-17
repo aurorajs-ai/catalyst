@@ -1,0 +1,22 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/lacrem
+ */
+import type { NavItem } from '../../layout/sidebar/types';
+
+export const lacremNavigation: NavItem[] = [
+  {
+    title: 'Lacrem',
+    translation: 'Lacrem',
+    url: '/lacrem',
+    icon: 'lucidePackage',
+    items: [
+      {
+        title: 'Shipments',
+        translation: 'navigation.Shipments',
+        url: '/lacrem/shipment',
+        icon: 'lucideAlarmCheck',
+      },
+    ],
+  },
+];

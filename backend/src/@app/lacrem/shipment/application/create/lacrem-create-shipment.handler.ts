@@ -1,0 +1,30 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/lacrem/shipment.aurora.yaml
+ */
+import { LacremCreateShipmentInput, LacremShipment } from '@api/graphql';
+import { LacremCreateShipmentService, LacremFindShipmentByIdService } from '@app/lacrem/shipment';
+import { LacremShipmentFieldSchema } from '@app/lacrem/shipment/domain';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class LacremCreateShipmentHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly createService: LacremCreateShipmentService,
+    private readonly findByIdService: LacremFindShipmentByIdService,
+  ) {}
+
+  @EmitEvent('lacrem.shipment.created')
+  @ApplySchema(LacremShipmentFieldSchema)
+  async main(
+    payload: LacremCreateShipmentInput,
+    handlerMeta?: HandlerMeta,
+  ): Promise<LacremShipment> {
+    await this.createService.main(payload, handlerMeta);
+
+    return await this.findByIdService.main(payload.id, {}, handlerMeta);
+  }
+}

@@ -1,0 +1,30 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/lacrem/shipment.aurora.yaml
+ */
+import { LacremShipment } from '@api/graphql';
+import { LacremFindShipmentByIdService } from '@app/lacrem/shipment';
+import { LacremShipmentFieldSchema } from '@app/lacrem/shipment/domain';
+import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
+import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class LacremFindShipmentByIdHandler {
+  constructor(private readonly findByIdService: LacremFindShipmentByIdService) {}
+
+  @Format(LacremShipmentFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<LacremShipment> {
+    const shipment = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!shipment) {
+      throw new NotFoundException(`LacremShipment with id: ${id}, not found`);
+    }
+
+    return shipment;
+  }
+}
