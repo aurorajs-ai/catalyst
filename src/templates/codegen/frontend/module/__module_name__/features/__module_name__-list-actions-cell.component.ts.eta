@@ -8,11 +8,18 @@
   const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
   const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
 
+  // Gate for excludedOperations: 'delete' — when true, the delete button and its
+  // related input/method are omitted so the component compiles without unused symbols.
+  const deleteExcluded = it.filters.isOperationExcluded(it.schema, 'delete');
+
+  const lucideIcons = ['lucideMoreHorizontal', 'lucidePencil'];
+  if (!deleteExcluded) lucideIcons.push('lucideTrash2');
+
   const importsArray = [
     { items: ['Component', 'input'], path: '@angular/core' },
     { items: ['TranslocoDirective'], path: '@jsverse/transloco' },
     { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
-    { items: ['lucideMoreHorizontal', 'lucidePencil', 'lucideTrash2'], path: '@ng-icons/lucide' },
+    { items: lucideIcons, path: '@ng-icons/lucide' },
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
     { items: ['HlmDropdownMenuImports'], path: '@spartan-ng/helm/dropdown-menu' },
     { items: ['HlmIconImports'], path: '@spartan-ng/helm/icon' },
@@ -24,7 +31,7 @@ _%>
 @Component({
   selector: 'au-<%= modKebab %>-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports, HlmIconImports],
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
+  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil<% if (!deleteExcluded) { %>, lucideTrash2<% } %> })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -56,6 +63,7 @@ _%>
               />
               {{ t('Edit') }}
             </button>
+<% if (!deleteExcluded) { -%>
             <button
               class="text-destructive"
               hlmDropdownMenuItem
@@ -69,6 +77,7 @@ _%>
               />
               {{ t('Delete') }}
             </button>
+<% } -%>
           </hlm-dropdown-menu>
         </ng-template>
       </div>
@@ -81,13 +90,17 @@ export class <%= modPascal %>ListActionsCell {
 
   // inputs
   readonly onRequestEdit = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
+<% if (!deleteExcluded) { -%>
   readonly onRequestDelete = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
+<% } -%>
 
   onEdit() {
     this.onRequestEdit()(this.context.row.original);
   }
 
+<% if (!deleteExcluded) { -%>
   onDelete() {
     this.onRequestDelete()(this.context.row.original);
   }
+<% } -%>
 }
