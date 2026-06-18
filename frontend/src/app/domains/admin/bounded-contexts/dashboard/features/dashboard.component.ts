@@ -342,8 +342,13 @@ export default class DashboardComponent {
       .subscribe({
         next: (saved) => {
           if (saved) {
-            // The mutation returns Boolean — re-fetch to rehydrate with server-assigned ids.
-            this.loadLayout();
+            // No re-fetch on success. Saving is a wholesale REPLACE: the server regenerates every
+            // item PK and never echoes ids back (the payload carries widgetId + geometry, not ids).
+            // Re-fetching would swap each tile's client id for a fresh PK, changing the @for `track`
+            // identity of every tile — Angular would then tear down and rebuild each widget,
+            // re-running its data fetch / chart animation, for no functional gain (client ids are
+            // only used to resolve widgetId, the @for track and gs-id, which all keep working). So
+            // we leave edit mode and keep the just-arranged layout exactly as it is on screen.
             this.editMode.set(false);
           }
         },
