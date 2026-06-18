@@ -1,0 +1,89 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:690630687c2bc41b6696c229f08bdd3f5451f171",
+      "path": "backend/src/@app/dashboard/dashboard.seed.ts"
+    },
+    {
+      "integrity": "sha1:1bee77115fb11e0a17fd44f9d2a9dddaf942eb58",
+      "path": "backend/src/@app/dashboard/layout/application/create/dashboard-create-layout.service.ts"
+    },
+    {
+      "integrity": "sha1:351207413f789b727796571b91e2f49afb5e4920",
+      "path": "backend/src/@app/dashboard/layout/application/find/dashboard-find-layout.service.ts"
+    },
+    {
+      "integrity": "sha1:db1d194f4816ff12603bd634c44d6822fd748325",
+      "path": "backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:ee7c4d2325d4c1e4799d0b71c229cc678322e408",
+      "path": "backend/src/@app/dashboard/layout/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:da6b57a3d54eeff6f1eff351e0f302d6112139b6",
+      "path": "backend/src/@app/dashboard/layout/index.ts"
+    },
+    {
+      "integrity": "sha1:a943ad4b4136ea2a21aee7ad830d980c8a4465a1",
+      "path": "backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.model.ts"
+    },
+    {
+      "integrity": "sha1:738fc01e2ea62132e698f07ba627edcb87bfdbcf",
+      "path": "backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.repository.ts"
+    },
+    {
+      "integrity": "sha1:1a32f2e72c2e92a2ae983ea20bd08f08cc5ba7e3",
+      "path": "backend/src/@app/dashboard/index.ts"
+    },
+    {
+      "integrity": "sha1:eac127071305a1af4f1afe32ab22c74e905eacec",
+      "path": "backend/src/@api/dashboard/dashboard.module.ts"
+    },
+    {
+      "integrity": "sha1:08206e5abbc8d74e53961b125a3630b31e3b17ad",
+      "path": "backend/src/@api/dashboard/dashboard.seeder.ts"
+    },
+    {
+      "integrity": "sha1:29145207088ebe31005dd61af0d28d93f21be8f4",
+      "path": "backend/src/@api/dashboard/layout/dto/dashboard-layout.dto.ts"
+    },
+    {
+      "integrity": "sha1:af765add460292ddf4d65fb656669c0952152dea",
+      "path": "backend/src/@api/dashboard/layout/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:c77e9e06c911438e5d5865d42f2ad7962c97f71c",
+      "path": "backend/src/@api/dashboard/layout/graphql/dashboard-layout.graphql"
+    },
+    {
+      "integrity": "sha1:eaa4a50045e540dbe887369317ed2a812162b462",
+      "path": "backend/src/@api/dashboard/layout/index.ts"
+    },
+    {
+      "integrity": "sha1:99c78575dd8ac292ef93a858c0d6de19cdae0ceb",
+      "path": "backend/src/@api/dashboard/layout/controllers/dashboard-my-layout-layout.controller.ts"
+    },
+    {
+      "integrity": "sha1:25df3fc64bcca040f4e7197edff72176c5247d87",
+      "path": "backend/src/@api/dashboard/layout/resolvers/dashboard-my-layout-layout.resolver.ts"
+    },
+    {
+      "integrity": "sha1:91a5a800338fd729513ffccbb2138e67fa5067ff",
+      "path": "backend/src/@app/dashboard/layout/application/my-layout/dashboard-my-layout-layout.handler.ts"
+    },
+    {
+      "integrity": "sha1:a5ebeb347ff76c07b0fecf9b333b20868f34ff0e",
+      "path": "backend/src/@api/dashboard/layout/controllers/dashboard-save-my-layout-layout.controller.ts"
+    },
+    {
+      "integrity": "sha1:850dc36cd078bd58f1f426871b9a1ca89546e2a0",
+      "path": "backend/src/@api/dashboard/layout/resolvers/dashboard-save-my-layout-layout.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1e3c60570325457ffb5808f77fc7caff151cb1ca",
+      "path": "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

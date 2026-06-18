@@ -1,0 +1,155 @@
+/**
+ * Tests for `<au-dashboard-tile>` — tile chrome separated from widget content (task 3.7).
+ *
+ * Scenarios:
+ *   1. In EDIT mode: drag handle is visible, delete button is visible, refresh is hidden.
+ *   2. In NORMAL mode + NON-refreshable: drag handle hidden, delete hidden, refresh hidden.
+ *   3. In NORMAL mode + REFRESHABLE: drag handle hidden, delete hidden, refresh visible.
+ *   4. Clicking the refresh button calls `refresh()` on the component instance (only for
+ *      refreshable, normal mode).
+ *   5. Clicking delete emits the `delete` output.
+ *
+ * Every assertion FAILS if the visibility logic is inverted or the wrong control appears.
+ */
+import '@angular/compiler';
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { AuDashboardTile } from './dashboard-tile.component';
+
+// ── Fixtures ──────────────────────────────────────────────────────────────────
+
+interface MockWidget {
+  refresh?: () => void;
+}
+
+function makeRefreshable(): MockWidget {
+  return { refresh: vi.fn() };
+}
+
+function makeNonRefreshable(): MockWidget {
+  return {};
+}
+
+// ── Host harness ──────────────────────────────────────────────────────────────
+
+@Component({
+  template: `
+    <au-dashboard-tile
+      [editMode]="editMode()"
+      [widgetInstance]="widgetInstance()"
+      (delete)="onDelete()"
+    />
+  `,
+  imports: [AuDashboardTile],
+})
+class HostComponent {
+  readonly editMode = signal(false);
+  readonly widgetInstance = signal<object | null>(null);
+  deleted = false;
+
+  onDelete(): void {
+    this.deleted = true;
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function setup(editMode: boolean, instance: object | null) {
+  TestBed.configureTestingModule({ imports: [HostComponent] });
+  const fixture = TestBed.createComponent(HostComponent);
+  fixture.componentInstance.editMode.set(editMode);
+  fixture.componentInstance.widgetInstance.set(instance);
+  fixture.detectChanges();
+  return fixture;
+}
+
+const queryDragHandle = (f: ReturnType<typeof setup>) =>
+  f.debugElement.query(By.css('[data-testid="drag-handle"]'));
+const queryDeleteBtn = (f: ReturnType<typeof setup>) =>
+  f.debugElement.query(By.css('[data-testid="delete-btn"]'));
+const queryRefreshBtn = (f: ReturnType<typeof setup>) =>
+  f.debugElement.query(By.css('[data-testid="refresh-btn"]'));
+
+// ── 1. Edit mode: drag + delete visible, refresh hidden ───────────────────────
+
+describe('AuDashboardTile — edit mode', () => {
+  it('shows the drag handle in edit mode', () => {
+    const fixture = setup(true, makeNonRefreshable());
+    // If drag handle is missing in edit mode → FAILS.
+    expect(queryDragHandle(fixture)).not.toBeNull();
+  });
+
+  it('shows the delete button in edit mode', () => {
+    const fixture = setup(true, makeNonRefreshable());
+    expect(queryDeleteBtn(fixture)).not.toBeNull();
+  });
+
+  it('hides the refresh button in edit mode even for a refreshable widget', () => {
+    const fixture = setup(true, makeRefreshable());
+    // Refresh is a USE-mode affordance; it must not appear during edit mode.
+    expect(queryRefreshBtn(fixture)).toBeNull();
+  });
+});
+
+// ── 2. Normal mode + non-refreshable: all chrome hidden except content ────────
+
+describe('AuDashboardTile — normal mode, non-refreshable', () => {
+  it('hides the drag handle in normal mode', () => {
+    const fixture = setup(false, makeNonRefreshable());
+    expect(queryDragHandle(fixture)).toBeNull();
+  });
+
+  it('hides the delete button in normal mode', () => {
+    const fixture = setup(false, makeNonRefreshable());
+    expect(queryDeleteBtn(fixture)).toBeNull();
+  });
+
+  it('hides the refresh button when the widget is not refreshable', () => {
+    const fixture = setup(false, makeNonRefreshable());
+    expect(queryRefreshBtn(fixture)).toBeNull();
+  });
+});
+
+// ── 3. Normal mode + refreshable: refresh visible ─────────────────────────────
+
+describe('AuDashboardTile — normal mode, refreshable widget', () => {
+  it('shows the refresh button in normal mode for a refreshable widget', () => {
+    const fixture = setup(false, makeRefreshable());
+    // If isRefreshable check is missing → refresh never appears → FAILS.
+    expect(queryRefreshBtn(fixture)).not.toBeNull();
+  });
+
+  it('hides drag handle even when widget is refreshable', () => {
+    const fixture = setup(false, makeRefreshable());
+    expect(queryDragHandle(fixture)).toBeNull();
+  });
+});
+
+// ── 4. Clicking refresh calls widget.refresh() ────────────────────────────────
+
+describe('AuDashboardTile — refresh interaction', () => {
+  it('calls refresh() on the widget instance when the refresh button is clicked', () => {
+    const instance = makeRefreshable();
+    const fixture = setup(false, instance);
+
+    queryRefreshBtn(fixture)!.nativeElement.click();
+    fixture.detectChanges();
+
+    // If click handler were missing, spy would not be called → FAILS.
+    expect(instance.refresh).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ── 5. Clicking delete emits the output ───────────────────────────────────────
+
+describe('AuDashboardTile — delete interaction', () => {
+  it('emits the delete output when the delete button is clicked', () => {
+    const fixture = setup(true, makeNonRefreshable());
+
+    queryDeleteBtn(fixture)!.nativeElement.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.deleted).toBe(true);
+  });
+});

@@ -43,6 +43,76 @@ export enum CoreSearchKeyLang {
     ietf = "ietf"
 }
 
+export interface DashboardCreateLayoutItemInput {
+    id: string;
+    layoutId: string;
+    widgetId: GraphQLString;
+    x: GraphQLInt;
+    y: GraphQLInt;
+    cols: GraphQLInt;
+    rows: GraphQLInt;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface DashboardUpdateLayoutItemByIdInput {
+    id: string;
+    layoutId?: Nullable<string>;
+    widgetId?: Nullable<GraphQLString>;
+    x?: Nullable<GraphQLInt>;
+    y?: Nullable<GraphQLInt>;
+    cols?: Nullable<GraphQLInt>;
+    rows?: Nullable<GraphQLInt>;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface DashboardUpdateLayoutItemsInput {
+    id?: Nullable<string>;
+    layoutId?: Nullable<string>;
+    widgetId?: Nullable<GraphQLString>;
+    x?: Nullable<GraphQLInt>;
+    y?: Nullable<GraphQLInt>;
+    cols?: Nullable<GraphQLInt>;
+    rows?: Nullable<GraphQLInt>;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface DashboardCreateLayoutInput {
+    id: string;
+    accountId?: Nullable<string>;
+    roleId?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface DashboardUpdateLayoutByIdInput {
+    id: string;
+    accountId?: Nullable<string>;
+    roleId?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface DashboardUpdateLayoutsInput {
+    id?: Nullable<string>;
+    accountId?: Nullable<string>;
+    roleId?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface DashboardSaveMyLayoutItemInput {
+    id?: Nullable<string>;
+    widgetId: GraphQLString;
+    x: GraphQLInt;
+    y: GraphQLInt;
+    cols: GraphQLInt;
+    rows: GraphQLInt;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface DashboardSaveMyLayoutInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    items: DashboardSaveMyLayoutItemInput[];
+}
+
 export interface HubCreateAppAccountInput {
     appId: string;
     accountId: string;
@@ -648,16 +718,38 @@ export interface QueryStatement {
     col?: Nullable<GraphQLString>;
 }
 
-export interface HubAppAccount {
-    appId: string;
-    app?: Nullable<HubApp>;
-    accountId: string;
-    account?: Nullable<IamAccount>;
-    isFavorite: GraphQLBoolean;
+export interface DashboardLayoutItem {
+    id: string;
+    rowId: GraphQLInt;
+    layoutId: string;
+    layout?: Nullable<DashboardLayout>;
+    widgetId: GraphQLString;
+    x: GraphQLInt;
+    y: GraphQLInt;
+    cols: GraphQLInt;
+    rows: GraphQLInt;
     sort?: Nullable<GraphQLInt>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface DashboardLayout {
+    id: string;
+    rowId: GraphQLInt;
+    accountId?: Nullable<string>;
+    account?: Nullable<IamAccount>;
+    roleId?: Nullable<string>;
+    role?: Nullable<IamRole>;
+    name?: Nullable<GraphQLString>;
+    items?: Nullable<Nullable<DashboardLayoutItem>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface IQuery {
+    dashboardMyLayoutLayout(): Nullable<DashboardLayout> | Promise<Nullable<DashboardLayout>>;
     hubFindAppAccount(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubFindAppAccountById(appId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubGetAppsAccounts(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
@@ -758,6 +850,7 @@ export interface IQuery {
 }
 
 export interface IMutation {
+    dashboardSaveMyLayoutLayout(payload: DashboardSaveMyLayoutInput): boolean | Promise<boolean>;
     hubCreateAppAccount(payload: HubCreateAppAccountInput): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubCreateAppsAccounts(payload: Nullable<HubCreateAppAccountInput>[]): boolean | Promise<boolean>;
     hubUpdateAppAccountById(payload: HubUpdateAppAccountByIdInput, constraint?: Nullable<QueryStatement>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
@@ -849,6 +942,15 @@ export interface IMutation {
     oAuthCreateScope(payload: OAuthCreateScopeInput): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthUpdateScopeById(payload: OAuthUpdateScopeByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthDeleteScopeById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
+}
+
+export interface HubAppAccount {
+    appId: string;
+    app?: Nullable<HubApp>;
+    accountId: string;
+    account?: Nullable<IamAccount>;
+    isFavorite: GraphQLBoolean;
+    sort?: Nullable<GraphQLInt>;
 }
 
 export interface HubApp {

@@ -1,0 +1,143 @@
+version: 0.0.1
+boundedContextName: dashboard
+moduleName: layout-item
+moduleNames: layout-items
+aggregateName: DashboardLayoutItem
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideLayoutDashboard
+  solidIcon: lucideLayoutDashboard
+  detailMode: dialog
+description: |
+  A single placed widget within a DashboardLayout. Records the namespaced widget identifier (DashboardWidgetDef.id, e.g. "hub.launcher") and its gridster geometry (column/row origin + dimensions). The geometry columns map 1:1 to the gridster itemChange/itemResize callback payload. widgetId is a soft reference to a code-side declaration — if the widget is removed from code the item is silently skipped at render time (forward-compatible). The layoutId foreign key is same-BC, so no avoidConstraint is needed.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for this layout item. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier. Used for internal ordering and stable cursor-based pagination. Not exposed in external APIs.
+  - name: layoutId
+    type: id
+    nullable: false
+    index: index
+    indexName: dashboard_layout_item_layout_id
+    relationship:
+      type: many-to-one
+      aggregateName: DashboardLayout
+      modulePath: dashboard/layout
+      key: id
+      field: layout
+      avoidConstraint: false
+    description: |
+      Foreign key to the parent DashboardLayout. Same bounded context — a physical FK is correct here (avoidConstraint: false). Indexed as dashboard_layout_item_layout_id (well under the 63-char PostgreSQL limit) for efficient per-layout queries and batch-replace operations.
+  - name: widgetId
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Namespaced widget identifier matching DashboardWidgetDef.id (e.g. "hub.launcher"). This is a soft/code-side reference — there is no database table for widget declarations. An item whose widgetId does not resolve to a declared, permission-visible widget at render time is skipped without error. Forward-compatible with widget removal or rename.
+  - name: x
+    type: smallint
+    nullable: false
+    description: |
+      Gridster column-origin index (zero-based). Records where the widget tile starts horizontally in the grid. Set by the gridster itemChange callback on move/resize.
+  - name: y
+    type: smallint
+    nullable: false
+    description: |
+      Gridster row-origin index (zero-based). Records where the widget tile starts vertically in the grid. Set by the gridster itemChange callback on move/resize.
+  - name: cols
+    type: smallint
+    nullable: false
+    description: |
+      Width of the widget tile in grid columns. Must satisfy the widget's minCols/maxCols span constraints. Set by the gridster itemResize callback.
+  - name: rows
+    type: smallint
+    nullable: false
+    description: |
+      Height of the widget tile in grid rows. Must satisfy the widget's minRows/maxRows span constraints. Set by the gridster itemResize callback.
+  - name: sort
+    type: smallint
+    nullable: true
+    description: |
+      Optional stable ordering tiebreaker for items at the same geometry. Lower values render first. NULL means no explicit ordering has been set by the user.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when this item was added to the layout. Automatically set on creation.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last modification to this item. Automatically updated on any field change.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft-delete timestamp. NULL means the record is active. When set, the item is excluded from normal queries but preserved for audit trail.
+excludedOperations:
+  - count
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert
+excludedFiles:
+  - src/@api/dashboard/layout-item/resolvers/dashboard-create-layout-item.resolver.ts
+  - src/@api/dashboard/layout-item/controllers/dashboard-create-layout-item.controller.ts
+  - src/@api/dashboard/layout-item/dto/dashboard-create-layout-item.dto.ts
+  - src/@api/dashboard/layout-item/resolvers/dashboard-update-layout-item-by-id.resolver.ts
+  - src/@api/dashboard/layout-item/controllers/dashboard-update-layout-item-by-id.controller.ts
+  - src/@api/dashboard/layout-item/dto/dashboard-update-layout-item-by-id.dto.ts
+  - src/@app/dashboard/layout-item/application/update/dashboard-update-layout-item-by-id.handler.ts
+  - src/@app/dashboard/layout-item/application/update/dashboard-update-layout-item-by-id.service.ts
+  - src/@api/dashboard/layout-item/resolvers/dashboard-update-layout-items.resolver.ts
+  - src/@api/dashboard/layout-item/controllers/dashboard-update-layout-items.controller.ts
+  - src/@api/dashboard/layout-item/dto/dashboard-update-layout-items.dto.ts
+  - src/@app/dashboard/layout-item/application/update/dashboard-update-layout-items.handler.ts
+  - src/@app/dashboard/layout-item/application/update/dashboard-update-layout-items.service.ts
+  # --- Read/delete transports suppressed (IDOR hardening, #3) ---------------------------
+  # layout-item has NO public surface: it is only ever read/written through the layout's
+  # my-layout / save-my-layout flow (scoped to the @CurrentAccount() principal). Every
+  # generic per-id / per-query transport is removed so a caller cannot read or delete
+  # another owner's items by id/constraint. Two SERVICES are KEPT because save-my-layout
+  # reuses them (DashboardGetLayoutItemsService for the wholesale replace, and
+  # DashboardDeleteLayoutItemByIdService for pruning); the create handler/service are also
+  # kept (create transports already excluded above). Only handlers + transports go.
+  # find (service NOT reused)
+  - src/@app/dashboard/layout-item/application/find/dashboard-find-layout-item.handler.ts
+  - src/@app/dashboard/layout-item/application/find/dashboard-find-layout-item.service.ts
+  - src/@api/dashboard/layout-item/resolvers/dashboard-find-layout-item.resolver.ts
+  - src/@api/dashboard/layout-item/controllers/dashboard-find-layout-item.controller.ts
+  # find-by-id (KEEP dashboard-find-layout-item-by-id.service.ts — reused by the create
+  # handler, which save-my-layout uses to return the hydrated item)
+  - src/@app/dashboard/layout-item/application/find/dashboard-find-layout-item-by-id.handler.ts
+  - src/@api/dashboard/layout-item/resolvers/dashboard-find-layout-item-by-id.resolver.ts
+  - src/@api/dashboard/layout-item/controllers/dashboard-find-layout-item-by-id.controller.ts
+  # get (KEEP dashboard-get-layout-items.service.ts — reused by save-my-layout)
+  - src/@app/dashboard/layout-item/application/get/dashboard-get-layout-items.handler.ts
+  - src/@api/dashboard/layout-item/resolvers/dashboard-get-layout-items.resolver.ts
+  - src/@api/dashboard/layout-item/controllers/dashboard-get-layout-items.controller.ts
+  # paginate (service NOT reused)
+  - src/@app/dashboard/layout-item/application/paginate/dashboard-paginate-layout-items.handler.ts
+  - src/@app/dashboard/layout-item/application/paginate/dashboard-paginate-layout-items.service.ts
+  - src/@api/dashboard/layout-item/resolvers/dashboard-paginate-layout-items.resolver.ts
+  - src/@api/dashboard/layout-item/controllers/dashboard-paginate-layout-items.controller.ts
+  # delete-by-id (KEEP dashboard-delete-layout-item-by-id.service.ts — reused by save-my-layout)
+  - src/@app/dashboard/layout-item/application/delete/dashboard-delete-layout-item-by-id.handler.ts
+  - src/@api/dashboard/layout-item/resolvers/dashboard-delete-layout-item-by-id.resolver.ts
+  - src/@api/dashboard/layout-item/controllers/dashboard-delete-layout-item-by-id.controller.ts
