@@ -82,8 +82,9 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
       *transloco="let t; scope: 'dashboard'"
       [class]="containerClass"
     >
-      <!-- Page header: icon + title + subtitle — same composition as launchpad/list screens -->
-      <div class="mb-2 flex items-center justify-between">
+      <!-- Page header: title + subtitle (left) and action buttons (right) in the SAME row
+           (exception to the list-screen pattern, by request). -->
+      <div class="mb-2 flex items-center justify-between gap-4">
         <div>
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
@@ -94,57 +95,56 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
           </h1>
           <p class="text-muted-foreground mt-1 text-sm">{{ t('dashboard.page.Subtitle') }}</p>
         </div>
-      </div>
 
-      <!-- Toolbar: action buttons aligned right, same row position as list toolbars -->
-      <div class="flex items-center justify-end gap-2">
-        @if (editMode()) {
-          <button
-            hlmBtn
-            size="sm"
-            (click)="openCatalog()"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-              hlm
+        <div class="flex shrink-0 items-center gap-2">
+          @if (editMode()) {
+            <button
+              hlmBtn
               size="sm"
-            />
-            <span class="hidden sm:inline">{{ t('dashboard.page.AddWidget') }}</span>
-          </button>
-          <button
-            [disabled]="saving()"
-            hlmBtn
-            size="sm"
-            variant="default"
-            (click)="saveLayout()"
-          >
-            {{ t('dashboard.page.SaveLayout') }}
-          </button>
-          <button
-            hlmBtn
-            size="sm"
-            variant="outline"
-            (click)="finishEditing()"
-          >
-            {{ t('dashboard.page.DoneEditing') }}
-          </button>
-        } @else {
-          <button
-            hlmBtn
-            size="sm"
-            variant="outline"
-            (click)="startEditing()"
-          >
-            <ng-icon
-              name="lucideSquarePen"
-              class="sm:mr-1"
-              hlm
+              (click)="openCatalog()"
+            >
+              <ng-icon
+                name="lucidePlus"
+                class="sm:mr-1"
+                hlm
+                size="sm"
+              />
+              <span class="hidden sm:inline">{{ t('dashboard.page.AddWidget') }}</span>
+            </button>
+            <button
+              [disabled]="saving()"
+              hlmBtn
               size="sm"
-            />
-            {{ t('dashboard.page.EditLayout') }}
-          </button>
-        }
+              variant="default"
+              (click)="saveLayout()"
+            >
+              {{ t('dashboard.page.SaveLayout') }}
+            </button>
+            <button
+              hlmBtn
+              size="sm"
+              variant="outline"
+              (click)="finishEditing()"
+            >
+              {{ t('dashboard.page.DoneEditing') }}
+            </button>
+          } @else {
+            <button
+              hlmBtn
+              size="sm"
+              variant="outline"
+              (click)="startEditing()"
+            >
+              <ng-icon
+                name="lucideSquarePen"
+                class="sm:mr-1"
+                hlm
+                size="sm"
+              />
+              {{ t('dashboard.page.EditLayout') }}
+            </button>
+          }
+        </div>
       </div>
 
       <!-- Grid / empty state -->
