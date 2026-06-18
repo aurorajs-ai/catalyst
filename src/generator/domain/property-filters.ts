@@ -665,6 +665,19 @@ export function hasAdditionalApiMutations(apis: AdditionalApi[]): boolean {
 }
 
 /**
+ * Returns true when the given operation is listed in the schema's
+ * `excludedOperations` array. Handles a missing or empty array gracefully.
+ *
+ * Templates call: it.filters.isOperationExcluded(it.schema, 'delete')
+ */
+export function isOperationExcluded(
+  schema: { excludedOperations?: string[] },
+  operation: string,
+): boolean {
+  return (schema.excludedOperations ?? []).includes(operation);
+}
+
+/**
  * Suffix-match a bare file name against the module's excludedFiles list.
  * Returns true when the file is NOT excluded (i.e. it SHALL be emitted /
  * re-exported). Mirrors the endsWith semantics of isFilePathAllowed, but takes a

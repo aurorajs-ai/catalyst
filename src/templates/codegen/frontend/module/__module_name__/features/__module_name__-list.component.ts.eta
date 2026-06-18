@@ -21,6 +21,11 @@
   // rendering for use as a child widget inside another module's detail shell.
   const supportsEmbed = it.schema.front?.embedSupport === true;
 
+  // Gate for excludedOperations: 'delete' — when true, all delete-related UI
+  // (confirmation dialog, viewChild, signal, handlers, and their imports) is
+  // suppressed so the component compiles cleanly under Angular strict mode.
+  const deleteExcluded = it.filters.isOperationExcluded(it.schema, 'delete');
+
   // Relational widget metadata — only consumed when isDialog (the form
   // is embedded; the list shell forwards options/columns from route data).
   // NOTE: GRID_SELECT_MULTIPLE_ELEMENTS is intentionally excluded — the pivot
@@ -80,9 +85,17 @@
     .map(p => `{ association: '${it.fmt.toCamelCase(p.name)}' }`);
   const hasM2mInclude = m2mIncludeEntries.length > 0;
 
-  // @angular/core imports — `computed` only when the embed-aware containerClass
-  // signal is emitted; `input` and `OnInit` only when the list supports embed.
-  const angularCoreItems = ['Component', 'inject', 'signal', 'viewChild'];
+  // @angular/core imports — conditional to avoid dead imports under strict mode:
+  //   `signal`   — needed by <mod>ToDelete (!deleteExcluded) OR dialog state signals (isDialog)
+  //   `viewChild` — needed ONLY by deleteDialog (!deleteExcluded)
+  //   `computed` / `input` / `OnInit` — only when supportsEmbed
+  const angularCoreItems = ['Component', 'inject'];
+  if (!deleteExcluded || isDialog) {
+    angularCoreItems.push('signal');
+  }
+  if (!deleteExcluded) {
+    angularCoreItems.push('viewChild');
+  }
   if (supportsEmbed) {
     angularCoreItems.push('computed', 'input', 'type OnInit');
   }
@@ -120,13 +133,17 @@
     { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
     { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
     { items: ['lucidePlus'], path: '@ng-icons/lucide' },
-    { items: ['toast'], path: '@spartan-ng/brain/sonner' },
-    { items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' },
+    // toast: needed for onDialogSave (dialog mode) and onConfirmDelete (delete).
+    // Remove it only when both are absent (delete excluded AND not dialog mode).
+    ...(!deleteExcluded || isDialog ? [{ items: ['toast'], path: '@spartan-ng/brain/sonner' }] : []),
+    // HlmAlertDialog is only used by the delete confirmation dialog.
+    ...(!deleteExcluded ? [{ items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' }] : []),
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
     { items: ['HlmIconImports'], path: '@spartan-ng/helm/icon' },
     { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
     { items: ['flexRenderComponent'], path: '@tanstack/angular-table' },
-    { items: ['lastValueFrom'], path: 'rxjs' },
+    // lastValueFrom is only used in onConfirmDelete.
+    ...(!deleteExcluded ? [{ items: ['lastValueFrom'], path: 'rxjs' }] : []),
     { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
     {
       items: ['get' + modPascal + 'StandaloneColumns'].concat(supportsEmbed ? ['get' + modPascal + 'EmbedColumns'] : []),
@@ -219,7 +236,8 @@
     'TableFilters',
     'TablePagination',
     'TableSearch',
-    'HlmAlertDialogImports',
+    // HlmAlertDialogImports is only used by the delete confirmation dialog.
+    ...(!deleteExcluded ? ['HlmAlertDialogImports'] : []),
     'HlmButtonImports',
     'HlmIconImports',
   ];
@@ -352,6 +370,7 @@ _%>
       </hlm-dialog>
 
 <% } -%>
+<% if (!deleteExcluded) { -%>
       <!-- Delete confirmation dialog -->
       <hlm-alert-dialog>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
@@ -377,6 +396,7 @@ _%>
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </hlm-alert-dialog>
+<% } -%>
     </div>
   `,
 })
@@ -395,7 +415,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+<% if (!deleteExcluded) { -%>
   private readonly deleteDialog = viewChild(HlmAlertDialog);
+<% } -%>
 
   // layout
 <% if (supportsEmbed) { -%>
@@ -427,7 +449,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     | undefined;
 <% } -%>
 <% } -%>
+<% if (!deleteExcluded) { -%>
   readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
+<% } -%>
 <% if (isDialog) { -%>
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
@@ -478,7 +502,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
         flexRenderComponent(<%= modPascal %>ListActionsCell, {
           inputs: {
             onRequestEdit: (<%= modCamel %>: <%= aggregate %>) => this.onEdit(<%= modCamel %>),
+<% if (!deleteExcluded) { -%>
             onRequestDelete: (<%= modCamel %>: <%= aggregate %>) => this.onDelete(<%= modCamel %>),
+<% } -%>
           },
         }),
     },
@@ -591,6 +617,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   }
 <% } -%>
 
+<% if (!deleteExcluded) { -%>
   onDelete(<%= modCamel %>: <%= aggregate %>) {
     this.<%= modCamel %>ToDelete.set(<%= modCamel %>);
     this.deleteDialog()?.open();
@@ -612,4 +639,5 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       this.<%= modCamel %>ToDelete.set(null);
     }
   }
+<% } -%>
 }
