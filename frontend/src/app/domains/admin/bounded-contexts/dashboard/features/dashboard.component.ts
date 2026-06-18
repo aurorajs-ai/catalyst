@@ -32,7 +32,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLayoutGrid, lucidePencil, lucidePlus } from '@ng-icons/lucide';
+import { lucideLayoutGrid, lucidePlus, lucideSquarePen } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { finalize, take } from 'rxjs';
@@ -66,7 +66,7 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
     WidgetCatalogDialogImports,
   ],
   providers: [
-    provideIcons({ lucideLayoutGrid, lucidePencil, lucidePlus }),
+    provideIcons({ lucideLayoutGrid, lucideSquarePen, lucidePlus }),
     provideTranslocoScope('dashboard'),
   ],
   host: { class: 'block h-full' },
@@ -114,7 +114,7 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
               (click)="startEditing()"
             >
               <ng-icon
-                name="lucidePencil"
+                name="lucideSquarePen"
                 class="mr-2 size-4"
                 hlm
               />
