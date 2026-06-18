@@ -65,7 +65,7 @@
 ## 9. Quality gates (FRESH context — NOT the implementer)
 
 - [x] 9.1 SECURITY: run `/security-review` over the change diff in fresh context — the `my-layout` / `save-my-layout` `@Auth` endpoints scope persistence to the `@CurrentAccount()` principal (iam/account security surface). Fix confirmed findings BEFORE 9.2. (Found BLOCKING IDOR + HIGH/MEDIUM across 2 review rounds; all remediated and re-verified: only `my-layout`+`save-my-layout` are public, both principal-scoped; generic CRUD/read/delete transports excluded for both aggregates; partial unique on account_id; items validated+capped. 618 backend tests green, build exit 0.)
-- [ ] 9.2 VERIFICATION (Complex tier): run `judgment-day` (blind dual review → fix confirmed findings → re-judge) over the full diff in fresh context. The review MUST judge TEST QUALITY (would each test fail if its logic broke?), not just presence.
+- [x] 9.2 VERIFICATION (Complex tier): run `judgment-day` (blind dual review → fix confirmed findings → re-judge) over the full diff in fresh context. The review MUST judge TEST QUALITY (would each test fail if its logic broke?), not just presence. (3 rounds: R1 found CRITICAL frontend↔backend GraphQL contract break [op names/return/input] + suspects; R2 found CRITICAL "feature not wired" — root-caused to an external `git reset --hard` that reverted tracked integration files; re-cabled + re-judged. R3: BOTH judges APPROVED. Tests confirmed non-tautological. Pre-existing budget overflow [~1.59MB baseline] is out of scope. Minor cleanups applied [dead import, stale comment].)
 
 ## 10. Catalog crystallization (after `/opsx:archive`)
 

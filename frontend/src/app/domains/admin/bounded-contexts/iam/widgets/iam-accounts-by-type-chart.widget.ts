@@ -5,7 +5,7 @@
  * showing the split between USER and SERVICE accounts.
  *
  * Registered via `provideWidget(...)` in `iam.widgets.ts`.
- * Permission gate: `iam.account.get.items` (same as the account list page).
+ * Permission gate: `iam.account.get` (matches the @Auth on iamGetAccounts).
  *
  * IMPORTANT: AuroraChart is imported via the deep barrel path
  * `@aurora/components/chart` — the eager components barrel explicitly excludes
