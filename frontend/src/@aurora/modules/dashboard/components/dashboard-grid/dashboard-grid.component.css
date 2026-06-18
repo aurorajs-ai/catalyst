@@ -20,9 +20,27 @@
   color: var(--card-foreground);
 }
 
-/* Drop/move placeholder — dashed primary outline over a faint primary wash (shadcn look). */
+/* Edit-mode cell hints — a faint dot at each cell origin so the placeable slots are visible
+   while arranging (Gridstack adds `.grid-stack-static` in use mode; we show the grid only when
+   NOT static, i.e. edit mode). Dots align to cells via Gridstack v12's layout CSS vars. */
+.grid-stack:not(.grid-stack-static) {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--muted-foreground) 35%, transparent) 1px,
+    transparent 1.5px
+  );
+  background-size: var(--gs-column-width, 105px) var(--gs-cell-height, 105px);
+  background-position: 0 0;
+}
+
+/* Drop/move placeholder — a full-cell dashed rounded box over a faint primary wash (shadcn
+   drop-zone look). A custom `placeholderClass` replaces Gridstack's default `.grid-stack-
+   placeholder`, so its base CSS (which fills the cell via `inset: 0`) no longer applies —
+   without restoring the fill the box collapses to a thin dashed line. We fill it ourselves. */
 .au-grid-placeholder > .placeholder-content {
-  border: 2px dashed var(--primary);
+  position: absolute;
+  inset: 0;
+  border: 2px dashed color-mix(in oklch, var(--primary) 55%, transparent);
   border-radius: var(--radius-lg);
   background-color: color-mix(in oklch, var(--primary) 8%, transparent);
 }
