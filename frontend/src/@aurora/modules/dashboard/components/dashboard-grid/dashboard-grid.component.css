@@ -45,14 +45,23 @@
   background-color: color-mix(in oklch, var(--primary) 4%, transparent);
 }
 
-/* Resize handle (south-east) — discreet; only meaningful in edit mode (engine shows it then). */
+/* Resize handle (south-east) — only meaningful in edit mode (engine shows it then). Replace
+   Gridstack's default diagonal-lines glyph with a Lucide-style down-right arrow that matches the
+   tile chrome icons. We paint it with a CSS mask so `--muted-foreground` themes it in light AND
+   dark, and clear Gridstack's own background-image / 45° rotation. */
 .grid-stack-item > .ui-resizable-se {
-  width: 14px;
-  height: 14px;
-  right: 4px;
-  bottom: 4px;
+  width: 16px;
+  height: 16px;
+  right: 10px;
+  bottom: 10px;
+  background-image: none;
+  background-color: var(--muted-foreground);
+  transform: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 7 10 10'/%3E%3Cpath d='M17 7v10H7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 7 10 10'/%3E%3Cpath d='M17 7v10H7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
   opacity: 0.5;
-  filter: none;
   transition: opacity 0.15s ease;
 }
 
