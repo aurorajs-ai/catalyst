@@ -20,6 +20,8 @@
  * (W1-B fix — judgment-day finding).
  */
 import { provideWidget } from '@aurora';
+import { provideIcons } from '@ng-icons/core';
+import { lucideChartPie, lucideUsers } from '@ng-icons/lucide';
 
 export const iamWidgetProviders = [
   provideWidget({
@@ -52,4 +54,8 @@ export const iamWidgetProviders = [
       defaultRows: 5,
     },
   }),
+  // Widget icons must be registered where the catalog renders them (app root, via the
+  // aurora.provider.ts spread) — not only in the sidebar. Keeping them in this same
+  // self-contained provider array means a BC ships everything its widgets need at once.
+  provideIcons({ lucideChartPie, lucideUsers }),
 ];
