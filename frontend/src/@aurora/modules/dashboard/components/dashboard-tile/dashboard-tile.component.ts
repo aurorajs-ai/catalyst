@@ -70,13 +70,6 @@ import { isRefreshable } from '../../shared/refreshable-widget';
             class="size-4"
           />
         </button>
-      } @else {
-        <!-- Reserve the drag-handle slot so the title keeps the SAME x-position whether or
-             not the handle is shown (size-9 = the ghost icon-button box). -->
-        <div
-          aria-hidden="true"
-          class="size-9 shrink-0"
-        ></div>
       }
 
       <!-- Widget title — always visible -->
