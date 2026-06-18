@@ -290,6 +290,39 @@ describe('DashboardComponent — 6.1 after save, re-fetches to rehydrate', () =>
     expect(fetchMyLayout).toHaveBeenCalledTimes(2);
   });
 
+  it('includes a widget ADDED this session (temp id) in the save payload', () => {
+    // Bug C regression: a widget placed from the catalog is mapped via a temporary client id.
+    // If that temp id → widgetId mapping is dropped, buildSavePayload emits an empty `items`
+    // and the backend persists nothing (the dashboard reloads empty). This locks the mapping.
+    const { component, saveMyLayout } = setupComponent({
+      widgets: [makeWidget('iam.kpi', 'iam.account.get')],
+      layout: null, // start empty, then add a widget from the catalog
+    });
+
+    component.onWidgetSelected({
+      id: '',
+      layoutId: '',
+      widgetId: 'iam.kpi',
+      x: 0,
+      y: 0,
+      cols: span.defaultCols,
+      rows: span.defaultRows,
+    });
+
+    component.saveLayout();
+
+    expect(saveMyLayout).toHaveBeenCalledTimes(1);
+    const payload = saveMyLayout.mock.calls[0][0];
+    expect(payload.items).toHaveLength(1);
+    expect(payload.items[0]).toEqual(
+      expect.objectContaining({
+        widgetId: 'iam.kpi',
+        cols: span.defaultCols,
+        rows: span.defaultRows,
+      }),
+    );
+  });
+
   it('does NOT re-fetch when the save fails', () => {
     const { component, fetchMyLayout, saveMyLayout } = setupComponent({
       widgets: [makeWidget('iam.kpi', 'iam.account.get')],

@@ -3,15 +3,6 @@ packages:
   - "frontend"
 overrides:
   rxjs: "7.8.2"
-  # angular-gridster2@21 declares peer @angular/* ^21, but it is runtime-compatible with
-  # Angular 22 (the project's version). Override its Angular peers to the workspace Angular 22
-  # so pnpm resolves them against the single Angular tree instead of pulling a second, conflicting
-  # v21 tree. (A `$@angular/core` self-reference can't be used: that syntax requires the dep to be a
-  # ROOT direct dependency, and Angular lives in the frontend workspace, not the monorepo root.)
-  # Complements frontend/.npmrc (strict-peer-dependencies=false): the .npmrc stops the install
-  # from FAILING on the mismatch; this override makes the resolution actually point at v22.
-  "angular-gridster2>@angular/core": "^22.0.0"
-  "angular-gridster2>@angular/common": "^22.0.0"
 allowBuilds:
   "@apollo/protobufjs": true
   "@nestjs/core": true

@@ -116,11 +116,18 @@ export class AuroraChart {
       this._chart.setOption(this._applyTheme(opts, theme));
     }
 
-    // ResizeObserver: skip the first synchronous fire (arrives before layout settles).
-    let firstFire = true;
+    // ResizeObserver: the observer fires once synchronously on `observe()`. We skip THAT first
+    // fire only when the host already had a real size at init — that fire is redundant because
+    // echarts already sized the canvas from the host in `init()`.
+    //
+    // BUT when the host is still zero-sized at init (e.g. mounted inside a gridster cell whose
+    // pixel size is assigned AFTER `afterNextRender`), echarts initialised on a 0×0 box and the
+    // FIRST fire is the first REAL size — skipping it would leave the chart blank forever
+    // ("[ECharts] Can't get DOM width or height"). So we only skip when init had a real size.
+    let skipNextFire = host.clientWidth > 0 && host.clientHeight > 0;
     this._observer = new ResizeObserver(() => {
-      if (firstFire) {
-        firstFire = false;
+      if (skipNextFire) {
+        skipNextFire = false;
         return;
       }
       this._chart?.resize();
