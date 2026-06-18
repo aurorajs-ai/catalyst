@@ -52,7 +52,7 @@ import { isRefreshable } from '../../shared/refreshable-widget';
         data-testid="drag-handle"
         aria-label="Drag widget"
         type="button"
-        class="cdkDragHandle text-muted-foreground absolute top-1 left-1 cursor-grab"
+        class="au-widget-drag-handle text-muted-foreground absolute top-1 left-1 cursor-grab"
         hlmBtn
         variant="ghost"
         size="icon"
