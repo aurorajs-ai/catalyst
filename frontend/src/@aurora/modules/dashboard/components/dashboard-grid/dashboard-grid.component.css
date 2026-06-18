@@ -1,0 +1,49 @@
+/*
+ * Gridstack engine styles for <au-dashboard-grid>.
+ *
+ * Bundled with this component's lazy chunk (the dashboard route is lazy-loaded), NOT in the
+ * eager global styles.css — keeps the grid engine out of the initial bundle.
+ *
+ * Encapsulation is None on the component (see the .ts) so these GLOBAL `.grid-stack*`
+ * selectors reach the DOM Gridstack manages. Gridstack writes inline positioning styles; we
+ * only theme the chrome here with Spartan/shadcn tokens.
+ */
+@import 'gridstack/dist/gridstack.min.css';
+
+/* Tile body — a shadcn card. The tile chrome (au-dashboard-tile) draws its own border/bg, so
+   the item-content is a neutral, clipped surface that lets the tile fill the cell edge to edge. */
+.grid-stack-item-content {
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+/* Drop/move placeholder — dashed primary outline over a faint primary wash (shadcn look). */
+.au-grid-placeholder > .placeholder-content {
+  border: 2px dashed var(--primary);
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in oklch, var(--primary) 8%, transparent);
+}
+
+/* Resize handle (south-east) — discreet; only meaningful in edit mode (engine shows it then). */
+.grid-stack-item > .ui-resizable-se {
+  width: 14px;
+  height: 14px;
+  right: 4px;
+  bottom: 4px;
+  opacity: 0.5;
+  filter: none;
+  transition: opacity 0.15s ease;
+}
+
+.grid-stack-item:hover > .ui-resizable-se {
+  opacity: 0.9;
+}
+
+/* While dragging, soften the moving tile so the placeholder reads as the target. */
+.grid-stack-item.ui-draggable-dragging > .grid-stack-item-content {
+  box-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1));
+  opacity: 0.92;
+}

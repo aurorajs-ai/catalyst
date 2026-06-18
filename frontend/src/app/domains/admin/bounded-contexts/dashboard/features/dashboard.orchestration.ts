@@ -24,27 +24,45 @@ import { findNextPosition } from './dashboard.helpers';
  * every other item is returned untouched. Items not present in the list are ignored
  * (the grid only ever emits geometry for an item it is rendering).
  *
+ * Returns the SAME array reference when the geometry is unchanged. This is critical:
+ * gridster fires `itemChange`/`itemResize` on EVERY layout pass (not just user drags),
+ * including no-op passes. If we always produced a new array, the `items` signal would
+ * emit, re-bind `[items]`, trigger another gridster layout, fire the callback again… an
+ * infinite change-detection loop (NG0103). Returning the identical reference on a no-op
+ * stops the feedback at the signal level.
+ *
  * @param items - Current placed grid items.
  * @param geometry - The `{ id, x, y, cols, rows }` payload from `itemChange`/`itemResize`.
- * @returns A NEW array with the matching item's geometry updated.
+ * @returns The same array if nothing changed; otherwise a NEW array with the item updated.
  */
 export function applyGeometryChange(
   items: DashboardGridItem[],
   geometry: DashboardGridItemGeometry,
 ): DashboardGridItem[] {
-  return items.map((item) => {
-    if (item.id !== geometry.id) {
-      return item;
-    }
+  const index = items.findIndex((item) => item.id === geometry.id);
+  if (index === -1) {
+    return items;
+  }
 
-    return {
-      ...item,
-      x: geometry.x,
-      y: geometry.y,
-      cols: geometry.cols,
-      rows: geometry.rows,
-    };
-  });
+  const current = items[index];
+  if (
+    current.x === geometry.x &&
+    current.y === geometry.y &&
+    current.cols === geometry.cols &&
+    current.rows === geometry.rows
+  ) {
+    return items;
+  }
+
+  const next = items.slice();
+  next[index] = {
+    ...current,
+    x: geometry.x,
+    y: geometry.y,
+    cols: geometry.cols,
+    rows: geometry.rows,
+  };
+  return next;
 }
 
 /**

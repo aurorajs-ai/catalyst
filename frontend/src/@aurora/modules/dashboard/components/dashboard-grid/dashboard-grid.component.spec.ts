@@ -3,8 +3,9 @@
  *
  * Strategy: the facade's testable value is the output mapping (`mapItemGeometry`)
  * and span clamping (`mapResizeGeometry`). Both are extracted as pure functions
- * so they can be unit-tested without mounting the `<gridster>` element in JSDOM
- * (gridster uses NgZone internally and causes an infinite CD loop in zoneless tests).
+ * so they can be unit-tested without mounting the Gridstack engine in JSDOM
+ * (Gridstack needs real layout/drag DOM APIs that JSDOM does not implement; the live
+ * drag/resize/add behavior is verified by build + E2E in a real browser, not here).
  *
  * Scenarios:
  *   1. `mapItemGeometry` emits `{ id, x, y, cols, rows }` unchanged.

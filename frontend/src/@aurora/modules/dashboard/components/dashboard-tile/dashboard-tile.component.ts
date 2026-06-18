@@ -1,4 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
+import { Component, computed, contentChild, input, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGripVertical, lucideRefreshCw, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -19,14 +20,18 @@ import { isRefreshable } from '../../shared/refreshable-widget';
  * - Widget content is projected via `<ng-content>` — completely separate from
  *   the chrome.
  *
+ * The tile discovers the live widget instance itself, from the projected
+ * `NgComponentOutlet` (`contentChild`), so the host page does NOT need to track a
+ * reactive map of instances (which caused an infinite render loop under gridster).
+ * The optional `[widgetInstance]` input remains as a fallback / test seam.
+ *
  * @example
  * ```html
  * <au-dashboard-tile
  *   [editMode]="editMode()"
- *   [widgetInstance]="widgetRef?.instance ?? null"
  *   (delete)="removeWidget(item.id)"
  * >
- *   <!-- widget content rendered here -->
+ *   <ng-container [ngComponentOutlet]="widgetComponent" />
  * </au-dashboard-tile>
  * ```
  */
@@ -35,7 +40,10 @@ import { isRefreshable } from '../../shared/refreshable-widget';
   imports: [NgIcon, HlmButtonImports, HlmIconImports],
   providers: [provideIcons({ lucideGripVertical, lucideRefreshCw, lucideTrash2 })],
   host: {
-    class: 'relative flex flex-col overflow-hidden rounded-lg border bg-card',
+    // `h-full` makes the tile fill the gridster cell. Without it the tile sizes to its content,
+    // so the projected widget's `h-full`/`flex-1` chain resolves to height 0 — echarts then
+    // initialises on a zero-height host and logs "Can't get DOM width or height".
+    class: 'relative flex h-full flex-col overflow-hidden rounded-lg border bg-card',
   },
   template: `
     <!-- Drag handle — edit mode only -->
@@ -110,11 +118,29 @@ export class AuDashboardTile {
   readonly editMode = input<boolean>(false);
 
   /**
-   * The live widget component instance. The tile chrome checks whether it
-   * satisfies `RefreshableWidget` to decide if the refresh button is shown.
-   * Pass `null` while the component is not yet mounted.
+   * Optional explicit widget instance. Normally the tile discovers the instance itself from the
+   * projected `NgComponentOutlet` (see `projectedOutlet` below); this input is a fallback for
+   * callers that mount the widget some other way (and for unit tests that have no real outlet).
+   * When set, it takes precedence over the projected outlet.
    */
   readonly widgetInstance = input<object | null>(null);
+
+  // ── Content queries ───────────────────────────────────────────────────────────
+
+  /**
+   * The widget's `NgComponentOutlet` projected into the tile via `<ng-content />`.
+   *
+   * The dashboard page renders each widget with `<ng-container [ngComponentOutlet]="…" />`
+   * INSIDE the tile, so the outlet is content-projected here. We read its `componentInstance`
+   * to run the `RefreshableWidget` capability check locally — instead of the page tracking a
+   * reactive map of instances (which looped: gridster mutates the DOM every change-detection
+   * tick, so a render-written instance signal never stabilized → NG0103).
+   *
+   * `contentChild` is a signal query: it changes only when the projected node set changes
+   * (the widget mounts/unmounts), NOT on every change-detection tick — so reading it cannot
+   * reintroduce the render loop.
+   */
+  private readonly projectedOutlet = contentChild(NgComponentOutlet);
 
   // ── Outputs ─────────────────────────────────────────────────────────────────
 
@@ -123,13 +149,27 @@ export class AuDashboardTile {
 
   // ── Computed ─────────────────────────────────────────────────────────────────
 
-  /** True when the current widget instance satisfies `RefreshableWidget`. */
-  readonly isWidgetRefreshable = computed(() => isRefreshable(this.widgetInstance()));
+  /**
+   * The live widget instance to probe: the explicit `widgetInstance` input wins (tests,
+   * non-outlet callers), otherwise the projected `NgComponentOutlet`'s `componentInstance`.
+   * `componentInstance` is a plain getter, but the reactive trigger is the `projectedOutlet`
+   * signal query — re-evaluated when the widget mounts, not on every change-detection tick.
+   */
+  private readonly resolvedInstance = computed<object | null>(() => {
+    const explicit = this.widgetInstance();
+    if (explicit !== null) {
+      return explicit;
+    }
+    return this.projectedOutlet()?.componentInstance ?? null;
+  });
+
+  /** True when the resolved widget instance satisfies `RefreshableWidget`. */
+  readonly isWidgetRefreshable = computed(() => isRefreshable(this.resolvedInstance()));
 
   // ── Interactions ─────────────────────────────────────────────────────────────
 
   onRefresh(): void {
-    const instance = this.widgetInstance();
+    const instance = this.resolvedInstance();
     if (isRefreshable(instance)) {
       instance.refresh();
     }

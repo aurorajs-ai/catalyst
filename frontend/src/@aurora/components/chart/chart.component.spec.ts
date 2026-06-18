@@ -3,13 +3,19 @@
  *
  * Tests cover (per tasks.md 2.1):
  *  A. chart.dispose() is called exactly once when the component is destroyed
- *  B. chart.resize() fires on host resize but SKIPS the first synchronous observer fire
+ *  B. chart.resize() is SIZE-AWARE on the first synchronous observer fire:
+ *       - host had a real size at init  → first fire is redundant, skip it.
+ *       - host was zero-sized at init    → first fire is the first REAL size, honor it
+ *         (this is the gridster case: the cell gets its pixels AFTER afterNextRender).
  *  C. CSS custom-property colors are read at init and on re-init
  *
  * Strategy:
  *  - The echarts `init` function is mocked so we never touch a real canvas.
  *  - FakeResizeObserver fires the callback synchronously on observe() (matching real
- *    ResizeObserver behaviour) so the component's "skip first fire" logic is exercised.
+ *    ResizeObserver behaviour) so the component's first-fire logic is exercised.
+ *  - In jsdom the host reports clientWidth/clientHeight === 0, so by default the component
+ *    treats the first fire as the first real size. To exercise the "skip when already sized"
+ *    branch we stub the host's clientWidth/clientHeight before init.
  *  - Additional fireResize() calls simulate genuine layout changes after the first fire.
  */
 
@@ -130,25 +136,61 @@ describe('AuroraChart', () => {
     });
   });
 
-  // ─── B. Resize skips first synchronous fire ───────────────────────────────
+  // ─── B. Resize first-fire behaviour is SIZE-AWARE ─────────────────────────
+  //
+  // The shared beforeEach initialises the chart on a jsdom host (clientWidth/Height === 0),
+  // i.e. the gridster case: the host had no size at init, so the FIRST ResizeObserver fire
+  // carries the first real size and MUST be honored. Skipping it was the 0-height bug.
 
-  describe('ResizeObserver — skips first fire', () => {
-    it('should NOT call chart.resize() on the first synchronous observer fire (at observe() call)', () => {
-      // The FakeResizeObserver fires synchronously in observe().
-      // The component must skip that fire — so resize count is still 0 after init.
-      expect(chartInstanceMock.resize).not.toHaveBeenCalled();
-    });
-
-    it('should call chart.resize() on the second (genuine) observer fire', () => {
-      // First fire was already consumed by observe() during init; this is fire #2.
-      fireResize();
+  describe('ResizeObserver — zero-sized host at init (gridster case)', () => {
+    it('should call chart.resize() on the first observer fire when init had no size', () => {
+      // The FakeResizeObserver fired synchronously in observe() during init. Because the host
+      // was 0×0 at init, that fire is the first REAL size and must trigger a resize.
       expect(chartInstanceMock.resize).toHaveBeenCalledTimes(1);
     });
 
-    it('should call chart.resize() on every subsequent fire after the first', () => {
-      fireResize(); // fire #2 → resize
-      fireResize(); // fire #3 → resize
-      expect(chartInstanceMock.resize).toHaveBeenCalledTimes(2);
+    it('should call chart.resize() on every subsequent fire', () => {
+      fireResize(); // fire #2
+      fireResize(); // fire #3
+      // 1 (first fire at observe) + 2 = 3.
+      expect(chartInstanceMock.resize).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  describe('ResizeObserver — host already sized at init', () => {
+    let sizedFixture: ComponentFixture<AuroraChart>;
+
+    beforeEach(async () => {
+      capturedResizeCallback = null;
+      chartInstanceMock.resize.mockClear();
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ imports: [AuroraChart] });
+      sizedFixture = TestBed.createComponent(AuroraChart);
+
+      // Stub a non-zero host size BEFORE init so the component treats the synchronous
+      // first fire as redundant (echarts already sized the canvas in init()).
+      const host = sizedFixture.nativeElement as HTMLElement;
+      Object.defineProperty(host, 'clientWidth', { configurable: true, value: 400 });
+      Object.defineProperty(host, 'clientHeight', { configurable: true, value: 300 });
+
+      sizedFixture.detectChanges();
+      await sizedFixture.whenStable();
+      sizedFixture.detectChanges();
+    });
+
+    afterEach(() => {
+      sizedFixture.destroy();
+    });
+
+    it('should NOT call chart.resize() on the redundant first synchronous fire', () => {
+      // Host already had a real size at init → the first fire is redundant → skipped.
+      expect(chartInstanceMock.resize).not.toHaveBeenCalled();
+    });
+
+    it('should call chart.resize() on the second (genuine) fire', () => {
+      fireResize();
+      expect(chartInstanceMock.resize).toHaveBeenCalledTimes(1);
     });
   });
 

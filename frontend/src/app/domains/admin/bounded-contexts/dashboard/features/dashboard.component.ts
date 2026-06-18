@@ -7,22 +7,23 @@
  * the layout and re-fetches to rehydrate with server-assigned ids.
  *
  * ## Why the orchestration lives in pure helpers
- * angular-gridster2 cannot mount in JSDOM (NG0103 with the zoneless provider), so the page's
- * testable logic is extracted into `dashboard.orchestration.ts` and `dashboard.helpers.ts`.
- * This component is the thin shell that wires those helpers to `LayoutService` and signals;
- * its data flow is tested with the service mocked and the grid/tile stubbed
+ * The grid engine (Gridstack) is not exercised in JSDOM unit tests, so the page's testable
+ * logic is extracted into `dashboard.orchestration.ts` and `dashboard.helpers.ts`. This
+ * component is the thin shell that wires those helpers to `LayoutService` and signals; its
+ * data flow is tested with the service mocked and the template never rendered (no grid mount)
  * (see `dashboard.component.spec.ts`). Theming follows Spartan/Tailwind tokens (dark + light).
+ *
+ * ## Refresh-capability discovery (NO reactive instance map)
+ * The page does NOT track live widget instances. An earlier design read the rendered
+ * `NgComponentOutlet`s in an `afterRenderEffect` and wrote them into a signal the template
+ * re-read — with the old engine (angular-gridster2) mutating the DOM every change-detection
+ * tick, that signal never stabilized and produced an infinite render loop (NG0103 in the
+ * browser, which JSDOM unit tests cannot reproduce). Each `au-dashboard-tile` now discovers
+ * its OWN projected widget instance via `contentChild(NgComponentOutlet)` and checks the
+ * `RefreshableWidget` capability locally — no page-level signal is written from render.
  */
 import { NgComponentOutlet } from '@angular/common';
-import {
-  afterRenderEffect,
-  Component,
-  computed,
-  inject,
-  signal,
-  viewChildren,
-  type Type,
-} from '@angular/core';
+import { Component, computed, inject, signal, type Type } from '@angular/core';
 import {
   CurrentAccountService,
   DASHBOARD_WIDGET,
@@ -141,21 +142,26 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
             class="h-full"
             [items]="items()"
             [editMode]="editMode()"
+            [tileTemplate]="tile"
             (itemChange)="onItemChange($event)"
             (itemResize)="onItemResize($event)"
+          />
+
+          <!-- Per-item tile, rendered by the grid inside each grid-stack-item-content.
+               let-item receives the DashboardGridItem as the implicit context. -->
+          <ng-template
+            #tile
+            let-item
           >
-            @for (item of items(); track item.id) {
-              <au-dashboard-tile
-                [editMode]="editMode()"
-                [widgetInstance]="instanceFor(item.id)"
-                (delete)="onDelete(item.id)"
-              >
-                @if (componentFor(item.id); as widgetComponent) {
-                  <ng-container [ngComponentOutlet]="widgetComponent" />
-                }
-              </au-dashboard-tile>
-            }
-          </au-dashboard-grid>
+            <au-dashboard-tile
+              [editMode]="editMode()"
+              (delete)="onDelete(item.id)"
+            >
+              @if (componentFor(item.id); as widgetComponent) {
+                <ng-container [ngComponentOutlet]="widgetComponent" />
+              }
+            </au-dashboard-tile>
+          </ng-template>
         }
       </div>
 
@@ -213,54 +219,6 @@ export default class DashboardComponent {
   /** Resolved widget component types, keyed by widget id (lazy-loaded on demand). */
   private readonly resolvedComponents = signal<Map<string, Type<unknown>>>(new Map());
 
-  /** Live widget component instances, keyed by grid-item id (for the refresh capability check). */
-  private readonly instances = signal<Map<string, object>>(new Map());
-
-  /**
-   * All rendered `NgComponentOutlet` directives, in `@for` (= `items()`) order. Used to recover
-   * each tile's live widget instance for the `RefreshableWidget` capability check — Angular's
-   * `NgComponentOutlet` exposes no instance output, so we read its `componentInstance` getter
-   * after render. The Nth outlet corresponds to the Nth item (same iteration order).
-   */
-  private readonly outlets = viewChildren(NgComponentOutlet);
-
-  constructor() {
-    // Sync live widget instances into the map whenever the rendered outlets change.
-    // We only write when the (itemId → instance) content actually differs, otherwise a fresh
-    // Map reference every render would retrigger this effect → infinite render loop (the template
-    // reads `instances()` via `instanceFor`).
-    afterRenderEffect(() => {
-      const outlets = this.outlets();
-      const currentItems = this.items();
-      const next = new Map<string, object>();
-
-      outlets.forEach((outlet, index) => {
-        const instance = outlet.componentInstance;
-        const item = currentItems[index];
-        if (instance !== null && item !== undefined) {
-          next.set(item.id, instance as object);
-        }
-      });
-
-      if (!this.sameInstanceMap(this.instances(), next)) {
-        this.instances.set(next);
-      }
-    });
-  }
-
-  /** Shallow equality for the (itemId → instance) maps: same keys mapping to the same instances. */
-  private sameInstanceMap(a: Map<string, object>, b: Map<string, object>): boolean {
-    if (a.size !== b.size) {
-      return false;
-    }
-    for (const [key, value] of a) {
-      if (b.get(key) !== value) {
-        return false;
-      }
-    }
-    return true;
-  }
-
   // ── Computed ──────────────────────────────────────────────────────────────────
 
   /** Permission-filtered widgets the current session may see. */
@@ -287,11 +245,6 @@ export default class DashboardComponent {
       return null;
     }
     return this.resolvedComponents().get(widgetId) ?? null;
-  }
-
-  /** The live widget instance for a grid item, or `null` if not mounted yet. */
-  instanceFor(itemId: string): object | null {
-    return this.instances().get(itemId) ?? null;
   }
 
   // ── Edit-mode toggles ─────────────────────────────────────────────────────────
@@ -393,7 +346,8 @@ export default class DashboardComponent {
 
           this.items.set(gridItems);
           this.rebuildWidgetMap(layoutItems, gridItems);
-          // Live instances are re-synced by the afterRenderEffect once the outlets re-render.
+          // Each tile discovers its own projected widget instance (for the refresh-capability
+          // check) via `contentChild(NgComponentOutlet)` — the page no longer tracks instances.
 
           for (const item of layoutItems) {
             const widget = widgets.find((w) => w.id === item.widgetId);
