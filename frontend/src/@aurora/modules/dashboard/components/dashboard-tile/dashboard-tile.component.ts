@@ -53,14 +53,22 @@ import { isRefreshable } from '../../shared/refreshable-widget';
          Fixed min-height so the header is the SAME height whether or not the
          refresh/close icon buttons are present (e.g. a non-refreshable widget in
          normal mode shows only the title but keeps the same header footprint). -->
-    <div class="flex min-h-10 items-center gap-1 px-2">
-      <!-- Drag handle — edit mode only (MUST keep au-widget-drag-handle for gridstack) -->
-      @if (editMode()) {
+    <div class="flex min-h-10 items-center gap-1 px-3">
+      <!-- Drag handle — always in the DOM so its appearance animates: it collapses to width 0
+           (and fades) in view mode, so the title slides in/out softly instead of jumping.
+           MUST keep au-widget-drag-handle for gridstack's drag handle. -->
+      <div
+        class="shrink-0 overflow-hidden transition-all duration-200"
+        [class.w-9]="editMode()"
+        [class.w-0]="!editMode()"
+        [class.opacity-0]="!editMode()"
+      >
         <button
           data-testid="drag-handle"
+          [attr.tabindex]="editMode() ? null : -1"
           aria-label="Drag widget"
           type="button"
-          class="au-widget-drag-handle text-muted-foreground shrink-0 cursor-grab"
+          class="au-widget-drag-handle text-muted-foreground -ml-1 cursor-grab"
           hlmBtn
           variant="ghost"
           size="icon"
@@ -70,7 +78,7 @@ import { isRefreshable } from '../../shared/refreshable-widget';
             class="size-4"
           />
         </button>
-      }
+      </div>
 
       <!-- Widget title — always visible -->
       <span class="text-foreground min-w-0 flex-1 truncate text-sm font-medium">

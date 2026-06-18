@@ -75,14 +75,19 @@ const queryDeleteBtn = (f: ReturnType<typeof setup>) =>
   f.debugElement.query(By.css('[data-testid="delete-btn"]'));
 const queryRefreshBtn = (f: ReturnType<typeof setup>) =>
   f.debugElement.query(By.css('[data-testid="refresh-btn"]'));
+// The drag handle is ALWAYS in the DOM so its show/hide animates; in view mode its wrapper
+// collapses (w-0 + opacity-0) so the title slides softly. "Hidden" = collapsed, not absent.
+const dragHandleCollapsed = (f: ReturnType<typeof setup>) =>
+  queryDragHandle(f)?.parent?.classes['opacity-0'] === true;
 
 // ── 1. Edit mode: drag + delete visible, refresh hidden ───────────────────────
 
 describe('AuDashboardTile — edit mode', () => {
   it('shows the drag handle in edit mode', () => {
     const fixture = setup(true, makeNonRefreshable());
-    // If drag handle is missing in edit mode → FAILS.
+    // Present and expanded (not collapsed) in edit mode.
     expect(queryDragHandle(fixture)).not.toBeNull();
+    expect(dragHandleCollapsed(fixture)).toBe(false);
   });
 
   it('shows the delete button in edit mode', () => {
@@ -100,9 +105,9 @@ describe('AuDashboardTile — edit mode', () => {
 // ── 2. Normal mode + non-refreshable: all chrome hidden except content ────────
 
 describe('AuDashboardTile — normal mode, non-refreshable', () => {
-  it('hides the drag handle in normal mode', () => {
+  it('collapses the drag handle in normal mode', () => {
     const fixture = setup(false, makeNonRefreshable());
-    expect(queryDragHandle(fixture)).toBeNull();
+    expect(dragHandleCollapsed(fixture)).toBe(true);
   });
 
   it('hides the delete button in normal mode', () => {
@@ -125,9 +130,9 @@ describe('AuDashboardTile — normal mode, refreshable widget', () => {
     expect(queryRefreshBtn(fixture)).not.toBeNull();
   });
 
-  it('hides drag handle even when widget is refreshable', () => {
+  it('collapses the drag handle even when widget is refreshable', () => {
     const fixture = setup(false, makeRefreshable());
-    expect(queryDragHandle(fixture)).toBeNull();
+    expect(dragHandleCollapsed(fixture)).toBe(true);
   });
 });
 
