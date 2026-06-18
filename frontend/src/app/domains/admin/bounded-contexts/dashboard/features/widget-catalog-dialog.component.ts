@@ -61,7 +61,7 @@ import {
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
           aria-describedby="catalog-desc"
-          class="sm:max-w-2xl"
+          class="!w-[90vw] !max-w-2xl"
         >
           <hlm-dialog-header>
             <h2 hlmDialogTitle>{{ t('dashboard.catalog.Title') }}</h2>
