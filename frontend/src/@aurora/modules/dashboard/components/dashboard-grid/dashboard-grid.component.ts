@@ -233,9 +233,11 @@ export class AuDashboardGrid implements OnDestroy {
       // one-column collapse on narrow viewports), preserving the previous fixed-grid feel.
       // Start in the current edit state; reconciliation keeps it in sync afterwards.
       staticGrid: !this.editMode(),
-      // Shadcn-styled placeholder + drag from anywhere on the tile content.
+      // Shadcn-styled placeholder. Drag ONLY from the tile's grip handle (`.au-widget-drag-
+      // handle`), never the whole content — so a widget's own clickable content (buttons,
+      // links, charts) stays interactive and a click never starts a drag.
       placeholderClass: 'au-grid-placeholder',
-      draggable: { handle: '.grid-stack-item-content' },
+      draggable: { handle: '.au-widget-drag-handle' },
     };
 
     this.grid = GridStack.init(options, gridEl);
