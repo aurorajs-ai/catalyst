@@ -15,6 +15,7 @@ description: |
   LacremShipmentSyncService cron and read by operations staff via the list/detail UI.
 front:
   detailMode: dialog
+  displayField: executedAt
   solidIcon: lucideAlarmCheck
   outlineIcon: lucideAlarmCheck
 aggregateProperties:

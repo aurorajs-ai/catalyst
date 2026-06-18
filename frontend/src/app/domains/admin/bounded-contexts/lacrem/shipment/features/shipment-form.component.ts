@@ -1,3 +1,4 @@
+// ignored file
 /**
  * @aurora-catalyst-generated
  * @source cliter/lacrem/shipment.aurora.yaml
