@@ -11,7 +11,7 @@
  *   - 6.1 Renders persisted items at their geometry (resolveLayoutItems + load flow)
  *   - 6.1 Skips items whose widgetId does not resolve to a visible widget
  *   - 6.1 Adding a widget creates an item with the widget's DEFAULT span at a free position
- *   - 6.1 After save, the page RE-FETCHES fetchMyLayout to rehydrate state
+ *   - 6.1 After a successful save, the page keeps the layout and does NOT re-fetch
  */
 import '@angular/compiler';
 import { signal, type Signal } from '@angular/core';
@@ -272,13 +272,14 @@ describe('DashboardComponent — 6.1 adding a widget creates an item with the de
   });
 });
 
-describe('DashboardComponent — 6.1 after save, re-fetches to rehydrate', () => {
-  it('calls saveMyLayout then fetchMyLayout again (re-fetch), with the placed widget in the payload', () => {
+describe('DashboardComponent — 6.1 after save, keeps the layout without re-fetching', () => {
+  it('saves the placed widget then leaves edit mode WITHOUT re-fetching (no tile teardown)', () => {
     const { component, fetchMyLayout, saveMyLayout } = setupComponent({
       widgets: [makeWidget('iam.kpi', 'iam.account.get')],
       layout: { id: 'l1', items: [makeLayoutItem('item-1', 'iam.kpi', 1, 1, 3, 2)] },
     });
     expect(fetchMyLayout).toHaveBeenCalledTimes(1);
+    component.startEditing();
 
     component.saveLayout();
 
@@ -286,8 +287,12 @@ describe('DashboardComponent — 6.1 after save, re-fetches to rehydrate', () =>
     const payload = saveMyLayout.mock.calls[0][0];
     expect(payload.items).toEqual([{ widgetId: 'iam.kpi', x: 1, y: 1, cols: 3, rows: 2 }]);
 
-    // Re-fetch after a successful save (the mutation returns Boolean, not the layout).
-    expect(fetchMyLayout).toHaveBeenCalledTimes(2);
+    // No re-fetch on success: saving is a wholesale replace and the server never echoes item ids
+    // back, so re-fetching would only swap each tile's `track` id for a fresh PK and tear down /
+    // rebuild every widget. The layout stays on screen untouched; we just leave edit mode.
+    expect(fetchMyLayout).toHaveBeenCalledTimes(1);
+    expect(component.editMode()).toBe(false);
+    expect(component.items()).toHaveLength(1);
   });
 
   it('includes a widget ADDED this session (temp id) in the save payload', () => {
