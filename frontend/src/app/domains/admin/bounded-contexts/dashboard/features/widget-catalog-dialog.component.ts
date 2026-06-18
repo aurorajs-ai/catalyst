@@ -56,6 +56,7 @@ import { filterByCategory, filterBySearch, WIDGET_CATEGORY } from './widget-cata
         (closed)="closed.emit()"
       >
         <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
           aria-describedby="catalog-desc"
           class="sm:max-w-2xl"
         >
