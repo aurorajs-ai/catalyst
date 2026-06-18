@@ -126,5 +126,9 @@
     "User": "User",
     "UserDetails": "User details",
     "UserDetailsDescription": "Fill in the user information."
+  },
+  "widgets": {
+    "ActiveAccountsStat": "Active accounts",
+    "AccountsByTypeChart": "Accounts by type"
   }
 }
