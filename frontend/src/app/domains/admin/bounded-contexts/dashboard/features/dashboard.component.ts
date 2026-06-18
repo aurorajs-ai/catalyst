@@ -115,7 +115,7 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
             >
               <ng-icon
                 name="lucideSquarePen"
-                class="mr-2 size-4"
+                class="mr-2 size-3"
                 hlm
               />
               {{ t('dashboard.page.EditLayout') }}
