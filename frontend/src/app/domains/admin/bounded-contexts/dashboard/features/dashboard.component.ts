@@ -28,11 +28,18 @@ import {
   CurrentAccountService,
   DASHBOARD_WIDGET,
   filterWidgets,
+  listContainerClass,
+  useBreadcrumbs,
   type DashboardWidgetDef,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLayoutGrid, lucidePlus, lucideSquarePen } from '@ng-icons/lucide';
+import {
+  lucideLayoutDashboard,
+  lucideLayoutGrid,
+  lucidePlus,
+  lucideSquarePen,
+} from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { finalize, take } from 'rxjs';
@@ -66,68 +73,85 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
     WidgetCatalogDialogImports,
   ],
   providers: [
-    provideIcons({ lucideLayoutGrid, lucideSquarePen, lucidePlus }),
+    provideIcons({ lucideLayoutDashboard, lucideLayoutGrid, lucideSquarePen, lucidePlus }),
     provideTranslocoScope('dashboard'),
   ],
-  host: { class: 'block h-full' },
+  host: { class: 'block' },
   template: `
     <div
       *transloco="let t; scope: 'dashboard'"
-      class="flex h-full flex-col gap-4 p-4"
+      [class]="containerClass"
     >
-      <!-- Header -->
-      <div class="flex items-start justify-between gap-4">
+      <!-- Page header: icon + title + subtitle — same composition as launchpad/list screens -->
+      <div class="mb-2 flex items-center justify-between">
         <div>
-          <h1 class="text-foreground text-2xl font-bold tracking-tight">
+          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <ng-icon
+              name="lucideLayoutDashboard"
+              class="text-[1em]"
+            />
             {{ t('dashboard.page.Title') }}
           </h1>
-          <p class="text-muted-foreground mt-1 text-sm">
-            {{ t('dashboard.page.Subtitle') }}
-          </p>
-        </div>
-
-        <div class="flex shrink-0 items-center gap-2">
-          @if (editMode()) {
-            <button
-              hlmBtn
-              variant="default"
-              (click)="openCatalog()"
-            >
-              <ng-icon
-                name="lucidePlus"
-                class="mr-2 size-4"
-                hlm
-              />
-              {{ t('dashboard.page.AddWidget') }}
-            </button>
-            <button
-              hlmBtn
-              variant="outline"
-              (click)="finishEditing()"
-            >
-              {{ t('dashboard.page.DoneEditing') }}
-            </button>
-          } @else {
-            <button
-              hlmBtn
-              variant="outline"
-              (click)="startEditing()"
-            >
-              <ng-icon
-                name="lucideSquarePen"
-                class="mr-2 size-3"
-              />
-              {{ t('dashboard.page.EditLayout') }}
-            </button>
-          }
+          <p class="text-muted-foreground mt-1 text-sm">{{ t('dashboard.page.Subtitle') }}</p>
         </div>
       </div>
 
+      <!-- Toolbar: action buttons aligned right, same row position as list toolbars -->
+      <div class="flex items-center justify-end gap-2">
+        @if (editMode()) {
+          <button
+            hlmBtn
+            size="sm"
+            (click)="openCatalog()"
+          >
+            <ng-icon
+              name="lucidePlus"
+              class="sm:mr-1"
+              hlm
+              size="sm"
+            />
+            <span class="hidden sm:inline">{{ t('dashboard.page.AddWidget') }}</span>
+          </button>
+          <button
+            [disabled]="saving()"
+            hlmBtn
+            size="sm"
+            variant="default"
+            (click)="saveLayout()"
+          >
+            {{ t('dashboard.page.SaveLayout') }}
+          </button>
+          <button
+            hlmBtn
+            size="sm"
+            variant="outline"
+            (click)="finishEditing()"
+          >
+            {{ t('dashboard.page.DoneEditing') }}
+          </button>
+        } @else {
+          <button
+            hlmBtn
+            size="sm"
+            variant="outline"
+            (click)="startEditing()"
+          >
+            <ng-icon
+              name="lucideSquarePen"
+              class="sm:mr-1"
+              hlm
+              size="sm"
+            />
+            {{ t('dashboard.page.EditLayout') }}
+          </button>
+        }
+      </div>
+
       <!-- Grid / empty state -->
-      <div class="min-h-0 flex-1">
+      <div>
         @if (items().length === 0) {
           <div
-            class="border-border text-muted-foreground flex h-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed py-16 text-center"
+            class="border-border text-muted-foreground flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed py-16 text-center"
           >
             <ng-icon
               name="lucideLayoutGrid"
@@ -138,7 +162,6 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
           </div>
         } @else {
           <au-dashboard-grid
-            class="h-full"
             [items]="items()"
             [editMode]="editMode()"
             [tileTemplate]="tile"
@@ -165,20 +188,6 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
         }
       </div>
 
-      <!-- Save bar (edit mode only) -->
-      @if (editMode()) {
-        <div class="flex justify-end">
-          <button
-            [disabled]="saving()"
-            hlmBtn
-            variant="default"
-            (click)="saveLayout()"
-          >
-            {{ t('dashboard.page.SaveLayout') }}
-          </button>
-        </div>
-      }
-
       <!-- Widget catalog dialog -->
       @if (catalogOpen()) {
         <au-widget-catalog-dialog
@@ -194,6 +203,12 @@ export default class DashboardComponent {
   private readonly layoutService = inject(LayoutService);
   private readonly currentAccount = inject(CurrentAccountService);
   private readonly registeredWidgets = inject(DASHBOARD_WIDGET, { optional: true }) ?? [];
+
+  // ── Layout ───────────────────────────────────────────────────────────────────
+  protected readonly containerClass = listContainerClass('standalone');
+
+  // ── Breadcrumb ───────────────────────────────────────────────────────────────
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Dashboard' }]);
 
   // ── State ───────────────────────────────────────────────────────────────────
 
