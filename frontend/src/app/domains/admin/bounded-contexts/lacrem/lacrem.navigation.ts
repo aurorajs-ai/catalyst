@@ -7,7 +7,7 @@ import type { NavItem } from '../../layout/sidebar/types';
 export const lacremNavigation: NavItem[] = [
   {
     title: 'Lacrem',
-    translation: 'Lacrem',
+    translation: 'navigation.Lacrem',
     url: '/lacrem',
     icon: 'lucidePackage',
     items: [
