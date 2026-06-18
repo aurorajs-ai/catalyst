@@ -16,6 +16,13 @@
         "mcp"
       ],
       "directTools": true
+    },
+    "thesvg": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@thesvg/mcp-server"
+      ]
     }
   }
 }
