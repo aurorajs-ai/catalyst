@@ -1,4 +1,5 @@
 import type { Type } from '@angular/core';
+import type { WidgetCategory } from './widget-category';
 
 /**
  * Cell span constraints for a dashboard widget.
@@ -29,6 +30,12 @@ export interface DashboardWidgetDef {
   icon: string;
   /** Optional permission gate. Absent → always visible (NavItem-compatible). */
   permission?: string;
+  /**
+   * Optional catalog tab classification. The widget catalog groups widgets under
+   * KPIs / Gráficas / Tablas / Sistema by this value; absent → treated as `'system'`
+   * by the catalog filter, so a widget always appears under at least one tab.
+   */
+  category?: WidgetCategory;
   /** Lazy component factory — the widget's CONTENT (not the chrome). */
   component: () => Promise<Type<unknown>>;
   /** Cell span constraints enforced by the grid facade. */

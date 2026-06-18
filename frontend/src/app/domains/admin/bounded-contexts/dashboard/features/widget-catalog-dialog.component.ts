@@ -8,8 +8,13 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import type { DashboardLayoutItem } from '../layout';
-import type { CatalogWidgetDef, WidgetCategory } from './widget-catalog.helpers';
-import { filterByCategory, filterBySearch, WIDGET_CATEGORY } from './widget-catalog.helpers';
+import type { CatalogFilter, CatalogWidgetDef } from './widget-catalog.helpers';
+import {
+  CATALOG_ALL,
+  filterByCategory,
+  filterBySearch,
+  WIDGET_CATEGORY,
+} from './widget-catalog.helpers';
 
 // ── Component ──────────────────────────────────────────────────────────────────
 
@@ -68,8 +73,10 @@ import { filterByCategory, filterBySearch, WIDGET_CATEGORY } from './widget-cata
             </p>
           </hlm-dialog-header>
 
-          <!-- Search -->
-          <div class="relative my-4">
+          <!-- Search — no own margin: the dialog content is a grid with a uniform 24px (gap-6)
+               rhythm between blocks; an extra my-4 here would make the search's gaps 40px and
+               break the even vertical spacing. -->
+          <div class="relative">
             <ng-icon
               name="lucideSearch"
               class="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2"
@@ -91,10 +98,7 @@ import { filterByCategory, filterBySearch, WIDGET_CATEGORY } from './widget-cata
           >
             <hlm-tabs-list class="mb-4 w-full">
               @for (tab of catalogTabs; track tab.value) {
-                <button
-                  [value]="tab.value"
-                  hlmTabsTrigger
-                >
+                <button [hlmTabsTrigger]="tab.value">
                   {{ t(tab.labelKey) }}
                 </button>
               }
@@ -113,7 +117,7 @@ import { filterByCategory, filterBySearch, WIDGET_CATEGORY } from './widget-cata
                   <p>{{ t('dashboard.catalog.NoWidgets') }}</p>
                 </div>
               } @else {
-                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   @for (widget of filteredWidgets(); track widget.id) {
                     <button
                       type="button"
@@ -157,12 +161,12 @@ export class WidgetCatalogDialogComponent {
   // ── State ─────────────────────────────────────────────────────────────────────
 
   readonly searchTerm = signal('');
-  readonly activeCategory = signal<WidgetCategory>(WIDGET_CATEGORY.ALL);
+  readonly activeCategory = signal<CatalogFilter>(CATALOG_ALL);
 
   // ── Catalog tabs definition ───────────────────────────────────────────────────
 
   readonly catalogTabs = [
-    { value: WIDGET_CATEGORY.ALL, labelKey: 'dashboard.catalog.TabAll' },
+    { value: CATALOG_ALL, labelKey: 'dashboard.catalog.TabAll' },
     { value: WIDGET_CATEGORY.KPIS, labelKey: 'dashboard.catalog.TabKpis' },
     { value: WIDGET_CATEGORY.CHARTS, labelKey: 'dashboard.catalog.TabCharts' },
     { value: WIDGET_CATEGORY.TABLES, labelKey: 'dashboard.catalog.TabTables' },

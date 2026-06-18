@@ -19,7 +19,7 @@
  * declaration. Using it meant the widgets were never visible to any real account
  * (W1-B fix — judgment-day finding).
  */
-import { provideWidget } from '@aurora';
+import { provideWidget, WIDGET_CATEGORY } from '@aurora';
 import { provideIcons } from '@ng-icons/core';
 import { lucideChartPie, lucideUsers } from '@ng-icons/lucide';
 
@@ -29,6 +29,7 @@ export const iamWidgetProviders = [
     translation: 'dashboard.widgets.iam.ActiveAccountsStat',
     icon: 'lucideUsers',
     permission: 'iam.account.get',
+    category: WIDGET_CATEGORY.KPIS,
     component: () => import('./iam-active-accounts-stat.widget').then((m) => m.default),
     span: {
       minCols: 3,
@@ -44,6 +45,7 @@ export const iamWidgetProviders = [
     translation: 'dashboard.widgets.iam.AccountsByTypeChart',
     icon: 'lucideChartPie',
     permission: 'iam.account.get',
+    category: WIDGET_CATEGORY.CHARTS,
     component: () => import('./iam-accounts-by-type-chart.widget').then((m) => m.default),
     span: {
       minCols: 4,
