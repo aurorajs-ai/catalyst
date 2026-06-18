@@ -1,5 +1,5 @@
 /**
- * Tests for `<au-dashboard-tile>` — tile chrome separated from widget content (task 3.7).
+ * Tests for `<au-dashboard-tile>` — tile chrome with header row.
  *
  * Scenarios:
  *   1. In EDIT mode: drag handle is visible, delete button is visible, refresh is hidden.
@@ -8,6 +8,8 @@
  *   4. Clicking the refresh button calls `refresh()` on the component instance (only for
  *      refreshable, normal mode).
  *   5. Clicking delete emits the `delete` output.
+ *   6. Title is rendered in the header in every mode.
+ *   7. Delete button renders the lucideX icon (not lucideTrash2).
  *
  * Every assertion FAILS if the visibility logic is inverted or the wrong control appears.
  */
@@ -37,6 +39,7 @@ function makeNonRefreshable(): MockWidget {
   template: `
     <au-dashboard-tile
       [editMode]="editMode()"
+      [title]="title()"
       [widgetInstance]="widgetInstance()"
       (delete)="onDelete()"
     />
@@ -45,6 +48,7 @@ function makeNonRefreshable(): MockWidget {
 })
 class HostComponent {
   readonly editMode = signal(false);
+  readonly title = signal('Test Widget');
   readonly widgetInstance = signal<object | null>(null);
   deleted = false;
 
@@ -55,11 +59,12 @@ class HostComponent {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function setup(editMode: boolean, instance: object | null) {
+function setup(editMode: boolean, instance: object | null, title = 'Test Widget') {
   TestBed.configureTestingModule({ imports: [HostComponent] });
   const fixture = TestBed.createComponent(HostComponent);
   fixture.componentInstance.editMode.set(editMode);
   fixture.componentInstance.widgetInstance.set(instance);
+  fixture.componentInstance.title.set(title);
   fixture.detectChanges();
   return fixture;
 }
@@ -151,5 +156,38 @@ describe('AuDashboardTile — delete interaction', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.deleted).toBe(true);
+  });
+});
+
+// ── 6. Title is rendered in the header in every mode ──────────────────────────
+
+describe('AuDashboardTile — title', () => {
+  it('renders the title text in normal mode', () => {
+    const fixture = setup(false, makeNonRefreshable(), 'My Widget Title');
+    const text = fixture.nativeElement.textContent as string;
+    // Title must always be present — if the [title] binding or the span were
+    // missing, this would fail.
+    expect(text).toContain('My Widget Title');
+  });
+
+  it('renders the title text in edit mode', () => {
+    const fixture = setup(true, makeNonRefreshable(), 'Edit Mode Title');
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Edit Mode Title');
+  });
+});
+
+// ── 7. Delete button uses lucideX icon ────────────────────────────────────────
+
+describe('AuDashboardTile — delete button icon', () => {
+  it('delete button uses the lucideX icon (not lucideTrash2)', () => {
+    const fixture = setup(true, makeNonRefreshable());
+    const deleteBtn = queryDeleteBtn(fixture);
+    expect(deleteBtn).not.toBeNull();
+
+    // ng-icon sets [name] which resolves to a data attribute on the rendered svg.
+    // The easiest check: the icon element has name="lucideX".
+    const icon = deleteBtn!.nativeElement.querySelector('ng-icon');
+    expect(icon?.getAttribute('name')).toBe('lucideX');
   });
 });

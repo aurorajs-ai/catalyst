@@ -36,7 +36,6 @@ interface PaginationResult {
   selector: 'iam-active-accounts-stat-widget',
   host: { class: 'flex h-full flex-col p-4' },
   template: `
-    <p class="text-muted-foreground text-sm font-medium">Usuarios activos</p>
     <p class="mt-2 text-4xl font-bold tracking-tight">
       {{ formattedCount() }}
     </p>
