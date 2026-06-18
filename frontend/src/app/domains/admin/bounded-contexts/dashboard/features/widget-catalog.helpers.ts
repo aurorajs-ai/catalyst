@@ -1,37 +1,36 @@
-import type { DashboardWidgetDef } from '@aurora';
+import type { DashboardWidgetDef, WidgetCategory } from '@aurora';
+import { WIDGET_CATEGORY } from '@aurora';
+
+// Re-export the framework taxonomy so catalog consumers have a single import surface
+// (the categories a widget can be) alongside the catalog-only filter sentinel below.
+export { WIDGET_CATEGORY } from '@aurora';
+export type { WidgetCategory } from '@aurora';
 
 /**
- * Widget category for the catalog tab filter.
- * Extend as new widget categories are introduced.
+ * UI-only filter sentinel for the catalog's "Todos" tab. It is NOT a widget category
+ * (a widget is never categorized as "all"); it only means "do not filter by category".
  */
-export const WIDGET_CATEGORY = {
-  ALL: 'all',
-  KPIS: 'kpis',
-  CHARTS: 'charts',
-  TABLES: 'tables',
-  SYSTEM: 'system',
-} as const;
+export const CATALOG_ALL = 'all' as const;
 
-export type WidgetCategory = (typeof WIDGET_CATEGORY)[keyof typeof WIDGET_CATEGORY];
+/** A catalog tab filter value: any real widget category, or the "all" sentinel. */
+export type CatalogFilter = WidgetCategory | typeof CATALOG_ALL;
 
 /**
- * Extended widget definition enriched with a catalog category.
- * BCs may set `category` when declaring widgets; defaults to `'system'` if absent.
+ * Widget definition as consumed by the catalog. `category` now lives on the framework
+ * contract `DashboardWidgetDef`, so this is just an alias kept for readability at call sites.
  */
-export interface CatalogWidgetDef extends DashboardWidgetDef {
-  /** Category for the catalog tab filter. */
-  category?: WidgetCategory;
-}
+export type CatalogWidgetDef = DashboardWidgetDef;
 
 /**
- * Filters the visible widget catalog by category.
- * `'all'` returns the full list unchanged.
+ * Filters the visible widget catalog by the active tab.
+ * `CATALOG_ALL` returns the full list unchanged; otherwise widgets are matched by
+ * `category`, defaulting an uncategorized widget to `'system'`.
  */
 export function filterByCategory(
   widgets: CatalogWidgetDef[],
-  category: WidgetCategory,
+  category: CatalogFilter,
 ): CatalogWidgetDef[] {
-  if (category === WIDGET_CATEGORY.ALL) {
+  if (category === CATALOG_ALL) {
     return widgets;
   }
 

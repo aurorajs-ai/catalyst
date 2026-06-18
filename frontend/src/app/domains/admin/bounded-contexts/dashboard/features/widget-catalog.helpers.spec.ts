@@ -13,6 +13,7 @@
  */
 import type { DashboardGridItem } from '../../../../../../@aurora/modules/dashboard/components';
 import {
+  CATALOG_ALL,
   type CatalogWidgetDef,
   filterByCategory,
   filterBySearch,
@@ -59,7 +60,7 @@ describe('filterByCategory — 6.3 catalog tab filtering', () => {
 
   it('returns all widgets when category is "all"', () => {
     const all = [kpiWidget, chartWidget, tableWidget, systemWidget];
-    const result = filterByCategory(all, WIDGET_CATEGORY.ALL);
+    const result = filterByCategory(all, CATALOG_ALL);
     expect(result).toHaveLength(4);
   });
 
