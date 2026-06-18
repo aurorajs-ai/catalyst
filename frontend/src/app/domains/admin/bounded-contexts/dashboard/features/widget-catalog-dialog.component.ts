@@ -112,7 +112,8 @@ import {
                 >
                   <ng-icon
                     name="lucideLayoutGrid"
-                    class="size-10 opacity-40"
+                    class="opacity-40"
+                    [size]="'7.5rem'"
                   />
                   <p>{{ t('dashboard.catalog.NoWidgets') }}</p>
                 </div>
