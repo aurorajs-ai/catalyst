@@ -1,4 +1,5 @@
 import { AuthorizationCodeModule } from '@api/authorization-code/authorization-code.module';
+import { DashboardModule } from '@api/dashboard/dashboard.module';
 import { HubModule } from '@api/hub/hub.module';
 import { IamModule } from '@api/iam/iam.module';
 import { NorthwindModule } from '@api/northwind/northwind.module';
@@ -20,6 +21,7 @@ import { AppService } from './app.service';
     OAuthModule,
     HubModule,
     NorthwindModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],
