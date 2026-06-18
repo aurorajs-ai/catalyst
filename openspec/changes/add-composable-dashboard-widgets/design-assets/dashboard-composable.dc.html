@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+  ::selection{background:#5b8def;color:#fff;}
+  @keyframes skl{0%,100%{opacity:.5;}50%{opacity:.9;}}
+</style>
+</helmet>
+
+<div style="font-family:'Geist',system-ui,-apple-system,sans-serif;background:#e9e9ea;background-image:radial-gradient(#d6d6d8 1px,transparent 1px);background-size:22px 22px;min-height:100vh;padding:60px 56px 120px;color:#0a0a0a;">
+
+  <!-- ===== DOC HEADER ===== -->
+  <header style="width:1440px;margin:0 auto 64px;">
+    <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8e;">
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#0a0a0a;color:#fff;font-size:13px;">⌘</span>
+      Aurora Catalyst · Sistema de diseño
+    </div>
+    <h1 style="font-size:46px;line-height:1.05;font-weight:600;letter-spacing:-0.025em;margin:18px 0 0;">Dashboard composable</h1>
+    <p style="font-size:18px;line-height:1.5;color:#5b5b60;max-width:720px;margin:14px 0 0;font-weight:400;text-wrap:pretty;">Lienzo de widgets reordenables sobre <b style="color:#0a0a0a;font-weight:600;">angular-gridster2</b> con la estética Spartan UI. Tiles de distinto tamaño y tipo —KPIs, gráficas, tablas, listas— que el usuario arrastra, redimensiona y combina. Especificación de alta fidelidad: tema, estados y anatomía.</p>
+
+    <!-- system strip -->
+    <div style="display:flex;flex-wrap:wrap;gap:28px;margin-top:34px;padding-top:26px;border-top:1px solid #d4d4d6;">
+      <div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#9a9a9e;margin-bottom:10px;">Tipografía</div>
+        <div style="font-size:24px;font-weight:600;letter-spacing:-0.02em;line-height:1;">Geist</div>
+        <div style="font-family:'Geist Mono',monospace;font-size:15px;color:#6b6b70;margin-top:6px;">Geist Mono · 1,234.5</div>
+      </div>
+      <div style="width:1px;background:#d4d4d6;"></div>
+      <div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#9a9a9e;margin-bottom:10px;">Superficies</div>
+        <div style="display:flex;gap:8px;">
+          <div style="width:34px;height:34px;border-radius:8px;background:#0a0a0a;border:1px solid #2a2a2a;" title="bg #0a0a0a"></div>
+          <div style="width:34px;height:34px;border-radius:8px;background:#161616;border:1px solid #2a2a2a;" title="tile #161616"></div>
+          <div style="width:34px;height:34px;border-radius:8px;background:#fff;border:1px solid #e0e0e0;" title="#ffffff"></div>
+          <div style="width:34px;height:34px;border-radius:8px;background:#f4f4f5;border:1px solid #e0e0e0;" title="#f4f4f5"></div>
+        </div>
+      </div>
+      <div style="width:1px;background:#d4d4d6;"></div>
+      <div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#9a9a9e;margin-bottom:10px;">Acento + semántica</div>
+        <div style="display:flex;gap:8px;">
+          <div style="width:34px;height:34px;border-radius:8px;background:#5b8def;" title="azul · primario"></div>
+          <div style="width:34px;height:34px;border-radius:8px;background:#a78bfa;" title="violeta · serie"></div>
+          <div style="width:34px;height:34px;border-radius:8px;background:#2dd4bf;" title="teal · serie"></div>
+          <div style="width:34px;height:34px;border-radius:8px;background:#22c55e;" title="ok"></div>
+          <div style="width:34px;height:34px;border-radius:8px;background:#f59e0b;" title="warn"></div>
+          <div style="width:34px;height:34px;border-radius:8px;background:#ef4444;" title="bad"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================= -->
+  <!-- SECTION 1 — HERO -->
+  <!-- ============================================================= -->
+  <section style="width:1440px;margin:0 auto 80px;">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:20px;">
+      <span style="font-family:'Geist Mono',monospace;font-size:13px;font-weight:600;color:#a8a8ac;">01</span>
+      <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0;white-space:nowrap;flex-shrink:0;">Vista principal · tema oscuro</h2>
+      <span style="font-size:15px;color:#7a7a7e;">App shell completo con un layout poblado de 11 widgets.</span>
+    </div>
+
+    <!-- FRAME: full app shell, DARK -->
+    <div style="--bg:#0a0a0a;--panel:#0c0c0c;--tile:#161616;--tileh:#1c1c1c;--bd:#242424;--bds:#1b1b1b;--fg:#fafafa;--mut:#a1a1aa;--mut2:#6b6b70;--chip:#1c1c1c;background:var(--bg);border-radius:16px;overflow:hidden;border:1px solid #2a2a2a;box-shadow:0 30px 60px -28px rgba(0,0,0,.45);display:flex;height:1040px;color:var(--fg);">
+
+      <!-- SIDEBAR -->
+      <aside style="width:252px;flex-shrink:0;background:var(--bg);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:14px 12px;">
+        <div style="display:flex;align-items:center;gap:11px;padding:8px 8px 6px;">
+          <div style="width:34px;height:34px;border-radius:9px;background:#fafafa;color:#0a0a0a;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">⌘</div>
+          <div style="line-height:1.15;">
+            <div style="font-size:14px;font-weight:600;">Aurora</div>
+            <div style="font-size:12px;color:var(--mut);">Catalyst</div>
+          </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--mut2);padding:18px 8px 8px;">Plataforma</div>
+        <nav style="display:flex;flex-direction:column;gap:2px;">
+          <div style="display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:8px;color:var(--mut);font-size:14px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+            <span style="flex:1;">HUB</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
+          <div style="display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:8px;color:var(--mut);font-size:14px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+            <span style="flex:1;">IAM</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
+          <div style="display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:8px;color:var(--mut);font-size:14px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <span style="flex:1;">OAuth</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
+        </nav>
+
+        <div style="font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--mut2);padding:20px 8px 8px;">Proyectos</div>
+        <nav style="display:flex;flex-direction:column;gap:2px;">
+          <div style="display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:8px;color:var(--mut);font-size:14px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+            <span>Ingeniería de diseño</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:8px;color:var(--mut);font-size:14px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21.2 15.9A10 10 0 1 1 8.1 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10Z"/></svg>
+            <span>Ventas y marketing</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:8px;color:var(--mut);font-size:14px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+            <span>More</span>
+          </div>
+        </nav>
+
+        <div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;">
+          <div style="display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:8px;color:var(--mut);font-size:14px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m4.9 4.9 3.5 3.5m7.2 7.2 3.5 3.5M4.9 19.1l3.5-3.5m7.2-7.2 3.5-3.5"/></svg>
+            <span>Soporte</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:8px;color:var(--mut);font-size:14px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></svg>
+            <span>Comentarios</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px;margin-top:8px;border-radius:10px;border:1px solid var(--bd);">
+            <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#3a3a3a,#1a1a1a);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#ddd;flex-shrink:0;">JC</div>
+            <div style="line-height:1.2;min-width:0;flex:1;">
+              <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Jose Carlos Palacín</div>
+              <div style="font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">carlos.rodriguez@avval…</div>
+            </div>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--mut)" stroke-width="1.7"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <main style="flex:1;display:flex;flex-direction:column;min-width:0;">
+        <!-- topbar -->
+        <div style="display:flex;align-items:center;gap:14px;height:52px;padding:0 20px;border-bottom:1px solid var(--bd);flex-shrink:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--mut)" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          <div style="width:1px;height:18px;background:var(--bd);"></div>
+          <div style="font-size:13px;color:var(--mut);">Plataforma</div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="1.7"><path d="m9 18 6-6-6-6"/></svg>
+          <div style="font-size:13px;color:var(--fg);">Dashboard</div>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:4px;color:var(--mut);">
+            <div style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></div>
+            <div style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg></div>
+            <div style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          </div>
+        </div>
+
+        <!-- page header -->
+        <div style="display:flex;align-items:flex-start;gap:16px;padding:24px 24px 18px;flex-shrink:0;">
+          <div style="flex:1;">
+            <h3 style="font-size:26px;font-weight:600;letter-spacing:-0.02em;margin:0;">Dashboard</h3>
+            <p style="font-size:14px;color:var(--mut);margin:5px 0 0;">Gestiona tu dashboard y sus widgets.</p>
+          </div>
+          <button style="display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--bd);background:transparent;color:var(--fg);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2 2 0 1 1 2.8 2.8L12 14.6 8 16l1.4-4Z"/></svg>
+            Editar layout
+          </button>
+          <button style="display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:9px;border:1px solid transparent;background:#fafafa;color:#0a0a0a;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Añadir widget
+          </button>
+        </div>
+
+        <!-- GRID -->
+        <div style="flex:1;overflow:hidden;padding:0 24px 24px;">
+          <div style="display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:44px;gap:10px;height:100%;">
+
+            <!-- KPI 1 -->
+            <div style="grid-column:span 3;grid-row:span 2;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:12.5px;color:var(--mut);font-weight:500;">Usuarios activos</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="1.7" style="opacity:.55;"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+              </div>
+              <div>
+                <div style="font-family:'Geist Mono',monospace;font-size:27px;font-weight:600;letter-spacing:-0.02em;line-height:1;">24.8K</div>
+                <div style="display:flex;align-items:center;gap:7px;margin-top:7px;">
+                  <span style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 6px;border-radius:6px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 15 6-6 6 6"/></svg>12.4%</span>
+                  <span style="font-size:11.5px;color:var(--mut2);">vs mes anterior</span>
+                </div>
+              </div>
+              <svg viewBox="0 0 100 24" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:30px;opacity:.5;"><path d="M0,18 L11,15 L22,16 L33,11 L44,13 L55,8 L66,10 L77,5 L88,7 L100,3" fill="none" stroke="#5b8def" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+            </div>
+
+            <!-- KPI 2 -->
+            <div style="grid-column:span 3;grid-row:span 2;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:12.5px;color:var(--mut);font-weight:500;">Ingresos (MRR)</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="1.7" style="opacity:.55;"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+              </div>
+              <div>
+                <div style="font-family:'Geist Mono',monospace;font-size:27px;font-weight:600;letter-spacing:-0.02em;line-height:1;">€182.4K</div>
+                <div style="display:flex;align-items:center;gap:7px;margin-top:7px;">
+                  <span style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 6px;border-radius:6px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 15 6-6 6 6"/></svg>8.1%</span>
+                  <span style="font-size:11.5px;color:var(--mut2);">vs mes anterior</span>
+                </div>
+              </div>
+              <svg viewBox="0 0 100 24" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:30px;opacity:.5;"><path d="M0,16 L11,17 L22,13 L33,14 L44,10 L55,11 L66,7 L77,9 L88,5 L100,4" fill="none" stroke="#2dd4bf" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+            </div>
+
+            <!-- KPI 3 -->
+            <div style="grid-column:span 3;grid-row:span 2;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:12.5px;color:var(--mut);font-weight:500;">Tasa de conversión</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="1.7" style="opacity:.55;"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+              </div>
+              <div>
+                <div style="font-family:'Geist Mono',monospace;font-size:27px;font-weight:600;letter-spacing:-0.02em;line-height:1;">3.42%</div>
+                <div style="display:flex;align-items:center;gap:7px;margin-top:7px;">
+                  <span style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#ef4444;background:rgba(239,68,68,.12);padding:2px 6px;border-radius:6px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>0.6%</span>
+                  <span style="font-size:11.5px;color:var(--mut2);">vs mes anterior</span>
+                </div>
+              </div>
+              <svg viewBox="0 0 100 24" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:30px;opacity:.5;"><path d="M0,8 L11,7 L22,10 L33,9 L44,12 L55,11 L66,14 L77,13 L88,16 L100,17" fill="none" stroke="#f59e0b" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+            </div>
+
+            <!-- KPI 4 -->
+            <div style="grid-column:span 3;grid-row:span 2;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:12.5px;color:var(--mut);font-weight:500;">Latencia p95</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="1.7" style="opacity:.55;"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+              </div>
+              <div>
+                <div style="font-family:'Geist Mono',monospace;font-size:27px;font-weight:600;letter-spacing:-0.02em;line-height:1;">142<span style="font-size:14px;color:var(--mut);font-weight:500;"> ms</span></div>
+                <div style="display:flex;align-items:center;gap:7px;margin-top:7px;">
+                  <span style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 6px;border-radius:6px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>18 ms</span>
+                  <span style="font-size:11.5px;color:var(--mut2);">más rápido</span>
+                </div>
+              </div>
+              <svg viewBox="0 0 100 24" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:30px;opacity:.5;"><path d="M0,6 L11,9 L22,7 L33,11 L44,9 L55,13 L66,11 L77,14 L88,13 L100,16" fill="none" stroke="#a78bfa" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+            </div>
+
+            <!-- AREA CHART -->
+            <div style="grid-column:span 8;grid-row:span 6;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;">
+              <div style="display:flex;align-items:flex-start;gap:12px;">
+                <div style="flex:1;">
+                  <div style="font-size:14px;font-weight:600;">Tráfico en tiempo real</div>
+                  <div style="font-size:12px;color:var(--mut);margin-top:2px;">Últimas 24 h · sesiones</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:14px;font-size:11.5px;color:var(--mut);">
+                  <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:9px;border-radius:3px;background:#5b8def;"></span>Sesiones</span>
+                  <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:9px;border-radius:3px;background:#a78bfa;"></span>Únicos</span>
+                </div>
+                <div style="display:flex;gap:2px;">
+                  <span style="font-size:11px;font-weight:500;color:var(--fg);background:var(--chip);padding:4px 9px;border-radius:7px;">24h</span>
+                  <span style="font-size:11px;font-weight:500;color:var(--mut2);padding:4px 9px;">7d</span>
+                  <span style="font-size:11px;font-weight:500;color:var(--mut2);padding:4px 9px;">30d</span>
+                </div>
+              </div>
+              <div style="flex:1;position:relative;margin-top:14px;min-height:0;">
+                <svg viewBox="0 0 100 42" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
+                  <defs>
+                    <linearGradient id="ag1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8def" stop-opacity="0.28"/><stop offset="1" stop-color="#5b8def" stop-opacity="0"/></linearGradient>
+                  </defs>
+                  <line x1="0" y1="10.5" x2="100" y2="10.5" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                  <line x1="0" y1="21" x2="100" y2="21" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                  <line x1="0" y1="31.5" x2="100" y2="31.5" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                  <path d="M0,30 L8.3,26 L16.6,28 L25,21 L33.3,24 L41.6,17 L50,20 L58.3,13 L66.6,16 L75,11 L83.3,14 L91.6,8 L100,10 L100,42 L0,42 Z" fill="url(#ag1)"/>
+                  <path d="M0,30 L8.3,26 L16.6,28 L25,21 L33.3,24 L41.6,17 L50,20 L58.3,13 L66.6,16 L75,11 L83.3,14 L91.6,8 L100,10" fill="none" stroke="#5b8def" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+                  <path d="M0,35 L8.3,33 L16.6,34 L25,30 L33.3,32 L41.6,28 L50,30 L58.3,26 L66.6,28 L75,24 L83.3,27 L91.6,22 L100,24" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:'Geist Mono',monospace;font-size:10.5px;color:var(--mut2);margin-top:8px;">
+                <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>now</span>
+              </div>
+            </div>
+
+            <!-- DONUT -->
+            <div style="grid-column:span 4;grid-row:span 6;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;">
+              <div style="font-size:14px;font-weight:600;">Fuentes de tráfico</div>
+              <div style="font-size:12px;color:var(--mut);margin-top:2px;">Distribución por canal</div>
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;">
+                <svg viewBox="0 0 42 42" style="width:150px;height:150px;transform:rotate(-90deg);">
+                  <circle cx="21" cy="21" r="15.915" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="5"/>
+                  <circle cx="21" cy="21" r="15.915" fill="none" stroke="#5b8def" stroke-width="5" stroke-dasharray="42 58" stroke-dashoffset="0" stroke-linecap="round"/>
+                  <circle cx="21" cy="21" r="15.915" fill="none" stroke="#a78bfa" stroke-width="5" stroke-dasharray="28 72" stroke-dashoffset="-42" stroke-linecap="round"/>
+                  <circle cx="21" cy="21" r="15.915" fill="none" stroke="#2dd4bf" stroke-width="5" stroke-dasharray="18 82" stroke-dashoffset="-70" stroke-linecap="round"/>
+                  <circle cx="21" cy="21" r="15.915" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="12 88" stroke-dashoffset="-88" stroke-linecap="round"/>
+                </svg>
+                <div style="position:absolute;text-align:center;">
+                  <div style="font-family:'Geist Mono',monospace;font-size:24px;font-weight:600;letter-spacing:-0.02em;">38.2K</div>
+                  <div style="font-size:11px;color:var(--mut);">sesiones</div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:6px;">
+                <div style="display:flex;align-items:center;gap:7px;font-size:12px;"><span style="width:9px;height:9px;border-radius:3px;background:#5b8def;"></span><span style="color:var(--mut);flex:1;">Directo</span><span style="font-weight:600;font-family:'Geist Mono',monospace;">42%</span></div>
+                <div style="display:flex;align-items:center;gap:7px;font-size:12px;"><span style="width:9px;height:9px;border-radius:3px;background:#a78bfa;"></span><span style="color:var(--mut);flex:1;">Orgánico</span><span style="font-weight:600;font-family:'Geist Mono',monospace;">28%</span></div>
+                <div style="display:flex;align-items:center;gap:7px;font-size:12px;"><span style="width:9px;height:9px;border-radius:3px;background:#2dd4bf;"></span><span style="color:var(--mut);flex:1;">Social</span><span style="font-weight:600;font-family:'Geist Mono',monospace;">18%</span></div>
+                <div style="display:flex;align-items:center;gap:7px;font-size:12px;"><span style="width:9px;height:9px;border-radius:3px;background:#f59e0b;"></span><span style="color:var(--mut);flex:1;">Referido</span><span style="font-weight:600;font-family:'Geist Mono',monospace;">12%</span></div>
+              </div>
+            </div>
+
+            <!-- BAR CHART -->
+            <div style="grid-column:span 4;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+                <div>
+                  <div style="font-size:14px;font-weight:600;">Ingresos por mes</div>
+                  <div style="font-size:12px;color:var(--mut);margin-top:2px;">2025 · EUR</div>
+                </div>
+                <div style="text-align:right;"><div style="font-family:'Geist Mono',monospace;font-size:16px;font-weight:600;">€1.94M</div><div style="font-size:11px;color:#22c55e;">+14% YoY</div></div>
+              </div>
+              <div style="flex:1;display:flex;align-items:flex-end;gap:5px;margin-top:16px;min-height:0;">
+                <div style="flex:1;height:48%;background:var(--tileh);border-radius:4px 4px 2px 2px;"></div>
+                <div style="flex:1;height:55%;background:var(--tileh);border-radius:4px 4px 2px 2px;"></div>
+                <div style="flex:1;height:44%;background:var(--tileh);border-radius:4px 4px 2px 2px;"></div>
+                <div style="flex:1;height:62%;background:var(--tileh);border-radius:4px 4px 2px 2px;"></div>
+                <div style="flex:1;height:58%;background:var(--tileh);border-radius:4px 4px 2px 2px;"></div>
+                <div style="flex:1;height:70%;background:var(--tileh);border-radius:4px 4px 2px 2px;"></div>
+                <div style="flex:1;height:65%;background:var(--tileh);border-radius:4px 4px 2px 2px;"></div>
+                <div style="flex:1;height:78%;background:var(--tileh);border-radius:4px 4px 2px 2px;"></div>
+                <div style="flex:1;height:72%;background:var(--tileh);border-radius:4px 4px 2px 2px;"></div>
+                <div style="flex:1;height:84%;background:var(--tileh);border-radius:4px 4px 2px 2px;"></div>
+                <div style="flex:1;height:80%;background:var(--tileh);border-radius:4px 4px 2px 2px;"></div>
+                <div style="flex:1;height:96%;background:#5b8def;border-radius:4px 4px 2px 2px;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:'Geist Mono',monospace;font-size:10px;color:var(--mut2);margin-top:8px;"><span>E</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+            </div>
+
+            <!-- TABLE -->
+            <div style="grid-column:span 8;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:16px 0 8px;display:flex;flex-direction:column;overflow:hidden;">
+              <div style="display:flex;align-items:center;gap:12px;padding:0 18px 14px;">
+                <div style="flex:1;"><div style="font-size:14px;font-weight:600;">Últimas transacciones</div><div style="font-size:12px;color:var(--mut);margin-top:2px;">Tiempo real</div></div>
+                <span style="font-size:11px;color:var(--mut);border:1px solid var(--bd);padding:4px 10px;border-radius:7px;display:inline-flex;align-items:center;gap:6px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M7 12h10M11 18h2"/></svg>Filtrar</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1.6fr .9fr .9fr .8fr;padding:0 18px 8px;font-size:11px;color:var(--mut2);font-weight:500;border-bottom:1px solid var(--bds);">
+                <span>Cliente</span><span>Estado</span><span style="text-align:right;">Importe</span><span style="text-align:right;">Fecha</span>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;min-height:0;">
+                <div style="display:grid;grid-template-columns:1.6fr .9fr .9fr .8fr;align-items:center;padding:9px 18px;font-size:13px;border-bottom:1px solid var(--bds);">
+                  <span style="display:flex;align-items:center;gap:9px;"><span style="width:26px;height:26px;border-radius:7px;background:#5b8def22;color:#5b8def;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;">NV</span>Nova Ventures</span>
+                  <span><span style="font-size:11px;font-weight:500;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 8px;border-radius:6px;">Completado</span></span>
+                  <span style="text-align:right;font-family:'Geist Mono',monospace;font-weight:500;">€2,480</span>
+                  <span style="text-align:right;color:var(--mut);font-family:'Geist Mono',monospace;font-size:12px;">10:42</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1.6fr .9fr .9fr .8fr;align-items:center;padding:9px 18px;font-size:13px;border-bottom:1px solid var(--bds);">
+                  <span style="display:flex;align-items:center;gap:9px;"><span style="width:26px;height:26px;border-radius:7px;background:#a78bfa22;color:#a78bfa;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;">QB</span>Quantum Bit</span>
+                  <span><span style="font-size:11px;font-weight:500;color:#f59e0b;background:rgba(245,158,11,.12);padding:2px 8px;border-radius:6px;">Pendiente</span></span>
+                  <span style="text-align:right;font-family:'Geist Mono',monospace;font-weight:500;">€890</span>
+                  <span style="text-align:right;color:var(--mut);font-family:'Geist Mono',monospace;font-size:12px;">10:31</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1.6fr .9fr .9fr .8fr;align-items:center;padding:9px 18px;font-size:13px;border-bottom:1px solid var(--bds);">
+                  <span style="display:flex;align-items:center;gap:9px;"><span style="width:26px;height:26px;border-radius:7px;background:#2dd4bf22;color:#2dd4bf;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;">AC</span>Acme Corp</span>
+                  <span><span style="font-size:11px;font-weight:500;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 8px;border-radius:6px;">Completado</span></span>
+                  <span style="text-align:right;font-family:'Geist Mono',monospace;font-weight:500;">€5,120</span>
+                  <span style="text-align:right;color:var(--mut);font-family:'Geist Mono',monospace;font-size:12px;">09:58</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1.6fr .9fr .9fr .8fr;align-items:center;padding:9px 18px;font-size:13px;border-bottom:1px solid var(--bds);">
+                  <span style="display:flex;align-items:center;gap:9px;"><span style="width:26px;height:26px;border-radius:7px;background:#f59e0b22;color:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;">HX</span>Helix Labs</span>
+                  <span><span style="font-size:11px;font-weight:500;color:#ef4444;background:rgba(239,68,68,.12);padding:2px 8px;border-radius:6px;">Fallido</span></span>
+                  <span style="text-align:right;font-family:'Geist Mono',monospace;font-weight:500;">€1,340</span>
+                  <span style="text-align:right;color:var(--mut);font-family:'Geist Mono',monospace;font-size:12px;">09:44</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1.6fr .9fr .9fr .8fr;align-items:center;padding:9px 18px;font-size:13px;">
+                  <span style="display:flex;align-items:center;gap:9px;"><span style="width:26px;height:26px;border-radius:7px;background:#5b8def22;color:#5b8def;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;">OP</span>Orbit Partners</span>
+                  <span><span style="font-size:11px;font-weight:500;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 8px;border-radius:6px;">Completado</span></span>
+                  <span style="text-align:right;font-family:'Geist Mono',monospace;font-weight:500;">€760</span>
+                  <span style="text-align:right;color:var(--mut);font-family:'Geist Mono',monospace;font-size:12px;">09:30</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- LIST: top pages -->
+            <div style="grid-column:span 4;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;">
+              <div style="font-size:14px;font-weight:600;">Top páginas</div>
+              <div style="font-size:12px;color:var(--mut);margin-top:2px;">Por visitas · 24 h</div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:14px;justify-content:center;margin-top:10px;">
+                <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;"><span style="font-family:'Geist Mono',monospace;color:var(--mut);">/dashboard</span><span style="font-weight:600;">8.2K</span></div><div style="height:6px;border-radius:3px;background:var(--tileh);"><div style="width:92%;height:100%;border-radius:3px;background:#5b8def;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;"><span style="font-family:'Geist Mono',monospace;color:var(--mut);">/iam/users</span><span style="font-weight:600;">5.1K</span></div><div style="height:6px;border-radius:3px;background:var(--tileh);"><div style="width:64%;height:100%;border-radius:3px;background:#5b8def;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;"><span style="font-family:'Geist Mono',monospace;color:var(--mut);">/oauth/apps</span><span style="font-weight:600;">3.8K</span></div><div style="height:6px;border-radius:3px;background:var(--tileh);"><div style="width:48%;height:100%;border-radius:3px;background:#5b8def;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;"><span style="font-family:'Geist Mono',monospace;color:var(--mut);">/hub/settings</span><span style="font-weight:600;">2.4K</span></div><div style="height:6px;border-radius:3px;background:var(--tileh);"><div style="width:30%;height:100%;border-radius:3px;background:#5b8def;"></div></div></div>
+              </div>
+            </div>
+
+            <!-- GAUGE: resources -->
+            <div style="grid-column:span 4;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;">
+              <div style="font-size:14px;font-weight:600;">Uso de recursos</div>
+              <div style="font-size:12px;color:var(--mut);margin-top:2px;">Clúster prod-eu-1</div>
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;">
+                <svg viewBox="0 0 42 42" style="width:128px;height:128px;transform:rotate(-90deg);">
+                  <circle cx="21" cy="21" r="15.915" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="4.5"/>
+                  <circle cx="21" cy="21" r="15.915" fill="none" stroke="#2dd4bf" stroke-width="4.5" stroke-dasharray="68 32" stroke-linecap="round"/>
+                </svg>
+                <div style="position:absolute;text-align:center;"><div style="font-family:'Geist Mono',monospace;font-size:26px;font-weight:600;">68%</div><div style="font-size:11px;color:var(--mut);">CPU media</div></div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <div style="flex:1;text-align:center;padding:8px 0;background:var(--tileh);border-radius:8px;"><div style="font-family:'Geist Mono',monospace;font-size:14px;font-weight:600;">12.4 GB</div><div style="font-size:10.5px;color:var(--mut);margin-top:2px;">Memoria</div></div>
+                <div style="flex:1;text-align:center;padding:8px 0;background:var(--tileh);border-radius:8px;"><div style="font-family:'Geist Mono',monospace;font-size:14px;font-weight:600;">340 GB</div><div style="font-size:10.5px;color:var(--mut);margin-top:2px;">Disco</div></div>
+              </div>
+            </div>
+
+            <!-- ACTIVITY FEED -->
+            <div style="grid-column:span 4;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;">
+              <div style="font-size:14px;font-weight:600;">Actividad reciente</div>
+              <div style="font-size:12px;color:var(--mut);margin-top:2px;">Eventos del sistema</div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:13px;margin-top:14px;justify-content:center;">
+                <div style="display:flex;gap:11px;"><span style="width:8px;height:8px;border-radius:50%;background:#22c55e;margin-top:5px;flex-shrink:0;"></span><div><div style="font-size:13px;line-height:1.35;"><b style="font-weight:600;">M. Torres</b> aprobó la app OAuth <b style="font-weight:600;">Catalyst CLI</b></div><div style="font-size:11px;color:var(--mut2);margin-top:2px;font-family:'Geist Mono',monospace;">hace 4 min</div></div></div>
+                <div style="display:flex;gap:11px;"><span style="width:8px;height:8px;border-radius:50%;background:#5b8def;margin-top:5px;flex-shrink:0;"></span><div><div style="font-size:13px;line-height:1.35;">Nuevo rol <b style="font-weight:600;">Editor</b> creado en IAM</div><div style="font-size:11px;color:var(--mut2);margin-top:2px;font-family:'Geist Mono',monospace;">hace 22 min</div></div></div>
+                <div style="display:flex;gap:11px;"><span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-top:5px;flex-shrink:0;"></span><div><div style="font-size:13px;line-height:1.35;">Pico de latencia detectado en <b style="font-weight:600;">prod-eu-1</b></div><div style="font-size:11px;color:var(--mut2);margin-top:2px;font-family:'Geist Mono',monospace;">hace 1 h</div></div></div>
+                <div style="display:flex;gap:11px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--mut2);margin-top:5px;flex-shrink:0;"></span><div><div style="font-size:13px;line-height:1.35;">Backup nocturno completado</div><div style="font-size:11px;color:var(--mut2);margin-top:2px;font-family:'Geist Mono',monospace;">hace 3 h</div></div></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- SECTION 2 — DARK vs LIGHT -->
+  <!-- ============================================================= -->
+  <section style="width:1440px;margin:0 auto 80px;">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:20px;">
+      <span style="font-family:'Geist Mono',monospace;font-size:13px;font-weight:600;color:#a8a8ac;">02</span>
+      <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0;white-space:nowrap;flex-shrink:0;">Tema oscuro y claro</h2>
+      <span style="font-size:15px;color:#7a7a7e;">El mismo layout en ambos modos. Los tokens cambian; la composición no.</span>
+    </div>
+
+    <div style="display:flex;gap:24px;">
+
+      <!-- DARK PANEL -->
+      <div style="flex:1;min-width:0;--bg:#0a0a0a;--tile:#161616;--tileh:#1f1f1f;--bds:#1f1f1f;--fg:#fafafa;--mut:#a1a1aa;--mut2:#6b6b70;--chip:#1c1c1c;background:var(--bg);border:1px solid #2a2a2a;border-radius:16px;padding:18px;color:var(--fg);box-shadow:0 24px 50px -28px rgba(0,0,0,.4);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <h3 style="font-size:18px;font-weight:600;margin:0;flex:1;">Dashboard</h3>
+          <span style="font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--mut);border:1px solid var(--bds);padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#0a0a0a;border:1.5px solid #555;"></span>OSCURO</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:38px;gap:10px;">
+          <div style="grid-column:span 6;grid-row:span 2;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;">
+            <span style="font-size:12px;color:var(--mut);font-weight:500;">Usuarios activos</span>
+            <div style="display:flex;align-items:flex-end;gap:8px;"><span style="font-family:'Geist Mono',monospace;font-size:24px;font-weight:600;letter-spacing:-0.02em;">24.8K</span><span style="font-size:11px;font-weight:600;color:#22c55e;margin-bottom:3px;">+12.4%</span></div>
+          </div>
+          <div style="grid-column:span 6;grid-row:span 2;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;">
+            <span style="font-size:12px;color:var(--mut);font-weight:500;">Ingresos (MRR)</span>
+            <div style="display:flex;align-items:flex-end;gap:8px;"><span style="font-family:'Geist Mono',monospace;font-size:24px;font-weight:600;letter-spacing:-0.02em;">€182.4K</span><span style="font-size:11px;font-weight:600;color:#22c55e;margin-bottom:3px;">+8.1%</span></div>
+          </div>
+          <div style="grid-column:span 12;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;">
+            <div style="display:flex;align-items:center;gap:10px;"><div style="flex:1;"><div style="font-size:13.5px;font-weight:600;">Tráfico en tiempo real</div><div style="font-size:11.5px;color:var(--mut);margin-top:1px;">Últimas 24 h</div></div><span style="font-size:10.5px;color:var(--fg);background:var(--chip);padding:3px 8px;border-radius:6px;">24h</span></div>
+            <div style="flex:1;position:relative;margin-top:10px;min-height:0;">
+              <svg viewBox="0 0 100 42" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
+                <defs><linearGradient id="ag2d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8def" stop-opacity="0.28"/><stop offset="1" stop-color="#5b8def" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0,30 L8.3,26 L16.6,28 L25,21 L33.3,24 L41.6,17 L50,20 L58.3,13 L66.6,16 L75,11 L83.3,14 L91.6,8 L100,10 L100,42 L0,42 Z" fill="url(#ag2d)"/>
+                <path d="M0,30 L8.3,26 L16.6,28 L25,21 L33.3,24 L41.6,17 L50,20 L58.3,13 L66.6,16 L75,11 L83.3,14 L91.6,8 L100,10" fill="none" stroke="#5b8def" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div style="grid-column:span 6;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;">
+            <div style="font-size:13.5px;font-weight:600;">Fuentes</div>
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;">
+              <svg viewBox="0 0 42 42" style="width:104px;height:104px;transform:rotate(-90deg);">
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="5"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#5b8def" stroke-width="5" stroke-dasharray="42 58" stroke-linecap="round"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#a78bfa" stroke-width="5" stroke-dasharray="28 72" stroke-dashoffset="-42" stroke-linecap="round"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#2dd4bf" stroke-width="5" stroke-dasharray="30 70" stroke-dashoffset="-70" stroke-linecap="round"/>
+              </svg>
+              <div style="position:absolute;text-align:center;"><div style="font-family:'Geist Mono',monospace;font-size:18px;font-weight:600;">38.2K</div></div>
+            </div>
+          </div>
+          <div style="grid-column:span 6;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;">
+            <div style="font-size:13.5px;font-weight:600;margin-bottom:12px;">Top páginas</div>
+            <div style="display:flex;flex-direction:column;gap:11px;flex:1;justify-content:center;">
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;"><span style="font-family:'Geist Mono',monospace;color:var(--mut);">/dashboard</span><span style="font-weight:600;">8.2K</span></div><div style="height:5px;border-radius:3px;background:var(--tileh);"><div style="width:92%;height:100%;border-radius:3px;background:#5b8def;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;"><span style="font-family:'Geist Mono',monospace;color:var(--mut);">/iam/users</span><span style="font-weight:600;">5.1K</span></div><div style="height:5px;border-radius:3px;background:var(--tileh);"><div style="width:64%;height:100%;border-radius:3px;background:#5b8def;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;"><span style="font-family:'Geist Mono',monospace;color:var(--mut);">/oauth/apps</span><span style="font-weight:600;">3.8K</span></div><div style="height:5px;border-radius:3px;background:var(--tileh);"><div style="width:48%;height:100%;border-radius:3px;background:#5b8def;"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIGHT PANEL -->
+      <div style="flex:1;min-width:0;--bg:#fafafa;--tile:#ffffff;--tileh:#f1f1f3;--bds:#ececee;--fg:#0a0a0a;--mut:#71717a;--mut2:#a1a1aa;--chip:#f4f4f5;background:var(--bg);border:1px solid #e4e4e7;border-radius:16px;padding:18px;color:var(--fg);box-shadow:0 24px 50px -30px rgba(0,0,0,.25);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <h3 style="font-size:18px;font-weight:600;margin:0;flex:1;">Dashboard</h3>
+          <span style="font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--mut);border:1px solid var(--bds);padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#fff;border:1.5px solid #ccc;"></span>CLARO</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:38px;gap:10px;">
+          <div style="grid-column:span 6;grid-row:span 2;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;">
+            <span style="font-size:12px;color:var(--mut);font-weight:500;">Usuarios activos</span>
+            <div style="display:flex;align-items:flex-end;gap:8px;"><span style="font-family:'Geist Mono',monospace;font-size:24px;font-weight:600;letter-spacing:-0.02em;">24.8K</span><span style="font-size:11px;font-weight:600;color:#16a34a;margin-bottom:3px;">+12.4%</span></div>
+          </div>
+          <div style="grid-column:span 6;grid-row:span 2;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;">
+            <span style="font-size:12px;color:var(--mut);font-weight:500;">Ingresos (MRR)</span>
+            <div style="display:flex;align-items:flex-end;gap:8px;"><span style="font-family:'Geist Mono',monospace;font-size:24px;font-weight:600;letter-spacing:-0.02em;">€182.4K</span><span style="font-size:11px;font-weight:600;color:#16a34a;margin-bottom:3px;">+8.1%</span></div>
+          </div>
+          <div style="grid-column:span 12;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;">
+            <div style="display:flex;align-items:center;gap:10px;"><div style="flex:1;"><div style="font-size:13.5px;font-weight:600;">Tráfico en tiempo real</div><div style="font-size:11.5px;color:var(--mut);margin-top:1px;">Últimas 24 h</div></div><span style="font-size:10.5px;color:var(--fg);background:var(--chip);padding:3px 8px;border-radius:6px;">24h</span></div>
+            <div style="flex:1;position:relative;margin-top:10px;min-height:0;">
+              <svg viewBox="0 0 100 42" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
+                <defs><linearGradient id="ag2l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8def" stop-opacity="0.18"/><stop offset="1" stop-color="#5b8def" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0,30 L8.3,26 L16.6,28 L25,21 L33.3,24 L41.6,17 L50,20 L58.3,13 L66.6,16 L75,11 L83.3,14 L91.6,8 L100,10 L100,42 L0,42 Z" fill="url(#ag2l)"/>
+                <path d="M0,30 L8.3,26 L16.6,28 L25,21 L33.3,24 L41.6,17 L50,20 L58.3,13 L66.6,16 L75,11 L83.3,14 L91.6,8 L100,10" fill="none" stroke="#5b8def" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div style="grid-column:span 6;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;">
+            <div style="font-size:13.5px;font-weight:600;">Fuentes</div>
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;">
+              <svg viewBox="0 0 42 42" style="width:104px;height:104px;transform:rotate(-90deg);">
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#000000" stroke-opacity="0.07" stroke-width="5"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#5b8def" stroke-width="5" stroke-dasharray="42 58" stroke-linecap="round"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#a78bfa" stroke-width="5" stroke-dasharray="28 72" stroke-dashoffset="-42" stroke-linecap="round"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#2dd4bf" stroke-width="5" stroke-dasharray="30 70" stroke-dashoffset="-70" stroke-linecap="round"/>
+              </svg>
+              <div style="position:absolute;text-align:center;"><div style="font-family:'Geist Mono',monospace;font-size:18px;font-weight:600;">38.2K</div></div>
+            </div>
+          </div>
+          <div style="grid-column:span 6;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;">
+            <div style="font-size:13.5px;font-weight:600;margin-bottom:12px;">Top páginas</div>
+            <div style="display:flex;flex-direction:column;gap:11px;flex:1;justify-content:center;">
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;"><span style="font-family:'Geist Mono',monospace;color:var(--mut);">/dashboard</span><span style="font-weight:600;">8.2K</span></div><div style="height:5px;border-radius:3px;background:var(--tileh);"><div style="width:92%;height:100%;border-radius:3px;background:#5b8def;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;"><span style="font-family:'Geist Mono',monospace;color:var(--mut);">/iam/users</span><span style="font-weight:600;">5.1K</span></div><div style="height:5px;border-radius:3px;background:var(--tileh);"><div style="width:64%;height:100%;border-radius:3px;background:#5b8def;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;"><span style="font-family:'Geist Mono',monospace;color:var(--mut);">/oauth/apps</span><span style="font-weight:600;">3.8K</span></div><div style="height:5px;border-radius:3px;background:var(--tileh);"><div style="width:48%;height:100%;border-radius:3px;background:#5b8def;"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- SECTION 3 — EDIT MODE -->
+  <!-- ============================================================= -->
+  <section style="width:1440px;margin:0 auto 80px;">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:20px;">
+      <span style="font-family:'Geist Mono',monospace;font-size:13px;font-weight:600;color:#a8a8ac;">03</span>
+      <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0;white-space:nowrap;flex-shrink:0;">Modo edición</h2>
+      <span style="font-size:15px;color:#7a7a7e;">Cuadrícula visible, controles del tile siempre presentes, fantasma de destino y handle de redimensión.</span>
+    </div>
+
+    <div style="--bg:#0a0a0a;--tile:#161616;--tileh:#1f1f1f;--bds:#242424;--fg:#fafafa;--mut:#a1a1aa;--mut2:#6b6b70;--acc:#5b8def;background:var(--bg);border:1px solid #2a2a2a;border-radius:16px;padding:0;color:var(--fg);box-shadow:0 24px 50px -28px rgba(0,0,0,.4);overflow:hidden;">
+
+      <!-- edit toolbar -->
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--bds);background:rgba(91,141,239,0.05);">
+        <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--acc);background:rgba(91,141,239,.14);border:1px solid rgba(91,141,239,.3);padding:5px 11px;border-radius:999px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2 2 0 1 1 2.8 2.8L12 14.6 8 16l1.4-4Z"/></svg>
+          Modo edición
+        </span>
+        <span style="font-size:12.5px;color:var(--mut);">Arrastra para reordenar · tira de la esquina para redimensionar · cuadrícula de 12 columnas</span>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+          <button style="display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--bds);background:transparent;color:var(--mut);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg>Restablecer</button>
+          <button style="height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--bds);background:transparent;color:var(--fg);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;">Cancelar</button>
+          <button style="display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;border:1px solid transparent;background:#fafafa;color:#0a0a0a;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Guardar layout</button>
+        </div>
+      </div>
+
+      <!-- canvas with grid texture -->
+      <div style="padding:18px 20px 22px;background-image:radial-gradient(rgba(255,255,255,0.07) 1.1px, transparent 1.1px);background-size:24px 24px;background-position:8px 8px;">
+        <div style="display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:44px;gap:10px;">
+
+          <!-- KPI 1 -->
+          <div style="grid-column:span 3;grid-row:span 2;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mut2)" style="cursor:grab;"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+              <span style="font-size:12px;color:var(--mut);font-weight:500;flex:1;">Usuarios activos</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="1.7"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v4h-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.9" style="cursor:pointer;"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;"><span style="font-family:'Geist Mono',monospace;font-size:23px;font-weight:600;letter-spacing:-0.02em;">24.8K</span><span style="font-size:11px;font-weight:600;color:#22c55e;margin-bottom:3px;">+12.4%</span></div>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="2" style="position:absolute;right:5px;bottom:5px;"><path d="M22 22 12 22M22 22 22 12M22 22 14 14"/></svg>
+          </div>
+
+          <!-- KPI 2 -->
+          <div style="grid-column:span 3;grid-row:span 2;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mut2)" style="cursor:grab;"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+              <span style="font-size:12px;color:var(--mut);font-weight:500;flex:1;">Ingresos (MRR)</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="1.7"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v4h-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.9" style="cursor:pointer;"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;"><span style="font-family:'Geist Mono',monospace;font-size:23px;font-weight:600;letter-spacing:-0.02em;">€182.4K</span><span style="font-size:11px;font-weight:600;color:#22c55e;margin-bottom:3px;">+8.1%</span></div>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="2" style="position:absolute;right:5px;bottom:5px;"><path d="M22 22 12 22M22 22 22 12M22 22 14 14"/></svg>
+          </div>
+
+          <!-- DROP PLACEHOLDER (ghost) -->
+          <div style="grid-column:span 6;grid-row:span 2;border:1.5px dashed rgba(91,141,239,.55);background:rgba(91,141,239,.08);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:9px;color:var(--acc);">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20" stroke-dasharray="2 2"/></svg>
+            <span style="font-size:13px;font-weight:500;">Suelta el widget aquí</span>
+          </div>
+
+          <!-- AREA CHART — being dragged / selected (lifted) -->
+          <div style="grid-column:span 8;grid-row:span 5;background:#1a1a1a;border:1.5px solid var(--acc);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;position:relative;box-shadow:0 20px 40px -12px rgba(0,0,0,.6),0 0 0 4px rgba(91,141,239,.12);">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="var(--acc)" style="cursor:grabbing;"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+              <div style="flex:1;"><div style="font-size:13.5px;font-weight:600;">Tráfico en tiempo real</div></div>
+              <span style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--acc);background:rgba(91,141,239,.14);padding:3px 8px;border-radius:6px;">8 × 5</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--mut)" stroke-width="1.7"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v4h-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.9" style="cursor:pointer;"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </div>
+            <div style="flex:1;position:relative;margin-top:10px;min-height:0;">
+              <svg viewBox="0 0 100 42" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
+                <defs><linearGradient id="ag3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8def" stop-opacity="0.28"/><stop offset="1" stop-color="#5b8def" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0,30 L8.3,26 L16.6,28 L25,21 L33.3,24 L41.6,17 L50,20 L58.3,13 L66.6,16 L75,11 L83.3,14 L91.6,8 L100,10 L100,42 L0,42 Z" fill="url(#ag3)"/>
+                <path d="M0,30 L8.3,26 L16.6,28 L25,21 L33.3,24 L41.6,17 L50,20 L58.3,13 L66.6,16 L75,11 L83.3,14 L91.6,8 L100,10" fill="none" stroke="#5b8def" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2.2" style="position:absolute;right:6px;bottom:6px;"><path d="M22 22 12 22M22 22 22 12M22 22 14 14"/></svg>
+          </div>
+
+          <!-- DONUT -->
+          <div style="grid-column:span 4;grid-row:span 5;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;position:relative;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mut2)" style="cursor:grab;"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+              <span style="font-size:13.5px;font-weight:600;flex:1;">Fuentes</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="1.7"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v4h-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.9" style="cursor:pointer;"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </div>
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;">
+              <svg viewBox="0 0 42 42" style="width:116px;height:116px;transform:rotate(-90deg);">
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="5"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#5b8def" stroke-width="5" stroke-dasharray="42 58" stroke-linecap="round"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#a78bfa" stroke-width="5" stroke-dasharray="28 72" stroke-dashoffset="-42" stroke-linecap="round"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#2dd4bf" stroke-width="5" stroke-dasharray="30 70" stroke-dashoffset="-70" stroke-linecap="round"/>
+              </svg>
+              <div style="position:absolute;text-align:center;"><div style="font-family:'Geist Mono',monospace;font-size:19px;font-weight:600;">38.2K</div></div>
+            </div>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="2" style="position:absolute;right:5px;bottom:5px;"><path d="M22 22 12 22M22 22 22 12M22 22 14 14"/></svg>
+          </div>
+
+          <!-- TABLE (compact) -->
+          <div style="grid-column:span 8;grid-row:span 4;background:var(--tile);border:1px solid var(--bds);border-radius:12px;padding:13px 0 6px;display:flex;flex-direction:column;position:relative;overflow:hidden;">
+            <div style="display:flex;align-items:center;gap:6px;padding:0 16px 10px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mut2)" style="cursor:grab;"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+              <span style="font-size:13.5px;font-weight:600;flex:1;">Últimas transacciones</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="1.7"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v4h-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.9" style="cursor:pointer;"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </div>
+            <div style="display:grid;grid-template-columns:1.6fr .9fr .8fr;align-items:center;padding:8px 16px;font-size:12.5px;border-top:1px solid var(--bds);">
+              <span style="display:flex;align-items:center;gap:8px;"><span style="width:22px;height:22px;border-radius:6px;background:#5b8def22;color:#5b8def;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;">NV</span>Nova Ventures</span>
+              <span><span style="font-size:10.5px;font-weight:500;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 7px;border-radius:6px;">Completado</span></span>
+              <span style="text-align:right;font-family:'Geist Mono',monospace;">€2,480</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1.6fr .9fr .8fr;align-items:center;padding:8px 16px;font-size:12.5px;border-top:1px solid var(--bds);">
+              <span style="display:flex;align-items:center;gap:8px;"><span style="width:22px;height:22px;border-radius:6px;background:#a78bfa22;color:#a78bfa;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;">QB</span>Quantum Bit</span>
+              <span><span style="font-size:10.5px;font-weight:500;color:#f59e0b;background:rgba(245,158,11,.12);padding:2px 7px;border-radius:6px;">Pendiente</span></span>
+              <span style="text-align:right;font-family:'Geist Mono',monospace;">€890</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1.6fr .9fr .8fr;align-items:center;padding:8px 16px;font-size:12.5px;border-top:1px solid var(--bds);">
+              <span style="display:flex;align-items:center;gap:8px;"><span style="width:22px;height:22px;border-radius:6px;background:#2dd4bf22;color:#2dd4bf;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;">AC</span>Acme Corp</span>
+              <span><span style="font-size:10.5px;font-weight:500;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 7px;border-radius:6px;">Completado</span></span>
+              <span style="text-align:right;font-family:'Geist Mono',monospace;">€5,120</span>
+            </div>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--mut2)" stroke-width="2" style="position:absolute;right:5px;bottom:5px;"><path d="M22 22 12 22M22 22 22 12M22 22 14 14"/></svg>
+          </div>
+
+          <!-- ADD WIDGET tile -->
+          <div style="grid-column:span 4;grid-row:span 4;border:1.5px dashed var(--bds);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mut);cursor:pointer;">
+            <div style="width:44px;height:44px;border-radius:12px;background:var(--tileh);display:flex;align-items:center;justify-content:center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+            <span style="font-size:13px;font-weight:500;color:var(--fg);">Añadir widget</span>
+            <span style="font-size:11.5px;">o arrastra desde el catálogo</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- SECTION 4 — CATALOG: modal vs sheet -->
+  <!-- ============================================================= -->
+  <section style="width:1440px;margin:0 auto 80px;">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:20px;">
+      <span style="font-family:'Geist Mono',monospace;font-size:13px;font-weight:600;color:#a8a8ac;">04</span>
+      <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0;white-space:nowrap;flex-shrink:0;">Catálogo de widgets</h2>
+      <span style="font-size:15px;color:#7a7a7e;">Dos patrones para elegir un widget. Compáralos.</span>
+    </div>
+
+    <div style="display:flex;gap:24px;">
+
+      <!-- VARIANT A — DIALOG MODAL -->
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px;">
+          <span style="width:22px;height:22px;border-radius:6px;background:#0a0a0a;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;">A</span>
+          <span style="font-size:14px;font-weight:600;">Dialog modal</span>
+          <span style="font-size:13px;color:#8a8a8e;">— centrado, foco total, ideal en desktop</span>
+        </div>
+        <div style="position:relative;height:560px;border-radius:16px;overflow:hidden;border:1px solid #2a2a2a;background:#0a0a0a;box-shadow:0 24px 50px -28px rgba(0,0,0,.4);">
+          <!-- dimmed dashboard backdrop -->
+          <div style="position:absolute;inset:0;padding:16px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:80px;gap:10px;filter:blur(1.5px);opacity:.5;">
+            <div style="background:#161616;border:1px solid #1f1f1f;border-radius:12px;"></div>
+            <div style="background:#161616;border:1px solid #1f1f1f;border-radius:12px;"></div>
+            <div style="background:#161616;border:1px solid #1f1f1f;border-radius:12px;grid-row:span 2;"></div>
+            <div style="background:#161616;border:1px solid #1f1f1f;border-radius:12px;grid-row:span 2;"></div>
+          </div>
+          <div style="position:absolute;inset:0;background:rgba(8,8,8,0.66);"></div>
+          <!-- modal -->
+          <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:560px;max-width:calc(100% - 36px);background:#141414;border:1px solid #2a2a2a;border-radius:16px;box-shadow:0 30px 70px -20px rgba(0,0,0,.7);padding:20px;color:#fafafa;">
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <div style="flex:1;"><div style="font-size:16px;font-weight:600;">Añadir widget</div><div style="font-size:12.5px;color:#a1a1aa;margin-top:2px;">Elige un widget para tu dashboard</div></div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="1.8" style="cursor:pointer;"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </div>
+            <div style="display:flex;align-items:center;gap:9px;height:38px;padding:0 12px;margin-top:14px;border:1px solid #2a2a2a;border-radius:10px;background:#0e0e0e;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b70" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <span style="font-size:13px;color:#6b6b70;">Buscar widgets…</span>
+            </div>
+            <div style="display:flex;gap:7px;margin-top:14px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;font-weight:500;color:#0a0a0a;background:#fafafa;padding:5px 11px;border-radius:999px;">Todos</span>
+              <span style="font-size:11.5px;font-weight:500;color:#a1a1aa;border:1px solid #2a2a2a;padding:5px 11px;border-radius:999px;">KPIs</span>
+              <span style="font-size:11.5px;font-weight:500;color:#a1a1aa;border:1px solid #2a2a2a;padding:5px 11px;border-radius:999px;">Gráficas</span>
+              <span style="font-size:11.5px;font-weight:500;color:#a1a1aa;border:1px solid #2a2a2a;padding:5px 11px;border-radius:999px;">Tablas</span>
+              <span style="font-size:11.5px;font-weight:500;color:#a1a1aa;border:1px solid #2a2a2a;padding:5px 11px;border-radius:999px;">Sistema</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;">
+              <!-- card: KPI (highlighted/hover) -->
+              <div style="border:1px solid #5b8def;background:#5b8def14;border-radius:12px;padding:13px;position:relative;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:38px;height:38px;border-radius:9px;background:#0e0e0e;border:1px solid #242424;display:flex;align-items:center;justify-content:center;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5b8def" stroke-width="1.8"><path d="M3 17 9 11l4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+                  <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">Métrica / KPI</div><div style="font-size:10.5px;color:#6b6b70;font-family:'Geist Mono',monospace;">3 × 2</div></div>
+                </div>
+                <div style="font-size:11.5px;color:#a1a1aa;margin-top:9px;line-height:1.35;">Valor grande con delta y sparkline.</div>
+                <div style="position:absolute;right:11px;top:11px;width:22px;height:22px;border-radius:7px;background:#5b8def;display:flex;align-items:center;justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></div>
+              </div>
+              <!-- card: area -->
+              <div style="border:1px solid #242424;background:#0e0e0e;border-radius:12px;padding:13px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:38px;height:38px;border-radius:9px;background:#161616;border:1px solid #242424;display:flex;align-items:center;justify-content:center;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8"><path d="M3 15l5-6 4 3 5-7"/><path d="M3 20h18"/></svg></div>
+                  <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">Gráfica de área</div><div style="font-size:10.5px;color:#6b6b70;font-family:'Geist Mono',monospace;">8 × 5</div></div>
+                </div>
+                <div style="font-size:11.5px;color:#a1a1aa;margin-top:9px;line-height:1.35;">Series temporales con relleno.</div>
+              </div>
+              <!-- card: bars -->
+              <div style="border:1px solid #242424;background:#0e0e0e;border-radius:12px;padding:13px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:38px;height:38px;border-radius:9px;background:#161616;border:1px solid #242424;display:flex;align-items:center;justify-content:center;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+                  <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">Gráfica de barras</div><div style="font-size:10.5px;color:#6b6b70;font-family:'Geist Mono',monospace;">4 × 5</div></div>
+                </div>
+                <div style="font-size:11.5px;color:#a1a1aa;margin-top:9px;line-height:1.35;">Comparación por categorías.</div>
+              </div>
+              <!-- card: table -->
+              <div style="border:1px solid #242424;background:#0e0e0e;border-radius:12px;padding:13px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:38px;height:38px;border-radius:9px;background:#161616;border:1px solid #242424;display:flex;align-items:center;justify-content:center;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></div>
+                  <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">Tabla de datos</div><div style="font-size:10.5px;color:#6b6b70;font-family:'Geist Mono',monospace;">8 × 4</div></div>
+                </div>
+                <div style="font-size:11.5px;color:#a1a1aa;margin-top:9px;line-height:1.35;">Filas con estados y orden.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VARIANT B — SHEET LATERAL -->
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px;">
+          <span style="width:22px;height:22px;border-radius:6px;background:#0a0a0a;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;">B</span>
+          <span style="font-size:14px;font-weight:600;">Sheet lateral</span>
+          <span style="font-size:13px;color:#8a8a8e;">— el dashboard sigue visible, mejor en táctil</span>
+        </div>
+        <div style="position:relative;height:560px;border-radius:16px;overflow:hidden;border:1px solid #2a2a2a;background:#0a0a0a;box-shadow:0 24px 50px -28px rgba(0,0,0,.4);">
+          <!-- dashboard backdrop (less dimmed) -->
+          <div style="position:absolute;inset:0;padding:16px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:80px;gap:10px;opacity:.55;">
+            <div style="background:#161616;border:1px solid #1f1f1f;border-radius:12px;"></div>
+            <div style="background:#161616;border:1px solid #1f1f1f;border-radius:12px;"></div>
+            <div style="background:#161616;border:1px solid #1f1f1f;border-radius:12px;grid-row:span 2;"></div>
+            <div style="background:#161616;border:1px solid #1f1f1f;border-radius:12px;grid-row:span 2;"></div>
+            <div style="background:#161616;border:1px solid #1f1f1f;border-radius:12px;"></div>
+            <div style="background:#161616;border:1px solid #1f1f1f;border-radius:12px;"></div>
+          </div>
+          <div style="position:absolute;inset:0;background:rgba(8,8,8,0.35);"></div>
+          <!-- sheet -->
+          <div style="position:absolute;right:0;top:0;bottom:0;width:340px;max-width:80%;background:#141414;border-left:1px solid #2a2a2a;box-shadow:-30px 0 60px -20px rgba(0,0,0,.6);padding:20px 18px;color:#fafafa;display:flex;flex-direction:column;">
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <div style="flex:1;"><div style="font-size:16px;font-weight:600;">Añadir widget</div><div style="font-size:12.5px;color:#a1a1aa;margin-top:2px;">Arrastra al lienzo o pulsa +</div></div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="1.8" style="cursor:pointer;"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </div>
+            <div style="display:flex;align-items:center;gap:9px;height:38px;padding:0 12px;margin-top:14px;border:1px solid #2a2a2a;border-radius:10px;background:#0e0e0e;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6b70" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <span style="font-size:13px;color:#6b6b70;">Buscar…</span>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:13px;flex-wrap:wrap;">
+              <span style="font-size:11px;font-weight:500;color:#0a0a0a;background:#fafafa;padding:4px 10px;border-radius:999px;">Todos</span>
+              <span style="font-size:11px;font-weight:500;color:#a1a1aa;border:1px solid #2a2a2a;padding:4px 10px;border-radius:999px;">KPIs</span>
+              <span style="font-size:11px;font-weight:500;color:#a1a1aa;border:1px solid #2a2a2a;padding:4px 10px;border-radius:999px;">Gráficas</span>
+              <span style="font-size:11px;font-weight:500;color:#a1a1aa;border:1px solid #2a2a2a;padding:4px 10px;border-radius:999px;">Tablas</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:9px;margin-top:15px;overflow:hidden;">
+              <div style="display:flex;align-items:center;gap:11px;border:1px solid #5b8def;background:#5b8def14;border-radius:11px;padding:11px;">
+                <div style="width:36px;height:36px;border-radius:9px;background:#0e0e0e;border:1px solid #242424;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b8def" stroke-width="1.8"><path d="M3 17 9 11l4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+                <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">Métrica / KPI</div><div style="font-size:11px;color:#a1a1aa;">Valor + delta + sparkline</div></div>
+                <span style="font-size:10px;color:#6b6b70;font-family:'Geist Mono',monospace;">3×2</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:11px;border:1px solid #242424;background:#0e0e0e;border-radius:11px;padding:11px;">
+                <div style="width:36px;height:36px;border-radius:9px;background:#161616;border:1px solid #242424;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8"><path d="M3 15l5-6 4 3 5-7"/><path d="M3 20h18"/></svg></div>
+                <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">Gráfica de área</div><div style="font-size:11px;color:#a1a1aa;">Series temporales</div></div>
+                <span style="font-size:10px;color:#6b6b70;font-family:'Geist Mono',monospace;">8×5</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:11px;border:1px solid #242424;background:#0e0e0e;border-radius:11px;padding:11px;">
+                <div style="width:36px;height:36px;border-radius:9px;background:#161616;border:1px solid #242424;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+                <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">Gráfica de barras</div><div style="font-size:11px;color:#a1a1aa;">Por categorías</div></div>
+                <span style="font-size:10px;color:#6b6b70;font-family:'Geist Mono',monospace;">4×5</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:11px;border:1px solid #242424;background:#0e0e0e;border-radius:11px;padding:11px;">
+                <div style="width:36px;height:36px;border-radius:9px;background:#161616;border:1px solid #242424;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></div>
+                <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">Tabla de datos</div><div style="font-size:11px;color:#a1a1aa;">Filas con estados</div></div>
+                <span style="font-size:10px;color:#6b6b70;font-family:'Geist Mono',monospace;">8×4</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:11px;border:1px solid #242424;background:#0e0e0e;border-radius:11px;padding:11px;">
+                <div style="width:36px;height:36px;border-radius:9px;background:#161616;border:1px solid #242424;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b8def" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18"/></svg></div>
+                <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">Distribución</div><div style="font-size:11px;color:#a1a1aa;">Donut por segmento</div></div>
+                <span style="font-size:10px;color:#6b6b70;font-family:'Geist Mono',monospace;">4×5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- SECTION 5 — EMPTY STATE -->
+  <!-- ============================================================= -->
+  <section style="width:1440px;margin:0 auto 80px;">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:20px;">
+      <span style="font-family:'Geist Mono',monospace;font-size:13px;font-weight:600;color:#a8a8ac;">05</span>
+      <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0;white-space:nowrap;flex-shrink:0;">Estado vacío · bienvenida</h2>
+      <span style="font-size:15px;color:#7a7a7e;">Primer arranque: invita a componer con una acción clara y plantillas rápidas.</span>
+    </div>
+
+    <div style="background:#0a0a0a;border:1px solid #2a2a2a;border-radius:16px;color:#fafafa;box-shadow:0 24px 50px -28px rgba(0,0,0,.4);overflow:hidden;">
+      <div style="display:flex;align-items:flex-start;gap:16px;padding:22px 24px 0;">
+        <div style="flex:1;"><h3 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0;">Dashboard</h3><p style="font-size:13px;color:#a1a1aa;margin:5px 0 0;">Gestiona tu dashboard y sus widgets.</p></div>
+        <button style="display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:9px;background:#fafafa;color:#0a0a0a;border:none;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Añadir widget</button>
+      </div>
+      <div style="padding:36px 24px 48px;background-image:radial-gradient(rgba(255,255,255,0.06) 1.1px, transparent 1.1px);background-size:24px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+        <div style="width:84px;height:84px;border-radius:20px;background:#141414;border:1px solid #242424;display:flex;align-items:center;justify-content:center;position:relative;">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5b8def" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h7M17.5 17.5v0M17.5 14v7" stroke-dasharray="0.1 3" stroke-linecap="round"/></svg>
+        </div>
+        <h4 style="font-size:20px;font-weight:600;letter-spacing:-0.02em;margin:22px 0 0;">Tu dashboard está vacío</h4>
+        <p style="font-size:14px;color:#a1a1aa;margin:9px 0 0;max-width:420px;line-height:1.5;">Compón tu vista arrastrando widgets al lienzo. Empieza desde cero o usa una plantilla para arrancar en segundos.</p>
+        <div style="display:flex;gap:10px;margin-top:22px;">
+          <button style="display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 18px;border-radius:10px;background:#fafafa;color:#0a0a0a;border:none;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Añadir tu primer widget</button>
+          <button style="height:40px;padding:0 18px;border-radius:10px;background:transparent;color:#fafafa;border:1px solid #2a2a2a;font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;">Explorar plantillas</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin:34px 0 14px;width:100%;max-width:560px;color:#6b6b70;font-size:11px;font-weight:500;letter-spacing:.08em;"><div style="flex:1;height:1px;background:#1f1f1f;"></div>O EMPIEZA CON UNA PLANTILLA<div style="flex:1;height:1px;background:#1f1f1f;"></div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:760px;">
+          <div style="border:1px solid #242424;background:#141414;border-radius:12px;padding:16px;text-align:left;cursor:pointer;">
+            <div style="width:34px;height:34px;border-radius:9px;background:#5b8def1f;display:flex;align-items:center;justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5b8def" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></div>
+            <div style="font-size:13.5px;font-weight:600;margin-top:11px;">Operaciones</div>
+            <div style="font-size:11.5px;color:#a1a1aa;margin-top:3px;line-height:1.4;">KPIs, latencia y uso de recursos.</div>
+            <div style="font-size:10.5px;color:#6b6b70;margin-top:9px;font-family:'Geist Mono',monospace;">6 widgets</div>
+          </div>
+          <div style="border:1px solid #242424;background:#141414;border-radius:12px;padding:16px;text-align:left;cursor:pointer;">
+            <div style="width:34px;height:34px;border-radius:9px;background:#a78bfa1f;display:flex;align-items:center;justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="13" y="7" width="3" height="10"/></svg></div>
+            <div style="font-size:13.5px;font-weight:600;margin-top:11px;">Ventas</div>
+            <div style="font-size:11.5px;color:#a1a1aa;margin-top:3px;line-height:1.4;">Ingresos, conversión y pipeline.</div>
+            <div style="font-size:10.5px;color:#6b6b70;margin-top:9px;font-family:'Geist Mono',monospace;">7 widgets</div>
+          </div>
+          <div style="border:1px solid #242424;background:#141414;border-radius:12px;padding:16px;text-align:left;cursor:pointer;">
+            <div style="width:34px;height:34px;border-radius:9px;background:#2dd4bf1f;display:flex;align-items:center;justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/></svg></div>
+            <div style="font-size:13.5px;font-weight:600;margin-top:11px;">Infraestructura</div>
+            <div style="font-size:11.5px;color:#a1a1aa;margin-top:3px;line-height:1.4;">Salud de clúster y eventos.</div>
+            <div style="font-size:10.5px;color:#6b6b70;margin-top:9px;font-family:'Geist Mono',monospace;">5 widgets</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- SECTION 6 — TILE ANATOMY & STATES -->
+  <!-- ============================================================= -->
+  <section style="width:1440px;margin:0 auto 40px;">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:20px;">
+      <span style="font-family:'Geist Mono',monospace;font-size:13px;font-weight:600;color:#a8a8ac;">06</span>
+      <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0;white-space:nowrap;flex-shrink:0;">Anatomía del tile</h2>
+      <span style="font-size:15px;color:#7a7a7e;">Título siempre visible; los controles aparecen al hover y son permanentes en edición.</span>
+    </div>
+
+    <!-- ROW 1: chrome -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:32px;">
+      <!-- Reposo -->
+      <div>
+        <div style="height:148px;background:#161616;border:1px solid #1f1f1f;border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between;color:#fafafa;">
+          <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:12.5px;color:#a1a1aa;font-weight:500;">Usuarios activos</span></div>
+          <div><div style="font-family:'Geist Mono',monospace;font-size:27px;font-weight:600;letter-spacing:-0.02em;">24.8K</div><div style="display:flex;align-items:center;gap:7px;margin-top:6px;"><span style="font-size:11px;font-weight:600;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 6px;border-radius:6px;">+12.4%</span><span style="font-size:11px;color:#6b6b70;">vs mes anterior</span></div></div>
+        </div>
+        <div style="margin-top:11px;"><div style="font-size:13px;font-weight:600;">Reposo</div><div style="font-size:12px;color:#7a7a7e;margin-top:2px;line-height:1.4;">Solo el contenido. Título siempre legible, sin ruido.</div></div>
+      </div>
+      <!-- Hover -->
+      <div>
+        <div style="height:148px;background:#1a1a1a;border:1px solid #2e2e2e;border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between;color:#fafafa;box-shadow:0 12px 28px -14px rgba(0,0,0,.6);position:relative;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:12.5px;color:#a1a1aa;font-weight:500;">Usuarios activos</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="1.7"><path d="M15 3h6v6M21 3l-7 7M9 21H3v-6M3 21l7-7"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="1.7"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+            </div>
+          </div>
+          <div><div style="font-family:'Geist Mono',monospace;font-size:27px;font-weight:600;letter-spacing:-0.02em;">24.8K</div><div style="display:flex;align-items:center;gap:7px;margin-top:6px;"><span style="font-size:11px;font-weight:600;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 6px;border-radius:6px;">+12.4%</span><span style="font-size:11px;color:#6b6b70;">vs mes anterior</span></div></div>
+        </div>
+        <div style="margin-top:11px;"><div style="font-size:13px;font-weight:600;">Hover</div><div style="font-size:12px;color:#7a7a7e;margin-top:2px;line-height:1.4;">Aparecen expandir y menú (⋯). Leve elevación.</div></div>
+      </div>
+      <!-- Edición -->
+      <div>
+        <div style="height:148px;background:#161616;border:1px solid #5b8def;border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between;color:#fafafa;position:relative;box-shadow:0 0 0 4px rgba(91,141,239,.1);">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#6b6b70"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+            <span style="font-size:12.5px;color:#a1a1aa;font-weight:500;flex:1;">Usuarios activos</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="1.7"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v4h-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.9"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </div>
+          <div><div style="font-family:'Geist Mono',monospace;font-size:27px;font-weight:600;letter-spacing:-0.02em;">24.8K</div><div style="font-size:11px;color:#6b6b70;margin-top:6px;">arrastra · redimensiona · elimina</div></div>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5b8def" stroke-width="2.2" style="position:absolute;right:6px;bottom:6px;"><path d="M22 22 12 22M22 22 22 12M22 22 14 14"/></svg>
+        </div>
+        <div style="margin-top:11px;"><div style="font-size:13px;font-weight:600;">Edición</div><div style="font-size:12px;color:#7a7a7e;margin-top:2px;line-height:1.4;">Handle de arrastre, ajustes, eliminar y resize permanentes.</div></div>
+      </div>
+    </div>
+
+    <!-- ROW 2: data states -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+      <!-- Cargando -->
+      <div>
+        <div style="height:148px;background:#161616;border:1px solid #1f1f1f;border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="width:42%;height:11px;border-radius:5px;background:#262626;animation:skl 1.4s ease-in-out infinite;"></div>
+          <div><div style="width:60%;height:26px;border-radius:7px;background:#262626;animation:skl 1.4s ease-in-out infinite;"></div><div style="width:35%;height:11px;border-radius:5px;background:#212121;margin-top:11px;animation:skl 1.4s ease-in-out infinite;"></div></div>
+        </div>
+        <div style="margin-top:11px;"><div style="font-size:13px;font-weight:600;">Cargando</div><div style="font-size:12px;color:#7a7a7e;margin-top:2px;line-height:1.4;">Skeleton con la silueta del contenido.</div></div>
+      </div>
+      <!-- Sin datos -->
+      <div>
+        <div style="height:148px;background:#161616;border:1px solid #1f1f1f;border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;color:#fafafa;">
+          <span style="font-size:12.5px;color:#a1a1aa;font-weight:500;">Conversión</span>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3f3f46" stroke-width="1.6"><path d="M3 3v18h18"/><path d="m7 13 3-3 3 3 5-6" stroke-dasharray="2 2"/></svg>
+            <span style="font-size:12px;color:#6b6b70;text-align:center;">Sin datos en este periodo</span>
+          </div>
+        </div>
+        <div style="margin-top:11px;"><div style="font-size:13px;font-weight:600;">Sin datos</div><div style="font-size:12px;color:#7a7a7e;margin-top:2px;line-height:1.4;">Mensaje neutro, sin alarmar.</div></div>
+      </div>
+      <!-- Error -->
+      <div>
+        <div style="height:148px;background:#161616;border:1px solid #3a1f1f;border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;color:#fafafa;">
+          <span style="font-size:12.5px;color:#a1a1aa;font-weight:500;">Latencia p95</span>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.7"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+            <span style="font-size:12px;color:#a1a1aa;text-align:center;">No se pudo cargar</span>
+            <button style="font-size:11.5px;font-weight:500;color:#fafafa;background:transparent;border:1px solid #2a2a2a;padding:4px 11px;border-radius:7px;cursor:pointer;font-family:inherit;">Reintentar</button>
+          </div>
+        </div>
+        <div style="margin-top:11px;"><div style="font-size:13px;font-weight:600;">Error</div><div style="font-size:12px;color:#7a7a7e;margin-top:2px;line-height:1.4;">Acción de reintento dentro del tile.</div></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+</body>
+</html>

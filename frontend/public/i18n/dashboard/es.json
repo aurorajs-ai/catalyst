@@ -1,0 +1,24 @@
+{
+  "page": {
+    "Title": "Dashboard",
+    "Subtitle": "Gestiona tu dashboard y sus widgets.",
+    "EditLayout": "Editar layout",
+    "DoneEditing": "Listo",
+    "AddWidget": "Añadir widget",
+    "SaveLayout": "Guardar",
+    "EmptyTitle": "Sin widgets",
+    "EmptySubtitle": "Activa el modo de edición para añadir widgets a tu dashboard."
+  },
+  "catalog": {
+    "Title": "Añadir widget",
+    "Subtitle": "Selecciona un widget para añadirlo a tu dashboard.",
+    "SearchPlaceholder": "Buscar widgets…",
+    "NoWidgets": "No se encontraron widgets.",
+    "Cancel": "Cancelar",
+    "TabAll": "Todos",
+    "TabKpis": "KPIs",
+    "TabCharts": "Gráficas",
+    "TabTables": "Tablas",
+    "TabSystem": "Sistema"
+  }
+}

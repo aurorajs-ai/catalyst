@@ -1,0 +1,93 @@
+# @aurora-catalyst-generated
+# @source cliter/dashboard/layout-item.aurora.yaml
+
+type DashboardLayoutItem {
+  """
+  Unique identifier for this layout item. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier. Used for internal ordering and stable cursor-based pagination. Not exposed in external APIs.
+  """
+  rowId: GraphQLInt!
+  """
+  Foreign key to the parent DashboardLayout. Same bounded context — a physical FK is correct here (avoidConstraint: false). Indexed as dashboard_layout_item_layout_id (well under the 63-char PostgreSQL limit) for efficient per-layout queries and batch-replace operations.
+  """
+  layoutId: ID!
+  layout: DashboardLayout
+  """
+  Namespaced widget identifier matching DashboardWidgetDef.id (e.g. "hub.launcher"). This is a soft/code-side reference — there is no database table for widget declarations. An item whose widgetId does not resolve to a declared, permission-visible widget at render time is skipped without error. Forward-compatible with widget removal or rename.
+  """
+  widgetId: GraphQLString!
+  """
+  Gridster column-origin index (zero-based). Records where the widget tile starts horizontally in the grid. Set by the gridster itemChange callback on move/resize.
+  """
+  x: GraphQLInt!
+  """
+  Gridster row-origin index (zero-based). Records where the widget tile starts vertically in the grid. Set by the gridster itemChange callback on move/resize.
+  """
+  y: GraphQLInt!
+  """
+  Width of the widget tile in grid columns. Must satisfy the widget's minCols/maxCols span constraints. Set by the gridster itemResize callback.
+  """
+  cols: GraphQLInt!
+  """
+  Height of the widget tile in grid rows. Must satisfy the widget's minRows/maxRows span constraints. Set by the gridster itemResize callback.
+  """
+  rows: GraphQLInt!
+  """
+  Optional stable ordering tiebreaker for items at the same geometry. Lower values render first. NULL means no explicit ordering has been set by the user.
+  """
+  sort: GraphQLInt
+  """
+  Timestamp when this item was added to the layout. Automatically set on creation.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification to this item. Automatically updated on any field change.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft-delete timestamp. NULL means the record is active. When set, the item is excluded from normal queries but preserved for audit trail.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input DashboardCreateLayoutItemInput {
+  id: ID!
+  layoutId: ID!
+  widgetId: GraphQLString!
+  x: GraphQLInt!
+  y: GraphQLInt!
+  cols: GraphQLInt!
+  rows: GraphQLInt!
+  sort: GraphQLInt
+}
+
+input DashboardUpdateLayoutItemByIdInput {
+  id: ID!
+  layoutId: ID
+  widgetId: GraphQLString
+  x: GraphQLInt
+  y: GraphQLInt
+  cols: GraphQLInt
+  rows: GraphQLInt
+  sort: GraphQLInt
+}
+
+input DashboardUpdateLayoutItemsInput {
+  id: ID
+  layoutId: ID
+  widgetId: GraphQLString
+  x: GraphQLInt
+  y: GraphQLInt
+  cols: GraphQLInt
+  rows: GraphQLInt
+  sort: GraphQLInt
+}
+
+# layout-item exposes NO Query or Mutation operations. It is only read/written through the
+# layout's principal-scoped my-layout / save-my-layout flow (IDOR hardening, see
+# layout-item.aurora.yaml excludedFiles). The type + input definitions above are retained
+# because the layout schema (items: [DashboardLayoutItem]) and the reused services reference
+# them. Exposing any generic per-id/per-query operation here would re-open the IDOR.
