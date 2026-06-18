@@ -4,7 +4,6 @@ import { CurrentAccountService, DASHBOARD_WIDGET, filterWidgets } from '@aurora'
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLayoutGrid, lucideSearch, lucideX } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
@@ -40,7 +39,6 @@ import { filterByCategory, filterBySearch, WIDGET_CATEGORY } from './widget-cata
     FormsModule,
     TranslocoDirective,
     NgIcon,
-    HlmButtonImports,
     HlmDialogImports,
     HlmInputImports,
     HlmTabsImports,
@@ -138,16 +136,6 @@ import { filterByCategory, filterBySearch, WIDGET_CATEGORY } from './widget-cata
               }
             </div>
           </div>
-
-          <hlm-dialog-footer class="mt-4">
-            <button
-              hlmBtn
-              variant="outline"
-              (click)="closed.emit()"
-            >
-              {{ t('dashboard.catalog.Cancel') }}
-            </button>
-          </hlm-dialog-footer>
         </hlm-dialog-content>
       </hlm-dialog>
     </ng-container>
