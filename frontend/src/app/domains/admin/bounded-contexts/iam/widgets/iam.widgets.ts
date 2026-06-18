@@ -24,7 +24,7 @@ import { provideWidget } from '@aurora';
 export const iamWidgetProviders = [
   provideWidget({
     id: 'iam.accounts.stat',
-    translation: 'iam.widgets.ActiveAccountsStat',
+    translation: 'dashboard.widgets.iam.ActiveAccountsStat',
     icon: 'lucideUsers',
     permission: 'iam.account.get',
     component: () => import('./iam-active-accounts-stat.widget').then((m) => m.default),
@@ -39,7 +39,7 @@ export const iamWidgetProviders = [
   }),
   provideWidget({
     id: 'iam.accounts.chart',
-    translation: 'iam.widgets.AccountsByTypeChart',
+    translation: 'dashboard.widgets.iam.AccountsByTypeChart',
     icon: 'lucideChartPie',
     permission: 'iam.account.get',
     component: () => import('./iam-accounts-by-type-chart.widget').then((m) => m.default),

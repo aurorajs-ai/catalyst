@@ -20,5 +20,11 @@
     "TabCharts": "Gráficas",
     "TabTables": "Tablas",
     "TabSystem": "Sistema"
+  },
+  "widgets": {
+    "iam": {
+      "ActiveAccountsStat": "Cuentas activas",
+      "AccountsByTypeChart": "Cuentas por tipo"
+    }
   }
 }
