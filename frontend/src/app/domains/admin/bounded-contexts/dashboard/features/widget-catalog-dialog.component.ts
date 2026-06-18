@@ -8,7 +8,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
-import { AuDashboardTileImports } from '../../../../../../@aurora/modules/dashboard/components';
 import type { DashboardLayoutItem } from '../layout';
 import type { CatalogWidgetDef, WidgetCategory } from './widget-catalog.helpers';
 import { filterByCategory, filterBySearch, WIDGET_CATEGORY } from './widget-catalog.helpers';
@@ -45,7 +44,6 @@ import { filterByCategory, filterBySearch, WIDGET_CATEGORY } from './widget-cata
     HlmDialogImports,
     HlmInputImports,
     HlmTabsImports,
-    AuDashboardTileImports,
   ],
   providers: [
     provideIcons({ lucideLayoutGrid, lucideSearch, lucideX }),
