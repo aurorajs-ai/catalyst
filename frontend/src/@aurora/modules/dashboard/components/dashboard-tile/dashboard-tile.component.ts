@@ -49,8 +49,11 @@ import { isRefreshable } from '../../shared/refreshable-widget';
     class: 'flex h-full flex-col overflow-hidden rounded-lg border bg-card',
   },
   template: `
-    <!-- Header row: drag handle + title (left) | refresh + close (right) -->
-    <div class="flex items-center gap-1 border-b px-2 py-1">
+    <!-- Header row: drag handle + title (left) | refresh + close (right).
+         Fixed min-height so the header is the SAME height whether or not the
+         refresh/close icon buttons are present (e.g. a non-refreshable widget in
+         normal mode shows only the title but keeps the same header footprint). -->
+    <div class="flex min-h-10 items-center gap-1 px-2">
       <!-- Drag handle — edit mode only (MUST keep au-widget-drag-handle for gridstack) -->
       @if (editMode()) {
         <button
@@ -67,6 +70,13 @@ import { isRefreshable } from '../../shared/refreshable-widget';
             class="size-4"
           />
         </button>
+      } @else {
+        <!-- Reserve the drag-handle slot so the title keeps the SAME x-position whether or
+             not the handle is shown (size-9 = the ghost icon-button box). -->
+        <div
+          aria-hidden="true"
+          class="size-9 shrink-0"
+        ></div>
       }
 
       <!-- Widget title — always visible -->
