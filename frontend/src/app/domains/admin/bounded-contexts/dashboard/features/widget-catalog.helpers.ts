@@ -38,15 +38,21 @@ export function filterByCategory(
 }
 
 /**
- * Filters the visible widget catalog by a search term (case-insensitive substring
- * match against the widget id; in a real setup you'd resolve the translation first,
- * but the catalog search is cosmetic at this stage).
+ * Filters the visible widget catalog by a search term (case-insensitive substring match).
+ *
+ * `labelOf` returns the searchable text for a widget; it defaults to the widget id, but the
+ * dialog passes the TRANSLATED title (plus the id) so the user can search by what they see on
+ * the card, not by the internal namespaced id.
  */
-export function filterBySearch(widgets: CatalogWidgetDef[], search: string): CatalogWidgetDef[] {
+export function filterBySearch(
+  widgets: CatalogWidgetDef[],
+  search: string,
+  labelOf: (widget: CatalogWidgetDef) => string = (widget) => widget.id,
+): CatalogWidgetDef[] {
   const term = search.trim().toLowerCase();
   if (term === '') {
     return widgets;
   }
 
-  return widgets.filter((w) => w.id.toLowerCase().includes(term));
+  return widgets.filter((w) => labelOf(w).toLowerCase().includes(term));
 }

@@ -1,7 +1,7 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CurrentAccountService, DASHBOARD_WIDGET, filterWidgets } from '@aurora';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLayoutGrid, lucideSearch, lucideX } from '@ng-icons/lucide';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
@@ -149,6 +149,7 @@ import {
 export class WidgetCatalogDialogComponent {
   // ── DI ────────────────────────────────────────────────────────────────────────
   private readonly currentAccount = inject(CurrentAccountService);
+  private readonly transloco = inject(TranslocoService);
   private readonly allWidgets = inject(DASHBOARD_WIDGET, { optional: true }) ?? [];
 
   // ── Outputs ───────────────────────────────────────────────────────────────────
@@ -191,7 +192,13 @@ export class WidgetCatalogDialogComponent {
       this.visibleWidgets() as CatalogWidgetDef[],
       this.activeCategory(),
     );
-    return filterBySearch(byCategory, this.searchTerm());
+    // Match the term against the TRANSLATED title (what the user sees on the card) plus the id,
+    // so searching "cuentas" finds "Cuentas activas" — not only the internal namespaced id.
+    return filterBySearch(
+      byCategory,
+      this.searchTerm(),
+      (w) => `${this.transloco.translate(w.translation)} ${w.id}`,
+    );
   });
 
   // ── Interactions ──────────────────────────────────────────────────────────────
