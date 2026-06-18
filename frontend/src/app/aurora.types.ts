@@ -52,6 +52,139 @@ export enum CoreSearchKeyLang {
   iso6393 = 'iso6393'
 }
 
+export type DashboardCreateLayoutInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type DashboardCreateLayoutItemInput = {
+  cols: Scalars['GraphQLInt']['input'];
+  id: Scalars['ID']['input'];
+  layoutId: Scalars['ID']['input'];
+  rows: Scalars['GraphQLInt']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  widgetId: Scalars['GraphQLString']['input'];
+  x: Scalars['GraphQLInt']['input'];
+  y: Scalars['GraphQLInt']['input'];
+};
+
+export type DashboardLayout = {
+  __typename?: 'DashboardLayout';
+  account?: Maybe<IamAccount>;
+  /** Reference to the IamAccount that owns this layout (per-user case). Nullable because a role-template layout has no account. Resolved exclusively from the JWT principal via @CurrentAccount() — never fetched cross-BC from iam. avoidConstraint: true keeps dashboard and iam decoupled at the database level (no physical FK). */
+  accountId?: Maybe<Scalars['ID']['output']>;
+  /** Timestamp when this layout record was created. Automatically set on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft-delete timestamp. NULL means the record is active. When set, the layout is excluded from normal queries but preserved for audit trail. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the dashboard layout. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** The placed widgets that make up this layout. Each item records the widget identifier and its gridster geometry (x, y, cols, rows, sort). The geometry maps 1:1 to the gridster itemChange/itemResize callback payload. */
+  items?: Maybe<Array<Maybe<DashboardLayoutItem>>>;
+  /** Human-readable label for this layout (e.g., "My dashboard"). Defaults to a localized "My dashboard" in the UI if null. Allows users to name multiple layouts if multi-layout UX is added later. */
+  name?: Maybe<Scalars['GraphQLString']['output']>;
+  role?: Maybe<IamRole>;
+  /** Reference to the IamRole that owns this layout (role-template case, future). Nullable because a per-user layout has no role. avoidConstraint: true keeps dashboard and iam decoupled at the database level. The template resolution logic is deferred; only the column ships now so the model does not require a migration when templates arrive. */
+  roleId?: Maybe<Scalars['ID']['output']>;
+  /** Auto-incrementing sequential identifier. Used for internal ordering and human-readable references. Not exposed in external APIs. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last modification to this layout. Automatically updated on any field change. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type DashboardLayoutItem = {
+  __typename?: 'DashboardLayoutItem';
+  /** Width of the widget tile in grid columns. Must satisfy the widget's minCols/maxCols span constraints. Set by the gridster itemResize callback. */
+  cols: Scalars['GraphQLInt']['output'];
+  /** Timestamp when this item was added to the layout. Automatically set on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft-delete timestamp. NULL means the record is active. When set, the item is excluded from normal queries but preserved for audit trail. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for this layout item. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  layout?: Maybe<DashboardLayout>;
+  /** Foreign key to the parent DashboardLayout. Same bounded context — a physical FK is correct here (avoidConstraint: false). Indexed as dashboard_layout_item_layout_id (well under the 63-char PostgreSQL limit) for efficient per-layout queries and batch-replace operations. */
+  layoutId: Scalars['ID']['output'];
+  /** Auto-incrementing sequential identifier. Used for internal ordering and stable cursor-based pagination. Not exposed in external APIs. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Height of the widget tile in grid rows. Must satisfy the widget's minRows/maxRows span constraints. Set by the gridster itemResize callback. */
+  rows: Scalars['GraphQLInt']['output'];
+  /** Optional stable ordering tiebreaker for items at the same geometry. Lower values render first. NULL means no explicit ordering has been set by the user. */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Timestamp of the last modification to this item. Automatically updated on any field change. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Namespaced widget identifier matching DashboardWidgetDef.id (e.g. "hub.launcher"). This is a soft/code-side reference — there is no database table for widget declarations. An item whose widgetId does not resolve to a declared, permission-visible widget at render time is skipped without error. Forward-compatible with widget removal or rename. */
+  widgetId: Scalars['GraphQLString']['output'];
+  /** Gridster column-origin index (zero-based). Records where the widget tile starts horizontally in the grid. Set by the gridster itemChange callback on move/resize. */
+  x: Scalars['GraphQLInt']['output'];
+  /** Gridster row-origin index (zero-based). Records where the widget tile starts vertically in the grid. Set by the gridster itemChange callback on move/resize. */
+  y: Scalars['GraphQLInt']['output'];
+};
+
+/**
+ * Custom input for the save-my-layout mutation. Carries the layout metadata and
+ * the full replacement list of items from the gridster callback payload.
+ * The accountId is always resolved from @CurrentAccount() on the server — the
+ * client MUST omit it; the server sets it before the XOR guard runs.
+ */
+export type DashboardSaveMyLayoutInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  items: Array<DashboardSaveMyLayoutItemInput>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+/**
+ * Input for a single layout item sent by the gridster callback.
+ * widgetId is a soft reference (code-side only, no DB FK to a widgets table).
+ */
+export type DashboardSaveMyLayoutItemInput = {
+  cols: Scalars['GraphQLInt']['input'];
+  id?: InputMaybe<Scalars['ID']['input']>;
+  rows: Scalars['GraphQLInt']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  widgetId: Scalars['GraphQLString']['input'];
+  x: Scalars['GraphQLInt']['input'];
+  y: Scalars['GraphQLInt']['input'];
+};
+
+export type DashboardUpdateLayoutByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type DashboardUpdateLayoutItemByIdInput = {
+  cols?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id: Scalars['ID']['input'];
+  layoutId?: InputMaybe<Scalars['ID']['input']>;
+  rows?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  widgetId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  x?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  y?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type DashboardUpdateLayoutItemsInput = {
+  cols?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  layoutId?: InputMaybe<Scalars['ID']['input']>;
+  rows?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  widgetId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  x?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  y?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type DashboardUpdateLayoutsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type HubApp = {
   __typename?: 'HubApp';
   application?: Maybe<OAuthApplication>;
@@ -780,6 +913,7 @@ export type LacremUpdateShipmentsInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
   hubCreateApp?: Maybe<HubApp>;
   hubCreateAppAccount?: Maybe<HubAppAccount>;
   hubCreateAppsAccounts: Scalars['Boolean']['output'];
@@ -884,6 +1018,11 @@ export type Mutation = {
   oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
   oAuthUpdateClientById?: Maybe<OAuthClient>;
   oAuthUpdateScopeById?: Maybe<OAuthScope>;
+};
+
+
+export type MutationDashboardSaveMyLayoutLayoutArgs = {
+  payload: DashboardSaveMyLayoutInput;
 };
 
 
@@ -1887,6 +2026,7 @@ export type Query = {
   coreGetFallbackLang?: Maybe<CoreLang>;
   coreGetLangs: Array<Maybe<CoreLang>>;
   coreGetSearchKeyLang?: Maybe<CoreSearchKeyLang>;
+  dashboardMyLayoutLayout?: Maybe<DashboardLayout>;
   hello?: Maybe<Scalars['String']['output']>;
   hubFindApp?: Maybe<HubApp>;
   hubFindAppAccount?: Maybe<HubAppAccount>;

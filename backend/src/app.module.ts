@@ -1,4 +1,5 @@
 import { AuthorizationCodeModule } from '@api/authorization-code/authorization-code.module';
+import { DashboardModule } from '@api/dashboard/dashboard.module';
 import { HubModule } from '@api/hub/hub.module';
 import { IamModule } from '@api/iam/iam.module';
 import { LacremModule } from '@api/lacrem/lacrem.module';
@@ -20,6 +21,7 @@ import { AppService } from './app.service';
     OAuthModule,
     HubModule,
     LacremModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],
