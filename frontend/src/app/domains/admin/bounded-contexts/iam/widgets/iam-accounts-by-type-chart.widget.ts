@@ -48,8 +48,6 @@ interface AccountTypeItem {
   imports: [AuroraChart],
   host: { class: 'flex h-full flex-col p-4' },
   template: `
-    <p class="text-muted-foreground mb-2 text-sm font-medium">Cuentas por tipo</p>
-
     @if (chartOptions()) {
       <aurora-chart
         class="block flex-1"

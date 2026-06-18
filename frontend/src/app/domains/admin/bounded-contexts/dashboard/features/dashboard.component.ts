@@ -155,6 +155,7 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
           >
             <au-dashboard-tile
               [editMode]="editMode()"
+              [title]="t(titleFor(item.id))"
               (delete)="onDelete(item.id)"
             >
               @if (componentFor(item.id); as widgetComponent) {
@@ -245,6 +246,20 @@ export default class DashboardComponent {
       return null;
     }
     return this.resolvedComponents().get(widgetId) ?? null;
+  }
+
+  /**
+   * The Transloco key for a grid item's widget title.
+   * Used in the template as `t(titleFor(item.id))` — the `*transloco` directive
+   * that wraps the grid resolves the key in the 'dashboard' scope.
+   * Returns an empty string if the item has not been mapped yet (before layout loads).
+   */
+  titleFor(itemId: string): string {
+    const widgetId = this.widgetIdByItemId().get(itemId);
+    if (widgetId === undefined) {
+      return '';
+    }
+    return this.registeredWidgets.find((w) => w.id === widgetId)?.translation ?? '';
   }
 
   // ── Edit-mode toggles ─────────────────────────────────────────────────────────

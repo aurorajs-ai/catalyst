@@ -1,7 +1,7 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, computed, contentChild, input, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGripVertical, lucideRefreshCw, lucideTrash2 } from '@ng-icons/lucide';
+import { lucideGripVertical, lucideRefreshCw, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { isRefreshable } from '../../shared/refreshable-widget';
@@ -9,14 +9,16 @@ import { isRefreshable } from '../../shared/refreshable-widget';
 // ── Component ─────────────────────────────────────────────────────────────────
 
 /**
- * Tile chrome for a dashboard widget. Renders the drag handle, delete button,
- * and refresh button around the projected widget content.
+ * Tile chrome for a dashboard widget. Renders a header row (drag handle + title
+ * on the left; refresh + close on the right) and projects the widget content below.
  *
- * Design decision D6 + spec requirement:
- * - Drag handle + delete button: visible ONLY in edit mode.
- * - Refresh button: visible ONLY in normal/use mode AND only when the live
- *   component instance satisfies `RefreshableWidget` (D2 — interface check,
- *   not a declaration flag).
+ * Design decisions:
+ * - Header is in document flow (flex row), NOT absolute-positioned — controls no
+ *   longer overlap the widget content.
+ * - Drag handle (`au-widget-drag-handle`) + close button: ONLY in edit mode.
+ * - Refresh button: ONLY in normal/use mode AND only when the projected instance
+ *   satisfies `RefreshableWidget` (D2 — interface check, not a declaration flag).
+ * - Title is passed by the host page (already translated) and shown ALWAYS.
  * - Widget content is projected via `<ng-content>` — completely separate from
  *   the chrome.
  *
@@ -29,6 +31,7 @@ import { isRefreshable } from '../../shared/refreshable-widget';
  * ```html
  * <au-dashboard-tile
  *   [editMode]="editMode()"
+ *   [title]="titleFor(item.id)"
  *   (delete)="removeWidget(item.id)"
  * >
  *   <ng-container [ngComponentOutlet]="widgetComponent" />
@@ -38,69 +41,77 @@ import { isRefreshable } from '../../shared/refreshable-widget';
 @Component({
   selector: 'au-dashboard-tile',
   imports: [NgIcon, HlmButtonImports, HlmIconImports],
-  providers: [provideIcons({ lucideGripVertical, lucideRefreshCw, lucideTrash2 })],
+  providers: [provideIcons({ lucideGripVertical, lucideRefreshCw, lucideX })],
   host: {
     // `h-full` makes the tile fill the gridster cell. Without it the tile sizes to its content,
     // so the projected widget's `h-full`/`flex-1` chain resolves to height 0 — echarts then
     // initialises on a zero-height host and logs "Can't get DOM width or height".
-    class: 'relative flex h-full flex-col overflow-hidden rounded-lg border bg-card',
+    class: 'flex h-full flex-col overflow-hidden rounded-lg border bg-card',
   },
   template: `
-    <!-- Drag handle — edit mode only -->
-    @if (editMode()) {
-      <button
-        data-testid="drag-handle"
-        aria-label="Drag widget"
-        type="button"
-        class="au-widget-drag-handle text-muted-foreground absolute top-1 left-1 cursor-grab"
-        hlmBtn
-        variant="ghost"
-        size="icon"
-      >
-        <ng-icon
-          name="lucideGripVertical"
-          class="size-4"
-        />
-      </button>
-    }
+    <!-- Header row: drag handle + title (left) | refresh + close (right) -->
+    <div class="flex items-center gap-1 border-b px-2 py-1">
+      <!-- Drag handle — edit mode only (MUST keep au-widget-drag-handle for gridstack) -->
+      @if (editMode()) {
+        <button
+          data-testid="drag-handle"
+          aria-label="Drag widget"
+          type="button"
+          class="au-widget-drag-handle text-muted-foreground shrink-0 cursor-grab"
+          hlmBtn
+          variant="ghost"
+          size="icon"
+        >
+          <ng-icon
+            name="lucideGripVertical"
+            class="size-4"
+          />
+        </button>
+      }
 
-    <!-- Delete button — edit mode only -->
-    @if (editMode()) {
-      <button
-        data-testid="delete-btn"
-        aria-label="Remove widget"
-        type="button"
-        class="text-destructive absolute top-1 right-1"
-        hlmBtn
-        variant="ghost"
-        size="icon"
-        (click)="delete.emit()"
-      >
-        <ng-icon
-          name="lucideTrash2"
-          class="size-4"
-        />
-      </button>
-    }
+      <!-- Widget title — always visible -->
+      <span class="text-foreground min-w-0 flex-1 truncate text-sm font-medium">
+        {{ title() }}
+      </span>
 
-    <!-- Refresh button — normal mode + refreshable instance only -->
-    @if (!editMode() && isWidgetRefreshable()) {
-      <button
-        data-testid="refresh-btn"
-        aria-label="Refresh widget"
-        type="button"
-        class="text-muted-foreground absolute top-1 right-1"
-        hlmBtn
-        variant="ghost"
-        size="icon"
-        (click)="onRefresh()"
-      >
-        <ng-icon
-          name="lucideRefreshCw"
-          class="size-4"
-        />
-      </button>
-    }
+      <!-- Refresh button — normal mode + refreshable instance only -->
+      @if (!editMode() && isWidgetRefreshable()) {
+        <button
+          data-testid="refresh-btn"
+          aria-label="Refresh widget"
+          type="button"
+          class="text-muted-foreground shrink-0"
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          (click)="onRefresh()"
+        >
+          <ng-icon
+            name="lucideRefreshCw"
+            class="size-4"
+          />
+        </button>
+      }
+
+      <!-- Close button — edit mode only -->
+      @if (editMode()) {
+        <button
+          data-testid="delete-btn"
+          aria-label="Remove widget"
+          type="button"
+          class="text-destructive shrink-0"
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          (click)="delete.emit()"
+        >
+          <ng-icon
+            name="lucideX"
+            class="size-4"
+          />
+        </button>
+      }
+    </div>
 
     <!-- Widget content -->
     <div class="flex-1 overflow-auto p-2">
@@ -116,6 +127,12 @@ export class AuDashboardTile {
    * When `false`, shows refresh button (if widget is refreshable).
    */
   readonly editMode = input<boolean>(false);
+
+  /**
+   * The widget title, already translated by the host page.
+   * Displayed in the header row at all times.
+   */
+  readonly title = input<string>('');
 
   /**
    * Optional explicit widget instance. Normally the tile discovers the instance itself from the
