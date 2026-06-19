@@ -1,6 +1,6 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CurrentAccountService, AURORA_WIDGET, filterWidgets } from '@aurora';
+import { AURORA_WIDGET, CurrentAccountService, filterWidgets } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLayoutGrid, lucideSearch, lucideX } from '@ng-icons/lucide';
@@ -126,15 +126,45 @@ import {
                       (click)="selectWidget(widget)"
                     >
                       <div class="flex items-start gap-3">
-                        <!-- Icon SVG served from a CDN via <img> (no @ng-icons import). -->
+                        <!-- Icon SVG served from a CDN via <img> (no @ng-icons import). If the CDN
+                             is blocked (CSP) or offline, swap to a neutral inline fallback icon so
+                             the card never shows a broken-image glyph. -->
                         <span
                           class="bg-muted flex size-11 shrink-0 items-center justify-center rounded-lg"
                         >
-                          <img
-                            alt=""
-                            class="size-5"
-                            [src]="widget.iconUrl"
-                          />
+                          @if (iconFailed(widget.iconUrl)) {
+                            <svg
+                              aria-hidden="true"
+                              class="text-muted-foreground size-5"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            >
+                              <rect
+                                width="18"
+                                height="18"
+                                x="3"
+                                y="3"
+                                rx="2"
+                              />
+                              <circle
+                                cx="9"
+                                cy="9"
+                                r="2"
+                              />
+                              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                            </svg>
+                          } @else {
+                            <img
+                              alt=""
+                              class="size-5"
+                              [src]="widget.iconUrl"
+                              (error)="onIconError(widget.iconUrl)"
+                            />
+                          }
                         </span>
                         <div class="min-w-0 flex-1">
                           <p class="text-foreground text-sm leading-tight font-semibold">
@@ -197,6 +227,9 @@ export class WidgetCatalogDialogComponent {
   readonly searchTerm = signal('');
   readonly activeCategory = signal<CatalogFilter>(CATALOG_ALL);
 
+  /** iconUrls whose CDN <img> failed to load (CSP/offline) — they render the inline fallback. */
+  private readonly failedIcons = signal<ReadonlySet<string>>(new Set());
+
   // ── Catalog tabs definition ───────────────────────────────────────────────────
 
   readonly catalogTabs = [
@@ -246,6 +279,16 @@ export class WidgetCatalogDialogComponent {
       rows: widget.span.defaultRows,
     };
     this.widgetSelected.emit(item);
+  }
+
+  /** True once the widget's CDN icon failed to load — the card shows the inline fallback instead. */
+  iconFailed(iconUrl: string): boolean {
+    return this.failedIcons().has(iconUrl);
+  }
+
+  /** Records a CDN icon load failure (CSP/offline) so the card swaps to the inline fallback icon. */
+  onIconError(iconUrl: string): void {
+    this.failedIcons.update((failed) => new Set(failed).add(iconUrl));
   }
 }
 
