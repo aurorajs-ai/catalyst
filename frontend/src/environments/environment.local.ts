@@ -21,7 +21,22 @@ export const environment: Environment = {
     theme: 'theme-neutral',
     layout: '',
     themeSelector: true,
-    palettes: [{ id: 'theme-neutral', label: 'Neutral' }, { id: 'theme-amber-minimal', label: 'Amber' }],
+    palettes: [
+      { id: 'theme-neutral', label: 'Neutral' },
+      {
+        id: 'theme-amber-minimal',
+        label: 'Amber',
+        fontHref:
+          'https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Source+Serif+4:wght@100..900&family=JetBrains+Mono:wght@100..900&display=swap',
+      },
+
+      {
+        id: 'theme-modern-minimal',
+        label: 'Modern minimal',
+        fontHref:
+          'https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Source+Serif+4:wght@100..900&family=JetBrains+Mono:wght@100..900&display=swap',
+      },
+    ],
   },
   msEntraId: {
     tenant: 'a42e5409-0ade-4beb-8099-84afd4e0f1ec',

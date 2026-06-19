@@ -7,6 +7,7 @@
  *  C. init resolves: localStorage → environment.appearance.theme → 'theme-neutral'
  *  D. invalid persisted id falls back to environment default / 'theme-neutral'
  *  E. palette registry comes from environment.appearance.palettes
+ *  F. font loading — injects <link> for palettes with fontHref, idempotent, none for palettes without
  */
 
 import '@angular/compiler';
@@ -164,6 +165,75 @@ describe('ThemePaletteService', () => {
     it('every palette has a non-empty label', () => {
       for (const palette of environment.appearance?.palettes ?? []) {
         expect(palette.label.length).toBeGreaterThan(0);
+      }
+    });
+  });
+
+  // ─── F. Font loading via fontHref ────────────────────────────────────────
+
+  describe('font loading — fontHref', () => {
+    /** Remove all <link data-theme-font> elements injected by the service. */
+    function cleanupFontLinks(): void {
+      document.head.querySelectorAll('link[data-theme-font]').forEach((el) => el.remove());
+    }
+
+    beforeEach(() => cleanupFontLinks());
+    afterEach(() => cleanupFontLinks());
+
+    it('injects exactly one <link> into document.head when the active palette has fontHref', () => {
+      // Ensure theme-amber-minimal has a fontHref in the test environment.
+      const appearance = environment.appearance!;
+      const originalPalettes = appearance.palettes;
+      appearance.palettes = [
+        { id: 'theme-neutral', label: 'Neutral' },
+        { id: 'theme-font-test', label: 'Font Test', fontHref: 'https://example.com/font.css' },
+      ];
+      appearance.theme = 'theme-font-test';
+
+      try {
+        TestBed.inject(ThemePaletteService);
+        const links = document.head.querySelectorAll('link[data-theme-font="theme-font-test"]');
+        expect(links.length).toBe(1);
+        expect((links[0] as HTMLLinkElement).href).toContain('https://example.com/font.css');
+      } finally {
+        appearance.palettes = originalPalettes;
+        appearance.theme = 'theme-neutral';
+      }
+    });
+
+    it('does NOT inject a duplicate <link> when applying the same palette twice', () => {
+      const appearance = environment.appearance!;
+      const originalPalettes = appearance.palettes;
+      appearance.palettes = [
+        { id: 'theme-neutral', label: 'Neutral' },
+        { id: 'theme-font-test', label: 'Font Test', fontHref: 'https://example.com/font.css' },
+      ];
+
+      try {
+        const service = TestBed.inject(ThemePaletteService);
+        service.set('theme-font-test');
+        service.set('theme-font-test');
+        const links = document.head.querySelectorAll('link[data-theme-font="theme-font-test"]');
+        expect(links.length).toBe(1);
+      } finally {
+        appearance.palettes = originalPalettes;
+      }
+    });
+
+    it('injects no <link> when the palette does not have fontHref', () => {
+      // theme-neutral has no fontHref — verify no link is injected.
+      const appearance = environment.appearance!;
+      const originalPalettes = appearance.palettes;
+      appearance.palettes = [{ id: 'theme-neutral', label: 'Neutral' }];
+      appearance.theme = 'theme-neutral';
+
+      try {
+        TestBed.inject(ThemePaletteService);
+        const links = document.head.querySelectorAll('link[data-theme-font]');
+        expect(links.length).toBe(0);
+      } finally {
+        appearance.palettes = originalPalettes;
+        appearance.theme = 'theme-neutral';
       }
     });
   });

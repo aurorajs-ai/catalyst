@@ -34,16 +34,17 @@ export class ThemePaletteService {
 
   constructor() {
     const resolved = this._resolveInitialPalette();
-    this._applyClass(resolved);
+    this._applyPalette(resolved);
     this.palette.set(resolved);
   }
 
   /**
    * Switch to the given palette id.
-   * Swaps the `theme-*` class on `<body>`, updates the signal, and persists.
+   * Swaps the `theme-*` class on `<body>`, loads the palette font if needed,
+   * updates the signal, and persists to localStorage.
    */
   set(id: string): void {
-    this._applyClass(id);
+    this._applyPalette(id);
     this.palette.set(id);
     try {
       localStorage.setItem(STORAGE_KEY, id);
@@ -84,6 +85,19 @@ export class ThemePaletteService {
   }
 
   /**
+   * Applies the palette: swaps the `theme-*` class on `<body>` and loads the
+   * palette's font stylesheet (if any) exactly once.
+   */
+  private _applyPalette(id: string): void {
+    this._applyClass(id);
+
+    const palette = this.palettes.find((p) => p.id === id);
+    if (palette?.fontHref !== undefined) {
+      this._ensureFontLoaded(id, palette.fontHref);
+    }
+  }
+
+  /**
    * Removes all existing `theme-*` classes from `<body>` and adds the new one.
    */
   private _applyClass(id: string): void {
@@ -91,5 +105,24 @@ export class ThemePaletteService {
     const toRemove = Array.from(body.classList).filter((cls) => cls.startsWith('theme-'));
     body.classList.remove(...toRemove);
     body.classList.add(id);
+  }
+
+  /**
+   * Injects a `<link rel="stylesheet">` for the given font href into `<head>` exactly once.
+   * Guards against duplicate injection: if a link with the same href already exists, it
+   * is skipped. Uses `id` as a data attribute to allow future lookups without scanning hrefs.
+   */
+  private _ensureFontLoaded(id: string, href: string): void {
+    const head = this._document.head;
+    const existingLink = head.querySelector(`link[data-theme-font="${id}"]`);
+    if (existingLink !== null) {
+      return;
+    }
+
+    const link = this._document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.setAttribute('data-theme-font', id);
+    head.appendChild(link);
   }
 }
