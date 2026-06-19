@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight } from '@ng-icons/lucide';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
@@ -11,7 +11,7 @@ import type { NavSubItem } from './types';
 
 @Component({
   selector: 'app-nav-sub-items',
-  imports: [HlmSidebarImports, HlmCollapsibleImports, NgIcon, RouterLink],
+  imports: [HlmSidebarImports, HlmCollapsibleImports, NgIcon, RouterLink, RouterLinkActive],
   providers: [provideIcons({ lucideChevronRight })],
   template: `
     @for (subItem of items(); track subItem.title) {
@@ -48,7 +48,10 @@ import type { NavSubItem } from './types';
       } @else {
         <li hlmSidebarMenuSubItem>
           <a
+            #rla="routerLinkActive"
             [routerLink]="subItem.url"
+            [isActive]="rla.isActive"
+            routerLinkActive
             hlmSidebarMenuSubButton
             closeMobileSidebarOnClick
           >
