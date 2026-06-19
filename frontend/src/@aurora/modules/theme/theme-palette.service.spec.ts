@@ -6,12 +6,13 @@
  *  B. set(id) persists the choice to localStorage
  *  C. init resolves: localStorage → environment.appearance.theme → 'theme-neutral'
  *  D. invalid persisted id falls back to environment default / 'theme-neutral'
+ *  E. palette registry comes from environment.appearance.palettes
  */
 
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { environment } from '../environments/environment';
-import { THEME_PALETTES, ThemePaletteService } from './theme-palette.service';
+import { environment } from 'environments/environment';
+import { ThemePaletteService } from './theme-palette.service';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -23,7 +24,7 @@ function bodyThemeClasses(): string[] {
 // ─── Suite ───────────────────────────────────────────────────────────────────
 
 describe('ThemePaletteService', () => {
-  const KNOWN_PALETTE_IDS = THEME_PALETTES.map((p) => p.id);
+  const KNOWN_PALETTE_IDS = (environment.appearance?.palettes ?? []).map((p) => p.id);
 
   beforeEach(() => {
     // Reset body classes before each test to prevent state leaking between tests.
@@ -97,16 +98,18 @@ describe('ThemePaletteService', () => {
       expect(document.body.classList.contains('theme-amber-minimal')).toBe(true);
     });
 
-    it('falls back to environment.appearance.theme when localStorage is empty', () => {
-      // Use spy to ensure environment.appearance.theme is a known palette.
-      // The default environment has theme: 'theme-neutral' after task 3.1.
-      const service = TestBed.inject(ThemePaletteService);
-      const envTheme = environment.appearance?.theme;
-      if (envTheme && KNOWN_PALETTE_IDS.includes(envTheme)) {
-        expect(service.palette()).toBe(envTheme);
-      } else {
-        // If environment default is not a known palette, fallback must be 'theme-neutral'.
-        expect(service.palette()).toBe('theme-neutral');
+    it('uses environment.appearance.theme when localStorage is empty', () => {
+      // Set the env default to a known palette DIFFERENT from the hard fallback
+      // ('theme-neutral'), so this exercises the env-theme branch specifically and
+      // would fail if that branch were removed.
+      const appearance = environment.appearance!;
+      const original = appearance.theme;
+      appearance.theme = 'theme-amber-minimal';
+      try {
+        const service = TestBed.inject(ThemePaletteService);
+        expect(service.palette()).toBe('theme-amber-minimal');
+      } finally {
+        appearance.theme = original;
       }
     });
 
@@ -145,19 +148,21 @@ describe('ThemePaletteService', () => {
     });
   });
 
-  // ─── E. THEME_PALETTES registry ──────────────────────────────────────────
+  // ─── E. Palette registry (from environment.appearance.palettes) ──────────
 
-  describe('THEME_PALETTES registry', () => {
-    it('contains theme-neutral', () => {
-      expect(KNOWN_PALETTE_IDS).toContain('theme-neutral');
+  describe('palette registry', () => {
+    it('exposes the palettes from environment.appearance.palettes', () => {
+      const service = TestBed.inject(ThemePaletteService);
+      expect(service.palettes.map((p) => p.id)).toEqual(KNOWN_PALETTE_IDS);
     });
 
-    it('contains theme-amber-minimal', () => {
+    it('contains theme-neutral and theme-amber-minimal', () => {
+      expect(KNOWN_PALETTE_IDS).toContain('theme-neutral');
       expect(KNOWN_PALETTE_IDS).toContain('theme-amber-minimal');
     });
 
     it('every palette has a non-empty label', () => {
-      for (const palette of THEME_PALETTES) {
+      for (const palette of environment.appearance?.palettes ?? []) {
         expect(palette.label.length).toBeGreaterThan(0);
       }
     });

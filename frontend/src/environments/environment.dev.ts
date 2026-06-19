@@ -21,5 +21,6 @@ export const environment: Environment = {
     theme: 'theme-neutral',
     layout: '',
     themeSelector: true,
+    palettes: [{ id: 'theme-neutral', label: 'Neutral' }, { id: 'theme-amber-minimal', label: 'Amber' }],
   },
 };

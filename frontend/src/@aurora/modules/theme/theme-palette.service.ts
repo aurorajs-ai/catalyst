@@ -1,24 +1,6 @@
 import { DOCUMENT, inject, Service, signal } from '@angular/core';
-import { environment } from '../environments/environment';
-
-// ─── Registry ─────────────────────────────────────────────────────────────────
-
-/** Descriptor for a single UI palette. */
-export interface ThemePalette {
-  /** CSS class id applied to `<body>` (e.g. `'theme-neutral'`). */
-  id: string;
-  /** Human-readable label shown in the palette selector UI. */
-  label: string;
-}
-
-/**
- * Ordered list of available palettes.
- * Adding a palette = paste a scoped CSS block in styles.css + one entry here.
- */
-export const THEME_PALETTES: readonly ThemePalette[] = [
-  { id: 'theme-neutral', label: 'Neutral' },
-  { id: 'theme-amber-minimal', label: 'Amber' },
-] as const;
+import { environment } from 'environments/environment';
+import type { ThemePalette } from './theme-palette.type';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -31,18 +13,21 @@ const FALLBACK_PALETTE = 'theme-neutral';
  * Manages the active UI palette at runtime.
  *
  * Responsibilities:
+ * - Exposes `palettes` (from `environment.appearance.palettes`).
  * - Holds the `palette` signal (active palette id).
  * - `set(id)` swaps the `theme-*` class on `<body>` and persists to localStorage.
  * - On construction, resolves the initial palette:
  *     localStorage → environment.appearance.theme → 'theme-neutral'.
  *
- * Lives in `@app`. Uses Angular 22's `@Service()` — the ergonomic alias for
+ * Lives in `@aurora/modules/theme`. Uses Angular 22's `@Service()` — the ergonomic alias for
  * `@Injectable({ providedIn: 'root' })`: a root singleton resolved via `inject()`.
- * Does NOT import from `@aurora` (the chart wrapper uses a MutationObserver).
  */
 @Service()
 export class ThemePaletteService {
   private readonly _document = inject(DOCUMENT);
+
+  /** Ordered list of available palettes, sourced from `environment.appearance.palettes`. */
+  readonly palettes: readonly ThemePalette[] = environment.appearance?.palettes ?? [];
 
   /** Active palette id. Updated on every `set()` call. */
   readonly palette = signal<string>(FALLBACK_PALETTE);
@@ -77,7 +62,7 @@ export class ThemePaletteService {
    *   3. Hard fallback: `'theme-neutral'`.
    */
   private _resolveInitialPalette(): string {
-    const knownIds = new Set(THEME_PALETTES.map((p) => p.id));
+    const knownIds = new Set(this.palettes.map((p) => p.id));
 
     let persisted: string | null = null;
     try {
