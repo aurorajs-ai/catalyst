@@ -55,5 +55,13 @@ function isWidgetVisible(
     return false;
   }
 
-  return sessionPermissions.includes(widget.permission!);
+  // Array permission: require ALL (design D5). Single string: backward-compatible check.
+  // At this point `widget.permission` is defined (isPermissionGated guard above).
+  const permission = widget.permission as string | string[];
+
+  if (Array.isArray(permission)) {
+    return permission.every((perm) => sessionPermissions.includes(perm));
+  }
+
+  return sessionPermissions.includes(permission);
 }

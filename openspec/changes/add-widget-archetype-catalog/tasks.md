@@ -5,10 +5,10 @@
 
 ## 1. Contract & framework foundations
 
-- [ ] 1.1 Extend `AuroraWidgetDef` with `inputs?: Record<string, unknown>` (per-instance config) and widen `permission?: string | string[]`; keep backward compatibility (existing `string` defs compile unchanged).
-- [ ] 1.2 Update `filterWidgets` to require ALL permissions when `permission` is an array (require-all), preserving the existing readiness gate and the single-string/no-permission behavior — failing tests first.
-- [ ] 1.3 Define the `WidgetDataSource<T>` discriminated union (`graphql` | `observable`) and a `@aurora/modules/widget` runner that executes it via `@aurora/modules/graphql` and exposes normalized `loading/value/error` signals — failing tests first (declarative GraphQL path, observable path, error path).
-- [ ] 1.4 Mount per-instance config on the dashboard page/tile: add `[ngComponentOutletInputs]` where the widget component is mounted, and render the optional drill-down `link` as a `routerLink` affordance (none when absent).
+- [x] 1.1 Extend `AuroraWidgetDef` with `inputs?: Record<string, unknown>` (per-instance config) and widen `permission?: string | string[]`; keep backward compatibility (existing `string` defs compile unchanged).
+- [x] 1.2 Update `filterWidgets` to require ALL permissions when `permission` is an array (require-all), preserving the existing readiness gate and the single-string/no-permission behavior — failing tests first.
+- [x] 1.3 Define the `WidgetDataSource<T>` discriminated union (`graphql` | `observable`) and a `@aurora/modules/widget` runner that executes it via `@aurora/modules/graphql` and exposes normalized `loading/value/error` signals — failing tests first (declarative GraphQL path, observable path, error path).
+- [x] 1.4 Mount per-instance config on the dashboard page/tile: add `[ngComponentOutletInputs]` where the widget component is mounted, and render the optional drill-down `link` as a `routerLink` affordance (none when absent).
 
 ## 2. Archetypes + typed factories
 

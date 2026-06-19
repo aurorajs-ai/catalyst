@@ -17,7 +17,7 @@ import { filterWidgets } from './widget-permission-filter';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
-const makeWidget = (id: string, permission?: string): AuroraWidgetDef => ({
+const makeWidget = (id: string, permission?: string | string[]): AuroraWidgetDef => ({
   id,
   translation: `widgets.${id}`,
   iconUrl: 'https://example.test/icon.svg',
@@ -103,5 +103,55 @@ describe('filterWidgets — readiness gate', () => {
   it('shows tagged widgets once permissionsLoaded becomes true', () => {
     const result = filterWidgets([taggedWidget], ['hub.stats.access'], true);
     expect(result).toHaveLength(1);
+  });
+});
+
+// ── 5. Array permission — require-all semantics (D5) ─────────────────────────
+
+const multiPermWidget = makeWidget('invoice.summary', ['invoice.sum', 'feature.premium']);
+const dualWidget = makeWidget('oauth.stats', ['invoice.sum', 'invoice.count']);
+
+describe('filterWidgets — array permission require-all', () => {
+  it('hides the widget when only one of two required permissions is held', () => {
+    const result = filterWidgets([multiPermWidget], ['invoice.sum'], true);
+    // Holding only one of the two → hidden. If any-one logic were used, result would be 1 → FAILS.
+    expect(result).toHaveLength(0);
+  });
+
+  it('hides the widget when none of the required permissions is held', () => {
+    const result = filterWidgets([multiPermWidget], [], true);
+    expect(result).toHaveLength(0);
+  });
+
+  it('shows the widget when the session holds ALL required permissions', () => {
+    const result = filterWidgets([dualWidget], ['invoice.sum', 'invoice.count'], true);
+    // If any-one logic were used AND logic were inverted, result would be 0 → FAILS.
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe('oauth.stats');
+  });
+
+  it('shows the widget when session holds all required plus extra permissions', () => {
+    const result = filterWidgets(
+      [dualWidget],
+      ['invoice.sum', 'invoice.count', 'iam.account.get'],
+      true,
+    );
+    expect(result).toHaveLength(1);
+  });
+
+  it('hides array-permission widget while permissionsLoaded is false', () => {
+    const result = filterWidgets([dualWidget], ['invoice.sum', 'invoice.count'], false);
+    // Readiness gate must apply to array permissions too.
+    expect(result).toHaveLength(0);
+  });
+
+  it('existing single-string permission behavior is preserved alongside array ones', () => {
+    const result = filterWidgets(
+      [untaggedWidget, taggedWidget, dualWidget],
+      ['hub.stats.access', 'invoice.sum', 'invoice.count'],
+      true,
+    );
+    // untagged (no perm) + taggedWidget (single perm held) + dualWidget (both held) = 3
+    expect(result).toHaveLength(3);
   });
 });
