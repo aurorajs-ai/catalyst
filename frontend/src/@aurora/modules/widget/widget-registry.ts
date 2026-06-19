@@ -1,8 +1,8 @@
 import { InjectionToken, makeEnvironmentProviders, type EnvironmentProviders } from '@angular/core';
-import type { DashboardWidgetDef } from './dashboard-widget-def';
+import type { AuroraWidgetDef } from './aurora-widget-def';
 
 /**
- * Multi-provider token that aggregates `DashboardWidgetDef` entries from every
+ * Multi-provider token that aggregates `AuroraWidgetDef` entries from every
  * bounded context. Inject with `optional: true` and apply `?? []` to handle the
  * zero-registration case without error.
  *
@@ -13,15 +13,15 @@ import type { DashboardWidgetDef } from './dashboard-widget-def';
  *
  * @example
  * ```typescript
- * const widgets = inject(DASHBOARD_WIDGET, { optional: true }) ?? [];
+ * const widgets = inject(AURORA_WIDGET, { optional: true }) ?? [];
  * ```
  */
-export const DASHBOARD_WIDGET = new InjectionToken<ReadonlyArray<DashboardWidgetDef>>(
-  'DASHBOARD_WIDGET',
+export const AURORA_WIDGET = new InjectionToken<ReadonlyArray<AuroraWidgetDef>>(
+  'AURORA_WIDGET',
 );
 
 /**
- * Register one or more `DashboardWidgetDef` entries with the platform registry.
+ * Register one or more `AuroraWidgetDef` entries with the platform registry.
  * Call this in a BC's `providers` array (or in the root `app.config.ts` spread),
  * exactly as `provideWidget(...hubWidgets)`.
  *
@@ -31,8 +31,8 @@ export const DASHBOARD_WIDGET = new InjectionToken<ReadonlyArray<DashboardWidget
  * export const hubWidgets = provideWidget(launcherWidget, statsWidget);
  * ```
  */
-export function provideWidget(...widgets: DashboardWidgetDef[]): EnvironmentProviders {
+export function provideWidget(...widgets: AuroraWidgetDef[]): EnvironmentProviders {
   return makeEnvironmentProviders(
-    widgets.map((widget) => ({ provide: DASHBOARD_WIDGET, useValue: widget, multi: true })),
+    widgets.map((widget) => ({ provide: AURORA_WIDGET, useValue: widget, multi: true })),
   );
 }

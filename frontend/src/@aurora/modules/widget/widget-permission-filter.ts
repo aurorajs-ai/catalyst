@@ -1,4 +1,4 @@
-import type { DashboardWidgetDef } from './dashboard-widget-def';
+import type { AuroraWidgetDef } from './aurora-widget-def';
 
 /**
  * Pure function: maps a widget definition array + session permission state →
@@ -25,7 +25,7 @@ import type { DashboardWidgetDef } from './dashboard-widget-def';
  * ```typescript
  * const visible = computed(() =>
  *   filterWidgets(
- *     inject(DASHBOARD_WIDGET, { optional: true }) ?? [],
+ *     inject(AURORA_WIDGET, { optional: true }) ?? [],
  *     currentAccount.permissions(),
  *     currentAccount.permissionsLoaded(),
  *   )
@@ -33,15 +33,15 @@ import type { DashboardWidgetDef } from './dashboard-widget-def';
  * ```
  */
 export function filterWidgets(
-  widgets: DashboardWidgetDef[],
+  widgets: AuroraWidgetDef[],
   sessionPermissions: readonly string[],
   permissionsLoaded: boolean,
-): DashboardWidgetDef[] {
+): AuroraWidgetDef[] {
   return widgets.filter((widget) => isWidgetVisible(widget, sessionPermissions, permissionsLoaded));
 }
 
 function isWidgetVisible(
-  widget: DashboardWidgetDef,
+  widget: AuroraWidgetDef,
   sessionPermissions: readonly string[],
   permissionsLoaded: boolean,
 ): boolean {

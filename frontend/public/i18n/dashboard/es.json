@@ -24,7 +24,9 @@
   "widgets": {
     "iam": {
       "ActiveAccountsStat": "Cuentas activas",
-      "AccountsByTypeChart": "Cuentas por tipo"
+      "ActiveAccountsStatDescription": "Número total de cuentas activas.",
+      "AccountsByTypeChart": "Cuentas por tipo",
+      "AccountsByTypeChartDescription": "Distribución de cuentas por tipo."
     }
   }
 }

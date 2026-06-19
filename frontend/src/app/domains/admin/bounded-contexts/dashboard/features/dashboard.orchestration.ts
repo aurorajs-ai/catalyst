@@ -9,7 +9,7 @@
  * The page itself is verified by code-review + the component spec's flow tests
  * (LayoutService mocked, grid stubbed).
  */
-import type { DashboardWidgetDef } from '@aurora';
+import type { AuroraWidgetDef } from '@aurora';
 import type {
   DashboardGridItem,
   DashboardGridItemGeometry,
@@ -80,7 +80,7 @@ export function applyGeometryChange(
  */
 export function addWidgetItem(
   items: DashboardGridItem[],
-  widget: DashboardWidgetDef,
+  widget: AuroraWidgetDef,
   tempId: string,
 ): DashboardGridItem[] {
   const { x, y } = findNextPosition(items, widget.span.defaultCols);

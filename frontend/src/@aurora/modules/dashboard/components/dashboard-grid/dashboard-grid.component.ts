@@ -18,21 +18,21 @@ import {
   type GridStackNode,
   type GridStackOptions,
 } from 'gridstack';
-import type { DashboardWidgetSpan } from '../../shared/dashboard-widget-def';
+import type { AuroraWidgetSpan } from '../../../widget/aurora-widget-def';
 import { mapItemGeometry, mapResizeGeometry } from './dashboard-grid.helpers';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 /** A placed widget item with its grid position, span constraints, and widget id. */
 export interface DashboardGridItem {
-  /** Widget's globally unique namespaced id (maps to `DashboardWidgetDef.id`). */
+  /** Widget's globally unique namespaced id (maps to `AuroraWidgetDef.id`). */
   id: string;
   x: number;
   y: number;
   cols: number;
   rows: number;
   /** Span constraints used to enforce min/max at resize time. */
-  span: DashboardWidgetSpan;
+  span: AuroraWidgetSpan;
 }
 
 /** The geometry payload emitted by `itemChange` and `itemResize`. */

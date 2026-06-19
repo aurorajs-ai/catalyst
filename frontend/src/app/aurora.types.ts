@@ -115,7 +115,7 @@ export type DashboardLayoutItem = {
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Timestamp of the last modification to this item. Automatically updated on any field change. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Namespaced widget identifier matching DashboardWidgetDef.id (e.g. "hub.launcher"). This is a soft/code-side reference — there is no database table for widget declarations. An item whose widgetId does not resolve to a declared, permission-visible widget at render time is skipped without error. Forward-compatible with widget removal or rename. */
+  /** Namespaced widget identifier matching AuroraWidgetDef.id (e.g. "hub.launcher"). This is a soft/code-side reference — there is no database table for widget declarations. An item whose widgetId does not resolve to a declared, permission-visible widget at render time is skipped without error. Forward-compatible with widget removal or rename. */
   widgetId: Scalars['GraphQLString']['output'];
   /** Gridster column-origin index (zero-based). Records where the widget tile starts horizontally in the grid. Set by the gridster itemChange callback on move/resize. */
   x: Scalars['GraphQLInt']['output'];

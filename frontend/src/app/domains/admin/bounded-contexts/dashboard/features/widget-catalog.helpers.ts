@@ -1,4 +1,4 @@
-import type { DashboardWidgetDef, WidgetCategory } from '@aurora';
+import type { AuroraWidgetDef, WidgetCategory } from '@aurora';
 import { WIDGET_CATEGORY } from '@aurora';
 
 // Re-export the framework taxonomy so catalog consumers have a single import surface
@@ -17,9 +17,9 @@ export type CatalogFilter = WidgetCategory | typeof CATALOG_ALL;
 
 /**
  * Widget definition as consumed by the catalog. `category` now lives on the framework
- * contract `DashboardWidgetDef`, so this is just an alias kept for readability at call sites.
+ * contract `AuroraWidgetDef`, so this is just an alias kept for readability at call sites.
  */
-export type CatalogWidgetDef = DashboardWidgetDef;
+export type CatalogWidgetDef = AuroraWidgetDef;
 
 /**
  * Filters the visible widget catalog by the active tab.

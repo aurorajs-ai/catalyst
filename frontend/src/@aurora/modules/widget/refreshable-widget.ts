@@ -2,7 +2,7 @@
  * Capability interface for dashboard widget components that support on-demand refresh.
  *
  * Design decision D2: capability detected by interface at runtime against the live
- * component instance — NOT by a declarative flag on `DashboardWidgetDef`.
+ * component instance — NOT by a declarative flag on `AuroraWidgetDef`.
  * A declared flag drifts from reality when the component changes; an interface check
  * cannot lie. Detection uses `isRefreshable(componentRef.instance)`.
  */

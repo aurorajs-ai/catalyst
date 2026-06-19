@@ -2,7 +2,7 @@
  * Dashboard page (task 6.1) — composable widget grid.
  *
  * Renders the current account's persisted layout as a grid of widget tiles. Each tile
- * projects a lazily-loaded widget component resolved from the `DASHBOARD_WIDGET` registry.
+ * projects a lazily-loaded widget component resolved from the `AURORA_WIDGET` registry.
  * An edit mode gates drag / resize / delete and the "add widget" catalog; saving persists
  * the layout and re-fetches to rehydrate with server-assigned ids.
  *
@@ -26,11 +26,11 @@ import { NgComponentOutlet } from '@angular/common';
 import { Component, computed, inject, signal, type Type } from '@angular/core';
 import {
   CurrentAccountService,
-  DASHBOARD_WIDGET,
+  AURORA_WIDGET,
   filterWidgets,
   listContainerClass,
   useBreadcrumbs,
-  type DashboardWidgetDef,
+  type AuroraWidgetDef,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -202,7 +202,7 @@ export default class DashboardComponent {
   // ── DI ──────────────────────────────────────────────────────────────────────
   private readonly layoutService = inject(LayoutService);
   private readonly currentAccount = inject(CurrentAccountService);
-  private readonly registeredWidgets = inject(DASHBOARD_WIDGET, { optional: true }) ?? [];
+  private readonly registeredWidgets = inject(AURORA_WIDGET, { optional: true }) ?? [];
 
   // ── Layout ───────────────────────────────────────────────────────────────────
   protected readonly containerClass = listContainerClass('standalone');
@@ -237,7 +237,7 @@ export default class DashboardComponent {
   // ── Computed ──────────────────────────────────────────────────────────────────
 
   /** Permission-filtered widgets the current session may see. */
-  private readonly visibleWidgets = computed<DashboardWidgetDef[]>(() =>
+  private readonly visibleWidgets = computed<AuroraWidgetDef[]>(() =>
     filterWidgets(
       [...this.registeredWidgets],
       this.currentAccount.permissions(),
@@ -426,7 +426,7 @@ export default class DashboardComponent {
   }
 
   /** Lazily resolves and caches a widget's component type from its `component()` thunk. */
-  private async resolveWidgetComponent(widget: DashboardWidgetDef): Promise<void> {
+  private async resolveWidgetComponent(widget: AuroraWidgetDef): Promise<void> {
     if (this.resolvedComponents().has(widget.id)) {
       return;
     }

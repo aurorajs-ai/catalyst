@@ -1,5 +1,5 @@
 /**
- * Tests for `provideWidget` + `DASHBOARD_WIDGET` multi-token (task 3.1).
+ * Tests for `provideWidget` + `AURORA_WIDGET` multi-token (task 3.1).
  *
  * Scenarios tested:
  *   1. Multiple BCs contributing widgets flatten into one injected array.
@@ -10,15 +10,15 @@
 import '@angular/compiler';
 import { inject, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { DashboardWidgetDef } from './dashboard-widget-def';
-import { DASHBOARD_WIDGET, provideWidget } from './widget-registry';
+import type { AuroraWidgetDef } from './aurora-widget-def';
+import { AURORA_WIDGET, provideWidget } from './widget-registry';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
-const makeWidget = (id: string): DashboardWidgetDef => ({
+const makeWidget = (id: string): AuroraWidgetDef => ({
   id,
   translation: `widgets.${id}`,
-  icon: 'lucideLayoutGrid',
+  iconUrl: 'https://example.test/icon.svg',
   component: () => Promise.resolve({} as Type<unknown>),
   span: { minCols: 2, maxCols: 6, minRows: 2, maxRows: 4, defaultCols: 3, defaultRows: 2 },
 });
@@ -29,14 +29,14 @@ const widgetC = makeWidget('lacrem.summary');
 
 // ── 1. Multiple BCs' widgets flatten into one injected array ─────────────────
 
-describe('provideWidget + DASHBOARD_WIDGET — multi-token aggregation', () => {
+describe('provideWidget + AURORA_WIDGET — multi-token aggregation', () => {
   it('collects widgets from a single BC into the token array', () => {
     TestBed.configureTestingModule({
       providers: [provideWidget(widgetA, widgetB)],
     });
 
     const widgets = TestBed.runInInjectionContext(() =>
-      inject(DASHBOARD_WIDGET, { optional: true }),
+      inject(AURORA_WIDGET, { optional: true }),
     );
 
     // If provideWidget did not register multi:true, the array would be missing or wrong.
@@ -51,7 +51,7 @@ describe('provideWidget + DASHBOARD_WIDGET — multi-token aggregation', () => {
     });
 
     const widgets = TestBed.runInInjectionContext(() =>
-      inject(DASHBOARD_WIDGET, { optional: true }),
+      inject(AURORA_WIDGET, { optional: true }),
     );
 
     // If multi:true were absent, only the last registration would survive.
@@ -65,12 +65,12 @@ describe('provideWidget + DASHBOARD_WIDGET — multi-token aggregation', () => {
 
 // ── 2. Zero registrations → empty array (optional injection guard) ────────────
 
-describe('provideWidget + DASHBOARD_WIDGET — zero registrations', () => {
+describe('provideWidget + AURORA_WIDGET — zero registrations', () => {
   it('returns null (from optional) when no widgets are registered', () => {
     TestBed.configureTestingModule({ providers: [] });
 
     const result = TestBed.runInInjectionContext(() =>
-      inject(DASHBOARD_WIDGET, { optional: true }),
+      inject(AURORA_WIDGET, { optional: true }),
     );
 
     // The consumer must handle null with ?? [] — token not present → null.
@@ -81,7 +81,7 @@ describe('provideWidget + DASHBOARD_WIDGET — zero registrations', () => {
     TestBed.configureTestingModule({ providers: [] });
 
     const widgets = TestBed.runInInjectionContext(
-      () => inject(DASHBOARD_WIDGET, { optional: true }) ?? [],
+      () => inject(AURORA_WIDGET, { optional: true }) ?? [],
     );
 
     // If the guard were removed, callers would crash on null.

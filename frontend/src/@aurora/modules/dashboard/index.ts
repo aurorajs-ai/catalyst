@@ -4,4 +4,6 @@
 //   import { AuDashboardGridImports } from '../../../../../../@aurora/modules/dashboard/components';
 // (HR-BARRELS-001 complied: the sub-barrel exists; the eager modules index excludes
 //  it to keep the initial bundle clean, matching D5 "lazy route".)
-export * from './shared';
+// Widget primitives moved to their own framework module (`@aurora/modules/widget`) — they are
+// not dashboard-specific. This module now only owns the dashboard grid/tile components (above).
+export {};
