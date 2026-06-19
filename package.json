@@ -27,7 +27,9 @@
     "hr:check": "tsx scripts/harness-rules/check.ts",
     "hr:lint-barrels": "tsx scripts/harness-rules/lint-barrels.ts",
     "test:packager": "node --test \"scripts/packager/**/*.test.mjs\"",
-    "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\""
+    "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
+    "test:theme": "node --import tsx --test \"scripts/theme/**/*.test.ts\"",
+    "theme:adapt": "tsx scripts/theme/adapt-tweakcn.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",

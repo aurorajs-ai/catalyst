@@ -102,7 +102,11 @@ export default class IamAccountsByTypeChartWidget implements OnInit {
       return acc;
     }, {});
 
-    const data = Object.entries(counts).map(([name, value]) => ({ name, value }));
+    // Stable order so each type keeps the same palette slot across loads: echarts
+    // assigns colors by position, and the reduce order depends on fetch order.
+    const data = Object.entries(counts)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([name, value]) => ({ name, value }));
 
     return {
       tooltip: { trigger: 'item' },

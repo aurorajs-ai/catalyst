@@ -1,4 +1,12 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, inject, input } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  DOCUMENT,
+  ElementRef,
+  inject,
+  input,
+} from '@angular/core';
 import { BarChart, LineChart, PieChart, ScatterChart } from 'echarts/charts';
 import {
   DataZoomComponent,
@@ -26,6 +34,11 @@ use([
   DataZoomComponent,
 ]);
 
+// ─── Constants ────────────────────────────────────────────────────────────────
+
+/** Debounce delay (ms) for reinit calls triggered by MutationObserver. */
+const REINIT_DEBOUNCE_MS = 50;
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 /** CSS custom properties read from the host element at init/reinit time. */
@@ -34,6 +47,7 @@ interface ChartThemeColors {
   mutedForeground: string;
   primary: string;
   border: string;
+  chartPalette: string[];
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -43,6 +57,11 @@ interface ChartThemeColors {
  * init in `afterNextRender`, dispose on destroy, ResizeObserver for
  * responsive resizing (first synchronous fire is skipped), and CSS custom
  * property theming so charts follow the active Spartan/Tailwind theme.
+ *
+ * Theme re-render: a MutationObserver watches the `class` attribute of `<html>`
+ * and `<body>`. Any class change (palette swap OR dark-mode toggle) triggers a
+ * debounced `reinit()` so the chart re-reads the active CSS tokens.
+ * This is self-contained — no import from `@app` (HR-PORTS-001).
  *
  * IMPORTANT: the host element MUST have an explicit height — echarts uses
  * the host dimensions for the canvas. A zero-height host produces a blank
@@ -74,14 +93,18 @@ export class AuroraChart {
 
   private readonly _el = inject(ElementRef<HTMLElement>);
   private readonly _destroyRef = inject(DestroyRef);
+  private readonly _document = inject(DOCUMENT);
   private _chart: EChartsType | null = null;
   private _observer: ResizeObserver | null = null;
+  private _themeObserver: MutationObserver | null = null;
+  private _reinitTimer: ReturnType<typeof setTimeout> | null = null;
 
   // ─── Lifecycle ────────────────────────────────────────────────────────────
 
   constructor() {
     afterNextRender(() => {
       this._initChart();
+      this._initThemeObserver();
     });
 
     this._destroyRef.onDestroy(() => {
@@ -98,6 +121,7 @@ export class AuroraChart {
   reinit(): void {
     this._teardown();
     this._initChart();
+    this._initThemeObserver();
   }
 
   // ─── Private: init / teardown ─────────────────────────────────────────────
@@ -136,7 +160,44 @@ export class AuroraChart {
     this._observer.observe(host);
   }
 
+  /**
+   * Sets up a MutationObserver on `<html>` and `<body>` to detect class
+   * attribute changes (palette swaps and dark-mode toggles). Fires a debounced
+   * `reinit()` so rapid class mutations coalesce into a single re-render.
+   *
+   * Self-contained: reads the DOM directly, no `@app` import (HR-PORTS-001).
+   */
+  private _initThemeObserver(): void {
+    const doc = this._document;
+    const observerOptions: MutationObserverInit = {
+      attributes: true,
+      attributeFilter: ['class'],
+    };
+
+    this._themeObserver = new MutationObserver(() => {
+      if (this._reinitTimer !== null) {
+        clearTimeout(this._reinitTimer);
+      }
+      this._reinitTimer = setTimeout(() => {
+        this._reinitTimer = null;
+        this.reinit();
+      }, REINIT_DEBOUNCE_MS);
+    });
+
+    this._themeObserver.observe(doc.documentElement, observerOptions);
+    this._themeObserver.observe(doc.body, observerOptions);
+  }
+
   private _teardown(): void {
+    // Cancel any pending debounced reinit.
+    if (this._reinitTimer !== null) {
+      clearTimeout(this._reinitTimer);
+      this._reinitTimer = null;
+    }
+
+    this._themeObserver?.disconnect();
+    this._themeObserver = null;
+
     this._observer?.disconnect();
     this._observer = null;
 
@@ -152,43 +213,99 @@ export class AuroraChart {
    * Read Spartan/Tailwind CSS custom properties from the host element's
    * computed style. Falls back to sensible defaults when properties are
    * absent (e.g. in test environments without real CSS).
+   *
+   * NOTE: `--chart-1..5` are raw custom properties in `.theme-neutral` — they are
+   * NOT mapped into the Tailwind `@theme` / `--color-*` namespace, so they must
+   * be read directly (not as `--color-chart-N`).
    */
   private _readThemeColors(host: HTMLElement): ChartThemeColors {
     const style = getComputedStyle(host);
 
-    const foreground = style.getPropertyValue('--color-foreground').trim() || '#18181b';
-    const mutedForeground = style.getPropertyValue('--color-muted-foreground').trim() || '#71717a';
-    const primary = style.getPropertyValue('--color-primary').trim() || '#18181b';
-    const border = style.getPropertyValue('--color-border').trim() || '#e4e4e7';
+    // Rasterize all colors through a 1×1 canvas so zrender always receives rgb().
+    // zrender cannot parse oklch() when deriving emphasis/hover colors — it produces
+    // a transparent fill, making pie sectors vanish on hover. Canvas rasterization
+    // is the only reliable runtime conversion (getComputedStyle preserves oklch as-is).
+    const canvas = this._document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d');
 
-    return { foreground, mutedForeground, primary, border };
+    const resolve = (color: string): string => {
+      if (!color || ctx === null) return color;
+      // Reset to a sentinel first: assigning an INVALID color string is a silent
+      // no-op on the canvas, so without this an invalid token would reuse the
+      // previous color (a duplicate palette slot) instead of a visibly-wrong black.
+      ctx.fillStyle = '#000000';
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      return `rgb(${r}, ${g}, ${b})`;
+    };
+
+    const foreground = resolve(style.getPropertyValue('--color-foreground').trim() || '#18181b');
+    const mutedForeground = resolve(
+      style.getPropertyValue('--color-muted-foreground').trim() || '#71717a',
+    );
+    const primary = resolve(style.getPropertyValue('--color-primary').trim() || '#18181b');
+    const border = resolve(style.getPropertyValue('--color-border').trim() || '#e4e4e7');
+
+    // Fallback palette mirrors the old 3-slot grayscale so environments without real
+    // CSS (test runners, SSR cold boot) continue to render something readable.
+    const chart1 = resolve(style.getPropertyValue('--chart-1').trim());
+    const chart2 = resolve(style.getPropertyValue('--chart-2').trim());
+    const chart3 = resolve(style.getPropertyValue('--chart-3').trim());
+    const chart4 = resolve(style.getPropertyValue('--chart-4').trim());
+    const chart5 = resolve(style.getPropertyValue('--chart-5').trim());
+
+    const chartPalette =
+      chart1 && chart2 && chart3 && chart4 && chart5
+        ? [chart1, chart2, chart3, chart4, chart5]
+        : [primary, mutedForeground, border];
+
+    return { foreground, mutedForeground, primary, border, chartPalette };
   }
 
   /**
    * Merge theme colors into the echarts option object.
    *
    * Fields applied (all shallow-merged so the consumer can override any key):
-   *   - `textStyle.color`           ← foreground       (labels, titles)
+   *   - `color`                     ← chartPalette      (5-slot series palette from --chart-1..5)
+   *   - `textStyle.color`           ← foreground        (labels, titles)
    *   - `legend.textStyle.color`    ← mutedForeground   (legend item labels)
-   *   - `xAxis.axisLabel.color`     ← mutedForeground   (x-axis tick labels)
-   *   - `xAxis.axisLine.lineStyle.color` ← border       (x-axis line)
-   *   - `yAxis.axisLabel.color`     ← mutedForeground   (y-axis tick labels)
-   *   - `yAxis.axisLine.lineStyle.color` ← border       (y-axis line)
-   *   - `color`                     ← [primary, …]      (series palette; primary is first)
+   *   - `xAxis.axisLabel.color`     ← mutedForeground   (x-axis tick labels; ONLY when opts has xAxis)
+   *   - `xAxis.axisLine.lineStyle.color` ← border       (x-axis line; ONLY when opts has xAxis)
+   *   - `yAxis.axisLabel.color`     ← mutedForeground   (y-axis tick labels; ONLY when opts has yAxis)
+   *   - `yAxis.axisLine.lineStyle.color` ← border       (y-axis line; ONLY when opts has yAxis)
    *
-   * Consumer values always win: spreading `opts` last on the outer object allows
-   * the consumer to pass their own `legend`, `xAxis`, `yAxis`, or `color` and
-   * fully replace the theme default for that key.
+   * Axis theming is gated: theme axis styles are only emitted when the consumer's opts
+   * already declares the corresponding axis key. A pie/donut chart declares no xAxis/yAxis,
+   * so no phantom axes are injected. Consumer values always win: the consumer's axis config
+   * is merged ON TOP of the theme defaults (consumer wins on conflicting keys).
    */
   private _applyTheme(opts: EChartsCoreOption, theme: ChartThemeColors): EChartsCoreOption {
-    return {
-      color: [
-        theme.primary,
-        // Additional palette slots use mutedForeground/border derivatives so that
-        // secondary series remain readable in both light and dark themes.
-        theme.mutedForeground,
-        theme.border,
-      ],
+    const optsRecord = opts as Record<string, unknown>;
+
+    // Gate axis theming to cartesian charts only — no phantom axes for pie/donut.
+    const themedXAxis =
+      optsRecord['xAxis'] !== undefined
+        ? {
+            axisLabel: { color: theme.mutedForeground },
+            axisLine: { lineStyle: { color: theme.border } },
+            ...(optsRecord['xAxis'] as Record<string, unknown>),
+          }
+        : undefined;
+
+    const themedYAxis =
+      optsRecord['yAxis'] !== undefined
+        ? {
+            axisLabel: { color: theme.mutedForeground },
+            axisLine: { lineStyle: { color: theme.border } },
+            ...(optsRecord['yAxis'] as Record<string, unknown>),
+          }
+        : undefined;
+
+    const themed: Record<string, unknown> = {
+      color: theme.chartPalette,
       textStyle: {
         color: theme.foreground,
       },
@@ -197,16 +314,18 @@ export class AuroraChart {
           color: theme.mutedForeground,
         },
       },
-      xAxis: {
-        axisLabel: { color: theme.mutedForeground },
-        axisLine: { lineStyle: { color: theme.border } },
-      },
-      yAxis: {
-        axisLabel: { color: theme.mutedForeground },
-        axisLine: { lineStyle: { color: theme.border } },
-      },
       ...opts,
     };
+
+    // Inject merged axis objects only when the consumer declared them.
+    if (themedXAxis !== undefined) {
+      themed['xAxis'] = themedXAxis;
+    }
+    if (themedYAxis !== undefined) {
+      themed['yAxis'] = themedYAxis;
+    }
+
+    return themed as EChartsCoreOption;
   }
 }
 

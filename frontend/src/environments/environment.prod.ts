@@ -18,7 +18,8 @@ export const environment: Environment = {
     applicationSecret: 'aurora-dev-secret',
   },
   appearance: {
-    theme: 'theme-default',
-    layout: 'classy',
+    theme: 'theme-neutral',
+    layout: '',
+    themeSelector: false,
   },
 };
