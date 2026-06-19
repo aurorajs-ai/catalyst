@@ -24,13 +24,15 @@
  */
 import { NgComponentOutlet } from '@angular/common';
 import { Component, computed, inject, signal, type Type } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
-  CurrentAccountService,
   AURORA_WIDGET,
+  CurrentAccountService,
   filterWidgets,
   listContainerClass,
   useBreadcrumbs,
   type AuroraWidgetDef,
+  type AuroraWidgetLink,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -64,6 +66,7 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
   selector: 'au-dashboard',
   imports: [
     NgComponentOutlet,
+    RouterLink,
     TranslocoDirective,
     NgIcon,
     HlmButtonImports,
@@ -181,7 +184,18 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
               (delete)="onDelete(item.id)"
             >
               @if (componentFor(item.id); as widgetComponent) {
-                <ng-container [ngComponentOutlet]="widgetComponent" />
+                <ng-container
+                  [ngComponentOutlet]="widgetComponent"
+                  [ngComponentOutletInputs]="inputsFor(item.id)"
+                />
+              }
+              @if (linkFor(item.id); as link) {
+                <a
+                  class="text-muted-foreground hover:text-foreground mt-2 inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
+                  [routerLink]="link.route"
+                >
+                  {{ link.label ?? 'Ver más' }} →
+                </a>
               }
             </au-dashboard-tile>
           </ng-template>
@@ -274,6 +288,33 @@ export default class DashboardComponent {
       return '';
     }
     return this.registeredWidgets.find((w) => w.id === widgetId)?.translation ?? '';
+  }
+
+  /**
+   * Per-instance config for the mounted widget component, passed via
+   * `[ngComponentOutletInputs]` (design D1). Returns `undefined` when the
+   * widget declares no `inputs`, preserving the zero-overhead path for widgets
+   * that do not use archetype inputs.
+   */
+  inputsFor(itemId: string): Record<string, unknown> | undefined {
+    const widgetId = this.widgetIdByItemId().get(itemId);
+    if (widgetId === undefined) {
+      return undefined;
+    }
+    return this.registeredWidgets.find((w) => w.id === widgetId)?.inputs;
+  }
+
+  /**
+   * Optional drill-down link for a grid item's widget (design D9).
+   * Returns the `AuroraWidgetLink` when the widget declares one, or `null`
+   * when absent — the template renders the affordance only when truthy.
+   */
+  linkFor(itemId: string): AuroraWidgetLink | null {
+    const widgetId = this.widgetIdByItemId().get(itemId);
+    if (widgetId === undefined) {
+      return null;
+    }
+    return this.registeredWidgets.find((w) => w.id === widgetId)?.link ?? null;
   }
 
   // ── Edit-mode toggles ─────────────────────────────────────────────────────────

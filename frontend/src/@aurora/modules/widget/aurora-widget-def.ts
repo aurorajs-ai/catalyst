@@ -2,6 +2,19 @@ import type { Type } from '@angular/core';
 import type { WidgetCategory } from './widget-category';
 
 /**
+ * Optional drill-down affordance rendered by the dashboard tile (design D9).
+ * When present, the tile renders an `<a [routerLink]>` that navigates to the
+ * source screen. Absent → no affordance rendered, keeping the tile chrome clean.
+ * The route is BC-supplied config, never an import — HR-PORTS-001 holds.
+ */
+export interface AuroraWidgetLink {
+  /** Router path, e.g. `'/iam/accounts'`. */
+  route: string;
+  /** Optional visible label; rendered as-is (not an i18n key). */
+  label?: string;
+}
+
+/**
  * Cell span constraints for a dashboard widget.
  * Enforced by the grid facade (`<au-dashboard-grid>`) at render time.
  */
@@ -39,8 +52,25 @@ export interface AuroraWidgetDef {
    * scope, so keys are `dashboard.widgets.<bc>.<Key>Description`) — not a scope-relative key.
    */
   description?: string;
-  /** Optional permission gate. Absent → always visible (NavItem-compatible). */
-  permission?: string;
+  /**
+   * Optional permission gate. Absent → always visible (NavItem-compatible).
+   * A single string requires the session to hold that one permission.
+   * An array requires the session to hold ALL listed permissions (require-all — design D5).
+   */
+  permission?: string | string[];
+  /**
+   * Per-instance config passed to the mounted widget component via
+   * `[ngComponentOutletInputs]` (design D1). The archetype declares `input()`s
+   * for the keys it expects; the registry holds them as `unknown` because the
+   * multi-token cannot carry a per-entry generic type (design D2).
+   */
+  inputs?: Record<string, unknown>;
+  /**
+   * Optional drill-down link rendered as an `<a [routerLink]>` affordance in
+   * every tile (design D9, cross-cutting). Absent → no affordance rendered.
+   * Archetypes copy this from their typed config; the tile chrome reads it here.
+   */
+  link?: AuroraWidgetLink;
   /**
    * Optional catalog tab classification. The widget catalog groups widgets under
    * KPIs / Gráficas / Tablas / Sistema by this value; absent → treated as `'system'`
