@@ -4,6 +4,12 @@ export interface ThemePalette {
   id: string;
   /** Human-readable label shown in the palette selector UI. */
   label: string;
+  /**
+   * Optional stylesheet URL (e.g. a Google Fonts link) to load when this palette is active.
+   * When present, `ThemePaletteService` injects a `<link rel="stylesheet">` into `<head>`
+   * exactly once (idempotent). Palettes without this field load no additional stylesheet.
+   */
+  fontHref?: string;
 }
 
 /**

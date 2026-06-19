@@ -11,8 +11,9 @@
  * The transform is PURE (no side-effects) — all I/O happens in the CLI entrypoint.
  *
  * Usage (CLI):
- *   pnpm theme:adapt <export.css> <theme-name>
- *   pnpm theme:adapt <export.css> <theme-name> --append   # appends to styles.css
+ *   pnpm theme:adapt <export.css> <theme-id>
+ *   pnpm theme:adapt <export.css> <theme-id> -n "Label"   # override human label
+ *   pnpm theme:adapt <export.css> <theme-id> --append     # appends to styles.css + registers in env files
  */
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -24,6 +25,47 @@ export interface AdaptResult {
   /** True when the export contained a `.dark {}` block. */
   darkFound: boolean;
 }
+
+/** Palette entry shape registered into environment files. */
+export interface PaletteEntry {
+  id: string;
+  label: string;
+  fontHref?: string;
+}
+
+// ─── System / generic font keywords (not loaded from Google Fonts) ────────────
+
+const SYSTEM_FONT_KEYWORDS = new Set([
+  'ui-sans-serif',
+  'ui-serif',
+  'ui-monospace',
+  'system-ui',
+  '-apple-system',
+  'BlinkMacSystemFont',
+  'Segoe UI',
+  'Roboto',
+  'Helvetica Neue',
+  'Helvetica',
+  'Arial',
+  'Noto Sans',
+  'Apple Color Emoji',
+  'Segoe UI Emoji',
+  'Segoe UI Symbol',
+  'Noto Color Emoji',
+  'Georgia',
+  'Cambria',
+  'Times New Roman',
+  'Times',
+  'serif',
+  'sans-serif',
+  'monospace',
+  'SFMono-Regular',
+  'Menlo',
+  'Monaco',
+  'Consolas',
+  'Liberation Mono',
+  'Courier New',
+]);
 
 // ─── Pure transform ───────────────────────────────────────────────────────────
 
@@ -53,6 +95,159 @@ export function adaptTweakcnExport(css: string, name: string): AdaptResult {
     css: parts.join('\n\n'),
     darkFound,
   };
+}
+
+/**
+ * Parses `--font-sans`, `--font-serif`, and `--font-mono` from a CSS `:root` block,
+ * takes the first family of each, filters out system/generic font names, and builds
+ * a single Google Fonts URL for any detected web families.
+ *
+ * Returns `undefined` when no web fonts are found.
+ *
+ * @example
+ * detectFontHref(':root { --font-sans: Inter, sans-serif; }')
+ * // → 'https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap'
+ */
+export function detectFontHref(css: string): string | undefined {
+  const fontVarNames = ['--font-sans', '--font-serif', '--font-mono'];
+  const webFamilies: string[] = [];
+
+  for (const varName of fontVarNames) {
+    const family = extractFirstFontFamily(css, varName);
+    if (family !== null && !isSystemFont(family)) {
+      // Avoid duplicates (e.g. same font declared for sans and serif).
+      if (!webFamilies.includes(family)) {
+        webFamilies.push(family);
+      }
+    }
+  }
+
+  if (webFamilies.length === 0) {
+    return undefined;
+  }
+
+  const familyParams = webFamilies
+    .map((family) => `family=${family.replace(/ /g, '+')}:wght@100..900`)
+    .join('&');
+
+  return `https://fonts.googleapis.com/css2?${familyParams}&display=swap`;
+}
+
+/**
+ * Derives a human-readable label from a palette id.
+ *
+ * - Strips a leading `theme-` prefix (if present).
+ * - Splits remaining segments by `-`.
+ * - Title-cases each segment.
+ *
+ * @example
+ * deriveLabelFromId('theme-amber-minimal') // → 'Amber Minimal'
+ * deriveLabelFromId('theme-teal')          // → 'Teal'
+ * deriveLabelFromId('some-palette')        // → 'Some Palette'
+ */
+export function deriveLabelFromId(id: string): string {
+  const withoutPrefix = id.startsWith('theme-') ? id.slice('theme-'.length) : id;
+  return withoutPrefix
+    .split('-')
+    .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
+    .join(' ');
+}
+
+/**
+ * Returns the source snippet for a single palette entry object literal.
+ * Includes `fontHref` only when defined.
+ *
+ * @example
+ * buildPaletteEntry('theme-teal', 'Teal')
+ * // → "{ id: 'theme-teal', label: 'Teal' }"
+ */
+export function buildPaletteEntry(id: string, label: string, fontHref?: string): string {
+  if (fontHref !== undefined) {
+    return `{ id: '${id}', label: '${label}', fontHref: '${fontHref}' }`;
+  }
+  return `{ id: '${id}', label: '${label}' }`;
+}
+
+/**
+ * Inserts a palette entry into the `appearance.palettes` array literal inside a
+ * TypeScript environment file source string.
+ *
+ * IDEMPOTENT: if an entry with the same `id` already exists, the source is returned
+ * unchanged. Tolerates both single-line and multi-line array formatting.
+ *
+ * The entry is inserted just before the closing `]` of the `palettes` array.
+ *
+ * @param source - Full source of an `environment*.ts` file.
+ * @param entry  - Palette entry to register.
+ * @returns The updated source, or the original source if the id already exists.
+ */
+export function registerPaletteInEnvSource(source: string, entry: PaletteEntry): string {
+  // Guard: if the id is already present, return source unchanged.
+  if (source.includes(`'${entry.id}'`)) {
+    return source;
+  }
+
+  // Find the `palettes:` key and then the closing `]` of its array.
+  const palettesKeyIdx = source.indexOf('palettes:');
+  if (palettesKeyIdx === -1) {
+    return source;
+  }
+
+  const arrayOpenIdx = source.indexOf('[', palettesKeyIdx);
+  if (arrayOpenIdx === -1) {
+    return source;
+  }
+
+  // Walk forward to find the matching closing `]`.
+  let depth = 0;
+  let arrayCloseIdx = -1;
+  for (let i = arrayOpenIdx; i < source.length; i++) {
+    if (source[i] === '[') {
+      depth++;
+    } else if (source[i] === ']') {
+      depth--;
+      if (depth === 0) {
+        arrayCloseIdx = i;
+        break;
+      }
+    }
+  }
+
+  if (arrayCloseIdx === -1) {
+    return source;
+  }
+
+  const entrySnippet = buildPaletteEntry(entry.id, entry.label, entry.fontHref);
+
+  // Determine whether the array is multi-line (has a newline between [ and ]).
+  const arrayBody = source.slice(arrayOpenIdx + 1, arrayCloseIdx);
+  const isMultiLine = arrayBody.includes('\n');
+
+  if (isMultiLine) {
+    // Detect the indentation used by the existing entries.
+    const indentMatch = /\n([ \t]+)\{/.exec(arrayBody);
+    const indent = indentMatch !== null ? indentMatch[1] : '      ';
+
+    // Determine trailing comma: if the array body ends with a non-whitespace char
+    // that is not a comma, add one before inserting the new entry.
+    const trimmedBody = arrayBody.trimEnd();
+    const needsTrailingComma = trimmedBody.length > 0 && !trimmedBody.endsWith(',');
+    const trailingComma = needsTrailingComma ? ',' : '';
+
+    const insertion = `${trailingComma}\n${indent}${entrySnippet},`;
+    return source.slice(0, arrayCloseIdx) + insertion + '\n' + source.slice(arrayCloseIdx);
+  } else {
+    // Single-line array — insert before the closing `]`.
+    const trimmedBody = arrayBody.trim();
+    const needsComma = trimmedBody.length > 0 && !trimmedBody.endsWith(',');
+    const separator = needsComma ? ', ' : '';
+    return (
+      source.slice(0, arrayCloseIdx) +
+      separator +
+      entrySnippet +
+      source.slice(arrayCloseIdx)
+    );
+  }
 }
 
 // ─── Private helpers ──────────────────────────────────────────────────────────
@@ -212,6 +407,33 @@ function buildSelectorRegex(selector: string): RegExp {
   return new RegExp(`(?:^|[\\n\\r])\\s*${escaped}\\s*\\{`, 'm');
 }
 
+/**
+ * Extracts the first font family name from a CSS custom property inside a `:root` block.
+ * Returns null if the variable is not found.
+ *
+ * Example: `--font-sans: Inter, sans-serif;` → `'Inter'`
+ */
+function extractFirstFontFamily(css: string, varName: string): string | null {
+  // Match --var-name: <value>;
+  const pattern = new RegExp(`${varName.replace(/[-]/g, '\\-')}\\s*:\\s*([^;]+);`);
+  const match = pattern.exec(css);
+  if (match === null) return null;
+
+  const value = match[1].trim();
+  // The value may be a comma-separated list — take only the first entry.
+  const firstFamily = value.split(',')[0].trim();
+  // Strip surrounding quotes if present.
+  return firstFamily.replace(/^['"]|['"]$/g, '');
+}
+
+/**
+ * Returns true when the given font family name is a system or generic keyword
+ * that should NOT be loaded from Google Fonts.
+ */
+function isSystemFont(family: string): boolean {
+  return SYSTEM_FONT_KEYWORDS.has(family);
+}
+
 // ─── CLI entrypoint (guarded) ─────────────────────────────────────────────────
 
 // Guard: only run CLI logic when this file is the entry point, not when imported as a module.
@@ -230,27 +452,83 @@ function runCli(): void {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const path = require('node:path') as typeof import('node:path');
 
-  const [,, exportFile, themeName, ...flags] = process.argv;
+  // ── Argument parsing ─────────────────────────────────────────────────────
+  const args = process.argv.slice(2);
 
-  if (!exportFile || !themeName) {
-    console.error('Usage: pnpm theme:adapt <export.css> <theme-name> [--append]');
-    console.error('  --append  Append the result to frontend/src/styles.css');
+  let exportFile: string | undefined;
+  let themeId: string | undefined;
+  let labelOverride: string | undefined;
+  let shouldAppend = false;
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--append') {
+      shouldAppend = true;
+    } else if (arg === '-n' || arg === '--name') {
+      labelOverride = args[++i];
+    } else if (exportFile === undefined) {
+      exportFile = arg;
+    } else if (themeId === undefined) {
+      themeId = arg;
+    }
+  }
+
+  if (exportFile === undefined || themeId === undefined) {
+    console.error('Usage: pnpm theme:adapt <export.css> <theme-id> [-n|--name "<label>"] [--append]');
+    console.error('  -n / --name  Human label (default: derived from id)');
+    console.error('  --append     Append CSS to frontend/src/styles.css AND register palette in all env files');
     process.exit(1);
   }
 
   const cssInput = fs.readFileSync(exportFile, 'utf-8');
-  const result = adaptTweakcnExport(cssInput, themeName);
+  const result = adaptTweakcnExport(cssInput, themeId);
 
   if (!result.darkFound) {
     console.warn(`[theme:adapt] Warning: no .dark block found in "${exportFile}". Only the light block was emitted.`);
   }
 
-  const shouldAppend = flags.includes('--append');
+  // Detect web font from the raw CSS export (before stripping).
+  const fontHref = detectFontHref(cssInput);
+
+  // Derive label (override takes precedence, then derived from id).
+  const label = labelOverride ?? deriveLabelFromId(themeId);
 
   if (shouldAppend) {
+    // ── Append CSS to styles.css ──────────────────────────────────────────
     const stylesPath = path.resolve('frontend/src/styles.css');
     fs.appendFileSync(stylesPath, `\n\n${result.css}\n`);
-    console.log(`[theme:adapt] Appended ${themeName} to ${stylesPath}`);
+    console.log(`[theme:adapt] Appended ${themeId} to ${stylesPath}`);
+
+    // ── Register palette in all env files ─────────────────────────────────
+    const envFiles = [
+      'frontend/src/environments/environment.ts',
+      'frontend/src/environments/environment.dev.ts',
+      'frontend/src/environments/environment.local.ts',
+      'frontend/src/environments/environment.prod.ts',
+      'frontend/src/environments/environment.qa.ts',
+    ];
+
+    const entry: PaletteEntry = { id: themeId, label, fontHref };
+
+    for (const relPath of envFiles) {
+      const envPath = path.resolve(relPath);
+      if (!fs.existsSync(envPath)) {
+        console.warn(`[theme:adapt] Skipping missing file: ${envPath}`);
+        continue;
+      }
+      const original = fs.readFileSync(envPath, 'utf-8');
+      const updated = registerPaletteInEnvSource(original, entry);
+      if (updated !== original) {
+        fs.writeFileSync(envPath, updated, 'utf-8');
+        console.log(`[theme:adapt] Registered ${themeId} in ${envPath}`);
+      } else {
+        console.log(`[theme:adapt] ${themeId} already registered in ${envPath} (skipped)`);
+      }
+    }
+
+    if (fontHref !== undefined) {
+      console.log(`[theme:adapt] Detected web font: ${fontHref}`);
+    }
   } else {
     process.stdout.write(result.css + '\n');
   }
