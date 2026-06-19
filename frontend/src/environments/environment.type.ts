@@ -37,8 +37,11 @@ export interface Environment {
     applicationSecret: string;
   };
   appearance?: {
+    /** Class id of the default theme palette (e.g. `'theme-neutral'`). */
     theme: string;
     layout: string;
+    /** Whether the runtime palette selector is shown in the header (dev on, prod off). */
+    themeSelector: boolean;
   };
   msEntraId?: {
     tenant: string;

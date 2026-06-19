@@ -62,7 +62,11 @@ practices.
 ## Services
 
 - Design services around a single responsibility
-- Use the `providedIn: 'root'` option for singleton services
+- For a root singleton resolved via `inject()`, use Angular 22's `@Service()` —
+  the ergonomic alias for `@Injectable({ providedIn: 'root' })` (available since
+  `@angular/core` 22.0.0). Keep `@Injectable` only when you need constructor DI,
+  advanced providers (`useClass`/`useValue`/`useExisting`/`useFactory` — `@Service`
+  exposes a single `factory` instead), or a non-root scope (`providedIn: 'platform'`).
 - Use the `inject()` function instead of constructor injection
 
 ## Skills (Auto-invoke based on context)

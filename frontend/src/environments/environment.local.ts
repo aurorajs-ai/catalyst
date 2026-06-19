@@ -18,8 +18,9 @@ export const environment: Environment = {
     applicationSecret: 'aurora-dev-secret',
   },
   appearance: {
-    theme: 'theme-default',
-    layout: 'classy',
+    theme: 'theme-neutral',
+    layout: '',
+    themeSelector: true,
   },
   msEntraId: {
     tenant: 'a42e5409-0ade-4beb-8099-84afd4e0f1ec',

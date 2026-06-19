@@ -225,6 +225,11 @@ describe('AuroraChart', () => {
       host.style.removeProperty('--color-muted-foreground');
       host.style.removeProperty('--color-primary');
       host.style.removeProperty('--color-border');
+      host.style.removeProperty('--chart-1');
+      host.style.removeProperty('--chart-2');
+      host.style.removeProperty('--chart-3');
+      host.style.removeProperty('--chart-4');
+      host.style.removeProperty('--chart-5');
     });
 
     it('should call dispose before re-initializing on reinit', () => {
@@ -268,9 +273,16 @@ describe('AuroraChart', () => {
       expect(legendTextStyle?.['color']).toBe('#778899');
     });
 
-    it('applies border color to xAxis and yAxis line color', () => {
+    it('applies border color to xAxis and yAxis line color (cartesian chart)', () => {
+      // Axis theming is gated: it only applies when the consumer declares xAxis/yAxis.
+      // Use a cartesian option so the gate is open.
+      const CARTESIAN_STUB = {
+        xAxis: { type: 'category', data: [] as string[] },
+        yAxis: { type: 'value' },
+        series: [] as unknown[],
+      };
       setThemeVars({ '--color-border': '#dddddd' });
-      componentRef.setInput('options', STUB_OPTION);
+      componentRef.setInput('options', CARTESIAN_STUB);
       chartInstanceMock.setOption.mockClear();
 
       componentRef.instance.reinit();
@@ -328,6 +340,324 @@ describe('AuroraChart', () => {
       // If reinit does not re-read CSS vars it would still hold '#111111' → FAILS.
       const textStyle = opt['textStyle'] as Record<string, unknown> | undefined;
       expect(textStyle?.['color']).toBe('#eeeeee');
+    });
+
+    // ─── D. Phantom-axes regression guard ──────────────────────────────────
+    //
+    // A pie/donut chart declares no xAxis/yAxis in its opts. The theme must NOT
+    // inject phantom axes — echarts would render a visible L-shaped grid over
+    // the donut if xAxis/yAxis appear in the merged options.
+
+    it('pie/donut opts produce merged options with NO xAxis and NO yAxis', () => {
+      const PIE_OPTION = {
+        series: [{ type: 'pie', data: [{ value: 1, name: 'A' }] }],
+      };
+      componentRef.setInput('options', PIE_OPTION);
+      chartInstanceMock.setOption.mockClear();
+
+      componentRef.instance.reinit();
+      fixture.detectChanges();
+
+      const calls = chartInstanceMock.setOption.mock.calls;
+      expect(calls.length).toBeGreaterThan(0);
+      const opt = calls[calls.length - 1][0] as Record<string, unknown>;
+      // Neither key should exist in the merged result.
+      expect(opt['xAxis']).toBeUndefined();
+      expect(opt['yAxis']).toBeUndefined();
+    });
+
+    it('cartesian opts keep themed xAxis/yAxis AND consumer axis config wins', () => {
+      const CARTESIAN_OPTION = {
+        xAxis: { type: 'category', data: ['A', 'B', 'C'] },
+        yAxis: { type: 'value' },
+        series: [{ type: 'bar', data: [1, 2, 3] }],
+      };
+      setThemeVars({
+        '--color-muted-foreground': '#778899',
+        '--color-border': '#dddddd',
+      });
+      componentRef.setInput('options', CARTESIAN_OPTION);
+      chartInstanceMock.setOption.mockClear();
+
+      componentRef.instance.reinit();
+      fixture.detectChanges();
+
+      const calls = chartInstanceMock.setOption.mock.calls;
+      expect(calls.length).toBeGreaterThan(0);
+      const opt = calls[calls.length - 1][0] as Record<string, unknown>;
+
+      // Axis keys must be present.
+      expect(opt['xAxis']).toBeDefined();
+      expect(opt['yAxis']).toBeDefined();
+
+      // Consumer's type/data must win over theme defaults.
+      const xAxis = opt['xAxis'] as Record<string, unknown>;
+      const yAxis = opt['yAxis'] as Record<string, unknown>;
+      expect(xAxis['type']).toBe('category');
+      expect(xAxis['data']).toEqual(['A', 'B', 'C']);
+      expect(yAxis['type']).toBe('value');
+    });
+
+    it('series color palette has ≥5 slots sourced from --chart-1..5 tokens', () => {
+      // Stub all five chart tokens on the host element.
+      setThemeVars({
+        '--chart-1': '#c00001',
+        '--chart-2': '#c00002',
+        '--chart-3': '#c00003',
+        '--chart-4': '#c00004',
+        '--chart-5': '#c00005',
+      });
+      componentRef.setInput('options', STUB_OPTION);
+      chartInstanceMock.setOption.mockClear();
+
+      componentRef.instance.reinit();
+      fixture.detectChanges();
+
+      const calls = chartInstanceMock.setOption.mock.calls;
+      expect(calls.length).toBeGreaterThan(0);
+      const opt = calls[calls.length - 1][0] as Record<string, unknown>;
+      const palette = opt['color'] as unknown[] | undefined;
+
+      expect(Array.isArray(palette)).toBe(true);
+      expect(palette!.length).toBeGreaterThanOrEqual(5);
+      // All five stubbed values must appear in the palette (order preserved).
+      expect(palette).toContain('#c00001');
+      expect(palette).toContain('#c00002');
+      expect(palette).toContain('#c00003');
+      expect(palette).toContain('#c00004');
+      expect(palette).toContain('#c00005');
+    });
+
+    // ─── E. oklch color resolution regression ────────────────────────────────
+    //
+    // Root cause: zrender (the echarts rendering engine) cannot manipulate
+    // oklch() strings to derive emphasis/hover colors — it produces a transparent
+    // fill, making sectors vanish on hover. The wrapper MUST resolve all CSS colors
+    // to rgb() via 1×1 canvas rasterization before handing them to echarts.
+    //
+    // jsdom has no real 2D rasterization, so we mock the canvas context's
+    // getImageData to return a known pixel. This lets us assert the resolver
+    // maps the mocked pixel to the expected rgb() string AND that no oklch string
+    // leaks through into the setOption call.
+
+    describe('oklch color resolution (zrender emphasis fix)', () => {
+      let originalGetContext: typeof HTMLCanvasElement.prototype.getContext;
+
+      beforeEach(() => {
+        originalGetContext = HTMLCanvasElement.prototype.getContext;
+
+        // Provide a fake 2D context whose getImageData returns a fixed pixel
+        // so the resolver always produces rgb(20, 71, 230) for any color input.
+        const fakeCtx = {
+          fillStyle: '',
+          fillRect: vi.fn(),
+          getImageData: vi.fn().mockReturnValue({
+            data: new Uint8ClampedArray([20, 71, 230, 255]),
+          }),
+        };
+
+        HTMLCanvasElement.prototype.getContext = vi.fn((contextId: string) => {
+          if (contextId === '2d') return fakeCtx as unknown as CanvasRenderingContext2D;
+          return null;
+        }) as typeof HTMLCanvasElement.prototype.getContext;
+      });
+
+      afterEach(() => {
+        HTMLCanvasElement.prototype.getContext = originalGetContext;
+        const host = fixture.nativeElement as HTMLElement;
+        host.style.removeProperty('--chart-1');
+        host.style.removeProperty('--chart-2');
+        host.style.removeProperty('--chart-3');
+        host.style.removeProperty('--chart-4');
+        host.style.removeProperty('--chart-5');
+        host.style.removeProperty('--color-foreground');
+        host.style.removeProperty('--color-primary');
+      });
+
+      it('resolves oklch chart tokens to rgb() — no oklch string reaches echarts', () => {
+        // Simulate CSS custom properties returning oklch() values (Tailwind 4 + Spartan theme).
+        setThemeVars({
+          '--chart-1': 'oklch(0.488 0.243 264.376)',
+          '--chart-2': 'oklch(0.696 0.17 162.48)',
+          '--chart-3': 'oklch(0.769 0.188 70.08)',
+          '--chart-4': 'oklch(0.627 0.265 303.9)',
+          '--chart-5': 'oklch(0.645 0.246 16.439)',
+        });
+        componentRef.setInput('options', STUB_OPTION);
+        chartInstanceMock.setOption.mockClear();
+
+        componentRef.instance.reinit();
+        fixture.detectChanges();
+
+        const calls = chartInstanceMock.setOption.mock.calls;
+        expect(calls.length).toBeGreaterThan(0);
+        const opt = calls[calls.length - 1][0] as Record<string, unknown>;
+        const palette = opt['color'] as string[] | undefined;
+
+        expect(Array.isArray(palette)).toBe(true);
+
+        // Every entry in the palette must be rgb() — the mocked pixel gives rgb(20, 71, 230).
+        // This assertion FAILS if the wrapper passes oklch strings through unconverted.
+        for (const entry of palette!) {
+          expect(entry).not.toMatch(/oklch/i);
+          expect(entry).toMatch(/^rgb\(/);
+        }
+      });
+
+      it('resolves oklch base colors (foreground, primary, etc.) to rgb()', () => {
+        setThemeVars({
+          '--color-foreground': 'oklch(0.141 0.005 285.823)',
+          '--color-primary': 'oklch(0.488 0.243 264.376)',
+        });
+        componentRef.setInput('options', STUB_OPTION);
+        chartInstanceMock.setOption.mockClear();
+
+        componentRef.instance.reinit();
+        fixture.detectChanges();
+
+        const calls = chartInstanceMock.setOption.mock.calls;
+        expect(calls.length).toBeGreaterThan(0);
+        const opt = calls[calls.length - 1][0] as Record<string, unknown>;
+
+        const textStyle = opt['textStyle'] as Record<string, unknown> | undefined;
+        // FAILS if foreground oklch leaks through to echarts.
+        expect(textStyle?.['color']).not.toMatch(/oklch/i);
+        expect(textStyle?.['color']).toMatch(/^rgb\(/);
+      });
+
+      it('falls back gracefully when canvas 2D context is unavailable (jsdom/SSR)', () => {
+        // Return null from getContext — simulates a headless env with no canvas support.
+        HTMLCanvasElement.prototype.getContext = vi
+          .fn()
+          .mockReturnValue(null) as typeof HTMLCanvasElement.prototype.getContext;
+
+        setThemeVars({
+          '--color-foreground': '#123456',
+          '--chart-1': '#aabbcc',
+          '--chart-2': '#bbccdd',
+          '--chart-3': '#ccddee',
+          '--chart-4': '#ddeeff',
+          '--chart-5': '#eeff00',
+        });
+        componentRef.setInput('options', STUB_OPTION);
+        chartInstanceMock.setOption.mockClear();
+
+        // Must NOT throw even when canvas is unavailable.
+        expect(() => {
+          componentRef.instance.reinit();
+          fixture.detectChanges();
+        }).not.toThrow();
+
+        // Colors fall back to the raw value (hex pass-through).
+        const calls = chartInstanceMock.setOption.mock.calls;
+        expect(calls.length).toBeGreaterThan(0);
+        const opt = calls[calls.length - 1][0] as Record<string, unknown>;
+        const textStyle = opt['textStyle'] as Record<string, unknown> | undefined;
+        expect(textStyle?.['color']).toBe('#123456');
+      });
+    });
+  });
+
+  // ─── F. MutationObserver → reinit on theme change ────────────────────────
+  //
+  // The chart wrapper observes the `class` attribute of <html> and <body> via
+  // MutationObserver. When either changes, it debounces and calls reinit().
+  // This covers both palette switches (class on <body>) and dark-mode toggles
+  // (class on <html>).
+  //
+  // Strategy: replace globalThis.MutationObserver with a fake that fires
+  // synchronously (no debounce delay) so we can assert reinit() without timers.
+
+  describe('MutationObserver → reinit on theme/dark class change', () => {
+    type MutationCallback = (mutations: MutationRecord[], observer: MutationObserver) => void;
+
+    /** Minimal fake MutationObserver that captures the callback and exposes trigger(). */
+    class FakeMutationObserver {
+      private readonly _callback: MutationCallback;
+      readonly disconnect = vi.fn();
+
+      constructor(callback: MutationCallback) {
+        this._callback = callback;
+        // Capture so tests can call trigger().
+        // eslint-disable-next-line @typescript-eslint/no-use-before-define
+        capturedObserver = this;
+      }
+
+      observe(_target: Node, _options?: MutationObserverInit): void {
+        // no-op — just track that observe() was called
+      }
+
+      /** Synchronously fires the callback as if the browser observed a class change. */
+      trigger(target: Node): void {
+        const record = {
+          type: 'attributes',
+          attributeName: 'class',
+          target,
+        } as unknown as MutationRecord;
+        this._callback([record], this as unknown as MutationObserver);
+      }
+    }
+
+    // Most recently constructed fake, reset per test.
+    let capturedObserver: FakeMutationObserver;
+
+    const originalMutationObserver = globalThis.MutationObserver;
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      globalThis.MutationObserver = FakeMutationObserver as unknown as typeof MutationObserver;
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      globalThis.MutationObserver = originalMutationObserver;
+    });
+
+    /** Bootstraps a fresh AuroraChart component inside the fake MutationObserver context. */
+    async function createLocalFixture(): Promise<ComponentFixture<AuroraChart>> {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ imports: [AuroraChart] });
+      const localFixture = TestBed.createComponent(AuroraChart);
+      localFixture.detectChanges();
+      await localFixture.whenStable();
+      localFixture.detectChanges();
+      return localFixture;
+    }
+
+    it('calls reinit() when the class attribute of <body> changes', async () => {
+      const localFixture = await createLocalFixture();
+      const disposeBefore = chartInstanceMock.dispose.mock.calls.length;
+
+      // Trigger callback synchronously, then flush the debounce timer.
+      capturedObserver.trigger(document.body);
+      vi.runAllTimers();
+
+      // reinit() calls _teardown (→ dispose) then _initChart — dispose count must increase.
+      expect(chartInstanceMock.dispose.mock.calls.length).toBeGreaterThan(disposeBefore);
+
+      localFixture.destroy();
+    });
+
+    it('calls reinit() when the class attribute of <html> changes', async () => {
+      const localFixture = await createLocalFixture();
+      const disposeBefore = chartInstanceMock.dispose.mock.calls.length;
+
+      // Trigger a class mutation on <html> — simulates a dark-mode toggle.
+      capturedObserver.trigger(document.documentElement);
+      vi.runAllTimers();
+
+      expect(chartInstanceMock.dispose.mock.calls.length).toBeGreaterThan(disposeBefore);
+
+      localFixture.destroy();
+    });
+
+    it('disconnects the MutationObserver when the component is destroyed', async () => {
+      const localFixture = await createLocalFixture();
+      const captured = capturedObserver;
+
+      localFixture.destroy();
+
+      expect(captured.disconnect).toHaveBeenCalled();
     });
   });
 });
