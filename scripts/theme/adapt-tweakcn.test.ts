@@ -385,6 +385,17 @@ describe('registerPaletteInEnvSource', () => {
     assert.ok(result.includes("id: 'theme-teal'"), 'Expected new theme-teal added');
   });
 
+  it('does not introduce a blank line between entries (multi-line array)', () => {
+    const entry = { id: 'theme-teal', label: 'Teal' };
+    const result = registerPaletteInEnvSource(ENV_SOURCE_MULTILINE, entry);
+    // The buggy version left "},\n    \n      {" (a whitespace-only line) before
+    // the inserted entry. Assert no comma is followed by a blank line + entry.
+    assert.ok(
+      !/,\n[ \t]*\n[ \t]*\{/.test(result),
+      `Expected no blank line between palette entries, got:\n${result}`,
+    );
+  });
+
   it('includes fontHref in the emitted entry when provided', () => {
     const fontHref = 'https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap';
     const entry = { id: 'theme-test', label: 'Test', fontHref };

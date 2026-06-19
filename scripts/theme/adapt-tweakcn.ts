@@ -228,14 +228,17 @@ export function registerPaletteInEnvSource(source: string, entry: PaletteEntry):
     const indentMatch = /\n([ \t]+)\{/.exec(arrayBody);
     const indent = indentMatch !== null ? indentMatch[1] : '      ';
 
-    // Determine trailing comma: if the array body ends with a non-whitespace char
-    // that is not a comma, add one before inserting the new entry.
+    // Split the body into its content and the trailing whitespace that precedes
+    // the closing `]` (e.g. "\n    "). We rebuild the body so the new entry is the
+    // last element followed by that same closing whitespace — inserting before the
+    // existing whitespace (instead of after the `]`) avoids leaving a blank line.
     const trimmedBody = arrayBody.trimEnd();
+    const closingWhitespace = arrayBody.slice(trimmedBody.length);
     const needsTrailingComma = trimmedBody.length > 0 && !trimmedBody.endsWith(',');
     const trailingComma = needsTrailingComma ? ',' : '';
 
-    const insertion = `${trailingComma}\n${indent}${entrySnippet},`;
-    return source.slice(0, arrayCloseIdx) + insertion + '\n' + source.slice(arrayCloseIdx);
+    const newBody = `${trimmedBody}${trailingComma}\n${indent}${entrySnippet},${closingWhitespace}`;
+    return source.slice(0, arrayOpenIdx + 1) + newBody + source.slice(arrayCloseIdx);
   } else {
     // Single-line array — insert before the closing `]`.
     const trimmedBody = arrayBody.trim();
