@@ -1,3 +1,11 @@
+/** Descriptor for a single UI palette (the shape of `appearance.palettes` entries). */
+export interface ThemePalette {
+  /** CSS class id applied to `<body>` (e.g. `'theme-neutral'`). */
+  id: string;
+  /** Human-readable label shown in the palette selector UI. */
+  label: string;
+}
+
 /**
  * Compile-time constants for the authentication strategy options.
  * Follows the const-object-then-extract pattern to keep a single source of truth.
@@ -42,6 +50,8 @@ export interface Environment {
     layout: string;
     /** Whether the runtime palette selector is shown in the header (dev on, prod off). */
     themeSelector: boolean;
+    /** Ordered list of available palettes shown in the runtime palette selector. */
+    palettes: ThemePalette[];
   };
   msEntraId?: {
     tenant: string;

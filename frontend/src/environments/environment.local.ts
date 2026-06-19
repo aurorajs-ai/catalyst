@@ -21,6 +21,7 @@ export const environment: Environment = {
     theme: 'theme-neutral',
     layout: '',
     themeSelector: true,
+    palettes: [{ id: 'theme-neutral', label: 'Neutral' }, { id: 'theme-amber-minimal', label: 'Amber' }],
   },
   msEntraId: {
     tenant: 'a42e5409-0ade-4beb-8099-84afd4e0f1ec',

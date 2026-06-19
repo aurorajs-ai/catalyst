@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BreadcrumbService, LangService } from '@aurora';
+import { BreadcrumbService, LangService, ThemePaletteService } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -22,7 +22,6 @@ import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { environment } from 'environments/environment';
-import { THEME_PALETTES, ThemePaletteService } from '../../../theme-palette.service';
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -261,7 +260,7 @@ export class SiteHeader {
   readonly theme = signal<Theme>((localStorage.getItem('theme') as Theme) ?? 'system');
 
   // palette
-  readonly palettes = THEME_PALETTES;
+  readonly palettes = this.themePaletteService.palettes;
   readonly activePalette = this.themePaletteService.palette;
   // Build-time flag: the palette selector is shown in dev/staging, hidden in prod.
   readonly showPaletteSelector = environment.appearance?.themeSelector ?? false;
