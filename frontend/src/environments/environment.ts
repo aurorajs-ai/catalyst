@@ -35,6 +35,10 @@ export const environment: Environment = {
         fontHref:
           'https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Source+Serif+4:wght@100..900&family=JetBrains+Mono:wght@100..900&display=swap',
       },
+      { id: 'theme-sap', label: 'Sap', fontHref: 'https://fonts.googleapis.com/css2?family=72:wght@100..900&family=72Mono:wght@100..900&display=swap' },
+      { id: 'theme-sap-minimal', label: 'Sap Minimal', fontHref: 'https://fonts.googleapis.com/css2?family=72:wght@100..900&family=72Mono:wght@100..900&display=swap' },
+      { id: 'theme-sap-flat', label: 'Sap Flat', fontHref: 'https://fonts.googleapis.com/css2?family=72:wght@100..900&family=72Mono:wght@100..900&display=swap' },
+      { id: 'theme-avvale', label: 'Avvale', fontHref: 'https://fonts.googleapis.com/css2?family=72:wght@100..900&family=72Mono:wght@100..900&display=swap' },
     ],
   },
   msEntraId: {
