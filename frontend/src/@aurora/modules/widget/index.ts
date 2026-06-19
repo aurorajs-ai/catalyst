@@ -1,4 +1,4 @@
-export * from './dashboard-widget-def';
+export * from './aurora-widget-def';
 export * from './refreshable-widget';
 export * from './widget-category';
 export * from './widget-permission-filter';

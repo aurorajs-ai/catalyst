@@ -4,7 +4,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGripVertical, lucideRefreshCw, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import { isRefreshable } from '../../shared/refreshable-widget';
+import { isRefreshable } from '../../../widget/refreshable-widget';
 
 // ── Component ─────────────────────────────────────────────────────────────────
 

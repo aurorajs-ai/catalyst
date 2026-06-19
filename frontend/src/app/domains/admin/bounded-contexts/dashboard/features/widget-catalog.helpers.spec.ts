@@ -39,7 +39,7 @@ function makeWidget(
   return {
     id,
     translation: `widget.${id}.Title`,
-    icon: 'lucideChartBar',
+    iconUrl: 'https://example.test/icon.svg',
     component: () => Promise.resolve(class {}),
     span: defaultSpan,
     category,

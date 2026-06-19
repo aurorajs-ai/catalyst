@@ -10,24 +10,23 @@
  *   - `iam.accounts.stat`  — stat-tile: total active accounts (RefreshableWidget)
  *   - `iam.accounts.chart` — pie chart: account distribution by type
  *
+ * Icons are SVGs served from a CDN (Iconify) via `iconUrl`, NOT `@ng-icons` imports —
+ * the catalog renders them with an `<img>`, so a BC adds widgets without registering
+ * icon symbols. A `?color=` keeps each glyph visible on both light and dark surfaces.
+ *
  * Permission gate: both widgets use `iam.account.get` — the exact @Auth string
  * declared on IamPaginateAccountsResolver and IamGetAccountsResolver. This ensures
  * that widget visibility always coincides with data-access permission, so an account
  * can never see a widget whose underlying query would return 403.
- *
- * NOTE: The previous value 'iam.account.get.items' did NOT match any resolver @Auth
- * declaration. Using it meant the widgets were never visible to any real account
- * (W1-B fix — judgment-day finding).
  */
 import { provideWidget, WIDGET_CATEGORY } from '@aurora';
-import { provideIcons } from '@ng-icons/core';
-import { lucideChartPie, lucideUsers } from '@ng-icons/lucide';
 
 export const iamWidgetProviders = [
   provideWidget({
     id: 'iam.accounts.stat',
     translation: 'dashboard.widgets.iam.ActiveAccountsStat',
-    icon: 'lucideUsers',
+    description: 'dashboard.widgets.iam.ActiveAccountsStatDescription',
+    iconUrl: 'https://api.iconify.design/lucide/users.svg?color=%236366f1',
     permission: 'iam.account.get',
     category: WIDGET_CATEGORY.KPIS,
     component: () => import('./iam-active-accounts-stat.widget').then((m) => m.default),
@@ -43,7 +42,8 @@ export const iamWidgetProviders = [
   provideWidget({
     id: 'iam.accounts.chart',
     translation: 'dashboard.widgets.iam.AccountsByTypeChart',
-    icon: 'lucideChartPie',
+    description: 'dashboard.widgets.iam.AccountsByTypeChartDescription',
+    iconUrl: 'https://api.iconify.design/lucide/chart-pie.svg?color=%238b5cf6',
     permission: 'iam.account.get',
     category: WIDGET_CATEGORY.CHARTS,
     component: () => import('./iam-accounts-by-type-chart.widget').then((m) => m.default),
@@ -56,8 +56,4 @@ export const iamWidgetProviders = [
       defaultRows: 5,
     },
   }),
-  // Widget icons must be registered where the catalog renders them (app root, via the
-  // aurora.provider.ts spread) — not only in the sidebar. Keeping them in this same
-  // self-contained provider array means a BC ships everything its widgets need at once.
-  provideIcons({ lucideChartPie, lucideUsers }),
 ];

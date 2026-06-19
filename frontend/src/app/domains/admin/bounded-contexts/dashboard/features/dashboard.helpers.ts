@@ -1,4 +1,4 @@
-import type { DashboardWidgetDef } from '@aurora';
+import type { AuroraWidgetDef } from '@aurora';
 import type { DashboardGridItem } from '../../../../../../@aurora/modules/dashboard/components';
 import type { DashboardLayoutItem } from '../layout';
 
@@ -14,7 +14,7 @@ import type { DashboardLayoutItem } from '../layout';
  */
 export function resolveLayoutItems(
   layoutItems: DashboardLayoutItem[],
-  visibleWidgets: DashboardWidgetDef[],
+  visibleWidgets: AuroraWidgetDef[],
 ): DashboardGridItem[] {
   const widgetMap = new Map(visibleWidgets.map((w) => [w.id, w]));
 

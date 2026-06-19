@@ -11,7 +11,7 @@
  *   - 6.1 Skips items whose widgetId does not resolve to a visible widget
  *   - 6.1 Lazy widget loading (resolveLayoutItems preserves the component thunk)
  */
-import type { DashboardWidgetDef } from '@aurora';
+import type { AuroraWidgetDef } from '@aurora';
 import type { DashboardLayoutItem } from '../layout';
 import { findNextPosition, resolveLayoutItems } from './dashboard.helpers';
 
@@ -26,11 +26,11 @@ const defaultSpan = {
   defaultRows: 2,
 };
 
-function makeWidget(id: string, permission?: string): DashboardWidgetDef {
+function makeWidget(id: string, permission?: string): AuroraWidgetDef {
   return {
     id,
     translation: `widget.${id}.Title`,
-    icon: 'lucideChartBar',
+    iconUrl: 'https://example.test/icon.svg',
     permission,
     component: () => Promise.resolve(class {}),
     span: defaultSpan,
@@ -117,7 +117,7 @@ describe('resolveLayoutItems — 6.1 skips items whose widgetId does not resolve
 describe('resolveLayoutItems — 6.1 lazily loads widget content', () => {
   it('preserves the component thunk (lazy factory) from the widget definition', () => {
     const lazyFactory = () => Promise.resolve(class MyWidgetComponent {});
-    const widget: DashboardWidgetDef = { ...makeWidget('hub.kpi'), component: lazyFactory };
+    const widget: AuroraWidgetDef = { ...makeWidget('hub.kpi'), component: lazyFactory };
     const items = [makeItem('item-1', 'hub.kpi')];
 
     // resolveLayoutItems returns grid items (no component) — the component thunk is

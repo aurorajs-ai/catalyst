@@ -5,7 +5,7 @@ import type { WidgetCategory } from './widget-category';
  * Cell span constraints for a dashboard widget.
  * Enforced by the grid facade (`<au-dashboard-grid>`) at render time.
  */
-export interface DashboardWidgetSpan {
+export interface AuroraWidgetSpan {
   minCols: number;
   maxCols: number;
   minRows: number;
@@ -19,15 +19,26 @@ export interface DashboardWidgetSpan {
  *
  * Design decision D1: flat interface (not abstract base class) so the contract
  * is structural — any object satisfying the shape is a valid widget declaration.
- * Calques `NavItem` field conventions (`translation`, `icon`, optional `permission`).
+ * Calques `NavItem` field conventions (`translation`, optional `permission`).
  */
-export interface DashboardWidgetDef {
+export interface AuroraWidgetDef {
   /** Namespaced, globally unique. The BC owns its namespace (e.g. `'hub.launcher'`). */
   id: string;
   /** i18n key resolved by Transloco. Same convention as `NavItem.translation`. */
   translation: string;
-  /** Lucide icon name, e.g. `'lucideChartBar'`. Provided via the BC icons spread. */
-  icon: string;
+  /**
+   * URL of the widget's icon SVG, served from a CDN (e.g. Iconify:
+   * `https://api.iconify.design/lucide/users.svg?color=%236366f1`). The catalog renders it as an
+   * `<img>` — no `@ng-icons` import or `provideIcons` registration. Include a `?color=` so the
+   * glyph is visible on both light and dark surfaces (an `<img>` SVG can't inherit `currentColor`).
+   */
+  iconUrl: string;
+  /**
+   * Optional one-line description shown under the title in the catalog card. Like `translation`,
+   * this is a FULL i18n key resolved in the consuming scope (e.g. the catalog loads the `dashboard`
+   * scope, so keys are `dashboard.widgets.<bc>.<Key>Description`) — not a scope-relative key.
+   */
+  description?: string;
   /** Optional permission gate. Absent → always visible (NavItem-compatible). */
   permission?: string;
   /**
@@ -39,5 +50,5 @@ export interface DashboardWidgetDef {
   /** Lazy component factory — the widget's CONTENT (not the chrome). */
   component: () => Promise<Type<unknown>>;
   /** Cell span constraints enforced by the grid facade. */
-  span: DashboardWidgetSpan;
+  span: AuroraWidgetSpan;
 }

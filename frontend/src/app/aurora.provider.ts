@@ -20,8 +20,8 @@ import {
 } from '@aurora';
 import { environment } from 'environments/environment';
 import { AUTH_STRATEGY, type AuthStrategy } from '../environments/environment.type';
+import { auroraWidgetProviders } from './aurora-widget.providers';
 import { CurrentAccountIamAdapter } from './domains/admin/bounded-contexts/iam/account';
-import { iamWidgetProviders } from './domains/admin/bounded-contexts/iam/widgets/iam.widgets';
 
 /**
  * Returns the correct authentication guard for the given deploy-time strategy.
@@ -46,10 +46,11 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   ...provideApollo(),
   { provide: AuthenticationService, useClass: AuthenticationAuroraAdapterService },
   { provide: CurrentAccountService, useClass: CurrentAccountIamAdapter },
-  // Register the IAM bounded-context dashboard widgets into the DASHBOARD_WIDGET multi-token.
-  // Each entry is a `provideWidget(...)` EnvironmentProviders; the dashboard page reads them via
-  // `inject(DASHBOARD_WIDGET, { optional: true })`. Spread here exactly as iamIcons is aggregated.
-  ...iamWidgetProviders,
+  // Register every BC's Aurora widgets into the widget multi-token with one spread. The per-BC
+  // `provideWidget(...)` arrays are aggregated in `aurora-widget.providers.ts`, so adding a BC's
+  // widgets never touches this composition root. Consumers read them via
+  // `inject(AURORA_WIDGET, { optional: true })`.
+  ...auroraWidgetProviders,
   // Load the current account once the session is established (sign-in or already-valid session on
   // load) — see provideAuthenticatedInitializer. The sidebar just reads the resulting signals.
   provideAuthenticatedInitializer(() => inject(CurrentAccountService).load()),

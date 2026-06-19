@@ -1,6 +1,6 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CurrentAccountService, DASHBOARD_WIDGET, filterWidgets } from '@aurora';
+import { CurrentAccountService, AURORA_WIDGET, filterWidgets } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLayoutGrid, lucideSearch, lucideX } from '@ng-icons/lucide';
@@ -118,23 +118,55 @@ import {
                   <p>{{ t('dashboard.catalog.NoWidgets') }}</p>
                 </div>
               } @else {
-                <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   @for (widget of filteredWidgets(); track widget.id) {
                     <button
                       type="button"
-                      class="border-border hover:border-primary hover:bg-accent flex flex-col items-start gap-2 rounded-lg border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                      class="group border-border hover:border-primary hover:bg-accent relative flex flex-col gap-3 rounded-xl border p-4 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
                       (click)="selectWidget(widget)"
                     >
-                      <ng-icon
-                        class="text-primary size-6"
-                        [name]="widget.icon"
-                      />
-                      <span class="text-sm leading-tight font-medium">
-                        {{ t(widget.translation) }}
-                      </span>
-                      <span class="text-muted-foreground text-xs">
-                        {{ widget.span.defaultCols }} × {{ widget.span.defaultRows }}
-                      </span>
+                      <div class="flex items-start gap-3">
+                        <!-- Icon SVG served from a CDN via <img> (no @ng-icons import). -->
+                        <span
+                          class="bg-muted flex size-11 shrink-0 items-center justify-center rounded-lg"
+                        >
+                          <img
+                            alt=""
+                            class="size-5"
+                            [src]="widget.iconUrl"
+                          />
+                        </span>
+                        <div class="min-w-0 flex-1">
+                          <p class="text-foreground text-sm leading-tight font-semibold">
+                            {{ t(widget.translation) }}
+                          </p>
+                          <p class="text-muted-foreground mt-0.5 text-xs">
+                            {{ widget.span.defaultCols }} × {{ widget.span.defaultRows }}
+                          </p>
+                        </div>
+                        <!-- Add affordance — reveals on hover/focus; the whole card is the click target. -->
+                        <span
+                          aria-hidden="true"
+                          class="bg-primary text-primary-foreground flex size-7 shrink-0 items-center justify-center rounded-lg opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                        >
+                          <!-- Inline SVG plus (geometrically centered, unlike a text '+' glyph). -->
+                          <svg
+                            class="size-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                          >
+                            <path d="M12 5v14M5 12h14" />
+                          </svg>
+                        </span>
+                      </div>
+                      @if (widget.description) {
+                        <p class="text-muted-foreground text-xs leading-snug">
+                          {{ t(widget.description) }}
+                        </p>
+                      }
                     </button>
                   }
                 </div>
@@ -150,7 +182,7 @@ export class WidgetCatalogDialogComponent {
   // ── DI ────────────────────────────────────────────────────────────────────────
   private readonly currentAccount = inject(CurrentAccountService);
   private readonly transloco = inject(TranslocoService);
-  private readonly allWidgets = inject(DASHBOARD_WIDGET, { optional: true }) ?? [];
+  private readonly allWidgets = inject(AURORA_WIDGET, { optional: true }) ?? [];
 
   // ── Outputs ───────────────────────────────────────────────────────────────────
 

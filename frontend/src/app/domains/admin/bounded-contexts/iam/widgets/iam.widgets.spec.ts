@@ -2,7 +2,7 @@
  * Tests for `iamWidgetProviders` registration (task 7.3).
  *
  * Scenarios tested:
- *   1. Both IAM reference widgets are registered in the DASHBOARD_WIDGET multi-token.
+ *   1. Both IAM reference widgets are registered in the AURORA_WIDGET multi-token.
  *   2. Both widgets appear in the catalog when the account holds their real permission.
  *   3. Both widgets are hidden when the permission is absent (readiness gate).
  *
@@ -11,13 +11,13 @@
  * iam.widgets.ts and these tests must match the resolver's @Auth string so that widget
  * visibility always coincides with data-access permission.
  *
- * Strategy: inject DASHBOARD_WIDGET in a minimal TestBed wired with iamWidgetProviders;
+ * Strategy: inject AURORA_WIDGET in a minimal TestBed wired with iamWidgetProviders;
  * run filterWidgets to mirror catalog logic. No component rendering needed.
  */
 import '@angular/compiler';
 import { inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DASHBOARD_WIDGET, filterWidgets } from '@aurora';
+import { AURORA_WIDGET, filterWidgets } from '@aurora';
 import { iamWidgetProviders } from './iam.widgets';
 
 // ── IAM permission gate ───────────────────────────────────────────────────────
@@ -33,7 +33,7 @@ const IAM_CHART_PERMISSION = 'iam.account.get';
 // ── Helper: collect the flat widget array from the token ─────────────────────
 
 function collectWidgets() {
-  return TestBed.runInInjectionContext(() => inject(DASHBOARD_WIDGET, { optional: true }) ?? []);
+  return TestBed.runInInjectionContext(() => inject(AURORA_WIDGET, { optional: true }) ?? []);
 }
 
 // ── Setup ─────────────────────────────────────────────────────────────────────
@@ -45,7 +45,7 @@ beforeEach(() => {
 // ── 1. Registration: both widgets present in the token ────────────────────────
 
 describe('iamWidgetProviders — widget registration', () => {
-  it('registers iam.accounts.stat in DASHBOARD_WIDGET', () => {
+  it('registers iam.accounts.stat in AURORA_WIDGET', () => {
     const widgets = collectWidgets();
     const stat = widgets.find((w) => w.id === 'iam.accounts.stat');
 
@@ -53,7 +53,7 @@ describe('iamWidgetProviders — widget registration', () => {
     expect(stat).toBeDefined();
   });
 
-  it('registers iam.accounts.chart in DASHBOARD_WIDGET', () => {
+  it('registers iam.accounts.chart in AURORA_WIDGET', () => {
     const widgets = collectWidgets();
     const chart = widgets.find((w) => w.id === 'iam.accounts.chart');
 
@@ -73,20 +73,26 @@ describe('iamWidgetProviders — widget registration', () => {
 // ── 2. Widget metadata ────────────────────────────────────────────────────────
 
 describe('iamWidgetProviders — widget metadata', () => {
-  it('iam.accounts.stat uses lucideUsers icon', () => {
+  it('iam.accounts.stat icon is a CDN (Iconify) users SVG', () => {
     const widgets = collectWidgets();
     const stat = widgets.find((w) => w.id === 'iam.accounts.stat')!;
 
-    // Icon must match the one spread via iamIcons into nav-main → FAILS if renamed.
-    expect(stat.icon).toBe('lucideUsers');
+    // Icons come from a CDN via iconUrl (no @ng-icons import) → FAILS if reverted to a name.
+    expect(stat.iconUrl).toContain('api.iconify.design');
+    expect(stat.iconUrl).toContain('lucide/users');
+    // Category drives the catalog tab; description drives the card copy → FAIL if dropped/mis-set.
+    expect(stat.category).toBe('kpis');
+    expect(stat.description).toBe('dashboard.widgets.iam.ActiveAccountsStatDescription');
   });
 
-  it('iam.accounts.chart uses lucideChartPie icon', () => {
+  it('iam.accounts.chart icon is a CDN (Iconify) pie-chart SVG', () => {
     const widgets = collectWidgets();
     const chart = widgets.find((w) => w.id === 'iam.accounts.chart')!;
 
-    // Icon must match the one spread via iamIcons into nav-main → FAILS if renamed.
-    expect(chart.icon).toBe('lucideChartPie');
+    expect(chart.iconUrl).toContain('api.iconify.design');
+    expect(chart.iconUrl).toContain('lucide/chart-pie');
+    expect(chart.category).toBe('charts');
+    expect(chart.description).toBe('dashboard.widgets.iam.AccountsByTypeChartDescription');
   });
 
   it('iam.accounts.stat gates on iam.account.get (matches IamPaginateAccountsResolver @Auth)', () => {

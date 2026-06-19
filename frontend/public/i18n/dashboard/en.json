@@ -24,7 +24,9 @@
   "widgets": {
     "iam": {
       "ActiveAccountsStat": "Active accounts",
-      "AccountsByTypeChart": "Accounts by type"
+      "ActiveAccountsStatDescription": "Total number of active accounts.",
+      "AccountsByTypeChart": "Accounts by type",
+      "AccountsByTypeChartDescription": "Distribution of accounts by type."
     }
   }
 }

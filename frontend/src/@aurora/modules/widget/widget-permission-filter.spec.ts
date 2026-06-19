@@ -12,15 +12,15 @@
  */
 import '@angular/compiler';
 import { Type } from '@angular/core';
-import type { DashboardWidgetDef } from './dashboard-widget-def';
+import type { AuroraWidgetDef } from './aurora-widget-def';
 import { filterWidgets } from './widget-permission-filter';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
-const makeWidget = (id: string, permission?: string): DashboardWidgetDef => ({
+const makeWidget = (id: string, permission?: string): AuroraWidgetDef => ({
   id,
   translation: `widgets.${id}`,
-  icon: 'lucideLayoutGrid',
+  iconUrl: 'https://example.test/icon.svg',
   permission,
   component: () => Promise.resolve({} as Type<unknown>),
   span: { minCols: 2, maxCols: 6, minRows: 2, maxRows: 4, defaultCols: 3, defaultRows: 2 },

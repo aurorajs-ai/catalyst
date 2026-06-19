@@ -16,7 +16,7 @@
 import '@angular/compiler';
 import { signal, type Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { CurrentAccountService, DASHBOARD_WIDGET, type DashboardWidgetDef } from '@aurora';
+import { CurrentAccountService, AURORA_WIDGET, type AuroraWidgetDef } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, throwError } from 'rxjs';
 import { type DashboardGridItem } from '../../../../../../@aurora/modules/dashboard/components';
@@ -41,11 +41,11 @@ const span = {
   defaultRows: 2,
 };
 
-function makeWidget(id: string, permission?: string): DashboardWidgetDef {
+function makeWidget(id: string, permission?: string): AuroraWidgetDef {
   return {
     id,
     translation: `widget.${id}.Title`,
-    icon: 'lucideChartBar',
+    iconUrl: 'https://example.test/icon.svg',
     permission,
     component: () => Promise.resolve(class StubWidget {}),
     span,
@@ -162,7 +162,7 @@ class FakeCurrentAccount {
 }
 
 function setupComponent(options: {
-  widgets: DashboardWidgetDef[];
+  widgets: AuroraWidgetDef[];
   layout: DashboardLayout | null;
 }) {
   const fetchMyLayout = vi.fn().mockReturnValue(of(options.layout));
@@ -180,7 +180,7 @@ function setupComponent(options: {
     providers: [
       { provide: LayoutService, useValue: layoutService },
       { provide: CurrentAccountService, useClass: FakeCurrentAccount },
-      ...options.widgets.map((w) => ({ provide: DASHBOARD_WIDGET, useValue: w, multi: true })),
+      ...options.widgets.map((w) => ({ provide: AURORA_WIDGET, useValue: w, multi: true })),
     ],
   });
 
