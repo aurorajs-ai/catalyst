@@ -17,7 +17,7 @@ import '@angular/compiler';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AuDashboardTile } from './dashboard-tile.component';
+import { AuDashboardTile, REFRESH_COOLDOWN_MS } from './dashboard-tile.component';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -150,6 +150,40 @@ describe('AuDashboardTile — refresh interaction', () => {
 
     // If click handler were missing, spy would not be called → FAILS.
     expect(instance.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('throttles refresh during the cooldown: a second click within 3s is a no-op', () => {
+    vi.useFakeTimers();
+    try {
+      const instance = makeRefreshable();
+      const fixture = setup(false, instance);
+      const btn = queryRefreshBtn(fixture)!.nativeElement as HTMLButtonElement;
+
+      btn.click();
+      fixture.detectChanges();
+      expect(instance.refresh).toHaveBeenCalledTimes(1);
+      // Disabled + spinning during the cooldown.
+      expect(btn.disabled).toBe(true);
+      expect(queryRefreshBtn(fixture)!.nativeElement.querySelector('ng-icon')?.className).toContain(
+        'animate-spin',
+      );
+
+      // A click 1s later is ignored (still in cooldown).
+      vi.advanceTimersByTime(1000);
+      btn.click();
+      fixture.detectChanges();
+      expect(instance.refresh).toHaveBeenCalledTimes(1);
+
+      // After the full cooldown elapses, the button re-enables and refresh fires again.
+      vi.advanceTimersByTime(REFRESH_COOLDOWN_MS);
+      fixture.detectChanges();
+      expect(btn.disabled).toBe(false);
+      btn.click();
+      fixture.detectChanges();
+      expect(instance.refresh).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
