@@ -93,6 +93,8 @@ type Query {
   oAuthGetAccessTokens(query: QueryStatement, constraint: QueryStatement): [OAuthAccessToken]!
 
   oAuthPaginateAccessTokens(query: QueryStatement, constraint: QueryStatement): Pagination!
+
+  oAuthCountAccessToken(query: QueryStatement, constraint: QueryStatement): Int
 }
 
 type Mutation {

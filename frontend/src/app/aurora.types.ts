@@ -2040,6 +2040,7 @@ export type Query = {
   iamCheckPasswordMeAccount: Array<Maybe<IamAccount>>;
   iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
   iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
+  iamCountAccount?: Maybe<Scalars['Int']['output']>;
   iamFindAccount?: Maybe<IamAccount>;
   iamFindAccountById?: Maybe<IamAccount>;
   iamFindBoundedContext?: Maybe<IamBoundedContext>;
@@ -2088,6 +2089,7 @@ export type Query = {
   northwindFindShipmentById?: Maybe<NorthwindShipment>;
   northwindGetShipments: Array<Maybe<NorthwindShipment>>;
   northwindPaginateShipments: Pagination;
+  oAuthCountAccessToken?: Maybe<Scalars['Int']['output']>;
   oAuthFindAccessToken?: Maybe<OAuthAccessToken>;
   oAuthFindAccessTokenById?: Maybe<OAuthAccessToken>;
   oAuthFindApplication?: Maybe<OAuthApplication>;
@@ -2193,6 +2195,12 @@ export type QueryIamCheckUniqueEmailAccountArgs = {
 export type QueryIamCheckUniqueUsernameAccountArgs = {
   avoidUsernames?: InputMaybe<Array<Scalars['String']['input']>>;
   username: Scalars['String']['input'];
+};
+
+
+export type QueryIamCountAccountArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
 };
 
 
@@ -2476,6 +2484,12 @@ export type QueryNorthwindGetShipmentsArgs = {
 
 
 export type QueryNorthwindPaginateShipmentsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryOAuthCountAccessTokenArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
