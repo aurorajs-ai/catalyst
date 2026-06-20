@@ -7,6 +7,10 @@ import { toKebabCase } from './string-utils.js';
 // prettier-ignore
 const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
     count: [
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-count-__module_name__.controller.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-count-__module_name__.controller.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-count-__module_name__.resolver.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-count-__module_name__.resolver.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'count'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'count', '__bounded_context_name__-count-__module_name__.handler.spec.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'count', '__bounded_context_name__-count-__module_name__.handler.ts'],
@@ -54,6 +58,10 @@ const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'get', '__bounded_context_name__-get-raw-__module_names__.service.ts'],
     ],
     max: [
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-max-__module_name__.controller.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-max-__module_name__.controller.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-max-__module_name__.resolver.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-max-__module_name__.resolver.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'max'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'max', '__bounded_context_name__-max-__module_name__.handler.spec.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'max', '__bounded_context_name__-max-__module_name__.handler.ts'],
@@ -61,6 +69,10 @@ const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'max', '__bounded_context_name__-max-__module_name__.service.ts'],
     ],
     min: [
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-min-__module_name__.controller.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-min-__module_name__.controller.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-min-__module_name__.resolver.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-min-__module_name__.resolver.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'min'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'min', '__bounded_context_name__-min-__module_name__.handler.spec.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'min', '__bounded_context_name__-min-__module_name__.handler.ts'],
@@ -68,6 +80,10 @@ const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'min', '__bounded_context_name__-min-__module_name__.service.ts'],
     ],
     sum: [
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-sum-__module_name__.controller.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-sum-__module_name__.controller.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-sum-__module_name__.resolver.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-sum-__module_name__.resolver.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'sum'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'sum', '__bounded_context_name__-sum-__module_name__.handler.spec.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'sum', '__bounded_context_name__-sum-__module_name__.handler.ts'],
