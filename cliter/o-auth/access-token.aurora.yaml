@@ -93,7 +93,6 @@ aggregateProperties:
     type: dateTime
     nullable: true
 excludedOperations:
-  - count
   - createBatch
   - delete
   - getRaw

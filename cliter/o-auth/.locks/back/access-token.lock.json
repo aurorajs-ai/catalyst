@@ -1,8 +1,16 @@
 {
   "files": [
     {
-      "integrity": "sha1:23b824530f1c3afb935b0c0375915fe21665cb41",
+      "integrity": "sha1:216eb9a54f20074c86d38beb56c02fd2d3cad91d",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
+    },
+    {
+      "integrity": "sha1:a1831e9ff7b4d8934a57e98344725408f03c3776",
+      "path": "backend/src/@app/o-auth/access-token/application/count/o-auth-count-access-token.handler.ts"
+    },
+    {
+      "integrity": "sha1:09f58745a21059da867125528b273d962a99afb1",
+      "path": "backend/src/@app/o-auth/access-token/application/count/o-auth-count-access-token.service.ts"
     },
     {
       "integrity": "sha1:4d03e6bdd62a3232cfbb210eadf88f0efce8d062",
@@ -61,7 +69,7 @@
       "path": "backend/src/@app/o-auth/access-token/domain/index.ts"
     },
     {
-      "integrity": "sha1:7faf8d3049ffd7943524e4246dfef84b2fbd50ac",
+      "integrity": "sha1:7e13eb3aebb730a67d4e5f0e094bdb28dea67e95",
       "path": "backend/src/@app/o-auth/access-token/index.ts"
     },
     {
@@ -73,8 +81,20 @@
       "path": "backend/src/@app/o-auth/access-token/infrastructure/sequelize/o-auth-sequelize-access-token.repository.ts"
     },
     {
+      "integrity": "sha1:5b7b744668c2331ed3b9aadf57a97ce448757cab",
+      "path": "backend/src/@app/o-auth/index.ts"
+    },
+    {
+      "integrity": "sha1:f556875e05fc2f0b6c5a05bcad8f217acdf8213f",
+      "path": "backend/src/@api/o-auth/o-auth.module.ts"
+    },
+    {
       "integrity": "sha1:55cece91921ad2514d87997559a5a3b75066cbd6",
       "path": "backend/src/@api/o-auth/o-auth.seeder.ts"
+    },
+    {
+      "integrity": "sha1:8d644ca4cc906a8a3e7cdcd44b2c9643e2c5d337",
+      "path": "backend/src/@api/o-auth/access-token/controllers/o-auth-count-access-token.controller.ts"
     },
     {
       "integrity": "sha1:9f867a43bcae91fcea1d2bbff13c6b88b6ce09b6",
@@ -117,12 +137,16 @@
       "path": "backend/src/@api/o-auth/access-token/dto/index.ts"
     },
     {
-      "integrity": "sha1:b20d11023a60920659e9193d3706cf3c67398989",
+      "integrity": "sha1:c4e515ccc52bfe5a6c1bd4d8be2627bafc333bf2",
       "path": "backend/src/@api/o-auth/access-token/graphql/o-auth-access-token.graphql"
     },
     {
-      "integrity": "sha1:b1d7f732790fbe9efe9d5d42b2e0c3add20dde10",
+      "integrity": "sha1:6b0304cb527172ce94aca05916effe06dea4805e",
       "path": "backend/src/@api/o-auth/access-token/index.ts"
+    },
+    {
+      "integrity": "sha1:45196b9d23ea687d2f74b931dfe3c53deb24af6f",
+      "path": "backend/src/@api/o-auth/access-token/resolvers/o-auth-count-access-token.resolver.ts"
     },
     {
       "integrity": "sha1:7c5b7ed3698644ff7e24f470810ac13da596864d",

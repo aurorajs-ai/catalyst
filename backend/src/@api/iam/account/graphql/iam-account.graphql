@@ -156,6 +156,8 @@ type Query {
 
   iamPaginateAccounts(query: QueryStatement, constraint: QueryStatement): Pagination!
 
+  iamCountAccount(query: QueryStatement, constraint: QueryStatement): Int
+
   # additionalApis
   iamMeAccount: IamAccount!
 
