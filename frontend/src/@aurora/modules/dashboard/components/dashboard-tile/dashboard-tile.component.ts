@@ -222,7 +222,9 @@ export class AuDashboardTile {
   /** CSS `background-image` value for the watermark, or null when no URL is provided. */
   readonly watermarkBackground = computed<string | null>(() => {
     const url = this.watermarkUrl();
-    return url ? `url("${url}")` : null;
+    // Single-quote the url() so a double quote in the URL can't break out of the CSS value.
+    // (Angular also sanitizes the STYLE context, so this is defense-in-depth.)
+    return url ? `url('${url}')` : null;
   });
 
   // ── Interactions ─────────────────────────────────────────────────────────────

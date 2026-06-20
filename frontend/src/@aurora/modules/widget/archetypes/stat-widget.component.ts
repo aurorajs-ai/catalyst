@@ -87,8 +87,12 @@ export function formatStatValue(value: number, format: StatFormat): string {
         <span>Failed to load widget data.</span>
       </div>
     } @else {
-      <div class="space-y-1">
-        <div class="text-3xl font-bold tabular-nums">
+      <!-- -mt-3.5 pulls the headline up under the header: it cancels the tile content box's
+           top padding (p-2 = 8px) AND borrows most of the value's line-box leading (the empty
+           space above the glyph), so the number sits tight under the title. -mt-4 clipped the
+           glyph a hair at the top; going much further (≈-24px) overlaps the title text. -->
+      <div class="-mt-3.5 space-y-1 pl-1">
+        <div class="text-5xl font-bold tabular-nums">
           {{ formattedValue() }}
         </div>
 
