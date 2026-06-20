@@ -1,10 +1,11 @@
 /**
- * Tests for `iamWidgetProviders` registration (task 7.3).
+ * Tests for `iamWidgetProviders` registration (task 3.3).
  *
  * Scenarios tested:
  *   1. Both IAM reference widgets are registered in the AURORA_WIDGET multi-token.
  *   2. Both widgets appear in the catalog when the account holds their real permission.
  *   3. Both widgets are hidden when the permission is absent (readiness gate).
+ *   4. Both widgets are archetype-backed (inputs present, correct archetype shape).
  *
  * W1-B fix: the backend resolvers IamPaginateAccounts and IamGetAccounts both use
  * @Auth('iam.account.get'), NOT 'iam.account.get.items'. The permission gate in
@@ -113,15 +114,60 @@ describe('iamWidgetProviders — widget metadata', () => {
     expect(chart.permission).toBe(IAM_CHART_PERMISSION);
   });
 
-  it('both widgets provide a lazy component factory', () => {
+  it('both widgets provide a component factory', () => {
     const widgets = collectWidgets();
     const iamWidgets = widgets.filter((w) => w.id.startsWith('iam.'));
 
-    // Factory must be a function returning a Promise; eager load would defeat the design.
+    // Factory must be a function returning a Promise.
     for (const w of iamWidgets) {
       expect(typeof w.component).toBe('function');
       expect(w.component()).toBeInstanceOf(Promise);
     }
+  });
+});
+
+// ── 4. Archetype shape ────────────────────────────────────────────────────────
+
+describe('iamWidgetProviders — archetype shape', () => {
+  it('iam.accounts.stat is backed by a graphql data source (defineStatWidget)', () => {
+    const widgets = collectWidgets();
+    const stat = widgets.find((w) => w.id === 'iam.accounts.stat')!;
+
+    // Archetype-backed widgets have inputs; bespoke ones do not.
+    expect(stat.inputs).toBeDefined();
+
+    // The data source must be the declarative graphql kind — not an observable escape hatch.
+    const source = stat.inputs!['source'] as { kind: string } | undefined;
+    expect(source?.kind).toBe('graphql');
+  });
+
+  it('iam.accounts.stat uses compact format (count fits compact KPI display)', () => {
+    const widgets = collectWidgets();
+    const stat = widgets.find((w) => w.id === 'iam.accounts.stat')!;
+
+    // Large account counts (e.g. 24 800) display as "24.8K" — compact suits a KPI tile.
+    const format = stat.inputs!['format'] as string | undefined;
+    expect(format).toBe('compact');
+  });
+
+  it('iam.accounts.chart is backed by a graphql data source (defineChartWidget)', () => {
+    const widgets = collectWidgets();
+    const chart = widgets.find((w) => w.id === 'iam.accounts.chart')!;
+
+    // Archetype-backed widgets have inputs.
+    expect(chart.inputs).toBeDefined();
+
+    const source = chart.inputs!['source'] as { kind: string } | undefined;
+    expect(source?.kind).toBe('graphql');
+  });
+
+  it('iam.accounts.chart uses pie chart type', () => {
+    const widgets = collectWidgets();
+    const chart = widgets.find((w) => w.id === 'iam.accounts.chart')!;
+
+    // Chart type must be 'pie' — this is a distribution view, not a trend.
+    const chartType = chart.inputs!['chartType'] as string | undefined;
+    expect(chartType).toBe('pie');
   });
 });
 
