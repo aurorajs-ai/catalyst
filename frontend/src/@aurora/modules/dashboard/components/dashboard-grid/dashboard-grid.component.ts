@@ -6,7 +6,6 @@ import {
   ElementRef,
   inject,
   input,
-  NgZone,
   OnDestroy,
   output,
   TemplateRef,
@@ -19,7 +18,12 @@ import {
   type GridStackOptions,
 } from 'gridstack';
 import type { AuroraWidgetSpan } from '../../../widget/aurora-widget-def';
-import { mapItemGeometry, mapResizeGeometry } from './dashboard-grid.helpers';
+import {
+  buildResponsiveColumnOpts,
+  isEditableAtWidth,
+  mapItemGeometry,
+  mapResizeGeometry,
+} from './dashboard-grid.helpers';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -65,13 +69,14 @@ const CELL_HEIGHT = 105;
  *
  * ## Why the vanilla core and not the official Angular wrapper
  * The previous engine (angular-gridster2) recomputed its `$options` object on every change
- * detection pass, so under Angular's ZONELESS provider it never stabilized → NG0103 infinite
- * change detection. We could not fix that from the consumer side. The official Gridstack
- * Angular wrapper (`GridstackComponent`) also runs `Default` change detection and is not
- * instrumented for zoneless. So we drive the VANILLA core ourselves and contain change
- * detection by design: Gridstack is initialized and mutated entirely OUTSIDE the Angular
- * zone, and we re-enter the zone only on the TERMINAL `dragstop` / `resizestop` events to
- * emit outputs. No work happens on every mousemove, and no Angular trigger fires per tick.
+ * detection pass, so under Angular's zoneless change detection (the default since v21) it never
+ * stabilized → NG0103 infinite change detection. We could not fix that from the consumer side.
+ * The official Gridstack Angular wrapper (`GridstackComponent`) also runs `Default` change
+ * detection and is not instrumented for zoneless. So we drive the VANILLA core ourselves: it
+ * owns the layout DOM and mutates it directly, and Angular is notified ONLY on the TERMINAL
+ * `dragstop` / `resizestop` events (and the width observer) — never per mousemove. Those
+ * handlers emit outputs whose consumers write signals, which is what schedules change detection
+ * in this zoneless app; no `NgZone` plumbing is needed.
  *
  * ## Content projection (the design challenge)
  * Gridstack owns the layout DOM of each `.grid-stack-item`. A single `<ng-content>` cannot
@@ -152,7 +157,6 @@ export class AuDashboardGrid implements OnDestroy {
   // ── DI ──────────────────────────────────────────────────────────────────────
 
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
-  private readonly ngZone = inject(NgZone);
 
   // ── Inputs ──────────────────────────────────────────────────────────────────
 
@@ -179,6 +183,13 @@ export class AuDashboardGrid implements OnDestroy {
   /** Emitted when an item is resized. Payload is clamped to the widget's span. */
   readonly itemResize = output<DashboardGridItemGeometry>();
 
+  /**
+   * Emitted when the grid crosses the desktop/tablet width threshold — `true` when the grid is
+   * wide enough to edit (desktop), `false` below it. The page uses this to hide its edit
+   * affordances (Edit/Save/add-widget) so editing is only offered where it is actually allowed.
+   */
+  readonly editableByWidthChange = output<boolean>();
+
   // ── Gridstack state (managed outside Angular's zone) ──────────────────────────
 
   /** The live Gridstack instance. `null` until `afterNextRender` initializes it. */
@@ -187,28 +198,29 @@ export class AuDashboardGrid implements OnDestroy {
   /** Elements already converted to Gridstack widgets, keyed by item id. */
   private readonly managed = new Map<string, GridItemHTMLElement>();
 
+  /** Whether the grid is currently wide enough to allow editing (desktop width). */
+  private editableByWidth = true;
+
+  /** Observes the grid's own width to drive the responsive edit gate. Disposed on destroy. */
+  private widthObserver: ResizeObserver | null = null;
+
   constructor() {
-    // Initialize Gridstack once, after the first render, OUTSIDE Angular's zone so its
-    // internal listeners and DOM mutations never schedule change detection.
-    afterNextRender(() => {
-      this.ngZone.runOutsideAngular(() => this.initGrid());
-    });
+    // Initialize Gridstack once, after the first render (the `.grid-stack` DOM must exist).
+    afterNextRender(() => this.initGrid());
 
     // Reconcile membership (add/remove) and edit-mode after every render that changed
     // `items()` or `editMode()`. afterRenderEffect runs post-DOM, so newly `@for`-rendered
-    // `.grid-stack-item` elements already exist when we makeWidget() them. We stay outside
-    // the zone — reconciliation is pure DOM/engine work with no Angular triggers.
+    // `.grid-stack-item` elements already exist when we makeWidget() them. This is pure
+    // DOM/engine work — Gridstack owns its layout DOM and triggers no Angular change detection.
     afterRenderEffect(() => {
-      const items = this.items();
-      const edit = this.editMode();
-      this.ngZone.runOutsideAngular(() => {
-        this.reconcileMembership(items);
-        this.applyEditMode(edit);
-      });
+      this.reconcileMembership(this.items());
+      this.applyEditMode(this.editMode());
     });
   }
 
   ngOnDestroy(): void {
+    this.widthObserver?.disconnect();
+    this.widthObserver = null;
     this.grid?.destroy();
     this.grid = null;
     this.managed.clear();
@@ -223,16 +235,20 @@ export class AuDashboardGrid implements OnDestroy {
       return;
     }
 
+    // Seed the edit gate from the grid's current width BEFORE init, so `staticGrid` starts correct.
+    this.editableByWidth = isEditableAtWidth(gridEl.clientWidth);
+
     const options: GridStackOptions = {
       column: GRID_COLUMNS,
       cellHeight: CELL_HEIGHT,
       // float:false → items compact upward; vertical growth is unbounded (no maxRow).
       float: false,
       margin: 8,
-      // No `columnOpts` → Gridstack keeps the 12-column layout at all widths (no
-      // one-column collapse on narrow viewports), preserving the previous fixed-grid feel.
-      // Start in the current edit state; reconciliation keeps it in sync afterwards.
-      staticGrid: !this.editMode(),
+      // Responsive: reflow by the grid's own width (12 → 6 → 1 columns) so widgets stay usable on
+      // tablet/phone instead of shrinking 12 fixed columns into uselessness. See the helper.
+      columnOpts: buildResponsiveColumnOpts(),
+      // Start static unless editing AND wide enough to edit; reconciliation keeps it in sync.
+      staticGrid: !this.isEffectivelyEditable(),
       // Shadcn-styled placeholder. Drag ONLY from the tile's grip handle (`.au-widget-drag-
       // handle`), never the whole content — so a widget's own clickable content (buttons,
       // links, charts) stays interactive and a click never starts a drag.
@@ -254,10 +270,52 @@ export class AuDashboardGrid implements OnDestroy {
     this.grid.on('dragstop', (_event, el) => this.onDragStop(el));
     this.grid.on('resizestop', (_event, el) => this.onResizeStop(el));
 
+    // Watch the grid's OWN width to drive the desktop-only edit gate. Stays outside the zone;
+    // re-enters only to emit the terminal threshold-cross event. Gridstack handles the column
+    // reflow itself (via columnOpts) — this observer only governs whether editing is allowed.
+    this.widthObserver = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width ?? gridEl.clientWidth;
+      // Drive the responsive column reflow from this (reliable) observer rather than depending
+      // solely on Gridstack's internal resize trigger: `onResize` re-evaluates the breakpoints
+      // for the current grid width and is idempotent, so it both collapses and RESTORES the
+      // cached 12-column layout when the grid widens again.
+      this.grid?.onResize(width);
+      this.applyEditableByWidth(isEditableAtWidth(width));
+    });
+    this.widthObserver.observe(gridEl);
+
     // The effect that runs before initGrid saw no grid; reconcile once now so any items
     // rendered after init but not auto-converted get picked up.
     this.reconcileMembership(this.items());
     this.applyEditMode(this.editMode());
+
+    // Emit the SEEDED editability once so the page syncs on a FRESH load at any width. Without
+    // this, a dashboard that loads directly at tablet/phone width never gets an emit (the
+    // observer's change-guard suppresses the no-op), leaving the page's `canEditByWidth` at its
+    // default `true` → edit affordances shown over a grid that is already static (dead clicks).
+    this.editableByWidthChange.emit(this.editableByWidth);
+  }
+
+  /**
+   * Whether editing is effectively active right now: the consumer asked for edit mode AND the
+   * grid is wide enough (desktop). Used for `staticGrid` so a narrow grid is always static.
+   */
+  private isEffectivelyEditable(): boolean {
+    return this.editMode() && this.editableByWidth;
+  }
+
+  /**
+   * Updates the width-based edit gate. On a threshold crossing, re-applies the effective static
+   * state and emits `editableByWidthChange` so the page can sync its edit affordances. No-op when
+   * the gate value is unchanged (avoids churn on every resize tick).
+   */
+  private applyEditableByWidth(editable: boolean): void {
+    if (editable === this.editableByWidth) {
+      return;
+    }
+    this.editableByWidth = editable;
+    this.applyEditMode(this.editMode());
+    this.editableByWidthChange.emit(editable);
   }
 
   // ── Membership reconciliation (add / remove) ─────────────────────────────────
@@ -297,9 +355,15 @@ export class AuDashboardGrid implements OnDestroy {
     }
   }
 
-  /** Toggles drag/resize for the whole grid based on edit mode. No-op until initialized. */
-  private applyEditMode(edit: boolean): void {
-    this.grid?.setStatic(!edit);
+  /**
+   * Toggles drag/resize for the whole grid. The grid is interactive only when the consumer asked
+   * for edit mode AND the width allows it (desktop) — below the tablet breakpoint it stays static,
+   * so a responsive collapse can never be dragged/resized into a saved layout. No-op until init.
+   */
+  private applyEditMode(_edit: boolean): void {
+    // `_edit` is the afterRenderEffect's tracked read of editMode(); the effective state is
+    // computed via isEffectivelyEditable() so the edit/width combo lives in ONE place.
+    this.grid?.setStatic(!this.isEffectivelyEditable());
   }
 
   // ── Terminal event handlers ───────────────────────────────────────────────────
@@ -309,7 +373,7 @@ export class AuDashboardGrid implements OnDestroy {
     if (item === null) {
       return;
     }
-    this.ngZone.run(() => this.itemChange.emit(mapItemGeometry(item)));
+    this.itemChange.emit(mapItemGeometry(item));
   }
 
   private onResizeStop(el: GridItemHTMLElement): void {
@@ -317,7 +381,7 @@ export class AuDashboardGrid implements OnDestroy {
     if (item === null) {
       return;
     }
-    this.ngZone.run(() => this.itemResize.emit(mapResizeGeometry(item)));
+    this.itemResize.emit(mapResizeGeometry(item));
   }
 
   // ── Private ──────────────────────────────────────────────────────────────────

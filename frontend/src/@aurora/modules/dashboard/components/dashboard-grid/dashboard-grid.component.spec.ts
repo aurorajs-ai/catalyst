@@ -19,7 +19,14 @@
  */
 import '@angular/compiler';
 import type { DashboardGridItem } from './dashboard-grid.component';
-import { mapItemGeometry, mapResizeGeometry } from './dashboard-grid.helpers';
+import {
+  buildResponsiveColumnOpts,
+  DASHBOARD_PHONE_MAX_W,
+  DASHBOARD_TABLET_MAX_W,
+  isEditableAtWidth,
+  mapItemGeometry,
+  mapResizeGeometry,
+} from './dashboard-grid.helpers';
 
 // ── Factory ───────────────────────────────────────────────────────────────────
 
@@ -85,5 +92,38 @@ describe('mapResizeGeometry — span clamping', () => {
     // span.minRows = 2; rows = 1 → clamped to 2.
     const result = mapResizeGeometry(makeItem({ cols: 3, rows: 1 }));
     expect(result.rows).toBe(2);
+  });
+});
+
+// ── 7. buildResponsiveColumnOpts — responsive breakpoints ─────────────────────
+
+describe('buildResponsiveColumnOpts — responsive column breakpoints', () => {
+  it('reduces columns by grid width: 6 at tablet, 1 at phone, measured against the grid', () => {
+    const opts = buildResponsiveColumnOpts();
+    // Measured against the grid's own width, not the window (sidebar-aware).
+    expect(opts.breakpointForWindow).toBe(false);
+    const byWidth = Object.fromEntries((opts.breakpoints ?? []).map((b) => [b.w, b.c]));
+    expect(byWidth[DASHBOARD_TABLET_MAX_W]).toBe(6);
+    expect(byWidth[DASHBOARD_PHONE_MAX_W]).toBe(1);
+  });
+
+  it('stacks widgets as a vertical list at the phone breakpoint', () => {
+    const opts = buildResponsiveColumnOpts();
+    const phone = (opts.breakpoints ?? []).find((b) => b.w === DASHBOARD_PHONE_MAX_W);
+    expect(phone?.layout).toBe('list');
+  });
+});
+
+// ── 8. isEditableAtWidth — editing gated to desktop ───────────────────────────
+
+describe('isEditableAtWidth — editing gated to desktop width', () => {
+  it('allows editing only above the tablet breakpoint', () => {
+    expect(isEditableAtWidth(DASHBOARD_TABLET_MAX_W + 1)).toBe(true);
+  });
+
+  it('disables editing at and below the tablet breakpoint (tablet and phone are read-only)', () => {
+    expect(isEditableAtWidth(DASHBOARD_TABLET_MAX_W)).toBe(false);
+    expect(isEditableAtWidth(DASHBOARD_PHONE_MAX_W)).toBe(false);
+    expect(isEditableAtWidth(320)).toBe(false);
   });
 });

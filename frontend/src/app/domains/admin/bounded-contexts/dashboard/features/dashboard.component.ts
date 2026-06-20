@@ -99,53 +99,57 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
           <p class="text-muted-foreground mt-1 text-sm">{{ t('dashboard.page.Subtitle') }}</p>
         </div>
 
+        <!-- Edit affordances are offered only at desktop width (canEditByWidth): below the tablet
+             breakpoint the dashboard is read-only, so the persisted layout is always 12-column. -->
         <div class="flex shrink-0 items-center gap-2">
-          @if (editMode()) {
-            <button
-              hlmBtn
-              size="sm"
-              (click)="openCatalog()"
-            >
-              <ng-icon
-                name="lucidePlus"
-                class="sm:mr-1"
-                hlm
+          @if (canEditByWidth()) {
+            @if (editMode()) {
+              <button
+                hlmBtn
                 size="sm"
-              />
-              <span class="hidden sm:inline">{{ t('dashboard.page.AddWidget') }}</span>
-            </button>
-            <button
-              [disabled]="saving()"
-              hlmBtn
-              size="sm"
-              variant="default"
-              (click)="saveLayout()"
-            >
-              {{ t('dashboard.page.SaveLayout') }}
-            </button>
-            <button
-              hlmBtn
-              size="sm"
-              variant="outline"
-              (click)="finishEditing()"
-            >
-              {{ t('dashboard.page.DoneEditing') }}
-            </button>
-          } @else {
-            <button
-              hlmBtn
-              size="sm"
-              variant="outline"
-              (click)="startEditing()"
-            >
-              <ng-icon
-                name="lucideSquarePen"
-                class="sm:mr-1"
-                hlm
+                (click)="openCatalog()"
+              >
+                <ng-icon
+                  name="lucidePlus"
+                  class="sm:mr-1"
+                  hlm
+                  size="sm"
+                />
+                <span class="hidden sm:inline">{{ t('dashboard.page.AddWidget') }}</span>
+              </button>
+              <button
+                [disabled]="saving()"
+                hlmBtn
                 size="sm"
-              />
-              {{ t('dashboard.page.EditLayout') }}
-            </button>
+                variant="default"
+                (click)="saveLayout()"
+              >
+                {{ t('dashboard.page.SaveLayout') }}
+              </button>
+              <button
+                hlmBtn
+                size="sm"
+                variant="outline"
+                (click)="finishEditing()"
+              >
+                {{ t('dashboard.page.DoneEditing') }}
+              </button>
+            } @else {
+              <button
+                hlmBtn
+                size="sm"
+                variant="outline"
+                (click)="startEditing()"
+              >
+                <ng-icon
+                  name="lucideSquarePen"
+                  class="sm:mr-1"
+                  hlm
+                  size="sm"
+                />
+                {{ t('dashboard.page.EditLayout') }}
+              </button>
+            }
           }
         </div>
       </div>
@@ -170,6 +174,7 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
             [tileTemplate]="tile"
             (itemChange)="onItemChange($event)"
             (itemResize)="onItemResize($event)"
+            (editableByWidthChange)="onEditableByWidthChange($event)"
           />
 
           <!-- Per-item tile, rendered by the grid inside each grid-stack-item-content.
@@ -232,6 +237,13 @@ export default class DashboardComponent implements OnInit {
 
   /** When true, drag / resize / delete / add are enabled. */
   readonly editMode = signal(false);
+
+  /**
+   * Whether the grid is wide enough (desktop) to offer layout editing. Driven by the grid's
+   * `editableByWidthChange` output. Below the tablet breakpoint the edit affordances are hidden
+   * and editing is forced off, so only the 12-column desktop layout is ever persisted.
+   */
+  readonly canEditByWidth = signal(true);
 
   /** Whether the widget catalog dialog is open. */
   readonly catalogOpen = signal(false);
@@ -339,6 +351,18 @@ export default class DashboardComponent implements OnInit {
 
   finishEditing(): void {
     this.editMode.set(false);
+  }
+
+  /**
+   * Reacts to the grid crossing the desktop/tablet width threshold. Mirrors the editability into
+   * `canEditByWidth` (gates the affordances) and, when the grid shrinks below desktop while in
+   * edit mode, exits edit mode so the dashboard isn't left in a stuck, non-interactive edit state.
+   */
+  onEditableByWidthChange(editable: boolean): void {
+    this.canEditByWidth.set(editable);
+    if (!editable && this.editMode()) {
+      this.finishEditing();
+    }
   }
 
   openCatalog(): void {
