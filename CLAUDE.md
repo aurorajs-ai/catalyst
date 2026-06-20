@@ -240,6 +240,14 @@ Frame + buttons live in the shell's partial (`view-frame.eta` for view mode, `di
 
 **Key templates** live under `src/templates/codegen/`: form/detail/list components under `frontend/module/__module_name__/features/`; shared partials under `partials/form/` (`view-frame.eta`, `dialog-frame.eta`, `form-body.eta`, `field-label.eta`). Emission planner: `src/generator/handlers/front.handler.ts::generateModuleFiles`.
 
+## Backend aggregation endpoints
+
+The aggregation operations `count`, `sum`, `max`, and `min` emit a full `@api` layer — a GraphQL resolver, a REST controller (`POST <bc>/<module>/<op>`), and a `Query` field in the `.graphql` SDL — in addition to their `@app` handler/service. Emission is default-on and gated per-operation by `isAllowPath`, so listing an operation in an aggregate's `excludedOperations` suppresses the whole vertical (`@api` + `@app`). All four reuse `@Auth('<bc>.<module>.get')` (aggregations are reads; no dedicated permission is seeded).
+
+`count` is field-agnostic (`<bc>Count<Module>(query, constraint): Int`); `sum`/`max`/`min` take a required `field: String!` and return `Float`. The `field`/`column` argument is at positional index 0 of `main(...)`, with the tenant `account: IamAccountResponse` (when `hasTenant`) emitted AFTER it — the aggregation **services stay tenant-agnostic**; `account` is threaded only through the handler and the resolver/controller (`@TenantConstraint()` + `@CurrentAccount()`). Zero-row semantics pass through the repository: `count → 0`, `sum`/`max`/`min → null`.
+
+The full contract (scenarios, argument order, exclusion) lives in `openspec/specs/backend-module-generator/spec.md`. **`sum`/`max`/`min` accept an arbitrary `field`** — hardening (a per-property aggregatable allowlist) is a pending follow-up, not yet enforced at codegen.
+
 ## CI/CD
 
 GitHub Actions workflows handle testing (matrix: Ubuntu/Windows, multiple Node versions), automatic release creation on push to main (with version checking), and npm publishing on GitHub release.
