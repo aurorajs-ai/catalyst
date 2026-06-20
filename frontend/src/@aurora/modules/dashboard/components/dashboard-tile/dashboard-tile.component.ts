@@ -1,10 +1,27 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, computed, contentChild, input, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  contentChild,
+  DestroyRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGripVertical, lucideRefreshCw, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { isRefreshable } from '../../../widget/refreshable-widget';
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+/**
+ * Refresh cooldown (ms): how long the refresh icon spins and stays disabled after a click.
+ * Throttles redundant refreshes and guarantees a minimum feedback window.
+ */
+export const REFRESH_COOLDOWN_MS = 3000;
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -103,13 +120,18 @@ import { isRefreshable } from '../../../widget/refreshable-widget';
         {{ title() }}
       </span>
 
-      <!-- Refresh button — normal mode + refreshable instance only -->
+      <!-- Refresh button — normal mode + refreshable instance only.
+           On click the icon spins for a fixed cooldown (REFRESH_COOLDOWN_MS) during which the
+           button is disabled: this throttles redundant refreshes, guarantees a minimum visual
+           feedback window, and reads as "busy". motion-reduce:animate-none honours users who
+           prefer reduced motion (the cooldown still applies — only the spin is suppressed). -->
       @if (!editMode() && isWidgetRefreshable()) {
         <button
           data-testid="refresh-btn"
           aria-label="Refresh widget"
           type="button"
           class="text-muted-foreground shrink-0"
+          [disabled]="refreshing()"
           hlmBtn
           variant="ghost"
           size="icon"
@@ -117,7 +139,8 @@ import { isRefreshable } from '../../../widget/refreshable-widget';
         >
           <ng-icon
             name="lucideRefreshCw"
-            class="size-4"
+            class="size-4 motion-reduce:animate-none"
+            [class.animate-spin]="refreshing()"
           />
         </button>
       }
@@ -195,6 +218,10 @@ export class AuDashboardTile {
    */
   private readonly projectedOutlet = contentChild(NgComponentOutlet);
 
+  // ── DI ────────────────────────────────────────────────────────────────────────
+
+  private readonly _destroyRef = inject(DestroyRef);
+
   // ── Outputs ─────────────────────────────────────────────────────────────────
 
   /** Emitted when the user clicks the delete button in edit mode. */
@@ -227,13 +254,44 @@ export class AuDashboardTile {
     return url ? `url('${url}')` : null;
   });
 
+  // ── Refresh cooldown ──────────────────────────────────────────────────────────
+
+  /**
+   * True from the moment refresh is clicked until the cooldown elapses. Drives both the
+   * icon spin and the disabled state, so a refresh can't be re-fired for REFRESH_COOLDOWN_MS.
+   */
+  readonly refreshing = signal(false);
+
+  /** Handle for the in-flight cooldown timer, cleared on destroy to avoid a late signal write. */
+  private _refreshTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    this._destroyRef.onDestroy(() => {
+      if (this._refreshTimer !== null) {
+        clearTimeout(this._refreshTimer);
+        this._refreshTimer = null;
+      }
+    });
+  }
+
   // ── Interactions ─────────────────────────────────────────────────────────────
 
   onRefresh(): void {
-    const instance = this.resolvedInstance();
-    if (isRefreshable(instance)) {
-      instance.refresh();
+    // Cooldown guard: ignore clicks while spinning (belt-and-suspenders with [disabled]).
+    if (this.refreshing()) {
+      return;
     }
+    const instance = this.resolvedInstance();
+    if (!isRefreshable(instance)) {
+      return;
+    }
+
+    instance.refresh();
+    this.refreshing.set(true);
+    this._refreshTimer = setTimeout(() => {
+      this.refreshing.set(false);
+      this._refreshTimer = null;
+    }, REFRESH_COOLDOWN_MS);
   }
 }
 
