@@ -91,7 +91,7 @@ describe('oAuthWidgetProviders — widget metadata', () => {
     expect(stat.iconUrl).toContain('lucide/key-round');
     // Category drives the catalog tab; description drives the card copy → FAIL if dropped/mis-set.
     expect(stat.category).toBe('kpis');
-    expect(stat.description).toBe('dashboard.widgets.oAuth.ActiveTokensStatDescription');
+    expect(stat.description).toBe('dashboard.widgets.oAuth.IssuedTokensStatDescription');
   });
 
   it('oAuth.clientsByGrantType.chart icon is a CDN (Iconify) chart-bar SVG', () => {

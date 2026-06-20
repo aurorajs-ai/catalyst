@@ -23,7 +23,7 @@
  * `RefreshableWidget` capability locally — no page-level signal is written from render.
  */
 import { NgComponentOutlet } from '@angular/common';
-import { Component, computed, inject, signal, type Type } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, type Type } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   AURORA_WIDGET,
@@ -212,7 +212,7 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
     </div>
   `,
 })
-export default class DashboardComponent {
+export default class DashboardComponent implements OnInit {
   // ── DI ──────────────────────────────────────────────────────────────────────
   private readonly layoutService = inject(LayoutService);
   private readonly currentAccount = inject(CurrentAccountService);

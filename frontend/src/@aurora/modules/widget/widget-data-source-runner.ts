@@ -1,4 +1,5 @@
-import { inject, signal, type Signal } from '@angular/core';
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Apollo } from 'apollo-angular';
 import { finalize, map, type Observable } from 'rxjs';
 import type { WidgetDataSource } from './widget-data-source';
@@ -16,26 +17,42 @@ export interface WidgetDataSourceState<T> {
   readonly value: Signal<T | null>;
   /** The last error thrown by the source; `null` when healthy. */
   readonly error: Signal<unknown>;
+  /**
+   * Cancels the active subscription immediately.
+   *
+   * Called by archetypes in `_run()` before starting a new run — prevents the
+   * previous in-flight subscription from writing to stale signals after a
+   * `refresh()` call replaces the state object.
+   */
+  readonly unsubscribe: () => void;
 }
 
 /**
  * Executes a `WidgetDataSource<T>` and returns normalized `loading / value /
- * error` signals.
+ * error` signals plus an `unsubscribe()` handle.
  *
  * Must be called inside an Angular injection context (component constructor,
- * `runInInjectionContext`, etc.) because the `graphql` kind uses `inject(Apollo)`.
+ * `runInInjectionContext`, etc.) because:
+ *   - the `graphql` kind uses `inject(Apollo)`, and
+ *   - `DestroyRef` is injected to auto-cancel on component destroy
+ *     (`takeUntilDestroyed`), preventing subscription leaks after component
+ *     teardown (C1 fix).
  *
  * Design D3: the `graphql` kind is the primary, auditable path; `observable`
  * is the escape hatch. Both paths converge on the same signal normalization so
  * archetypes are unaware of the underlying kind.
  */
 export function runWidgetDataSource<T>(source: WidgetDataSource<T>): WidgetDataSourceState<T> {
+  const destroyRef = inject(DestroyRef);
   const loading = signal(true);
   const value = signal<T | null>(null);
   const error = signal<unknown>(null);
 
-  buildStream(source)
-    .pipe(finalize(() => loading.set(false)))
+  const sub = buildStream(source)
+    .pipe(
+      takeUntilDestroyed(destroyRef),
+      finalize(() => loading.set(false)),
+    )
     .subscribe({
       next: (v) => {
         value.set(v);
@@ -47,7 +64,7 @@ export function runWidgetDataSource<T>(source: WidgetDataSource<T>): WidgetDataS
       },
     });
 
-  return { loading, value, error };
+  return { loading, value, error, unsubscribe: () => sub.unsubscribe() };
 }
 
 // ---------------------------------------------------------------------------

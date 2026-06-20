@@ -42,6 +42,16 @@ export interface TableColumnDef {
           <div class="bg-muted h-6 w-full rounded"></div>
         }
       </div>
+    } @else if (error()) {
+      <div
+        data-testid="error-state"
+        aria-live="polite"
+        role="alert"
+        class="text-destructive flex items-center gap-2 text-sm"
+      >
+        <span aria-hidden="true">⚠</span>
+        <span>Failed to load widget data.</span>
+      </div>
     } @else {
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
@@ -58,7 +68,7 @@ export interface TableColumnDef {
             @for (row of rows(); track $index) {
               <tr class="border-b last:border-0">
                 @for (col of columns(); track col.key) {
-                  <td class="px-2 py-1">{{ row[col.key] }}</td>
+                  <td class="px-2 py-1">{{ cellDisplay(row[col.key]) }}</td>
                 }
               </tr>
             }
@@ -113,10 +123,25 @@ export class TableWidgetComponent implements OnInit, RefreshableWidget {
     this._run();
   }
 
+  // ─── Template helpers ─────────────────────────────────────────────────────
+
+  /**
+   * Formats a raw cell value for display in the table (W6c fix).
+   * Converts booleans to Yes/No, null/undefined to '—', objects to their JSON
+   * representation, and everything else to its string form.
+   */
+  cellDisplay(value: unknown): string {
+    if (value === null || value === undefined) return '—';
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (typeof value === 'object') return JSON.stringify(value);
+    return String(value);
+  }
+
   // ─── Private ─────────────────────────────────────────────────────────────
 
   private _run(): void {
     runInInjectionContext(this._injector, () => {
+      this._state()?.unsubscribe();
       this._state.set(runWidgetDataSource(this.source()));
     });
   }

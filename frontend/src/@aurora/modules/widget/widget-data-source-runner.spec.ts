@@ -227,3 +227,72 @@ describe('runWidgetDataSource — graphql source, error', () => {
     expect(runner.loading()).toBe(false);
   });
 });
+
+// ── G. Unsubscribe — calling unsubscribe() stops further emissions ────────────
+
+describe('runWidgetDataSource — unsubscribe() stops emissions', () => {
+  it('calling unsubscribe() means late Subject emissions do not update value', () => {
+    TestBed.configureTestingModule({});
+
+    const subject = new Subject<number>();
+    const source: WidgetDataSource<number> = {
+      kind: 'observable',
+      connect: () => subject.asObservable(),
+    };
+
+    const runner = TestBed.runInInjectionContext(() => runWidgetDataSource(source));
+
+    // First emission before unsubscribe — value should update.
+    subject.next(10);
+    expect(runner.value()).toBe(10);
+
+    // Unsubscribe — the returned state exposes the method.
+    runner.unsubscribe();
+
+    // Late emission after unsubscribe must NOT update the value signal.
+    // If unsubscribe() were a no-op, this would still be 10 after next emission to 99,
+    // but the test asserts it stays at 10 — any late write would FAIL this test when
+    // we check it remains at 10 without the new value arriving.
+    subject.next(99);
+    expect(runner.value()).toBe(10); // must NOT have updated to 99
+  });
+
+  it('the returned state has an unsubscribe method', () => {
+    TestBed.configureTestingModule({});
+
+    const source: WidgetDataSource<number> = {
+      kind: 'observable',
+      connect: () => new Subject<number>().asObservable(),
+    };
+
+    const runner = TestBed.runInInjectionContext(() => runWidgetDataSource(source));
+
+    // If unsubscribe were not on the interface this would be a TS / runtime error.
+    expect(typeof runner.unsubscribe).toBe('function');
+  });
+});
+
+// ── H. DestroyRef teardown — Subject has no observers after unsubscribe ───────
+
+describe('runWidgetDataSource — Subject loses observer after unsubscribe', () => {
+  it('Subject.observed becomes false after unsubscribe() is called', () => {
+    TestBed.configureTestingModule({});
+
+    const subject = new Subject<number>();
+    const source: WidgetDataSource<number> = {
+      kind: 'observable',
+      connect: () => subject.asObservable(),
+    };
+
+    const runner = TestBed.runInInjectionContext(() => runWidgetDataSource(source));
+
+    // The runner subscribed — subject must have observers.
+    expect(subject.observed).toBe(true);
+
+    runner.unsubscribe();
+
+    // After unsubscribe the Subject should have no active observers.
+    // If unsubscribe() did nothing, observed would remain true → FAILS.
+    expect(subject.observed).toBe(false);
+  });
+});

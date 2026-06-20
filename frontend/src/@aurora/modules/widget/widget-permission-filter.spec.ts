@@ -12,6 +12,7 @@
  */
 import '@angular/compiler';
 import { Type } from '@angular/core';
+import { vi } from 'vitest';
 import type { AuroraWidgetDef } from './aurora-widget-def';
 import { filterWidgets } from './widget-permission-filter';
 
@@ -153,5 +154,42 @@ describe('filterWidgets — array permission require-all', () => {
     );
     // untagged (no perm) + taggedWidget (single perm held) + dualWidget (both held) = 3
     expect(result).toHaveLength(3);
+  });
+});
+
+// ── 6. permission: [] — empty array is treated as not gated (always visible) ──
+
+const emptyPermWidget = makeWidget('test.empty', []);
+
+describe('filterWidgets — permission: [] treated as not gated', () => {
+  it('shows a widget with permission:[] even with an empty session (vacuous true)', () => {
+    const result = filterWidgets([emptyPermWidget], [], true);
+    // [] is vacuously true with .every() — the filter must treat it as not-gated.
+    // If the filter hid this widget, result would be 0 → FAILS.
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe('test.empty');
+  });
+
+  it('shows a widget with permission:[] even when permissionsLoaded is false', () => {
+    // Empty-array widgets are treated as not-gated, so the readiness gate does not apply.
+    const result = filterWidgets([emptyPermWidget], [], false);
+    expect(result).toHaveLength(1);
+  });
+});
+
+// ── 7. permission: [] — dev warning ──────────────────────────────────────────
+
+describe('filterWidgets — permission: [] emits a dev warning', () => {
+  it('calls console.warn once when a widget has permission:[] and isDevMode() is true', () => {
+    // angular/core#isDevMode returns true in the Vitest/TestBed environment by default.
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    filterWidgets([emptyPermWidget], [], true);
+
+    // If no warning were emitted, the spy would have 0 calls → FAILS.
+    expect(warnSpy).toHaveBeenCalledOnce();
+    expect(warnSpy.mock.calls[0][0]).toContain('test.empty');
+
+    warnSpy.mockRestore();
   });
 });

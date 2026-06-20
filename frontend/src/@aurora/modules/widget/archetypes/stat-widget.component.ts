@@ -33,8 +33,11 @@ export type StatFormat = (typeof STAT_FORMAT)[keyof typeof STAT_FORMAT];
 export function formatStatValue(value: number, format: StatFormat): string {
   switch (format) {
     case 'compact': {
-      if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-      if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
+      if (!isFinite(value)) return '—';
+      const abs = Math.abs(value);
+      const sign = value < 0 ? '-' : '';
+      if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1)}M`;
+      if (abs >= 1_000) return `${sign}${(abs / 1_000).toFixed(1)}K`;
       return String(value);
     }
     case 'currency':
@@ -72,6 +75,16 @@ export function formatStatValue(value: number, format: StatFormat): string {
         @if (label()) {
           <div class="bg-muted h-4 w-16 rounded"></div>
         }
+      </div>
+    } @else if (error()) {
+      <div
+        data-testid="error-state"
+        aria-live="polite"
+        role="alert"
+        class="text-destructive flex items-center gap-2 text-sm"
+      >
+        <span aria-hidden="true">⚠</span>
+        <span>Failed to load widget data.</span>
       </div>
     } @else {
       <div class="space-y-1">
@@ -164,15 +177,18 @@ export class StatWidgetComponent implements OnInit, RefreshableWidget {
 
   private _run(): void {
     runInInjectionContext(this._injector, () => {
+      this._state()?.unsubscribe();
       this._state.set(runWidgetDataSource(this.source()));
 
       const deltaSource = this.delta();
       if (deltaSource !== null) {
+        this._deltaState()?.unsubscribe();
         this._deltaState.set(runWidgetDataSource(deltaSource));
       }
 
       const sparklineSource = this.sparkline();
       if (sparklineSource !== null) {
+        this._sparklineState()?.unsubscribe();
         this._sparklineState.set(runWidgetDataSource(sparklineSource));
       }
     });
