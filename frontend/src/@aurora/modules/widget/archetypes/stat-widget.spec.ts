@@ -90,6 +90,9 @@ describe('defineStatWidget — factory output shape', () => {
     expect(def.translation).toBe('test.stat.title');
     expect(def.inputs?.['source']).toBe(source);
     expect(def.inputs?.['format']).toBe('number');
+    // The icon is surfaced as a tile-level background watermark (opt-in per archetype):
+    // defineStatWidget mirrors iconUrl into watermarkIconUrl so the dashboard tile paints it.
+    expect(def.watermarkIconUrl).toBe('https://example.com/icon.svg');
     expect(def.span).toBeDefined();
     expect(def.span.defaultCols).toBe(2);
     expect(def.span.defaultRows).toBe(2);

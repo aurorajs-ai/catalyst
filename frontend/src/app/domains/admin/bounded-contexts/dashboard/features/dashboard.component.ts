@@ -181,6 +181,7 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
             <au-dashboard-tile
               [editMode]="editMode()"
               [title]="t(titleFor(item.id))"
+              [watermarkUrl]="watermarkFor(item.id)"
               (delete)="onDelete(item.id)"
             >
               @if (componentFor(item.id); as widgetComponent) {
@@ -315,6 +316,19 @@ export default class DashboardComponent implements OnInit {
       return null;
     }
     return this.registeredWidgets.find((w) => w.id === widgetId)?.link ?? null;
+  }
+
+  /**
+   * Optional background-watermark icon URL for a grid item's widget. Only archetypes
+   * that opt in (stat/KPI tiles via `defineStatWidget`) populate `watermarkIconUrl`,
+   * so this returns `null` for chart/table tiles — the tile then renders no watermark.
+   */
+  watermarkFor(itemId: string): string | null {
+    const widgetId = this.widgetIdByItemId().get(itemId);
+    if (widgetId === undefined) {
+      return null;
+    }
+    return this.registeredWidgets.find((w) => w.id === widgetId)?.watermarkIconUrl ?? null;
   }
 
   // ── Edit-mode toggles ─────────────────────────────────────────────────────────

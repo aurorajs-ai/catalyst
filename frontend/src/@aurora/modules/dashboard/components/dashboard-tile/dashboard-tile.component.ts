@@ -46,9 +46,27 @@ import { isRefreshable } from '../../../widget/refreshable-widget';
     // `h-full` makes the tile fill the gridster cell. Without it the tile sizes to its content,
     // so the projected widget's `h-full`/`flex-1` chain resolves to height 0 — echarts then
     // initialises on a zero-height host and logs "Can't get DOM width or height".
-    class: 'flex h-full flex-col overflow-hidden rounded-lg border bg-card',
+    // `relative` anchors the optional background watermark; `isolate` makes the tile its
+    // OWN stacking context so the watermark's negative z-index sits above the tile's bg-card
+    // (without isolate, -z-10 falls to the grid cell's context and hides behind the opaque card).
+    class: 'relative isolate flex h-full flex-col overflow-hidden rounded-lg border bg-card',
   },
   template: `
+    <!-- Background watermark: the widget's associated icon, oversized and translucent,
+         anchored to the left and bleeding off-edge (clipped by the host's overflow-hidden).
+         Spans the FULL tile surface — it sits behind both the header and the content because
+         it is a negative-z sibling, so the header is no longer a white band over it.
+         Decorative only: aria-hidden + pointer-events-none keep it out of the a11y tree and
+         from intercepting drag/click. Opt-in: rendered only when a watermark URL is provided
+         (today, stat/KPI tiles via defineStatWidget). -->
+    @if (watermarkBackground(); as bg) {
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute top-1/2 -left-8 -z-10 size-48 -translate-y-1/2 bg-contain bg-left bg-no-repeat opacity-[0.1]"
+        [style.background-image]="bg"
+      ></div>
+    }
+
     <!-- Header row: drag handle + title (left) | refresh + close (right).
          Fixed min-height so the header is the SAME height whether or not the
          refresh/close icon buttons are present (e.g. a non-refreshable widget in
@@ -146,6 +164,13 @@ export class AuDashboardTile {
   readonly title = input<string>('');
 
   /**
+   * Optional URL of an icon painted as a translucent, full-surface background watermark.
+   * When absent (the default), no watermark is rendered. The dashboard supplies it from the
+   * widget def's `watermarkIconUrl`, so only opted-in archetypes (stat/KPI tiles) show one.
+   */
+  readonly watermarkUrl = input<string | null>(null);
+
+  /**
    * Optional explicit widget instance. Normally the tile discovers the instance itself from the
    * projected `NgComponentOutlet` (see `projectedOutlet` below); this input is a fallback for
    * callers that mount the widget some other way (and for unit tests that have no real outlet).
@@ -193,6 +218,12 @@ export class AuDashboardTile {
 
   /** True when the resolved widget instance satisfies `RefreshableWidget`. */
   readonly isWidgetRefreshable = computed(() => isRefreshable(this.resolvedInstance()));
+
+  /** CSS `background-image` value for the watermark, or null when no URL is provided. */
+  readonly watermarkBackground = computed<string | null>(() => {
+    const url = this.watermarkUrl();
+    return url ? `url("${url}")` : null;
+  });
 
   // ── Interactions ─────────────────────────────────────────────────────────────
 
