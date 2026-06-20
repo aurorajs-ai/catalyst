@@ -1,3 +1,6 @@
+export * from './archetypes/chart-widget';
+export * from './archetypes/stat-widget';
+export * from './archetypes/table-widget';
 export * from './aurora-widget-def';
 export * from './refreshable-widget';
 export * from './widget-category';

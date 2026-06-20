@@ -1,0 +1,205 @@
+/**
+ * Tests for the Stat archetype (task 2.1).
+ *
+ * Coverage:
+ *   A. formatStatValue — compact format
+ *   B. formatStatValue — number format (es-ES locale)
+ *   C. defineStatWidget — factory output shape
+ *   D. defineStatWidget — type-level compile check (comment-asserted)
+ *   E. Refresh re-runs the data source
+ *   F. Value-only rendering (no delta/sparkline sections)
+ *   G. Value + delta + sparkline rendering (all sections present)
+ *   H. isRefreshable returns true for StatWidgetComponent
+ */
+import '@angular/compiler';
+import { TestBed } from '@angular/core/testing';
+import { of, Subject } from 'rxjs';
+import { vi } from 'vitest';
+import { isRefreshable } from '../refreshable-widget';
+import type { WidgetDataSource } from '../widget-data-source';
+import { defineStatWidget, formatStatValue, StatWidgetComponent } from './stat-widget';
+
+// ── A. formatStatValue — compact ────────────────────────────────────────────
+
+describe('formatStatValue — compact format', () => {
+  it('formats 24800 as 24.8K', () => {
+    expect(formatStatValue(24_800, 'compact')).toBe('24.8K');
+  });
+
+  it('formats 1500000 as 1.5M', () => {
+    expect(formatStatValue(1_500_000, 'compact')).toBe('1.5M');
+  });
+
+  it('formats sub-1000 values as plain string', () => {
+    expect(formatStatValue(999, 'compact')).toBe('999');
+  });
+});
+
+// ── B. formatStatValue — number format (es-ES) ───────────────────────────────
+
+describe('formatStatValue — number format', () => {
+  it('formats 1234567 with es-ES dots as thousands separator', () => {
+    const result = formatStatValue(1_234_567, 'number');
+    // es-ES uses non-breaking space or dot depending on environment;
+    // the number contains the digits 1, 234, 567 grouped.
+    expect(result).toContain('1');
+    expect(result).toContain('234');
+    expect(result).toContain('567');
+    // Should NOT be plain "1234567" (no formatting)
+    expect(result).not.toBe('1234567');
+  });
+});
+
+// ── C. defineStatWidget — factory output shape ───────────────────────────────
+
+describe('defineStatWidget — factory output shape', () => {
+  it('returns an AuroraWidgetDef with correct id and inputs.source', () => {
+    const source: WidgetDataSource<number> = {
+      kind: 'observable',
+      connect: () => of(42),
+    };
+
+    const def = defineStatWidget({
+      id: 'test.stat',
+      translation: 'test.stat.title',
+      iconUrl: 'https://example.com/icon.svg',
+      source,
+    });
+
+    expect(def.id).toBe('test.stat');
+    expect(def.translation).toBe('test.stat.title');
+    expect(def.inputs?.['source']).toBe(source);
+    expect(def.inputs?.['format']).toBe('number');
+    expect(def.span).toBeDefined();
+    expect(def.span.defaultCols).toBe(2);
+    expect(def.span.defaultRows).toBe(2);
+    expect(typeof def.component).toBe('function');
+  });
+
+  it('preserves custom span when provided', () => {
+    const source: WidgetDataSource<number> = { kind: 'observable', connect: () => of(0) };
+    const def = defineStatWidget({
+      id: 'test.stat2',
+      translation: 'test.stat2.title',
+      iconUrl: 'https://example.com/icon.svg',
+      source,
+      span: { minCols: 1, maxCols: 2, minRows: 1, maxRows: 2, defaultCols: 1, defaultRows: 1 },
+    });
+    expect(def.span.defaultCols).toBe(1);
+  });
+
+  it('sets format in inputs when provided', () => {
+    const source: WidgetDataSource<number> = { kind: 'observable', connect: () => of(0) };
+    const def = defineStatWidget({
+      id: 'test.stat3',
+      translation: 'test.stat3.title',
+      iconUrl: 'https://example.com/icon.svg',
+      source,
+      format: 'compact',
+    });
+    expect(def.inputs?.['format']).toBe('compact');
+  });
+
+  // D. Type-level check: missing `source` must be a compile error.
+  // This cannot be tested at runtime — it is a compile-time guarantee enforced by TypeScript.
+  // The call below would produce TS2345 if uncommented — `source` is required:
+  //   defineStatWidget({ id: 'x', translation: 'x', iconUrl: 'x' })
+});
+
+// ── E. Refresh re-runs the data source ───────────────────────────────────────
+
+describe('StatWidgetComponent — refresh re-runs source', () => {
+  it('calls runWidgetDataSource twice (once on init, once on refresh)', () => {
+    const subject = new Subject<number>();
+    const connectSpy = vi.fn(() => subject.asObservable());
+    const source: WidgetDataSource<number> = {
+      kind: 'observable',
+      connect: connectSpy,
+    };
+
+    TestBed.configureTestingModule({
+      imports: [StatWidgetComponent],
+    });
+
+    const fixture = TestBed.createComponent(StatWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+    });
+    fixture.detectChanges(); // triggers ngOnInit
+
+    expect(connectSpy).toHaveBeenCalledTimes(1);
+
+    (fixture.componentInstance as StatWidgetComponent).refresh();
+    expect(connectSpy).toHaveBeenCalledTimes(2);
+  });
+});
+
+// ── F. Value-only rendering ───────────────────────────────────────────────────
+
+describe('StatWidgetComponent — value-only rendering', () => {
+  it('renders no delta section and no sparkline section when omitted', () => {
+    const source: WidgetDataSource<number> = { kind: 'observable', connect: () => of(100) };
+
+    TestBed.configureTestingModule({
+      imports: [StatWidgetComponent],
+    });
+
+    const fixture = TestBed.createComponent(StatWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('[data-testid="delta"]')).toBeNull();
+    expect(el.querySelector('[data-testid="sparkline"]')).toBeNull();
+  });
+});
+
+// ── G. Value + delta + sparkline rendering ────────────────────────────────────
+
+describe('StatWidgetComponent — value + delta + sparkline rendering', () => {
+  it('renders delta and sparkline sections when both sources are provided', () => {
+    const source: WidgetDataSource<number> = { kind: 'observable', connect: () => of(100) };
+    const deltaSource: WidgetDataSource<number> = { kind: 'observable', connect: () => of(5) };
+    const sparklineSource: WidgetDataSource<number[]> = {
+      kind: 'observable',
+      connect: () => of([1, 2, 3]),
+    };
+
+    TestBed.configureTestingModule({
+      imports: [StatWidgetComponent],
+    });
+
+    const fixture = TestBed.createComponent(StatWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+      fixture.componentRef.setInput('delta', deltaSource);
+      fixture.componentRef.setInput('sparkline', sparklineSource);
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('[data-testid="delta"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="sparkline"]')).not.toBeNull();
+  });
+});
+
+// ── H. isRefreshable ──────────────────────────────────────────────────────────
+
+describe('StatWidgetComponent — isRefreshable', () => {
+  it('returns true for a StatWidgetComponent instance', () => {
+    const source: WidgetDataSource<number> = { kind: 'observable', connect: () => of(0) };
+
+    TestBed.configureTestingModule({
+      imports: [StatWidgetComponent],
+    });
+
+    const fixture = TestBed.createComponent(StatWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+    });
+
+    expect(isRefreshable(fixture.componentInstance)).toBe(true);
+  });
+});

@@ -12,9 +12,9 @@
 
 ## 2. Archetypes + typed factories
 
-- [ ] 2.1 Build the **Stat** archetype (headline value + optional delta + optional sparkline, formats: number/compact/currency/percent) implementing `RefreshableWidget`, plus the `defineStatWidget` factory — failing tests first (value-only, value+delta+sparkline, formatting, refresh re-runs source).
-- [ ] 2.2 Build the **Chart** archetype (one component; `chartType` area/bar/line/pie via config over `@aurora/components/chart`) plus `defineChartWidget` — failing tests first (chart type from config; one component serves multiple types).
-- [ ] 2.3 Build the **Table** archetype (read-only top-N preview, no sort/filter/pagination/detail; relies on the drill-down link) plus `defineTableWidget` — failing tests first (top-N bound; no interactive controls).
+- [x] 2.1 Build the **Stat** archetype (headline value + optional delta + optional sparkline, formats: number/compact/currency/percent) implementing `RefreshableWidget`, plus the `defineStatWidget` factory — failing tests first (value-only, value+delta+sparkline, formatting, refresh re-runs source).
+- [x] 2.2 Build the **Chart** archetype (one component; `chartType` area/bar/line/pie via config over `@aurora/components/chart`) plus `defineChartWidget` — failing tests first (chart type from config; one component serves multiple types).
+- [x] 2.3 Build the **Table** archetype (read-only top-N preview, no sort/filter/pagination/detail; relies on the drill-down link) plus `defineTableWidget` — failing tests first (top-N bound; no interactive controls).
 
 ## 3. Migrate the existing IAM widgets (contract proof)
 
