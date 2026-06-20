@@ -226,6 +226,37 @@ describe('oAuthWidgetProviders — archetype shape', () => {
   });
 });
 
+// ── 5. Stat data-source map: count scalar ────────────────────────────────────
+
+describe('oAuthWidgetProviders — stat source map (count scalar)', () => {
+  it('maps { count: 7 } to 7', () => {
+    const widgets = collectWidgets();
+    const stat = widgets.find((w) => w.id === 'oAuth.activeTokens.stat')!;
+    const map = (stat.inputs!['source'] as { map: (r: unknown) => number }).map;
+
+    // The stat source must read the scalar `count` field emitted by oAuthCountAccessToken.
+    expect(map({ count: 7 })).toBe(7);
+  });
+
+  it('maps {} to 0 (null-safe: missing count)', () => {
+    const widgets = collectWidgets();
+    const stat = widgets.find((w) => w.id === 'oAuth.activeTokens.stat')!;
+    const map = (stat.inputs!['source'] as { map: (r: unknown) => number }).map;
+
+    // When the server returns no count field, default to 0 — never NaN or undefined.
+    expect(map({})).toBe(0);
+  });
+
+  it('maps { count: null } to 0 (null-safe: explicit null)', () => {
+    const widgets = collectWidgets();
+    const stat = widgets.find((w) => w.id === 'oAuth.activeTokens.stat')!;
+    const map = (stat.inputs!['source'] as { map: (r: unknown) => number }).map;
+
+    // The count operation can return null (nullable Int in GraphQL) — must default to 0.
+    expect(map({ count: null })).toBe(0);
+  });
+});
+
 // ── 3. Catalog visibility via filterWidgets ───────────────────────────────────
 
 describe('oAuthWidgetProviders — catalog visibility (filterWidgets)', () => {

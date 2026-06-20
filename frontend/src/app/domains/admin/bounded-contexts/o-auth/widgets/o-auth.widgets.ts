@@ -32,23 +32,25 @@ import {
   WIDGET_CATEGORY,
 } from '@aurora';
 import gql from 'graphql-tag';
-import { paginationQuery } from '../access-token/data-access';
 
 // ── Stat data source ──────────────────────────────────────────────────────────
 
 /**
- * Maps the raw paginate response to the total access-token count.
- * The paginate query returns `{ pagination: { total, rows, count } }`.
- *
- * TODO(widget-count-followup): `paginate(limit:0)` is a server-side COUNT (0 rows shipped, just
- * the total) — correct and cheap, but semantically it should be the explicit `count` operation.
- * `count` is excluded for this aggregate; enabling it needs `catalyst generate` over a backend that
- * currently drifts from its YAML. Deferred to a dedicated change that reconciles the drift first,
- * then switches this source to `count` and its widget `permission` to the count @Auth.
+ * Dedicated count query — uses the explicit `oAuthCountAccessToken` resolver (Int scalar).
+ * Replaces the old `paginate(limit:0)` stopgap; no rows are fetched, no variables needed.
  */
-function mapPaginationToTotal(raw: unknown): number {
-  const data = raw as { pagination?: { total?: number } };
-  return data?.pagination?.total ?? 0;
+const accessTokenCountQuery = gql`
+  query OAuthCountAccessTokens($query: QueryStatement, $constraint: QueryStatement) {
+    count: oAuthCountAccessToken(query: $query, constraint: $constraint)
+  }
+`;
+
+/**
+ * Maps the raw oAuthCountAccessToken response to a plain number.
+ * The resolver returns a nullable scalar Int aliased as `count`.
+ */
+function mapCountToTotal(raw: unknown): number {
+  return (raw as { count?: number | null }).count ?? 0;
 }
 
 // ── Chart data source ─────────────────────────────────────────────────────────
@@ -152,19 +154,18 @@ export const oAuthWidgetProviders = [
       permission: 'oAuth.accessToken.get',
       category: WIDGET_CATEGORY.KPIS,
       span: {
-        minCols: 3,
+        minCols: 2,
         maxCols: 6,
-        minRows: 2,
-        maxRows: 4,
+        minRows: 1,
+        maxRows: 2,
         defaultCols: 3,
-        defaultRows: 2,
+        defaultRows: 1,
       },
       format: 'compact',
       source: {
         kind: 'graphql',
-        document: paginationQuery,
-        variables: { query: { offset: 0, limit: 0 } },
-        map: mapPaginationToTotal,
+        document: accessTokenCountQuery,
+        map: mapCountToTotal,
         fetchPolicy: 'network-only',
       },
     }),

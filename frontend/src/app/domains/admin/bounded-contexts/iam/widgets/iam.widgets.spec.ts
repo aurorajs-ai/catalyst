@@ -19,6 +19,7 @@ import '@angular/compiler';
 import { inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AURORA_WIDGET, filterWidgets } from '@aurora';
+import { Operator } from '@aurorajs.dev/core-common';
 import { iamWidgetProviders } from './iam.widgets';
 
 // ── IAM permission gate ───────────────────────────────────────────────────────
@@ -168,6 +169,49 @@ describe('iamWidgetProviders — archetype shape', () => {
     // Chart type must be 'pie' — this is a distribution view, not a trend.
     const chartType = chart.inputs!['chartType'] as string | undefined;
     expect(chartType).toBe('pie');
+  });
+});
+
+// ── 5. Stat data-source map: count scalar ────────────────────────────────────
+
+describe('iamWidgetProviders — stat source map (count scalar)', () => {
+  it('maps { count: 7 } to 7', () => {
+    const widgets = collectWidgets();
+    const stat = widgets.find((w) => w.id === 'iam.accounts.stat')!;
+    const map = (stat.inputs!['source'] as { map: (r: unknown) => number }).map;
+
+    // The stat source must read the scalar `count` field emitted by iamCountAccount.
+    expect(map({ count: 7 })).toBe(7);
+  });
+
+  it('maps {} to 0 (null-safe: missing count)', () => {
+    const widgets = collectWidgets();
+    const stat = widgets.find((w) => w.id === 'iam.accounts.stat')!;
+    const map = (stat.inputs!['source'] as { map: (r: unknown) => number }).map;
+
+    // When the server returns no count field, default to 0 — never NaN or undefined.
+    expect(map({})).toBe(0);
+  });
+
+  it('maps { count: null } to 0 (null-safe: explicit null)', () => {
+    const widgets = collectWidgets();
+    const stat = widgets.find((w) => w.id === 'iam.accounts.stat')!;
+    const map = (stat.inputs!['source'] as { map: (r: unknown) => number }).map;
+
+    // The count operation can return null (nullable Int in GraphQL) — must default to 0.
+    expect(map({ count: null })).toBe(0);
+  });
+
+  it('filters the count by isActive: true (the "Active accounts" semantic)', () => {
+    const widgets = collectWidgets();
+    const stat = widgets.find((w) => w.id === 'iam.accounts.stat')!;
+    const source = stat.inputs!['source'] as {
+      variables?: { query?: { where?: { isActive?: unknown } } };
+    };
+
+    // Without this filter the tile counts ALL accounts, contradicting its label.
+    // If the filter is dropped, where.isActive is undefined → FAILS.
+    expect(source.variables?.query?.where?.isActive).toEqual({ [Operator.eq]: true });
   });
 });
 
