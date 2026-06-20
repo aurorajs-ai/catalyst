@@ -32,8 +32,8 @@
 
 ## 5. Adoption ramp — the `catalyst-widget-creator` skill
 
-- [ ] 5.1 Author `frontend/.claude/skills/catalyst-widget-creator/SKILL.md` with the two-path decision gate (fit-archetype declarative vs bespoke-pattern), the "enable op in YAML + `catalyst generate`" step, the volumetry gate, and the "graduate a recurring bespoke shape into an archetype" rule (icons CDN-only via `iconUrl`).
-- [ ] 5.2 Register the skill in `frontend/CLAUDE.md` and run `catalyst-update-skill-registry` to sync `REGISTRY.md`.
+- [x] 5.1 Author `frontend/.claude/skills/catalyst-widget-creator/SKILL.md` with the two-path decision gate (fit-archetype declarative vs bespoke-pattern), the "enable op in YAML + `catalyst generate`" step, the volumetry gate, and the "graduate a recurring bespoke shape into an archetype" rule (icons CDN-only via `iconUrl`).
+- [x] 5.2 Register the skill in `frontend/CLAUDE.md` and run `catalyst-update-skill-registry` to sync `REGISTRY.md`.
 
 ## 6. Quality gates (before PR)
 
