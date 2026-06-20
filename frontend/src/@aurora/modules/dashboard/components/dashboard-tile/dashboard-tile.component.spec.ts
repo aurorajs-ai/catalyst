@@ -41,6 +41,7 @@ function makeNonRefreshable(): MockWidget {
       [editMode]="editMode()"
       [title]="title()"
       [widgetInstance]="widgetInstance()"
+      [watermarkUrl]="watermarkUrl()"
       (delete)="onDelete()"
     />
   `,
@@ -50,6 +51,7 @@ class HostComponent {
   readonly editMode = signal(false);
   readonly title = signal('Test Widget');
   readonly widgetInstance = signal<object | null>(null);
+  readonly watermarkUrl = signal<string | null>(null);
   deleted = false;
 
   onDelete(): void {
@@ -194,5 +196,32 @@ describe('AuDashboardTile — delete button icon', () => {
     // The easiest check: the icon element has name="lucideX".
     const icon = deleteBtn!.nativeElement.querySelector('ng-icon');
     expect(icon?.getAttribute('name')).toBe('lucideX');
+  });
+});
+
+// ── 8. Background watermark (full-surface, opt-in) ────────────────────────────
+
+const queryWatermark = (f: ReturnType<typeof setup>) =>
+  f.debugElement.query(By.css('[aria-hidden="true"].pointer-events-none'));
+
+describe('AuDashboardTile — background watermark', () => {
+  it('renders no watermark when no watermarkUrl is provided', () => {
+    const fixture = setup(false, makeNonRefreshable());
+    expect(queryWatermark(fixture)).toBeNull();
+  });
+
+  it('paints the watermarkUrl as a decorative background-image when provided', () => {
+    TestBed.configureTestingModule({ imports: [HostComponent] });
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.componentInstance.watermarkUrl.set('https://example.com/icon.svg');
+    fixture.detectChanges();
+
+    const watermark = queryWatermark(fixture);
+    expect(watermark).not.toBeNull();
+    // Decorative: kept out of the a11y tree and never intercepts drag/click.
+    expect(watermark!.nativeElement.getAttribute('aria-hidden')).toBe('true');
+    expect(watermark!.nativeElement.style.backgroundImage).toContain(
+      'https://example.com/icon.svg',
+    );
   });
 });

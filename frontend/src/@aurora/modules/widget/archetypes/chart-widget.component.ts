@@ -57,6 +57,16 @@ export function buildChartOptions(
       series: [
         {
           type: 'pie',
+          // ECharts centers the pie over the WHOLE canvas by default (center 50%/50%,
+          // box top:0 bottom:0), so the bottom legend "fills" the lower half while the
+          // upper half is left empty — a dead band above the slices. We reserve room at
+          // the bottom for the legend and let the pie center in the remaining area, so
+          // the slices grow to fill the tile and the whitespace stays balanced. `radius`
+          // is a percentage, so this adapts as the widget is resized.
+          top: 8,
+          bottom: 48,
+          radius: '72%',
+          center: ['50%', '50%'],
           data: series[0]?.data ?? [],
         },
       ],

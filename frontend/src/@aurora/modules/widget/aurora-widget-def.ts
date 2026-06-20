@@ -47,6 +47,14 @@ export interface AuroraWidgetDef {
    */
   iconUrl: string;
   /**
+   * Optional URL of an icon to paint as a translucent, full-surface background watermark
+   * behind the tile chrome (header + content). Opt-in per archetype: `defineStatWidget`
+   * sets it (from `iconUrl`) so KPI tiles get the watermark, while chart/table archetypes
+   * leave it absent — their content already fills the surface, so a watermark would clash.
+   * Absent → the tile renders no watermark.
+   */
+  watermarkIconUrl?: string;
+  /**
    * Optional one-line description shown under the title in the catalog card. Like `translation`,
    * this is a FULL i18n key resolved in the consuming scope (e.g. the catalog loads the `dashboard`
    * scope, so keys are `dashboard.widgets.<bc>.<Key>Description`) — not a scope-relative key.

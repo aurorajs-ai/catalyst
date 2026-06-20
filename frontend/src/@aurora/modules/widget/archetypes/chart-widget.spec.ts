@@ -38,6 +38,22 @@ describe('buildChartOptions — pie chart', () => {
     expect(result['xAxis']).toBeUndefined();
     expect(result['yAxis']).toBeUndefined();
   });
+
+  it('reserves bottom room for the legend so the pie fills the tile (no dead band)', () => {
+    const series: ChartSeries[] = [{ data: [{ name: 'A', value: 10 }] }];
+    const result = buildChartOptions('pie', series, null, null);
+    const seriesArr = result['series'] as {
+      top: number;
+      bottom: number;
+      radius: string;
+      center: [string, string];
+    }[];
+    // The pie centers in the area ABOVE the legend (bottom inset), not over the whole
+    // canvas — otherwise the legend fills the lower half and the top is left empty.
+    expect(seriesArr[0].bottom).toBeGreaterThan(0);
+    expect(seriesArr[0].radius).toBe('72%');
+    expect(seriesArr[0].center).toEqual(['50%', '50%']);
+  });
 });
 
 // ── B. buildChartOptions — bar ────────────────────────────────────────────────

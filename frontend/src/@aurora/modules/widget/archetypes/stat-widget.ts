@@ -47,6 +47,11 @@ export interface DefineStatWidgetConfig extends StatWidgetConfig {
  * The archetype config fields (`source`, `format`, `delta`, `sparkline`,
  * `label`) are placed in `inputs` so the dashboard tile can forward them
  * to `StatWidgetComponent` via `[ngComponentOutletInputs]`.
+ *
+ * `watermarkIconUrl` is set from `iconUrl` so the dashboard tile paints the
+ * associated icon as a translucent full-surface background watermark. This is
+ * opt-in per archetype: only stat widgets set it, so chart/table tiles — whose
+ * content already fills the surface — never get a watermark.
  */
 export function defineStatWidget(config: DefineStatWidgetConfig): AuroraWidgetDef {
   const { id, translation, iconUrl, description, permission, category, span, link } = config;
@@ -56,6 +61,7 @@ export function defineStatWidget(config: DefineStatWidgetConfig): AuroraWidgetDe
     id,
     translation,
     iconUrl,
+    watermarkIconUrl: iconUrl,
     description,
     permission,
     category,
