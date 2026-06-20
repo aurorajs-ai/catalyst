@@ -76,6 +76,31 @@ describe('buildChartOptions — bar chart', () => {
     const xAxis = result['xAxis'] as { data: unknown[] };
     expect(xAxis.data).toEqual([]);
   });
+
+  it('derives category labels from {name,value} data points when xAxisData is null', () => {
+    // The bar widgets emit `{ name, value }` points with no explicit xAxisData; the axis must
+    // be labelled from those names so each column is identifiable (otherwise unlabelled axis).
+    const series: ChartSeries[] = [
+      {
+        data: [
+          { name: 'AUTHORIZATION_CODE', value: 129 },
+          { name: 'PASSWORD', value: 1 },
+        ],
+      },
+    ];
+    const result = buildChartOptions('bar', series, null, null);
+    const xAxis = result['xAxis'] as { data: string[]; axisLabel: { overflow: string } };
+    expect(xAxis.data).toEqual(['AUTHORIZATION_CODE', 'PASSWORD']);
+    // Long labels are truncated with an ellipsis (full name remains available via the tooltip).
+    expect(xAxis.axisLabel.overflow).toBe('truncate');
+  });
+
+  it('adds an axis-triggered tooltip so hovering a column reveals its name and value', () => {
+    const series: ChartSeries[] = [{ data: [{ name: 'A', value: 1 }] }];
+    const result = buildChartOptions('bar', series, null, null);
+    const tooltip = result['tooltip'] as { trigger: string };
+    expect(tooltip.trigger).toBe('axis');
+  });
 });
 
 // ── C. buildChartOptions — area ───────────────────────────────────────────────

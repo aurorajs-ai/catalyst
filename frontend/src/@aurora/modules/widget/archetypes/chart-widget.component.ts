@@ -91,9 +91,9 @@ export function buildChartOptions(
       // plus each series' value at that column — the bar-chart equivalent of the pie's
       // per-item tooltip, so hovering a column reveals its name and value.
       tooltip: { trigger: 'axis' },
-      // `containLabel: true` lets the plot area shrink to fit the (possibly rotated) axis
-      // labels so they are never clipped at the tile edge — and reserves room for the y-axis
-      // value labels on the left.
+      // `containLabel: true` reserves room for BOTH the y-axis value labels (left) and the
+      // rotated/truncated category labels (bottom), adapting to whatever the values and labels
+      // need — so a widget with large y-values doesn't clip its scale.
       grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
       xAxis: {
         type: 'category',
