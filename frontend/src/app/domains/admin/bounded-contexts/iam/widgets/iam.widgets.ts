@@ -15,30 +15,36 @@
  * icon symbols. A `?color=` keeps each glyph visible on both light and dark surfaces.
  *
  * Permission gate: both widgets use `iam.account.get` — the exact @Auth string
- * declared on IamPaginateAccountsResolver and IamGetAccountsResolver. This ensures
- * that widget visibility always coincides with data-access permission, so an account
- * can never see a widget whose underlying query would return 403.
+ * declared on IamPaginateAccountsResolver, IamGetAccountsResolver, and
+ * IamCountAccountResolver. This ensures that widget visibility always coincides
+ * with data-access permission, so an account can never see a widget whose
+ * underlying query would return 403.
  */
 import type { ChartSeries } from '@aurora';
 import { defineChartWidget, defineStatWidget, provideWidget, WIDGET_CATEGORY } from '@aurora';
+import { Operator } from '@aurorajs.dev/core-common';
 import gql from 'graphql-tag';
-import { paginationQuery } from '../account/data-access';
 
 // ── Stat data source ──────────────────────────────────────────────────────────
 
 /**
- * Maps the raw paginate response to the total account count.
- * The paginate query returns `{ pagination: { total, rows, count } }`.
- *
- * TODO(widget-count-followup): `paginate(limit:0)` is a server-side COUNT (0 rows shipped, just
- * the total) — correct and cheap, but semantically it should be the explicit `count` operation.
- * `count` is not generated for this aggregate yet and enabling it needs `catalyst generate` over a
- * backend that currently drifts from its YAML. Deferred to a dedicated change that reconciles the
- * drift first, then switches this source to `count` and its widget `permission` to the count @Auth.
+ * Dedicated count query — uses the explicit `iamCountAccount` resolver (Int scalar).
+ * Replaces the old `paginate(limit:0)` stopgap; no rows are fetched.
+ * Filtered by `isActive: true` so the tile counts ACTIVE accounts only (matches the
+ * "Active accounts" label) — isActive is distinct from soft-delete (deletedAt).
  */
-function mapPaginationToTotal(raw: unknown): number {
-  const data = raw as { pagination?: { total?: number } };
-  return data?.pagination?.total ?? 0;
+const accountCountQuery = gql`
+  query IamCountAccounts($query: QueryStatement, $constraint: QueryStatement) {
+    count: iamCountAccount(query: $query, constraint: $constraint)
+  }
+`;
+
+/**
+ * Maps the raw iamCountAccount response to a plain number.
+ * The resolver returns a nullable scalar Int aliased as `count`.
+ */
+function mapCountToTotal(raw: unknown): number {
+  return (raw as { count?: number | null }).count ?? 0;
 }
 
 // ── Chart data source ─────────────────────────────────────────────────────────
@@ -98,19 +104,19 @@ export const iamWidgetProviders = [
       permission: 'iam.account.get',
       category: WIDGET_CATEGORY.KPIS,
       span: {
-        minCols: 3,
+        minCols: 2,
         maxCols: 6,
-        minRows: 2,
-        maxRows: 4,
+        minRows: 1,
+        maxRows: 2,
         defaultCols: 3,
-        defaultRows: 2,
+        defaultRows: 1,
       },
       format: 'compact',
       source: {
         kind: 'graphql',
-        document: paginationQuery,
-        variables: { query: { offset: 0, limit: 0 } },
-        map: mapPaginationToTotal,
+        document: accountCountQuery,
+        variables: { query: { where: { isActive: { [Operator.eq]: true } } } },
+        map: mapCountToTotal,
         fetchPolicy: 'network-only',
       },
     }),
