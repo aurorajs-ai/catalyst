@@ -27,6 +27,14 @@
       "ActiveAccountsStatDescription": "Total number of active accounts.",
       "AccountsByTypeChart": "Accounts by type",
       "AccountsByTypeChartDescription": "Distribution of accounts by type."
+    },
+    "oAuth": {
+      "ActiveTokensStat": "Active access tokens",
+      "ActiveTokensStatDescription": "Total number of issued access tokens.",
+      "ClientsByGrantTypeChart": "Clients by grant type",
+      "ClientsByGrantTypeChartDescription": "Distribution of OAuth clients by grant type.",
+      "RecentAccessTokensTable": "Recent access tokens",
+      "RecentAccessTokensTableDescription": "Latest issued access tokens with status and expiry."
     }
   }
 }

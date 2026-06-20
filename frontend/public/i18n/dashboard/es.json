@@ -27,6 +27,14 @@
       "ActiveAccountsStatDescription": "Número total de cuentas activas.",
       "AccountsByTypeChart": "Cuentas por tipo",
       "AccountsByTypeChartDescription": "Distribución de cuentas por tipo."
+    },
+    "oAuth": {
+      "ActiveTokensStat": "Tokens de acceso activos",
+      "ActiveTokensStatDescription": "Número total de tokens de acceso emitidos.",
+      "ClientsByGrantTypeChart": "Clientes por tipo de concesión",
+      "ClientsByGrantTypeChartDescription": "Distribución de clientes OAuth por tipo de concesión.",
+      "RecentAccessTokensTable": "Tokens de acceso recientes",
+      "RecentAccessTokensTableDescription": "Últimos tokens de acceso emitidos con estado y expiración."
     }
   }
 }

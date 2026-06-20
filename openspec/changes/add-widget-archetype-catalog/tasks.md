@@ -24,11 +24,11 @@
 
 ## 4. Validation widgets across BCs (anti-Potemkin) + schema-first ops
 
-- [ ] 4.1 Decide the final 4-6 validation widgets (e.g. OAuth active-tokens count → Stat; logins/day → Chart line; recent accesses → Table; HUB apps-by-status → Chart bar) and record which API operation each needs.
-- [ ] 4.2 For each widget needing an aggregation not yet generated: remove the op from `excludedOperations` in `cliter/<bc>/<aggregate>.aurora.yaml`, run `catalyst generate`, and confirm the generated resolver carries an appropriate `@Auth` (schema-first; see `catalyst-cli`/`catalyst-schema`).
-- [ ] 4.3 Author each validation widget's BC data source + `define*Widget` definition, setting `permission` to mirror the consumed op(s) `@Auth` (require-all where multi-op). If any widget cannot be expressed via an archetype, record it as the archetype boundary and route it to the bespoke path.
-- [ ] 4.4 Add i18n title + description keys for all new widgets in the `dashboard` scope (`public/i18n/dashboard/{en,es}.json`); set `iconUrl` (CDN) per widget.
-- [ ] 4.5 Register each BC's widget providers in its `<bc>.widgets.ts` and ensure they are aggregated in `app/aurora-widget.providers.ts` (composition root untouched).
+- [x] 4.1 Decide the final 4-6 validation widgets (e.g. OAuth active-tokens count → Stat; logins/day → Chart line; recent accesses → Table; HUB apps-by-status → Chart bar) and record which API operation each needs.
+- [~] 4.2 (N/A — frontend-only scope; paginate ops already generated, no YAML changes needed)
+- [x] 4.3 Author each validation widget's BC data source + `define*Widget` definition, setting `permission` to mirror the consumed op(s) `@Auth` (require-all where multi-op). If any widget cannot be expressed via an archetype, record it as the archetype boundary and route it to the bespoke path.
+- [x] 4.4 Add i18n title + description keys for all new widgets in the `dashboard` scope (`public/i18n/dashboard/{en,es}.json`); set `iconUrl` (CDN) per widget.
+- [x] 4.5 Register each BC's widget providers in its `<bc>.widgets.ts` and ensure they are aggregated in `app/aurora-widget.providers.ts` (composition root untouched).
 
 ## 5. Adoption ramp — the `catalyst-widget-creator` skill
 
