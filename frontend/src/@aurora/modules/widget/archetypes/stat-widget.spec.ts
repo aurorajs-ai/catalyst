@@ -13,7 +13,7 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { isRefreshable } from '../refreshable-widget';
 import type { WidgetDataSource } from '../widget-data-source';
@@ -33,6 +33,25 @@ describe('formatStatValue — compact format', () => {
 
   it('formats sub-1000 values as plain string', () => {
     expect(formatStatValue(999, 'compact')).toBe('999');
+  });
+
+  it('formats negative millions correctly (W6a)', () => {
+    // Without the fix: (-1_500_000 >= 1_000_000) is false → falls to String(-1500000)
+    // With the fix: abs = 1_500_000 → '-1.5M'
+    expect(formatStatValue(-1_500_000, 'compact')).toBe('-1.5M');
+  });
+
+  it('formats negative thousands correctly (W6a)', () => {
+    expect(formatStatValue(-24_800, 'compact')).toBe('-24.8K');
+  });
+
+  it('returns "—" for NaN (W6a)', () => {
+    // Without the fix NaN falls through to String(NaN) = 'NaN' → FAILS.
+    expect(formatStatValue(Number.NaN, 'compact')).toBe('—');
+  });
+
+  it('returns "—" for Infinity (W6a)', () => {
+    expect(formatStatValue(Infinity, 'compact')).toBe('—');
   });
 });
 
@@ -215,5 +234,137 @@ describe('StatWidgetComponent — isRefreshable', () => {
     });
 
     expect(isRefreshable(fixture.componentInstance)).toBe(true);
+  });
+});
+
+// ── I. Error state rendered ───────────────────────────────────────────────────
+
+describe('StatWidgetComponent — error state rendered', () => {
+  it('renders [data-testid="error-state"] when the source errors', () => {
+    const source: WidgetDataSource<number> = {
+      kind: 'observable',
+      connect: () => throwError(() => new Error('boom')),
+    };
+
+    TestBed.configureTestingModule({ imports: [StatWidgetComponent] });
+
+    const fixture = TestBed.createComponent(StatWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    // If the template has no error branch, the element would be absent → FAILS.
+    expect(el.querySelector('[data-testid="error-state"]')).not.toBeNull();
+    // Loading skeleton must not be visible.
+    expect(el.querySelector('.animate-pulse')).toBeNull();
+  });
+});
+
+// ── J. Loading skeleton rendered ──────────────────────────────────────────────
+
+describe('StatWidgetComponent — loading skeleton rendered', () => {
+  it('renders the loading skeleton while the source has not emitted', () => {
+    const subject = new Subject<number>();
+    const source: WidgetDataSource<number> = {
+      kind: 'observable',
+      connect: () => subject.asObservable(),
+    };
+
+    TestBed.configureTestingModule({ imports: [StatWidgetComponent] });
+
+    const fixture = TestBed.createComponent(StatWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    // If loading skeleton is not rendered while pending, this would be null → FAILS.
+    expect(el.querySelector('.animate-pulse')).not.toBeNull();
+    // Error state must not be visible during loading.
+    expect(el.querySelector('[data-testid="error-state"]')).toBeNull();
+  });
+});
+
+// ── K. Unsubscribe on refresh — primary source (_state) ──────────────────────
+
+describe('StatWidgetComponent — unsubscribe on refresh (primary source)', () => {
+  it('tears down the previous _state subscription on refresh (unsubscribe-on-refresh)', () => {
+    const subjects: Subject<number>[] = [];
+    const connect = vi.fn(() => {
+      const s = new Subject<number>();
+      subjects.push(s);
+      return s.asObservable();
+    });
+    const source: WidgetDataSource<number> = { kind: 'observable', connect };
+
+    TestBed.configureTestingModule({ imports: [StatWidgetComponent] });
+    const fixture = TestBed.createComponent(StatWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+    });
+    fixture.detectChanges(); // first run subscribes to subjects[0]
+
+    expect(subjects[0].observed).toBe(true);
+
+    (fixture.componentInstance as StatWidgetComponent).refresh(); // should unsubscribe subjects[0], subscribe subjects[1]
+
+    // BITE: if `this._state()?.unsubscribe()` is removed from _run(), subjects[0] stays observed.
+    expect(subjects[0].observed).toBe(false);
+    expect(subjects[1].observed).toBe(true);
+  });
+});
+
+// ── L. Unsubscribe on refresh — delta and sparkline sub-sources ───────────────
+
+describe('StatWidgetComponent — unsubscribe on refresh (delta and sparkline sub-sources)', () => {
+  it('tears down the previous _deltaState and _sparklineState subscriptions on refresh', () => {
+    const deltaSubjects: Subject<number>[] = [];
+    const sparklineSubjects: Subject<number[]>[] = [];
+
+    const connectDelta = vi.fn(() => {
+      const s = new Subject<number>();
+      deltaSubjects.push(s);
+      return s.asObservable();
+    });
+    const connectSparkline = vi.fn(() => {
+      const s = new Subject<number[]>();
+      sparklineSubjects.push(s);
+      return s.asObservable();
+    });
+
+    const source: WidgetDataSource<number> = {
+      kind: 'observable',
+      connect: () => new Subject<number>().asObservable(),
+    };
+    const deltaSource: WidgetDataSource<number> = { kind: 'observable', connect: connectDelta };
+    const sparklineSource: WidgetDataSource<number[]> = {
+      kind: 'observable',
+      connect: connectSparkline,
+    };
+
+    TestBed.configureTestingModule({ imports: [StatWidgetComponent] });
+    const fixture = TestBed.createComponent(StatWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+      fixture.componentRef.setInput('delta', deltaSource);
+      fixture.componentRef.setInput('sparkline', sparklineSource);
+    });
+    fixture.detectChanges(); // first run subscribes to deltaSubjects[0] and sparklineSubjects[0]
+
+    expect(deltaSubjects[0].observed).toBe(true);
+    expect(sparklineSubjects[0].observed).toBe(true);
+
+    (fixture.componentInstance as StatWidgetComponent).refresh(); // should unsubscribe delta[0]/sparkline[0], subscribe delta[1]/sparkline[1]
+
+    // BITE: if `this._deltaState()?.unsubscribe()` is removed, deltaSubjects[0] stays observed.
+    expect(deltaSubjects[0].observed).toBe(false);
+    expect(deltaSubjects[1].observed).toBe(true);
+
+    // BITE: if `this._sparklineState()?.unsubscribe()` is removed, sparklineSubjects[0] stays observed.
+    expect(sparklineSubjects[0].observed).toBe(false);
+    expect(sparklineSubjects[1].observed).toBe(true);
   });
 });

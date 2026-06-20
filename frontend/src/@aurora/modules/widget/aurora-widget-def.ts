@@ -56,6 +56,10 @@ export interface AuroraWidgetDef {
    * Optional permission gate. Absent → always visible (NavItem-compatible).
    * A single string requires the session to hold that one permission.
    * An array requires the session to hold ALL listed permissions (require-all — design D5).
+   *
+   * **Empty array `[]`**: treated as not-gated (widget visible to everyone), same as
+   * `undefined`. A dev-mode warning is emitted to flag the likely misconfiguration.
+   * Use `permission: undefined` (or omit the field) to suppress the warning.
    */
   permission?: string | string[];
   /**

@@ -11,7 +11,9 @@
  *   G. Type-level check: missing chartType/source is a compile error (comment-asserted)
  */
 import '@angular/compiler';
-import { of } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { of, Subject, throwError } from 'rxjs';
+import { vi } from 'vitest';
 import type { WidgetDataSource } from '../widget-data-source';
 import { defineChartWidget } from './chart-widget';
 import {
@@ -140,3 +142,85 @@ describe('defineChartWidget — single component for multiple types', () => {
 // The calls below would fail TS if uncommented — both fields are required:
 //   defineChartWidget({ id: 'x', translation: 'x', iconUrl: 'x', source })
 //   defineChartWidget({ id: 'x', translation: 'x', iconUrl: 'x', chartType: 'bar' })
+
+// ── H. Error state rendered ───────────────────────────────────────────────────
+
+describe('ChartWidgetComponent — error state rendered', () => {
+  it('renders [data-testid="error-state"] when the source errors', () => {
+    const source: WidgetDataSource<ChartSeries[]> = {
+      kind: 'observable',
+      connect: () => throwError(() => new Error('chart error')),
+    };
+
+    TestBed.configureTestingModule({ imports: [ChartWidgetComponent] });
+
+    const fixture = TestBed.createComponent(ChartWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('chartType', 'bar');
+      fixture.componentRef.setInput('source', source);
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    // If the template has no error branch, the element would be absent → FAILS.
+    expect(el.querySelector('[data-testid="error-state"]')).not.toBeNull();
+    // Loading skeleton must not be visible.
+    expect(el.querySelector('.animate-pulse')).toBeNull();
+  });
+});
+
+// ── I. Loading skeleton rendered ──────────────────────────────────────────────
+
+describe('ChartWidgetComponent — loading skeleton rendered', () => {
+  it('renders the loading skeleton while the source has not emitted', () => {
+    const subject = new Subject<ChartSeries[]>();
+    const source: WidgetDataSource<ChartSeries[]> = {
+      kind: 'observable',
+      connect: () => subject.asObservable(),
+    };
+
+    TestBed.configureTestingModule({ imports: [ChartWidgetComponent] });
+
+    const fixture = TestBed.createComponent(ChartWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('chartType', 'bar');
+      fixture.componentRef.setInput('source', source);
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    // If loading skeleton is not rendered while pending, this would be null → FAILS.
+    expect(el.querySelector('.animate-pulse')).not.toBeNull();
+    expect(el.querySelector('[data-testid="error-state"]')).toBeNull();
+  });
+});
+
+// ── J. Unsubscribe on refresh — primary source (_state) ──────────────────────
+
+describe('ChartWidgetComponent — unsubscribe on refresh (primary source)', () => {
+  it('tears down the previous _state subscription on refresh (unsubscribe-on-refresh)', () => {
+    const subjects: Subject<ChartSeries[]>[] = [];
+    const connect = vi.fn(() => {
+      const s = new Subject<ChartSeries[]>();
+      subjects.push(s);
+      return s.asObservable();
+    });
+    const source: WidgetDataSource<ChartSeries[]> = { kind: 'observable', connect };
+
+    TestBed.configureTestingModule({ imports: [ChartWidgetComponent] });
+    const fixture = TestBed.createComponent(ChartWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('chartType', 'line');
+      fixture.componentRef.setInput('source', source);
+    });
+    fixture.detectChanges(); // first run subscribes to subjects[0]
+
+    expect(subjects[0].observed).toBe(true);
+
+    (fixture.componentInstance as ChartWidgetComponent).refresh(); // should unsubscribe subjects[0], subscribe subjects[1]
+
+    // BITE: if `this._state()?.unsubscribe()` is removed from _run(), subjects[0] stays observed.
+    expect(subjects[0].observed).toBe(false);
+    expect(subjects[1].observed).toBe(true);
+  });
+});

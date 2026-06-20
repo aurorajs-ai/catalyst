@@ -11,7 +11,8 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
+import { vi } from 'vitest';
 import type { WidgetDataSource } from '../widget-data-source';
 import { defineTableWidget } from './table-widget';
 import { TableWidgetComponent } from './table-widget.component';
@@ -168,5 +169,155 @@ describe('TableWidgetComponent — no interactive controls', () => {
     expect(el.querySelector('input')).toBeNull();
     expect(el.querySelector('select')).toBeNull();
     expect(el.querySelector('button')).toBeNull();
+  });
+});
+
+// ── G. Error state rendered ───────────────────────────────────────────────────
+
+describe('TableWidgetComponent — error state rendered', () => {
+  it('renders [data-testid="error-state"] when the source errors', () => {
+    const source: WidgetDataSource<Record<string, unknown>[]> = {
+      kind: 'observable',
+      connect: () => throwError(() => new Error('table error')),
+    };
+
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+
+    const fixture = TestBed.createComponent(TableWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+      fixture.componentRef.setInput('columns', COLUMNS);
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    // If the template has no error branch, the element would be absent → FAILS.
+    expect(el.querySelector('[data-testid="error-state"]')).not.toBeNull();
+    // Loading skeleton must not be visible.
+    expect(el.querySelector('.animate-pulse')).toBeNull();
+  });
+});
+
+// ── H. Loading skeleton rendered ──────────────────────────────────────────────
+
+describe('TableWidgetComponent — loading skeleton rendered', () => {
+  it('renders the loading skeleton while the source has not emitted', () => {
+    const subject = new Subject<Record<string, unknown>[]>();
+    const source: WidgetDataSource<Record<string, unknown>[]> = {
+      kind: 'observable',
+      connect: () => subject.asObservable(),
+    };
+
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+
+    const fixture = TestBed.createComponent(TableWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+      fixture.componentRef.setInput('columns', COLUMNS);
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    // If loading skeleton is not rendered while pending, this would be null → FAILS.
+    expect(el.querySelector('.animate-pulse')).not.toBeNull();
+    expect(el.querySelector('[data-testid="error-state"]')).toBeNull();
+  });
+});
+
+// ── I. Unsubscribe on refresh — primary source (_state) ──────────────────────
+
+describe('TableWidgetComponent — unsubscribe on refresh (primary source)', () => {
+  it('tears down the previous _state subscription on refresh (unsubscribe-on-refresh)', () => {
+    const subjects: Subject<Record<string, unknown>[]>[] = [];
+    const connect = vi.fn(() => {
+      const s = new Subject<Record<string, unknown>[]>();
+      subjects.push(s);
+      return s.asObservable();
+    });
+    const source: WidgetDataSource<Record<string, unknown>[]> = { kind: 'observable', connect };
+
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+    const fixture = TestBed.createComponent(TableWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+      fixture.componentRef.setInput('columns', [{ key: 'name', header: 'Name' }]);
+    });
+    fixture.detectChanges(); // first run subscribes to subjects[0]
+
+    expect(subjects[0].observed).toBe(true);
+
+    (fixture.componentInstance as TableWidgetComponent).refresh(); // should unsubscribe subjects[0], subscribe subjects[1]
+
+    // BITE: if `this._state()?.unsubscribe()` is removed from _run(), subjects[0] stays observed.
+    expect(subjects[0].observed).toBe(false);
+    expect(subjects[1].observed).toBe(true);
+  });
+});
+
+// ── J. cellDisplay helper — boolean and object rendering (W6c) ────────────────
+
+describe('TableWidgetComponent — cellDisplay helper', () => {
+  it('renders boolean true as "Yes" in a table cell (W6c)', () => {
+    const source: WidgetDataSource<Record<string, unknown>[]> = {
+      kind: 'observable',
+      connect: () => of([{ id: 1, revoked: true }]),
+    };
+    const cols = [{ key: 'revoked', header: 'Revoked' }];
+
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+
+    const fixture = TestBed.createComponent(TableWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+      fixture.componentRef.setInput('columns', cols);
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const cells = el.querySelectorAll('td');
+    // If booleans were not formatted, the cell would contain the raw "true" string → FAILS.
+    expect(cells[0].textContent?.trim()).toBe('Yes');
+  });
+
+  it('renders boolean false as "No" in a table cell (W6c)', () => {
+    const source: WidgetDataSource<Record<string, unknown>[]> = {
+      kind: 'observable',
+      connect: () => of([{ id: 1, revoked: false }]),
+    };
+    const cols = [{ key: 'revoked', header: 'Revoked' }];
+
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+
+    const fixture = TestBed.createComponent(TableWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+      fixture.componentRef.setInput('columns', cols);
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const cells = el.querySelectorAll('td');
+    expect(cells[0].textContent?.trim()).toBe('No');
+  });
+
+  it('renders null/undefined cell value as "—" (W6c)', () => {
+    const source: WidgetDataSource<Record<string, unknown>[]> = {
+      kind: 'observable',
+      connect: () => of([{ id: 1, missing: null }]),
+    };
+    const cols = [{ key: 'missing', header: 'Missing' }];
+
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+
+    const fixture = TestBed.createComponent(TableWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('source', source);
+      fixture.componentRef.setInput('columns', cols);
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const cells = el.querySelectorAll('td');
+    expect(cells[0].textContent?.trim()).toBe('—');
   });
 });

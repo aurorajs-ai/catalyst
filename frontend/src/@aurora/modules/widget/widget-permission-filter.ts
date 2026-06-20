@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import type { AuroraWidgetDef } from './aurora-widget-def';
 
 /**
@@ -9,6 +10,7 @@ import type { AuroraWidgetDef } from './aurora-widget-def';
  * ```
  * visible(widget) =
  *   widget.permission === undefined  → always visible
+ *   permission === []                → not gated (treated as undefined; dev warning emitted)
  *   permissionsLoaded === false      → hidden (readiness gate)
  *   sessionPermissions.includes(widget.permission) → visible, else hidden
  * ```
@@ -51,13 +53,28 @@ function isWidgetVisible(
     return true;
   }
 
-  if (!permissionsLoaded) {
-    return false;
-  }
-
   // Array permission: require ALL (design D5). Single string: backward-compatible check.
   // At this point `widget.permission` is defined (isPermissionGated guard above).
   const permission = widget.permission as string | string[];
+
+  // An empty require-all list is vacuously true but likely a misconfiguration.
+  // Treat it as not-gated (visible to everyone, bypasses the readiness gate too)
+  // and emit a dev-only warning so the author knows to use `permission: undefined`
+  // to suppress it (C2 fix).
+  if (Array.isArray(permission) && permission.length === 0) {
+    if (isDevMode()) {
+      console.warn(
+        `[aurora-widget] Widget "${widget.id}" has permission: [] (empty array). ` +
+          `An empty require-all list does not restrict visibility — the widget is shown to everyone. ` +
+          `Use permission: undefined to suppress this warning.`,
+      );
+    }
+    return true;
+  }
+
+  if (!permissionsLoaded) {
+    return false;
+  }
 
   if (Array.isArray(permission)) {
     return permission.every((perm) => sessionPermissions.includes(perm));

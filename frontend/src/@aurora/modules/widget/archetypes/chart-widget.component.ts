@@ -102,6 +102,16 @@ export function buildChartOptions(
   template: `
     @if (loading()) {
       <div class="bg-muted h-full w-full animate-pulse rounded"></div>
+    } @else if (error()) {
+      <div
+        data-testid="error-state"
+        aria-live="polite"
+        role="alert"
+        class="text-destructive flex items-center gap-2 text-sm"
+      >
+        <span aria-hidden="true">⚠</span>
+        <span>Failed to load widget data.</span>
+      </div>
     } @else {
       <aurora-chart
         class="block h-full"
@@ -151,6 +161,7 @@ export class ChartWidgetComponent implements OnInit, RefreshableWidget {
 
   private _run(): void {
     runInInjectionContext(this._injector, () => {
+      this._state()?.unsubscribe();
       this._state.set(runWidgetDataSource(this.source()));
     });
   }

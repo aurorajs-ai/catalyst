@@ -146,8 +146,8 @@ export const oAuthWidgetProviders = [
   provideWidget(
     defineStatWidget({
       id: 'oAuth.activeTokens.stat',
-      translation: 'dashboard.widgets.oAuth.ActiveTokensStat',
-      description: 'dashboard.widgets.oAuth.ActiveTokensStatDescription',
+      translation: 'dashboard.widgets.oAuth.IssuedTokensStat',
+      description: 'dashboard.widgets.oAuth.IssuedTokensStatDescription',
       iconUrl: 'https://api.iconify.design/lucide/key-round.svg?color=%2310b981',
       permission: 'oAuth.accessToken.get',
       category: WIDGET_CATEGORY.KPIS,
@@ -217,7 +217,7 @@ export const oAuthWidgetProviders = [
       source: {
         kind: 'graphql',
         document: accessTokenRecentQuery,
-        variables: { query: { offset: 0, limit: 10, order: 'createdAt_DESC' } },
+        variables: { query: { offset: 0, limit: 10, order: [['createdAt', 'DESC']] } },
         map: mapAccessTokensToRows,
         fetchPolicy: 'network-only',
       },
