@@ -92,16 +92,17 @@ export function buildChartOptions(
       // per-item tooltip, so hovering a column reveals its name and value.
       tooltip: { trigger: 'axis' },
       // `containLabel: true` lets the plot area shrink to fit the (possibly rotated) axis
-      // labels so they are never clipped at the tile edge.
+      // labels so they are never clipped at the tile edge — and reserves room for the y-axis
+      // value labels on the left.
       grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
       xAxis: {
         type: 'category',
         data: categories,
         // `interval: 0` forces EVERY category label to render (ECharts otherwise hides
-        // overlapping ones); `rotate: -30` angles long labels (e.g. AUTHORIZATION_CODE) so
-        // they fit. Negative tilt makes labels extend down-RIGHT from each tick, so the FIRST
-        // label can't overflow the left edge (a positive tilt clipped it against the canvas).
-        axisLabel: { interval: 0, rotate: -30 },
+        // overlapping ones); `rotate: 30` tilts them. Long labels are capped at `width` px and
+        // ECharts adds the ellipsis automatically via `overflow: 'truncate'` (no manual
+        // measuring needed) — the full name is still available on hover via the tooltip.
+        axisLabel: { interval: 0, rotate: 30, fontSize: 10, width: 64, overflow: 'truncate' },
       },
       yAxis: { type: 'value' },
       series: series.map((s) => ({
