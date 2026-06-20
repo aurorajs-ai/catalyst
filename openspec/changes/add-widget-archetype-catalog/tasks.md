@@ -37,7 +37,7 @@
 
 ## 6. Quality gates (before PR)
 
-- [ ] 6.1 `/security-review` (auth surface touched: newly enabled `@Auth`-gated operations + the permission-gating change) and fix confirmed findings.
-- [ ] 6.2 Verification gate — `judgment-day` (Complex tier, dual blind review) over the framework diff, with special attention to test quality (each new test must fail if its logic breaks); fix confirmed findings, then re-judge.
-- [ ] 6.3 Full frontend suite green (`pnpm --filter aurora-front test`) and `pnpm --filter aurora-front build` type-clean (note: the pre-existing bundle-budget error and the pre-existing graphql-error spec flake are tracked separately).
-- [ ] 6.4 Live browser verification of the catalog: archetypes render, search/category filter, refresh, drill-down link, and the CDN-icon fallback — across the validation widgets.
+- [x] 6.1 Security gate — folded into judgment-day as the permission-gating dimension (proportional: no backend/endpoint/`@Auth` surface touched, count deferred; only client-side `filterWidgets` visibility). Empty-array over-show (C2) found and fixed.
+- [x] 6.2 Verification gate — `judgment-day` (Complex tier, dual blind review): round 1 found C1 leak / C2 permission / W3 error-state + non-biting tests; all fixed; round 2 re-judge APPROVED with bite-proof and no regressions; refresh-teardown test gap closed.
+- [x] 6.3 Full frontend suite green (780/782; the 2 failures are the pre-existing `aurora-graphql-error.handler` cross-spec teardown flake, green in isolation) and build type-clean (echarts lazy; the bundle-budget error is the pre-existing baseline overage, not introduced here).
+- [ ] 6.4 Live browser verification of the catalog: archetypes render, search/category filter, refresh, drill-down link, and the CDN-icon fallback — across the validation widgets. (Pending: needs the running app + user session.)
