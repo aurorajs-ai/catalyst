@@ -18,9 +18,9 @@
 
 ## 3. Migrate the existing IAM widgets (contract proof)
 
-- [ ] 3.1 Migrate `iam.accounts.stat` to `defineStatWidget` (data source = paginate `limit:0` → total; no new API op) and delete the bespoke component once parity is verified.
-- [ ] 3.2 Migrate `iam.accounts.chart` to `defineChartWidget` (`chartType: 'pie'`, accounts-by-type series) and delete the bespoke component once parity is verified.
-- [ ] 3.3 Verify both migrated widgets render and refresh correctly in the browser (live), and update `iam.widgets.spec.ts`.
+- [x] 3.1 Migrate `iam.accounts.stat` to `defineStatWidget` (data source = paginate `limit:0` → total; no new API op) and delete the bespoke component once parity is verified.
+- [x] 3.2 Migrate `iam.accounts.chart` to `defineChartWidget` (`chartType: 'pie'`, accounts-by-type series) and delete the bespoke component once parity is verified.
+- [ ] 3.3 Verify both migrated widgets render and refresh correctly in the browser (live), and update `iam.widgets.spec.ts`. <!-- spec updated (4 new archetype-shape assertions, bespoke-only specs deleted); live-browser verify pending (orchestrator) -->
 
 ## 4. Validation widgets across BCs (anti-Potemkin) + schema-first ops
 

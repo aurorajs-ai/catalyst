@@ -13,12 +13,12 @@
 import '@angular/compiler';
 import { of } from 'rxjs';
 import type { WidgetDataSource } from '../widget-data-source';
+import { defineChartWidget } from './chart-widget';
 import {
   buildChartOptions,
   ChartWidgetComponent,
-  defineChartWidget,
   type ChartSeries,
-} from './chart-widget';
+} from './chart-widget.component';
 
 // ── A. buildChartOptions — pie ────────────────────────────────────────────────
 

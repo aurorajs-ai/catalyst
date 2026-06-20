@@ -17,7 +17,8 @@ import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { isRefreshable } from '../refreshable-widget';
 import type { WidgetDataSource } from '../widget-data-source';
-import { defineStatWidget, formatStatValue, StatWidgetComponent } from './stat-widget';
+import { defineStatWidget } from './stat-widget';
+import { formatStatValue, StatWidgetComponent } from './stat-widget.component';
 
 // ── A. formatStatValue — compact ────────────────────────────────────────────
 
@@ -74,6 +75,19 @@ describe('defineStatWidget — factory output shape', () => {
     expect(def.span.defaultCols).toBe(2);
     expect(def.span.defaultRows).toBe(2);
     expect(typeof def.component).toBe('function');
+  });
+
+  it('component thunk lazily resolves to StatWidgetComponent', async () => {
+    const source: WidgetDataSource<number> = { kind: 'observable', connect: () => of(0) };
+    const def = defineStatWidget({
+      id: 'test.stat.resolve',
+      translation: 'test.stat.resolve.title',
+      iconUrl: 'https://example.com/icon.svg',
+      source,
+    });
+
+    const resolved = await def.component();
+    expect(resolved).toBe(StatWidgetComponent);
   });
 
   it('preserves custom span when provided', () => {

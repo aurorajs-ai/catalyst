@@ -13,7 +13,8 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import type { WidgetDataSource } from '../widget-data-source';
-import { defineTableWidget, TableWidgetComponent } from './table-widget';
+import { defineTableWidget } from './table-widget';
+import { TableWidgetComponent } from './table-widget.component';
 
 // ── Row helpers ───────────────────────────────────────────────────────────────
 
@@ -120,6 +121,23 @@ describe('defineTableWidget — factory output shape', () => {
     expect(def.span.defaultCols).toBe(4);
     expect(def.span.defaultRows).toBe(4);
     expect(typeof def.component).toBe('function');
+  });
+
+  it('component thunk lazily resolves to TableWidgetComponent', async () => {
+    const source: WidgetDataSource<Record<string, unknown>[]> = {
+      kind: 'observable',
+      connect: () => of([]),
+    };
+    const def = defineTableWidget({
+      id: 'test.table.resolve',
+      translation: 'test.table.resolve.title',
+      iconUrl: 'https://example.com/icon.svg',
+      source,
+      columns: COLUMNS,
+    });
+
+    const resolved = await def.component();
+    expect(resolved).toBe(TableWidgetComponent);
   });
 
   // E. Type-level check: missing `source` or `columns` must be compile errors.
