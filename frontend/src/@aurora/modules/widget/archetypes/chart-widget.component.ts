@@ -75,8 +75,34 @@ export function buildChartOptions(
     const seriesType = chartType === 'area' ? 'line' : chartType;
     const areaStyle = chartType === 'area' ? { areaStyle: {} } : {};
 
+    // Category-axis labels: explicit `xAxisData` wins; otherwise derive them from the first
+    // series' data-point names (the `{ name, value }` shape the widgets emit). Without this,
+    // named bar/line data renders on an UNLABELLED axis — the columns plot by index with no
+    // way to tell which category each one is. Values still come from each point's `value`,
+    // so index alignment with the derived labels is preserved.
+    const categories =
+      xAxisData ??
+      (series[0]?.data ?? [])
+        .map((point) => (typeof point === 'object' && point !== null ? point.name : null))
+        .filter((name): name is string => name !== null);
+
     base = {
-      xAxis: { type: 'category', data: xAxisData ?? [] },
+      // Hover tooltip: `trigger: 'axis'` shows the category label (e.g. AUTHORIZATION_CODE)
+      // plus each series' value at that column — the bar-chart equivalent of the pie's
+      // per-item tooltip, so hovering a column reveals its name and value.
+      tooltip: { trigger: 'axis' },
+      // `containLabel: true` lets the plot area shrink to fit the (possibly rotated) axis
+      // labels so they are never clipped at the tile edge.
+      grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'category',
+        data: categories,
+        // `interval: 0` forces EVERY category label to render (ECharts otherwise hides
+        // overlapping ones); `rotate: -30` angles long labels (e.g. AUTHORIZATION_CODE) so
+        // they fit. Negative tilt makes labels extend down-RIGHT from each tick, so the FIRST
+        // label can't overflow the left edge (a positive tilt clipped it against the canvas).
+        axisLabel: { interval: 0, rotate: -30 },
+      },
       yAxis: { type: 'value' },
       series: series.map((s) => ({
         name: s.name,

@@ -286,23 +286,25 @@ export class AuroraChart {
     const optsRecord = opts as Record<string, unknown>;
 
     // Gate axis theming to cartesian charts only — no phantom axes for pie/donut.
-    const themedXAxis =
-      optsRecord['xAxis'] !== undefined
-        ? {
-            axisLabel: { color: theme.mutedForeground },
-            axisLine: { lineStyle: { color: theme.border } },
-            ...(optsRecord['xAxis'] as Record<string, unknown>),
-          }
-        : undefined;
+    // `axisLabel` is DEEP-merged (theme color first, then the consumer's axisLabel keys):
+    // a consumer that sets axisLabel.rotate/interval must not lose the themed color, which a
+    // shallow spread of the whole xAxis would clobber (leaving labels invisible in dark mode).
+    const themeAxis = (axis: unknown): Record<string, unknown> => {
+      const consumer = (axis as Record<string, unknown>) ?? {};
+      return {
+        axisLine: { lineStyle: { color: theme.border } },
+        ...consumer,
+        axisLabel: {
+          color: theme.mutedForeground,
+          ...((consumer['axisLabel'] as Record<string, unknown>) ?? {}),
+        },
+      };
+    };
 
+    const themedXAxis =
+      optsRecord['xAxis'] !== undefined ? themeAxis(optsRecord['xAxis']) : undefined;
     const themedYAxis =
-      optsRecord['yAxis'] !== undefined
-        ? {
-            axisLabel: { color: theme.mutedForeground },
-            axisLine: { lineStyle: { color: theme.border } },
-            ...(optsRecord['yAxis'] as Record<string, unknown>),
-          }
-        : undefined;
+      optsRecord['yAxis'] !== undefined ? themeAxis(optsRecord['yAxis']) : undefined;
 
     const themed: Record<string, unknown> = {
       color: theme.chartPalette,
