@@ -29,6 +29,12 @@ import { paginationQuery } from '../account/data-access';
 /**
  * Maps the raw paginate response to the total account count.
  * The paginate query returns `{ pagination: { total, rows, count } }`.
+ *
+ * TODO(widget-count-followup): `paginate(limit:0)` is a server-side COUNT (0 rows shipped, just
+ * the total) — correct and cheap, but semantically it should be the explicit `count` operation.
+ * `count` is not generated for this aggregate yet and enabling it needs `catalyst generate` over a
+ * backend that currently drifts from its YAML. Deferred to a dedicated change that reconciles the
+ * drift first, then switches this source to `count` and its widget `permission` to the count @Auth.
  */
 function mapPaginationToTotal(raw: unknown): number {
   const data = raw as { pagination?: { total?: number } };
