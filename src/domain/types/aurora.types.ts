@@ -1,5 +1,6 @@
-import { LiteralObject, QueryStatement } from '@aurorajs.dev/core-common';
-import { AuditingRunner } from '../persistence/auditing-runner';
+import { AuditingRunner, QueryStatement } from '../persistence';
+
+export type LiteralObject = Record<string, any>;
 
 export interface AuditingAccount {
   id: string;

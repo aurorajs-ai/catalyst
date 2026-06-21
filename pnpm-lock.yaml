@@ -7,10 +7,17 @@ settings:
 importers:
 
   .:
+    dependencies:
+      uuid:
+        specifier: ^13.0.0
+        version: 13.0.2
+      uuid-validate:
+        specifier: '*'
+        version: 0.0.3
     devDependencies:
       '@aurorajs.dev/core-common':
         specifier: ^1.0.13
-        version: 1.0.19(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@9.0.1)
+        version: 1.0.19(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@13.0.2)
       '@commitlint/cli':
         specifier: ^20.4.1
         version: 20.5.3(@types/node@25.9.1)(conventional-commits-parser@6.4.0)(typescript@5.9.3)
@@ -3873,6 +3880,10 @@ packages:
   uuid-validate@0.0.3:
     resolution: {integrity: sha512-Fykw5U4eZESbq739BeLvEBFRuJODfrlmjx5eJux7W817LjRaq4b7/i4t2zxQmhcX+fAj4nMfRdTzO4tmwLKn0w==}
 
+  uuid@13.0.2:
+    resolution: {integrity: sha512-vzi9uRZ926x4XV73S/4qQaTwPXM2JBj6/6lI/byHH1jOpCzb0zDbfytgA9LcN/hzb2l7WQSQnxITOVx5un/wGw==}
+    hasBin: true
+
   uuid@8.3.2:
     resolution: {integrity: sha512-+NYs2QeMWy+GWFOEm9xnn6HCDp0l7QBD7ml8zLUmJ+93Q5NF0NocErnwkTkXVFNiX3/fpC6afS8Dhb/gz7R7eg==}
     deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
@@ -3994,12 +4005,12 @@ packages:
 
 snapshots:
 
-  '@aurorajs.dev/core-common@1.0.19(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@9.0.1)':
+  '@aurorajs.dev/core-common@1.0.19(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@13.0.2)':
     dependencies:
       dayjs: 1.11.20
       lodash: 4.18.1
       mime: 2.6.0
-      uuid: 9.0.1
+      uuid: 13.0.2
       uuid-validate: 0.0.3
 
   '@babel/code-frame@7.29.0':
@@ -8510,9 +8521,12 @@ snapshots:
 
   uuid-validate@0.0.3: {}
 
+  uuid@13.0.2: {}
+
   uuid@8.3.2: {}
 
-  uuid@9.0.1: {}
+  uuid@9.0.1:
+    optional: true
 
   v8-to-istanbul@9.3.0:
     dependencies:
