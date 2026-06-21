@@ -1,19 +1,15 @@
-jest.mock(
-  '@aurorajs.dev/core-common',
-  () => ({
-    Json: {
-      isValid: (value: string): boolean => {
-        try {
-          JSON.parse(value);
-          return true;
-        } catch {
-          return false;
-        }
-      },
+jest.mock('../shared', () => ({
+  Json: {
+    isValid: (value: string): boolean => {
+      try {
+        JSON.parse(value);
+        return true;
+      } catch {
+        return false;
+      }
     },
-  }),
-  { virtual: true },
-);
+  },
+}));
 
 import { ValidationRules } from '../types';
 import { JsonValueObject } from './json.value-object';

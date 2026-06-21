@@ -1,4 +1,4 @@
-jest.mock('@aurorajs.dev/core-common', () => ({
+jest.mock('../shared', () => ({
   DateTime: { nowDate: jest.fn(() => '2026-02-16') },
 }));
 

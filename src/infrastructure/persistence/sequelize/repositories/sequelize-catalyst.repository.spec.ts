@@ -1,4 +1,4 @@
-jest.mock('@aurorajs.dev/core-common', () => ({
+jest.mock('../../../../domain/shared', () => ({
   Obj: {
     removeUndefined: jest.fn((obj: Record<string, any>) => {
       const result: Record<string, any> = {};

@@ -114,6 +114,9 @@
         }
       ]
     },
+    "transformIgnorePatterns": [
+      "node_modules/(?!.*uuid)"
+    ],
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],
