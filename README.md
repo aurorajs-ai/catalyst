@@ -9,12 +9,6 @@ utilities and decorators for managing common UI interactions.
 npm install @aurorajs.dev/core-front
 ```
 
-### Peer dependencies
-
-| Package                     | Version |
-| --------------------------- | ------- |
-| `@aurorajs.dev/core-common` | ^1.0.3  |
-
 ## Usage
 
 ```typescript

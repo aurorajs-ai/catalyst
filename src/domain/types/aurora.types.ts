@@ -1,3 +1,3 @@
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '../persistence';
 
 export type ContactOperator = Operator.and | Operator.or;
