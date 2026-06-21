@@ -1,5 +1,5 @@
-import { Json } from '@aurorajs.dev/core-common';
 import { BadRequestException } from '@nestjs/common';
+import { Json } from '../shared';
 import { ValueObject } from './value-object';
 
 export abstract class JsonValueObject<T = string | object> extends ValueObject<T> {

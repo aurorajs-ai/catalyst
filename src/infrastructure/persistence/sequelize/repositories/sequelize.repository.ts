@@ -1,11 +1,21 @@
-import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
 import { Model } from 'sequelize-typescript';
 import { setSequelizeIncrementFunction } from '../..';
-import { AuditingRunner, ICriteria, IRepository } from '../../../../domain/persistence';
-import { AggregateBase, IMapper, KeysetPagination, Pagination } from '../../../../domain/shared';
-import { CQMetadata, HookResponse } from '../../../../domain/types';
+import {
+  AuditingRunner,
+  ICriteria,
+  IRepository,
+  QueryStatement,
+} from '../../../../domain/persistence';
+import {
+  AggregateBase,
+  IMapper,
+  KeysetPagination,
+  Obj,
+  Pagination,
+} from '../../../../domain/shared';
+import { CQMetadata, HookResponse, LiteralObject } from '../../../../domain/types';
 import { UuidValueObject } from '../../../../domain/value-objects';
 
 export abstract class SequelizeRepository<

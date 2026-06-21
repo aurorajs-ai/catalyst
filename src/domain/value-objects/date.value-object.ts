@@ -1,8 +1,8 @@
-import { DateTime } from '@aurorajs.dev/core-common';
 import { BadRequestException } from '@nestjs/common';
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
+import { DateTime } from '../shared';
 import { StringValueObject } from './string.value-object';
 
 dayjs.extend(utc);

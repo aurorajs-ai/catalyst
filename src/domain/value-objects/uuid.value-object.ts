@@ -1,5 +1,5 @@
-import { Uuid } from '@aurorajs.dev/core-common';
 import { BadRequestException } from '@nestjs/common';
+import { Uuid } from '../shared';
 import { StringValueObject } from './string.value-object';
 
 export abstract class UuidValueObject extends StringValueObject {

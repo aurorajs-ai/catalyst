@@ -1,10 +1,9 @@
-import { DateTime, LiteralObject, QueryStatement } from '@aurorajs.dev/core-common';
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import { isPlainObject } from 'lodash';
 import { Sequelize } from 'sequelize';
-import { CQMetadata } from '../../../..';
+import { CQMetadata, DateTime, LiteralObject, QueryStatement } from '../../../..';
 dayjs.extend(utc);
 dayjs.extend(timezone);
 

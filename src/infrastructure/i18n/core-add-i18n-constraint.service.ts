@@ -1,8 +1,8 @@
-import { QueryStatement } from '@aurorajs.dev/core-common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cache } from 'cache-manager';
+import { QueryStatement } from '../../domain';
 import { CoreSearchKeyLang } from '../../domain/types';
 
 @Injectable()

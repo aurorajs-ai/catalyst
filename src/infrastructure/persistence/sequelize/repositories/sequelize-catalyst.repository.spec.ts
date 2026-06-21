@@ -14,9 +14,9 @@ jest.mock('../..', () => ({
   setSequelizeIncrementFunction: jest.fn((payload: Record<string, any>) => payload),
 }));
 
-import { Obj } from '@aurorajs.dev/core-common';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { setSequelizeIncrementFunction } from '../..';
+import { Obj } from '../../../../domain';
 import { SequelizeCatalystRepository } from './sequelize-catalyst.repository';
 
 // ────────────────────────────────────────────────────────────────────

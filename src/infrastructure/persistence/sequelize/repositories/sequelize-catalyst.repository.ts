@@ -1,11 +1,15 @@
-import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { QueryTypes, UniqueConstraintError } from 'sequelize';
 import { Model } from 'sequelize-typescript';
 import { setSequelizeIncrementFunction } from '../..';
-import { AuditingRunner, ICriteria, IRepository } from '../../../../domain/persistence';
-import { Pagination } from '../../../../domain/shared';
-import { HandlerMeta, HookResponse } from '../../../../domain/types';
+import {
+  AuditingRunner,
+  ICriteria,
+  IRepository,
+  QueryStatement,
+} from '../../../../domain/persistence';
+import { Obj, Pagination } from '../../../../domain/shared';
+import { HandlerMeta, HookResponse, LiteralObject } from '../../../../domain/types';
 
 export abstract class SequelizeCatalystRepository<
   ModelClass extends object,

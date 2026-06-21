@@ -1,7 +1,7 @@
-import { LiteralObject, QueryStatement } from '@aurorajs.dev/core-common';
 import { Pagination } from '../shared';
-import { CQMetadata } from '../types';
+import { CQMetadata, LiteralObject } from '../types';
 import { UuidValueObject } from '../value-objects';
+import { QueryStatement } from './sql-statement/sql-statement';
 
 export interface IRepository<Aggregate = LiteralObject> {
   repository: any;

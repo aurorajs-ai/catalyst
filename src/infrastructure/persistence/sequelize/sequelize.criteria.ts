@@ -1,8 +1,6 @@
-import { Obj, Operator, QueryStatement } from '@aurorajs.dev/core-common';
 import { isEmpty, merge } from 'lodash';
 import { Op } from 'sequelize';
-import { ICriteria } from '../../../domain/persistence';
-import { CQMetadata } from '../../../domain/types';
+import { CQMetadata, ICriteria, Obj, Operator, QueryStatement } from '../../../domain';
 import { transformAttributes } from './functions/set-sequelize-attributes-functions.function';
 import { setSequelizeFunctions } from './functions/set-sequelize-functions.function';
 

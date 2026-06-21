@@ -1,5 +1,4 @@
-import { LiteralObject } from '@aurorajs.dev/core-common';
-import { CQMetadata } from '../types';
+import { CQMetadata, LiteralObject } from '../types';
 import { AggregateBase } from './aggregate-base';
 
 export interface IMapper<T extends AggregateBase = AggregateBase, R = LiteralObject> {

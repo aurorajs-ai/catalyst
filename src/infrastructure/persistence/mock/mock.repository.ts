@@ -1,13 +1,15 @@
 // Mock implementations deliberately match the async `IRepository` interface even when
 // no `await` is needed inside the body.
 /* eslint-disable @typescript-eslint/require-await */
-import { LiteralObject, Obj, QueryStatement } from '@aurorajs.dev/core-common';
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import {
   AggregateBase,
   CQMetadata,
   IRepository,
+  LiteralObject,
+  Obj,
   Pagination,
+  QueryStatement,
   TimestampValueObject,
   UuidValueObject,
 } from '../../../domain';
