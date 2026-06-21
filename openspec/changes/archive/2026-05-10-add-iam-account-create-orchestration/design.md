@@ -198,7 +198,7 @@ if (existing.type === 'USER' && payload.user) {
 **Elección**: Después de calcular `permissions = iamCreatePermissionsFromRoles(roles)`:
 
 ```ts
-import { Arr } from '@aurorajs.dev/core-common';
+import { Arr } from '@aurorajs.dev/core-back';
 import { IamPermissions } from '@app/iam/iam.types';
 
 if (
@@ -284,7 +284,7 @@ export const IamPermissions = {
 - **Riesgo: La excepción durante la validación de permisos no muestra mensaje claro al usuario** → Mitigación: usar `translation` en el body del `ConflictException` y verificar que el frontend lo renderiza correctamente en smoke test.
 - **Riesgo: El test del handler no detecta regresiones del decorator `@ApplySchema` si TestingModule no lo dispara** → Mitigación: el skill `catalyst-backend-testing` documenta que `@ApplySchema` SE dispara dentro de TestingModule. Tests añaden `expect()` sobre los efectos del schema cuando relevante.
 - **Riesgo: La validación de permisos rechaza cuentas que la UI permite asignar** → Aceptado y deseado: la UI puede mostrar opciones que el backend rechaza si el caller no tiene los permisos. El error 401 con i18n informa al usuario; la UI debería pre-filtrar las opciones según `currentAccount.dPermissions` para minimizar este caso (mejora futura, fuera de scope).
-- **Riesgo: `Arr.contained` y `Obj.getNestedObjectsFromParentId` no existen en la versión de `@aurorajs.dev/core-common` instalada en catalyst** → Mitigación: verificar en Task 1 del checklist; si faltan, implementar localmente en `iam/shared/utils/` con la misma signatura.
+- **Riesgo: `Arr.contained` y `Obj.getNestedObjectsFromParentId` no existen en la versión de `@aurorajs.dev/core-back` instalada en catalyst** → Mitigación: verificar en Task 1 del checklist; si faltan, implementar localmente en `iam/shared/utils/` con la misma signatura.
 - **Riesgo: El cambio expone `currentAccount` al handler, que podría usarse para business logic adicional acoplando el handler al caller** → Aceptado; el caller es contexto legítimo para validación de permisos. El acoplamiento es deseado y limitado a esa validación.
 - **Trade-off: La re-escritura aumenta el handler de 4 líneas a ~150** → Aceptado; la complejidad refleja la operación real. El alternativo (mantenerlo trivial) deja la lógica fuera del handler con peor cohesión.
 - **Trade-off: El cambio introduce dependencias de servicios entre módulos (`IamCreateAccount` depende de `IamCreateUser`, `OAuthFindClient`, `IamGetRoles`, etc.)** → Aceptado; las dependencias reflejan la naturaleza orquestadora del handler. NestJS las resuelve por DI sin fricción.
@@ -302,7 +302,7 @@ export const IamPermissions = {
 
 ## Open Questions
 
-- **¿Existe `Arr.contained` y `Obj.getNestedObjectsFromParentId` en `@aurorajs.dev/core-common` versión instalada?** → Resolver al inicio de Task 1 leyendo el package y verificando los exports. Si no existen, implementar localmente.
+- **¿Existe `Arr.contained` y `Obj.getNestedObjectsFromParentId` en `@aurorajs.dev/core-back` versión instalada?** → Resolver al inicio de Task 1 leyendo el package y verificando los exports. Si no existen, implementar localmente.
 - **¿Es válido lanzar `ConflictException` con `statusCode: 401`?** → La referencia lo hace pero técnicamente 401 es Unauthorized. Valorar usar `ForbiddenException` (403) en su lugar. Decisión menor en implementación.
 - **¿Qué hacer con bulk `iam-create-accounts` (plural)?** → Por ahora se deja como pass-through (sin orquestación). Si se requiere orquestar bulk, será cambio aparte.
 - **¿El frontend envía `payload.id` (uuid generado client-side) o el backend lo genera?** → La referencia usa `payload.id` enviado por el cliente. Catalyst sigue el mismo patrón porque el contrato GraphQL `IamCreateAccountInput.id: ID!` es required. Mantener.

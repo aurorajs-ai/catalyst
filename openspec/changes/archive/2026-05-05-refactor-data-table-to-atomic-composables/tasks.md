@@ -12,7 +12,7 @@
 - [x] 1.1.8 Crear `use-table-export.ts`: `{ exportCsv(table, columns, filename), exportXls(table, columns, filename) }` (helpers puros, sin state)
 - [x] 1.1.9 Crear `use-table-data.ts`: `{ data: Signal<DataTableData<T>>, loading: Signal<boolean>, refetch(), seed(d) }` con `paginate` callback en config
 - [x] 1.1.10 Crear `index.ts` barrel re-exportando los 9 atoms y sus tipos públicos
-- [x] 1.1.11 Verificar pureza UI de los 9 archivos: imports limitados a `@angular/core`, `rxjs`, `@aurorajs.dev/core-common`, `@aurora/components/data-table/{lib,types}`, `@tanstack/angular-table` (solo tipos)
+- [x] 1.1.11 Verificar pureza UI de los 9 archivos: imports limitados a `@angular/core`, `rxjs`, `@aurorajs.dev/core-back`, `@aurora/components/data-table/{lib,types}`, `@tanstack/angular-table` (solo tipos)
 
 ### 1.2 GraphQL atoms (`@aurora/composables/atoms/graphql/`)
 

@@ -61,7 +61,7 @@ The adapter will inject `IamUpdateAccountByIdService` in addition to its current
 
 ### D2 — Write-only-if-changed via deep comparison
 
-After recomputing, compare the new snapshot to the stored one and skip the `UPDATE` when equal. Use the same `Obj.diff` helper the update handler already relies on (`@aurorajs.dev/core-common`), or a direct deep-equal on the two `{ all, [roleId] }` objects. A login/refresh on an account whose roles/permissions are unchanged (the common case) must NOT issue a write — token issuance is frequent and a no-op `UPDATE` per login is wasteful and audit-noisy.
+After recomputing, compare the new snapshot to the stored one and skip the `UPDATE` when equal. Use the same `Obj.diff` helper the update handler already relies on (`@aurorajs.dev/core-back`), or a direct deep-equal on the two `{ all, [roleId] }` objects. A login/refresh on an account whose roles/permissions are unchanged (the common case) must NOT issue a write — token issuance is frequent and a no-op `UPDATE` per login is wasteful and audit-noisy.
 
 Rationale: identical to the update handler's `Obj.diff(enrichedPayload, existing)` pattern — proven, in-house, no new dependency.
 
