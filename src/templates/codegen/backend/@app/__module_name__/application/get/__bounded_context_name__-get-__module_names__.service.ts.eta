@@ -4,8 +4,7 @@
 */
 <%_ let importsArray = [
   { items: ['Injectable'], path: '@nestjs/common' },
-  { items: ['LiteralObject', 'QueryStatement'], path: it.config.AURORA_CORE_COMMON },
-  { items: ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
+  { items: ['HandlerMeta', 'LiteralObject', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
   { items: it.schema.aggregateName, path: '@api/graphql' },
   {
     items: [

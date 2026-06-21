@@ -5,7 +5,7 @@
 <%_
   let importsArray = [
     { items: ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
-    { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
+    { items: ['Format', 'EmitEvent', 'HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
     { items: it.schema.aggregateName, path: '@api/graphql' },
     {
       items: [
@@ -21,10 +21,6 @@
     {
       items: [`${it.schema.aggregateName}FieldSchema`],
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain`,
-    },
-    {
-      items: ['Format', 'EmitEvent', 'HandlerMeta'],
-      path: it.config.AURORA_CORE_BACK,
     },
   ];
 _%>

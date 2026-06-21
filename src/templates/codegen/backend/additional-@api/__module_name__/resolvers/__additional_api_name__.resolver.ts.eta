@@ -17,8 +17,7 @@
 
   let importsArray = [
     { items: ['Args', resolverDecorator, 'Resolver'], path: '@nestjs/graphql' },
-    { items: ['Timezone'], path: it.config.AURORA_CORE_BACK },
-    { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
+    { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     {
       items: [apiClass + 'Handler'],
       path: it.config.APP_CONTAINER + '/' + bcKebab + '/' + modKebab,

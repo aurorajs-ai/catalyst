@@ -8,7 +8,6 @@ export const API_CONTAINER = '@api';
 export const DASHBOARD_CONTAINER = 'app/domains/admin/bounded-contexts';
 export const ADMIN_CONTAINER = 'app/domains/admin';
 export const DASHBOARD_TRANSLATIONS = 'public/i18n';
-export const AURORA_CORE_COMMON = '@aurorajs.dev/core-common';
 export const AURORA_CORE_BACK = '@aurorajs.dev/core-back';
 export const AURORA_CORE_FRONT = '@aurorajs.dev/core-front';
 export const AURORA_LOCAL_PACKAGE = '@aurora';

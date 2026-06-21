@@ -24,7 +24,7 @@
 ]; _%>
 <% if (it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties).length > 0) { -%>
 <%_ importsArray.push(
-  { items: 'LiteralObject', path: it.config.AURORA_CORE_COMMON },
+  { items: 'LiteralObject', path: it.config.AURORA_CORE_BACK },
   ); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>

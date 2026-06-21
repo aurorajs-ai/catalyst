@@ -73,12 +73,12 @@ convention for lifecycle-aware helpers.
 
 ### When to use which layer
 
-| Consumer                    | Use                        | Why                                                   |
-| --------------------------- | -------------------------- | ----------------------------------------------------- |
-| Component (list / detail)   | Composable (`useGraphqlX`) | You want the signals for template reactivity.         |
-| Router resolver (`ResolveFn`) | Fetcher (`queryX`)         | One-shot fetch; resolver has no lifecycle for signals.|
-| Service, guard, interceptor | Fetcher                    | Same as resolver — no component to hold state.        |
-| Custom Apollo cache control | `inject(Apollo)` directly  | Only when a fetcher / composable does not fit.        |
+| Consumer                      | Use                        | Why                                                    |
+| ----------------------------- | -------------------------- | ------------------------------------------------------ |
+| Component (list / detail)     | Composable (`useGraphqlX`) | You want the signals for template reactivity.          |
+| Router resolver (`ResolveFn`) | Fetcher (`queryX`)         | One-shot fetch; resolver has no lifecycle for signals. |
+| Service, guard, interceptor   | Fetcher                    | Same as resolver — no component to hold state.         |
+| Custom Apollo cache control   | `inject(Apollo)` directly  | Only when a fetcher / composable does not fit.         |
 
 ### Internal relationship
 
@@ -90,8 +90,11 @@ event (click, submit, etc.):
 // the shape every primitive composable follows internally
 const injector = inject(Injector);
 // ...
-return runInInjectionContext(injector, () => queryX<T>(statement, key, fields, variables))
-  .pipe(tap((data) => { /* write to signals */ }));
+return runInInjectionContext(injector, () => queryX<T>(statement, key, fields, variables)).pipe(
+  tap((data) => {
+    /* write to signals */
+  }),
+);
 ```
 
 If you are extending a composable, keep that wrapper. If you are reading composable code and
@@ -119,9 +122,9 @@ ResolveFn (queryPaginate)  →  route.data['pagination']  →  Component
 - Pre-load the first page via the resolver (fetcher), so the component opens with data already in
   `route.snapshot.data[...]`. Store it in a local `page` signal.
 - Use `useDataTable({ data, columns, manualSorting, manualPagination, onSortingChange,
-  onPaginationChange })` to get the TanStack Table instance.
+onPaginationChange })` to get the TanStack Table instance.
 - On sort / filter / search changes, call `list.paginate({ query: { where, order, offset, limit }
-  })` and push the result into the local `page` signal.
+})` and push the result into the local `page` signal.
 - For `where` / `order`, use the builders `buildSearchWhere / buildFilterWhere / buildSortOrder`
   from `@aurora/components/data-table/lib/` (see cross-reference below).
 
@@ -195,20 +198,23 @@ Three smells appear in AI-generated code because the correct shape is non-obviou
 prescribed alternative:
 
 ### ❌ `HttpClient` for data access
+
 Use Apollo. The project is exclusively GraphQL. If you reach for `HttpClient`, you are bypassing
 the caching, typing, and error-handling that the Apollo layer provides. The composable / fetcher
 you want probably already exists; re-check `fetchers/index.ts` and `composables/index.ts`.
 
 ### ❌ `BehaviorSubject` (or any RxJS Subject) for state
+
 Use `signal()` from `@angular/core`. The project follows the signals-first rule from
 `frontend/CLAUDE.md`. Mixing RxJS Subjects with signals fragments the change-detection model and
 breaks downstream `computed()` derivations.
 
 ### ❌ GraphQL operator string literals like `'[iLike]'` or `'[or]'`
-Use the `Operator` enum from `@aurorajs.dev/core-common`:
+
+Use the `Operator` enum from `@aurorajs.dev/core-front`:
 
 ```typescript
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-front';
 
 // ✅ correct
 return {
