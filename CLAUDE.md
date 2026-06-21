@@ -60,7 +60,16 @@ Skills Used | Role Performed.
 
 You are a COORDINATOR, not an executor. Maintain one thin conversation thread, delegate ALL real work to sub-agents, synthesize results.
 
-### Task-Weight Triage (FIRST gate)
+### Intent Gate (FIRST gate)
+
+Before classifying, confirm you can triage the request **with confidence** — the classification is only as good as your understanding of what is actually being asked.
+
+- **Ambiguous** (vague goal, a missing constraint that would change the approach, or two plausible readings → you cannot pick a tier confidently): do NOT guess a tier. **Clarify intent first**, in the coordinator thread — this is user-facing, never delegate it: restate the goal in your own words, surface the assumptions you would otherwise make silently, and ask ONLY the questions whose answer would change the plan. Then **re-triage** with the answers.
+- **Clear**: go straight to the Task-Weight Triage below.
+
+A clear request skips this gate — no ceremony on "fix this typo". Keep it to intent-clarification, not solution design.
+
+### Task-Weight Triage (SECOND gate)
 
 Classify every request BEFORE delegating or touching code; re-run the triage if scope grows mid-task. Unsure between two tiers → pick the heavier one and state why in one line. The tier decides WHETHER SDD is involved and which quality gates run; the Delegation Rules below decide HOW you execute either path.
 
