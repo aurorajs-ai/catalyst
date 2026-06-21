@@ -108,6 +108,7 @@ const accessTokenRecentQuery = gql`
   query OAuthGetRecentAccessTokens($query: QueryStatement, $constraint: QueryStatement) {
     objects: oAuthGetAccessTokens(query: $query, constraint: $constraint) {
       id
+      rowId
       token
       isRevoked
       expiresAt
@@ -137,7 +138,7 @@ function mapAccessTokensToRows(raw: unknown): Record<string, unknown>[] {
 // ── Column definitions ────────────────────────────────────────────────────────
 
 const accessTokenColumns: TableColumnDef[] = [
-  { key: 'token', header: 'Token' },
+  { key: 'rowId', header: 'Row ID' },
   { key: 'isRevoked', header: 'Revoked' },
   { key: 'expiresAt', header: 'Expires At' },
 ];
