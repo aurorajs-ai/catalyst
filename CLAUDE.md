@@ -173,6 +173,8 @@ The task→model table for Agent calls lives in `catalyst-delegation` (section 5
 The structured planning layer for substantial changes, driven by the OpenSpec experimental commands: `opsx:explore` (think through) → `opsx:propose` (create change + all artifacts) → `opsx:apply` (implement) → `opsx:archive` (close).
 
 On the FIRST opsx invocation of a session (command or equivalent natural-language request), ASK which execution mode the user prefers and cache it for the session: **Automatic** (phases back-to-back via sub-agents, show final result only) or **Interactive** (after each delegation returns: concise summary of what the phase produced, what the next phase will do, then "¿Continuamos? / Continue?" — incorporate any feedback before proceeding). Default to **Interactive** if unspecified.
+
+**Explore discipline.** When `/opsx:explore` runs and the approach is genuinely open (more than one reasonable design — typical of Complex changes), shape the solution before converging: restate the real goal, list the load-bearing assumptions, and lay ≥2 approaches on the table with tradeoffs, then recommend one with the reason. Shape it with the user in the coordinator thread; delegate the grounding investigation per the Delegation Rules. If the approach is predetermined (standard module shape, one obvious design), say so in one line and skip — never manufacture alternatives.
 <!-- /catalyst-ai:sdd -->
 
 ## Technology Stack
