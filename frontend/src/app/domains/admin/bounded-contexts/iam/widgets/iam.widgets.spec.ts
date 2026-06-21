@@ -115,14 +115,20 @@ describe('iamWidgetProviders — widget metadata', () => {
     expect(chart.permission).toBe(IAM_CHART_PERMISSION);
   });
 
-  it('both widgets provide a component factory', () => {
+  it('both widgets provide a component factory', async () => {
     const widgets = collectWidgets();
     const iamWidgets = widgets.filter((w) => w.id.startsWith('iam.'));
 
     // Factory must be a function returning a Promise.
+    // Await the lazy import so the dynamic chunk settles within the test lifecycle.
+    // A floating component() import that resolves AFTER teardown corrupts the next
+    // file's worker (EnvironmentTeardownError). The archetype specs await for the
+    // same reason — see stat/chart/table-widget.spec.ts.
     for (const w of iamWidgets) {
       expect(typeof w.component).toBe('function');
-      expect(w.component()).toBeInstanceOf(Promise);
+      const loaded = w.component();
+      expect(loaded).toBeInstanceOf(Promise);
+      await loaded;
     }
   });
 });
