@@ -27,7 +27,7 @@
 
 ## 3. Author references/query-statement.md
 
-- [x] 3.1 Re-read `backend/node_modules/@aurorajs.dev/core-common/dist/index.d.ts` to lock the full
+- [x] 3.1 Re-read `backend/node_modules/@aurorajs.dev/core-back/dist/index.d.ts` to lock the full
       `QueryStatement` shape and the `Operator` enum (40+ values) precisely
 - [x] 3.2 Re-read the real `formatRecord` runtime at
       `backend/node_modules/@aurorajs.dev/core-back/dist/modules/type-handlers/functions/format-record.functions.js`

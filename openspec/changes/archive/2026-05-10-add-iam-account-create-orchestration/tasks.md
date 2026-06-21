@@ -1,7 +1,7 @@
 ## 1. Verificación inicial de helpers upstream
 
-- [x] 1.1 Verificar que `Arr.contained(needles, haystack): boolean` existe en `@aurorajs.dev/core-common` consultando los exports del paquete instalado — confirmado en `node_modules/@aurorajs.dev/core-common/src/domain/shared/arr.ts`, signatura `static contained<T>(arr1: T[], arr2: T[]): boolean`
-- [x] 1.2 Verificar que `Obj.getNestedObjectsFromParentId(items, parentId)` existe en `@aurorajs.dev/core-common` — confirmado en `node_modules/@aurorajs.dev/core-common/src/domain/shared/obj.ts`, requiere `T extends { id: string; parentId: string }`
+- [x] 1.1 Verificar que `Arr.contained(needles, haystack): boolean` existe en `@aurorajs.dev/core-back` consultando los exports del paquete instalado — confirmado en `node_modules/@aurorajs.dev/core-back/src/domain/shared/arr.ts`, signatura `static contained<T>(arr1: T[], arr2: T[]): boolean`
+- [x] 1.2 Verificar que `Obj.getNestedObjectsFromParentId(items, parentId)` existe en `@aurorajs.dev/core-back` — confirmado en `node_modules/@aurorajs.dev/core-back/src/domain/shared/obj.ts`, requiere `T extends { id: string; parentId: string }`
 - [x] 1.3 Si `Arr.contained` falta, implementar localmente en `backend/src/@app/iam/shared/utils/arr-contained.util.ts` con la signatura `(needles: T[], haystack: T[]) => boolean` (devuelve true si todos los `needles` están en `haystack`) — N/A, helper upstream existe
 - [x] 1.4 Si `Obj.getNestedObjectsFromParentId` falta, implementar localmente en `backend/src/@app/iam/shared/utils/get-nested-objects-from-parent-id.util.ts` con la signatura genérica equivalente — N/A, helper upstream existe
 
@@ -67,7 +67,7 @@
 
 ## 8. Tests unitarios IamCreateAccountHandler
 
-> **Jest infrastructure fix (descubrimiento durante tests):** `aurora-core-common` importa `uuid` v13 y `mime` (ambos ESM-only). Para que los specs corran sin transformar todo `node_modules/`, se añadieron `moduleNameMapper` shims en `backend/package.json` apuntando a `backend/test/mocks/{uuid.mock.ts,mime.mock.ts}`. No afecta runtime de producción.
+> **Jest infrastructure fix (descubrimiento durante tests):** `aurora-core-back` importa `uuid` v13 y `mime` (ambos ESM-only). Para que los specs corran sin transformar todo `node_modules/`, se añadieron `moduleNameMapper` shims en `backend/package.json` apuntando a `backend/test/mocks/{uuid.mock.ts,mime.mock.ts}`. No afecta runtime de producción.
 
 - [x] 8.1 Crear `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts` con setup `TestingModule` siguiendo el patrón del skill `catalyst-backend-testing`
 - [x] 8.2 Mockear `EventEmitter2`, `IamCreateAccountService`, `IamCreateUserService`, `IamFindAccountByIdService`, `IamCheckUniqueEmailAccountService`, `IamCheckUniqueUsernameAccountService`, `OAuthFindClientByIdService`, `IamGetRolesService`, `IamGetTenantsService` — adaptado a `IamGetAccountsService` en lugar de check-unique services

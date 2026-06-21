@@ -5,7 +5,7 @@ Aurora Catalyst's backend expresses validation and formatting declaratively. Eac
 `@ApplySchema`) imported from `@aurorajs.dev/core-back`. Behind the decorators, a registry of 16
 type handlers (`id`, `varchar`, `text`, `char`, `password`, `enum`, `boolean`, `timestamp`, `date`,
 `array`, `jsonb`, `json`, `bigint`, `smallint`, `int`, `decimal`) implements per-type
-`validate / sanitize / format` semantics. On the query side, `@aurorajs.dev/core-common` exports
+`validate / sanitize / format` semantics. On the query side, `@aurorajs.dev/core-back` exports
 `QueryStatement` (where, include, order, limit, offset, …) and a 40+ value `Operator` enum that
 provides typed access to filter operators.
 

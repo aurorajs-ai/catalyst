@@ -120,7 +120,7 @@ scope for this skill.
 - **WHEN** the AI composes a guard that needs to check the authenticated user's permissions
 - **THEN** the guard reads `this.getRequest(context).user.dPermissions.all` (not a different path,
   not role traversal)
-- **AND** the check uses `Arr.intersects` from `@aurorajs.dev/core-common` for set comparison
+- **AND** the check uses `Arr.intersects` from `@aurorajs.dev/core-back` for set comparison
 
 ### Requirement: references/minimum-templates.md provides five catalyst-contextualized templates
 

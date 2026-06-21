@@ -78,7 +78,7 @@
 
 ## 8. Backend: persistencia del array (fix descubierto durante apply)
 
-- [x] 8.1 Bug detectado en `Obj.diff` (`@aurorajs.dev/core-common`): compara arrays por índice
+- [x] 8.1 Bug detectado en `Obj.diff` (`@aurorajs.dev/core-back`): compara arrays por índice
       posicional. Append a `scopeOptions` produce sparse array que la persistencia interpreta
       como SET parcial → se pierden valores previos.
 - [x] 8.2 Fix targeted en
@@ -87,7 +87,7 @@
       `payload.scopeOptions` completo.
 - [x] 8.3 Validado por el usuario tras reinicio del backend: persistencia correcta del array
       completo en update.
-- [ ] 8.4 Follow-up para Framework mode: abrir issue/PR en `aurora-core-common` para
+- [ ] 8.4 Follow-up para Framework mode: abrir issue/PR en `aurora-core-back` para
       `Obj.diff` con arrays escalares (out of scope de este change).
 
 ## 7. Cierre

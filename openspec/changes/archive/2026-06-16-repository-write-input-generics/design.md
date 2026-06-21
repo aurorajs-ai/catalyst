@@ -135,4 +135,4 @@ Completing the rollout for any of these later requires hand-reconciling its cust
 
 ## Operational note (PR)
 
-After bumping core-back, run `pnpm --filter @aurorajs.dev/core-back test` with a clean ts-jest cache (`npx jest --clearCache`) — a stale transform cache reports a false TS2416 that the change actually fixes. Backend consumes core-back via `link:` (live), consistent with `core-common`.
+After bumping core-back, run `pnpm --filter @aurorajs.dev/core-back test` with a clean ts-jest cache (`npx jest --clearCache`) — a stale transform cache reports a false TS2416 that the change actually fixes. Backend consumes core-back via `link:` (live), consistent with `core-back`.
