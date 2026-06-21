@@ -141,14 +141,20 @@ describe('oAuthWidgetProviders — widget metadata', () => {
     expect(table.permission).toBe(OAUTH_ACCESS_TOKEN_PERMISSION);
   });
 
-  it('all three oAuth widgets provide a component factory', () => {
+  it('all three oAuth widgets provide a component factory', async () => {
     const widgets = collectWidgets();
     const oAuthWidgets = widgets.filter((w) => w.id.startsWith('oAuth.'));
 
     // Factory must be a function returning a Promise.
+    // Await the lazy import so the dynamic chunk settles within the test lifecycle.
+    // A floating component() import that resolves AFTER teardown corrupts the next
+    // file's worker (EnvironmentTeardownError). The archetype specs await for the
+    // same reason — see stat/chart/table-widget.spec.ts.
     for (const w of oAuthWidgets) {
       expect(typeof w.component).toBe('function');
-      expect(w.component()).toBeInstanceOf(Promise);
+      const loaded = w.component();
+      expect(loaded).toBeInstanceOf(Promise);
+      await loaded;
     }
   });
 });
