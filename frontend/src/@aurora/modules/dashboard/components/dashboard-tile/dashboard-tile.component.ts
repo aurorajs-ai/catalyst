@@ -165,9 +165,18 @@ export const REFRESH_COOLDOWN_MS = 3000;
       }
     </div>
 
-    <!-- Widget content -->
-    <div class="flex-1 overflow-auto p-2">
+    <!-- Widget content — the ONLY region that scrolls. min-h-0 lets this flex
+         child shrink below its content height so overflow-auto actually engages
+         (without it a flex item defaults to min-height:auto and never scrolls). -->
+    <div class="min-h-0 flex-1 overflow-auto p-2">
       <ng-content />
+    </div>
+
+    <!-- Fixed footer slot (e.g. the drill-down "Ver más →" link). A flex sibling
+         of the scroll region, so it stays put while the body scrolls. empty:hidden
+         collapses it for tiles that project no footer, reserving zero space. -->
+    <div class="shrink-0 px-2 pb-2 empty:hidden">
+      <ng-content select="[tile-footer]" />
     </div>
   `,
 })

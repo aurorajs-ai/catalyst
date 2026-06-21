@@ -196,9 +196,12 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
                 />
               }
               @if (linkFor(item.id); as link) {
+                <!-- tile-footer projects this into the tile's fixed footer slot, so the
+                     drill-down link stays put while the widget body scrolls. -->
                 <a
-                  class="text-muted-foreground hover:text-foreground mt-2 inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
+                  class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
                   [routerLink]="link.route"
+                  tile-footer
                 >
                   {{ link.label ?? 'Ver más' }} →
                 </a>

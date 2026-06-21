@@ -35,6 +35,10 @@ export interface TableColumnDef {
  */
 @Component({
   selector: 'aurora-table-widget',
+  // h-full makes the host fill the tile's content area so the inner scroll wrapper
+  // below has a bounded height (same h-full chain the chart widget relies on). Without
+  // it the wrapper sizes to content and never scrolls, breaking the sticky header.
+  host: { class: 'block h-full' },
   template: `
     @if (loading()) {
       <div class="animate-pulse space-y-1">
@@ -53,12 +57,21 @@ export interface TableColumnDef {
         <span>Failed to load widget data.</span>
       </div>
     } @else {
-      <div class="overflow-x-auto">
+      <!-- The table owns its scroll container (both axes), bounded to h-full. The
+           header sticks to THIS container's top edge — which has no padding — so rows
+           can never bleed above it. The tile's own p-2 stays OUTSIDE this box, just
+           framing the table and clipping any overflow. -->
+      <div class="h-full overflow-auto">
         <table class="w-full text-sm">
           <thead>
-            <tr class="border-b">
+            <tr>
               @for (col of columns(); track col.key) {
-                <th class="text-muted-foreground px-2 py-1 text-left font-medium">
+                <!-- sticky top-0 pins the header flush to the scroll container's top
+                     while rows scroll under it; bg-card makes it opaque so rows don't
+                     show through; z-10 keeps it above the body cells. -->
+                <th
+                  class="text-muted-foreground bg-card sticky top-0 z-10 border-b px-2 py-1 text-left font-medium"
+                >
                   {{ col.header }}
                 </th>
               }

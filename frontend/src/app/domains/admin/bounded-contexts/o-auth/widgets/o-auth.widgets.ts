@@ -205,7 +205,7 @@ export const oAuthWidgetProviders = [
       permission: 'oAuth.accessToken.get',
       category: WIDGET_CATEGORY.TABLES,
       span: {
-        minCols: 6,
+        minCols: 4,
         maxCols: 12,
         minRows: 4,
         maxRows: 8,
