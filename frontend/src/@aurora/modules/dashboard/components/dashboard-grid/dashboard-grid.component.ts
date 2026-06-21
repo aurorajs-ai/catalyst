@@ -121,7 +121,9 @@ const CELL_HEIGHT = 105;
   // encapsulation would rewrite them to scoped attribute selectors and the engine CSS would miss.
   // The styles still ship in this component's lazy chunk, not the eager global bundle.
   encapsulation: ViewEncapsulation.None,
-  styleUrl: './dashboard-grid.component.css',
+  // Two stylesheets: the vendored Gridstack engine CSS first, then our theming overrides. Split so
+  // each stays under the per-file `anyComponentStyle` budget (see dashboard-grid.gridstack.css).
+  styleUrls: ['./dashboard-grid.gridstack.css', './dashboard-grid.component.css'],
   host: {
     class: 'block h-full',
   },

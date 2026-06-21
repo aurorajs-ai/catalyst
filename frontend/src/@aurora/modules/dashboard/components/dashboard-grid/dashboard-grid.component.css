@@ -1,14 +1,13 @@
 /*
- * Gridstack engine styles for <au-dashboard-grid>.
- *
- * Bundled with this component's lazy chunk (the dashboard route is lazy-loaded), NOT in the
- * eager global styles.css — keeps the grid engine out of the initial bundle.
+ * Gridstack chrome theming for <au-dashboard-grid> — our hand-written overrides on top of the
+ * vendored engine CSS, which lives in the sibling dashboard-grid.gridstack.css (loaded first via
+ * the component's styleUrls). The library import is kept in that separate stylesheet so each file
+ * stays under the `anyComponentStyle` budget; both ship together in this component's lazy chunk.
  *
  * Encapsulation is None on the component (see the .ts) so these GLOBAL `.grid-stack*`
  * selectors reach the DOM Gridstack manages. Gridstack writes inline positioning styles; we
  * only theme the chrome here with Spartan/shadcn tokens.
  */
-@import 'gridstack/dist/gridstack.min.css';
 
 /* Tile body — a shadcn card. The tile chrome (au-dashboard-tile) draws its own border/bg, so
    the item-content is a neutral, clipped surface that lets the tile fill the cell edge to edge. */
