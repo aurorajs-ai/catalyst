@@ -247,7 +247,7 @@
     // linked.constraint that TypeScript flags as TS7022 when the pivot field
     // is declared as a single useRelationshipPivot call.
     importsArray.push({ items: ['getRelationIncludes', 'getSearchableColumnIds', 'type DataTableData', 'GridSelectMultipleElements', 'type ServerTableState', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
-    importsArray.push({ items: ['Operator'], path: '@aurorajs.dev/core-common' });
+    importsArray.push({ items: ['Operator'], path: '@aurorajs.dev/core-front' });
     importsArray.push({ items: ['of'], path: 'rxjs' });
     if (!relMeta.some(m => m.needsColumns)) {
       importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });

@@ -5,8 +5,7 @@
 <%_
   let importsArray = [
     { items: ['Resolver', 'Args', 'Mutation'], path: '@nestjs/graphql' },
-    { items: ['Timezone'], path: it.config.AURORA_CORE_BACK },
-    { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
+    { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     { items: it.schema.aggregateName, path: '@api/graphql' },
     {
       items: [

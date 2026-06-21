@@ -30,12 +30,8 @@ Both the resolver and the component consume this object. The component via the f
 Excerpt of `tag-list.component.ts` (trimmed to the data-layer wiring):
 
 ```typescript
-import {
-  buildFilterWhere, buildSearchWhere, buildSortOrder,
-  DEFAULT_PAGE_SIZE, useDataTable, useGraphqlList,
-  type ColumnFilter, type DataTableData,
-} from '@aurora';
-import { Operator } from '@aurorajs.dev/core-common';
+import { buildFilterWhere, buildSearchWhere, buildSortOrder, DEFAULT_PAGE_SIZE, useDataTable, useGraphqlList, type ColumnFilter, type DataTableData } from '@aurora';
+import { Operator } from '@aurorajs.dev/core-front';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
 
 export default class TagListComponent {
@@ -58,8 +54,7 @@ export default class TagListComponent {
     manualSorting: true,
     manualPagination: true,
     onSortingChange: (sorting) => this.fetchPage({ sorting }),
-    onPaginationChange: (p) =>
-      this.fetchPage({ offset: p.pageIndex * p.pageSize, limit: p.pageSize }),
+    onPaginationChange: (p) => this.fetchPage({ offset: p.pageIndex * p.pageSize, limit: p.pageSize }),
   });
   protected readonly table = this.dataTable.table;
 
@@ -71,14 +66,9 @@ export default class TagListComponent {
     const limit = params.limit ?? state.pagination.pageSize;
     const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
     const filterWhere = buildFilterWhere(this.columnFilters());
-    const where =
-      searchWhere && filterWhere
-        ? { [Operator.and]: [searchWhere, filterWhere] }
-        : (searchWhere ?? filterWhere);
+    const where = searchWhere && filterWhere ? { [Operator.and]: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
 
-    const fresh = await lastValueFrom(
-      this.list.paginate({ query: { where, order, offset, limit } }),
-    );
+    const fresh = await lastValueFrom(this.list.paginate({ query: { where, order, offset, limit } }));
     this.page.set(fresh);
   }
 
@@ -143,10 +133,7 @@ export default class TagDetailComponent {
   });
 
   readonly signalForm = this.fb.group({
-    id: [
-      this.signalModel.id,
-      [Validators.required, Validators.minLength(36), Validators.maxLength(36)],
-    ],
+    id: [this.signalModel.id, [Validators.required, Validators.minLength(36), Validators.maxLength(36)]],
     name: [this.signalModel.name, [Validators.required, Validators.maxLength(64)]],
   });
 
@@ -154,13 +141,9 @@ export default class TagDetailComponent {
     if (this.signalForm.invalid) return;
 
     if (this.mode() === 'new') {
-      await lastValueFrom(
-        this.detail.create(this.signalForm.value as Record<string, unknown>),
-      );
+      await lastValueFrom(this.detail.create(this.signalForm.value as Record<string, unknown>));
     } else {
-      await lastValueFrom(
-        this.detail.update(this.signalForm.value as Record<string, unknown>),
-      );
+      await lastValueFrom(this.detail.update(this.signalForm.value as Record<string, unknown>));
     }
 
     this.router.navigate(['/iam/tag']);
@@ -185,13 +168,7 @@ Key things to notice:
 
 ```typescript
 import { type ResolveFn } from '@angular/router';
-import {
-  buildSortOrder,
-  DEFAULT_PAGE_SIZE,
-  queryFindById,
-  queryPaginate,
-  type DataTableData,
-} from '@aurora';
+import { buildSortOrder, DEFAULT_PAGE_SIZE, queryFindById, queryPaginate, type DataTableData } from '@aurora';
 import { type IamTag } from '@src/src/app/aurora.types';
 import { TAG_DETAIL_CONFIG } from './tag.detail-config';
 import { TAG_LIST_CONFIG } from './tag.list-config';

@@ -4,8 +4,7 @@
 */
 <%_ let importsArray = [
   { items: ['Injectable'], path: '@nestjs/common' },
-  { items: ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
-  { items: ['QueryStatement'], path: it.config.AURORA_CORE_COMMON },
+  { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
   {
     items: [
       `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
