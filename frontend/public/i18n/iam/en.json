@@ -30,6 +30,7 @@
     "Title": "Accounts",
     "Type": "Type",
     "Type.SERVICE": "Service",
+    "Type.UNKNOWN": "Unknown",
     "Type.USER": "User",
     "User": "User",
     "Username": "Username",

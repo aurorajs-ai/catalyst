@@ -22,6 +22,7 @@
     "TabSystem": "Sistema"
   },
   "widgets": {
+    "SeeFullList": "Ver listado completo",
     "iam": {
       "ActiveAccountsStat": "Cuentas activas",
       "ActiveAccountsStatDescription": "Número total de cuentas activas.",
