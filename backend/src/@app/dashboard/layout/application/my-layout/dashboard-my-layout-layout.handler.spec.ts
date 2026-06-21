@@ -23,7 +23,7 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   HandlerMeta: class {},
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
 }));
-jest.mock('@aurorajs.dev/core-common', () => ({
+jest.mock('@aurorajs.dev/core-back', () => ({
   Operator: {
     eq: '[eq]',
     is: '[is]',

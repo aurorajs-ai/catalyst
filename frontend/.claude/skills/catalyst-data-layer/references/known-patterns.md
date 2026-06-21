@@ -31,11 +31,16 @@ Excerpt of `tag-list.component.ts` (trimmed to the data-layer wiring):
 
 ```typescript
 import {
-  buildFilterWhere, buildSearchWhere, buildSortOrder,
-  DEFAULT_PAGE_SIZE, useDataTable, useGraphqlList,
-  type ColumnFilter, type DataTableData,
+  buildFilterWhere,
+  buildSearchWhere,
+  buildSortOrder,
+  DEFAULT_PAGE_SIZE,
+  useDataTable,
+  useGraphqlList,
+  type ColumnFilter,
+  type DataTableData,
 } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-back';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
 
 export default class TagListComponent {
@@ -64,7 +69,9 @@ export default class TagListComponent {
   protected readonly table = this.dataTable.table;
 
   // refetch — translates current state into fetcher variables
-  private async fetchPage(params: { sorting?: SortingState; offset?: number; limit?: number } = {}) {
+  private async fetchPage(
+    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
+  ) {
     const state = this.table.getState();
     const order = buildSortOrder(params.sorting ?? state.sorting);
     const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
@@ -154,13 +161,9 @@ export default class TagDetailComponent {
     if (this.signalForm.invalid) return;
 
     if (this.mode() === 'new') {
-      await lastValueFrom(
-        this.detail.create(this.signalForm.value as Record<string, unknown>),
-      );
+      await lastValueFrom(this.detail.create(this.signalForm.value as Record<string, unknown>));
     } else {
-      await lastValueFrom(
-        this.detail.update(this.signalForm.value as Record<string, unknown>),
-      );
+      await lastValueFrom(this.detail.update(this.signalForm.value as Record<string, unknown>));
     }
 
     this.router.navigate(['/iam/tag']);
@@ -223,10 +226,10 @@ export const tagDetailResolver: ResolveFn<IamTag | null> = (route) => {
 Key things to notice:
 
 - Imports from `@aurora` are **fetchers** (`queryPaginate`, `queryFindById`) — NO `useGraphql*`.
-- The resolver destructures from the config object so the query, key, and fields stay in sync
-  with the component.
-- The list resolver uses `buildSortOrder([])` to produce an empty order (valid default for "no
-  sort yet").
+- The resolver destructures from the config object so the query, key, and fields stay in sync with
+  the component.
+- The list resolver uses `buildSortOrder([])` to produce an empty order (valid default for "no sort
+  yet").
 - The returned `Observable` is what the router awaits.
 
 ---

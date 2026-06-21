@@ -5,8 +5,7 @@
 import { OAuthRefreshToken } from '@api/graphql';
 import { OAuthFindRefreshTokenByIdService } from '@app/o-auth/refresh-token';
 import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain';
-import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()

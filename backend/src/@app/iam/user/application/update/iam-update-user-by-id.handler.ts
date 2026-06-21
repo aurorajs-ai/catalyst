@@ -5,8 +5,7 @@
 import { IamUpdateUserByIdInput, IamUser } from '@api/graphql';
 import { IamFindUserByIdService, IamUpdateUserByIdService } from '@app/iam/user';
 import { IamUserFieldSchema } from '@app/iam/user/domain';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Obj, QueryStatement } from '@aurorajs.dev/core-common';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

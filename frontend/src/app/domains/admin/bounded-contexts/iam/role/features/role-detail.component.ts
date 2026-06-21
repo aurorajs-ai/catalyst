@@ -16,7 +16,7 @@ import {
   type DataTableColumnDef,
   type ServerTableState,
 } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-front';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideUsers } from '@ng-icons/lucide';

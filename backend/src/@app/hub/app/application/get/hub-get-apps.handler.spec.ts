@@ -22,7 +22,7 @@
  */
 
 // Block the ESM cascade before any imports.
-// The handler imports QueryStatement from @aurorajs.dev/core-common, which transitively
+// The handler imports QueryStatement from @aurorajs.dev/core-back, which transitively
 // pulls in mime (an ESM-only package) that ts-jest cannot transform.
 // We mock the whole chain to prevent the ESM parse error.
 jest.mock('@api/graphql', () => ({}));
@@ -35,8 +35,6 @@ jest.mock('@app/hub/app/domain', () => ({
 jest.mock('@aurorajs.dev/core-back', () => ({
   Format: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
-}));
-jest.mock('@aurorajs.dev/core-common', () => ({
   QueryStatement: class QueryStatement {},
 }));
 

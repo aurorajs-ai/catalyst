@@ -38,7 +38,7 @@ The skill MUST document five patterns as distinct sections of `SKILL.md`, each w
 2. **Detail pattern** — component consuming `useGraphqlDetail` with a `DETAIL_CONFIG`, `pickModel` to map the resolver-loaded item into the form shape, and a reactive `signalForm`.
 3. **Resolver pattern** — `ResolveFn` consuming fetchers (`queryPaginate` / `queryFindById`) with config destructuring, including the default `buildSortOrder([])` call for list pre-loads.
 4. **Escape hatch** — `inject(Apollo)` directly, reserved for the rare cases that neither fetchers nor composables cover. Positioned as "if you are here, first verify no fetcher covers your case".
-5. **Anti-patterns** — explicit enumeration of the three smells: using `HttpClient` (reject: use Apollo), using `BehaviorSubject` for state (reject: use signals), using GraphQL operator string literals like `'[iLike]'` (reject: use `Operator.iLike` from `@aurorajs.dev/core-common`).
+5. **Anti-patterns** — explicit enumeration of the three smells: using `HttpClient` (reject: use Apollo), using `BehaviorSubject` for state (reject: use signals), using GraphQL operator string literals like `'[iLike]'` (reject: use `Operator.iLike` from `@aurorajs.dev/core-back`).
 
 #### Scenario: AI chooses between list and detail patterns
 

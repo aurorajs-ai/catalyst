@@ -5,8 +5,7 @@
 import { IamBoundedContext } from '@api/graphql';
 import { IamFindBoundedContextByIdService } from '@app/iam/bounded-context';
 import { IamBoundedContextFieldSchema } from '@app/iam/bounded-context/domain';
-import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()

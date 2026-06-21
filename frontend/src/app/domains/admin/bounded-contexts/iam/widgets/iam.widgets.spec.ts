@@ -19,7 +19,7 @@ import '@angular/compiler';
 import { inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AURORA_WIDGET, filterWidgets } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-front';
 import { iamWidgetProviders } from './iam.widgets';
 
 // ── IAM permission gate ───────────────────────────────────────────────────────

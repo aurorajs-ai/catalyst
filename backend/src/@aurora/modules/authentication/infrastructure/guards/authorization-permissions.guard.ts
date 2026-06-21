@@ -1,5 +1,4 @@
-import { Api } from '@aurorajs.dev/core-back';
-import { Arr } from '@aurorajs.dev/core-common';
+import { Api, Arr } from '@aurorajs.dev/core-back';
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';

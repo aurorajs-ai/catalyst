@@ -4,8 +4,7 @@
  */
 import { HubUpdateAppAccountByIdInput } from '@api/graphql';
 import { HubSequelizeAppAccountRepository } from '@app/hub/app-account';
-import { HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

@@ -10,8 +10,7 @@
  */
 import { DashboardLayout } from '@api/graphql';
 import { DashboardFindLayoutService } from '@app/dashboard/layout';
-import { HandlerMeta } from '@aurorajs.dev/core-back';
-import { Operator } from '@aurorajs.dev/core-common';
+import { HandlerMeta, Operator } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

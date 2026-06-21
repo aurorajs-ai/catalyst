@@ -27,8 +27,7 @@
 import { HubApp } from '@api/graphql';
 import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
-import { EmitEvent, Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import type { IIamPermissionWriter } from '@bridges/iam/permission';

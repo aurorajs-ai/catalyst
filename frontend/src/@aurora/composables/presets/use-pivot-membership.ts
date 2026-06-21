@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-front';
 import type { DocumentNode } from 'graphql';
 import { firstValueFrom } from 'rxjs';
 import { useGraphqlDelete } from '../atoms/graphql/use-graphql-delete';

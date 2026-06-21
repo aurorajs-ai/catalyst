@@ -22,7 +22,7 @@
  */
 import type { ChartSeries } from '@aurora';
 import { defineChartWidget, defineStatWidget, provideWidget, WIDGET_CATEGORY } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-front';
 import gql from 'graphql-tag';
 
 // ── Stat data source ──────────────────────────────────────────────────────────

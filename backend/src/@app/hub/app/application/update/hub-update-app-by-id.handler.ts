@@ -16,8 +16,7 @@
 import { HubApp, HubUpdateAppByIdInput } from '@api/graphql';
 import { HubFindAppByIdService, HubUpdateAppByIdService } from '@app/hub/app';
 import { HubAppFieldSchema } from '@app/hub/app/domain';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Obj, QueryStatement } from '@aurorajs.dev/core-common';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

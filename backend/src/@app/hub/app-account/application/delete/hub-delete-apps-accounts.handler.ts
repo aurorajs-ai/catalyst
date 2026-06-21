@@ -5,8 +5,7 @@
 import { HubAppAccount } from '@api/graphql';
 import { HubDeleteAppsAccountsService, HubGetAppsAccountsService } from '@app/hub/app-account';
 import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain';
-import { EmitEvent, Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

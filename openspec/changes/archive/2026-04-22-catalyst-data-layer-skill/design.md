@@ -2,7 +2,7 @@
 
 The project's `frontend/.claude/skills/` folder contains seven skills today, each covering one surface of the frontend: project structure, layout, i18n, data-table columns, form composition, component catalog, component story composition. None of them covers the question "how does my component get data from the server?".
 
-This gap shows in AI-generated code: it imports `HttpClient` instead of Apollo, or creates a `BehaviorSubject` in `ngOnInit` to mirror the loaded item, or writes a Sequelize-like operator as a string (`{ '[iLike]': '%foo%' }`) instead of using the `Operator` enum from `@aurorajs.dev/core-common`. These are not code quality problems; they are missing-knowledge problems. The fix is a written skill.
+This gap shows in AI-generated code: it imports `HttpClient` instead of Apollo, or creates a `BehaviorSubject` in `ngOnInit` to mirror the loaded item, or writes a Sequelize-like operator as a string (`{ '[iLike]': '%foo%' }`) instead of using the `Operator` enum from `@aurorajs.dev/core-back`. These are not code quality problems; they are missing-knowledge problems. The fix is a written skill.
 
 After the SPEC-03a refactor lands, the data-access layer has a clean two-tier shape — fetchers (pure calls) and composables (stateful for components) — and the resolver pattern becomes the canonical pre-fetch mechanism. A skill is worth writing now because it documents an architecture that is stable and about to be replicated by the CLI generator across every module.
 

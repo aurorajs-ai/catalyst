@@ -5,8 +5,7 @@
 import { IamAccount, IamUpdateAccountsInput } from '@api/graphql';
 import { IamGetAccountsService, IamUpdateAccountsService } from '@app/iam/account';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

@@ -27,8 +27,7 @@ import {
   DashboardDeleteLayoutItemByIdService,
   DashboardGetLayoutItemsService,
 } from '@app/dashboard/layout-item';
-import { HandlerMeta } from '@aurorajs.dev/core-back';
-import { Operator, uuid } from '@aurorajs.dev/core-common';
+import { HandlerMeta, Operator, uuid } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 /**

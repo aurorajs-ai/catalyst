@@ -7,7 +7,7 @@ import type {
   IAccountLoader,
   IAccountLoaderOptions,
 } from '@aurora/modules/authentication/domain/ports';
-import { Obj } from '@aurorajs.dev/core-common';
+import { Obj } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()

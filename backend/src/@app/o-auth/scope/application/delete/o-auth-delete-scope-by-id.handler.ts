@@ -5,8 +5,7 @@
 import { OAuthScope } from '@api/graphql';
 import { OAuthDeleteScopeByIdService, OAuthFindScopeByIdService } from '@app/o-auth/scope';
 import { OAuthScopeFieldSchema } from '@app/o-auth/scope/domain';
-import { EmitEvent, Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

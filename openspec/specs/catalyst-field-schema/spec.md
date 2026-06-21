@@ -88,7 +88,7 @@ Two companion files SHALL exist at `backend/.claude/skills/catalyst-field-schema
 
 - **WHEN** the AI reads `references/query-statement.md` to compose a `where` clause with `iLike`
   semantics
-- **THEN** the reference prescribes `Operator.iLike` (imported from `@aurorajs.dev/core-common`),
+- **THEN** the reference prescribes `Operator.iLike` (imported from `@aurorajs.dev/core-back`),
   not the string literal `'[iLike]'`
 - **AND** the reference explains the typo/drift risk of string literals
 
@@ -121,7 +121,7 @@ alternatives:
 
 1. Hand-editing `*.field-schema.ts` → edit YAML + `catalyst load`.
 2. String literal operators (`'[iLike]'`, `'[eq]'`, …) → use `Operator.iLike`, `Operator.eq`, … from
-   `@aurorajs.dev/core-common`.
+   `@aurorajs.dev/core-back`.
 3. Assuming included relations get field-schema-formatted → they don't; see
    `references/query-statement.md` workaround + SPEC-07.
 4. Duplicating `FieldSchema` validation inside the handler (re-checking `maxLength`, `nullable`,
@@ -135,7 +135,7 @@ alternatives:
 
 - **WHEN** the AI is about to write `where: { email: { '[iLike]': '%foo%' } }`
 - **THEN** the Anti-patterns section of `SKILL.md` names the smell and prescribes `Operator.iLike`
-- **AND** the AI imports `Operator` from `@aurorajs.dev/core-common` and uses `Operator.iLike` as
+- **AND** the AI imports `Operator` from `@aurorajs.dev/core-back` and uses `Operator.iLike` as
   the key
 
 #### Scenario: AI considers duplicating FieldSchema validation inside main()

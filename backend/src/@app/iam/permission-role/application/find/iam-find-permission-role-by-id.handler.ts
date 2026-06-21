@@ -5,8 +5,7 @@
 import { IamPermissionRole } from '@api/graphql';
 import { IamFindPermissionRoleByIdService } from '@app/iam/permission-role';
 import { IamPermissionRoleFieldSchema } from '@app/iam/permission-role/domain';
-import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
