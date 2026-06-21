@@ -10,7 +10,12 @@ import type { WidgetCategory } from './widget-category';
 export interface AuroraWidgetLink {
   /** Router path, e.g. `'/iam/accounts'`. */
   route: string;
-  /** Optional visible label; rendered as-is (not an i18n key). */
+  /**
+   * Optional full i18n key for the link's visible label (e.g. `'o-auth.access-token.Title'`).
+   * When omitted the dashboard page defaults to `'dashboard.widgets.SeeFullList'`
+   * ("Ver listado completo" / "See full list"). Must be a full key (scope included as
+   * the first dot-segment) — never a literal display string.
+   */
   label?: string;
 }
 

@@ -11,6 +11,7 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import type { WidgetDataSource } from '../widget-data-source';
@@ -28,6 +29,14 @@ const COLUMNS = [
   { key: 'name', header: 'Name' },
 ];
 
+/** Minimal TranslocoTestingModule shared across all tests that create a TableWidgetComponent.
+ *  `availableLangs` MUST be set; without it Transloco treats 'en' as a scope and prepends
+ *  it to every key, causing all translate() lookups to fail with 'en.Key' as the result. */
+const TRANSLOCO_TESTING = TranslocoTestingModule.forRoot({
+  langs: { en: {}, es: {} },
+  translocoConfig: { defaultLang: 'en', availableLangs: ['en', 'es'] },
+});
+
 // ── A. Top-N bound — 10 rows, maxRows=5 ──────────────────────────────────────
 
 describe('TableWidgetComponent — top-N bound (10 rows → 5)', () => {
@@ -37,7 +46,7 @@ describe('TableWidgetComponent — top-N bound (10 rows → 5)', () => {
       connect: () => of(makeRows(10)),
     };
 
-    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent, TRANSLOCO_TESTING] });
 
     const fixture = TestBed.createComponent(TableWidgetComponent);
     TestBed.runInInjectionContext(() => {
@@ -61,7 +70,7 @@ describe('TableWidgetComponent — top-N bound (exactly 5 rows)', () => {
       connect: () => of(makeRows(5)),
     };
 
-    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent, TRANSLOCO_TESTING] });
 
     const fixture = TestBed.createComponent(TableWidgetComponent);
     TestBed.runInInjectionContext(() => {
@@ -84,7 +93,7 @@ describe('TableWidgetComponent — top-N bound (3 rows, maxRows=5)', () => {
       connect: () => of(makeRows(3)),
     };
 
-    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent, TRANSLOCO_TESTING] });
 
     const fixture = TestBed.createComponent(TableWidgetComponent);
     TestBed.runInInjectionContext(() => {
@@ -156,7 +165,7 @@ describe('TableWidgetComponent — no interactive controls', () => {
       connect: () => of(makeRows(3)),
     };
 
-    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent, TRANSLOCO_TESTING] });
 
     const fixture = TestBed.createComponent(TableWidgetComponent);
     TestBed.runInInjectionContext(() => {
@@ -181,7 +190,7 @@ describe('TableWidgetComponent — error state rendered', () => {
       connect: () => throwError(() => new Error('table error')),
     };
 
-    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent, TRANSLOCO_TESTING] });
 
     const fixture = TestBed.createComponent(TableWidgetComponent);
     TestBed.runInInjectionContext(() => {
@@ -208,7 +217,7 @@ describe('TableWidgetComponent — loading skeleton rendered', () => {
       connect: () => subject.asObservable(),
     };
 
-    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent, TRANSLOCO_TESTING] });
 
     const fixture = TestBed.createComponent(TableWidgetComponent);
     TestBed.runInInjectionContext(() => {
@@ -236,7 +245,7 @@ describe('TableWidgetComponent — unsubscribe on refresh (primary source)', () 
     });
     const source: WidgetDataSource<Record<string, unknown>[]> = { kind: 'observable', connect };
 
-    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent, TRANSLOCO_TESTING] });
     const fixture = TestBed.createComponent(TableWidgetComponent);
     TestBed.runInInjectionContext(() => {
       fixture.componentRef.setInput('source', source);
@@ -264,7 +273,7 @@ describe('TableWidgetComponent — cellDisplay helper', () => {
     };
     const cols = [{ key: 'revoked', header: 'Revoked' }];
 
-    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent, TRANSLOCO_TESTING] });
 
     const fixture = TestBed.createComponent(TableWidgetComponent);
     TestBed.runInInjectionContext(() => {
@@ -286,7 +295,7 @@ describe('TableWidgetComponent — cellDisplay helper', () => {
     };
     const cols = [{ key: 'revoked', header: 'Revoked' }];
 
-    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent, TRANSLOCO_TESTING] });
 
     const fixture = TestBed.createComponent(TableWidgetComponent);
     TestBed.runInInjectionContext(() => {
@@ -307,7 +316,7 @@ describe('TableWidgetComponent — cellDisplay helper', () => {
     };
     const cols = [{ key: 'missing', header: 'Missing' }];
 
-    TestBed.configureTestingModule({ imports: [TableWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [TableWidgetComponent, TRANSLOCO_TESTING] });
 
     const fixture = TestBed.createComponent(TableWidgetComponent);
     TestBed.runInInjectionContext(() => {

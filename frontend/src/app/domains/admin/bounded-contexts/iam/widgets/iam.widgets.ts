@@ -138,6 +138,8 @@ export const iamWidgetProviders = [
         defaultRows: 5,
       },
       chartType: 'pie',
+      i18nLabels: true,
+      i18nLabelKeyPrefix: 'iam.account.Type.',
       source: {
         kind: 'graphql',
         document: accountTypesQuery,

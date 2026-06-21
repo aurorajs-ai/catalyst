@@ -138,9 +138,9 @@ function mapAccessTokensToRows(raw: unknown): Record<string, unknown>[] {
 // ── Column definitions ────────────────────────────────────────────────────────
 
 const accessTokenColumns: TableColumnDef[] = [
-  { key: 'rowId', header: 'Row ID' },
-  { key: 'isRevoked', header: 'Revoked' },
-  { key: 'expiresAt', header: 'Expires At' },
+  { key: 'rowId', header: 'o-auth.access-token.RowId' },
+  { key: 'isRevoked', header: 'o-auth.access-token.IsRevoked' },
+  { key: 'expiresAt', header: 'o-auth.access-token.ExpiresAt' },
 ];
 
 // ── Widget definitions ────────────────────────────────────────────────────────
@@ -188,6 +188,8 @@ export const oAuthWidgetProviders = [
         defaultRows: 5,
       },
       chartType: 'bar',
+      i18nLabels: true,
+      i18nLabelKeyPrefix: 'o-auth.client.GrantType.',
       source: {
         kind: 'graphql',
         document: clientGrantTypesQuery,
@@ -215,7 +217,7 @@ export const oAuthWidgetProviders = [
       },
       columns: accessTokenColumns,
       maxRows: 10,
-      link: { route: '/o-auth/access-token', label: 'See all access tokens' },
+      link: { route: '/o-auth/access-token' },
       source: {
         kind: 'graphql',
         document: accessTokenRecentQuery,
