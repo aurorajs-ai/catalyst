@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  DestroyRef,
   inject,
   Injector,
   input,
@@ -8,16 +9,26 @@ import {
   runInInjectionContext,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslocoService } from '@jsverse/transloco';
+import { merge } from 'rxjs';
 import type { RefreshableWidget } from '../refreshable-widget';
 import type { WidgetDataSource } from '../widget-data-source';
 import { runWidgetDataSource, type WidgetDataSourceState } from '../widget-data-source-runner';
+import { deriveScopes } from '../widget-scope-deriver';
 
 // ─── TableColumnDef ───────────────────────────────────────────────────────────
 
 export interface TableColumnDef {
   /** Property path used to read each row's cell value (e.g. `'name'`, `'status'`). */
   key: string;
-  /** Display text shown in the column header. */
+  /**
+   * Full i18n key for the column header (e.g. `'o-auth.access-token.Token'`).
+   * The `table-widget` archetype resolves this key reactively at render time via
+   * `TranslocoService` — the header always reflects the active language.
+   * Must be a full key (scope included as the first dot-segment). Never pass a
+   * literal display string; a leftover literal renders as an untranslated key.
+   */
   header: string;
 }
 
@@ -32,6 +43,11 @@ export interface TableColumnDef {
  * link (full list) is rendered by the tile chrome via `AuroraWidgetDef.link`.
  *
  * Implements `RefreshableWidget` to support the tile chrome's refresh button.
+ *
+ * Column `header` values are treated as full Transloco i18n keys and resolved
+ * reactively on every language change via `TranslocoService.selectTranslation`.
+ * No scope is registered here — the dashboard page loads BC scopes on demand
+ * (D3). The headers re-evaluate whenever `_langTick` changes.
  */
 @Component({
   selector: 'aurora-table-widget',
@@ -72,7 +88,7 @@ export interface TableColumnDef {
                 <th
                   class="text-muted-foreground bg-card sticky top-0 z-10 border-b px-2 py-1 text-left font-medium"
                 >
-                  {{ col.header }}
+                  {{ translateHeader(col.header) }}
                 </th>
               }
             </tr>
@@ -111,7 +127,16 @@ export class TableWidgetComponent implements OnInit, RefreshableWidget {
   // ─── Private ─────────────────────────────────────────────────────────────
 
   private readonly _injector = inject(Injector);
+  private readonly _destroyRef = inject(DestroyRef);
+  private readonly _transloco = inject(TranslocoService);
   private readonly _state = signal<WidgetDataSourceState<Record<string, unknown>[]> | null>(null);
+
+  /**
+   * Incremented each time a new language's translations become available.
+   * Reading it in `translateHeader` makes the template re-evaluate headers
+   * whenever the language changes (RULE 3: use selectTranslation, not langChanges$).
+   */
+  private readonly _langTick = signal(0);
 
   /** Skeleton placeholder rows shown during loading. */
   readonly skeletonRows = Array.from({ length: 5 });
@@ -128,6 +153,7 @@ export class TableWidgetComponent implements OnInit, RefreshableWidget {
 
   ngOnInit(): void {
     this._run();
+    this._subscribeToLangChanges();
   }
 
   // ─── RefreshableWidget ───────────────────────────────────────────────────
@@ -137,6 +163,19 @@ export class TableWidgetComponent implements OnInit, RefreshableWidget {
   }
 
   // ─── Template helpers ─────────────────────────────────────────────────────
+
+  /**
+   * Resolves a full i18n key to its translated text in the active language.
+   * Reads `_langTick()` so Angular re-evaluates this call whenever the language
+   * changes and new translations are available.
+   * Falls back to the raw key string when the key is not found (prevents blank headers).
+   */
+  translateHeader(key: string): string {
+    // Reading _langTick() establishes a reactive dependency so the template
+    // re-evaluates this call after each language change.
+    this._langTick();
+    return this._transloco.translate(key);
+  }
 
   /**
    * Formats a raw cell value for display in the table (W6c fix).
@@ -157,5 +196,35 @@ export class TableWidgetComponent implements OnInit, RefreshableWidget {
       this._state()?.unsubscribe();
       this._state.set(runWidgetDataSource(this.source()));
     });
+  }
+
+  /**
+   * Subscribes to translation-ready events. Merges the global `selectTranslation()`
+   * stream with a `selectTranslation(scope)` stream per BC scope the column headers
+   * belong to (derived from the header keys via `deriveScopes`).
+   *
+   * The global stream fires on every lang change (after base translations load),
+   * which is correct when no BC scope is in play. The per-scope streams fire when
+   * the BC scope file for the new language is loaded — making the archetype more
+   * targeted to its own scope while still working when only the global scope changes.
+   *
+   * Uses `selectTranslation` (not bare `langChanges$`) so we react only AFTER the
+   * new-language JSON is fully loaded (RULE 3). Bumps `_langTick` so
+   * `translateHeader()` re-runs in the template.
+   */
+  private _subscribeToLangChanges(): void {
+    const headerKeys = this.columns().map((col) => col.header);
+    const bcScopes = deriveScopes(headerKeys);
+
+    const streams = [
+      this._transloco.selectTranslation(),
+      ...bcScopes.map((scope) => this._transloco.selectTranslation(scope)),
+    ];
+
+    merge(...streams)
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe(() => {
+        this._langTick.update((tick) => tick + 1);
+      });
   }
 }

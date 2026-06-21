@@ -12,6 +12,7 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import type { WidgetDataSource } from '../widget-data-source';
@@ -21,6 +22,12 @@ import {
   ChartWidgetComponent,
   type ChartSeries,
 } from './chart-widget.component';
+
+/** Minimal Transloco setup — ChartWidgetComponent injects TranslocoService. */
+const TRANSLOCO_TESTING = TranslocoTestingModule.forRoot({
+  langs: {},
+  translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+});
 
 // ── A. buildChartOptions — pie ────────────────────────────────────────────────
 
@@ -193,7 +200,7 @@ describe('ChartWidgetComponent — error state rendered', () => {
       connect: () => throwError(() => new Error('chart error')),
     };
 
-    TestBed.configureTestingModule({ imports: [ChartWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [ChartWidgetComponent, TRANSLOCO_TESTING] });
 
     const fixture = TestBed.createComponent(ChartWidgetComponent);
     TestBed.runInInjectionContext(() => {
@@ -220,7 +227,7 @@ describe('ChartWidgetComponent — loading skeleton rendered', () => {
       connect: () => subject.asObservable(),
     };
 
-    TestBed.configureTestingModule({ imports: [ChartWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [ChartWidgetComponent, TRANSLOCO_TESTING] });
 
     const fixture = TestBed.createComponent(ChartWidgetComponent);
     TestBed.runInInjectionContext(() => {
@@ -248,7 +255,7 @@ describe('ChartWidgetComponent — unsubscribe on refresh (primary source)', () 
     });
     const source: WidgetDataSource<ChartSeries[]> = { kind: 'observable', connect };
 
-    TestBed.configureTestingModule({ imports: [ChartWidgetComponent] });
+    TestBed.configureTestingModule({ imports: [ChartWidgetComponent, TRANSLOCO_TESTING] });
     const fixture = TestBed.createComponent(ChartWidgetComponent);
     TestBed.runInInjectionContext(() => {
       fixture.componentRef.setInput('chartType', 'line');

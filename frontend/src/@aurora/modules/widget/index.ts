@@ -14,3 +14,4 @@ export * from './widget-data-source';
 export * from './widget-data-source-runner';
 export * from './widget-permission-filter';
 export * from './widget-registry';
+export * from './widget-scope-deriver';

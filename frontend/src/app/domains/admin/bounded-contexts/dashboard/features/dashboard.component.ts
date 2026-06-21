@@ -23,18 +23,20 @@
  * `RefreshableWidget` capability locally — no page-level signal is written from render.
  */
 import { NgComponentOutlet } from '@angular/common';
-import { Component, computed, inject, OnInit, signal, type Type } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal, type Type } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
   AURORA_WIDGET,
   CurrentAccountService,
+  deriveScopes,
   filterWidgets,
   listContainerClass,
   useBreadcrumbs,
   type AuroraWidgetDef,
   type AuroraWidgetLink,
 } from '@aurora';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideLayoutDashboard,
@@ -44,7 +46,7 @@ import {
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import { finalize, take } from 'rxjs';
+import { finalize, forkJoin, of, take } from 'rxjs';
 import {
   AuDashboardGridImports,
   AuDashboardTileImports,
@@ -167,7 +169,7 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
             <p class="text-foreground font-medium">{{ t('dashboard.page.EmptyTitle') }}</p>
             <p class="max-w-sm text-sm">{{ t('dashboard.page.EmptySubtitle') }}</p>
           </div>
-        } @else {
+        } @else if (scopesReady()) {
           <au-dashboard-grid
             [items]="items()"
             [editMode]="editMode()"
@@ -203,7 +205,7 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
                   [routerLink]="link.route"
                   tile-footer
                 >
-                  {{ link.label ?? 'Ver más' }} →
+                  {{ t(link.label ?? 'dashboard.widgets.SeeFullList') }} →
                 </a>
               }
             </au-dashboard-tile>
@@ -226,6 +228,8 @@ export default class DashboardComponent implements OnInit {
   private readonly layoutService = inject(LayoutService);
   private readonly currentAccount = inject(CurrentAccountService);
   private readonly registeredWidgets = inject(AURORA_WIDGET, { optional: true }) ?? [];
+  private readonly _transloco = inject(TranslocoService);
+  private readonly _destroyRef = inject(DestroyRef);
 
   // ── Layout ───────────────────────────────────────────────────────────────────
   protected readonly containerClass = listContainerClass('standalone');
@@ -255,6 +259,17 @@ export default class DashboardComponent implements OnInit {
   readonly saving = signal(false);
 
   /**
+   * True once all BC scopes required by the registered widgets have been loaded for the
+   * active language. The grid render is gated on this signal so no raw translation keys
+   * ever flash before their scope JSON is available (D3).
+   *
+   * Starts `false`; set to `true` after every `_loadWidgetScopes` call completes.
+   * Resets to `false` on language change so the grid hides while new-language scope
+   * files are fetched, then becomes `true` again once all loads resolve.
+   */
+  readonly scopesReady = signal(false);
+
+  /**
    * Map from grid-item id → backing widget id. Needed to build the save payload
    * (the grid item's id is the layout-item id / temp id, NOT the widget id) and to
    * resolve which widget component each tile must render.
@@ -279,6 +294,8 @@ export default class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadLayout();
+    this._loadWidgetScopes(true);
+    this._subscribeToLangChanges();
   }
 
   // ── Template lookups ──────────────────────────────────────────────────────────
@@ -477,6 +494,99 @@ export default class DashboardComponent implements OnInit {
         error: () => {
           /* handled globally */
         },
+      });
+  }
+
+  /**
+   * Collects the full i18n keys declared by all registered widgets:
+   * - column header keys from `inputs.columns`
+   * - link label key from `link.label`
+   * - chart label key prefix from `inputs.i18nLabelKeyPrefix` (prefix itself carries the scope)
+   */
+  private _collectWidgetKeys(widgets: AuroraWidgetDef[]): string[] {
+    const keys: string[] = [];
+    for (const widget of widgets) {
+      // Table widget column headers
+      const columns = widget.inputs?.['columns'];
+      if (Array.isArray(columns)) {
+        for (const col of columns as { header?: string }[]) {
+          if (typeof col.header === 'string') {
+            keys.push(col.header);
+          }
+        }
+      }
+      // Chart label key prefix — treat it as a full key so deriveScopes extracts the scope
+      const prefix = widget.inputs?.['i18nLabelKeyPrefix'];
+      if (typeof prefix === 'string') {
+        keys.push(prefix);
+      }
+      // Footer link label
+      if (typeof widget.link?.label === 'string') {
+        keys.push(widget.link.label);
+      }
+    }
+    return keys;
+  }
+
+  /**
+   * Derives the BC scopes from the registered widgets' full keys and loads them for
+   * the active language via `TranslocoService.load`. On the INITIAL call, gates the
+   * grid render by setting `scopesReady` to `false` while loading and `true` once all
+   * scopes resolve. On subsequent calls (language changes) `scopesReady` is NOT reset
+   * so the grid stays mounted — widgets re-resolve their text in place via their own
+   * `_langTick` reactivity.
+   *
+   * When no widget declares any translatable key, `forkJoin([])` completes immediately
+   * and `scopesReady` becomes `true` on the next tick (zero async work needed).
+   *
+   * @param isInitialLoad - Pass `true` on ngOnInit so the grid render is gated until
+   *   all scopes are ready. Pass `false` on language changes to skip the gate reset.
+   */
+  private _loadWidgetScopes(isInitialLoad: boolean): void {
+    if (isInitialLoad) {
+      this.scopesReady.set(false);
+    }
+
+    const lang = this._transloco.getActiveLang();
+    const keys = this._collectWidgetKeys([...this.registeredWidgets]);
+    const scopes = deriveScopes(keys);
+
+    // Load each scope using the `scope/lang` form so Transloco fetches
+    // `/i18n/<scope>/<lang>.json` (e.g. `/i18n/o-auth/es.json`). Without the
+    // language segment the loader fetches `/i18n/<scope>.json` which does not exist.
+    const loads =
+      scopes.length > 0
+        ? scopes.map((scope) => this._transloco.load(`${scope}/${lang}`))
+        : [of(null)];
+
+    forkJoin(loads)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          if (isInitialLoad) {
+            this.scopesReady.set(true);
+          }
+        },
+        error: () => {
+          if (isInitialLoad) {
+            this.scopesReady.set(true); // scope load failure is non-fatal; show grid anyway
+          }
+        },
+      });
+  }
+
+  /**
+   * Re-loads BC scopes for the new language after each language change. Uses
+   * `selectTranslation()` (not bare `langChanges$`) so we react only after the new
+   * lang's base translations are fully loaded (RULE 3). Does NOT reset `scopesReady`
+   * on language changes — the grid stays mounted and widgets re-render in place.
+   */
+  private _subscribeToLangChanges(): void {
+    this._transloco
+      .selectTranslation()
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe(() => {
+        this._loadWidgetScopes(false);
       });
   }
 
