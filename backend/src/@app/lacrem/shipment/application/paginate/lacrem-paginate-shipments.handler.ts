@@ -5,8 +5,7 @@
 import { Pagination } from '@api/graphql';
 import { LacremPaginateShipmentsService } from '@app/lacrem/shipment';
 import { LacremShipmentFieldSchema } from '@app/lacrem/shipment/domain';
-import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

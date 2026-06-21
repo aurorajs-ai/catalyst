@@ -1,5 +1,5 @@
 import { computed, type Signal } from '@angular/core';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-front';
 import type { ColumnPinningState, Row } from '@tanstack/angular-table';
 import type { Observable } from 'rxjs';
 import { buildFilterWhere } from '../../components/data-table/lib/build-filter-where';

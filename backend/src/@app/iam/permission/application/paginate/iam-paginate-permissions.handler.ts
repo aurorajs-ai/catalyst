@@ -5,8 +5,7 @@
 import { Pagination } from '@api/graphql';
 import { IamPaginatePermissionsService } from '@app/iam/permission';
 import { IamPermissionFieldSchema } from '@app/iam/permission/domain';
-import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

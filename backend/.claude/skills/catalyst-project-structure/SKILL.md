@@ -97,12 +97,12 @@ single DI container.
 
 **Convention**: every BC's `.module.ts` lives in `@api/<bc>/<bc>.module.ts`.
 
-| Module kind              | Path                                                       | Reason                                                |
-| ------------------------ | ---------------------------------------------------------- | ----------------------------------------------------- |
-| BC composition root      | `@api/<bc>/<bc>.module.ts`                                 | Cliter-generated; the BC's "front door" for NestJS DI |
-| Cross-BC bridges         | `@bridges/bridges.module.ts`                               | Lives with its bridge providers                       |
+| Module kind              | Path                                                      | Reason                                                |
+| ------------------------ | --------------------------------------------------------- | ----------------------------------------------------- |
+| BC composition root      | `@api/<bc>/<bc>.module.ts`                                | Cliter-generated; the BC's "front door" for NestJS DI |
+| Cross-BC bridges         | `@bridges/bridges.module.ts`                              | Lives with its bridge providers                       |
 | Authentication framework | `@aurora/modules/authentication/authentication.module.ts` | Lives with its feature                                |
-| App root                 | `src/app.module.ts`                                        | NestJS bootstrap entrypoint                           |
+| App root                 | `src/app.module.ts`                                       | NestJS bootstrap entrypoint                           |
 
 Every module lives **where its feature lives**, except BC composition roots, which live in
 `@api/<bc>/`. That asymmetry is intentional.
@@ -112,8 +112,8 @@ Every module lives **where its feature lives**, except BC composition roots, whi
 REST or GraphQL. If the module lived in `@app/<bc>/` it would have to register controllers and
 resolvers from `@api/`, inverting that arrow into a cycle (`@app ↔ @api`) and breaking the property
 "the domain runs without presentation". Keeping the module in `@api/` continues the existing
-direction (outer layer imports inner). Read `@api/` as "everything the outside world touches of
-this BC" — endpoints, DTOs, AND the `<bc>.module.ts` that other modules import (`imports: [IamModule]`).
+direction (outer layer imports inner). Read `@api/` as "everything the outside world touches of this
+BC" — endpoints, DTOs, AND the `<bc>.module.ts` that other modules import (`imports: [IamModule]`).
 
 > A dedicated `@composition/` layer would be "purer" hexagonal, but the cost (new tsconfig alias,
 > migrate every BC module + bridges + authentication, patch Cliter templates, update every skill)
@@ -125,19 +125,19 @@ this BC" — endpoints, DTOs, AND the `<bc>.module.ts` that other modules import
 
 Sometimes a BC needs hand-written REST/GraphQL endpoints that are NOT CRUD on a Cliter-managed
 aggregate. Examples: OAuth2 token issuance (`POST /api/o-auth/token`), the JWKS endpoint
-(`GET /.well-known/jwks.json`), webhook receivers, protocol flows. These are **first-class
-features of the BC**, not Cliter-managed aggregates.
+(`GET /.well-known/jwks.json`), webhook receivers, protocol flows. These are **first-class features
+of the BC**, not Cliter-managed aggregates.
 
 ### The convention: SAME shape as a Cliter aggregate, barrel-and-spread into `<bc>.module.ts`
 
 Each Cliter aggregate has an `index.ts` barrel (e.g. `@api/o-auth/application/index.ts`) that
-imports its controllers + resolvers and re-exports them as ARRAYS
-(`OAuthApplicationApiControllers`, `OAuthApplicationApiResolvers`), which `<bc>.module.ts` then
-spreads into its `controllers:` / `providers:` arrays. **Hand-written flows follow the SAME
-pattern** — a `<flow>/` dir with the same subdir layout and a barrel, spread into the generated
-`<bc>.module.ts`. No dedicated `<flow>.module.ts`: a flow is a feature of the BC, not its own BC,
-so splitting it into a separate NestJS module fragments the BC's surface for no benefit. The
-familiarity matters: the next reader sees ONE convention for aggregates and flows, not two.
+imports its controllers + resolvers and re-exports them as ARRAYS (`OAuthApplicationApiControllers`,
+`OAuthApplicationApiResolvers`), which `<bc>.module.ts` then spreads into its `controllers:` /
+`providers:` arrays. **Hand-written flows follow the SAME pattern** — a `<flow>/` dir with the same
+subdir layout and a barrel, spread into the generated `<bc>.module.ts`. No dedicated
+`<flow>.module.ts`: a flow is a feature of the BC, not its own BC, so splitting it into a separate
+NestJS module fragments the BC's surface for no benefit. The familiarity matters: the next reader
+sees ONE convention for aggregates and flows, not two.
 
 ```
 @api/<bc>/<flow>/
@@ -246,14 +246,14 @@ and registers via the existing barrel-and-spread — a single composition root p
 ## Auxiliary / helper functions — placement by scope
 
 Not every piece of logic is a handler, service, guard, or adapter. Sometimes you need a **pure
-auxiliary function**: a plain function with no dependency injection, no NestJS decorators, no
-state — it takes input and returns output (or throws). Real examples in this repo:
+auxiliary function**: a plain function with no dependency injection, no NestJS decorators, no state
+— it takes input and returns output (or throws). Real examples in this repo:
 `oAuthSafeStringCompare`, `oAuthParseBasicAuth`, `hubValidateRedirectUri`.
 
 Where such a function lives is decided by ONE question: **how widely is it reused?** Location
 follows the consumer, not the conceptual origin of the logic. (A redirect-URI validator is
-conceptually "OAuth-ish", but if only hub consumes it and its errors are `hub.error.*`, it is a
-hub function.)
+conceptually "OAuth-ish", but if only hub consumes it and its errors are `hub.error.*`, it is a hub
+function.)
 
 ### The scope decision tree
 
@@ -265,28 +265,25 @@ Who consumes this function?
 ├─ SEVERAL modules of the SAME bounded context
 │     → @app/<bc>/shared/functions/<bc>-<verb>-<noun>.function.ts
 │
-├─ SEVERAL bounded contexts (backend only)
-│     → does NOT live in @app/. Upstream it to @aurorajs.dev/core-back.
-│       This is a SEPARATE, concrete task (a cross-package change) — open a task to
-│       upstream it; do NOT inline a core-back change into an unrelated feature PR.
-│
-└─ BOTH backend AND frontend
-      → upstream to @aurorajs.dev/core-common (also a SEPARATE, concrete task).
+└─ SEVERAL bounded contexts (backend only)
+      → does NOT live in @app/. Upstream it to @aurorajs.dev/core-back.
+        This is a SEPARATE, concrete task (a cross-package change) — open a task to
+        upstream it; do NOT inline a core-back change into an unrelated feature PR.
 ```
 
-The first two tiers live inside the BC's `@app/` tree. The last two **leave the app** — they
-belong to the shared packages, and moving them is a deliberate cross-package task you schedule
-separately. WHY: an `@app/<bc>` function that another BC imports re-creates the cross-BC coupling
-the `@bridges/` layer exists to mediate; promoting a genuinely shared helper to `core-back` /
-`core-common` removes the coupling instead of hiding it.
+The first two tiers live inside the BC's `@app/` tree. The last two **leave the app** — they belong
+to the shared packages, and moving them is a deliberate cross-package task you schedule separately.
+WHY: an `@app/<bc>` function that another BC imports re-creates the cross-BC coupling the
+`@bridges/` layer exists to mediate; promoting a genuinely shared helper to `core-back` removes the
+coupling instead of hiding it.
 
 ### Naming + the mandatory two-barrel rule
 
-| Aspect          | Convention                                  | Example                                       |
-| --------------- | ------------------------------------------- | --------------------------------------------- |
-| File            | `<bc>-<verb>-<noun>.function.ts`            | `hub-validate-redirect-uri.function.ts`       |
-| Exported symbol | `<bc><Verb><Noun>` (camelCase, bc-prefixed) | `hubValidateRedirectUri`                      |
-| Spec            | `<same>.function.spec.ts`, co-located       | `hub-validate-redirect-uri.function.spec.ts`  |
+| Aspect          | Convention                                  | Example                                      |
+| --------------- | ------------------------------------------- | -------------------------------------------- |
+| File            | `<bc>-<verb>-<noun>.function.ts`            | `hub-validate-redirect-uri.function.ts`      |
+| Exported symbol | `<bc><Verb><Noun>` (camelCase, bc-prefixed) | `hubValidateRedirectUri`                     |
+| Spec            | `<same>.function.spec.ts`, co-located       | `hub-validate-redirect-uri.function.spec.ts` |
 
 When you create a `shared/` directory, it MUST carry BOTH barrels:
 
@@ -304,9 +301,9 @@ Consumers import from the `shared` barrel (`@app/<bc>/<module>/shared`), not by 
 
 `@bridges/` is EXCLUSIVELY for cross-BC ports + adapters: injectable providers that bridge two
 bounded contexts (the 4-file port + token + adapter + bridge pattern — see skill
-`catalyst-cross-bounded-context-ports`). A pure stateless helper is NOT a bridge adapter: it has
-no port, it is not injectable, it does not bridge two BCs by itself. Placing it there mislabels a
-plain helper as cross-BC infrastructure plumbing.
+`catalyst-cross-bounded-context-ports`). A pure stateless helper is NOT a bridge adapter: it has no
+port, it is not injectable, it does not bridge two BCs by itself. Placing it there mislabels a plain
+helper as cross-BC infrastructure plumbing.
 
 A new-file write of any `@app/**/shared/functions/*.function.ts` triggers an advisory nudge from the
 `architecture-checkpoint` hook restating this decision tree.
@@ -400,13 +397,17 @@ installed, list `cliter/`. To add a BC, create its `cliter/<bc>/` schemas and ru
 
 ## Test file placement
 
-| Kind | Location | Notes |
-| ---- | -------- | ----- |
-| Unit `.spec.ts` | Co-located next to the file under test (e.g. `handler.spec.ts` beside `handler.ts`) | Discovered by the default Jest config |
-| App-level scaffold smoke | `backend/test/app.e2e-spec.ts` | Stays at `test/` root; not a BC acceptance test |
-| BC e2e / acceptance | `backend/test/acceptance/<bounded-context>/` | One folder per bounded context (or shared module) under test. Name it after the `cliter/<bc>` directory for Cliter-managed BCs (e.g. `o-auth`, `iam`, `hub`), or after the `@aurora`/`@app` module for hand-written features with no `cliter/` entry (e.g. `authentication`) |
+| Kind                     | Location                                                                            | Notes                                                                                                                                                                                                                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit `.spec.ts`          | Co-located next to the file under test (e.g. `handler.spec.ts` beside `handler.ts`) | Discovered by the default Jest config                                                                                                                                                                                                                                        |
+| App-level scaffold smoke | `backend/test/app.e2e-spec.ts`                                                      | Stays at `test/` root; not a BC acceptance test                                                                                                                                                                                                                              |
+| BC e2e / acceptance      | `backend/test/acceptance/<bounded-context>/`                                        | One folder per bounded context (or shared module) under test. Name it after the `cliter/<bc>` directory for Cliter-managed BCs (e.g. `o-auth`, `iam`, `hub`), or after the `@aurora`/`@app` module for hand-written features with no `cliter/` entry (e.g. `authentication`) |
 
-**Import style in acceptance tests**: use the `@`-aliases (`@api/`, `@app/`, `@aurora/`, `@bridges/`, `@config/`) for anything inside `src/@…/`. Both `test/jest-e2e.json` and `tsconfig.json` map these aliases to `src/@…/`, so the imports are location-independent — depth from `test/acceptance/<bc>/` does not matter. Only `src/app.module` and other top-level `src/` files that have no alias need a relative path (`../../../src/…`).
+**Import style in acceptance tests**: use the `@`-aliases (`@api/`, `@app/`, `@aurora/`,
+`@bridges/`, `@config/`) for anything inside `src/@…/`. Both `test/jest-e2e.json` and
+`tsconfig.json` map these aliases to `src/@…/`, so the imports are location-independent — depth from
+`test/acceptance/<bc>/` does not matter. Only `src/app.module` and other top-level `src/` files that
+have no alias need a relative path (`../../../src/…`).
 
 ## Reference
 

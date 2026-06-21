@@ -9,8 +9,12 @@ import {
   IamUpdatePermissionsInput,
 } from '@api/graphql';
 import { IamPermissionModel } from '@app/iam/permission';
-import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
-import { LiteralObject } from '@aurorajs.dev/core-common';
+import {
+  AuditingRunner,
+  ICriteria,
+  LiteralObject,
+  SequelizeCatalystRepository,
+} from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 

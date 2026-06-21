@@ -5,8 +5,7 @@
 import { Pagination } from '@api/graphql';
 import { OAuthPaginateCredentialsService } from '@app/o-auth/credential';
 import { OAuthCredentialFieldSchema } from '@app/o-auth/credential/domain';
-import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

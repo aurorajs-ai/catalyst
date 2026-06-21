@@ -1,4 +1,4 @@
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-front';
 import { buildFilterWhere } from './build-filter-where';
 
 describe('buildFilterWhere', () => {

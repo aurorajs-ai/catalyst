@@ -8,8 +8,7 @@ import {
   OAuthFindRefreshTokenByIdService,
 } from '@app/o-auth/refresh-token';
 import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain';
-import { EmitEvent, Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

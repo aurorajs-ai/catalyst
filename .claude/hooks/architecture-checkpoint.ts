@@ -108,7 +108,7 @@ const TEST_E2E_WELL_PLACED =
   /backend\/test\/(app\.e2e-spec\.ts$|acceptance\/[^/]+\/.+\.e2e-spec\.ts$)/;
 
 // A NEW *.function.ts (not a spec) under @app/**/shared/functions/ triggers an
-// ADVISORY nudge: the scope decision tree (module vs BC vs core-back vs core-common)
+// ADVISORY nudge: the scope decision tree (module vs BC vs core-back)
 // and the mandatory two-barrel requirement.
 // See skill catalyst-project-structure → "Auxiliary / helper functions — placement by scope".
 const HELPER_FUNCTION_PATTERN = /@app\/.*\/shared\/functions\/[^/]+\.function\.ts$/;
@@ -391,7 +391,6 @@ function buildHelperFunctionAdvisory(filePath: string): string {
     '  1. Usada por UN SOLO módulo         → @app/<bc>/<module>/shared/functions/<bc>-<verb>-<noun>.function.ts  ✓',
     '  2. Usada por VARIOS módulos del MISMO BC → @app/<bc>/shared/functions/<bc>-<verb>-<noun>.function.ts',
     '  3. Usada por VARIOS bounded contexts → NO vive en @app/; crear una tarea concreta para subirla a @aurorajs.dev/core-back',
-    '  4. Usada por back Y front            → derivar a @aurorajs.dev/core-common (tarea concreta separada)',
     '',
     'Convención: archivo <bc>-<verbo>-<sustantivo>.function.ts · símbolo <bc><Verbo><Sustantivo> (camelCase, bc-prefijado).',
     '',

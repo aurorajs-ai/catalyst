@@ -18,8 +18,15 @@ import { IamGetRolesService } from '@app/iam/role';
 import { AccountPermissions, iamCreatePermissionsFromRoles, IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamUpdateUserByIdService } from '@app/iam/user';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Arr, Obj, Operator, QueryStatement } from '@aurorajs.dev/core-common';
+import {
+  ApplySchema,
+  Arr,
+  EmitEvent,
+  HandlerMeta,
+  Obj,
+  Operator,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
 import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

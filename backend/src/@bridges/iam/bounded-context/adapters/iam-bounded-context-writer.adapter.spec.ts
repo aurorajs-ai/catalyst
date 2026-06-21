@@ -6,8 +6,7 @@
 // ESM workarounds: mock @api/graphql and @aurorajs.dev packages.
 
 jest.mock('@api/graphql', () => ({}));
-jest.mock('@aurorajs.dev/core-back', () => ({}));
-jest.mock('@aurorajs.dev/core-common', () => ({
+jest.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: 'eq', in: 'in' },
 }));
 jest.mock('@app/iam/bounded-context', () => ({

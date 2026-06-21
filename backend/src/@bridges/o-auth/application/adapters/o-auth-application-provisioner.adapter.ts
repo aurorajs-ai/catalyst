@@ -34,7 +34,7 @@ import { OAuthCreateClientHandler, OAuthSequelizeClientRepository } from '@app/o
 import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
 import { generateApplicationSecret } from '@app/o-auth/shared';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-back';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { Op, Transaction } from 'sequelize';
 import type {

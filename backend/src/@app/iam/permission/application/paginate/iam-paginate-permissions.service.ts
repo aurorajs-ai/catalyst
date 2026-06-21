@@ -4,8 +4,7 @@
  */
 import { IamPermission } from '@api/graphql';
 import { IamSequelizePermissionRepository } from '@app/iam/permission';
-import { HandlerMeta, Pagination } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

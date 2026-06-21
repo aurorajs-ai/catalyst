@@ -9,8 +9,7 @@
 import { HubApp, IamAccount } from '@api/graphql';
 import { HubGetAppsHandler } from '@app/hub/app';
 import { Auth } from '@aurora/decorators';
-import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()

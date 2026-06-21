@@ -11,7 +11,7 @@
 //   - Both writer ports injected via Symbol tokens (IAM_PERMISSION_WRITER / IAM_BOUNDED_CONTEXT_WRITER).
 //
 // ESM cascade: @app/hub/app → @app/hub/app/domain → hub-app.field-schema.ts →
-//   @app/o-auth/application (field-schema) → @aurorajs.dev/core-back → core-common ESM.
+//   @app/o-auth/application (field-schema) → @aurorajs.dev/core-back → core-back ESM.
 
 jest.mock('@api/graphql', () => ({}));
 jest.mock('@api/iam/iam-bootstrap.seeder', () => ({

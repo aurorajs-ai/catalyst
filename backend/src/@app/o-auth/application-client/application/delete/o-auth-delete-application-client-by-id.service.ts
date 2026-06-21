@@ -3,8 +3,7 @@
  * @source cliter/o-auth/application-client.aurora.yaml
  */
 import { OAuthSequelizeApplicationClientRepository } from '@app/o-auth/application-client';
-import { HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

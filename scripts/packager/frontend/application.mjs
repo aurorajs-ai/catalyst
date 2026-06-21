@@ -46,7 +46,6 @@ async function editPackageJson() {
   const pkg = await fse.readJson('frontend/package.json');
 
   pkg.dependencies['@aurorajs.dev/core-front'] = '^1.0.9';
-  pkg.dependencies['@aurorajs.dev/core-common'] = '^1.0.19';
 
   // remove auth-related dependencies
   delete pkg.devDependencies['ts-morph'];

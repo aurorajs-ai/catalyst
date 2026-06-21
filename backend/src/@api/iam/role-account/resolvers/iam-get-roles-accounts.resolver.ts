@@ -5,8 +5,7 @@
 import { IamRoleAccount } from '@api/graphql';
 import { IamGetRolesAccountsHandler } from '@app/iam/role-account';
 import { Auth } from '@aurora/decorators';
-import { Timezone } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()

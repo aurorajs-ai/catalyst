@@ -5,8 +5,7 @@
 import { OAuthClient, OAuthUpdateClientByIdInput } from '@api/graphql';
 import { OAuthFindClientByIdService, OAuthUpdateClientByIdService } from '@app/o-auth/client';
 import { OAuthClientFieldSchema } from '@app/o-auth/client/domain';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Obj, QueryStatement } from '@aurorajs.dev/core-common';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

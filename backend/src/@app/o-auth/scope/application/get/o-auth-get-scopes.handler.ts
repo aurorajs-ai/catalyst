@@ -5,8 +5,7 @@
 import { OAuthScope } from '@api/graphql';
 import { OAuthGetScopesService } from '@app/o-auth/scope';
 import { OAuthScopeFieldSchema } from '@app/o-auth/scope/domain';
-import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

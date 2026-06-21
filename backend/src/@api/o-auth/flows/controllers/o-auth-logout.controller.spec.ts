@@ -19,7 +19,7 @@
  * `OAuthFindApplicationService` and `OAuthHubSessionService` are mocked.
  *
  * ESM break: `@app/o-auth/application` barrel pulls in field-schema → @aurorajs.dev/core-back
- * → aurora-core-common → mime/lite (ESM-only). Mock the barrel so ts-jest stays in CJS mode.
+ * → aurora-core-back → mime/lite (ESM-only). Mock the barrel so ts-jest stays in CJS mode.
  * Similarly, the `@app/o-auth/flows` barrel (the import surface mandated by HR-BARRELS-001)
  * pulls in `OAuthHubSessionService` → @aurora/modules/authentication ports which also pull in
  * ESM — mocking the barrel cuts that whole chain at the specifier the controller imports.

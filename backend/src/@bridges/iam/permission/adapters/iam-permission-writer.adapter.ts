@@ -22,7 +22,7 @@ import {
 } from '@app/iam/permission-role';
 import { IamFindRoleByIdService } from '@app/iam/role';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 import type { IamPermissionWriterInput, IIamPermissionWriter } from '../ports';
 

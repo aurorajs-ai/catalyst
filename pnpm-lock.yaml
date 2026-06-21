@@ -61,10 +61,7 @@ importers:
         version: 1.1.2(@apollo/server@5.5.1(graphql@16.14.0))(express@5.2.1)
       '@aurorajs.dev/core-back':
         specifier: file:../../aurora-core-back
-        version: file:../aurora-core-back(3263403c4f37b2c37f023ef943c672e1)
-      '@aurorajs.dev/core-common':
-        specifier: link:../../aurora-core-common
-        version: link:../../aurora-core-common
+        version: file:../aurora-core-back(1ee24ce977b324050d68cad14cf848b7)
       '@nestjs-modules/mailer':
         specifier: ^2.3.4
         version: 2.3.4(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)(@nestjs/event-emitter@3.1.0(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19))(chokidar@4.0.3)(nodemailer@8.0.7)(svgo@4.0.1)(terser@5.46.2)(typescript@5.9.3)
@@ -303,12 +300,9 @@ importers:
       '@apollo/client':
         specifier: ^4.2.0
         version: 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
-      '@aurorajs.dev/core-common':
-        specifier: link:../../aurora-core-common
-        version: link:../../aurora-core-common
       '@aurorajs.dev/core-front':
         specifier: file:../../aurora-core-front/dist
-        version: file:../aurora-core-front/dist(@angular/common@22.0.1(@angular/core@22.0.1(@angular/compiler@22.0.1)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.0.1)(@aurorajs.dev/core-common@aurora-core-common)
+        version: file:../aurora-core-front/dist(@angular/common@22.0.1(@angular/core@22.0.1(@angular/compiler@22.0.1)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.0.1)
       '@jsverse/transloco':
         specifier: ^8.2.1
         version: 8.3.0(@angular/core@22.0.1(@angular/compiler@22.0.1)(rxjs@7.8.2))(rxjs@7.8.2)(typescript@6.0.3)
@@ -831,13 +825,23 @@ packages:
       sequelize: ^6.37.7
       sequelize-typescript: ^2.1.6
       sharp: ^0.34.5
+      uuid: ^13.0.0
+      uuid-validate: '*'
+
+  '@aurorajs.dev/core-common@1.0.20':
+    resolution: {integrity: sha512-aX2g1iZdMKpuMKK7nLfKGZmZ0SwWcssBSIN6/n3ui6K07oNub4ulnKCkn5nMedtsbXv4OC6q/kva17874+NZrg==}
+    peerDependencies:
+      dayjs: ^1.11.19
+      lodash: ^4.17.23
+      mime: ^4.1.0
+      uuid: ^13.0.0
+      uuid-validate: ^0.0.3
 
   '@aurorajs.dev/core-front@file:../aurora-core-front/dist':
     resolution: {directory: ../aurora-core-front/dist, type: directory}
     peerDependencies:
       '@angular/common': '>=22.0.0'
       '@angular/compiler': '>=22.0.0'
-      '@aurorajs.dev/core-common': ^1.0.20
 
   '@babel/code-frame@7.29.0':
     resolution: {integrity: sha512-9NhCeYjq9+3uxgdtp20LSiJXJvN0FeCtNGpJxuMFZ1Kv3cWUNb6DOhJwUvcVCzKGR66cw4njwM6hrJLqgOwbcw==}
@@ -10791,6 +10795,9 @@ packages:
     resolution: {integrity: sha512-pMZTvIkT1d+TFGvDOqodOclx0QWkkgi6Tdoa8gC8ffGAAqz9pzPTZWAybbsHHoED/ztMtkv/VoYTYyShUn81hA==}
     engines: {node: '>= 0.4.0'}
 
+  uuid-validate@0.0.3:
+    resolution: {integrity: sha512-Fykw5U4eZESbq739BeLvEBFRuJODfrlmjx5eJux7W817LjRaq4b7/i4t2zxQmhcX+fAj4nMfRdTzO4tmwLKn0w==}
+
   uuid@8.3.2:
     resolution: {integrity: sha512-+NYs2QeMWy+GWFOEm9xnn6HCDp0l7QBD7ml8zLUmJ+93Q5NF0NocErnwkTkXVFNiX3/fpC6afS8Dhb/gz7R7eg==}
     deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
@@ -11737,9 +11744,9 @@ snapshots:
 
   '@asamuzakjp/nwsapi@2.3.9': {}
 
-  '@aurorajs.dev/core-back@file:../aurora-core-back(3263403c4f37b2c37f023ef943c672e1)':
+  '@aurorajs.dev/core-back@file:../aurora-core-back(1ee24ce977b324050d68cad14cf848b7)':
     dependencies:
-      '@aurorajs.dev/core-common': link:../aurora-core-common
+      '@aurorajs.dev/core-common': 1.0.20(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@9.0.1)
       '@nestjs-modules/mailer': 2.3.4(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)(@nestjs/event-emitter@3.1.0(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19))(chokidar@4.0.3)(nodemailer@8.0.7)(svgo@4.0.1)(terser@5.46.2)(typescript@5.9.3)
       '@nestjs/cache-manager': 3.1.2(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)(cache-manager@7.2.8)(keyv@5.6.0)(rxjs@7.8.2)
       '@nestjs/common': 11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -11760,12 +11767,21 @@ snapshots:
       sequelize: 6.37.8(pg-hstore@2.3.4)(pg@8.20.0)
       sequelize-typescript: 2.1.6(@types/node@22.19.17)(@types/validator@13.15.10)(reflect-metadata@0.2.2)(sequelize@6.37.8(pg-hstore@2.3.4)(pg@8.20.0))
       sharp: 0.34.5
+      uuid: 9.0.1
+      uuid-validate: 0.0.3
 
-  '@aurorajs.dev/core-front@file:../aurora-core-front/dist(@angular/common@22.0.1(@angular/core@22.0.1(@angular/compiler@22.0.1)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.0.1)(@aurorajs.dev/core-common@aurora-core-common)':
+  '@aurorajs.dev/core-common@1.0.20(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@9.0.1)':
+    dependencies:
+      dayjs: 1.11.20
+      lodash: 4.18.1
+      mime: 2.6.0
+      uuid: 9.0.1
+      uuid-validate: 0.0.3
+
+  '@aurorajs.dev/core-front@file:../aurora-core-front/dist(@angular/common@22.0.1(@angular/core@22.0.1(@angular/compiler@22.0.1)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.0.1)':
     dependencies:
       '@angular/common': 22.0.1(@angular/core@22.0.1(@angular/compiler@22.0.1)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/compiler': 22.0.1
-      '@aurorajs.dev/core-common': link:../aurora-core-common
       tslib: 2.8.1
 
   '@babel/code-frame@7.29.0':
@@ -23623,10 +23639,11 @@ snapshots:
 
   utils-merge@1.0.1: {}
 
+  uuid-validate@0.0.3: {}
+
   uuid@8.3.2: {}
 
-  uuid@9.0.1:
-    optional: true
+  uuid@9.0.1: {}
 
   v8-compile-cache-lib@3.0.1: {}
 

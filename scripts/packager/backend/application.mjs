@@ -60,7 +60,6 @@ async function editPackageJson() {
   const pkg = await fse.readJson('backend/package.json');
 
   pkg.dependencies['@aurorajs.dev/core-back'] = '^2.0.0';
-  pkg.dependencies['@aurorajs.dev/core-common'] = '^2.0.0';
 
   // remove auth-related dependencies
   // delete pkg.dependencies['****'];

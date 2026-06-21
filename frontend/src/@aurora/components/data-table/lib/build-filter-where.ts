@@ -1,4 +1,4 @@
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-front';
 import type { ColumnFilter } from '../types';
 import { toSequelizeWhereKey } from './nested-column';
 

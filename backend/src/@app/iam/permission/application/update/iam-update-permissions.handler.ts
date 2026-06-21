@@ -5,8 +5,7 @@
 import { IamPermission, IamUpdatePermissionsInput } from '@api/graphql';
 import { IamGetPermissionsService, IamUpdatePermissionsService } from '@app/iam/permission';
 import { IamPermissionFieldSchema } from '@app/iam/permission/domain';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

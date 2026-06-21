@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { listContainerClass, queryGet, useBreadcrumbs } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-front';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGamepadDirectional } from '@ng-icons/lucide';

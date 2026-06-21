@@ -20,7 +20,6 @@ jest.mock('@app/hub/app', () => ({
   HubGetAppsService: class HubGetAppsService {},
 }));
 jest.mock('@aurorajs.dev/core-back', () => ({}));
-jest.mock('@aurorajs.dev/core-common', () => ({}));
 jest.mock('@bridges/iam/permission', () => ({
   IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
 }));
