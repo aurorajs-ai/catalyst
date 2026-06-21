@@ -61,7 +61,7 @@ importers:
         version: 1.1.2(@apollo/server@5.5.1(graphql@16.14.0))(express@5.2.1)
       '@aurorajs.dev/core-back':
         specifier: file:../../aurora-core-back
-        version: file:../aurora-core-back(1ee24ce977b324050d68cad14cf848b7)
+        version: file:../aurora-core-back(5ed1ec57d748a30b124cb5e1cb7b0a7c)
       '@nestjs-modules/mailer':
         specifier: ^2.3.4
         version: 2.3.4(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)(@nestjs/event-emitter@3.1.0(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19))(chokidar@4.0.3)(nodemailer@8.0.7)(svgo@4.0.1)(terser@5.46.2)(typescript@5.9.3)
@@ -804,7 +804,6 @@ packages:
   '@aurorajs.dev/core-back@file:../aurora-core-back':
     resolution: {directory: ../aurora-core-back, type: directory}
     peerDependencies:
-      '@aurorajs.dev/core-common': ^1.0.0
       '@nestjs-modules/mailer': ^2.3.4
       '@nestjs/cache-manager': ^3.1.0
       '@nestjs/common': ^11.1.13
@@ -827,15 +826,6 @@ packages:
       sharp: ^0.34.5
       uuid: ^13.0.0
       uuid-validate: '*'
-
-  '@aurorajs.dev/core-common@1.0.20':
-    resolution: {integrity: sha512-aX2g1iZdMKpuMKK7nLfKGZmZ0SwWcssBSIN6/n3ui6K07oNub4ulnKCkn5nMedtsbXv4OC6q/kva17874+NZrg==}
-    peerDependencies:
-      dayjs: ^1.11.19
-      lodash: ^4.17.23
-      mime: ^4.1.0
-      uuid: ^13.0.0
-      uuid-validate: ^0.0.3
 
   '@aurorajs.dev/core-front@file:../aurora-core-front/dist':
     resolution: {directory: ../aurora-core-front/dist, type: directory}
@@ -11744,9 +11734,8 @@ snapshots:
 
   '@asamuzakjp/nwsapi@2.3.9': {}
 
-  '@aurorajs.dev/core-back@file:../aurora-core-back(1ee24ce977b324050d68cad14cf848b7)':
+  '@aurorajs.dev/core-back@file:../aurora-core-back(5ed1ec57d748a30b124cb5e1cb7b0a7c)':
     dependencies:
-      '@aurorajs.dev/core-common': 1.0.20(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@9.0.1)
       '@nestjs-modules/mailer': 2.3.4(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)(@nestjs/event-emitter@3.1.0(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19))(chokidar@4.0.3)(nodemailer@8.0.7)(svgo@4.0.1)(terser@5.46.2)(typescript@5.9.3)
       '@nestjs/cache-manager': 3.1.2(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)(cache-manager@7.2.8)(keyv@5.6.0)(rxjs@7.8.2)
       '@nestjs/common': 11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -11767,14 +11756,6 @@ snapshots:
       sequelize: 6.37.8(pg-hstore@2.3.4)(pg@8.20.0)
       sequelize-typescript: 2.1.6(@types/node@22.19.17)(@types/validator@13.15.10)(reflect-metadata@0.2.2)(sequelize@6.37.8(pg-hstore@2.3.4)(pg@8.20.0))
       sharp: 0.34.5
-      uuid: 9.0.1
-      uuid-validate: 0.0.3
-
-  '@aurorajs.dev/core-common@1.0.20(dayjs@1.11.20)(lodash@4.18.1)(mime@2.6.0)(uuid-validate@0.0.3)(uuid@9.0.1)':
-    dependencies:
-      dayjs: 1.11.20
-      lodash: 4.18.1
-      mime: 2.6.0
       uuid: 9.0.1
       uuid-validate: 0.0.3
 
