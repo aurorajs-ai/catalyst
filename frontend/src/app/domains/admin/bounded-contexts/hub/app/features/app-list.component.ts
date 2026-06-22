@@ -179,7 +179,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('hub.app.App') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: $safeNavigationMigration(appToDelete()?.name) }) }}
+              {{ t('DeleteConfirmation', { name: appToDelete()?.name }) }}
             </p>
             <!-- #region customizations -->
             <p
