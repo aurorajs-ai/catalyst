@@ -48,9 +48,15 @@ import {
       [state]="open() ? 'open' : 'closed'"
       (closed)="onDialogClosed()"
     >
+      <!-- Override the default bg-popover (0.269) with bg-card (0.205). In dark
+           mode popover collapses to the same lightness as the table header
+           (bg-muted, 0.269), so on a popover the header band visually merges
+           into the dialog. Rendering the dialog on bg-card — the same surface
+           the table rows sit on — makes the muted header band and borders stand
+           out, matching the linked table's card panel. -->
       <hlm-dialog-content
         *hlmDialogPortal="let ctx"
-        class="sm:max-w-3xl"
+        class="!bg-card sm:max-w-3xl"
       >
         <hlm-dialog-header>
           <h2 hlmDialogTitle>{{ title() }}</h2>
@@ -92,12 +98,17 @@ import {
           </div>
         </div>
 
+        <!-- The dialog is bg-card, so the table renders transparently on it:
+             rows show the card surface, the bg-muted header band and border
+             dividers stand out. surface="card" keeps the sticky column
+             backgrounds in sync with the card dialog. -->
         <au-data-table
           [table]="binding.table"
           [loading]="loading()"
           [emptyMessage]="emptyMessage()"
           [rowClickable]="canPickRow"
           [maxHeight]="'480px'"
+          surface="card"
           (rowClick)="onRowClick($event)"
         />
 
