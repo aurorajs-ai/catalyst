@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { type HubApp } from '@src/src/app/aurora.types';
@@ -18,7 +18,6 @@ import { buildCardAccentStyle, buildIconFallback, resolveAppIcon } from './hub-a
  */
 @Component({
   selector: 'hub-app-card',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoDirective, HlmCardImports],
   providers: [provideTranslocoScope('hub')],
   host: { class: 'block' },
@@ -32,7 +31,7 @@ import { buildCardAccentStyle, buildIconFallback, resolveAppIcon } from './hub-a
           class="focus:ring-ring absolute top-2 right-2 z-10 flex size-7 items-center justify-center rounded-full text-lg transition-colors focus:ring-2 focus:outline-none"
           [attr.aria-pressed]="isFavorite()"
           [attr.aria-label]="
-            isFavorite() ? t('hub.dashboard.Unfavorite') : t('hub.dashboard.Favorite')
+            isFavorite() ? t('hub.launchpad.Unfavorite') : t('hub.launchpad.Favorite')
           "
           [class.text-yellow-400]="isFavorite()"
           [class.text-muted-foreground]="!isFavorite()"
@@ -81,12 +80,12 @@ import { buildCardAccentStyle, buildIconFallback, resolveAppIcon } from './hub-a
               </p>
             } @else {
               <p class="text-muted-foreground/50 grow text-sm italic">
-                {{ t('hub.dashboard.NoAppsDescription') }}
+                {{ t('hub.launchpad.NoAppsDescription') }}
               </p>
             }
 
             <!-- Open link hint -->
-            <span class="text-primary text-xs font-medium">{{ t('hub.dashboard.Open') }} →</span>
+            <span class="text-primary text-xs font-medium">{{ t('hub.launchpad.Open') }} →</span>
           </div>
         </a>
       </div>
