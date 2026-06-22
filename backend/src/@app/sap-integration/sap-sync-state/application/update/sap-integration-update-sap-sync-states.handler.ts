@@ -1,0 +1,35 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-sync-state.aurora.yaml
+ */
+import { SapIntegrationSapSyncState, SapIntegrationUpdateSapSyncStatesInput } from '@api/graphql';
+import {
+  SapIntegrationGetSapSyncStatesService,
+  SapIntegrationUpdateSapSyncStatesService,
+} from '@app/sap-integration/sap-sync-state';
+import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class SapIntegrationUpdateSapSyncStatesHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateService: SapIntegrationUpdateSapSyncStatesService,
+    private readonly getService: SapIntegrationGetSapSyncStatesService,
+  ) {}
+
+  @EmitEvent('sapIntegration.sapSyncState.updated')
+  @ApplySchema(SapIntegrationSapSyncStateFieldSchema)
+  async main(
+    payload: SapIntegrationUpdateSapSyncStatesInput,
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<SapIntegrationSapSyncState[]> {
+    await this.updateService.main(payload, queryStatement, constraint, handlerMeta);
+
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}

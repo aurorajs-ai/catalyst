@@ -1,0 +1,35 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-event-log.aurora.yaml
+ */
+import { SapIntegrationSapEventLog, SapIntegrationUpdateSapEventLogsInput } from '@api/graphql';
+import {
+  SapIntegrationGetSapEventLogsService,
+  SapIntegrationUpdateSapEventLogsService,
+} from '@app/sap-integration/sap-event-log';
+import { SapIntegrationSapEventLogFieldSchema } from '@app/sap-integration/sap-event-log/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class SapIntegrationUpdateSapEventLogsHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateService: SapIntegrationUpdateSapEventLogsService,
+    private readonly getService: SapIntegrationGetSapEventLogsService,
+  ) {}
+
+  @EmitEvent('sapIntegration.sapEventLog.updated')
+  @ApplySchema(SapIntegrationSapEventLogFieldSchema)
+  async main(
+    payload: SapIntegrationUpdateSapEventLogsInput,
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<SapIntegrationSapEventLog[]> {
+    await this.updateService.main(payload, queryStatement, constraint, handlerMeta);
+
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}

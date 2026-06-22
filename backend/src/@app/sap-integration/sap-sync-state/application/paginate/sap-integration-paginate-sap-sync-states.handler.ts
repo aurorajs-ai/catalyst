@@ -1,0 +1,23 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-sync-state.aurora.yaml
+ */
+import { Pagination } from '@api/graphql';
+import { SapIntegrationPaginateSapSyncStatesService } from '@app/sap-integration/sap-sync-state';
+import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class SapIntegrationPaginateSapSyncStatesHandler {
+  constructor(private readonly paginateService: SapIntegrationPaginateSapSyncStatesService) {}
+
+  @Format(SapIntegrationSapSyncStateFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination> {
+    return await this.paginateService.main(queryStatement, constraint, handlerMeta);
+  }
+}

@@ -1,0 +1,52 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-sync-state.aurora.yaml
+ */
+import {
+  SapIntegrationSapSyncState,
+  SapIntegrationUpdateSapSyncStateByIdInput,
+} from '@api/graphql';
+import {
+  SapIntegrationFindSapSyncStateByIdService,
+  SapIntegrationUpdateSapSyncStateByIdService,
+} from '@app/sap-integration/sap-sync-state';
+import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class SapIntegrationUpdateSapSyncStateByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: SapIntegrationUpdateSapSyncStateByIdService,
+    private readonly findByIdService: SapIntegrationFindSapSyncStateByIdService,
+  ) {}
+
+  @EmitEvent('sapIntegration.sapSyncState.updated')
+  @ApplySchema(SapIntegrationSapSyncStateFieldSchema)
+  async main(
+    payload: SapIntegrationUpdateSapSyncStateByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<SapIntegrationSapSyncState> {
+    const sapSyncState = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!sapSyncState) {
+      throw new NotFoundException(`SapIntegrationSapSyncState with id: ${payload.id}, not found`);
+    }
+
+    const dataToUpdate = Obj.diff(payload, sapSyncState);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}
