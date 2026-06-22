@@ -8,7 +8,7 @@ TBD - created by archiving change refactor-data-table-to-atomic-composables. Upd
 Aurora Catalyst SHALL organizar todos los composables atómicos bajo `frontend/src/@aurora/composables/atoms/<subdomain>/`, con subdominio funcional (`data-table/`, `graphql/`, …). Cada atom SHALL respetar:
 
 - **Single responsibility**: un solo concern por atom (sort, pagination, search, …). Si un atom necesita componer otro atom, NO es atom — es preset.
-- **Pure of UI imports**: los atoms SHALL NOT importar de `@spartan-ng/*`, `@angular/material/*`, `@aurora/components/*` (excepto `@aurora/components/data-table/lib` para query-helpers puros y `@aurora/components/data-table/types` para tipos). Solo `@angular/core`, `rxjs`, `@aurorajs.dev/core-back`, y composables hermanos del propio dominio.
+- **Pure of UI imports**: los atoms SHALL NOT importar de `@spartan-ng/*`, `@angular/material/*`, `@aurora/components/*` (excepto `@aurora/components/data-table/lib` para query-helpers puros y `@aurora/components/data-table/types` para tipos). Solo `@angular/core`, `rxjs`, `@aurorajs.dev/core-front`, y composables hermanos del propio dominio.
 - **Sin estado mutable imperativo**: cada atom expone signals. Setters explícitos. Cero `BehaviorSubject` o estado privado mutable fuera de signals.
 - **Returnable shape**: cada atom devuelve un objeto plano con signals readonly + métodos imperativos. La forma debe ser consumible tanto por presets como por hosts directos.
 
@@ -22,7 +22,7 @@ Aurora Catalyst SHALL organizar todos los composables atómicos bajo `frontend/s
 
 - **WHEN** se inspecciona el `import` block de cualquier atom
 - **THEN** no aparece `@spartan-ng/*`, `@angular/material/*`, `@aurora/components/{breadcrumb,grid-*,async-*,multiple-search-select,search-select}`
-- **AND** sí pueden aparecer `@angular/core`, `rxjs`, `@aurorajs.dev/core-back`, `@aurora/components/data-table/{lib,types}` (helpers puros), y otros atoms del MISMO subdominio
+- **AND** sí pueden aparecer `@angular/core`, `rxjs`, `@aurorajs.dev/core-front`, `@aurora/components/data-table/{lib,types}` (helpers puros), y otros atoms del MISMO subdominio
 
 #### Scenario: Atom does not compose other atoms
 
