@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggle,
@@ -32,7 +32,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import { type IamPermission, type IamRole } from '@src/src/app/aurora.types';
+import { type IamRole } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { ROLE_LIST_CONFIG } from '../data-access/role.list-config';
@@ -40,7 +40,6 @@ import { getRoleStandaloneColumns } from '../role.columns';
 import { RoleListActionsCell } from './role-list-actions-cell.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
     TranslocoDirective,
@@ -160,12 +159,6 @@ export default class RoleListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
-  private readonly dataResolved = this.route.snapshot.data['pagination'] as
-    | {
-        pagination: DataTableData<IamRole>;
-        permissionOptions: IamPermission[];
-      }
-    | undefined;
   readonly roleToDelete = signal<IamRole | null>(null);
 
   // columns
@@ -213,9 +206,8 @@ export default class RoleListComponent {
   });
 
   constructor() {
-    if (this.dataResolved?.pagination) {
-      this.paginated.seed(this.dataResolved.pagination);
-    }
+    const seed = this.route.snapshot.data['pagination'] as DataTableData<IamRole> | undefined;
+    if (seed) this.paginated.seed(seed);
   }
 
   // ─── methods ────────────────────────────────────────────────

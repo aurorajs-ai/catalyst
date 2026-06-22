@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -13,13 +13,12 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
-import PermissionListComponent from '../../permission/features/permission-list.component';
+import { PermissionListComponent } from '../../permission/features';
 import { BOUNDED_CONTEXT_DETAIL_CONFIG } from '../data-access/bounded-context.detail-config';
 import { BOUNDED_CONTEXT_LIST_CONFIG } from '../data-access/bounded-context.list-config';
 import { BoundedContextFormComponent } from './bounded-context-form.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,
     NgIcon,
@@ -56,7 +55,9 @@ import { BoundedContextFormComponent } from './bounded-context-form.component';
             {{ t('Cancel') }}
           </button>
           <button
-            [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+            [disabled]="
+              form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+            "
             hlmBtn
             size="sm"
             (click)="form.submit()"

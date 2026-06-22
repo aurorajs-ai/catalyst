@@ -16,15 +16,14 @@ export const fields = `
     id
     rowId
     grantType
+    scopeOptions
     name
-    secret
+    isMaster
     authUrl
     redirect
-    scopeOptions
     accessTokenLifetimeSeconds
     refreshTokenLifetimeSeconds
     isActive
-    isMaster
   }
   tags
   scopes
@@ -36,6 +35,7 @@ export const fields = `
     id
     rowId
     name
+    code
     defaultRedirection
     hasHiddenVerticalNavigation
     isMaster
@@ -64,21 +64,6 @@ export const fields = `
   updatedAt
 `;
 
-export const relationsFields = `
-  iamGetTenants (
-    query: $queryTenants
-    constraint: $constraintTenants
-  ) {
-    id
-    rowId
-    name
-    code
-    logo
-    isActive
-    meta
-  }
-`;
-
 // default methods
 export const paginationQuery = gql`
   query IamPaginateAccounts($query: QueryStatement, $constraint: QueryStatement) {
@@ -99,48 +84,12 @@ export const getQuery = gql`
   }
 `;
 
-export const getRelations = gql`
-  query IamGetAccountsRelations (
-    $queryTenants: QueryStatement
-    $constraintTenants: QueryStatement
-  ) {
-    ${relationsFields}
-  }
-`;
-
 export const findByIdQuery = gql`
   query IamFindAccountById($id: ID, $constraint: QueryStatement) {
     object: iamFindAccountById(id: $id, constraint: $constraint) {
       id
       #FIELDS
     }
-  }
-`;
-
-export const findByIdWithRelationsQuery = gql`
-  query IamFindAccountByIdWithRelations (
-    $id: ID
-    $constraint: QueryStatement
-    $queryTenants: QueryStatement
-    $constraintTenants: QueryStatement
-  ) {
-    object: iamFindAccountById (
-      id: $id
-      constraint: $constraint
-    ) {
-      id
-      #FIELDS
-      tenants {
-        id
-        rowId
-        name
-        code
-        logo
-        isActive
-        meta
-      }
-    }
-    ${relationsFields}
   }
 `;
 

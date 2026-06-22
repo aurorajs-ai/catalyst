@@ -93,6 +93,4 @@ export const iamRoutes: Routes = [
     data: { mode: 'edit' },
     resolve: { item: accountDetailResolver },
   },
-  // iam/user UI routes retired in favor of the combined form at /iam/account.
-  // Any external link to /iam/user falls through to the parent app's 404 handler.
 ];

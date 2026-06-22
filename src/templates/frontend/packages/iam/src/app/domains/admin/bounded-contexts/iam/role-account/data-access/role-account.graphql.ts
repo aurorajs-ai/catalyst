@@ -31,9 +31,6 @@ export const fields = `
   }
 `;
 
-export const relationsFields = `
-`;
-
 // default methods
 export const paginationQuery = gql`
   query IamPaginateRolesAccounts($query: QueryStatement, $constraint: QueryStatement) {

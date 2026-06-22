@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ValidationMessageLegacyPipe } from '@aurora';
+import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -14,11 +14,10 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-bounded-context-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
+    FormField,
     TranslocoDirective,
-    ValidationMessageLegacyPipe,
+    ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
@@ -27,11 +26,7 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
   providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
@@ -48,13 +43,14 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
           <input
             id="name"
             aria-required="true"
+            [formField]="signalForm.name"
             hlmInput
-            formControlName="name"
-            maxlength="128"
           />
-          <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-8">
           <label
@@ -72,13 +68,14 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
           <input
             id="root"
             aria-required="true"
+            [formField]="signalForm.root"
             hlmInput
-            formControlName="root"
-            maxlength="64"
           />
-          <hlm-field-error>
-            {{ signalForm.get('root')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.root().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
           <label
@@ -90,15 +87,17 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
           <input
             id="sort"
             type="number"
+            [formField]="signalForm.sort"
             step="1"
             hlmInput
-            formControlName="sort"
           />
-          <hlm-field-error>
-            {{ signalForm.get('sort')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.sort().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
-        <hlm-field class="col-span-12 pt-5 md:col-span-12">
+        <hlm-field class="col-span-12 pt-9 md:col-span-12">
           <label
             class="flex items-center"
             hlmLabel
@@ -106,8 +105,8 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
           >
             <hlm-switch
               class="mr-2"
+              [formField]="signalForm.isActive"
               inputId="isActive"
-              formControlName="isActive"
             />
             {{ t('iam.bounded-context.IsActive') }}
           </label>
@@ -117,9 +116,6 @@ import { type IamBoundedContext } from '@src/src/app/aurora.types';
   `,
 })
 export class BoundedContextFormComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-
   // inputs
   readonly initial = input<IamBoundedContext | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -127,26 +123,35 @@ export class BoundedContextFormComponent {
   // outputs
   readonly save = output<IamBoundedContext>();
   readonly cancel = output<void>();
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    name: ['', [Validators.required, Validators.maxLength(128)]],
-    root: ['', [Validators.required, Validators.maxLength(64)]],
-    sort: [null],
-    isActive: [false],
+
+  // form
+  protected readonly model = linkedSignal<{
+    id: string | null;
+    name: string;
+    root: string;
+    sort: number | null;
+    isActive: boolean;
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      name: init?.name ?? '',
+      root: init?.root ?? '',
+      sort: init?.sort ?? null,
+      isActive: init?.isActive ?? false,
+    };
   });
 
-  constructor() {
-    effect(() => {
-      const init = this.initial();
-      if (init) this.signalForm.reset(init);
-    });
-  }
+  readonly signalForm = form(this.model, (path) => {
+    required(path.name);
+    maxLength(path.name, 128);
+    required(path.root);
+    maxLength(path.root, 64);
+  });
 
   submit(): void {
-    if (this.signalForm.invalid) {
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-    this.save.emit(this.signalForm.value as IamBoundedContext);
+    submit(this.signalForm, async () => {
+      this.save.emit(this.model() as unknown as IamBoundedContext);
+    });
   }
 }

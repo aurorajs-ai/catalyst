@@ -8,12 +8,13 @@ import {
   DEFAULT_PAGE_SIZE,
   getRelationIncludes,
   queryFindById,
+  queryGet,
   queryPaginate,
   type DataTableData,
 } from '@aurora';
 import { type IamTenant } from '@src/src/app/aurora.types';
-import { forkJoin, map } from 'rxjs';
-import { TENANT_LIST_CONFIG } from '../../tenant/data-access/tenant.list-config';
+import { forkJoin } from 'rxjs';
+import { TENANT_LIST_CONFIG } from '../../tenant';
 import { getTenantStandaloneColumns } from '../tenant.columns';
 import { TENANT_DETAIL_CONFIG } from './tenant.detail-config';
 export const tenantListResolver: ResolveFn<{
@@ -30,24 +31,24 @@ export const tenantListResolver: ResolveFn<{
       include: include.length > 0 ? include : undefined,
     },
   });
-  const parentOptions$ = queryPaginate<IamTenant>(
-    TENANT_LIST_CONFIG.queryPagination,
-    TENANT_LIST_CONFIG.paginationKey,
+  const parentOptions$ = queryGet<IamTenant>(
+    TENANT_LIST_CONFIG.queryGet,
+    TENANT_LIST_CONFIG.getKey,
     TENANT_LIST_CONFIG.fields,
-    { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
-  ).pipe(map((d) => d.rows));
+    { query: { order: buildSortOrder([]) } },
+  );
   return forkJoin({ pagination: pagination$, parentOptions: parentOptions$ });
 };
 
 export const tenantNewResolver: ResolveFn<{
   parentOptions: IamTenant[];
 }> = () => {
-  const parentOptions$ = queryPaginate<IamTenant>(
-    TENANT_LIST_CONFIG.queryPagination,
-    TENANT_LIST_CONFIG.paginationKey,
+  const parentOptions$ = queryGet<IamTenant>(
+    TENANT_LIST_CONFIG.queryGet,
+    TENANT_LIST_CONFIG.getKey,
     TENANT_LIST_CONFIG.fields,
-    { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
-  ).pipe(map((d) => d.rows));
+    { query: { order: buildSortOrder([]) } },
+  );
   return forkJoin({ parentOptions: parentOptions$ });
 };
 
@@ -61,11 +62,11 @@ export const tenantDetailResolver: ResolveFn<
   if (!id) return null;
   const { queryObject, objectKey, fields } = TENANT_DETAIL_CONFIG;
   const item$ = queryFindById<IamTenant>(queryObject, objectKey, id, fields);
-  const parentOptions$ = queryPaginate<IamTenant>(
-    TENANT_LIST_CONFIG.queryPagination,
-    TENANT_LIST_CONFIG.paginationKey,
+  const parentOptions$ = queryGet<IamTenant>(
+    TENANT_LIST_CONFIG.queryGet,
+    TENANT_LIST_CONFIG.getKey,
     TENANT_LIST_CONFIG.fields,
-    { query: { offset: 0, limit: 1000, order: buildSortOrder([]) } },
-  ).pipe(map((d) => d.rows));
+    { query: { order: buildSortOrder([]) } },
+  );
   return forkJoin({ item: item$, parentOptions: parentOptions$ });
 };

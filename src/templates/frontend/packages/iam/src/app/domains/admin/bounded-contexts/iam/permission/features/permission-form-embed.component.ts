@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ValidationMessageLegacyPipe } from '@aurora';
+import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -13,11 +13,10 @@ import { type IamPermission } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-permission-form-embed',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
+    FormField,
     TranslocoDirective,
-    ValidationMessageLegacyPipe,
+    ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
@@ -25,11 +24,7 @@ import { type IamPermission } from '@src/src/app/aurora.types';
   providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
@@ -46,22 +41,20 @@ import { type IamPermission } from '@src/src/app/aurora.types';
           <input
             id="name"
             aria-required="true"
+            [formField]="signalForm.name"
             hlmInput
-            formControlName="name"
-            maxlength="128"
           />
-          <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
       </form>
     </ng-container>
   `,
 })
 export class PermissionFormEmbedComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-
   // inputs
   readonly initial = input<IamPermission | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -70,28 +63,34 @@ export class PermissionFormEmbedComponent {
   // outputs
   readonly save = output<IamPermission>();
   readonly cancel = output<void>();
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    name: ['', [Validators.required, Validators.maxLength(128)]],
+
+  // form
+  protected readonly model = linkedSignal<{
+    id: string | null;
+    name: string;
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      name: init?.name ?? '',
+    };
   });
 
-  constructor() {
-    effect(() => {
-      const init = this.initial();
-      if (init) this.signalForm.reset(init);
-    });
-  }
+  readonly signalForm = form(this.model, (path) => {
+    required(path.name);
+    maxLength(path.name, 128);
+  });
 
   submit(): void {
-    if (this.signalForm.invalid) {
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-    // FK injected here because the control is not in the FormGroup.
-    const payload = {
-      ...this.signalForm.value,
-      boundedContextId: this.parentValue(),
-    } as IamPermission;
-    this.save.emit(payload);
+    // Signal Forms `submit()` marks every field touched and runs the action
+    // only when the form is valid. The parent FK is injected here because it is
+    // not part of the embedded form model.
+    submit(this.signalForm, async () => {
+      const payload = {
+        ...this.model(),
+        boundedContextId: this.parentValue(),
+      } as unknown as IamPermission;
+      this.save.emit(payload);
+    });
   }
 }

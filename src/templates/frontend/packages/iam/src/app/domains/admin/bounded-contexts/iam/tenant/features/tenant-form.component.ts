@@ -2,17 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  output,
-} from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { SearchSelect, ValidationMessageLegacyPipe, type Option } from '@aurora';
+import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -22,25 +14,21 @@ import { type IamTenant } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-tenant-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
+    FormField,
     TranslocoDirective,
-    ValidationMessageLegacyPipe,
+    ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
     HlmSwitchImports,
     SearchSelect,
+    ToOptionsPipe,
   ],
   providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
@@ -50,18 +38,16 @@ import { type IamTenant } from '@src/src/app/aurora.types';
           </label>
           <au-search-select
             [inputId]="'parentId'"
-            [value]="signalForm.controls['parentId'].value"
-            [options]="parentAsOptions()"
+            [formField]="signalForm.parentId"
+            [options]="parentOptions() | toOptions: '{name}'"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
-            (valueChange)="
-              signalForm.controls['parentId'].setValue($event); signalForm.markAsDirty()
-            "
-            (touched)="signalForm.controls['parentId'].markAsTouched()"
           />
-          <hlm-field-error>
-            {{ signalForm.get('parentId')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.parentId().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
@@ -80,13 +66,14 @@ import { type IamTenant } from '@src/src/app/aurora.types';
           <input
             id="name"
             aria-required="true"
+            [formField]="signalForm.name"
             hlmInput
-            formControlName="name"
-            maxlength="128"
           />
-          <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label
@@ -97,16 +84,17 @@ import { type IamTenant } from '@src/src/app/aurora.types';
           </label>
           <input
             id="code"
+            [formField]="signalForm.code"
             hlmInput
-            formControlName="code"
-            maxlength="64"
           />
-          <hlm-field-error>
-            {{ signalForm.get('code')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.code().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
 
-        <hlm-field class="col-span-12 pt-5 md:col-span-12">
+        <hlm-field class="col-span-12 pt-9 md:col-span-12">
           <label
             class="flex items-center"
             hlmLabel
@@ -114,8 +102,8 @@ import { type IamTenant } from '@src/src/app/aurora.types';
           >
             <hlm-switch
               class="mr-2"
+              [formField]="signalForm.isActive"
               inputId="isActive"
-              formControlName="isActive"
             />
             {{ t('iam.tenant.IsActive') }}
           </label>
@@ -125,9 +113,6 @@ import { type IamTenant } from '@src/src/app/aurora.types';
   `,
 })
 export class TenantFormComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-
   // inputs
   readonly initial = input<IamTenant | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -137,31 +122,35 @@ export class TenantFormComponent {
   readonly cancel = output<void>();
   readonly parentOptions = input<IamTenant[]>([]);
 
-  protected readonly parentAsOptions = computed<Option[]>(() =>
-    this.parentOptions().map((o) => ({ value: o.id, label: o.name })),
-  );
-
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    parentId: [null, [Validators.minLength(36), Validators.maxLength(36)]],
-    name: ['', [Validators.required, Validators.maxLength(128)]],
-    code: ['', [Validators.maxLength(64)]],
-    logo: [null],
-    isActive: [false],
+  // form
+  protected readonly model = linkedSignal<{
+    id: string | null;
+    parentId: string | null;
+    name: string;
+    code: string;
+    logo: string | null;
+    isActive: boolean;
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      parentId: init?.parentId ?? null,
+      name: init?.name ?? '',
+      code: init?.code ?? '',
+      logo: init?.logo ?? null,
+      isActive: init?.isActive ?? false,
+    };
   });
 
-  constructor() {
-    effect(() => {
-      const init = this.initial();
-      if (init) this.signalForm.reset(init);
-    });
-  }
+  readonly signalForm = form(this.model, (path) => {
+    required(path.name);
+    maxLength(path.name, 128);
+    maxLength(path.code, 64);
+  });
 
   submit(): void {
-    if (this.signalForm.invalid) {
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-    this.save.emit(this.signalForm.value as IamTenant);
+    submit(this.signalForm, async () => {
+      this.save.emit(this.model() as unknown as IamTenant);
+    });
   }
 }

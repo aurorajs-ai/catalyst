@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   getRelationIncludes,
@@ -16,7 +16,7 @@ import {
   type DataTableColumnDef,
   type ServerTableState,
 } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-front';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideUsers } from '@ng-icons/lucide';
@@ -30,20 +30,18 @@ import {
   type IamRole,
 } from '@src/src/app/aurora.types';
 import { of } from 'rxjs';
+import { getPermissionStandaloneColumns, PERMISSION_LIST_CONFIG } from '../../permission';
 import {
   deleteMutation as permissionRoleDeleteMutation,
   fields as permissionRoleFields,
   getQuery as permissionRoleGetQuery,
   insertMutation as permissionRoleInsertMutation,
 } from '../../permission-role/data-access/permission-role.graphql';
-import { PERMISSION_LIST_CONFIG } from '../../permission/data-access/permission.list-config';
-import { getPermissionStandaloneColumns } from '../../permission/permission.columns';
 import { ROLE_DETAIL_CONFIG } from '../data-access/role.detail-config';
 import { ROLE_LIST_CONFIG } from '../data-access/role.list-config';
 import { RoleFormComponent } from './role-form.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,
     NgIcon,
@@ -79,7 +77,9 @@ import { RoleFormComponent } from './role-form.component';
             {{ t('Cancel') }}
           </button>
           <button
-            [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+            [disabled]="
+              form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+            "
             hlmBtn
             size="sm"
             (click)="form.submit()"
@@ -195,13 +195,9 @@ export default class RoleDetailComponent {
   });
   private readonly permissionLinkedTable = usePaginatedDataTable<IamPermission>({
     paginate: (input) =>
-      // Short-circuit when membership is empty: no point hitting the backend
-      // with `id IN (...)` over an empty set. Sequelize/Postgres reject empty
-      // arrays in `IN` (or any sentinel value cast against the UUID column),
-      // so we just return an empty page locally. Caller paths covered:
-      // `init()` for roles with no linked rows, `unlink()` that removes the
-      // last row, and any user-driven refetch (search/sort/paginate) on a
-      // freshly-emptied table.
+      // Short-circuit when membership is empty: an `id IN (...)` over an empty
+      // set is wasteful and fragile (the empty/sentinel array breaks against the
+      // UUID column), so we return an empty page locally instead.
       this.permissionMembership.linkedIds().size === 0
         ? of({ count: 0, total: 0, rows: [] })
         : this.permissionList.paginate(input),
@@ -232,15 +228,11 @@ export default class RoleDetailComponent {
       await this.permissionMembership.unlink(childIds);
       await this.permissionLinkedTable.refetch();
     },
-    // Widget emits a single ServerTableState aggregating sort + pagination
-    // + filters + search. We set the underlying atoms DIRECTLY (bypassing
-    // setSearch / setFilters wrappers, which reset pagination as a UX
-    // convenience for *user-initiated* search/filter — that convenience is
-    // wrong here because the widget already provides the desired pagination
-    // in `state.pagination`). Then refetch ONCE with the final state.
-    // Note: the atom `set()` mutators do NOT trigger the table's
-    // onSortingChange / onPaginationChange callbacks (those fire only on
-    // TanStack-driven mutations), so manual refetch is required.
+    // Set the atoms DIRECTLY instead of via setSearch/setFilters: those
+    // wrappers reset pagination (a convenience for user-initiated search),
+    // but the widget already sends the pagination it wants in `state.pagination`.
+    // `set()` doesn't fire TanStack's change callbacks, so refetch once
+    // manually with the final state.
     setLinkedState: (state: ServerTableState): void => {
       this.permissionLinkedTable.sort.set(state.sorting);
       this.permissionLinkedTable.pagination.set(state.pagination);
@@ -256,17 +248,11 @@ export default class RoleDetailComponent {
       void this.permissionCandidatesTable.refetch();
     },
     init: async (): Promise<void> => {
-      // SEQUENTIAL on purpose: linkedTable's paginate / constraint read
-      // membership.linkedIds() — refetching linked BEFORE membership has
-      // populated linkedIds short-circuits to an empty page (per the
-      // paginate guard above) and the user sees no rows even though
-      // permissions are assigned. Refresh the membership Set first, then
-      // refetch linked with the populated set. Differs from the runtime
-      // useRelationshipPivot.init() (which assumes linked.paginate hits
-      // the pivot directly with a parentField filter — independent of
-      // membership state).
-      // Candidates table is independent (no membership constraint) so it
-      // can refetch in parallel with the membership refresh.
+      // SEQUENTIAL on purpose: linkedTable reads membership.linkedIds(), so
+      // refetching it before membership is populated hits the empty-set guard
+      // above and shows no rows even though links exist. Refresh membership
+      // first, then linked. Candidates has no membership constraint, so it
+      // refetches in parallel.
       const candidatesPromise = this.permissionCandidatesTable.refetch();
       await this.permissionMembership.refresh();
       await this.permissionLinkedTable.refetch();
@@ -281,14 +267,9 @@ export default class RoleDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
-      | {
-          item?: IamRole | null;
-        }
-      | null
-      | undefined;
-    if (data?.item) {
-      this.shell.setInitial(data.item);
+    const item = this.route.snapshot.data['item'] as IamRole | null | undefined;
+    if (item) {
+      this.shell.setInitial(item);
     }
     void this.permissionPivot.init();
   }

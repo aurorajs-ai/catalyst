@@ -30,6 +30,7 @@
     "Title": "Cuentas",
     "Type": "Tipo",
     "Type.SERVICE": "Servicio",
+    "Type.UNKNOWN": "Desconocido",
     "Type.USER": "Usuario",
     "User": "Usuario",
     "Username": "Username",
