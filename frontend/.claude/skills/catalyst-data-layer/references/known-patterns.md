@@ -40,7 +40,7 @@ import {
   type ColumnFilter,
   type DataTableData,
 } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-back';
+import { Operator } from '@aurorajs.dev/core-front';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
 
 export default class TagListComponent {
