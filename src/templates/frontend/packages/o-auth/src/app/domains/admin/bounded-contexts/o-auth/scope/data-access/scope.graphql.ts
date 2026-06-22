@@ -13,9 +13,6 @@ export const fields = `
   updatedAt
 `;
 
-export const relationsFields = `
-`;
-
 // default methods
 export const paginationQuery = gql`
   query OAuthPaginateScopes($query: QueryStatement, $constraint: QueryStatement) {

@@ -2,14 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -42,11 +35,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import {
-  type OAuthApplication,
-  type OAuthClient,
-  type OAuthScope,
-} from '@src/src/app/aurora.types';
+import { OAuthScope, type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getClientStandaloneColumns } from '../client.columns';
@@ -56,7 +45,6 @@ import { ClientFormComponent } from './client-form.component';
 import { ClientListActionsCell } from './client-list-actions-cell.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,
     NgIcon,
@@ -175,7 +163,9 @@ import { ClientListActionsCell } from './client-list-actions-cell.component';
             </button>
             <button
               type="button"
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
               hlmBtn
               (click)="form.submit()"
             >

@@ -48,6 +48,7 @@ export const getQuery = gql`
     }
   }
 `;
+
 export const findByIdQuery = gql`
   query OAuthFindApplicationClientById(
     $applicationId: ID
@@ -65,6 +66,7 @@ export const findByIdQuery = gql`
     }
   }
 `;
+
 export const findQuery = gql`
   query OAuthFindApplicationClient($query: QueryStatement, $constraint: QueryStatement) {
     object: oAuthFindApplicationClient(query: $query, constraint: $constraint) {

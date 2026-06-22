@@ -17,8 +17,8 @@ import {
   type OAuthScope,
 } from '@src/src/app/aurora.types';
 import { forkJoin } from 'rxjs';
-import { APPLICATION_LIST_CONFIG } from '../../application/data-access/application.list-config';
-import { SCOPE_LIST_CONFIG } from '../../scope/data-access/scope.list-config';
+import { APPLICATION_LIST_CONFIG } from '../../application';
+import { SCOPE_LIST_CONFIG } from '../../scope';
 import { CLIENT_DETAIL_CONFIG } from './client.detail-config';
 import { CLIENT_LIST_CONFIG } from './client.list-config';
 

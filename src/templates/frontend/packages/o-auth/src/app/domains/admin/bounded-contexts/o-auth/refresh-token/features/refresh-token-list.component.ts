@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -44,7 +44,6 @@ import { RefreshTokenFormComponent } from './refresh-token-form.component';
 import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,
     NgIcon,
@@ -86,21 +85,6 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <button
-            hlmBtn
-            size="sm"
-            (click)="onNew()"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-              hlm
-              size="sm"
-            />
-            <span class="hidden sm:inline">
-              {{ t('New.M') }} {{ t('o-auth.refresh-token.RefreshToken') }}
-            </span>
-          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -163,7 +147,9 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
             </button>
             <button
               type="button"
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
               hlmBtn
               (click)="form.submit()"
             >

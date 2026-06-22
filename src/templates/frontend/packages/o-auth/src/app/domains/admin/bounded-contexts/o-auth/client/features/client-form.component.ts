@@ -2,18 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  effect,
-  inject,
-  input,
-  output,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MultipleSearchSelect, ToOptionsPipe, ValidationMessageLegacyPipe, type Option } from '@aurora';
+import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { MultipleSearchSelect, Option, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -24,11 +15,10 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
 
 @Component({
   selector: 'au-client-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
+    FormField,
     TranslocoDirective,
-    ValidationMessageLegacyPipe,
+    ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
@@ -40,11 +30,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
   providers: [provideTranslocoScope('o-auth')],
   template: `
     <ng-container *transloco="let t; scope: 'o-auth'">
-      <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
@@ -58,9 +44,10 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
               *
             </span>
           </label>
-          <hlm-select formControlName="grantType">
+          <hlm-select [formField]="signalForm.grantType">
             <hlm-select-trigger
               aria-required="true"
+              class="w-full"
               buttonId="grantType"
             >
               <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
@@ -86,9 +73,11 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
               </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
-          <hlm-field-error>
-            {{ signalForm.get('grantType')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.grantType().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
@@ -100,18 +89,16 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           </label>
           <au-multiple-search-select
             [inputId]="'applicationIds'"
-            [value]="signalForm.controls['applicationIds'].value ?? []"
+            [formField]="signalForm.applicationIds"
             [options]="applicationOptions() | toOptions: '{name}'"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
-            (valueChange)="
-              signalForm.controls['applicationIds'].setValue($event); signalForm.markAsDirty()
-            "
-            (touched)="signalForm.controls['applicationIds'].markAsTouched()"
           />
-          <hlm-field-error>
-            {{ signalForm.get('applicationIds')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.applicationIds().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
@@ -123,18 +110,16 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           </label>
           <au-multiple-search-select
             [inputId]="'scopeOptions'"
-            [value]="signalForm.controls['scopeOptions'].value ?? []"
+            [formField]="signalForm.scopeOptions"
             [options]="scopeOptions()"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
-            (valueChange)="
-              signalForm.controls['scopeOptions'].setValue($event); signalForm.markAsDirty()
-            "
-            (touched)="signalForm.controls['scopeOptions'].markAsTouched()"
           />
-          <hlm-field-error>
-            {{ signalForm.get('scopeOptions')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.scopeOptions().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-8">
@@ -153,13 +138,14 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           <input
             id="name"
             aria-required="true"
+            [formField]="signalForm.name"
             hlmInput
-            formControlName="name"
-            maxlength="128"
           />
-          <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-4">
           <label
@@ -169,8 +155,8 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           >
             <hlm-switch
               class="mr-2"
+              [formField]="signalForm.isMaster"
               inputId="isMaster"
-              formControlName="isMaster"
             />
             {{ t('o-auth.client.IsMaster') }}
           </label>
@@ -185,13 +171,14 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           </label>
           <input
             id="authUrl"
+            [formField]="signalForm.authUrl"
             hlmInput
-            formControlName="authUrl"
-            maxlength="2046"
           />
-          <hlm-field-error>
-            {{ signalForm.get('authUrl')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.authUrl().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label
@@ -202,13 +189,14 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           </label>
           <input
             id="redirect"
+            [formField]="signalForm.redirect"
             hlmInput
-            formControlName="redirect"
-            maxlength="2046"
           />
-          <hlm-field-error>
-            {{ signalForm.get('redirect')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.redirect().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
           <label
@@ -220,13 +208,15 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           <input
             id="accessTokenLifetimeSeconds"
             type="number"
+            [formField]="signalForm.accessTokenLifetimeSeconds"
             step="1"
             hlmInput
-            formControlName="accessTokenLifetimeSeconds"
           />
-          <hlm-field-error>
-            {{ signalForm.get('accessTokenLifetimeSeconds')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.accessTokenLifetimeSeconds().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
           <label
@@ -238,13 +228,15 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           <input
             id="refreshTokenLifetimeSeconds"
             type="number"
+            [formField]="signalForm.refreshTokenLifetimeSeconds"
             step="1"
             hlmInput
-            formControlName="refreshTokenLifetimeSeconds"
           />
-          <hlm-field-error>
-            {{ signalForm.get('refreshTokenLifetimeSeconds')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.refreshTokenLifetimeSeconds().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-4">
           <label
@@ -254,8 +246,8 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           >
             <hlm-switch
               class="mr-2"
+              [formField]="signalForm.isActive"
               inputId="isActive"
-              formControlName="isActive"
             />
             {{ t('o-auth.client.IsActive') }}
           </label>
@@ -265,10 +257,6 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
   `,
 })
 export class ClientFormComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-  private readonly cdr = inject(ChangeDetectorRef);
-
   // inputs
   readonly initial = input<OAuthClient | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -277,50 +265,50 @@ export class ClientFormComponent {
   readonly save = output<OAuthClient>();
   readonly cancel = output<void>();
   readonly applicationOptions = input<OAuthApplication[]>([]);
+
   readonly scopeOptions = input<Option[]>([]);
 
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    grantType: [null, [Validators.required]],
-    applicationIds: [[]],
-    scopeOptions: [[]],
-    name: ['', [Validators.required, Validators.maxLength(128)]],
-    isMaster: [false],
-    authUrl: ['', [Validators.maxLength(2046)]],
-    redirect: ['', [Validators.maxLength(2046)]],
-    accessTokenLifetimeSeconds: [null],
-    refreshTokenLifetimeSeconds: [null],
-    isActive: [false],
+  // form
+  protected readonly model = linkedSignal<{
+    id: string | null;
+    grantType: string | null;
+    applicationIds: string[];
+    scopeOptions: string[];
+    name: string;
+    isMaster: boolean;
+    authUrl: string;
+    redirect: string;
+    accessTokenLifetimeSeconds: number | null;
+    refreshTokenLifetimeSeconds: number | null;
+    isActive: boolean;
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      grantType: init?.grantType ?? null,
+      applicationIds: (init?.applications ?? []).flatMap((item) => (item?.id ? [item.id] : [])),
+      scopeOptions: (init?.scopeOptions ?? []).flatMap((v) => (v != null ? [v] : [])),
+      name: init?.name ?? '',
+      isMaster: init?.isMaster ?? false,
+      authUrl: init?.authUrl ?? '',
+      redirect: init?.redirect ?? '',
+      accessTokenLifetimeSeconds: init?.accessTokenLifetimeSeconds ?? null,
+      refreshTokenLifetimeSeconds: init?.refreshTokenLifetimeSeconds ?? null,
+      isActive: init?.isActive ?? false,
+    };
   });
-  constructor() {
-    effect(() => {
-      const init = this.initial();
-      if (!init) return;
-      this.signalForm.reset({
-        ...init,
-        applicationIds: (init.applications ?? []).flatMap((application) =>
-          application?.id ? [application.id] : [],
-        ),
-        scopeOptions: init.scopeOptions ?? [],
-      });
-    });
 
-    // Bridge FormControl.valueChanges to OnPush change detection. Aurora wrapper
-    // widgets (search-select family, grid-select-element) use [value]/(valueChange)
-    // bindings instead of formControlName, so they don't subscribe to value
-    // changes through Angular's reactive-forms directive. Without this, the
-    // form's effect-driven reset() in edit mode silently leaves the widget view
-    // stale.
-    this.signalForm.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.cdr.markForCheck());
-  }
+  readonly signalForm = form(this.model, (path) => {
+    required(path.grantType);
+    required(path.name);
+    maxLength(path.name, 128);
+    maxLength(path.authUrl, 2046);
+    maxLength(path.redirect, 2046);
+  });
 
   submit(): void {
-    if (this.signalForm.invalid) {
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-    this.save.emit(this.signalForm.value as OAuthClient);
+    submit(this.signalForm, async () => {
+      this.save.emit(this.model() as unknown as OAuthClient);
+    });
   }
 }

@@ -11,15 +11,14 @@ export const fields = `
     id
     rowId
     grantType
+    scopeOptions
     name
-    secret
+    isMaster
     authUrl
     redirect
-    scopeOptions
     accessTokenLifetimeSeconds
     refreshTokenLifetimeSeconds
     isActive
-    isMaster
   }
   accountId
   token
@@ -35,9 +34,6 @@ export const fields = `
   }
   createdAt
   updatedAt
-`;
-
-export const relationsFields = `
 `;
 
 // default methods
