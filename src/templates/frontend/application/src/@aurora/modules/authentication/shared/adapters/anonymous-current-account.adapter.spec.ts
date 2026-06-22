@@ -87,7 +87,7 @@ describe('AnonymousCurrentAccountAdapter', () => {
 
     it('returns false even after load() — no permissions are ever populated', () => {
       adapter.load();
-      expect(adapter.hasPermission('hub.dashboard.access')).toBe(false);
+      expect(adapter.hasPermission('hub.launchpad.access')).toBe(false);
     });
   });
 });

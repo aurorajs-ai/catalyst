@@ -203,7 +203,7 @@ This skill runs inside `aurora-catalyst-prototype`. When composing or auditing h
    file.
 
 4. **Review executor output inline** — do not re-delegate unless the output breaks the partial
-   contract. Check: imports, OnPush, FormGroup validators, col-span classes, grid-cols classes,
+   contract. Check: imports, FormGroup validators, col-span classes, grid-cols classes,
    dispatch correctness.
 
 5. **Hand to user** with a short summary of decisions taken (tier chosen, groups/tabs applied, any
@@ -231,7 +231,7 @@ You are composing an Angular detail/form component for Aurora Catalyst prototype
 - No Transloco: use direct string labels
 - Signals + mock services (no GraphQL)
 - Spartan NG (Helm) components
-- Standalone components, OnPush, inline template, tab indentation
+- Standalone components, inline template, tab indentation
 
 ## Your Task
 1. Filter excluded properties
@@ -245,7 +245,7 @@ You are composing an Angular detail/form component for Aurora Catalyst prototype
 ## Output Format
 Return the component file content ready to write to disk. Include:
 - Imports (grouped: Angular, router, ng-icons, Spartan, local)
-- @Component decorator with OnPush + imports array
+- @Component decorator with imports array (do NOT set `changeDetection`; OnPush is the Angular 22 default)
 - Inline template using the field partial contract
 - Class body: FormGroup signal, submit handler, cancel handler
 
@@ -570,7 +570,7 @@ Before saying "done" / "listo":
 1. If in AUDIT mode: did all 3 judges return? Was the verdict presented to the user?
 2. If fixes were applied: did the affected judges re-run and return CLEAN?
 3. If in COMPOSE mode: did the executor return a complete component? Did you verify the partial
-   contract, OnPush, imports order, and grid-cols class?
+   contract, imports order, and grid-cols class?
 4. Did you run Prettier (or ask the user to) on any file written? (Per project CLAUDE.md.)
 5. Did you save a session summary to engram if a non-trivial decision was made?
 

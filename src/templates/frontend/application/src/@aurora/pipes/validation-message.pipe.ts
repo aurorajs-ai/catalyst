@@ -115,7 +115,7 @@ interface LooseValidationError {
  * is read through a local `as { message?: string }` cast (Signal Forms types it
  * `string | LogicFn<…>`, not assignable to a narrow `string`).
  */
-export type SignalFormValidationError = ValidationError.WithFieldTree | LooseValidationError;
+export type FormValidationError = ValidationError.WithFieldTree | LooseValidationError;
 
 /**
  * Impure pipe that resolves a single Signal Forms validation error to a
@@ -130,11 +130,11 @@ export type SignalFormValidationError = ValidationError.WithFieldTree | LooseVal
  * @example
  * ```html
  * @for (error of form.name().errors(); track error.kind) {
- *   <hlm-field-error [validator]="error.kind">{{ error | signalValidationMessage }}</hlm-field-error>
+ *   <hlm-field-error [validator]="error.kind">{{ error | validationMessage }}</hlm-field-error>
  * }
  * ```
  */
-@Pipe({ name: 'signalValidationMessage', pure: false })
+@Pipe({ name: 'validationMessage', pure: false })
 export class ValidationMessagePipe implements PipeTransform {
   private readonly transloco = inject(TranslocoService);
   private readonly rules = inject(VALIDATION_MESSAGE_RULES);
@@ -144,12 +144,12 @@ export class ValidationMessagePipe implements PipeTransform {
   // The params signature detects mutations on the same error object reference
   // (e.g. a dynamically-updated maxLength) that would produce a stale message
   // if only the reference and language were compared.
-  private lastError: SignalFormValidationError | null = null;
+  private lastError: FormValidationError | null = null;
   private lastLang = '';
   private lastParamsSig = '';
   private lastMessage = '';
 
-  transform(error: SignalFormValidationError | null | undefined): string {
+  transform(error: FormValidationError | null | undefined): string {
     if (!error) {
       this.lastError = null;
       this.lastLang = '';

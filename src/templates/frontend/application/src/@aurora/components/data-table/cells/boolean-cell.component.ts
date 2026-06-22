@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideMinus } from '@ng-icons/lucide';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
@@ -6,7 +6,6 @@ import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-tab
 
 @Component({
   selector: 'au-boolean-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, HlmIconImports],
   providers: [provideIcons({ lucideCheck, lucideMinus })],
   template: `

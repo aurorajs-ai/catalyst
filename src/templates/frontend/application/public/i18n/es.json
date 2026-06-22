@@ -27,7 +27,9 @@
   "Export": "Exportar",
   "FilterPlaceholder": "Filtrar por todas las columnas...",
   "Filters": "Filtros",
+  "GeneratePassword": "Generar contraseña",
   "GreaterThan": "Mayor que",
+  "HidePassword": "Ocultar contraseña",
   "LessThan": "Menor que",
   "Link": "Vincular",
   "ManageColumns": "Gestionar columnas",
@@ -54,8 +56,13 @@
     "F": "Guardada",
     "M": "Guardado"
   },
+  "Updated": {
+    "F": "Actualizada",
+    "M": "Actualizado"
+  },
   "SearchPlaceholder": "Filtrar...",
   "Select": "Seleccionar",
+  "ShowPassword": "Mostrar contraseña",
   "SomethingWentWrong": "Algo salió mal.",
   "Successfully": "correctamente",
   "SelectColumn": "Seleccionar columna",
@@ -63,6 +70,7 @@
   "Unlink": "Desvincular",
   "UnlinkSelected": "Desvincular seleccionados",
   "Validations": {
+    "AbsoluteHttpUrl": "Introduce una URL http(s) absoluta y sin fragmento.",
     "Default": "Este campo no es válido.",
     "Email": "Introduce un email válido.",
     "MatchOther": "Los valores no coinciden.",

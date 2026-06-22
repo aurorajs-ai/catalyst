@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -17,7 +17,6 @@ import type { Table } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-table-pagination',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     NgIcon,

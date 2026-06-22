@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBookOpen,
@@ -18,7 +18,14 @@ import type { NavItem, NavSubItem } from './types';
 
 @Component({
   selector: 'app-nav-main',
-  imports: [HlmSidebarImports, NgIcon, HlmCollapsibleImports, RouterLink, NavSubItems],
+  imports: [
+    HlmSidebarImports,
+    NgIcon,
+    HlmCollapsibleImports,
+    RouterLink,
+    RouterLinkActive,
+    NavSubItems,
+  ],
   providers: [
     // Framework icons stay inline (sidebar chrome). Per-bounded-context icons are
     // appended automatically by the codegen via `registerBcAggregatorInNavMain`
@@ -29,10 +36,10 @@ import type { NavItem, NavSubItem } from './types';
       lucideBookOpen,
       lucideSettings2,
       lucideChevronRight,
+      lucideLayoutDashboard,
       lucideLayoutDashboard
     }),
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <hlm-sidebar-group>
       <div hlmSidebarGroupLabel>{{ label() }}</div>
@@ -65,7 +72,10 @@ import type { NavItem, NavSubItem } from './types';
           } @else {
             <li hlmSidebarMenuItem>
               <a
+                #rla="routerLinkActive"
                 [routerLink]="item.url"
+                [isActive]="rla.isActive"
+                routerLinkActive
                 hlmSidebarMenuButton
                 closeMobileSidebarOnClick
               >

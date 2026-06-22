@@ -23,7 +23,6 @@ import type { ClassValue } from 'clsx';
   imports: [BrnRadio],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[attr.id]': 'null',
     '[attr.aria-label]': 'null',
     '[attr.aria-labelledby]': 'null',
     '[attr.aria-describedby]': 'null',
@@ -37,7 +36,7 @@ import type { ClassValue } from 'clsx';
       [attr.data-dirty]="_dirty() ? 'true' : null"
       [attr.data-touched]="_touched() ? 'true' : null"
       [attr.data-matches-spartan-invalid]="_groupSpartanInvalid() ? 'true' : null"
-      [id]="id()"
+      [id]="inputId()"
       [class]="_computedClass()"
       [value]="value()"
       [required]="required()"
@@ -85,7 +84,7 @@ export class HlmRadio<T = unknown> {
   );
 
   /** Used to set the id on the underlying brn element. */
-  public readonly id = input<string | undefined>(undefined);
+  public readonly inputId = input<string | undefined>(undefined);
 
   /** Used to set the aria-label attribute on the underlying brn element. */
   public readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
@@ -125,7 +124,7 @@ export class HlmRadio<T = unknown> {
 
       const labelElement =
         this._elementRef.nativeElement.closest('label') ??
-        this._document.querySelector(`label[for="${this.id()}"]`);
+        this._document.querySelector(`label[for="${this.inputId()}"]`);
 
       if (!labelElement) return;
       this._renderer.setAttribute(labelElement, 'data-disabled', isDisabled ? 'true' : 'false');

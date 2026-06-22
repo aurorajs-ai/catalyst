@@ -30,7 +30,16 @@ Both the resolver and the component consume this object. The component via the f
 Excerpt of `tag-list.component.ts` (trimmed to the data-layer wiring):
 
 ```typescript
-import { buildFilterWhere, buildSearchWhere, buildSortOrder, DEFAULT_PAGE_SIZE, useDataTable, useGraphqlList, type ColumnFilter, type DataTableData } from '@aurora';
+import {
+  buildFilterWhere,
+  buildSearchWhere,
+  buildSortOrder,
+  DEFAULT_PAGE_SIZE,
+  useDataTable,
+  useGraphqlList,
+  type ColumnFilter,
+  type DataTableData,
+} from '@aurora';
 import { Operator } from '@aurorajs.dev/core-front';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
 
@@ -54,21 +63,29 @@ export default class TagListComponent {
     manualSorting: true,
     manualPagination: true,
     onSortingChange: (sorting) => this.fetchPage({ sorting }),
-    onPaginationChange: (p) => this.fetchPage({ offset: p.pageIndex * p.pageSize, limit: p.pageSize }),
+    onPaginationChange: (p) =>
+      this.fetchPage({ offset: p.pageIndex * p.pageSize, limit: p.pageSize }),
   });
   protected readonly table = this.dataTable.table;
 
   // refetch — translates current state into fetcher variables
-  private async fetchPage(params: { sorting?: SortingState; offset?: number; limit?: number } = {}) {
+  private async fetchPage(
+    params: { sorting?: SortingState; offset?: number; limit?: number } = {},
+  ) {
     const state = this.table.getState();
     const order = buildSortOrder(params.sorting ?? state.sorting);
     const offset = params.offset ?? state.pagination.pageIndex * state.pagination.pageSize;
     const limit = params.limit ?? state.pagination.pageSize;
     const searchWhere = buildSearchWhere(this.searchValue(), this.searchColumns);
     const filterWhere = buildFilterWhere(this.columnFilters());
-    const where = searchWhere && filterWhere ? { [Operator.and]: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+    const where =
+      searchWhere && filterWhere
+        ? { [Operator.and]: [searchWhere, filterWhere] }
+        : (searchWhere ?? filterWhere);
 
-    const fresh = await lastValueFrom(this.list.paginate({ query: { where, order, offset, limit } }));
+    const fresh = await lastValueFrom(
+      this.list.paginate({ query: { where, order, offset, limit } }),
+    );
     this.page.set(fresh);
   }
 
@@ -133,7 +150,10 @@ export default class TagDetailComponent {
   });
 
   readonly signalForm = this.fb.group({
-    id: [this.signalModel.id, [Validators.required, Validators.minLength(36), Validators.maxLength(36)]],
+    id: [
+      this.signalModel.id,
+      [Validators.required, Validators.minLength(36), Validators.maxLength(36)],
+    ],
     name: [this.signalModel.name, [Validators.required, Validators.maxLength(64)]],
   });
 
@@ -168,7 +188,13 @@ Key things to notice:
 
 ```typescript
 import { type ResolveFn } from '@angular/router';
-import { buildSortOrder, DEFAULT_PAGE_SIZE, queryFindById, queryPaginate, type DataTableData } from '@aurora';
+import {
+  buildSortOrder,
+  DEFAULT_PAGE_SIZE,
+  queryFindById,
+  queryPaginate,
+  type DataTableData,
+} from '@aurora';
 import { type IamTag } from '@src/src/app/aurora.types';
 import { TAG_DETAIL_CONFIG } from './tag.detail-config';
 import { TAG_LIST_CONFIG } from './tag.list-config';
@@ -200,10 +226,10 @@ export const tagDetailResolver: ResolveFn<IamTag | null> = (route) => {
 Key things to notice:
 
 - Imports from `@aurora` are **fetchers** (`queryPaginate`, `queryFindById`) — NO `useGraphql*`.
-- The resolver destructures from the config object so the query, key, and fields stay in sync
-  with the component.
-- The list resolver uses `buildSortOrder([])` to produce an empty order (valid default for "no
-  sort yet").
+- The resolver destructures from the config object so the query, key, and fields stay in sync with
+  the component.
+- The list resolver uses `buildSortOrder([])` to produce an empty order (valid default for "no sort
+  yet").
 - The returned `Observable` is what the router awaits.
 
 ---

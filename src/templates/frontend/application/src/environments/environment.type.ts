@@ -1,3 +1,17 @@
+/** Descriptor for a single UI palette (the shape of `appearance.palettes` entries). */
+export interface ThemePalette {
+  /** CSS class id applied to `<body>` (e.g. `'theme-neutral'`). */
+  id: string;
+  /** Human-readable label shown in the palette selector UI. */
+  label: string;
+  /**
+   * Optional stylesheet URL (e.g. a Google Fonts link) to load when this palette is active.
+   * When present, `ThemePaletteService` injects a `<link rel="stylesheet">` into `<head>`
+   * exactly once (idempotent). Palettes without this field load no additional stylesheet.
+   */
+  fontHref?: string;
+}
+
 /**
  * Compile-time constants for the authentication strategy options.
  * Follows the const-object-then-extract pattern to keep a single source of truth.
@@ -37,8 +51,13 @@ export interface Environment {
     applicationSecret: string;
   };
   appearance?: {
+    /** Class id of the default theme palette (e.g. `'theme-neutral'`). */
     theme: string;
     layout: string;
+    /** Whether the runtime palette selector is shown in the header (dev on, prod off). */
+    themeSelector: boolean;
+    /** Ordered list of available palettes shown in the runtime palette selector. */
+    palettes: ThemePalette[];
   };
   msEntraId?: {
     tenant: string;

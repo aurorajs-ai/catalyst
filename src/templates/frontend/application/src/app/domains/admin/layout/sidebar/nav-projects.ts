@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -28,7 +28,6 @@ import type { NavItem } from './types';
       lucideTrash2,
     }),
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <hlm-sidebar-group>
       <div hlmSidebarGroupLabel>{{ label() }}</div>

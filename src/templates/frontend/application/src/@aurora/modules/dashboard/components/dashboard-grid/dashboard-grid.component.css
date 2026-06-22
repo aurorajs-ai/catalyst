@@ -1,0 +1,75 @@
+/*
+ * Gridstack chrome theming for <au-dashboard-grid> — our hand-written overrides on top of the
+ * vendored engine CSS, which lives in the sibling dashboard-grid.gridstack.css (loaded first via
+ * the component's styleUrls). The library import is kept in that separate stylesheet so each file
+ * stays under the `anyComponentStyle` budget; both ship together in this component's lazy chunk.
+ *
+ * Encapsulation is None on the component (see the .ts) so these GLOBAL `.grid-stack*`
+ * selectors reach the DOM Gridstack manages. Gridstack writes inline positioning styles; we
+ * only theme the chrome here with Spartan/shadcn tokens.
+ */
+
+/* Tile body — a shadcn card. The tile chrome (au-dashboard-tile) draws its own border/bg, so
+   the item-content is a neutral, clipped surface that lets the tile fill the cell edge to edge. */
+.grid-stack-item-content {
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+/* Edit-mode cell hints — a faint dot at each cell origin so the placeable slots are visible
+   while arranging (Gridstack adds `.grid-stack-static` in use mode; we show the grid only when
+   NOT static, i.e. edit mode). Dots align to cells via Gridstack v12's layout CSS vars. */
+.grid-stack:not(.grid-stack-static) {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--muted-foreground) 35%, transparent) 1px,
+    transparent 1.5px
+  );
+  background-size: var(--gs-column-width, 105px) var(--gs-cell-height, 105px);
+  background-position: 0 0;
+}
+
+/* Drop/move placeholder — a full-cell dashed rounded box over a faint primary wash (shadcn
+   drop-zone look). A custom `placeholderClass` replaces Gridstack's default `.grid-stack-
+   placeholder`, so its base CSS (which fills the cell via `inset: 0`) no longer applies —
+   without restoring the fill the box collapses to a thin dashed line. We fill it ourselves. */
+.au-grid-placeholder > .placeholder-content {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed color-mix(in oklch, var(--primary) 32%, transparent);
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in oklch, var(--primary) 4%, transparent);
+}
+
+/* Resize handle (south-east) — only meaningful in edit mode (engine shows it then). Replace
+   Gridstack's default diagonal-lines glyph with a Lucide-style down-right arrow that matches the
+   tile chrome icons. We paint it with a CSS mask so `--muted-foreground` themes it in light AND
+   dark, and clear Gridstack's own background-image / 45° rotation. */
+.grid-stack-item > .ui-resizable-se {
+  width: 16px;
+  height: 16px;
+  right: 10px;
+  bottom: 10px;
+  background-image: none;
+  background-color: var(--muted-foreground);
+  transform: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 7 10 10'/%3E%3Cpath d='M17 7v10H7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 7 10 10'/%3E%3Cpath d='M17 7v10H7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+}
+
+.grid-stack-item:hover > .ui-resizable-se {
+  opacity: 0.9;
+}
+
+/* While dragging, soften the moving tile so the placeholder reads as the target. */
+.grid-stack-item.ui-draggable-dragging > .grid-stack-item-content {
+  box-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1));
+  opacity: 0.92;
+}

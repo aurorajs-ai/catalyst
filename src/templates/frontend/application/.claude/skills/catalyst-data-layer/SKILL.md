@@ -37,13 +37,14 @@ sync with the actual code instead of memorizing a list that ages.
    - `Read frontend/src/@aurora/modules/graphql/fetchers/index.ts` — the pure call layer.
    - `Read frontend/src/@aurora/modules/graphql/composables/index.ts` — the stateful layer.
 2. **Open the specific file you need**
-   - If you need a fetcher (one-shot): `Read frontend/src/@aurora/modules/graphql/fetchers/<name>.ts`
-     for the signature, parameter names, and return type.
-   - If you need a composable (component-scoped): `Read frontend/src/@aurora/modules/graphql/composables/<name>.ts`
-     for the returned shape (signals, methods, loading flag).
+   - If you need a fetcher (one-shot):
+     `Read frontend/src/@aurora/modules/graphql/fetchers/<name>.ts` for the signature, parameter
+     names, and return type.
+   - If you need a composable (component-scoped):
+     `Read frontend/src/@aurora/modules/graphql/composables/<name>.ts` for the returned shape
+     (signals, methods, loading flag).
 3. **Consume, do NOT re-derive**
-   - Lift the signature from the file you opened. Do not guess parameter order or keys from
-     memory.
+   - Lift the signature from the file you opened. Do not guess parameter order or keys from memory.
    - Do not re-implement a call body "just to be safe". If a fetcher covers the need, use it.
 
 This protocol is also how you stay correct when new fetchers or composables are added — the skill
@@ -97,15 +98,15 @@ return runInInjectionContext(injector, () => queryX<T>(statement, key, fields, v
 );
 ```
 
-If you are extending a composable, keep that wrapper. If you are reading composable code and
-wonder why `runInInjectionContext` appears there, this is why: the fetcher uses `inject(Apollo)`,
-and the method that calls it may fire outside the composable's constructor-time injection context.
+If you are extending a composable, keep that wrapper. If you are reading composable code and wonder
+why `runInInjectionContext` appears there, this is why: the fetcher uses `inject(Apollo)`, and the
+method that calls it may fire outside the composable's constructor-time injection context.
 
 ## Patterns
 
 All four patterns below have anchored, executable examples in
-[`references/known-patterns.md`](references/known-patterns.md). Read that file when you need to
-copy a structure.
+[`references/known-patterns.md`](references/known-patterns.md). Read that file when you need to copy
+a structure.
 
 ### 1. List pattern — component with facade
 
@@ -121,10 +122,12 @@ ResolveFn (queryPaginate)  →  route.data['pagination']  →  Component
 - Consume `useGraphqlList<Entity>(CONFIG)` to get `{ paginate, pagination, deleteById, loading }`.
 - Pre-load the first page via the resolver (fetcher), so the component opens with data already in
   `route.snapshot.data[...]`. Store it in a local `page` signal.
-- Use `useDataTable({ data, columns, manualSorting, manualPagination, onSortingChange,
-onPaginationChange })` to get the TanStack Table instance.
-- On sort / filter / search changes, call `list.paginate({ query: { where, order, offset, limit }
-})` and push the result into the local `page` signal.
+- Use
+  `useDataTable({ data, columns, manualSorting, manualPagination, onSortingChange, onPaginationChange })`
+  to get the TanStack Table instance.
+- On sort / filter / search changes, call
+  `list.paginate({ query: { where, order, offset, limit } })` and push the result into the local
+  `page` signal.
 - For `where` / `order`, use the builders `buildSearchWhere / buildFilterWhere / buildSortOrder`
   from `@aurora/components/data-table/lib/` (see cross-reference below).
 
@@ -139,12 +142,13 @@ ResolveFn (queryFindById)  →  route.data['item']  →  Component
                                                       └── FormBuilder.group(...)      → signalForm
 ```
 
-- Consume `useGraphqlDetail<Entity>(CONFIG)` to get `{ findById, item, create, update, lastPayload, loading }`.
+- Consume `useGraphqlDetail<Entity>(CONFIG)` to get
+  `{ findById, item, create, update, lastPayload, loading }`.
 - The resolver pre-loads the item (fetcher) so the component receives it via
   `route.snapshot.data['item']`.
-- Use `pickModel(item, defaults)` to project the loaded entity into the exact shape the form
-  needs — this never leaks extra properties and uses the defaults for missing keys. The defaults
-  object doubles as documentation of the form's shape.
+- Use `pickModel(item, defaults)` to project the loaded entity into the exact shape the form needs —
+  this never leaks extra properties and uses the defaults for missing keys. The defaults object
+  doubles as documentation of the form's shape.
 - Build the reactive form with `FormBuilder.group({ ... })` using the pickModel result as initial
   values.
 - On submit, call `detail.create(...)` or `detail.update(...)` depending on mode.
@@ -183,12 +187,13 @@ This is reserved for the rare case that neither a fetcher nor a composable fits.
 The helpers `buildSearchWhere`, `buildFilterWhere`, and `buildSortOrder` live under
 `@aurora/components/data-table/lib/` and are fully documented in the
 [`catalyst-data-table-management`](../catalyst-data-table-management/SKILL.md) skill. They produce
-Sequelize-compatible `where` / `order` objects that pass straight into a fetcher's `variables.query`.
+Sequelize-compatible `where` / `order` objects that pass straight into a fetcher's
+`variables.query`.
 
-- **In a resolver**: use `buildSortOrder([])` to produce the default empty ordering for the
-  initial list pre-load. No other builder is needed there.
-- **In a list component**: use all three to translate the current TanStack state (sorting,
-  filters, search) into the `paginate()` variables on refetch.
+- **In a resolver**: use `buildSortOrder([])` to produce the default empty ordering for the initial
+  list pre-load. No other builder is needed there.
+- **In a list component**: use all three to translate the current TanStack state (sorting, filters,
+  search) into the `paginate()` variables on refetch.
 
 Do NOT duplicate the builders' documentation here — consult the data-table skill.
 
@@ -199,9 +204,9 @@ prescribed alternative:
 
 ### ❌ `HttpClient` for data access
 
-Use Apollo. The project is exclusively GraphQL. If you reach for `HttpClient`, you are bypassing
-the caching, typing, and error-handling that the Apollo layer provides. The composable / fetcher
-you want probably already exists; re-check `fetchers/index.ts` and `composables/index.ts`.
+Use Apollo. The project is exclusively GraphQL. If you reach for `HttpClient`, you are bypassing the
+caching, typing, and error-handling that the Apollo layer provides. The composable / fetcher you
+want probably already exists; re-check `fetchers/index.ts` and `composables/index.ts`.
 
 ### ❌ `BehaviorSubject` (or any RxJS Subject) for state
 
@@ -239,7 +244,7 @@ silently break if the enum's internal representation ever changes.
 - [`catalyst-data-table-management`](../catalyst-data-table-management/SKILL.md) — column
   definitions, TanStack table wiring, and the full contract of `buildSearchWhere` /
   `buildFilterWhere` / `buildSortOrder`.
-- [`catalyst-form-composer-auditor`](../catalyst-form-composer-auditor/SKILL.md) — compose or
-  audit the body of a detail form after `pickModel` has given you the initial shape.
-- [`catalyst-component-catalog`](../catalyst-component-catalog/SKILL.md) — the UI side; the
-  visual components you render around the data.
+- [`catalyst-form-composer-auditor`](../catalyst-form-composer-auditor/SKILL.md) — compose or audit
+  the body of a detail form after `pickModel` has given you the initial shape.
+- [`catalyst-component-catalog`](../catalyst-component-catalog/SKILL.md) — the UI side; the visual
+  components you render around the data.

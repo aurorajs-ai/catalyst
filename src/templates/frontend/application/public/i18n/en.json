@@ -27,7 +27,9 @@
   "Export": "Export",
   "FilterPlaceholder": "Filter by all columns...",
   "Filters": "Filters",
+  "GeneratePassword": "Generate password",
   "GreaterThan": "Greater than",
+  "HidePassword": "Hide password",
   "LessThan": "Less than",
   "Link": "Link",
   "ManageColumns": "Manage columns",
@@ -54,8 +56,13 @@
     "F": "Saved",
     "M": "Saved"
   },
+  "Updated": {
+    "F": "Updated",
+    "M": "Updated"
+  },
   "SearchPlaceholder": "Filter...",
   "Select": "Select",
+  "ShowPassword": "Show password",
   "SomethingWentWrong": "Something went wrong.",
   "Successfully": "successfully",
   "SelectColumn": "Select column",
@@ -63,6 +70,7 @@
   "Unlink": "Unlink",
   "UnlinkSelected": "Unlink selected",
   "Validations": {
+    "AbsoluteHttpUrl": "Enter an absolute http(s) URL without a fragment.",
     "Default": "This field is invalid.",
     "Email": "Enter a valid email address.",
     "MatchOther": "Values do not match.",

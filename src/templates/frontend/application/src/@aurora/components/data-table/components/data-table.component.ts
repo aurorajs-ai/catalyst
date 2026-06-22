@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import {
@@ -56,7 +56,6 @@ import { isElasticColumn, isRigidColumn, type DataTableColumnDef } from '../type
  */
 @Component({
   selector: 'au-data-table',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FlexRenderDirective, HlmSpinnerImports, HlmTableImports],
   host: { class: 'block' },
   template: `

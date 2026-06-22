@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { environment } from 'environments/environment';
 import type { Observable } from 'rxjs';
 
@@ -21,9 +21,7 @@ import type { Observable } from 'rxjs';
  * OAuth `/authorize` URL using `window.location.href` (full-page navigation) so
  * the browser includes the newly-set `hub_session` cookie in the redirect.
  */
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class OAuthSessionService {
   private readonly http = inject(HttpClient);
 

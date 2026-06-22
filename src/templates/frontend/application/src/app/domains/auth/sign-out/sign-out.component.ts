@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthenticationService, TokenStore } from '@aurora';
 import { environment } from 'environments/environment';
@@ -55,7 +55,6 @@ export const buildBffLogoutUrl = (bffRestBase: string): string => {
 
 @Component({
   selector: 'app-sign-out',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
     <div class="text-muted-foreground flex min-h-svh items-center justify-center text-sm">

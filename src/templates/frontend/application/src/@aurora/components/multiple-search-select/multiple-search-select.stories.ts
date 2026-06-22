@@ -31,7 +31,6 @@ const meta: Meta<MultipleSearchSelect> = {
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },
     emptyMessage: { control: 'text' },
-    errorMessage: { control: 'text' },
     valueChange: { action: 'valueChange' },
   },
   args: {
@@ -40,7 +39,6 @@ const meta: Meta<MultipleSearchSelect> = {
     placeholder: 'Select tags...',
     disabled: false,
     emptyMessage: 'No results',
-    errorMessage: null,
   },
   parameters: {
     aurora: {
@@ -71,12 +69,5 @@ export const Disabled: Story = {
   args: {
     disabled: true,
     value: ['t1', 't3'],
-  },
-};
-
-export const Error: Story = {
-  args: {
-    value: [],
-    errorMessage: 'Pick at least one tag',
   },
 };

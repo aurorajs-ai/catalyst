@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 export interface HlmPasswordStrengthRules {
   minLength?: number;
@@ -41,7 +41,6 @@ const SPECIAL_CHAR_REGEX = /[!@#$%^&*()+_\-=}{[\]|:;"/?.><,`~]/;
  */
 @Component({
   selector: 'au-hlm-password-strength',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block w-full' },
   template: `
     @let total = totalActiveRules();

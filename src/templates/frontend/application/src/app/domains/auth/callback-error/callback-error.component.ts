@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
 
@@ -14,7 +14,6 @@ import { environment } from 'environments/environment';
  */
 @Component({
   selector: 'app-callback-error',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoDirective],
   providers: [provideTranslocoScope('auth')],
   template: `

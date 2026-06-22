@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -7,6 +6,7 @@ import {
   ElementRef,
   inject,
   input,
+  model,
   OnInit,
   output,
   viewChild,
@@ -33,12 +33,11 @@ import type { Option } from '../types';
  *   [emptyMessage]="t('Aurora.NoResults')"
  *   (valueChange)="form.controls.tagIds.setValue($event)"
  *   (searchChange)="onTagSearch($event)"
- *   (touched)="form.controls.tagIds.markAsTouched()"
+ *   (touch)="form.controls.tagIds.markAsTouched()"
  * />
  */
 @Component({
   selector: 'au-async-multiple-search-select',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmComboboxImports, HlmSpinnerImports],
   host: { class: 'block' },
   template: `
@@ -52,7 +51,7 @@ import type { Option } from '../types';
       [isItemEqualToValue]="optionEqual"
       (valueChange)="onValueChange($event)"
       (searchChange)="onSearchChange($event)"
-      (closed)="touched.emit()"
+      (closed)="touch.emit()"
     >
       <hlm-combobox-chips class="w-full">
         <ng-template
@@ -96,29 +95,26 @@ import type { Option } from '../types';
         </div>
       </hlm-combobox-content>
     </hlm-combobox-multiple>
-
-    @if (errorMessage(); as err) {
-      <p class="text-destructive mt-1 text-xs">{{ err }}</p>
-    }
   `,
 })
 export class AsyncMultipleSearchSelect implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly value = input<string[]>([]);
+  // `value` is a `model()` so this component satisfies the structural
+  // `FormValueControl<string[]>` and binds via `[formField]` (Signal Forms).
+  // The legacy `[value]` + `(valueChange)` binding still works.
+  readonly value = model<string[]>([]);
   readonly options = input<Option[]>([]);
   readonly loading = input<boolean>(false);
   readonly inputId = input<string>('');
   readonly placeholder = input<string>('Search...');
   readonly disabled = input<boolean>(false);
   readonly emptyMessage = input<string>('No results');
-  readonly errorMessage = input<string | null>(null);
   readonly debounce = input<number>(300);
 
-  readonly valueChange = output<string[]>();
   readonly searchChange = output<string>();
   readonly loadMore = output<void>();
-  readonly touched = output<void>();
+  readonly touch = output<void>();
 
   protected readonly loadMoreSentinel = viewChild<ElementRef<HTMLElement>>('loadMoreSentinel');
 
@@ -129,7 +125,8 @@ export class AsyncMultipleSearchSelect implements OnInit {
 
   protected readonly noopFilter = () => true;
   protected readonly optionToString = (opt: Option | null) => opt?.label ?? '';
-  protected readonly optionEqual = (a: Option | null, b: Option | null) => a?.value === b?.value;
+  protected readonly optionEqual = (a: Option | null, b: Option | null | undefined) =>
+    a?.value === b?.value;
 
   private readonly search$ = new Subject<string>();
 
@@ -165,8 +162,8 @@ export class AsyncMultipleSearchSelect implements OnInit {
       .subscribe((value) => this.searchChange.emit(value));
   }
 
-  protected onValueChange(options: Option[] | null): void {
-    this.valueChange.emit((options ?? []).map((o) => o.value));
+  protected onValueChange(options: Option[] | null | undefined): void {
+    this.value.set((options ?? []).map((o) => o.value));
   }
 
   protected onSearchChange(value: string): void {

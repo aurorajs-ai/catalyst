@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import type { Option } from '../types';
 import { SearchSelect } from './search-select.component';
 
@@ -49,33 +50,31 @@ describe('SearchSelect', () => {
     });
   });
 
-  describe('valueChange output', () => {
-    it('should emit the option value when a selection happens', () => {
-      const emitted: (string | null)[] = [];
-      component.valueChange.subscribe((v) => emitted.push(v));
-
+  describe('value model', () => {
+    it('should set the model to the option value when a selection happens', () => {
       // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
       (component as any).onValueChange({ value: 'x', label: 'X' });
 
-      expect(emitted).toEqual(['x']);
+      expect(component.value()).toBe('x');
     });
 
-    it('should emit null when selection is cleared', () => {
-      const emitted: (string | null)[] = [];
-      component.valueChange.subscribe((v) => emitted.push(v));
-
+    it('should set the model to null when selection is cleared', () => {
+      componentRef.setInput('value', 'x');
       // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
       (component as any).onValueChange(null);
 
-      expect(emitted).toEqual([null]);
+      expect(component.value()).toBeNull();
     });
   });
 
-  describe('touched output', () => {
-    it('should fire when the consumer triggers it (popover close emits via template binding)', () => {
+  describe('touch output', () => {
+    it('should emit touch when the combobox closes', () => {
+      fixture.detectChanges();
       let emittedCount = 0;
-      component.touched.subscribe(() => emittedCount++);
-      component.touched.emit();
+      component.touch.subscribe(() => emittedCount++);
+      // Trigger the template binding (closed)="touch.emit()"; this FAILS if the
+      // binding is removed (no listener → handler never runs).
+      fixture.debugElement.query(By.css('hlm-combobox')).triggerEventHandler('closed');
       expect(emittedCount).toBe(1);
     });
   });

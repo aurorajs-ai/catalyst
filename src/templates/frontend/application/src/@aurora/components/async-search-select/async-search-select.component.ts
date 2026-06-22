@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -7,6 +6,7 @@ import {
   ElementRef,
   inject,
   input,
+  model,
   OnInit,
   output,
   viewChild,
@@ -34,12 +34,11 @@ import type { Option } from '../types';
  *   [emptyMessage]="t('Aurora.NoResults')"
  *   (valueChange)="form.controls.clientId.setValue($event)"
  *   (searchChange)="onClientSearch($event)"
- *   (touched)="form.controls.clientId.markAsTouched()"
+ *   (touch)="form.controls.clientId.markAsTouched()"
  * />
  */
 @Component({
   selector: 'au-async-search-select',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmComboboxImports, HlmSpinnerImports],
   host: { class: 'block' },
   template: `
@@ -53,7 +52,7 @@ import type { Option } from '../types';
       [isItemEqualToValue]="optionEqual"
       (valueChange)="onComboboxValueChange($event)"
       (searchChange)="onComboboxSearchChange($event)"
-      (closed)="touched.emit()"
+      (closed)="touch.emit()"
     >
       <hlm-combobox-input
         [inputId]="inputId()"
@@ -86,29 +85,26 @@ import type { Option } from '../types';
         </div>
       </hlm-combobox-content>
     </hlm-combobox>
-
-    @if (errorMessage(); as err) {
-      <p class="text-destructive mt-1 text-xs">{{ err }}</p>
-    }
   `,
 })
 export class AsyncSearchSelect implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly value = input<string | null>(null);
+  // `value` is a `model()` so this component satisfies the structural
+  // `FormValueControl<string | null>` and binds via `[formField]` (Signal
+  // Forms). The legacy `[value]` + `(valueChange)` binding still works.
+  readonly value = model<string | null>(null);
   readonly options = input<Option[]>([]);
   readonly loading = input<boolean>(false);
   readonly inputId = input<string>('');
   readonly placeholder = input<string>('Search...');
   readonly disabled = input<boolean>(false);
   readonly emptyMessage = input<string>('No results');
-  readonly errorMessage = input<string | null>(null);
   readonly debounce = input<number>(300);
 
-  readonly valueChange = output<string | null>();
   readonly searchChange = output<string>();
   readonly loadMore = output<void>();
-  readonly touched = output<void>();
+  readonly touch = output<void>();
 
   protected readonly loadMoreSentinel = viewChild<ElementRef<HTMLElement>>('loadMoreSentinel');
 
@@ -121,7 +117,8 @@ export class AsyncSearchSelect implements OnInit {
   // Disable client-side filter — host loads filtered options via searchChange.
   protected readonly noopFilter = () => true;
   protected readonly optionToString = (opt: Option | null) => opt?.label ?? '';
-  protected readonly optionEqual = (a: Option | null, b: Option | null) => a?.value === b?.value;
+  protected readonly optionEqual = (a: Option | null, b: Option | null | undefined) =>
+    a?.value === b?.value;
 
   private readonly search$ = new Subject<string>();
 
@@ -157,8 +154,8 @@ export class AsyncSearchSelect implements OnInit {
       .subscribe((value) => this.searchChange.emit(value));
   }
 
-  protected onComboboxValueChange(option: Option | null): void {
-    this.valueChange.emit(option?.value ?? null);
+  protected onComboboxValueChange(option: Option | null | undefined): void {
+    this.value.set(option?.value ?? null);
   }
 
   protected onComboboxSearchChange(value: string): void {

@@ -1,14 +1,5 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  signal,
-  untracked,
-} from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -76,7 +67,6 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
  */
 @Component({
   selector: 'au-column-toggle',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DragDropModule,
     NgIcon,

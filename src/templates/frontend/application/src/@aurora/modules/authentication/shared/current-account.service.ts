@@ -27,7 +27,7 @@ import type { Signal } from '@angular/core';
  * ### Usage example (permission guard)
  * ```typescript
  * if (!account.permissionsLoaded()) await firstValueFrom(toObservable(account.permissionsLoaded).pipe(filter(Boolean)));
- * return account.hasPermission('hub.dashboard.access') ? true : router.parseUrl('/');
+ * return account.hasPermission('hub.launchpad.access') ? true : router.parseUrl('/');
  * ```
  */
 export abstract class CurrentAccountService {
@@ -52,7 +52,7 @@ export abstract class CurrentAccountService {
    * Pure derivation over `permissions()`. Returns `false` while not loaded or when the
    * permission is absent. Callers wrap calls in their own `computed()` for reactivity.
    *
-   * @param permission - The permission key to check (e.g. `'hub.dashboard.access'`).
+   * @param permission - The permission key to check (e.g. `'hub.launchpad.access'`).
    * @returns `true` only when `permissionsLoaded()` is `true` AND `permissions()` contains
    *          the requested key.
    */

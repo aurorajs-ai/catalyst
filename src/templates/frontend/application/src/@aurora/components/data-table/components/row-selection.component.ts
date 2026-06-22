@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-table';
 
@@ -9,6 +9,7 @@ import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-tab
     class: 'flex',
     'aria-label': 'Select Row',
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <hlm-checkbox
       [checked]="context.row.getIsSelected()"

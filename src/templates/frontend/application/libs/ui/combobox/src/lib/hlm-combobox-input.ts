@@ -2,10 +2,7 @@ import { BooleanInput } from '@angular/cdk/coercion';
 import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideX } from '@ng-icons/lucide';
-import {
-  BrnComboboxImports,
-  BrnComboboxPopoverTrigger,
-} from '@spartan-ng/brain/combobox';
+import { BrnComboboxImports, BrnComboboxPopoverTrigger } from '@spartan-ng/brain/combobox';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 
 @Component({
@@ -22,6 +19,7 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
         #comboboxInput="brnComboboxInput"
         [id]="inputId()"
         [placeholder]="placeholder()"
+        [forceInvalid]="forceInvalid()"
         [aria-invalid]="ariaInvalidOverride()"
         brnComboboxInput
         brnComboboxPopoverTrigger
@@ -69,6 +67,9 @@ export class HlmComboboxInput {
 
   public readonly showTrigger = input<boolean, BooleanInput>(true, { transform: booleanAttribute });
   public readonly showClear = input<boolean, BooleanInput>(false, { transform: booleanAttribute });
+  public readonly forceInvalid = input<boolean, BooleanInput>(false, {
+    transform: booleanAttribute,
+  });
 
   /** Manual override for aria-invalid. When not set, auto-detects from the parent combobox error state. */
   public readonly ariaInvalidOverride = input<boolean | undefined, BooleanInput>(undefined, {
