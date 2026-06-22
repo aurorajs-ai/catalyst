@@ -224,7 +224,7 @@ ad-hoc a la capa de datos. La skill se diseña como **protocolo de discovery**
 7. **Anti-patrones**:
    - NO `HttpClient` (usar Apollo)
    - NO `BehaviorSubject` (usar signals)
-   - USAR `Operator.iLike` del `@aurorajs.dev/core-common`
+   - USAR `Operator.iLike` del `@aurorajs.dev/core-front`
      (NO strings literales como `'[iLike]'`)
 8. **Referencia cruzada** a `catalyst-data-table-management` para
    `buildSearchWhere / buildFilterWhere / buildSortOrder` en contexto tabla
