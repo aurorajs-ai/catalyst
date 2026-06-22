@@ -2,10 +2,10 @@ import {
   effect,
   EnvironmentInjector,
   inject,
-  Injectable,
   InjectionToken,
   makeEnvironmentProviders,
   runInInjectionContext,
+  Service,
   type EnvironmentProviders,
 } from '@angular/core';
 import { TokenStore } from './token-store.service';
@@ -40,19 +40,20 @@ export function provideAuthenticatedInitializer(callback: () => void): Environme
  * `authenticated` signal hydrates synchronously from localStorage, so a refresh / deep-link into
  * an authenticated URL also triggers them once. Bootstrapped by `provideAuthentication()`.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AuthenticatedInitializerRunner {
+  private readonly tokenStore = inject(TokenStore);
+  private readonly injector = inject(EnvironmentInjector);
+  private readonly initializers = inject(AUTHENTICATED_INITIALIZER, { optional: true }) ?? [];
+
   constructor() {
-    const tokenStore = inject(TokenStore);
-    const injector = inject(EnvironmentInjector);
-    const initializers = inject(AUTHENTICATED_INITIALIZER, { optional: true }) ?? [];
     let armed = true;
 
     effect(() => {
-      if (tokenStore.authenticated()) {
+      if (this.tokenStore.authenticated()) {
         if (armed) {
           armed = false;
-          initializers.forEach((callback) => runInInjectionContext(injector, callback));
+          this.initializers.forEach((callback) => runInInjectionContext(this.injector, callback));
         }
       } else {
         armed = true;

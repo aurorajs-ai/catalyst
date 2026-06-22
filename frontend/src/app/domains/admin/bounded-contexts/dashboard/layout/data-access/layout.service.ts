@@ -1,4 +1,4 @@
-import { inject, Injectable, Injector, runInInjectionContext } from '@angular/core';
+import { inject, Injector, runInInjectionContext, Service } from '@angular/core';
 import { Apollo } from 'apollo-angular';
 import { type Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
@@ -20,7 +20,7 @@ import type { DashboardLayout, DashboardSaveMyLayoutInput } from './layout.types
  * (and any global GraphQL error handler) can surface it. Swallowing with `of(null)` was the
  * root cause that hid the broken operation names — never re-introduce it.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class LayoutService {
   private readonly injector = inject(Injector);
   private readonly apollo = inject(Apollo);
