@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { ColumnConfigState, ColumnConfigStorage } from './column-config-storage';
 
 /**
@@ -6,7 +6,7 @@ import { ColumnConfigState, ColumnConfigStorage } from './column-config-storage'
  * State is lost on page reload. Replace with a DB-backed
  * service when server-side persistence is needed.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class InMemoryColumnConfigStorage extends ColumnConfigStorage {
   private readonly store = new Map<string, ColumnConfigState>();
 

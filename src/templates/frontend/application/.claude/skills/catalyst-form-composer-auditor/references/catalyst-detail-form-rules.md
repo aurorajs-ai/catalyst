@@ -1,13 +1,12 @@
 # Aurora Catalyst — Form Composition Rules
 
-This document is the **authoritative rule set** for composing and auditing detail/form
-components in Aurora Catalyst projects. It is self-contained — the skill does not depend on
-any external file to operate.
+This document is the **authoritative rule set** for composing and auditing detail/form components in
+Aurora Catalyst projects. It is self-contained — the skill does not depend on any external file to
+operate.
 
-> **Historical note**: these rules were originally synthesized from the Aurora Catalyst CLI
-> PRD ("Frontend Detail/Form Component Code Generation"). This document IS the source of
-> truth from the skill's perspective. If the original PRD evolves, the update must be
-> reflected here.
+> **Historical note**: these rules were originally synthesized from the Aurora Catalyst CLI PRD
+> ("Frontend Detail/Form Component Code Generation"). This document IS the source of truth from the
+> skill's perspective. If the original PRD evolves, the update must be reflected here.
 
 ---
 
@@ -32,8 +31,8 @@ front:
 | **Shareable URL**     | Via query param (`?action=edit&id=uuid`) | Via route (`/tag/edit/:id`)      |
 | **List context**      | Visible behind the dialog                | Lost (navigated away)            |
 
-**Rule**: `widget.tab` is **ignored** in dialog mode. If a schema has tabs but the
-detail mode is `dialog`, that is a PRD violation — flag it.
+**Rule**: `widget.tab` is **ignored** in dialog mode. If a schema has tabs but the detail mode is
+`dialog`, that is a PRD violation — flag it.
 
 ---
 
@@ -90,9 +89,9 @@ for property in getFormDetailFieldsProperties(aggregateProperties):
     -> partials/fields/{property.type}-field
 ```
 
-The `widget.type` acts as the **component selector** — declaring which UI component
-handles each relationship. The dispatch is **deterministic**: the same input always produces
-the same partial selection.
+The `widget.type` acts as the **component selector** — declaring which UI component handles each
+relationship. The dispatch is **deterministic**: the same input always produces the same partial
+selection.
 
 ---
 
@@ -101,8 +100,8 @@ the same partial selection.
 Two optional organizers:
 
 - **`tab`**: container for a set of fields. Only applies in **view mode**.
-- **`group`**: section within a tab (or within the form if no tabs). Renders a section
-  title + visual separator. Applies in **both modes**.
+- **`group`**: section within a tab (or within the form if no tabs). Renders a section title +
+  visual separator. Applies in **both modes**.
 
 ### Rendering hierarchy
 
@@ -124,19 +123,25 @@ Has any field with `tab`?
 ### Generated HTML — tabs + groups (view mode)
 
 ```html
-<div hlmTabs tab="personal-data">
+<div
+  hlmTabs
+  tab="personal-data"
+>
   <hlm-tabs-list>
     <button hlmTabsTrigger="personal-data">Personal Data</button>
     <button hlmTabsTrigger="password-change">Password</button>
   </hlm-tabs-list>
 
   <div hlmTabsContent="personal-data">
-    <section class="max-w-lg" hlmCard>
+    <section
+      class="max-w-lg"
+      hlmCard
+    >
       <div hlmCardHeader>
         <h3 hlmCardTitle>Personal Information</h3>
       </div>
       <div hlmCardContent>
-        <form class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
+        <form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
           <!-- name, email fields -->
         </form>
       </div>
@@ -152,7 +157,7 @@ Has any field with `tab`?
 ### Generated HTML — groups only (dialog mode or view without tabs)
 
 ```html
-<form class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
+<form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
   <!-- Section: general -->
   <h4 class="col-span-full text-sm font-semibold">General</h4>
   <!-- fields with group: 'general' -->
@@ -182,19 +187,25 @@ The grid adapts to the detail mode and the number of visible fields:
 ```html
 <!-- VIEW MODE -->
 <!-- compact: ≤5 fields -->
-<section class="max-w-lg" hlmCard>
-  <form class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
+<section
+  class="max-w-lg"
+  hlmCard
+>
+  <form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
     <!-- medium: 6–10 fields -->
-    <section class="max-w-3xl" hlmCard>
-      <form class="grid grid-cols-2 md:grid-cols-6 gap-x-4 gap-y-5">
+    <section
+      class="max-w-3xl"
+      hlmCard
+    >
+      <form class="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-6">
         <!-- full: >10 fields -->
         <section hlmCard>
-          <form class="grid grid-cols-6 md:grid-cols-12 gap-x-4 gap-y-5">
+          <form class="grid grid-cols-6 gap-x-4 gap-y-5 md:grid-cols-12">
             <!-- DIALOG MODE -->
             <!-- compact: ≤5 fields -->
-            <form class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
+            <form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
               <!-- medium: ≥6 fields (max for dialog) -->
-              <form class="grid grid-cols-2 md:grid-cols-6 gap-x-4 gap-y-5"></form>
+              <form class="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-6"></form>
             </form>
           </form>
         </section>
@@ -211,16 +222,17 @@ const fields = getFormDetailFieldsProperties(aggregateProperties);
 const fieldCount = fields.length;
 const isDialog = schema.front?.detailMode === 'dialog';
 
-const gridMode = fieldCount <= 5 ? 'compact' : fieldCount <= 10 ? 'medium' : isDialog ? 'medium' : 'full'; // dialog caps at medium
+const gridMode =
+  fieldCount <= 5 ? 'compact' : fieldCount <= 10 ? 'medium' : isDialog ? 'medium' : 'full'; // dialog caps at medium
 ```
 
 ---
 
 ## 7. Column Span Calculation
 
-Every field receives a `col-span-*` class. The same **semantic proportion** (third, half,
-twoThirds, full) maps to different concrete values per tier — preserving visual proportion
-across responsive contexts.
+Every field receives a `col-span-*` class. The same **semantic proportion** (third, half, twoThirds,
+full) maps to different concrete values per tier — preserving visual proportion across responsive
+contexts.
 
 ### Proportion → col-span per tier
 
@@ -262,7 +274,10 @@ function lengthToProportion(length: number | undefined): 'third' | 'half' | 'two
 ```typescript
 type GridMode = 'compact' | 'medium' | 'full';
 
-const SPAN_TABLE: Record<GridMode, { third: number; half: number; twoThirds: number; full: number }> = {
+const SPAN_TABLE: Record<
+  GridMode,
+  { third: number; half: number; twoThirds: number; full: number }
+> = {
   compact: { third: 1, half: 1, twoThirds: 1, full: 2 },
   medium: { third: 2, half: 3, twoThirds: 4, full: 6 },
   full: { third: 4, half: 6, twoThirds: 8, full: 12 },
@@ -308,8 +323,8 @@ function calculateFieldColSpan(property: Property, gridMode: GridMode): string {
 }
 ```
 
-**Invariant**: partials never know the grid mode. They receive a pre-calculated `colSpan`
-string and apply it as-is to `<hlm-field class="{{ colSpan }}">`.
+**Invariant**: partials never know the grid mode. They receive a pre-calculated `colSpan` string and
+apply it as-is to `<hlm-field class="{{ colSpan }}">`.
 
 ---
 
@@ -319,9 +334,17 @@ Every field partial follows the same structure:
 
 ```html
 <hlm-field class="{{ colSpan }}">
-  <label hlmLabel for="{{ fieldId }}">{{ label }}</label>
-  <CONTROL formControlName="{{ fieldName }}" ... />
-  <hlm-field-error> {{ signalForm.get('fieldName')?.errors | validationMessage }} </hlm-field-error>
+  <label
+    hlmLabel
+    for="{{ fieldId }}"
+  >
+    {{ label }}
+  </label>
+  <CONTROL
+    formControlName="{{ fieldName }}"
+    ...
+  />
+  <hlm-field-error>{{ signalForm.get('fieldName')?.errors | validationMessage }}</hlm-field-error>
 </hlm-field>
 ```
 
@@ -425,8 +448,7 @@ Fields are rendered in the order returned by `getFormDetailFieldsProperties()`:
 Within the form, render order is:
 
 1. Group by `tab` (if any) — tabs render in order of first field appearance
-2. Within each tab, group by `group` (if any) — sections render in order of first field
-   appearance
+2. Within each tab, group by `group` (if any) — sections render in order of first field appearance
 3. Within each group, sort by `detailSort`
 
 ---
@@ -437,17 +459,34 @@ Within the form, render order is:
 
 ```typescript
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, NgIcon, HlmButtonImports, HlmCardImports, HlmFieldImports, HlmInputImports, HlmLabelImports, HlmSpinnerImports],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    NgIcon,
+    HlmButtonImports,
+    HlmCardImports,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmSpinnerImports,
+  ],
   providers: [provideIcons({ lucideTag })],
   template: `
     <div class="space-y-3 px-6 pt-2 pb-6">
-      <section class="max-w-lg" hlmCard>
+      <section
+        class="max-w-lg"
+        hlmCard
+      >
         <div hlmCardHeader>
           <h3 hlmCardTitle>Tag Details</h3>
           <p hlmCardDescription>Tag configuration</p>
         </div>
         <div hlmCardContent>
-          <form class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5" [formGroup]="signalForm" (ngSubmit)="onSubmit()">
+          <form
+            class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2"
+            [formGroup]="signalForm"
+            (ngSubmit)="onSubmit()"
+          >
             <!-- field partials -->
           </form>
         </div>
@@ -465,14 +504,27 @@ export default class TagDetailComponent {
 ```typescript
 @Component({
   selector: 'au-restaurant-detail-dialog',
-  imports: [ReactiveFormsModule, HlmDialogImports, HlmFieldImports, HlmInputImports, HlmLabelImports, HlmButtonImports, HlmSpinnerImports, HlmFieldSeparatorImports],
+  imports: [
+    ReactiveFormsModule,
+    HlmDialogImports,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmButtonImports,
+    HlmSpinnerImports,
+    HlmFieldSeparatorImports,
+  ],
   template: `
     <hlm-dialog-header>
       <h2 hlmDialogTitle>{{ mode() === 'new' ? 'Create' : 'Edit' }} Restaurant</h2>
       <p hlmDialogDescription>Restaurant configuration</p>
     </hlm-dialog-header>
 
-    <form class="grid grid-cols-2 md:grid-cols-6 gap-x-4 gap-y-5" [formGroup]="signalForm" (ngSubmit)="onSubmit()">
+    <form
+      class="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-6"
+      [formGroup]="signalForm"
+      (ngSubmit)="onSubmit()"
+    >
       <!-- group: general -->
       <h4 class="col-span-full text-sm font-semibold">General</h4>
       <!-- name, owner, city, address, phone, email fields -->
@@ -485,8 +537,19 @@ export default class TagDetailComponent {
     </form>
 
     <hlm-dialog-footer>
-      <button hlmBtn variant="outline" (click)="close()">Cancel</button>
-      <button hlmBtn (click)="onSubmit()">Save</button>
+      <button
+        hlmBtn
+        variant="outline"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        (click)="onSubmit()"
+      >
+        Save
+      </button>
     </hlm-dialog-footer>
   `,
 })
@@ -532,13 +595,13 @@ template: `
 
 ## 15. Prototype-Specific Adaptations
 
-This skill runs inside `aurora-catalyst-prototype`. When composing or auditing here, all
-rules above apply **with these substitutions**:
+This skill runs inside `aurora-catalyst-prototype`. When composing or auditing here, all rules above
+apply **with these substitutions**:
 
 - **No Transloco** → use direct string labels (e.g., `Name`, not `{{ t('iam.tag.Name') }}`)
 - **No codegen types** → use local `.types.ts` interfaces
 - **No GraphQL composables** → use Signal-based mock services
-- **Standalone components**, **OnPush**, **inline templates**, **tab indentation**
+- **Standalone components**, **inline templates**, **tab indentation**
 
 What migrates from prototype to catalyst:
 
@@ -566,6 +629,6 @@ A composed form is correct when:
 6. `id` is in FormGroup but NOT rendered
 7. Ordering follows: tab → group → detailSort
 8. The partial contract (`hlm-field` → `hlmLabel` → control → `hlm-field-error`) is intact
-9. Switching between dialog/view mode requires only changing `front.detailMode` — no
-   template structural changes needed
+9. Switching between dialog/view mode requires only changing `front.detailMode` — no template
+   structural changes needed
 10. Tabs are present ONLY in view mode

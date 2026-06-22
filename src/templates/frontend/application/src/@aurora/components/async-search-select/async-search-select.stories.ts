@@ -48,11 +48,6 @@ const meta: Meta<AsyncSearchSelect> = {
       description:
         'Message shown inside the popover when `options` is empty and `loading` is false. Should be already translated by the host.',
     },
-    errorMessage: {
-      control: 'text',
-      description:
-        'Optional error message rendered below the combobox. `null` means no error. Host passes the already-translated error string (e.g. from a FormControl).',
-    },
     debounce: {
       control: { type: 'number', min: 0, step: 100 },
       description:
@@ -76,7 +71,6 @@ const meta: Meta<AsyncSearchSelect> = {
     placeholder: 'Select client...',
     disabled: false,
     emptyMessage: 'No clients found',
-    errorMessage: null,
     debounce: 300,
   },
   parameters: {
@@ -168,22 +162,6 @@ export const Disabled: Story = {
     docs: {
       description: {
         story: 'Disabled trigger blocks the popover from opening and dims the control.',
-      },
-    },
-  },
-};
-
-export const Error: Story = {
-  name: 'With error message',
-  args: {
-    value: null,
-    errorMessage: 'Select a client to continue',
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Error message rendered below the combobox. The host passes the already-translated error string; this component does not reach into the parent form to read `FormControl.errors` — matches the "pure input/output" contract of the library.',
       },
     },
   },

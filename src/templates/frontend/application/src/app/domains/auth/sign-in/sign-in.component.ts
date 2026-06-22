@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -10,7 +10,6 @@ import { LoginForm } from './login-form';
   selector: 'app-sign-in',
   imports: [RouterLink, LoginForm, NgIcon, TranslocoDirective],
   providers: [provideIcons({ lucideGalleryVerticalEnd }), provideTranslocoScope('auth')],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
     <div

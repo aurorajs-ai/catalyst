@@ -56,6 +56,139 @@ export enum CoreSearchKeyLang {
   iso6393 = 'iso6393',
 }
 
+export type DashboardCreateLayoutInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type DashboardCreateLayoutItemInput = {
+  cols: Scalars['GraphQLInt']['input'];
+  id: Scalars['ID']['input'];
+  layoutId: Scalars['ID']['input'];
+  rows: Scalars['GraphQLInt']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  widgetId: Scalars['GraphQLString']['input'];
+  x: Scalars['GraphQLInt']['input'];
+  y: Scalars['GraphQLInt']['input'];
+};
+
+export type DashboardLayout = {
+  __typename?: 'DashboardLayout';
+  account?: Maybe<IamAccount>;
+  /** Reference to the IamAccount that owns this layout (per-user case). Nullable because a role-template layout has no account. Resolved exclusively from the JWT principal via @CurrentAccount() — never fetched cross-BC from iam. avoidConstraint: true keeps dashboard and iam decoupled at the database level (no physical FK). */
+  accountId?: Maybe<Scalars['ID']['output']>;
+  /** Timestamp when this layout record was created. Automatically set on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft-delete timestamp. NULL means the record is active. When set, the layout is excluded from normal queries but preserved for audit trail. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the dashboard layout. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** The placed widgets that make up this layout. Each item records the widget identifier and its gridster geometry (x, y, cols, rows, sort). The geometry maps 1:1 to the gridster itemChange/itemResize callback payload. */
+  items?: Maybe<Array<Maybe<DashboardLayoutItem>>>;
+  /** Human-readable label for this layout (e.g., "My dashboard"). Defaults to a localized "My dashboard" in the UI if null. Allows users to name multiple layouts if multi-layout UX is added later. */
+  name?: Maybe<Scalars['GraphQLString']['output']>;
+  role?: Maybe<IamRole>;
+  /** Reference to the IamRole that owns this layout (role-template case, future). Nullable because a per-user layout has no role. avoidConstraint: true keeps dashboard and iam decoupled at the database level. The template resolution logic is deferred; only the column ships now so the model does not require a migration when templates arrive. */
+  roleId?: Maybe<Scalars['ID']['output']>;
+  /** Auto-incrementing sequential identifier. Used for internal ordering and human-readable references. Not exposed in external APIs. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last modification to this layout. Automatically updated on any field change. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type DashboardLayoutItem = {
+  __typename?: 'DashboardLayoutItem';
+  /** Width of the widget tile in grid columns. Must satisfy the widget's minCols/maxCols span constraints. Set by the gridster itemResize callback. */
+  cols: Scalars['GraphQLInt']['output'];
+  /** Timestamp when this item was added to the layout. Automatically set on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft-delete timestamp. NULL means the record is active. When set, the item is excluded from normal queries but preserved for audit trail. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for this layout item. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  layout?: Maybe<DashboardLayout>;
+  /** Foreign key to the parent DashboardLayout. Same bounded context — a physical FK is correct here (avoidConstraint: false). Indexed as dashboard_layout_item_layout_id (well under the 63-char PostgreSQL limit) for efficient per-layout queries and batch-replace operations. */
+  layoutId: Scalars['ID']['output'];
+  /** Auto-incrementing sequential identifier. Used for internal ordering and stable cursor-based pagination. Not exposed in external APIs. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Height of the widget tile in grid rows. Must satisfy the widget's minRows/maxRows span constraints. Set by the gridster itemResize callback. */
+  rows: Scalars['GraphQLInt']['output'];
+  /** Optional stable ordering tiebreaker for items at the same geometry. Lower values render first. NULL means no explicit ordering has been set by the user. */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Timestamp of the last modification to this item. Automatically updated on any field change. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Namespaced widget identifier matching DashboardWidgetDef.id (e.g. "hub.launcher"). This is a soft/code-side reference — there is no database table for widget declarations. An item whose widgetId does not resolve to a declared, permission-visible widget at render time is skipped without error. Forward-compatible with widget removal or rename. */
+  widgetId: Scalars['GraphQLString']['output'];
+  /** Gridster column-origin index (zero-based). Records where the widget tile starts horizontally in the grid. Set by the gridster itemChange callback on move/resize. */
+  x: Scalars['GraphQLInt']['output'];
+  /** Gridster row-origin index (zero-based). Records where the widget tile starts vertically in the grid. Set by the gridster itemChange callback on move/resize. */
+  y: Scalars['GraphQLInt']['output'];
+};
+
+/**
+ * Custom input for the save-my-layout mutation. Carries the layout metadata and
+ * the full replacement list of items from the gridster callback payload.
+ * The accountId is always resolved from @CurrentAccount() on the server — the
+ * client MUST omit it; the server sets it before the XOR guard runs.
+ */
+export type DashboardSaveMyLayoutInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  items: Array<DashboardSaveMyLayoutItemInput>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+/**
+ * Input for a single layout item sent by the gridster callback.
+ * widgetId is a soft reference (code-side only, no DB FK to a widgets table).
+ */
+export type DashboardSaveMyLayoutItemInput = {
+  cols: Scalars['GraphQLInt']['input'];
+  id?: InputMaybe<Scalars['ID']['input']>;
+  rows: Scalars['GraphQLInt']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  widgetId: Scalars['GraphQLString']['input'];
+  x: Scalars['GraphQLInt']['input'];
+  y: Scalars['GraphQLInt']['input'];
+};
+
+export type DashboardUpdateLayoutByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type DashboardUpdateLayoutItemByIdInput = {
+  cols?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id: Scalars['ID']['input'];
+  layoutId?: InputMaybe<Scalars['ID']['input']>;
+  rows?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  widgetId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  x?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  y?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type DashboardUpdateLayoutItemsInput = {
+  cols?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  layoutId?: InputMaybe<Scalars['ID']['input']>;
+  rows?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  widgetId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  x?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  y?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type DashboardUpdateLayoutsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type HubApp = {
   __typename?: 'HubApp';
   application?: Maybe<OAuthApplication>;
@@ -63,34 +196,34 @@ export type HubApp = {
   applicationId: Scalars['ID']['output'];
   /** Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the public OAuth client_id (the code of the OAuthApplication provisioned in o-auth) and as the app's reference across the HUB. Must be lowercase, alphanumeric with hyphens only. Immutable after registration to keep the OAuth client_id stable. */
   code: Scalars['GraphQLString']['output'];
-  /** Hex color code for the app card in the HUB dashboard (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color. */
+  /** Hex color code for the app card in the HUB launchpad (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color. */
   color?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the app was registered in the HUB. Automatically set on record creation. Used for tracking when apps were added to the ecosystem. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /**
    * One-time credential bundle. Populated ONLY on the create mutation response; always NULL on all
    * other queries and mutations. The secret is never stored or retrievable — copy before closing the dialog.
    */
   credentials?: Maybe<HubAppCredentials>;
   /** Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Free-text description of the app's purpose and functionality. Displayed in the HUB app catalog to help users understand what each app does. NULL indicates no description provided. */
   description?: Maybe<Scalars['GraphQLString']['output']>;
-  /** URL to the app's logo (SVG or raster image) shown in the HUB dashboard card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI. */
+  /** URL to the app's logo (SVG or raster image) shown in the HUB launchpad card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI. */
   icon?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the registered app. UUID v4 format, generated automatically on creation. Used as primary key for referencing this app across the HUB, in SSO token claims, and CLI provisioning workflows. */
   id: Scalars['ID']['output'];
-  /** Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB dashboard and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true. */
+  /** Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB launchpad and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true. */
   isActive: Scalars['GraphQLBoolean']['output'];
-  /** Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB dashboard, app launcher, and navigation menus. Can be updated without affecting infrastructure. */
+  /** Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB launchpad, app launcher, and navigation menus. Can be updated without affecting infrastructure. */
   name: Scalars['GraphQLString']['output'];
   /** Auto-incrementing sequential identifier for the app. Used for internal ordering, human-readable reference in admin interfaces, and optimized database queries. Not exposed in external APIs. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Display order of the app in the HUB dashboard and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps. */
+  /** Display order of the app in the HUB launchpad and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps. */
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Timestamp of the last modification to this app record. Automatically updated on any field change. Used for cache invalidation and audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  /** Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB dashboard. Must include protocol (https). Provided at registration time. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB launchpad. Must include protocol (https). Provided at registration time. */
   url: Scalars['GraphQLString']['output'];
 };
 
@@ -225,15 +358,15 @@ export type IamAccount = {
   /** Optional unique identifier code for the account, typically used for external system integrations or customer-facing account numbers. Must be unique across all accounts. Can be NULL for accounts that don't require external identification codes. */
   code?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the account was created. Automatically set on record insertion. Part of audit trail. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Denormalized array of application codes that this account has access to. Stored for query performance optimization to avoid joins. Should be kept in sync with the account's roles and permissions. Updated automatically when roles or permissions change. Required field - empty array indicates no application access. */
-  dApplicationCodes: Array<Maybe<Scalars['GraphQLString']['output']>>;
-  /** Denormalized JSON structure containing the flattened permission tree for this account. Combines permissions from all assigned roles for fast authorization checks. Structure: { "permission.key": true, "resource:action": true } Automatically recalculated when roles or role permissions change. Required field - empty object indicates no permissions granted. Uses JSONB for efficient querying and indexing in PostgreSQL. */
+  dApplicationCodes: Array<Scalars['GraphQLString']['output']>;
+  /** Denormalized JSON structure containing the flattened permission tree for this account. Combines permissions from all assigned roles for fast authorization checks. Structure: { "all": ["permission.name", ...], "[roleId]": ["permission.name", ...] }. Recalculated on account create, on account update with roleIds, and on every token issuance (password / authorization_code / refresh_token grants). Persist is write-only-if-changed: no UPDATE is issued when the snapshot is already current. A recalculation failure at token issuance is fail-soft (the stored snapshot is returned and the error is logged; the token issuance always succeeds). Required field - empty object indicates no permissions granted. Uses JSONB for efficient querying and indexing in PostgreSQL. */
   dPermissions: Scalars['JSON']['output'];
   /** Denormalized array of tenant IDs that this account belongs to. Stored for query performance to quickly filter data by tenant access. Should match the many-to-many relationship in the tenants field. Updated automatically when tenant associations change. Required field - empty array indicates no tenant access. */
-  dTenants: Array<Maybe<Scalars['ID']['output']>>;
+  dTenants: Array<Scalars['ID']['output']>;
   /** Soft delete timestamp. NULL indicates an active (non-deleted) account. When set, the account is excluded from normal queries but preserved for audit trail and potential recovery. Soft-deleted accounts cannot authenticate. This is different from isActive=false: deleted accounts are permanently removed from operations, while inactive accounts can be reactivated. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Primary email address for the account. Used for authentication and notifications. Must be unique across all accounts. Can be NULL for service accounts that don't require email-based communication. Validated against RFC 5322 format. */
   email?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the account. Used as primary key across the system. */
@@ -247,15 +380,15 @@ export type IamAccount = {
   /** Auto-incrementing sequential identifier for the account. Used for internal ordering and legacy system compatibility. Unlike the UUID 'id', this provides a human-readable sequential number. */
   rowId: Scalars['GraphQLInt']['output'];
   /** OAuth 2.0 scopes defining the access permissions for this account. Scopes limit what resources and operations the account can access. Each scope is a string up to 64 characters (e.g., "read:users", "write:posts"). NULL indicates default scope set. Used by OAuth authorization flows. */
-  scopes?: Maybe<Array<Maybe<Scalars['GraphQLString']['output']>>>;
+  scopes?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Optional array of tags for categorizing and filtering accounts. Each tag is limited to 64 characters. Uses GIN index for efficient array search operations. Common uses: department tags, customer segments, feature flags, or custom organizational categories. NULL indicates no tags assigned. */
-  tags?: Maybe<Array<Maybe<Scalars['GraphQLString']['output']>>>;
+  tags?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Many-to-many relationship defining which tenants (organizations) this account belongs to. Enables multi-tenancy where one account can access multiple organizations. NULL or empty indicates no tenant associations. When tenants change, denormalizedTenantIds is automatically updated. Used for data isolation and access control in multi-tenant environments. */
   tenants?: Maybe<Array<Maybe<IamTenant>>>;
   /** Type of account determining authentication and authorization behavior. USER: Regular user account with login credentials, associated with a person. SERVICE: Service account for API integrations and automated systems, typically without login UI access. Service accounts may have different permission scopes. */
   type: IamAccountTypeEnum;
   /** Timestamp when the account was last updated. Automatically updated on any field modification. Part of audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** One-to-one relationship to the user profile containing personal information. For USER type accounts, this links to the associated user profile with name, surname, password, and other personal details. NULL for SERVICE type accounts which don't have user profiles. The user entity contains authentication credentials and personal data. */
   user?: Maybe<IamUser>;
   /** Unique username for account identification and login. Must be uniqueacross all accounts. Required for all account types. Typically followsnaming conventions: lowercase, alphanumeric with hyphens/underscores. */
@@ -270,9 +403,9 @@ export enum IamAccountTypeEnum {
 export type IamBoundedContext = {
   __typename?: 'IamBoundedContext';
   /** Timestamp when the bounded context was created. Automatically set on record creation. Used for audit trail and historical tracking. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL indicates active record. When set, the bounded context is excluded from normal queries but preserved for audit and recovery purposes. Cascade affects associated permissions. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the bounded context. UUID v4 format, generated automatically on creation. Used as primary key and for references. */
   id: Scalars['ID']['output'];
   /** Indicates if the bounded context is currently active and available. Inactive bounded contexts are hidden from UI and their permissions are not enforced. Use for temporary disabling without deletion. */
@@ -288,24 +421,24 @@ export type IamBoundedContext = {
   /** Display order for UI lists and navigation menus. Lower numbers appear first. NULL values are sorted last. Allows manual organization of bounded contexts in administrative interfaces. */
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Timestamp when the bounded context was last updated. Automatically updated on any modification. Used for audit trail and change tracking. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type IamCreateAccountInput = {
   clientId: Scalars['ID']['input'];
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  dApplicationCodes: Array<InputMaybe<Scalars['GraphQLString']['input']>>;
+  dApplicationCodes: Array<Scalars['GraphQLString']['input']>;
   dPermissions: Scalars['JSON']['input'];
-  dTenants: Array<InputMaybe<Scalars['ID']['input']>>;
+  dTenants: Array<Scalars['ID']['input']>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasAddChildTenants?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
   meta?: InputMaybe<Scalars['JSON']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  scopes?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tags?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tenantIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  scopes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tags?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tenantIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   type: IamAccountTypeEnum;
   user?: InputMaybe<IamCreateUserInput>;
   username: Scalars['GraphQLString']['input'];
@@ -323,7 +456,7 @@ export type IamCreatePermissionInput = {
   boundedContextId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   name: Scalars['GraphQLString']['input'];
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamCreatePermissionRoleInput = {
@@ -337,14 +470,14 @@ export type IamCreateRoleAccountInput = {
 };
 
 export type IamCreateRoleInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   defaultRedirection?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasHiddenVerticalNavigation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
   isMaster: Scalars['GraphQLBoolean']['input'];
   name: Scalars['GraphQLString']['input'];
-  permissionIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  permissionIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamCreateTagInput = {
@@ -358,7 +491,7 @@ export type IamCreateTenantAccountInput = {
 };
 
 export type IamCreateTenantInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
@@ -390,9 +523,9 @@ export type IamPermission = {
   /** Foreign key reference to the bounded context this permission belongs to. Each permission is scoped to a specific bounded context, grouping all permissions related to a particular business domain. Used to organize permissions by functional areas of the application. */
   boundedContextId: Scalars['ID']['output'];
   /** Timestamp when the permission was created. Automatically set on record creation. Part of the audit trail for tracking permission lifecycle. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL indicates an active permission. When set, the permission is hidden from normal queries but preserved for audit purposes. Permissions with deletedAt set cannot be assigned to new roles. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the permission. UUID v4 format, generated automatically on creation. Used as primary key for referencing this permission across the system. */
   id: Scalars['ID']['output'];
   /** Unique permission name used to evaluate authorization. Format follows convention: [BoundedContext].[Action][Resource] (e.g., 'Iam.CreateUser'). Used by the authorization system to check if a user can access specific resources or perform certain actions. */
@@ -402,7 +535,7 @@ export type IamPermission = {
   /** Unique sequential identifier for internal database operations. Auto-incremented integer used for ordering and optimized queries. Not exposed in the API. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last modification to this permission. Automatically updated on any change. Used for tracking permission evolution and cache invalidation. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type IamPermissionRole = {
@@ -420,11 +553,11 @@ export type IamRole = {
   /** Optional unique identifier code for the role, typically used for short references, URL slugs, or integration identifiers. Must be unique across all roles when provided. Common formats: uppercase acronyms (e.g., "ADMIN"), lowercase slugs (e.g., "content-editor"), or external system IDs. NULL indicates no code assigned. Useful for API integrations, subdomain generation, or customer-facing role identification without exposing UUIDs. Maximum 64 characters for flexibility with various coding schemes. */
   code?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the role was created. Automatically set on record creation. Part of the audit trail for tracking role lifecycle and compliance requirements. Used for reporting on role creation patterns and security audits. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Default landing page URL after successful authentication. Users with this role will be redirected to this path after login. Must be a valid relative or absolute URL (max 2046 characters per RFC 3986 recommendations). NULL indicates system default redirection will be used. Used to create role-specific workflows and user experiences. Example values: /dashboard, /reports/overview, https://external-app.com/portal. */
   defaultRedirection?: Maybe<Scalars['GraphQLString']['output']>;
   /** Soft delete timestamp. NULL indicates an active role. When set, the role is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted roles cannot be assigned to new accounts, but existing assignments remain in the database for audit trails. Master roles (isMaster=true) are protected and cannot be deleted. Used for compliance with data retention policies while maintaining referential integrity. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Controls visibility of the vertical navigation menu in the UI for users with this role. When true, the left sidebar navigation is hidden, creating a simplified interface. Useful for restricted roles that should only access specific pages via direct links or custom dashboards (e.g., kiosk mode, limited-access users). Defaults to false (navigation visible). NULL treated as false. */
   hasHiddenVerticalNavigation?: Maybe<Scalars['GraphQLBoolean']['output']>;
   /** Unique identifier for the role. UUID v4 format, generated automatically on creation. Used as primary key for referencing this role across the system. */
@@ -438,7 +571,7 @@ export type IamRole = {
   /** Auto-incrementing sequential identifier for the role. Used for internal ordering and optimized queries. Unlike the UUID 'id', this provides a human-readable sequential number for database operations. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last modification to this role. Automatically updated on any field change. Used for tracking role evolution, cache invalidation, and audit compliance. Particularly important for security audits to track when role permissions or settings were modified. Critical for compliance with access control change tracking requirements. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type IamRoleAccount = {
@@ -454,9 +587,9 @@ export type IamRoleAccount = {
 export type IamTag = {
   __typename?: 'IamTag';
   /** Timestamp when the tag was created. Automatically set on record insertion. Part of the audit trail for tracking tag lifecycle and usage patterns. Used for reporting on tag creation and organizational metadata evolution. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL indicates an active tag. When set, the tag is excluded from normal queries but preserved for audit trail and historical data integrity. Soft-deleted tags remain referenced in account.tags arrays until those accounts are updated. Used for maintaining data consistency while allowing tag cleanup. Tags can be recovered by setting this to NULL. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the tag. UUID v4 format, generated automatically on creation. Used as primary key and for referencing this tag across the system. */
   id: Scalars['ID']['output'];
   /** The tag name or label (e.g., "VIP", "Beta-Tester", "EMEA-Region", "Finance-Department"). Limited to 64 characters for consistency with account.tags array elements. Should be descriptive and follow organizational naming conventions. Case-sensitive for precise matching. Recommended format: PascalCase or kebab-case for multi-word tags. Cannot be empty. Enforced as unique at database level to prevent duplicate tags and ensure consistent referencing across accounts. */
@@ -464,7 +597,7 @@ export type IamTag = {
   /** Auto-incrementing sequential identifier for the tag. Used for internal ordering, efficient queries, and legacy system compatibility. Unlike the UUID "id", this provides a human-readable sequential number that maintains insertion order. Useful for pagination and sorting operations. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last modification to this tag. Automatically updated on any field change (typically name changes). Used for tracking tag evolution and cache invalidation. Helps identify recently modified tags for synchronization and audit purposes. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type IamTenant = {
@@ -474,9 +607,9 @@ export type IamTenant = {
   /** Optional unique identifier code for the tenant, typically used for short references, URL slugs, or integration identifiers. Must be unique across all tenants when provided. Common formats: uppercase acronyms (e.g., "ACME"), lowercase slugs (e.g., "acme-corp"), or external system IDs. NULL indicates no code assigned. Useful for API integrations, subdomain generation, or customer-facing tenant identification without exposing UUIDs. Maximum 64 characters for flexibility with various coding schemes. */
   code?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the tenant was created. Automatically set on record creation. Part of the audit trail for tracking organizational onboarding and lifecycle. Used for tenant age calculations, subscription start dates, and compliance reporting. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL indicates an active tenant. When set, the tenant is hidden from normal queries but preserved for audit purposes, historical data integrity, and potential recovery. Deleted tenants cannot authenticate or be selected in tenant context switches, but their data remains accessible for administrative review and compliance audits. Accounts associated with deleted tenants retain the relationship for historical tracking. Used for compliance with data retention policies while maintaining multi-tenancy referential integrity. Consider data archival before deletion. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the tenant. UUID v4 format, generated automatically on creation. Used as primary key for referencing this tenant across the system and in all tenant-scoped data queries. Critical for data isolation and multi-tenancy enforcement. */
   id: Scalars['ID']['output'];
   /** Indicates whether the tenant is currently active and allowed to access the system. Defaults to false (inactive) for controlled onboarding - tenants must be explicitly activated after setup, typically after subscription verification or configuration completion. Inactive tenants cannot authenticate or access any resources, effectively suspending the entire organization's access. Used for subscription management, payment enforcement, or temporary suspension scenarios. This is separate from soft-delete (deletedAt) - inactive tenants can be reactivated without data restoration. */
@@ -493,7 +626,7 @@ export type IamTenant = {
   /** Auto-incrementing sequential identifier for the tenant. Used for internal ordering, reporting, and legacy system compatibility. Unlike the UUID 'id', this provides a human-readable sequential number useful for tenant numbering schemes and administrative reference. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last modification to this tenant. Automatically updated on any field change (name, code, logo, isActive, meta, or relationship changes). Used for tracking tenant evolution, cache invalidation, and audit compliance. Important for monitoring organizational changes and maintaining synchronization with external systems. Critical for compliance with organizational change tracking. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type IamTenantAccount = {
@@ -509,18 +642,18 @@ export type IamTenantAccount = {
 export type IamUpdateAccountByIdInput = {
   clientId?: InputMaybe<Scalars['ID']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  dApplicationCodes?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
+  dApplicationCodes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   dPermissions?: InputMaybe<Scalars['JSON']['input']>;
-  dTenants?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  dTenants?: InputMaybe<Array<Scalars['ID']['input']>>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasAddChildTenants?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  scopes?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tags?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tenantIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  scopes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tags?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tenantIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   type?: InputMaybe<IamAccountTypeEnum>;
   user?: InputMaybe<IamUpdateUserByIdInput>;
   username?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -529,17 +662,17 @@ export type IamUpdateAccountByIdInput = {
 export type IamUpdateAccountsInput = {
   clientId?: InputMaybe<Scalars['ID']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  dApplicationCodes?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
+  dApplicationCodes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   dPermissions?: InputMaybe<Scalars['JSON']['input']>;
-  dTenants?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  dTenants?: InputMaybe<Array<Scalars['ID']['input']>>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  scopes?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tags?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
-  tenantIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  scopes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tags?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  tenantIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   type?: InputMaybe<IamAccountTypeEnum>;
   user?: InputMaybe<IamUpdateUsersInput>;
   username?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -565,7 +698,7 @@ export type IamUpdatePermissionByIdInput = {
   boundedContextId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamUpdatePermissionRoleByIdInput = {
@@ -577,7 +710,7 @@ export type IamUpdatePermissionsInput = {
   boundedContextId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamUpdatePermissionsRolesInput = {
@@ -591,14 +724,14 @@ export type IamUpdateRoleAccountByIdInput = {
 };
 
 export type IamUpdateRoleByIdInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   defaultRedirection?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasHiddenVerticalNavigation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
   isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  permissionIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  permissionIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamUpdateRolesAccountsInput = {
@@ -607,14 +740,14 @@ export type IamUpdateRolesAccountsInput = {
 };
 
 export type IamUpdateRolesInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   defaultRedirection?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasHiddenVerticalNavigation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  permissionIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  permissionIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type IamUpdateTagByIdInput = {
@@ -633,7 +766,7 @@ export type IamUpdateTenantAccountByIdInput = {
 };
 
 export type IamUpdateTenantByIdInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -649,7 +782,7 @@ export type IamUpdateTenantsAccountsInput = {
 };
 
 export type IamUpdateTenantsInput = {
-  accountIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -697,9 +830,9 @@ export type IamUser = {
   /** URL or file path to the user's profile picture/avatar image. Maximum 255 characters for file path or URL. NULL indicates no avatar set (system should display default placeholder). Should reference secure storage (cloud storage bucket, CDN, or protected local path). For security, validate file type and size before storage. Used in UI headers, comments, and user listings. Example formats: /storage/avatars/uuid.jpg or https://cdn.example.com/avatars/uuid.png. */
   avatar?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the user profile was created. Automatically set on record insertion. Part of audit trail for compliance and user lifecycle tracking. Used for reporting on user registration patterns and account age calculations. Important for GDPR data retention policies and user activity analysis. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp for user accounts. NULL indicates an active user. When set, the user is excluded from normal queries but preserved for audit trail, legal compliance, and data retention policies. Soft-deleted users cannot authenticate or be assigned to new resources. Used for GDPR "right to be forgotten" compliance while maintaining referential integrity for historical records (orders, audit logs, etc.). Consider anonymization of PII data (name, email, mobile) after soft delete for privacy compliance. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the user. UUID v4 format, generated automatically on creation. Used as primary key for referencing this user across the system. */
   id: Scalars['ID']['output'];
   /** Indicates whether two-factor authentication (2FA/MFA) is enabled for this user. When true, login requires both password AND time-based one-time password (TOTP) from authenticator app. Defaults to false (2FA disabled) - users must explicitly enable and configure 2FA. When enabled, twoFactorAuthenticationSecret must be set. Enhances account security by requiring a second authentication factor. Cannot be disabled without proper identity verification to prevent account takeover. */
@@ -712,8 +845,8 @@ export type IamUser = {
   mobile?: Maybe<Scalars['GraphQLString']['output']>;
   /** User's first name or given name. Required field for all user accounts. Used in UI displays, email communications, and audit logs. Maximum 128 characters to accommodate international names with special characters. Should be stored as provided by the user without normalization to respect cultural naming conventions. This is separate from the account username used for authentication. */
   name: Scalars['GraphQLString']['output'];
-  /** Hashed password for user authentication. NEVER stored in plain text. Aurora automatically applies bcrypt hashing with salt (work factor 10-12). Maximum 255 characters to accommodate hashed output (bcrypt produces 60 chars, but allows room for future algorithm changes). Required field - users must set password on creation. Updated through secure password change flows with current password verification. Used in authentication middleware for login validation. Password reset flows bypass this through token-based validation (see rememberToken). Minimum requirements enforced at application layer: 8+ characters, complexity rules. */
-  password: Scalars['GraphQLString']['output'];
+  /** Hashed password for user authentication. NEVER stored in plain text. Aurora automatically applies bcrypt hashing with salt (work factor 10-12). Maximum 255 characters to accommodate hashed output (bcrypt produces 60 chars, but allows room for future algorithm changes). Required field - users must set password on creation. Updated through secure password change flows with current password verification. Used in authentication middleware for login validation. Password reset flows bypass this through token-based validation (see rememberToken). Minimum requirements enforced at application layer: 8+ characters, complexity rules. Always masked to undefined by @Format on read — declared nullable here to tolerate that. */
+  password?: Maybe<Scalars['GraphQLString']['output']>;
   /** Secure token for "remember me" functionality and password reset workflows. NULL when not in use. Generated as cryptographically secure random string (recommended: 64+ characters, URL-safe). Used for two purposes: 1) Password reset: Temporary token sent via email, single-use, expires after 15-60 minutes. Invalidated after use or password change.2) Remember me: Long-lived token stored in browser cookie for auto-login, expires after 30-90 days of inactivity.Should be hashed before storage for security. Regenerated on each use or invalidated on security events (password change, logout from all devices). NEVER expose in logs or error messages. */
   rememberToken?: Maybe<Scalars['GraphQLString']['output']>;
   /** Auto-incrementing sequential identifier for the user. Used for internal ordering, optimized queries, and legacy system compatibility. Unlike the UUID 'id', this provides a human-readable sequential number. */
@@ -723,42 +856,128 @@ export type IamUser = {
   /** Base32-encoded secret key for TOTP (Time-based One-Time Password) generation. Up to 32 characters in Base32 alphabet (A-Z, 2-7) per RFC 4648 and RFC 6238. Longer secrets (160+ bits) provide stronger security against brute-force attacks. NULL when 2FA is disabled. Generated during 2FA setup and shared with user via QR code for authenticator app (Google Authenticator, Authy, etc.). MUST be stored encrypted at rest for security. Used by authentication service to validate TOTP codes during login. Should NEVER be exposed in APIs or logs. If compromised, must be regenerated through 2FA reset flow. Paired with isTwoFactorAuthenticationEnabled. */
   twoFactorAuthenticationSecret?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp of the last modification to this user profile. Automatically updated on any field change. Used for tracking profile changes, cache invalidation, and security audits. Important for detecting suspicious account modifications and compliance with data change tracking requirements. Critical for audit logs when combined with hasAuditing=true for tracking who made changes. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
-export type LibraryBook = {
-  __typename?: 'LibraryBook';
-  /** Timestamp when the permission was created. Automatically set on record creation. Part of the audit trail for tracking permission lifecycle. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  /** Soft delete timestamp. NULL indicates an active permission. When set, the permission is hidden from normal queries but preserved for audit purposes. Permissions with deletedAt set cannot be assigned to new roles. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  /** Unique identifier for the permission. UUID v4 format, generated automatically on creation. Used as primary key for referencing this permission across the system. */
+export type NorthwindCreateShipmentInput = {
+  attemptNumber: Scalars['GraphQLInt']['input'];
+  executedAt: Scalars['GraphQLISODateTime']['input'];
+  id: Scalars['ID']['input'];
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  response?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status: NorthwindShipmentStatusEnum;
+};
+
+export type NorthwindShipment = {
+  __typename?: 'NorthwindShipment';
+  /** Ordinal number of this attempt within the scheduled run (1, 2, or 3). The sync policyallows up to 3 attempts with a 15-minute gap between each. Knowing the attempt numberlets operations staff determine whether a FAIL was a transient issue (attempt 1) or apersistent failure (attempt 3), and correlate multiple Shipment records to the samescheduled trigger. */
+  attemptNumber: Scalars['GraphQLInt']['output'];
+  /** Timestamp when the Shipment record was inserted into the database. Automatically seton creation. Part of the Aurora standard audit trail; distinct from executedAt (whichis the sync start time set by the cron service, not the DB insertion time). */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft-delete timestamp. NULL indicates an active record. When set, the record isexcluded from normal queries but preserved for audit trail and historical integrity.Shipment records are operational logs and should rarely be deleted; this field supportsthe Aurora soft-delete pattern for data-lifecycle compliance if needed. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp at which the synchronization attempt was executed (start time). Indexed toallow efficient filtering of the dashboard by date range. Stored as UTC; the frontendconverts to local time for display. Used together with attemptNumber to identify allattempts within a single scheduled run. */
+  executedAt: Scalars['GraphQLISODateTime']['output'];
+  /** Unique identifier for the shipment record. UUID v4 format, generated automatically oncreation. Used as primary key and for querying the detail of a specific sync attempt. */
   id: Scalars['ID']['output'];
-  /** Unique permission name used to evaluate authorization. Format follows convention: [BoundedContext].[Action][Resource] (e.g., 'Iam.CreateUser'). Used by the authorization system to check if a user can access specific resources or perform certain actions. */
-  name: Scalars['GraphQLString']['output'];
-  /** Unique sequential identifier for internal database operations. Auto-incremented integer used for ordering and optimized queries. Not exposed in the API. */
+  /** JSON body sent to the Northwind API in this attempt. Stored for forensic debugging: if aFAIL occurs, operations staff can inspect the exact data that was pushed withoutre-running the sync. NULL when the failure happened before the push step (e.g., duringSAP pull or transformation), meaning no payload was ever sent. */
+  payload?: Maybe<Scalars['JSON']['output']>;
+  /** Raw response body received from the Northwind API (or the error message when no HTTPresponse was available). Stored as text because the upstream API response format maychange over time and we want to preserve the exact string for debugging. NULL on apre-push failure or when the API returned an empty body. */
+  response?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing sequential identifier. Provides a human-readable insertion-ordernumber useful for pagination and correlating log lines with records during incidentinvestigation. Required by Aurora aggregate conventions. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp of the last modification to this permission. Automatically updated on any change. Used for tracking permission evolution and cache invalidation. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  /** Final outcome of the synchronization attempt. SUCCESS means the payload was acceptedby the Northwind API. FAIL means the attempt did not complete successfully (network error,upstream rejection, or unhandled exception). Indexed to support filtering the dashboardby outcome, which is the primary triage dimension for operations staff. */
+  status: NorthwindShipmentStatusEnum;
+  /** Timestamp of the last modification to this Shipment record. Automatically updated onany field change. In normal operation Shipment records are write-once, so this willequal createdAt. Present for Aurora standard compliance and soft-delete mechanics. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
-export type LibraryCreateBookInput = {
+export enum NorthwindShipmentStatusEnum {
+  FAIL = 'FAIL',
+  SUCCESS = 'SUCCESS',
+}
+
+export type NorthwindUpdateShipmentByIdInput = {
+  attemptNumber?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  response?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<NorthwindShipmentStatusEnum>;
 };
 
-export type LibraryUpdateBookByIdInput = {
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type LibraryUpdateBooksInput = {
+export type NorthwindUpdateShipmentsInput = {
+  attemptNumber?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  response?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<NorthwindShipmentStatusEnum>;
+};
+
+export type SapIntegrationSapConnection = {
+  __typename?: 'SapIntegrationSapConnection';
+  active: Scalars['GraphQLBoolean']['output'];
+  baseUrl: Scalars['GraphQLString']['output'];
+  clientId: Scalars['GraphQLString']['output'];
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  id: Scalars['ID']['output'];
+  name: Scalars['GraphQLString']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  tokenUrl: Scalars['GraphQLString']['output'];
+  type: SapIntegrationSapConnectionTypeEnum;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum SapIntegrationSapConnectionTypeEnum {
+  ON_PREMISE = 'ON_PREMISE',
+  PUBLIC_CLOUD = 'PUBLIC_CLOUD',
+}
+
+export type SapIntegrationSapEventLog = {
+  __typename?: 'SapIntegrationSapEventLog';
+  attempts: Scalars['GraphQLInt']['output'];
+  connection?: Maybe<SapIntegrationSapConnection>;
+  connectionId?: Maybe<Scalars['ID']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  eventId: Scalars['GraphQLString']['output'];
+  id: Scalars['ID']['output'];
+  lastAttemptAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  payload?: Maybe<Scalars['JSON']['output']>;
+  rowId: Scalars['GraphQLInt']['output'];
+  source: Scalars['GraphQLString']['output'];
+  status: SapIntegrationSapEventLogStatusEnum;
+  time: Scalars['GraphQLISODateTime']['output'];
+  type: Scalars['GraphQLString']['output'];
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum SapIntegrationSapEventLogStatusEnum {
+  DEAD_LETTERED = 'DEAD_LETTERED',
+  PROCESSED = 'PROCESSED',
+  RECEIVED = 'RECEIVED',
+}
+
+export type SapIntegrationSapSyncState = {
+  __typename?: 'SapIntegrationSapSyncState';
+  connection?: Maybe<SapIntegrationSapConnection>;
+  connectionId?: Maybe<Scalars['ID']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  entityType: Scalars['GraphQLString']['output'];
+  failedCount: Scalars['GraphQLInt']['output'];
+  id: Scalars['ID']['output'];
+  lastSyncAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  processedCount: Scalars['GraphQLInt']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type Mutation = {
   __typename?: 'Mutation';
+  dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
   hubCreateApp?: Maybe<HubApp>;
   hubCreateAppAccount?: Maybe<HubAppAccount>;
   hubCreateAppsAccounts: Scalars['Boolean']['output'];
@@ -827,13 +1046,7 @@ export type Mutation = {
   iamUpdateTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamUpdateUserById?: Maybe<IamUser>;
   iamUpdateUsers: Array<Maybe<IamUser>>;
-  libraryCreateBook?: Maybe<LibraryBook>;
-  libraryCreateBooks: Scalars['Boolean']['output'];
-  libraryDeleteBookById?: Maybe<LibraryBook>;
-  libraryDeleteBooks: Array<Maybe<LibraryBook>>;
-  libraryUpdateBookById?: Maybe<LibraryBook>;
-  libraryUpdateBooks: Array<Maybe<LibraryBook>>;
-  libraryUpsertBook?: Maybe<LibraryBook>;
+  northwindCreateShipment?: Maybe<NorthwindShipment>;
   oAuthCreateApplication?: Maybe<OAuthApplication>;
   oAuthCreateApplicationClient?: Maybe<OAuthApplicationClient>;
   oAuthCreateApplicationsClients: Scalars['Boolean']['output'];
@@ -869,6 +1082,10 @@ export type Mutation = {
   oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
   oAuthUpdateClientById?: Maybe<OAuthClient>;
   oAuthUpdateScopeById?: Maybe<OAuthScope>;
+};
+
+export type MutationDashboardSaveMyLayoutLayoutArgs = {
+  payload: DashboardSaveMyLayoutInput;
 };
 
 export type MutationHubCreateAppArgs = {
@@ -1203,37 +1420,8 @@ export type MutationIamUpdateUsersArgs = {
   query?: InputMaybe<QueryStatement>;
 };
 
-export type MutationLibraryCreateBookArgs = {
-  payload: LibraryCreateBookInput;
-};
-
-export type MutationLibraryCreateBooksArgs = {
-  payload: Array<InputMaybe<LibraryCreateBookInput>>;
-};
-
-export type MutationLibraryDeleteBookByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationLibraryDeleteBooksArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
-};
-
-export type MutationLibraryUpdateBookByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  payload: LibraryUpdateBookByIdInput;
-};
-
-export type MutationLibraryUpdateBooksArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  payload: LibraryUpdateBooksInput;
-  query?: InputMaybe<QueryStatement>;
-};
-
-export type MutationLibraryUpsertBookArgs = {
-  payload: LibraryUpdateBookByIdInput;
+export type MutationNorthwindCreateShipmentArgs = {
+  payload: NorthwindCreateShipmentInput;
 };
 
 export type MutationOAuthCreateApplicationArgs = {
@@ -1347,11 +1535,11 @@ export type OAuthAccessToken = {
   /** ID of the OAuth client that owns this access token. Links the token to the application and grant type used for authorization. */
   clientId: Scalars['ID']['output'];
   /** Timestamp when the access token was created. Automatically set on creation. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration timestamp for the access token. After this time, the token is invalid for API requests. Typically set to minutes or hours from creation for security. */
-  expiresAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  expiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the access token. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   /** Indicates whether the access token has been revoked. Revoked tokens are rejected for API authentication. Set to true on logout, security events, or manual revocation. */
@@ -1365,7 +1553,7 @@ export type OAuthAccessToken = {
   /** The access token string. JWT or opaque token value. SECURITY: Transmitted in Authorization headers for API authentication. Should be short-lived to minimize security risk. */
   token: Scalars['GraphQLString']['output'];
   /** Timestamp when the access token was last updated. Automatically updated on modification. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type OAuthApplication = {
@@ -1375,9 +1563,9 @@ export type OAuthApplication = {
   /** Unique code identifier for the application. Used as the client_id in OAuth flows. Convention: Lowercase, hyphen-separated (e.g., my-app, mobile-client). */
   code: Scalars['GraphQLString']['output'];
   /** Timestamp when the application was created. Automatically set on creation. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active application. When set, application is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the application. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   /** Indicates whether this is a master application with elevated privileges. Master applications typically have access to all scopes and bypass certain restrictions. */
@@ -1386,10 +1574,10 @@ export type OAuthApplication = {
   name: Scalars['GraphQLString']['output'];
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Application secret used for authentication. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically. */
-  secret: Scalars['GraphQLString']['output'];
+  /** Application secret used for authentication. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically. Always masked to undefined by @Format on read — declared nullable here to tolerate that. */
+  secret?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the application was last updated. Automatically updated on modification. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type OAuthApplicationClient = {
@@ -1414,11 +1602,11 @@ export type OAuthAuthorizationCode = {
   /** PKCE code challenge method. Reserved for future PKCE implementation. Expected values: 'S256' or 'plain' (RFC 7636). S256 is strongly recommended. */
   codeChallengeMethod?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the authorization code was created. Automatically set on creation. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active code. When set, code is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration timestamp for the authorization code. Codes are very short-lived (typically 60 seconds) to minimize the window for interception. After expiration, the code cannot be exchanged. */
-  expiresAt: Scalars['GraphQLTimestamp']['output'];
+  expiresAt: Scalars['GraphQLISODateTime']['output'];
   /** Unique identifier for the authorization code record. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   /** Indicates whether the authorization code has already been exchanged for tokens. Codes are single-use; if a used code is presented again, all tokens issued from it must be revoked (RFC 6749 Section 4.1.2). */
@@ -1430,7 +1618,7 @@ export type OAuthAuthorizationCode = {
   /** JSON array of scope strings requested by the client during authorization. Defines the permissions granted for the resulting access token. NULL means default scopes. */
   scopes?: Maybe<Scalars['JSON']['output']>;
   /** Timestamp when the authorization code was last updated. Automatically updated on modification. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type OAuthClient = {
@@ -1444,9 +1632,9 @@ export type OAuthClient = {
   /** Authorization URL for the OAuth flow. Used in authorization_code grant to redirect users for authentication. NULL for grant types that don't require user authorization. */
   authUrl?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the client was created. Automatically set on creation. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active client. When set, client is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** OAuth 2.0 grant type for this client. AUTHORIZATION_CODE: Web apps with server backend. CLIENT_CREDENTIALS: Machine-to-machine authentication. PASSWORD: Legacy username/password flow. REFRESH_TOKEN: Used to obtain new access tokens. */
   grantType: OAuthClientGrantTypeEnum;
   /** Unique identifier for the client. UUID v4 format, generated automatically on creation. */
@@ -1464,9 +1652,9 @@ export type OAuthClient = {
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available. */
-  scopeOptions?: Maybe<Array<Maybe<Scalars['GraphQLString']['output']>>>;
+  scopeOptions?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Timestamp when the client was last updated. Automatically updated on modification. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export enum OAuthClientGrantTypeEnum {
@@ -1479,7 +1667,7 @@ export enum OAuthClientGrantTypeEnum {
 export type OAuthCreateAccessTokenInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   clientId: Scalars['ID']['input'];
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isRevoked: Scalars['GraphQLBoolean']['input'];
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1493,7 +1681,7 @@ export type OAuthCreateApplicationClientInput = {
 };
 
 export type OAuthCreateApplicationInput = {
-  clientIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
   isMaster: Scalars['GraphQLBoolean']['input'];
@@ -1507,7 +1695,7 @@ export type OAuthCreateAuthorizationCodeInput = {
   code: Scalars['GraphQLString']['input'];
   codeChallenge?: InputMaybe<Scalars['GraphQLString']['input']>;
   codeChallengeMethod?: InputMaybe<Scalars['GraphQLString']['input']>;
-  expiresAt: Scalars['GraphQLTimestamp']['input'];
+  expiresAt: Scalars['GraphQLISODateTime']['input'];
   id: Scalars['ID']['input'];
   isUsed: Scalars['GraphQLBoolean']['input'];
   redirectUri: Scalars['GraphQLString']['input'];
@@ -1516,7 +1704,7 @@ export type OAuthCreateAuthorizationCodeInput = {
 
 export type OAuthCreateClientInput = {
   accessTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  applicationIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  applicationIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   authUrl?: InputMaybe<Scalars['GraphQLString']['input']>;
   grantType: OAuthClientGrantTypeEnum;
   id: Scalars['ID']['input'];
@@ -1525,12 +1713,12 @@ export type OAuthCreateClientInput = {
   name: Scalars['GraphQLString']['input'];
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
+  scopeOptions?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type OAuthCreateRefreshTokenInput = {
   accessTokenId: Scalars['ID']['input'];
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isRevoked: Scalars['GraphQLBoolean']['input'];
   token: Scalars['GraphQLString']['input'];
@@ -1540,7 +1728,7 @@ export type OAuthCreateScopeInput = {
   code: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
   name: Scalars['GraphQLString']['input'];
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type OAuthCreateTokenInput = {
@@ -1604,11 +1792,11 @@ export type OAuthRefreshToken = {
   /** ID of the associated access token. One-to-one relationship ensures each refresh token is tied to a specific access token instance. */
   accessTokenId: Scalars['ID']['output'];
   /** Timestamp when the refresh token was created. Automatically set on creation. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration timestamp for the refresh token. After this time, the token cannot be used to obtain new access tokens. NULL means no expiration (not recommended for security). */
-  expiresAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  expiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the refresh token. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   /** Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set to true on logout or security events. */
@@ -1618,7 +1806,7 @@ export type OAuthRefreshToken = {
   /** The refresh token string. JWT or opaque token value. SECURITY: Must be stored securely and treated as a sensitive credential. Used to request new access tokens. */
   token: Scalars['GraphQLString']['output'];
   /** Timestamp when the refresh token was last updated. Automatically updated on modification. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 /**
@@ -1636,19 +1824,19 @@ export type OAuthScope = {
   /** Unique code identifier for the scope. Used in OAuth flows to request specific permissions. Convention: Uppercase, underscore-separated (e.g., READ_USERS, EDIT_POSTS). */
   code: Scalars['GraphQLString']['output'];
   /** Timestamp when the scope was created. Automatically set on creation. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active scope. When set, scope is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the scope. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   /** Human-readable name for the scope. Displayed in authorization prompts and admin interfaces. */
   name: Scalars['GraphQLString']['output'];
   /** Array of role IDs that have access to this scope. Links scopes to the IAM role system for permission management. NULL means no role restrictions. */
-  roleIds?: Maybe<Array<Maybe<Scalars['ID']['output']>>>;
+  roleIds?: Maybe<Array<Scalars['ID']['output']>>;
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp when the scope was last updated. Automatically updated on modification. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 /** RFC 6749 §5.1 Successful Response payload, camelCase for GraphQL convention. */
@@ -1663,7 +1851,7 @@ export type OAuthTokens = {
 export type OAuthUpdateAccessTokenByIdInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   clientId?: InputMaybe<Scalars['ID']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1674,7 +1862,7 @@ export type OAuthUpdateAccessTokenByIdInput = {
 export type OAuthUpdateAccessTokensInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   clientId?: InputMaybe<Scalars['ID']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1683,7 +1871,7 @@ export type OAuthUpdateAccessTokensInput = {
 };
 
 export type OAuthUpdateApplicationByIdInput = {
-  clientIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -1702,7 +1890,7 @@ export type OAuthUpdateApplicationsClientsInput = {
 };
 
 export type OAuthUpdateApplicationsInput = {
-  clientIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -1716,7 +1904,7 @@ export type OAuthUpdateAuthorizationCodeByIdInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   codeChallenge?: InputMaybe<Scalars['GraphQLString']['input']>;
   codeChallengeMethod?: InputMaybe<Scalars['GraphQLString']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isUsed?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   redirectUri?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1729,7 +1917,7 @@ export type OAuthUpdateAuthorizationCodesInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   codeChallenge?: InputMaybe<Scalars['GraphQLString']['input']>;
   codeChallengeMethod?: InputMaybe<Scalars['GraphQLString']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isUsed?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   redirectUri?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1738,7 +1926,7 @@ export type OAuthUpdateAuthorizationCodesInput = {
 
 export type OAuthUpdateClientByIdInput = {
   accessTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  applicationIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  applicationIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   authUrl?: InputMaybe<Scalars['GraphQLString']['input']>;
   grantType?: InputMaybe<OAuthClientGrantTypeEnum>;
   id: Scalars['ID']['input'];
@@ -1747,12 +1935,12 @@ export type OAuthUpdateClientByIdInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
+  scopeOptions?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type OAuthUpdateClientsInput = {
   accessTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  applicationIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  applicationIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   authUrl?: InputMaybe<Scalars['GraphQLString']['input']>;
   grantType?: InputMaybe<OAuthClientGrantTypeEnum>;
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -1761,12 +1949,12 @@ export type OAuthUpdateClientsInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  scopeOptions?: InputMaybe<Array<InputMaybe<Scalars['GraphQLString']['input']>>>;
+  scopeOptions?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type OAuthUpdateRefreshTokenByIdInput = {
   accessTokenId?: InputMaybe<Scalars['ID']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   token?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1774,7 +1962,7 @@ export type OAuthUpdateRefreshTokenByIdInput = {
 
 export type OAuthUpdateRefreshTokensInput = {
   accessTokenId?: InputMaybe<Scalars['ID']['input']>;
-  expiresAt?: InputMaybe<Scalars['GraphQLTimestamp']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   token?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1784,14 +1972,14 @@ export type OAuthUpdateScopeByIdInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type OAuthUpdateScopesInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  roleIds?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type Pagination = {
@@ -1810,6 +1998,7 @@ export type Query = {
   coreGetFallbackLang?: Maybe<CoreLang>;
   coreGetLangs: Array<Maybe<CoreLang>>;
   coreGetSearchKeyLang?: Maybe<CoreSearchKeyLang>;
+  dashboardMyLayoutLayout?: Maybe<DashboardLayout>;
   hello?: Maybe<Scalars['String']['output']>;
   hubFindApp?: Maybe<HubApp>;
   hubFindAppAccount?: Maybe<HubAppAccount>;
@@ -1823,6 +2012,7 @@ export type Query = {
   iamCheckPasswordMeAccount: Array<Maybe<IamAccount>>;
   iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
   iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
+  iamCountAccount?: Maybe<Scalars['Int']['output']>;
   iamFindAccount?: Maybe<IamAccount>;
   iamFindAccountById?: Maybe<IamAccount>;
   iamFindBoundedContext?: Maybe<IamBoundedContext>;
@@ -1867,11 +2057,11 @@ export type Query = {
   iamPaginateUsers: Pagination;
   iamPaginateWithTenantConstraintAccounts: Array<Maybe<IamAccount>>;
   iamPaginateWithTenantConstraintTenants: Array<Maybe<IamTenant>>;
-  libraryFindBook?: Maybe<LibraryBook>;
-  libraryFindBookById?: Maybe<LibraryBook>;
-  libraryGetBooks: Array<Maybe<LibraryBook>>;
-  libraryGetRawBooks?: Maybe<Scalars['Any']['output']>;
-  libraryPaginateBooks: Pagination;
+  northwindFindShipment?: Maybe<NorthwindShipment>;
+  northwindFindShipmentById?: Maybe<NorthwindShipment>;
+  northwindGetShipments: Array<Maybe<NorthwindShipment>>;
+  northwindPaginateShipments: Pagination;
+  oAuthCountAccessToken?: Maybe<Scalars['Int']['output']>;
   oAuthFindAccessToken?: Maybe<OAuthAccessToken>;
   oAuthFindAccessTokenById?: Maybe<OAuthAccessToken>;
   oAuthFindApplication?: Maybe<OAuthApplication>;
@@ -1965,6 +2155,11 @@ export type QueryIamCheckUniqueEmailAccountArgs = {
 export type QueryIamCheckUniqueUsernameAccountArgs = {
   avoidUsernames?: InputMaybe<Array<Scalars['String']['input']>>;
   username: Scalars['String']['input'];
+};
+
+export type QueryIamCountAccountArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
 };
 
 export type QueryIamFindAccountArgs = {
@@ -2185,27 +2380,27 @@ export type QueryIamPaginateWithTenantConstraintTenantsArgs = {
   query?: InputMaybe<QueryStatement>;
 };
 
-export type QueryLibraryFindBookArgs = {
+export type QueryNorthwindFindShipmentArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
-export type QueryLibraryFindBookByIdArgs = {
+export type QueryNorthwindFindShipmentByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryLibraryGetBooksArgs = {
+export type QueryNorthwindGetShipmentsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
-export type QueryLibraryGetRawBooksArgs = {
+export type QueryNorthwindPaginateShipmentsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
 
-export type QueryLibraryPaginateBooksArgs = {
+export type QueryOAuthCountAccessTokenArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };

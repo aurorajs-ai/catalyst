@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmToasterImports } from '@spartan-ng/helm/sonner';
@@ -9,7 +9,6 @@ import { SiteHeader } from './site-header';
 @Component({
   selector: 'admin-layout',
   imports: [RouterOutlet, HlmSidebarImports, HlmToasterImports, AppSidebar, SiteHeader],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-sidebar>
       <main

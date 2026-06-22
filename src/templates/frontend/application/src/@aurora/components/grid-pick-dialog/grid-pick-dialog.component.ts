@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, output } from '@angular/core';
+import { Component, computed, effect, input, output, untracked } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideLink2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -40,7 +40,6 @@ import {
  */
 @Component({
   selector: 'au-grid-pick-dialog',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmButtonImports, HlmDialogImports, DataTable, TablePagination, TableSearch],
   providers: [provideIcons({ lucideCheck })],
   host: { class: 'block' },
@@ -186,10 +185,12 @@ export class GridPickDialog<T extends { id: string }> {
   protected readonly canPickRow = (row: Row<T>): boolean => !this.multi() && row.getCanSelect();
 
   constructor() {
-    // Emit stateChange when debounced search settles.
+    // Emit stateChange when debounced search settles. The emission reads sort/pagination
+    // state; wrap it in untracked() so the effect subscribes ONLY to debouncedValue and does
+    // not re-fire (double-emit) on sort/pagination changes, which emit via their own callbacks.
     effect(() => {
       this.search.debouncedValue();
-      this.emitStateChange();
+      untracked(() => this.emitStateChange());
     });
 
     // Reset selection and search when the dialog closes.
@@ -243,7 +244,6 @@ export class GridPickDialog<T extends { id: string }> {
 
 @Component({
   selector: 'au-grid-pick-dialog-row-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, HlmCheckboxImports, HlmIconImports],
   providers: [provideIcons({ lucideCheck })],
   host: { class: 'flex' },
@@ -270,7 +270,6 @@ export class GridPickDialogRowCell {
 
 @Component({
   selector: 'au-grid-pick-dialog-head-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmCheckboxImports],
   host: {
     class: 'flex',
@@ -290,7 +289,6 @@ export class GridPickDialogHeadCell {
 
 @Component({
   selector: 'au-grid-pick-dialog-row-link-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, HlmButtonImports, HlmIconImports],
   providers: [provideIcons({ lucideLink2 })],
   host: { class: 'flex h-6 items-center' },

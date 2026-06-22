@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLink2Off, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -52,7 +44,6 @@ export interface ManagerLoadingState {
  */
 @Component({
   selector: 'au-grid-select-multiple-elements',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgIcon,
     HlmButtonImports,
@@ -228,9 +219,15 @@ export class GridSelectMultipleElements<
   protected readonly selectedCount = computed(() => this.binding.selection.ids().size);
 
   constructor() {
+    // React ONLY to the debounced search value. `emitLinkedStateChange` reads
+    // `sort`/`pagination` too, so it must run inside `untracked` — otherwise the
+    // effect would also fire on pagination/sort changes (e.g. the page reset in
+    // `onLinkedSearch`), emitting a stale state and triggering a duplicate fetch.
+    // Sort and pagination have their own emit paths (`onSortingChange` /
+    // `onPaginationChange`).
     effect(() => {
       this.search.debouncedValue();
-      this.emitLinkedStateChange();
+      untracked(() => this.emitLinkedStateChange());
     });
   }
 
@@ -281,7 +278,6 @@ export class GridSelectMultipleElements<
 
 @Component({
   selector: 'au-grid-manager-row-actions-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, HlmButtonImports, HlmIconImports],
   providers: [provideIcons({ lucideLink2Off })],
   host: { class: 'flex' },
@@ -314,7 +310,6 @@ export class GridManagerRowActionsCell {
 
 @Component({
   selector: 'au-grid-manager-row-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmCheckboxImports],
   host: { class: 'flex' },
   template: `
@@ -330,7 +325,6 @@ export class GridManagerRowCell {
 
 @Component({
   selector: 'au-grid-manager-head-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmCheckboxImports],
   host: { class: 'flex' },
   template: `

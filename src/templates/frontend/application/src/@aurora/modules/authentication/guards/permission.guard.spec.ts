@@ -87,17 +87,17 @@ function configureTestBed(permissions: string[], loaded: boolean) {
 
 describe('permissionGuard — allows navigation when permission is held', () => {
   beforeEach(() => {
-    configureTestBed(['hub.dashboard.access'], true);
+    configureTestBed(['hub.launchpad.access'], true);
   });
 
   it('returns true when the session holds the required permission', async () => {
-    const result = await runGuard('hub.dashboard.access');
+    const result = await runGuard('hub.launchpad.access');
     // If the guard logic were inverted, it would return the UrlTree instead → test FAILS.
     expect(result).toBe(true);
   });
 
   it('returns true for a permission that is held among multiple', async () => {
-    configureTestBed(['hub.access', 'hub.dashboard.access', 'hub.app.get'], true);
+    configureTestBed(['hub.access', 'hub.launchpad.access', 'hub.app.get'], true);
     const result = await runGuard('hub.app.get');
     expect(result).toBe(true);
   });
@@ -111,15 +111,15 @@ describe('permissionGuard — redirects when permission is absent', () => {
   });
 
   it('returns the "/" UrlTree when the session does NOT hold the required permission', async () => {
-    const result = await runGuard('hub.dashboard.access');
+    const result = await runGuard('hub.launchpad.access');
     // If the guard logic were removed (always returns true), the LANDING_TREE check FAILS.
     expect(result).not.toBe(true);
     expect(result).toBe(LANDING_TREE);
   });
 
   it('redirects when the session holds a DIFFERENT permission than required', async () => {
-    configureTestBed(['hub.access'], true); // has hub.access but not hub.dashboard.access
-    const result = await runGuard('hub.dashboard.access');
+    configureTestBed(['hub.access'], true); // has hub.access but not hub.launchpad.access
+    const result = await runGuard('hub.launchpad.access');
     expect(result).toBe(LANDING_TREE);
   });
 
@@ -136,12 +136,12 @@ describe('permissionGuard — awaits permissionsLoaded before deciding', () => {
     // Start with loaded=false — guard must NOT decide immediately
     const account = configureTestBed([], false);
 
-    const guardPromise = runGuard('hub.dashboard.access');
+    const guardPromise = runGuard('hub.launchpad.access');
 
     // Settle the permissions AFTER guard started — simulate the async me-query resolving
     await new Promise<void>((resolve) => {
       setTimeout(() => {
-        account._permsSig.set(['hub.dashboard.access']);
+        account._permsSig.set(['hub.launchpad.access']);
         account._loadedSig.set(true);
         resolve();
       }, 10);
@@ -156,7 +156,7 @@ describe('permissionGuard — awaits permissionsLoaded before deciding', () => {
   it('redirects when permissions resolve WITHOUT the required permission', async () => {
     const account = configureTestBed([], false);
 
-    const guardPromise = runGuard('hub.dashboard.access');
+    const guardPromise = runGuard('hub.launchpad.access');
 
     await new Promise<void>((resolve) => {
       setTimeout(() => {

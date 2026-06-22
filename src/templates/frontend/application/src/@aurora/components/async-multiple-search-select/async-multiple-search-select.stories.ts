@@ -26,7 +26,6 @@ const meta: Meta<AsyncMultipleSearchSelect> = {
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },
     emptyMessage: { control: 'text' },
-    errorMessage: { control: 'text' },
     debounce: { control: { type: 'number', min: 0, step: 100 } },
     valueChange: { action: 'valueChange' },
     searchChange: { action: 'searchChange' },
@@ -38,7 +37,6 @@ const meta: Meta<AsyncMultipleSearchSelect> = {
     placeholder: 'Select tags...',
     disabled: false,
     emptyMessage: 'No results',
-    errorMessage: null,
     debounce: 300,
   },
   parameters: {

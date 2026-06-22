@@ -1,0 +1,15 @@
+/*
+ * Third-party Gridstack engine stylesheet for <au-dashboard-grid>.
+ *
+ * Split into its OWN component style (declared as a second styleUrl) so the `anyComponentStyle`
+ * budget measures this vendored library CSS (~3.8 kB) separately from our hand-written theming in
+ * dashboard-grid.component.css — neither asset then trips the per-stylesheet budget (the budget is
+ * checked per emitted component-style file, not summed per component). Both files still ship in
+ * this component's lazy dashboard chunk, NOT the eager global styles.css, so the grid engine stays
+ * out of the initial bundle.
+ *
+ * Loaded BEFORE dashboard-grid.component.css (styleUrls order) so our theming overrides the library
+ * defaults. Encapsulation is None on the component (see the .ts) so these GLOBAL `.grid-stack*`
+ * selectors reach the DOM Gridstack manages.
+ */
+@import 'gridstack/dist/gridstack.min.css';

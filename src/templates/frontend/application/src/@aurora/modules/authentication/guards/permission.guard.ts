@@ -26,9 +26,9 @@ import { CurrentAccountService } from '../shared/current-account.service';
  *
  * On denial, the guard redirects to the application landing route (`/`). No 403 page exists in
  * the scaffold today. NOTE: the bare `/` resolves to the UNGUARDED standalone `dashboard` BC
- * (app-level `pathMatch: 'full'` redirect wins over the admin-level `'' -> hub/dashboard`); this
- * is deliberate — redirecting denials to a guarded route (e.g. hub/dashboard, gated by
- * hub.dashboard.access) would create a redirect loop for users without that permission. Do NOT
+ * (app-level `pathMatch: 'full'` redirect wins over the admin-level `'' -> hub/launchpad`); this
+ * is deliberate — redirecting denials to a guarded route (e.g. hub/launchpad, gated by
+ * hub.launchpad.access) would create a redirect loop for users without that permission. Do NOT
  * "fix" the `/` redirect to point at a guarded route. (Open question O1: a dedicated 403 page is
  * a follow-up.)
  *
@@ -37,9 +37,9 @@ import { CurrentAccountService } from '../shared/current-account.service';
  * ```typescript
  * // hub.routes.ts
  * {
- *   path: 'dashboard',
- *   canActivate: [permissionGuard('hub.dashboard.access')],
- *   loadComponent: () => import('./features/hub-dashboard.component'),
+ *   path: 'launchpad',
+ *   canActivate: [permissionGuard('hub.launchpad.access')],
+ *   loadComponent: () => import('./features/hub-launchpad.component'),
  * }
  * ```
  *

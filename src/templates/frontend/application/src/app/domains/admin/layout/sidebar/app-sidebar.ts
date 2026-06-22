@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrentAccountService } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -24,7 +17,6 @@ import type { NavItem, NavSubItem } from './types';
   selector: 'app-sidebar',
   imports: [HlmSidebarImports, NgIcon, NavMain, NavProjects, NavUser, NavSecondary],
   providers: [provideIcons({ lucideCommand })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div hlmSidebarWrapper>
       <hlm-sidebar variant="inset">

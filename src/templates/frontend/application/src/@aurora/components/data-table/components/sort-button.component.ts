@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowDown, lucideArrowUp, lucideArrowUpDown } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -7,7 +7,6 @@ import { type HeaderContext, injectFlexRenderContext } from '@tanstack/angular-t
 
 @Component({
   selector: 'au-sort-button',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmButtonImports, HlmIconImports, NgIcon],
   providers: [provideIcons({ lucideArrowUpDown, lucideArrowUp, lucideArrowDown })],
   host: { class: 'flex' },

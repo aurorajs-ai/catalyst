@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -23,7 +23,6 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
 
 @Component({
   selector: 'au-table-filters',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     NgIcon,

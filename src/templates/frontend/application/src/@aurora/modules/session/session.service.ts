@@ -1,4 +1,4 @@
-import { Injectable, signal, type Signal } from '@angular/core';
+import { Service, signal, type Signal } from '@angular/core';
 import { type AuroraSession } from './session.types';
 
 const STORAGE_KEY = 'aurora.session.v1';
@@ -15,7 +15,7 @@ const STORAGE_KEY = 'aurora.session.v1';
  * is the in-memory source of truth — consumers should read from it
  * (directly or via `get(key)`) rather than going to localStorage themselves.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class SessionService {
   private readonly _state = signal<AuroraSession>(this.hydrate());
 

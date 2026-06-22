@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGalleryVerticalEnd } from '@ng-icons/lucide';
@@ -9,7 +9,6 @@ import { SignupForm } from './signup-form';
   selector: 'app-sign-up',
   imports: [RouterLink, SignupForm, NgIcon],
   providers: [provideIcons({ lucideGalleryVerticalEnd })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
     <div class="grid min-h-svh lg:grid-cols-2">

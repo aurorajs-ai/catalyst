@@ -37,11 +37,6 @@ const meta: Meta<SearchSelect> = {
       description:
         'Shown inside the popover when the user query filters out every option. Should be already translated by the host (e.g. `t("Aurora.NoResults")`).',
     },
-    errorMessage: {
-      control: 'text',
-      description:
-        'Optional error message rendered below the combobox. Host passes the already-translated string.',
-    },
     valueChange: { action: 'valueChange' },
   },
   args: {
@@ -50,7 +45,6 @@ const meta: Meta<SearchSelect> = {
     placeholder: 'Select client...',
     disabled: false,
     emptyMessage: 'No results',
-    errorMessage: null,
   },
   parameters: {
     aurora: {
@@ -118,13 +112,5 @@ export const Disabled: Story = {
     disabled: true,
     placeholder: 'Disabled',
     options: fewOptions,
-  },
-};
-
-export const Error: Story = {
-  name: 'With error message',
-  args: {
-    value: null,
-    errorMessage: 'Select a client to continue',
   },
 };

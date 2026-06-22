@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BreadcrumbService, LangService } from '@aurora';
+import { BreadcrumbService, LangService, ThemePaletteService } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -12,6 +12,7 @@ import {
   lucideMonitor,
   lucideMoon,
   lucideSun,
+  lucideSwatchBook,
 } from '@ng-icons/lucide';
 import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -20,6 +21,7 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { environment } from 'environments/environment';
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -47,9 +49,9 @@ type Theme = 'light' | 'dark' | 'system';
       lucideMoon,
       lucideMonitor,
       lucideSun,
+      lucideSwatchBook,
     }),
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="flex h-16 shrink-0 items-center justify-between gap-2 px-4">
       <div class="flex items-center gap-2">
@@ -144,7 +146,44 @@ type Theme = 'light' | 'dark' | 'system';
           />
         </button>
 
-        <!-- Theme -->
+        <!-- Palette selector (orthogonal to light/dark; dev/staging only, hidden in prod) -->
+        @if (showPaletteSelector) {
+          <button
+            [hlmDropdownMenuTrigger]="paletteMenu"
+            [hlmTooltip]="'Palette'"
+            position="bottom"
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+          >
+            <ng-icon
+              name="lucideSwatchBook"
+              hlm
+              size="sm"
+            />
+          </button>
+          <ng-template #paletteMenu>
+            <hlm-dropdown-menu class="w-44">
+              @for (palette of palettes; track palette.id) {
+                <button
+                  hlmDropdownMenuItem
+                  (click)="setPalette(palette.id)"
+                >
+                  <ng-icon
+                    name="lucideCheck"
+                    class="mr-2"
+                    [class.invisible]="activePalette() !== palette.id"
+                    hlm
+                    size="sm"
+                  />
+                  {{ palette.label }}
+                </button>
+              }
+            </hlm-dropdown-menu>
+          </ng-template>
+        }
+
+        <!-- Theme (light / dark / system) -->
         <button
           [hlmDropdownMenuTrigger]="themeMenu"
           [hlmTooltip]="'Theme'"
@@ -212,12 +251,19 @@ export class SiteHeader {
   private readonly breadcrumbService = inject(BreadcrumbService);
   private readonly transloco = inject(TranslocoService);
   private readonly langService = inject(LangService);
+  private readonly themePaletteService = inject(ThemePaletteService);
 
   // signals
   readonly currentLang = signal(this.transloco.getActiveLang());
   readonly langs = this.langService.active;
   readonly isFullscreen = signal(false);
   readonly theme = signal<Theme>((localStorage.getItem('theme') as Theme) ?? 'system');
+
+  // palette
+  readonly palettes = this.themePaletteService.palettes;
+  readonly activePalette = this.themePaletteService.palette;
+  // Build-time flag: the palette selector is shown in dev/staging, hidden in prod.
+  readonly showPaletteSelector = environment.appearance?.themeSelector ?? false;
 
   // public variables
   readonly breadcrumbs = this.breadcrumbService.items;
@@ -258,6 +304,10 @@ export class SiteHeader {
     this.theme.set(theme);
     localStorage.setItem('theme', theme);
     this.applyTheme(theme);
+  }
+
+  setPalette(id: string): void {
+    this.themePaletteService.set(id);
   }
 
   private applyTheme(theme: Theme) {

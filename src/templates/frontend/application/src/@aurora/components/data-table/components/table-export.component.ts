@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideDownload } from '@ng-icons/lucide';
@@ -10,7 +10,6 @@ import type { LabeledColumn } from '../types';
 
 @Component({
   selector: 'au-table-export',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, TranslocoDirective, HlmButtonImports, HlmIconImports, HlmPopoverImports],
   providers: [provideIcons({ lucideDownload })],
   host: { class: 'block' },

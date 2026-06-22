@@ -39,6 +39,7 @@ import type { ClassValue } from 'clsx';
       [disabled]="disabled()"
       [dateDisabled]="dateDisabled()"
       [weekStartsOn]="weekStartsOn()"
+      [highlightDays]="highlightDays()"
       [defaultFocusedDate]="defaultFocusedDate()"
       [class]="_computedCalenderClass()"
       brnCalendarRange
@@ -173,7 +174,7 @@ import type { ClassValue } from 'clsx';
             >
               @for (date of week; track _dateAdapter.getTime(date)) {
                 <td
-                  class="data-[selected]:data-[outside]:bg-accent/50 data-[selected]:bg-accent relative h-8 w-8 p-0 text-center text-sm focus-within:relative focus-within:z-20 first:data-[selected]:rounded-l-md last:data-[selected]:rounded-r-md [&:has([aria-selected].day-range-end)]:rounded-r-md"
+                  class="data-[selected]:data-[outside]:bg-accent/50 data-[selected]:bg-accent has-data-[range-start]:after:bg-accent has-data-[range-end]:after:bg-accent relative h-8 w-8 p-0 text-center text-sm focus-within:relative focus-within:z-20 has-data-[range-end]:after:absolute has-data-[range-end]:after:inset-y-0 has-data-[range-end]:after:left-0 has-data-[range-end]:after:w-4 has-data-[range-start]:after:absolute has-data-[range-start]:after:inset-y-0 has-data-[range-start]:after:right-0 has-data-[range-start]:after:w-4 [&:first-child:has([data-range-between])>button]:rounded-l-md [&:last-child:has([data-range-between])>button]:rounded-r-md"
                   brnCalendarCell
                 >
                   <button
@@ -204,6 +205,9 @@ export class HlmCalendarRange<T> {
 
   /** Access the date time adapter */
   protected readonly _dateAdapter = injectDateAdapter<T>();
+
+  /** The days to highlight. */
+  public readonly highlightDays = input<T[]>([]);
 
   /** The minimum date that can be selected.*/
   public readonly min = input<T>();
@@ -258,15 +262,22 @@ export class HlmCalendarRange<T> {
 
   protected readonly _btnClass = hlm(
     buttonVariants({ variant: 'ghost' }),
-    'size-8 p-0 font-normal aria-selected:opacity-100',
+    'relative z-10 size-8 border-0 p-0 font-normal aria-selected:opacity-100',
     'data-[outside]:text-muted-foreground data-[outside]:aria-selected:text-muted-foreground',
     'data-[today]:bg-accent data-[today]:text-accent-foreground',
     'data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:focus:bg-primary data-[selected]:focus:text-primary-foreground',
     'data-[disabled]:text-muted-foreground data-[disabled]:opacity-50',
-    'data-[range-start]:rounded-l-md',
-    'data-[range-end]:rounded-r-md',
     'data-[range-between]:bg-accent data-[range-between]:text-accent-foreground data-[range-between]:rounded-none',
     'dark:hover:text-accent-foreground',
+    "data-[highlighted]:before:content-['']",
+    'data-[highlighted]:before:absolute',
+    'data-[highlighted]:before:bottom-1',
+    'data-[highlighted]:before:left-1/2',
+    'data-[highlighted]:before:h-1',
+    'data-[highlighted]:before:w-1',
+    'data-[highlighted]:before:-translate-x-1/2',
+    'data-[highlighted]:before:rounded-full',
+    'data-[highlighted]:before:bg-destructive',
   );
 
   protected readonly _selectClass = 'gap-0 px-1.5 py-2 [&>ng-icon]:ml-1';

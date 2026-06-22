@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { email, form, FormField, minLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthenticationService, isGraphqlErrorWithCode } from '@aurora';
@@ -115,7 +115,6 @@ export const resolveContinueNavigationTarget = (
     TranslocoPipe,
   ],
   providers: [provideIcons({ lucideGithub, lucideLoader }), provideTranslocoScope('auth')],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form
       *transloco="let t; scope: 'auth'"

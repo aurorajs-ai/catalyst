@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import type { Option } from '../types';
 
@@ -16,12 +16,11 @@ import type { Option } from '../types';
  *   [options]="tagOptions()"
  *   [emptyMessage]="t('Aurora.NoResults')"
  *   (valueChange)="form.controls.tagIds.setValue($event)"
- *   (touched)="form.controls.tagIds.markAsTouched()"
+ *   (touch)="form.controls.tagIds.markAsTouched()"
  * />
  */
 @Component({
   selector: 'au-multiple-search-select',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmComboboxImports],
   host: { class: 'block' },
   template: `
@@ -32,7 +31,7 @@ import type { Option } from '../types';
       [itemToString]="optionToString"
       [isItemEqualToValue]="optionEqual"
       (valueChange)="onValueChange($event)"
-      (closed)="touched.emit()"
+      (closed)="touch.emit()"
     >
       <hlm-combobox-chips class="w-full">
         <ng-template
@@ -63,23 +62,20 @@ import type { Option } from '../types';
         </div>
       </hlm-combobox-content>
     </hlm-combobox-multiple>
-
-    @if (errorMessage(); as err) {
-      <p class="text-destructive mt-1 text-xs">{{ err }}</p>
-    }
   `,
 })
 export class MultipleSearchSelect {
-  readonly value = input<string[]>([]);
+  // `value` is a `model()` so this component satisfies the structural
+  // `FormValueControl<string[]>` and binds via `[formField]` (Signal Forms).
+  // The legacy `[value]` + `(valueChange)` binding still works.
+  readonly value = model<string[]>([]);
   readonly options = input<Option[]>([]);
   readonly inputId = input<string>('');
   readonly placeholder = input<string>('Search...');
   readonly disabled = input<boolean>(false);
   readonly emptyMessage = input<string>('No results');
-  readonly errorMessage = input<string | null>(null);
 
-  readonly valueChange = output<string[]>();
-  readonly touched = output<void>();
+  readonly touch = output<void>();
 
   protected readonly selectedOptions = computed<Option[]>(() => {
     const ids = this.value();
@@ -87,9 +83,10 @@ export class MultipleSearchSelect {
   });
 
   protected readonly optionToString = (opt: Option | null) => opt?.label ?? '';
-  protected readonly optionEqual = (a: Option | null, b: Option | null) => a?.value === b?.value;
+  protected readonly optionEqual = (a: Option | null, b: Option | null | undefined) =>
+    a?.value === b?.value;
 
-  protected onValueChange(options: Option[] | null): void {
-    this.valueChange.emit((options ?? []).map((o) => o.value));
+  protected onValueChange(options: Option[] | null | undefined): void {
+    this.value.set((options ?? []).map((o) => o.value));
   }
 }

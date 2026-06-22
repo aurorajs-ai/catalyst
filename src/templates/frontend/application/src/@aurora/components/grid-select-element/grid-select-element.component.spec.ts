@@ -92,21 +92,18 @@ describe('GridSelectElement', () => {
     });
   });
 
-  describe('valueChange output via onRowSelect', () => {
+  describe('value model via onRowSelect', () => {
     beforeEach(() => {
       componentRef.setInput('options', CLIENTS);
       fixture.detectChanges();
     });
 
-    it('should emit the row id and close the dialog', () => {
-      const emitted: (string | null)[] = [];
-      component.valueChange.subscribe((v) => emitted.push(v));
-
+    it('should set the row id and close the dialog', () => {
       const closeSpy = vi.fn();
       // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
       (component as any).onRowSelect(CLIENTS[1], { close: closeSpy });
 
-      expect(emitted).toEqual(['c2']);
+      expect(component.value()).toBe('c2');
       expect(closeSpy).toHaveBeenCalledTimes(1);
     });
   });

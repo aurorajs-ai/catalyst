@@ -34,10 +34,10 @@ const hubGroup: NavItem = {
   permission: 'hub.access',
   items: [
     {
-      title: 'Dashboard',
-      translation: 'navigation.HubDashboard',
-      url: '/hub/dashboard',
-      permission: 'hub.dashboard.access',
+      title: 'Launchpad',
+      translation: 'navigation.HubLaunchpad',
+      url: '/hub/launchpad',
+      permission: 'hub.launchpad.access',
     },
     {
       title: 'Apps',
@@ -107,7 +107,7 @@ describe('filterNavItems — group gated by group permission', () => {
   });
 
   it('hides the hub group when only child permissions are held but not the group permission', () => {
-    const result = filterNavItems([hubGroup], ['hub.dashboard.access', 'hub.app.get'], true);
+    const result = filterNavItems([hubGroup], ['hub.launchpad.access', 'hub.app.get'], true);
     // Group requires hub.access — children permissions alone are not enough → FAILS if wrong.
     expect(result).toHaveLength(0);
   });
@@ -118,7 +118,7 @@ describe('filterNavItems — group gated by group permission', () => {
 describe('filterNavItems — empty group is hidden even when group permission is held', () => {
   it('hides the hub group when hub.access is held but neither child permission is held', () => {
     const result = filterNavItems([hubGroup], ['hub.access'], true);
-    // hub.access is held, but hub.dashboard.access and hub.app.get are not.
+    // hub.access is held, but hub.launchpad.access and hub.app.get are not.
     // An empty group must not be shown — if D5 "no children" rule is missing → FAILS.
     expect(result).toHaveLength(0);
   });
@@ -127,12 +127,12 @@ describe('filterNavItems — empty group is hidden even when group permission is
 // ── 5. Group shown with only its permitted children (partial) ────────────────
 
 describe('filterNavItems — group shows only permitted children', () => {
-  it('shows the hub group with only Dashboard when only hub.dashboard.access is held', () => {
-    const result = filterNavItems([hubGroup], ['hub.access', 'hub.dashboard.access'], true);
+  it('shows the hub group with only Launchpad when only hub.launchpad.access is held', () => {
+    const result = filterNavItems([hubGroup], ['hub.access', 'hub.launchpad.access'], true);
     expect(result).toHaveLength(1);
     expect(result[0].title).toBe('Hub');
     expect(result[0].items).toHaveLength(1);
-    expect(result[0].items![0].title).toBe('Dashboard');
+    expect(result[0].items![0].title).toBe('Launchpad');
   });
 
   it('shows the hub group with only Apps when only hub.app.get is held', () => {
@@ -145,7 +145,7 @@ describe('filterNavItems — group shows only permitted children', () => {
   it('shows the hub group with both children when all permissions are held', () => {
     const result = filterNavItems(
       [hubGroup],
-      ['hub.access', 'hub.dashboard.access', 'hub.app.get'],
+      ['hub.access', 'hub.launchpad.access', 'hub.app.get'],
       true,
     );
     expect(result).toHaveLength(1);
@@ -159,7 +159,7 @@ describe('filterNavItems — readiness gate (permissionsLoaded=false)', () => {
   it('hides tagged items while permissions are loading (permissionsLoaded=false)', () => {
     const result = filterNavItems(
       [hubGroup],
-      ['hub.access', 'hub.dashboard.access', 'hub.app.get'],
+      ['hub.access', 'hub.launchpad.access', 'hub.app.get'],
       false, // not yet loaded
     );
     // Even with a fully-stocked permission set, tagged items are hidden while loading.
@@ -177,7 +177,7 @@ describe('filterNavItems — readiness gate (permissionsLoaded=false)', () => {
     // Smoke test to confirm the readiness transition works.
     const result = filterNavItems(
       [hubGroup],
-      ['hub.access', 'hub.dashboard.access'],
+      ['hub.access', 'hub.launchpad.access'],
       true, // now loaded
     );
     expect(result).toHaveLength(1);
@@ -196,7 +196,7 @@ describe('filterNavItems — mixed untagged and tagged items', () => {
 
   it('shows untagged items alongside permitted tagged items when loaded', () => {
     const nav = [untaggedItem, hubGroup];
-    const result = filterNavItems(nav, ['hub.access', 'hub.dashboard.access'], true);
+    const result = filterNavItems(nav, ['hub.access', 'hub.launchpad.access'], true);
     // IAM (untagged) + Hub (tagged, permission held) = 2
     expect(result).toHaveLength(2);
   });

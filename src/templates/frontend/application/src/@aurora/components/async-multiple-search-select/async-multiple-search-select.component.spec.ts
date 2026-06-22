@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import type { Option } from '../types';
 import { AsyncMultipleSearchSelect } from './async-multiple-search-select.component';
 
@@ -33,18 +34,15 @@ describe('AsyncMultipleSearchSelect', () => {
     });
   });
 
-  describe('valueChange output', () => {
-    it('should emit ids array when options selected', () => {
-      const emitted: string[][] = [];
-      component.valueChange.subscribe((v) => emitted.push(v));
-
+  describe('value model', () => {
+    it('should set the ids array when options selected', () => {
       // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
       (component as any).onValueChange([
         { value: 'x', label: 'X' },
         { value: 'y', label: 'Y' },
       ]);
 
-      expect(emitted).toEqual([['x', 'y']]);
+      expect(component.value()).toEqual(['x', 'y']);
     });
   });
 
@@ -77,11 +75,14 @@ describe('AsyncMultipleSearchSelect', () => {
     });
   });
 
-  describe('touched output', () => {
-    it('should fire when emitted', () => {
+  describe('touch output', () => {
+    it('should emit touch when the combobox closes', () => {
+      fixture.detectChanges();
       let emittedCount = 0;
-      component.touched.subscribe(() => emittedCount++);
-      component.touched.emit();
+      component.touch.subscribe(() => emittedCount++);
+      // Trigger the template binding (closed)="touch.emit()"; this FAILS if the
+      // binding is removed (no listener → handler never runs).
+      fixture.debugElement.query(By.css('hlm-combobox-multiple')).triggerEventHandler('closed');
       expect(emittedCount).toBe(1);
     });
   });
