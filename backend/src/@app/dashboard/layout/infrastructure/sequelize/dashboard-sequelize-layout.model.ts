@@ -7,7 +7,7 @@
  * be expressed in the aurora YAML (the field-level `index` property only emits simple
  * unique/index, with no `where` clause), so it lives here. It enforces at-most-one per-user
  * layout per account at the database level, removing the find-or-create TOCTOU in
- * save-my-layout (two concurrent saves would otherwise create two layouts — BR-DASHBOARD-LAYOUT,
+ * save-my-layout (two concurrent saves would otherwise create two layouts — BR-DASHBOARD-LAYOUT-001,
  * #6). Scoped to role_id IS NULL so the future role-template story is unaffected.
  */
 import { DashboardLayoutItemModel } from '@app/dashboard/layout-item';

@@ -13,7 +13,7 @@
  *    IGNORED for locating/keying the layout — a caller cannot delete or overwrite another
  *    account's layout by sending its id. Items are always bound to the server-resolved layout id.
  *  - Upsert: if no layout exists for the principal, one is created with a server-generated id.
- *  - The XOR invariant (BR-DASHBOARD-LAYOUT) is enforced before any persistence.
+ *  - The XOR invariant (BR-DASHBOARD-LAYOUT-001) is enforced before any persistence.
  *  - Items are replaced wholesale: existing items for the resolved layout are deleted, then the
  *    incoming list is inserted through DashboardCreateLayoutItemHandler.main so @ApplySchema /
  *    @Sanitize / @EmitEvent run on every item (range + length validation, event emission).
@@ -45,7 +45,7 @@ const SMALLINT_MAX = 32767;
 const WIDGET_ID_MAX_LENGTH = 128;
 
 /**
- * @rule BR-DASHBOARD-LAYOUT
+ * @rule BR-DASHBOARD-LAYOUT-001
  * Validates the accountId XOR roleId invariant: exactly one owner must be present.
  * A layout with both owners or neither owner is a domain invariant violation.
  *
@@ -62,7 +62,7 @@ export function assertXorOwner(
     throw new BadRequestException({
       statusCode: 400,
       message: 'dashboard.layout.xorOwnerViolation',
-      params: { rule: 'BR-DASHBOARD-LAYOUT' },
+      params: { rule: 'BR-DASHBOARD-LAYOUT-001' },
     });
   }
 
@@ -70,7 +70,7 @@ export function assertXorOwner(
     throw new BadRequestException({
       statusCode: 400,
       message: 'dashboard.layout.xorOwnerViolation',
-      params: { rule: 'BR-DASHBOARD-LAYOUT' },
+      params: { rule: 'BR-DASHBOARD-LAYOUT-001' },
     });
   }
 }
@@ -146,7 +146,7 @@ export class DashboardSaveMyLayoutLayoutHandler {
     // Template layouts (roleId set) are future scope — not implemented here.
     const resolvedRoleId: string | null = null;
 
-    // @rule BR-DASHBOARD-LAYOUT — XOR guard: exactly one owner must be present.
+    // @rule BR-DASHBOARD-LAYOUT-001 — XOR guard: exactly one owner must be present.
     assertXorOwner(accountId, resolvedRoleId);
 
     // Defense in depth: validate each item up-front (widgetId length + smallint ranges).

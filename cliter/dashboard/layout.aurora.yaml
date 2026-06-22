@@ -11,7 +11,7 @@ front:
   solidIcon: lucideLayoutDashboard
   detailMode: dialog
 description: |
-  Persisted dashboard layout for a single owner (account or role). Each layout belongs to exactly one account (per-user, today's primary use-case) OR to one role (future template use-case), never both and never neither — BR-DASHBOARD-LAYOUT. The accountId is a plain UUID column (avoidConstraint: true) resolved from the JWT principal via @CurrentAccount(); no physical FK to iam at the database level. The roleId column reserves space for the role-template story without requiring a migration when that feature ships. Items are the placed widgets; their geometry maps 1:1 to the gridster callback payload.
+  Persisted dashboard layout for a single owner (account or role). Each layout belongs to exactly one account (per-user, today's primary use-case) OR to one role (future template use-case), never both and never neither — BR-DASHBOARD-LAYOUT-001. The accountId is a plain UUID column (avoidConstraint: true) resolved from the JWT principal via @CurrentAccount(); no physical FK to iam at the database level. The roleId column reserves space for the role-template story without requiring a migration when that feature ships. Items are the placed widgets; their geometry maps 1:1 to the gridster callback payload.
 aggregateProperties:
   - name: id
     type: id

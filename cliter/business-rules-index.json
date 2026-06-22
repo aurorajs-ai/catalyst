@@ -1,344 +1,11 @@
 {
-  "generatedAt": "2026-06-17T21:01:13.183Z",
-  "totalFiles": 7,
-  "totalRules": 32,
-  "activeRules": 25,
+  "generatedAt": "2026-06-22T08:32:02.408Z",
+  "totalFiles": 8,
+  "totalRules": 33,
+  "activeRules": 26,
   "derogatedRules": 7,
   "proposedRules": 0,
   "byId": {
-    "BR-IAM-ACCOUNT-001": {
-      "id": "BR-IAM-ACCOUNT-001",
-      "title": "`dPermissions` se recalcula en cada emisión de token",
-      "filePath": "cliter/iam/business-rules/account.md",
-      "bounded_contexts": [
-        "iam",
-        "o-auth"
-      ],
-      "aggregates": [
-        "iam/account",
-        "o-auth/application"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
-        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
-        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
-        "backend/src/@app/o-auth/flows/application/create-token/services/**",
-        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
-        "cliter/iam/account.aurora.yaml"
-      ],
-      "keywords": [
-        "dPermissions",
-        "permisos denormalizados",
-        "denormalized permissions",
-        "emisión de token",
-        "token issuance",
-        "recompute",
-        "recálculo de permisos",
-        "permission refresh",
-        "write-only-if-changed",
-        "fail-soft",
-        "snapshot",
-        "iamCreatePermissionsFromRoles",
-        "IAccountLoader",
-        "IamAccountLoaderAdapter",
-        "orphan key",
-        "clave huérfana"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-11"
-    },
-    "BR-OAUTH-APPLICATION-001": {
-      "id": "BR-OAUTH-APPLICATION-001",
-      "title": "El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible",
-      "filePath": "cliter/o-auth/business-rules/application.md",
-      "bounded_contexts": [
-        "o-auth",
-        "hub"
-      ],
-      "aggregates": [
-        "o-auth/application",
-        "hub/app"
-      ],
-      "paths": [
-        "cliter/o-auth/application.aurora.yaml",
-        "backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts",
-        "backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts",
-        "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts",
-        "backend/src/@app/o-auth/application/application/find/**",
-        "backend/src/@app/o-auth/application/application/get/**",
-        "backend/src/@app/o-auth/application/application/paginate/**",
-        "backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts",
-        "backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts",
-        "backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts"
-      ],
-      "keywords": [
-        "secret hasheado",
-        "bcrypt hash",
-        "enmascarado",
-        "masked secret",
-        "bcrypt.compare",
-        "tipo password",
-        "password type",
-        "idempotencia del seeder",
-        "seeder idempotency",
-        "migración de secretos",
-        "secret migration",
-        "masked overwrite guard",
-        "guarda contra sobreescritura enmascarada",
-        "OAuthApplication",
-        "autenticación de cliente",
-        "client authentication",
-        "invalid_client",
-        "dummy compare",
-        "timing equalization"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-11"
-    },
-    "BR-OAUTH-AUTHCODE-001": {
-      "id": "BR-OAUTH-AUTHCODE-001",
-      "title": "Código de autorización de un solo uso (consumo atómico)",
-      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/authorization-code"
-      ],
-      "paths": [
-        "backend/src/@app/o-auth/authorization-code/**",
-        "backend/src/@app/o-auth/flows/application/authorize/**",
-        "backend/src/@app/o-auth/flows/application/create-token/services/**",
-        "backend/src/@app/o-auth/flows/shared/pkce/**",
-        "backend/src/@api/o-auth/flows/**"
-      ],
-      "keywords": [
-        "código de autorización",
-        "authorization code",
-        "un solo uso",
-        "single use",
-        "consumo atómico",
-        "atomic single-use",
-        "PKCE",
-        "S256",
-        "redirect_uri",
-        "invalid_grant",
-        "open redirect"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-08"
-    },
-    "BR-OAUTH-AUTHCODE-002": {
-      "id": "BR-OAUTH-AUTHCODE-002",
-      "title": "Expiración del código en ventana corta",
-      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/authorization-code"
-      ],
-      "paths": [
-        "backend/src/@app/o-auth/authorization-code/**",
-        "backend/src/@app/o-auth/flows/application/authorize/**",
-        "backend/src/@app/o-auth/flows/application/create-token/services/**",
-        "backend/src/@app/o-auth/flows/shared/pkce/**",
-        "backend/src/@api/o-auth/flows/**"
-      ],
-      "keywords": [
-        "código de autorización",
-        "authorization code",
-        "un solo uso",
-        "single use",
-        "consumo atómico",
-        "atomic single-use",
-        "PKCE",
-        "S256",
-        "redirect_uri",
-        "invalid_grant",
-        "open redirect"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-08"
-    },
-    "BR-OAUTH-AUTHCODE-003": {
-      "id": "BR-OAUTH-AUTHCODE-003",
-      "title": "Binding exacto de clientId y redirect_uri en el canje",
-      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/authorization-code"
-      ],
-      "paths": [
-        "backend/src/@app/o-auth/authorization-code/**",
-        "backend/src/@app/o-auth/flows/application/authorize/**",
-        "backend/src/@app/o-auth/flows/application/create-token/services/**",
-        "backend/src/@app/o-auth/flows/shared/pkce/**",
-        "backend/src/@api/o-auth/flows/**"
-      ],
-      "keywords": [
-        "código de autorización",
-        "authorization code",
-        "un solo uso",
-        "single use",
-        "consumo atómico",
-        "atomic single-use",
-        "PKCE",
-        "S256",
-        "redirect_uri",
-        "invalid_grant",
-        "open redirect"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-08"
-    },
-    "BR-OAUTH-AUTHCODE-004": {
-      "id": "BR-OAUTH-AUTHCODE-004",
-      "title": "Verificación PKCE S256 obligatoria en el canje",
-      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/authorization-code"
-      ],
-      "paths": [
-        "backend/src/@app/o-auth/authorization-code/**",
-        "backend/src/@app/o-auth/flows/application/authorize/**",
-        "backend/src/@app/o-auth/flows/application/create-token/services/**",
-        "backend/src/@app/o-auth/flows/shared/pkce/**",
-        "backend/src/@api/o-auth/flows/**"
-      ],
-      "keywords": [
-        "código de autorización",
-        "authorization code",
-        "un solo uso",
-        "single use",
-        "consumo atómico",
-        "atomic single-use",
-        "PKCE",
-        "S256",
-        "redirect_uri",
-        "invalid_grant",
-        "open redirect"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-08"
-    },
-    "BR-OAUTH-AUTHCODE-005": {
-      "id": "BR-OAUTH-AUTHCODE-005",
-      "title": "`/authorize`: validación de petición y redirect_uri sin open-redirect",
-      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/authorization-code"
-      ],
-      "paths": [
-        "backend/src/@app/o-auth/authorization-code/**",
-        "backend/src/@app/o-auth/flows/application/authorize/**",
-        "backend/src/@app/o-auth/flows/application/create-token/services/**",
-        "backend/src/@app/o-auth/flows/shared/pkce/**",
-        "backend/src/@api/o-auth/flows/**"
-      ],
-      "keywords": [
-        "código de autorización",
-        "authorization code",
-        "un solo uso",
-        "single use",
-        "consumo atómico",
-        "atomic single-use",
-        "PKCE",
-        "S256",
-        "redirect_uri",
-        "invalid_grant",
-        "open redirect"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-08"
-    },
-    "BR-OAUTH-HUBSESSION-001": {
-      "id": "BR-OAUTH-HUBSESSION-001",
-      "title": "El logout RP-initiated termina la sesión del hub",
-      "filePath": "cliter/o-auth/business-rules/hub-session.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/hub-session"
-      ],
-      "paths": [
-        "backend/src/@app/o-auth/flows/application/session/**",
-        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
-        "backend/src/@api/authorization-code/controllers/**",
-        "frontend/src/app/domains/auth/sign-out/**"
-      ],
-      "keywords": [
-        "logout",
-        "cierre de sesión",
-        "hub session",
-        "hub_session",
-        "RP-initiated logout",
-        "logout iniciado por RP",
-        "front-channel logout",
-        "post_logout_redirect_uri",
-        "same-origin",
-        "mismo origen",
-        "open redirect",
-        "redirección abierta",
-        "cookie httpOnly",
-        "clearCookie"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-09"
-    },
-    "BR-OAUTH-HUBSESSION-002": {
-      "id": "BR-OAUTH-HUBSESSION-002",
-      "title": "Validación same-origin de `post_logout_redirect_uri` (anti open-redirect)",
-      "filePath": "cliter/o-auth/business-rules/hub-session.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/hub-session"
-      ],
-      "paths": [
-        "backend/src/@app/o-auth/flows/application/session/**",
-        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
-        "backend/src/@api/authorization-code/controllers/**",
-        "frontend/src/app/domains/auth/sign-out/**"
-      ],
-      "keywords": [
-        "logout",
-        "cierre de sesión",
-        "hub session",
-        "hub_session",
-        "RP-initiated logout",
-        "logout iniciado por RP",
-        "front-channel logout",
-        "post_logout_redirect_uri",
-        "same-origin",
-        "mismo origen",
-        "open redirect",
-        "redirección abierta",
-        "cookie httpOnly",
-        "clearCookie"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-09"
-    },
     "BR-HUB-APP-ACCOUNT-001": {
       "id": "BR-HUB-APP-ACCOUNT-001",
       "title": "La preferencia pertenece exclusivamente a la cuenta autenticada",
@@ -2140,6 +1807,42 @@
       "severity": "blocking",
       "last_updated": "2026-06-12"
     },
+    "BR-DASHBOARD-LAYOUT-001": {
+      "id": "BR-DASHBOARD-LAYOUT-001",
+      "title": "Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno",
+      "filePath": "cliter/dashboard/business-rules/layout.md",
+      "bounded_contexts": [
+        "dashboard"
+      ],
+      "aggregates": [
+        "dashboard/layout"
+      ],
+      "paths": [
+        "cliter/dashboard/layout.aurora.yaml",
+        "backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts",
+        "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts",
+        "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.spec.ts",
+        "backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.model.ts"
+      ],
+      "keywords": [
+        "account XOR role",
+        "accountId roleId",
+        "propietario mutuamente excluyente",
+        "mutually exclusive owner",
+        "invariante de propietario",
+        "owner invariant",
+        "DashboardLayout",
+        "assertXorOwner",
+        "xorOwnerViolation",
+        "BadRequestException",
+        "FKs nullable",
+        "nullable foreign keys",
+        "role-template diferido"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-22"
+    },
     "BR-LACREM-SHIPMENT-001": {
       "id": "BR-LACREM-SHIPMENT-001",
       "title": "La sincronización agrupa los registros de SAP por centro+material y suma las cantidades",
@@ -2253,11 +1956,343 @@
       "state": "active",
       "severity": "informational",
       "last_updated": "2026-06-17"
+    },
+    "BR-OAUTH-APPLICATION-001": {
+      "id": "BR-OAUTH-APPLICATION-001",
+      "title": "El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible",
+      "filePath": "cliter/o-auth/business-rules/application.md",
+      "bounded_contexts": [
+        "o-auth",
+        "hub"
+      ],
+      "aggregates": [
+        "o-auth/application",
+        "hub/app"
+      ],
+      "paths": [
+        "cliter/o-auth/application.aurora.yaml",
+        "backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts",
+        "backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts",
+        "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts",
+        "backend/src/@app/o-auth/application/application/find/**",
+        "backend/src/@app/o-auth/application/application/get/**",
+        "backend/src/@app/o-auth/application/application/paginate/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts",
+        "backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts",
+        "backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts"
+      ],
+      "keywords": [
+        "secret hasheado",
+        "bcrypt hash",
+        "enmascarado",
+        "masked secret",
+        "bcrypt.compare",
+        "tipo password",
+        "password type",
+        "idempotencia del seeder",
+        "seeder idempotency",
+        "migración de secretos",
+        "secret migration",
+        "masked overwrite guard",
+        "guarda contra sobreescritura enmascarada",
+        "OAuthApplication",
+        "autenticación de cliente",
+        "client authentication",
+        "invalid_client",
+        "dummy compare",
+        "timing equalization"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-11"
+    },
+    "BR-OAUTH-AUTHCODE-001": {
+      "id": "BR-OAUTH-AUTHCODE-001",
+      "title": "Código de autorización de un solo uso (consumo atómico)",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-08"
+    },
+    "BR-OAUTH-AUTHCODE-002": {
+      "id": "BR-OAUTH-AUTHCODE-002",
+      "title": "Expiración del código en ventana corta",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-08"
+    },
+    "BR-OAUTH-AUTHCODE-003": {
+      "id": "BR-OAUTH-AUTHCODE-003",
+      "title": "Binding exacto de clientId y redirect_uri en el canje",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-08"
+    },
+    "BR-OAUTH-AUTHCODE-004": {
+      "id": "BR-OAUTH-AUTHCODE-004",
+      "title": "Verificación PKCE S256 obligatoria en el canje",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-08"
+    },
+    "BR-OAUTH-AUTHCODE-005": {
+      "id": "BR-OAUTH-AUTHCODE-005",
+      "title": "`/authorize`: validación de petición y redirect_uri sin open-redirect",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-08"
+    },
+    "BR-OAUTH-HUBSESSION-001": {
+      "id": "BR-OAUTH-HUBSESSION-001",
+      "title": "El logout RP-initiated termina la sesión del hub",
+      "filePath": "cliter/o-auth/business-rules/hub-session.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/hub-session"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/flows/application/session/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
+        "backend/src/@api/authorization-code/controllers/**",
+        "frontend/src/app/domains/auth/sign-out/**"
+      ],
+      "keywords": [
+        "logout",
+        "cierre de sesión",
+        "hub session",
+        "hub_session",
+        "RP-initiated logout",
+        "logout iniciado por RP",
+        "front-channel logout",
+        "post_logout_redirect_uri",
+        "same-origin",
+        "mismo origen",
+        "open redirect",
+        "redirección abierta",
+        "cookie httpOnly",
+        "clearCookie"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-09"
+    },
+    "BR-OAUTH-HUBSESSION-002": {
+      "id": "BR-OAUTH-HUBSESSION-002",
+      "title": "Validación same-origin de `post_logout_redirect_uri` (anti open-redirect)",
+      "filePath": "cliter/o-auth/business-rules/hub-session.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/hub-session"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/flows/application/session/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
+        "backend/src/@api/authorization-code/controllers/**",
+        "frontend/src/app/domains/auth/sign-out/**"
+      ],
+      "keywords": [
+        "logout",
+        "cierre de sesión",
+        "hub session",
+        "hub_session",
+        "RP-initiated logout",
+        "logout iniciado por RP",
+        "front-channel logout",
+        "post_logout_redirect_uri",
+        "same-origin",
+        "mismo origen",
+        "open redirect",
+        "redirección abierta",
+        "cookie httpOnly",
+        "clearCookie"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-09"
+    },
+    "BR-IAM-ACCOUNT-001": {
+      "id": "BR-IAM-ACCOUNT-001",
+      "title": "`dPermissions` se recalcula en cada emisión de token",
+      "filePath": "cliter/iam/business-rules/account.md",
+      "bounded_contexts": [
+        "iam",
+        "o-auth"
+      ],
+      "aggregates": [
+        "iam/account",
+        "o-auth/application"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+        "cliter/iam/account.aurora.yaml"
+      ],
+      "keywords": [
+        "dPermissions",
+        "permisos denormalizados",
+        "denormalized permissions",
+        "emisión de token",
+        "token issuance",
+        "recompute",
+        "recálculo de permisos",
+        "permission refresh",
+        "write-only-if-changed",
+        "fail-soft",
+        "snapshot",
+        "iamCreatePermissionsFromRoles",
+        "IAccountLoader",
+        "IamAccountLoaderAdapter",
+        "orphan key",
+        "clave huérfana"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-11"
     }
   },
   "byBoundedContext": {
-    "iam": [
-      "BR-IAM-ACCOUNT-001",
+    "hub": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
       "BR-HUB-APP-ACCOUNT-003",
@@ -2277,10 +2312,50 @@
       "BR-HUB-APP-014",
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
+      "BR-HUB-APP-017",
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "iam": [
+      "BR-HUB-APP-ACCOUNT-001",
+      "BR-HUB-APP-ACCOUNT-002",
+      "BR-HUB-APP-ACCOUNT-003",
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017",
+      "BR-IAM-ACCOUNT-001"
     ],
     "o-auth": [
-      "BR-IAM-ACCOUNT-001",
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017",
       "BR-OAUTH-APPLICATION-001",
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
@@ -2289,46 +2364,10 @@
       "BR-OAUTH-AUTHCODE-005",
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
+      "BR-IAM-ACCOUNT-001"
     ],
-    "hub": [
-      "BR-OAUTH-APPLICATION-001",
-      "BR-HUB-APP-ACCOUNT-001",
-      "BR-HUB-APP-ACCOUNT-002",
-      "BR-HUB-APP-ACCOUNT-003",
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
+    "dashboard": [
+      "BR-DASHBOARD-LAYOUT-001"
     ],
     "lacrem": [
       "BR-LACREM-SHIPMENT-001",
@@ -2337,35 +2376,12 @@
     ]
   },
   "byAggregate": {
-    "iam/account": [
-      "BR-IAM-ACCOUNT-001",
+    "hub/app-account": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
       "BR-HUB-APP-ACCOUNT-003"
     ],
-    "o-auth/application": [
-      "BR-IAM-ACCOUNT-001",
-      "BR-OAUTH-APPLICATION-001",
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
-    ],
     "hub/app": [
-      "BR-OAUTH-APPLICATION-001",
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
       "BR-HUB-APP-ACCOUNT-003",
@@ -2385,23 +2401,35 @@
       "BR-HUB-APP-014",
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
+      "BR-HUB-APP-017",
+      "BR-OAUTH-APPLICATION-001"
     ],
-    "o-auth/authorization-code": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "o-auth/hub-session": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "hub/app-account": [
+    "iam/account": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
-      "BR-HUB-APP-ACCOUNT-003"
+      "BR-HUB-APP-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "o-auth/application": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017",
+      "BR-OAUTH-APPLICATION-001",
+      "BR-IAM-ACCOUNT-001"
     ],
     "o-auth/client": [
       "BR-HUB-APP-001",
@@ -2479,300 +2507,27 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
     ],
+    "dashboard/layout": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
     "lacrem/shipment": [
       "BR-LACREM-SHIPMENT-001",
       "BR-LACREM-SHIPMENT-002",
       "BR-LACREM-SHIPMENT-003"
+    ],
+    "o-auth/authorization-code": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "o-auth/hub-session": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
     ]
   },
   "byKeyword": {
-    "dpermissions": [
-      "BR-IAM-ACCOUNT-001",
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
-    ],
-    "permisos denormalizados": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "denormalized permissions": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "emisión de token": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "token issuance": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "recompute": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "recálculo de permisos": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "permission refresh": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "write-only-if-changed": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "fail-soft": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "snapshot": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iamcreatepermissionsfromroles": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iaccountloader": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iamaccountloaderadapter": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "orphan key": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "clave huérfana": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "secret hasheado": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "bcrypt hash": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "enmascarado": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "masked secret": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "bcrypt.compare": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "tipo password": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "password type": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "idempotencia del seeder": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "seeder idempotency": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "migración de secretos": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "secret migration": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "masked overwrite guard": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "guarda contra sobreescritura enmascarada": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "oauthapplication": [
-      "BR-OAUTH-APPLICATION-001",
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
-    ],
-    "autenticación de cliente": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "client authentication": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "invalid_client": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "dummy compare": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "timing equalization": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "código de autorización": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "authorization code": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005",
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
-    ],
-    "un solo uso": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "single use": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "consumo atómico": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "atomic single-use": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "pkce": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "s256": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "redirect_uri": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "invalid_grant": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "open redirect": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "logout": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "cierre de sesión": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "hub session": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "hub_session": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "rp-initiated logout": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "logout iniciado por rp": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "front-channel logout": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "post_logout_redirect_uri": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "same-origin": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "mismo origen": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "redirección abierta": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "cookie httponly": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "clearcookie": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
     "preferencia de launchpad": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
@@ -3203,6 +2958,26 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
     ],
+    "oauthapplication": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017",
+      "BR-OAUTH-APPLICATION-001"
+    ],
     "oauthclient": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
@@ -3240,6 +3015,30 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
+    ],
+    "authorization code": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017",
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
     ],
     "refresh token revocation": [
       "BR-HUB-APP-001",
@@ -3754,6 +3553,26 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
     ],
+    "dpermissions": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017",
+      "BR-IAM-ACCOUNT-001"
+    ],
     "migración idempotente": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
@@ -3829,6 +3648,45 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
+    ],
+    "account xor role": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "accountid roleid": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "propietario mutuamente excluyente": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "mutually exclusive owner": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "invariante de propietario": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "owner invariant": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "dashboardlayout": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "assertxorowner": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "xorownerviolation": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "badrequestexception": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "fks nullable": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "nullable foreign keys": [
+      "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "role-template diferido": [
+      "BR-DASHBOARD-LAYOUT-001"
     ],
     "sincronización de stock": [
       "BR-LACREM-SHIPMENT-001",
@@ -3909,178 +3767,232 @@
       "BR-LACREM-SHIPMENT-001",
       "BR-LACREM-SHIPMENT-002",
       "BR-LACREM-SHIPMENT-003"
+    ],
+    "secret hasheado": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "bcrypt hash": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "enmascarado": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "masked secret": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "bcrypt.compare": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "tipo password": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "password type": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "idempotencia del seeder": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "seeder idempotency": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "migración de secretos": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "secret migration": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "masked overwrite guard": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "guarda contra sobreescritura enmascarada": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "autenticación de cliente": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "client authentication": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "invalid_client": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "dummy compare": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "timing equalization": [
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "código de autorización": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "un solo uso": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "single use": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "consumo atómico": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "atomic single-use": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "pkce": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "s256": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "redirect_uri": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "invalid_grant": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "open redirect": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "logout": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "cierre de sesión": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "hub session": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "hub_session": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "rp-initiated logout": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "logout iniciado por rp": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "front-channel logout": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "post_logout_redirect_uri": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "same-origin": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "mismo origen": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "redirección abierta": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "cookie httponly": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "clearcookie": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "permisos denormalizados": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "denormalized permissions": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "emisión de token": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "token issuance": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "recompute": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "recálculo de permisos": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "permission refresh": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "write-only-if-changed": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "fail-soft": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "snapshot": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iamcreatepermissionsfromroles": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iaccountloader": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iamaccountloaderadapter": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "orphan key": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "clave huérfana": [
+      "BR-IAM-ACCOUNT-001"
     ]
   },
   "byPath": [
-    {
-      "pattern": "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/flows/application/create-token/services/**",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001",
-        "BR-OAUTH-AUTHCODE-001",
-        "BR-OAUTH-AUTHCODE-002",
-        "BR-OAUTH-AUTHCODE-003",
-        "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "cliter/iam/account.aurora.yaml",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "cliter/o-auth/application.aurora.yaml",
-      "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts",
-      "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts",
-      "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts",
-      "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/application/application/find/**",
-      "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/application/application/get/**",
-      "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/application/application/paginate/**",
-      "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts",
-      "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts",
-      "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
-      ]
-    },
-    {
-      "pattern": "backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts",
-      "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/authorization-code/**",
-      "ruleIds": [
-        "BR-OAUTH-AUTHCODE-001",
-        "BR-OAUTH-AUTHCODE-002",
-        "BR-OAUTH-AUTHCODE-003",
-        "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/flows/application/authorize/**",
-      "ruleIds": [
-        "BR-OAUTH-AUTHCODE-001",
-        "BR-OAUTH-AUTHCODE-002",
-        "BR-OAUTH-AUTHCODE-003",
-        "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/flows/shared/pkce/**",
-      "ruleIds": [
-        "BR-OAUTH-AUTHCODE-001",
-        "BR-OAUTH-AUTHCODE-002",
-        "BR-OAUTH-AUTHCODE-003",
-        "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@api/o-auth/flows/**",
-      "ruleIds": [
-        "BR-OAUTH-AUTHCODE-001",
-        "BR-OAUTH-AUTHCODE-002",
-        "BR-OAUTH-AUTHCODE-003",
-        "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/flows/application/session/**",
-      "ruleIds": [
-        "BR-OAUTH-HUBSESSION-001",
-        "BR-OAUTH-HUBSESSION-002"
-      ]
-    },
-    {
-      "pattern": "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
-      "ruleIds": [
-        "BR-OAUTH-HUBSESSION-001",
-        "BR-OAUTH-HUBSESSION-002"
-      ]
-    },
-    {
-      "pattern": "backend/src/@api/authorization-code/controllers/**",
-      "ruleIds": [
-        "BR-OAUTH-HUBSESSION-001",
-        "BR-OAUTH-HUBSESSION-002"
-      ]
-    },
-    {
-      "pattern": "frontend/src/app/domains/auth/sign-out/**",
-      "ruleIds": [
-        "BR-OAUTH-HUBSESSION-001",
-        "BR-OAUTH-HUBSESSION-002"
-      ]
-    },
     {
       "pattern": "backend/src/@app/hub/app/application/toggle-favorite/**",
       "ruleIds": [
@@ -4528,6 +4440,36 @@
       ]
     },
     {
+      "pattern": "cliter/dashboard/layout.aurora.yaml",
+      "ruleIds": [
+        "BR-DASHBOARD-LAYOUT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts",
+      "ruleIds": [
+        "BR-DASHBOARD-LAYOUT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts",
+      "ruleIds": [
+        "BR-DASHBOARD-LAYOUT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.spec.ts",
+      "ruleIds": [
+        "BR-DASHBOARD-LAYOUT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.model.ts",
+      "ruleIds": [
+        "BR-DASHBOARD-LAYOUT-001"
+      ]
+    },
+    {
       "pattern": "cliter/lacrem/shipment.aurora.yaml",
       "ruleIds": [
         "BR-LACREM-SHIPMENT-001",
@@ -4557,6 +4499,175 @@
         "BR-LACREM-SHIPMENT-001",
         "BR-LACREM-SHIPMENT-002",
         "BR-LACREM-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "cliter/o-auth/application.aurora.yaml",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/application/find/**",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/application/get/**",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/application/paginate/**",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/authorization-code/**",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/authorize/**",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/create-token/services/**",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005",
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/shared/pkce/**",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/flows/**",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/session/**",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/authorization-code/controllers/**",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/auth/sign-out/**",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "cliter/iam/account.aurora.yaml",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
       ]
     }
   ]
