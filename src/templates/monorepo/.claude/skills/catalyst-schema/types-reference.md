@@ -14,8 +14,9 @@
 | Small numbers       | `smallint`      | -                              | 0-255 range                                   |
 | Money/decimals      | `decimal`       | `decimals: [precision, scale]` | Never use float for money                     |
 | Approximate         | `float`         | -                              | Scientific only                               |
-| Date + time         | `timestamp`     | -                              | Most common                                   |
+| Date + time (ISO)   | `dateTime`      | -                              | Datetime as ISO string (e.g. `expiresAt`)     |
 | Date only           | `date`          | -                              | Birthdays, deadlines                          |
+| Epoch (numeric)     | `timestamp`     | -                              | Numeric Unix epoch (`number`); rarely needed  |
 | True/false          | `boolean`       | -                              | Use is*/has*/can\* prefix                     |
 | Fixed options       | `enum`          | `enumOptions: [...]`           | Document each option                          |
 | Structured data     | `json`, `jsonb` | -                              | Use jsonb for PostgreSQL                      |

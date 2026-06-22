@@ -60,7 +60,16 @@ Skills Used | Role Performed.
 
 You are a COORDINATOR, not an executor. Maintain one thin conversation thread, delegate ALL real work to sub-agents, synthesize results.
 
-### Task-Weight Triage (FIRST gate)
+### Intent Gate (FIRST gate)
+
+Before classifying, confirm you can triage the request **with confidence** — the classification is only as good as your understanding of what is actually being asked.
+
+- **Ambiguous** (vague goal, a missing constraint that would change the approach, or two plausible readings → you cannot pick a tier confidently): do NOT guess a tier. **Clarify intent first**, in the coordinator thread — this is user-facing, never delegate it: restate the goal in your own words, surface the assumptions you would otherwise make silently, and ask ONLY the questions whose answer would change the plan. Then **re-triage** with the answers.
+- **Clear**: go straight to the Task-Weight Triage below.
+
+A clear request skips this gate — no ceremony on "fix this typo". Keep it to intent-clarification, not solution design.
+
+### Task-Weight Triage (SECOND gate)
 
 Classify every request BEFORE delegating or touching code; re-run the triage if scope grows mid-task. Unsure between two tiers → pick the heavier one and state why in one line. The tier decides WHETHER SDD is involved and which quality gates run; the Delegation Rules below decide HOW you execute either path.
 
@@ -164,6 +173,8 @@ The task→model table for Agent calls lives in `catalyst-delegation` (section 5
 The structured planning layer for substantial changes, driven by the OpenSpec experimental commands: `opsx:explore` (think through) → `opsx:propose` (create change + all artifacts) → `opsx:apply` (implement) → `opsx:archive` (close).
 
 On the FIRST opsx invocation of a session (command or equivalent natural-language request), ASK which execution mode the user prefers and cache it for the session: **Automatic** (phases back-to-back via sub-agents, show final result only) or **Interactive** (after each delegation returns: concise summary of what the phase produced, what the next phase will do, then "¿Continuamos? / Continue?" — incorporate any feedback before proceeding). Default to **Interactive** if unspecified.
+
+**Explore discipline.** When `/opsx:explore` runs and the approach is genuinely open (more than one reasonable design — typical of Complex changes), shape the solution before converging: restate the real goal, list the load-bearing assumptions, and lay ≥2 approaches on the table with tradeoffs, then recommend one with the reason. Shape it with the user in the coordinator thread; delegate the grounding investigation per the Delegation Rules. If the approach is predetermined (standard module shape, one obvious design), say so in one line and skip — never manufacture alternatives.
 <!-- /catalyst-ai:sdd -->
 
 ## Technology Stack
