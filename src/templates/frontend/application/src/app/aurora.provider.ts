@@ -21,6 +21,7 @@ import {
 } from '@aurora';
 import { environment } from 'environments/environment';
 import { AUTH_STRATEGY, type AuthStrategy } from '../environments/environment.type';
+import { auroraWidgetProviders } from './aurora-widget.providers';
 /**
  * Returns the correct authentication guard for the given deploy-time strategy.
  *
@@ -43,6 +44,11 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthentication(),
   ...provideApollo(),
   { provide: AuthenticationService, useClass: AuthenticationAuroraAdapterService },
+  // Register every BC's Aurora widgets into the widget multi-token with one spread. The per-BC
+  // `provideWidget(...)` arrays are aggregated in `aurora-widget.providers.ts`, so adding a BC's
+  // widgets never touches this composition root. Consumers read them via
+  // `inject(AURORA_WIDGET, { optional: true })`.
+  ...auroraWidgetProviders,
   // Load the current account once the session is established (sign-in or already-valid session on
   // load) — see provideAuthenticatedInitializer. The sidebar just reads the resulting signals.
   provideAuthenticatedInitializer(() => inject(CurrentAccountService).load()),
@@ -55,6 +61,7 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
     uniqueUsername: { key: 'Validations.UniqueUsername' },
     matchOther: { key: 'Validations.MatchOther' },
     passwordRule: { key: 'Validations.PasswordRule' },
+    absoluteHttpUrl: { key: 'Validations.AbsoluteHttpUrl' },
   }),
   // Non-blocking: kick off lang load at boot. The signal hydrates synchronously
   // from SessionService localStorage; this just refreshes/warms when stale.
