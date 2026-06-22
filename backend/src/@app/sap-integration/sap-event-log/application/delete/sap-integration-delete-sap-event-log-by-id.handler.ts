@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-event-log.aurora.yaml
+ */
+import { SapIntegrationSapEventLog } from '@api/graphql';
+import {
+  SapIntegrationDeleteSapEventLogByIdService,
+  SapIntegrationFindSapEventLogByIdService,
+} from '@app/sap-integration/sap-event-log';
+import { SapIntegrationSapEventLogFieldSchema } from '@app/sap-integration/sap-event-log/domain';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class SapIntegrationDeleteSapEventLogByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteByIdService: SapIntegrationDeleteSapEventLogByIdService,
+    private readonly findByIdService: SapIntegrationFindSapEventLogByIdService,
+  ) {}
+
+  @EmitEvent('sapIntegration.sapEventLog.deleted')
+  @Format(SapIntegrationSapEventLogFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<SapIntegrationSapEventLog> {
+    const sapEventLog = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!sapEventLog) {
+      throw new NotFoundException(`SapIntegrationSapEventLog with id: ${id}, not found`);
+    }
+
+    await this.deleteByIdService.main(id, constraint, handlerMeta);
+
+    return sapEventLog;
+  }
+}

@@ -31,6 +31,12 @@ export enum OAuthCredentialGrantTypeEnum {
     AUTHORIZATION_CODE = "AUTHORIZATION_CODE"
 }
 
+export enum SapIntegrationSapEventLogStatusEnum {
+    RECEIVED = "RECEIVED",
+    PROCESSED = "PROCESSED",
+    DEAD_LETTERED = "DEAD_LETTERED"
+}
+
 export enum CoreLangDir {
     LTR = "LTR",
     RTL = "RTL"
@@ -700,6 +706,102 @@ export interface OAuthUpdateScopesInput {
     roleIds?: Nullable<string[]>;
 }
 
+export interface PartnerCreatePartnerReplicaInput {
+    id: string;
+    businessPartner: GraphQLString;
+    name?: Nullable<GraphQLString>;
+    active: GraphQLBoolean;
+    addressCity?: Nullable<GraphQLString>;
+    addressCountry?: Nullable<GraphQLString>;
+    syncedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface PartnerUpdatePartnerReplicaByIdInput {
+    id: string;
+    businessPartner?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    active?: Nullable<GraphQLBoolean>;
+    addressCity?: Nullable<GraphQLString>;
+    addressCountry?: Nullable<GraphQLString>;
+    syncedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface PartnerUpdatePartnerReplicasInput {
+    id?: Nullable<string>;
+    businessPartner?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    active?: Nullable<GraphQLBoolean>;
+    addressCity?: Nullable<GraphQLString>;
+    addressCountry?: Nullable<GraphQLString>;
+    syncedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface SapIntegrationCreateSapEventLogInput {
+    id: string;
+    eventId: GraphQLString;
+    type: GraphQLString;
+    time: GraphQLISODateTime;
+    source: GraphQLString;
+    payload?: Nullable<JSON>;
+    status: SapIntegrationSapEventLogStatusEnum;
+    attempts: GraphQLInt;
+    lastAttemptAt?: Nullable<GraphQLISODateTime>;
+    connectionId?: Nullable<GraphQLString>;
+}
+
+export interface SapIntegrationUpdateSapEventLogByIdInput {
+    id: string;
+    eventId?: Nullable<GraphQLString>;
+    type?: Nullable<GraphQLString>;
+    time?: Nullable<GraphQLISODateTime>;
+    source?: Nullable<GraphQLString>;
+    payload?: Nullable<JSON>;
+    status?: Nullable<SapIntegrationSapEventLogStatusEnum>;
+    attempts?: Nullable<GraphQLInt>;
+    lastAttemptAt?: Nullable<GraphQLISODateTime>;
+    connectionId?: Nullable<GraphQLString>;
+}
+
+export interface SapIntegrationUpdateSapEventLogsInput {
+    id?: Nullable<string>;
+    eventId?: Nullable<GraphQLString>;
+    type?: Nullable<GraphQLString>;
+    time?: Nullable<GraphQLISODateTime>;
+    source?: Nullable<GraphQLString>;
+    payload?: Nullable<JSON>;
+    status?: Nullable<SapIntegrationSapEventLogStatusEnum>;
+    attempts?: Nullable<GraphQLInt>;
+    lastAttemptAt?: Nullable<GraphQLISODateTime>;
+    connectionId?: Nullable<GraphQLString>;
+}
+
+export interface SapIntegrationCreateSapSyncStateInput {
+    id: string;
+    connectionId?: Nullable<GraphQLString>;
+    entityType: GraphQLString;
+    lastSyncAt?: Nullable<GraphQLISODateTime>;
+    processedCount: GraphQLInt;
+    failedCount: GraphQLInt;
+}
+
+export interface SapIntegrationUpdateSapSyncStateByIdInput {
+    id: string;
+    connectionId?: Nullable<GraphQLString>;
+    entityType?: Nullable<GraphQLString>;
+    lastSyncAt?: Nullable<GraphQLISODateTime>;
+    processedCount?: Nullable<GraphQLInt>;
+    failedCount?: Nullable<GraphQLInt>;
+}
+
+export interface SapIntegrationUpdateSapSyncStatesInput {
+    id?: Nullable<string>;
+    connectionId?: Nullable<GraphQLString>;
+    entityType?: Nullable<GraphQLString>;
+    lastSyncAt?: Nullable<GraphQLISODateTime>;
+    processedCount?: Nullable<GraphQLInt>;
+    failedCount?: Nullable<GraphQLInt>;
+}
+
 export interface QueryStatement {
     where?: Nullable<JSON>;
     attributes?: Nullable<JSON>;
@@ -844,6 +946,18 @@ export interface IQuery {
     oAuthFindScopeById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthGetScopes(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope>[] | Promise<Nullable<OAuthScope>[]>;
     oAuthPaginateScopes(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    partnerFindPartnerReplica(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
+    partnerFindPartnerReplicaById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
+    partnerGetPartnerReplicas(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<PartnerPartnerReplica>[] | Promise<Nullable<PartnerPartnerReplica>[]>;
+    partnerPaginatePartnerReplicas(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    sapIntegrationFindSapEventLog(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
+    sapIntegrationFindSapEventLogById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
+    sapIntegrationGetSapEventLogs(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
+    sapIntegrationPaginateSapEventLogs(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    sapIntegrationFindSapSyncState(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
+    sapIntegrationFindSapSyncStateById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
+    sapIntegrationGetSapSyncStates(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState>[] | Promise<Nullable<SapIntegrationSapSyncState>[]>;
+    sapIntegrationPaginateSapSyncStates(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     coreGetLangs(): Nullable<CoreLang>[] | Promise<Nullable<CoreLang>[]>;
     coreGetFallbackLang(): Nullable<CoreLang> | Promise<Nullable<CoreLang>>;
     coreGetSearchKeyLang(): Nullable<CoreSearchKeyLang> | Promise<Nullable<CoreSearchKeyLang>>;
@@ -944,6 +1058,24 @@ export interface IMutation {
     oAuthCreateScope(payload: OAuthCreateScopeInput): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthUpdateScopeById(payload: OAuthUpdateScopeByIdInput, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthDeleteScopeById(id: string, constraint?: Nullable<QueryStatement>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
+    partnerCreatePartnerReplica(payload: PartnerCreatePartnerReplicaInput): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
+    partnerUpdatePartnerReplicaById(payload: PartnerUpdatePartnerReplicaByIdInput, constraint?: Nullable<QueryStatement>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
+    partnerUpdatePartnerReplicas(payload: PartnerUpdatePartnerReplicasInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<PartnerPartnerReplica>[] | Promise<Nullable<PartnerPartnerReplica>[]>;
+    partnerUpsertPartnerReplica(payload: PartnerUpdatePartnerReplicaByIdInput): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
+    partnerDeletePartnerReplicaById(id: string, constraint?: Nullable<QueryStatement>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
+    partnerDeletePartnerReplicas(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<PartnerPartnerReplica>[] | Promise<Nullable<PartnerPartnerReplica>[]>;
+    sapIntegrationCreateSapEventLog(payload: SapIntegrationCreateSapEventLogInput): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
+    sapIntegrationUpdateSapEventLogById(payload: SapIntegrationUpdateSapEventLogByIdInput, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
+    sapIntegrationUpdateSapEventLogs(payload: SapIntegrationUpdateSapEventLogsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
+    sapIntegrationUpsertSapEventLog(payload: SapIntegrationUpdateSapEventLogByIdInput): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
+    sapIntegrationDeleteSapEventLogById(id: string, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
+    sapIntegrationDeleteSapEventLogs(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
+    sapIntegrationCreateSapSyncState(payload: SapIntegrationCreateSapSyncStateInput): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
+    sapIntegrationUpdateSapSyncStateById(payload: SapIntegrationUpdateSapSyncStateByIdInput, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
+    sapIntegrationUpdateSapSyncStates(payload: SapIntegrationUpdateSapSyncStatesInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState>[] | Promise<Nullable<SapIntegrationSapSyncState>[]>;
+    sapIntegrationUpsertSapSyncState(payload: SapIntegrationUpdateSapSyncStateByIdInput): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
+    sapIntegrationDeleteSapSyncStateById(id: string, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
+    sapIntegrationDeleteSapSyncStates(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState>[] | Promise<Nullable<SapIntegrationSapSyncState>[]>;
 }
 
 export interface HubAppAccount {
@@ -1251,6 +1383,50 @@ export interface OAuthScope {
     code: GraphQLString;
     name: GraphQLString;
     roleIds?: Nullable<string[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface PartnerPartnerReplica {
+    id: string;
+    rowId: GraphQLInt;
+    businessPartner: GraphQLString;
+    name?: Nullable<GraphQLString>;
+    active: GraphQLBoolean;
+    addressCity?: Nullable<GraphQLString>;
+    addressCountry?: Nullable<GraphQLString>;
+    syncedAt?: Nullable<GraphQLISODateTime>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface SapIntegrationSapEventLog {
+    id: string;
+    rowId: GraphQLInt;
+    eventId: GraphQLString;
+    type: GraphQLString;
+    time: GraphQLISODateTime;
+    source: GraphQLString;
+    payload?: Nullable<JSON>;
+    status: SapIntegrationSapEventLogStatusEnum;
+    attempts: GraphQLInt;
+    lastAttemptAt?: Nullable<GraphQLISODateTime>;
+    connectionId?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface SapIntegrationSapSyncState {
+    id: string;
+    rowId: GraphQLInt;
+    connectionId?: Nullable<GraphQLString>;
+    entityType: GraphQLString;
+    lastSyncAt?: Nullable<GraphQLISODateTime>;
+    processedCount: GraphQLInt;
+    failedCount: GraphQLInt;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
