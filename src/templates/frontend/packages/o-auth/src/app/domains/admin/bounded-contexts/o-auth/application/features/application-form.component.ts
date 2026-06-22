@@ -1,20 +1,10 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application.aurora.yaml
- *
- * MANUALLY MAINTAINED — the following sections diverge from the generated output
- * and must be reconciled deliberately on next regeneration:
- *   - Component inputs: `initial` (OAuthApplication|null), `mode` ('new'|'edit') — required.
- *   - Component outputs: `save` (OAuthApplication), `cancel` (void).
- *   - signalForm: field `secret` uses dynamic required validator (added/removed via effect).
- *   - constructor(): two effects — (1) resets form on `initial()` change, clearing secret;
- *     (2) adds/removes Validators.required on `secret` based on `mode()`.
- *   - submit(): overridden to omit `secret` from the emitted payload in 'edit' mode when
- *     the field is blank, preventing the masked placeholder from overwriting the stored hash.
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ValidationMessageLegacyPipe } from '@aurora';
+import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -24,11 +14,10 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-application-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
+    FormField,
     TranslocoDirective,
-    ValidationMessageLegacyPipe,
+    ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
@@ -37,11 +26,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
   providers: [provideTranslocoScope('o-auth')],
   template: `
     <ng-container *transloco="let t; scope: 'o-auth'">
-      <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-6">
           <label
             hlmLabel
@@ -58,13 +43,14 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
           <input
             id="code"
             aria-required="true"
+            [formField]="signalForm.code"
             hlmInput
-            formControlName="code"
-            maxlength="64"
           />
-          <hlm-field-error>
-            {{ signalForm.get('code')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.code().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label
@@ -82,46 +68,45 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
           <input
             id="name"
             aria-required="true"
+            [formField]="signalForm.name"
             hlmInput
-            formControlName="name"
-            maxlength="128"
           />
-          <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="secret"
-          >
-            {{ t('o-auth.application.Secret') }}
-            @if (mode() === 'new') {
+        <!-- #region customizations -->
+        @if (mode() === 'new') {
+          <hlm-field class="col-span-12 md:col-span-12">
+            <label
+              hlmLabel
+              for="secret"
+            >
+              {{ t('o-auth.application.Secret') }}
               <span
                 aria-hidden="true"
                 class="text-muted-foreground/70 align-top text-xs"
               >
                 *
               </span>
+            </label>
+            <input
+              id="secret"
+              [attr.aria-required]="mode() === 'new'"
+              [formField]="signalForm.secret"
+              hlmInput
+            />
+            @for (error of signalForm.secret().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
             }
-            @if (mode() === 'edit') {
-              <span class="text-muted-foreground/70 ml-1 text-xs">
-                {{ t('o-auth.application.SecretLeaveEmptyToKeep') }}
-              </span>
-            }
-          </label>
-          <input
-            id="secret"
-            [attr.aria-required]="mode() === 'new'"
-            hlmInput
-            formControlName="secret"
-            maxlength="255"
-          />
-          <hlm-field-error>
-            {{ signalForm.get('secret')?.errors | validationMessage }}
-          </hlm-field-error>
-        </hlm-field>
-        <hlm-field class="col-span-12 pt-5 md:col-span-3">
+          </hlm-field>
+        }
+        <!-- #endregion customizations -->
+        <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
             class="flex items-center"
             hlmLabel
@@ -129,8 +114,8 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
           >
             <hlm-switch
               class="mr-2"
+              [formField]="signalForm.isMaster"
               inputId="isMaster"
-              formControlName="isMaster"
             />
             {{ t('o-auth.application.IsMaster') }}
           </label>
@@ -140,9 +125,6 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
   `,
 })
 export class ApplicationFormComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-
   // inputs
   readonly initial = input<OAuthApplication | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -150,59 +132,38 @@ export class ApplicationFormComponent {
   // outputs
   readonly save = output<OAuthApplication>();
   readonly cancel = output<void>();
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    code: ['', [Validators.required, Validators.maxLength(64)]],
-    name: ['', [Validators.required, Validators.maxLength(128)]],
-    // In 'new' mode: required — the secret must be provided on creation.
-    // In 'edit' mode: optional — leave blank to keep the existing stored hash unchanged.
-    // submit() omits the field from the emitted value when mode is 'edit' and secret is empty.
-    secret: ['', [Validators.maxLength(255)]],
-    isMaster: [false],
+
+  // form
+  protected readonly model = linkedSignal<{
+    id: string | null;
+    code: string;
+    name: string;
+    secret: string;
+    isMaster: boolean;
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      code: init?.code ?? '',
+      name: init?.name ?? '',
+      secret: init?.secret ?? '',
+      isMaster: init?.isMaster ?? false,
+    };
   });
 
-  constructor() {
-    effect(() => {
-      const init = this.initial();
-      if (init) {
-        // Reset with an empty string for secret so the field is empty in edit mode
-        // (the stored value is masked to undefined — we don't prefill it).
-        this.signalForm.reset({ ...init, secret: '' });
-      }
-    });
-
-    // Dynamically apply/remove the 'required' validator on the secret field
-    // based on whether the form is in 'new' or 'edit' mode.
-    effect(() => {
-      const secretControl = this.signalForm.get('secret');
-      if (!secretControl) return;
-      if (this.mode() === 'new') {
-        secretControl.addValidators(Validators.required);
-      } else {
-        secretControl.removeValidators(Validators.required);
-      }
-      secretControl.updateValueAndValidity({ emitEvent: false });
-    });
-  }
+  readonly signalForm = form(this.model, (path) => {
+    required(path.code);
+    maxLength(path.code, 64);
+    required(path.name);
+    maxLength(path.name, 128);
+    required(path.secret, { when: () => this.mode() === 'new' });
+    maxLength(path.secret, 255);
+  });
 
   submit(): void {
-    if (this.signalForm.invalid) {
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-
-    const value = this.signalForm.value as OAuthApplication;
-
-    // In edit mode: if secret is empty or whitespace, omit it from the payload.
-    // This prevents writing the masked placeholder back as the stored hash.
-    // The update handler's Obj.diff will not encounter 'secret' and will leave
-    // the stored bcrypt hash intact.
-    if (this.mode() === 'edit' && !value.secret?.trim()) {
-      const { secret: _omitted, ...valueWithoutSecret } = value as Record<string, unknown>;
+    submit(this.signalForm, async () => {
+      const { secret: _omitted, ...valueWithoutSecret } = this.model();
       this.save.emit(valueWithoutSecret as OAuthApplication);
-      return;
-    }
-
-    this.save.emit(value);
+    });
   }
 }

@@ -2,11 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ValidationMessageLegacyPipe } from '@aurora';
+import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
@@ -15,25 +14,20 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-authorization-code-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
+    FormField,
     TranslocoDirective,
-    ValidationMessageLegacyPipe,
+    ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
     HlmSwitchImports,
-    HlmDatePickerImports,
+    DateTimePicker,
   ],
   providers: [provideTranslocoScope('o-auth')],
   template: `
     <ng-container *transloco="let t; scope: 'o-auth'">
-      <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-6">
           <label
             hlmLabel
@@ -50,13 +44,14 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
           <input
             id="code"
             aria-required="true"
+            [formField]="signalForm.code"
             hlmInput
-            formControlName="code"
-            maxlength="64"
           />
-          <hlm-field-error>
-            {{ signalForm.get('code')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.code().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label
@@ -74,13 +69,14 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
           <input
             id="redirectUri"
             aria-required="true"
+            [formField]="signalForm.redirectUri"
             hlmInput
-            formControlName="redirectUri"
-            maxlength="2046"
           />
-          <hlm-field-error>
-            {{ signalForm.get('redirectUri')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.redirectUri().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
@@ -92,13 +88,14 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
           </label>
           <input
             id="codeChallenge"
+            [formField]="signalForm.codeChallenge"
             hlmInput
-            formControlName="codeChallenge"
-            maxlength="128"
           />
-          <hlm-field-error>
-            {{ signalForm.get('codeChallenge')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.codeChallenge().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
           <label
@@ -109,13 +106,14 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
           </label>
           <input
             id="codeChallengeMethod"
+            [formField]="signalForm.codeChallengeMethod"
             hlmInput
-            formControlName="codeChallengeMethod"
-            maxlength="16"
           />
-          <hlm-field-error>
-            {{ signalForm.get('codeChallengeMethod')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.codeChallengeMethod().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
           <label
@@ -130,17 +128,18 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
               *
             </span>
           </label>
-          <hlm-date-picker
-            aria-required="true"
-            [buttonId]="'expiresAt'"
-            formControlName="expiresAt"
-          >
-            {{ t('SelectDate') }}
-          </hlm-date-picker>
-          <hlm-field-error>
-            {{ signalForm.get('expiresAt')?.errors | validationMessage }}
-          </hlm-field-error>
+          <au-datetime-picker
+            [triggerLabel]="t('SelectDate')"
+            [formField]="signalForm.expiresAt"
+            inputId="expiresAt"
+          />
+          @for (error of signalForm.expiresAt().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
+
         <hlm-field class="col-span-12 pt-9 md:col-span-5">
           <label
             class="flex items-center"
@@ -149,8 +148,8 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
           >
             <hlm-switch
               class="mr-2"
+              [formField]="signalForm.isUsed"
               inputId="isUsed"
-              formControlName="isUsed"
             />
             {{ t('o-auth.authorization-code.IsUsed') }}
           </label>
@@ -160,9 +159,6 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
   `,
 })
 export class AuthorizationCodeFormComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-
   // inputs
   readonly initial = input<OAuthAuthorizationCode | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -170,31 +166,48 @@ export class AuthorizationCodeFormComponent {
   // outputs
   readonly save = output<OAuthAuthorizationCode>();
   readonly cancel = output<void>();
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    code: ['', [Validators.required, Validators.maxLength(64)]],
-    clientId: [null],
-    accountId: [null],
-    redirectUri: ['', [Validators.required, Validators.maxLength(2046)]],
-    scopes: [null],
-    codeChallenge: ['', [Validators.maxLength(128)]],
-    codeChallengeMethod: ['', [Validators.maxLength(16)]],
-    expiresAt: [null, [Validators.required]],
-    isUsed: [false],
+
+  // form
+  protected readonly model = linkedSignal<{
+    id: string | null;
+    code: string;
+    clientId: string | null;
+    accountId: string | null;
+    redirectUri: string;
+    scopes: string | null;
+    codeChallenge: string;
+    codeChallengeMethod: string;
+    expiresAt: string | null;
+    isUsed: boolean;
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      code: init?.code ?? '',
+      clientId: init?.clientId ?? null,
+      accountId: init?.accountId ?? null,
+      redirectUri: init?.redirectUri ?? '',
+      scopes: init?.scopes ?? null,
+      codeChallenge: init?.codeChallenge ?? '',
+      codeChallengeMethod: init?.codeChallengeMethod ?? '',
+      expiresAt: init?.expiresAt ?? null,
+      isUsed: init?.isUsed ?? false,
+    };
   });
-  constructor() {
-    effect(() => {
-      const init = this.initial();
-      if (!init) return;
-      this.signalForm.reset(init);
-    });
-  }
+
+  readonly signalForm = form(this.model, (path) => {
+    required(path.code);
+    maxLength(path.code, 64);
+    required(path.redirectUri);
+    maxLength(path.redirectUri, 2046);
+    maxLength(path.codeChallenge, 128);
+    maxLength(path.codeChallengeMethod, 16);
+    required(path.expiresAt);
+  });
 
   submit(): void {
-    if (this.signalForm.invalid) {
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-    this.save.emit(this.signalForm.value as OAuthAuthorizationCode);
+    submit(this.signalForm, async () => {
+      this.save.emit(this.model() as unknown as OAuthAuthorizationCode);
+    });
   }
 }
