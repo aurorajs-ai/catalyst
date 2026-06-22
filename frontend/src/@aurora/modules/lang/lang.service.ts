@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal, type Signal } from '@angular/core';
+import { computed, inject, Service, signal, type Signal } from '@angular/core';
 import { type CoreLang } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom } from 'rxjs';
@@ -20,7 +20,7 @@ const LANGS_TTL_MS = 24 * 60 * 60 * 1000;
  * On first load after a fresh tab, the signal is hydrated from the session
  * if non-expired — render is instant without waiting for the network.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class LangService {
   private readonly apollo = inject(Apollo);
   private readonly session = inject(SessionService);

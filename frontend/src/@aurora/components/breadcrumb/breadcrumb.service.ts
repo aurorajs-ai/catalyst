@@ -1,11 +1,11 @@
-import { DestroyRef, inject, Injectable, Signal, signal } from '@angular/core';
+import { DestroyRef, inject, Service, Signal, signal } from '@angular/core';
 
 export interface Breadcrumb {
   translation: string;
   link?: string;
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class BreadcrumbService {
   readonly items = signal<Breadcrumb[]>([]);
 
