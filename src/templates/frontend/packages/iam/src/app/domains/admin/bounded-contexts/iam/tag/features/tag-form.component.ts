@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ValidationMessageLegacyPipe } from '@aurora';
+import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -13,11 +13,10 @@ import { type IamTag } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-tag-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
+    FormField,
     TranslocoDirective,
-    ValidationMessageLegacyPipe,
+    ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
@@ -25,11 +24,7 @@ import { type IamTag } from '@src/src/app/aurora.types';
   providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
@@ -46,22 +41,20 @@ import { type IamTag } from '@src/src/app/aurora.types';
           <input
             id="name"
             aria-required="true"
+            [formField]="signalForm.name"
             hlmInput
-            formControlName="name"
-            maxlength="64"
           />
-          <hlm-field-error>
-            {{ signalForm.get('name')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
       </form>
     </ng-container>
   `,
 })
 export class TagFormComponent {
-  // injections
-  private readonly fb = inject(FormBuilder);
-
   // inputs
   readonly initial = input<IamTag | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
@@ -69,23 +62,27 @@ export class TagFormComponent {
   // outputs
   readonly save = output<IamTag>();
   readonly cancel = output<void>();
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    name: ['', [Validators.required, Validators.maxLength(64)]],
+
+  // form
+  protected readonly model = linkedSignal<{
+    id: string | null;
+    name: string;
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      name: init?.name ?? '',
+    };
   });
-  constructor() {
-    effect(() => {
-      const init = this.initial();
-      if (!init) return;
-      this.signalForm.reset(init);
-    });
-  }
+
+  readonly signalForm = form(this.model, (path) => {
+    required(path.name);
+    maxLength(path.name, 64);
+  });
 
   submit(): void {
-    if (this.signalForm.invalid) {
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-    this.save.emit(this.signalForm.value as IamTag);
+    submit(this.signalForm, async () => {
+      this.save.emit(this.model() as unknown as IamTag);
+    });
   }
 }

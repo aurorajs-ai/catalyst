@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -45,7 +45,6 @@ import { TenantFormComponent } from './tenant-form.component';
 import { TenantListActionsCell } from './tenant-list-actions-cell.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,
     NgIcon,
@@ -160,7 +159,9 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
             </button>
             <button
               type="button"
-              [disabled]="form.signalForm.invalid || form.signalForm.pristine || shell.loading()"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
               hlmBtn
               (click)="form.submit()"
             >

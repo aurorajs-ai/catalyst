@@ -1,36 +1,41 @@
 /**
  * Combined account + user form for iam/account.
  * Overrides the codegen scaffold (cliter/iam/account.aurora.yaml — see excludedFiles).
- * See `openspec/specs/iam-account-management-ui/spec.md` for the contract.
+ * See `openspec/specs/iam-account-form/spec.md` for the behavioral contract.
+ *
+ * Migration: Reactive Forms → Angular Signal Forms (@angular/forms/signals).
+ * D1 path: native validateAsync + rxResource for email/username async uniqueness.
+ * D2: nested `user` kept always-present in the model; nulled only at submit.
+ * D3: edit-mode type lock via readonly().
+ * D4: custom validate() callbacks for passwordRule + matchOther.
+ * D5: au-multiple-search-select for tenantIds/roleIds/tags/scopes.
  */
+import { Component, computed, effect, inject, input, linkedSignal, output } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  Injector,
-  input,
-  output,
-  signal,
-} from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+  debounce,
+  email,
+  form,
+  FormField,
+  maxLength,
+  minLength,
+  readonly,
+  required,
+  submit,
+  validate,
+  validateAsync,
+} from '@angular/forms/signals';
 import {
+  AuroraPasswordInput,
   HlmPasswordStrength,
   HlmPasswordStrengthRules,
   itemLabelOf,
-  matchOtherValidator,
-  passwordRulesValidator,
-  usePasswordGenerator,
-  usePasswordToggle,
-  ValidationMessageLegacyPipe,
+  MultipleSearchSelect,
+  ToOptionsPipe,
+  ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideEye, lucideEyeOff, lucideRefreshCw } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
@@ -45,18 +50,14 @@ import {
   type IamTenant,
   type OAuthClient,
 } from '@src/src/app/aurora.types';
-import { Subscription } from 'rxjs';
-import { uniqueEmailValidator, uniqueUsernameValidator } from '../../shared';
+import { Apollo } from 'apollo-angular';
+import { map } from 'rxjs';
+import {
+  checkUniqueEmailAccountQuery,
+  checkUniqueUsernameAccountQuery,
+} from '../../account/data-access/account.graphql';
 
-const PASSWORD_GENERATOR_DEFAULTS = {
-  length: 10,
-  numbers: true,
-  symbols: true,
-  lowercase: true,
-  uppercase: true,
-  exclude: '"\'~`^()-_=+[{]}\\|;:,<.>/',
-  strict: true,
-};
+// ─── Constants ──────────────────────────────────────────────────────────────
 
 const PASSWORD_RULES: HlmPasswordStrengthRules = {
   minLength: 8,
@@ -66,36 +67,61 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
   upperCase: true,
 };
 
+const SPECIAL_CHAR_REGEX = /[!@#$%^&*()+_\-=}{[\]|:;"/?.><,`~]/;
+
+// ─── Model shape ────────────────────────────────────────────────────────────
+
+interface AccountFormUser {
+  id: string | null;
+  name: string;
+  surname: string;
+  langId: string | null;
+  password: string;
+  repeatPassword: string;
+  isTwoFactorAuthenticationEnabled: boolean;
+}
+
+interface AccountFormModel {
+  id: string | null;
+  type: IamAccountTypeEnum | null;
+  code: string;
+  email: string;
+  username: string;
+  isActive: boolean;
+  clientId: string | null;
+  tags: string[];
+  scopes: string[];
+  tenantIds: string[];
+  hasAddChildTenants: boolean;
+  roleIds: string[];
+  dApplicationCodes: string[];
+  dPermissions: Record<string, unknown>;
+  dTenants: string[];
+  user: AccountFormUser;
+}
+
 @Component({
   selector: 'au-account-form',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
+    FormField,
     TranslocoDirective,
-    ValidationMessageLegacyPipe,
-    NgIcon,
+    ValidationMessagePipe,
+    AuroraPasswordInput,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
     HlmSelectImports,
     HlmSwitchImports,
-    HlmButtonImports,
-    HlmIconImports,
     HlmPasswordStrength,
+    MultipleSearchSelect,
+    ToOptionsPipe,
   ],
-  providers: [
-    provideTranslocoScope('iam'),
-    provideIcons({ lucideEye, lucideEyeOff, lucideRefreshCw }),
-  ],
+  providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <form
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
-        [formGroup]="signalForm"
-        (ngSubmit)="submit()"
-      >
+      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
         <!-- #region ACCOUNT block ─────────────────────────────────────────── -->
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-8">
           <label
             hlmLabel
             for="type"
@@ -109,10 +135,14 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             </span>
           </label>
           <hlm-select
-            formControlName="type"
+            [formField]="signalForm.type"
             (valueChange)="onTypeChange($event)"
           >
-            <hlm-select-trigger buttonId="type">
+            <hlm-select-trigger
+              class="w-full"
+              [attr.aria-required]="true"
+              buttonId="type"
+            >
               <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
               <ng-template
                 hlmSelectValueTemplate
@@ -126,12 +156,14 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
               <hlm-select-item value="SERVICE">{{ t('iam.account.Type.SERVICE') }}</hlm-select-item>
             </hlm-select-content>
           </hlm-select>
-          <hlm-field-error>
-            {{ signalForm.get('type')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.type().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label
             hlmLabel
             for="code"
@@ -140,17 +172,18 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
           </label>
           <input
             id="code"
+            [formField]="signalForm.code"
             hlmInput
-            formControlName="code"
-            maxlength="64"
           />
-          <hlm-field-error>
-            {{ signalForm.get('code')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.code().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
 
         @if (showClientSelector()) {
-          <hlm-field class="col-span-12 md:col-span-6">
+          <hlm-field class="col-span-12 md:col-span-8">
             <label
               hlmLabel
               for="clientId"
@@ -165,10 +198,13 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             </label>
             <hlm-select
               [itemToString]="clientItemToString"
-              formControlName="clientId"
+              [formField]="signalForm.clientId"
               (valueChange)="onClientChange($event)"
             >
-              <hlm-select-trigger buttonId="clientId">
+              <hlm-select-trigger
+                class="w-full"
+                buttonId="clientId"
+              >
                 <hlm-select-value placeholder="{{ t('Select') }}" />
               </hlm-select-trigger>
               <hlm-select-content *hlmSelectPortal>
@@ -177,9 +213,11 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                 }
               </hlm-select-content>
             </hlm-select>
-            <hlm-field-error>
-              {{ signalForm.get('clientId')?.errors | validationMessage }}
-            </hlm-field-error>
+            @for (error of signalForm.clientId().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
           </hlm-field>
         }
 
@@ -192,18 +230,19 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
           </label>
           <input
             id="email"
+            [formField]="signalForm.email"
             hlmInput
-            formControlName="email"
-            maxlength="128"
             autocomplete="username"
             style="text-transform: lowercase"
           />
-          <hlm-field-error>
-            {{ signalForm.get('email')?.errors | validationMessage }}
-          </hlm-field-error>
+          @for (error of signalForm.email().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
 
-        @if (signalForm.get('type')?.value === 'SERVICE') {
+        @if (model().type === 'SERVICE') {
           <hlm-field class="col-span-12 md:col-span-6">
             <label
               hlmLabel
@@ -219,15 +258,16 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             </label>
             <input
               id="username-service"
+              [formField]="signalForm.username"
               hlmInput
-              formControlName="username"
-              maxlength="128"
               autocomplete="username"
               style="text-transform: lowercase"
             />
-            <hlm-field-error>
-              {{ signalForm.get('username')?.errors | validationMessage }}
-            </hlm-field-error>
+            @for (error of signalForm.username().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
           </hlm-field>
         }
 
@@ -245,33 +285,18 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
                 *
               </span>
             </label>
-            <hlm-select-multiple
-              [itemToString]="tenantItemToString"
-              formControlName="tenantIds"
-            >
-              <hlm-select-trigger buttonId="tenantIds">
-                <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
-                <ng-template
-                  hlmSelectValues
-                  let-values
-                >
-                  <hlm-select-values-content>
-                    {{ tenantItemToString(values[0]) }}
-                    @if (values.length > 1) {
-                      (+{{ values.length - 1 }})
-                    }
-                  </hlm-select-values-content>
-                </ng-template>
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                @for (option of tenantOptions(); track option.id) {
-                  <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
-                }
-              </hlm-select-content>
-            </hlm-select-multiple>
-            <hlm-field-error>
-              {{ signalForm.get('tenantIds')?.errors | validationMessage }}
-            </hlm-field-error>
+            <au-multiple-search-select
+              [inputId]="'tenantIds'"
+              [formField]="signalForm.tenantIds"
+              [options]="tenantOptions() | toOptions: '{name}'"
+              [placeholder]="t('Select')"
+              [emptyMessage]="t('NoResults')"
+            />
+            @for (error of signalForm.tenantIds().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
           </hlm-field>
 
           <hlm-field class="col-span-12 pt-9 md:col-span-4">
@@ -282,8 +307,8 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             >
               <hlm-switch
                 class="mr-2"
+                [formField]="signalForm.hasAddChildTenants"
                 inputId="hasAddChildTenants"
-                formControlName="hasAddChildTenants"
               />
               {{ t('iam.account.AddChildTenants') }}
             </label>
@@ -298,27 +323,13 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             >
               {{ t('iam.account.Tags') }}
             </label>
-            <hlm-select-multiple formControlName="tags">
-              <hlm-select-trigger buttonId="tags">
-                <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
-                <ng-template
-                  hlmSelectValues
-                  let-values
-                >
-                  <hlm-select-values-content>
-                    {{ values[0] }}
-                    @if (values.length > 1) {
-                      (+{{ values.length - 1 }})
-                    }
-                  </hlm-select-values-content>
-                </ng-template>
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                @for (tag of tagOptions(); track tag.name) {
-                  <hlm-select-item [value]="tag.name">{{ tag.name }}</hlm-select-item>
-                }
-              </hlm-select-content>
-            </hlm-select-multiple>
+            <au-multiple-search-select
+              [inputId]="'tags'"
+              [formField]="signalForm.tags"
+              [options]="tagOptionsList()"
+              [placeholder]="t('Select')"
+              [emptyMessage]="t('NoResults')"
+            />
           </hlm-field>
         }
 
@@ -330,27 +341,13 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             >
               {{ t('iam.account.Scopes') }}
             </label>
-            <hlm-select-multiple formControlName="scopes">
-              <hlm-select-trigger buttonId="scopes">
-                <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
-                <ng-template
-                  hlmSelectValues
-                  let-values
-                >
-                  <hlm-select-values-content>
-                    {{ values[0] }}
-                    @if (values.length > 1) {
-                      (+{{ values.length - 1 }})
-                    }
-                  </hlm-select-values-content>
-                </ng-template>
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                @for (scope of scopeOptions(); track scope) {
-                  <hlm-select-item [value]="scope">{{ scope }}</hlm-select-item>
-                }
-              </hlm-select-content>
-            </hlm-select-multiple>
+            <au-multiple-search-select
+              [inputId]="'scopes'"
+              [formField]="signalForm.scopes"
+              [options]="scopeOptionsList()"
+              [placeholder]="t('Select')"
+              [emptyMessage]="t('NoResults')"
+            />
           </hlm-field>
         }
 
@@ -362,30 +359,13 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             >
               {{ t('iam.account.Roles') }}
             </label>
-            <hlm-select-multiple
-              [itemToString]="roleItemToString"
-              formControlName="roleIds"
-            >
-              <hlm-select-trigger buttonId="roleIds">
-                <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
-                <ng-template
-                  hlmSelectValues
-                  let-values
-                >
-                  <hlm-select-values-content>
-                    {{ roleItemToString(values[0]) }}
-                    @if (values.length > 1) {
-                      (+{{ values.length - 1 }})
-                    }
-                  </hlm-select-values-content>
-                </ng-template>
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                @for (role of roleOptions(); track role.id) {
-                  <hlm-select-item [value]="role.id">{{ role.name }}</hlm-select-item>
-                }
-              </hlm-select-content>
-            </hlm-select-multiple>
+            <au-multiple-search-select
+              [inputId]="'roleIds'"
+              [formField]="signalForm.roleIds"
+              [options]="roleOptions() | toOptions: '{name}'"
+              [placeholder]="t('Select')"
+              [emptyMessage]="t('NoResults')"
+            />
           </hlm-field>
         }
 
@@ -397,8 +377,8 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
           >
             <hlm-switch
               class="mr-2"
+              [formField]="signalForm.isActive"
               inputId="isActive"
-              formControlName="isActive"
             />
             {{ t('iam.account.IsActive') }}
           </label>
@@ -406,60 +386,62 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
         <!-- #endregion ACCOUNT block -->
 
         <!-- #region USER block ────────────────────────────────────────────── -->
-        @if (signalForm.get('type')?.value === 'USER') {
+        @if (model().type === 'USER') {
           <div class="col-span-12 mt-4 flex items-center gap-2 border-b pb-2 text-sm font-semibold">
             {{ t('iam.account.User') }}
           </div>
 
-          <ng-container formGroupName="user">
-            <hlm-field class="col-span-12 md:col-span-6">
-              <label
-                hlmLabel
-                for="user-name"
+          <hlm-field class="col-span-12 md:col-span-6">
+            <label
+              hlmLabel
+              for="user-name"
+            >
+              {{ t('iam.account.Name') }}
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
               >
-                {{ t('iam.account.Name') }}
-                <span
-                  aria-hidden="true"
-                  class="text-muted-foreground/70 align-top text-xs"
-                >
-                  *
-                </span>
-              </label>
-              <input
-                id="user-name"
-                hlmInput
-                formControlName="name"
-                maxlength="128"
-              />
-              <hlm-field-error>
-                {{ signalForm.get('user.name')?.errors | validationMessage }}
+                *
+              </span>
+            </label>
+            <input
+              id="user-name"
+              aria-required="true"
+              [formField]="signalForm.user.name"
+              hlmInput
+            />
+            @for (error of signalForm.user.name().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
               </hlm-field-error>
-            </hlm-field>
+            }
+          </hlm-field>
 
-            <hlm-field class="col-span-12 md:col-span-6">
-              <label
-                hlmLabel
-                for="user-surname"
+          <hlm-field class="col-span-12 md:col-span-6">
+            <label
+              hlmLabel
+              for="user-surname"
+            >
+              {{ t('iam.account.Surname') }}
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
               >
-                {{ t('iam.account.Surname') }}
-                <span
-                  aria-hidden="true"
-                  class="text-muted-foreground/70 align-top text-xs"
-                >
-                  *
-                </span>
-              </label>
-              <input
-                id="user-surname"
-                hlmInput
-                formControlName="surname"
-                maxlength="255"
-              />
-              <hlm-field-error>
-                {{ signalForm.get('user.surname')?.errors | validationMessage }}
+                *
+              </span>
+            </label>
+            <input
+              id="user-surname"
+              aria-required="true"
+              [formField]="signalForm.user.surname"
+              hlmInput
+            />
+            @for (error of signalForm.user.surname().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
               </hlm-field-error>
-            </hlm-field>
-          </ng-container>
+            }
+          </hlm-field>
 
           <hlm-field class="col-span-12 md:col-span-6">
             <label
@@ -476,130 +458,103 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
             </label>
             <input
               id="username-user"
+              aria-required="true"
+              [formField]="signalForm.username"
               hlmInput
-              formControlName="username"
-              maxlength="128"
               autocomplete="username"
               style="text-transform: lowercase"
             />
-            <hlm-field-error>
-              {{ signalForm.get('username')?.errors | validationMessage }}
-            </hlm-field-error>
+            @for (error of signalForm.username().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
           </hlm-field>
 
-          <ng-container formGroupName="user">
-            @if (langOptions().length > 0) {
-              <hlm-field class="col-span-12 md:col-span-6">
-                <label
-                  hlmLabel
-                  for="user-langId"
-                >
-                  {{ t('iam.account.Language') }}
-                </label>
-                <hlm-select
-                  [itemToString]="langItemToString"
-                  formControlName="langId"
-                >
-                  <hlm-select-trigger buttonId="user-langId">
-                    <hlm-select-value placeholder="{{ t('Select') }}" />
-                  </hlm-select-trigger>
-                  <hlm-select-content *hlmSelectPortal>
-                    @for (lang of langOptions(); track lang.id) {
-                      <hlm-select-item [value]="lang.id">{{ lang.name }}</hlm-select-item>
-                    }
-                  </hlm-select-content>
-                </hlm-select>
-              </hlm-field>
-            }
-
+          @if (langOptions().length > 0) {
             <hlm-field class="col-span-12 md:col-span-6">
               <label
                 hlmLabel
-                for="user-password"
+                for="user-langId"
               >
-                {{ t('iam.account.Password') }}
+                {{ t('iam.account.Language') }}
+              </label>
+              <hlm-select
+                [itemToString]="langItemToString"
+                [formField]="signalForm.user.langId"
+              >
+                <hlm-select-trigger
+                  class="w-full"
+                  buttonId="user-langId"
+                >
+                  <hlm-select-value placeholder="{{ t('Select') }}" />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal>
+                  @for (lang of langOptions(); track lang.id) {
+                    <hlm-select-item [value]="lang.id">{{ lang.name }}</hlm-select-item>
+                  }
+                </hlm-select-content>
+              </hlm-select>
+            </hlm-field>
+          }
+
+          <hlm-field class="col-span-12 md:col-span-6">
+            <label
+              hlmLabel
+              for="user-password"
+            >
+              {{ t('iam.account.Password') }}
+              @if (mode() === 'new') {
                 <span
                   aria-hidden="true"
                   class="text-muted-foreground/70 align-top text-xs"
                 >
                   *
                 </span>
-              </label>
-              <div class="flex gap-2">
-                <input
-                  id="user-password"
-                  class="flex-1"
-                  [type]="passwordToggle.type()"
-                  hlmInput
-                  formControlName="password"
-                  maxlength="30"
-                  autocomplete="new-password"
-                />
-                <button
-                  type="button"
-                  [attr.aria-label]="
-                    passwordToggle.visible()
-                      ? t('iam.account.HidePassword')
-                      : t('iam.account.ShowPassword')
-                  "
-                  hlmBtn
-                  variant="outline"
-                  size="sm"
-                  (click)="passwordToggle.toggle()"
-                >
-                  <ng-icon
-                    [name]="passwordToggle.visible() ? 'lucideEyeOff' : 'lucideEye'"
-                    hlm
-                    size="sm"
-                  />
-                </button>
-                <button
-                  type="button"
-                  [attr.aria-label]="t('iam.account.GeneratePassword')"
-                  hlmBtn
-                  variant="outline"
-                  size="sm"
-                  (click)="onGeneratePassword()"
-                >
-                  <ng-icon
-                    name="lucideRefreshCw"
-                    hlm
-                    size="sm"
-                  />
-                </button>
-              </div>
-              <hlm-field-error>
-                {{ signalForm.get('user.password')?.errors | validationMessage }}
+              }
+            </label>
+            <aurora-password-input
+              [inputId]="'user-password'"
+              [formField]="signalForm.user.password"
+              [showPasswordLabel]="t('ShowPassword')"
+              [hidePasswordLabel]="t('HidePassword')"
+              [generatePasswordLabel]="t('GeneratePassword')"
+              (generated)="onGeneratePassword($event)"
+            />
+            @for (error of signalForm.user.password().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
               </hlm-field-error>
-            </hlm-field>
+            }
+          </hlm-field>
 
-            <div class="col-span-12 md:col-span-6">
-              <au-hlm-password-strength
-                [password]="passwordValue()"
-                [rules]="passwordRules"
-              />
-            </div>
+          <div class="col-span-12 md:col-span-6">
+            <au-hlm-password-strength
+              [password]="model().user.password"
+              [rules]="passwordRules"
+            />
+          </div>
 
-            <hlm-field class="col-span-12 md:col-span-6">
-              <label
-                hlmLabel
-                for="user-repeatPassword"
-              >
-                {{ t('iam.account.RepeatPassword') }}
-              </label>
-              <input
-                id="user-repeatPassword"
-                type="password"
-                hlmInput
-                formControlName="repeatPassword"
-                maxlength="30"
-                autocomplete="new-password"
-              />
-              <hlm-field-error>
-                {{ signalForm.get('user.repeatPassword')?.errors | validationMessage }}
+          <hlm-field class="col-span-12 md:col-span-6">
+            <label
+              hlmLabel
+              for="user-repeatPassword"
+            >
+              {{ t('iam.account.RepeatPassword') }}
+            </label>
+            <input
+              id="user-repeatPassword"
+              type="password"
+              [formField]="signalForm.user.repeatPassword"
+              hlmInput
+              autocomplete="new-password"
+            />
+            @for (error of signalForm.user.repeatPassword().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
               </hlm-field-error>
-            </hlm-field>
-          </ng-container>
+            }
+          </hlm-field>
         }
         <!-- #endregion USER block -->
       </form>
@@ -608,12 +563,15 @@ const PASSWORD_RULES: HlmPasswordStrengthRules = {
 })
 export class AccountFormComponent {
   // injections
-  private readonly fb = inject(FormBuilder);
-  private readonly injector = inject(Injector);
+  private readonly apollo = inject(Apollo);
 
   // inputs
   readonly initial = input<IamAccount | null>(null);
-  readonly mode = input.required<'new' | 'edit'>();
+  // `input` with a default (NOT `input.required`): the schema's `readonly(type)`
+  // reads mode() during eager form construction, before inputs bind — a required
+  // input would throw NG0950 there. Defaulting to 'new' keeps that early read safe;
+  // the real value ('new'|'edit') is always provided by the host before render.
+  readonly mode = input<'new' | 'edit'>('new');
   readonly tenantOptions = input<IamTenant[]>([]);
   readonly roleOptions = input<IamRole[]>([]);
   readonly tagOptions = input<IamTag[]>([]);
@@ -624,52 +582,198 @@ export class AccountFormComponent {
   readonly save = output<IamAccount>();
   readonly cancel = output<void>();
 
-  // composables
-  protected readonly passwordToggle = usePasswordToggle();
-  private readonly passwordGenerator = usePasswordGenerator(PASSWORD_GENERATOR_DEFAULTS);
-
-  // signals
-  protected readonly passwordValue = signal('');
-  protected readonly scopeOptions = signal<string[]>([]);
+  // constants
   protected readonly passwordRules = PASSWORD_RULES;
 
-  // form
-  readonly signalForm: FormGroup = this.fb.group({
-    id: [null],
-    type: [null, [Validators.required]],
-    code: ['', [Validators.maxLength(64)]],
-    email: ['', { validators: [Validators.email, Validators.maxLength(128)], updateOn: 'blur' }],
-    username: [
-      '',
-      {
-        validators: [Validators.required, Validators.maxLength(128)],
-        updateOn: 'blur',
+  // ─── Model (D2: user always present, nulled only at submit) ─────────────
+
+  protected readonly model = linkedSignal<AccountFormModel>(() => {
+    const init = this.initial();
+    const userInit = (init as IamAccount & { user?: Record<string, unknown> | null })?.user ?? null;
+
+    return {
+      id: init?.id ?? null,
+      type: (init?.type as IamAccountTypeEnum | null) ?? null,
+      code: init?.code ?? '',
+      email: init?.email ?? '',
+      username: init?.username ?? '',
+      isActive: init?.isActive ?? true,
+      clientId: init?.clientId ?? null,
+      tags: (init?.tags ?? []).filter((v): v is string => typeof v === 'string'),
+      scopes: (init?.scopes ?? []).filter((v): v is string => typeof v === 'string'),
+      tenantIds: (init?.tenants ?? []).flatMap((t) => (t?.id ? [t.id] : [])),
+      hasAddChildTenants: false,
+      roleIds: (init?.roles ?? []).flatMap((r) => (r?.id ? [r.id] : [])),
+      dApplicationCodes: (init?.dApplicationCodes ?? []).filter(
+        (v): v is string => typeof v === 'string',
+      ),
+      dPermissions: (init?.dPermissions as Record<string, unknown>) ?? {},
+      dTenants: (init?.dTenants ?? []).filter((v): v is string => typeof v === 'string'),
+      user: {
+        id: (userInit?.['id'] as string | null) ?? null,
+        name: (userInit?.['name'] as string) ?? '',
+        surname: (userInit?.['surname'] as string) ?? '',
+        langId: (userInit?.['langId'] as string | null) ?? null,
+        password: '',
+        repeatPassword: '',
+        isTwoFactorAuthenticationEnabled:
+          (userInit?.['isTwoFactorAuthenticationEnabled'] as boolean) ?? false,
       },
-    ],
-    isActive: [true],
-    clientId: [null, [Validators.required]],
-    tags: [[]],
-    scopes: [[]],
-    tenantIds: [[], [Validators.required]],
-    hasAddChildTenants: [false],
-    roleIds: [[]],
-    dApplicationCodes: [[]],
-    dPermissions: [{}],
-    dTenants: [[]],
-    user: this.fb.group({
-      id: [null],
-      name: [''],
-      surname: [''],
-      langId: [null],
-      password: [''],
-      repeatPassword: [''],
-      isTwoFactorAuthenticationEnabled: [false],
-    }),
+    };
   });
 
-  // derived
+  // ─── Avoid-values for edit mode (async uniqueness) ───────────────────────
+
+  private readonly avoidEmail = computed<string[]>(() => {
+    const init = this.initial();
+    if (this.mode() === 'edit' && init?.email) return [init.email.toLowerCase()];
+    return [];
+  });
+
+  private readonly avoidUsername = computed<string[]>(() => {
+    const init = this.initial();
+    if (this.mode() === 'edit' && init?.username) return [init.username.toLowerCase()];
+    return [];
+  });
+
+  // ─── Schema (D3, D4, D1 native validateAsync) ───────────────────────────
+
+  readonly signalForm = form(this.model, (path) => {
+    // type: required + D3 edit-mode lock via SF `readonly()`. It locks the
+    // control THROUGH the [formField] binding (a manual template [disabled] is
+    // overridden by the field directive, so it must be the schema). `readonly()`
+    // is structural logic SF evaluates EAGERLY at form construction, before
+    // inputs bind — which is why `mode` is a defaulted `input` ('new'), NOT
+    // `input.required`: an early read of a required input throws NG0950 and
+    // blanks the form. The value stays in the model and is submitted regardless.
+    required(path.type);
+    readonly(path.type, { when: () => this.mode() === 'edit' });
+
+    // code
+    maxLength(path.code, 64);
+
+    // email: sync format validation + blur-debounced async uniqueness (D1 native)
+    maxLength(path.email, 128);
+    email(path.email);
+    debounce(path.email, 'blur');
+    validateAsync(path.email, {
+      params: (ctx) => ({
+        email: (ctx.value() ?? '').toLowerCase(),
+        avoidEmails: this.avoidEmail(),
+      }),
+      factory: (paramsSignal) =>
+        rxResource({
+          params: paramsSignal,
+          stream: ({ params: p }) => {
+            if (!p || !p.email) return undefined as never;
+            return this.apollo
+              .query<{ iamCheckUniqueEmailAccount: boolean }>({
+                query: checkUniqueEmailAccountQuery,
+                variables: { email: p.email, avoidEmails: p.avoidEmails },
+                fetchPolicy: 'no-cache',
+              })
+              .pipe(map((result) => result.data?.iamCheckUniqueEmailAccount ?? true));
+          },
+        }),
+      onSuccess: (isAvailable) => (isAvailable ? [] : [{ kind: 'uniqueEmail' }]),
+      onError: () => [],
+    });
+
+    // username: required + blur-debounced async uniqueness
+    required(path.username);
+    maxLength(path.username, 128);
+    debounce(path.username, 'blur');
+    validateAsync(path.username, {
+      params: (ctx) => ({
+        username: (ctx.value() ?? '').toLowerCase(),
+        avoidUsernames: this.avoidUsername(),
+      }),
+      factory: (paramsSignal) =>
+        rxResource({
+          params: paramsSignal,
+          stream: ({ params: p }) => {
+            if (!p || !p.username) return undefined as never;
+            return this.apollo
+              .query<{ iamCheckUniqueUsernameAccount: boolean }>({
+                query: checkUniqueUsernameAccountQuery,
+                variables: { username: p.username, avoidUsernames: p.avoidUsernames },
+                fetchPolicy: 'no-cache',
+              })
+              .pipe(map((result) => result.data?.iamCheckUniqueUsernameAccount ?? true));
+          },
+        }),
+      onSuccess: (isAvailable) => (isAvailable ? [] : [{ kind: 'uniqueUsername' }]),
+      onError: () => [],
+    });
+
+    // clientId: required for creation (any new account, including the zero-matching-client
+    // case where the selector is hidden), not required in edit (it is a hidden field there).
+    required(path.clientId, { when: () => this.mode() === 'new' });
+
+    // tenantIds: at least one required when multiple options are shown.
+    // Signal Forms `required` uses isEmpty() which only flags null/undefined/''/false/NaN;
+    // an empty array [] is truthy so `required` does not fire. Use `validate()` instead.
+    validate(path.tenantIds, () => {
+      if (!this.showTenantsInput()) return [];
+      const ids = this.model().tenantIds;
+      if (!ids || ids.length === 0) return [{ kind: 'required' }];
+      return [];
+    });
+
+    // user.name + user.surname: required only for USER type (D4)
+    required(path.user.name, { when: () => this.model().type === IamAccountTypeEnum.USER });
+    maxLength(path.user.name, 128);
+    required(path.user.surname, { when: () => this.model().type === IamAccountTypeEnum.USER });
+    maxLength(path.user.surname, 255);
+
+    // user.password: required + rules only for new USER account (D4)
+    required(path.user.password, {
+      when: () => this.model().type === IamAccountTypeEnum.USER && this.mode() === 'new',
+    });
+    minLength(path.user.password, 8, {
+      when: () => this.model().type === IamAccountTypeEnum.USER,
+    });
+    maxLength(path.user.password, 30);
+    validate(path.user.password, () => {
+      if (this.model().type !== IamAccountTypeEnum.USER) return [];
+      const value = this.model().user.password;
+      if (!value) return [];
+      const failed: string[] = [];
+      if (!/[0-9]/.test(value)) failed.push('digit');
+      if (!SPECIAL_CHAR_REGEX.test(value)) failed.push('specialCharacter');
+      if (!/[a-z]/.test(value)) failed.push('lowerCase');
+      if (!/[A-Z]/.test(value)) failed.push('upperCase');
+      if (failed.length > 0) return [{ kind: 'passwordRule', failed }];
+      return [];
+    });
+
+    // user.repeatPassword: required + match check (D4)
+    required(path.user.repeatPassword, {
+      when: () => this.model().type === IamAccountTypeEnum.USER && this.mode() === 'new',
+    });
+    maxLength(path.user.repeatPassword, 30);
+    validate(path.user.repeatPassword, () => {
+      if (this.model().type !== IamAccountTypeEnum.USER) return [];
+      const pw = this.model().user.password;
+      const repeat = this.model().user.repeatPassword;
+      if (repeat === '' && pw === '') return [];
+      if (pw !== repeat) return [{ kind: 'matchOther' }];
+      return [];
+    });
+  });
+
+  // ─── Derived state ───────────────────────────────────────────────────────
+
+  // Memoize `type` so derived state (and the auto-select effect) react ONLY to
+  // type changes — not to every model write. Otherwise `filteredClients` tracks
+  // the whole `model` signal and returns a NEW array on each recompute, so the
+  // auto-select effect writing `model.clientId` → model emits → filteredClients
+  // re-emits (new ref) → effect re-fires → infinite loop that freezes the page
+  // when exactly one client matches the selected type.
+  private readonly accountType = computed(() => this.model().type);
+
   protected readonly filteredClients = computed<OAuthClient[]>(() => {
-    const type = this.signalForm.get('type')?.value as IamAccountTypeEnum | null;
+    const type = this.accountType();
     if (!type) return this.clientOptions();
     const wantedGrantType =
       type === IamAccountTypeEnum.USER
@@ -678,237 +782,163 @@ export class AccountFormComponent {
     return this.clientOptions().filter((client) => client.grantType === wantedGrantType);
   });
 
-  protected readonly showClientSelector = computed(() => {
+  readonly showClientSelector = computed(() => {
     if (this.mode() !== 'new') return false;
     return this.filteredClients().length > 1;
   });
 
-  protected readonly showTenantsInput = computed(() => this.tenantOptions().length > 1);
+  readonly showTenantsInput = computed(() => this.tenantOptions().length > 1);
 
-  protected readonly tenantItemToString = itemLabelOf(this.tenantOptions);
-  protected readonly roleItemToString = itemLabelOf(this.roleOptions);
   protected readonly clientItemToString = itemLabelOf(this.clientOptions);
   protected readonly langItemToString = itemLabelOf(this.langOptions);
 
-  private statusSubscriptions: Subscription[] = [];
+  // scopeOptions derived from the selected client. linkedSignal (not signal+effect): the
+  // edit-mode initial value is computed declaratively from initial().client; user-driven
+  // writes (onClientChange / onTypeChange / single-client auto-select) override it between
+  // recomputations, and it re-seeds if `initial()` changes — same pattern as `model`.
+  protected readonly scopeOptions = linkedSignal<string[]>(() => {
+    const init = this.initial();
+    if (init && this.mode() === 'edit') {
+      const client = (init as IamAccount & { client?: OAuthClient | null }).client;
+      if (client) return this.extractScopeOptions(client);
+    }
+    return [];
+  });
+
+  protected readonly scopeOptionsList = computed(() =>
+    this.scopeOptions().map((s) => ({ value: s, label: s })),
+  );
+
+  // tags are stored as a string[] of NAMES (the model hydrates `tags` from name strings,
+  // and the submit payload must carry names). The `toOptions` pipe would set value=id (UUID),
+  // which breaks edit hydration and corrupts the payload — so map name → value explicitly.
+  protected readonly tagOptionsList = computed(() =>
+    this.tagOptions().map((tag) => ({ value: tag.name, label: tag.name })),
+  );
+
+  // ─── Auto-select effects ─────────────────────────────────────────────────
 
   constructor() {
-    // Sync password value into signal for the strength indicator
-    this.statusSubscriptions.push(
-      this.signalForm.get('user.password')!.valueChanges.subscribe((value: string) => {
-        this.passwordValue.set(value ?? '');
-        this.signalForm.get('user.repeatPassword')?.updateValueAndValidity({ emitEvent: false });
-      }),
-    );
-
-    // Re-run autoselect logic when option lists change
+    // Auto-select single tenant in new mode
     effect(() => {
       const tenants = this.tenantOptions();
       if (tenants.length === 1 && this.mode() === 'new') {
-        this.signalForm.get('tenantIds')?.setValue([tenants[0].id]);
+        this.model.update((m) => ({ ...m, tenantIds: [tenants[0].id] }));
       }
+    });
 
+    // Auto-select single client in new mode. The model write is a no-op when
+    // clientId is already set (returns the same `m`, so the signal does not
+    // emit) — defense-in-depth against the auto-select feedback loop.
+    effect(() => {
       const clients = this.filteredClients();
       if (clients.length === 1 && this.mode() === 'new') {
-        this.signalForm.get('clientId')?.setValue(clients[0].id);
+        const id = clients[0].id;
+        this.model.update((m) => (m.clientId === id ? m : { ...m, clientId: id }));
         this.scopeOptions.set(this.extractScopeOptions(clients[0]));
       }
     });
-
-    // Hydrate from `initial` when it changes
-    effect(() => {
-      const init = this.initial();
-      if (init) {
-        this.hydrate(init);
-      }
-    });
-
-    // Wire async validators on email/username once injector is ready
-    this.registerAsyncValidators();
   }
 
-  // ─── methods ───────────────────────────────────────────────
+  // ─── Event handlers ──────────────────────────────────────────────────────
 
-  private hydrate(account: IamAccount): void {
-    const userValue = (account as IamAccount & { user?: { id?: string } | null }).user ?? null;
-    // Full form-shape value — every control listed. SignalForms migration target
-    // is `model.set(value)` which replaces the entire state, so any field missing
-    // here would land as null. Keep this object exhaustive.
-    this.signalForm.reset({
-      ...account,
-      hasAddChildTenants: false,
-      tenantIds: (account.tenants ?? []).flatMap((t) => (t?.id ? [t.id] : [])),
-      roleIds: (account.roles ?? []).flatMap((r) => (r?.id ? [r.id] : [])),
-      user: userValue
-        ? {
-            id: userValue.id,
-            name: (userValue as { name?: string }).name ?? '',
-            surname: (userValue as { surname?: string }).surname ?? '',
-            langId: (userValue as { langId?: string | null }).langId ?? null,
-            password: '',
-            repeatPassword: '',
-            isTwoFactorAuthenticationEnabled:
-              (userValue as { isTwoFactorAuthenticationEnabled?: boolean })
-                .isTwoFactorAuthenticationEnabled ?? false,
+  protected onTypeChange(value: IamAccountTypeEnum | null | undefined): void {
+    if (!value || this.mode() !== 'new') return;
+    // Idempotent writes: when clientId is already correct we return the SAME
+    // model object so the signal does not emit. Without this, the [formField]
+    // re-sync re-emits the select's (valueChange) → onTypeChange → model write
+    // → re-sync → ... an infinite loop that freezes the page on type selection.
+    const filtered = this.filteredClients();
+    if (filtered.length === 1) {
+      const id = filtered[0].id;
+      this.model.update((m) => (m.clientId === id ? m : { ...m, clientId: id }));
+      this.scopeOptions.set(this.extractScopeOptions(filtered[0]));
+    } else if (filtered.length === 0) {
+      this.model.update((m) => (m.clientId === null ? m : { ...m, clientId: null }));
+      if (this.scopeOptions().length) this.scopeOptions.set([]);
+    }
+  }
+
+  protected onClientChange(clientId: string | null | undefined): void {
+    const client = this.clientOptions().find((option) => option.id === clientId);
+    this.scopeOptions.set(client ? this.extractScopeOptions(client) : []);
+  }
+
+  protected onGeneratePassword(generated: string): void {
+    // The <aurora-password-input> component already wrote `generated` into
+    // signalForm.user.password (via formField().value.set). Mirror the same
+    // value into repeatPassword so the confirm field stays in sync.
+    this.model.update((m) => ({
+      ...m,
+      user: { ...m.user, repeatPassword: generated },
+    }));
+  }
+
+  // ─── Submit (D2, UUID generation, sanitization) ──────────────────────────
+
+  submit(): void {
+    // `ignoreValidators: 'none'` makes submit() gate on valid() (no errors AND no pending
+    // validators). The default ('pending') only checks invalid(), so an in-flight async
+    // uniqueness validator — which leaves the field `unknown`, not `invalid` — would let a
+    // duplicate slip through in the race window before the debounced query resolves.
+    submit(this.signalForm, {
+      ignoreValidators: 'none',
+      action: async () => {
+        // Build a mutable snapshot; cast to allow user → null for SERVICE accounts (D2).
+        const snapshot = this.model();
+        const raw: Omit<AccountFormModel, 'user'> & { user: AccountFormUser | null } = {
+          ...snapshot,
+          user: { ...snapshot.user },
+        };
+
+        // Generate UUIDs for new mode
+        if (this.mode() === 'new') {
+          if (!raw.id) raw.id = crypto.randomUUID();
+          if (raw.type === IamAccountTypeEnum.USER && raw.user) {
+            const userId = raw.user.id ?? crypto.randomUUID();
+            raw.user = { ...raw.user, id: userId, accountId: raw.id } as AccountFormUser & {
+              accountId: string;
+            };
           }
-        : {
-            id: null,
-            name: '',
-            surname: '',
-            langId: null,
-            password: '',
-            repeatPassword: '',
-            isTwoFactorAuthenticationEnabled: false,
-          },
+        }
+
+        // Sanitize: lowercase email/username
+        if (typeof raw.email === 'string') raw.email = raw.email.toLowerCase();
+        if (typeof raw.username === 'string') raw.username = raw.username.toLowerCase();
+
+        // Sanitize: null user for SERVICE (D2)
+        if (raw.type !== IamAccountTypeEnum.USER) {
+          raw.user = null;
+        } else if (raw.user) {
+          // Strip repeatPassword (never part of the API payload).
+          const { repeatPassword: _stripped, ...userWithoutRepeat } =
+            raw.user as AccountFormUser & {
+              accountId?: string;
+              repeatPassword?: string;
+            };
+          raw.user = userWithoutRepeat as AccountFormUser;
+
+          // Edit mode + empty password = "keep the current password". The key must be
+          // ABSENT from the payload: sending '' hits the backend password validator
+          // (min length 8) and 400s before the handler's own skip-empty guard runs.
+          // Omitting it leaves the stored password untouched (the field is optional on
+          // the update input and sanitizeRecord skips absent fields).
+          if (this.mode() === 'edit' && !raw.user.password) {
+            const { password: _omittedPassword, ...userWithoutPassword } = raw.user;
+            raw.user = userWithoutPassword as AccountFormUser;
+          }
+        }
+
+        this.save.emit(raw as unknown as IamAccount);
+      },
     });
-
-    // Edit-mode locks the type
-    if (this.mode() === 'edit') {
-      this.signalForm.get('type')?.disable({ emitEvent: false });
-    }
-
-    // Re-register async validators with avoidValues = [original email/username]
-    this.registerAsyncValidators(account.email ?? undefined, account.username);
-
-    // Initialize scopeOptions from the existing client's scopeOptions if available
-    const client = (account as IamAccount & { client?: OAuthClient | null }).client;
-    if (client) {
-      this.scopeOptions.set(this.extractScopeOptions(client));
-    }
-
-    // Re-apply password validators for the current type
-    this.applyPasswordValidators(account.type as IamAccountTypeEnum);
   }
 
-  private registerAsyncValidators(avoidEmail?: string, avoidUsername?: string): void {
-    const emailControl = this.signalForm.get('email');
-    const usernameControl = this.signalForm.get('username');
-    emailControl?.setAsyncValidators([
-      uniqueEmailValidator(this.injector, avoidEmail ? [avoidEmail.toLowerCase()] : []),
-    ]);
-    usernameControl?.setAsyncValidators([
-      uniqueUsernameValidator(this.injector, avoidUsername ? [avoidUsername.toLowerCase()] : []),
-    ]);
-    emailControl?.updateValueAndValidity({ emitEvent: false });
-    usernameControl?.updateValueAndValidity({ emitEvent: false });
-  }
-
-  private applyPasswordValidators(type: IamAccountTypeEnum): void {
-    const passwordControl = this.signalForm.get('user.password');
-    const repeatControl = this.signalForm.get('user.repeatPassword');
-    const nameControl = this.signalForm.get('user.name');
-    const surnameControl = this.signalForm.get('user.surname');
-
-    if (type !== IamAccountTypeEnum.USER) {
-      passwordControl?.clearValidators();
-      repeatControl?.clearValidators();
-      nameControl?.clearValidators();
-      surnameControl?.clearValidators();
-    } else {
-      const baseRules = [
-        Validators.minLength(8),
-        Validators.maxLength(30),
-        passwordRulesValidator({
-          digit: true,
-          specialCharacter: true,
-          lowerCase: true,
-          upperCase: true,
-        }),
-      ];
-      const required = this.mode() === 'new' ? [Validators.required] : [];
-
-      passwordControl?.setValidators([...required, ...baseRules]);
-      repeatControl?.setValidators([
-        ...required,
-        Validators.maxLength(30),
-        matchOtherValidator('password'),
-      ]);
-      nameControl?.setValidators([Validators.required, Validators.maxLength(128)]);
-      surnameControl?.setValidators([Validators.required, Validators.maxLength(255)]);
-    }
-
-    [passwordControl, repeatControl, nameControl, surnameControl].forEach((control) =>
-      control?.updateValueAndValidity({ emitEvent: false }),
-    );
-  }
+  // ─── Private helpers ─────────────────────────────────────────────────────
 
   private extractScopeOptions(client: OAuthClient): string[] {
     const raw = (client as OAuthClient & { scopeOptions?: unknown }).scopeOptions;
     if (Array.isArray(raw)) return raw.filter((item): item is string => typeof item === 'string');
     return [];
-  }
-
-  protected onTypeChange(value: IamAccountTypeEnum | null): void {
-    if (!value) return;
-    this.applyPasswordValidators(value);
-    if (this.mode() === 'new') {
-      const filtered = this.filteredClients();
-      if (filtered.length === 1) {
-        this.signalForm.get('clientId')?.setValue(filtered[0].id);
-        this.scopeOptions.set(this.extractScopeOptions(filtered[0]));
-      } else if (filtered.length === 0) {
-        this.signalForm.get('clientId')?.setValue(null);
-        this.scopeOptions.set([]);
-      }
-    }
-  }
-
-  protected onClientChange(clientId: string | null): void {
-    const client = this.clientOptions().find((option) => option.id === clientId);
-    this.scopeOptions.set(client ? this.extractScopeOptions(client) : []);
-  }
-
-  protected onGeneratePassword(): void {
-    const generated = this.passwordGenerator.generate();
-    const userGroup = this.signalForm.get('user') as FormGroup;
-    userGroup.get('password')?.setValue(generated);
-    userGroup.get('repeatPassword')?.setValue(generated);
-    userGroup.get('password')?.markAsDirty();
-    userGroup.get('repeatPassword')?.markAsDirty();
-  }
-
-  submit(): void {
-    if (this.signalForm.pending) {
-      // Wait for async validators to settle before evaluating
-      const sub = this.signalForm.statusChanges.subscribe((status) => {
-        if (status !== 'PENDING') {
-          sub.unsubscribe();
-          this.submit();
-        }
-      });
-      return;
-    }
-
-    if (this.signalForm.invalid) {
-      this.signalForm.markAllAsTouched();
-      return;
-    }
-
-    const raw = this.signalForm.getRawValue() as IamAccount & {
-      user?: Record<string, unknown> | null;
-    };
-
-    // GraphQL contract requires non-null ids on IamCreateAccountInput and IamCreateUserInput.
-    // The backend handler overwrites these internally, but coerceInputValue rejects the request
-    // before reaching the resolver if they are null. Generate them client-side for new flows.
-    if (this.mode() === 'new') {
-      if (!raw.id) raw.id = crypto.randomUUID();
-      if (raw.type === IamAccountTypeEnum.USER && raw.user) {
-        if (!raw.user['id']) raw.user['id'] = crypto.randomUUID();
-        raw.user['accountId'] = raw.id;
-      }
-    }
-
-    // Sanitize payload
-    if (raw.user) {
-      delete (raw.user as Record<string, unknown>)['repeatPassword'];
-      if (raw.type !== IamAccountTypeEnum.USER) {
-        raw.user = null;
-      }
-    }
-    if (typeof raw.email === 'string') raw.email = raw.email.toLowerCase();
-    if (typeof raw.username === 'string') raw.username = raw.username.toLowerCase();
-
-    this.save.emit(raw);
   }
 }

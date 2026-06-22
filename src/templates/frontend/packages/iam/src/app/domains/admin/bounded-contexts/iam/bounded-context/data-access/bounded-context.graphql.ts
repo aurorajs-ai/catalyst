@@ -14,9 +14,6 @@ export const fields = `
   updatedAt
 `;
 
-export const relationsFields = `
-`;
-
 // default methods
 export const paginationQuery = gql`
   query IamPaginateBoundedContexts($query: QueryStatement, $constraint: QueryStatement) {
@@ -43,32 +40,6 @@ export const findByIdQuery = gql`
       id
       #FIELDS
     }
-  }
-`;
-
-export const findByIdWithRelationsQuery = gql`
-  query IamFindBoundedContextByIdWithRelations (
-    $id: ID
-    $constraint: QueryStatement
-    $queryPaginatePermissions: QueryStatement
-    $constraintPaginatePermissions: QueryStatement
-  ) {
-    object: iamFindBoundedContextById (
-      id: $id
-      constraint: $constraint
-    ) {
-      id
-      #FIELDS
-    }
-    iamPaginatePermissions (
-      query: $queryPaginatePermissions
-      constraint: $constraintPaginatePermissions
-    ) {
-      total
-      rows
-      count
-    }
-    ${relationsFields}
   }
 `;
 

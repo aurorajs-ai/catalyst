@@ -29,9 +29,6 @@ export const fields = `
   updatedAt
 `;
 
-export const relationsFields = `
-`;
-
 // default methods
 export const paginationQuery = gql`
   query IamPaginatePermissions($query: QueryStatement, $constraint: QueryStatement) {
@@ -58,22 +55,6 @@ export const findByIdQuery = gql`
       id
       #FIELDS
     }
-  }
-`;
-
-export const findByIdWithRelationsQuery = gql`
-  query IamFindPermissionByIdWithRelations (
-    $id: ID
-    $constraint: QueryStatement
-  ) {
-    object: iamFindPermissionById (
-      id: $id
-      constraint: $constraint
-    ) {
-      id
-      #FIELDS
-    }
-    ${relationsFields}
   }
 `;
 

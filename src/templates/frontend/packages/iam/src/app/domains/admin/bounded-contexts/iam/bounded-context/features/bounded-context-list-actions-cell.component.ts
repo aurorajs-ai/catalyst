@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
@@ -14,7 +14,6 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 
 @Component({
   selector: 'au-bounded-context-list-actions-cell',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports, HlmIconImports],
   providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
   template: `
