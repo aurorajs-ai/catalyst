@@ -15,22 +15,22 @@ After a regen with `--force` (or after any regen that ran on a file with a hash 
                           (b) a human developer
                           (c) you, the AI, this session
 
-<file>.origin.<ext>     ← what catalyst proposes to write now: the raw
-                          new template output. NOT merged with anything
-                          from <file> — there is no per-region merge.
+<file>.origin.<ext>     ← what catalyst proposes to write now. Already merged
+                          with the user's preservation-region bodies from
+                          <file>, but the skeleton is the new template output.
 ```
 
 Your job is to decide which version wins, possibly per hunk. The right answer depends on which of the three potential authors contributed which hunk.
 
 ### Why `.origin` exists at all
 
-The codegen tracks, per file, an integrity hash in the lockfile (`<bc>.<module>.<scope>.lock.json`): the `sha1` of the **full file content** it last wrote. On every regen:
+The codegen tracks, per file, a `skeleton hash` in the lockfile (`<bc>.<module>.<scope>.lock.json`). The skeleton is the file content with preservation regions stripped out. On every regen:
 
-1. The `sha1` of the file currently on disk is computed.
-2. If it matches the stored hash → nobody touched the file since the last regen; it is overwritten in place with the new template output and the new hash is stored. No `.origin`.
-3. If it does NOT match → someone edited the file. The codegen does **not** touch `<file>`; it writes the fresh template output to `<file>.origin.<ext>` and lets you reconcile.
+1. The current skeleton hash on disk is computed.
+2. If it matches the stored hash → the file is regenerated transparently (preservation regions preserved; skeleton replaced; new skeleton hash stored). No `.origin`.
+3. If it does NOT match → someone edited the file outside the preservation regions. The codegen does **not** touch `<file>`; it writes the proposal to `<file>.origin.<ext>` and lets you reconcile.
 
-So the existence of a `.origin` file is a signal: **this file diverged from what the codegen last wrote**. There is no in-file "preserve this" mechanism — `.origin` is the single seam between regeneration and customization.
+So the existence of a `.origin` file is a signal: **the skeleton of this file diverged from what the codegen thinks it produced**. Something happened outside the safe preservation regions.
 
 ---
 
@@ -38,8 +38,8 @@ So the existence of a `.origin` file is a signal: **this file diverged from what
 
 | Author | Typical signature | How to detect |
 |---|---|---|
-| **Codegen** (previous run) | Boilerplate, type imports, module scaffolding, signal API shells, exported class declarations, route resolver shape | These are the parts that match the surrounding code style and pattern — the bulk of the template output. |
-| **User** (human developer) | Business logic, custom validators, domain-specific labels, integration code, comments that explain *why* not *what* | `git log -p <file>` shows the developer's commits. `git blame <file>` attributes lines. |
+| **Codegen** (previous run) | Boilerplate, type imports, module scaffolding, signal API shells, exported class declarations, route resolver shape | These are the parts that match the surrounding code style and pattern. They tend to live on the "skeleton" side. |
+| **User** (human developer) | Business logic, custom validators, domain-specific labels, integration code, comments that explain *why* not *what*, anything inside `AURORA:*-START/END` markers | `git log -p <file>` shows the developer's commits. `git blame <file>` attributes lines. |
 | **AI session** (you, now) | Anything that landed in `<file>` during this conversation, before the regen ran | Check the conversation history. Also: `git diff HEAD <file>` — if the file is modified but not committed and the diff aligns with what you wrote, it is yours. |
 
 The three are not always cleanly separable. A user might have edited code that the AI wrote earlier; the AI might have refactored code originally produced by the codegen. The point of the analysis is not to assign blame — it is to decide which version is the *better starting point* for the file going forward.
@@ -65,7 +65,7 @@ Run `catalyst origin diff <path>` and read the unified patch end-to-end. Mentall
 |---|---|
 | All (C) | `catalyst origin accept <path>` — pure template improvement, adopt outright |
 | All (U) | `catalyst origin reject <path>` — user code that the new template would clobber; keep current |
-| All (A) | These are your own session edits the template would clobber. To keep them, `reject` (your file stays as-is). If the new template ALSO carries improvements you want layered on top of your edits → three-way merge (Step 3). If your edits are now redundant (the template does the same thing) → `accept`. |
+| All (A) | If the AI hunks belong inside a preservation region that exists in the new proposal → `accept` (the merge already preserved them). If they live OUTSIDE preservation regions and the new template overlaps them → do the three-way merge (Step 3). If the AI work is no longer needed → `reject`. |
 | Mix of (C) and (U) | Three-way merge (Step 3). Default to safety: rather lose the template improvement than lose user code. |
 | Mix of (C) and (A) | Three-way merge (Step 3). The AI knows what it wrote, so re-applying is feasible. |
 | Mix of (U) and (A) | Three-way merge (Step 3). |
@@ -131,7 +131,7 @@ The most common mistake: blindly running `catalyst origin accept` on a subtree a
 
 ## Pitfalls
 
-- **The `.origin` is the raw template output — nothing from your file is merged into it.** What you see in `<file>.origin.<ext>` is exactly what the codegen would write from scratch; your current file is left untouched on disk. Deciding what to keep (`reject`), adopt (`accept`), or layer (three-way merge) is entirely up to you via the `diff`/`accept`/`reject` flow.
+- **The `.origin` file already contains user preservation regions.** The codegen merges them in *before* writing `.origin`, so the proposal you see is not the raw template output. If a region's body is identical in current and origin, it is because the merge preserved it — that hunk is not a divergence the merge engine cares about.
 - **`accept` is atomic on POSIX**, non-atomic on Windows (`fs.renameSync` does not overwrite there; the implementation falls back to `unlink` + `rename`). If you are on Windows and the host crashes mid-`accept`, the current file may be missing for a millisecond. Acceptable; documented.
 - **A `noop` from `accept`/`reject`/`ignore` is not an error**, it means there was no `.origin` at the path (idempotent). If you expected one and got `noop`, the file was already reconciled or never had divergence.
 - **`origin review` (interactive) and `origin <verb>` call the same domain functions.** A bug fix in one applies to both. They are not parallel implementations.

@@ -55,7 +55,7 @@ Before editing any generated file, ask:
 
 If **yes** → edit the YAML, regenerate, and let the codegen propagate the change to every file that depends on it. If you change the icon by hand in `<bc>.navigation.ts`, the next regen will fight you (an `.origin` file appears, your edit is at risk).
 
-If **no** → the change is genuine custom logic. Make it in code, knowing the next regen will surface it as an `.origin` proposal to reconcile — there is no in-file "preserve this" marker; `.origin` is the only seam between your edits and regeneration.
+If **no** → the change is genuine custom logic. Make it in code, but put it where the merge engine will preserve it (inside an `AURORA:*-START/END` preservation region when one is available).
 
 The list of meta-properties that live in YAML is non-trivial; consult [`catalyst-schema`](../catalyst-schema/SKILL.md) for the full grammar. Quick lookup:
 
@@ -78,24 +78,24 @@ The Aurora YAML schema is versioned and published to SchemaStore. The catalog at
 
 ### `.origin` files exist for one reason: hash mismatch
 
-A `.origin` file is produced by `catalyst generate` if and only if the **stored hash** in the per-file lockfile (the `sha1` of the full file the codegen last wrote) does **not** match the `sha1` of the file currently on disk. In plain language: the file was modified by someone (a developer, an AI agent, a regex find-replace) since the last regen.
+A `.origin` file is produced by `catalyst generate` if and only if the **stored skeleton hash** in the per-file lockfile does **not** match the **current skeleton hash** computed from the file on disk. In plain language: the file was modified by someone (a developer, an AI agent, a regex find-replace) since the last regen.
 
 Concretely:
 
 ```
-<file>                       ← your modified content (left untouched by the regen)
-<file>.origin.<ext>          ← the raw new codegen proposal — NOT merged with
-                               anything from <file>; there is no per-region merge
+<file>                       ← user's modified content (untouched by the regen)
+<file>.origin.<ext>          ← the new codegen proposal, with preservation
+                               regions already merged from the user's file
 ```
 
-The `.origin` file is **not** your old version, and it is **not** a merge of your edits with the new template. It is exactly the **fresh template output**. The reconciliation task is therefore: should I adopt the proposal (`accept`), keep my current file (`reject`), or adopt the proposal and re-apply the diverged parts on top?
+The `.origin` file is **not** the user's old version. It is the **codegen's proposed new content**, already merged with whatever bodies the user had inside `AURORA:*-START/END` regions. The reconciliation task is therefore: should I adopt the proposal, keep my current file, or take the proposal and re-apply the diverged parts on top?
 
 ### Three-way reconciliation: who wrote which hunk?
 
 When you (the AI) face an `.origin` file in a session that you also generated code in, three sources can contribute to the divergent content:
 
 1. **Codegen** — the templates produced this. Likely improvements when templates evolve (new wrapper, new pattern, new import, restructured signal API).
-2. **User customization** — the human developer wrote this directly in the generated file. Must be preserved unless the user explicitly says otherwise.
+2. **User customization** — the human developer wrote this. Often outside preservation regions because they had no better place to put it. Must be preserved unless the user explicitly says otherwise.
 3. **AI session work** — code the AI agent wrote during the current conversation, before the regen ran. The AI knows what it wrote because it sees the conversation; it can also check `git diff` against the last commit.
 
 The reconciliation algorithm and the per-hunk decision tree live in [`references/origin-conciliation.md`](references/origin-conciliation.md). Read it before acting on `.origin` files in a non-trivial regen.
@@ -138,7 +138,7 @@ catalyst generate back module --name=<bc>/<module> --tests
 # Skip GraphQL type regen (default runs `pnpm back:graphql:types`)
 catalyst generate back module --name=<bc>/<module> --noGraphQLTypes
 
-# Verbose: per-file log
+# Verbose: per-file, per-region log
 catalyst generate <scope> module --name=<bc>/<module> --verbose
 ```
 
@@ -228,21 +228,29 @@ The decision tree the AI should run before touching any file under `backend/src/
               └─────────────────────────────────┘
                   │ yes                  │ no
                   ▼                      ▼
-        Edit the YAML.            Genuine custom logic with no YAML
-        Then regenerate.          home. Edit the code directly, but
-        Reconcile .origin if      know there is NO in-file "preserve"
-        any.                      marker: on every regen the file
-                                  diverges and surfaces as an `.origin`
-                                  you must reconcile. Options:
-                                  - widen the YAML to cover the case
-                                    (file a `catalyst-schema` gap
-                                    report) — best outcome
-                                  - keep the edit and reconcile the
-                                    `.origin` each regen (reject or
-                                    three-way merge)
-                                  - `origin ignore` the file if it is
-                                    now wholly hand-owned (it then
-                                    stops receiving template updates)
+        Edit the YAML.            Is the change inside an
+        Then regenerate.          AURORA:*-START/END
+        Reconcile .origin if      preservation region?
+        any.                          │ yes        │ no
+                                      ▼            ▼
+                              Edit inside     The customization will
+                              the region.     be lost on regen unless
+                              Safe forever:   you reject the proposal
+                              the merge       every time. Strongly
+                              engine will     consider:
+                              keep your body  - widening the YAML to
+                              across regens.    cover the case (file
+                                                a `catalyst-schema`
+                                                gap report)
+                                              - using `origin ignore`
+                                                permanently on the
+                                                file (only if the
+                                                whole file is custom
+                                                from now on)
+                                              - leaving the edit and
+                                                accepting that future
+                                                regens require
+                                                manual merge
 ```
 
 ---

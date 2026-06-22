@@ -1,0 +1,223 @@
+<title>Aurora Catalyst · flujo de solicitud (v15)</title>
+<script>
+  /* Única fuente de verdad de la versión. Cambiá SOLO este número:
+     el script sincroniza <title> (pestaña) y <h1> (visible) a la vez. */
+  const AURORA_VERSION = 15;
+</script>
+<style>
+  :root{
+    --ground:#1B1E2B;--panel:#2A2F46;--panel-stroke:#4A5478;--text:#E9E7F1;
+    --muted:#98A0C2;--accent:#4FD1B5;--accent-2:#E6A24B;--edge:#6B739A;
+    --mono:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{background:var(--ground);color:var(--text);font-family:var(--sans);margin:0;padding:32px 28px 56px;line-height:1.5;}
+  .wrap{max-width:1180px;margin:0 auto;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  h1{font-family:var(--mono);font-weight:600;font-size:26px;letter-spacing:.01em;margin:0 0 8px;}
+  h1 em{color:var(--accent);font-style:normal;}
+  h1 .ver{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-left:6px;}
+  .sub{color:var(--muted);font-size:14px;max-width:66ch;margin:0 0 22px;}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 22px;font-family:var(--mono);font-size:11.5px;}
+  .legend span{display:inline-flex;align-items:center;gap:8px;color:var(--muted);}
+  .swatch{width:26px;height:14px;border-radius:4px;flex:0 0 auto;}
+  .sw-exist{background:var(--panel);border:1px solid var(--panel-stroke);}
+  .sw-new{background:rgba(79,209,181,.14);border:1.5px solid var(--accent);}
+  .sw-fix{background:transparent;border:1.5px dashed var(--accent-2);}
+  .canvas{overflow-x:auto;border:1px solid #313650;border-radius:14px;background:linear-gradient(180deg,#1E2233,#191C28);padding:8px;}
+  svg{display:block;min-width:840px;width:100%;height:auto;}
+  .cols{display:grid;grid-template-columns:1fr;gap:26px;margin-top:30px;}
+  @media(max-width:720px){.cols{grid-template-columns:1fr;}}
+  .card{border:1px solid #313650;border-radius:12px;padding:18px 20px;background:#20243A;}
+  .card h2{font-family:var(--mono);font-size:13px;letter-spacing:.04em;margin:0 0 14px;text-transform:uppercase;}
+  .card.new h2{color:var(--accent);}
+  .card.fix h2{color:var(--accent-2);}
+  .item{display:flex;gap:11px;margin:0 0 13px;font-size:13.5px;}
+  .item:last-child{margin-bottom:0;}
+  .badge{font-family:var(--mono);font-weight:700;flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--ground);background:var(--accent);margin-top:1px;}
+  .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--accent-2);margin-top:7px;}
+  .item code{font-family:var(--mono);font-size:12px;color:var(--text);background:#171A26;padding:1px 5px;border-radius:4px;}
+  .item .k{color:var(--muted);}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Orquestación</p>
+  <h1>Aurora Catalyst · <em>flujo de solicitud</em><span class="ver" id="ver">v15</span></h1>
+  <p class="sub">Esquema vivo del flujo de solicitud. <strong style="color:#9fb0c9;">① Intent Gate y ② brainstorming en <code style="font-family:var(--mono)">opsx:explore</code> ya implementados en <code style="font-family:var(--mono)">CLAUDE.md</code></strong> (color normal). Conforme avancemos, lo pendiente se marcará en teal.</p>
+
+  <div class="legend">
+    <span><i class="swatch sw-exist"></i>Implementado / flujo actual</span>
+    <span><i class="swatch sw-new"></i>Por implementar</span>
+    <span><i class="swatch sw-fix"></i>Matiz</span>
+  </div>
+
+  <div class="canvas">
+    <svg viewBox="0 0 1080 1540" role="img" aria-label="Flujo de razonamiento de Aurora Catalyst revisado">
+      <defs>
+        <marker id="aN" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 Z" fill="#6B739A"/></marker>
+        <marker id="aT" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 Z" fill="#4FD1B5"/></marker>
+        <marker id="aA" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 Z" fill="#E6A24B"/></marker>
+      </defs>
+      <style>
+        .nt{font-family:var(--sans);font-size:13px;font-weight:600;fill:#E9E7F1;text-anchor:middle;}
+        .ns{font-family:var(--mono);font-size:9.5px;fill:#98A0C2;text-anchor:middle;}
+        .gt{font-family:var(--sans);font-size:12px;font-weight:600;fill:#E9E7F1;text-anchor:middle;}
+        .gs{font-family:var(--mono);font-size:9px;fill:#98A0C2;text-anchor:middle;}
+        .el{font-family:var(--mono);font-size:10px;fill:#7E87AC;text-anchor:middle;}
+        .el-t{fill:#4FD1B5;}.el-a{fill:#E6A24B;}
+        .r-exist{fill:#2A2F46;stroke:#4A5478;stroke-width:1.2;}
+        .r-new{fill:rgba(79,209,181,.13);stroke:#4FD1B5;stroke-width:1.6;}
+        .r-fix{fill:rgba(230,162,75,.07);stroke:#E6A24B;stroke-width:1.5;stroke-dasharray:5 4;}
+        .d-exist{fill:#2A2F46;stroke:#4A5478;stroke-width:1.2;}
+        .d-new{fill:rgba(79,209,181,.13);stroke:#4FD1B5;stroke-width:1.6;}
+        .d-fix{fill:rgba(230,162,75,.07);stroke:#E6A24B;stroke-width:1.6;stroke-dasharray:5 4;}
+        .bdg{fill:#4FD1B5;}.bdg-t{font-family:var(--mono);font-size:12px;font-weight:700;fill:#1B1E2B;text-anchor:middle;}
+      </style>
+
+      <!-- EDGES -->
+      <line x1="430" y1="68" x2="430" y2="118" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <line x1="430" y1="178" x2="430" y2="228" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <line x1="430" y1="276" x2="430" y2="308" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <line x1="525" y1="358" x2="594" y2="358" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <text class="el" x="560" y="350">No · ambigua</text>
+      <polyline points="760,323 760,206 480,206 480,228" fill="none" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <text class="el" x="612" y="200">re-triage</text>
+      <line x1="430" y1="408" x2="430" y2="446" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <text class="el" x="468" y="430">Sí · clara</text>
+      <line x1="430" y1="502" x2="430" y2="524" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <line x1="430" y1="612" x2="430" y2="646" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <text class="el" x="462" y="632">feature</text>
+      <polyline points="516,568 830,568 830,726" fill="none" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <text class="el el-a" x="665" y="560">bug</text>
+      <polyline points="340,690 200,690 200,896" fill="none" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <text class="el" x="250" y="681">Minor · directo</text>
+      <polyline points="430,734 430,752 330,752 330,772" fill="none" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <text class="el" x="382" y="746">Medium</text>
+      <polyline points="520,690 560,690 560,896" fill="none" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <text class="el" x="600" y="700">Complex · SDD</text>
+      <polyline points="262,812 130,812 130,896" fill="none" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <text class="el" x="195" y="803">directo</text>
+      <polyline points="398,812 480,812 480,896" fill="none" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <text class="el" x="445" y="803">SDD</text>
+      <line x1="165" y1="956" x2="165" y2="1010" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <line x1="520" y1="960" x2="520" y2="1010" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <line x1="827" y1="790" x2="827" y2="846" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <polyline points="165,1078 165,1200 335,1200" fill="none" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <polyline points="520,1082 520,1118 470,1118 470,1142" fill="none" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <polyline points="827,908 827,1200 605,1200" fill="none" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <polyline points="400,1230 227,1230 227,1288" fill="none" stroke="#E6A24B" stroke-width="1.5" marker-end="url(#aA)"/>
+      <text class="el el-a" x="312" y="1222">sí</text>
+      <line x1="470" y1="1258" x2="470" y2="1338" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <text class="el" x="490" y="1298">no</text>
+      <polyline points="227,1336 227,1376 265,1376" fill="none" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <line x1="470" y1="1414" x2="470" y2="1462" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+
+      <!-- subagent delegation + escalation layer -->
+      <polyline points="228,205 350,205 350,228" fill="none" stroke="#6B739A" stroke-width="1.3" marker-end="url(#aN)"/>
+      <text class="el" x="289" y="199">needs-guidance ↑</text>
+
+      <!-- NODES -->
+      <rect class="r-exist" x="325" y="24" width="210" height="44" rx="10"/>
+      <text class="nt" x="430" y="51">Petición del usuario</text>
+
+      <rect class="r-exist" x="275" y="118" width="310" height="60" rx="10"/>
+      <text class="nt" x="430" y="144">context injection ✅</text>
+      <text class="ns" x="430" y="163">hook UserPromptSubmit · TOP-3 BR + TOP-3 HR</text>
+
+      <rect class="r-exist" x="330" y="228" width="200" height="48" rx="10"/>
+      <text class="nt" x="430" y="257">Orquestador</text>
+
+      <rect class="r-exist" x="18" y="148" width="210" height="96" rx="10"/>
+      <text class="nt" x="123" y="172" style="font-size:11px;">Subagentes delegados</text>
+      <text class="ns" x="123" y="189">explore · propose · apply · fix</text>
+      <text class="ns" x="123" y="205" style="fill:#cdd3ea;">escalan: status: needs-guidance</text>
+      <text class="ns" x="123" y="221">orq. responde · reanuda agente</text>
+      <text class="ns" x="123" y="237" style="fill:#8a93b5;">(cualquier trabajo delegado)</text>
+
+      <polygon class="d-exist" points="430,308 525,358 430,408 335,358"/>
+      <text class="gt" x="430" y="354">¿clasificable</text>
+      <text class="gt" x="430" y="370">con confianza?</text>
+      <circle cx="318" cy="358" r="13" fill="#4A5478"/><text class="bdg-t" x="318" y="363" style="fill:#E9E7F1;">✓</text>
+
+      <rect class="r-exist" x="600" y="323" width="320" height="70" rx="10"/>
+      <text class="nt" x="760" y="350">Clarificación de intención</text>
+      <text class="ns" x="760" y="369">núcleo de brainstorming · hilo coordinador</text>
+      <text class="ns" x="760" y="383">cara al usuario</text>
+
+      <rect class="r-exist" x="305" y="446" width="250" height="56" rx="10"/>
+      <text class="nt" x="430" y="470">Task-Weight Triage</text>
+      <text class="ns" x="430" y="489">Minor · Medium · Complex</text>
+
+      <polygon class="d-exist" points="430,524 516,568 430,612 344,568"/>
+      <text class="gt" x="430" y="564">¿feature</text>
+      <text class="gt" x="430" y="580">o bug?</text>
+
+      <polygon class="d-exist" points="430,646 520,690 430,734 340,690"/>
+      <text class="gt" x="430" y="694">¿tier?</text>
+
+      <polygon class="d-fix" points="330,772 398,812 330,852 262,812"/>
+      <text class="gt" x="330" y="808" style="fill:#F0C589;">¿directo</text>
+      <text class="gt" x="330" y="823" style="fill:#F0C589;">o SDD?</text>
+      <text class="gs" x="330" y="839">solo Medium</text>
+
+      <rect class="r-exist" x="50" y="896" width="230" height="60" rx="10"/>
+      <text class="nt" x="165" y="921">Implementación directa</text>
+      <text class="ns" x="165" y="940" style="fill:#F0C589;">TDD si Medium · Minor: sin TDD/review</text>
+
+      <rect class="r-exist" x="50" y="1010" width="230" height="68" rx="10"/>
+      <text class="nt" x="165" y="1034">PreToolUse hooks</text>
+      <text class="ns" x="165" y="1051">arch-checkpoint: Write nuevo</text>
+      <text class="ns" x="165" y="1066">content-guard: Write/Edit/MultiEdit</text>
+
+      <rect class="r-exist" x="395" y="896" width="250" height="64" rx="10"/>
+      <text class="nt" x="520" y="920">opsx:explore</text>
+      <text class="ns" x="520" y="938">brainstorming: forma el problema CONTIGO</text>
+      <text class="ns" x="520" y="952">+ investigación delegada</text>
+      <circle cx="407" cy="907" r="13" fill="#4A5478"/><text class="bdg-t" x="407" y="912" style="fill:#E9E7F1;">✓</text>
+
+      <rect class="r-exist" x="395" y="1010" width="250" height="72" rx="10"/>
+      <text class="nt" x="520" y="1035">opsx:propose → opsx:apply</text>
+      <text class="ns" x="520" y="1053">TDD dentro de apply</text>
+      <text class="ns" x="520" y="1068" style="fill:#cdd3ea;">1ª vez: modo auto o interactivo</text>
+
+      <rect class="r-fix" x="705" y="726" width="245" height="64" rx="10"/>
+      <text class="nt" x="827" y="750" style="fill:#F0C589;">systematic-debugging</text>
+      <text class="ns" x="827" y="768">single-agent · 4 fases · sin fan-out</text>
+      <text class="ns" x="827" y="783" style="fill:#F0C589;">inline (Minor) o 1 subagente (Med/Cx)</text>
+
+      <rect class="r-exist" x="705" y="846" width="245" height="62" rx="10"/>
+      <text class="nt" x="827" y="872">Fix · apply</text>
+      <text class="ns" x="827" y="890">TDD si Medium · reentra al pipeline</text>
+
+      <polygon class="d-fix" points="470,1142 605,1200 470,1258 335,1200"/>
+      <text class="gt" x="470" y="1192" style="fill:#F0C589;">¿toca superficie</text>
+      <text class="gt" x="470" y="1208" style="fill:#F0C589;">de seguridad?</text>
+      <text class="gs" x="470" y="1226">ortogonal · si bug=vuln</text>
+
+      <rect class="r-exist" x="130" y="1288" width="195" height="48" rx="10"/>
+      <text class="nt" x="227" y="1316">/security-review</text>
+
+      <rect class="r-exist" x="265" y="1338" width="410" height="76" rx="10"/>
+      <text class="nt" x="470" y="1362">Gate de verificación por tier</text>
+      <text class="ns" x="470" y="1381">Minor: ninguno · Medium: /code-review</text>
+      <text class="ns" x="470" y="1396">Complex: judgment-day · SDD → opsx:archive</text>
+
+      <rect class="r-exist" x="350" y="1462" width="240" height="46" rx="14"/>
+      <text class="nt" x="470" y="1489">listo / commit</text>
+    </svg>
+  </div>
+
+  <div class="cols">
+    <div class="card new">
+      <h2>Propuestas por implementar</h2>
+      <p style="color:var(--muted);font-size:13.5px;margin:0;">— Nada pendiente. Las nuevas propuestas aparecerán aquí en teal antes de implementarse.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* Sincroniza pestaña y H1 desde AURORA_VERSION (definido arriba). */
+  document.title = `Aurora Catalyst · flujo de solicitud (v${AURORA_VERSION})`;
+  document.getElementById('ver').textContent = `v${AURORA_VERSION}`;
+</script>

@@ -65,9 +65,9 @@ aggregateProperties:
 **All modules MUST include these fields:**
 
 1. `rowId` (after `id`) — `bigint`, autoIncrement, unique
-2. `createdAt` (end) — `timestamp`, nullable
-3. `updatedAt` (end) — `timestamp`, nullable
-4. `deletedAt` (end) — `timestamp`, nullable
+2. `createdAt` (end) — `dateTime`, nullable
+3. `updatedAt` (end) — `dateTime`, nullable
+4. `deletedAt` (end) — `dateTime`, nullable
 
 **Field order:** `id` → `rowId` → ... module fields ... → `createdAt` → `updatedAt` → `deletedAt`
 
@@ -253,7 +253,7 @@ Fixed set of options? ────YES───> type: enum with enumOptions
       │
       NO
       │
-Date and time? ────YES───> type: timestamp
+Date and time? ────YES───> type: dateTime   (ISO datetime string; `timestamp` is now a numeric epoch — rarely used)
       │
       NO
       │
