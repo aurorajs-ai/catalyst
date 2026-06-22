@@ -69,4 +69,4 @@
 
 ## 10. Catalog crystallization (after `/opsx:archive`)
 
-- [ ] 10.1 Run `/business-rules:promote` to crystallize the declared `BR-DASHBOARD-LAYOUT` rule (account XOR role) into `cliter/dashboard/business-rules/layout.md`; fill the body and set state `active`.
+- [x] 10.1 Run `/business-rules:promote` to crystallize the declared `BR-DASHBOARD-LAYOUT` rule (account XOR role) into `cliter/dashboard/business-rules/layout.md`; fill the body and set state `active`. → Created `BR-DASHBOARD-LAYOUT-001` (active, blocking) with owner-XOR + per-user-uniqueness facets; aligned the 4 code citations to the canonical `-001` ID.
