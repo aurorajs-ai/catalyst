@@ -1,0 +1,41 @@
+{
+  "page": {
+    "Title": "Dashboard",
+    "Subtitle": "Gestiona tu dashboard y sus widgets.",
+    "EditLayout": "Editar layout",
+    "DoneEditing": "Listo",
+    "AddWidget": "Añadir widget",
+    "SaveLayout": "Guardar",
+    "EmptyTitle": "Sin widgets",
+    "EmptySubtitle": "Activa el modo de edición para añadir widgets a tu dashboard."
+  },
+  "catalog": {
+    "Title": "Añadir widget",
+    "Subtitle": "Selecciona un widget para añadirlo a tu dashboard.",
+    "SearchPlaceholder": "Buscar widgets…",
+    "NoWidgets": "No se encontraron widgets.",
+    "Cancel": "Cancelar",
+    "TabAll": "Todos",
+    "TabKpis": "KPIs",
+    "TabCharts": "Gráficas",
+    "TabTables": "Tablas",
+    "TabSystem": "Sistema"
+  },
+  "widgets": {
+    "SeeFullList": "Ver listado completo",
+    "iam": {
+      "ActiveAccountsStat": "Cuentas activas",
+      "ActiveAccountsStatDescription": "Número total de cuentas activas.",
+      "AccountsByTypeChart": "Cuentas por tipo",
+      "AccountsByTypeChartDescription": "Distribución de cuentas por tipo."
+    },
+    "oAuth": {
+      "IssuedTokensStat": "Tokens de acceso emitidos",
+      "IssuedTokensStatDescription": "Número total de tokens de acceso emitidos.",
+      "ClientsByGrantTypeChart": "Clientes por tipo de concesión",
+      "ClientsByGrantTypeChartDescription": "Distribución de clientes OAuth por tipo de concesión.",
+      "RecentAccessTokensTable": "Tokens de acceso recientes",
+      "RecentAccessTokensTableDescription": "Últimos tokens de acceso emitidos con estado y expiración."
+    }
+  }
+}

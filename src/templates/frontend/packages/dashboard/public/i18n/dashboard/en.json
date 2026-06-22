@@ -1,0 +1,41 @@
+{
+  "page": {
+    "Title": "Dashboard",
+    "Subtitle": "Manage your dashboard and its widgets.",
+    "EditLayout": "Edit layout",
+    "DoneEditing": "Done",
+    "AddWidget": "Add widget",
+    "SaveLayout": "Save",
+    "EmptyTitle": "No widgets",
+    "EmptySubtitle": "Enable edit mode to add widgets to your dashboard."
+  },
+  "catalog": {
+    "Title": "Add widget",
+    "Subtitle": "Select a widget to add to your dashboard.",
+    "SearchPlaceholder": "Search widgets…",
+    "NoWidgets": "No widgets found.",
+    "Cancel": "Cancel",
+    "TabAll": "All",
+    "TabKpis": "KPIs",
+    "TabCharts": "Charts",
+    "TabTables": "Tables",
+    "TabSystem": "System"
+  },
+  "widgets": {
+    "SeeFullList": "See full list",
+    "iam": {
+      "ActiveAccountsStat": "Active accounts",
+      "ActiveAccountsStatDescription": "Total number of active accounts.",
+      "AccountsByTypeChart": "Accounts by type",
+      "AccountsByTypeChartDescription": "Distribution of accounts by type."
+    },
+    "oAuth": {
+      "IssuedTokensStat": "Issued access tokens",
+      "IssuedTokensStatDescription": "Total number of issued access tokens.",
+      "ClientsByGrantTypeChart": "Clients by grant type",
+      "ClientsByGrantTypeChartDescription": "Distribution of OAuth clients by grant type.",
+      "RecentAccessTokensTable": "Recent access tokens",
+      "RecentAccessTokensTableDescription": "Latest issued access tokens with status and expiry."
+    }
+  }
+}
