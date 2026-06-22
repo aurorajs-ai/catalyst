@@ -6,7 +6,6 @@ import {
   lucideBookOpen,
   lucideBot,
   lucideChevronRight,
-  lucideLayoutDashboard,
   lucideSettings2,
   lucideSquareTerminal,
 } from '@ng-icons/lucide';
@@ -35,9 +34,7 @@ import type { NavItem, NavSubItem } from './types';
       lucideBot,
       lucideBookOpen,
       lucideSettings2,
-      lucideChevronRight,
-      lucideLayoutDashboard,
-      lucideLayoutDashboard
+      lucideChevronRight
     }),
   ],
   template: `

@@ -2,12 +2,6 @@ import type { NavItem } from './layout/sidebar/types';
 
 export const navigationData = () => ({
   navMain: [
-    {
-      title: 'Dashboard',
-      translation: 'navigation.Dashboard',
-      url: '/dashboard',
-      icon: 'lucideLayoutDashboard',
-    }
   ] satisfies NavItem[],
   navSecondary: [
     {

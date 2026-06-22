@@ -8,16 +8,11 @@ export default [
     canActivateChild: [authenticationGuard],
     loadComponent: () => import('./layout/layout.component'),
     children: [
-      // Redirects root to the dashboard so '/' resolves for authenticated users.
+      // The scaffold ships a placeholder home page at '/'. Replace it by generating
+      // your first bounded context with the Aurora Catalyst CLI.
       {
         path: '',
-        redirectTo: 'dashboard',
-        pathMatch: 'full',
-      },
-      {
-        path: 'dashboard',
-        loadChildren: () =>
-          import('./bounded-contexts/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
+        loadComponent: () => import('./home/home.component'),
       }
     ],
   },
