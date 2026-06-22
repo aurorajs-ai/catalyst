@@ -62,7 +62,8 @@ async function editPackageJson() {
   pkg.dependencies['@aurorajs.dev/core-back'] = '^2.0.0';
 
   // remove auth-related dependencies
-  // delete pkg.dependencies['****'];
+  delete pkg.dependencies['@nestjs/bullmq'];
+  delete pkg.dependencies['bullmq'];
 
   // Remove auth-related devDependencies
   // delete pkg.devDependencies['****'];
