@@ -16,8 +16,11 @@ export const fields = `
   applicationId
   application {
     id
+    rowId
     code
     name
+    secret
+    isMaster
   }
   isActive
   createdAt
@@ -43,6 +46,7 @@ export const getQuery = gql`
     }
   }
 `;
+
 export const findByIdQuery = gql`
   query HubFindAppById($id: ID, $constraint: QueryStatement) {
     object: hubFindAppById(id: $id, constraint: $constraint) {
@@ -51,6 +55,7 @@ export const findByIdQuery = gql`
     }
   }
 `;
+
 export const findQuery = gql`
   query HubFindApp($query: QueryStatement, $constraint: QueryStatement) {
     object: hubFindApp(query: $query, constraint: $constraint) {

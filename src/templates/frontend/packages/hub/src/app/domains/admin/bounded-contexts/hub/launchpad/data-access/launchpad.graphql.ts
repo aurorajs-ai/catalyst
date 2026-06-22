@@ -1,5 +1,5 @@
 /**
- * GraphQL documents for the HUB dashboard personal-preferences endpoints.
+ * GraphQL documents for the HUB launchpad personal-preferences endpoints.
  * Hand-written (not generated) — these are the three additionalApis declared in
  * cliter/hub/app.aurora.yaml (toggle-favorite, reorder-apps, my-preferences).
  *

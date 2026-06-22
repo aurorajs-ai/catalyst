@@ -1,8 +1,8 @@
 /**
- * TDD spec for hub-dashboard.helpers.ts pure functions.
+ * TDD spec for hub-launchpad.helpers.ts pure functions.
  */
 import type { HubApp, HubAppPreference } from '@src/src/app/aurora.types';
-import { sortAppsBySort, sortAppsWithPreferences } from './hub-dashboard.helpers';
+import { sortAppsBySort, sortAppsWithPreferences } from './hub-launchpad.helpers';
 
 function makeApp(overrides: Partial<HubApp>): HubApp {
   return {

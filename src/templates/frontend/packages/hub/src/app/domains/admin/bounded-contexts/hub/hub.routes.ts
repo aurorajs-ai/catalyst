@@ -15,16 +15,16 @@ import { permissionGuard } from '@aurora';
 import { appListResolver } from './app/data-access/app.resolvers';
 
 export const hubRoutes: Routes = [
-  // Default HUB landing: the app-launcher dashboard (H0 decision: dashboard = post-login landing).
+  // Default HUB landing: the app-launcher launchpad (H0 decision: launchpad = post-login landing).
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'dashboard',
+    redirectTo: 'launchpad',
   },
   {
-    path: 'dashboard',
-    canActivate: [permissionGuard('hub.dashboard.access')],
-    loadComponent: () => import('./dashboard/features/hub-dashboard.component'),
+    path: 'launchpad',
+    canActivate: [permissionGuard('hub.launchpad.access')],
+    loadComponent: () => import('./launchpad/features/hub-launchpad.component'),
   },
   {
     path: 'app',

@@ -14,19 +14,19 @@ import type { NavItem } from '../../layout/sidebar/types';
 
 export const hubNavigation: NavItem[] = [
   {
-    title: 'Dashboard',
-    translation: 'navigation.HubDashboard',
-    url: '/hub/dashboard',
-    icon: 'lucideLayoutDashboard',
-    permission: 'hub.dashboard.access',
-  },
-  {
     title: 'Hub',
     translation: 'navigation.Hub',
     url: '/hub',
     icon: 'lucideBox',
     permission: 'hub.access',
     items: [
+      {
+        title: 'Launchpad',
+        translation: 'navigation.HubLaunchpad',
+        url: '/hub/launchpad',
+        icon: 'lucideGamepadDirectional',
+        permission: 'hub.launchpad.access',
+      },
       {
         title: 'Apps',
         translation: 'navigation.Apps',

@@ -1,5 +1,5 @@
 /**
- * Pure helper functions for HubDashboardComponent.
+ * Pure helper functions for HubLaunchpadComponent.
  * Extracted to enable direct unit testing without Angular TestBed.
  */
 import type { HubApp, HubAppPreference } from '@src/src/app/aurora.types';
