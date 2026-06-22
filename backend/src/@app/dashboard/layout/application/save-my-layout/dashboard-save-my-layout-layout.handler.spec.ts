@@ -2,7 +2,7 @@
  * TDD spec for DashboardSaveMyLayoutLayoutHandler + assertXorOwner guard.
  *
  * Business rules tested:
- *   BR-DASHBOARD-LAYOUT — accountId XOR roleId invariant:
+ *   BR-DASHBOARD-LAYOUT-001 — accountId XOR roleId invariant:
  *     1. Accepts account-only (accountId set, roleId null)  → guard passes.
  *     2. Rejects both-set (accountId AND roleId present)    → BadRequestException.
  *     3. Rejects neither-set (both absent/null/empty)       → BadRequestException.
@@ -93,7 +93,7 @@ function validItem(over: Partial<SaveMyLayoutItem> = {}): SaveMyLayoutItem {
 
 // ── assertXorOwner unit tests (guard logic in isolation) ─────────────────────
 
-describe('assertXorOwner — BR-DASHBOARD-LAYOUT XOR guard', () => {
+describe('assertXorOwner — BR-DASHBOARD-LAYOUT-001 XOR guard', () => {
   it('does not throw when accountId is set and roleId is null (account-only)', () => {
     expect(() => assertXorOwner(ACCOUNT_ID, null)).not.toThrow();
   });
