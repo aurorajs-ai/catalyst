@@ -37,6 +37,16 @@ export enum SapIntegrationSapEventLogStatusEnum {
     DEAD_LETTERED = "DEAD_LETTERED"
 }
 
+export enum SapIntegrationSapSyncErrorSourceEnum {
+    EVENT_MESH = "EVENT_MESH",
+    POLLING = "POLLING"
+}
+
+export enum SapIntegrationSapSyncErrorStageEnum {
+    FETCH = "FETCH",
+    PROJECT = "PROJECT"
+}
+
 export enum CoreLangDir {
     LTR = "LTR",
     RTL = "RTL"
@@ -775,6 +785,45 @@ export interface SapIntegrationUpdateSapEventLogsInput {
     connectionId?: Nullable<GraphQLString>;
 }
 
+export interface SapIntegrationCreateSapSyncErrorInput {
+    id: string;
+    source: SapIntegrationSapSyncErrorSourceEnum;
+    entityType: GraphQLString;
+    entityKey?: Nullable<GraphQLString>;
+    stage: SapIntegrationSapSyncErrorStageEnum;
+    errorMessage: GraphQLString;
+    payload?: Nullable<JSON>;
+    eventId?: Nullable<GraphQLString>;
+    connectionId?: Nullable<GraphQLString>;
+    occurredAt: GraphQLISODateTime;
+}
+
+export interface SapIntegrationUpdateSapSyncErrorByIdInput {
+    id: string;
+    source?: Nullable<SapIntegrationSapSyncErrorSourceEnum>;
+    entityType?: Nullable<GraphQLString>;
+    entityKey?: Nullable<GraphQLString>;
+    stage?: Nullable<SapIntegrationSapSyncErrorStageEnum>;
+    errorMessage?: Nullable<GraphQLString>;
+    payload?: Nullable<JSON>;
+    eventId?: Nullable<GraphQLString>;
+    connectionId?: Nullable<GraphQLString>;
+    occurredAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface SapIntegrationUpdateSapSyncErrorsInput {
+    id?: Nullable<string>;
+    source?: Nullable<SapIntegrationSapSyncErrorSourceEnum>;
+    entityType?: Nullable<GraphQLString>;
+    entityKey?: Nullable<GraphQLString>;
+    stage?: Nullable<SapIntegrationSapSyncErrorStageEnum>;
+    errorMessage?: Nullable<GraphQLString>;
+    payload?: Nullable<JSON>;
+    eventId?: Nullable<GraphQLString>;
+    connectionId?: Nullable<GraphQLString>;
+    occurredAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface SapIntegrationCreateSapSyncStateInput {
     id: string;
     connectionId?: Nullable<GraphQLString>;
@@ -954,6 +1003,10 @@ export interface IQuery {
     sapIntegrationFindSapEventLogById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationGetSapEventLogs(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
     sapIntegrationPaginateSapEventLogs(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    sapIntegrationFindSapSyncError(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
+    sapIntegrationFindSapSyncErrorById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
+    sapIntegrationGetSapSyncErrors(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncError>[] | Promise<Nullable<SapIntegrationSapSyncError>[]>;
+    sapIntegrationPaginateSapSyncErrors(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     sapIntegrationFindSapSyncState(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationFindSapSyncStateById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationGetSapSyncStates(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState>[] | Promise<Nullable<SapIntegrationSapSyncState>[]>;
@@ -1070,6 +1123,12 @@ export interface IMutation {
     sapIntegrationUpsertSapEventLog(payload: SapIntegrationUpdateSapEventLogByIdInput): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationDeleteSapEventLogById(id: string, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationDeleteSapEventLogs(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
+    sapIntegrationCreateSapSyncError(payload: SapIntegrationCreateSapSyncErrorInput): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
+    sapIntegrationUpdateSapSyncErrorById(payload: SapIntegrationUpdateSapSyncErrorByIdInput, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
+    sapIntegrationUpdateSapSyncErrors(payload: SapIntegrationUpdateSapSyncErrorsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncError>[] | Promise<Nullable<SapIntegrationSapSyncError>[]>;
+    sapIntegrationUpsertSapSyncError(payload: SapIntegrationUpdateSapSyncErrorByIdInput): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
+    sapIntegrationDeleteSapSyncErrorById(id: string, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
+    sapIntegrationDeleteSapSyncErrors(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncError>[] | Promise<Nullable<SapIntegrationSapSyncError>[]>;
     sapIntegrationCreateSapSyncState(payload: SapIntegrationCreateSapSyncStateInput): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationUpdateSapSyncStateById(payload: SapIntegrationUpdateSapSyncStateByIdInput, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationUpdateSapSyncStates(payload: SapIntegrationUpdateSapSyncStatesInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState>[] | Promise<Nullable<SapIntegrationSapSyncState>[]>;
@@ -1414,6 +1473,23 @@ export interface SapIntegrationSapEventLog {
     attempts: GraphQLInt;
     lastAttemptAt?: Nullable<GraphQLISODateTime>;
     connectionId?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface SapIntegrationSapSyncError {
+    id: string;
+    rowId: GraphQLInt;
+    source: SapIntegrationSapSyncErrorSourceEnum;
+    entityType: GraphQLString;
+    entityKey?: Nullable<GraphQLString>;
+    stage: SapIntegrationSapSyncErrorStageEnum;
+    errorMessage: GraphQLString;
+    payload?: Nullable<JSON>;
+    eventId?: Nullable<GraphQLString>;
+    connectionId?: Nullable<GraphQLString>;
+    occurredAt: GraphQLISODateTime;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

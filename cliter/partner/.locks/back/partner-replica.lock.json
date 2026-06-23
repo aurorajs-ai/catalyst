@@ -1,0 +1,229 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:f3fa98e3b6c8597587ee40314f839d8771669cde",
+      "path": "backend/src/@app/partner/partner.seed.ts"
+    },
+    {
+      "integrity": "sha1:fa5d5d704d8a6a5fc7c101ca33b0fe7677e3319a",
+      "path": "backend/src/@app/partner/partner-replica/application/create/partner-create-partner-replica.handler.ts"
+    },
+    {
+      "integrity": "sha1:22edb80175054a07718894d703385ed075acdf96",
+      "path": "backend/src/@app/partner/partner-replica/application/create/partner-create-partner-replica.service.ts"
+    },
+    {
+      "integrity": "sha1:83e355e1aa98f8e32e214d90d0112be605d8ca24",
+      "path": "backend/src/@app/partner/partner-replica/application/delete/partner-delete-partner-replica-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:f1a6e73226597f059ec47de00eacc8957ebafe75",
+      "path": "backend/src/@app/partner/partner-replica/application/delete/partner-delete-partner-replica-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:90aabf2577375e6b1057a5959bee9b267126e589",
+      "path": "backend/src/@app/partner/partner-replica/application/delete/partner-delete-partner-replicas.handler.ts"
+    },
+    {
+      "integrity": "sha1:dbf3322a76470463fd437d67bd39b12a0179c14d",
+      "path": "backend/src/@app/partner/partner-replica/application/delete/partner-delete-partner-replicas.service.ts"
+    },
+    {
+      "integrity": "sha1:764760e4278950cf9dc6d7084e8a01dd0e90ef63",
+      "path": "backend/src/@app/partner/partner-replica/application/find/partner-find-partner-replica-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:8c891e9d18d01acdd0917c5061cb0158383e3fe5",
+      "path": "backend/src/@app/partner/partner-replica/application/find/partner-find-partner-replica-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:4bd3bac381adf1f80dec7acccd05276d50f03ca0",
+      "path": "backend/src/@app/partner/partner-replica/application/find/partner-find-partner-replica.handler.ts"
+    },
+    {
+      "integrity": "sha1:ce850537ee8453c6ba2f81880d8693da4c18b046",
+      "path": "backend/src/@app/partner/partner-replica/application/find/partner-find-partner-replica.service.ts"
+    },
+    {
+      "integrity": "sha1:53a17b077556505c7e854b2336fa0df3443ce9a2",
+      "path": "backend/src/@app/partner/partner-replica/application/get/partner-get-partner-replicas.handler.ts"
+    },
+    {
+      "integrity": "sha1:7ec51f23c818e367becf760b6567be23cb457ccb",
+      "path": "backend/src/@app/partner/partner-replica/application/get/partner-get-partner-replicas.service.ts"
+    },
+    {
+      "integrity": "sha1:2191ce59614087a38055e37a251138f36b2dd883",
+      "path": "backend/src/@app/partner/partner-replica/application/paginate/partner-paginate-partner-replicas.handler.ts"
+    },
+    {
+      "integrity": "sha1:96c7843835b5f4493cf9972bab8f157d66f9c229",
+      "path": "backend/src/@app/partner/partner-replica/application/paginate/partner-paginate-partner-replicas.service.ts"
+    },
+    {
+      "integrity": "sha1:30f9506751ae3dbf15ba90fc76722b9bd248a898",
+      "path": "backend/src/@app/partner/partner-replica/application/update/partner-update-partner-replica-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:aace60fe8c00fa7eea438f28ee12287ba0edf617",
+      "path": "backend/src/@app/partner/partner-replica/application/update/partner-update-partner-replica-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:d958423428287ce60ee6d086553fc3530766faa5",
+      "path": "backend/src/@app/partner/partner-replica/application/update/partner-update-partner-replicas.handler.ts"
+    },
+    {
+      "integrity": "sha1:bb6fff67993fc8b1f7c208caaf79c297aad60758",
+      "path": "backend/src/@app/partner/partner-replica/application/update/partner-update-partner-replicas.service.ts"
+    },
+    {
+      "integrity": "sha1:fd3106acc2221705c9d8adc303a8fd2f942254d3",
+      "path": "backend/src/@app/partner/partner-replica/application/upsert/partner-upsert-partner-replica.handler.ts"
+    },
+    {
+      "integrity": "sha1:fbfe6e3ea142bdbc4dd8fba8e52ffbd2f5359c02",
+      "path": "backend/src/@app/partner/partner-replica/application/upsert/partner-upsert-partner-replica.service.ts"
+    },
+    {
+      "integrity": "sha1:fbb346917165b68e82085832ad3a20dec0aeb534",
+      "path": "backend/src/@app/partner/partner-replica/domain/partner-partner-replica.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:f62e8b272ca363a995bd85d8ddbea522e648e983",
+      "path": "backend/src/@app/partner/partner-replica/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:966293d5c1f71a3aae797a63a14f120a039fdfe1",
+      "path": "backend/src/@app/partner/partner-replica/index.ts"
+    },
+    {
+      "integrity": "sha1:3ea57a1512b99b4f38df668eab829176636f7534",
+      "path": "backend/src/@app/partner/partner-replica/infrastructure/sequelize/partner-sequelize-partner-replica.model.ts"
+    },
+    {
+      "integrity": "sha1:6b6f0ba6284f3b27402ca485528bb548d593d3a7",
+      "path": "backend/src/@app/partner/partner-replica/infrastructure/sequelize/partner-sequelize-partner-replica.repository.ts"
+    },
+    {
+      "integrity": "sha1:efc19b2b23bb78a3089599bef14785afa22b4366",
+      "path": "backend/src/@app/partner/index.ts"
+    },
+    {
+      "integrity": "sha1:d310478fc68ab369aab9b53c572c8e29d96c4ed7",
+      "path": "backend/src/@api/partner/partner.module.ts"
+    },
+    {
+      "integrity": "sha1:00ebd545a0e81f3672f4043218559e73253dafc0",
+      "path": "backend/src/@api/partner/partner.seeder.ts"
+    },
+    {
+      "integrity": "sha1:21760e152eee1b69422974e65a9a120d55c4f670",
+      "path": "backend/src/@api/partner/partner-replica/controllers/partner-create-partner-replica.controller.ts"
+    },
+    {
+      "integrity": "sha1:bce988ba0c607fd00985d5d654bb639144ed6a8a",
+      "path": "backend/src/@api/partner/partner-replica/controllers/partner-delete-partner-replica-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:4765b22b1e270533c8bb0a38ad7897ef153c1dc0",
+      "path": "backend/src/@api/partner/partner-replica/controllers/partner-delete-partner-replicas.controller.ts"
+    },
+    {
+      "integrity": "sha1:bb65d939c85a9e80268f42291fcb0edcbd6c4930",
+      "path": "backend/src/@api/partner/partner-replica/controllers/partner-find-partner-replica-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:40b0226ce420fcff0fd3406d59a7c3360f6d3710",
+      "path": "backend/src/@api/partner/partner-replica/controllers/partner-find-partner-replica.controller.ts"
+    },
+    {
+      "integrity": "sha1:3b5ca78637f96e828ee27e3d945937253369c89d",
+      "path": "backend/src/@api/partner/partner-replica/controllers/partner-get-partner-replicas.controller.ts"
+    },
+    {
+      "integrity": "sha1:e3340f80a698b33af5bab6382c56b1081d997f65",
+      "path": "backend/src/@api/partner/partner-replica/controllers/partner-paginate-partner-replicas.controller.ts"
+    },
+    {
+      "integrity": "sha1:a26ed73e483cfb19973f8ebaf1966049960d457e",
+      "path": "backend/src/@api/partner/partner-replica/controllers/partner-update-partner-replica-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:b2f516413f8a63376ab8fcba162398f5c3b637b6",
+      "path": "backend/src/@api/partner/partner-replica/controllers/partner-update-partner-replicas.controller.ts"
+    },
+    {
+      "integrity": "sha1:97be601cca06cf233088a7ade9a286538ae3f72a",
+      "path": "backend/src/@api/partner/partner-replica/controllers/partner-upsert-partner-replica.controller.ts"
+    },
+    {
+      "integrity": "sha1:dad92372d07005069464f8204eae3f7e8f088d46",
+      "path": "backend/src/@api/partner/partner-replica/dto/partner-partner-replica.dto.ts"
+    },
+    {
+      "integrity": "sha1:d51516c381fc5e3a8a1bcf37e160c1062c235664",
+      "path": "backend/src/@api/partner/partner-replica/dto/partner-create-partner-replica.dto.ts"
+    },
+    {
+      "integrity": "sha1:8407025d216d884a2bfef0f2d27f20766bf2ca22",
+      "path": "backend/src/@api/partner/partner-replica/dto/partner-update-partner-replica-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:4ddac4c2a59fb1ca754dc1e749b76a027c44ff2e",
+      "path": "backend/src/@api/partner/partner-replica/dto/partner-update-partner-replicas.dto.ts"
+    },
+    {
+      "integrity": "sha1:100262cd4437b5f9be6e8b806c22d70678994e92",
+      "path": "backend/src/@api/partner/partner-replica/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:5bc666c0d4a2f0278dc43ef6946f27b73095326d",
+      "path": "backend/src/@api/partner/partner-replica/graphql/partner-partner-replica.graphql"
+    },
+    {
+      "integrity": "sha1:2a2d08d21c7a78e6cea7572258090742718e0939",
+      "path": "backend/src/@api/partner/partner-replica/index.ts"
+    },
+    {
+      "integrity": "sha1:0209dde2e2b9e7864a5a7382934e7aeca4d21284",
+      "path": "backend/src/@api/partner/partner-replica/resolvers/partner-create-partner-replica.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7f419f0d8c0851a69e37e96582ac94623f7dc2b5",
+      "path": "backend/src/@api/partner/partner-replica/resolvers/partner-delete-partner-replica-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:5ac1fe8b8d54d418def05dd1f4805ea3f8e85680",
+      "path": "backend/src/@api/partner/partner-replica/resolvers/partner-delete-partner-replicas.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d471704f2e7655e19466e8d1d74413b3343c5c54",
+      "path": "backend/src/@api/partner/partner-replica/resolvers/partner-find-partner-replica-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7fbd0088f95d3d38b8630ab00b0b292debdb3a1e",
+      "path": "backend/src/@api/partner/partner-replica/resolvers/partner-find-partner-replica.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f90bd2089476c68a0fb86c228136e45cf5ea615a",
+      "path": "backend/src/@api/partner/partner-replica/resolvers/partner-get-partner-replicas.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8a0602087dd19b5740dac52ab4c543568c01c8c2",
+      "path": "backend/src/@api/partner/partner-replica/resolvers/partner-paginate-partner-replicas.resolver.ts"
+    },
+    {
+      "integrity": "sha1:478f51eea7946c03348e8c2cbc1f81ef07bd0141",
+      "path": "backend/src/@api/partner/partner-replica/resolvers/partner-update-partner-replica-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:28e4de21100a9b686b4989696f195670bc25a8c9",
+      "path": "backend/src/@api/partner/partner-replica/resolvers/partner-update-partner-replicas.resolver.ts"
+    },
+    {
+      "integrity": "sha1:709b35be2bef6b9ced4759edaf4d76ef0c9fbee1",
+      "path": "backend/src/@api/partner/partner-replica/resolvers/partner-upsert-partner-replica.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

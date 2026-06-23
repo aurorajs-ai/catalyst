@@ -1,0 +1,107 @@
+version: 0.0.1
+boundedContextName: sap-integration
+moduleName: sap-sync-error
+moduleNames: sap-sync-errors
+aggregateName: SapIntegrationSapSyncError
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideAlertCircle
+  solidIcon: lucideAlertCircle
+description: |
+  Registro de errores de sincronización SAP. Centraliza en un único agregado los fallos de ambas rutas de integración (EVENT_MESH y POLLING) para permitir el diagnóstico self-service desde el dashboard de monitorización. Cada fila representa un error puntual con su origen (source), la fase del pipeline donde ocurrió (stage: FETCH vs PROJECT), el tipo y clave de la entidad afectada, el mensaje de error normalizado y el payload opcional para depuración. Complementa a SapEventLog (que gestiona el ciclo de vida del evento y el dead-letter) y a SapSyncState (que mantiene contadores acumulados): SapSyncError es el almacén de detalle. El campo eventId es un enlace lógico scalar (no FK) a SapEventLog.eventId cuando source=EVENT_MESH. El campo connectionId es una etiqueta de texto opcional equivalente a la de los agregados hermanos (no es FK).
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador único del registro de error. UUID v4 generado automáticamente. Clave primaria del registro.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental. Uso interno para ordenación cronológica. No expuesto en APIs externas.
+  - name: source
+    type: enum
+    enumOptions:
+      - EVENT_MESH
+      - POLLING
+    nullable: false
+    index: index
+    description: |
+      Origen del error: canal de integración que produjo el fallo. EVENT_MESH indica que el error proviene de la ruta basada en CloudEvents (BullMQ worker). POLLING indica que proviene de la sincronización periódica OData (BusinessPartnerPollingSync). Es el eje de unificación D1: permite al dashboard filtrar errores por canal y responder a la pregunta "¿qué canal está degradado?".
+  - name: entityType
+    type: varchar
+    maxLength: 128
+    nullable: false
+    index: index
+    description: |
+      Tipo de entidad SAP afectada por el error. Ejemplo: "BusinessPartner", "SalesOrder". Junto con source, forma los dos ejes de diagnóstico del dashboard (D2): permite identificar qué entidad presenta problemas de sincronización independientemente del canal.
+  - name: entityKey
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      Clave de negocio de la entidad SAP concreta que causó el error. Puede ser null para errores a nivel de escaneo o fetch (sin clave individual disponible, p. ej. fallos de red o de autenticación en el poller). Cuando source=EVENT_MESH contiene el identificador del objeto SAP extraído del evento CloudEvents.
+  - name: stage
+    type: enum
+    enumOptions:
+      - FETCH
+      - PROJECT
+    nullable: false
+    description: |
+      Fase del pipeline de sincronización donde ocurrió el error. FETCH: el error se produjo al obtener el dato de SAP (TLS, autenticación, HTTP 4xx/429, red). PROJECT: el error se produjo al mapear o persistir el dato en Aurora (validación ACL, constraint de base de datos, lógica del projector). Este eje independiente de source permite al dashboard responder a la pregunta "¿SAP es inaccesible o es nuestro mapping el que está roto?" (D2).
+  - name: errorMessage
+    type: text
+    nullable: false
+    description: |
+      Mensaje de error normalizado. Proviene del mensaje de la excepción capturada, normalizado por SapClient para no incluir credenciales ni tokens. Es el campo principal para el diagnóstico rápido desde el dashboard. El campo payload almacena el contexto completo para análisis en profundidad.
+  - name: payload
+    type: json
+    nullable: true
+    description: |
+      Contexto completo del error para depuración: el registro OData o el envelope CloudEvents que causó el fallo. Nullable para errores de fetch donde no hay payload (p. ej. un fallo de red previo a la obtención del dato). Puede contener datos de negocio (PII potencial); no se expone en la vista de listado del dashboard, solo en el detalle. Sujeto a revisión de retención futura.
+  - name: eventId
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Enlace lógico (no FK) al campo eventId de SapEventLog cuando source=EVENT_MESH. Permite correlacionar el error con el evento CloudEvents original y su estado de ciclo de vida (DEAD_LETTERED). NULL cuando source=POLLING (el poller no genera registros en SapEventLog).
+  - name: connectionId
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Etiqueta de texto opcional que identifica el sistema SAP que originó el error. No es una FK: es el valor de la variable de entorno SAP_CONNECTION_ID en el momento del fallo. NULL si la variable no estaba configurada. Semántica idéntica a la de SapEventLog y SapSyncState, permite agrupar errores por sistema SAP en el dashboard.
+  - name: occurredAt
+    type: dateTime
+    nullable: false
+    description: |
+      Timestamp del momento en que ocurrió el error. Establecido por SapSyncErrorService.record() como new Date().toISOString() en el instante de captura. Usado para ordenar los errores cronológicamente y calcular la distribución temporal de fallos en el dashboard.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de creación del registro. Generado automáticamente.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de la última modificación del registro. Generado automáticamente.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica registro activo.
+excludedOperations:
+  - count
+  - createBatch
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement

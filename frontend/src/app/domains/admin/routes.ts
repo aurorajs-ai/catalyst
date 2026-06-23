@@ -38,6 +38,13 @@ export default [
         loadChildren: () =>
           import('./bounded-contexts/northwind/northwind.routes').then((m) => m.northwindRoutes),
       },
+      {
+        path: 'sap-integration',
+        loadChildren: () =>
+          import('./bounded-contexts/sap-integration/sap-integration.routes').then(
+            (m) => m.sapIntegrationRoutes,
+          ),
+      },
     ],
   },
 ] satisfies Routes;

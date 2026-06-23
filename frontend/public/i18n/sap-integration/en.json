@@ -1,0 +1,63 @@
+{
+  "sap-event-log": {
+    "Attempts": "Attempts",
+    "ConnectionId": "ConnectionId",
+    "EventId": "Event ID",
+    "LastAttemptAt": "Last Attempt At",
+    "NoSapEventLogsFound": "No event logs found.",
+    "Payload": "Payload",
+    "RowId": "RowId",
+    "SapEventLog": "Event Log",
+    "SapEventLogDetails": "Event Log details",
+    "SapEventLogDetailsDescription": "Fill in the event log information.",
+    "Source": "Source",
+    "Status": {
+      "DEAD_LETTERED": "Dead Letter",
+      "PROCESSED": "Processed",
+      "RECEIVED": "Received"
+    },
+    "StatusLabel": "Status",
+    "Time": "Time",
+    "Title": "Event Logs",
+    "Type": "Type"
+  },
+  "sap-sync-error": {
+    "ConnectionId": "ConnectionId",
+    "EntityKey": "Entity Key",
+    "EntityType": "Entity Type",
+    "ErrorMessage": "Error Message",
+    "EventId": "Event ID",
+    "NoSapSyncErrorsFound": "No sync errors found.",
+    "OccurredAt": "Occurred At",
+    "Payload": "Payload",
+    "RowId": "RowId",
+    "SapSyncError": "Sync Error",
+    "SapSyncErrorDetails": "Sync Error details",
+    "SapSyncErrorDetailsDescription": "Fill in the sync error information.",
+    "Source": "Source",
+    "SourceValues": {
+      "EVENT_MESH": "Event Mesh",
+      "POLLING": "Polling"
+    },
+    "Stage": "Stage",
+    "StageValues": {
+      "FETCH": "Fetch",
+      "PROJECT": "Project"
+    },
+    "Title": "Sync Errors"
+  },
+  "sap-sync-state": {
+    "ConnectionId": "ConnectionId",
+    "EntityType": "Entity Type",
+    "FailedCount": "Failed",
+    "Lag": "Lag",
+    "LastSyncAt": "Last Sync",
+    "NoSapSyncStatesFound": "No sync states found.",
+    "ProcessedCount": "Processed",
+    "RowId": "RowId",
+    "SapSyncState": "Sync State",
+    "SapSyncStateDetails": "Sync State details",
+    "SapSyncStateDetailsDescription": "Fill in the sync state information.",
+    "Title": "Sync States"
+  }
+}

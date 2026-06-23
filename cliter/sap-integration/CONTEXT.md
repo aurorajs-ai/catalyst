@@ -5,17 +5,25 @@
 BC de integración con SAP S/4HANA. Gestiona la sincronización de datos maestros
 y transaccionales desde SAP hacia réplicas locales Aurora, dirigida por eventos
 de SAP Event Mesh (CDC). Proporciona observabilidad completa de la tubería de
-integración: registro de eventos y estados de sincronización.
+integración: registro de eventos, estados de sincronización y detalle de errores.
+
+El dashboard de monitorización expone tres vistas de solo lectura: **Event Logs**
+(inbox de CloudEvents con estado RECEIVED/PROCESSED/DEAD_LETTERED), **Sync States**
+(contadores de éxito/fallo por entidad) y **Sync Errors** (detalle de cada fallo,
+filtrable por origen (`source`: EVENT_MESH|POLLING) y tipo de entidad, con la fase
+(`stage`: FETCH|PROJECT) que permite distinguir si SAP es inaccesible o si el
+mapping Aurora es el que falla — D2 del diseño).
 
 Filosofía: cero desarrollo ABAP; Aurora hace el fetch OData en respuesta a
 eventos notification-only de SAP.
 
 ## Modules
 
-| Module          | Aggregate                  | Responsibility                                                                                                                                               |
-| --------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `sap-event-log` | SapIntegrationSapEventLog  | Log append-only de eventos CloudEvents recibidos de SAP Event Mesh. Clave de idempotencia: eventId UNIQUE (D3). Estados: RECEIVED → PROCESSED / DEAD_LETTERED. |
-| `sap-sync-state` | SapIntegrationSapSyncState | Estado de sincronización por (connectionId, entityType). Contadores de éxito/fallo y timestamp de última sincronización. Fuente de datos del dashboard de monitorización. |
+| Module           | Aggregate                   | Responsibility                                                                                                                                                |
+| ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sap-event-log`  | SapIntegrationSapEventLog   | Log append-only de eventos CloudEvents recibidos de SAP Event Mesh. Clave de idempotencia: eventId UNIQUE (D3). Estados: RECEIVED → PROCESSED / DEAD_LETTERED. |
+| `sap-sync-state` | SapIntegrationSapSyncState  | Estado de sincronización por (connectionId, entityType). Contadores de éxito/fallo y timestamp de última sincronización. Fuente de datos del dashboard de monitorización. |
+| `sap-sync-error` | SapIntegrationSapSyncError  | Almacén unificado de fallos de sincronización de AMBAS rutas (EVENT_MESH y POLLING), etiquetadas por `source`. Persiste causa, fase (`stage`: FETCH\|PROJECT), entidad y payload de error para autodiagnóstico. Vinculado a SapEventLog por `eventId` (nullable) cuando source=EVENT_MESH. Los contadores agregados siguen en SapSyncState; este módulo aporta el detalle. |
 
 ## Key Design Decisions
 
@@ -196,7 +204,10 @@ event-driven path — the operation is idempotent.
 
 **Delete steps (when EMIS is wired):**
 1. Delete `backend/src/@app/sap-integration/application/consumers/business-partner-polling.sync.ts`
+   (deleting the file also removes all `SapSyncErrorService.record()` calls that live inside it;
+   the `SapSyncErrorService` and the `SapSyncError` aggregate are **permanent** and must NOT be deleted).
 2. Remove the `BusinessPartnerPollingSync` export from `…/consumers/index.ts`
 3. Remove the `BusinessPartnerPollingSync` provider line (and its comment) from `@api/sap-integration/sap-integration.module.ts`
+   (the `SapSyncErrorService` provider registered in the same module stays).
 4. Remove `SAP_SYNC_POLL_ENABLED`, `SAP_SYNC_POLL_INTERVAL_MS`, `SAP_SYNC_POLL_PAGE_SIZE` from `backend/.env` and any deployment config
 5. Delete this subsection from `CONTEXT.md`

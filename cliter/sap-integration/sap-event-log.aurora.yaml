@@ -1,0 +1,106 @@
+version: 0.0.1
+boundedContextName: sap-integration
+moduleName: sap-event-log
+moduleNames: sap-event-logs
+aggregateName: SapIntegrationSapEventLog
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideFileText
+  solidIcon: lucideFileText
+description: |
+  Registro append-only de eventos CloudEvents recibidos desde SAP Event Mesh. Actúa como inbox durable y log de trazabilidad de la tubería de integración. Cada fila representa un evento SAP con su ciclo de vida completo: desde la recepción hasta el procesamiento o el dead-letter. El campo eventId (único) es la clave de idempotencia (D3): un evento reentregado por SAP Event Mesh (at-least-once) se descarta silenciosamente en el insert. Relacionado con SapSyncState (estado de sincronización). El campo connectionId es una etiqueta de texto opcional que identifica el sistema SAP de origen; su valor proviene de la variable de entorno SAP_CONNECTION_ID (no es una FK a ningún agregado).
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador interno único del registro de log. UUID v4 generado automáticamente. Clave primaria interna del log; no es el id del evento SAP (ese es eventId).
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental. Uso interno para ordenación cronológica y referencias legibles. No se expone en APIs externas.
+  - name: eventId
+    type: varchar
+    maxLength: 128
+    nullable: false
+    index: unique
+    description: |
+      Identificador del evento CloudEvents (campo "id" del envelope). Declarado UNIQUE para garantizar la idempotencia ante entregas repetidas de SAP Event Mesh (at-least-once). Un intento de inserción con un eventId ya existente lanza una violación de constraint que el handler captura para descartar el duplicado sin error (D3).
+  - name: type
+    type: varchar
+    maxLength: 255
+    nullable: false
+    description: |
+      Tipo del evento CloudEvents (campo "type"). Ejemplo: "sap.s4.beh.businesspartner.v1.BusinessPartner.Changed.v1". Usado por el worker para resolver el projector correspondiente mediante el KeyedHandlerRegistry (D5).
+  - name: time
+    type: dateTime
+    nullable: false
+    description: |
+      Timestamp del evento según el envelope CloudEvents (campo "time"). Usado para last-write-wins cuando varios eventos del mismo objeto llegan fuera de orden (D3). Representa el instante en que SAP S/4 generó el evento.
+  - name: source
+    type: varchar
+    maxLength: 510
+    nullable: false
+    description: |
+      URI de origen del evento CloudEvents (campo "source"). Identifica el sistema SAP que emitió el evento, por ejemplo el tenant S/4 o la instancia de SAP Event Mesh. Usado para trazabilidad y diagnóstico.
+  - name: payload
+    type: json
+    nullable: true
+    description: |
+      Cuerpo completo del envelope CloudEvents tal y como se recibió de SAP Event Mesh. Los eventos de SAP S/4 son notification-only: el "data" contiene solo la clave del objeto (no el objeto completo). Se almacena para diagnóstico y replay. NULL indica que el payload no se preservó o era vacío.
+  - name: status
+    type: enum
+    enumOptions:
+      - RECEIVED
+      - PROCESSED
+      - DEAD_LETTERED
+    nullable: false
+    defaultValue: RECEIVED
+    description: |
+      Estado del ciclo de vida del evento en la tubería de integración. RECEIVED: almacenado en el log, pendiente de procesar por el worker. PROCESSED: el projector completó la proyección a la réplica local con éxito. DEAD_LETTERED: BullMQ agotó los reintentos; requiere intervención manual o replay.
+  - name: attempts
+    type: int
+    nullable: false
+    defaultValue: 0
+    description: |
+      Número de intentos de procesamiento realizados por el worker BullMQ. Se incrementa en cada reintento. Cuando alcanza el máximo configurado, el evento pasa a DEAD_LETTERED.
+  - name: lastAttemptAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp del último intento de procesamiento. NULL indica que aún no se ha intentado procesar. Usado para calcular el lag de procesamiento y para diagnóstico de eventos atascados.
+  - name: connectionId
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Etiqueta de texto opcional que identifica el sistema SAP que originó el evento. No es una FK: es un valor de monitorización tomado de la variable de entorno SAP_CONNECTION_ID en el momento de recibir el evento. NULL si la variable no estaba configurada. Permite agrupar eventos por sistema SAP en el dashboard sin depender de un agregado SapConnection en base de datos.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de creación del registro en el log. Equivale al momento de recepción del evento desde SAP Event Mesh.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de la última modificación del registro. Se actualiza cuando cambia el status o el contador de intentos.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. En un log de eventos append-only rara vez se usa, pero se incluye para consistencia con la arquitectura Aurora y para permitir la retención controlada de registros antiguos.
+excludedOperations:
+  - count
+  - createBatch
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement

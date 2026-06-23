@@ -17,6 +17,7 @@ import { hubIcons } from '../../bounded-contexts/hub/hub-icons.providers';
 import { iamIcons } from '../../bounded-contexts/iam/iam-icons.providers';
 import { northwindIcons } from '../../bounded-contexts/northwind/northwind-icons.providers';
 import { oAuthIcons } from '../../bounded-contexts/o-auth/o-auth-icons.providers';
+import { sapIntegrationIcons } from '../../bounded-contexts/sap-integration/sap-integration-icons.providers';
 import { NavSubItems } from './nav-sub-items';
 import type { NavItem, NavSubItem } from './types';
 
@@ -46,6 +47,7 @@ import type { NavItem, NavSubItem } from './types';
       ...iamIcons,
       ...oAuthIcons,
       ...northwindIcons,
+      ...sapIntegrationIcons,
     }),
   ],
   template: `
