@@ -12,6 +12,9 @@ import { Global, Module } from '@nestjs/common';
  * Consumers inject ports via `@Inject(<TOKEN>)` without their own NestJS module importing
  * the supplier module — this stays true under the zero-leak variant.
  *
+ * `AuthenticationModule` is imported to access the exported `AuthenticationCacheInvalidatorAdapter`
+ * (zero-leak variant: the adapter is registered in its supplier module, not here).
+ *
  * See `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` for the full pattern,
  * including the "Alternative pattern: zero-leak" section that documents the trade-offs
  * vs. the canonical (curated-export) variant.
