@@ -1,0 +1,36 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-sync-state.aurora.yaml
+ */
+import { SapIntegrationSapSyncState } from '@api/graphql';
+import {
+  SapIntegrationDeleteSapSyncStatesService,
+  SapIntegrationGetSapSyncStatesService,
+} from '@app/sap-integration/sap-sync-state';
+import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class SapIntegrationDeleteSapSyncStatesHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteService: SapIntegrationDeleteSapSyncStatesService,
+    private readonly getService: SapIntegrationGetSapSyncStatesService,
+  ) {}
+
+  @EmitEvent('sapIntegration.sapSyncState.deleted')
+  @Format(SapIntegrationSapSyncStateFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<SapIntegrationSapSyncState[]> {
+    const sapSyncStates = await this.getService.main(queryStatement, constraint, handlerMeta);
+
+    await this.deleteService.main(queryStatement, constraint, handlerMeta);
+
+    return sapSyncStates;
+  }
+}

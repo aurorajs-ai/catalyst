@@ -1,5 +1,6 @@
 export * from './account-cache-invalidator.bridge';
 export * from './account-loader.bridge';
+export * from './business-partner-projector.bridge';
 export * from './credential-verifier.bridge';
 export * from './iam-bounded-context-seeder.bridge';
 export * from './iam-bounded-context-writer.bridge';
