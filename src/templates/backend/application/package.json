@@ -24,8 +24,7 @@
   "dependencies": {
     "@apollo/server": "^5.4.0",
     "@as-integrations/express5": "^1.1.2",
-    "@aurorajs.dev/core-back": "^1.2.0",
-    "@aurorajs.dev/core-common": "^1.0.19",
+    "@aurorajs.dev/core-back": "^2.0.0",
     "@nestjs-modules/mailer": "^2.3.4",
     "@nestjs/apollo": "^13.2.4",
     "@nestjs/axios": "^4.0.1",
