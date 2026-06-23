@@ -1,0 +1,33 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-sync-error.aurora.yaml
+ */
+import { SapIntegrationCreateSapSyncErrorInput, SapIntegrationSapSyncError } from '@api/graphql';
+import {
+  SapIntegrationCreateSapSyncErrorService,
+  SapIntegrationFindSapSyncErrorByIdService,
+} from '@app/sap-integration/sap-sync-error';
+import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class SapIntegrationCreateSapSyncErrorHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly createService: SapIntegrationCreateSapSyncErrorService,
+    private readonly findByIdService: SapIntegrationFindSapSyncErrorByIdService,
+  ) {}
+
+  @EmitEvent('sapIntegration.sapSyncError.created')
+  @ApplySchema(SapIntegrationSapSyncErrorFieldSchema)
+  async main(
+    payload: SapIntegrationCreateSapSyncErrorInput,
+    handlerMeta?: HandlerMeta,
+  ): Promise<SapIntegrationSapSyncError> {
+    await this.createService.main(payload, handlerMeta);
+
+    return await this.findByIdService.main(payload.id, {}, handlerMeta);
+  }
+}

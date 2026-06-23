@@ -1,0 +1,29 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-sync-error.aurora.yaml
+ */
+import { SapIntegrationSapSyncError } from '@api/graphql';
+import { SapIntegrationFindSapSyncErrorService } from '@app/sap-integration/sap-sync-error';
+import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class SapIntegrationFindSapSyncErrorHandler {
+  constructor(private readonly findService: SapIntegrationFindSapSyncErrorService) {}
+
+  @Format(SapIntegrationSapSyncErrorFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<SapIntegrationSapSyncError> {
+    const sapSyncError = await this.findService.main(queryStatement, constraint, handlerMeta);
+
+    if (!sapSyncError) {
+      throw new NotFoundException(`SapIntegrationSapSyncError not found`);
+    }
+
+    return sapSyncError;
+  }
+}
