@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/partner/partner-replica.aurora.yaml
+ */
+import { PartnerPartnerReplica } from '@api/graphql';
+import { PartnerFindPartnerReplicaByIdHandler } from '@app/partner/partner-replica';
+import { Auth } from '@aurora/decorators';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('partner.partnerReplica.get')
+export class PartnerFindPartnerReplicaByIdResolver {
+  constructor(private readonly handler: PartnerFindPartnerReplicaByIdHandler) {}
+
+  @Query('partnerFindPartnerReplicaById')
+  async main(
+    @Args('id') id: string,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ): Promise<PartnerPartnerReplica> {
+    return await this.handler.main(id, constraint, {
+      timezone,
+    });
+  }
+}

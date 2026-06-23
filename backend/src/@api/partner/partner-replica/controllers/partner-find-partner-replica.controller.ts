@@ -1,0 +1,36 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/partner/partner-replica.aurora.yaml
+ */
+import { PartnerPartnerReplicaDto } from '@api/partner/partner-replica';
+import { PartnerFindPartnerReplicaHandler } from '@app/partner/partner-replica';
+import { Auth } from '@aurora/decorators';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[partner] partner-replica')
+@Controller('partner/partner-replica/find')
+@Auth('partner.partnerReplica.get')
+export class PartnerFindPartnerReplicaController {
+  constructor(private readonly handler: PartnerFindPartnerReplicaHandler) {}
+
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Find partner-replica according to query' })
+  @ApiOkResponse({
+    description: 'The record has been successfully created.',
+    type: PartnerPartnerReplicaDto,
+  })
+  @ApiBody({ type: QueryStatement })
+  @ApiQuery({ name: 'query', type: QueryStatement })
+  async main(
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ) {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
+  }
+}
