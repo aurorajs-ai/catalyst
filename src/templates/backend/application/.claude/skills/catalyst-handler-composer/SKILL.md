@@ -1,25 +1,24 @@
 ---
 name: catalyst-handler-composer
 description: >
-  Fill in business logic inside CLI-generated NestJS handlers in the Aurora Catalyst backend,
-  refine the controller/resolver/handler scaffolds the CLI produces from `additionalApis`
-  declarations, AND compose hand-written COMPOSITE HANDLERS for protocol-flow endpoints (e.g.,
-  OAuth token issuance dispatching PASSWORD vs REFRESH_TOKEN variants to sub-handlers). The skill
-  is CLI-first for aggregates: `aurora-catalyst-cli` generates the handler, service, controller,
-  resolver, DTO, and GraphQL files from the module's `*.aurora.yaml`. For hand-written protocol
-  flows, see the "Composite handlers" section below — the dispatch lives in the handler, NEVER
-  duplicated in the transports. Trigger: editing any *.handler.ts under
-  @app/<pkg>/<module>/application/<op>/, adding pre-persistence validation or business rules
-  inside an existing handler's main(), wiring @EmitEvent / @ApplySchema / @Format decorators,
-  refining the payload types / auth permission / return shape of a scaffolded additionalApis
-  handler, deciding between handler and service for where logic belongs, OR composing a
-  composite/dispatch handler that fronts a protocol-flow endpoint exposed over multiple transports.
-  Fires even when the user says only "write a handler", "implement the business logic for X", or
-  "the OAuth flow needs a handler" — Step 0 of SKILL.md routes the CLI-territory case through the
-  CLI if the target file does not yet exist; the Composite handlers section routes the
-  hand-written protocol-flow case. Does NOT apply to guards, interceptors, pipes, or filters (use
-  `catalyst-nestjs-primitives`) and does NOT replace full-module audits (use
-  `catalyst-review-module`).
+  Fill in business logic inside CLI-generated NestJS handlers in the Aurora Catalyst backend, refine
+  the controller/resolver/handler scaffolds the CLI produces from `additionalApis` declarations, AND
+  compose hand-written COMPOSITE HANDLERS for protocol-flow endpoints (e.g., OAuth token issuance
+  dispatching PASSWORD vs REFRESH_TOKEN variants to sub-handlers). The skill is CLI-first for
+  aggregates: `aurora-catalyst-cli` generates the handler, service, controller, resolver, DTO, and
+  GraphQL files from the module's `*.aurora.yaml`. For hand-written protocol flows, see the
+  "Composite handlers" section below — the dispatch lives in the handler, NEVER duplicated in the
+  transports. Trigger: editing any *.handler.ts under @app/<pkg>/<module>/application/<op>/, adding
+  pre-persistence validation or business rules inside an existing handler's main(), wiring
+  @EmitEvent / @ApplySchema / @Format decorators, refining the payload types / auth permission /
+  return shape of a scaffolded additionalApis handler, deciding between handler and service for
+  where logic belongs, OR composing a composite/dispatch handler that fronts a protocol-flow
+  endpoint exposed over multiple transports. Fires even when the user says only "write a handler",
+  "implement the business logic for X", or "the OAuth flow needs a handler" — Step 0 of SKILL.md
+  routes the CLI-territory case through the CLI if the target file does not yet exist; the Composite
+  handlers section routes the hand-written protocol-flow case. Does NOT apply to guards,
+  interceptors, pipes, or filters (use `catalyst-nestjs-primitives`) and does NOT replace
+  full-module audits (use `catalyst-review-module`).
 license: MIT
 metadata:
   author: aurora
@@ -146,12 +145,12 @@ The handler orchestrates and validates. The service persists. Event emission is 
 
 ## Composite handlers — one business flow, two transports
 
-A **composite handler** is a hand-written handler that fronts a protocol-flow endpoint exposed
-over MULTIPLE transports (REST + GraphQL, REST + gRPC, etc.). Its job is to:
+A **composite handler** is a hand-written handler that fronts a protocol-flow endpoint exposed over
+MULTIPLE transports (REST + GraphQL, REST + gRPC, etc.). Its job is to:
 
 1. Receive a single polymorphic input.
-2. Dispatch to a sub-handler based on a discriminator field (typically a `grantType`,
-   `eventType`, `action`, etc.).
+2. Dispatch to a sub-handler based on a discriminator field (typically a `grantType`, `eventType`,
+   `action`, etc.).
 3. Return a single response shape that the transports map to their on-wire format.
 
 The transports (controller, resolver) **MUST NOT replicate the dispatch logic**. Each transport
@@ -226,8 +225,8 @@ export class <Flow>Resolver {
 }
 ```
 
-Neither transport checks the discriminator. Neither knows what variants exist. They MUST be
-ignorant of the dispatch — that's what makes "one business flow, two transports" work.
+Neither transport checks the discriminator. Neither knows what variants exist. They MUST be ignorant
+of the dispatch — that's what makes "one business flow, two transports" work.
 
 ### Antipattern detection — dispatch duplicated across transports
 
@@ -243,14 +242,14 @@ if (payload.<discriminator> === '<VARIANT_B>') {
 throw new UnsupportedError();
 ```
 
-…STOP. This is the antipattern. The dispatch belongs in a composite handler, not in the
-transports. To refactor:
+…STOP. This is the antipattern. The dispatch belongs in a composite handler, not in the transports.
+To refactor:
 
 1. Create `<flow>.handler.ts` with the dispatch.
 2. Move the sub-handler injections from the controller/resolver to the composite handler.
 3. Reduce the controller/resolver to: parse → call `composite.main(input)` → return.
-4. Update tests: the composite handler's spec asserts the dispatch table; the transport specs
-   assert ONLY their parsing/mapping.
+4. Update tests: the composite handler's spec asserts the dispatch table; the transport specs assert
+   ONLY their parsing/mapping.
 
 ### Where the composite handler lives
 
@@ -258,8 +257,8 @@ Per `catalyst-project-structure` "Hand-written protocol-flow endpoints" section:
 
 - Composite handler: `@app/<bc>/<flow>/application/<flow>.handler.ts`
 - Sub-handlers: `@app/<bc>/<flow>/application/<variant>/<flow>-<variant>.handler.ts`
-- Composite registered as provider in the FLOW's dedicated module (`@api/<bc>/<flow>/<flow>.module.ts`),
-  NOT in the Cliter-generated `<bc>.module.ts`.
+- Composite registered as provider in the FLOW's dedicated module
+  (`@api/<bc>/<flow>/<flow>.module.ts`), NOT in the Cliter-generated `<bc>.module.ts`.
 
 ### Worked example — `IssueTokenHandler` (OAuth2)
 
@@ -274,10 +273,14 @@ export class IssueTokenHandler {
 
   async main(input: IssueTokenInput): Promise<IssueTokenResponse> {
     if (input.grantType === 'PASSWORD') {
-      return this.passwordHandler.main({ /* mapped to password input */ });
+      return this.passwordHandler.main({
+        /* mapped to password input */
+      });
     }
     if (input.grantType === 'REFRESH_TOKEN') {
-      return this.refreshHandler.main({ /* mapped to refresh input */ });
+      return this.refreshHandler.main({
+        /* mapped to refresh input */
+      });
     }
     throw new UnsupportedGrantTypeError();
   }
@@ -287,8 +290,6 @@ export class IssueTokenHandler {
 Both `IssueTokenController` (REST, parses `application/x-www-form-urlencoded` + Basic auth) and
 `IssueTokenResolver` (GraphQL, parses typed `OAuthCreateCredentialsInput`) call
 `IssueTokenHandler.main(input)`. Neither knows about `passwordHandler` or `refreshHandler`.
-
-
 
 Minimal shape from `iam/tag`:
 
@@ -336,11 +337,10 @@ training-memory instincts, reach for the alternative instead.
    still receives `EventEmitter2` via DI because the decorator reads it from the instance, but you
    do not call it yourself.
 
-5. **`#region`-style "preserve this" markers (HTML or TS) around custom code.** → Omit them.
-   Catalyst has NO preservation-region engine — markers give false safety. Custom code inside a
-   generated file is reconciled on regen through the `.origin` flow (the file's full-content `sha1`
-   stops matching the lockfile, so the codegen writes its proposal to `<file>.origin.<ext>` and
-   leaves your file untouched), NOT through any in-file marker. See the `catalyst-cli` skill.
+5. **`/* #region AI-generated code */` markers in TypeScript.** → Omit them. Catalyst's
+   preservation-regions engine parses HTML only (`<!-- #region AURORA:<NAME>-START -->`); TypeScript
+   support has been deferred. A marker in TS gives false safety — regeneration ignores it and the
+   custom code is overwritten.
 
 6. **Hardcoded enum values as string literals.** → Import the enum type from
    `@app/<pkg>/<module>/domain/` (or wherever the YAML-generated enum lives) and use the typed
@@ -356,11 +356,11 @@ training-memory instincts, reach for the alternative instead.
    [`references/additional-apis-workflow.md`](references/additional-apis-workflow.md). A
    hand-written file that duplicates what the CLI would produce drifts from the generator on the
    next regeneration (integrity hash mismatch → `.origin` conflict) and loses the benefit of the
-   shared scaffold. **EXCEPTION**: hand-written protocol-flow composite handlers (e.g.,
-   OAuth token issuance, JWKS) are legitimate — they implement non-aggregate concerns the CLI
-   does not cover. They live under `@app/<bc>/<flow>/application/<flow>.handler.ts` and are
-   registered in a dedicated `@api/<bc>/<flow>/<flow>.module.ts` (see "Composite handlers" section
-   above + `catalyst-project-structure` "Hand-written protocol-flow endpoints" section).
+   shared scaffold. **EXCEPTION**: hand-written protocol-flow composite handlers (e.g., OAuth token
+   issuance, JWKS) are legitimate — they implement non-aggregate concerns the CLI does not cover.
+   They live under `@app/<bc>/<flow>/application/<flow>.handler.ts` and are registered in a
+   dedicated `@api/<bc>/<flow>/<flow>.module.ts` (see "Composite handlers" section above +
+   `catalyst-project-structure` "Hand-written protocol-flow endpoints" section).
 
 8. **Dispatch logic duplicated across transports** (controller AND resolver both checking the same
    discriminator field to choose a sub-handler). → See "Composite handlers — Antipattern detection"
@@ -393,7 +393,7 @@ hand-written handlers match it to keep diffs clean on regeneration.
 
 1. Node.js built-ins (rare in handlers — example: `import { readFile } from 'fs/promises'`).
 2. NestJS (`@nestjs/common`, `@nestjs/event-emitter`, `@nestjs/graphql`).
-3. External libraries (`@aurorajs.dev/core-back`, `@aurorajs.dev/core-common`, `uuid`, …).
+3. External libraries (`@aurorajs.dev/core-back`, `uuid`, …).
 4. Internal path aliases in order: `@api/*`, `@app/*`, `@infrastructure/*`, `@aurora/*`.
 5. Relative imports.
 

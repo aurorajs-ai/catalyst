@@ -33,7 +33,7 @@ import { IamTag } from '@api/graphql';
 import { IamFindTagByIdService } from '@app/iam/tag';
 import { IamTagFieldSchema } from '@app/iam/tag/domain';
 import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()

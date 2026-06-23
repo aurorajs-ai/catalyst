@@ -169,7 +169,7 @@ and out of scope for this skill.
 
 **How guards consume it** — `AuthorizationPermissionsGuard` reads `user.dPermissions.all` and
 compares against the required permissions via `Arr.intersects(required, user.dPermissions.all)` from
-`@aurorajs.dev/core-common`. Any custom permission-aware primitive you write MUST follow the same
+`@aurorajs.dev/core-back`. Any custom permission-aware primitive you write MUST follow the same
 pattern. Do not traverse roles. Do not read a different field. Use `Arr.intersects` for the check —
 it handles edge cases (empty arrays, non-array inputs) consistently.
 

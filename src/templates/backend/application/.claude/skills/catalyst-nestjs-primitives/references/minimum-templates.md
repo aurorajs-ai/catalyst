@@ -39,7 +39,7 @@ export class YourGuard implements CanActivate {
   the `getRequest` override — see `AuthenticationJwtGuard` in `@app/authorization-code/guards/` for
   the canonical shape.
 - Permission-aware guards read `request.user.dPermissions.all` and compare with
-  `Arr.intersects(required, accountPermissions)` from `@aurorajs.dev/core-common`. See the
+  `Arr.intersects(required, accountPermissions)` from `@aurorajs.dev/core-back`. See the
   `dPermissions.all` spotlight in `SKILL.md`.
 
 ## Interceptor

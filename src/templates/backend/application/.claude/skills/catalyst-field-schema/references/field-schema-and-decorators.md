@@ -172,10 +172,9 @@ domain-specific behavior (bcrypt, masking) is declarative via `type: 'password'`
 a `Password` VO you construct in the handler.
 
 Note — this protection extends to relations loaded via `include` since
-`@aurorajs.dev/core-back@1.1.0`: the pipeline recurses through `relation` entries in the
-generated schema and applies `PasswordTypeHandler.format()` to every nested password field. See
-the "Relation formatting" section in [`query-statement.md`](query-statement.md) for the contract
-and requirements.
+`@aurorajs.dev/core-back@1.1.0`: the pipeline recurses through `relation` entries in the generated
+schema and applies `PasswordTypeHandler.format()` to every nested password field. See the "Relation
+formatting" section in [`query-statement.md`](query-statement.md) for the contract and requirements.
 
 ## The three decorators
 
@@ -262,7 +261,7 @@ operates on the return value).
 
 ## `Obj.diff` helper
 
-Imported from `@aurorajs.dev/core-common`:
+Imported from `@aurorajs.dev/core-back`:
 
 ```typescript
 class Obj {
