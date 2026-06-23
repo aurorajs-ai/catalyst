@@ -589,9 +589,13 @@ export class CodeWriter {
 
   /**
    * Append a NavItem for the current module inside `{bc}.navigation.ts` of the admin dashboard.
-   * Idempotent — silently skips if the entry url already exists. No-op when the BC does not
-   * use the dashboard (file/variable/items array missing). When `outlineIcon` is provided
-   * it becomes the NavItem `icon`.
+   * Idempotent — silently skips if the entry url already exists AND all permission fields are
+   * already correct. No-op when the BC does not use the dashboard (file/variable/items array
+   * missing). When `outlineIcon` is provided it becomes the NavItem `icon`.
+   *
+   * Permission backfill rules (add-if-missing, NEVER overwrite):
+   *  - Group object → `permission: '<bc>.access'` (module-section visibility)
+   *  - Child item   → `permission: '<bc>.<mod>.access'` (the module's view/visibility permission)
    */
   // eslint-disable-next-line max-params
   generateFrontNavigation(
@@ -604,7 +608,11 @@ export class CodeWriter {
     const bcKebab = toKebabCase(boundedContextName);
     const bcCamel = toCamelCase(boundedContextName);
     const modKebab = toKebabCase(moduleName);
+    const modCamel = toCamelCase(moduleName);
     const modNamesPascal = toPascalCase(moduleNames);
+
+    const groupPermission = `${bcCamel}.access`;
+    const childPermission = `${bcCamel}.${modCamel}.access`;
 
     const navFilePath = join(
       process.cwd(),
@@ -633,21 +641,40 @@ export class CodeWriter {
 
     const itemsArray = getInitializer(itemsProp) as ArrayLiteralExpression;
 
-    // Idempotent: skip when a NavItem with this url already exists
+    let mutated = false;
+
+    // ── Group permission backfill (add-if-missing, never overwrite) ──────────
+    mutated = ensureStringProperty(bcNavItem, 'permission', groupPermission, itemsProp) || mutated;
+
+    // ── Check whether a child with this url already exists ───────────────────
     const targetUrl = `'/${bcKebab}/${modKebab}'`;
+    let existingChild: ObjectLiteralExpression | undefined;
+
     for (const element of itemsArray.getElements() as ObjectLiteralExpression[]) {
       const urlProp = element.getProperty('url') as InitializerExpressionGetableNode | undefined;
       if (!urlProp) continue;
       const urlValue = getInitializer(urlProp) as unknown as StringLiteral;
-      if (urlValue.getText() === targetUrl) return;
+      if (urlValue.getText() === targetUrl) {
+        existingChild = element;
+        break;
+      }
     }
 
-    const iconPart = outlineIcon ? `, icon: '${outlineIcon}'` : '';
-    itemsArray.addElement(
-      `{ title: '${modNamesPascal}', translation: 'navigation.${modNamesPascal}', url: '/${bcKebab}/${modKebab}'${iconPart} }`,
-    );
+    if (existingChild) {
+      // ── Child backfill: add permission only if absent (never overwrite) ────
+      mutated = ensureStringProperty(existingChild, 'permission', childPermission) || mutated;
+    } else {
+      // ── Append new child with permission ────────────────────────────────────
+      const iconPart = outlineIcon ? `, icon: '${outlineIcon}'` : '';
+      itemsArray.addElement(
+        `{ title: '${modNamesPascal}', translation: 'navigation.${modNamesPascal}', url: '/${bcKebab}/${modKebab}'${iconPart}, permission: '${childPermission}' }`,
+      );
+      mutated = true;
+    }
 
-    this.saveAndTrack(sourceFile);
+    if (mutated) {
+      this.saveAndTrack(sourceFile);
+    }
   }
 
   /**
@@ -1051,4 +1078,37 @@ function sortObjectByKeys<T>(obj: Record<string, T>): Record<string, T> {
   }
 
   return sorted;
+}
+
+/**
+ * Ensure `obj` has a string property `name` equal to `value`.
+ * Add-if-missing semantics: NEVER overwrites an existing value, even if different.
+ * Returns `true` when the property was added (the AST was mutated), `false` otherwise.
+ *
+ * @param obj - the object literal to mutate.
+ * @param name - property name.
+ * @param value - string value to set (without surrounding quotes).
+ * @param insertBefore - when provided, the new property is inserted BEFORE this node
+ *   (used to place `permission` before `items` for readability).
+ */
+function ensureStringProperty(
+  obj: ObjectLiteralExpression,
+  name: string,
+  value: string,
+  insertBefore?: InitializerExpressionGetableNode | unknown,
+): boolean {
+  if (obj.getProperty(name)) return false;
+
+  if (insertBefore) {
+    // Find the index of the insertBefore property inside obj
+    const props = obj.getProperties();
+    const idx = props.indexOf(insertBefore as (typeof props)[number]);
+    if (idx !== -1) {
+      obj.insertPropertyAssignment(idx, { initializer: `'${value}'`, name });
+      return true;
+    }
+  }
+
+  obj.addPropertyAssignment({ initializer: `'${value}'`, name });
+  return true;
 }
