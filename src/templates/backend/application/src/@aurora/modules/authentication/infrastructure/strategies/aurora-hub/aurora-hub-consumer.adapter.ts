@@ -7,6 +7,7 @@ import type { Request } from 'express';
 import { passportJwtSecret } from 'jwks-rsa';
 import { ExtractJwt, type StrategyOptionsWithRequest } from 'passport-jwt';
 import type { IAuthenticationStrategy } from '../../../domain/ports';
+import { buildJwtAccountCacheKey } from '../cache-key';
 
 @Injectable()
 export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
@@ -37,7 +38,7 @@ export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
 
   async validate(req: Request, payload: Record<string, unknown>): Promise<object> {
     const accountId = payload.aci as string;
-    const cacheKey = `jwt-account:${accountId}`;
+    const cacheKey = buildJwtAccountCacheKey(accountId);
 
     const cached = await this.cacheManager.get<object>(cacheKey);
     if (cached) return cached;
