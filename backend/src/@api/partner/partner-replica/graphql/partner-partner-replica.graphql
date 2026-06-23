@@ -1,0 +1,118 @@
+# @aurora-catalyst-generated
+# @source cliter/partner/partner-replica.aurora.yaml
+
+type PartnerPartnerReplica {
+  """
+  Identificador interno UUID de la réplica. Generado automáticamente en elupsert inicial. Clave primaria Aurora; no es la clave SAP (esa es el campobusinessPartner).
+  """
+  id: ID!
+  """
+  Identificador secuencial autoincremental. Uso interno para ordenación yreferencias legibles. No expuesto en APIs externas.
+  """
+  rowId: GraphQLInt!
+  """
+  Clave primaria del BusinessPartner en SAP S/4HANA (campo BusinessPartnerdel entitySet A_BusinessPartner, API_BUSINESS_PARTNER). Máximo 10caracteres (longitud estándar del número de BP en SAP). Declarado UNIQUEpara garantizar que cada BusinessPartner SAP tiene exactamente una fila enla réplica, habilitando el upsert idempotente en cada proyecciónCreated/Changed.
+  """
+  businessPartner: GraphQLString!
+  """
+  Nombre completo del BusinessPartner. Mapeado desde BusinessPartnerFullNameen la respuesta OData de A_BusinessPartner. Nullable porque SAP puededevolver el campo vacío en registros incompletos. Usado para mostrar elpartner en listas y búsquedas dentro de Aurora.
+  """
+  name: GraphQLString
+  """
+  Indica si el BusinessPartner está activo en SAP. Se deriva de los flagsSAP: active = !BusinessPartnerIsBlocked && !IsMarkedForArchiving (D9).Los partners bloqueados o marcados para archivo en SAP se proyectan comoinactive=false. También se establece a false cuando el projector recibeun evento Deleted (política marcar-inactivo en lugar de borrar).
+  """
+  active: GraphQLBoolean!
+  """
+  Ciudad principal del BusinessPartner. Mapeado desde el expandto_BusinessPartnerAddress (campo CityName del tipoA_BusinessPartnerAddressType). Nullable porque la dirección puede no estarregistrada en SAP o el expand puede devolver una colección vacía.
+  """
+  addressCity: GraphQLString
+  """
+  Código de país ISO 3166-1 alpha-2 o alpha-3 del BusinessPartner. Mapeadodesde to_BusinessPartnerAddress (campo Country). Máximo 3 caracteres(SAP usa alpha-3 internamente). Nullable por las mismas razones queaddressCity.
+  """
+  addressCountry: GraphQLString
+  """
+  Timestamp de la última proyección exitosa desde SAP para esta réplica.Actualizado por BusinessPartnerProjector.project() en cada upsert. NULLindica que el registro fue creado manualmente o la sincronización nuncacompletó. Usado para detectar réplicas desactualizadas y calcular el lagde sincronización por registro.
+  """
+  syncedAt: GraphQLISODateTime
+  """
+  Timestamp de creación del registro de réplica. Corresponde al primerevento Created o Changed procesado para este BusinessPartner.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp de la última modificación del registro. Actualizado en cadaproyección de evento Changed.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Timestamp de borrado lógico. En la réplica de BusinessPartner, el borradofísico no se usa: los partners inactivos se marcan con active=false.Este campo se reserva para retención controlada de datos.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input PartnerCreatePartnerReplicaInput {
+  id: ID!
+  businessPartner: GraphQLString!
+  name: GraphQLString
+  active: GraphQLBoolean!
+  addressCity: GraphQLString
+  addressCountry: GraphQLString
+  syncedAt: GraphQLISODateTime
+}
+
+input PartnerUpdatePartnerReplicaByIdInput {
+  id: ID!
+  businessPartner: GraphQLString
+  name: GraphQLString
+  active: GraphQLBoolean
+  addressCity: GraphQLString
+  addressCountry: GraphQLString
+  syncedAt: GraphQLISODateTime
+}
+
+input PartnerUpdatePartnerReplicasInput {
+  id: ID
+  businessPartner: GraphQLString
+  name: GraphQLString
+  active: GraphQLBoolean
+  addressCity: GraphQLString
+  addressCountry: GraphQLString
+  syncedAt: GraphQLISODateTime
+}
+type Query {
+  partnerFindPartnerReplica(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): PartnerPartnerReplica
+
+  partnerFindPartnerReplicaById(id: ID, constraint: QueryStatement): PartnerPartnerReplica
+
+  partnerGetPartnerReplicas(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): [PartnerPartnerReplica]!
+
+  partnerPaginatePartnerReplicas(query: QueryStatement, constraint: QueryStatement): Pagination!
+}
+
+type Mutation {
+  partnerCreatePartnerReplica(payload: PartnerCreatePartnerReplicaInput!): PartnerPartnerReplica
+
+  partnerUpdatePartnerReplicaById(
+    payload: PartnerUpdatePartnerReplicaByIdInput!
+    constraint: QueryStatement
+  ): PartnerPartnerReplica
+
+  partnerUpdatePartnerReplicas(
+    payload: PartnerUpdatePartnerReplicasInput!
+    query: QueryStatement
+    constraint: QueryStatement
+  ): [PartnerPartnerReplica]!
+
+  partnerUpsertPartnerReplica(payload: PartnerUpdatePartnerReplicaByIdInput!): PartnerPartnerReplica
+
+  partnerDeletePartnerReplicaById(id: ID!, constraint: QueryStatement): PartnerPartnerReplica
+
+  partnerDeletePartnerReplicas(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): [PartnerPartnerReplica]!
+}
