@@ -14,7 +14,7 @@ the field-schema pipeline and what doesn't.
 
 ## `QueryStatement` shape
 
-Exported from `@aurorajs.dev/core-common`. The main fields used in catalyst handlers:
+Exported from `@aurorajs.dev/core-back`. The main fields used in catalyst handlers:
 
 ```typescript
 class QueryStatement {
@@ -59,10 +59,10 @@ is the service layer's job.
 
 ## `Operator` enum
 
-Exported from `@aurorajs.dev/core-common`. Each value is a string tag of the form `'[name]'`.
-**Always use the typed enum — never the string literal.** The string literal pattern is a typo/drift
-trap: a typo in `'[iLike]'` (e.g., `'[ilike]'` with lowercase `l`) fails silently at runtime because
-the operator is not recognized and the filter is treated as a literal value comparison.
+Exported from `@aurorajs.dev/core-back`. Each value is a string tag of the form `'[name]'`. **Always
+use the typed enum — never the string literal.** The string literal pattern is a typo/drift trap: a
+typo in `'[iLike]'` (e.g., `'[ilike]'` with lowercase `l`) fails silently at runtime because the
+operator is not recognized and the filter is treated as a literal value comparison.
 
 ### Catalog grouped by purpose
 
@@ -145,7 +145,7 @@ and labeled as such; update this reference when the first real usage lands.
 
 ```typescript
 // SYNTHESIZED — no real anchor in catalyst backend today.
-import { Operator, QueryStatement } from '@aurorajs.dev/core-common';
+import { Operator, QueryStatement } from '@aurorajs.dev/core-back';
 
 async main(
   query: IamFindActiveTagsByPrefixInput,
@@ -199,11 +199,11 @@ You can nest includes for graph loading:
 ### Relation formatting — recursive pipeline (requires core-back@>=1.1.0)
 
 **Since `@aurorajs.dev/core-back@1.1.0`** (capability `schema-pipeline`), `formatRecord` and
-`sanitizeRecord` recurse through relation entries automatically. The `FieldSchema` contract became
-a discriminated union `scalar | relation`, and the CLI-generated schemas emit `relation` entries
-for every declared `relationship` block in the YAML. The pipeline resolves each relation target
-through a `target: () => <Target>FieldSchema` thunk at request-time, applying every handler
-(including `PasswordTypeHandler.format()` → `undefined`) to nested sub-records.
+`sanitizeRecord` recurse through relation entries automatically. The `FieldSchema` contract became a
+discriminated union `scalar | relation`, and the CLI-generated schemas emit `relation` entries for
+every declared `relationship` block in the YAML. The pipeline resolves each relation target through
+a `target: () => <Target>FieldSchema` thunk at request-time, applying every handler (including
+`PasswordTypeHandler.format()` → `undefined`) to nested sub-records.
 
 **Concrete behaviour after the fix:**
 
@@ -237,25 +237,25 @@ limitation still applies: relations come back unformatted. Upgrade both ends and
 
 #### Historical note
 
-Before `core-back@1.1.0`, `formatRecord` iterated only top-level schema fields, so sensitive
-fields in included relations (e.g., `account.user.password`) leaked raw bcrypt hashes to the
-client. The canonical workaround was a direct `formatRecord()` call on the related record inside
-the handler. That workaround is no longer needed — if you find one in the codebase, delete it and
-verify the generated `*.field-schema.ts` now declares the corresponding `relation` entry. See
-`openspec/changes/archive/<fecha>-emit-relation-field-schema-entries/` in `aurora-catalyst-cli`
-for the closure of SPEC-07.
+Before `core-back@1.1.0`, `formatRecord` iterated only top-level schema fields, so sensitive fields
+in included relations (e.g., `account.user.password`) leaked raw bcrypt hashes to the client. The
+canonical workaround was a direct `formatRecord()` call on the related record inside the handler.
+That workaround is no longer needed — if you find one in the codebase, delete it and verify the
+generated `*.field-schema.ts` now declares the corresponding `relation` entry. See
+`openspec/changes/archive/<fecha>-emit-relation-field-schema-entries/` in `aurora-catalyst-cli` for
+the closure of SPEC-07.
 
 ## Archetype-specific anti-patterns
 
 - **String-literal operators** (`'[iLike]'`, `'[eq]'`, `'[and]'`, …). → Import `Operator` from
-  `@aurorajs.dev/core-common` and use `Operator.iLike`, `Operator.eq`, `Operator.and`. The literal
+  `@aurorajs.dev/core-back` and use `Operator.iLike`, `Operator.eq`, `Operator.and`. The literal
   form bypasses TypeScript's type system; a typo becomes a silent runtime bug.
 - **Adding a manual `formatRecord()` call on an included relation.** With `core-back@>=1.1.0`, the
   pipeline recurses automatically via the `relation` entries emitted by the CLI. A manual
   `formatRecord(account.user, IamUserFieldSchema, ...)` was the pre-fix workaround; it now
-  double-formats (harmless for most handlers, but it hides real bugs in your generated schema —
-  the fact that it is "working" may be masking a missing `relation` entry). Delete the manual call
-  and verify the generated `IamAccountFieldSchema` declares the `user` relation entry.
+  double-formats (harmless for most handlers, but it hides real bugs in your generated schema — the
+  fact that it is "working" may be masking a missing `relation` entry). Delete the manual call and
+  verify the generated `IamAccountFieldSchema` declares the `user` relation entry.
 - **Leaking `constraint` back to the client.** `constraint` encodes server-side security scope
   (tenant id, permission filter). Do not echo it in responses or error messages — it can reveal the
   multi-tenant structure or permission boundaries.

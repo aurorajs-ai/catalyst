@@ -26,8 +26,7 @@ Exact shape from `backend/src/@app/iam/tag/application/update/iam-update-tag-by-
 import { IamTag, IamUpdateTagByIdInput } from '@api/graphql';
 import { IamFindTagByIdService, IamUpdateTagByIdService } from '@app/iam/tag';
 import { IamTagFieldSchema } from '@app/iam/tag/domain';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Obj, QueryStatement } from '@aurorajs.dev/core-common';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -73,9 +72,9 @@ Role of each moving part:
 - **`constraint?: QueryStatement`** — extra criteria that scope the operation. Most commonly used
   for multi-tenant isolation (ensuring the updated row belongs to the caller's tenant). Pass it
   through to every service call unchanged.
-- **`Obj.diff(payload, tag)`** — from `@aurorajs.dev/core-common`. Computes the subset of fields
-  that differ between the incoming payload and the persisted row. The service therefore receives
-  only the fields that actually change, which keeps the UPDATE statement minimal and plays well with
+- **`Obj.diff(payload, tag)`** — from `@aurorajs.dev/core-back`. Computes the subset of fields that
+  differ between the incoming payload and the persisted row. The service therefore receives only the
+  fields that actually change, which keeps the UPDATE statement minimal and plays well with
   auditing.
 - **Two `findByIdService.main()` calls** — the first validates existence (throw on missing); the
   second returns the freshly-updated entity. Both receive the same `constraint`.
