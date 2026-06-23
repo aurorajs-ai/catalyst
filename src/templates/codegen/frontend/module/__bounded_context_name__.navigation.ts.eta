@@ -10,6 +10,7 @@ export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Navigation: 
     translation: 'navigation.<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>',
     url: '/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>',
     icon: '<%= it.schema.front?.outlineIcon ?? '' %>',
+    permission: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.access',
     items: [],
   },
 ];
