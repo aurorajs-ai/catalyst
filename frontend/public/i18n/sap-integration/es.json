@@ -44,7 +44,7 @@
       "FETCH": "Fetch",
       "PROJECT": "Project"
     },
-    "Title": "Errores de sincronización"
+    "Title": "Errores"
   },
   "sap-sync-state": {
     "ConnectionId": "ConnectionId",
