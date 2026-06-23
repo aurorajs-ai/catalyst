@@ -4,7 +4,7 @@
  */
 import { PartnerHandlers, PartnerModels, PartnerRepositories, PartnerServices } from '@app/partner';
 import { SharedModule } from '@aurora/shared.module';
-import { BusinessPartnerProjectorAdapter } from '@bridges/partner/adapters';
+import { BusinessPartnerProjectorAdapter } from '@bridges/partner/partner-replica/adapters';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import {
