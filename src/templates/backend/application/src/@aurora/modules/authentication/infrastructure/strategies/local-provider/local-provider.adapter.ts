@@ -12,6 +12,7 @@ import {
   type IAuthenticationStrategy,
 } from '../../../domain/ports';
 import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode';
+import { buildJwtAccountCacheKey } from '../cache-key';
 
 const ISSUER = 'Aurora Catalyst';
 const DEFAULT_PUBLIC_KEY_PATH = './.keys/oauth-public.key';
@@ -66,7 +67,7 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
       });
     }
 
-    const cacheKey = `jwt-account:${accountId}`;
+    const cacheKey = buildJwtAccountCacheKey(accountId);
     const cached = await this.cacheManager.get<AuthenticatedAccount>(cacheKey);
     if (cached) return cached;
 
