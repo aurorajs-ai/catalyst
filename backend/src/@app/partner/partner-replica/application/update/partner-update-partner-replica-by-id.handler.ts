@@ -1,0 +1,49 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/partner/partner-replica.aurora.yaml
+ */
+import { PartnerPartnerReplica, PartnerUpdatePartnerReplicaByIdInput } from '@api/graphql';
+import {
+  PartnerFindPartnerReplicaByIdService,
+  PartnerUpdatePartnerReplicaByIdService,
+} from '@app/partner/partner-replica';
+import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class PartnerUpdatePartnerReplicaByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: PartnerUpdatePartnerReplicaByIdService,
+    private readonly findByIdService: PartnerFindPartnerReplicaByIdService,
+  ) {}
+
+  @EmitEvent('partner.partnerReplica.updated')
+  @ApplySchema(PartnerPartnerReplicaFieldSchema)
+  async main(
+    payload: PartnerUpdatePartnerReplicaByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<PartnerPartnerReplica> {
+    const partnerReplica = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!partnerReplica) {
+      throw new NotFoundException(`PartnerPartnerReplica with id: ${payload.id}, not found`);
+    }
+
+    const dataToUpdate = Obj.diff(payload, partnerReplica);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}

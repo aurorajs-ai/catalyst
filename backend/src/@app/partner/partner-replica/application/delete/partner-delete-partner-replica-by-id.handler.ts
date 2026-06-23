@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/partner/partner-replica.aurora.yaml
+ */
+import { PartnerPartnerReplica } from '@api/graphql';
+import {
+  PartnerDeletePartnerReplicaByIdService,
+  PartnerFindPartnerReplicaByIdService,
+} from '@app/partner/partner-replica';
+import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class PartnerDeletePartnerReplicaByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteByIdService: PartnerDeletePartnerReplicaByIdService,
+    private readonly findByIdService: PartnerFindPartnerReplicaByIdService,
+  ) {}
+
+  @EmitEvent('partner.partnerReplica.deleted')
+  @Format(PartnerPartnerReplicaFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<PartnerPartnerReplica> {
+    const partnerReplica = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!partnerReplica) {
+      throw new NotFoundException(`PartnerPartnerReplica with id: ${id}, not found`);
+    }
+
+    await this.deleteByIdService.main(id, constraint, handlerMeta);
+
+    return partnerReplica;
+  }
+}
