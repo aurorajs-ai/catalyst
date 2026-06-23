@@ -1,5 +1,6 @@
 import { IamModule } from '@api/iam/iam.module';
 import { OAuthModule } from '@api/o-auth/o-auth.module';
+import { PartnerModule } from '@api/partner/partner.module';
 import {
   ACCOUNT_CACHE_INVALIDATOR,
   ACCOUNT_LOADER,
@@ -16,6 +17,7 @@ import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
 import {
   accountCacheInvalidatorBridge,
   accountLoaderBridge,
+  businessPartnerProjectorBridge,
   credentialVerifierBridge,
   iamBoundedContextSeederBridge,
   iamBoundedContextWriterBridge,
@@ -24,6 +26,7 @@ import {
   iamPermissionWriterBridge,
   oAuthApplicationProvisionerBridge,
 } from '@bridges/providers';
+import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration';
 import { Global, Module } from '@nestjs/common';
 
 /**
@@ -47,7 +50,7 @@ import { Global, Module } from '@nestjs/common';
  */
 @Global()
 @Module({
-  imports: [OAuthModule, IamModule, AuthenticationModule],
+  imports: [OAuthModule, IamModule, AuthenticationModule, PartnerModule],
   providers: [
     iamClientReaderBridge,
     credentialVerifierBridge,
@@ -58,6 +61,7 @@ import { Global, Module } from '@nestjs/common';
     iamPermissionWriterBridge,
     oAuthApplicationProvisionerBridge,
     accountCacheInvalidatorBridge,
+    businessPartnerProjectorBridge,
   ],
   exports: [
     IAM_CLIENT_READER,
@@ -69,6 +73,7 @@ import { Global, Module } from '@nestjs/common';
     IAM_PERMISSION_WRITER,
     OAUTH_APPLICATION_PROVISIONER,
     ACCOUNT_CACHE_INVALIDATOR,
+    SAP_EVENT_PROJECTOR_TOKEN,
   ],
 })
 export class BridgesModule {}
