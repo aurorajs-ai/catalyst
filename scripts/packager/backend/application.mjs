@@ -32,7 +32,13 @@ async function copyApplication() {
       '!src/@app/**',
       '!src/@bridges/iam',
       '!src/@bridges/o-auth',
+      '!src/@bridges/partner',
       '!src/@bridges/providers',
+      '!src/@bridges/sap-integration',
+      // BullMQ queue config for SAP integration; pulls @nestjs/bullmq, which
+      // editPackageJson() strips from the published package.json. The barrel is
+      // re-stubbed empty by stubBullmqConfig() so @config/index.ts keeps resolving.
+      '!src/@config/bullmq',
       // framework-internal regression guard for NestJS DI precedence — not consumer-facing
       '!src/@aurora/modules/authentication/nestjs-provider-precedence.spec.ts',
       '!src/assets/**',
@@ -54,6 +60,16 @@ function createDirectories() {
   fs.mkdirSync(`${PUBLISH}/src/@app`, { recursive: true });
   fs.openSync(`${PUBLISH}/src/@app/.gitkeep`, 'w');
   console.log('✓ Created @api and @app placeholder directories');
+}
+
+function stubBullmqConfig() {
+  // `@config/index.ts` re-exports `./bullmq`, but the real bullmq barrel pulls
+  // SapQueueModule (and @nestjs/bullmq, stripped from package.json). The copy glob
+  // excludes the whole `@config/bullmq` subtree, so ship an empty barrel here to keep
+  // `export * from './bullmq'` resolvable in the published template.
+  fs.mkdirSync(`${PUBLISH}/src/@config/bullmq`, { recursive: true });
+  fs.writeFileSync(`${PUBLISH}/src/@config/bullmq/index.ts`, 'export {};\n');
+  console.log('✓ Stubbed @config/bullmq with an empty barrel');
 }
 
 async function editPackageJson() {
@@ -111,6 +127,27 @@ function cleanAppModule() {
   // remove LibraryModule, module to test AI capabilities in code modification
   codeWriter.removeImport(sourceFile, '@api/library/library.module');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'LibraryModule');
+
+  // remove DashboardModule (reference-app module, not part of the base template)
+  codeWriter.removeImport(sourceFile, '@api/dashboard/dashboard.module');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'DashboardModule');
+
+  // remove NorthwindModule (reference-app sample BC, not part of the base template)
+  codeWriter.removeImport(sourceFile, '@api/northwind/northwind.module');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'NorthwindModule');
+
+  // remove SapIntegrationModule (reference-app custom BC, not part of the base template)
+  codeWriter.removeImport(sourceFile, '@api/sap-integration/sap-integration.module');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'SapIntegrationModule');
+
+  // remove SapQueueModule (BullMQ config for SAP integration; @config/bullmq is excluded
+  // from the copy and its @nestjs/bullmq dep is stripped from package.json)
+  codeWriter.removeImport(sourceFile, '@config/bullmq');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'SapQueueModule');
+
+  // remove PartnerModule (SAP integration companion BC, not part of the base template)
+  codeWriter.removeImport(sourceFile, '@api/partner/partner.module');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'PartnerModule');
 
   // Currently no modules to remove in catalyst — placeholder for future use
   sourceFile.saveSync();
@@ -190,10 +227,17 @@ function cleanBridgesModule() {
   codeWriter.removeImport(sourceFile, '@bridges/iam/permission');
   codeWriter.removeImport(sourceFile, '@bridges/o-auth/application');
   codeWriter.removeImport(sourceFile, '@bridges/providers');
-  codeWriter.removeImport(sourceFile, '@aurora/modules/authentication/domain/ports');
+  codeWriter.removeImport(sourceFile, '@bridges/sap-integration');
+  codeWriter.removeImport(sourceFile, '@api/partner/partner.module');
+  // The base template needs no cross-BC auth wiring: dropping the cache-invalidator bridge
+  // (below) leaves every symbol of the authentication barrel unused, so remove the whole
+  // import. (The barrel replaced the former `@aurora/modules/authentication/domain/ports`.)
+  codeWriter.removeImport(sourceFile, '@aurora/modules/authentication');
 
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'OAuthModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'IamModule');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'PartnerModule');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'AuthenticationModule');
 
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamClientReaderBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'credentialVerifierBridge');
@@ -203,6 +247,8 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamPermissionSeederBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamPermissionWriterBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'oAuthApplicationProvisionerBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountCacheInvalidatorBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'businessPartnerProjectorBridge');
 
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_CLIENT_READER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_SEEDER');
@@ -212,6 +258,8 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'OAUTH_APPLICATION_PROVISIONER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'CREDENTIAL_VERIFIER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_LOADER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_CACHE_INVALIDATOR');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'SAP_EVENT_PROJECTOR_TOKEN');
 
   sourceFile.saveSync();
   console.log('✓ Cleaned bridges.module.ts');
@@ -296,6 +344,7 @@ function cleanAuthGuard() {
 cleanSourceDirectory();
 await copyApplication();
 createDirectories();
+stubBullmqConfig();
 await editPackageJson();
 await editNestCli();
 cleanAppModule();

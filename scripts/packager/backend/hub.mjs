@@ -4,7 +4,7 @@
  * Standalone ESM script — run with: node scripts/packager/backend/hub.mjs
  */
 import fse from 'fs-extra';
-import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
+import { cleanPublish, cleanSourceDirectory, copyIfExists, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = '../aurora-catalyst-cli/src/templates/backend/packages/hub';
@@ -20,8 +20,9 @@ async function copyHub() {
     fse.copy('backend/src/@bridges/providers/iam-bounded-context-writer.bridge.ts', `${PUBLISH}/src/@bridges/providers/iam-bounded-context-writer.bridge.ts`),
     fse.copy('backend/src/@bridges/providers/iam-permission-writer.bridge.ts', `${PUBLISH}/src/@bridges/providers/iam-permission-writer.bridge.ts`),
     fse.copy('backend/src/@bridges/providers/o-auth-application-provisioner.bridge.ts', `${PUBLISH}/src/@bridges/providers/o-auth-application-provisioner.bridge.ts`),
-    fse.copy('backend/test/acceptance/hub', `${PUBLISH}/test/acceptance/hub`),
-    fse.copy('backend/postman/hub', `${PUBLISH}/postman/hub`),
+    // Optional artifacts — not every BC ships acceptance tests / postman collections.
+    copyIfExists('backend/test/acceptance/hub', `${PUBLISH}/test/acceptance/hub`),
+    copyIfExists('backend/postman/hub', `${PUBLISH}/postman/hub`),
   ]);
   console.log('✓ Copied hub files');
 }
