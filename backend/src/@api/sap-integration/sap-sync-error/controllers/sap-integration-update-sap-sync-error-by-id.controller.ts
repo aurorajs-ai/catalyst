@@ -1,0 +1,38 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-sync-error.aurora.yaml
+ */
+import {
+  SapIntegrationSapSyncErrorDto,
+  SapIntegrationUpdateSapSyncErrorByIdDto,
+} from '@api/sap-integration/sap-sync-error';
+import { SapIntegrationUpdateSapSyncErrorByIdHandler } from '@app/sap-integration/sap-sync-error';
+import { Auth } from '@aurora/decorators';
+import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, Put } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[sap-integration] sap-sync-error')
+@Controller('sap-integration/sap-sync-error/update')
+@Auth('sapIntegration.sapSyncError.update')
+export class SapIntegrationUpdateSapSyncErrorByIdController {
+  constructor(private readonly handler: SapIntegrationUpdateSapSyncErrorByIdHandler) {}
+
+  @Put()
+  @ApiOperation({ summary: 'Update sap-sync-error by id' })
+  @ApiOkResponse({
+    description: 'The record has been successfully updated.',
+    type: SapIntegrationSapSyncErrorDto,
+  })
+  async main(
+    @Body() payload: SapIntegrationUpdateSapSyncErrorByIdDto,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    @Auditing() auditing?: AuditingMeta,
+  ) {
+    return await this.handler.main(payload, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
+  }
+}
