@@ -1,0 +1,63 @@
+{
+  "sap-event-log": {
+    "Attempts": "Intentos",
+    "ConnectionId": "ConnectionId",
+    "EventId": "ID de evento",
+    "LastAttemptAt": "Último intento",
+    "NoSapEventLogsFound": "No se encontraron eventos.",
+    "Payload": "Payload",
+    "RowId": "RowId",
+    "SapEventLog": "Evento",
+    "SapEventLogDetails": "Detalles del evento",
+    "SapEventLogDetailsDescription": "Rellena la información del evento.",
+    "Source": "Origen",
+    "Status": {
+      "DEAD_LETTERED": "Dead Letter",
+      "PROCESSED": "Procesado",
+      "RECEIVED": "Recibido"
+    },
+    "StatusLabel": "Estado",
+    "Time": "Hora",
+    "Title": "Eventos SAP",
+    "Type": "Tipo"
+  },
+  "sap-sync-error": {
+    "ConnectionId": "ConnectionId",
+    "EntityKey": "Clave de entidad",
+    "EntityType": "Tipo de entidad",
+    "ErrorMessage": "Mensaje de error",
+    "EventId": "ID de evento",
+    "NoSapSyncErrorsFound": "No se encontraron errores de sincronización.",
+    "OccurredAt": "Ocurrido el",
+    "Payload": "Payload",
+    "RowId": "RowId",
+    "SapSyncError": "Error de sincronización",
+    "SapSyncErrorDetails": "Detalles del error de sincronización",
+    "SapSyncErrorDetailsDescription": "Rellena la información del error de sincronización.",
+    "Source": "Origen",
+    "SourceValues": {
+      "EVENT_MESH": "Event Mesh",
+      "POLLING": "Polling"
+    },
+    "Stage": "Fase",
+    "StageValues": {
+      "FETCH": "Fetch",
+      "PROJECT": "Project"
+    },
+    "Title": "Errores de sincronización"
+  },
+  "sap-sync-state": {
+    "ConnectionId": "ConnectionId",
+    "EntityType": "Tipo de entidad",
+    "FailedCount": "Fallidos",
+    "Lag": "Lag",
+    "LastSyncAt": "Última sincronización",
+    "NoSapSyncStatesFound": "No se encontraron estados de sincronización.",
+    "ProcessedCount": "Procesados",
+    "RowId": "RowId",
+    "SapSyncState": "Estado de sincronización",
+    "SapSyncStateDetails": "Detalles del estado",
+    "SapSyncStateDetailsDescription": "Rellena la información del estado de sincronización.",
+    "Title": "Estados de sincronización"
+  }
+}

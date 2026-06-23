@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:d2cbe5641bb3e6f6ed2a27094e377b1eec8e702f",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-integration.types.ts"
+    },
+    {
+      "integrity": "sha1:5248133549a813d55f26051b4440c6eee7c82138",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/sap-sync-state.columns.ts"
+    },
+    {
+      "integrity": "sha1:799324c3633091fad6ae1b4d5420b91cfd8b9cda",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/data-access/sap-sync-state.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:8a1b79e38c73260f2cc2cf7aff979e02fb9a5d99",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/data-access/sap-sync-state.graphql.ts"
+    },
+    {
+      "integrity": "sha1:60747595e45669258a939cefe1512790689a0b36",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/data-access/sap-sync-state.list-config.ts"
+    },
+    {
+      "integrity": "sha1:835d397256f87b17d908631ec0e54f55a0394536",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/data-access/sap-sync-state.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:0f3b00c12cd13767ffb25b2cd73955134d8f5302",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:6fce33faf084ee7ba6c08e92c950300ae2bb110c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/features/sap-sync-state-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:72d699ee99e4642a36824f9aa6772005aa5c473a",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/features/sap-sync-state-form.component.ts"
+    },
+    {
+      "integrity": "sha1:fbef5ee8024832bdd4ce52bce9ee728bdde77c67",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/features/sap-sync-state-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:c985a57ee68af08edc48a7b91359b7d16a07e679",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/features/sap-sync-state-list.component.ts"
+    },
+    {
+      "integrity": "sha1:be551b5429f6d563cb23311486e91a9170784096",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/features/index.ts"
+    },
+    {
+      "integrity": "sha1:914569f87866755558a00db74eb5390f4db417f9",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/sap-integration/sap-sync-state/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -4,9 +4,13 @@ import { HubModule } from '@api/hub/hub.module';
 import { IamModule } from '@api/iam/iam.module';
 import { LacremModule } from '@api/lacrem/lacrem.module';
 import { OAuthModule } from '@api/o-auth/o-auth.module';
+import { PartnerModule } from '@api/partner/partner.module';
+import { SapIntegrationModule } from '@api/sap-integration/sap-integration.module';
 import { CoreModule } from '@aurora/core.module';
 import { AuthenticationModule } from '@aurora/modules/authentication';
+import { HandlerRegistryModule } from '@aurora/modules/handler-registry';
 import { BridgesModule } from '@bridges/bridges.module';
+import { SapQueueModule } from '@config/bullmq';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -16,12 +20,16 @@ import { AppService } from './app.service';
     CoreModule,
     AuthenticationModule,
     BridgesModule,
+    HandlerRegistryModule,
+    SapQueueModule,
     IamModule,
     AuthorizationCodeModule,
     OAuthModule,
     HubModule,
     LacremModule,
     DashboardModule,
+    SapIntegrationModule,
+    PartnerModule,
   ],
   controllers: [AppController],
   providers: [AppService],

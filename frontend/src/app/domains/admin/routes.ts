@@ -38,6 +38,13 @@ export default [
         loadChildren: () =>
           import('./bounded-contexts/lacrem/lacrem.routes').then((m) => m.lacremRoutes),
       },
+      {
+        path: 'sap-integration',
+        loadChildren: () =>
+          import('./bounded-contexts/sap-integration/sap-integration.routes').then(
+            (m) => m.sapIntegrationRoutes,
+          ),
+      },
     ],
   },
 ] satisfies Routes;

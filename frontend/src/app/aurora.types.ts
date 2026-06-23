@@ -1018,6 +1018,30 @@ export type Mutation = {
   oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
   oAuthUpdateClientById?: Maybe<OAuthClient>;
   oAuthUpdateScopeById?: Maybe<OAuthScope>;
+  partnerCreatePartnerReplica?: Maybe<PartnerPartnerReplica>;
+  partnerDeletePartnerReplicaById?: Maybe<PartnerPartnerReplica>;
+  partnerDeletePartnerReplicas: Array<Maybe<PartnerPartnerReplica>>;
+  partnerUpdatePartnerReplicaById?: Maybe<PartnerPartnerReplica>;
+  partnerUpdatePartnerReplicas: Array<Maybe<PartnerPartnerReplica>>;
+  partnerUpsertPartnerReplica?: Maybe<PartnerPartnerReplica>;
+  sapIntegrationCreateSapEventLog?: Maybe<SapIntegrationSapEventLog>;
+  sapIntegrationCreateSapSyncError?: Maybe<SapIntegrationSapSyncError>;
+  sapIntegrationCreateSapSyncState?: Maybe<SapIntegrationSapSyncState>;
+  sapIntegrationDeleteSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
+  sapIntegrationDeleteSapEventLogs: Array<Maybe<SapIntegrationSapEventLog>>;
+  sapIntegrationDeleteSapSyncErrorById?: Maybe<SapIntegrationSapSyncError>;
+  sapIntegrationDeleteSapSyncErrors: Array<Maybe<SapIntegrationSapSyncError>>;
+  sapIntegrationDeleteSapSyncStateById?: Maybe<SapIntegrationSapSyncState>;
+  sapIntegrationDeleteSapSyncStates: Array<Maybe<SapIntegrationSapSyncState>>;
+  sapIntegrationUpdateSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
+  sapIntegrationUpdateSapEventLogs: Array<Maybe<SapIntegrationSapEventLog>>;
+  sapIntegrationUpdateSapSyncErrorById?: Maybe<SapIntegrationSapSyncError>;
+  sapIntegrationUpdateSapSyncErrors: Array<Maybe<SapIntegrationSapSyncError>>;
+  sapIntegrationUpdateSapSyncStateById?: Maybe<SapIntegrationSapSyncState>;
+  sapIntegrationUpdateSapSyncStates: Array<Maybe<SapIntegrationSapSyncState>>;
+  sapIntegrationUpsertSapEventLog?: Maybe<SapIntegrationSapEventLog>;
+  sapIntegrationUpsertSapSyncError?: Maybe<SapIntegrationSapSyncError>;
+  sapIntegrationUpsertSapSyncState?: Maybe<SapIntegrationSapSyncState>;
 };
 
 
@@ -1555,6 +1579,146 @@ export type MutationOAuthUpdateScopeByIdArgs = {
   payload: OAuthUpdateScopeByIdInput;
 };
 
+
+export type MutationPartnerCreatePartnerReplicaArgs = {
+  payload: PartnerCreatePartnerReplicaInput;
+};
+
+
+export type MutationPartnerDeletePartnerReplicaByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationPartnerDeletePartnerReplicasArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationPartnerUpdatePartnerReplicaByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: PartnerUpdatePartnerReplicaByIdInput;
+};
+
+
+export type MutationPartnerUpdatePartnerReplicasArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: PartnerUpdatePartnerReplicasInput;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationPartnerUpsertPartnerReplicaArgs = {
+  payload: PartnerUpdatePartnerReplicaByIdInput;
+};
+
+
+export type MutationSapIntegrationCreateSapEventLogArgs = {
+  payload: SapIntegrationCreateSapEventLogInput;
+};
+
+
+export type MutationSapIntegrationCreateSapSyncErrorArgs = {
+  payload: SapIntegrationCreateSapSyncErrorInput;
+};
+
+
+export type MutationSapIntegrationCreateSapSyncStateArgs = {
+  payload: SapIntegrationCreateSapSyncStateInput;
+};
+
+
+export type MutationSapIntegrationDeleteSapEventLogByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationSapIntegrationDeleteSapEventLogsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationSapIntegrationDeleteSapSyncErrorByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationSapIntegrationDeleteSapSyncErrorsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationSapIntegrationDeleteSapSyncStateByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationSapIntegrationDeleteSapSyncStatesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationSapIntegrationUpdateSapEventLogByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: SapIntegrationUpdateSapEventLogByIdInput;
+};
+
+
+export type MutationSapIntegrationUpdateSapEventLogsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: SapIntegrationUpdateSapEventLogsInput;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationSapIntegrationUpdateSapSyncErrorByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: SapIntegrationUpdateSapSyncErrorByIdInput;
+};
+
+
+export type MutationSapIntegrationUpdateSapSyncErrorsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: SapIntegrationUpdateSapSyncErrorsInput;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationSapIntegrationUpdateSapSyncStateByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: SapIntegrationUpdateSapSyncStateByIdInput;
+};
+
+
+export type MutationSapIntegrationUpdateSapSyncStatesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: SapIntegrationUpdateSapSyncStatesInput;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationSapIntegrationUpsertSapEventLogArgs = {
+  payload: SapIntegrationUpdateSapEventLogByIdInput;
+};
+
+
+export type MutationSapIntegrationUpsertSapSyncErrorArgs = {
+  payload: SapIntegrationUpdateSapSyncErrorByIdInput;
+};
+
+
+export type MutationSapIntegrationUpsertSapSyncStateArgs = {
+  payload: SapIntegrationUpdateSapSyncStateByIdInput;
+};
+
 export type OAuthAccessToken = {
   __typename?: 'OAuthAccessToken';
   /** ID of the account (user) associated with this token. NULL for client_credentials grants that don't represent a specific user. Used to link tokens to user identity. */
@@ -2020,6 +2184,62 @@ export type Pagination = {
   total: Scalars['GraphQLInt']['output'];
 };
 
+export type PartnerCreatePartnerReplicaInput = {
+  active: Scalars['GraphQLBoolean']['input'];
+  addressCity?: InputMaybe<Scalars['GraphQLString']['input']>;
+  addressCountry?: InputMaybe<Scalars['GraphQLString']['input']>;
+  businessPartner: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  syncedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
+export type PartnerPartnerReplica = {
+  __typename?: 'PartnerPartnerReplica';
+  /** Indica si el BusinessPartner está activo en SAP. Se deriva de los flagsSAP: active = !BusinessPartnerIsBlocked && !IsMarkedForArchiving (D9).Los partners bloqueados o marcados para archivo en SAP se proyectan comoinactive=false. También se establece a false cuando el projector recibeun evento Deleted (política marcar-inactivo en lugar de borrar). */
+  active: Scalars['GraphQLBoolean']['output'];
+  /** Ciudad principal del BusinessPartner. Mapeado desde el expandto_BusinessPartnerAddress (campo CityName del tipoA_BusinessPartnerAddressType). Nullable porque la dirección puede no estarregistrada en SAP o el expand puede devolver una colección vacía. */
+  addressCity?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Código de país ISO 3166-1 alpha-2 o alpha-3 del BusinessPartner. Mapeadodesde to_BusinessPartnerAddress (campo Country). Máximo 3 caracteres(SAP usa alpha-3 internamente). Nullable por las mismas razones queaddressCity. */
+  addressCountry?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Clave primaria del BusinessPartner en SAP S/4HANA (campo BusinessPartnerdel entitySet A_BusinessPartner, API_BUSINESS_PARTNER). Máximo 10caracteres (longitud estándar del número de BP en SAP). Declarado UNIQUEpara garantizar que cada BusinessPartner SAP tiene exactamente una fila enla réplica, habilitando el upsert idempotente en cada proyecciónCreated/Changed. */
+  businessPartner: Scalars['GraphQLString']['output'];
+  /** Timestamp de creación del registro de réplica. Corresponde al primerevento Created o Changed procesado para este BusinessPartner. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. En la réplica de BusinessPartner, el borradofísico no se usa: los partners inactivos se marcan con active=false.Este campo se reserva para retención controlada de datos. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno UUID de la réplica. Generado automáticamente en elupsert inicial. Clave primaria Aurora; no es la clave SAP (esa es el campobusinessPartner). */
+  id: Scalars['ID']['output'];
+  /** Nombre completo del BusinessPartner. Mapeado desde BusinessPartnerFullNameen la respuesta OData de A_BusinessPartner. Nullable porque SAP puededevolver el campo vacío en registros incompletos. Usado para mostrar elpartner en listas y búsquedas dentro de Aurora. */
+  name?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Identificador secuencial autoincremental. Uso interno para ordenación yreferencias legibles. No expuesto en APIs externas. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp de la última proyección exitosa desde SAP para esta réplica.Actualizado por BusinessPartnerProjector.project() en cada upsert. NULLindica que el registro fue creado manualmente o la sincronización nuncacompletó. Usado para detectar réplicas desactualizadas y calcular el lagde sincronización por registro. */
+  syncedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de la última modificación del registro. Actualizado en cadaproyección de evento Changed. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type PartnerUpdatePartnerReplicaByIdInput = {
+  active?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  addressCity?: InputMaybe<Scalars['GraphQLString']['input']>;
+  addressCountry?: InputMaybe<Scalars['GraphQLString']['input']>;
+  businessPartner?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  syncedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
+export type PartnerUpdatePartnerReplicasInput = {
+  active?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  addressCity?: InputMaybe<Scalars['GraphQLString']['input']>;
+  addressCountry?: InputMaybe<Scalars['GraphQLString']['input']>;
+  businessPartner?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  syncedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
 export type Query = {
   __typename?: 'Query';
   coreGetBase64FromFile?: Maybe<Scalars['GraphQLString']['output']>;
@@ -2122,6 +2342,22 @@ export type Query = {
   oAuthPaginateCredentials: Pagination;
   oAuthPaginateRefreshTokens: Pagination;
   oAuthPaginateScopes: Pagination;
+  partnerFindPartnerReplica?: Maybe<PartnerPartnerReplica>;
+  partnerFindPartnerReplicaById?: Maybe<PartnerPartnerReplica>;
+  partnerGetPartnerReplicas: Array<Maybe<PartnerPartnerReplica>>;
+  partnerPaginatePartnerReplicas: Pagination;
+  sapIntegrationFindSapEventLog?: Maybe<SapIntegrationSapEventLog>;
+  sapIntegrationFindSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
+  sapIntegrationFindSapSyncError?: Maybe<SapIntegrationSapSyncError>;
+  sapIntegrationFindSapSyncErrorById?: Maybe<SapIntegrationSapSyncError>;
+  sapIntegrationFindSapSyncState?: Maybe<SapIntegrationSapSyncState>;
+  sapIntegrationFindSapSyncStateById?: Maybe<SapIntegrationSapSyncState>;
+  sapIntegrationGetSapEventLogs: Array<Maybe<SapIntegrationSapEventLog>>;
+  sapIntegrationGetSapSyncErrors: Array<Maybe<SapIntegrationSapSyncError>>;
+  sapIntegrationGetSapSyncStates: Array<Maybe<SapIntegrationSapSyncState>>;
+  sapIntegrationPaginateSapEventLogs: Pagination;
+  sapIntegrationPaginateSapSyncErrors: Pagination;
+  sapIntegrationPaginateSapSyncStates: Pagination;
 };
 
 
@@ -2687,6 +2923,102 @@ export type QueryOAuthPaginateScopesArgs = {
   query?: InputMaybe<QueryStatement>;
 };
 
+
+export type QueryPartnerFindPartnerReplicaArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryPartnerFindPartnerReplicaByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryPartnerGetPartnerReplicasArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryPartnerPaginatePartnerReplicasArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QuerySapIntegrationFindSapEventLogArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QuerySapIntegrationFindSapEventLogByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QuerySapIntegrationFindSapSyncErrorArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QuerySapIntegrationFindSapSyncErrorByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QuerySapIntegrationFindSapSyncStateArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QuerySapIntegrationFindSapSyncStateByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QuerySapIntegrationGetSapEventLogsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QuerySapIntegrationGetSapSyncErrorsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QuerySapIntegrationGetSapSyncStatesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QuerySapIntegrationPaginateSapEventLogsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QuerySapIntegrationPaginateSapSyncErrorsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QuerySapIntegrationPaginateSapSyncStatesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
 /**
  * -----------------------------------------------------------------------------
  * # QueryStatement → Query Options (How-To)
@@ -3079,4 +3411,213 @@ export type QueryStatement = {
   skipLocked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   subQuery?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   where?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type SapIntegrationCreateSapEventLogInput = {
+  attempts: Scalars['GraphQLInt']['input'];
+  connectionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  eventId: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  lastAttemptAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  source: Scalars['GraphQLString']['input'];
+  status: SapIntegrationSapEventLogStatusEnum;
+  time: Scalars['GraphQLISODateTime']['input'];
+  type: Scalars['GraphQLString']['input'];
+};
+
+export type SapIntegrationCreateSapSyncErrorInput = {
+  connectionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entityKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entityType: Scalars['GraphQLString']['input'];
+  errorMessage: Scalars['GraphQLString']['input'];
+  eventId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  occurredAt: Scalars['GraphQLISODateTime']['input'];
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  source: SapIntegrationSapSyncErrorSourceEnum;
+  stage: SapIntegrationSapSyncErrorStageEnum;
+};
+
+export type SapIntegrationCreateSapSyncStateInput = {
+  connectionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entityType: Scalars['GraphQLString']['input'];
+  failedCount: Scalars['GraphQLInt']['input'];
+  id: Scalars['ID']['input'];
+  lastSyncAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  processedCount: Scalars['GraphQLInt']['input'];
+};
+
+export type SapIntegrationSapEventLog = {
+  __typename?: 'SapIntegrationSapEventLog';
+  /** Número de intentos de procesamiento realizados por el worker BullMQ. Se incrementa en cada reintento. Cuando alcanza el máximo configurado, el evento pasa a DEAD_LETTERED. */
+  attempts: Scalars['GraphQLInt']['output'];
+  /** Etiqueta de texto opcional que identifica el sistema SAP que originó el evento. No es una FK: es un valor de monitorización tomado de la variable de entorno SAP_CONNECTION_ID en el momento de recibir el evento. NULL si la variable no estaba configurada. Permite agrupar eventos por sistema SAP en el dashboard sin depender de un agregado SapConnection en base de datos. */
+  connectionId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp de creación del registro en el log. Equivale al momento de recepción del evento desde SAP Event Mesh. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. En un log de eventos append-only rara vez se usa, pero se incluye para consistencia con la arquitectura Aurora y para permitir la retención controlada de registros antiguos. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador del evento CloudEvents (campo "id" del envelope). Declarado UNIQUE para garantizar la idempotencia ante entregas repetidas de SAP Event Mesh (at-least-once). Un intento de inserción con un eventId ya existente lanza una violación de constraint que el handler captura para descartar el duplicado sin error (D3). */
+  eventId: Scalars['GraphQLString']['output'];
+  /** Identificador interno único del registro de log. UUID v4 generado automáticamente. Clave primaria interna del log; no es el id del evento SAP (ese es eventId). */
+  id: Scalars['ID']['output'];
+  /** Timestamp del último intento de procesamiento. NULL indica que aún no se ha intentado procesar. Usado para calcular el lag de procesamiento y para diagnóstico de eventos atascados. */
+  lastAttemptAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Cuerpo completo del envelope CloudEvents tal y como se recibió de SAP Event Mesh. Los eventos de SAP S/4 son notification-only: el "data" contiene solo la clave del objeto (no el objeto completo). Se almacena para diagnóstico y replay. NULL indica que el payload no se preservó o era vacío. */
+  payload?: Maybe<Scalars['JSON']['output']>;
+  /** Identificador secuencial autoincremental. Uso interno para ordenación cronológica y referencias legibles. No se expone en APIs externas. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** URI de origen del evento CloudEvents (campo "source"). Identifica el sistema SAP que emitió el evento, por ejemplo el tenant S/4 o la instancia de SAP Event Mesh. Usado para trazabilidad y diagnóstico. */
+  source: Scalars['GraphQLString']['output'];
+  /** Estado del ciclo de vida del evento en la tubería de integración. RECEIVED: almacenado en el log, pendiente de procesar por el worker. PROCESSED: el projector completó la proyección a la réplica local con éxito. DEAD_LETTERED: BullMQ agotó los reintentos; requiere intervención manual o replay. */
+  status: SapIntegrationSapEventLogStatusEnum;
+  /** Timestamp del evento según el envelope CloudEvents (campo "time"). Usado para last-write-wins cuando varios eventos del mismo objeto llegan fuera de orden (D3). Representa el instante en que SAP S/4 generó el evento. */
+  time: Scalars['GraphQLISODateTime']['output'];
+  /** Tipo del evento CloudEvents (campo "type"). Ejemplo: "sap.s4.beh.businesspartner.v1.BusinessPartner.Changed.v1". Usado por el worker para resolver el projector correspondiente mediante el KeyedHandlerRegistry (D5). */
+  type: Scalars['GraphQLString']['output'];
+  /** Timestamp de la última modificación del registro. Se actualiza cuando cambia el status o el contador de intentos. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum SapIntegrationSapEventLogStatusEnum {
+  DEAD_LETTERED = 'DEAD_LETTERED',
+  PROCESSED = 'PROCESSED',
+  RECEIVED = 'RECEIVED'
+}
+
+export type SapIntegrationSapSyncError = {
+  __typename?: 'SapIntegrationSapSyncError';
+  /** Etiqueta de texto opcional que identifica el sistema SAP que originó el error. No es una FK: es el valor de la variable de entorno SAP_CONNECTION_ID en el momento del fallo. NULL si la variable no estaba configurada. Semántica idéntica a la de SapEventLog y SapSyncState, permite agrupar errores por sistema SAP en el dashboard. */
+  connectionId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp de creación del registro. Generado automáticamente. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica registro activo. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Clave de negocio de la entidad SAP concreta que causó el error. Puede ser null para errores a nivel de escaneo o fetch (sin clave individual disponible, p. ej. fallos de red o de autenticación en el poller). Cuando source=EVENT_MESH contiene el identificador del objeto SAP extraído del evento CloudEvents. */
+  entityKey?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Tipo de entidad SAP afectada por el error. Ejemplo: "BusinessPartner", "SalesOrder". Junto con source, forma los dos ejes de diagnóstico del dashboard (D2): permite identificar qué entidad presenta problemas de sincronización independientemente del canal. */
+  entityType: Scalars['GraphQLString']['output'];
+  /** Mensaje de error normalizado. Proviene del mensaje de la excepción capturada, normalizado por SapClient para no incluir credenciales ni tokens. Es el campo principal para el diagnóstico rápido desde el dashboard. El campo payload almacena el contexto completo para análisis en profundidad. */
+  errorMessage: Scalars['GraphQLString']['output'];
+  /** Enlace lógico (no FK) al campo eventId de SapEventLog cuando source=EVENT_MESH. Permite correlacionar el error con el evento CloudEvents original y su estado de ciclo de vida (DEAD_LETTERED). NULL cuando source=POLLING (el poller no genera registros en SapEventLog). */
+  eventId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Identificador único del registro de error. UUID v4 generado automáticamente. Clave primaria del registro. */
+  id: Scalars['ID']['output'];
+  /** Timestamp del momento en que ocurrió el error. Establecido por SapSyncErrorService.record() como new Date().toISOString() en el instante de captura. Usado para ordenar los errores cronológicamente y calcular la distribución temporal de fallos en el dashboard. */
+  occurredAt: Scalars['GraphQLISODateTime']['output'];
+  /** Contexto completo del error para depuración: el registro OData o el envelope CloudEvents que causó el fallo. Nullable para errores de fetch donde no hay payload (p. ej. un fallo de red previo a la obtención del dato). Puede contener datos de negocio (PII potencial); no se expone en la vista de listado del dashboard, solo en el detalle. Sujeto a revisión de retención futura. */
+  payload?: Maybe<Scalars['JSON']['output']>;
+  /** Identificador secuencial autoincremental. Uso interno para ordenación cronológica. No expuesto en APIs externas. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Origen del error: canal de integración que produjo el fallo. EVENT_MESH indica que el error proviene de la ruta basada en CloudEvents (BullMQ worker). POLLING indica que proviene de la sincronización periódica OData (BusinessPartnerPollingSync). Es el eje de unificación D1: permite al dashboard filtrar errores por canal y responder a la pregunta "¿qué canal está degradado?". */
+  source: SapIntegrationSapSyncErrorSourceEnum;
+  /** Fase del pipeline de sincronización donde ocurrió el error. FETCH: el error se produjo al obtener el dato de SAP (TLS, autenticación, HTTP 4xx/429, red). PROJECT: el error se produjo al mapear o persistir el dato en Aurora (validación ACL, constraint de base de datos, lógica del projector). Este eje independiente de source permite al dashboard responder a la pregunta "¿SAP es inaccesible o es nuestro mapping el que está roto?" (D2). */
+  stage: SapIntegrationSapSyncErrorStageEnum;
+  /** Timestamp de la última modificación del registro. Generado automáticamente. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum SapIntegrationSapSyncErrorSourceEnum {
+  EVENT_MESH = 'EVENT_MESH',
+  POLLING = 'POLLING'
+}
+
+export enum SapIntegrationSapSyncErrorStageEnum {
+  FETCH = 'FETCH',
+  PROJECT = 'PROJECT'
+}
+
+export type SapIntegrationSapSyncState = {
+  __typename?: 'SapIntegrationSapSyncState';
+  /** Etiqueta de texto opcional que identifica el sistema SAP al que pertenece este estado de sincronización. No es una FK: es el valor de SAP_CONNECTION_ID tomado del entorno en el momento en que el worker actualiza el estado. NULL si la variable no estaba configurada. Junto con entityType forma la clave conceptual (connectionId, entityType); el UNIQUE compuesto se añadirá como migración manual cuando el schema YAML soporte índices compuestos. */
+  connectionId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp de creación del registro de estado. Generado automáticamente. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica registro activo. Permite retirar un canal de sincronización sin perder el historial de contadores. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Tipo de entidad SAP que se está sincronizando. Ejemplo: "BusinessPartner", "SalesOrder". Junto con connectionId forma la clave conceptual que identifica de forma única el canal de sincronización. Nota: el UNIQUE compuesto (connectionId, entityType) debe añadirse como migración manual hasta que el schema YAML soporte índices compuestos. */
+  entityType: Scalars['GraphQLString']['output'];
+  /** Contador acumulado de eventos que han terminado en dead-letter para este canal. Se incrementa cuando BullMQ agota los reintentos de un job. Usado como indicador de salud del canal de sincronización. */
+  failedCount: Scalars['GraphQLInt']['output'];
+  /** Identificador único del estado de sincronización. UUID v4 generado automáticamente. Clave primaria del registro. */
+  id: Scalars['ID']['output'];
+  /** Timestamp de la última sincronización completada con éxito para este canal. NULL indica que nunca se ha completado una sincronización. Usado para calcular el lag (now - lastSyncAt) en el dashboard de monitorización. */
+  lastSyncAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Contador acumulado de eventos procesados con éxito para este canal desde el inicio o desde el último reset. Se incrementa en cada proyección exitosa del worker. */
+  processedCount: Scalars['GraphQLInt']['output'];
+  /** Identificador secuencial autoincremental. Uso interno. No expuesto en APIs externas. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp de la última modificación. Se actualiza cada vez que el worker actualiza los contadores o el lastSyncAt. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type SapIntegrationUpdateSapEventLogByIdInput = {
+  attempts?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  connectionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  eventId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  lastAttemptAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<SapIntegrationSapEventLogStatusEnum>;
+  time?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  type?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type SapIntegrationUpdateSapEventLogsInput = {
+  attempts?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  connectionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  eventId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  lastAttemptAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<SapIntegrationSapEventLogStatusEnum>;
+  time?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  type?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type SapIntegrationUpdateSapSyncErrorByIdInput = {
+  connectionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entityKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entityType?: InputMaybe<Scalars['GraphQLString']['input']>;
+  errorMessage?: InputMaybe<Scalars['GraphQLString']['input']>;
+  eventId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  occurredAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  source?: InputMaybe<SapIntegrationSapSyncErrorSourceEnum>;
+  stage?: InputMaybe<SapIntegrationSapSyncErrorStageEnum>;
+};
+
+export type SapIntegrationUpdateSapSyncErrorsInput = {
+  connectionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entityKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entityType?: InputMaybe<Scalars['GraphQLString']['input']>;
+  errorMessage?: InputMaybe<Scalars['GraphQLString']['input']>;
+  eventId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  occurredAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  source?: InputMaybe<SapIntegrationSapSyncErrorSourceEnum>;
+  stage?: InputMaybe<SapIntegrationSapSyncErrorStageEnum>;
+};
+
+export type SapIntegrationUpdateSapSyncStateByIdInput = {
+  connectionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entityType?: InputMaybe<Scalars['GraphQLString']['input']>;
+  failedCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id: Scalars['ID']['input'];
+  lastSyncAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  processedCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type SapIntegrationUpdateSapSyncStatesInput = {
+  connectionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entityType?: InputMaybe<Scalars['GraphQLString']['input']>;
+  failedCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  lastSyncAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  processedCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
