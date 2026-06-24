@@ -25,6 +25,7 @@
   },
   "sap-sync-error": {
     "ConnectionId": "ConnectionId",
+    "CopyPayload": "Copy payload",
     "EntityKey": "Entity Key",
     "EntityType": "Entity Type",
     "ErrorMessage": "Error Message",
@@ -32,10 +33,11 @@
     "NoSapSyncErrorsFound": "No sync errors found.",
     "OccurredAt": "Occurred At",
     "Payload": "Payload",
+    "PayloadCopied": "Copied",
     "RowId": "RowId",
     "SapSyncError": "Sync Error",
     "SapSyncErrorDetails": "Sync Error details",
-    "SapSyncErrorDetailsDescription": "Fill in the sync error information.",
+    "SapSyncErrorDetailsDescription": "Sync error information from SAP (read-only).",
     "Source": "Source",
     "SourceValues": {
       "EVENT_MESH": "Event Mesh",
@@ -59,7 +61,7 @@
     "RowId": "RowId",
     "SapSyncState": "Sync State",
     "SapSyncStateDetails": "Sync State details",
-    "SapSyncStateDetailsDescription": "Fill in the sync state information.",
+    "SapSyncStateDetailsDescription": "Sync state information maintained by the system (read-only).",
     "Title": "Sync States"
   }
 }

@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, inject, signal, viewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   ColumnToggle,
   DataTable,
@@ -12,7 +12,9 @@ import {
   getFilterableColumns,
   getSearchableColumnIds,
   getToggleableColumns,
+  HeadSelection,
   listContainerClass,
+  RowSelection,
   TableExport,
   TableFilters,
   TablePagination,
@@ -26,10 +28,16 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideAlertCircle } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type SapIntegrationSapSyncError } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
 import { SAP_SYNC_ERROR_LIST_CONFIG } from '../data-access/sap-sync-error.list-config';
 import { getSapSyncErrorStandaloneColumns } from '../sap-sync-error.columns';
+import { SapSyncErrorListActionsCell } from './sap-sync-error-list-actions-cell.component';
 
 @Component({
   imports: [
@@ -41,6 +49,8 @@ import { getSapSyncErrorStandaloneColumns } from '../sap-sync-error.columns';
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
+    HlmButtonImports,
     HlmIconImports,
   ],
   providers: [provideIcons({ lucideAlertCircle }), provideTranslocoScope('sap-integration')],
@@ -93,16 +103,51 @@ import { getSapSyncErrorStandaloneColumns } from '../sap-sync-error.columns';
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }} {{ t('sap-integration.sap-sync-error.SapSyncError') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: sapSyncErrorToDelete()?.id }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
 export default class SapSyncErrorListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
+
+  // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
+
+  // state
+  readonly sapSyncErrorToDelete = signal<SapIntegrationSapSyncError | null>(null);
 
   // columns
   private readonly baseColumns = getSapSyncErrorStandaloneColumns({ translator: this.transloco });
@@ -111,6 +156,31 @@ export default class SapSyncErrorListComponent {
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
   protected readonly columns: DataTableColumnDef<SapIntegrationSapSyncError>[] = [
+    {
+      id: 'actions',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () =>
+        flexRenderComponent(SapSyncErrorListActionsCell, {
+          inputs: {
+            onRequestView: (sapSyncError: SapIntegrationSapSyncError) => this.onView(sapSyncError),
+            onRequestDelete: (sapSyncError: SapIntegrationSapSyncError) =>
+              this.onDelete(sapSyncError),
+          },
+        }),
+    },
+    {
+      id: 'select',
+      sticky: 'left',
+      size: 40,
+      enableHiding: false,
+      enableSorting: false,
+      header: () => flexRenderComponent(HeadSelection),
+      cell: () => flexRenderComponent(RowSelection),
+    },
     ...this.baseColumns,
   ];
 
@@ -129,5 +199,33 @@ export default class SapSyncErrorListComponent {
       | DataTableData<SapIntegrationSapSyncError>
       | undefined;
     if (seed) this.paginated.seed(seed);
+  }
+
+  // ─── methods ────────────────────────────────────────────────
+
+  onView(sapSyncError: SapIntegrationSapSyncError) {
+    this.router.navigate(['/sap-integration/sap-sync-error/view', sapSyncError.id]);
+  }
+
+  onDelete(sapSyncError: SapIntegrationSapSyncError) {
+    this.sapSyncErrorToDelete.set(sapSyncError);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const sapSyncError = this.sapSyncErrorToDelete();
+    if (!sapSyncError) return;
+
+    try {
+      await lastValueFrom(this.list.deleteById(sapSyncError.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.sapSyncErrorToDelete.set(null);
+    }
   }
 }

@@ -26,10 +26,6 @@ export const sapSyncStateListResolver: ResolveFn<
   });
 };
 
-export const sapSyncStateNewResolver: ResolveFn<boolean> = () => {
-  return true;
-};
-
 export const sapSyncStateDetailResolver: ResolveFn<SapIntegrationSapSyncState | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;

@@ -2,28 +2,26 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { useAggregateShell, useBreadcrumbs } from '@aurora';
-import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideAlertCircle } from '@ng-icons/lucide';
-import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type SapIntegrationSapSyncError } from '@src/src/app/aurora.types';
 import { SAP_SYNC_ERROR_DETAIL_CONFIG } from '../data-access/sap-sync-error.detail-config';
 import { SAP_SYNC_ERROR_LIST_CONFIG } from '../data-access/sap-sync-error.list-config';
 import { SapSyncErrorFormComponent } from './sap-sync-error-form.component';
 
+// #region AI customizations
 @Component({
   imports: [
     TranslocoDirective,
     NgIcon,
     HlmButtonImports,
     HlmCardImports,
-    HlmSpinnerImports,
     SapSyncErrorFormComponent,
   ],
   providers: [provideIcons({ lucideAlertCircle }), provideTranslocoScope('sap-integration')],
@@ -37,7 +35,7 @@ import { SapSyncErrorFormComponent } from './sap-sync-error-form.component';
               name="lucideAlertCircle"
               class="text-[1em]"
             />
-            {{ mode() === 'new' ? t('Create') : t('Edit') }}
+            {{ t('View') }}
             {{ t('sap-integration.sap-sync-error.SapSyncError') }}
           </h1>
         </div>
@@ -48,22 +46,9 @@ import { SapSyncErrorFormComponent } from './sap-sync-error-form.component';
             hlmBtn
             variant="outline"
             size="sm"
-            (click)="onCancel()"
+            (click)="onBack()"
           >
-            {{ t('Cancel') }}
-          </button>
-          <button
-            [disabled]="
-              form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
-            "
-            hlmBtn
-            size="sm"
-            (click)="form.submit()"
-          >
-            @if (shell.loading()) {
-              <hlm-spinner class="text-sm" />
-            }
-            {{ mode() === 'new' ? t('Create') : t('Save') }}
+            {{ t('Back') }}
           </button>
         </div>
 
@@ -82,9 +67,6 @@ import { SapSyncErrorFormComponent } from './sap-sync-error-form.component';
             <au-sap-sync-error-form
               #form
               [initial]="shell.initial()"
-              [mode]="mode()"
-              (save)="onSave($event)"
-              (cancel)="onCancel()"
             />
           </div>
         </section>
@@ -96,10 +78,6 @@ export default class SapSyncErrorDetailComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly transloco = inject(TranslocoService);
-
-  // signals
-  readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
 
   readonly shell = useAggregateShell<SapIntegrationSapSyncError>({
     listConfig: SAP_SYNC_ERROR_LIST_CONFIG,
@@ -109,7 +87,7 @@ export default class SapSyncErrorDetailComponent {
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.SapSyncErrors', link: '/sap-integration/sap-sync-error' },
-    { translation: this.mode() === 'new' ? 'Create' : 'Edit' },
+    { translation: 'View' },
   ]);
 
   constructor() {
@@ -119,20 +97,8 @@ export default class SapSyncErrorDetailComponent {
     }
   }
 
-  async onSave(value: SapIntegrationSapSyncError): Promise<void> {
-    try {
-      await this.shell.save(value, this.mode());
-      const verb = this.mode() === 'new' ? 'Created.M' : 'Saved.M';
-      toast.success(
-        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
-      );
-      this.router.navigate(['/sap-integration/sap-sync-error']);
-    } catch {
-      // error displayed by GRAPHQL_ERROR_HANDLER
-    }
-  }
-
-  onCancel(): void {
+  onBack(): void {
     this.router.navigate(['/sap-integration/sap-sync-error']);
   }
 }
+// #endregion

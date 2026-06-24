@@ -25,6 +25,7 @@
   },
   "sap-sync-error": {
     "ConnectionId": "ConnectionId",
+    "CopyPayload": "Copiar payload",
     "EntityKey": "Clave de entidad",
     "EntityType": "Tipo de entidad",
     "ErrorMessage": "Mensaje de error",
@@ -32,10 +33,11 @@
     "NoSapSyncErrorsFound": "No se encontraron errores de sincronización.",
     "OccurredAt": "Ocurrido el",
     "Payload": "Payload",
+    "PayloadCopied": "Copiado",
     "RowId": "RowId",
     "SapSyncError": "Error de sincronización",
     "SapSyncErrorDetails": "Detalles del error de sincronización",
-    "SapSyncErrorDetailsDescription": "Rellena la información del error de sincronización.",
+    "SapSyncErrorDetailsDescription": "Información del error de sincronización recibida desde SAP (solo lectura).",
     "Source": "Origen",
     "SourceValues": {
       "EVENT_MESH": "Event Mesh",
@@ -59,7 +61,7 @@
     "RowId": "RowId",
     "SapSyncState": "Estado de sincronización",
     "SapSyncStateDetails": "Detalles del estado",
-    "SapSyncStateDetailsDescription": "Rellena la información del estado de sincronización.",
+    "SapSyncStateDetailsDescription": "Información del estado de sincronización mantenida por el sistema (solo lectura).",
     "Title": "Estados de sincronización"
   }
 }
