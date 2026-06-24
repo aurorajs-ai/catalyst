@@ -144,7 +144,8 @@ export class SapSyncErrorFormComponent {
 
   protected readonly formattedPayload = computed(() => {
     const raw = this.initial()?.payload;
-    if (raw === null || raw === undefined) return '—';
+    if (raw === null || raw === undefined || (typeof raw === 'string' && raw.trim() === ''))
+      return '—';
     if (typeof raw === 'string') {
       try {
         return JSON.stringify(JSON.parse(raw), null, 2);
@@ -164,9 +165,13 @@ export class SapSyncErrorFormComponent {
 
   async copyPayload(): Promise<void> {
     const value = this.formattedPayload();
-    if (value === '—') return;
-    await navigator.clipboard.writeText(value);
-    this.copied.set(true);
-    setTimeout(() => this.copied.set(false), 2000);
+    if (value === '—' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      this.copied.set(true);
+      setTimeout(() => this.copied.set(false), 2000);
+    } catch {
+      // clipboard write rejected (permissions/unavailable) — silent, matches project error-handling
+    }
   }
 }

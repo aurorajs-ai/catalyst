@@ -3,7 +3,7 @@
  * @source cliter/sap-integration/sap-sync-state.aurora.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
   DataTable,
@@ -19,8 +19,8 @@ import {
   TableFilters,
   TablePagination,
   TableSearch,
+  useAggregateShell,
   useBreadcrumbs,
-  useGraphqlList,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
@@ -31,12 +31,15 @@ import { lucideRefreshCw } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type SapIntegrationSapSyncState } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { SAP_SYNC_STATE_DETAIL_CONFIG } from '../data-access/sap-sync-state.detail-config';
 import { SAP_SYNC_STATE_LIST_CONFIG } from '../data-access/sap-sync-state.list-config';
 import { getSapSyncStateStandaloneColumns } from '../sap-sync-state.columns';
+import { SapSyncStateFormComponent } from './sap-sync-state-form.component';
 import { SapSyncStateListActionsCell } from './sap-sync-state-list-actions-cell.component';
 
 @Component({
@@ -51,7 +54,9 @@ import { SapSyncStateListActionsCell } from './sap-sync-state-list-actions-cell.
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
+    HlmDialogImports,
     HlmIconImports,
+    SapSyncStateFormComponent,
   ],
   providers: [provideIcons({ lucideRefreshCw }), provideTranslocoScope('sap-integration')],
   host: { class: 'block' },
@@ -131,13 +136,38 @@ import { SapSyncStateListActionsCell } from './sap-sync-state-list-actions-cell.
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </hlm-alert-dialog>
+
+      <!-- Detail dialog (read-only) -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>{{ t('sap-integration.sap-sync-state.SapSyncStateDetails') }}</h3>
+          </hlm-dialog-header>
+          <au-sap-sync-state-form [initial]="dialogInitial()" />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Close') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
     </div>
   `,
 })
 export default class SapSyncStateListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
@@ -148,6 +178,8 @@ export default class SapSyncStateListComponent {
 
   // state
   readonly sapSyncStateToDelete = signal<SapIntegrationSapSyncState | null>(null);
+  readonly dialogOpen = signal(false);
+  readonly dialogInitial = signal<SapIntegrationSapSyncState | null>(null);
 
   // columns
   private readonly baseColumns = getSapSyncStateStandaloneColumns({ translator: this.transloco });
@@ -186,9 +218,12 @@ export default class SapSyncStateListComponent {
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.SapSyncStates' }]);
-  private readonly list = useGraphqlList<SapIntegrationSapSyncState>(SAP_SYNC_STATE_LIST_CONFIG);
+  readonly shell = useAggregateShell<SapIntegrationSapSyncState>({
+    listConfig: SAP_SYNC_STATE_LIST_CONFIG,
+    detailConfig: SAP_SYNC_STATE_DETAIL_CONFIG,
+  });
   protected readonly paginated = usePaginatedDataTable<SapIntegrationSapSyncState>({
-    paginate: (input) => this.list.paginate(input),
+    paginate: (input) => this.shell.list.paginate(input),
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -203,8 +238,10 @@ export default class SapSyncStateListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onView(sapSyncState: SapIntegrationSapSyncState) {
-    this.router.navigate(['/sap-integration/sap-sync-state/view', sapSyncState.id]);
+  async onView(sapSyncState: SapIntegrationSapSyncState) {
+    const obj = await this.shell.fetchForEdit(sapSyncState.id);
+    this.dialogInitial.set(obj);
+    this.dialogOpen.set(true);
   }
 
   onDelete(sapSyncState: SapIntegrationSapSyncState) {
@@ -217,7 +254,7 @@ export default class SapSyncStateListComponent {
     if (!sapSyncState) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(sapSyncState.id));
+      await lastValueFrom(this.shell.list.deleteById(sapSyncState.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

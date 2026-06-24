@@ -1,7 +1,7 @@
 {
   "sap-event-log": {
     "Attempts": "Attempts",
-    "ConnectionId": "ConnectionId",
+    "ConnectionId": "Connection Id",
     "CopyPayload": "Copy payload",
     "EventId": "Event ID",
     "LastAttemptAt": "Last Attempt At",
@@ -24,7 +24,7 @@
     "Type": "Type"
   },
   "sap-sync-error": {
-    "ConnectionId": "ConnectionId",
+    "ConnectionId": "Connection Id",
     "CopyPayload": "Copy payload",
     "EntityKey": "Entity Key",
     "EntityType": "Entity Type",
@@ -51,7 +51,7 @@
     "Title": "Sync Errors"
   },
   "sap-sync-state": {
-    "ConnectionId": "ConnectionId",
+    "ConnectionId": "Connection Id",
     "EntityType": "Entity Type",
     "FailedCount": "Failed",
     "Lag": "Lag",

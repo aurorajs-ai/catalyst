@@ -21,6 +21,9 @@ import { Column, Model, Table } from 'sequelize-typescript';
       fields: ['event_id'],
       unique: true,
     },
+    {
+      fields: ['status'],
+    },
   ],
 })
 export class SapIntegrationSapEventLogModel extends Model<SapIntegrationSapEventLogModel> {

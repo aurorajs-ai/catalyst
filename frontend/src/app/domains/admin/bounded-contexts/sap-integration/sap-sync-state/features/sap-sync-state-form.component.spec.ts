@@ -14,8 +14,8 @@ const SAMPLE_STATE = {
   connectionId: 'sap-dev-01',
   entityType: 'BusinessPartner',
   lastSyncAt: '2025-06-01T08:30:00.000Z',
-  processedCount: 1500,
-  failedCount: 3,
+  processedCount: 1487,
+  failedCount: 926,
   createdAt: '2025-01-01T00:00:00.000Z',
   updatedAt: '2025-06-01T08:30:00.000Z',
   deletedAt: null,
@@ -69,12 +69,12 @@ describe('SapSyncStateFormComponent (pure display)', () => {
 
     it('shows the processedCount value in the DOM', () => {
       const text: string = fixture.nativeElement.textContent;
-      expect(text).toContain('1500');
+      expect(text).toContain('1487');
     });
 
     it('shows the failedCount value in the DOM', () => {
       const text: string = fixture.nativeElement.textContent;
-      expect(text).toContain('3');
+      expect(text).toContain('926');
     });
   });
 
