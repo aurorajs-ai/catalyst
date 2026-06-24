@@ -3,7 +3,7 @@
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   ColumnToggle,
   DataTable,
@@ -27,7 +27,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideFileText, lucidePlus } from '@ng-icons/lucide';
+import { lucideFileText } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -39,9 +39,9 @@ import { SAP_EVENT_LOG_LIST_CONFIG } from '../data-access/sap-event-log.list-con
 import { getSapEventLogStandaloneColumns } from '../sap-event-log.columns';
 import { SapEventLogListActionsCell } from './sap-event-log-list-actions-cell.component';
 
+// #region AI customizations
 @Component({
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggle,
@@ -54,10 +54,7 @@ import { SapEventLogListActionsCell } from './sap-event-log-list-actions-cell.co
     HlmButtonImports,
     HlmIconImports,
   ],
-  providers: [
-    provideIcons({ lucidePlus, lucideFileText }),
-    provideTranslocoScope('sap-integration'),
-  ],
+  providers: [provideIcons({ lucideFileText }), provideTranslocoScope('sap-integration')],
   host: { class: 'block' },
   template: `
     <div
@@ -82,21 +79,6 @@ import { SapEventLogListActionsCell } from './sap-event-log-list-actions-cell.co
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
-            hlmBtn
-            size="sm"
-            routerLink="new"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-              hlm
-              size="sm"
-            />
-            <span class="hidden sm:inline">
-              {{ t('New.M') }} {{ t('sap-integration.sap-event-log.SapEventLog') }}
-            </span>
-          </a>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -185,7 +167,7 @@ export default class SapEventLogListComponent {
       cell: () =>
         flexRenderComponent(SapEventLogListActionsCell, {
           inputs: {
-            onRequestEdit: (sapEventLog: SapIntegrationSapEventLog) => this.onEdit(sapEventLog),
+            onRequestView: (sapEventLog: SapIntegrationSapEventLog) => this.onView(sapEventLog),
             onRequestDelete: (sapEventLog: SapIntegrationSapEventLog) => this.onDelete(sapEventLog),
           },
         }),
@@ -221,8 +203,8 @@ export default class SapEventLogListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onEdit(sapEventLog: SapIntegrationSapEventLog) {
-    this.router.navigate(['/sap-integration/sap-event-log/edit', sapEventLog.id]);
+  onView(sapEventLog: SapIntegrationSapEventLog) {
+    this.router.navigate(['/sap-integration/sap-event-log/view', sapEventLog.id]);
   }
 
   onDelete(sapEventLog: SapIntegrationSapEventLog) {
@@ -247,3 +229,4 @@ export default class SapEventLogListComponent {
     }
   }
 }
+// #endregion
