@@ -10,12 +10,10 @@ import {
 import {
   sapSyncErrorDetailResolver,
   sapSyncErrorListResolver,
-  sapSyncErrorNewResolver,
 } from './sap-sync-error/data-access/sap-sync-error.resolvers';
 import {
   sapSyncStateDetailResolver,
   sapSyncStateListResolver,
-  sapSyncStateNewResolver,
 } from './sap-sync-state/data-access/sap-sync-state.resolvers';
 
 // #region AI customizations
@@ -36,15 +34,8 @@ export const sapIntegrationRoutes: Routes = [
     resolve: { pagination: sapSyncStateListResolver },
   },
   {
-    path: 'sap-sync-state/new',
+    path: 'sap-sync-state/view/:id',
     loadComponent: () => import('./sap-sync-state/features/sap-sync-state-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: sapSyncStateNewResolver },
-  },
-  {
-    path: 'sap-sync-state/edit/:id',
-    loadComponent: () => import('./sap-sync-state/features/sap-sync-state-detail.component'),
-    data: { mode: 'edit' },
     resolve: { item: sapSyncStateDetailResolver },
   },
   {
@@ -53,15 +44,8 @@ export const sapIntegrationRoutes: Routes = [
     resolve: { pagination: sapSyncErrorListResolver },
   },
   {
-    path: 'sap-sync-error/new',
+    path: 'sap-sync-error/view/:id',
     loadComponent: () => import('./sap-sync-error/features/sap-sync-error-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: sapSyncErrorNewResolver },
-  },
-  {
-    path: 'sap-sync-error/edit/:id',
-    loadComponent: () => import('./sap-sync-error/features/sap-sync-error-detail.component'),
-    data: { mode: 'edit' },
     resolve: { item: sapSyncErrorDetailResolver },
   },
 ];

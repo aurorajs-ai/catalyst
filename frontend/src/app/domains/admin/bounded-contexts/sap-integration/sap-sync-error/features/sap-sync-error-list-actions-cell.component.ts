@@ -5,7 +5,7 @@
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
+import { lucideEye, lucideMoreHorizontal, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
@@ -15,7 +15,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 @Component({
   selector: 'au-sap-sync-error-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports, HlmIconImports],
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
+  providers: [provideIcons({ lucideMoreHorizontal, lucideEye, lucideTrash2 })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -37,15 +37,15 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
           <hlm-dropdown-menu class="w-40">
             <button
               hlmDropdownMenuItem
-              (click)="onEdit()"
+              (click)="onView()"
             >
               <ng-icon
-                name="lucidePencil"
+                name="lucideEye"
                 class="mr-2"
                 hlm
                 size="sm"
               />
-              {{ t('Edit') }}
+              {{ t('View') }}
             </button>
             <button
               class="text-destructive"
@@ -72,11 +72,11 @@ export class SapSyncErrorListActionsCell {
     injectFlexRenderContext<CellContext<SapIntegrationSapSyncError, unknown>>();
 
   // inputs
-  readonly onRequestEdit = input.required<(sapSyncError: SapIntegrationSapSyncError) => void>();
+  readonly onRequestView = input.required<(sapSyncError: SapIntegrationSapSyncError) => void>();
   readonly onRequestDelete = input.required<(sapSyncError: SapIntegrationSapSyncError) => void>();
 
-  onEdit() {
-    this.onRequestEdit()(this.context.row.original);
+  onView() {
+    this.onRequestView()(this.context.row.original);
   }
 
   onDelete() {

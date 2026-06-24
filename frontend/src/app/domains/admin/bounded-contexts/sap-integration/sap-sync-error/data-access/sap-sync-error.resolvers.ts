@@ -26,10 +26,6 @@ export const sapSyncErrorListResolver: ResolveFn<
   });
 };
 
-export const sapSyncErrorNewResolver: ResolveFn<boolean> = () => {
-  return true;
-};
-
 export const sapSyncErrorDetailResolver: ResolveFn<SapIntegrationSapSyncError | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
