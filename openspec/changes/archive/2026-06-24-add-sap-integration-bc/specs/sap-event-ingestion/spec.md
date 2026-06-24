@@ -23,20 +23,24 @@ de los eventos parseados (per HR-FLOWS-001).
 ### Requirement: Cada evento se persiste en el EventLog append-only antes de procesar
 
 El composite handler SHALL persistir cada evento recibido en el EventLog (inbox)
-con estado `received` ANTES de encolar el job en BullMQ. El EventLog es una tabla
-append-only: MUST NOT actualizar ni borrar filas existentes. Los campos mínimos a
-persistir son: `eventId` (el `id` CloudEvents), `type`, `time`, `source`, payload
-JSON completo, estado y número de intentos.
+con estado `received` ANTES de encolar el job en BullMQ. El EventLog es append-only
+en el sentido de que MUST NOT duplicar ni borrar filas de eventos: cada `eventId`
+(clave natural CloudEvents) tiene exactamente una fila gracias a la restricción
+UNIQUE(eventId). Las columnas de ciclo de vida (`status`, `attempts`, `lastAttemptAt`)
+SÍ son mutables conforme el job avanza de RECEIVED → PROCESSED → DEAD_LETTERED;
+esta mutación es parte del ciclo de procesamiento, no una violación de append-only.
+Los campos mínimos a persistir en la inserción son: `eventId` (el `id` CloudEvents),
+`type`, `time`, `source`, payload JSON completo, estado y número de intentos.
 
 #### Scenario: Nuevo evento se persiste en el EventLog con estado received
 
 - **WHEN** llega un evento con `id` no visto antes
 - **THEN** se inserta una fila en el EventLog con `status = 'received'`, el payload completo y `attempts = 0`, y la operación es visible antes de encolar el job BullMQ
 
-#### Scenario: El EventLog no modifica filas existentes
+#### Scenario: El EventLog no duplica ni borra filas de eventos
 
 - **WHEN** se inserta un evento en el EventLog
-- **THEN** las filas previas del EventLog no se modifican ni se borran; la tabla crece solo por inserciones
+- **THEN** no se insertan filas duplicadas para el mismo `eventId` (UNIQUE constraint) y ninguna fila existente se borra; el estado de cada fila puede actualizarse conforme el job procesa
 
 ### Requirement: Deduplicación por id de CloudEvent — idempotencia de at-least-once
 

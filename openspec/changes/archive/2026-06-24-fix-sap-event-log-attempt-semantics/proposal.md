@@ -29,7 +29,7 @@ None — no active Business Rule governs the `sap-integration` bounded context.
 
 ### Nuevas
 
-- `BR-SAP` en `sap-integration/sap-event-log` — El registro durable de un evento refleja el número real de intentos de procesamiento y el instante del último intento terminal; el campo `status` es el único discriminador del resultado (procesado vs dead-letter).
+- BR-SAP-EVENT-LOG en `sap-integration/sap-event-log` — El registro durable de un evento refleja el número real de intentos de procesamiento y el instante del último intento terminal; el campo `status` es el único discriminador del resultado (procesado vs dead-letter).
 
 ## Harness rules applicable
 
