@@ -1,54 +1,71 @@
-<title>Aurora Catalyst · integración SAP (v1)</title>
+<!doctype html>
+<!--
+  Documento HTML autónomo (standalone) del flujo del BC sap-integration.
+  Abrible directamente en el navegador (doble clic).
 
-<script>
-  /* Única fuente de verdad de la versión. Cambiá SOLO este número:
-     el script sincroniza <title> (pestaña) y <h1> (visible) a la vez. */
-  const SAP_FLOW_VERSION = 2;
-</script>
+  NOTA para redespliegue como Artifact de claude.ai: la herramienta Artifact
+  envuelve el fichero en su propio <!doctype><head><body> al publicar, así que
+  si vuelves a desplegar este diagrama, pásale SOLO el contenido interior
+  (desde <div class="wrap"> … </div> + <style> + scripts), sin las etiquetas
+  <!doctype>/<html>/<head>/<body> de abajo, para no anidar documentos.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurora Catalyst · integración SAP (v1)</title>
 
-<style>
-  :root{
-    --ground:#1B1E2B;--panel:#2A2F46;--panel-stroke:#4A5478;--text:#E9E7F1;
-    --muted:#98A0C2;--accent:#4FD1B5;--accent-2:#E6A24B;--edge:#6B739A;
-    --store:#212A44;
-    --mono:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace;
-    --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  }
-  *{box-sizing:border-box;}
-  body{background:var(--ground);color:var(--text);font-family:var(--sans);margin:0;padding:32px 28px 56px;line-height:1.5;}
-  .wrap{max-width:1180px;margin:0 auto;}
-  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
-  h1{font-family:var(--mono);font-weight:600;font-size:26px;letter-spacing:.01em;margin:0 0 8px;}
-  h1 em{color:var(--accent);font-style:normal;}
-  h1 .ver{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-left:6px;}
-  .sub{color:var(--muted);font-size:14px;max-width:74ch;margin:0 0 22px;}
-  .sub strong{color:#bcc6e0;font-weight:600;}
-  .legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 22px;font-family:var(--mono);font-size:11.5px;}
-  .legend span{display:inline-flex;align-items:center;gap:8px;color:var(--muted);}
-  .swatch{width:26px;height:14px;border-radius:4px;flex:0 0 auto;}
-  .sw-prim{background:rgba(79,209,181,.14);border:1.5px solid var(--accent);}
-  .sw-temp{background:rgba(230,162,75,.07);border:1.5px dashed var(--accent-2);}
-  .sw-ext{background:#232838;border:1.5px dashed var(--accent);}
-  .sw-comp{background:var(--panel);border:1px solid var(--panel-stroke);}
-  .sw-fail{background:rgba(230,162,75,.08);border:1.5px solid var(--accent-2);}
-  .canvas{overflow-x:auto;border:1px solid #313650;border-radius:14px;background:linear-gradient(180deg,#1E2233,#191C28);padding:8px;}
-  svg{display:block;min-width:900px;width:100%;height:auto;}
-  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:30px;}
-  .card{border:1px solid #313650;border-radius:12px;padding:18px 20px;background:#20243A;}
-  .card h2{font-family:var(--mono);font-size:13px;letter-spacing:.04em;margin:0 0 15px;text-transform:uppercase;}
-  .card.prim h2{color:var(--accent);}
-  .card.fail h2{color:var(--accent-2);}
-  .item{display:flex;gap:11px;margin:0 0 13px;font-size:13.5px;}
-  .item:last-child{margin-bottom:0;}
-  .num{font-family:var(--mono);font-weight:700;flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:var(--ground);background:var(--accent);margin-top:1px;}
-  .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--accent-2);margin-top:7px;}
-  .item code{font-family:var(--mono);font-size:12px;color:var(--text);background:#171A26;padding:1px 5px;border-radius:4px;}
-  .item .k{color:var(--muted);}
-  .item b{color:#cdd3ea;font-weight:600;}
-  .qflow{animation:march 1.6s linear infinite;}
-  @keyframes march{to{stroke-dashoffset:-16;}}
-  @media (prefers-reduced-motion: reduce){.qflow{animation:none;}}
-</style>
+  <script>
+    /* Única fuente de verdad de la versión. Cambiá SOLO este número:
+       el script sincroniza <title> (pestaña) y <h1> (visible) a la vez. */
+    const SAP_FLOW_VERSION = 2;
+  </script>
+
+  <style>
+    :root{
+      --ground:#1B1E2B;--panel:#2A2F46;--panel-stroke:#4A5478;--text:#E9E7F1;
+      --muted:#98A0C2;--accent:#4FD1B5;--accent-2:#E6A24B;--edge:#6B739A;
+      --store:#212A44;
+      --mono:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace;
+      --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    }
+    *{box-sizing:border-box;}
+    body{background:var(--ground);color:var(--text);font-family:var(--sans);margin:0;padding:32px 28px 56px;line-height:1.5;}
+    .wrap{max-width:1180px;margin:0 auto;}
+    .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+    h1{font-family:var(--mono);font-weight:600;font-size:26px;letter-spacing:.01em;margin:0 0 8px;}
+    h1 em{color:var(--accent);font-style:normal;}
+    h1 .ver{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-left:6px;}
+    .sub{color:var(--muted);font-size:14px;max-width:74ch;margin:0 0 22px;}
+    .sub strong{color:#bcc6e0;font-weight:600;}
+    .legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 22px;font-family:var(--mono);font-size:11.5px;}
+    .legend span{display:inline-flex;align-items:center;gap:8px;color:var(--muted);}
+    .swatch{width:26px;height:14px;border-radius:4px;flex:0 0 auto;}
+    .sw-prim{background:rgba(79,209,181,.14);border:1.5px solid var(--accent);}
+    .sw-temp{background:rgba(230,162,75,.07);border:1.5px dashed var(--accent-2);}
+    .sw-ext{background:#232838;border:1.5px dashed var(--accent);}
+    .sw-comp{background:var(--panel);border:1px solid var(--panel-stroke);}
+    .sw-fail{background:rgba(230,162,75,.08);border:1.5px solid var(--accent-2);}
+    .canvas{overflow-x:auto;border:1px solid #313650;border-radius:14px;background:linear-gradient(180deg,#1E2233,#191C28);padding:8px;}
+    svg{display:block;min-width:900px;width:100%;height:auto;}
+    .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:30px;}
+    .card{border:1px solid #313650;border-radius:12px;padding:18px 20px;background:#20243A;}
+    .card h2{font-family:var(--mono);font-size:13px;letter-spacing:.04em;margin:0 0 15px;text-transform:uppercase;}
+    .card.prim h2{color:var(--accent);}
+    .card.fail h2{color:var(--accent-2);}
+    .item{display:flex;gap:11px;margin:0 0 13px;font-size:13.5px;}
+    .item:last-child{margin-bottom:0;}
+    .num{font-family:var(--mono);font-weight:700;flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:var(--ground);background:var(--accent);margin-top:1px;}
+    .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--accent-2);margin-top:7px;}
+    .item code{font-family:var(--mono);font-size:12px;color:var(--text);background:#171A26;padding:1px 5px;border-radius:4px;}
+    .item .k{color:var(--muted);}
+    .item b{color:#cdd3ea;font-weight:600;}
+    .qflow{animation:march 1.6s linear infinite;}
+    @keyframes march{to{stroke-dashoffset:-16;}}
+    @media (prefers-reduced-motion: reduce){.qflow{animation:none;}}
+  </style>
+</head>
+<body>
 
 <div class="wrap">
   <p class="eyebrow">Bounded context</p>
@@ -284,3 +301,6 @@
   document.title = `Aurora Catalyst · integración SAP (v${SAP_FLOW_VERSION})`;
   document.getElementById('ver').textContent = `v${SAP_FLOW_VERSION}`;
 </script>
+
+</body>
+</html>
