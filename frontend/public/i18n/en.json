@@ -1,6 +1,7 @@
 {
   "ActiveFilters": "Active filters",
   "AddFilter": "Add filter",
+  "Back": "Back",
   "Cancel": "Cancel",
   "ClearFilters": "Clear filters",
   "Columns": "Columns",
@@ -84,5 +85,6 @@
     "UniqueEmail": "This email is already in use.",
     "UniqueUsername": "This username is already in use."
   },
-  "Value": "Value..."
+  "Value": "Value...",
+  "View": "View"
 }

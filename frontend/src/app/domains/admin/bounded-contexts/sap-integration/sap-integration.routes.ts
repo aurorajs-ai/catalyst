@@ -6,7 +6,6 @@ import type { Routes } from '@angular/router';
 import {
   sapEventLogDetailResolver,
   sapEventLogListResolver,
-  sapEventLogNewResolver,
 } from './sap-event-log/data-access/sap-event-log.resolvers';
 import {
   sapSyncErrorDetailResolver,
@@ -19,6 +18,7 @@ import {
   sapSyncStateNewResolver,
 } from './sap-sync-state/data-access/sap-sync-state.resolvers';
 
+// #region AI customizations
 export const sapIntegrationRoutes: Routes = [
   {
     path: 'sap-event-log',
@@ -26,15 +26,8 @@ export const sapIntegrationRoutes: Routes = [
     resolve: { pagination: sapEventLogListResolver },
   },
   {
-    path: 'sap-event-log/new',
+    path: 'sap-event-log/view/:id',
     loadComponent: () => import('./sap-event-log/features/sap-event-log-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: sapEventLogNewResolver },
-  },
-  {
-    path: 'sap-event-log/edit/:id',
-    loadComponent: () => import('./sap-event-log/features/sap-event-log-detail.component'),
-    data: { mode: 'edit' },
     resolve: { item: sapEventLogDetailResolver },
   },
   {
@@ -72,3 +65,4 @@ export const sapIntegrationRoutes: Routes = [
     resolve: { item: sapSyncErrorDetailResolver },
   },
 ];
+// #endregion

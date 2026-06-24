@@ -2,9 +2,15 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { DateTimePicker, ValidationMessagePipe } from '@aurora';
+import { Component, input, linkedSignal } from '@angular/core';
+import {
+  form,
+  FormField,
+  maxLength,
+  readonly as readonlyField,
+  required,
+} from '@angular/forms/signals';
+import { DateTimePicker } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -17,7 +23,6 @@ import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
   imports: [
     FormField,
     TranslocoDirective,
-    ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
@@ -34,24 +39,12 @@ import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
             for="eventId"
           >
             {{ t('sap-integration.sap-event-log.EventId') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
           </label>
           <input
             id="eventId"
-            aria-required="true"
             [formField]="signalForm.eventId"
             hlmInput
           />
-          @for (error of signalForm.eventId().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label
@@ -59,24 +52,12 @@ import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
             for="type"
           >
             {{ t('sap-integration.sap-event-log.Type') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
           </label>
           <input
             id="type"
-            aria-required="true"
             [formField]="signalForm.type"
             hlmInput
           />
-          @for (error of signalForm.type().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
           <label
@@ -84,23 +65,12 @@ import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
             for="time"
           >
             {{ t('sap-integration.sap-event-log.Time') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
           </label>
           <au-datetime-picker
             [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.time"
             inputId="time"
           />
-          @for (error of signalForm.time().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
@@ -109,24 +79,12 @@ import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
             for="source"
           >
             {{ t('sap-integration.sap-event-log.Source') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
           </label>
           <input
             id="source"
-            aria-required="true"
             [formField]="signalForm.source"
             hlmInput
           />
-          @for (error of signalForm.source().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
@@ -135,16 +93,9 @@ import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
             for="status"
           >
             {{ t('sap-integration.sap-event-log.Status') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
           </label>
           <hlm-select [formField]="signalForm.status">
             <hlm-select-trigger
-              aria-required="true"
               class="w-full"
               buttonId="status"
             >
@@ -168,11 +119,6 @@ import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
               </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
-          @for (error of signalForm.status().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
@@ -181,26 +127,14 @@ import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
             for="attempts"
           >
             {{ t('sap-integration.sap-event-log.Attempts') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
           </label>
           <input
             id="attempts"
-            aria-required="true"
             type="number"
             [formField]="signalForm.attempts"
             step="1"
             hlmInput
           />
-          @for (error of signalForm.attempts().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
           <label
@@ -214,11 +148,6 @@ import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
             [formField]="signalForm.lastAttemptAt"
             inputId="lastAttemptAt"
           />
-          @for (error of signalForm.lastAttemptAt().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
@@ -233,11 +162,6 @@ import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
             [formField]="signalForm.connectionId"
             hlmInput
           />
-          @for (error of signalForm.connectionId().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
         </hlm-field>
       </form>
     </ng-container>
@@ -246,11 +170,6 @@ import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
 export class SapEventLogFormComponent {
   // inputs
   readonly initial = input<SapIntegrationSapEventLog | null>(null);
-  readonly mode = input.required<'new' | 'edit'>();
-
-  // outputs
-  readonly save = output<SapIntegrationSapEventLog>();
-  readonly cancel = output<void>();
 
   // form
   protected readonly model = linkedSignal<{
@@ -280,7 +199,17 @@ export class SapEventLogFormComponent {
     };
   });
 
+  // #region AI customizations
   readonly signalForm = form(this.model, (path) => {
+    readonlyField(path.eventId);
+    readonlyField(path.type);
+    readonlyField(path.time);
+    readonlyField(path.source);
+    readonlyField(path.payload);
+    readonlyField(path.status);
+    readonlyField(path.attempts);
+    readonlyField(path.lastAttemptAt);
+    readonlyField(path.connectionId);
     required(path.eventId);
     maxLength(path.eventId, 128);
     required(path.type);
@@ -292,10 +221,5 @@ export class SapEventLogFormComponent {
     required(path.attempts);
     maxLength(path.connectionId, 64);
   });
-
-  submit(): void {
-    submit(this.signalForm, async () => {
-      this.save.emit(this.model() as unknown as SapIntegrationSapEventLog);
-    });
-  }
+  // #endregion
 }

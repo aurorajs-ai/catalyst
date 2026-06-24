@@ -9,7 +9,7 @@
     "RowId": "RowId",
     "SapEventLog": "Event Log",
     "SapEventLogDetails": "Event Log details",
-    "SapEventLogDetailsDescription": "Fill in the event log information.",
+    "SapEventLogDetailsDescription": "Event information received from SAP (read-only).",
     "Source": "Source",
     "Status": {
       "DEAD_LETTERED": "Dead Letter",
