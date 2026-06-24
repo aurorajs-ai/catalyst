@@ -1,169 +1,121 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — vista de solo lectura.
+ * SapEventLog es log inmutable (notification-only desde SAP). Sin form(), validadores ni submit.
  */
-import { Component, input, linkedSignal } from '@angular/core';
-import {
-  form,
-  FormField,
-  maxLength,
-  readonly as readonlyField,
-  required,
-} from '@angular/forms/signals';
-import { DateTimePicker } from '@aurora';
+import { Component, computed, input, signal } from '@angular/core';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
-import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCheck, lucideCopy } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
+import { SapEventLogStatusBadge } from './sap-event-log-status-badge.component';
 
 @Component({
   selector: 'au-sap-event-log-form',
-  imports: [
-    FormField,
-    TranslocoDirective,
-    HlmFieldImports,
-    HlmInputImports,
-    HlmLabelImports,
-    HlmSelectImports,
-    DateTimePicker,
-  ],
-  providers: [provideTranslocoScope('sap-integration')],
+  imports: [TranslocoDirective, NgIcon, HlmButtonImports, SapEventLogStatusBadge],
+  providers: [provideTranslocoScope('sap-integration'), provideIcons({ lucideCopy, lucideCheck })],
   template: `
     <ng-container *transloco="let t; scope: 'sap-integration'">
-      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="eventId"
-          >
+      <div class="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
+        <!-- EventId -->
+        <div class="flex flex-col gap-1">
+          <span class="text-muted-foreground text-xs">
             {{ t('sap-integration.sap-event-log.EventId') }}
-          </label>
-          <input
-            id="eventId"
-            [formField]="signalForm.eventId"
-            hlmInput
-          />
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="type"
-          >
+          </span>
+          <span class="text-sm font-medium break-all">{{ initial()?.eventId ?? '—' }}</span>
+        </div>
+
+        <!-- Type -->
+        <div class="flex flex-col gap-1">
+          <span class="text-muted-foreground text-xs">
             {{ t('sap-integration.sap-event-log.Type') }}
-          </label>
-          <input
-            id="type"
-            [formField]="signalForm.type"
-            hlmInput
-          />
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="time"
-          >
+          </span>
+          <span class="text-sm font-medium break-all">{{ initial()?.type ?? '—' }}</span>
+        </div>
+
+        <!-- Time -->
+        <div class="flex flex-col gap-1">
+          <span class="text-muted-foreground text-xs">
             {{ t('sap-integration.sap-event-log.Time') }}
-          </label>
-          <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
-            [formField]="signalForm.time"
-            inputId="time"
-          />
-        </hlm-field>
+          </span>
+          <span class="text-sm font-medium">{{ formattedTime() }}</span>
+        </div>
 
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="source"
-          >
+        <!-- Source -->
+        <div class="flex flex-col gap-1">
+          <span class="text-muted-foreground text-xs">
             {{ t('sap-integration.sap-event-log.Source') }}
-          </label>
-          <input
-            id="source"
-            [formField]="signalForm.source"
-            hlmInput
-          />
-        </hlm-field>
+          </span>
+          <span class="text-sm font-medium break-all">{{ initial()?.source ?? '—' }}</span>
+        </div>
 
-        <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="status"
-          >
-            {{ t('sap-integration.sap-event-log.Status') }}
-          </label>
-          <hlm-select [formField]="signalForm.status">
-            <hlm-select-trigger
-              class="w-full"
-              buttonId="status"
-            >
-              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
-              <ng-template
-                hlmSelectValueTemplate
-                let-value
-              >
-                {{ t('sap-integration.sap-event-log.Status.' + value) }}
-              </ng-template>
-            </hlm-select-trigger>
-            <hlm-select-content *hlmSelectPortal>
-              <hlm-select-item value="RECEIVED">
-                {{ t('sap-integration.sap-event-log.Status.RECEIVED') }}
-              </hlm-select-item>
-              <hlm-select-item value="PROCESSED">
-                {{ t('sap-integration.sap-event-log.Status.PROCESSED') }}
-              </hlm-select-item>
-              <hlm-select-item value="DEAD_LETTERED">
-                {{ t('sap-integration.sap-event-log.Status.DEAD_LETTERED') }}
-              </hlm-select-item>
-            </hlm-select-content>
-          </hlm-select>
-        </hlm-field>
+        <!-- Status -->
+        <div class="flex flex-col items-start gap-1">
+          <span class="text-muted-foreground text-xs">
+            {{ t('sap-integration.sap-event-log.StatusLabel') }}
+          </span>
+          <au-sap-event-log-status-badge [status]="initial()?.status" />
+        </div>
 
-        <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="attempts"
-          >
+        <!-- Attempts -->
+        <div class="flex flex-col gap-1">
+          <span class="text-muted-foreground text-xs">
             {{ t('sap-integration.sap-event-log.Attempts') }}
-          </label>
-          <input
-            id="attempts"
-            type="number"
-            [formField]="signalForm.attempts"
-            step="1"
-            hlmInput
-          />
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="lastAttemptAt"
-          >
-            {{ t('sap-integration.sap-event-log.LastAttemptAt') }}
-          </label>
-          <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
-            [formField]="signalForm.lastAttemptAt"
-            inputId="lastAttemptAt"
-          />
-        </hlm-field>
+          </span>
+          <span class="text-sm font-medium">{{ initial()?.attempts ?? '—' }}</span>
+        </div>
 
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="connectionId"
-          >
+        <!-- LastAttemptAt -->
+        <div class="flex flex-col gap-1">
+          <span class="text-muted-foreground text-xs">
+            {{ t('sap-integration.sap-event-log.LastAttemptAt') }}
+          </span>
+          <span class="text-sm font-medium">{{ formattedLastAttemptAt() }}</span>
+        </div>
+
+        <!-- ConnectionId -->
+        <div class="flex flex-col gap-1">
+          <span class="text-muted-foreground text-xs">
             {{ t('sap-integration.sap-event-log.ConnectionId') }}
-          </label>
-          <input
-            id="connectionId"
-            [formField]="signalForm.connectionId"
-            hlmInput
-          />
-        </hlm-field>
-      </form>
+          </span>
+          <span class="text-sm font-medium">{{ initial()?.connectionId ?? '—' }}</span>
+        </div>
+
+        <!-- Payload — full width, JSON viewer -->
+        <div class="col-span-1 flex flex-col gap-1 md:col-span-2">
+          <div class="flex items-center justify-between">
+            <span class="text-muted-foreground text-xs">
+              {{ t('sap-integration.sap-event-log.Payload') }}
+            </span>
+            @if (formattedPayload() !== '—') {
+              <button
+                type="button"
+                class="h-7 gap-1.5 text-xs"
+                hlmBtn
+                variant="ghost"
+                size="sm"
+                (click)="copyPayload()"
+              >
+                <ng-icon
+                  class="text-[1em]"
+                  [name]="copied() ? 'lucideCheck' : 'lucideCopy'"
+                />
+                {{
+                  copied()
+                    ? t('sap-integration.sap-event-log.PayloadCopied')
+                    : t('sap-integration.sap-event-log.CopyPayload')
+                }}
+              </button>
+            }
+          </div>
+          <div class="bg-muted max-h-80 overflow-auto rounded-md border p-3">
+            <pre class="text-xs break-all whitespace-pre-wrap">{{ formattedPayload() }}</pre>
+          </div>
+        </div>
+      </div>
     </ng-container>
   `,
 })
@@ -171,55 +123,47 @@ export class SapEventLogFormComponent {
   // inputs
   readonly initial = input<SapIntegrationSapEventLog | null>(null);
 
-  // form
-  protected readonly model = linkedSignal<{
-    id: string | null;
-    eventId: string;
-    type: string;
-    time: string | null;
-    source: string;
-    payload: string | null;
-    status: string | null;
-    attempts: number | null;
-    lastAttemptAt: string | null;
-    connectionId: string;
-  }>(() => {
-    const init = this.initial();
-    return {
-      id: init?.id ?? null,
-      eventId: init?.eventId ?? '',
-      type: init?.type ?? '',
-      time: init?.time ?? null,
-      source: init?.source ?? '',
-      payload: init?.payload ?? null,
-      status: init?.status ?? null,
-      attempts: init?.attempts ?? null,
-      lastAttemptAt: init?.lastAttemptAt ?? null,
-      connectionId: init?.connectionId ?? '',
-    };
+  // computed
+
+  protected readonly formattedTime = computed(() => {
+    const raw = this.initial()?.time;
+    if (!raw) return '—';
+    const d = new Date(raw);
+    return isNaN(d.getTime()) ? raw : d.toLocaleString();
   });
 
-  // #region AI customizations
-  readonly signalForm = form(this.model, (path) => {
-    readonlyField(path.eventId);
-    readonlyField(path.type);
-    readonlyField(path.time);
-    readonlyField(path.source);
-    readonlyField(path.payload);
-    readonlyField(path.status);
-    readonlyField(path.attempts);
-    readonlyField(path.lastAttemptAt);
-    readonlyField(path.connectionId);
-    required(path.eventId);
-    maxLength(path.eventId, 128);
-    required(path.type);
-    maxLength(path.type, 255);
-    required(path.time);
-    required(path.source);
-    maxLength(path.source, 510);
-    required(path.status);
-    required(path.attempts);
-    maxLength(path.connectionId, 64);
+  protected readonly formattedLastAttemptAt = computed(() => {
+    const raw = this.initial()?.lastAttemptAt;
+    if (!raw) return '—';
+    const d = new Date(raw);
+    return isNaN(d.getTime()) ? raw : d.toLocaleString();
   });
-  // #endregion
+
+  protected readonly formattedPayload = computed(() => {
+    const raw = this.initial()?.payload;
+    if (raw === null || raw === undefined) return '—';
+    if (typeof raw === 'string') {
+      try {
+        return JSON.stringify(JSON.parse(raw), null, 2);
+      } catch {
+        return raw;
+      }
+    }
+    try {
+      return JSON.stringify(raw, null, 2);
+    } catch {
+      return String(raw);
+    }
+  });
+
+  // clipboard
+  protected readonly copied = signal(false);
+
+  async copyPayload(): Promise<void> {
+    const value = this.formattedPayload();
+    if (value === '—') return;
+    await navigator.clipboard.writeText(value);
+    this.copied.set(true);
+    setTimeout(() => this.copied.set(false), 2000);
+  }
 }

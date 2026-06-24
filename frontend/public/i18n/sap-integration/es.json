@@ -2,10 +2,12 @@
   "sap-event-log": {
     "Attempts": "Intentos",
     "ConnectionId": "ConnectionId",
+    "CopyPayload": "Copiar payload",
     "EventId": "ID de evento",
     "LastAttemptAt": "Último intento",
     "NoSapEventLogsFound": "No se encontraron eventos.",
     "Payload": "Payload",
+    "PayloadCopied": "Copiado",
     "RowId": "RowId",
     "SapEventLog": "Evento",
     "SapEventLogDetails": "Detalles del evento",
