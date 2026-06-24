@@ -139,20 +139,14 @@ describe('EventLogService', () => {
     });
 
     it('stores the exact given attempts count — does NOT add +1 (old flag behaviour is gone)', async () => {
+      // EXISTING_ROW.attempts === 2, so the old `(row.attempts ?? 0) + 1` formula would
+      // store 3. Passing 7 proves the stored value is the given count, not derived from the row.
       findService.main.mockResolvedValue(EXISTING_ROW);
 
-      await service.markDeadLettered('cloud-evt-abc', 3);
+      await service.markDeadLettered('cloud-evt-abc', 7);
 
       const updateCall = updateByIdService.main.mock.calls[0][0];
-      // Old behaviour: (row.attempts ?? 0) + 1 = (2) + 1 = 3 — coincidentally passes.
-      // New behaviour: given value 3 stored directly.
-      // Test with a value that diverges from old formula to prove the semantic:
-      await jest.clearAllMocks();
-      findService.main.mockResolvedValue(EXISTING_ROW);
-      await service.markDeadLettered('cloud-evt-abc', 7);
-      const call2 = updateByIdService.main.mock.calls[0][0];
-      // Old formula would give row.attempts(2) + 1 = 3, NOT 7
-      expect(call2.attempts).toBe(7);
+      expect(updateCall.attempts).toBe(7);
     });
 
     it('does NOT call updateByIdService when no row is found', async () => {
@@ -167,6 +161,26 @@ describe('EventLogService', () => {
       findService.main.mockResolvedValue(null);
 
       await expect(service.markDeadLettered('nonexistent-evt', 3)).resolves.toBeUndefined();
+    });
+  });
+
+  // ─── status is the discriminator, not attempts (spec scenario 4 / design D3) ──
+
+  describe('status discriminates the outcome, not attempts', () => {
+    it('writes a different status for the SAME attempts count — attempts does not encode success vs dead-letter', async () => {
+      findService.main.mockResolvedValue(EXISTING_ROW);
+
+      await service.markProcessed('cloud-evt-abc', 3);
+      await service.markDeadLettered('cloud-evt-abc', 3);
+
+      const [processedCall, deadLetteredCall] = updateByIdService.main.mock.calls.map((c) => c[0]);
+      // Same effort on both paths ...
+      expect(processedCall.attempts).toBe(3);
+      expect(deadLetteredCall.attempts).toBe(3);
+      // ... yet the outcome is told apart ONLY by status — so no separate boolean column is needed.
+      expect(processedCall.status).toBe(SapIntegrationSapEventLogStatusEnum.PROCESSED);
+      expect(deadLetteredCall.status).toBe(SapIntegrationSapEventLogStatusEnum.DEAD_LETTERED);
+      expect(processedCall.status).not.toBe(deadLetteredCall.status);
     });
   });
 });
