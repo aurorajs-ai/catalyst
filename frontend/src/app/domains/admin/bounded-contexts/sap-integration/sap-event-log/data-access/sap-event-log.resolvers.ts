@@ -24,10 +24,6 @@ export const sapEventLogListResolver: ResolveFn<DataTableData<SapIntegrationSapE
   });
 };
 
-export const sapEventLogNewResolver: ResolveFn<boolean> = () => {
-  return true;
-};
-
 export const sapEventLogDetailResolver: ResolveFn<SapIntegrationSapEventLog | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
