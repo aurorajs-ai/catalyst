@@ -26,6 +26,9 @@ import { Injectable, Logger } from '@nestjs/common';
  * Both operations use find-then-update so the id PK (UUID) is resolved from
  * the eventId natural key. eventId is the CloudEvents `id` field used as
  * idempotency key (D3).
+ *
+ * @rule BR-SAP-EVENT-LOG-001 — durable outcome recording semantics (real
+ *   attempts + lastAttemptAt at the terminal transition; status discriminates).
  */
 @Injectable()
 export class EventLogService {
