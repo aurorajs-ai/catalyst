@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-06-22T08:32:02.408Z`
-- Reglas totales: **33**
-  - Activas: 26
+- Generado: `2026-06-24T18:39:55.056Z`
+- Reglas totales: **34**
+  - Activas: 27
   - Derogadas: 7
   - Propuestas: 0
-- Archivos: 8
+- Archivos: 9
 
 ## Catálogo
 
@@ -46,3 +46,4 @@
 | `BR-OAUTH-AUTHCODE-005` | `/authorize`: validación de petición y redirect_uri sin open-redirect | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-HUBSESSION-001` | El logout RP-initiated termina la sesión del hub | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
 | `BR-OAUTH-HUBSESSION-002` | Validación same-origin de `post_logout_redirect_uri` (anti open-redirect) | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
+| `BR-SAP-EVENT-LOG-001` | El registro durable de un evento refleja el número real de intentos de procesamiento y el instante del último intento terminal; el campo `status` es el único discriminador del resultado (procesado vs dead-letter). | sap-integration | sap-event-log | `active` | `informational` | 2026-06-24 | [link](../../cliter/sap-integration/business-rules/sap-event-log.md) |
