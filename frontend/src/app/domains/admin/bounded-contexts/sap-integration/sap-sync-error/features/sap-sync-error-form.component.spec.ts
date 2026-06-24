@@ -34,7 +34,7 @@ const SAMPLE_ERROR = {
  *
  * Key guarantees:
  * 1. With initial data, rendered output contains the expected field values.
- * 2. CRITICAL a11y regression guard: no interactive controls are rendered.
+ * 2. CRITICAL a11y regression guard: no form input controls are rendered.
  */
 describe('SapSyncErrorFormComponent (pure display)', () => {
   let fixture: ComponentFixture<SapSyncErrorFormComponent>;
@@ -87,9 +87,9 @@ describe('SapSyncErrorFormComponent (pure display)', () => {
     });
   });
 
-  // ─── A11y regression guard — no interactive controls ─────────────────────
+  // ─── A11y regression guard — no form input controls ─────────────────────
 
-  describe('accessibility — no interactive controls (WCAG-AA)', () => {
+  describe('accessibility — no form input controls (WCAG-AA)', () => {
     it('renders no native interactive form controls', () => {
       fixture.detectChanges();
       const interactiveCount = fixture.nativeElement.querySelectorAll(
@@ -98,7 +98,7 @@ describe('SapSyncErrorFormComponent (pure display)', () => {
       expect(interactiveCount).toBe(0);
     });
 
-    it('renders no interactive controls even when initial data is provided', async () => {
+    it('renders no form input controls even when initial data is provided', async () => {
       fixture.componentRef.setInput('initial', SAMPLE_ERROR);
       fixture.detectChanges();
       await fixture.whenStable();

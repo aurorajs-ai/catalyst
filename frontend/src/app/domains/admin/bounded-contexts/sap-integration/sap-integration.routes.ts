@@ -11,10 +11,7 @@ import {
   sapSyncErrorDetailResolver,
   sapSyncErrorListResolver,
 } from './sap-sync-error/data-access/sap-sync-error.resolvers';
-import {
-  sapSyncStateDetailResolver,
-  sapSyncStateListResolver,
-} from './sap-sync-state/data-access/sap-sync-state.resolvers';
+import { sapSyncStateListResolver } from './sap-sync-state/data-access/sap-sync-state.resolvers';
 
 // #region AI customizations
 export const sapIntegrationRoutes: Routes = [
@@ -32,11 +29,6 @@ export const sapIntegrationRoutes: Routes = [
     path: 'sap-sync-state',
     loadComponent: () => import('./sap-sync-state/features/sap-sync-state-list.component'),
     resolve: { pagination: sapSyncStateListResolver },
-  },
-  {
-    path: 'sap-sync-state/view/:id',
-    loadComponent: () => import('./sap-sync-state/features/sap-sync-state-detail.component'),
-    resolve: { item: sapSyncStateDetailResolver },
   },
   {
     path: 'sap-sync-error',

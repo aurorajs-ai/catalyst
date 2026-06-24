@@ -1,5 +1,5 @@
 /**
- * TDD — W6 Phase 8.1 + W2 Phase 3.1
+ * TDD — W6 Phase 8.1 + W2 Phase 3.1 + fix-sap-event-log-attempt-semantics
  *
  * Tests the dispatch logic of SapSyncWorker directly (NOT via the full NestJS
  * TestingModule with the real @Processor decorator) to avoid the BullMQ +
@@ -7,6 +7,15 @@
  *
  * Strategy: instantiate SapSyncWorker with manually constructed mock deps and
  * call dispatch() / onWorkerFailed() directly.
+ *
+ * BullMQ attemptsMade semantics (verified from bullmq@5.79.0 source):
+ *  - Inside process(job): attemptsMade reflects prior completed attempts
+ *    (i.e., 0 on first attempt, 1 after first retry, etc.) because moveToCompleted
+ *    increments it AFTER process() returns. To get the 1-indexed human count we
+ *    pass job.attemptsMade + 1 into dispatch().
+ *  - Inside onWorkerFailed: moveToFailed increments attemptsMade BEFORE emitting
+ *    'failed', so job.attemptsMade is already the real count (1-indexed) when the
+ *    hook fires. No adjustment needed — pass job.attemptsMade directly.
  */
 import type { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration';
 import { Job } from 'bullmq';
@@ -212,7 +221,8 @@ describe('SapSyncWorker — dispatch()', () => {
     // remove must NOT be called when no usable key can be extracted (F9)
     expect(p1.remove).not.toHaveBeenCalled();
     // markProcessed still called — event was processed (just no remove action)
-    expect(eventLog.markProcessed).toHaveBeenCalledWith('evt-001');
+    // Task 1.3: markProcessed receives (eventId, attemptsMade) — default param seam = 1
+    expect(eventLog.markProcessed).toHaveBeenCalledWith('evt-001', 1);
   });
 
   // -------------------------------------------------------------------------
@@ -243,7 +253,8 @@ describe('SapSyncWorker — dispatch()', () => {
     const event = makeEvent('sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1');
     await worker.dispatch(event, null);
 
-    expect(eventLog.markProcessed).toHaveBeenCalledWith('evt-001');
+    // Task 1.3: markProcessed receives (eventId, attempts) — default param seam gives attempts=1
+    expect(eventLog.markProcessed).toHaveBeenCalledWith('evt-001', 1);
     expect(syncState.updateSyncState).toHaveBeenCalledWith(
       null,
       'sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1',
@@ -264,6 +275,59 @@ describe('SapSyncWorker — dispatch()', () => {
       'sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1',
       true,
     );
+  });
+
+  // -------------------------------------------------------------------------
+  // Task 1.3: Success path threads attemptsMade from process(job) via dispatch()
+  // -------------------------------------------------------------------------
+
+  it('(task-1.3-success-first-attempt) dispatch with attemptsMade=1 (first attempt): markProcessed(eventId, 1)', async () => {
+    const p1 = makeProjector(['sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1']);
+    const registry = makeRegistry([p1]);
+    const worker = buildWorker(registry, sap, eventLog, syncState);
+
+    const event = makeEvent('sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1');
+    // process(job) passes job.attemptsMade + 1 → dispatch(event, connectionId, 1)
+    await worker.dispatch(event, null, 1);
+
+    expect(eventLog.markProcessed).toHaveBeenCalledWith('evt-001', 1);
+  });
+
+  it('(task-1.3-success-after-retry) dispatch with attemptsMade=3 (succeeded after 2 retries): markProcessed(eventId, 3)', async () => {
+    const p1 = makeProjector(['sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1']);
+    const registry = makeRegistry([p1]);
+    const worker = buildWorker(registry, sap, eventLog, syncState);
+
+    const event = makeEvent('sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1');
+    // Simulates: job had 2 prior failures (attemptsMade=2 before dispatch), process passes +1=3
+    await worker.dispatch(event, null, 3);
+
+    expect(eventLog.markProcessed).toHaveBeenCalledWith('evt-001', 3);
+  });
+
+  // -------------------------------------------------------------------------
+  // Task 1.4: Transient failure — no EventLog write
+  // -------------------------------------------------------------------------
+
+  it('(task-1.4-transient-no-write) Transient failure (non-exhausted): EventLog row stays untouched', async () => {
+    // A transient failure means process() throws — BullMQ retries without calling onWorkerFailed
+    // until the attempt is done. In our direct-call test model this is verified by:
+    // (1) dispatch() throws → markProcessed NOT called
+    // (2) onWorkerFailed called with attemptsMade < maxAttempts → markDeadLettered NOT called
+    const projector = makeProjector(['sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1']);
+    (projector.project as jest.Mock).mockRejectedValue(new Error('Transient DB error'));
+    const registry = makeRegistry([projector]);
+    const worker = buildWorker(registry, sap, eventLog, syncState);
+
+    const event = makeEvent('sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1');
+    // Transient: dispatch() throws → no markProcessed
+    await expect(worker.dispatch(event, null, 1)).rejects.toThrow('Transient DB error');
+    expect(eventLog.markProcessed).not.toHaveBeenCalled();
+
+    // Transient: onWorkerFailed with attemptsMade=1 < maxAttempts=3 → no markDeadLettered
+    const job = makeFailedJob(event, 1, 3, null);
+    await worker.onWorkerFailed(job, new Error('Transient DB error'));
+    expect(eventLog.markDeadLettered).not.toHaveBeenCalled();
   });
 
   // -------------------------------------------------------------------------
@@ -321,7 +385,7 @@ describe('SapSyncWorker — onWorkerFailed()', () => {
     sapSyncError = { record: jest.fn().mockResolvedValue(undefined) };
   });
 
-  it('(e-exhausted) EXHAUSTED job (attemptsMade=3, opts.attempts=3): calls markDeadLettered + updateSyncState(null, _, false)', async () => {
+  it('(e-exhausted) EXHAUSTED job (attemptsMade=3, opts.attempts=3): calls markDeadLettered(eventId, 3) + updateSyncState(null, _, false)', async () => {
     const registry = makeRegistry([]);
     const worker = buildWorker(registry, sap, eventLog, syncState, sapSyncError);
 
@@ -331,7 +395,8 @@ describe('SapSyncWorker — onWorkerFailed()', () => {
 
     await worker.onWorkerFailed(job, error);
 
-    expect(eventLog.markDeadLettered).toHaveBeenCalledWith('evt-001');
+    // Task 1.2: markDeadLettered receives real attemptsMade=3 (not +1 flag)
+    expect(eventLog.markDeadLettered).toHaveBeenCalledWith('evt-001', 3);
     expect(syncState.updateSyncState).toHaveBeenCalledWith(
       null,
       'sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1',
@@ -349,12 +414,26 @@ describe('SapSyncWorker — onWorkerFailed()', () => {
 
     await worker.onWorkerFailed(job, error);
 
-    expect(eventLog.markDeadLettered).toHaveBeenCalledWith('evt-001');
+    // Task 1.2: real attempts count threaded
+    expect(eventLog.markDeadLettered).toHaveBeenCalledWith('evt-001', 3);
     expect(syncState.updateSyncState).toHaveBeenCalledWith(
       'conn-uuid-xyz',
       'sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1',
       false,
     );
+  });
+
+  it('(e-exhausted-5-attempts) EXHAUSTED job with 5 max attempts: markDeadLettered receives 5', async () => {
+    const registry = makeRegistry([]);
+    const worker = buildWorker(registry, sap, eventLog, syncState, sapSyncError);
+
+    const event = makeEvent('sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1');
+    // BullMQ has already incremented attemptsMade to 5 when onWorkerFailed fires
+    const job = makeFailedJob(event, 5, 5, null);
+
+    await worker.onWorkerFailed(job, new Error('exhausted after 5'));
+
+    expect(eventLog.markDeadLettered).toHaveBeenCalledWith('evt-001', 5);
   });
 
   it('(e-transient) NON-EXHAUSTED failure (attemptsMade=1, opts.attempts=3): does NOT call markDeadLettered', async () => {

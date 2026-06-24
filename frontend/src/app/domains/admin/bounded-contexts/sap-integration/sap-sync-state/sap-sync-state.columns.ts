@@ -26,7 +26,7 @@ export const getSapSyncStateStandaloneColumns = (properties?: {
       accessorKey: 'connectionId',
       id: 'connectionId',
       size: 200,
-      minSize: 120,
+      minSize: 100,
       label: () =>
         translator?.translate('sap-integration.sap-sync-state.ConnectionId') ?? 'ConnectionId',
       sortable: true,
@@ -39,7 +39,7 @@ export const getSapSyncStateStandaloneColumns = (properties?: {
       accessorKey: 'entityType',
       id: 'entityType',
       size: 300,
-      minSize: 160,
+      minSize: 120,
       label: () =>
         translator?.translate('sap-integration.sap-sync-state.EntityType') ?? 'EntityType',
       sortable: true,
@@ -52,6 +52,7 @@ export const getSapSyncStateStandaloneColumns = (properties?: {
       accessorKey: 'lastSyncAt',
       id: 'lastSyncAt',
       size: 140,
+      minSize: 120,
       label: () =>
         translator?.translate('sap-integration.sap-sync-state.LastSyncAt') ?? 'LastSyncAt',
       sortable: true,

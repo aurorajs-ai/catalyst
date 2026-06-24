@@ -58,10 +58,7 @@ import { SapEventLogFormComponent } from './sap-event-log-form.component';
             </p>
           </div>
           <div hlmCardContent>
-            <au-sap-event-log-form
-              #form
-              [initial]="shell.initial()"
-            />
+            <au-sap-event-log-form [initial]="shell.initial()" />
           </div>
         </section>
       </div>

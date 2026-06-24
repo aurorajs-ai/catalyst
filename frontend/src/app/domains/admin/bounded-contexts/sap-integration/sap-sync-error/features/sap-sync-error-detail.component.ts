@@ -64,10 +64,7 @@ import { SapSyncErrorFormComponent } from './sap-sync-error-form.component';
             </p>
           </div>
           <div hlmCardContent>
-            <au-sap-sync-error-form
-              #form
-              [initial]="shell.initial()"
-            />
+            <au-sap-sync-error-form [initial]="shell.initial()" />
           </div>
         </section>
       </div>

@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:3f94e671dc98ced43819d06eac8a1a2757d119ec",
+      "integrity": "sha1:070f0f5b25b97351d36aeb28f8819b7a060ea487",
       "path": "backend/src/@app/sap-integration/sap-integration.seed.ts"
     },
     {
@@ -97,12 +97,20 @@
       "path": "backend/src/@app/sap-integration/sap-event-log/index.ts"
     },
     {
-      "integrity": "sha1:c8bf470a7a58349b81eb27a7190962b4fcdf3185",
+      "integrity": "sha1:6d7efa8d93482d9681ee9fd0238bf876b4a20587",
       "path": "backend/src/@app/sap-integration/sap-event-log/infrastructure/sequelize/sap-integration-sequelize-sap-event-log.model.ts"
     },
     {
       "integrity": "sha1:6b2d1e4912b6b6bf28e7853894074ddb20c1efca",
       "path": "backend/src/@app/sap-integration/sap-event-log/infrastructure/sequelize/sap-integration-sequelize-sap-event-log.repository.ts"
+    },
+    {
+      "integrity": "sha1:72ba4666c30e98c645165b631db95307ac2769df",
+      "path": "backend/src/@app/sap-integration/index.ts"
+    },
+    {
+      "integrity": "sha1:f1d9ebea295d64fe2032574120c95b16b0fe6010",
+      "path": "backend/src/@api/sap-integration/sap-integration.module.ts"
     },
     {
       "integrity": "sha1:56deb183508a02f41b4e73b7cd553773d9967f02",
@@ -149,19 +157,19 @@
       "path": "backend/src/@api/sap-integration/sap-event-log/controllers/sap-integration-upsert-sap-event-log.controller.ts"
     },
     {
-      "integrity": "sha1:dd50d66161abb0ef926995f667f5cd11ee79c359",
+      "integrity": "sha1:266e9d666f5230ffa2f1eda60b4a4e3a9a4ed5f6",
       "path": "backend/src/@api/sap-integration/sap-event-log/dto/sap-integration-sap-event-log.dto.ts"
     },
     {
-      "integrity": "sha1:e94cca27b77ed98182237def8fa5178067cb845c",
+      "integrity": "sha1:45cc16c4034c0b0f3b21b0d4a40f6aeb4b8359a6",
       "path": "backend/src/@api/sap-integration/sap-event-log/dto/sap-integration-create-sap-event-log.dto.ts"
     },
     {
-      "integrity": "sha1:e0f9fe591d8f73fed9a65d05badc1bbb08ccdb71",
+      "integrity": "sha1:7d0272043a6d0553a14dc1097bef351b7904fc0d",
       "path": "backend/src/@api/sap-integration/sap-event-log/dto/sap-integration-update-sap-event-log-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:f8880ecff68e8c408b4e8e848216cc82e450f8ce",
+      "integrity": "sha1:474363f83bd407f4a6ffa5d6ac34a981643b35b5",
       "path": "backend/src/@api/sap-integration/sap-event-log/dto/sap-integration-update-sap-event-logs.dto.ts"
     },
     {
@@ -169,7 +177,7 @@
       "path": "backend/src/@api/sap-integration/sap-event-log/dto/index.ts"
     },
     {
-      "integrity": "sha1:eebb41c1ed8b6146ebe98a0b363ede8725a60446",
+      "integrity": "sha1:7df3ae1eab6b83a7b152f1ffd1a3f39170bdc4c5",
       "path": "backend/src/@api/sap-integration/sap-event-log/graphql/sap-integration-sap-event-log.graphql"
     },
     {

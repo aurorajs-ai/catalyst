@@ -86,16 +86,29 @@ export class SapSyncWorker extends WorkerHost {
 
   /**
    * BullMQ entry-point — delegates to dispatch() for testability.
+   *
+   * BullMQ `attemptsMade` semantics (verified from bullmq@5.79.0 source):
+   * Inside process(job), moveToCompleted has NOT yet run, so attemptsMade reflects
+   * prior completed attempts (0 on first attempt, 1 after first retry, etc.).
+   * We pass `job.attemptsMade + 1` to capture the current attempt as a 1-indexed
+   * human-readable count ("1 attempt", "3 attempts").
    */
   async process(job: Job<SapSyncJobPayload>): Promise<void> {
-    await this.dispatch(job.data.event, job.data.connectionId ?? null);
+    await this.dispatch(job.data.event, job.data.connectionId ?? null, job.attemptsMade + 1);
   }
 
   /**
    * Core dispatch logic — extracted so tests can call it directly without
    * wiring the @Processor decorator (ESM incompatibility with ts-jest).
+   *
+   * @param attemptsMade - The 1-indexed attempt count to record on success.
+   *   Defaults to 1 (direct-call test seam — no BullMQ Job object available).
    */
-  async dispatch(event: SapEvent, connectionId: string | null = null): Promise<void> {
+  async dispatch(
+    event: SapEvent,
+    connectionId: string | null = null,
+    attemptsMade: number = 1,
+  ): Promise<void> {
     const projectors = this.registry.resolveAll(event.type);
 
     if (projectors.length === 0) {
@@ -124,7 +137,7 @@ export class SapSyncWorker extends WorkerHost {
       }
     }
 
-    await this.eventLog.markProcessed(event.id);
+    await this.eventLog.markProcessed(event.id, attemptsMade);
     await this.syncState.updateSyncState(connectionId, event.type, true);
 
     this.logger.log(
@@ -170,7 +183,9 @@ export class SapSyncWorker extends WorkerHost {
       `[SapSyncWorker] Job exhausted for event "${event.id}" type="${event.type}": ${error.message}`,
     );
 
-    await this.eventLog.markDeadLettered(event.id);
+    // job.attemptsMade is already the real 1-indexed count when onWorkerFailed fires:
+    // BullMQ increments it inside moveToFailed() BEFORE emitting the 'failed' event.
+    await this.eventLog.markDeadLettered(event.id, job.attemptsMade);
     await this.syncState.updateSyncState(connectionId ?? null, event.type, false);
 
     // W2/D5: persist error detail for the Sync Errors dashboard.
