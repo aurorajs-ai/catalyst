@@ -28,5 +28,5 @@ Runner: `pnpm --filter aurora-back test` scoped to the touched specs. Worker tes
 
 ## 5. Post-archive
 
-- [ ] 5.1 (Optional) Add an `@rule BR-SAP-SAP-EVENT-LOG-<NNN>` JSDoc citation in `EventLogService` once the rule is promoted.
-- [ ] 5.2 After `/opsx:archive`, run `/business-rules:promote` to crystallize the new `BR-SAP` (`sap-integration/sap-event-log` — durable outcome recording semantics) into the catalog.
+- [x] 5.1 (Optional) Add an `@rule BR-SAP-EVENT-LOG-001` JSDoc citation in `EventLogService` once the rule is promoted.
+- [x] 5.2 After `/opsx:archive`, run `/business-rules:promote` to crystallize the new `BR-SAP-EVENT-LOG-001` (`sap-integration/sap-event-log` — durable outcome recording semantics) into the catalog.
