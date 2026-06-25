@@ -1,4 +1,4 @@
-import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
@@ -8,16 +8,22 @@ import {
   runInInjectionContext,
   signal,
 } from '@angular/core';
-import { listContainerClass, queryGet, useBreadcrumbs } from '@aurora';
+import { AuScrollFadeDirective, listContainerClass, queryGet, useBreadcrumbs } from '@aurora';
 import { Operator } from '@aurorajs.dev/core-front';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGamepadDirectional } from '@ng-icons/lucide';
+import { lucideGamepadDirectional, lucideGripVertical } from '@ng-icons/lucide';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type HubApp, type HubAppPreference } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
+import {
+  AuDashboardGridImports,
+  type DashboardGridItem,
+  type DashboardGridItemGeometry,
+  sortByRowMajor,
+} from '../../../../../../../@aurora/modules/dashboard/components';
 import { APP_LIST_CONFIG } from '../../app';
 import {
   myPreferencesQuery,
@@ -27,13 +33,24 @@ import {
 import { HubAppCardComponent } from './hub-app-card.component';
 import { sortAppsWithPreferences } from './hub-launchpad.helpers';
 
+// ── Fixed span for dock tiles — 1×1, all constraints equal (no resize) ────────
+const DOCK_SPAN = {
+  minCols: 1,
+  maxCols: 1,
+  minRows: 1,
+  maxRows: 1,
+  defaultCols: 1,
+  defaultRows: 1,
+};
+
 /**
  * HUB app-launcher launchpad (H2 — per-user favorites + drag & drop ordering).
  *
  * Fetches all active HubApp records AND the current account's preference rows in
  * parallel, merges them client-side using `sortAppsWithPreferences` (favorites-first,
- * personal pivot.sort, global HubApp.sort as fallback), and renders two CDK drop
- * lists (favorites / others) that support drag & drop reordering.
+ * personal pivot.sort, global HubApp.sort as fallback), and renders:
+ *   - Favorites: a single-row horizontal-scrolling gridstack dock (drag to reorder).
+ *   - Others: a standard responsive CSS grid (static, no drag in this pass).
  *
  * Optimistic updates:
  *   - Toggle: flips the in-memory preference immediately; reverts on mutation error.
@@ -42,14 +59,18 @@ import { sortAppsWithPreferences } from './hub-launchpad.helpers';
 @Component({
   selector: 'hub-launchpad',
   imports: [
+    NgTemplateOutlet,
     TranslocoDirective,
     NgIcon,
     HlmSpinnerImports,
     HubAppCardComponent,
-    CdkDropList,
-    CdkDrag,
+    ...AuDashboardGridImports,
+    AuScrollFadeDirective,
   ],
-  providers: [provideIcons({ lucideGamepadDirectional }), provideTranslocoScope('hub')],
+  providers: [
+    provideIcons({ lucideGamepadDirectional, lucideGripVertical }),
+    provideTranslocoScope('hub'),
+  ],
   host: { class: 'block' },
   template: `
     <div
@@ -92,34 +113,50 @@ import { sortAppsWithPreferences } from './hub-launchpad.helpers';
         </div>
       }
 
-      <!-- Favorites group -->
+      <!-- Favorites group — single-row horizontal-scrolling gridstack dock -->
       @if (!loading() && favoriteApps().length > 0) {
         <section class="mb-8">
           <h2 class="text-muted-foreground mb-3 text-sm font-semibold tracking-widest uppercase">
             {{ t('hub.launchpad.Favorites') }}
           </h2>
-          <ul
-            role="list"
-            class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+
+          <!-- Scroll container: overflow-x-auto + edge-fade via auScrollFade.
+               Height = tile (168px) + top margin (8px) + bottom margin (8px) = 184px. Gridstack
+               subtracts the 2×8 margin from the 168 cellHeight, leaving a 152px card content area —
+               matching an others-grid card with a visible one-line description (no double box).
+               The dock grid itself gets an explicit width from initDock() so it physically overflows
+               this container when there are more tiles than fit in the viewport. -->
+          <div
+            role="region"
+            class="hub-favorites-dock overflow-x-auto"
             [attr.aria-label]="t('hub.launchpad.Favorites')"
-            [cdkDropListData]="favoriteApps()"
-            cdkDropList
-            (cdkDropListDropped)="onDrop($event, true)"
+            style="height: 184px"
+            auScrollFade
           >
-            @for (app of favoriteApps(); track app.id) {
-              <li cdkDrag>
-                <hub-app-card
-                  [app]="app"
-                  [isFavorite]="true"
-                  (favoriteToggle)="toggleFavorite($event)"
-                />
-              </li>
-            }
-          </ul>
+            <au-dashboard-grid
+              class="h-full"
+              [items]="favoriteDockItems()"
+              [editMode]="true"
+              [tileTemplate]="dockTile"
+              mode="dock"
+              (layoutChange)="onDockLayoutChange($event)"
+            />
+          </div>
+
+          <!-- Dock tile — thin wrapper forwarding to the shared tile with isFavorite = true. -->
+          <ng-template
+            #dockTile
+            let-item
+          >
+            <ng-container
+              [ngTemplateOutlet]="sharedTile"
+              [ngTemplateOutletContext]="{ $implicit: item, isFavorite: true }"
+            />
+          </ng-template>
         </section>
       }
 
-      <!-- Other apps group -->
+      <!-- Other apps group — 2D wrapping gridstack grid (same tile size as the dock) -->
       @if (!loading() && otherApps().length > 0) {
         <section>
           @if (favoriteApps().length > 0) {
@@ -127,26 +164,69 @@ import { sortAppsWithPreferences } from './hub-launchpad.helpers';
               {{ t('hub.launchpad.AllApps') }}
             </h2>
           }
-          <ul
-            role="list"
-            class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          <div
+            role="region"
             [attr.aria-label]="t('hub.launchpad.Title')"
-            [cdkDropListData]="otherApps()"
-            cdkDropList
-            (cdkDropListDropped)="onDrop($event, false)"
           >
-            @for (app of otherApps(); track app.id) {
-              <li cdkDrag>
-                <hub-app-card
-                  [app]="app"
-                  [isFavorite]="false"
-                  (favoriteToggle)="toggleFavorite($event)"
-                />
-              </li>
-            }
-          </ul>
+            <au-dashboard-grid
+              [items]="otherGridItems()"
+              [editMode]="true"
+              [tileTemplate]="otherTile"
+              mode="grid-fixed"
+              (layoutChange)="onOtherLayoutChange($event)"
+            />
+          </div>
+
+          <!-- Other-apps tile — thin wrapper forwarding to the shared tile with isFavorite = false. -->
+          <ng-template
+            #otherTile
+            let-item
+          >
+            <ng-container
+              [ngTemplateOutlet]="sharedTile"
+              [ngTemplateOutletContext]="{ $implicit: item, isFavorite: false }"
+            />
+          </ng-template>
         </section>
       }
+
+      <!-- Shared tile — ONE copy of the card + grip markup, used by both grids. isFavorite arrives
+           via ngTemplateOutletContext from the thin dock/other wrappers above. The grip is a purely
+           visual, non-focusable pointer drag affordance (aria-hidden): it carries no keyboard
+           handler, so making it focusable would be a WCAG 2.1.1 keyboard trap. Keyboard-accessible
+           reordering is deferred to the upcoming persistence feature. -->
+      <ng-template
+        #sharedTile
+        let-item
+        let-isFavorite="isFavorite"
+      >
+        @if (appById(item.id); as app) {
+          <div class="hub-dock-tile group relative h-full">
+            <!-- App card — fills the whole tile so it matches the others-grid cards exactly.
+                 h-full makes the card stretch to the tile height (the card's own inner h-full
+                 chain then fills it), so the 1-line case sits flush with no gap. -->
+            <hub-app-card
+              class="block h-full"
+              [app]="app"
+              [isFavorite]="isFavorite"
+              (favoriteToggle)="toggleFavorite($event)"
+            />
+
+            <!-- Drag grip — TOP-LEFT chip, offset below the 4px color accent bar so it never covers
+                 the colored strip. The ONLY area gridstack drags from. Revealed on hover; always
+                 visible on touch (see styles.css). Pointer-only: not focusable, aria-hidden. -->
+            <div
+              aria-hidden="true"
+              class="au-widget-drag-handle bg-background/80 text-muted-foreground hover:text-foreground absolute top-2 left-2 z-20 flex size-6 cursor-grab items-center justify-center rounded-md opacity-0 shadow-sm backdrop-blur-sm transition group-hover:opacity-100 active:cursor-grabbing"
+            >
+              <ng-icon
+                name="lucideGripVertical"
+                class="text-base"
+              />
+            </div>
+          </div>
+        }
+      </ng-template>
     </div>
   `,
 })
@@ -166,6 +246,9 @@ export default class HubLaunchpadComponent implements OnInit {
   // preference lookup — O(1) access by appId
   private readonly prefMap = computed(() => new Map(this.preferences().map((p) => [p.appId, p])));
 
+  // app lookup — O(1) access by appId (for the dock tile template)
+  private readonly appMap = computed(() => new Map(this.apps().map((a) => [a.id, a])));
+
   // computed — full sorted list (favorites-first, personal sort, global fallback)
   readonly sortedApps = computed(() => sortAppsWithPreferences(this.apps(), this.preferences()));
 
@@ -177,8 +260,51 @@ export default class HubLaunchpadComponent implements OnInit {
     this.sortedApps().filter((a) => this.prefMap().get(a.id)?.isFavorite !== true),
   );
 
+  /**
+   * Maps `favoriteApps()` to `DashboardGridItem[]` for the gridstack dock.
+   *
+   * Position is a placeholder (`x: 0, y: 0`): the dock engine OWNS tile positions — `repackDock`
+   * overwrites every tile to `x = index, y = 0` on init, so any x/y supplied here would be dead.
+   * All span constraints are 1 — dock tiles are fixed-size (no resize).
+   */
+  readonly favoriteDockItems = computed<DashboardGridItem[]>(() =>
+    this.favoriteApps().map((app) => ({
+      id: app.id,
+      x: 0,
+      y: 0,
+      cols: 1,
+      rows: 1,
+      span: DOCK_SPAN,
+    })),
+  );
+
+  /**
+   * Maps `otherApps()` to `DashboardGridItem[]` for the `grid-fixed` 2D grid.
+   *
+   * Initial positions use sequential index flow (`x = index, y = 0`); the gridstack engine reflows
+   * them into the correct 2D layout on init using its own (viewport-derived) column count, so no
+   * column math is needed here — and reading `window.innerWidth` would be non-reactive anyway.
+   * After a drag, the live engine layout (delivered via `layoutChange`) is the authoritative order;
+   * this computed only drives the INITIAL placement and membership changes (add/remove on toggle).
+   */
+  readonly otherGridItems = computed<DashboardGridItem[]>(() =>
+    this.otherApps().map((app, idx) => ({
+      id: app.id,
+      x: idx,
+      y: 0,
+      cols: 1,
+      rows: 1,
+      span: DOCK_SPAN,
+    })),
+  );
+
   // breadcrumbs
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.HubLaunchpad' }]);
+
+  /** Looks up a `HubApp` by id for use inside the dock tile template. */
+  appById(id: string): HubApp | undefined {
+    return this.appMap().get(id);
+  }
 
   /** Returns whether a given appId is currently marked as favorite. */
   isFavoriteFor(appId: string): boolean {
@@ -221,6 +347,43 @@ export default class HubLaunchpadComponent implements OnInit {
           },
         });
     });
+  }
+
+  /**
+   * Handles the FULL settled dock layout from `au-dashboard-grid`'s `layoutChange`.
+   *
+   * `layoutChange` carries every dock tile's live `{ id, x, y }` read straight from the gridstack
+   * engine after the drag settled — not just the moved tile. So we sort the complete layout
+   * row-major (in the single-row dock, that is simply ascending `x`) to get the new left-to-right
+   * order, map ids → apps, and delegate to `applyReorder`. No stale snapshot is involved.
+   */
+  onDockLayoutChange(layout: DashboardGridItemGeometry[]): void {
+    this.applyReorder(this.appsFromLayout(layout), true);
+  }
+
+  /**
+   * Handles the FULL settled layout from the `grid-fixed` others grid's `layoutChange`.
+   *
+   * The others grid is 2D, so reconstructing the order needs EVERY tile's final position, not just
+   * the moved one. `layoutChange` provides exactly that — the live engine layout after gridstack
+   * compacted the tiles — so `sortByRowMajor` (ascending `y`, then `x`) yields the correct
+   * row-major reading order without depending on any pre-drag snapshot.
+   */
+  onOtherLayoutChange(layout: DashboardGridItemGeometry[]): void {
+    this.applyReorder(this.appsFromLayout(layout), false);
+  }
+
+  /**
+   * Converts a settled engine layout into the matching apps in row-major order.
+   * Shared by both `layoutChange` handlers: sort row-major → ids → resolve to `HubApp`,
+   * dropping any id no longer present in the current app map.
+   */
+  private appsFromLayout(layout: DashboardGridItemGeometry[]): HubApp[] {
+    const orderedIds = sortByRowMajor(layout);
+    const appMap = this.appMap();
+    return orderedIds
+      .map((id: string) => appMap.get(id))
+      .filter((app): app is HubApp => app !== undefined);
   }
 
   /**
@@ -307,12 +470,5 @@ export default class HubLaunchpadComponent implements OnInit {
           }
         });
     });
-  }
-
-  /** CDK DragDrop event handler. */
-  onDrop(event: CdkDragDrop<HubApp[]>, isFavoriteGroup: boolean): void {
-    const group = isFavoriteGroup ? [...this.favoriteApps()] : [...this.otherApps()];
-    moveItemInArray(group, event.previousIndex, event.currentIndex);
-    this.applyReorder(group, isFavoriteGroup);
   }
 }
