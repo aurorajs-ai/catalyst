@@ -10,7 +10,7 @@ aggregates:
   - o-auth/application-client
   - iam/bounded-context
   - iam/permission
-last_updated: 2026-06-12
+last_updated: 2026-06-25
 keywords:
   - app satélite
   - satellite app
@@ -48,8 +48,9 @@ keywords:
   - hub.launchpad.access
   - acceso al launchpad
   - launchpad access
-  - reorder input bounds
-  - límite de entrada reorder
+  - save my launchpad layout
+  - saveMyLaunchpadLayout
+  - input bounds launchpad layout
   - bounded context por app
   - per-app bounded context
   - permiso dinámico
@@ -71,7 +72,7 @@ paths:
   - backend/src/@app/hub/app/application/delete/**
   - backend/src/@app/hub/app/application/get/**
   - backend/src/@app/hub/app/application/toggle-favorite/**
-  - backend/src/@app/hub/app/application/reorder-apps/**
+  - backend/src/@app/hub/app/application/save-my-launchpad-layout/**
   - backend/src/@app/hub/app/application/my-preferences/**
   - backend/src/@bridges/o-auth/application/adapters/**
   - backend/src/@bridges/o-auth/application/ports/**
@@ -303,17 +304,17 @@ un cambio semántico que exige derogar + crear nueva per convención #7 del cat�
 
 ### Enunciado
 
-Los endpoints de lectura del launchpad (`hubGetApps`) y los endpoints de preferencias de usuario (`toggle-favorite`, `reorder-apps`, `my-preferences`) están protegidos por el permiso `hub.launchpad.access`. Cualquier cuenta autenticada a la que se le asigne este permiso puede usar el launchpad; no se requieren permisos administrativos `hub.app.*`. Las operaciones administrativas de `hub/app` (create, update, delete) y el CRUD generado del pivot `hub/app-account` mantienen sus permisos `hub.app.*` / `hub.app-account.*` sin cambios.
+Los endpoints de lectura del launchpad (`hubGetApps`) y los endpoints de preferencias de usuario (`toggle-favorite`, `save-my-launchpad-layout`, `my-preferences`) están protegidos por el permiso `hub.launchpad.access`. Cualquier cuenta autenticada a la que se le asigne este permiso puede usar el launchpad; no se requieren permisos administrativos `hub.app.*`. Las operaciones administrativas de `hub/app` (create, update, delete) y el CRUD generado del pivot `hub/app-account` mantienen sus permisos `hub.app.*` / `hub.app-account.*` sin cambios.
 
 ### Diagrama de cascada
 
 ```
 Request → @Auth('hub.launchpad.access')
   │
-  ├─ hubGetApps        → hub-get-apps.resolver.ts / hub-get-apps.controller.ts
-  ├─ toggle-favorite   → hub-toggle-favorite-app.resolver.ts / .controller.ts
-  ├─ reorder-apps      → hub-reorder-apps-app.resolver.ts / .controller.ts
-  └─ my-preferences    → hub-my-preferences-app.resolver.ts / .controller.ts
+  ├─ hubGetApps                → hub-get-apps.resolver.ts / hub-get-apps.controller.ts
+  ├─ toggle-favorite           → hub-toggle-favorite-app.resolver.ts / .controller.ts
+  ├─ save-my-launchpad-layout  → hub-save-my-launchpad-layout-app.resolver.ts / .controller.ts
+  └─ my-preferences            → hub-my-preferences-app.resolver.ts / .controller.ts
 
 Request → @Auth('hub.app.create/update/delete')
   └─ CRUD admin hub/app → inalterado
@@ -326,7 +327,7 @@ Request → @Auth('hub.app-account.*')
 
 | # | Rol / permisos del llamante | Endpoint                  | Resultado                                            |
 | - | --------------------------- | ------------------------- | ---------------------------------------------------- |
-| 1 | Cuenta con `hub.launchpad.access` | `hubGetApps` / `toggle-favorite` / `reorder-apps` / `my-preferences` | Autorizado; retorna datos |
+| 1 | Cuenta con `hub.launchpad.access` | `hubGetApps` / `toggle-favorite` / `save-my-launchpad-layout` / `my-preferences` | Autorizado; retorna datos |
 | 2 | Cuenta sin `hub.launchpad.access` ni `hub.app.*` | `hubGetApps` | 403 — no tiene el permiso de launchpad |
 | 3 | Cuenta con `hub.launchpad.access` pero sin `hub.app.create` | `HubCreateApp` mutation | 403 — el CRUD admin sigue protegido |
 | 4 | Cuenta con `hub.app.create` pero sin `hub.launchpad.access` | `hubGetApps` | 403 — el permiso admin no cubre el launchpad |
@@ -336,7 +337,7 @@ Request → @Auth('hub.app-account.*')
 
 - `backend/src/@api/hub/app/resolvers/hub-get-apps.resolver.ts:15` — `@Auth('hub.launchpad.access')` — protege la lectura del launchpad.
 - `backend/src/@api/hub/app/resolvers/hub-toggle-favorite-app.resolver.ts:19` — `@Auth('hub.launchpad.access')`.
-- `backend/src/@api/hub/app/resolvers/hub-reorder-apps-app.resolver.ts:18` — `@Auth('hub.launchpad.access')`.
+- `backend/src/@api/hub/app/resolvers/hub-save-my-launchpad-layout-app.resolver.ts:18` — `@Auth('hub.launchpad.access')`.
 - `backend/src/@api/hub/app/resolvers/hub-my-preferences-app.resolver.ts:19` — `@Auth('hub.launchpad.access')`.
 - `backend/src/@app/hub/hub.seed.ts:109-113` — seed del permiso `hub.launchpad.access` (id `c3a8f2d1-4e7b-4a0c-9b6e-8d5f2e1a3c7b`).
 - `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:22-28` — `sanitizeIncludes()` — strips `include` del QueryStatement para impedir eager-load de `OAuthApplication.secret` (mitigación de seguridad asociada al mismo endpoint).
@@ -353,7 +354,7 @@ Request → @Auth('hub.app-account.*')
 
 | Campo     | Valor                                                                                              |
 | --------- | -------------------------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                                           |
+| Estado    | `derogated`                                                                                        |
 | Severidad | `blocking`                                                                                         |
 | Origen    | openspec/changes/archive/2026-06-10-add-hub-app-favorites/proposal.md                             |
 
@@ -374,23 +375,24 @@ El array `appIds` recibido por `reorder-apps` debe cumplir tres invariantes ante
 
 ### Implementa
 
-- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.ts:23` — `const MAX_REORDER_LENGTH = 200;` — constante del límite.
-- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.ts:44-48` — guard de longitud: lanza `BadRequestException` si `appIds.length > MAX_REORDER_LENGTH`.
-- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.ts:50-53` — guard de duplicados: `new Set(appIds).size !== appIds.length` → `BadRequestException`.
-- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.ts:55-59` — guard de formato UUID: `UUID_RE.test(id)` sobre todas las entradas → `BadRequestException` si alguna falla.
+- (histórico, archivo eliminado) `backend/src/@app/hub/app/application/save-my-launchpad-layout/hub-save-my-launchpad-layout-app.handler.ts:102-133` — guards equivalentes del handler sucesor: cap de 256 ítems (`MAX_LAUNCHPAD_ENTRIES`), guard de UUID, guard de duplicados, guard de rango SMALLINT.
 
 ### Tests
 
-- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.spec.ts:'FIX 5 — input hardening > rejects arrays longer than 200 with BadRequestException'`
-- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.spec.ts:'FIX 5 — input hardening > rejects arrays with duplicate appIds with BadRequestException'`
-- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.spec.ts:'FIX 5 — input hardening > rejects arrays with non-UUID entries with BadRequestException'`
-- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.spec.ts:'FIX 5 — input hardening > accepts a valid list of 200 entries without throwing'`
-- `backend/src/@app/hub/app/application/reorder-apps/hub-reorder-apps-app.handler.spec.ts:'handles an empty appIds list without calling create or update'`
+- `backend/src/@app/hub/app/application/save-my-launchpad-layout/hub-save-my-launchpad-layout-app.handler.spec.ts:'DoS guard: rejects when item count exceeds the cap'`
+- `backend/src/@app/hub/app/application/save-my-launchpad-layout/hub-save-my-launchpad-layout-app.handler.spec.ts:'rejects an item with a non-UUID appId'`
+- `backend/src/@app/hub/app/application/save-my-launchpad-layout/hub-save-my-launchpad-layout-app.handler.spec.ts:'rejects duplicate appIds in a single request'`
 
 ### Reglas relacionadas
 
-- **BR-HUB-APP-ACCOUNT-002** — los guards se ejecutan antes del loop de upsert que esta regla describe; son una precondición de su idempotencia segura.
+- **BR-HUB-APP-ACCOUNT-002** — los guards se ejecutaban antes del loop de upsert que esta regla describe; son una precondición de su idempotencia segura.
 - **BR-HUB-APP-ACCOUNT-001** — los guards protegen la integridad sin depender del `accountId` del cliente (el `accountId` sigue siendo `currentAccount.id`).
+
+### Derogación
+
+Derogada el 2026-06-25 a partir del cambio archivado
+`openspec/changes/archive/2026-06-25-add-hub-launchpad-personalization/`.
+Razón: la mutación `reorder-apps` fue eliminada y reemplazada por `save-my-launchpad-layout`. El handler, el resolver y el controller de `reorder-apps` fueron borrados del repositorio. Los invariantes de esta regla (cap de ítems, sin duplicados, UUIDs válidos) se mantienen en el handler sucesor con un cap de 256 ítems (`MAX_LAUNCHPAD_ENTRIES`) y guards equivalentes para UUID y duplicados.
 
 ---
 
