@@ -172,7 +172,7 @@ interface DragState {
           <p class="text-destructive mt-2 flex items-center gap-1.5 text-[12px]">
             <ng-icon
               name="lucideCircleAlert"
-              class="size-3"
+              class="text-[length:--spacing(3)]"
             />
             {{ errorMessage() }}
           </p>
@@ -245,7 +245,7 @@ interface DragState {
               >
                 <ng-icon
                   name="lucideChevronDown"
-                  class="size-4"
+                  class="text-[length:--spacing(4)]"
                 />
               </button>
             } @else {
@@ -264,12 +264,12 @@ interface DragState {
                 @if (copied()) {
                   <ng-icon
                     name="lucideCheck"
-                    class="size-4"
+                    class="text-[length:--spacing(4)]"
                   />
                 } @else {
                   <ng-icon
                     name="lucideCopy"
-                    class="size-4"
+                    class="text-[length:--spacing(4)]"
                   />
                 }
               </button>

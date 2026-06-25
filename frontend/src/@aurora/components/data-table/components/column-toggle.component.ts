@@ -115,7 +115,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
               >
                 <ng-icon
                   name="lucideTriangleAlert"
-                  class="size-3"
+                  class="text-[length:--spacing(3)]"
                 />
                 {{ pinnedWidthPercent() }}%
               </span>
@@ -135,7 +135,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
                   >
                     <ng-icon
                       name="lucideGripVertical"
-                      class="text-muted-foreground size-3 cursor-grab"
+                      class="text-muted-foreground cursor-grab text-[length:--spacing(3)]"
                     />
                     <hlm-checkbox
                       [checked]="item.visible"
@@ -152,7 +152,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
                       >
                         <ng-icon
                           name="lucideLock"
-                          class="size-3"
+                          class="text-[length:--spacing(3)]"
                         />
                       </button>
                     } @else {
@@ -163,7 +163,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
                       >
                         <ng-icon
                           name="lucideLock"
-                          class="size-3"
+                          class="text-[length:--spacing(3)]"
                         />
                         <span
                           class="bg-foreground/70 absolute -right-0.5 -bottom-0.5 size-1.5 rounded-full"
@@ -187,7 +187,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
                 >
                   <ng-icon
                     name="lucideGripVertical"
-                    class="text-muted-foreground size-3 cursor-grab"
+                    class="text-muted-foreground cursor-grab text-[length:--spacing(3)]"
                   />
                   <hlm-checkbox
                     [checked]="item.visible"
@@ -203,7 +203,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
                   >
                     <ng-icon
                       name="lucideLockOpen"
-                      class="size-3"
+                      class="text-[length:--spacing(3)]"
                     />
                   </button>
                 </div>

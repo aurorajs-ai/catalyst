@@ -79,7 +79,7 @@ import {
           <div class="relative">
             <ng-icon
               name="lucideSearch"
-              class="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2"
+              class="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 text-[length:--spacing(4)]"
             />
             <input
               type="search"

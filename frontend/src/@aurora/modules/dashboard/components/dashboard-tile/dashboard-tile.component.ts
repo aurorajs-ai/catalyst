@@ -109,7 +109,7 @@ export const REFRESH_COOLDOWN_MS = 3000;
         >
           <ng-icon
             name="lucideGripVertical"
-            class="size-4"
+            class="text-[length:--spacing(4)]"
           />
         </button>
       </div>
@@ -138,7 +138,7 @@ export const REFRESH_COOLDOWN_MS = 3000;
         >
           <ng-icon
             name="lucideRefreshCw"
-            class="size-4 motion-reduce:animate-none"
+            class="text-[length:--spacing(4)] motion-reduce:animate-none"
             [class.animate-spin]="refreshing()"
           />
         </button>
@@ -158,7 +158,7 @@ export const REFRESH_COOLDOWN_MS = 3000;
         >
           <ng-icon
             name="lucideX"
-            class="size-4"
+            class="text-[length:--spacing(4)]"
           />
         </button>
       }
