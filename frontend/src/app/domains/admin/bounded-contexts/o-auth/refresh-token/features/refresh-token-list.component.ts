@@ -32,7 +32,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type OAuthRefreshToken } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -55,7 +54,6 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmIconImports,
     HlmDialogImports,
     HlmSpinnerImports,
     RefreshTokenFormComponent,

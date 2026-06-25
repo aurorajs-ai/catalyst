@@ -8,14 +8,13 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEye, lucideMoreHorizontal, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
 import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 // #region AI customizations
 @Component({
   selector: 'au-sap-event-log-list-actions-cell',
-  imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports, HlmIconImports],
+  imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
   providers: [provideIcons({ lucideMoreHorizontal, lucideEye, lucideTrash2 })],
   template: `
     <ng-container *transloco="let t">
@@ -27,11 +26,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
           hlmBtn
           variant="ghost"
         >
-          <ng-icon
-            name="lucideMoreHorizontal"
-            hlm
-            size="sm"
-          />
+          <ng-icon name="lucideMoreHorizontal" />
           <span class="sr-only">{{ t('OpenMenu') }}</span>
         </button>
         <ng-template #menu>
@@ -43,8 +38,6 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
               <ng-icon
                 name="lucideEye"
                 class="mr-2"
-                hlm
-                size="sm"
               />
               {{ t('View') }}
             </button>
@@ -56,8 +49,6 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
               <ng-icon
                 name="lucideTrash2"
                 class="mr-2"
-                hlm
-                size="sm"
               />
               {{ t('Delete') }}
             </button>

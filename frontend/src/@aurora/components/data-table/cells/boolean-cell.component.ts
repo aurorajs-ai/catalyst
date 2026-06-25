@@ -1,20 +1,18 @@
 import { Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideMinus } from '@ng-icons/lucide';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-boolean-cell',
-  imports: [NgIcon, HlmIconImports],
+  imports: [NgIcon],
   providers: [provideIcons({ lucideCheck, lucideMinus })],
   template: `
     <ng-icon
+      class="size-4"
       [attr.aria-label]="value ? 'true' : 'false'"
       [name]="value ? trueIcon() : falseIcon()"
       [class]="value ? trueClass() : falseClass()"
-      hlm
-      size="sm"
     />
   `,
 })

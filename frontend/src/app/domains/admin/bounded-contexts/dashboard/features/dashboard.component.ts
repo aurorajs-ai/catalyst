@@ -45,7 +45,6 @@ import {
   lucideSquarePen,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { finalize, forkJoin, of, take } from 'rxjs';
 import {
   AuDashboardGridImports,
@@ -72,7 +71,6 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
     TranslocoDirective,
     NgIcon,
     HlmButtonImports,
-    HlmIconImports,
     AuDashboardGridImports,
     AuDashboardTileImports,
     WidgetCatalogDialogImports,
@@ -114,8 +112,6 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
                 <ng-icon
                   name="lucidePlus"
                   class="sm:mr-1"
-                  hlm
-                  size="sm"
                 />
                 <span class="hidden sm:inline">{{ t('dashboard.page.AddWidget') }}</span>
               </button>
@@ -146,8 +142,6 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
                 <ng-icon
                   name="lucideSquarePen"
                   class="sm:mr-1"
-                  hlm
-                  size="sm"
                 />
                 {{ t('dashboard.page.EditLayout') }}
               </button>

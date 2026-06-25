@@ -38,7 +38,6 @@ import {
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type IamAccount, type IamTenant } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -59,7 +58,6 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmIconImports,
   ],
   providers: [
     provideIcons({ lucideBuilding2, lucidePlus, lucideTag, lucideTarget, lucideUserCog2 }),
@@ -97,8 +95,6 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
             <ng-icon
               name="lucidePlus"
               class="sm:mr-1"
-              hlm
-              size="sm"
             />
             <span class="hidden sm:inline">{{ t('New.M') }} {{ t('iam.account.Account') }}</span>
           </a>

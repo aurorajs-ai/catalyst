@@ -1071,6 +1071,18 @@ export type Mutation = {
   partnerUpdatePartnerReplicaById?: Maybe<PartnerPartnerReplica>;
   partnerUpdatePartnerReplicas: Array<Maybe<PartnerPartnerReplica>>;
   partnerUpsertPartnerReplica?: Maybe<PartnerPartnerReplica>;
+  queueManagerAddJob: QueueManagerJobJson;
+  queueManagerCleanQueue: Scalars['Boolean']['output'];
+  queueManagerDuplicateJob: QueueManagerJobJson;
+  queueManagerEmptyQueue: Scalars['Boolean']['output'];
+  queueManagerObliterateQueue: Scalars['Boolean']['output'];
+  queueManagerPauseQueue: Scalars['Boolean']['output'];
+  queueManagerPromoteAllJobs: Scalars['Boolean']['output'];
+  queueManagerPromoteJob: Scalars['Boolean']['output'];
+  queueManagerResumeQueue: Scalars['Boolean']['output'];
+  queueManagerRetryAllJobs: Scalars['Boolean']['output'];
+  queueManagerRetryJob: Scalars['Boolean']['output'];
+  queueManagerUpdateJobData: Scalars['Boolean']['output'];
   sapIntegrationCreateSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationCreateSapSyncError?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationCreateSapSyncState?: Maybe<SapIntegrationSapSyncState>;
@@ -1659,6 +1671,79 @@ export type MutationPartnerUpdatePartnerReplicasArgs = {
 
 export type MutationPartnerUpsertPartnerReplicaArgs = {
   payload: PartnerUpdatePartnerReplicaByIdInput;
+};
+
+
+export type MutationQueueManagerAddJobArgs = {
+  data: Scalars['JSON']['input'];
+  name: Scalars['String']['input'];
+  opts?: InputMaybe<Scalars['JSON']['input']>;
+  queueName: Scalars['String']['input'];
+};
+
+
+export type MutationQueueManagerCleanQueueArgs = {
+  graceMs: Scalars['Float']['input'];
+  queueName: Scalars['String']['input'];
+  status: Scalars['String']['input'];
+};
+
+
+export type MutationQueueManagerDuplicateJobArgs = {
+  data: Scalars['JSON']['input'];
+  jobId: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+  opts?: InputMaybe<Scalars['JSON']['input']>;
+  queueName: Scalars['String']['input'];
+};
+
+
+export type MutationQueueManagerEmptyQueueArgs = {
+  queueName: Scalars['String']['input'];
+};
+
+
+export type MutationQueueManagerObliterateQueueArgs = {
+  queueName: Scalars['String']['input'];
+};
+
+
+export type MutationQueueManagerPauseQueueArgs = {
+  queueName: Scalars['String']['input'];
+};
+
+
+export type MutationQueueManagerPromoteAllJobsArgs = {
+  queueName: Scalars['String']['input'];
+};
+
+
+export type MutationQueueManagerPromoteJobArgs = {
+  jobId: Scalars['String']['input'];
+  queueName: Scalars['String']['input'];
+};
+
+
+export type MutationQueueManagerResumeQueueArgs = {
+  queueName: Scalars['String']['input'];
+};
+
+
+export type MutationQueueManagerRetryAllJobsArgs = {
+  queueName: Scalars['String']['input'];
+};
+
+
+export type MutationQueueManagerRetryJobArgs = {
+  jobId: Scalars['String']['input'];
+  queueName: Scalars['String']['input'];
+};
+
+
+export type MutationQueueManagerUpdateJobDataArgs = {
+  data: Scalars['JSON']['input'];
+  jobId: Scalars['String']['input'];
+  queueName: Scalars['String']['input'];
 };
 
 
@@ -2393,6 +2478,12 @@ export type Query = {
   partnerFindPartnerReplicaById?: Maybe<PartnerPartnerReplica>;
   partnerGetPartnerReplicas: Array<Maybe<PartnerPartnerReplica>>;
   partnerPaginatePartnerReplicas: Pagination;
+  queueManagerFindJob?: Maybe<QueueManagerJob>;
+  queueManagerFindQueue?: Maybe<QueueManagerQueueSummary>;
+  queueManagerGetMetrics: QueueManagerMetrics;
+  queueManagerGetQueues: Array<QueueManagerQueueSummary>;
+  queueManagerGetRedisStats: QueueManagerRedisStats;
+  queueManagerPaginateJobs: QueueManagerPaginatedJobs;
   sapIntegrationFindSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationFindSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationFindSapSyncError?: Maybe<SapIntegrationSapSyncError>;
@@ -2995,6 +3086,33 @@ export type QueryPartnerPaginatePartnerReplicasArgs = {
 };
 
 
+export type QueryQueueManagerFindJobArgs = {
+  jobId: Scalars['String']['input'];
+  queueName: Scalars['String']['input'];
+};
+
+
+export type QueryQueueManagerFindQueueArgs = {
+  name: Scalars['String']['input'];
+};
+
+
+export type QueryQueueManagerGetMetricsArgs = {
+  end?: InputMaybe<Scalars['Float']['input']>;
+  queueName: Scalars['String']['input'];
+  start?: InputMaybe<Scalars['Float']['input']>;
+  type: Scalars['String']['input'];
+};
+
+
+export type QueryQueueManagerPaginateJobsArgs = {
+  page: Scalars['Float']['input'];
+  pageSize: Scalars['Float']['input'];
+  queueName: Scalars['String']['input'];
+  status: Scalars['String']['input'];
+};
+
+
 export type QuerySapIntegrationFindSapEventLogArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
@@ -3458,6 +3576,97 @@ export type QueryStatement = {
   skipLocked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   subQuery?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   where?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type QueueManagerJob = {
+  __typename?: 'QueueManagerJob';
+  json: QueueManagerJobJson;
+  logs: Array<Scalars['String']['output']>;
+  state: Scalars['String']['output'];
+};
+
+export type QueueManagerJobCounts = {
+  __typename?: 'QueueManagerJobCounts';
+  active: Scalars['Float']['output'];
+  completed: Scalars['Float']['output'];
+  delayed: Scalars['Float']['output'];
+  failed: Scalars['Float']['output'];
+  latest: Scalars['Float']['output'];
+  paused: Scalars['Float']['output'];
+  prioritized: Scalars['Float']['output'];
+  waiting: Scalars['Float']['output'];
+  waitingChildren: Scalars['Float']['output'];
+};
+
+export type QueueManagerJobJson = {
+  __typename?: 'QueueManagerJobJson';
+  attemptsMade: Scalars['Float']['output'];
+  data?: Maybe<Scalars['JSON']['output']>;
+  delay?: Maybe<Scalars['Float']['output']>;
+  failedReason: Scalars['String']['output'];
+  finishedOn?: Maybe<Scalars['Float']['output']>;
+  id?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  opts?: Maybe<Scalars['JSON']['output']>;
+  processedOn?: Maybe<Scalars['Float']['output']>;
+  progress?: Maybe<Scalars['JSON']['output']>;
+  returnValue?: Maybe<Scalars['JSON']['output']>;
+  stacktrace: Array<Scalars['String']['output']>;
+  timestamp: Scalars['Float']['output'];
+};
+
+export type QueueManagerMetrics = {
+  __typename?: 'QueueManagerMetrics';
+  count: Scalars['Float']['output'];
+  data: Array<Scalars['Float']['output']>;
+  meta: QueueManagerMetricsMeta;
+};
+
+export type QueueManagerMetricsMeta = {
+  __typename?: 'QueueManagerMetricsMeta';
+  count: Scalars['Float']['output'];
+  prevCount: Scalars['Float']['output'];
+  prevTS: Scalars['Float']['output'];
+};
+
+export type QueueManagerPaginatedJobs = {
+  __typename?: 'QueueManagerPaginatedJobs';
+  jobs: Array<QueueManagerJobJson>;
+  page: Scalars['Float']['output'];
+  pageSize: Scalars['Float']['output'];
+  totalCount: Scalars['Float']['output'];
+};
+
+export type QueueManagerQueueSummary = {
+  __typename?: 'QueueManagerQueueSummary';
+  counts: QueueManagerJobCounts;
+  isPaused: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+};
+
+export type QueueManagerRedisClients = {
+  __typename?: 'QueueManagerRedisClients';
+  blocked: Scalars['Float']['output'];
+  connected: Scalars['Float']['output'];
+};
+
+export type QueueManagerRedisMemory = {
+  __typename?: 'QueueManagerRedisMemory';
+  fragmentationRatio: Scalars['Float']['output'];
+  peak: Scalars['Float']['output'];
+  total: Scalars['Float']['output'];
+  used: Scalars['Float']['output'];
+};
+
+export type QueueManagerRedisStats = {
+  __typename?: 'QueueManagerRedisStats';
+  clients: QueueManagerRedisClients;
+  memory: QueueManagerRedisMemory;
+  mode: Scalars['String']['output'];
+  os: Scalars['String']['output'];
+  port: Scalars['Float']['output'];
+  uptime: Scalars['Float']['output'];
+  version: Scalars['String']['output'];
 };
 
 export type SapIntegrationCreateSapEventLogInput = {

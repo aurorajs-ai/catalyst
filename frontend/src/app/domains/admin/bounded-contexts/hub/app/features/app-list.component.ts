@@ -33,7 +33,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type HubApp, type HubAppCredentials } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -56,7 +55,6 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmIconImports,
     HlmDialogImports,
     HlmSpinnerImports,
     AppFormComponent,
@@ -94,8 +92,6 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
             <ng-icon
               name="lucidePlus"
               class="sm:mr-1"
-              hlm
-              size="sm"
             />
             <span class="hidden sm:inline">{{ t('New.M') }} {{ t('hub.app.App') }}</span>
           </button>
@@ -244,8 +240,6 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
               <ng-icon
                 name="lucideCopy"
                 class="mr-2"
-                hlm
-                size="sm"
               />
               {{ t('hub.app.CopyEnvBlock') }}
             </button>

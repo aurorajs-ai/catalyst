@@ -9,7 +9,6 @@ import {
   lucideChevronsRight,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { hlmMuted } from '@spartan-ng/helm/typography';
@@ -22,7 +21,6 @@ import type { Table } from '@tanstack/angular-table';
     NgIcon,
     TranslocoDirective,
     HlmButtonImports,
-    HlmIconImports,
     HlmLabelImports,
     HlmSelectImports,
   ],
@@ -89,11 +87,7 @@ import type { Table } from '@tanstack/angular-table';
             size="icon-sm"
             (click)="table().firstPage()"
           >
-            <ng-icon
-              name="lucideChevronsLeft"
-              hlm
-              size="sm"
-            />
+            <ng-icon name="lucideChevronsLeft" />
           </button>
           <button
             [disabled]="!table().getCanPreviousPage()"
@@ -102,11 +96,7 @@ import type { Table } from '@tanstack/angular-table';
             size="icon-sm"
             (click)="table().previousPage()"
           >
-            <ng-icon
-              name="lucideChevronLeft"
-              hlm
-              size="sm"
-            />
+            <ng-icon name="lucideChevronLeft" />
           </button>
           <button
             [disabled]="!table().getCanNextPage()"
@@ -115,11 +105,7 @@ import type { Table } from '@tanstack/angular-table';
             size="icon-sm"
             (click)="table().nextPage()"
           >
-            <ng-icon
-              name="lucideChevronRight"
-              hlm
-              size="sm"
-            />
+            <ng-icon name="lucideChevronRight" />
           </button>
           <button
             class="hidden sm:inline-flex"
@@ -129,11 +115,7 @@ import type { Table } from '@tanstack/angular-table';
             size="icon-sm"
             (click)="table().lastPage()"
           >
-            <ng-icon
-              name="lucideChevronsRight"
-              hlm
-              size="sm"
-            />
+            <ng-icon name="lucideChevronsRight" />
           </button>
         </div>
       </div>

@@ -17,7 +17,6 @@
       "@public/*": ["./../public/*"],
       "@src/*": ["./*"],
       "environments/*": ["./src/environments/*"],
-      "@spartan-ng/helm/icon": ["./libs/ui/icon/src/index.ts"],
       "@spartan-ng/helm/accordion": ["./libs/ui/accordion/src/index.ts"],
       "@spartan-ng/helm/alert": ["./libs/ui/alert/src/index.ts"],
       "@spartan-ng/helm/alert-dialog": ["./libs/ui/alert-dialog/src/index.ts"],

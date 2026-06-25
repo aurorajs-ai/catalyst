@@ -12,7 +12,6 @@ import {
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import type {
   ColumnOrderState,
@@ -73,7 +72,6 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
     TranslocoDirective,
     HlmButtonImports,
     HlmCheckboxImports,
-    HlmIconImports,
     HlmPopoverImports,
   ],
   providers: [
@@ -100,8 +98,6 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
         <ng-icon
           name="lucideColumns3"
           class="sm:mr-1"
-          hlm
-          size="sm"
         />
         <span class="hidden sm:inline">{{ t('Columns') }}</span>
       </button>
@@ -119,8 +115,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
               >
                 <ng-icon
                   name="lucideTriangleAlert"
-                  hlm
-                  size="xs"
+                  class="size-3"
                 />
                 {{ pinnedWidthPercent() }}%
               </span>
@@ -140,9 +135,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
                   >
                     <ng-icon
                       name="lucideGripVertical"
-                      class="text-muted-foreground cursor-grab"
-                      hlm
-                      size="xs"
+                      class="text-muted-foreground size-3 cursor-grab"
                     />
                     <hlm-checkbox
                       [checked]="item.visible"
@@ -159,8 +152,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
                       >
                         <ng-icon
                           name="lucideLock"
-                          hlm
-                          size="xs"
+                          class="size-3"
                         />
                       </button>
                     } @else {
@@ -171,8 +163,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
                       >
                         <ng-icon
                           name="lucideLock"
-                          hlm
-                          size="xs"
+                          class="size-3"
                         />
                         <span
                           class="bg-foreground/70 absolute -right-0.5 -bottom-0.5 size-1.5 rounded-full"
@@ -196,9 +187,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
                 >
                   <ng-icon
                     name="lucideGripVertical"
-                    class="text-muted-foreground cursor-grab"
-                    hlm
-                    size="xs"
+                    class="text-muted-foreground size-3 cursor-grab"
                   />
                   <hlm-checkbox
                     [checked]="item.visible"
@@ -214,8 +203,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
                   >
                     <ng-icon
                       name="lucideLockOpen"
-                      hlm
-                      size="xs"
+                      class="size-3"
                     />
                   </button>
                 </div>

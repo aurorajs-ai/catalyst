@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideChevronDown, lucideCircleAlert, lucideCopy } from '@ng-icons/lucide';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 
@@ -100,7 +99,7 @@ interface DragState {
  */
 @Component({
   selector: 'au-color-picker',
-  imports: [NgIcon, HlmIconImports, HlmInputGroupImports, HlmPopoverImports],
+  imports: [NgIcon, HlmInputGroupImports, HlmPopoverImports],
   providers: [provideIcons({ lucideChevronDown, lucideCopy, lucideCheck, lucideCircleAlert })],
   host: { class: 'block' },
   styles: [
@@ -173,8 +172,7 @@ interface DragState {
           <p class="text-destructive mt-2 flex items-center gap-1.5 text-[12px]">
             <ng-icon
               name="lucideCircleAlert"
-              hlm
-              size="xs"
+              class="size-3"
             />
             {{ errorMessage() }}
           </p>
@@ -247,8 +245,7 @@ interface DragState {
               >
                 <ng-icon
                   name="lucideChevronDown"
-                  hlm
-                  size="sm"
+                  class="size-4"
                 />
               </button>
             } @else {
@@ -267,14 +264,12 @@ interface DragState {
                 @if (copied()) {
                   <ng-icon
                     name="lucideCheck"
-                    hlm
-                    size="sm"
+                    class="size-4"
                   />
                 } @else {
                   <ng-icon
                     name="lucideCopy"
-                    hlm
-                    size="sm"
+                    class="size-4"
                   />
                 }
               </button>

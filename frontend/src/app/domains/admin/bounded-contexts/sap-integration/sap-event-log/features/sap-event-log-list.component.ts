@@ -31,7 +31,6 @@ import { lucideFileText } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -52,7 +51,6 @@ import { SapEventLogListActionsCell } from './sap-event-log-list-actions-cell.co
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmIconImports,
   ],
   providers: [provideIcons({ lucideFileText }), provideTranslocoScope('sap-integration')],
   host: { class: 'block' },
