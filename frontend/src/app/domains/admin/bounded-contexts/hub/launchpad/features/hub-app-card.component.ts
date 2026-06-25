@@ -90,7 +90,12 @@ import { buildIconFallback, resolveAppIcon } from './hub-app-card.helpers';
   `,
   template: `
     <ng-container *transloco="let t; scope: 'hub'">
-      <div class="group/card relative block h-full">
+      <!-- group/card wrapper clips its children (the sibling drag handle + the card body) to the
+           rounded corners and INSIDE the border, so the accent strip never spills past the tile
+           edge. overflow-hidden here is why the handle can be a SIBLING of the anchor (not a
+           descendant) — keeping it out of the <a> avoids the nested-interactive AXE violation
+           (a button inside a link). -->
+      <div class="group/card relative block h-full overflow-hidden rounded-lg">
         <!-- Star / favorite button — positioned absolutely, outside the nav anchor -->
         <button
           data-testid="favorite-btn"
@@ -107,51 +112,48 @@ import { buildIconFallback, resolveAppIcon } from './hub-app-card.helpers';
           {{ isFavorite() ? '★' : '☆' }}
         </button>
 
+        <!-- Expanding drag-handle strip — the top accent bar IS the drag handle + keyboard reorder
+             control. It is a SIBLING of the anchor (NOT inside it) so it is not nested-interactive;
+             the wrapper's overflow-hidden + rounded-lg clips it to the rounded corners. z-30 keeps
+             it above the anchor, so a pointer grab starts the drag (gridstack handle class) and a
+             keyboard Enter starts a grab — neither navigates, because the strip is not in the link. -->
+        <div
+          data-testid="drag-handle"
+          tabindex="0"
+          role="button"
+          class="au-widget-drag-handle hub-card-handle absolute inset-x-0 top-0 z-30 flex cursor-grab items-center justify-center gap-1 overflow-hidden active:cursor-grabbing"
+          [style.background-color]="app().color || null"
+          [attr.aria-label]="t('hub.launchpad.DragHandle') + ': ' + app().name"
+          [attr.aria-pressed]="grabbed()"
+          [class.bg-primary]="!app().color"
+          (keydown)="onHandleKeydown($event)"
+        >
+          <div class="hub-card-handle-dots flex items-center gap-1">
+            <span
+              class="hub-card-handle-dot"
+              [attr.aria-hidden]="true"
+            ></span>
+            <span
+              class="hub-card-handle-dot"
+              [attr.aria-hidden]="true"
+            ></span>
+            <span
+              class="hub-card-handle-dot"
+              [attr.aria-hidden]="true"
+            ></span>
+          </div>
+        </div>
+
         <a
-          class="focus:ring-ring block h-full rounded-lg focus:ring-2 focus:ring-offset-2 focus:outline-none"
+          class="focus:ring-ring block h-full rounded-lg focus:ring-2 focus:outline-none focus:ring-inset"
           [attr.aria-label]="app().name"
           [href]="app().url"
           target="_blank"
           rel="noopener noreferrer"
-          draggable="false"
         >
           <div
             class="bg-card text-card-foreground relative flex h-full cursor-pointer flex-col gap-4 overflow-hidden rounded-lg border p-5 shadow-xs transition-shadow duration-200 hover:shadow-md"
           >
-            <!-- Expanding drag-handle strip — the top accent bar IS the drag handle + keyboard
-                 reorder control. Lives INSIDE the card body so the body's overflow-hidden +
-                 rounded-lg clips it to the rounded corners and INSIDE the border (no color
-                 spilling past the tile edge). z-30 keeps it above the content; the click guard
-                 stops a grab from triggering the anchor navigation. Carries the gridstack handle
-                 class so pointer-drag starts from here. -->
-            <div
-              data-testid="drag-handle"
-              tabindex="0"
-              role="button"
-              class="au-widget-drag-handle hub-card-handle absolute inset-x-0 top-0 z-30 flex cursor-grab items-center justify-center gap-1 overflow-hidden active:cursor-grabbing"
-              [style.background-color]="app().color || null"
-              [attr.aria-label]="t('hub.launchpad.DragHandle') + ': ' + app().name"
-              [attr.aria-pressed]="grabbed()"
-              [class.bg-primary]="!app().color"
-              (keydown)="onHandleKeydown($event)"
-              (click)="onHandleClick($event)"
-            >
-              <div class="hub-card-handle-dots flex items-center gap-1">
-                <span
-                  class="hub-card-handle-dot"
-                  [attr.aria-hidden]="true"
-                ></span>
-                <span
-                  class="hub-card-handle-dot"
-                  [attr.aria-hidden]="true"
-                ></span>
-                <span
-                  class="hub-card-handle-dot"
-                  [attr.aria-hidden]="true"
-                ></span>
-              </div>
-            </div>
-
             <!-- Icon / Avatar area -->
             <div class="flex items-center gap-3">
               @if (iconUrl()) {
@@ -222,15 +224,5 @@ export class HubAppCardComponent {
 
   onHandleKeydown(event: KeyboardEvent): void {
     this.dragHandleKeydown.emit(event);
-  }
-
-  /**
-   * The drag handle lives inside the open-link anchor (so the card's overflow-hidden clips the
-   * accent strip to the rounded corners). A plain click on the handle would bubble to the anchor
-   * and navigate — block it. A real pointer drag is handled by gridstack and never fires a click.
-   */
-  onHandleClick(event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
   }
 }

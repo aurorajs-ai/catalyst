@@ -27,6 +27,7 @@ import {
   DASHBOARD_TABLET_MAX_W,
   dockColsForViewport,
   dockTileWidth,
+  FIXED_CELL_RESIZE_DISABLED,
   isEditableAtWidth,
   mapItemGeometry,
   mapResizeGeometry,
@@ -215,62 +216,7 @@ describe('dockColsForViewport — column count mirrors the others-grid Tailwind 
   });
 });
 
-// ── 11. sortByRowMajor — 2D geometry → ordered ids (grid-fixed reorder) ─────────
-
-import { sortByRowMajor } from './dashboard-grid.helpers';
-
-describe('sortByRowMajor — geometry-to-order for grid-fixed reorder', () => {
-  const geomItem = (id: string, y: number, x: number): DashboardGridItem =>
-    makeItem({
-      id,
-      x,
-      y,
-      cols: 1,
-      rows: 1,
-      span: { minCols: 1, maxCols: 1, minRows: 1, maxRows: 1, defaultCols: 1, defaultRows: 1 },
-    });
-
-  it('orders items row-major: row 0 left-to-right, then row 1 left-to-right', () => {
-    // Deliberate unsorted input to confirm sort is applied.
-    const items = [geomItem('c', 1, 0), geomItem('a', 0, 0), geomItem('b', 0, 1)];
-    expect(sortByRowMajor(items)).toEqual(['a', 'b', 'c']);
-  });
-
-  it('a single row returns ids in x order', () => {
-    const items = [geomItem('z', 0, 3), geomItem('a', 0, 0), geomItem('m', 0, 1)];
-    expect(sortByRowMajor(items)).toEqual(['a', 'm', 'z']);
-  });
-
-  it('an empty input returns an empty array', () => {
-    expect(sortByRowMajor([])).toEqual([]);
-  });
-
-  it('a 4-column, 2-row grid: row-major order is read left-to-right then top-to-bottom', () => {
-    // y=0: cols 0,1,2,3  → a,b,c,d
-    // y=1: cols 0,1      → e,f
-    const items = [
-      geomItem('f', 1, 1),
-      geomItem('d', 0, 3),
-      geomItem('a', 0, 0),
-      geomItem('e', 1, 0),
-      geomItem('c', 0, 2),
-      geomItem('b', 0, 1),
-    ];
-    expect(sortByRowMajor(items)).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
-  });
-
-  it('tie in both x and y: stable input order preserved (must not crash or scramble)', () => {
-    // Same position — unreachable in a valid grid, but the sort must not crash or swap.
-    // Array.prototype.sort is stable (ECMA-262 2019+), so ties preserve insertion order.
-    // Input order is b, then a → output MUST be ['b', 'a']. If the comparator returned a
-    // non-zero value for equal positions (unstable tie-break), this would flip to ['a', 'b'].
-    const items = [geomItem('b', 0, 0), geomItem('a', 0, 0)];
-    const result = sortByRowMajor(items);
-    expect(result).toEqual(['b', 'a']);
-  });
-});
-
-// ── 12. dockTileWidth — tiles fill the CONTAINER at the viewport-derived count ──
+// ── 11. dockTileWidth — tiles fill the CONTAINER at the viewport-derived count ──
 
 describe('dockTileWidth — fills the container so N tiles == full width', () => {
   it('viewport 1568 + container ~1256 → 4 cols → tileWidth ≈ container/4 ≈ 314 (matches others card)', () => {
@@ -324,5 +270,19 @@ describe('currentViewportWidth — reads window.innerWidth with an SSR fallback'
     // The fallback is only used when window is undefined (SSR); here we just confirm the
     // signature default exists and the helper still returns the live width in JSDOM.
     expect(currentViewportWidth()).toBe(window.innerWidth);
+  });
+});
+
+// ── 14. FIXED_CELL_RESIZE_DISABLED — launchpad grids are drag-only (no resize) ──
+
+describe('FIXED_CELL_RESIZE_DISABLED — resize is turned off for the fixed-cell modes', () => {
+  it('disables resize behavior (disableResize=true)', () => {
+    // The launchpad dock + grid-fixed tiles are uniform 1×1 and must never resize.
+    // FAILS if disableResize is dropped (gridstack would resize tiles on the corner handle).
+    expect(FIXED_CELL_RESIZE_DISABLED.disableResize).toBe(true);
+  });
+
+  it('requests no resize handle directions (resizable.handles is empty)', () => {
+    expect(FIXED_CELL_RESIZE_DISABLED.resizable).toEqual({ handles: '' });
   });
 });

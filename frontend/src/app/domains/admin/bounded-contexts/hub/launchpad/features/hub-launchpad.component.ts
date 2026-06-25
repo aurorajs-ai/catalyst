@@ -7,6 +7,7 @@ import {
   OnInit,
   runInInjectionContext,
   signal,
+  viewChild,
 } from '@angular/core';
 import { AuScrollFadeDirective, listContainerClass, queryGet, useBreadcrumbs } from '@aurora';
 import { Operator } from '@aurorajs.dev/core-front';
@@ -23,6 +24,7 @@ import { Apollo } from 'apollo-angular';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
 import {
+  AuDashboardGrid,
   AuDashboardGridImports,
   type DashboardGridItem,
   type DashboardGridItemGeometry,
@@ -247,12 +249,14 @@ export default class HubLaunchpadComponent implements OnInit {
   /** Currently grabbed app id for keyboard move mode (null = idle). */
   readonly grabbedAppId = signal<string | null>(null);
 
-  // ── Live layout cache — last settled layout emitted by each grid ──────────────
-  // Each grid emits its FULL settled layout via `layoutChange` on every drag. We cache the
-  // latest per grid so a save can merge BOTH grids even when only one moved this gesture.
-  // Null = that grid has never emitted yet → fall back to its placed items.
-  private dockLayout: DashboardGridItemGeometry[] | null = null;
-  private othersLayout: DashboardGridItemGeometry[] | null = null;
+  // ── Grid view refs — read each grid's LIVE engine layout at save time ──────────
+  // A save merges BOTH grids' current positions. Reading the live engine on demand (rather
+  // than caching the last `layoutChange`) avoids stale caches: a toggle or a one-grid drag
+  // would otherwise leave the other grid's cache out of date and could place the same appId
+  // in both grids → backend `duplicateAppId`. Live reads also reflect the dock's contiguous
+  // repack, so the saved order never diverges from what is on screen.
+  private readonly dockGrid = viewChild<AuDashboardGrid>('dockGrid');
+  private readonly othersGrid = viewChild<AuDashboardGrid>('othersGrid');
 
   // ── Keyboard move state (null when idle) ────────────────────────────────────
   private keyboardMoveState: KeyboardMoveState | null = null;
@@ -330,17 +334,19 @@ export default class HubLaunchpadComponent implements OnInit {
     });
   }
 
-  // ── Pointer-drag terminal handlers — both persist BOTH grids ──────────────────
+  // ── Pointer-drag terminal handlers — both persist BOTH grids' live layouts ────
+  // The settled `layout` is read fresh from each grid inside persistBothGrids (live engine),
+  // so the emitted payload is ignored here — we only need the trigger. No `priorPrefs` revert:
+  // a pointer drag's optimistic state lives in the gridstack DOM, NOT the preferences signal, so
+  // there is nothing in the signal to roll back on failure (the next load re-reads server truth).
 
-  /** Favorites dock settled after a pointer drag → cache its layout, persist both grids. */
-  onDockLayoutChange(layout: DashboardGridItemGeometry[]): void {
-    this.dockLayout = layout;
+  /** Favorites dock settled after a pointer drag → persist both grids. */
+  onDockLayoutChange(_layout: DashboardGridItemGeometry[]): void {
     this.persistBothGrids();
   }
 
-  /** All-apps grid settled after a pointer drag → cache its layout, persist both grids. */
-  onOtherLayoutChange(layout: DashboardGridItemGeometry[]): void {
-    this.othersLayout = layout;
+  /** All-apps grid settled after a pointer drag → persist both grids. */
+  onOtherLayoutChange(_layout: DashboardGridItemGeometry[]): void {
     this.persistBothGrids();
   }
 
@@ -518,16 +524,10 @@ export default class HubLaunchpadComponent implements OnInit {
     this.grabbedAppId.set(null);
     this.keyboardMoveState = null;
 
-    // A keyboard move is not seen by the gridstack engine, so the affected grid's cached
-    // (drag-time) layout is now stale. Invalidate it so persistBothGrids rebuilds that grid's
-    // geometry from the freshly-placed items (which reflect the new keyboard (x, y)).
-    if (singleRow) {
-      this.dockLayout = null;
-    } else {
-      this.othersLayout = null;
-    }
-
-    this.persistBothGrids(priorPrefs);
+    // A keyboard move is NOT seen by the gridstack engine (no drag happened), so reading the
+    // live engine here would lose the new (x, y). Persist from the PLACED items instead — they
+    // are recomputed from the just-updated preferences and reflect the keyboard position.
+    this.persistBothGrids(priorPrefs, 'placed');
   }
 
   private cancelKeyboardMove(app: HubApp): void {
@@ -537,19 +537,38 @@ export default class HubLaunchpadComponent implements OnInit {
     this.announcement.set(`${app.name} ${text}`);
   }
 
-  // ── Persistence — ONE saveMyLaunchpadLayout from BOTH grids' live layouts ──────
+  // ── Persistence — ONE saveMyLaunchpadLayout from BOTH grids ───────────────────
 
   /**
-   * Merges BOTH grids' layouts into ONE `saveMyLaunchpadLayout` call. Each grid's layout comes
-   * from its last `layoutChange` emit (cached), falling back to the placed items when that grid
-   * has not emitted yet this session. Optimistic: reverts the preferences signal to `priorPrefs`
-   * on mutation error when provided.
+   * Merges BOTH grids' layouts into ONE `saveMyLaunchpadLayout` call (favorites isFavorite:true,
+   * others false; each tile's x/y). Optimistic: reverts the preferences signal to `priorPrefs`
+   * on mutation error.
    *
-   * @param priorPrefs Snapshot to revert to on error (keyboard path passes its pre-commit prefs).
+   * Geometry source:
+   * - `'live'` (pointer drag): read each grid's LIVE engine layout — reflects exactly where
+   *   gridstack settled every tile (and the dock's contiguous repack). Falls back to placed
+   *   items only when a grid view is not mounted (e.g. unit tests with no DOM).
+   * - `'placed'` (keyboard commit): the engine did NOT see the keyboard move, so read the placed
+   *   items — they are recomputed from the just-updated preferences and carry the new (x, y).
+   *
+   * Reading live (not a stale per-grid cache) is what prevents the same appId landing in BOTH
+   * grids → backend `duplicateAppId` 400.
+   *
+   * @param priorPrefs Snapshot to revert to on error.
+   * @param source     Where to read geometry from (default `'live'` for the pointer path).
    */
-  private persistBothGrids(priorPrefs?: HubAppPreference[]): void {
-    const dockGeometry = this.dockLayout ?? this.geometryFrom(this.favoriteDockItems());
-    const othersGeometry = this.othersLayout ?? this.geometryFrom(this.otherGridItems());
+  private persistBothGrids(
+    priorPrefs?: HubAppPreference[],
+    source: 'live' | 'placed' = 'live',
+  ): void {
+    const dockGeometry =
+      source === 'live'
+        ? (this.dockGrid()?.readLiveLayout() ?? this.geometryFrom(this.favoriteDockItems()))
+        : this.geometryFrom(this.favoriteDockItems());
+    const othersGeometry =
+      source === 'live'
+        ? (this.othersGrid()?.readLiveLayout() ?? this.geometryFrom(this.otherGridItems()))
+        : this.geometryFrom(this.otherGridItems());
 
     const items: HubSaveMyLaunchpadLayoutItemInput[] = buildSaveMyLaunchpadLayoutPayload(
       dockGeometry,
@@ -564,6 +583,10 @@ export default class HubLaunchpadComponent implements OnInit {
         })
         .pipe(catchError(() => of(null)))
         .subscribe((result) => {
+          // Revert only when a snapshot was provided. The KEYBOARD path optimistically mutates
+          // `preferences` (new x/y), so it passes `priorPrefs` to roll back on failure. The POINTER
+          // path mutates only the gridstack DOM (not the signal), so it has nothing to revert and
+          // passes no snapshot — the failed save is swallowed; the next load re-reads server truth.
           if (result === null && priorPrefs !== undefined) {
             this.preferences.set(priorPrefs);
           }
@@ -571,7 +594,7 @@ export default class HubLaunchpadComponent implements OnInit {
     });
   }
 
-  /** Maps placed grid items to geometry (fallback when a grid has not emitted a layout yet). */
+  /** Maps placed grid items to geometry (live-read fallback / keyboard-commit source). */
   private geometryFrom(items: readonly DashboardGridItem[]): DashboardGridItemGeometry[] {
     return items.map((i) => ({ id: i.id, x: i.x, y: i.y, cols: i.cols, rows: i.rows }));
   }
