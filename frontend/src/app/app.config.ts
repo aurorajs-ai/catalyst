@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
+import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { forkJoin, lastValueFrom } from 'rxjs';
 import { availableLangs } from '../../transloco.config';
 import { routes } from './app.routes';
@@ -17,6 +18,7 @@ import { TranslocoHttpLoader } from './transloco-loader';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideSpartanHlm(),
     provideRouter(routes),
     provideHttpClient(withXhr()),
     provideTransloco({
