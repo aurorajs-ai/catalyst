@@ -3,7 +3,7 @@
  *
  * Business rules tested:
  *   1. Returns only the caller's preference rows (scoped to currentAccount.id).
- *   2. Each row carries appId + isFavorite + sort.
+ *   2. Each row carries appId + isFavorite + x + y (sort removed — (x, y) is the sole position state).
  *   3. Returns an empty array (not an error) when the account has no preferences.
  *   4. Two different accounts each get only their own rows.
  *
@@ -37,9 +37,10 @@ function makePrefRow(
   accountId: string,
   appId: string,
   isFavorite: boolean,
-  sort: number | null,
+  x: number | null,
+  y: number | null,
 ): Record<string, unknown> {
-  return { accountId, appId, isFavorite, sort };
+  return { accountId, appId, isFavorite, x, y };
 }
 
 describe('HubMyPreferencesAppHandler', () => {
@@ -63,8 +64,8 @@ describe('HubMyPreferencesAppHandler', () => {
 
   it('returns only the preference rows belonging to currentAccount.id', async () => {
     const rows = [
-      makePrefRow(ACCOUNT_ID_A, APP_ID_1, true, 0),
-      makePrefRow(ACCOUNT_ID_A, APP_ID_2, false, 1),
+      makePrefRow(ACCOUNT_ID_A, APP_ID_1, true, 0, 0),
+      makePrefRow(ACCOUNT_ID_A, APP_ID_2, false, 1, 2),
     ];
     getService.main.mockResolvedValue(rows);
 
@@ -78,14 +79,16 @@ describe('HubMyPreferencesAppHandler', () => {
     expect(result).toHaveLength(2);
   });
 
-  it('returns rows with the expected shape: appId + isFavorite + sort', async () => {
-    const rows = [makePrefRow(ACCOUNT_ID_A, APP_ID_1, true, 3)];
+  it('returns rows with the expected shape: appId + isFavorite + x + y (no sort)', async () => {
+    const rows = [makePrefRow(ACCOUNT_ID_A, APP_ID_1, true, 3, 0)];
     getService.main.mockResolvedValue(rows);
 
     const currentAccount = { id: ACCOUNT_ID_A };
     const result = await handler.main(currentAccount as any);
 
-    expect(result[0]).toMatchObject({ appId: APP_ID_1, isFavorite: true, sort: 3 });
+    // x/y are the sole position state — sort must NOT appear in the return shape
+    expect(result[0]).toMatchObject({ appId: APP_ID_1, isFavorite: true, x: 3, y: 0 });
+    expect((result[0] as any).sort).toBeUndefined();
   });
 
   it('returns an empty array (not an error) when the account has no preferences', async () => {
@@ -98,8 +101,8 @@ describe('HubMyPreferencesAppHandler', () => {
   });
 
   it('scopes the query to currentAccount.id so account B never receives account A rows', async () => {
-    const rowsA = [makePrefRow(ACCOUNT_ID_A, APP_ID_1, true, 0)];
-    const rowsB = [makePrefRow(ACCOUNT_ID_B, APP_ID_2, false, null)];
+    const rowsA = [makePrefRow(ACCOUNT_ID_A, APP_ID_1, true, 0, 0)];
+    const rowsB = [makePrefRow(ACCOUNT_ID_B, APP_ID_2, false, null, null)];
 
     getService.main.mockResolvedValueOnce(rowsA).mockResolvedValueOnce(rowsB);
 

@@ -133,21 +133,24 @@ export interface HubCreateAppAccountInput {
     appId: string;
     accountId: string;
     isFavorite: GraphQLBoolean;
-    sort?: Nullable<GraphQLInt>;
+    x?: Nullable<GraphQLInt>;
+    y?: Nullable<GraphQLInt>;
 }
 
 export interface HubUpdateAppAccountByIdInput {
     appId: string;
     accountId: string;
     isFavorite?: Nullable<GraphQLBoolean>;
-    sort?: Nullable<GraphQLInt>;
+    x?: Nullable<GraphQLInt>;
+    y?: Nullable<GraphQLInt>;
 }
 
 export interface HubUpdateAppsAccountsInput {
     appId?: Nullable<string>;
     accountId?: Nullable<string>;
     isFavorite?: Nullable<GraphQLBoolean>;
-    sort?: Nullable<GraphQLInt>;
+    x?: Nullable<GraphQLInt>;
+    y?: Nullable<GraphQLInt>;
 }
 
 export interface HubCreateAppInput {
@@ -194,8 +197,15 @@ export interface HubToggleFavoriteAppInput {
     appId: string;
 }
 
-export interface HubReorderAppsInput {
-    appIds: string[];
+export interface HubSaveMyLaunchpadLayoutItemInput {
+    appId: string;
+    isFavorite: GraphQLBoolean;
+    x?: Nullable<GraphQLInt>;
+    y?: Nullable<GraphQLInt>;
+}
+
+export interface HubSaveMyLaunchpadLayoutInput {
+    items: HubSaveMyLaunchpadLayoutItemInput[];
 }
 
 export interface IamCreateAccountInput {
@@ -1029,7 +1039,7 @@ export interface IMutation {
     hubUpdateAppById(payload: HubUpdateAppByIdInput, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubDeleteAppById(id: string, constraint?: Nullable<QueryStatement>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubToggleFavoriteApp(payload: HubToggleFavoriteAppInput): HubToggleFavoriteResult | Promise<HubToggleFavoriteResult>;
-    hubReorderAppsApp(payload: HubReorderAppsInput): GraphQLBoolean | Promise<GraphQLBoolean>;
+    hubSaveMyLaunchpadLayoutApp(payload: HubSaveMyLaunchpadLayoutInput): GraphQLBoolean | Promise<GraphQLBoolean>;
     iamCreateAccount(payload: IamCreateAccountInput): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamUpdateAccountById(payload: IamUpdateAccountByIdInput, constraint?: Nullable<QueryStatement>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamUpdateAccounts(payload: IamUpdateAccountsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
@@ -1143,7 +1153,8 @@ export interface HubAppAccount {
     accountId: string;
     account?: Nullable<IamAccount>;
     isFavorite: GraphQLBoolean;
-    sort?: Nullable<GraphQLInt>;
+    x?: Nullable<GraphQLInt>;
+    y?: Nullable<GraphQLInt>;
 }
 
 export interface HubApp {
@@ -1180,7 +1191,8 @@ export interface HubToggleFavoriteResult {
 export interface HubAppPreference {
     appId: string;
     isFavorite: GraphQLBoolean;
-    sort?: Nullable<GraphQLInt>;
+    x?: Nullable<GraphQLInt>;
+    y?: Nullable<GraphQLInt>;
 }
 
 export interface IamAccount {

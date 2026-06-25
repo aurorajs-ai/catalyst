@@ -7,7 +7,7 @@
  *   - Star reflects isFavorite input.
  *   - Star click emits favoriteToggle without triggering navigation.
  */
-import { buildCardAccentStyle, buildIconFallback, resolveAppIcon } from './hub-app-card.helpers';
+import { buildIconFallback, resolveAppIcon } from './hub-app-card.helpers';
 
 describe('resolveAppIcon', () => {
   it('returns the icon URL when icon is provided', () => {
@@ -47,23 +47,6 @@ describe('buildIconFallback', () => {
   it('returns uppercase even when name starts lowercase', () => {
     const result = buildIconFallback('inventario');
     expect(result).toBe('I');
-  });
-});
-
-describe('buildCardAccentStyle', () => {
-  it('returns the provided hex color as CSS border-top style', () => {
-    const result = buildCardAccentStyle('#3B82F6');
-    expect(result).toEqual({ borderTopColor: '#3B82F6' });
-  });
-
-  it('returns empty object when color is null — falls back to platform primary via CSS', () => {
-    const result = buildCardAccentStyle(null);
-    expect(result).toEqual({});
-  });
-
-  it('returns empty object when color is undefined', () => {
-    const result = buildCardAccentStyle(undefined);
-    expect(result).toEqual({});
   });
 });
 

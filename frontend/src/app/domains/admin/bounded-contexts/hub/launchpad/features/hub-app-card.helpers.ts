@@ -19,13 +19,3 @@ export function buildIconFallback(name: string): string {
   if (!name) return '';
   return name.charAt(0).toUpperCase();
 }
-
-/**
- * Returns an inline CSS style object that sets the card's top accent color.
- * Returns an empty object when color is null/undefined so the CSS variable
- * for the platform primary color takes effect via the default stylesheet rule.
- */
-export function buildCardAccentStyle(color: string | null | undefined): Record<string, string> {
-  if (!color) return {};
-  return { borderTopColor: color };
-}
