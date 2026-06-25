@@ -12,7 +12,7 @@ import { AuScrollFadeDirective, listContainerClass, queryGet, useBreadcrumbs } f
 import { Operator } from '@aurorajs.dev/core-front';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGamepadDirectional, lucideGripVertical } from '@ng-icons/lucide';
+import { lucideGamepadDirectional } from '@ng-icons/lucide';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
   type HubApp,
@@ -71,10 +71,7 @@ import {
     ...AuDashboardGridImports,
     AuScrollFadeDirective,
   ],
-  providers: [
-    provideIcons({ lucideGamepadDirectional, lucideGripVertical }),
-    provideTranslocoScope('hub'),
-  ],
+  providers: [provideIcons({ lucideGamepadDirectional }), provideTranslocoScope('hub')],
   host: { class: 'block' },
   template: `
     <div
@@ -211,29 +208,19 @@ import {
         let-singleRow="singleRow"
       >
         @if (appById(item.id); as app) {
-          <div class="hub-dock-tile group relative h-full">
+          <!-- The card owns BOTH the star (zone transfer) and the expanding top-strip drag
+               handle (pointer drag + keyboard reorder). The strip carries the gridstack handle
+               class internally; the card emits dragHandleKeydown for the keyboard state machine,
+               which the launchpad resolves with the app/item/singleRow context. -->
+          <div class="hub-dock-tile relative h-full">
             <hub-app-card
               class="block h-full"
               [app]="app"
               [isFavorite]="isFavorite"
+              [grabbed]="grabbedAppId() === app.id"
               (favoriteToggle)="toggleFavorite($event)"
+              (dragHandleKeydown)="onGripKeydown($event, app, item, singleRow)"
             />
-
-            <!-- Drag grip — focusable keyboard control + pointer drag handle.
-                 aria-pressed reflects the grabbed state. -->
-            <div
-              tabindex="0"
-              role="button"
-              class="au-widget-drag-handle bg-background/80 text-muted-foreground hover:text-foreground absolute top-2 left-2 z-20 flex size-6 cursor-grab items-center justify-center rounded-md opacity-0 shadow-sm backdrop-blur-sm transition group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 active:cursor-grabbing"
-              [attr.aria-label]="t('hub.launchpad.DragHandle') + ': ' + app.name"
-              [attr.aria-pressed]="grabbedAppId() === app.id"
-              (keydown)="onGripKeydown($event, app, item, singleRow)"
-            >
-              <ng-icon
-                name="lucideGripVertical"
-                class="text-base"
-              />
-            </div>
           </div>
         }
       </ng-template>

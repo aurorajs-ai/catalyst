@@ -157,3 +157,95 @@ describe('HubAppCardComponent — star / favorite feature', () => {
     expect(linkClicked).toBe(false);
   });
 });
+
+// ── HubAppCardComponent — expanding top-strip drag handle ────────────────────
+
+describe('HubAppCardComponent — drag-handle strip', () => {
+  let fixture: ComponentFixture<HubAppCardComponent>;
+  let component: HubAppCardComponent;
+
+  function setup(grabbed = false) {
+    TestBed.configureTestingModule({
+      imports: [
+        HubAppCardComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {}, es: {} },
+          translocoConfig: { defaultLang: 'en' },
+        }),
+      ],
+    });
+
+    fixture = TestBed.createComponent(HubAppCardComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('app', makeApp());
+    fixture.componentRef.setInput('grabbed', grabbed);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function handle(): HTMLElement {
+    return fixture.nativeElement.querySelector('[data-testid="drag-handle"]');
+  }
+
+  it('renders the strip with the gridstack handle class so pointer-drag starts from it', () => {
+    setup();
+    // The grid configures `draggable: { handle: '.au-widget-drag-handle' }` — FAILS if the
+    // strip loses that class (drag would then fall back to nothing / whole-tile).
+    expect(handle().classList.contains('au-widget-drag-handle')).toBe(true);
+  });
+
+  it('the strip is a keyboard-operable button (role=button, tabindex=0, aria-label)', () => {
+    setup();
+    const el = handle();
+    expect(el.getAttribute('role')).toBe('button');
+    expect(el.getAttribute('tabindex')).toBe('0');
+    // aria-label includes the DragHandle i18n key text + the app name.
+    expect(el.getAttribute('aria-label')).toBeTruthy();
+    expect(el.getAttribute('aria-label')).toContain('Test App');
+  });
+
+  it('aria-pressed reflects the grabbed input (false → "false")', () => {
+    setup(false);
+    expect(handle().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('aria-pressed reflects the grabbed input (true → "true")', () => {
+    setup(true);
+    // FAILS if `grabbed` is not wired to aria-pressed (screen readers would not announce grab).
+    expect(handle().getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('emits dragHandleKeydown with the raw event on keydown', () => {
+    setup();
+    const emitted: KeyboardEvent[] = [];
+    component.dragHandleKeydown.subscribe((e: KeyboardEvent) => emitted.push(e));
+
+    const event = new KeyboardEvent('keydown', { key: 'Enter' });
+    handle().dispatchEvent(event);
+
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0].key).toBe('Enter');
+  });
+
+  it('uses app().color as the strip background when set', () => {
+    TestBed.configureTestingModule({
+      imports: [
+        HubAppCardComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {}, es: {} },
+          translocoConfig: { defaultLang: 'en' },
+        }),
+      ],
+    });
+    fixture = TestBed.createComponent(HubAppCardComponent);
+    fixture.componentRef.setInput('app', makeApp({ color: '#ff8800' }));
+    fixture.detectChanges();
+    // Browser normalizes the hex to rgb in the inline style.
+    expect(handle().style.backgroundColor).toBe('rgb(255, 136, 0)');
+  });
+
+  it('falls back to bg-primary when app().color is null', () => {
+    setup();
+    expect(handle().classList.contains('bg-primary')).toBe(true);
+  });
+});
