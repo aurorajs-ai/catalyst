@@ -13,9 +13,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
+import type { BrnOverlayState } from '@spartan-ng/brain/overlay';
 import { BrnPopover } from '@spartan-ng/brain/popover';
 import { HlmCalendar } from '@spartan-ng/helm/calendar';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
@@ -47,9 +47,7 @@ export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
     <hlm-popover
       [state]="_popoverState()"
       sideOffset="5"
-      autoFocus="first-heading"
-      (stateChanged)="_popoverState.set($event)"
-      (closed)="_onTouched?.()"
+      (stateChanged)="_onStateChange($event)"
     >
       <ng-content />
 
@@ -59,13 +57,13 @@ export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
       >
         <ng-content select="[hlmDatePickerHeader]" />
         <hlm-calendar
+          class="rounded-none border-0"
           [captionLayout]="captionLayout()"
           [date]="_mutableDate()"
           [defaultFocusedDate]="_mutableDate() ?? defaultFocusedDate()"
           [min]="min()"
           [max]="max()"
           [disabled]="_disabled()"
-          calendarClass="rounded-none border-0"
           (dateChange)="_handleChange($event)"
         />
         <ng-content select="[hlmDatePickerFooter]" />
@@ -115,7 +113,7 @@ export class HlmDatePicker<T> implements HlmDatePickerBase<T>, ControlValueAcces
   /** Defines how the date should be transformed before saving to model/form. */
   public readonly transformDate = input<(date: T) => T>(this._config.transformDate);
 
-  protected readonly _popoverState = signal<BrnDialogState | null>(null);
+  protected readonly _popoverState = signal<BrnOverlayState | null>(null);
 
   protected readonly _disabled = linkedSignal(this.disabled);
 
@@ -135,6 +133,11 @@ export class HlmDatePicker<T> implements HlmDatePickerBase<T>, ControlValueAcces
 
   protected _onChange?: ChangeFn<T>;
   protected _onTouched?: TouchFn;
+
+  protected _onStateChange(state: BrnOverlayState) {
+    this._popoverState.set(state);
+    if (state === 'closed') this._onTouched?.();
+  }
 
   protected _handleChange(value: T | undefined) {
     if (this._disabled()) return;

@@ -7,6 +7,7 @@ import { classes } from '@spartan-ng/helm/utils';
   selector: '[hlmProgressIndicator],hlm-progress-indicator',
   hostDirectives: [BrnProgressIndicator],
   host: {
+    'data-slot': 'progress-indicator',
     '[class.animate-indeterminate]': '_indeterminate()',
     '[style.transform]': '_transform()',
   },
