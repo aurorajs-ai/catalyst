@@ -233,8 +233,10 @@ export type HubAppAccount = {
   appId: Scalars['ID']['output'];
   /** Whether the account has marked this app as a favorite. Defaults to false on lazy upsert when the first interaction is a drag-and-drop reorder (not a star). Flipped by toggle-favorite; never deleted. */
   isFavorite: Scalars['GraphQLBoolean']['output'];
-  /** The account's personal position for this app within its group (favorites or non-favorites). Null until the user performs a drag-and-drop reorder. Lower values appear first within the group. Falls back to HubApp.sort (global) when null. */
-  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Canonical desktop column position for this app in the account's launchpad grid — the ONLY horizontal position state. Favorites (isFavorite=true) live in the single-row dock: x = dock order (left-to-right), y is always 0. Non-favorites live in the 2D others grid: x is the free column position (float:true, gaps allowed). Null means the account has never placed the tile; the frontend falls back to flow placement within the group. */
+  x?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Canonical desktop row position for this app in the account's launchpad grid — the ONLY vertical position state. Favorites (isFavorite=true) always have y=0 (single-row dock). Non-favorites have a free y value in the 2D others grid (float:true, gaps allowed). Null means the account has never placed the tile; the frontend falls back to flow placement within the group. */
+  y?: Maybe<Scalars['GraphQLInt']['output']>;
 };
 
 /**
@@ -253,19 +255,32 @@ export type HubAppCredentials = {
   secret: Scalars['GraphQLString']['output'];
 };
 
-/** A single per-user preference row returned by my-preferences. */
+/**
+ * A single per-user preference row returned by my-preferences.
+ * (x, y) replaces the removed sort field — they are the sole canonical desktop position.
+ */
 export type HubAppPreference = {
   __typename?: 'HubAppPreference';
   appId: Scalars['ID']['output'];
   isFavorite: Scalars['GraphQLBoolean']['output'];
-  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  /**
+   * Horizontal cell position (SMALLINT). Null = unplaced (flow fallback on load).
+   * Favorites: dock order (x). Non-favorites: free column in the 2D grid.
+   */
+  x?: Maybe<Scalars['GraphQLInt']['output']>;
+  /**
+   * Vertical cell position (SMALLINT). Null = unplaced (flow fallback on load).
+   * Favorites: always 0. Non-favorites: free row in the 2D grid.
+   */
+  y?: Maybe<Scalars['GraphQLInt']['output']>;
 };
 
 export type HubCreateAppAccountInput = {
   accountId: Scalars['ID']['input'];
   appId: Scalars['ID']['input'];
   isFavorite: Scalars['GraphQLBoolean']['input'];
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  x?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  y?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type HubCreateAppInput = {
@@ -287,11 +302,41 @@ export type HubCreateAppInput = {
 };
 
 /**
- * Input for reorder-apps: an ordered list of app IDs — the account's personal sort order for one group.
- * accountId is always derived from the JWT principal.
+ * Input for saveMyLaunchpadLayout: the complete layout to persist for the current account.
+ * Full-replaces all (appId, accountId) rows for this principal.
+ * accountId is always resolved from @CurrentAccount() — any wire accountId is ignored.
  */
-export type HubReorderAppsInput = {
-  appIds: Array<Scalars['ID']['input']>;
+export type HubSaveMyLaunchpadLayoutInput = {
+  /**
+   * Ordered list of per-app position entries. Max MAX_LAUNCHPAD_ENTRIES items.
+   * Each appId must be a valid UUID; duplicates are rejected before any DB write.
+   */
+  items: Array<HubSaveMyLaunchpadLayoutItemInput>;
+};
+
+/**
+ * A single item in the saveMyLaunchpadLayout payload.
+ * Carries the app identifier, group membership, and 2D position.
+ * accountId is always resolved from the JWT principal — never from the wire.
+ */
+export type HubSaveMyLaunchpadLayoutItemInput = {
+  /** UUID of the app to place. Must be a valid RFC 4122 UUID; duplicates within a call are rejected. */
+  appId: Scalars['ID']['input'];
+  /**
+   * Whether this app belongs to the favorites dock (true) or the all-apps grid (false).
+   * Favorites: y = 0, x = dock order. Non-favorites: free (x, y).
+   */
+  isFavorite: Scalars['GraphQLBoolean']['input'];
+  /**
+   * Horizontal cell position (SMALLINT -32768..32767). Null = unplaced; the frontend falls back to flow placement.
+   * Favorites: dock left-to-right order. Non-favorites: free column in the 2D grid.
+   */
+  x?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  /**
+   * Vertical cell position (SMALLINT -32768..32767). Null = unplaced; the frontend falls back to flow placement.
+   * Favorites: always 0 (single-row dock). Non-favorites: free row in the 2D grid.
+   */
+  y?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 /** Input for toggle-favorite: only the app identifier — accountId is always derived from the JWT principal. */
@@ -310,7 +355,8 @@ export type HubUpdateAppAccountByIdInput = {
   accountId: Scalars['ID']['input'];
   appId: Scalars['ID']['input'];
   isFavorite?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  x?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  y?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type HubUpdateAppByIdInput = {
@@ -330,7 +376,8 @@ export type HubUpdateAppsAccountsInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   appId?: InputMaybe<Scalars['ID']['input']>;
   isFavorite?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  x?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  y?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type HubUpdateAppsInput = {
@@ -920,7 +967,7 @@ export type Mutation = {
   hubDeleteAppAccountById?: Maybe<HubAppAccount>;
   hubDeleteAppById?: Maybe<HubApp>;
   hubDeleteAppsAccounts: Array<Maybe<HubAppAccount>>;
-  hubReorderAppsApp: Scalars['GraphQLBoolean']['output'];
+  hubSaveMyLaunchpadLayoutApp: Scalars['GraphQLBoolean']['output'];
   hubToggleFavoriteApp: HubToggleFavoriteResult;
   hubUpdateAppAccountById?: Maybe<HubAppAccount>;
   hubUpdateAppById?: Maybe<HubApp>;
@@ -1084,8 +1131,8 @@ export type MutationHubDeleteAppsAccountsArgs = {
 };
 
 
-export type MutationHubReorderAppsAppArgs = {
-  payload: HubReorderAppsInput;
+export type MutationHubSaveMyLaunchpadLayoutAppArgs = {
+  payload: HubSaveMyLaunchpadLayoutInput;
 };
 
 

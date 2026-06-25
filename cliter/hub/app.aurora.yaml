@@ -106,7 +106,7 @@ aggregateProperties:
     type: relationship
     nullable: true
     description: |
-      Per-user launchpad preferences: the set of IamAccount records that have starred or reordered this app. Each pivot row carries isFavorite (favorite flag) and sort (personal ordering position). Created lazily on first interaction (starring or drag-and-drop). avoidConstraint because IamAccount lives in another bounded context.
+      Per-user launchpad preferences: the set of IamAccount records that have starred or placed this app. Each pivot row carries isFavorite (favorite flag) and (x, y) — the sole canonical desktop position. Created lazily on first interaction (starring or drag-and-drop). avoidConstraint because IamAccount lives in another bounded context.
     relationship:
       type: many-to-many
       singularName: account
@@ -151,11 +151,16 @@ aggregateProperties:
             defaultValue: false
             description: |
               Whether the account has marked this app as a favorite. Defaults to false on lazy upsert when the first interaction is a drag-and-drop reorder (not a star). Flipped by toggle-favorite; never deleted.
-          - name: sort
+          - name: x
             type: smallint
             nullable: true
             description: |
-              The account's personal position for this app within its group (favorites or non-favorites). Null until the user performs a drag-and-drop reorder. Lower values appear first within the group. Falls back to HubApp.sort (global) when null.
+              Canonical desktop column position for this app in the account's launchpad grid — the ONLY horizontal position state. Favorites (isFavorite=true) live in the single-row dock: x = dock order (left-to-right), y is always 0. Non-favorites live in the 2D others grid: x is the free column position (float:true, gaps allowed). Null means the account has never placed the tile; the frontend falls back to flow placement within the group.
+          - name: y
+            type: smallint
+            nullable: true
+            description: |
+              Canonical desktop row position for this app in the account's launchpad grid — the ONLY vertical position state. Favorites (isFavorite=true) always have y=0 (single-row dock). Non-favorites have a free y value in the 2D others grid (float:true, gaps allowed). Null means the account has never placed the tile; the frontend falls back to flow placement within the group.
         excludedOperations:
           - count
           - getRaw
@@ -169,7 +174,7 @@ additionalApis:
   - path: hub/app/toggle-favorite
     resolverType: mutation
     httpMethod: post
-  - path: hub/app/reorder-apps
+  - path: hub/app/save-my-launchpad-layout
     resolverType: mutation
     httpMethod: post
   - path: hub/app/my-preferences

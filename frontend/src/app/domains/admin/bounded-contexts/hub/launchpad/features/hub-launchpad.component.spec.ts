@@ -1,11 +1,25 @@
 /**
- * TDD spec for HubLaunchpadComponent pure logic.
- * Tests the sort function: sort ascending with null values last.
- * The component's loading/empty-state rendering is tested in the describe blocks below
- * using a lightweight TestBed harness that mocks Apollo and Transloco.
+ * TDD spec for HubLaunchpadComponent — two-independent-grids model.
+ *
+ * Tests cover:
+ *   (a) loading state transitions.
+ *   (b) favoriteApps() / otherApps() split driven by isFavorite preference.
+ *   (c) Optimistic toggleFavorite (the ONLY zone transfer): flips state; reverts on error.
+ *   (d) Pointer-drag layoutChange persists via saveMyLaunchpadLayout (both grids in one payload).
+ *   (e) Keyboard grab/commit/cancel signal state + reorder within one grid.
+ *   (f) The save payload includes BOTH groups with correct isFavorite.
+ *
+ * All assertions are written so they FAIL if the logic they cover is removed or inverted.
  */
-import type { HubApp } from '@src/src/app/aurora.types';
-import { sortAppsBySort } from './hub-launchpad.helpers';
+import '@angular/compiler';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import type { HubApp, HubAppPreference } from '@src/src/app/aurora.types';
+import { Apollo } from 'apollo-angular';
+import { of, throwError } from 'rxjs';
+import HubLaunchpadComponent from './hub-launchpad.component';
+
+// ── Factories ─────────────────────────────────────────────────────────────────
 
 function makeApp(overrides: Partial<HubApp>): HubApp {
   return {
@@ -28,424 +42,361 @@ function makeApp(overrides: Partial<HubApp>): HubApp {
   };
 }
 
-describe('sortAppsBySort', () => {
-  it('sorts apps with lower sort values first', () => {
-    const apps = [
-      makeApp({ code: 'b', name: 'B', sort: 2 }),
-      makeApp({ code: 'a', name: 'A', sort: 1 }),
-      makeApp({ code: 'c', name: 'C', sort: 3 }),
-    ];
+function makePreference(overrides: Partial<HubAppPreference>): HubAppPreference {
+  return {
+    __typename: 'HubAppPreference',
+    appId: 'test-id',
+    isFavorite: false,
+    x: null,
+    y: null,
+    ...overrides,
+  };
+}
 
-    const result = sortAppsBySort(apps);
+// ── Helper: build an Apollo mock ─────────────────────────────────────────────
 
-    const names = result.map((a) => a.name);
-    expect(names).toEqual(['A', 'B', 'C']);
+function makeApollo(
+  queryFn: ReturnType<typeof vi.fn>,
+  mutateFn: ReturnType<typeof vi.fn> = vi.fn().mockReturnValue(of({ data: {} })),
+) {
+  return { query: queryFn, mutate: mutateFn };
+}
+
+function setupComponent(
+  apolloQueryFn: ReturnType<typeof vi.fn>,
+  apolloMutateFn: ReturnType<typeof vi.fn> = vi.fn().mockReturnValue(of({ data: {} })),
+) {
+  TestBed.configureTestingModule({
+    imports: [
+      HubLaunchpadComponent,
+      TranslocoTestingModule.forRoot({
+        langs: { en: {}, es: {} },
+        translocoConfig: { defaultLang: 'en' },
+      }),
+    ],
+    providers: [{ provide: Apollo, useValue: makeApollo(apolloQueryFn, apolloMutateFn) }],
   });
 
-  it('places apps with null sort after apps with explicit sort values', () => {
-    const apps = [
-      makeApp({ code: 'b', name: 'B', sort: null }),
-      makeApp({ code: 'a', name: 'A', sort: 1 }),
-      makeApp({ code: 'c', name: 'C', sort: 2 }),
-    ];
+  const fixture = TestBed.createComponent(HubLaunchpadComponent);
+  const component = fixture.componentInstance;
+  return { fixture, component, mutateSpy: apolloMutateFn };
+}
 
-    const result = sortAppsBySort(apps);
+const APP_A = makeApp({ id: 'a', code: 'a', name: 'A', sort: 1 });
+const APP_B = makeApp({ id: 'b', code: 'b', name: 'B', sort: 2 });
+const APP_C = makeApp({ id: 'c', code: 'c', name: 'C', sort: 3 });
 
-    const names = result.map((a) => a.name);
-    expect(names[names.length - 1]).toBe('B');
-  });
+// ── (a) Loading state transitions ─────────────────────────────────────────────
 
-  it('places all null-sort apps at the end when multiple exist', () => {
-    const apps = [
-      makeApp({ code: 'b', name: 'B', sort: null }),
-      makeApp({ code: 'c', name: 'C', sort: null }),
-      makeApp({ code: 'a', name: 'A', sort: 1 }),
-    ];
-
-    const result = sortAppsBySort(apps);
-
-    const names = result.map((a) => a.name);
-    expect(names[0]).toBe('A');
-    expect(names.slice(1)).toContain('B');
-    expect(names.slice(1)).toContain('C');
-  });
-
-  it('returns empty array when input is empty', () => {
-    const result = sortAppsBySort([]);
-    expect(result).toEqual([]);
-  });
-
-  it('does not mutate the original array', () => {
-    const original = [
-      makeApp({ code: 'b', name: 'B', sort: 2 }),
-      makeApp({ code: 'a', name: 'A', sort: 1 }),
-    ];
-    const originalOrder = original.map((a) => a.name);
-
-    sortAppsBySort(original);
-
-    expect(original.map((a) => a.name)).toEqual(originalOrder);
-  });
-
-  it('handles apps all with null sort by preserving relative order', () => {
-    const apps = [
-      makeApp({ code: 'a', name: 'A', sort: null }),
-      makeApp({ code: 'b', name: 'B', sort: null }),
-    ];
-
-    const result = sortAppsBySort(apps);
-
-    // All null — relative order preserved (stable sort).
-    expect(result.map((a) => a.name)).toEqual(['A', 'B']);
-  });
-});
-
-// ── HubLaunchpadComponent orchestration — TestBed harness ───────────────────
-//
-// Tests the fetchActiveApps() orchestration inside the component:
-//   (a) loading() is true before the fetch resolves, false after success.
-//   (b) On GraphQL error, loading() becomes false and the app list stays [].
-// Tests the new preferences + optimistic behavior:
-//   (c) preference map drives isFavoriteFor(appId).
-//   (d) Optimistic toggle updates state; reverts on mutation error.
-//   (e) Optimistic reorder updates order; reverts on mutation error.
-
-import '@angular/compiler';
-import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Apollo } from 'apollo-angular';
-import { of, throwError } from 'rxjs';
-import HubLaunchpadComponent from './hub-launchpad.component';
-
-describe('HubLaunchpadComponent — fetchActiveApps orchestration', () => {
-  function setupWithApollo(apolloQueryResult: ReturnType<typeof vi.fn>) {
-    TestBed.configureTestingModule({
-      imports: [
-        HubLaunchpadComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {}, es: {} },
-          translocoConfig: { defaultLang: 'en' },
-        }),
-      ],
-      providers: [{ provide: Apollo, useValue: { query: apolloQueryResult } }],
-    });
-
-    const fixture = TestBed.createComponent(HubLaunchpadComponent);
-    const component = fixture.componentInstance;
-    return { fixture, component };
-  }
-
+describe('HubLaunchpadComponent — loading state', () => {
   it('(a) loading() starts true and transitions to false after the fetch succeeds', () => {
-    const apolloQuerySpy = vi
-      .fn()
-      .mockReturnValue(
-        of({ data: { objects: [{ id: '1', name: 'App A', sort: 1, isActive: true }] } }),
-      );
+    const querySpy = vi.fn().mockReturnValue(of({ data: { objects: [APP_A] } }));
 
-    const { component } = setupWithApollo(apolloQuerySpy);
+    const { component } = setupComponent(querySpy);
 
-    // Before ngOnInit: loading must be true (initial signal value).
     expect(component.loading()).toBe(true);
 
-    // Trigger ngOnInit which calls fetchActiveApps.
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
-    // After the synchronous observable resolves: loading must be false.
     expect(component.loading()).toBe(false);
   });
 
-  it('(b) loading() becomes false and sortedApps() is [] on GraphQL error (no stuck spinner)', () => {
-    const apolloQuerySpy = vi
-      .fn()
-      .mockReturnValue(throwError(() => new Error('GraphQL network error')));
+  it('(a-error) loading() becomes false and sortedApps() is [] on GraphQL error', () => {
+    const querySpy = vi.fn().mockReturnValue(throwError(() => new Error('GraphQL error')));
 
-    const { component } = setupWithApollo(apolloQuerySpy);
+    const { component } = setupComponent(querySpy);
 
     expect(component.loading()).toBe(true);
 
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
-    // Error branch: loading clears and app list stays empty.
     expect(component.loading()).toBe(false);
     expect(component.sortedApps()).toEqual([]);
   });
 });
 
-// ── HubLaunchpadComponent — preferences + optimistic behavior ────────────────
+// ── (b) favoriteApps / otherApps split ───────────────────────────────────────
 
-describe('HubLaunchpadComponent — preference map', () => {
-  const APP_A = makeApp({ id: 'a', code: 'a', name: 'A', sort: 1 });
-  const APP_B = makeApp({ id: 'b', code: 'b', name: 'B', sort: 2 });
-
-  function setupWithPreferences(
-    apolloQueryResults: ReturnType<typeof vi.fn>,
-    apolloMutateSpy = vi.fn().mockReturnValue(of({ data: {} })),
-  ) {
-    TestBed.configureTestingModule({
-      imports: [
-        HubLaunchpadComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {}, es: {} },
-          translocoConfig: { defaultLang: 'en' },
-        }),
-      ],
-      providers: [
-        {
-          provide: Apollo,
-          useValue: {
-            query: apolloQueryResults,
-            mutate: apolloMutateSpy,
-          },
-        },
-      ],
-    });
-
-    const fixture = TestBed.createComponent(HubLaunchpadComponent);
-    const component = fixture.componentInstance;
-    return { fixture, component, mutateSpy: apolloMutateSpy };
-  }
-
-  it('(c) isFavoriteFor returns true for apps whose preference has isFavorite=true', () => {
-    // First call = getApps, second = my-preferences
-    const apolloQuerySpy = vi
+describe('HubLaunchpadComponent — favoriteApps / otherApps split', () => {
+  it('places apps with isFavorite=true into favoriteApps() and others into otherApps()', () => {
+    const querySpy = vi
       .fn()
       .mockReturnValueOnce(of({ data: { objects: [APP_A, APP_B] } }))
-      .mockReturnValueOnce(of({ data: { objects: [{ appId: 'a', isFavorite: true, sort: 0 }] } }));
+      .mockReturnValueOnce(
+        of({ data: { objects: [makePreference({ appId: 'a', isFavorite: true, x: 0, y: 0 })] } }),
+      );
 
-    const { component } = setupWithPreferences(apolloQuerySpy);
+    const { component } = setupComponent(querySpy);
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
-    expect(component.isFavoriteFor('a')).toBe(true);
-    expect(component.isFavoriteFor('b')).toBe(false);
+    expect(component.favoriteApps().map((a) => a.id)).toContain('a');
+    expect(component.otherApps().map((a) => a.id)).not.toContain('a');
+    expect(component.otherApps().map((a) => a.id)).toContain('b');
+  });
+
+  it('apps with no preference row appear in otherApps()', () => {
+    const querySpy = vi
+      .fn()
+      .mockReturnValueOnce(of({ data: { objects: [APP_A] } }))
+      .mockReturnValueOnce(of({ data: { objects: [] } }));
+
+    const { component } = setupComponent(querySpy);
+    TestBed.runInInjectionContext(() => component.ngOnInit());
+
+    expect(component.favoriteApps()).toHaveLength(0);
+    expect(component.otherApps().map((a) => a.id)).toContain('a');
   });
 });
 
-describe('HubLaunchpadComponent — optimistic toggle', () => {
-  const APP_A = makeApp({ id: 'a', code: 'a', name: 'A', sort: 1 });
+// ── (c) Optimistic toggleFavorite (the only zone transfer) ────────────────────
 
-  function setupWithPreferences(
-    apolloQueryResults: ReturnType<typeof vi.fn>,
-    apolloMutateSpy = vi.fn().mockReturnValue(of({ data: {} })),
-  ) {
-    TestBed.configureTestingModule({
-      imports: [
-        HubLaunchpadComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {}, es: {} },
-          translocoConfig: { defaultLang: 'en' },
-        }),
-      ],
-      providers: [
-        {
-          provide: Apollo,
-          useValue: {
-            query: apolloQueryResults,
-            mutate: apolloMutateSpy,
-          },
-        },
-      ],
-    });
-
-    const fixture = TestBed.createComponent(HubLaunchpadComponent);
-    const component = fixture.componentInstance;
-    return { fixture, component, mutateSpy: apolloMutateSpy };
-  }
-
-  it('(d) optimistic toggle: state updates immediately before mutation resolves', () => {
-    const apolloQuerySpy = vi
+describe('HubLaunchpadComponent — optimistic toggleFavorite', () => {
+  it('(c) flips isFavorite optimistically before mutation resolves', () => {
+    const querySpy = vi
       .fn()
       .mockReturnValueOnce(of({ data: { objects: [APP_A] } }))
-      .mockReturnValueOnce(of({ data: { objects: [] } })); // no preferences
+      .mockReturnValueOnce(of({ data: { objects: [] } }));
 
     const mutateSpy = vi
       .fn()
       .mockReturnValue(of({ data: { hubToggleFavoriteApp: { appId: 'a', isFavorite: true } } }));
-    const { component } = setupWithPreferences(apolloQuerySpy, mutateSpy);
+
+    const { component } = setupComponent(querySpy, mutateSpy);
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
-    // Before toggle: not a favorite
-    expect(component.isFavoriteFor('a')).toBe(false);
+    expect(component.favoriteApps().map((a) => a.id)).not.toContain('a');
 
     TestBed.runInInjectionContext(() => component.toggleFavorite(APP_A));
 
-    // After optimistic update: isFavorite is true
-    expect(component.isFavoriteFor('a')).toBe(true);
+    expect(component.favoriteApps().map((a) => a.id)).toContain('a');
     expect(mutateSpy).toHaveBeenCalledOnce();
   });
 
-  it('(d-revert) optimistic toggle REVERTS to prior state when mutation errors', () => {
-    const apolloQuerySpy = vi
+  it('(c-revert) reverts to prior state when the toggle mutation fails', () => {
+    const querySpy = vi
+      .fn()
+      .mockReturnValueOnce(of({ data: { objects: [APP_A] } }))
+      .mockReturnValueOnce(
+        of({ data: { objects: [makePreference({ appId: 'a', isFavorite: true, x: 0, y: 0 })] } }),
+      );
+
+    const mutateSpy = vi.fn().mockReturnValue(throwError(() => new Error('network error')));
+
+    const { component } = setupComponent(querySpy, mutateSpy);
+    TestBed.runInInjectionContext(() => component.ngOnInit());
+
+    expect(component.favoriteApps().map((a) => a.id)).toContain('a');
+
+    TestBed.runInInjectionContext(() => component.toggleFavorite(APP_A));
+
+    // Revert: must be favorite again — FAILS if revert logic is removed.
+    expect(component.favoriteApps().map((a) => a.id)).toContain('a');
+  });
+});
+
+// ── (d) Pointer-drag layoutChange persists via saveMyLaunchpadLayout ──────────
+
+describe('HubLaunchpadComponent — pointer-drag persistence', () => {
+  it('(d) onOtherLayoutChange persists via saveMyLaunchpadLayout', () => {
+    const querySpy = vi
+      .fn()
+      .mockReturnValueOnce(of({ data: { objects: [APP_A, APP_B] } }))
+      .mockReturnValueOnce(of({ data: { objects: [] } }));
+
+    const mutateSpy = vi.fn().mockReturnValue(of({ data: { hubSaveMyLaunchpadLayoutApp: true } }));
+    const { component } = setupComponent(querySpy, mutateSpy);
+    TestBed.runInInjectionContext(() => component.ngOnInit());
+
+    TestBed.runInInjectionContext(() =>
+      component.onOtherLayoutChange([
+        { id: 'a', x: 1, y: 0, cols: 1, rows: 1 },
+        { id: 'b', x: 0, y: 0, cols: 1, rows: 1 },
+      ]),
+    );
+
+    expect(mutateSpy).toHaveBeenCalledOnce();
+  });
+
+  it('(d-position) the persisted others payload carries the dragged (x, y)', () => {
+    const querySpy = vi
       .fn()
       .mockReturnValueOnce(of({ data: { objects: [APP_A] } }))
       .mockReturnValueOnce(of({ data: { objects: [] } }));
 
-    // Mutation fails
-    const mutateSpy = vi.fn().mockReturnValue(throwError(() => new Error('network error')));
-    const { component } = setupWithPreferences(apolloQuerySpy, mutateSpy);
+    const mutateSpy = vi.fn().mockReturnValue(of({ data: {} }));
+    const { component } = setupComponent(querySpy, mutateSpy);
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
-    expect(component.isFavoriteFor('a')).toBe(false);
+    TestBed.runInInjectionContext(() =>
+      component.onOtherLayoutChange([{ id: 'a', x: 2, y: 3, cols: 1, rows: 1 }]),
+    );
 
-    TestBed.runInInjectionContext(() => component.toggleFavorite(APP_A));
-
-    // Revert: must go back to false.
-    // This test FAILS if the revert logic is removed.
-    expect(component.isFavoriteFor('a')).toBe(false);
+    const items = mutateSpy.mock.calls[0][0].variables.payload.items;
+    const aItem = items.find((i: { appId: string }) => i.appId === 'a');
+    expect(aItem).toMatchObject({ x: 2, y: 3, isFavorite: false });
   });
 });
 
-// ── FIX 4 frontend: optimistic toggle resets sort to null ──────────────────
-// When an app moves from one group (favorites/others) to the other, its previous
-// sort position is meaningless in the new group. The optimistic update must set
-// sort: null so the app appears at the end of the new group.
+// ── (e) Keyboard grab / commit / cancel ───────────────────────────────────────
 
-describe('HubLaunchpadComponent — FIX 4: optimistic toggle resets sort', () => {
-  const APP_A = makeApp({ id: 'a', code: 'a', name: 'A', sort: 1 });
-
-  function setupWithPreferences(
-    apolloQueryResults: ReturnType<typeof vi.fn>,
-    apolloMutateSpy = vi.fn().mockReturnValue(of({ data: {} })),
-  ) {
-    TestBed.configureTestingModule({
-      imports: [
-        HubLaunchpadComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {}, es: {} },
-          translocoConfig: { defaultLang: 'en' },
-        }),
-      ],
-      providers: [
-        {
-          provide: Apollo,
-          useValue: {
-            query: apolloQueryResults,
-            mutate: apolloMutateSpy,
-          },
-        },
-      ],
-    });
-
-    const fixture = TestBed.createComponent(HubLaunchpadComponent);
-    const component = fixture.componentInstance;
-    return { fixture, component, mutateSpy: apolloMutateSpy };
-  }
-
-  it('resets sort to null in the optimistic update when flipping an existing preference', () => {
-    // APP_A has a preference with sort=5 and isFavorite=true.
-    // X1 and X2 have NO preference rows.
-    //
-    // Without the fix: after toggle, APP_A keeps personal sort=5 → goes into the
-    // "withPersonal" bucket in sortWithPersonalFirst → appears FIRST in others group
-    // (before X1/X2 which only have global sort).
-    //
-    // With the fix: APP_A's optimistic update sets sort=null → goes into "withoutPersonal"
-    // → falls back to global HubApp.sort (1). X1 has global sort=0 → X1 sorts BEFORE APP_A.
-    // APP_A will NOT be first.
-    const APP_X1 = makeApp({ id: 'x1', code: 'x1', name: 'X1', sort: 0 });
-    const APP_X2 = makeApp({ id: 'x2', code: 'x2', name: 'X2', sort: 2 });
-
-    const apolloQuerySpy = vi
-      .fn()
-      .mockReturnValueOnce(of({ data: { objects: [APP_A, APP_X1, APP_X2] } }))
-      .mockReturnValueOnce(
-        of({
-          data: {
-            objects: [{ __typename: 'HubAppPreference', appId: 'a', isFavorite: true, sort: 5 }],
-          },
-        }),
-      );
-
-    const mutateSpy = vi
-      .fn()
-      .mockReturnValue(of({ data: { hubToggleFavoriteApp: { appId: 'a', isFavorite: false } } }));
-    const { component } = setupWithPreferences(apolloQuerySpy, mutateSpy);
+describe('HubLaunchpadComponent — keyboard grab/commit/cancel', () => {
+  it('(e-grab) Enter on an idle grip sets grabbedAppId to the app id', () => {
+    const querySpy = vi.fn().mockReturnValue(of({ data: { objects: [] } }));
+    const { component } = setupComponent(querySpy);
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
-    expect(component.isFavoriteFor('a')).toBe(true);
+    const event = new KeyboardEvent('keydown', { key: 'Enter' });
+    component.onGripKeydown(event, APP_A, { id: 'a', x: 0, y: 0 }, false);
 
-    TestBed.runInInjectionContext(() => component.toggleFavorite(APP_A));
-
-    // After fix: APP_A moves to others with sort=null.
-    // It falls back to global sort (1), while X1 has global sort 0, so X1 sorts first.
-    expect(component.isFavoriteFor('a')).toBe(false);
-    const otherIds = component.otherApps().map((a) => a.id);
-    // X1 (global sort=0) must appear before APP_A (no personal sort, global sort=1)
-    expect(otherIds.indexOf('x1')).toBeLessThan(otherIds.indexOf('a'));
-    // Without fix (sort=5 stays), APP_A would be first: this assertion would fail.
-    expect(otherIds[0]).not.toBe('a');
+    expect(component.grabbedAppId()).toBe('a');
   });
-});
 
-describe('HubLaunchpadComponent — optimistic reorder', () => {
-  const APP_A = makeApp({ id: 'a', code: 'a', name: 'A', sort: 1 });
-  const APP_B = makeApp({ id: 'b', code: 'b', name: 'B', sort: 2 });
-  const APP_C = makeApp({ id: 'c', code: 'c', name: 'C', sort: 3 });
+  it('(e-cancel) Escape while grabbed clears grabbedAppId and sets announcement', () => {
+    const querySpy = vi.fn().mockReturnValue(of({ data: { objects: [] } }));
+    const { component } = setupComponent(querySpy);
+    TestBed.runInInjectionContext(() => component.ngOnInit());
 
-  function setupWithPreferences(
-    apolloQueryResults: ReturnType<typeof vi.fn>,
-    apolloMutateSpy = vi.fn().mockReturnValue(of({ data: {} })),
-  ) {
-    TestBed.configureTestingModule({
-      imports: [
-        HubLaunchpadComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {}, es: {} },
-          translocoConfig: { defaultLang: 'en' },
-        }),
-      ],
-      providers: [
-        {
-          provide: Apollo,
-          useValue: {
-            query: apolloQueryResults,
-            mutate: apolloMutateSpy,
-          },
-        },
-      ],
-    });
+    const item = { id: 'a', x: 0, y: 0 };
+    component.onGripKeydown(new KeyboardEvent('keydown', { key: 'Enter' }), APP_A, item, false);
+    expect(component.grabbedAppId()).toBe('a');
 
-    const fixture = TestBed.createComponent(HubLaunchpadComponent);
-    const component = fixture.componentInstance;
-    return { fixture, component, mutateSpy: apolloMutateSpy };
-  }
+    component.onGripKeydown(new KeyboardEvent('keydown', { key: 'Escape' }), APP_A, item, false);
 
-  it('(e) optimistic reorder: applies new order immediately', () => {
-    const apolloQuerySpy = vi
+    expect(component.grabbedAppId()).toBeNull();
+    expect(component.announcement()).toContain(APP_A.name);
+  });
+
+  it('(e-commit) Enter while grabbed clears grabbedAppId and persists via mutation', () => {
+    const querySpy = vi
       .fn()
-      .mockReturnValueOnce(of({ data: { objects: [APP_A, APP_B, APP_C] } }))
+      .mockReturnValueOnce(of({ data: { objects: [APP_A] } }))
       .mockReturnValueOnce(of({ data: { objects: [] } }));
 
-    const mutateSpy = vi.fn().mockReturnValue(of({ data: { hubReorderAppsApp: true } }));
-    const { component } = setupWithPreferences(apolloQuerySpy, mutateSpy);
+    const mutateSpy = vi.fn().mockReturnValue(of({ data: { hubSaveMyLaunchpadLayoutApp: true } }));
+    const { component } = setupComponent(querySpy, mutateSpy);
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
-    // Reorder: move C to front [C, A, B]
-    TestBed.runInInjectionContext(() => component.applyReorder([APP_C, APP_A, APP_B], false));
+    const item = { id: 'a', x: 0, y: 0 };
+    component.onGripKeydown(new KeyboardEvent('keydown', { key: 'Enter' }), APP_A, item, false);
+    component.onGripKeydown(new KeyboardEvent('keydown', { key: 'Enter' }), APP_A, item, false);
 
-    const sortedIds = component.sortedApps().map((a) => a.id);
-    // C is now first (personal sort 0), A second (sort 1), B last (sort 2)
-    expect(sortedIds[0]).toBe('c');
+    expect(component.grabbedAppId()).toBeNull();
     expect(mutateSpy).toHaveBeenCalledOnce();
   });
 
-  it('(e-revert) optimistic reorder REVERTS to prior order when mutation errors', () => {
-    const apolloQuerySpy = vi
+  it('(e-move) ArrowRight then commit persists the NEW x position', () => {
+    const querySpy = vi
       .fn()
-      .mockReturnValueOnce(of({ data: { objects: [APP_A, APP_B, APP_C] } }))
+      .mockReturnValueOnce(of({ data: { objects: [APP_A, APP_B] } }))
       .mockReturnValueOnce(of({ data: { objects: [] } }));
 
-    // Mutation fails
-    const mutateSpy = vi.fn().mockReturnValue(throwError(() => new Error('network error')));
-    const { component } = setupWithPreferences(apolloQuerySpy, mutateSpy);
+    const mutateSpy = vi.fn().mockReturnValue(of({ data: {} }));
+    const { component } = setupComponent(querySpy, mutateSpy);
     TestBed.runInInjectionContext(() => component.ngOnInit());
 
-    const beforeIds = component.sortedApps().map((a) => a.id);
+    const item = { id: 'a', x: 0, y: 0 };
+    // Others grid (singleRow=false). Grab → right → commit.
+    component.onGripKeydown(new KeyboardEvent('keydown', { key: 'Enter' }), APP_A, item, false);
+    component.onGripKeydown(
+      new KeyboardEvent('keydown', { key: 'ArrowRight' }),
+      APP_A,
+      item,
+      false,
+    );
+    component.onGripKeydown(new KeyboardEvent('keydown', { key: 'Enter' }), APP_A, item, false);
 
-    TestBed.runInInjectionContext(() => component.applyReorder([APP_C, APP_A, APP_B], false));
+    expect(component.grabbedAppId()).toBeNull();
+    expect(mutateSpy).toHaveBeenCalledOnce();
+    const items = mutateSpy.mock.calls[0][0].variables.payload.items;
+    const aItem = items.find((i: { appId: string }) => i.appId === 'a');
+    // x moved from 0 → 1; FAILS if the keyboard position is not persisted.
+    expect(aItem?.x).toBe(1);
+  });
 
-    // Revert: must go back to original order.
-    // This test FAILS if the revert logic is removed.
-    const afterIds = component.sortedApps().map((a) => a.id);
-    expect(afterIds).toEqual(beforeIds);
+  it('(e-dock-vertical) in the favorites dock, ArrowDown is a no-op (y stays 0)', () => {
+    const querySpy = vi
+      .fn()
+      .mockReturnValueOnce(of({ data: { objects: [APP_A] } }))
+      .mockReturnValueOnce(
+        of({ data: { objects: [makePreference({ appId: 'a', isFavorite: true, x: 0, y: 0 })] } }),
+      );
+
+    const mutateSpy = vi.fn().mockReturnValue(of({ data: {} }));
+    const { component } = setupComponent(querySpy, mutateSpy);
+    TestBed.runInInjectionContext(() => component.ngOnInit());
+
+    const item = { id: 'a', x: 0, y: 0 };
+    // Dock grip (singleRow=true). Grab → down (no-op) → commit.
+    component.onGripKeydown(new KeyboardEvent('keydown', { key: 'Enter' }), APP_A, item, true);
+    component.onGripKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }), APP_A, item, true);
+    component.onGripKeydown(new KeyboardEvent('keydown', { key: 'Enter' }), APP_A, item, true);
+
+    const items = mutateSpy.mock.calls[0][0].variables.payload.items;
+    const aItem = items.find((i: { appId: string }) => i.appId === 'a');
+    // Dock tiles never leave row 0 — FAILS if ArrowDown moved y off 0.
+    expect(aItem?.y).toBe(0);
+    expect(aItem?.isFavorite).toBe(true);
+  });
+});
+
+// ── (f) Save payload includes BOTH groups with correct isFavorite ─────────────
+
+describe('HubLaunchpadComponent — save payload merges both grids', () => {
+  it('(f) payload tags favorites isFavorite=true and others isFavorite=false', () => {
+    // APP_A favorite (dock), APP_B + APP_C others. A drag in the others grid persists both grids.
+    const querySpy = vi
+      .fn()
+      .mockReturnValueOnce(of({ data: { objects: [APP_A, APP_B, APP_C] } }))
+      .mockReturnValueOnce(
+        of({ data: { objects: [makePreference({ appId: 'a', isFavorite: true, x: 0, y: 0 })] } }),
+      );
+
+    const mutateSpy = vi.fn().mockReturnValue(of({ data: {} }));
+    const { component } = setupComponent(querySpy, mutateSpy);
+    TestBed.runInInjectionContext(() => component.ngOnInit());
+
+    // Drag the others grid (b, c). The dock (a) falls back to its placed items.
+    TestBed.runInInjectionContext(() =>
+      component.onOtherLayoutChange([
+        { id: 'b', x: 0, y: 0, cols: 1, rows: 1 },
+        { id: 'c', x: 1, y: 0, cols: 1, rows: 1 },
+      ]),
+    );
+
+    expect(mutateSpy).toHaveBeenCalledOnce();
+    const items: Array<{ appId: string; isFavorite: boolean }> =
+      mutateSpy.mock.calls[0][0].variables.payload.items;
+
+    // Both groups present — FAILS if only one grid is persisted.
+    expect(items.map((i) => i.appId).sort()).toEqual(['a', 'b', 'c']);
+    expect(items.find((i) => i.appId === 'a')?.isFavorite).toBe(true);
+    expect(items.find((i) => i.appId === 'b')?.isFavorite).toBe(false);
+    expect(items.find((i) => i.appId === 'c')?.isFavorite).toBe(false);
+  });
+
+  it('(f-revert) a failed keyboard-commit save reverts the optimistic preferences', () => {
+    const querySpy = vi
+      .fn()
+      .mockReturnValueOnce(of({ data: { objects: [APP_A] } }))
+      .mockReturnValueOnce(of({ data: { objects: [] } }));
+
+    const mutateSpy = vi.fn().mockReturnValue(throwError(() => new Error('save failed')));
+    const { component } = setupComponent(querySpy, mutateSpy);
+    TestBed.runInInjectionContext(() => component.ngOnInit());
+
+    const before = component.otherApps().map((a) => a.id);
+
+    const item = { id: 'a', x: 0, y: 0 };
+    component.onGripKeydown(new KeyboardEvent('keydown', { key: 'Enter' }), APP_A, item, false);
+    component.onGripKeydown(
+      new KeyboardEvent('keydown', { key: 'ArrowRight' }),
+      APP_A,
+      item,
+      false,
+    );
+    component.onGripKeydown(new KeyboardEvent('keydown', { key: 'Enter' }), APP_A, item, false);
+
+    // After a failed save, the group membership is unchanged (revert kept prefs sane).
+    expect(component.otherApps().map((a) => a.id)).toEqual(before);
   });
 });

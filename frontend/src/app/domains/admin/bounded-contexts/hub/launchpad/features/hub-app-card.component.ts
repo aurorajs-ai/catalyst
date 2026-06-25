@@ -1,8 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { HlmCardImports } from '@spartan-ng/helm/card';
 import { type HubApp } from '@src/src/app/aurora.types';
-import { buildCardAccentStyle, buildIconFallback, resolveAppIcon } from './hub-app-card.helpers';
+import { buildIconFallback, resolveAppIcon } from './hub-app-card.helpers';
 
 /**
  * Presentational card component for a single HubApp.
@@ -18,7 +17,7 @@ import { buildCardAccentStyle, buildIconFallback, resolveAppIcon } from './hub-a
  */
 @Component({
   selector: 'hub-app-card',
-  imports: [TranslocoDirective, HlmCardImports],
+  imports: [TranslocoDirective],
   providers: [provideTranslocoScope('hub')],
   host: { class: 'block' },
   template: `
@@ -48,11 +47,18 @@ import { buildCardAccentStyle, buildIconFallback, resolveAppIcon } from './hub-a
           rel="noopener noreferrer"
         >
           <div
-            class="flex h-full cursor-pointer flex-col gap-4 rounded-lg border-t-4 p-5 transition-shadow duration-200 hover:shadow-md"
-            [style]="accentStyle()"
-            [class.border-primary]="!app().color"
-            hlmCard
+            class="bg-card text-card-foreground relative flex h-full cursor-pointer flex-col gap-4 overflow-hidden rounded-lg border p-5 shadow-xs transition-shadow duration-200 hover:shadow-md"
           >
+            <!-- Top color accent strip — internal bar clipped to the card radius by the
+                 card's overflow-hidden, so corners stay clean. Single 1px uniform border all
+                 sides (no hlmCard ring — the ring+border doubled up and thickened the corners). -->
+            <div
+              class="absolute inset-x-0 top-0 h-1"
+              [style.background-color]="app().color || null"
+              [attr.aria-hidden]="true"
+              [class.bg-primary]="!app().color"
+            ></div>
+
             <!-- Icon / Avatar area -->
             <div class="flex items-center gap-3">
               @if (iconUrl()) {
@@ -103,7 +109,6 @@ export class HubAppCardComponent {
   // computed
   readonly iconUrl = computed(() => resolveAppIcon(this.app().icon));
   readonly iconFallback = computed(() => buildIconFallback(this.app().name));
-  readonly accentStyle = computed(() => buildCardAccentStyle(this.app().color));
 
   onStarClick(event: Event): void {
     event.stopPropagation();

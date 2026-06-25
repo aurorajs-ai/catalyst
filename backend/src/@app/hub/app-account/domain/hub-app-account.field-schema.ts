@@ -41,7 +41,12 @@ export const HubAppAccountFieldSchema: FieldSchema[] = [
     nullable: false,
   },
   {
-    name: 'sort',
+    name: 'x',
+    type: 'smallint',
+    nullable: true,
+  },
+  {
+    name: 'y',
     type: 'smallint',
     nullable: true,
   },

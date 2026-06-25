@@ -1,5 +1,15 @@
 # @aurora-catalyst-generated
 # @source cliter/hub/app.aurora.yaml
+#
+# MANUALLY MAINTAINED — re-apply after regen:
+#   - HubAppCredentials type (one-time credential bundle for create response)
+#   - HubToggleFavoriteResult / HubToggleFavoriteAppInput (toggle-favorite endpoint)
+#   - HubSaveMyLaunchpadLayoutInput / HubSaveMyLaunchpadLayoutItemInput (save-my-launchpad-layout endpoint)
+#   - HubAppPreference type (my-preferences return shape — x/y, no sort)
+#   - hubMyPreferencesApp query (scoped to currentAccount, no constraint args)
+#   - hubToggleFavoriteApp / hubSaveMyLaunchpadLayoutApp mutations (correct input types)
+#   - Removed hubReorderAppsApp mutation (superseded by hubSaveMyLaunchpadLayoutApp)
+#   - HubCreateAppInput redirectUri field and accountIds removed (CLI adds accountIds)
 
 type HubApp {
   """
@@ -132,6 +142,7 @@ input HubUpdateAppsInput {
   applicationId: ID
   isActive: GraphQLBoolean
 }
+
 """
 Input for toggle-favorite: only the app identifier — accountId is always derived from the JWT principal.
 """
@@ -148,20 +159,62 @@ type HubToggleFavoriteResult {
 }
 
 """
-Input for reorder-apps: an ordered list of app IDs — the account's personal sort order for one group.
-accountId is always derived from the JWT principal.
+A single item in the saveMyLaunchpadLayout payload.
+Carries the app identifier, group membership, and 2D position.
+accountId is always resolved from the JWT principal — never from the wire.
 """
-input HubReorderAppsInput {
-  appIds: [ID!]!
+input HubSaveMyLaunchpadLayoutItemInput {
+  """
+  UUID of the app to place. Must be a valid RFC 4122 UUID; duplicates within a call are rejected.
+  """
+  appId: ID!
+  """
+  Whether this app belongs to the favorites dock (true) or the all-apps grid (false).
+  Favorites: y = 0, x = dock order. Non-favorites: free (x, y).
+  """
+  isFavorite: GraphQLBoolean!
+  """
+  Horizontal cell position (SMALLINT -32768..32767). Null = unplaced; the frontend falls back to flow placement.
+  Favorites: dock left-to-right order. Non-favorites: free column in the 2D grid.
+  """
+  x: GraphQLInt
+  """
+  Vertical cell position (SMALLINT -32768..32767). Null = unplaced; the frontend falls back to flow placement.
+  Favorites: always 0 (single-row dock). Non-favorites: free row in the 2D grid.
+  """
+  y: GraphQLInt
+}
+
+"""
+Input for saveMyLaunchpadLayout: the complete layout to persist for the current account.
+Full-replaces all (appId, accountId) rows for this principal.
+accountId is always resolved from @CurrentAccount() — any wire accountId is ignored.
+"""
+input HubSaveMyLaunchpadLayoutInput {
+  """
+  Ordered list of per-app position entries. Max MAX_LAUNCHPAD_ENTRIES items.
+  Each appId must be a valid UUID; duplicates are rejected before any DB write.
+  """
+  items: [HubSaveMyLaunchpadLayoutItemInput!]!
 }
 
 """
 A single per-user preference row returned by my-preferences.
+(x, y) replaces the removed sort field — they are the sole canonical desktop position.
 """
 type HubAppPreference {
   appId: ID!
   isFavorite: GraphQLBoolean!
-  sort: GraphQLInt
+  """
+  Horizontal cell position (SMALLINT). Null = unplaced (flow fallback on load).
+  Favorites: dock order (x). Non-favorites: free column in the 2D grid.
+  """
+  x: GraphQLInt
+  """
+  Vertical cell position (SMALLINT). Null = unplaced (flow fallback on load).
+  Favorites: always 0. Non-favorites: free row in the 2D grid.
+  """
+  y: GraphQLInt
 }
 
 type Query {
@@ -185,5 +238,5 @@ type Mutation {
 
   hubToggleFavoriteApp(payload: HubToggleFavoriteAppInput!): HubToggleFavoriteResult!
 
-  hubReorderAppsApp(payload: HubReorderAppsInput!): GraphQLBoolean!
+  hubSaveMyLaunchpadLayoutApp(payload: HubSaveMyLaunchpadLayoutInput!): GraphQLBoolean!
 }

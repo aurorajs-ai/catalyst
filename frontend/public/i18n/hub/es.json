@@ -41,6 +41,12 @@
     "AllApps": "Todas las aplicaciones",
     "Favorite": "Añadir a favoritos",
     "Unfavorite": "Quitar de favoritos",
-    "DragHandle": "Arrastrar para reordenar"
+    "DragHandle": "Arrastrar para reordenar",
+    "GrabAnnouncement": "capturado. Usa las flechas para mover, Enter para confirmar, Escape para cancelar.",
+    "MoveAnnouncement": "movido a columna {{col}}, fila {{row}} en {{group}}.",
+    "CommitAnnouncement": "colocado en columna {{col}}, fila {{row}} en {{group}}.",
+    "CancelAnnouncement": "movimiento cancelado. Vuelto a la posición original.",
+    "GroupFavorites": "Favoritos",
+    "GroupAllApps": "Todas las aplicaciones"
   }
 }
