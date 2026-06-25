@@ -23,7 +23,7 @@ export class IamMeAccountController {
     description: 'The operation has been successfully executed.',
     type: IamAccountDto,
   })
-  async main(@CurrentAccount() currentAccount: IamAccount): Promise<IamAccount> {
-    return await this.handler.main(currentAccount);
+  main(@CurrentAccount() currentAccount: IamAccount): IamAccount {
+    return this.handler.main(currentAccount);
   }
 }

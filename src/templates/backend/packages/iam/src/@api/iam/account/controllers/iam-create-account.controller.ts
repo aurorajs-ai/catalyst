@@ -23,12 +23,12 @@ export class IamCreateAccountController {
     type: IamAccountDto,
   })
   async main(
-    @CurrentAccount() currentAccount: IamAccount,
     @Body() payload: IamCreateAccountDto,
+    @CurrentAccount() currentAccount: IamAccount,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(currentAccount, payload, {
+    return await this.handler.main(payload, currentAccount, {
       timezone,
       repositoryOptions: { auditing },
     });

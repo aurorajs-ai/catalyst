@@ -5,8 +5,7 @@
 import { IamRoleAccount, IamUpdateRolesAccountsInput } from '@api/graphql';
 import { IamGetRolesAccountsService, IamUpdateRolesAccountsService } from '@app/iam/role-account';
 import { IamRoleAccountFieldSchema } from '@app/iam/role-account/domain';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

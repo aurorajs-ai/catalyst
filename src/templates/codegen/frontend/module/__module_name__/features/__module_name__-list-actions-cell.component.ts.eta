@@ -22,7 +22,6 @@
     { items: lucideIcons, path: '@ng-icons/lucide' },
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
     { items: ['HlmDropdownMenuImports'], path: '@spartan-ng/helm/dropdown-menu' },
-    { items: ['HlmIconImports'], path: '@spartan-ng/helm/icon' },
     { items: ['type ' + it.schema.aggregateName], path: '@src/src/app/aurora.types' },
     { items: ['type CellContext', 'injectFlexRenderContext'], path: '@tanstack/angular-table' },
   ];
@@ -30,7 +29,7 @@ _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
   selector: 'au-<%= modKebab %>-list-actions-cell',
-  imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports, HlmIconImports],
+  imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
   providers: [provideIcons({ lucideMoreHorizontal, lucidePencil<% if (!deleteExcluded) { %>, lucideTrash2<% } %> })],
   template: `
     <ng-container *transloco="let t">
@@ -44,8 +43,6 @@ _%>
         >
           <ng-icon
             name="lucideMoreHorizontal"
-            hlm
-            size="sm"
           />
           <span class="sr-only">{{ t('OpenMenu') }}</span>
         </button>
@@ -58,8 +55,6 @@ _%>
               <ng-icon
                 name="lucidePencil"
                 class="mr-2"
-                hlm
-                size="sm"
               />
               {{ t('Edit') }}
             </button>
@@ -72,8 +67,6 @@ _%>
               <ng-icon
                 name="lucideTrash2"
                 class="mr-2"
-                hlm
-                size="sm"
               />
               {{ t('Delete') }}
             </button>

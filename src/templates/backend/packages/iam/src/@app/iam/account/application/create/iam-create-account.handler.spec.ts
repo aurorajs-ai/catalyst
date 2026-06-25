@@ -93,7 +93,7 @@ describe('IamCreateAccountHandler', () => {
   });
 
   it('creates a SERVICE account without invoking user service', async () => {
-    await handler.main(buildCurrentAccount(), buildPayload());
+    await handler.main(buildPayload(), buildCurrentAccount());
 
     expect(createService.main).toHaveBeenCalledTimes(1);
     expect(userCreateService.main).not.toHaveBeenCalled();
@@ -118,7 +118,7 @@ describe('IamCreateAccountHandler', () => {
       },
     });
 
-    await handler.main(buildCurrentAccount(), payload);
+    await handler.main(payload, buildCurrentAccount());
 
     expect(createService.main).toHaveBeenCalledTimes(1);
     expect(userCreateService.main).toHaveBeenCalledTimes(1);
@@ -135,14 +135,14 @@ describe('IamCreateAccountHandler', () => {
     const userPayload = userCreateService.main.mock.calls[0][0];
     expect(userPayload.accountId).toBe(payload.id);
     expect(userPayload.name).toBe('Jane');
-    expect(userPayload.password).toBeDefined();
-    expect(userPayload.password).not.toBe('');
+    expect(userPayload.password).not.toBe('Abc12345!'); // not plaintext
+    expect(userPayload.password).toMatch(/^\$2[aby]\$/); // bcrypt hash format
   });
 
   it('rejects USER account creation when user block is missing', async () => {
     const payload = buildPayload({ type: IamAccountTypeEnum.USER, user: null });
 
-    await expect(handler.main(buildCurrentAccount(), payload)).rejects.toBeInstanceOf(
+    await expect(handler.main(payload, buildCurrentAccount())).rejects.toBeInstanceOf(
       BadRequestException,
     );
     expect(createService.main).not.toHaveBeenCalled();
@@ -154,7 +154,7 @@ describe('IamCreateAccountHandler', () => {
       { id: COLLIDER_ID, email: 'service@example.com', username: 'other', code: null },
     ]);
 
-    await expect(handler.main(buildCurrentAccount(), buildPayload())).rejects.toMatchObject({
+    await expect(handler.main(buildPayload(), buildCurrentAccount())).rejects.toMatchObject({
       response: { translation: 'iam.error.uniqueEmail' },
     });
     expect(createService.main).not.toHaveBeenCalled();
@@ -165,7 +165,7 @@ describe('IamCreateAccountHandler', () => {
       { id: COLLIDER_ID, email: 'other@example.com', username: 'service-account', code: null },
     ]);
 
-    await expect(handler.main(buildCurrentAccount(), buildPayload())).rejects.toMatchObject({
+    await expect(handler.main(buildPayload(), buildCurrentAccount())).rejects.toMatchObject({
       response: { translation: 'iam.error.uniqueUsername' },
     });
   });
@@ -176,13 +176,13 @@ describe('IamCreateAccountHandler', () => {
       { id: COLLIDER_ID, email: 'other@example.com', username: 'other', code: 'CUSTOMER-007' },
     ]);
 
-    await expect(handler.main(buildCurrentAccount(), payload)).rejects.toMatchObject({
+    await expect(handler.main(payload, buildCurrentAccount())).rejects.toMatchObject({
       response: { translation: 'iam.error.uniqueCode' },
     });
   });
 
   it('skips code uniqueness check when payload.code is null', async () => {
-    await handler.main(buildCurrentAccount(), buildPayload({ code: null }));
+    await handler.main(buildPayload({ code: null }), buildCurrentAccount());
 
     const callArgs = getAccountsService.main.mock.calls[0][0];
     expect(callArgs.where['[or]']).not.toHaveProperty('code');
@@ -203,7 +203,7 @@ describe('IamCreateAccountHandler', () => {
       dPermissions: { all: ['SHOULD_BE_DISCARDED'] },
     });
 
-    await handler.main(buildCurrentAccount(), payload);
+    await handler.main(payload, buildCurrentAccount());
 
     const persisted = createService.main.mock.calls[0][0];
     expect(persisted.dApplicationCodes).toEqual(['APP_X', 'APP_Y']);
@@ -223,7 +223,7 @@ describe('IamCreateAccountHandler', () => {
       dPermissions: { all: ['p1'] },
     });
 
-    await expect(handler.main(caller, payload)).rejects.toMatchObject({
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
       response: { statusCode: 401, translation: 'iam.error.insufficientPermissions' },
     });
     expect(createService.main).not.toHaveBeenCalled();
@@ -239,7 +239,7 @@ describe('IamCreateAccountHandler', () => {
       dPermissions: { all: [IamPermissions.SUDO] },
     });
 
-    await expect(handler.main(caller, payload)).resolves.toBeDefined();
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
     expect(createService.main).toHaveBeenCalledTimes(1);
   });
 
@@ -252,7 +252,7 @@ describe('IamCreateAccountHandler', () => {
     ]);
 
     const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
-    await handler.main(buildCurrentAccount(), payload);
+    await handler.main(payload, buildCurrentAccount());
 
     const persisted = createService.main.mock.calls[0][0];
     expect(new Set(persisted.tenantIds)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
@@ -261,7 +261,7 @@ describe('IamCreateAccountHandler', () => {
 
   it('leaves tenantIds intact when hasAddChildTenants is false', async () => {
     const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: false });
-    await handler.main(buildCurrentAccount(), payload);
+    await handler.main(payload, buildCurrentAccount());
 
     expect(getTenantsService.main).not.toHaveBeenCalled();
     const persisted = createService.main.mock.calls[0][0];
@@ -269,7 +269,7 @@ describe('IamCreateAccountHandler', () => {
   });
 
   it('emits iam.account.created on success', async () => {
-    await handler.main(buildCurrentAccount(), buildPayload());
+    await handler.main(buildPayload(), buildCurrentAccount());
 
     expect(eventEmitter.emit).toHaveBeenCalledWith(
       'iam.account.created',
@@ -282,7 +282,7 @@ describe('IamCreateAccountHandler', () => {
       { id: COLLIDER_ID, email: 'service@example.com', username: 'other', code: null },
     ]);
 
-    await expect(handler.main(buildCurrentAccount(), buildPayload())).rejects.toBeInstanceOf(
+    await expect(handler.main(buildPayload(), buildCurrentAccount())).rejects.toBeInstanceOf(
       ConflictException,
     );
     expect(eventEmitter.emit).not.toHaveBeenCalled();

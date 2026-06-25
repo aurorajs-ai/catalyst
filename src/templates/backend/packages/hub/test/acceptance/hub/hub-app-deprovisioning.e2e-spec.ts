@@ -387,7 +387,7 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
     let rbClientId: string;
     let rbAccessTokenId: string;
     let rbRefreshTokenId: string;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     let originalDestroy: any;
 
     beforeAll(async () => {
@@ -475,7 +475,7 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
       // Inject failure: replace repository.destroy on the application repo to throw
       // only for this specific applicationId so other tests are unaffected.
       const targetApplicationId = DP_RB_APPLICATION_ID;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
       const repo = oauthAppRepo.repository as any;
       originalDestroy = repo.destroy;
 
@@ -483,8 +483,8 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
         if (opts?.where?.id === targetApplicationId) {
           throw new Error('[e2e-rb] Simulated mid-cascade failure at Step 7');
         }
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        return (originalDestroy as any).call(repo, opts) as Promise<number>;
+
+        return originalDestroy.call(repo, opts) as Promise<number>;
       };
 
       try {

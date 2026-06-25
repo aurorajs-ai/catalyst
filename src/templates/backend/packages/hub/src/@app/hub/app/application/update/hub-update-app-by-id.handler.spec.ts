@@ -1,0 +1,187 @@
+// SYNTHESIZED — first test for HubUpdateAppByIdHandler.
+// Reconcile when additional real handler tests land in catalyst.
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test } from '@nestjs/testing';
+
+import { HubFindAppByIdService, HubUpdateAppByIdService } from '@app/hub/app';
+import { HubUpdateAppByIdHandler } from './hub-update-app-by-id.handler';
+
+// Valid UUIDs required because @Sanitize (id type-handler) validates UUID format before main() runs.
+const APP_ID = 'a1b2c3d4-0000-4000-a000-000000000001';
+const OAUTH_APP_ID = 'a1b2c3d4-0000-4000-a000-000000000002';
+const ATTACKER_APP_ID = 'deadbeef-0000-4000-a000-000000000099';
+
+describe('HubUpdateAppByIdHandler — immutability strip', () => {
+  let handler: HubUpdateAppByIdHandler;
+
+  const updateByIdService = { main: jest.fn() };
+  const findByIdService = { main: jest.fn() };
+  const eventEmitter = { emit: jest.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        HubUpdateAppByIdHandler,
+        { provide: EventEmitter2, useValue: eventEmitter },
+        { provide: HubUpdateAppByIdService, useValue: updateByIdService },
+        { provide: HubFindAppByIdService, useValue: findByIdService },
+      ],
+    }).compile();
+
+    handler = moduleRef.get(HubUpdateAppByIdHandler);
+  });
+
+  // One it() per immutable field so a single-strip regression pinpoints which field broke.
+  it('strips code from the payload before calling the update service', async () => {
+    const persistedApp = {
+      id: APP_ID,
+      code: 'my-satellite',
+      name: 'My Satellite',
+      description: null,
+      url: 'https://my-satellite.example.com',
+      icon: null,
+      color: null,
+      sort: null,
+      applicationId: OAUTH_APP_ID,
+      isActive: true,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: null,
+      deletedAt: null,
+    };
+
+    // First call: fetch-to-check-existence; Second call: fetch-to-return-updated-entity
+    findByIdService.main.mockResolvedValue(persistedApp);
+
+    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+
+    // Payload carries a code different from the persisted one —
+    // the strip must prevent it from ever reaching the update service.
+    const payload = {
+      id: APP_ID,
+      code: 'attacker-supplied-code', // must be stripped before Obj.diff
+      name: 'Updated Name',
+      isActive: false,
+    };
+
+    await handler.main(payload, undefined, handlerMeta);
+
+    const receivedPayload = updateByIdService.main.mock.calls[0][0] as Record<string, unknown>;
+    expect(receivedPayload).not.toHaveProperty('code');
+
+    // Mutated fields must still pass through
+    expect(receivedPayload).toMatchObject({
+      id: APP_ID,
+      name: 'Updated Name',
+      isActive: false,
+    });
+  });
+
+  it('strips applicationId from the payload before calling the update service', async () => {
+    const persistedApp = {
+      id: APP_ID,
+      code: 'my-satellite',
+      name: 'My Satellite',
+      description: null,
+      url: 'https://my-satellite.example.com',
+      icon: null,
+      color: null,
+      sort: null,
+      applicationId: OAUTH_APP_ID,
+      isActive: true,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: null,
+      deletedAt: null,
+    };
+
+    findByIdService.main.mockResolvedValue(persistedApp);
+
+    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+
+    // UUID is syntactically valid so @Sanitize (id type-handler) does not reject the payload.
+    const payload = {
+      id: APP_ID,
+      applicationId: ATTACKER_APP_ID, // must be stripped — different from persisted OAUTH_APP_ID
+      name: 'Updated Name',
+    };
+
+    await handler.main(payload, undefined, handlerMeta);
+
+    const receivedPayload = updateByIdService.main.mock.calls[0][0] as Record<string, unknown>;
+    expect(receivedPayload).not.toHaveProperty('applicationId');
+  });
+
+  it('returns the persisted code and applicationId unchanged', async () => {
+    const persistedApp = {
+      id: APP_ID,
+      code: 'my-satellite',
+      name: 'My Satellite',
+      description: null,
+      url: 'https://my-satellite.example.com',
+      icon: null,
+      color: null,
+      sort: null,
+      applicationId: OAUTH_APP_ID,
+      isActive: true,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-06-12T00:00:00.000Z',
+      deletedAt: null,
+    };
+
+    findByIdService.main.mockResolvedValue(persistedApp);
+
+    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+
+    const payload = {
+      id: APP_ID,
+      code: 'attacker-supplied-code', // must be stripped
+      applicationId: ATTACKER_APP_ID, // must be stripped
+      name: 'Updated Name',
+    };
+
+    const result = await handler.main(payload, undefined, handlerMeta);
+
+    // Response returns the persisted record (code/applicationId from DB, not from payload)
+    expect(result.code).toBe('my-satellite');
+    expect(result.applicationId).toBe(OAUTH_APP_ID);
+  });
+
+  it('lets other mutable fields pass through Obj.diff and reach the update service', async () => {
+    const persistedApp = {
+      id: APP_ID,
+      code: 'my-satellite',
+      name: 'Old Name',
+      description: null,
+      url: 'https://my-satellite.example.com',
+      icon: null,
+      color: null,
+      sort: null,
+      applicationId: OAUTH_APP_ID,
+      isActive: true,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: null,
+      deletedAt: null,
+    };
+
+    findByIdService.main.mockResolvedValue(persistedApp);
+
+    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+
+    // No code or applicationId in this payload — only mutable fields
+    const payload = {
+      id: APP_ID,
+      name: 'New Name',
+      isActive: false,
+      sort: 5,
+    };
+
+    await handler.main(payload, undefined, handlerMeta);
+
+    const receivedPayload = updateByIdService.main.mock.calls[0][0] as Record<string, unknown>;
+    expect(receivedPayload.id).toBe(APP_ID);
+    expect(receivedPayload.name).toBe('New Name');
+    expect(receivedPayload.isActive).toBe(false);
+    expect(receivedPayload.sort).toBe(5);
+  });
+});

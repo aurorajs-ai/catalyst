@@ -1,32 +1,28 @@
 /**
- * HubPerAppPermissionSeeder — boot migration for H2.5 per-app IAM provisioning.
+ * HubPerAppPermissionSeeder — boot reconciliation for H2.5 per-app IAM provisioning.
  *
- * For every existing HubApp this seeder ensures:
- *   1. An IamBoundedContext named `app.code` exists (BC).
- *   2. An IamPermission named `app.code.access` tied to that BC exists.
- *   3. The permission is attached to the bootstrap Administrator role.
+ * For every existing HubApp this seeder ensures the canonical `hub.app.<code>.access`
+ * IAM permission exists and is attached to the bootstrap Administrator role.
+ * It handles two states per app:
  *
- * This covers apps that were registered before H2.5 was deployed. Apps registered
- * after H2.5 are provisioned at creation time (HubCreateAppHandler, tasks 3.1–3.2).
+ *   1. Already reconciled (`hub.app.<code>.access` exists) → skip entirely.
+ *   2. Permission missing → resolve/create BC, create permission with the canonical
+ *      name, and attach to the bootstrap Administrator role.
  *
- * Idempotent — BC and permission checks are INDEPENDENT:
- *   - If the BC already exists (findIdByName non-null) → skip BC creation, REUSE its id.
- *   - Always check permission independently; create + attach if missing (regardless of BC state).
- *   - If the permission already exists → skip permission creation + admin attach.
- *   - attachToRole is idempotent internally (no-op if pivot exists).
- *
- * This design handles half-converged apps: BC present but permission missing (e.g. a failed
- * first-run) is repaired on the next boot.
+ * Idempotent per app across both paths. BC and permission checks are INDEPENDENT:
+ *   - If the BC already exists (findIdByName non-null) → reuse its id.
+ *   - Always check the permission independently; repair on the next boot if missing.
  *
  * Gate: only runs when bootstrapSeederIsEnabled() → true (non-production or BOOTSTRAP_SEED=true).
  *
  * Registration: registered as a provider directly in HubModule (not exported).
  * Uses the IAM writer ports (zero-leak cross-BC) already wired via BridgesModule.
  *
- * MANUALLY MAINTAINED — H2.5, design D6 (boot migration).
+ * MANUALLY MAINTAINED — H2.5, design D6 (boot reconciliation).
  */
 import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
 import { HubGetAppsService } from '@app/hub/app';
+import { hubAppAccessPermissionName } from '@app/hub/app/domain';
 import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
@@ -61,7 +57,7 @@ export class HubPerAppPermissionSeeder implements OnApplicationBootstrap {
       const apps = await this.getAppsService.main();
 
       if (apps.length === 0) {
-        this.logger.log('HubPerAppPermissionSeeder — no apps found, nothing to migrate');
+        this.logger.log('HubPerAppPermissionSeeder — no apps found, nothing to reconcile');
         return;
       }
 
@@ -70,12 +66,22 @@ export class HubPerAppPermissionSeeder implements OnApplicationBootstrap {
 
       for (const app of apps) {
         const code = app.code as string;
-        const permissionName = `${code}.access`;
+        const canonicalName = hubAppAccessPermissionName(code);
         const repoOptions = { auditing: null };
 
-        // ── idempotency: resolve or create the BC independently ────────────
-        // BC and permission checks are INDEPENDENT — a half-converged app (BC
-        // exists but permission missing) must still have its permission created.
+        // ── Path 1: already reconciled → skip ─────────────────────────────────
+        const existingId = await this.permissionWriter.findIdByName(canonicalName, repoOptions);
+        if (existingId) {
+          this.logger.debug(
+            `HubPerAppPermissionSeeder — permission "${canonicalName}" already exists, skipping`,
+          );
+          skipped++;
+          continue;
+        }
+
+        // ── Path 2: permission missing → resolve/create BC, create permission, attach ──
+
+        // Resolve or create the BC (idempotent: BC and permission checks are INDEPENDENT)
         const existingBcId = await this.boundedContextWriter.findIdByName(code, repoOptions);
         let bcId: string;
 
@@ -85,7 +91,6 @@ export class HubPerAppPermissionSeeder implements OnApplicationBootstrap {
           );
           bcId = existingBcId;
         } else {
-          // ── create BC ─────────────────────────────────────────────────────
           bcId = randomUUID();
           await this.boundedContextWriter.createForApp(
             { id: bcId, name: code, root: code, sort: 0, isActive: true },
@@ -93,27 +98,14 @@ export class HubPerAppPermissionSeeder implements OnApplicationBootstrap {
           );
         }
 
-        // ── idempotency: skip if permission already exists ──────────────────
-        const existingPermId = await this.permissionWriter.findIdByName(
-          permissionName,
-          repoOptions,
-        );
-        if (existingPermId) {
-          this.logger.debug(
-            `HubPerAppPermissionSeeder — permission "${permissionName}" already exists, skipping`,
-          );
-          skipped++;
-          continue;
-        }
-
-        // ── create permission (using the resolved or newly-created BC id) ───
+        // Create permission with the canonical name
         const permissionId = randomUUID();
         await this.permissionWriter.createForBoundedContext(
-          { id: permissionId, name: permissionName, boundedContextId: bcId },
+          { id: permissionId, name: canonicalName, boundedContextId: bcId },
           repoOptions,
         );
 
-        // ── attach to admin role (idempotent) ───────────────────────────────
+        // Attach to admin role (idempotent internally)
         await this.permissionWriter.attachToRole(
           permissionId,
           BOOTSTRAP_ADMIN_ROLE_ID,
@@ -123,9 +115,7 @@ export class HubPerAppPermissionSeeder implements OnApplicationBootstrap {
         created++;
       }
 
-      this.logger.log(
-        `HubPerAppPermissionSeeder done — ${created} app(s) provisioned, ${skipped} skipped`,
-      );
+      this.logger.log(`HubPerAppPermissionSeeder done — ${created} created, ${skipped} skipped`);
     } catch (err) {
       // Non-fatal: seeder failure must not prevent the application from starting.
       this.logger.error(

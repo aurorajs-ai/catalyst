@@ -11,6 +11,7 @@ import {
   HubFindAppAccountByIdService,
   HubUpdateAppAccountByIdService,
 } from '@app/hub/app-account';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -24,7 +25,7 @@ export class HubToggleFavoriteAppHandler {
   async main(
     payload: HubToggleFavoriteAppInput,
     currentAccount: IamAccount,
-    handlerMeta?: any,
+    handlerMeta?: HandlerMeta,
   ): Promise<HubToggleFavoriteResult> {
     const { appId } = payload;
     const accountId = currentAccount.id;
@@ -43,7 +44,7 @@ export class HubToggleFavoriteAppHandler {
       // The app is moving to a new group (favorites ↔ others); its previous sort
       // position in the old group is meaningless in the new group. Setting sort: null
       // places it at the end via the global HubApp.sort fallback (FIX 4).
-      const currentFavorite: boolean = existing['isFavorite'] ?? (existing as any).isFavorite;
+      const currentFavorite: boolean = existing.isFavorite;
       await this.updateByIdService.main(
         { appId, accountId, isFavorite: !currentFavorite, sort: null },
         undefined,
@@ -53,9 +54,7 @@ export class HubToggleFavoriteAppHandler {
 
     // Re-read the row to return the confirmed new state
     const updated = await this.findByIdService.main(appId, accountId, undefined, handlerMeta);
-    const isFavorite: boolean = updated
-      ? (updated['isFavorite'] ?? (updated as any).isFavorite)
-      : true;
+    const isFavorite: boolean = updated ? updated.isFavorite : true;
 
     return { appId, isFavorite };
   }

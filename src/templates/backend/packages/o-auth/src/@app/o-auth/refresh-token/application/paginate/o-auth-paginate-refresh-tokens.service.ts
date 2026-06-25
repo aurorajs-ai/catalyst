@@ -4,8 +4,7 @@
  */
 import { OAuthRefreshToken } from '@api/graphql';
 import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
-import { HandlerMeta, Pagination } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

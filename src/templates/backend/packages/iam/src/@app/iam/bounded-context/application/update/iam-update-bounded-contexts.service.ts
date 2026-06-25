@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
+import { IamUpdateBoundedContextsInput } from '@api/graphql';
 import { IamSequelizeBoundedContextRepository } from '@app/iam/bounded-context';
-import { HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -12,7 +12,7 @@ export class IamUpdateBoundedContextsService {
   constructor(private readonly repository: IamSequelizeBoundedContextRepository) {}
 
   async main(
-    payload: any,
+    payload: IamUpdateBoundedContextsInput,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,

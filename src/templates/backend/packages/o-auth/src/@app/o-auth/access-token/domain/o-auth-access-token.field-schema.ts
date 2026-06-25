@@ -54,7 +54,7 @@ export const OAuthAccessTokenFieldSchema: FieldSchema[] = [
   },
   {
     name: 'expiresAt',
-    type: 'timestamp',
+    type: 'dateTime',
     nullable: true,
   },
   {
@@ -65,17 +65,17 @@ export const OAuthAccessTokenFieldSchema: FieldSchema[] = [
   },
   {
     name: 'createdAt',
-    type: 'timestamp',
+    type: 'dateTime',
     nullable: true,
   },
   {
     name: 'updatedAt',
-    type: 'timestamp',
+    type: 'dateTime',
     nullable: true,
   },
   {
     name: 'deletedAt',
-    type: 'timestamp',
+    type: 'dateTime',
     nullable: true,
   },
 ];

@@ -5,8 +5,7 @@
 import { OAuthScope, OAuthUpdateScopeByIdInput } from '@api/graphql';
 import { OAuthUpdateScopeByIdHandler } from '@app/o-auth/scope';
 import { Auth } from '@aurora/decorators';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()

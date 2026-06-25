@@ -1,30 +1,19 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
- *
- * MANUALLY MAINTAINED BLOCK (design D3 — first multi-write transaction):
- *   The transaction ORIGINATES here and TRAVELS THROUGH THE PORT.
- *   Pattern for reuse: open the transaction in the handler that owns the use case;
- *   thread it as `repositoryOptions.transaction` through every service and cross-BC port;
- *   the port contract takes `RepositoryOptions` so the transaction crosses the BC boundary
- *   without leaking Sequelize types into the consumer.
- *
- *   Any throw inside the callback rolls back the entire sequence — HubApp + OAuthApplication
- *   + OAuthClient + pivot — leaving no orphan rows (atomicity, correctness-over-throughput).
- *
- * @see openspec/changes/add-hub-oauth-provisioning/design.md — decision D3
  */
 import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql';
 import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
 import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app';
-import { HubAppFieldSchema } from '@app/hub/app/domain';
+import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
+import { hubValidateRedirectUri } from '@app/hub/app/shared';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import type { IIamPermissionWriter } from '@bridges/iam/permission';
 import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import type { IOAuthApplicationProvisioner } from '@bridges/o-auth/application';
-import { OAUTH_APPLICATION_PROVISIONER, validateRedirectUri } from '@bridges/o-auth/application';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
 import {
   BadRequestException,
   ConflictException,
@@ -42,50 +31,30 @@ export class HubCreateAppHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: HubCreateAppService,
     private readonly findByIdService: HubFindAppByIdService,
-    // ───────────────────────────────────────────────────────────────────────
-    // MANUALLY MAINTAINED: cross-BC provisioner (zero-leak port, design D2/D3)
-    // ───────────────────────────────────────────────────────────────────────
+    /* #region customizations */
     @Inject(OAUTH_APPLICATION_PROVISIONER)
     private readonly provisioner: IOAuthApplicationProvisioner,
     private readonly sequelize: Sequelize,
-    // ───────────────────────────────────────────────────────────────────────
-    // MANUALLY MAINTAINED: cross-BC IAM writer ports (H2.5, design D2a/D2b)
-    // ───────────────────────────────────────────────────────────────────────
     @Inject(IAM_PERMISSION_WRITER)
     private readonly permissionWriter: IIamPermissionWriter,
     @Inject(IAM_BOUNDED_CONTEXT_WRITER)
     private readonly boundedContextWriter: IIamBoundedContextWriter,
+    /* #endregion customizations */
   ) {}
 
   @EmitEvent('hub.app.created')
   @ApplySchema(HubAppFieldSchema)
   async main(payload: HubCreateAppInput, handlerMeta?: HandlerMeta): Promise<HubApp> {
-    // ————————————————————————————————————————————————————————————————————————
-    // MANUALLY MAINTAINED: validate `code` charset — must match ^[a-z0-9-]+$
-    // (no dots, no uppercase, no spaces, no unicode, no underscores).
-    // Enforced at the handler level; the YAML description notes this constraint.
+    /* #region customizations */
     // Field-schema `rules` do not support pattern/regex today (handler-only).
-    // ————————————————————————————————————————————————————————————————————————
-    const codeValue = payload.code as string;
-    if (!/^[a-z0-9-]+$/.test(codeValue)) {
+    if (!/^[a-z0-9-]+$/.test(payload.code)) {
       throw new BadRequestException(
-        `App code "${codeValue}" is invalid. Codes must contain only lowercase letters, digits, and hyphens (^[a-z0-9-]+$).`,
+        `App code "${payload.code}" is invalid. Codes must contain only lowercase letters, digits, and hyphens (^[a-z0-9-]+$).`,
       );
     }
 
-    // ————————————————————————————————————————————————————————————————————————
-    // MANUALLY MAINTAINED: validate redirectUri before opening the transaction
-    // ————————————————————————————————————————————————————————————————————————
-    validateRedirectUri(payload.redirectUri);
+    hubValidateRedirectUri(payload.redirectUri);
 
-    // ————————————————————————————————————————————————————————————————————————
-    // MANUALLY MAINTAINED: fail fast if APP_URL is not configured.
-    // APP_URL = this central backend's public base URL.
-    // Satellites consume it as OAUTH_HUB_SERVER_URL in their .env.
-    // hubServerUrl is shown once in the credential bundle — an empty value
-    // produces a broken .env for the operator. Throw before opening the
-    // transaction so no rows are written under a misconfigured environment.
-    // ————————————————————————————————————————————————————————————————————————
     const hubServerUrl = process.env.APP_URL;
     if (!hubServerUrl) {
       throw new InternalServerErrorException(
@@ -145,16 +114,17 @@ export class HubCreateAppHandler {
       //   A DB-level unique constraint on iam_bounded_context.name / iam_permission.name
       //   would provide an additional hard guarantee but remains a noted non-goal (Q4).
       //
-      //   If code or code.access already exists as a committed BC/permission name → throw
+      //   If code or hub.app.<code>.access already exists as a committed BC/permission name → throw
       //   ConflictException. The throw rolls back the entire TX: no HubApp, no OAuthApp,
       //   no BC, no permission.
       //
       // Writes 5–7 (inside the same TX):
       //   5. Create the per-app IamBoundedContext (name = code)
-      //   6. Create the dynamic permission <code>.access tied to the new BC
+      //   6. Create the dynamic permission hub.app.<code>.access tied to the new BC
       //   7. Attach it to the bootstrap Administrator role (best-effort, no-op if absent)
       // ──────────────────────────────────────────────────────────────────────
       const code = payload.code as string;
+      const permissionName = hubAppAccessPermissionName(code);
       const txRepoOptions = txOptions.repositoryOptions ?? {};
 
       // Guard — BC name collision
@@ -167,12 +137,12 @@ export class HubCreateAppHandler {
 
       // Guard — permission name collision
       const existingPermId = await this.permissionWriter.findIdByName(
-        `${code}.access`,
+        permissionName,
         txRepoOptions,
       );
       if (existingPermId) {
         throw new ConflictException(
-          `Permission "${code}.access" already exists; choose a different app code`,
+          `Permission "${permissionName}" already exists; choose a different app code`,
         );
       }
 
@@ -183,10 +153,10 @@ export class HubCreateAppHandler {
         txRepoOptions,
       );
 
-      // Write 6 — dynamic permission <code>.access tied to the new BC
+      // Write 6 — dynamic permission hub.app.<code>.access tied to the new BC
       const permissionId = randomUUID();
       await this.permissionWriter.createForBoundedContext(
-        { id: permissionId, name: `${code}.access`, boundedContextId: bcId },
+        { id: permissionId, name: permissionName, boundedContextId: bcId },
         txRepoOptions,
       );
 
@@ -194,7 +164,7 @@ export class HubCreateAppHandler {
       // Visibility note (@rule BR-IAM-ACCOUNT-001): an already-logged-in admin does NOT see
       // this new permission in their dPermissions snapshot immediately. dPermissions is a
       // snapshot embedded in the JWT at token issuance time; the admin will see the new app
-      // in their dashboard only after their next token issuance (login or token refresh).
+      // in their launchpad only after their next token issuance (login or token refresh).
       await this.permissionWriter.attachToRole(
         permissionId,
         BOOTSTRAP_ADMIN_ROLE_ID,

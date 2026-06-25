@@ -14,7 +14,7 @@ export class IamMeAccountHandler {
    * so it behaves identically under any `OAUTH_STRATEGY` (local-provider or aurora-hub). See
    * OpenSpec change `add-iam-me-account` (D1).
    */
-  async main(currentAccount: IamAccount): Promise<IamAccount> {
+  main(currentAccount: IamAccount): IamAccount {
     return currentAccount;
   }
 }

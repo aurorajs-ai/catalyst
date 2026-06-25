@@ -17,7 +17,10 @@ export {
   IamDeleteUserByIdService,
   IamDeleteUsersService,
   IamFindUserByIdService,
+
+  /* #region customizations */
   IamFindUserByUsernamePasswordService,
+  /* #endregion customizations */
   IamFindUserService,
   IamGetUsersService,
   IamPaginateUsersService,
@@ -28,7 +31,6 @@ export {
 // 4 - export handlers
 export {
   IamCreateUserHandler,
-  IamCreateUsersHandler,
   IamDeleteUserByIdHandler,
   IamDeleteUsersHandler,
   IamFindUserByIdHandler,
@@ -48,7 +50,9 @@ import { IamCreateUsersService } from './application/create/iam-create-users.ser
 import { IamDeleteUserByIdService } from './application/delete/iam-delete-user-by-id.service';
 import { IamDeleteUsersService } from './application/delete/iam-delete-users.service';
 import { IamFindUserByIdService } from './application/find/iam-find-user-by-id.service';
+/* #region customizations */
 import { IamFindUserByUsernamePasswordService } from './application/find/iam-find-user-by-username-password.service';
+/* #endregion customizations */
 import { IamFindUserService } from './application/find/iam-find-user.service';
 import { IamGetUsersService } from './application/get/iam-get-users.service';
 import { IamPaginateUsersService } from './application/paginate/iam-paginate-users.service';
@@ -57,7 +61,6 @@ import { IamUpdateUsersService } from './application/update/iam-update-users.ser
 
 // 6 - import handlers
 import { IamCreateUserHandler } from './application/create/iam-create-user.handler';
-import { IamCreateUsersHandler } from './application/create/iam-create-users.handler';
 import { IamDeleteUserByIdHandler } from './application/delete/iam-delete-user-by-id.handler';
 import { IamDeleteUsersHandler } from './application/delete/iam-delete-users.handler';
 import { IamFindUserByIdHandler } from './application/find/iam-find-user-by-id.handler';
@@ -71,7 +74,6 @@ import { IamUpdateUsersHandler } from './application/update/iam-update-users.han
 
 export const IamUserHandlers = [
   IamCreateUserHandler,
-  IamCreateUsersHandler,
   IamPaginateUsersHandler,
   IamGetUsersHandler,
   IamFindUserByIdHandler,
@@ -91,7 +93,9 @@ export const IamUserServices = [
   IamGetUsersService,
   IamFindUserService,
   IamFindUserByIdService,
+  /* #region customizations */
   IamFindUserByUsernamePasswordService,
+  /* #endregion customizations */
   IamCountUserService,
   IamUpdateUserByIdService,
   IamUpdateUsersService,

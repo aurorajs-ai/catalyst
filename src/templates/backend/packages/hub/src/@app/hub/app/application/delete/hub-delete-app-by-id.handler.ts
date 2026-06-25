@@ -26,9 +26,8 @@
  */
 import { HubApp } from '@api/graphql';
 import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
-import { HubAppFieldSchema } from '@app/hub/app/domain';
-import { EmitEvent, Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import type { IIamPermissionWriter } from '@bridges/iam/permission';
@@ -45,9 +44,7 @@ export class HubDeleteAppByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly deleteByIdService: HubDeleteAppByIdService,
     private readonly findByIdService: HubFindAppByIdService,
-    // ─────────────────────────────────────────────────────────────────────────
-    // MANUALLY MAINTAINED: cross-BC deprovisioner + Sequelize for the TX
-    // ─────────────────────────────────────────────────────────────────────────
+    /* #region customizations */
     @Inject(OAUTH_APPLICATION_PROVISIONER)
     private readonly provisioner: IOAuthApplicationProvisioner,
     private readonly sequelize: Sequelize,
@@ -59,6 +56,7 @@ export class HubDeleteAppByIdHandler {
     private readonly permissionWriter: IIamPermissionWriter,
     @Inject(IAM_BOUNDED_CONTEXT_WRITER)
     private readonly boundedContextWriter: IIamBoundedContextWriter,
+    /* #endregion customizations */
   ) {}
 
   @EmitEvent('hub.app.deleted')
@@ -89,10 +87,7 @@ export class HubDeleteAppByIdHandler {
       };
 
       // 1. Deprovision OAuth identity (cross-BC port, zero-leak)
-      await this.provisioner.deprovision(
-        app.applicationId as string,
-        txMeta.repositoryOptions ?? {},
-      );
+      await this.provisioner.deprovision(app.applicationId, txMeta.repositoryOptions ?? {});
 
       // 2. Delete the HubApp (joins the same transaction)
       await this.deleteByIdService.main(id, constraint, txMeta);
@@ -106,7 +101,7 @@ export class HubDeleteAppByIdHandler {
 
       // 3. Remove the per-app permission (and its role pivots) first
       await this.permissionWriter.deleteByName(
-        `${app.code as string}.access`,
+        hubAppAccessPermissionName(app.code as string),
         txMeta.repositoryOptions ?? {},
       );
 

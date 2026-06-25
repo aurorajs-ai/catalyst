@@ -5,8 +5,7 @@
 import { IamTenant } from '@api/graphql';
 import { IamDeleteTenantByIdService, IamFindTenantByIdService } from '@app/iam/tenant';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
-import { EmitEvent, Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

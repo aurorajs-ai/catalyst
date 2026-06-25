@@ -35,7 +35,9 @@ jest.mock('@app/o-auth/access-token', () => ({
 jest.mock('@app/o-auth/refresh-token', () => ({
   OAuthSequelizeRefreshTokenRepository: class OAuthSequelizeRefreshTokenRepository {},
 }));
-jest.mock('./generate-application-secret');
+jest.mock('@app/o-auth/shared', () => ({
+  generateApplicationSecret: jest.fn(),
+}));
 
 // — imports (load after jest.mock hoisting resolves to stubs) ——————————————
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
@@ -50,10 +52,10 @@ import {
 } from '@app/o-auth/application-client';
 import { OAuthCreateClientHandler, OAuthSequelizeClientRepository } from '@app/o-auth/client';
 import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
+import { generateApplicationSecret } from '@app/o-auth/shared';
 import { InternalServerErrorException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Op } from 'sequelize';
-import { generateApplicationSecret } from './generate-application-secret';
 import { OAuthApplicationProvisionerAdapter } from './o-auth-application-provisioner.adapter';
 
 describe('OAuthApplicationProvisionerAdapter', () => {

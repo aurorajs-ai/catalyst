@@ -3,7 +3,7 @@
  * @source cliter/hub/app.aurora.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
- *   - @Auth('hub.dashboard.access') — FIX 3: replaces bare @Auth().
+ *   - @Auth('hub.launchpad.access') — FIX 3: replaces bare @Auth().
  *   - No body payload — result is always scoped to currentAccount.
  *   - @CurrentAccount() param decorator for account injection.
  */
@@ -16,8 +16,8 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[hub] app')
 @Controller('hub/app/my-preferences')
-// FIX 3: hub.dashboard.access gates all user-facing dashboard endpoints.
-@Auth('hub.dashboard.access')
+// FIX 3: hub.launchpad.access gates all user-facing launchpad endpoints.
+@Auth('hub.launchpad.access')
 export class HubMyPreferencesAppController {
   constructor(private readonly handler: HubMyPreferencesAppHandler) {}
 

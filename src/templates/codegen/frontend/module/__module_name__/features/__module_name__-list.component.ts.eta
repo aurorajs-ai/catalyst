@@ -139,7 +139,6 @@
     // HlmAlertDialog is only used by the delete confirmation dialog.
     ...(!deleteExcluded ? [{ items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' }] : []),
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
-    { items: ['HlmIconImports'], path: '@spartan-ng/helm/icon' },
     { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
     { items: ['flexRenderComponent'], path: '@tanstack/angular-table' },
     // lastValueFrom is only used in onConfirmDelete.
@@ -239,7 +238,6 @@
     // HlmAlertDialogImports is only used by the delete confirmation dialog.
     ...(!deleteExcluded ? ['HlmAlertDialogImports'] : []),
     'HlmButtonImports',
-    'HlmIconImports',
   ];
   if (isDialog) {
     componentImports.push('HlmDialogImports');
@@ -314,8 +312,6 @@ _%>
             <ng-icon
               name="lucidePlus"
               class="sm:mr-1"
-              hlm
-              size="sm"
             />
             <span class="hidden sm:inline">{{ t('New.<%= it.genderKey %>') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</span>
           </button>
@@ -328,8 +324,6 @@ _%>
             <ng-icon
               name="lucidePlus"
               class="sm:mr-1"
-              hlm
-              size="sm"
             />
             <span class="hidden sm:inline">{{ t('New.<%= it.genderKey %>') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</span>
           </a>

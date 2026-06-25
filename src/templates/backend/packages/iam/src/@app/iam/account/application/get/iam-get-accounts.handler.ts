@@ -5,8 +5,7 @@
 import { IamAccount } from '@api/graphql';
 import { IamGetAccountsService } from '@app/iam/account';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
-import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

@@ -10,6 +10,7 @@ export { OAuthUpdateAccessTokensDto } from './dto/o-auth-update-access-tokens.dt
 
 // 2 - export controllers
 export {
+  OAuthCountAccessTokenController,
   OAuthDeleteAccessTokenByIdController,
   OAuthFindAccessTokenByIdController,
   OAuthFindAccessTokenController,
@@ -19,6 +20,7 @@ export {
 
 // 3 - export resolvers
 export {
+  OAuthCountAccessTokenResolver,
   OAuthDeleteAccessTokenByIdResolver,
   OAuthFindAccessTokenByIdResolver,
   OAuthFindAccessTokenResolver,
@@ -27,6 +29,7 @@ export {
 };
 
 // 4 - import controllers
+import { OAuthCountAccessTokenController } from './controllers/o-auth-count-access-token.controller';
 import { OAuthDeleteAccessTokenByIdController } from './controllers/o-auth-delete-access-token-by-id.controller';
 import { OAuthFindAccessTokenByIdController } from './controllers/o-auth-find-access-token-by-id.controller';
 import { OAuthFindAccessTokenController } from './controllers/o-auth-find-access-token.controller';
@@ -34,6 +37,7 @@ import { OAuthGetAccessTokensController } from './controllers/o-auth-get-access-
 import { OAuthPaginateAccessTokensController } from './controllers/o-auth-paginate-access-tokens.controller';
 
 // 5 - import resolvers
+import { OAuthCountAccessTokenResolver } from './resolvers/o-auth-count-access-token.resolver';
 import { OAuthDeleteAccessTokenByIdResolver } from './resolvers/o-auth-delete-access-token-by-id.resolver';
 import { OAuthFindAccessTokenByIdResolver } from './resolvers/o-auth-find-access-token-by-id.resolver';
 import { OAuthFindAccessTokenResolver } from './resolvers/o-auth-find-access-token.resolver';
@@ -42,6 +46,7 @@ import { OAuthPaginateAccessTokensResolver } from './resolvers/o-auth-paginate-a
 
 export const OAuthAccessTokenApiControllers = [
   OAuthPaginateAccessTokensController,
+  OAuthCountAccessTokenController,
   OAuthGetAccessTokensController,
   OAuthFindAccessTokenByIdController,
   OAuthFindAccessTokenController,
@@ -50,6 +55,7 @@ export const OAuthAccessTokenApiControllers = [
 
 export const OAuthAccessTokenApiResolvers = [
   OAuthPaginateAccessTokensResolver,
+  OAuthCountAccessTokenResolver,
   OAuthGetAccessTokensResolver,
   OAuthFindAccessTokenByIdResolver,
   OAuthFindAccessTokenResolver,

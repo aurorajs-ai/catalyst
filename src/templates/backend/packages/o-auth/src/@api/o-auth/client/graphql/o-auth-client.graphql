@@ -27,7 +27,7 @@ type OAuthClient {
   """
   Array of available scope codes for this client. Defines which permissions can be requested. Example: ["read:users", "write:posts"]. NULL means all scopes available.
   """
-  scopeOptions: [GraphQLString]
+  scopeOptions: [GraphQLString!]
   """
   Human-readable name for the client. Displayed in authorization prompts and admin interfaces. Example: "Web Application", "Mobile App - iOS".
   """
@@ -63,22 +63,22 @@ type OAuthClient {
   """
   Timestamp when the client was created. Automatically set on creation.
   """
-  createdAt: GraphQLTimestamp
+  createdAt: GraphQLISODateTime
   """
   Timestamp when the client was last updated. Automatically updated on modification.
   """
-  updatedAt: GraphQLTimestamp
+  updatedAt: GraphQLISODateTime
   """
   Soft delete timestamp. NULL means active client. When set, client is excluded from normal queries but preserved for audit trail.
   """
-  deletedAt: GraphQLTimestamp
+  deletedAt: GraphQLISODateTime
 }
 
 input OAuthCreateClientInput {
   id: ID!
   grantType: OAuthClientGrantTypeEnum!
-  applicationIds: [ID]
-  scopeOptions: [GraphQLString]
+  applicationIds: [ID!]
+  scopeOptions: [GraphQLString!]
   name: GraphQLString!
   isMaster: GraphQLBoolean!
   authUrl: GraphQLString
@@ -91,8 +91,8 @@ input OAuthCreateClientInput {
 input OAuthUpdateClientByIdInput {
   id: ID!
   grantType: OAuthClientGrantTypeEnum
-  applicationIds: [ID]
-  scopeOptions: [GraphQLString]
+  applicationIds: [ID!]
+  scopeOptions: [GraphQLString!]
   name: GraphQLString
   isMaster: GraphQLBoolean
   authUrl: GraphQLString
@@ -105,8 +105,8 @@ input OAuthUpdateClientByIdInput {
 input OAuthUpdateClientsInput {
   id: ID
   grantType: OAuthClientGrantTypeEnum
-  applicationIds: [ID]
-  scopeOptions: [GraphQLString]
+  applicationIds: [ID!]
+  scopeOptions: [GraphQLString!]
   name: GraphQLString
   isMaster: GraphQLBoolean
   authUrl: GraphQLString

@@ -11,7 +11,7 @@
  * Pattern: test the HANDLER directly (never the @Auth-decorated resolver/controller —
  *   Jest+@Auth ESM limitation, project memory).
  *
- * ESM cascade workaround: the hub/app module chain imports o-auth → core-back → core-common (ESM).
+ * ESM cascade workaround: the hub/app module chain imports o-auth → core-back.
  * We mock the modules that trigger the cascade, following the pattern in hub-create-app.handler.spec.ts.
  */
 

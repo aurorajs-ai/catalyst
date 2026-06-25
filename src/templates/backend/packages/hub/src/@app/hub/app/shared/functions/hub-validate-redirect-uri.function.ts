@@ -15,7 +15,7 @@ import { BadRequestException } from '@nestjs/common';
  *
  * @throws BadRequestException when the URI is invalid
  */
-export function validateRedirectUri(uri: string): void {
+export function hubValidateRedirectUri(uri: string): void {
   if (!uri) {
     throw new BadRequestException({
       message: 'redirectUri is required',

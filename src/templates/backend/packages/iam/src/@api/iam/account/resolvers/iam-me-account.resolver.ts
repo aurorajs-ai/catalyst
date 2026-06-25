@@ -14,7 +14,7 @@ export class IamMeAccountResolver {
   constructor(private readonly handler: IamMeAccountHandler) {}
 
   @Query('iamMeAccount')
-  async main(@CurrentAccount() currentAccount: IamAccount): Promise<IamAccount> {
-    return await this.handler.main(currentAccount);
+  main(@CurrentAccount() currentAccount: IamAccount): IamAccount {
+    return this.handler.main(currentAccount);
   }
 }
