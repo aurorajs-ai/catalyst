@@ -16,7 +16,7 @@ import {
   IamFindBoundedContextService,
 } from '@app/iam/bounded-context';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import type { IamBoundedContextWriterInput, IIamBoundedContextWriter } from '../ports';
 

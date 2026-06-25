@@ -4,15 +4,13 @@
  */
 import { IamUpdateRoleByIdInput } from '@api/graphql';
 import { IamUpdateRoleByIdDto } from '@api/iam/role';
-import { HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamInheritPermissionsRoleRoleHandler {
-  constructor() {
-    // TODO: inject services needed for this operation
-  }
+  // TODO: inject services needed for this operation
+  constructor() {}
 
   async main(
     payload: IamUpdateRoleByIdInput | IamUpdateRoleByIdDto,

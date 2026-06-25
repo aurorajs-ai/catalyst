@@ -41,15 +41,15 @@ type IamRole {
   """
   Timestamp when the role was created. Automatically set on record creation. Part of the audit trail for tracking role lifecycle and compliance requirements. Used for reporting on role creation patterns and security audits.
   """
-  createdAt: GraphQLTimestamp
+  createdAt: GraphQLISODateTime
   """
   Timestamp of the last modification to this role. Automatically updated on any field change. Used for tracking role evolution, cache invalidation, and audit compliance. Particularly important for security audits to track when role permissions or settings were modified. Critical for compliance with access control change tracking requirements.
   """
-  updatedAt: GraphQLTimestamp
+  updatedAt: GraphQLISODateTime
   """
   Soft delete timestamp. NULL indicates an active role. When set, the role is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted roles cannot be assigned to new accounts, but existing assignments remain in the database for audit trails. Master roles (isMaster=true) are protected and cannot be deleted. Used for compliance with data retention policies while maintaining referential integrity.
   """
-  deletedAt: GraphQLTimestamp
+  deletedAt: GraphQLISODateTime
 }
 
 input IamCreateRoleInput {
@@ -59,8 +59,8 @@ input IamCreateRoleInput {
   defaultRedirection: GraphQLString
   hasHiddenVerticalNavigation: GraphQLBoolean
   isMaster: GraphQLBoolean!
-  permissionIds: [ID]
-  accountIds: [ID]
+  permissionIds: [ID!]
+  accountIds: [ID!]
 }
 
 input IamUpdateRoleByIdInput {
@@ -70,8 +70,8 @@ input IamUpdateRoleByIdInput {
   defaultRedirection: GraphQLString
   hasHiddenVerticalNavigation: GraphQLBoolean
   isMaster: GraphQLBoolean
-  permissionIds: [ID]
-  accountIds: [ID]
+  permissionIds: [ID!]
+  accountIds: [ID!]
 }
 
 input IamUpdateRolesInput {
@@ -81,8 +81,8 @@ input IamUpdateRolesInput {
   defaultRedirection: GraphQLString
   hasHiddenVerticalNavigation: GraphQLBoolean
   isMaster: GraphQLBoolean
-  permissionIds: [ID]
-  accountIds: [ID]
+  permissionIds: [ID!]
+  accountIds: [ID!]
 }
 type Query {
   iamFindRole(query: QueryStatement, constraint: QueryStatement): IamRole

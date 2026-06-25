@@ -8,8 +8,7 @@ import {
   IamUpdateTenantsAccountsService,
 } from '@app/iam/tenant-account';
 import { IamTenantAccountFieldSchema } from '@app/iam/tenant-account/domain';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

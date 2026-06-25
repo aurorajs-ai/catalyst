@@ -1,3 +1,7 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/account.aurora.yaml
+ */
 import {
   IamAccount,
   IamAccountTypeEnum,
@@ -14,8 +18,15 @@ import { IamGetRolesService } from '@app/iam/role';
 import { iamCreatePermissionsFromRoles, IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamCreateUserService } from '@app/iam/user';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Arr, Obj, Operator, uuid } from '@aurorajs.dev/core-common';
+import {
+  ApplySchema,
+  Arr,
+  EmitEvent,
+  HandlerMeta,
+  Obj,
+  Operator,
+  uuid,
+} from '@aurorajs.dev/core-back';
 import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client';
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -37,8 +48,8 @@ export class IamCreateAccountHandler {
   @EmitEvent('iam.account.created')
   @ApplySchema(IamAccountFieldSchema)
   async main(
-    currentAccount: IamAccount,
     payload: IamCreateAccountInput,
+    currentAccount: IamAccount,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount> {
     // #region pre-validate USER block

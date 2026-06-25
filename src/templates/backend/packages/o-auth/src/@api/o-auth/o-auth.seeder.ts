@@ -6,8 +6,8 @@ import { boundedContexts, permissions } from '@app/o-auth/o-auth.seed';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
   type IIamBoundedContextSeeder,
-} from '@bridges/iam/bounded-context';
-import { IAM_PERMISSION_SEEDER, type IIamPermissionSeeder } from '@bridges/iam/permission';
+} from '@bridges/iam/bounded-context/ports';
+import { IAM_PERMISSION_SEEDER, type IIamPermissionSeeder } from '@bridges/iam/permission/ports';
 import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()

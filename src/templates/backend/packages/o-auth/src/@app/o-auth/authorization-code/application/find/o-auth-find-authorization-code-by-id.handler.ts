@@ -5,8 +5,7 @@
 import { OAuthAuthorizationCode } from '@api/graphql';
 import { OAuthFindAuthorizationCodeByIdService } from '@app/o-auth/authorization-code';
 import { OAuthAuthorizationCodeFieldSchema } from '@app/o-auth/authorization-code/domain';
-import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()

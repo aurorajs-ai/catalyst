@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app-account.aurora.yaml
  */
-import { HubAppAccount } from '@api/graphql';
+import { HubAppAccount, HubCreateAppAccountInput } from '@api/graphql';
 import { HubSequelizeAppAccountRepository } from '@app/hub/app-account';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
@@ -11,7 +11,7 @@ import { Injectable } from '@nestjs/common';
 export class HubCreateAppAccountService {
   constructor(private readonly repository: HubSequelizeAppAccountRepository) {}
 
-  async main(payload: any, handlerMeta?: HandlerMeta): Promise<void> {
+  async main(payload: HubCreateAppAccountInput, handlerMeta?: HandlerMeta): Promise<void> {
     await this.repository.create(payload, {
       createOptions: handlerMeta?.repositoryOptions,
       finderQueryStatement: (aggregate: HubAppAccount) => ({

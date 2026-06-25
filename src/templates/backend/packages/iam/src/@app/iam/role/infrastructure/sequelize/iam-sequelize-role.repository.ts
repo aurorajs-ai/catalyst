@@ -2,15 +2,30 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { IamCreateRoleInput, IamRole, IamUpdateRoleByIdInput } from '@api/graphql';
+import {
+  IamCreateRoleInput,
+  IamRole,
+  IamUpdateRoleByIdInput,
+  IamUpdateRolesInput,
+} from '@api/graphql';
 import { IamRoleModel } from '@app/iam/role';
-import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
-import { LiteralObject } from '@aurorajs.dev/core-common';
+import {
+  AuditingRunner,
+  ICriteria,
+  LiteralObject,
+  SequelizeCatalystRepository,
+} from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 
 @Injectable()
-export class IamSequelizeRoleRepository extends SequelizeCatalystRepository<IamRoleModel, IamRole> {
+export class IamSequelizeRoleRepository extends SequelizeCatalystRepository<
+  IamRoleModel,
+  IamRole,
+  IamCreateRoleInput,
+  IamUpdateRoleByIdInput,
+  IamUpdateRolesInput
+> {
   constructor(
     @InjectModel(IamRoleModel)
     public readonly repository: typeof IamRoleModel,

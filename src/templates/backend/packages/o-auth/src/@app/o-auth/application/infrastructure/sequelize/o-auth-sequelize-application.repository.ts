@@ -6,17 +6,25 @@ import {
   OAuthApplication,
   OAuthCreateApplicationInput,
   OAuthUpdateApplicationByIdInput,
+  OAuthUpdateApplicationsInput,
 } from '@api/graphql';
 import { OAuthApplicationModel } from '@app/o-auth/application';
-import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
-import { LiteralObject } from '@aurorajs.dev/core-common';
+import {
+  AuditingRunner,
+  ICriteria,
+  LiteralObject,
+  SequelizeCatalystRepository,
+} from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 
 @Injectable()
 export class OAuthSequelizeApplicationRepository extends SequelizeCatalystRepository<
   OAuthApplicationModel,
-  OAuthApplication
+  OAuthApplication,
+  OAuthCreateApplicationInput,
+  OAuthUpdateApplicationByIdInput,
+  OAuthUpdateApplicationsInput
 > {
   constructor(
     @InjectModel(OAuthApplicationModel)

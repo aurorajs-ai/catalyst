@@ -8,8 +8,7 @@ import {
   OAuthUpdateApplicationClientByIdService,
 } from '@app/o-auth/application-client';
 import { OAuthApplicationClientFieldSchema } from '@app/o-auth/application-client/domain';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Obj, QueryStatement } from '@aurorajs.dev/core-common';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

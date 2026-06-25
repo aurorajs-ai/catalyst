@@ -29,8 +29,8 @@ export {
   IamCheckPasswordMeAccountHandler,
   IamCheckUniqueEmailAccountHandler,
   IamCheckUniqueUsernameAccountHandler,
+  IamCountAccountHandler,
   IamCreateAccountHandler,
-  IamCreateAccountsHandler,
   IamDeleteAccountByIdHandler,
   IamDeleteAccountsHandler,
   IamFindAccountByIdHandler,
@@ -61,8 +61,8 @@ import { IamUpdateAccountsService } from './application/update/iam-update-accoun
 import { IamCheckPasswordMeAccountHandler } from './application/check-password-me/iam-check-password-me-account.handler';
 import { IamCheckUniqueEmailAccountHandler } from './application/check-unique-email/iam-check-unique-email-account.handler';
 import { IamCheckUniqueUsernameAccountHandler } from './application/check-unique-username/iam-check-unique-username-account.handler';
+import { IamCountAccountHandler } from './application/count/iam-count-account.handler';
 import { IamCreateAccountHandler } from './application/create/iam-create-account.handler';
-import { IamCreateAccountsHandler } from './application/create/iam-create-accounts.handler';
 import { IamDeleteAccountByIdHandler } from './application/delete/iam-delete-account-by-id.handler';
 import { IamDeleteAccountsHandler } from './application/delete/iam-delete-accounts.handler';
 import { IamFindAccountByIdHandler } from './application/find/iam-find-account-by-id.handler';
@@ -77,8 +77,8 @@ import { IamUpdateAccountsHandler } from './application/update/iam-update-accoun
 
 export const IamAccountHandlers = [
   IamCreateAccountHandler,
-  IamCreateAccountsHandler,
   IamPaginateAccountsHandler,
+  IamCountAccountHandler,
   IamGetAccountsHandler,
   IamFindAccountByIdHandler,
   IamFindAccountHandler,

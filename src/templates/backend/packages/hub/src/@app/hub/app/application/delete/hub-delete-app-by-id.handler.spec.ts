@@ -19,6 +19,7 @@ jest.mock('@app/hub/app', () => ({
 }));
 jest.mock('@app/hub/app/domain', () => ({
   HubAppFieldSchema: [],
+  hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
 }));
 jest.mock('@bridges/o-auth/application', () => ({
   IOAuthApplicationProvisioner: class IOAuthApplicationProvisioner {},
@@ -214,11 +215,11 @@ describe('HubDeleteAppByIdHandler', () => {
   // ─── IAM writes (D4, H2.5 tasks 4.1/4.2) ────────────────────────────────
 
   describe('IAM permission + bounded-context removal inside deprovisioning TX (D4)', () => {
-    it('(d) calls permissionWriter.deleteByName with code.access inside the transaction', async () => {
+    it('(d) calls permissionWriter.deleteByName with hub.app.<code>.access inside the transaction', async () => {
       await handler.main(APP_ID, undefined, buildHandlerMeta());
 
       expect(mockPermissionWriter.deleteByName).toHaveBeenCalledWith(
-        'myapp.access',
+        'hub.app.myapp.access',
         expect.objectContaining({ transaction: mockTransaction }),
       );
     });

@@ -3,7 +3,7 @@
  * @source cliter/hub/app.aurora.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
- *   - @Auth('hub.dashboard.access') — FIX 3: replaces bare @Auth().
+ *   - @Auth('hub.launchpad.access') — FIX 3: replaces bare @Auth().
  *   - Payload type: HubReorderAppsInput (not HubUpdateAppByIdInput).
  *   - @CurrentAccount() param decorator for account injection.
  */
@@ -14,8 +14,8 @@ import { CurrentAccount } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
-// FIX 3: hub.dashboard.access gates all user-facing dashboard endpoints.
-@Auth('hub.dashboard.access')
+// FIX 3: hub.launchpad.access gates all user-facing launchpad endpoints.
+@Auth('hub.launchpad.access')
 export class HubReorderAppsAppResolver {
   constructor(private readonly handler: HubReorderAppsAppHandler) {}
 

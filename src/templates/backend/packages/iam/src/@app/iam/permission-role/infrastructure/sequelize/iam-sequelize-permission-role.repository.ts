@@ -2,7 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission-role.aurora.yaml
  */
-import { IamPermissionRole } from '@api/graphql';
+import {
+  IamCreatePermissionRoleInput,
+  IamPermissionRole,
+  IamUpdatePermissionRoleByIdInput,
+  IamUpdatePermissionsRolesInput,
+} from '@api/graphql';
 import { IamPermissionRoleModel } from '@app/iam/permission-role';
 import { AuditingRunner, ICriteria, SequelizeCatalystRepository } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
@@ -11,7 +16,10 @@ import { InjectModel } from '@nestjs/sequelize';
 @Injectable()
 export class IamSequelizePermissionRoleRepository extends SequelizeCatalystRepository<
   IamPermissionRoleModel,
-  IamPermissionRole
+  IamPermissionRole,
+  IamCreatePermissionRoleInput,
+  IamUpdatePermissionRoleByIdInput,
+  IamUpdatePermissionsRolesInput
 > {
   constructor(
     @InjectModel(IamPermissionRoleModel)

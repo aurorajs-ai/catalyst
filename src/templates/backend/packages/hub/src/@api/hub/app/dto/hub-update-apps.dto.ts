@@ -22,7 +22,7 @@ export class HubUpdateAppsDto {
   @ApiProperty({
     type: String,
     description:
-      'Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB dashboard, app launcher, and navigation menus. Can be updated without affecting infrastructure.',
+      'Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB launchpad, app launcher, and navigation menus. Can be updated without affecting infrastructure.',
   })
   name?: string;
 
@@ -36,28 +36,28 @@ export class HubUpdateAppsDto {
   @ApiProperty({
     type: String,
     description:
-      'Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB dashboard. Must include protocol (https). Provided at registration time.',
+      'Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB launchpad. Must include protocol (https). Provided at registration time.',
   })
   url?: string;
 
   @ApiProperty({
     type: String,
     description:
-      "URL to the app's logo (SVG or raster image) shown in the HUB dashboard card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI.",
+      "URL to the app's logo (SVG or raster image) shown in the HUB launchpad card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI.",
   })
   icon?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Hex color code for the app card in the HUB dashboard (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform\'s primary color.',
+      'Hex color code for the app card in the HUB launchpad (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform\'s primary color.',
   })
   color?: string;
 
   @ApiProperty({
     type: Number,
     description:
-      'Display order of the app in the HUB dashboard and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps.',
+      'Display order of the app in the HUB launchpad and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps.',
   })
   sort?: number;
 
@@ -72,7 +72,7 @@ export class HubUpdateAppsDto {
   @ApiProperty({
     type: Boolean,
     description:
-      'Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB dashboard and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true.',
+      'Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB launchpad and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true.',
   })
   isActive?: boolean;
 }

@@ -5,8 +5,7 @@
 import { OAuthApplicationClient } from '@api/graphql';
 import { OAuthFindApplicationClientByIdService } from '@app/o-auth/application-client';
 import { OAuthApplicationClientFieldSchema } from '@app/o-auth/application-client/domain';
-import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()

@@ -2,7 +2,7 @@
  * Supplier-side adapter for the IIamPermissionWriter port.
  *
  * Implements per-row create/find/delete/attach operations for IAM permissions,
- * as needed by the Hub registration and deprovisioning transactions.
+ * as needed by the Hub registration, deprovisioning, and boot-reconciliation transactions.
  *
  * Zero-leak variant: registered in IamModule.providers (not BridgesModule),
  * so internal IAM services never need to be exported. BridgesModule maps the
@@ -22,7 +22,7 @@ import {
 } from '@app/iam/permission-role';
 import { IamFindRoleByIdService } from '@app/iam/role';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 import type { IamPermissionWriterInput, IIamPermissionWriter } from '../ports';
 

@@ -15,7 +15,7 @@ type HubApp {
   """
   code: GraphQLString!
   """
-  Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB dashboard, app launcher, and navigation menus. Can be updated without affecting infrastructure.
+  Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB launchpad, app launcher, and navigation menus. Can be updated without affecting infrastructure.
   """
   name: GraphQLString!
   """
@@ -23,19 +23,19 @@ type HubApp {
   """
   description: GraphQLString
   """
-  Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB dashboard. Must include protocol (https). Provided at registration time.
+  Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB launchpad. Must include protocol (https). Provided at registration time.
   """
   url: GraphQLString!
   """
-  URL to the app's logo (SVG or raster image) shown in the HUB dashboard card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI.
+  URL to the app's logo (SVG or raster image) shown in the HUB launchpad card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI.
   """
   icon: GraphQLString
   """
-  Hex color code for the app card in the HUB dashboard (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color.
+  Hex color code for the app card in the HUB launchpad (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color.
   """
   color: GraphQLString
   """
-  Display order of the app in the HUB dashboard and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps.
+  Display order of the app in the HUB launchpad and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps.
   """
   sort: GraphQLInt
   """
@@ -44,21 +44,21 @@ type HubApp {
   applicationId: ID!
   application: OAuthApplication
   """
-  Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB dashboard and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true.
+  Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB launchpad and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true.
   """
   isActive: GraphQLBoolean!
   """
   Timestamp when the app was registered in the HUB. Automatically set on record creation. Used for tracking when apps were added to the ecosystem.
   """
-  createdAt: GraphQLTimestamp
+  createdAt: GraphQLISODateTime
   """
   Timestamp of the last modification to this app record. Automatically updated on any field change. Used for cache invalidation and audit trail.
   """
-  updatedAt: GraphQLTimestamp
+  updatedAt: GraphQLISODateTime
   """
   Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion.
   """
-  deletedAt: GraphQLTimestamp
+  deletedAt: GraphQLISODateTime
   """
   One-time credential bundle. Populated ONLY on the create mutation response; always NULL on all
   other queries and mutations. The secret is never stored or retrievable — copy before closing the dialog.
@@ -71,13 +71,21 @@ One-time credential bundle returned on HubApp creation.
 The secret is shown ONCE and never retrievable again.
 """
 type HubAppCredentials {
-  """This central backend's public base URL. Satellites consume it as OAUTH_HUB_SERVER_URL in their .env."""
+  """
+  This central backend's public base URL. Satellites consume it as OAUTH_HUB_SERVER_URL in their .env.
+  """
   hubServerUrl: GraphQLString!
-  """Public OAuth client_id (= HubApp.code = OAuthApplication.code). Used as OAUTH_APPLICATION_CODE."""
+  """
+  Public OAuth client_id (= HubApp.code = OAuthApplication.code). Used as OAUTH_APPLICATION_CODE.
+  """
   code: GraphQLString!
-  """Client secret for the satellite OAuth application. Used as OAUTH_APPLICATION_SECRET. SHOWN ONCE — copy before closing."""
+  """
+  Client secret for the satellite OAuth application. Used as OAUTH_APPLICATION_SECRET. SHOWN ONCE — copy before closing.
+  """
   secret: GraphQLString!
-  """Redirect URI registered for this satellite app. Used as OAUTH_REDIRECT_URI."""
+  """
+  Redirect URI registered for this satellite app. Used as OAUTH_REDIRECT_URI.
+  """
   redirectUri: GraphQLString!
 }
 

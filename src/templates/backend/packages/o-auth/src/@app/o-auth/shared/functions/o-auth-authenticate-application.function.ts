@@ -1,5 +1,5 @@
 import { type OAuthApplication } from '@api/graphql';
-import type { QueryStatement } from '@aurorajs.dev/core-common';
+import type { QueryStatement } from '@aurorajs.dev/core-back';
 import * as bcrypt from 'bcrypt';
 import { InvalidClientError } from '../../flows/domain/errors';
 

@@ -13,6 +13,7 @@ export {
   IamCheckPasswordMeAccountController,
   IamCheckUniqueEmailAccountController,
   IamCheckUniqueUsernameAccountController,
+  IamCountAccountController,
   IamCreateAccountController,
   IamDeleteAccountByIdController,
   IamDeleteAccountsController,
@@ -32,6 +33,7 @@ export {
   IamCheckPasswordMeAccountResolver,
   IamCheckUniqueEmailAccountResolver,
   IamCheckUniqueUsernameAccountResolver,
+  IamCountAccountResolver,
   IamCreateAccountResolver,
   IamDeleteAccountByIdResolver,
   IamDeleteAccountsResolver,
@@ -50,6 +52,7 @@ export {
 import { IamCheckPasswordMeAccountController } from './controllers/iam-check-password-me-account.controller';
 import { IamCheckUniqueEmailAccountController } from './controllers/iam-check-unique-email-account.controller';
 import { IamCheckUniqueUsernameAccountController } from './controllers/iam-check-unique-username-account.controller';
+import { IamCountAccountController } from './controllers/iam-count-account.controller';
 import { IamCreateAccountController } from './controllers/iam-create-account.controller';
 import { IamDeleteAccountByIdController } from './controllers/iam-delete-account-by-id.controller';
 import { IamDeleteAccountsController } from './controllers/iam-delete-accounts.controller';
@@ -67,6 +70,7 @@ import { IamUpdateMeAccountController } from './controllers/iam-update-me-accoun
 import { IamCheckPasswordMeAccountResolver } from './resolvers/iam-check-password-me-account.resolver';
 import { IamCheckUniqueEmailAccountResolver } from './resolvers/iam-check-unique-email-account.resolver';
 import { IamCheckUniqueUsernameAccountResolver } from './resolvers/iam-check-unique-username-account.resolver';
+import { IamCountAccountResolver } from './resolvers/iam-count-account.resolver';
 import { IamCreateAccountResolver } from './resolvers/iam-create-account.resolver';
 import { IamDeleteAccountByIdResolver } from './resolvers/iam-delete-account-by-id.resolver';
 import { IamDeleteAccountsResolver } from './resolvers/iam-delete-accounts.resolver';
@@ -83,6 +87,7 @@ import { IamUpdateMeAccountResolver } from './resolvers/iam-update-me-account.re
 export const IamAccountApiControllers = [
   IamCreateAccountController,
   IamPaginateAccountsController,
+  IamCountAccountController,
   IamGetAccountsController,
   IamFindAccountByIdController,
   IamFindAccountController,
@@ -101,6 +106,7 @@ export const IamAccountApiControllers = [
 export const IamAccountApiResolvers = [
   IamCreateAccountResolver,
   IamPaginateAccountsResolver,
+  IamCountAccountResolver,
   IamGetAccountsResolver,
   IamFindAccountByIdResolver,
   IamFindAccountResolver,

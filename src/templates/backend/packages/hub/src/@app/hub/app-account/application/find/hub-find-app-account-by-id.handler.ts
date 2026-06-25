@@ -5,8 +5,7 @@
 import { HubAppAccount } from '@api/graphql';
 import { HubFindAppAccountByIdService } from '@app/hub/app-account';
 import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain';
-import { Format, HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()

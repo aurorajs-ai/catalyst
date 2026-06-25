@@ -21,40 +21,40 @@ type OAuthScope {
   """
   Array of role IDs that have access to this scope. Links scopes to the IAM role system for permission management. NULL means no role restrictions.
   """
-  roleIds: [ID]
+  roleIds: [ID!]
   """
   Timestamp when the scope was created. Automatically set on creation.
   """
-  createdAt: GraphQLTimestamp
+  createdAt: GraphQLISODateTime
   """
   Timestamp when the scope was last updated. Automatically updated on modification.
   """
-  updatedAt: GraphQLTimestamp
+  updatedAt: GraphQLISODateTime
   """
   Soft delete timestamp. NULL means active scope. When set, scope is excluded from normal queries but preserved for audit trail.
   """
-  deletedAt: GraphQLTimestamp
+  deletedAt: GraphQLISODateTime
 }
 
 input OAuthCreateScopeInput {
   id: ID!
   code: GraphQLString!
   name: GraphQLString!
-  roleIds: [ID]
+  roleIds: [ID!]
 }
 
 input OAuthUpdateScopeByIdInput {
   id: ID!
   code: GraphQLString
   name: GraphQLString
-  roleIds: [ID]
+  roleIds: [ID!]
 }
 
 input OAuthUpdateScopesInput {
   id: ID
   code: GraphQLString
   name: GraphQLString
-  roleIds: [ID]
+  roleIds: [ID!]
 }
 type Query {
   oAuthFindScope(query: QueryStatement, constraint: QueryStatement): OAuthScope

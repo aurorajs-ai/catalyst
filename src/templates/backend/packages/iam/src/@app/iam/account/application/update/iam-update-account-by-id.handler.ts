@@ -1,4 +1,13 @@
-import { IamAccount, IamAccountTypeEnum, IamUpdateAccountByIdInput } from '@api/graphql';
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/account.aurora.yaml
+ */
+import {
+  IamAccount,
+  IamAccountTypeEnum,
+  IamUpdateAccountByIdInput,
+  IamUpdateUserByIdInput,
+} from '@api/graphql';
 import {
   IamFindAccountByIdService,
   IamGetAccountsService,
@@ -9,8 +18,15 @@ import { IamGetRolesService } from '@app/iam/role';
 import { AccountPermissions, iamCreatePermissionsFromRoles, IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamUpdateUserByIdService } from '@app/iam/user';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Arr, Obj, Operator, QueryStatement } from '@aurorajs.dev/core-common';
+import {
+  ApplySchema,
+  Arr,
+  EmitEvent,
+  HandlerMeta,
+  Obj,
+  Operator,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
 import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -32,8 +48,8 @@ export class IamUpdateAccountByIdHandler {
   @EmitEvent('iam.account.updated')
   @ApplySchema(IamAccountFieldSchema)
   async main(
-    currentAccount: IamAccount,
     payload: IamUpdateAccountByIdInput,
+    currentAccount: IamAccount,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount> {
@@ -172,7 +188,7 @@ export class IamUpdateAccountByIdHandler {
     // #region update user (if USER and payload.user provided)
     const existingUser = (existing as IamAccount & { user?: { id?: string } }).user;
     if (existing.type === IamAccountTypeEnum.USER && payload.user && existingUser?.id) {
-      const userPayload: Record<string, unknown> = {
+      const userPayload: IamUpdateUserByIdInput = {
         ...payload.user,
         id: existingUser.id,
       };

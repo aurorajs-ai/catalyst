@@ -5,8 +5,7 @@
 import { HubAppAccount, HubUpdateAppAccountByIdInput } from '@api/graphql';
 import { HubUpdateAppAccountByIdHandler } from '@app/hub/app-account';
 import { Auth } from '@aurora/decorators';
-import { Timezone } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()

@@ -5,8 +5,7 @@
 import { Pagination } from '@api/graphql';
 import { OAuthPaginateRefreshTokensHandler } from '@app/o-auth/refresh-token';
 import { Auth } from '@aurora/decorators';
-import { Timezone } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()

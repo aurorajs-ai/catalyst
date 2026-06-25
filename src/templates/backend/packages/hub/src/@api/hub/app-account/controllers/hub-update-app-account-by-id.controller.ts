@@ -5,8 +5,7 @@
 import { HubAppAccountDto, HubUpdateAppAccountByIdDto } from '@api/hub/app-account';
 import { HubUpdateAppAccountByIdHandler } from '@app/hub/app-account';
 import { Auth } from '@aurora/decorators';
-import { Timezone } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 

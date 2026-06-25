@@ -32,8 +32,9 @@ import {
 } from '@app/o-auth/application-client';
 import { OAuthCreateClientHandler, OAuthSequelizeClientRepository } from '@app/o-auth/client';
 import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
+import { generateApplicationSecret } from '@app/o-auth/shared';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
-import { Operator } from '@aurorajs.dev/core-common';
+import { Operator } from '@aurorajs.dev/core-back';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { Op, Transaction } from 'sequelize';
 import type {
@@ -41,7 +42,6 @@ import type {
   OAuthProvisionInput,
   OAuthProvisionResult,
 } from '../ports';
-import { generateApplicationSecret } from './generate-application-secret';
 
 @Injectable()
 export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProvisioner {

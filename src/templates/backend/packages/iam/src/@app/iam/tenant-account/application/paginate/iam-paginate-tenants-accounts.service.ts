@@ -4,8 +4,7 @@
  */
 import { IamTenantAccount } from '@api/graphql';
 import { IamSequelizeTenantAccountRepository } from '@app/iam/tenant-account';
-import { HandlerMeta, Pagination } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

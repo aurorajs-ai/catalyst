@@ -26,19 +26,19 @@ type OAuthRefreshToken {
   """
   Expiration timestamp for the refresh token. After this time, the token cannot be used to obtain new access tokens. NULL means no expiration (not recommended for security).
   """
-  expiresAt: GraphQLTimestamp
+  expiresAt: GraphQLISODateTime
   """
   Timestamp when the refresh token was created. Automatically set on creation.
   """
-  createdAt: GraphQLTimestamp
+  createdAt: GraphQLISODateTime
   """
   Timestamp when the refresh token was last updated. Automatically updated on modification.
   """
-  updatedAt: GraphQLTimestamp
+  updatedAt: GraphQLISODateTime
   """
   Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail.
   """
-  deletedAt: GraphQLTimestamp
+  deletedAt: GraphQLISODateTime
 }
 
 input OAuthCreateRefreshTokenInput {
@@ -46,7 +46,7 @@ input OAuthCreateRefreshTokenInput {
   accessTokenId: ID!
   token: GraphQLString!
   isRevoked: GraphQLBoolean!
-  expiresAt: GraphQLTimestamp
+  expiresAt: GraphQLISODateTime
 }
 
 input OAuthUpdateRefreshTokenByIdInput {
@@ -54,7 +54,7 @@ input OAuthUpdateRefreshTokenByIdInput {
   accessTokenId: ID
   token: GraphQLString
   isRevoked: GraphQLBoolean
-  expiresAt: GraphQLTimestamp
+  expiresAt: GraphQLISODateTime
 }
 
 input OAuthUpdateRefreshTokensInput {
@@ -62,7 +62,7 @@ input OAuthUpdateRefreshTokensInput {
   accessTokenId: ID
   token: GraphQLString
   isRevoked: GraphQLBoolean
-  expiresAt: GraphQLTimestamp
+  expiresAt: GraphQLISODateTime
 }
 type Query {
   oAuthFindRefreshToken(query: QueryStatement, constraint: QueryStatement): OAuthRefreshToken

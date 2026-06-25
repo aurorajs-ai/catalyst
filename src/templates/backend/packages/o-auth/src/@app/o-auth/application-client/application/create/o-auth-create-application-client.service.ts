@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application-client.aurora.yaml
  */
-import { OAuthApplicationClient } from '@api/graphql';
+import { OAuthApplicationClient, OAuthCreateApplicationClientInput } from '@api/graphql';
 import { OAuthSequelizeApplicationClientRepository } from '@app/o-auth/application-client';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
@@ -11,7 +11,7 @@ import { Injectable } from '@nestjs/common';
 export class OAuthCreateApplicationClientService {
   constructor(private readonly repository: OAuthSequelizeApplicationClientRepository) {}
 
-  async main(payload: any, handlerMeta?: HandlerMeta): Promise<void> {
+  async main(payload: OAuthCreateApplicationClientInput, handlerMeta?: HandlerMeta): Promise<void> {
     await this.repository.create(payload, {
       createOptions: handlerMeta?.repositoryOptions,
       finderQueryStatement: (aggregate: OAuthApplicationClient) => ({

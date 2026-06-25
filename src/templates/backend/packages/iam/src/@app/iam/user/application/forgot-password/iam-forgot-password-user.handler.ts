@@ -4,15 +4,13 @@
  */
 import { IamUpdateUserByIdInput } from '@api/graphql';
 import { IamUpdateUserByIdDto } from '@api/iam/user';
-import { HandlerMeta } from '@aurorajs.dev/core-back';
-import { QueryStatement } from '@aurorajs.dev/core-common';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamForgotPasswordUserHandler {
-  constructor() {
-    // TODO: inject services needed for this operation
-  }
+  // TODO: inject services needed for this operation
+  constructor() {}
 
   async main(
     payload: IamUpdateUserByIdInput | IamUpdateUserByIdDto,
