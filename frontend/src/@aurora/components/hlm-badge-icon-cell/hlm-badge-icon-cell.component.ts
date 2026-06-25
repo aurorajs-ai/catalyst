@@ -32,7 +32,7 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
       [tooltipDisabled]="!hasItems()"
     >
       <ng-icon
-        class="text-foreground/70 size-4"
+        class="text-foreground/70 text-[length:--spacing(4)]"
         [name]="iconName()"
       />
       @if (hasItems()) {

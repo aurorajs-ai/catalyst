@@ -58,7 +58,7 @@ import type { DataTableColumnDef } from '../data-table/types';
         <span class="truncate">{{ triggerLabel() }}</span>
         <ng-icon
           name="lucideChevronDown"
-          class="text-muted-foreground ml-2 size-4"
+          class="text-muted-foreground ml-2 text-[length:--spacing(4)]"
         />
       </button>
 

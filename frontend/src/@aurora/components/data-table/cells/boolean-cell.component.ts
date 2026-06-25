@@ -9,7 +9,7 @@ import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-tab
   providers: [provideIcons({ lucideCheck, lucideMinus })],
   template: `
     <ng-icon
-      class="size-4"
+      class="text-[length:--spacing(4)]"
       [attr.aria-label]="value ? 'true' : 'false'"
       [name]="value ? trueIcon() : falseIcon()"
       [class]="value ? trueClass() : falseClass()"

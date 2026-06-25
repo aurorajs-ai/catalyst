@@ -267,7 +267,7 @@ export class GridPickDialog<T extends { id: string }> {
       <ng-icon
         name="lucideCheck"
         aria-label="Already linked"
-        class="text-muted-foreground size-4"
+        class="text-muted-foreground text-[length:--spacing(4)]"
       />
     }
   `,
