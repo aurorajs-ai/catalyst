@@ -19,13 +19,36 @@ import {
 } from 'gridstack';
 import type { AuroraWidgetSpan } from '../../../widget/aurora-widget-def';
 import {
+  buildDockPacking,
   buildResponsiveColumnOpts,
+  currentViewportWidth,
+  dockColsForViewport,
+  dockTileWidth,
   isEditableAtWidth,
   mapItemGeometry,
   mapResizeGeometry,
 } from './dashboard-grid.helpers';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Rendering mode for `<au-dashboard-grid>`.
+ *
+ * - `'grid'` (default): the standard responsive multi-row dashboard grid (12 columns, responsive
+ *   breakpoints, vertical growth).
+ * - `'dock'`: a single-row horizontal-scrolling strip. Tile width is computed from the container
+ *   breakpoint so a row of dock tiles matches the others-grid card width (4 fill the container at
+ *   desktop); when there are more tiles than fit the grid grows wider than its container, enabling
+ *   `overflow-x: auto` scrolling in the parent wrapper. `editableByWidthChange` is suppressed — dock
+ *   editing is governed solely by `editMode`.
+ * - `'grid-fixed'`: a 2D wrapping grid of equal-sized tiles. Column count mirrors the dock/others
+ *   breakpoints (`dockColsForViewport`); the grid fills 100% of the container width so each
+ *   1×1 tile matches the dock tile width. Items wrap to additional rows; no scroll, no maxRow.
+ *   `disableResize:true` — all tiles are equal size. On drag-stop, emits `itemChange` (moved tile
+ *   only) and `layoutChange` (the full settled layout read from the live engine); the consumer maps
+ *   the full layout to row-major order via `sortByRowMajor`. `editableByWidthChange` is NOT emitted.
+ */
+export type DashboardGridMode = 'grid' | 'dock' | 'grid-fixed';
 
 /** A placed widget item with its grid position, span constraints, and widget id. */
 export interface DashboardGridItem {
@@ -54,11 +77,24 @@ export interface DashboardGridTileContext {
   $implicit: DashboardGridItem;
 }
 
-// ── Grid config constant ───────────────────────────────────────────────────────
+// ── Grid config constants ─────────────────────────────────────────────────────
 
 const GRID_COLUMNS = 12;
 /** Cell height in px — keeps the previous gridster fixed-row footprint (~105px tall cells). */
 const CELL_HEIGHT = 105;
+
+/**
+ * Tile height (px) for dock mode. Gridstack subtracts `2 × margin` from `cellHeight` for the
+ * `.grid-stack-item-content` box, so the card's usable area is `DOCK_TILE_HEIGHT − 2 × DOCK_MARGIN`.
+ * We size that usable area to an "others"-grid card with a one-line description so a favorite has the
+ * same footprint AND its description is visible (not collapsed to a clipped sliver):
+ *   fixed parts ≈ 132 (4 border-t-4 + 40 p-5 + 40 icon row + 2×16 gap-4 + ~16 "Open →") + 20 (1-line
+ *   text-sm description) ≈ 152 content area → cellHeight = 152 + 2 × 8 = 168.
+ * Longer descriptions clip via the card's own `line-clamp-3`; the common 1-line case sits flush.
+ */
+export const DOCK_TILE_HEIGHT = 168;
+/** Gap between dock tiles (px) — equals the grid margin for visual consistency. */
+const DOCK_MARGIN = 8;
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -97,7 +133,7 @@ const CELL_HEIGHT = 105;
  * IMPORTANT: the host element MUST have an explicit height — Gridstack grows vertically from
  * its cell rows, but the host should still fill its container. Set `class="h-full"`.
  *
- * @example
+ * @example Grid mode (default)
  * ```html
  * <au-dashboard-grid
  *   class="h-full"
@@ -113,6 +149,20 @@ const CELL_HEIGHT = 105;
  *   </au-dashboard-tile>
  * </ng-template>
  * ```
+ *
+ * @example Dock mode (horizontal-scrolling single-row strip)
+ * ```html
+ * <!-- Wrap in overflow-x-auto so the dock can scroll: -->
+ * <div class="hub-favorites-dock overflow-x-auto" auScrollFade>
+ *   <au-dashboard-grid
+ *     mode="dock"
+ *     [items]="dockItems()"
+ *     [editMode]="true"
+ *     [tileTemplate]="dockTile"
+ *     (itemChange)="onReorder($event)"
+ *   />
+ * </div>
+ * ```
  */
 @Component({
   selector: 'au-dashboard-grid',
@@ -126,6 +176,13 @@ const CELL_HEIGHT = 105;
   styleUrls: ['./dashboard-grid.gridstack.css', './dashboard-grid.component.css'],
   host: {
     class: 'block h-full',
+    // Dock mode marker — scopes the dock-only CSS overrides (e.g. neutralizing the
+    // .grid-stack-item-content chrome so the tile shows ONLY the hub-app-card). Standard
+    // 'grid' mode never gets this class, so the dashboard widget chrome is unaffected.
+    '[class.au-dashboard-grid--dock]': "mode() === 'dock'",
+    // Grid-fixed mode marker — same chrome neutralization as dock (no double-box), but
+    // multi-row wrapping. Scoped separately so the two tile modes can diverge in future.
+    '[class.au-dashboard-grid--grid-fixed]': "mode() === 'grid-fixed'",
   },
   template: `
     <div class="grid-stack">
@@ -177,6 +234,23 @@ export class AuDashboardGrid implements OnDestroy {
    */
   readonly tileTemplate = input<TemplateRef<DashboardGridTileContext> | null>(null);
 
+  /**
+   * Rendering mode (default: `'grid'`).
+   * - `'grid'`: standard responsive multi-row dashboard (12 cols, responsive breakpoints).
+   * - `'dock'`: single-row horizontal strip. Tile width is computed from the container breakpoint
+   *   (4/3/2/1) to match the others-grid card width; the grid grows wider than its container when
+   *   there are more tiles than fit, enabling `overflow-x: auto` in the parent wrapper.
+   *   Wrap in a scrollable container with `auScrollFade` to get the edge-fade effect.
+   *   `editableByWidthChange` is NOT emitted in dock mode — use `editMode` directly.
+   * - `'grid-fixed'`: 2D wrapping fixed-cell grid. Columns = `dockColsForViewport` (4/3/2/1),
+   *   grid width = 100% container (no explicit px width), `cellHeight = DOCK_TILE_HEIGHT`.
+   *   Items wrap into multiple rows; no scroll. All tiles 1×1, not resizable.
+   *   On drag-stop emits `itemChange` (moved tile only) and `layoutChange` (full settled layout);
+   *   the consumer maps the full layout → row-major order.
+   *   `editableByWidthChange` is NOT emitted — use `editMode` directly.
+   */
+  readonly mode = input<DashboardGridMode>('grid');
+
   // ── Outputs ─────────────────────────────────────────────────────────────────
 
   /** Emitted when an item is moved (drag). Maps 1:1 to `DashboardLayoutItem`. */
@@ -191,6 +265,15 @@ export class AuDashboardGrid implements OnDestroy {
    * affordances (Edit/Save/add-widget) so editing is only offered where it is actually allowed.
    */
   readonly editableByWidthChange = output<boolean>();
+
+  /**
+   * Emitted on dragstop in `dock` and `grid-fixed` modes with the COMPLETE settled layout —
+   * every managed node's live `{ id, x, y, cols, rows }` read directly from the engine. Use this
+   * (NOT `itemChange`, which carries only the moved tile) to persist reorder in those modes: the
+   * full layout reflects where gridstack actually settled EVERY tile, so the persisted order can
+   * never diverge from the visible one. NOT emitted in `'grid'` mode — `itemChange` serves that.
+   */
+  readonly layoutChange = output<DashboardGridItemGeometry[]>();
 
   // ── Gridstack state (managed outside Angular's zone) ──────────────────────────
 
@@ -237,6 +320,75 @@ export class AuDashboardGrid implements OnDestroy {
       return;
     }
 
+    if (this.mode() === 'dock') {
+      this.initDock(gridEl);
+    } else if (this.mode() === 'grid-fixed') {
+      this.initGridFixed(gridEl);
+    } else {
+      this.initStandardGrid(gridEl);
+    }
+
+    // The effect that runs before initGrid saw no grid; reconcile once now so any items
+    // rendered after init but not auto-converted get picked up.
+    this.reconcileMembership(this.items());
+    this.applyEditMode(this.editMode());
+  }
+
+  // ── Shared init helpers (dock + grid-fixed fixed-cell modes) ──────────────────
+
+  /**
+   * Builds the gridstack options shared by the two fixed-cell modes (`dock`, `grid-fixed`):
+   * same cell height, margin, static gate, placeholder, grip-only drag, and disabled resize.
+   * Per-mode deltas (column source, `row`, etc.) are passed via `overrides`.
+   */
+  private buildFixedCellOptions(overrides: Partial<GridStackOptions>): GridStackOptions {
+    return {
+      cellHeight: DOCK_TILE_HEIGHT,
+      // float:false → items compact (vertical gravity); horizontal packing is done in repackDock.
+      float: false,
+      margin: DOCK_MARGIN,
+      // No columnOpts — the column count is managed per-mode (item count for dock, viewport
+      // breakpoints for grid-fixed), not by gridstack's own responsive reflow.
+      columnOpts: undefined,
+      staticGrid: !this.editMode(),
+      placeholderClass: 'au-grid-placeholder',
+      draggable: { handle: '.au-widget-drag-handle' },
+      // Disable resizing — both fixed-cell modes use equal-sized 1×1 tiles.
+      resizable: { handles: '' },
+      disableResize: true,
+      ...overrides,
+    };
+  }
+
+  /**
+   * Registers gridstack's auto-converted children (they carry `gs-*` attrs) into `managed`,
+   * keyed by item id. Shared by every init path. No-op until the grid exists.
+   */
+  private registerExistingItems(): void {
+    if (this.grid === null) {
+      return;
+    }
+    for (const el of this.grid.getGridItems()) {
+      const id = el.gridstackNode?.id;
+      if (typeof id === 'string') {
+        this.managed.set(id, el);
+      }
+    }
+  }
+
+  /**
+   * Wires the terminal `dragstop` handler. Shared by every init path. NOT per-move — gridstack
+   * mutates its own DOM during the drag and only this terminal event re-enters Angular to emit.
+   */
+  private attachDragStop(): void {
+    this.grid?.on('dragstop', (_event: Event, el: GridItemHTMLElement) => this.onDragStop(el));
+  }
+
+  /**
+   * Initialises the standard multi-row responsive dashboard grid.
+   * Responsive breakpoints, width-gated edit mode, and `editableByWidthChange` output.
+   */
+  private initStandardGrid(gridEl: HTMLElement): void {
     // Seed the edit gate from the grid's current width BEFORE init, so `staticGrid` starts correct.
     this.editableByWidth = isEditableAtWidth(gridEl.clientWidth);
 
@@ -261,15 +413,10 @@ export class AuDashboardGrid implements OnDestroy {
     this.grid = GridStack.init(options, gridEl);
 
     // init() auto-converts existing children (they carry gs-* attrs) — register them.
-    for (const el of this.grid.getGridItems()) {
-      const id = el.gridstackNode?.id;
-      if (typeof id === 'string') {
-        this.managed.set(id, el);
-      }
-    }
+    this.registerExistingItems();
 
     // Terminal events only — re-enter the zone to emit. NOT drag/resize (per-move) events.
-    this.grid.on('dragstop', (_event, el) => this.onDragStop(el));
+    this.attachDragStop();
     this.grid.on('resizestop', (_event, el) => this.onResizeStop(el));
 
     // Watch the grid's OWN width to drive the desktop-only edit gate. Stays outside the zone;
@@ -286,16 +433,131 @@ export class AuDashboardGrid implements OnDestroy {
     });
     this.widthObserver.observe(gridEl);
 
-    // The effect that runs before initGrid saw no grid; reconcile once now so any items
-    // rendered after init but not auto-converted get picked up.
-    this.reconcileMembership(this.items());
-    this.applyEditMode(this.editMode());
-
     // Emit the SEEDED editability once so the page syncs on a FRESH load at any width. Without
     // this, a dashboard that loads directly at tablet/phone width never gets an emit (the
     // observer's change-guard suppresses the no-op), leaving the page's `canEditByWidth` at its
     // default `true` → edit affordances shown over a grid that is already static (dead clicks).
     this.editableByWidthChange.emit(this.editableByWidth);
+  }
+
+  /**
+   * Initialises the dock (single-row horizontal-scroll strip) grid.
+   *
+   * Key differences from the standard grid:
+   * - `row: 1` — locks the grid to a single row (Gridstack shorthand for minRow:1, maxRow:1).
+   * - `column` = number of items — each item occupies exactly 1 column of a computed pixel width.
+   * - No `columnOpts` — responsive reflow is intentionally disabled; tile width comes from the
+   *   container breakpoint (see `applyDockWidth`) and the parent scroll container absorbs overflow.
+   * - explicit `width` on the grid element — sizes the `.grid-stack` to `itemCount × tileWidth`,
+   *   where `tileWidth = containerWidth / visibleCols` (visibleCols = 4/3/2/1 by breakpoint). This
+   *   makes each tile the SAME width as an others-grid card (4 fill the container at desktop). A
+   *   `min-width` instead would let Gridstack keep the element at 100% and stretch columns. Few
+   *   favorites → grid ≤ container, row fills/left-aligns; more than fit → grid overflows and the
+   *   `overflow-x: auto` parent scrolls with the `auScrollFade` edge fade.
+   * - a ResizeObserver on the host recomputes `tileWidth` on container resize (breakpoint tracking).
+   * - `editableByWidthChange` is NOT emitted — dock editability is controlled by `editMode` only.
+   */
+  private initDock(gridEl: HTMLElement): void {
+    const count = this.items().length;
+    const cols = Math.max(count, 1);
+
+    // One gridstack column per tile (`column: cols`) on a single locked row (`row: 1`); the rest
+    // of the options come from the shared fixed-cell base.
+    const options = this.buildFixedCellOptions({ column: cols, row: 1 });
+    this.grid = GridStack.init(options, gridEl);
+
+    // Apply the initial width: tiles sized to the container breakpoint (4/3/2/1 fill the width).
+    this.applyDockWidth(gridEl, cols);
+
+    // init() auto-converts existing children — register them, then wire the terminal drag event.
+    this.registerExistingItems();
+    this.attachDragStop();
+
+    // Recompute tile width on container resize (viewport change, sidebar collapse) so the dock
+    // tracks the same breakpoint counts as the others-grid. Observe the HOST (a block child of the
+    // scroll wrapper) — its width tracks the visible container, not the wider grid element. Stays
+    // outside Angular's zone; it only mutates the grid element's inline width (no change detection).
+    this.widthObserver = new ResizeObserver(() => {
+      this.applyDockWidth(gridEl, this.items().length);
+    });
+    this.widthObserver.observe(this.host.nativeElement);
+  }
+
+  /**
+   * Initialises the 2D wrapping fixed-cell grid (`grid-fixed` mode).
+   *
+   * Key differences from dock:
+   * - `column` = `dockColsForViewport(window.innerWidth)` — mirrors the Tailwind breakpoints so
+   *   tiles are the SAME width as dock tiles and old others-grid cards.
+   * - NO explicit width — the grid fills 100% of the container; gridstack divides the container
+   *   width by the column count, giving each tile ≈ container/cols (same as dock).
+   * - `cellHeight = DOCK_TILE_HEIGHT` — tiles are the same height as dock tiles.
+   * - NO `row` / `maxRow` — items wrap into as many rows as needed (unbounded vertical growth).
+   * - `float:false` — items compact to the top-left; gridstack handles the 2D packing.
+   * - `disableResize:true` — all tiles are 1×1, never resizable.
+   * - On viewport resize, `column()` is updated to the new breakpoint count so the grid reflows.
+   * - `editableByWidthChange` is NOT emitted — editability is controlled by `editMode` only.
+   */
+  private initGridFixed(gridEl: HTMLElement): void {
+    const cols = dockColsForViewport(currentViewportWidth(gridEl.clientWidth));
+
+    // Column count from the viewport breakpoint; the rest comes from the shared fixed-cell base
+    // (no `row` → items wrap into as many rows as needed).
+    const options = this.buildFixedCellOptions({ column: cols });
+    this.grid = GridStack.init(options, gridEl);
+
+    // init() auto-converts existing children — register them, then wire the terminal drag event.
+    this.registerExistingItems();
+    this.attachDragStop();
+
+    // On viewport resize, update the column count so the grid reflows to the new breakpoint.
+    // Observe the HOST (reliable container width); stays outside Angular's zone.
+    this.widthObserver = new ResizeObserver(() => {
+      this.applyGridFixedColumns();
+    });
+    this.widthObserver.observe(this.host.nativeElement);
+  }
+
+  /**
+   * Recomputes the column count for `grid-fixed` mode from the current viewport width and
+   * updates the gridstack engine. Idempotent — gridstack no-ops if the column count is unchanged.
+   */
+  private applyGridFixedColumns(): void {
+    const cols = dockColsForViewport(currentViewportWidth());
+    this.grid?.column(cols, 'moveScale');
+  }
+
+  /**
+   * Computes and applies an explicit `width` on the dock's `.grid-stack` element so each tile is
+   * the SAME width as an "others"-grid card (4 fill the container at desktop), and the row scrolls
+   * when there are more favorites than fit.
+   *
+   * Sizing model:
+   * - `cols` = target columns per row, from the VIEWPORT width (4/3/2/1 via `dockColsForViewport`).
+   *   Tailwind's `sm:`/`lg:`/`xl:` prefixes are viewport media queries, so the count MUST come from
+   *   `window.innerWidth` to match the others grid — using the container width here would pick the
+   *   wrong count when the sidebar+padding shrink the container below a breakpoint.
+   * - `tileWidth` = `containerWidth / cols` (a gridstack column cell). gridstack insets the card by
+   *   `margin` on each side, so the visible card = `tileWidth − 2×margin` with `2×margin` gaps —
+   *   matching the others-grid `gap-4`. The DIVISION uses the actual container width so the row
+   *   fills exactly.
+   * - grid element width = `itemCount × tileWidth`. When `itemCount ≤ cols` the grid is ≤ the
+   *   container, so the row fills / left-aligns; when `itemCount > cols` it overflows and the parent
+   *   `overflow-x: auto` scrolls (with the `auScrollFade` edge fade).
+   *
+   * `containerWidth` is the dock scroll wrapper's inner width — the host's `clientWidth` (the host
+   * is a block child of the wrapper, so its clientWidth tracks the wrapper, not the wider grid).
+   * Uses `width` (NOT `min-width`) so gridstack resolves each column to exactly `tileWidth` instead
+   * of stretching columns to fill a 100%-width element.
+   */
+  private applyDockWidth(gridEl: HTMLElement, itemCount: number): void {
+    const containerWidth = this.host.nativeElement.clientWidth;
+    // Column COUNT from the viewport (Tailwind media-query semantics); DIVISION by the container.
+    const viewportWidth = currentViewportWidth(containerWidth);
+    const cols = dockColsForViewport(viewportWidth);
+    const tileWidth = dockTileWidth(containerWidth, cols);
+    const width = Math.max(itemCount, 1) * tileWidth;
+    gridEl.style.width = `${width}px`;
   }
 
   /**
@@ -326,6 +588,8 @@ export class AuDashboardGrid implements OnDestroy {
    * Brings the Gridstack engine in line with `items()`:
    * - converts newly-rendered `.grid-stack-item` elements into widgets (`makeWidget`),
    * - removes (engine-only) widgets whose id no longer appears in `items()`.
+   * In dock mode, also updates `column` count + explicit width and re-packs the row so tiles are
+   * always contiguous from the left (no gaps after a remove/reorder).
    * No-op until the grid is initialized.
    */
   private reconcileMembership(items: readonly DashboardGridItem[]): void {
@@ -355,17 +619,56 @@ export class AuDashboardGrid implements OnDestroy {
         this.managed.set(id, widgetEl);
       }
     }
+
+    // In dock mode, keep the gridstack column count (one per tile) and the explicit grid width in
+    // sync with the item count so adding/removing a favorite adjusts the strip, and re-pack
+    // horizontally so the row is always contiguous from the left with NO gaps. Tile WIDTH itself
+    // comes from the container breakpoint inside applyDockWidth.
+    if (this.mode() === 'dock') {
+      const cols = Math.max(items.length, 1);
+      grid.column(cols, 'none');
+      this.repackDock(grid, items);
+      this.applyDockWidth(gridEl, cols);
+    }
   }
 
   /**
-   * Toggles drag/resize for the whole grid. The grid is interactive only when the consumer asked
-   * for edit mode AND the width allows it (desktop) — below the tablet breakpoint it stays static,
-   * so a responsive collapse can never be dragged/resized into a saved layout. No-op until init.
+   * Re-packs the dock so every surviving tile sits contiguously from the left (x = 0,1,2,…, y = 0)
+   * in `items()` order — eliminating the gaps that `float:false` leaves behind on remove/reorder
+   * (gridstack's `float:false` is VERTICAL gravity only; it never compacts horizontally).
+   *
+   * The desired positions come from the pure `buildDockPacking` helper; we apply them to each
+   * managed engine node via `grid.update()` between `batchUpdate(true)` … `batchUpdate(false)` so
+   * the whole reflow is a single, gap-free layout pass. Dock mode only.
+   */
+  private repackDock(grid: GridStack, items: readonly DashboardGridItem[]): void {
+    const positions = buildDockPacking(items);
+
+    grid.batchUpdate(true);
+    for (const pos of positions) {
+      const el = this.managed.get(pos.id);
+      if (el !== undefined) {
+        grid.update(el, { x: pos.x, y: pos.y, w: 1, h: 1 });
+      }
+    }
+    grid.batchUpdate(false);
+  }
+
+  /**
+   * Toggles drag/resize for the whole grid.
+   * - `'grid'` mode: interactive only when `editMode` AND the width allows it (desktop). The width
+   *   gate prevents a responsive-collapsed layout from being saved.
+   * - `'dock'` / `'grid-fixed'` modes: interactive whenever `editMode` is true (no width gate —
+   *   these modes are always fixed-cell and the width never affects the interaction model).
+   * No-op until init.
    */
   private applyEditMode(_edit: boolean): void {
     // `_edit` is the afterRenderEffect's tracked read of editMode(); the effective state is
-    // computed via isEffectivelyEditable() so the edit/width combo lives in ONE place.
-    this.grid?.setStatic(!this.isEffectivelyEditable());
+    // computed per-mode so the logic lives in ONE place.
+    const mode = this.mode();
+    const isStatic =
+      mode === 'dock' || mode === 'grid-fixed' ? !this.editMode() : !this.isEffectivelyEditable();
+    this.grid?.setStatic(isStatic);
   }
 
   // ── Terminal event handlers ───────────────────────────────────────────────────
@@ -376,6 +679,36 @@ export class AuDashboardGrid implements OnDestroy {
       return;
     }
     this.itemChange.emit(mapItemGeometry(item));
+
+    // In the fixed-cell modes, also emit the FULL settled layout read from the live engine, so the
+    // consumer can persist the correct order WITHOUT relying on a stale snapshot of the other
+    // tiles' positions (those may have been displaced by gridstack's compaction during this drag).
+    const mode = this.mode();
+    if (mode === 'dock' || mode === 'grid-fixed') {
+      this.layoutChange.emit(this.readFullLayout());
+    }
+  }
+
+  /**
+   * Reads the COMPLETE settled layout from the live Gridstack engine — one geometry entry per node
+   * with a valid string id. `grid.engine.nodes` holds the engine's current nodes (positions as
+   * gridstack settled them after compaction), which is the only source that reflects where EVERY
+   * tile actually ended up. Used by `onDragStop` to emit `layoutChange` in dock/grid-fixed modes.
+   */
+  private readFullLayout(): DashboardGridItemGeometry[] {
+    if (this.grid === null) {
+      return [];
+    }
+    const nodes: GridStackNode[] = this.grid.engine.nodes;
+    return nodes
+      .filter((node): node is GridStackNode & { id: string } => typeof node.id === 'string')
+      .map((node) => ({
+        id: node.id,
+        x: node.x ?? 0,
+        y: node.y ?? 0,
+        cols: node.w ?? 1,
+        rows: node.h ?? 1,
+      }));
   }
 
   private onResizeStop(el: GridItemHTMLElement): void {
