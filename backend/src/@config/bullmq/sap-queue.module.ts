@@ -1,3 +1,12 @@
+/**
+ * SapQueueModule — registers SAP_SYNC_QUEUE against the global BullMQ connection.
+ *
+ * BullModule.forRootAsync was extracted to QueueManagerModule (Design D2).
+ * @nestjs/bullmq marks forRoot global, so this module's registerQueueAsync
+ * consumes the connection without importing QueueManagerModule.
+ * SAP_SYNC_QUEUE is also contributed to the queue-manager registry in
+ * QueueManagerModule (QUEUE_NAMES_TOKEN — Design D4).
+ */
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -5,19 +14,6 @@ import { SAP_SYNC_QUEUE } from './sap-queue.constants';
 
 @Module({
   imports: [
-    BullModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        connection: {
-          host: configService.get<string>('REDIS_HOST', '127.0.0.1'),
-          port: configService.get<number>('REDIS_PORT', 6379),
-          ...(configService.get<string>('REDIS_PASSWORD')
-            ? { password: configService.get<string>('REDIS_PASSWORD') }
-            : {}),
-        },
-      }),
-    }),
     BullModule.registerQueueAsync({
       name: SAP_SYNC_QUEUE,
       imports: [ConfigModule],

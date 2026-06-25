@@ -1009,6 +1009,12 @@ export interface IQuery {
     partnerFindPartnerReplicaById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
     partnerGetPartnerReplicas(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<PartnerPartnerReplica>[] | Promise<Nullable<PartnerPartnerReplica>[]>;
     partnerPaginatePartnerReplicas(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    queueManagerGetQueues(): QueueManagerQueueSummary[] | Promise<QueueManagerQueueSummary[]>;
+    queueManagerFindQueue(name: string): Nullable<QueueManagerQueueSummary> | Promise<Nullable<QueueManagerQueueSummary>>;
+    queueManagerPaginateJobs(queueName: string, status: string, page: number, pageSize: number): QueueManagerPaginatedJobs | Promise<QueueManagerPaginatedJobs>;
+    queueManagerFindJob(queueName: string, jobId: string): Nullable<QueueManagerJob> | Promise<Nullable<QueueManagerJob>>;
+    queueManagerGetRedisStats(): QueueManagerRedisStats | Promise<QueueManagerRedisStats>;
+    queueManagerGetMetrics(queueName: string, type: string, start?: Nullable<number>, end?: Nullable<number>): QueueManagerMetrics | Promise<QueueManagerMetrics>;
     sapIntegrationFindSapEventLog(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationFindSapEventLogById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationGetSapEventLogs(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
@@ -1127,6 +1133,18 @@ export interface IMutation {
     partnerUpsertPartnerReplica(payload: PartnerUpdatePartnerReplicaByIdInput): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
     partnerDeletePartnerReplicaById(id: string, constraint?: Nullable<QueryStatement>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
     partnerDeletePartnerReplicas(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<PartnerPartnerReplica>[] | Promise<Nullable<PartnerPartnerReplica>[]>;
+    queueManagerRetryJob(queueName: string, jobId: string): boolean | Promise<boolean>;
+    queueManagerRetryAllJobs(queueName: string): boolean | Promise<boolean>;
+    queueManagerPromoteJob(queueName: string, jobId: string): boolean | Promise<boolean>;
+    queueManagerPromoteAllJobs(queueName: string): boolean | Promise<boolean>;
+    queueManagerPauseQueue(queueName: string): boolean | Promise<boolean>;
+    queueManagerResumeQueue(queueName: string): boolean | Promise<boolean>;
+    queueManagerAddJob(queueName: string, name: string, data: JSON, opts?: Nullable<JSON>): QueueManagerJobJson | Promise<QueueManagerJobJson>;
+    queueManagerDuplicateJob(queueName: string, jobId: string, name: string, data: JSON, opts?: Nullable<JSON>): QueueManagerJobJson | Promise<QueueManagerJobJson>;
+    queueManagerUpdateJobData(queueName: string, jobId: string, data: JSON): boolean | Promise<boolean>;
+    queueManagerCleanQueue(queueName: string, status: string, graceMs: number): boolean | Promise<boolean>;
+    queueManagerEmptyQueue(queueName: string): boolean | Promise<boolean>;
+    queueManagerObliterateQueue(queueName: string): boolean | Promise<boolean>;
     sapIntegrationCreateSapEventLog(payload: SapIntegrationCreateSapEventLogInput): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationUpdateSapEventLogById(payload: SapIntegrationUpdateSapEventLogByIdInput, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationUpdateSapEventLogs(payload: SapIntegrationUpdateSapEventLogsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
@@ -1471,6 +1489,87 @@ export interface PartnerPartnerReplica {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface QueueManagerJobCounts {
+    latest: number;
+    active: number;
+    waiting: number;
+    waitingChildren: number;
+    prioritized: number;
+    completed: number;
+    failed: number;
+    delayed: number;
+    paused: number;
+}
+
+export interface QueueManagerQueueSummary {
+    name: string;
+    counts: QueueManagerJobCounts;
+    isPaused: boolean;
+}
+
+export interface QueueManagerJobJson {
+    id?: Nullable<string>;
+    name: string;
+    timestamp: number;
+    processedOn?: Nullable<number>;
+    finishedOn?: Nullable<number>;
+    attemptsMade: number;
+    failedReason: string;
+    stacktrace: string[];
+    data?: Nullable<JSON>;
+    returnValue?: Nullable<JSON>;
+    opts?: Nullable<JSON>;
+    delay?: Nullable<number>;
+    progress?: Nullable<JSON>;
+}
+
+export interface QueueManagerJob {
+    json: QueueManagerJobJson;
+    state: string;
+    logs: string[];
+}
+
+export interface QueueManagerPaginatedJobs {
+    jobs: QueueManagerJobJson[];
+    totalCount: number;
+    page: number;
+    pageSize: number;
+}
+
+export interface QueueManagerRedisMemory {
+    used: number;
+    total: number;
+    peak: number;
+    fragmentationRatio: number;
+}
+
+export interface QueueManagerRedisClients {
+    connected: number;
+    blocked: number;
+}
+
+export interface QueueManagerRedisStats {
+    version: string;
+    mode: string;
+    port: number;
+    os: string;
+    uptime: number;
+    memory: QueueManagerRedisMemory;
+    clients: QueueManagerRedisClients;
+}
+
+export interface QueueManagerMetricsMeta {
+    count: number;
+    prevTS: number;
+    prevCount: number;
+}
+
+export interface QueueManagerMetrics {
+    meta: QueueManagerMetricsMeta;
+    data: number[];
+    count: number;
 }
 
 export interface SapIntegrationSapEventLog {
