@@ -258,7 +258,7 @@ describe('dockTileWidth — fills the container so N tiles == full width', () =>
   });
 });
 
-// ── 13. currentViewportWidth — SSR-safe viewport read ──────────────────────────
+// ── 12. currentViewportWidth — SSR-safe viewport read ──────────────────────────
 
 describe('currentViewportWidth — reads window.innerWidth with an SSR fallback', () => {
   it('returns window.innerWidth when window is available', () => {
@@ -273,7 +273,7 @@ describe('currentViewportWidth — reads window.innerWidth with an SSR fallback'
   });
 });
 
-// ── 14. FIXED_CELL_RESIZE_DISABLED — launchpad grids are drag-only (no resize) ──
+// ── 13. FIXED_CELL_RESIZE_DISABLED — launchpad grids are drag-only (no resize) ──
 
 describe('FIXED_CELL_RESIZE_DISABLED — resize is turned off for the fixed-cell modes', () => {
   it('disables resize behavior (disableResize=true)', () => {
