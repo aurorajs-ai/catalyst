@@ -3,7 +3,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLink2Off, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import {
   type CellContext,
   flexRenderComponent,
@@ -48,7 +47,6 @@ export interface ManagerLoadingState {
     NgIcon,
     HlmButtonImports,
     HlmCheckboxImports,
-    HlmIconImports,
     DataTable,
     TablePagination,
     TableSearch,
@@ -80,8 +78,6 @@ export interface ManagerLoadingState {
             <ng-icon
               name="lucidePlus"
               class="sm:mr-1"
-              hlm
-              size="sm"
             />
             <span class="hidden sm:inline">{{ linkButtonLabel() }}</span>
           </button>
@@ -96,8 +92,6 @@ export interface ManagerLoadingState {
             <ng-icon
               name="lucideLink2Off"
               class="sm:mr-1"
-              hlm
-              size="sm"
             />
             <span class="hidden sm:inline">
               {{ bulkUnlinkButtonLabel() }}
@@ -278,7 +272,7 @@ export class GridSelectMultipleElements<
 
 @Component({
   selector: 'au-grid-manager-row-actions-cell',
-  imports: [NgIcon, HlmButtonImports, HlmIconImports],
+  imports: [NgIcon, HlmButtonImports],
   providers: [provideIcons({ lucideLink2Off })],
   host: { class: 'flex' },
   template: `
@@ -290,11 +284,7 @@ export class GridSelectMultipleElements<
       variant="ghost"
       (click)="onClick()"
     >
-      <ng-icon
-        name="lucideLink2Off"
-        hlm
-        size="sm"
-      />
+      <ng-icon name="lucideLink2Off" />
     </button>
   `,
 })

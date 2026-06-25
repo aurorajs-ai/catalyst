@@ -4,7 +4,6 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFilter, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
@@ -28,7 +27,6 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
     NgIcon,
     TranslocoDirective,
     HlmButtonImports,
-    HlmIconImports,
     HlmInputImports,
     HlmPopoverImports,
     HlmSelectImports,
@@ -51,8 +49,6 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
         <ng-icon
           name="lucideFilter"
           class="sm:mr-1"
-          hlm
-          size="sm"
         />
         <span class="hidden sm:inline">{{ t('Filters') }}</span>
         @if (activeFilters().length) {
@@ -147,11 +143,7 @@ const OPERATOR_TRANSLATION_KEYS: Record<string, string> = {
                     size="icon-xs"
                     (click)="removeFilter($index)"
                   >
-                    <ng-icon
-                      name="lucideX"
-                      hlm
-                      size="xs"
-                    />
+                    <ng-icon name="lucideX" />
                   </button>
                 </div>
               }

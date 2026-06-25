@@ -31,7 +31,6 @@ import { lucidePlus, lucidePuzzle } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -52,7 +51,6 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmIconImports,
   ],
   providers: [provideIcons({ lucidePlus, lucidePuzzle }), provideTranslocoScope('iam')],
   host: { class: 'block' },
@@ -87,8 +85,6 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
             <ng-icon
               name="lucidePlus"
               class="sm:mr-1"
-              hlm
-              size="sm"
             />
             <span class="hidden sm:inline">
               {{ t('New.M') }} {{ t('iam.bounded-context.BoundedContext') }}

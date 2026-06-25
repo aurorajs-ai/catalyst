@@ -31,7 +31,6 @@ import { lucideAlertCircle } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type SapIntegrationSapSyncError } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -51,7 +50,6 @@ import { SapSyncErrorListActionsCell } from './sap-sync-error-list-actions-cell.
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmIconImports,
   ],
   providers: [provideIcons({ lucideAlertCircle }), provideTranslocoScope('sap-integration')],
   host: { class: 'block' },

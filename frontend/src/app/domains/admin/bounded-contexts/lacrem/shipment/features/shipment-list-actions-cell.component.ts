@@ -10,13 +10,12 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEye, lucideMoreHorizontal } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type LacremShipment } from '@src/src/app/aurora.types';
 import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-shipment-list-actions-cell',
-  imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports, HlmIconImports],
+  imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
   providers: [provideIcons({ lucideMoreHorizontal, lucideEye })],
   template: `
     <ng-container *transloco="let t; scope: 'lacrem'">
@@ -28,11 +27,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
           hlmBtn
           variant="ghost"
         >
-          <ng-icon
-            name="lucideMoreHorizontal"
-            hlm
-            size="sm"
-          />
+          <ng-icon name="lucideMoreHorizontal" />
           <span class="sr-only">{{ t('OpenMenu') }}</span>
         </button>
         <ng-template #menu>
@@ -44,8 +39,6 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
               <ng-icon
                 name="lucideEye"
                 class="mr-2"
-                hlm
-                size="sm"
               />
               {{ t('lacrem.shipment.ActionView') }}
             </button>

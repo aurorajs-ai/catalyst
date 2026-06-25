@@ -32,7 +32,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type SapIntegrationSapSyncState } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -55,7 +54,6 @@ import { SapSyncStateListActionsCell } from './sap-sync-state-list-actions-cell.
     HlmAlertDialogImports,
     HlmButtonImports,
     HlmDialogImports,
-    HlmIconImports,
     SapSyncStateFormComponent,
   ],
   providers: [provideIcons({ lucideRefreshCw }), provideTranslocoScope('sap-integration')],

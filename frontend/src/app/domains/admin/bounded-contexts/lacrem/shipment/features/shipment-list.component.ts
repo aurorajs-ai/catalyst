@@ -40,7 +40,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePackage } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type LacremShipment } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { SHIPMENT_DETAIL_CONFIG } from '../data-access/shipment.detail-config';
@@ -60,7 +59,6 @@ import { ShipmentListActionsCell } from './shipment-list-actions-cell.component'
     TablePagination,
     TableSearch,
     HlmButtonImports,
-    HlmIconImports,
     HlmDialogImports,
     ShipmentFormComponent,
   ],

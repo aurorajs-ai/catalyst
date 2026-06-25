@@ -33,7 +33,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { OAuthScope, type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -56,7 +55,6 @@ import { ClientListActionsCell } from './client-list-actions-cell.component';
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmIconImports,
     HlmDialogImports,
     HlmSpinnerImports,
     ClientFormComponent,
@@ -97,8 +95,6 @@ import { ClientListActionsCell } from './client-list-actions-cell.component';
             <ng-icon
               name="lucidePlus"
               class="sm:mr-1"
-              hlm
-              size="sm"
             />
             <span class="hidden sm:inline">{{ t('New.M') }} {{ t('o-auth.client.Client') }}</span>
           </button>

@@ -4,7 +4,6 @@ import { lucideCheck, lucideLink2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import {
   type CellContext,
   flexRenderComponent,
@@ -255,7 +254,7 @@ export class GridPickDialog<T extends { id: string }> {
 
 @Component({
   selector: 'au-grid-pick-dialog-row-cell',
-  imports: [NgIcon, HlmCheckboxImports, HlmIconImports],
+  imports: [NgIcon, HlmCheckboxImports],
   providers: [provideIcons({ lucideCheck })],
   host: { class: 'flex' },
   template: `
@@ -268,9 +267,7 @@ export class GridPickDialog<T extends { id: string }> {
       <ng-icon
         name="lucideCheck"
         aria-label="Already linked"
-        class="text-muted-foreground"
-        hlm
-        size="sm"
+        class="text-muted-foreground size-4"
       />
     }
   `,
@@ -300,7 +297,7 @@ export class GridPickDialogHeadCell {
 
 @Component({
   selector: 'au-grid-pick-dialog-row-link-cell',
-  imports: [NgIcon, HlmButtonImports, HlmIconImports],
+  imports: [NgIcon, HlmButtonImports],
   providers: [provideIcons({ lucideLink2 })],
   host: { class: 'flex h-6 items-center' },
   template: `
@@ -313,11 +310,7 @@ export class GridPickDialogHeadCell {
         variant="ghost"
         (click)="onClick()"
       >
-        <ng-icon
-          name="lucideLink2"
-          hlm
-          size="sm"
-        />
+        <ng-icon name="lucideLink2" />
       </button>
     }
   `,
