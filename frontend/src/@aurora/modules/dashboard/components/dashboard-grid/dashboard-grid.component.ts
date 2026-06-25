@@ -24,6 +24,7 @@ import {
   currentViewportWidth,
   dockColsForViewport,
   dockTileWidth,
+  FIXED_CELL_RESIZE_DISABLED,
   isEditableAtWidth,
   mapItemGeometry,
   mapResizeGeometry,
@@ -45,8 +46,8 @@ import {
  *   breakpoints (`dockColsForViewport`); the grid fills 100% of the container width so each
  *   1×1 tile matches the dock tile width. Items wrap to additional rows; no scroll, no maxRow.
  *   `disableResize:true` — all tiles are equal size. On drag-stop, emits `itemChange` (moved tile
- *   only) and `layoutChange` (the full settled layout read from the live engine); the consumer maps
- *   the full layout to row-major order via `sortByRowMajor`. `editableByWidthChange` is NOT emitted.
+ *   only) and `layoutChange` (the full settled layout read from the live engine), which the consumer
+ *   persists directly as each tile's `(x, y)`. `editableByWidthChange` is NOT emitted.
  */
 export type DashboardGridMode = 'grid' | 'dock' | 'grid-fixed';
 
@@ -246,7 +247,7 @@ export class AuDashboardGrid implements OnDestroy {
    *   grid width = 100% container (no explicit px width), `cellHeight = DOCK_TILE_HEIGHT`.
    *   Items wrap into multiple rows; no scroll. All tiles 1×1, not resizable.
    *   On drag-stop emits `itemChange` (moved tile only) and `layoutChange` (full settled layout);
-   *   the consumer maps the full layout → row-major order.
+   *   the consumer persists each tile's `(x, y)` directly.
    *   `editableByWidthChange` is NOT emitted — use `editMode` directly.
    */
   readonly mode = input<DashboardGridMode>('grid');
@@ -274,6 +275,18 @@ export class AuDashboardGrid implements OnDestroy {
    * never diverge from the visible one. NOT emitted in `'grid'` mode — `itemChange` serves that.
    */
   readonly layoutChange = output<DashboardGridItemGeometry[]>();
+
+  // ── Public API ────────────────────────────────────────────────────────────────
+
+  /**
+   * Reads the COMPLETE settled layout from the live Gridstack engine on demand — the same data
+   * `layoutChange` emits on dragstop, but available at any time (e.g. a consumer building a
+   * combined save payload from MULTIPLE grids, where only one grid emitted this gesture).
+   * Returns `[]` when the engine is not yet initialized (e.g. during tests with no DOM).
+   */
+  readLiveLayout(): DashboardGridItemGeometry[] {
+    return this.readFullLayout();
+  }
 
   // ── Gridstack state (managed outside Angular's zone) ──────────────────────────
 
@@ -353,9 +366,9 @@ export class AuDashboardGrid implements OnDestroy {
       staticGrid: !this.editMode(),
       placeholderClass: 'au-grid-placeholder',
       draggable: { handle: '.au-widget-drag-handle' },
-      // Disable resizing — both fixed-cell modes use equal-sized 1×1 tiles.
-      resizable: { handles: '' },
-      disableResize: true,
+      // Disable resizing — both fixed-cell modes use equal-sized 1×1 tiles (drag-only). The CSS
+      // also hard-hides any handle gridstack still injects (see dashboard-grid.component.css).
+      ...FIXED_CELL_RESIZE_DISABLED,
       ...overrides,
     };
   }

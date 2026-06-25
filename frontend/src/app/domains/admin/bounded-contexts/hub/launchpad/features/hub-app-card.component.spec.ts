@@ -194,6 +194,14 @@ describe('HubAppCardComponent — drag-handle strip', () => {
     expect(handle().classList.contains('au-widget-drag-handle')).toBe(true);
   });
 
+  it('the handle is NOT a descendant of the open-link anchor (no nested-interactive AXE violation)', () => {
+    setup();
+    const anchor: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
+    // A role=button inside an <a> is a nested-interactive violation. The handle must be a SIBLING
+    // of the anchor — FAILS (re-nesting regression) if the anchor contains the handle.
+    expect(anchor.contains(handle())).toBe(false);
+  });
+
   it('the strip is a keyboard-operable button (role=button, tabindex=0, aria-label)', () => {
     setup();
     const el = handle();

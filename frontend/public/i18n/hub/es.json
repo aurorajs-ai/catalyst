@@ -33,10 +33,8 @@
   "launchpad": {
     "Title": "Launchpad",
     "Subtitle": "Selecciona una aplicación para acceder a ella",
-    "Loading": "Cargando aplicaciones...",
     "NoApps": "No hay aplicaciones registradas",
     "NoAppsDescription": "Registra aplicaciones satélite desde el panel de administración de HUB.",
-    "Open": "Abrir",
     "Favorites": "Favoritos",
     "AllApps": "Todas las aplicaciones",
     "Favorite": "Añadir a favoritos",

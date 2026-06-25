@@ -1,5 +1,19 @@
-import type { Responsive } from 'gridstack';
+import type { GridStackOptions, Responsive } from 'gridstack';
 import type { DashboardGridItem, DashboardGridItemGeometry } from './dashboard-grid.component';
+
+// ── Fixed-cell resize lock ──────────────────────────────────────────────────────
+
+/**
+ * Resize-disabling gridstack options for the launchpad fixed-cell modes (`dock`, `grid-fixed`).
+ * Every tile is a uniform 1×1 and must be DRAG-ONLY — no resize handles. `disableResize` turns
+ * off resize behavior; `resizable.handles: ''` asks gridstack not to register handle directions.
+ * (Gridstack 12.6 still injects a handle element for an empty `handles` string, so the launchpad
+ * CSS also hard-hides `.ui-resizable-handle` in these modes — this config is the engine-level half.)
+ */
+export const FIXED_CELL_RESIZE_DISABLED: Pick<GridStackOptions, 'resizable' | 'disableResize'> = {
+  resizable: { handles: '' },
+  disableResize: true,
+};
 
 // ── Responsive breakpoints ──────────────────────────────────────────────────────
 
@@ -145,25 +159,6 @@ export function dockTileWidth(containerWidth: number, cols: number): number {
 }
 
 // ── Grid-fixed reorder helper ─────────────────────────────────────────────────
-
-/**
- * Converts a 2D Gridstack layout into a flat, row-major ordered list of item ids.
- *
- * Used by `grid-fixed` mode reorder: after a drag, the engine gives each tile its
- * new `{ x, y }` position. This helper sorts those positions row-major (ascending `y`,
- * then ascending `x` within the same row) and returns the resulting `id` array. The
- * caller maps that array to appIds and delegates to `applyReorder`.
- *
- * Pure function (no DOM, no engine) — fully unit-testable.
- *
- * @param items Items carrying their post-drag Gridstack geometry (`x`, `y`, `id`).
- * @returns Ordered item ids in row-major reading order (top-left → bottom-right).
- */
-export function sortByRowMajor(
-  items: readonly Pick<DashboardGridItem, 'id' | 'x' | 'y'>[],
-): string[] {
-  return [...items].sort((a, b) => a.y - b.y || a.x - b.x).map((item) => item.id);
-}
 
 // ── Viewport read (SSR-safe) ───────────────────────────────────────────────────
 
