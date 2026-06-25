@@ -1,0 +1,349 @@
+/**
+ * BullBoardQueueInspectorAdapter — implements IQueueInspectorPort using
+ * @bull-board/api/bullMQAdapter as the underlying access layer.
+ *
+ * Design D3: builds a BullMQAdapter per registered queue name, injecting the
+ * global Redis connection options. Maps bull-board's own typings to Aurora DTOs.
+ * HR-ACL-001 COMPLY: bull-board typings are mapped inside this adapter; no double-cast
+ * leaks into the public contract.
+ *
+ * The adapter does NOT call createBullBoard(), does NOT import @bull-board/ui or
+ * any server adapter. It only uses BullMQAdapter.
+ */
+import type { JobCounts, QueueJobJson } from '@bull-board/api/typings/app';
+import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
+import { Inject, Injectable } from '@nestjs/common';
+import { Queue } from 'bullmq';
+import type { ConnectionOptions } from 'bullmq';
+import type {
+  IQueueInspectorPort,
+  QueueManagerJob,
+  QueueManagerJobCounts,
+  QueueManagerJobJson,
+  QueueManagerMetrics,
+  QueueManagerPaginatedJobs,
+  QueueManagerQueueSummary,
+  QueueManagerRedisStats,
+} from '../../domain/ports';
+import { QUEUE_REGISTRY_AGGREGATOR_TOKEN } from '../../domain/ports';
+
+// Redis-info raw fields we parse for the stats DTO
+const REDIS_INFO_KEYS = {
+  version: 'redis_version',
+  mode: 'redis_mode',
+  port: 'tcp_port',
+  os: 'os',
+  uptime: 'uptime_in_seconds',
+  usedMemory: 'used_memory',
+  maxMemory: 'maxmemory',
+  peakMemory: 'used_memory_peak',
+  fragRatio: 'mem_fragmentation_ratio',
+  connectedClients: 'connected_clients',
+  blockedClients: 'blocked_clients',
+} as const;
+
+/**
+ * Parse a redis INFO string (key:value\r\n lines) into a plain record.
+ */
+function parseRedisInfo(raw: string): Record<string, string> {
+  const record: Record<string, string> = {};
+  for (const line of raw.split(/\r?\n/)) {
+    const colonIndex = line.indexOf(':');
+    if (colonIndex === -1) continue;
+    const key = line.slice(0, colonIndex).trim();
+    const value = line.slice(colonIndex + 1).trim();
+    record[key] = value;
+  }
+  return record;
+}
+
+/**
+ * Map a bull-board QueueJobJson to our Aurora DTO (QueueManagerJobJson).
+ * This is the only place where bull-board field names (returnvalue, etc.) are
+ * translated to our API contract — changes to bull-board internals are isolated here.
+ *
+ * Accepts bull-board's canonical QueueJobJson type — no double-cast needed.
+ */
+function mapQueueJobJsonToDto(raw: QueueJobJson): QueueManagerJobJson {
+  return {
+    id: raw.id,
+    name: raw.name,
+    timestamp: raw.timestamp,
+    processedOn: raw.processedOn,
+    finishedOn: raw.finishedOn,
+    attemptsMade: raw.attemptsMade,
+    failedReason: raw.failedReason,
+    stacktrace: raw.stacktrace ?? [],
+    data: raw.data,
+    // bull-board uses 'returnvalue' (lowercase v); our DTO uses 'returnValue'
+    returnValue: raw.returnvalue,
+    opts: raw.opts,
+    delay: raw.delay,
+    progress: raw.progress,
+  };
+}
+
+/**
+ * Map bull-board JobCounts (typed as Record<Status, number> where Status includes
+ * 'waiting-children') to our camelCase DTO (QueueManagerJobCounts).
+ *
+ * JobCounts is assignable to Record<string, number> so no cast is needed.
+ */
+function mapJobCounts(raw: JobCounts): QueueManagerJobCounts {
+  return {
+    latest: raw['latest'] ?? 0,
+    active: raw['active'] ?? 0,
+    waiting: raw['waiting'] ?? 0,
+    // bull-board uses kebab-case 'waiting-children'; our DTO uses camelCase
+    waitingChildren: raw['waiting-children'] ?? 0,
+    prioritized: raw['prioritized'] ?? 0,
+    completed: raw['completed'] ?? 0,
+    failed: raw['failed'] ?? 0,
+    delayed: raw['delayed'] ?? 0,
+    paused: raw['paused'] ?? 0,
+  };
+}
+
+/** Type guard for jobs that expose the BullMQ updateData method at runtime. */
+interface JobWithUpdateData {
+  updateData(data: unknown): Promise<void>;
+}
+
+function hasUpdateData(job: unknown): job is JobWithUpdateData {
+  return typeof (job as Record<string, unknown>)['updateData'] === 'function';
+}
+
+@Injectable()
+export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort {
+  private readonly adapters: Map<string, BullMQAdapter>;
+
+  constructor(
+    @Inject(QUEUE_REGISTRY_AGGREGATOR_TOKEN) private readonly queueNames: string[],
+    @Inject('QUEUE_MANAGER_REDIS_CONNECTION') private readonly connection: ConnectionOptions,
+  ) {
+    this.adapters = new Map<string, BullMQAdapter>();
+    for (const name of queueNames) {
+      const queue = new Queue(name, { connection });
+      this.adapters.set(name, new BullMQAdapter(queue));
+    }
+  }
+
+  private getAdapter(queueName: string): BullMQAdapter {
+    const adapter = this.adapters.get(queueName);
+    if (!adapter) {
+      throw new Error(`Queue "${queueName}" is not registered in the queue-manager registry.`);
+    }
+    return adapter;
+  }
+
+  async getQueues(): Promise<QueueManagerQueueSummary[]> {
+    const summaries: QueueManagerQueueSummary[] = [];
+    for (const [name, adapter] of this.adapters) {
+      const rawCounts = await adapter.getJobCounts();
+      const isPaused = await adapter.isPaused();
+      summaries.push({
+        name,
+        counts: mapJobCounts(rawCounts),
+        isPaused,
+      });
+    }
+    return summaries;
+  }
+
+  async findQueue(name: string): Promise<QueueManagerQueueSummary | null> {
+    const adapter = this.adapters.get(name);
+    if (!adapter) return null;
+
+    const rawCounts = await adapter.getJobCounts();
+    const isPaused = await adapter.isPaused();
+    return {
+      name,
+      counts: mapJobCounts(rawCounts),
+      isPaused,
+    };
+  }
+
+  async paginateJobs(
+    queueName: string,
+    status: string,
+    page: number,
+    pageSize: number,
+  ): Promise<QueueManagerPaginatedJobs> {
+    const adapter = this.getAdapter(queueName);
+    const start = (page - 1) * pageSize;
+    const end = start + pageSize - 1;
+    // status is a runtime value; cast to the union type bull-board expects
+    const rawJobs = await adapter.getJobs([status as 'failed'], start, end);
+    const rawCounts = await adapter.getJobCounts();
+    const counts = mapJobCounts(rawCounts);
+
+    // Resolve count for the requested status (camelCase key lookup)
+    const camelStatus = status.replace(/-([a-z])/g, (_match, letter: string) =>
+      letter.toUpperCase(),
+    ) as keyof QueueManagerJobCounts;
+    const totalCount = counts[camelStatus] ?? 0;
+
+    const jobs = rawJobs.map((rawJob) => mapQueueJobJsonToDto(rawJob.toJSON()));
+
+    return {
+      jobs,
+      totalCount,
+      page,
+      pageSize,
+    };
+  }
+
+  async findJob(queueName: string, jobId: string): Promise<QueueManagerJob | null> {
+    const adapter = this.getAdapter(queueName);
+    const rawJob = await adapter.getJob(jobId);
+    if (!rawJob) return null;
+
+    const jobJson = rawJob.toJSON();
+    const state = await rawJob.getState();
+    const logs = await adapter.getJobLogs(jobId);
+
+    return {
+      json: mapQueueJobJsonToDto(jobJson),
+      state: state as string,
+      logs,
+    };
+  }
+
+  async getRedisStats(): Promise<QueueManagerRedisStats> {
+    // All adapters share the same Redis connection; use the first one
+    const firstAdapterEntry = this.adapters.values().next();
+    if (firstAdapterEntry.done || !firstAdapterEntry.value) {
+      throw new Error('No queues registered — cannot retrieve Redis stats.');
+    }
+
+    const rawInfo = await firstAdapterEntry.value.getRedisInfo();
+    const info = parseRedisInfo(rawInfo);
+
+    return {
+      version: info[REDIS_INFO_KEYS.version] ?? '',
+      mode: info[REDIS_INFO_KEYS.mode] ?? 'standalone',
+      port: Number(info[REDIS_INFO_KEYS.port] ?? 6379),
+      os: info[REDIS_INFO_KEYS.os] ?? '',
+      uptime: Number(info[REDIS_INFO_KEYS.uptime] ?? 0),
+      memory: {
+        used: Number(info[REDIS_INFO_KEYS.usedMemory] ?? 0),
+        total: Number(info[REDIS_INFO_KEYS.maxMemory] ?? 0),
+        peak: Number(info[REDIS_INFO_KEYS.peakMemory] ?? 0),
+        fragmentationRatio: Number(info[REDIS_INFO_KEYS.fragRatio] ?? 1),
+      },
+      clients: {
+        connected: Number(info[REDIS_INFO_KEYS.connectedClients] ?? 0),
+        blocked: Number(info[REDIS_INFO_KEYS.blockedClients] ?? 0),
+      },
+    };
+  }
+
+  async getMetrics(
+    queueName: string,
+    type: 'completed' | 'failed',
+    start?: number,
+    end?: number,
+  ): Promise<QueueManagerMetrics> {
+    const adapter = this.getAdapter(queueName);
+    const raw = await adapter.getMetrics(type, start, end);
+    return {
+      meta: raw.meta,
+      data: raw.data,
+      count: raw.count,
+    };
+  }
+
+  async retryJob(queueName: string, jobId: string): Promise<void> {
+    const adapter = this.getAdapter(queueName);
+    const rawJob = await adapter.getJob(jobId);
+    if (!rawJob) throw new Error(`Job ${jobId} not found in queue ${queueName}`);
+    await rawJob.retry();
+  }
+
+  async retryAllJobs(queueName: string): Promise<void> {
+    const adapter = this.getAdapter(queueName);
+    const failedJobs = await adapter.getJobs(['failed'], 0, -1);
+    for (const job of failedJobs) {
+      await job.retry('failed');
+    }
+  }
+
+  async promoteJob(queueName: string, jobId: string): Promise<void> {
+    const adapter = this.getAdapter(queueName);
+    const rawJob = await adapter.getJob(jobId);
+    if (!rawJob) throw new Error(`Job ${jobId} not found in queue ${queueName}`);
+    await rawJob.promote();
+  }
+
+  async promoteAllJobs(queueName: string): Promise<void> {
+    const adapter = this.getAdapter(queueName);
+    await adapter.promoteAll();
+  }
+
+  async pauseQueue(queueName: string): Promise<void> {
+    const adapter = this.getAdapter(queueName);
+    await adapter.pause();
+  }
+
+  async resumeQueue(queueName: string): Promise<void> {
+    const adapter = this.getAdapter(queueName);
+    await adapter.resume();
+  }
+
+  async addJob(
+    queueName: string,
+    name: string,
+    data: unknown,
+    opts: unknown,
+  ): Promise<QueueManagerJobJson> {
+    const adapter = this.getAdapter(queueName);
+    const newJob = await adapter.addJob(name, data, opts as Record<string, unknown>);
+    return mapQueueJobJsonToDto(newJob.toJSON());
+  }
+
+  async duplicateJob(
+    queueName: string,
+    jobId: string,
+    name: string,
+    data: unknown,
+    opts: unknown,
+  ): Promise<QueueManagerJobJson> {
+    const adapter = this.getAdapter(queueName);
+    const original = await adapter.getJob(jobId);
+    const originalJson: QueueJobJson | Record<string, unknown> = original
+      ? original.toJSON()
+      : {};
+    const mergedData = data !== undefined ? data : originalJson['data'];
+    const mergedOpts = opts !== undefined ? opts : originalJson['opts'];
+    const newJob = await adapter.addJob(name, mergedData, mergedOpts as Record<string, unknown>);
+    return mapQueueJobJsonToDto(newJob.toJSON());
+  }
+
+  async updateJobData(queueName: string, jobId: string, data: unknown): Promise<void> {
+    const adapter = this.getAdapter(queueName);
+    const rawJob = await adapter.getJob(jobId);
+    if (!rawJob) throw new Error(`Job ${jobId} not found in queue ${queueName}`);
+    // BullMQ Job exposes updateData at runtime; use the type guard to narrow safely.
+    if (hasUpdateData(rawJob)) {
+      await rawJob.updateData(data);
+    } else {
+      throw new Error(`Job ${jobId} in queue ${queueName} does not support data updates.`);
+    }
+  }
+
+  async cleanQueue(queueName: string, status: string, graceMs: number): Promise<void> {
+    const adapter = this.getAdapter(queueName);
+    // status is a runtime value; cast to the union type bull-board expects
+    await adapter.clean(status as 'failed', graceMs);
+  }
+
+  async emptyQueue(queueName: string): Promise<void> {
+    const adapter = this.getAdapter(queueName);
+    await adapter.empty();
+  }
+
+  async obliterateQueue(queueName: string): Promise<void> {
+    const adapter = this.getAdapter(queueName);
+    await adapter.obliterate();
+  }
+}
