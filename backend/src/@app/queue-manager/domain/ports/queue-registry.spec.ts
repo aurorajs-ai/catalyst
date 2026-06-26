@@ -1,15 +1,15 @@
 /**
  * Queue registry — wiring spec (Design D4, single-source).
  *
- * Strategy: import QUEUE_REGISTRY_PROVIDERS from @app/queue-manager/domain/ports
+ * Strategy: import QUEUE_REGISTRY_PROVIDERS from @app/queue-manager/queue-registry.providers
  * (the same array QueueManagerModule spreads into its providers list) so this
  * test always exercises the exact same wiring the module uses at boot.  Any
  * drift — token moved out of scope, factory signature changed, SAP_SYNC_QUEUE
  * removed — immediately breaks this test.
  *
- * QUEUE_REGISTRY_PROVIDERS lives in domain/ports (not in the @api module) to
- * avoid importing the @api module chain, which drags in @aurora/decorators →
- * jwks-rsa (ESM) and crashes ts-jest.  The @api module spreads the same array,
+ * QUEUE_REGISTRY_PROVIDERS lives at @app/queue-manager/queue-registry.providers (not in
+ * the @api module) to avoid importing the @api module chain, which drags in
+ * @aurora/decorators → jwks-rsa (ESM) and crashes ts-jest.  The @api module spreads it,
  * so both the test and the production module stay structurally coupled to one
  * declaration.
  *
@@ -23,7 +23,8 @@
  */
 import { Inject, Injectable } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { QUEUE_REGISTRY_AGGREGATOR_TOKEN, QUEUE_REGISTRY_PROVIDERS } from './queue-registry.token';
+import { QUEUE_REGISTRY_PROVIDERS } from '../../queue-registry.providers';
+import { QUEUE_NAMES_TOKEN, QUEUE_REGISTRY_AGGREGATOR_TOKEN } from './queue-registry.token';
 
 /**
  * Minimal consumer that mirrors BullBoardQueueInspectorAdapter's injection point.
@@ -76,15 +77,13 @@ describe('Queue registry — QueueManagerModule wiring', () => {
   it('deduplicates when the same name appears more than once in the source array', async () => {
     // Override QUEUE_NAMES_TOKEN with a duplicate list; keep the real aggregator factory.
     // This verifies the [...new Set(names)] dedup in the factory, using the real token symbols.
-    const { QUEUE_NAMES_TOKEN: namesToken, QUEUE_REGISTRY_AGGREGATOR_TOKEN: aggToken } =
-      await import('./queue-registry.token');
     const dedupModule = await Test.createTestingModule({
       providers: [
-        { provide: namesToken, useValue: ['sap-sync', 'sap-sync'] },
+        { provide: QUEUE_NAMES_TOKEN, useValue: ['sap-sync', 'sap-sync'] },
         {
-          provide: aggToken,
+          provide: QUEUE_REGISTRY_AGGREGATOR_TOKEN,
           useFactory: (names: string[]) => [...new Set(names)],
-          inject: [namesToken],
+          inject: [QUEUE_NAMES_TOKEN],
         },
         QueueNameReceiver,
       ],

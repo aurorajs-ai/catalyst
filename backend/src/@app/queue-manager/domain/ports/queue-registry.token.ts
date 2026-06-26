@@ -20,29 +20,3 @@ export const QUEUE_NAMES_TOKEN = Symbol('QUEUE_NAMES_TOKEN');
  *   @Inject(QUEUE_REGISTRY_AGGREGATOR_TOKEN) private readonly queueNames: string[]
  */
 export const QUEUE_REGISTRY_AGGREGATOR_TOKEN = Symbol('QUEUE_REGISTRY_AGGREGATOR_TOKEN');
-
-/**
- * QUEUE_REGISTRY_PROVIDERS — the canonical provider array that wires
- * QUEUE_NAMES_TOKEN (value: [SAP_SYNC_QUEUE]) and QUEUE_REGISTRY_AGGREGATOR_TOKEN
- * (factory: deduped string[]).
- *
- * Exported here (domain/ports — no heavy imports) so:
- *   1. QueueManagerModule spreads it into its providers list.
- *   2. The registry spec imports it directly without pulling in the full
- *      @api/queue-manager module chain (which drags in @aurora/decorators →
- *      jwks-rsa ESM and crashes ts-jest).
- *
- * The two consumers are structurally coupled to this single declaration —
- * any change here propagates to both the module and the test automatically.
- */
-import { SAP_SYNC_QUEUE } from '@config/bullmq';
-import { Provider } from '@nestjs/common';
-
-export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
-  { provide: QUEUE_NAMES_TOKEN, useValue: [SAP_SYNC_QUEUE] },
-  {
-    provide: QUEUE_REGISTRY_AGGREGATOR_TOKEN,
-    useFactory: (names: string[]) => [...new Set(names)],
-    inject: [QUEUE_NAMES_TOKEN],
-  },
-];

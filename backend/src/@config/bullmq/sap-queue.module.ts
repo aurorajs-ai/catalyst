@@ -4,8 +4,10 @@
  * BullModule.forRootAsync was extracted to QueueManagerModule (Design D2).
  * @nestjs/bullmq marks forRoot global, so this module's registerQueueAsync
  * consumes the connection without importing QueueManagerModule.
- * SAP_SYNC_QUEUE is also contributed to the queue-manager registry in
- * QueueManagerModule (QUEUE_NAMES_TOKEN — Design D4).
+ *
+ * Design D4 (single-source): queue-manager owns a hardcoded single-source registry
+ * [SAP_SYNC_QUEUE] via QUEUE_REGISTRY_PROVIDERS in @app/queue-manager/. Queues are
+ * NOT "contributed" cross-module; each queue name is declared once in that array.
  */
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';

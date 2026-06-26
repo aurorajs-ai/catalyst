@@ -223,3 +223,59 @@ describe('useQueuePolling — manual refresh()', () => {
     expect(stub.getQueues).toHaveBeenCalledTimes(1);
   });
 });
+
+// ── 5. error-signal independence ─────────────────────────────────────────────
+
+describe('useQueuePolling — error-signal independence', () => {
+  it('keeps error=true when getQueues() fails but getRedisStats() succeeds', () => {
+    /**
+     * Non-tautological: before the fix, getRedisStats().next handler called
+     * error.set(false), stomping the queues error. This test would FAIL with the
+     * old code because error() would be false after stats resolved.
+     */
+    const stub = setupTestBed();
+
+    const state = TestBed.runInInjectionContext(() => useQueuePolling());
+
+    // Queues fetch fails (empty queues list → error surfaces).
+    stub.getQueues$.error(new Error('network error'));
+
+    // Redis stats fetch SUCCEEDS after the queues error.
+    stub.getRedisStats$.next({
+      version: '7.0',
+      mode: 'standalone',
+      port: 6379,
+      os: 'linux',
+      uptime: 100,
+      memory: { used: 100, peak: 120, total: 1000, fragmentationRatio: 1.0 },
+      clients: { connected: 1, blocked: 0 },
+    });
+
+    // error must remain true — the queues fetch failed and stats success must NOT clear it.
+    expect(state.error()).toBe(true);
+  });
+
+  it('clears error only when BOTH fetches succeed', () => {
+    /**
+     * Non-tautological: if error were never cleared, this would fail even after
+     * both fetches succeed.
+     */
+    const stub = setupTestBed();
+
+    const state = TestBed.runInInjectionContext(() => useQueuePolling());
+
+    // Both fetches succeed.
+    stub.getQueues$.next([SAMPLE_QUEUE]);
+    stub.getRedisStats$.next({
+      version: '7.0',
+      mode: 'standalone',
+      port: 6379,
+      os: 'linux',
+      uptime: 100,
+      memory: { used: 100, peak: 120, total: 1000, fragmentationRatio: 1.0 },
+      clients: { connected: 1, blocked: 0 },
+    });
+
+    expect(state.error()).toBe(false);
+  });
+});

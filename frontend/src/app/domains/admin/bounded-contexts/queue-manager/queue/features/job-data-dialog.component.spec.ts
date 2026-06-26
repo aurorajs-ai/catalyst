@@ -230,6 +230,55 @@ describe('JobDataDialogComponent — seed()', () => {
   });
 });
 
+// ── 4a. re-seed on re-open of the SAME job (behavioral fix) ──────────────────
+
+describe('JobDataDialogComponent — re-seed on re-open of same job reference', () => {
+  it('shows canonical values (not previously typed values) when the same job is re-opened', () => {
+    /**
+     * Bug: the [job] effect only fires on reference change. If the parent re-opens
+     * the dialog with the same object reference, the effect is a no-op and the user's
+     * previous edits bleed into the new open.
+     *
+     * Fix: seed must fire on the open false→true transition, not solely on [job] change.
+     *
+     * Non-tautological: before the fix, the form would still show 'hacked-name'
+     * because the effect did not re-run on the second open → FAILS.
+     */
+    const fixture = makeFixture();
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('mode', 'duplicate');
+
+    const job = {
+      name: 'original-job',
+      timestamp: 0,
+      attemptsMade: 0,
+      failedReason: '',
+      stacktrace: [],
+      data: { key: 'value' },
+    };
+
+    // First open: set the job and open the dialog.
+    fixture.componentRef.setInput('job', job);
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+
+    // User edits the name field.
+    internals(component).nameValue.set('hacked-name');
+    expect(internals(component).nameValue()).toBe('hacked-name');
+
+    // Close the dialog.
+    fixture.componentRef.setInput('open', false);
+    fixture.detectChanges();
+
+    // Re-open with the SAME job object reference (no change to [job]).
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+
+    // The form must show the canonical job name, not the user's edit.
+    expect(internals(component).nameValue()).toBe('original-job');
+  });
+});
+
 // ── 4. onSave() emits JobDialogResult ────────────────────────────────────────
 
 describe('JobDataDialogComponent — onSave() output', () => {
