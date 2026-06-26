@@ -3603,7 +3603,7 @@ export type QueueManagerJobJson = {
   attemptsMade: Scalars['Float']['output'];
   data?: Maybe<Scalars['JSON']['output']>;
   delay?: Maybe<Scalars['Float']['output']>;
-  failedReason: Scalars['String']['output'];
+  failedReason?: Maybe<Scalars['String']['output']>;
   finishedOn?: Maybe<Scalars['Float']['output']>;
   id?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
