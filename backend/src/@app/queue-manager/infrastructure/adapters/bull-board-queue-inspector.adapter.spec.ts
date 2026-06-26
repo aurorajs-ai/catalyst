@@ -7,13 +7,12 @@
  *
  * Design D3: build Queue by name + global connection, map results to DTOs.
  */
-import { BullBoardQueueInspectorAdapter } from './bull-board-queue-inspector.adapter';
 import type {
   QueueManagerJobJson,
   QueueManagerQueueSummary,
   QueueManagerRedisStats,
 } from '../../domain/ports';
-import { QUEUE_REGISTRY_AGGREGATOR_TOKEN } from '../../domain/ports';
+import { BullBoardQueueInspectorAdapter } from './bull-board-queue-inspector.adapter';
 
 // Minimal stubs for bull-board adapter methods — no real Redis connection needed.
 const mockBullMQAdapterInstance = {
@@ -58,12 +57,17 @@ describe('BullBoardQueueInspectorAdapter', () => {
     paused: 0,
   };
 
+  const fakeRetention = {
+    'sap-sync': { completed: { count: 1000, age: 604800 } },
+  };
+
   beforeEach(() => {
     jest.clearAllMocks();
 
     adapter = new BullBoardQueueInspectorAdapter(
       ['sap-sync'], // injected via QUEUE_REGISTRY_AGGREGATOR_TOKEN
       { host: '127.0.0.1', port: 6379 }, // connection options
+      fakeRetention,
     );
   });
 
@@ -148,6 +152,20 @@ describe('BullBoardQueueInspectorAdapter', () => {
       expect(stats.version).toBe('7.0.0');
       expect(stats.memory.used).toBe(1024000);
       expect(stats.clients.connected).toBe(10);
+    });
+  });
+
+  describe('getQueues — includes retention policy from injected map', () => {
+    it('includes the retention policy for sap-sync in the queue summary', async () => {
+      mockBullMQAdapterInstance.getJobCounts.mockResolvedValue(fakeCounts);
+      mockBullMQAdapterInstance.isPaused.mockResolvedValue(false);
+      mockBullMQAdapterInstance.getName.mockReturnValue('sap-sync');
+
+      const queues: QueueManagerQueueSummary[] = await adapter.getQueues();
+
+      expect(queues[0].retention).toEqual({
+        completed: { count: 1000, age: 604800 },
+      });
     });
   });
 });

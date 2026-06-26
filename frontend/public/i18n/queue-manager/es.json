@@ -75,7 +75,8 @@
     "InboxBypassWarning": "Los jobs agregados o modificados desde este panel se inyectan directamente en la cola, saltando el handler de inbox del bounded context (ej. SapIngestHandler). No tendrán fila de auditoría, no se deduplicarán por eventId, y el worker puede registrar una advertencia 'no row found' al completarse.",
     "DuplicateSuccess": "Job duplicado.",
     "EditDataSuccess": "Datos del job actualizados.",
-    "LoadError": "No se pudieron cargar los jobs. ¿Está Redis disponible?"
+    "LoadError": "No se pudieron cargar los jobs. ¿Está Redis disponible?",
+    "RetentionNote": "Se conservan los últimos {{count}} completados o los de los últimos {{age}}."
   },
   "status": {
     "latest": "Últimos",

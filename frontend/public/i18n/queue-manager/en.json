@@ -75,7 +75,8 @@
     "InboxBypassWarning": "Jobs added or modified via this panel are injected directly into the queue, bypassing the bounded context's inbox handler (e.g. SapIngestHandler). They will have no audit row, no event-ID deduplication, and the worker may log a 'no row found' warning on completion.",
     "DuplicateSuccess": "Job duplicated.",
     "EditDataSuccess": "Job data updated.",
-    "LoadError": "Could not load jobs. Is Redis available?"
+    "LoadError": "Could not load jobs. Is Redis available?",
+    "RetentionNote": "Retains the last {{count}} completed jobs or those from the last {{age}}."
   },
   "status": {
     "latest": "Latest",

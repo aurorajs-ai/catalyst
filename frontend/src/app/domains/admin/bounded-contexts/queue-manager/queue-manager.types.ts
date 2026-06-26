@@ -12,12 +12,24 @@ export interface QueueManagerJobCounts {
   paused: number;
 }
 
+// ─── Retention policy ────────────────────────────────────────────────────────
+
+export interface QueueManagerCompletedRetention {
+  count?: number | null;
+  age?: number | null;
+}
+
+export interface QueueManagerRetention {
+  completed?: QueueManagerCompletedRetention | null;
+}
+
 // ─── Queue ────────────────────────────────────────────────────────────────────
 
 export interface QueueManagerQueueSummary {
   name: string;
   counts: QueueManagerJobCounts;
   isPaused: boolean;
+  retention?: QueueManagerRetention | null;
 }
 
 // ─── Job ──────────────────────────────────────────────────────────────────────
@@ -162,4 +174,17 @@ export function canRetryStatus(status: string): boolean {
 
 export function canPromoteStatus(status: string): boolean {
   return PROMOTABLE_STATUSES.includes(status as JobStatus);
+}
+
+/**
+ * Formats a retention age in seconds to a human-readable string.
+ * Returns days when the value is >= 86400s and divisible by 86400, else hours.
+ */
+export function formatRetentionAge(seconds: number): string {
+  const SECONDS_PER_DAY = 86400;
+  const SECONDS_PER_HOUR = 3600;
+  if (seconds >= SECONDS_PER_DAY && seconds % SECONDS_PER_DAY === 0) {
+    return `${seconds / SECONDS_PER_DAY}d`;
+  }
+  return `${Math.round(seconds / SECONDS_PER_HOUR)}h`;
 }

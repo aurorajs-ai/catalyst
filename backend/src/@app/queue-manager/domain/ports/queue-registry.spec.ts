@@ -24,7 +24,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { QUEUE_REGISTRY_PROVIDERS } from '../../queue-registry.providers';
-import { QUEUE_NAMES_TOKEN, QUEUE_REGISTRY_AGGREGATOR_TOKEN } from './queue-registry.token';
+import type { QueueRetentionPolicy } from './queue-inspector.port';
+import {
+  QUEUE_NAMES_TOKEN,
+  QUEUE_REGISTRY_AGGREGATOR_TOKEN,
+  QUEUE_RETENTION_TOKEN,
+} from './queue-registry.token';
 
 /**
  * Minimal consumer that mirrors BullBoardQueueInspectorAdapter's injection point.
@@ -38,6 +43,18 @@ class QueueNameReceiver {
   }
 }
 
+/**
+ * Mirrors BullBoardQueueInspectorAdapter's retention injection point, so this spec
+ * also guards that QUEUE_RETENTION_TOKEN stays wired in QUEUE_REGISTRY_PROVIDERS.
+ */
+@Injectable()
+class QueueRetentionReceiver {
+  constructor(
+    @Inject(QUEUE_RETENTION_TOKEN)
+    public readonly retentionByQueue: Record<string, QueueRetentionPolicy>,
+  ) {}
+}
+
 describe('Queue registry — QueueManagerModule wiring', () => {
   let moduleRef: TestingModule;
   let receiver: QueueNameReceiver;
@@ -49,7 +66,7 @@ describe('Queue registry — QueueManagerModule wiring', () => {
      * or drops SAP_SYNC_QUEUE, this compile() call will throw and the test fails.
      */
     moduleRef = await Test.createTestingModule({
-      providers: [...QUEUE_REGISTRY_PROVIDERS, QueueNameReceiver],
+      providers: [...QUEUE_REGISTRY_PROVIDERS, QueueNameReceiver, QueueRetentionReceiver],
     }).compile();
 
     receiver = moduleRef.get(QueueNameReceiver);
@@ -64,6 +81,11 @@ describe('Queue registry — QueueManagerModule wiring', () => {
 
   it('includes SAP_SYNC_QUEUE ("sap-sync") in the registry', () => {
     expect(receiver.getNames()).toContain('sap-sync');
+  });
+
+  it('provides QUEUE_RETENTION_TOKEN with a completed-retention policy for SAP_SYNC_QUEUE', () => {
+    const retention = moduleRef.get(QueueRetentionReceiver).retentionByQueue['sap-sync'];
+    expect(retention?.completed).toBeDefined();
   });
 
   it('returns a string array', () => {
