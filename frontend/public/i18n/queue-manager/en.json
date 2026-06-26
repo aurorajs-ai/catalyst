@@ -76,7 +76,7 @@
     "DuplicateSuccess": "Job duplicated.",
     "EditDataSuccess": "Job data updated.",
     "LoadError": "Could not load jobs. Is Redis available?",
-    "RetentionNote": "Retains the last {{count}} completed jobs or those from the last {{age}}."
+    "RetentionNote": "Keeps the last {{count}} jobs or those from the last {{age}}."
   },
   "status": {
     "latest": "Latest",

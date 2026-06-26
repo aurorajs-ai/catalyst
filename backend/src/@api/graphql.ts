@@ -1503,10 +1503,21 @@ export interface QueueManagerJobCounts {
     paused: number;
 }
 
+export interface QueueManagerRetentionWindow {
+    count?: Nullable<number>;
+    age?: Nullable<number>;
+}
+
+export interface QueueManagerRetention {
+    completed?: Nullable<QueueManagerRetentionWindow>;
+    failed?: Nullable<QueueManagerRetentionWindow>;
+}
+
 export interface QueueManagerQueueSummary {
     name: string;
     counts: QueueManagerJobCounts;
     isPaused: boolean;
+    retention?: Nullable<QueueManagerRetention>;
 }
 
 export interface QueueManagerJobJson {

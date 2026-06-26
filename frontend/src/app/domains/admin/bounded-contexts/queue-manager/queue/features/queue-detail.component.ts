@@ -443,19 +443,18 @@ export default class QueueDetailComponent implements OnInit {
   /** Returns the retention params for the active tab's policy note, or null if no policy. */
   protected readonly retentionParams = computed<{ count: number; age: string } | null>(() => {
     const status = this.activeStatus();
-    if (status !== 'completed') return null;
     const retention: QueueManagerRetention | null | undefined = this.queue()?.retention;
-    const completed = retention?.completed;
-    if (!completed) return null;
-    const count = completed.count;
-    const age = completed.age;
+    if (!retention) return null;
+
+    const window =
+      status === 'completed' ? retention.completed : status === 'failed' ? retention.failed : null;
+
+    if (!window) return null;
+    const { count, age } = window;
     // The note template needs both values; show nothing if either is missing
     // (avoids a half-rendered sentence). Today's policy always sets both.
     if (count == null || age == null) return null;
-    return {
-      count,
-      age: formatRetentionAge(age),
-    };
+    return { count, age: formatRetentionAge(age) };
   });
 
   ngOnInit(): void {

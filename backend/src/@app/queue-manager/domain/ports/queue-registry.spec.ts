@@ -85,7 +85,12 @@ describe('Queue registry — QueueManagerModule wiring', () => {
 
   it('provides QUEUE_RETENTION_TOKEN with a completed-retention policy for SAP_SYNC_QUEUE', () => {
     const retention = moduleRef.get(QueueRetentionReceiver).retentionByQueue['sap-sync'];
-    expect(retention?.completed).toBeDefined();
+    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
+  });
+
+  it('provides QUEUE_RETENTION_TOKEN with a failed-retention policy for SAP_SYNC_QUEUE', () => {
+    const retention = moduleRef.get(QueueRetentionReceiver).retentionByQueue['sap-sync'];
+    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
   });
 
   it('returns a string array', () => {
