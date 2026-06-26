@@ -503,7 +503,8 @@ export default class QueueDetailComponent implements OnInit {
 
   private loadJobs(): void {
     this.queueService
-      .paginateJobs(this.queueName(), this.activeStatus(), this.currentPage(), this.pageSize)
+      // currentPage is 0-based in the UI; the backend paginates 1-based ((page-1)*pageSize).
+      .paginateJobs(this.queueName(), this.activeStatus(), this.currentPage() + 1, this.pageSize)
       .subscribe({
         next: (data) => {
           this.paginatedJobs.set(data);
