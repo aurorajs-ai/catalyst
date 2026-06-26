@@ -1,4 +1,4 @@
-import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import { computed, DestroyRef, inject, signal, type Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
 import type { QueueManagerQueueSummary, QueueManagerRedisStats } from '../../queue-manager.types';
@@ -31,30 +31,37 @@ export function useQueuePolling(): QueuePollingState {
   const queues = signal<QueueManagerQueueSummary[]>([]);
   const redisStats = signal<QueueManagerRedisStats | null>(null);
   const loading = signal(false);
-  const error = signal(false);
+
+  // Track each fetch's error independently to avoid stomp: if getQueues() fails
+  // but getRedisStats() succeeds, the queues error must NOT be cleared by the
+  // stats success handler and vice versa.
+  const queuesError = signal(false);
+  const statsError = signal(false);
+
+  // Public error: true when either individual fetch has errored with no cached data.
+  const error = computed(() => queuesError() || statsError());
 
   function doFetch(): void {
     loading.set(true);
     service.getQueues().subscribe({
       next: (data) => {
         queues.set(data);
-        error.set(false);
+        queuesError.set(false);
         loading.set(false);
       },
       error: () => {
         // Only surface the error state when there is no existing data to display.
-        if (queues().length === 0) error.set(true);
+        if (queues().length === 0) queuesError.set(true);
         loading.set(false);
       },
     });
     service.getRedisStats().subscribe({
       next: (data) => {
         redisStats.set(data);
-        // Queues fetch handles the error signal; a successful stats fetch clears it.
-        error.set(false);
+        statsError.set(false);
       },
       error: () => {
-        if (redisStats() === null) error.set(true);
+        if (redisStats() === null) statsError.set(true);
       },
     });
   }

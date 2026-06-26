@@ -193,18 +193,21 @@ export class JobDataDialogComponent {
   protected readonly dataError = signal('');
   protected readonly optsError = signal('');
 
-  // Seed the editable form from the [job] input whenever it changes — the parent
-  // sets [job] before opening the dialog, so Duplicate/Edit start pre-populated.
+  // Seed the form on every false→true transition of [open] so that re-opening
+  // the dialog with the SAME job reference always starts from canonical values
+  // (the [job] effect approach only fires on reference change, letting edits
+  // bleed into subsequent opens of the same job).
   constructor() {
     effect(() => {
+      const isOpen = this.open();
       const job = this.job();
-      if (job) {
+      if (isOpen && job) {
         this.seed(job);
       }
     });
   }
 
-  // Called by parent when dialog is opened — seeds editable state from the job
+  // Seeds editable form state from the given job.
   seed(job: QueueManagerJobJson): void {
     this.nameValue.set(job.name);
     this.dataJson.set(JSON.stringify(job.data ?? {}, null, 2));
