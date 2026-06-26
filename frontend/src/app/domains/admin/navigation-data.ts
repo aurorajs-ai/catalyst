@@ -7,19 +7,13 @@ import { sapIntegrationNavigation } from './bounded-contexts/sap-integration';
 import type { NavItem } from './layout/sidebar/types';
 
 export const navigationData = () => ({
+  // "Plataforma": módulos transversales de administración de la plataforma.
   navMain: [
-    {
-      title: 'Dashboard',
-      translation: 'navigation.Dashboard',
-      url: '/dashboard',
-      icon: 'lucideLayoutDashboard',
-    },
     ...hubNavigation,
     ...iamNavigation,
     ...oAuthNavigation,
-    ...lacremNavigation,
-    ...sapIntegrationNavigation,
     ...queueManagerNavigation,
+    ...sapIntegrationNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     {
@@ -31,18 +25,14 @@ export const navigationData = () => ({
     { title: 'Feedback', translation: 'navigation.Feedback', url: '/feedback', icon: 'lucideSend' },
   ] satisfies NavItem[],
   packages: [] satisfies NavItem[],
+  // "Proyectos": el dashboard y los dominios de negocio (proyectos).
   projects: [
     {
-      title: 'Design Engineering',
-      translation: 'navigation.DesignEngineering',
-      url: '/projects/design',
-      icon: 'lucideFrame',
+      title: 'Dashboard',
+      translation: 'navigation.Dashboard',
+      url: '/dashboard',
+      icon: 'lucideLayoutDashboard',
     },
-    {
-      title: 'Sales & Marketing',
-      translation: 'navigation.SalesAndMarketing',
-      url: '/projects/sales',
-      icon: 'lucideChartPie',
-    },
+    ...lacremNavigation,
   ] satisfies NavItem[],
 });
