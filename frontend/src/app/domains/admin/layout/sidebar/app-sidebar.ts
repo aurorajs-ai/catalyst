@@ -8,14 +8,13 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { navigationData } from '../../navigation-data';
 import { filterNavItems } from './nav-filter';
 import { NavMain } from './nav-main';
-import { NavProjects } from './nav-projects';
 import { NavSecondary } from './nav-secondary';
 import { NavUser } from './nav-user';
 import type { NavItem, NavSubItem } from './types';
 
 @Component({
   selector: 'app-sidebar',
-  imports: [HlmSidebarImports, NgIcon, NavMain, NavProjects, NavUser, NavSecondary],
+  imports: [HlmSidebarImports, NgIcon, NavMain, NavUser, NavSecondary],
   providers: [provideIcons({ lucideCommand })],
   template: `
     <div hlmSidebarWrapper>
@@ -47,12 +46,12 @@ import type { NavItem, NavSubItem } from './types';
 
         <hlm-sidebar-content>
           <app-nav-main
+            [label]="projectsLabel()"
+            [items]="projects()"
+          />
+          <app-nav-main
             [label]="platformLabel()"
             [items]="navMain()"
-          />
-          <app-nav-projects
-            [label]="projectsLabel()"
-            [projects]="projects()"
           />
           <app-nav-secondary
             class="mt-auto"
@@ -92,8 +91,8 @@ export class AppSidebar {
 
   // Raw translated nav items (without permission filtering) — updated on language change.
   private readonly translatedNavMain = signal(this.translateItems(this.data.navMain));
+  private readonly translatedProjects = signal(this.translateItems(this.data.projects));
   readonly navSecondary = signal(this.translateItems(this.data.navSecondary));
-  readonly projects = signal(this.translateItems(this.data.projects));
 
   /**
    * Permission-filtered nav items, derived reactively from the translated items and the
@@ -111,6 +110,16 @@ export class AppSidebar {
     ),
   );
 
+  // The "Proyectos" group is permission-filtered too: it now hosts real bounded-context
+  // entries (Northwind) that may declare permissions, unlike the old demo placeholders.
+  readonly projects = computed(() =>
+    filterNavItems(
+      this.translatedProjects(),
+      this.currentAccount.permissions(),
+      this.currentAccount.permissionsLoaded(),
+    ),
+  );
+
   constructor() {
     // Re-evaluate when navigation translations are ready (initial load + language change)
     this.transloco
@@ -120,8 +129,8 @@ export class AppSidebar {
         this.platformLabel.set(this.transloco.translate('navigation.Platform'));
         this.projectsLabel.set(this.transloco.translate('navigation.Projects'));
         this.translatedNavMain.set(this.translateItems(this.data.navMain));
+        this.translatedProjects.set(this.translateItems(this.data.projects));
         this.navSecondary.set(this.translateItems(this.data.navSecondary));
-        this.projects.set(this.translateItems(this.data.projects));
       });
   }
 
