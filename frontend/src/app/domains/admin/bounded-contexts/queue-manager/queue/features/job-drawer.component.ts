@@ -51,12 +51,12 @@ import { QueueService } from '../data-access/queue.service';
   template: `
     <hlm-sheet
       [state]="open() ? 'open' : 'closed'"
+      side="right"
       (closed)="onClose()"
     >
       <hlm-sheet-content
         *hlmSheetPortal="let ctx"
-        class="flex w-full flex-col sm:max-w-xl"
-        side="right"
+        class="flex w-full flex-col sm:max-w-[33.333%]!"
       >
         <ng-container *transloco="let t; scope: 'queue-manager'">
           <hlm-sheet-header>
@@ -298,12 +298,20 @@ import { QueueService } from '../data-access/queue.service';
                       {{ job()!.json.failedReason }}
                     </p>
                     @if (job()!.json.stacktrace.length > 0) {
-                      <pre class="bg-muted overflow-auto rounded-md p-3 text-xs">{{
-                        job()!.json.stacktrace.join(
-                          '
-'
-                        )
-                      }}</pre>
+                      <div class="relative">
+                        <button
+                          class="absolute top-2 right-2 h-6 w-6 p-0.5"
+                          hlmBtn
+                          variant="ghost"
+                          title="Copy"
+                          (click)="copyText(errorText(job()!.json))"
+                        >
+                          <ng-icon name="lucideCopy" />
+                        </button>
+                        <pre class="bg-muted overflow-auto rounded-md p-3 text-xs">{{
+                          stacktraceText(job()!.json.stacktrace)
+                        }}</pre>
+                      </div>
                     }
                   </div>
                 }
@@ -455,6 +463,27 @@ export class JobDrawerComponent {
   protected async copyJson(value: unknown): Promise<void> {
     try {
       await navigator.clipboard.writeText(JSON.stringify(value, null, 2));
+      toast.success(this.transloco.translate('queue-manager.job.Copied'));
+    } catch {
+      // clipboard not available
+    }
+  }
+
+  /** Failed reason + stacktrace as plain text, for the Error tab copy button. */
+  protected errorText(json: { failedReason?: string | null; stacktrace: string[] }): string {
+    const reason = json.failedReason ?? '';
+    const stack = json.stacktrace.length > 0 ? `\n\n${json.stacktrace.join('\n')}` : '';
+    return `${reason}${stack}`;
+  }
+
+  /** Stacktrace frames joined as one block, for the Error tab <pre>. */
+  protected stacktraceText(stacktrace: string[]): string {
+    return stacktrace.join('\n');
+  }
+
+  protected async copyText(value: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(value);
       toast.success(this.transloco.translate('queue-manager.job.Copied'));
     } catch {
       // clipboard not available

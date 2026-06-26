@@ -29,7 +29,7 @@ export interface QueueManagerJobJson {
   processedOn?: number;
   finishedOn?: number;
   attemptsMade: number;
-  failedReason: string;
+  failedReason?: string | null;
   stacktrace: string[];
   data?: unknown;
   returnValue?: unknown;
