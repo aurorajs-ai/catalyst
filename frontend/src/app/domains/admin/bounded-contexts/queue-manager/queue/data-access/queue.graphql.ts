@@ -32,6 +32,12 @@ export const queueSummaryFragment = `
     delayed
     paused
   }
+  retention {
+    completed {
+      count
+      age
+    }
+  }
 `;
 
 // ─── Queries ──────────────────────────────────────────────────────────────────

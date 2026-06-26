@@ -5,6 +5,15 @@
  * No bull-board shapes leak outside infrastructure/adapters.
  */
 
+export interface QueueManagerCompletedRetention {
+  count?: number;
+  age?: number;
+}
+
+export interface QueueRetentionPolicy {
+  completed?: QueueManagerCompletedRetention;
+}
+
 export interface QueueManagerJobCounts {
   latest: number;
   active: number;
@@ -21,6 +30,7 @@ export interface QueueManagerQueueSummary {
   name: string;
   counts: QueueManagerJobCounts;
   isPaused: boolean;
+  retention?: QueueRetentionPolicy;
 }
 
 export interface QueueManagerJobJson {
@@ -89,10 +99,20 @@ export const QUEUE_INSPECTOR_PORT = Symbol('QUEUE_INSPECTOR_PORT');
 export interface IQueueInspectorPort {
   getQueues(): Promise<QueueManagerQueueSummary[]>;
   findQueue(name: string): Promise<QueueManagerQueueSummary | null>;
-  paginateJobs(queueName: string, status: string, page: number, pageSize: number): Promise<QueueManagerPaginatedJobs>;
+  paginateJobs(
+    queueName: string,
+    status: string,
+    page: number,
+    pageSize: number,
+  ): Promise<QueueManagerPaginatedJobs>;
   findJob(queueName: string, jobId: string): Promise<QueueManagerJob | null>;
   getRedisStats(): Promise<QueueManagerRedisStats>;
-  getMetrics(queueName: string, type: 'completed' | 'failed', start?: number, end?: number): Promise<QueueManagerMetrics>;
+  getMetrics(
+    queueName: string,
+    type: 'completed' | 'failed',
+    start?: number,
+    end?: number,
+  ): Promise<QueueManagerMetrics>;
 
   retryJob(queueName: string, jobId: string): Promise<void>;
   retryAllJobs(queueName: string): Promise<void>;
@@ -101,8 +121,19 @@ export interface IQueueInspectorPort {
   pauseQueue(queueName: string): Promise<void>;
   resumeQueue(queueName: string): Promise<void>;
 
-  addJob(queueName: string, name: string, data: unknown, opts: unknown): Promise<QueueManagerJobJson>;
-  duplicateJob(queueName: string, jobId: string, name: string, data: unknown, opts: unknown): Promise<QueueManagerJobJson>;
+  addJob(
+    queueName: string,
+    name: string,
+    data: unknown,
+    opts: unknown,
+  ): Promise<QueueManagerJobJson>;
+  duplicateJob(
+    queueName: string,
+    jobId: string,
+    name: string,
+    data: unknown,
+    opts: unknown,
+  ): Promise<QueueManagerJobJson>;
   updateJobData(queueName: string, jobId: string, data: unknown): Promise<void>;
 
   cleanQueue(queueName: string, status: string, graceMs: number): Promise<void>;

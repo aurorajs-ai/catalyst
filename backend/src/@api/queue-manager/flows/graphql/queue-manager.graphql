@@ -18,10 +18,20 @@ type QueueManagerJobCounts {
   paused: Float!
 }
 
+type QueueManagerCompletedRetention {
+  count: Float
+  age: Float
+}
+
+type QueueManagerRetention {
+  completed: QueueManagerCompletedRetention
+}
+
 type QueueManagerQueueSummary {
   name: String!
   counts: QueueManagerJobCounts!
   isPaused: Boolean!
+  retention: QueueManagerRetention
 }
 
 type QueueManagerJobJson {

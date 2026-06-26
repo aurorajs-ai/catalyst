@@ -10,11 +10,11 @@
  * The adapter does NOT call createBullBoard(), does NOT import @bull-board/ui or
  * any server adapter. It only uses BullMQAdapter.
  */
-import type { JobCounts, QueueJobJson } from '@bull-board/api/typings/app';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
+import type { JobCounts, QueueJobJson } from '@bull-board/api/typings/app';
 import { Inject, Injectable } from '@nestjs/common';
-import { Queue } from 'bullmq';
 import type { ConnectionOptions } from 'bullmq';
+import { Queue } from 'bullmq';
 import type {
   IQueueInspectorPort,
   QueueManagerJob,
@@ -24,8 +24,9 @@ import type {
   QueueManagerPaginatedJobs,
   QueueManagerQueueSummary,
   QueueManagerRedisStats,
+  QueueRetentionPolicy,
 } from '../../domain/ports';
-import { QUEUE_REGISTRY_AGGREGATOR_TOKEN } from '../../domain/ports';
+import { QUEUE_REGISTRY_AGGREGATOR_TOKEN, QUEUE_RETENTION_TOKEN } from '../../domain/ports';
 
 // Redis-info raw fields we parse for the stats DTO
 const REDIS_INFO_KEYS = {
@@ -120,6 +121,8 @@ export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort {
   constructor(
     @Inject(QUEUE_REGISTRY_AGGREGATOR_TOKEN) private readonly queueNames: string[],
     @Inject('QUEUE_MANAGER_REDIS_CONNECTION') private readonly connection: ConnectionOptions,
+    @Inject(QUEUE_RETENTION_TOKEN)
+    private readonly retentionByQueue: Record<string, QueueRetentionPolicy>,
   ) {
     this.adapters = new Map<string, BullMQAdapter>();
     for (const name of queueNames) {
@@ -145,6 +148,7 @@ export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort {
         name,
         counts: mapJobCounts(rawCounts),
         isPaused,
+        retention: this.retentionByQueue[name],
       });
     }
     return summaries;
@@ -160,6 +164,7 @@ export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort {
       name,
       counts: mapJobCounts(rawCounts),
       isPaused,
+      retention: this.retentionByQueue[name],
     };
   }
 
@@ -310,9 +315,7 @@ export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort {
   ): Promise<QueueManagerJobJson> {
     const adapter = this.getAdapter(queueName);
     const original = await adapter.getJob(jobId);
-    const originalJson: QueueJobJson | Record<string, unknown> = original
-      ? original.toJSON()
-      : {};
+    const originalJson: QueueJobJson | Record<string, unknown> = original ? original.toJSON() : {};
     const mergedData = data !== undefined ? data : originalJson['data'];
     const mergedOpts = opts !== undefined ? opts : originalJson['opts'];
     const newJob = await adapter.addJob(name, mergedData, mergedOpts as Record<string, unknown>);

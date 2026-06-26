@@ -20,3 +20,11 @@ export const QUEUE_NAMES_TOKEN = Symbol('QUEUE_NAMES_TOKEN');
  *   @Inject(QUEUE_REGISTRY_AGGREGATOR_TOKEN) private readonly queueNames: string[]
  */
 export const QUEUE_REGISTRY_AGGREGATOR_TOKEN = Symbol('QUEUE_REGISTRY_AGGREGATOR_TOKEN');
+
+/**
+ * QUEUE_RETENTION_TOKEN — DI token for the per-queue retention policy map.
+ *
+ * Holds a Record<string, QueueRetentionPolicy> keyed by queue name.
+ * Additive: does NOT replace or modify QUEUE_NAMES_TOKEN / QUEUE_REGISTRY_AGGREGATOR_TOKEN.
+ */
+export const QUEUE_RETENTION_TOKEN = Symbol('QUEUE_RETENTION_TOKEN');

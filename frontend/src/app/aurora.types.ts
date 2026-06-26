@@ -3578,6 +3578,12 @@ export type QueryStatement = {
   where?: InputMaybe<Scalars['JSON']['input']>;
 };
 
+export type QueueManagerCompletedRetention = {
+  __typename?: 'QueueManagerCompletedRetention';
+  age?: Maybe<Scalars['Float']['output']>;
+  count?: Maybe<Scalars['Float']['output']>;
+};
+
 export type QueueManagerJob = {
   __typename?: 'QueueManagerJob';
   json: QueueManagerJobJson;
@@ -3642,6 +3648,7 @@ export type QueueManagerQueueSummary = {
   counts: QueueManagerJobCounts;
   isPaused: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
+  retention?: Maybe<QueueManagerRetention>;
 };
 
 export type QueueManagerRedisClients = {
@@ -3667,6 +3674,11 @@ export type QueueManagerRedisStats = {
   port: Scalars['Float']['output'];
   uptime: Scalars['Float']['output'];
   version: Scalars['String']['output'];
+};
+
+export type QueueManagerRetention = {
+  __typename?: 'QueueManagerRetention';
+  completed?: Maybe<QueueManagerCompletedRetention>;
 };
 
 export type SapIntegrationCreateSapEventLogInput = {

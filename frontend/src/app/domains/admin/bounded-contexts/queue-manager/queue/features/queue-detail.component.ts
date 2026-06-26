@@ -18,6 +18,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { interval, lastValueFrom } from 'rxjs';
 import {
+  formatRetentionAge,
   getCountForStatus,
   JOB_STATUSES,
   type JobStatus,
@@ -26,6 +27,7 @@ import {
   type QueueManagerJobJson,
   type QueueManagerPaginatedJobs,
   type QueueManagerQueueSummary,
+  type QueueManagerRetention,
 } from '../../queue-manager.types';
 import { QueueService } from '../data-access/queue.service';
 import { POLLING_INTERVAL_MS } from '../data-access/use-queue-polling';
@@ -264,6 +266,13 @@ const DEFAULT_PAGE_SIZE = 20;
               </table>
             </div>
 
+            <!-- Retention policy note -->
+            @if (activeStatus() === status && retentionParams()) {
+              <p class="text-muted-foreground mt-2 text-xs">
+                {{ t('queue-manager.job.RetentionNote', retentionParams()!) }}
+              </p>
+            }
+
             <!-- Pagination controls -->
             @if (activeStatus() === status && (paginatedJobs()?.totalCount ?? 0) > pageSize) {
               <div class="mt-1 flex items-center justify-between text-sm">
@@ -430,6 +439,24 @@ export default class QueueDetailComponent implements OnInit {
   protected readonly totalPages = computed(() =>
     Math.ceil((this.paginatedJobs()?.totalCount ?? 0) / this.pageSize),
   );
+
+  /** Returns the retention params for the active tab's policy note, or null if no policy. */
+  protected readonly retentionParams = computed<{ count: number; age: string } | null>(() => {
+    const status = this.activeStatus();
+    if (status !== 'completed') return null;
+    const retention: QueueManagerRetention | null | undefined = this.queue()?.retention;
+    const completed = retention?.completed;
+    if (!completed) return null;
+    const count = completed.count;
+    const age = completed.age;
+    // The note template needs both values; show nothing if either is missing
+    // (avoids a half-rendered sentence). Today's policy always sets both.
+    if (count == null || age == null) return null;
+    return {
+      count,
+      age: formatRetentionAge(age),
+    };
+  });
 
   ngOnInit(): void {
     this.queueName.set(this.route.snapshot.paramMap.get('name') ?? '');
