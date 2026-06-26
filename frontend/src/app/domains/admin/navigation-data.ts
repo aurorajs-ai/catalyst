@@ -2,6 +2,7 @@ import { hubNavigation } from './bounded-contexts/hub';
 import { iamNavigation } from './bounded-contexts/iam';
 import { lacremNavigation } from './bounded-contexts/lacrem';
 import { oAuthNavigation } from './bounded-contexts/o-auth';
+import { queueManagerNavigation } from './bounded-contexts/queue-manager';
 import { sapIntegrationNavigation } from './bounded-contexts/sap-integration';
 import type { NavItem } from './layout/sidebar/types';
 
@@ -18,6 +19,7 @@ export const navigationData = () => ({
     ...oAuthNavigation,
     ...lacremNavigation,
     ...sapIntegrationNavigation,
+    ...queueManagerNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     {
