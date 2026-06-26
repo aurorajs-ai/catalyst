@@ -11,4 +11,8 @@ export type {
   QueueManagerRedisMemory,
   QueueManagerRedisStats,
 } from './queue-inspector.port';
-export { QUEUE_NAMES_TOKEN, QUEUE_REGISTRY_AGGREGATOR_TOKEN } from './queue-registry.token';
+export {
+  QUEUE_NAMES_TOKEN,
+  QUEUE_REGISTRY_AGGREGATOR_TOKEN,
+  QUEUE_REGISTRY_PROVIDERS,
+} from './queue-registry.token';

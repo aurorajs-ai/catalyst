@@ -19,6 +19,12 @@ export const boundedContexts = [
 
 export const permissions = [
   {
+    id: 'afd3d4ea-0461-4571-9ea9-9eaf9a2b5740',
+    name: 'queue-manager.access',
+    boundedContextId: 'b7c3e2f1-4d8a-4e9b-a2c1-5f6d7e8f9a0b',
+    roleIds: [],
+  },
+  {
     id: '7e8e8f33-de56-4ecb-815c-02bb8e21d9c2',
     name: 'queue-manager.read',
     boundedContextId: 'b7c3e2f1-4d8a-4e9b-a2c1-5f6d7e8f9a0b',

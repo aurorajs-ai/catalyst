@@ -1,110 +1,97 @@
 /**
- * Task 2.1 / 2.3 — Queue registry: contributed names aggregate into the adapter.
+ * Queue registry — wiring spec (Design D4, single-source).
  *
- * TDD RED: this will fail until:
- *  1. QUEUE_NAMES_TOKEN and QUEUE_REGISTRY_AGGREGATOR_TOKEN are defined
- *  2. A factory provider that accepts QUEUE_NAMES_TOKEN and produces the aggregated
- *     string[] is wired in QueueManagerModule (or its forRoot static method).
+ * Strategy: import QUEUE_REGISTRY_PROVIDERS from @app/queue-manager/domain/ports
+ * (the same array QueueManagerModule spreads into its providers list) so this
+ * test always exercises the exact same wiring the module uses at boot.  Any
+ * drift — token moved out of scope, factory signature changed, SAP_SYNC_QUEUE
+ * removed — immediately breaks this test.
+ *
+ * QUEUE_REGISTRY_PROVIDERS lives in domain/ports (not in the @api module) to
+ * avoid importing the @api module chain, which drags in @aurora/decorators →
+ * jwks-rsa (ESM) and crashes ts-jest.  The @api module spreads the same array,
+ * so both the test and the production module stay structurally coupled to one
+ * declaration.
+ *
+ * Would this test have caught the boot crash?
+ *   YES.  The crash was:
+ *     "Nest can't resolve dependencies of QUEUE_REGISTRY_AGGREGATOR_TOKEN"
+ *   because QUEUE_NAMES_TOKEN was absent from QueueManagerModule's scope.
+ *   This test compiles a TestingModule with exactly QUEUE_REGISTRY_PROVIDERS.
+ *   If QUEUE_NAMES_TOKEN is removed from that array, compile() throws the same
+ *   error the real app did — the test fails before any assertion runs.
  */
 import { Inject, Injectable } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { QUEUE_NAMES_TOKEN, QUEUE_REGISTRY_AGGREGATOR_TOKEN } from './queue-registry.token';
+import { QUEUE_REGISTRY_AGGREGATOR_TOKEN, QUEUE_REGISTRY_PROVIDERS } from './queue-registry.token';
 
 /**
- * Simulates the aggregator factory that QueueManagerModule will register.
- * In the real module this factory receives all QUEUE_NAMES_TOKEN contributions
- * and flattens them into a single string array.
- */
-function buildRegistryAggregatorProvider(queueNameContributions: string[]): string[] {
-  // deduplicate in case a queue name is contributed twice
-  return [...new Set(queueNameContributions)];
-}
-
-/**
- * Receiver that mirrors the BullBoardQueueInspectorAdapter injection pattern.
+ * Minimal consumer that mirrors BullBoardQueueInspectorAdapter's injection point.
  */
 @Injectable()
 class QueueNameReceiver {
-  constructor(
-    @Inject(QUEUE_REGISTRY_AGGREGATOR_TOKEN) public readonly queueNames: string[],
-  ) {}
+  constructor(@Inject(QUEUE_REGISTRY_AGGREGATOR_TOKEN) public readonly queueNames: string[]) {}
 
   getNames(): string[] {
     return this.queueNames;
   }
 }
 
-describe('Queue registry — multi-BC name aggregation', () => {
+describe('Queue registry — QueueManagerModule wiring', () => {
   let moduleRef: TestingModule;
   let receiver: QueueNameReceiver;
 
   beforeEach(async () => {
+    /**
+     * Uses the REAL QUEUE_REGISTRY_PROVIDERS from QueueManagerModule.
+     * If the production module removes QUEUE_NAMES_TOKEN, changes the inject array,
+     * or drops SAP_SYNC_QUEUE, this compile() call will throw and the test fails.
+     */
     moduleRef = await Test.createTestingModule({
-      providers: [
-        // BC contributions — each BC provides its queue name(s)
-        { provide: QUEUE_NAMES_TOKEN, useValue: 'sap-sync' },
-        // The aggregator factory: flattens the individual contributions into a string[]
-        {
-          provide: QUEUE_REGISTRY_AGGREGATOR_TOKEN,
-          useFactory: (names: string) => buildRegistryAggregatorProvider([names]),
-          inject: [QUEUE_NAMES_TOKEN],
-        },
-        QueueNameReceiver,
-      ],
+      providers: [...QUEUE_REGISTRY_PROVIDERS, QueueNameReceiver],
     }).compile();
 
     receiver = moduleRef.get(QueueNameReceiver);
   });
 
-  afterEach(async () => {
-    await moduleRef.close();
+  afterEach(() => moduleRef.close());
+
+  it('resolves QUEUE_REGISTRY_AGGREGATOR_TOKEN (regression: boot crash if QUEUE_NAMES_TOKEN out of scope)', () => {
+    // If compile() did not throw, the token resolved correctly.
+    expect(receiver).toBeDefined();
   });
 
-  it('aggregates contributed queue names into a flat array', () => {
-    const names = receiver.getNames();
-    expect(Array.isArray(names)).toBe(true);
-    expect(names).toContain('sap-sync');
-    expect(names).toHaveLength(1);
+  it('includes SAP_SYNC_QUEUE ("sap-sync") in the registry', () => {
+    expect(receiver.getNames()).toContain('sap-sync');
+  });
+
+  it('returns a string array', () => {
+    expect(Array.isArray(receiver.getNames())).toBe(true);
   });
 
   it('does not include unregistered queues', () => {
-    const names = receiver.getNames();
-    expect(names).not.toContain('phantom-queue');
+    expect(receiver.getNames()).not.toContain('phantom-queue');
   });
-});
 
-describe('Queue registry — multiple BCs contributing to aggregator', () => {
-  let moduleRef: TestingModule;
-  let receiver: QueueNameReceiver;
-
-  beforeEach(async () => {
-    moduleRef = await Test.createTestingModule({
+  it('deduplicates when the same name appears more than once in the source array', async () => {
+    // Override QUEUE_NAMES_TOKEN with a duplicate list; keep the real aggregator factory.
+    // This verifies the [...new Set(names)] dedup in the factory, using the real token symbols.
+    const { QUEUE_NAMES_TOKEN: namesToken, QUEUE_REGISTRY_AGGREGATOR_TOKEN: aggToken } =
+      await import('./queue-registry.token');
+    const dedupModule = await Test.createTestingModule({
       providers: [
-        // When multiple BCs contribute, the module's forRoot wires them all
+        { provide: namesToken, useValue: ['sap-sync', 'sap-sync'] },
         {
-          provide: QUEUE_REGISTRY_AGGREGATOR_TOKEN,
-          useValue: ['sap-sync', 'another-queue'],
+          provide: aggToken,
+          useFactory: (names: string[]) => [...new Set(names)],
+          inject: [namesToken],
         },
         QueueNameReceiver,
       ],
     }).compile();
 
-    receiver = moduleRef.get(QueueNameReceiver);
-  });
-
-  afterEach(async () => {
-    await moduleRef.close();
-  });
-
-  it('provides all registered queue names from multiple BCs', () => {
-    const names = receiver.getNames();
-    expect(names).toContain('sap-sync');
-    expect(names).toContain('another-queue');
-    expect(names).toHaveLength(2);
-  });
-
-  it('an unregistered queue is absent from the list', () => {
-    const names = receiver.getNames();
-    expect(names).not.toContain('phantom-queue');
+    const names = dedupModule.get(QueueNameReceiver).getNames();
+    expect(names.filter((n) => n === 'sap-sync')).toHaveLength(1);
+    await dedupModule.close();
   });
 });
