@@ -45,6 +45,13 @@ export default [
             (m) => m.sapIntegrationRoutes,
           ),
       },
+      {
+        path: 'queue-manager',
+        loadChildren: () =>
+          import('./bounded-contexts/queue-manager/queue-manager.routes').then(
+            (m) => m.queueManagerRoutes,
+          ),
+      },
     ],
   },
 ] satisfies Routes;

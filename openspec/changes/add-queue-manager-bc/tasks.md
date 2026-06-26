@@ -9,6 +9,7 @@
 - [x] 2.1 Failing test: the registry aggregates queue names contributed by multiple BCs via the multi-provider token.
 - [x] 2.2 Implement the registry token + provider; `sap-integration` contributes `SAP_SYNC_QUEUE`.
 - [x] 2.3 Green: registry returns exactly the registered names; an unregistered queue is absent.
+- [x] 2.4 **Boot-crash fix**: co-locate `QUEUE_NAMES_TOKEN` provider and `QUEUE_REGISTRY_AGGREGATOR_TOKEN` factory in `QueueManagerModule` (both must be in the same scope for NestJS to resolve); remove the stale `QUEUE_NAMES_TOKEN` provider from `SapIntegrationModule`. Rewrite the registry spec to import `QUEUE_REGISTRY_PROVIDERS` from the real module so test drift is structurally impossible. Update D4 in `design.md` and the registry requirement in `specs/queue-connection/spec.md` to describe single-source ownership; per-BC contribution noted as deferred future work.
 
 ## 3. Inspector port + bull-board adapter (test-first)
 
@@ -28,12 +29,12 @@
 
 ## 5. Frontend panel — Spartan UI only
 
-- [ ] 5.1 BEFORE writing any component, consult the spartan MCP (`spartan_list`/`search`/`view`) for each primitive; build the UI EXCLUSIVELY from Spartan components + Aurora's data-table composables — do NOT reinvent primitives.
-- [ ] 5.2 Queue list: Redis KPI tiles (`card`/`progress`) + filterable queue table (data-table) with per-status count columns, paused `badge`, borderless ⋮ (`dropdown-menu`) actions on the left.
-- [ ] 5.3 Queue detail: status `tabs` with counts + paginated job table; job `sheet` drawer with lifecycle timeline rail, Datos/Opciones/Registros/Error `tabs`, copy-JSON, and footer actions.
-- [ ] 5.4 Duplicate/edit-data `dialog`: editable Nombre/Datos/Opciones (duplicate) or Datos-only (edit) + inbox-bypass warning callout.
-- [ ] 5.5 Destructive actions confirmed via `alert-dialog`; action results via `sonner`; loading/empty via `skeleton`/`spinner`/`empty`.
-- [ ] 5.6 Live polling (~3–5 s) on KPIs + list + active tab, paused on hidden tab; nav entry and all controls permission-gated by `queue-manager.*`; texts via Transloco.
+- [x] 5.1 BEFORE writing any component, consult the spartan MCP (`spartan_list`/`search`/`view`) for each primitive; build the UI EXCLUSIVELY from Spartan components + Aurora's data-table composables — do NOT reinvent primitives.
+- [x] 5.2 Queue list: Redis KPI tiles (`card`/`progress`) + filterable queue table (data-table) with per-status count columns, paused `badge`, borderless ⋮ (`dropdown-menu`) actions on the left.
+- [x] 5.3 Queue detail: status `tabs` with counts + paginated job table; job `sheet` drawer with lifecycle timeline rail, Datos/Opciones/Registros/Error `tabs`, copy-JSON, and footer actions.
+- [x] 5.4 Duplicate/edit-data `dialog`: editable Nombre/Datos/Opciones (duplicate) or Datos-only (edit) + inbox-bypass warning callout.
+- [x] 5.5 Destructive actions confirmed via `alert-dialog`; action results via `sonner`; loading/empty via `skeleton`/`spinner`/`empty`.
+- [x] 5.6 Live polling (~3–5 s) on KPIs + list + active tab, paused on hidden tab; nav entry and all controls permission-gated by `queue-manager.*`; texts via Transloco.
 
 ## 6. Security gate (fresh context, NOT the implementer)
 

@@ -28,6 +28,8 @@
   "RefreshTokens": "Refresh Tokens",
   "Roles": "Roles",
   "SalesAndMarketing": "Ventas y marketing",
+  "QueueDetail": "Detalle de cola",
+  "QueueManager": "Gestor de colas",
   "SapEventLogs": "Eventos SAP",
   "SapIntegration": "SAP Integration",
   "SapSyncErrors": "Errores",
