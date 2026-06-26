@@ -1516,7 +1516,7 @@ export interface QueueManagerJobJson {
     processedOn?: Nullable<number>;
     finishedOn?: Nullable<number>;
     attemptsMade: number;
-    failedReason: string;
+    failedReason?: Nullable<string>;
     stacktrace: string[];
     data?: Nullable<JSON>;
     returnValue?: Nullable<JSON>;

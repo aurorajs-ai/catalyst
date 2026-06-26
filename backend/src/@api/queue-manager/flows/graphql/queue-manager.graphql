@@ -31,7 +31,7 @@ type QueueManagerJobJson {
   processedOn: Float
   finishedOn: Float
   attemptsMade: Float!
-  failedReason: String!
+  failedReason: String
   stacktrace: [String!]!
   data: JSON
   returnValue: JSON
@@ -90,10 +90,20 @@ type QueueManagerMetrics {
 type Query {
   queueManagerGetQueues: [QueueManagerQueueSummary!]!
   queueManagerFindQueue(name: String!): QueueManagerQueueSummary
-  queueManagerPaginateJobs(queueName: String!, status: String!, page: Float!, pageSize: Float!): QueueManagerPaginatedJobs!
+  queueManagerPaginateJobs(
+    queueName: String!
+    status: String!
+    page: Float!
+    pageSize: Float!
+  ): QueueManagerPaginatedJobs!
   queueManagerFindJob(queueName: String!, jobId: String!): QueueManagerJob
   queueManagerGetRedisStats: QueueManagerRedisStats!
-  queueManagerGetMetrics(queueName: String!, type: String!, start: Float, end: Float): QueueManagerMetrics!
+  queueManagerGetMetrics(
+    queueName: String!
+    type: String!
+    start: Float
+    end: Float
+  ): QueueManagerMetrics!
 }
 
 type Mutation {
@@ -106,8 +116,19 @@ type Mutation {
   queueManagerResumeQueue(queueName: String!): Boolean!
 
   # author tier
-  queueManagerAddJob(queueName: String!, name: String!, data: JSON!, opts: JSON): QueueManagerJobJson!
-  queueManagerDuplicateJob(queueName: String!, jobId: String!, name: String!, data: JSON!, opts: JSON): QueueManagerJobJson!
+  queueManagerAddJob(
+    queueName: String!
+    name: String!
+    data: JSON!
+    opts: JSON
+  ): QueueManagerJobJson!
+  queueManagerDuplicateJob(
+    queueName: String!
+    jobId: String!
+    name: String!
+    data: JSON!
+    opts: JSON
+  ): QueueManagerJobJson!
   queueManagerUpdateJobData(queueName: String!, jobId: String!, data: JSON!): Boolean!
 
   # destroy tier
