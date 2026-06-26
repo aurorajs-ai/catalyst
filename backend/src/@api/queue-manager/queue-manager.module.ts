@@ -5,17 +5,18 @@
  * Design D2: owns BullModule.forRootAsync (global Redis connection).
  *   @nestjs/bullmq sets global:true on forRoot so SAP and other BCs consume the
  *   connection WITHOUT importing this module.
- * Design D4: each BC contributes its queue name via QUEUE_NAMES_TOKEN; this module
- *   aggregates them into QUEUE_REGISTRY_AGGREGATOR_TOKEN for the adapter.
+ * Design D4 (revised): queue-manager is the single source of truth for the inspectable
+ *   queue registry. Currently: [SAP_SYNC_QUEUE]. Both the token and its consumer
+ *   (QUEUE_REGISTRY_AGGREGATOR_TOKEN) are co-located in the same module scope so
+ *   NestJS can resolve the dependency at bootstrap.
+ *   Future work: when a second queue is added, introduce a @Global registry service
+ *   so each BC can contribute its own names — NestJS custom tokens have no multi:true
+ *   equivalent and cannot be aggregated across module boundaries.
  *
  * HR-MODULES-001 COMPLY: real new BC module (not a shadow module).
  * HR-FLOWS-001 COMPLY: providers registered by barrel-and-spread.
  */
-import {
-  QUEUE_INSPECTOR_PORT,
-  QUEUE_NAMES_TOKEN,
-  QUEUE_REGISTRY_AGGREGATOR_TOKEN,
-} from '@app/queue-manager/domain/ports';
+import { QUEUE_INSPECTOR_PORT, QUEUE_REGISTRY_PROVIDERS } from '@app/queue-manager/domain/ports';
 import { BullBoardQueueInspectorAdapter } from '@app/queue-manager/infrastructure';
 import { SharedModule } from '@aurora/shared.module';
 import { BullModule } from '@nestjs/bullmq';
@@ -48,18 +49,10 @@ import { QueueManagerSeeder } from './queue-manager.seeder';
     // Seeder — seeds the four tiered permissions at bootstrap
     QueueManagerSeeder,
 
-    // Queue registry: the QUEUE_NAMES_TOKEN is contributed by each BC;
-    // the aggregator factory flattens all contributions into a string[].
-    // sap-integration contributes SAP_SYNC_QUEUE below.
-    {
-      provide: QUEUE_NAMES_TOKEN,
-      useValue: 'sap-sync', // SAP_SYNC_QUEUE contributed here (Design D4)
-    },
-    {
-      provide: QUEUE_REGISTRY_AGGREGATOR_TOKEN,
-      useFactory: (names: string) => [...new Set([names].flat())],
-      inject: [QUEUE_NAMES_TOKEN],
-    },
+    // Queue registry (Design D4, single-source).
+    // QUEUE_REGISTRY_PROVIDERS is declared in @app/queue-manager/domain/ports so it can
+    // be imported by the registry spec without pulling in this module's heavy chain.
+    ...QUEUE_REGISTRY_PROVIDERS,
 
     // Redis connection token for the adapter
     {
