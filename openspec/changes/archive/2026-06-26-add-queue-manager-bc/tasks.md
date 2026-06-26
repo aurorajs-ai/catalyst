@@ -42,4 +42,4 @@
 
 ## 7. Verification gate (fresh context, NOT the implementer)
 
-- [ ] 7.1 Run `judgment-day` (Complex tier — blind dual review → fix confirmed issues → re-judge); the review MUST judge test quality (would each test fail if the logic broke?) and confirm the Spartan-only constraint held (no reinvented primitives).
+- [x] 7.1 Run `judgment-day` (Complex tier — blind dual review → fix confirmed issues → re-judge); the review MUST judge test quality (would each test fail if the logic broke?) and confirm the Spartan-only constraint held (no reinvented primitives). — Two rounds of blind dual review (opus judges). Round 1: 0 CRITICALs; 2 confirmed real WARNINGs (route not permission-gated; dead `QueueListActionsCell`) + suspects (polling error-stomp, dialog seed-on-open). Fixed the robustness set with TDD (RED→GREEN proven for the 2 behavioral fixes). Round 2: both judges confirm all findings resolved and the new tests non-tautological (fail on revert); only residual is 1 WARNING (theoretical) — dialog double-seed unreachable in current usage (INFO). Test quality verified genuine. **JUDGMENT: APPROVED**.
