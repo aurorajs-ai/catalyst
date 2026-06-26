@@ -37,6 +37,10 @@ export const queueSummaryFragment = `
       count
       age
     }
+    failed {
+      count
+      age
+    }
   }
 `;
 

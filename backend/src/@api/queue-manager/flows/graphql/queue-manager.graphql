@@ -18,13 +18,14 @@ type QueueManagerJobCounts {
   paused: Float!
 }
 
-type QueueManagerCompletedRetention {
+type QueueManagerRetentionWindow {
   count: Float
   age: Float
 }
 
 type QueueManagerRetention {
-  completed: QueueManagerCompletedRetention
+  completed: QueueManagerRetentionWindow
+  failed: QueueManagerRetentionWindow
 }
 
 type QueueManagerQueueSummary {

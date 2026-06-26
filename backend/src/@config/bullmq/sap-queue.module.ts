@@ -12,7 +12,11 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { SAP_SYNC_COMPLETED_RETENTION, SAP_SYNC_QUEUE } from './sap-queue.constants';
+import {
+  SAP_SYNC_COMPLETED_RETENTION,
+  SAP_SYNC_FAILED_RETENTION,
+  SAP_SYNC_QUEUE,
+} from './sap-queue.constants';
 
 @Module({
   imports: [
@@ -28,7 +32,7 @@ import { SAP_SYNC_COMPLETED_RETENTION, SAP_SYNC_QUEUE } from './sap-queue.consta
             delay: configService.get<number>('SAP_SYNC_BACKOFF_MS', 2000),
           },
           removeOnComplete: SAP_SYNC_COMPLETED_RETENTION,
-          removeOnFail: false,
+          removeOnFail: SAP_SYNC_FAILED_RETENTION,
         },
       }),
     }),

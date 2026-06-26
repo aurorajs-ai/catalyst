@@ -18,7 +18,11 @@
  * The spec imports from this path directly (not from the @api module chain) to
  * avoid pulling in @aurora/decorators → jwks-rsa (ESM) which crashes ts-jest.
  */
-import { SAP_SYNC_COMPLETED_RETENTION, SAP_SYNC_QUEUE } from '@config/bullmq/sap-queue.constants';
+import {
+  SAP_SYNC_COMPLETED_RETENTION,
+  SAP_SYNC_FAILED_RETENTION,
+  SAP_SYNC_QUEUE,
+} from '@config/bullmq/sap-queue.constants';
 import { Provider } from '@nestjs/common';
 import type { QueueRetentionPolicy } from './domain/ports';
 import {
@@ -37,7 +41,10 @@ export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
   {
     provide: QUEUE_RETENTION_TOKEN,
     useValue: {
-      [SAP_SYNC_QUEUE]: { completed: SAP_SYNC_COMPLETED_RETENTION },
+      [SAP_SYNC_QUEUE]: {
+        completed: SAP_SYNC_COMPLETED_RETENTION,
+        failed: SAP_SYNC_FAILED_RETENTION,
+      },
     } satisfies Record<string, QueueRetentionPolicy>,
   },
 ];

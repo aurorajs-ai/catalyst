@@ -14,13 +14,15 @@ export interface QueueManagerJobCounts {
 
 // ─── Retention policy ────────────────────────────────────────────────────────
 
-export interface QueueManagerCompletedRetention {
+/** Retention window shared by both completed and failed policies. */
+export interface QueueManagerRetentionWindow {
   count?: number | null;
   age?: number | null;
 }
 
 export interface QueueManagerRetention {
-  completed?: QueueManagerCompletedRetention | null;
+  completed?: QueueManagerRetentionWindow | null;
+  failed?: QueueManagerRetentionWindow | null;
 }
 
 // ─── Queue ────────────────────────────────────────────────────────────────────

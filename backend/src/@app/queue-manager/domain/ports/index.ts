@@ -1,7 +1,6 @@
 export { QUEUE_INSPECTOR_PORT } from './queue-inspector.port';
 export type {
   IQueueInspectorPort,
-  QueueManagerCompletedRetention,
   QueueManagerJob,
   QueueManagerJobCounts,
   QueueManagerJobJson,
@@ -11,6 +10,7 @@ export type {
   QueueManagerRedisClients,
   QueueManagerRedisMemory,
   QueueManagerRedisStats,
+  QueueManagerRetentionWindow,
   QueueRetentionPolicy,
 } from './queue-inspector.port';
 export {

@@ -5,13 +5,15 @@
  * No bull-board shapes leak outside infrastructure/adapters.
  */
 
-export interface QueueManagerCompletedRetention {
+/** Retention window shared by both completed and failed policies. */
+export interface QueueManagerRetentionWindow {
   count?: number;
   age?: number;
 }
 
 export interface QueueRetentionPolicy {
-  completed?: QueueManagerCompletedRetention;
+  completed?: QueueManagerRetentionWindow;
+  failed?: QueueManagerRetentionWindow;
 }
 
 export interface QueueManagerJobCounts {
