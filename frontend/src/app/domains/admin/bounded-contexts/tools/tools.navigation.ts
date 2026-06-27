@@ -9,7 +9,7 @@ export const toolsNavigation: NavItem[] = [
     title: 'Tools',
     translation: 'navigation.Tools',
     url: '/tools',
-    icon: 'lucideBraces',
+    icon: 'lucideToolCase',
     permission: 'tools.access',
     items: [
       {
