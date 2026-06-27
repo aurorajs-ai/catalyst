@@ -1,0 +1,29 @@
+{
+  "key-value": {
+    "Description": "Description",
+    "IsActive": "Active",
+    "IsCached": "Cache enabled",
+    "Key": "Key",
+    "KeyValue": "Key-value",
+    "KeyValueDetails": "Key-value details",
+    "KeyValueDetailsDescription": "Fill in the key-value configuration information.",
+    "NoKeyValuesFound": "No key-values found.",
+    "RowId": "Row ID",
+    "Title": "Key-values",
+    "Type": "Type",
+    "Type.ARRAY": "Array (JSON)",
+    "Type.BOOLEAN": "Boolean",
+    "Type.DATE": "Date",
+    "Type.NUMBER": "Number",
+    "Type.OBJECT": "Object (JSON)",
+    "Type.SECRET": "Secret",
+    "Type.STRING": "Text",
+    "Type.TIME": "Time",
+    "Type.TIMESTAMP": "Date and time",
+    "Value": "Value",
+    "JsonEditorPlaceholder": "Enter valid JSON…",
+    "InvalidJson": "Invalid JSON — fix before saving",
+    "ShowValue": "Show value",
+    "HideValue": "Hide value"
+  }
+}

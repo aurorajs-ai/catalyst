@@ -1101,6 +1101,11 @@ export type Mutation = {
   sapIntegrationUpsertSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationUpsertSapSyncError?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationUpsertSapSyncState?: Maybe<SapIntegrationSapSyncState>;
+  toolsCreateKeyValue?: Maybe<ToolsKeyValue>;
+  toolsCreateKeyValues: Scalars['Boolean']['output'];
+  toolsDeleteKeyValueById?: Maybe<ToolsKeyValue>;
+  toolsDeleteKeyValues: Array<Maybe<ToolsKeyValue>>;
+  toolsUpdateKeyValueById?: Maybe<ToolsKeyValue>;
 };
 
 
@@ -1851,6 +1856,34 @@ export type MutationSapIntegrationUpsertSapSyncStateArgs = {
   payload: SapIntegrationUpdateSapSyncStateByIdInput;
 };
 
+
+export type MutationToolsCreateKeyValueArgs = {
+  payload: ToolsCreateKeyValueInput;
+};
+
+
+export type MutationToolsCreateKeyValuesArgs = {
+  payload: Array<InputMaybe<ToolsCreateKeyValueInput>>;
+};
+
+
+export type MutationToolsDeleteKeyValueByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationToolsDeleteKeyValuesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationToolsUpdateKeyValueByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: ToolsUpdateKeyValueByIdInput;
+};
+
 export type OAuthAccessToken = {
   __typename?: 'OAuthAccessToken';
   /** ID of the account (user) associated with this token. NULL for client_credentials grants that don't represent a specific user. Used to link tokens to user identity. */
@@ -2496,6 +2529,10 @@ export type Query = {
   sapIntegrationPaginateSapEventLogs: Pagination;
   sapIntegrationPaginateSapSyncErrors: Pagination;
   sapIntegrationPaginateSapSyncStates: Pagination;
+  toolsFindKeyValue?: Maybe<ToolsKeyValue>;
+  toolsFindKeyValueById?: Maybe<ToolsKeyValue>;
+  toolsGetKeyValues: Array<Maybe<ToolsKeyValue>>;
+  toolsPaginateKeyValues: Pagination;
 };
 
 
@@ -3180,6 +3217,30 @@ export type QuerySapIntegrationPaginateSapSyncErrorsArgs = {
 
 
 export type QuerySapIntegrationPaginateSapSyncStatesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryToolsFindKeyValueArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryToolsFindKeyValueByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryToolsGetKeyValuesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryToolsPaginateKeyValuesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
@@ -3889,4 +3950,72 @@ export type SapIntegrationUpdateSapSyncStatesInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   lastSyncAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   processedCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type ToolsCreateKeyValueInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  isCached: Scalars['GraphQLBoolean']['input'];
+  key: Scalars['GraphQLString']['input'];
+  type: ToolsKeyValueTypeEnum;
+  value?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsKeyValue = {
+  __typename?: 'ToolsKeyValue';
+  /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit trail and potential recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Human-readable explanation of the configuration's purpose and usage. Optional but recommended for documentation. Helps developers understand the configuration's role and expected values. */
+  description?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the key-value record. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Activation status of the configuration. Default: true. Inactive configurations (false) are ignored by the application but preserved for audit or potential reactivation. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Indicates if this value should be cached in memory for faster access. Default: false. Set to true for frequently accessed configuration values to improve application performance. */
+  isCached: Scalars['GraphQLBoolean']['output'];
+  /** Unique identifier key for the configuration value. Maximum 64 characters. Must be unique across all records. Recommended to use dot notation for namespacing (e.g., 'app.feature.enabled', 'email.smtp.host'). */
+  key: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Data type of the stored value. Determines parsing and validation rules. ARRAY: JSON array. BOOLEAN: true/false. DATE: Date without time. NUMBER: Numeric value. OBJECT: JSON object. SECRET: Encrypted sensitive data. STRING: Text value. TIME: Time without date. TIMESTAMP: Date and time. */
+  type: ToolsKeyValueTypeEnum;
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Serialized value content. Stored as text regardless of type; parsed based on the type field. NULL indicates no value set. For OBJECT and ARRAY types, stores JSON string. For SECRET type, stores encrypted data. */
+  value?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export enum ToolsKeyValueTypeEnum {
+  ARRAY = 'ARRAY',
+  BOOLEAN = 'BOOLEAN',
+  DATE = 'DATE',
+  NUMBER = 'NUMBER',
+  OBJECT = 'OBJECT',
+  SECRET = 'SECRET',
+  STRING = 'STRING',
+  TIME = 'TIME',
+  TIMESTAMP = 'TIMESTAMP'
+}
+
+export type ToolsUpdateKeyValueByIdInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isCached?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  key?: InputMaybe<Scalars['GraphQLString']['input']>;
+  type?: InputMaybe<ToolsKeyValueTypeEnum>;
+  value?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateKeyValuesInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isCached?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  key?: InputMaybe<Scalars['GraphQLString']['input']>;
+  type?: InputMaybe<ToolsKeyValueTypeEnum>;
+  value?: InputMaybe<Scalars['GraphQLString']['input']>;
 };

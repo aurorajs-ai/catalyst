@@ -19,6 +19,7 @@ import { northwindIcons } from '../../bounded-contexts/northwind/northwind-icons
 import { oAuthIcons } from '../../bounded-contexts/o-auth/o-auth-icons.providers';
 import { queueManagerIcons } from '../../bounded-contexts/queue-manager/queue-manager-icons.providers';
 import { sapIntegrationIcons } from '../../bounded-contexts/sap-integration/sap-integration-icons.providers';
+import { toolsIcons } from '../../bounded-contexts/tools/tools-icons.providers';
 import { NavSubItems } from './nav-sub-items';
 import type { NavItem, NavSubItem } from './types';
 
@@ -50,6 +51,7 @@ import type { NavItem, NavSubItem } from './types';
       ...northwindIcons,
       ...sapIntegrationIcons,
       ...queueManagerIcons,
+      ...toolsIcons,
     }),
   ],
   template: `

@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/key-value.aurora.yaml
+ */
+import { ToolsKeyValue } from '@api/graphql';
+import { ToolsSequelizeKeyValueRepository } from '@app/tools/key-value';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsFindKeyValueByIdService {
+  constructor(private readonly repository: ToolsSequelizeKeyValueRepository) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ToolsKeyValue> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

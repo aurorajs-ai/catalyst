@@ -1,0 +1,37 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/key-value.aurora.yaml
+ */
+import { ToolsKeyValue } from '@api/graphql';
+import { ToolsDeleteKeyValueByIdService, ToolsFindKeyValueByIdService } from '@app/tools/key-value';
+import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ToolsDeleteKeyValueByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteByIdService: ToolsDeleteKeyValueByIdService,
+    private readonly findByIdService: ToolsFindKeyValueByIdService,
+  ) {}
+
+  @EmitEvent('tools.keyValue.deleted')
+  @Format(ToolsKeyValueFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ToolsKeyValue> {
+    const keyValue = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!keyValue) {
+      throw new NotFoundException(`ToolsKeyValue with id: ${id}, not found`);
+    }
+
+    await this.deleteByIdService.main(id, constraint, handlerMeta);
+
+    return keyValue;
+  }
+}

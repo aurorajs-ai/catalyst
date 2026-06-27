@@ -1,0 +1,38 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/key-value.aurora.yaml
+ */
+import { ToolsCreateKeyValueInput, ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql';
+import { ToolsCreateKeyValueService, ToolsFindKeyValueByIdService } from '@app/tools/key-value';
+import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
+import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ToolsCreateKeyValueHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly createService: ToolsCreateKeyValueService,
+    private readonly findByIdService: ToolsFindKeyValueByIdService,
+    // manually maintained — centralized encrypt/decrypt for SECRET type
+    private readonly configService: ToolsKeyValueConfigService,
+  ) {}
+
+  @EmitEvent('tools.keyValue.created')
+  @ApplySchema(ToolsKeyValueFieldSchema)
+  async main(payload: ToolsCreateKeyValueInput, handlerMeta?: HandlerMeta): Promise<ToolsKeyValue> {
+    // Encrypt SECRET values before persistence — no plaintext ever reaches the DB.
+    if (payload.type === ToolsKeyValueTypeEnum.SECRET && payload.value != null) {
+      payload.value = this.configService.serializeValueByType(
+        payload.value,
+        ToolsKeyValueTypeEnum.SECRET,
+      );
+    }
+
+    await this.createService.main(payload, handlerMeta);
+
+    return await this.findByIdService.main(payload.id, {}, handlerMeta);
+  }
+}

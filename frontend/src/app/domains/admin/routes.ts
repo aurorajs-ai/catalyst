@@ -52,6 +52,11 @@ export default [
             (m) => m.queueManagerRoutes,
           ),
       },
+      {
+        path: 'tools',
+        loadChildren: () =>
+          import('./bounded-contexts/tools/tools.routes').then((m) => m.toolsRoutes),
+      },
     ],
   },
 ] satisfies Routes;

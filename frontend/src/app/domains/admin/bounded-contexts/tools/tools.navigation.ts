@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools
+ */
+import type { NavItem } from '../../layout/sidebar/types';
+
+export const toolsNavigation: NavItem[] = [
+  {
+    title: 'Tools',
+    translation: 'navigation.Tools',
+    url: '/tools',
+    icon: 'lucideBraces',
+    permission: 'tools.access',
+    items: [
+      {
+        title: 'KeyValues',
+        translation: 'navigation.KeyValues',
+        url: '/tools/key-value',
+        icon: 'lucideBraces',
+        permission: 'tools.keyValue.access',
+      },
+    ],
+  },
+];
