@@ -47,6 +47,18 @@ export enum SapIntegrationSapSyncErrorStageEnum {
     PROJECT = "PROJECT"
 }
 
+export enum ToolsKeyValueTypeEnum {
+    ARRAY = "ARRAY",
+    BOOLEAN = "BOOLEAN",
+    DATE = "DATE",
+    NUMBER = "NUMBER",
+    OBJECT = "OBJECT",
+    SECRET = "SECRET",
+    STRING = "STRING",
+    TIME = "TIME",
+    TIMESTAMP = "TIMESTAMP"
+}
+
 export enum CoreLangDir {
     LTR = "LTR",
     RTL = "RTL"
@@ -861,6 +873,36 @@ export interface SapIntegrationUpdateSapSyncStatesInput {
     failedCount?: Nullable<GraphQLInt>;
 }
 
+export interface ToolsCreateKeyValueInput {
+    id: string;
+    key: GraphQLString;
+    type: ToolsKeyValueTypeEnum;
+    value?: Nullable<GraphQLString>;
+    isCached: GraphQLBoolean;
+    isActive: GraphQLBoolean;
+    description?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateKeyValueByIdInput {
+    id: string;
+    key?: Nullable<GraphQLString>;
+    type?: Nullable<ToolsKeyValueTypeEnum>;
+    value?: Nullable<GraphQLString>;
+    isCached?: Nullable<GraphQLBoolean>;
+    isActive?: Nullable<GraphQLBoolean>;
+    description?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateKeyValuesInput {
+    id?: Nullable<string>;
+    key?: Nullable<GraphQLString>;
+    type?: Nullable<ToolsKeyValueTypeEnum>;
+    value?: Nullable<GraphQLString>;
+    isCached?: Nullable<GraphQLBoolean>;
+    isActive?: Nullable<GraphQLBoolean>;
+    description?: Nullable<GraphQLString>;
+}
+
 export interface QueryStatement {
     where?: Nullable<JSON>;
     attributes?: Nullable<JSON>;
@@ -1027,6 +1069,10 @@ export interface IQuery {
     sapIntegrationFindSapSyncStateById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationGetSapSyncStates(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState>[] | Promise<Nullable<SapIntegrationSapSyncState>[]>;
     sapIntegrationPaginateSapSyncStates(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    toolsFindKeyValue(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
+    toolsFindKeyValueById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
+    toolsGetKeyValues(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue>[] | Promise<Nullable<ToolsKeyValue>[]>;
+    toolsPaginateKeyValues(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     coreGetLangs(): Nullable<CoreLang>[] | Promise<Nullable<CoreLang>[]>;
     coreGetFallbackLang(): Nullable<CoreLang> | Promise<Nullable<CoreLang>>;
     coreGetSearchKeyLang(): Nullable<CoreSearchKeyLang> | Promise<Nullable<CoreSearchKeyLang>>;
@@ -1163,6 +1209,11 @@ export interface IMutation {
     sapIntegrationUpsertSapSyncState(payload: SapIntegrationUpdateSapSyncStateByIdInput): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationDeleteSapSyncStateById(id: string, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationDeleteSapSyncStates(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapSyncState>[] | Promise<Nullable<SapIntegrationSapSyncState>[]>;
+    toolsCreateKeyValue(payload: ToolsCreateKeyValueInput): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
+    toolsCreateKeyValues(payload: Nullable<ToolsCreateKeyValueInput>[]): boolean | Promise<boolean>;
+    toolsUpdateKeyValueById(payload: ToolsUpdateKeyValueByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
+    toolsDeleteKeyValueById(id: string, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
+    toolsDeleteKeyValues(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue>[] | Promise<Nullable<ToolsKeyValue>[]>;
 }
 
 export interface HubAppAccount {
@@ -1625,6 +1676,20 @@ export interface SapIntegrationSapSyncState {
     lastSyncAt?: Nullable<GraphQLISODateTime>;
     processedCount: GraphQLInt;
     failedCount: GraphQLInt;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsKeyValue {
+    id: string;
+    rowId: GraphQLInt;
+    key: GraphQLString;
+    type: ToolsKeyValueTypeEnum;
+    value?: Nullable<GraphQLString>;
+    isCached: GraphQLBoolean;
+    isActive: GraphQLBoolean;
+    description?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

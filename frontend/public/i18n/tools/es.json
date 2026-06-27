@@ -1,0 +1,29 @@
+{
+  "key-value": {
+    "Description": "Descripción",
+    "IsActive": "Activo",
+    "IsCached": "Caché habilitada",
+    "Key": "Clave",
+    "KeyValue": "Clave-valor",
+    "KeyValueDetails": "Detalles de clave-valor",
+    "KeyValueDetailsDescription": "Completa la información de configuración.",
+    "NoKeyValuesFound": "No se encontraron valores de configuración.",
+    "RowId": "ID de fila",
+    "Title": "Configuración",
+    "Type": "Tipo",
+    "Type.ARRAY": "Array (JSON)",
+    "Type.BOOLEAN": "Booleano",
+    "Type.DATE": "Fecha",
+    "Type.NUMBER": "Número",
+    "Type.OBJECT": "Objeto (JSON)",
+    "Type.SECRET": "Secreto",
+    "Type.STRING": "Texto",
+    "Type.TIME": "Hora",
+    "Type.TIMESTAMP": "Fecha y hora",
+    "Value": "Valor",
+    "JsonEditorPlaceholder": "Introduce JSON válido…",
+    "InvalidJson": "JSON no válido — corrige antes de guardar",
+    "ShowValue": "Mostrar valor",
+    "HideValue": "Ocultar valor"
+  }
+}

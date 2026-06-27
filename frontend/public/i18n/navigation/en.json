@@ -17,6 +17,7 @@
   "IAM": "IAM",
   "Inactive": "Inactive",
   "Invitations": "Invitations",
+  "KeyValues": "Key-values",
   "Lacrem": "Lacrem",
   "Members": "Members",
   "OAuth": "OAuth",
@@ -24,10 +25,10 @@
   "Permissions": "Permissions",
   "Platform": "Platform",
   "Projects": "Projects",
-  "RefreshTokens": "RefreshTokens",
-  "Roles": "Roles",
   "QueueDetail": "Queue detail",
   "QueueManager": "Queue Manager",
+  "RefreshTokens": "RefreshTokens",
+  "Roles": "Roles",
   "SapEventLogs": "SAP Event Logs",
   "SapIntegration": "SAP Integration",
   "SapSyncErrors": "SAP Sync Errors",
@@ -39,5 +40,6 @@
   "Tags": "Tags",
   "Team": "Team",
   "Tenants": "Tenants",
+  "Tools": "Tools",
   "Users": "Users"
 }

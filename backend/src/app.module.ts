@@ -7,6 +7,7 @@ import { OAuthModule } from '@api/o-auth/o-auth.module';
 import { PartnerModule } from '@api/partner/partner.module';
 import { QueueManagerModule } from '@api/queue-manager/queue-manager.module';
 import { SapIntegrationModule } from '@api/sap-integration/sap-integration.module';
+import { ToolsModule } from '@api/tools/tools.module';
 import { CoreModule } from '@aurora/core.module';
 import { AuthenticationModule } from '@aurora/modules/authentication';
 import { HandlerRegistryModule } from '@aurora/modules/handler-registry';
@@ -32,6 +33,7 @@ import { AppService } from './app.service';
     DashboardModule,
     SapIntegrationModule,
     PartnerModule,
+    ToolsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

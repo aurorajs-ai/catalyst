@@ -1,0 +1,114 @@
+# @aurora-catalyst-generated
+# @source cliter/tools/key-value.aurora.yaml
+enum ToolsKeyValueTypeEnum {
+  ARRAY
+  BOOLEAN
+  DATE
+  NUMBER
+  OBJECT
+  SECRET
+  STRING
+  TIME
+  TIMESTAMP
+}
+
+type ToolsKeyValue {
+  """
+  Unique identifier for the key-value record. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all records.
+  """
+  rowId: GraphQLInt!
+  """
+  Unique identifier key for the configuration value. Maximum 64 characters. Must be unique across all records. Recommended to use dot notation for namespacing (e.g., 'app.feature.enabled', 'email.smtp.host').
+  """
+  key: GraphQLString!
+  """
+  Data type of the stored value. Determines parsing and validation rules. ARRAY: JSON array. BOOLEAN: true/false. DATE: Date without time. NUMBER: Numeric value. OBJECT: JSON object. SECRET: Encrypted sensitive data. STRING: Text value. TIME: Time without date. TIMESTAMP: Date and time.
+  """
+  type: ToolsKeyValueTypeEnum!
+  """
+  Serialized value content. Stored as text regardless of type; parsed based on the type field. NULL indicates no value set. For OBJECT and ARRAY types, stores JSON string. For SECRET type, stores encrypted data.
+  """
+  value: GraphQLString
+  """
+  Indicates if this value should be cached in memory for faster access. Default: false. Set to true for frequently accessed configuration values to improve application performance.
+  """
+  isCached: GraphQLBoolean!
+  """
+  Activation status of the configuration. Default: true. Inactive configurations (false) are ignored by the application but preserved for audit or potential reactivation.
+  """
+  isActive: GraphQLBoolean!
+  """
+  Human-readable explanation of the configuration's purpose and usage. Optional but recommended for documentation. Helps developers understand the configuration's role and expected values.
+  """
+  description: GraphQLString
+  """
+  Timestamp when the record was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit trail and potential recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateKeyValueInput {
+  id: ID!
+  key: GraphQLString!
+  type: ToolsKeyValueTypeEnum!
+  value: GraphQLString
+  isCached: GraphQLBoolean!
+  isActive: GraphQLBoolean!
+  description: GraphQLString
+}
+
+input ToolsUpdateKeyValueByIdInput {
+  id: ID!
+  key: GraphQLString
+  type: ToolsKeyValueTypeEnum
+  value: GraphQLString
+  isCached: GraphQLBoolean
+  isActive: GraphQLBoolean
+  description: GraphQLString
+}
+
+input ToolsUpdateKeyValuesInput {
+  id: ID
+  key: GraphQLString
+  type: ToolsKeyValueTypeEnum
+  value: GraphQLString
+  isCached: GraphQLBoolean
+  isActive: GraphQLBoolean
+  description: GraphQLString
+}
+type Query {
+  toolsFindKeyValue(query: QueryStatement, constraint: QueryStatement): ToolsKeyValue
+
+  toolsFindKeyValueById(id: ID, constraint: QueryStatement): ToolsKeyValue
+
+  toolsGetKeyValues(query: QueryStatement, constraint: QueryStatement): [ToolsKeyValue]!
+
+  toolsPaginateKeyValues(query: QueryStatement, constraint: QueryStatement): Pagination!
+}
+
+type Mutation {
+  toolsCreateKeyValue(payload: ToolsCreateKeyValueInput!): ToolsKeyValue
+
+  toolsCreateKeyValues(payload: [ToolsCreateKeyValueInput]!): Boolean!
+
+  toolsUpdateKeyValueById(
+    payload: ToolsUpdateKeyValueByIdInput!
+    constraint: QueryStatement
+  ): ToolsKeyValue
+
+  toolsDeleteKeyValueById(id: ID!, constraint: QueryStatement): ToolsKeyValue
+
+  toolsDeleteKeyValues(query: QueryStatement, constraint: QueryStatement): [ToolsKeyValue]!
+}

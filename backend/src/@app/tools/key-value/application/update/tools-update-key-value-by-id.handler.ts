@@ -1,0 +1,64 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/key-value.aurora.yaml
+ */
+import { ToolsKeyValue, ToolsKeyValueTypeEnum, ToolsUpdateKeyValueByIdInput } from '@api/graphql';
+import { ToolsFindKeyValueByIdService, ToolsUpdateKeyValueByIdService } from '@app/tools/key-value';
+import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
+import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ToolsUpdateKeyValueByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: ToolsUpdateKeyValueByIdService,
+    private readonly findByIdService: ToolsFindKeyValueByIdService,
+    // manually maintained — centralized encrypt/decrypt for SECRET type
+    private readonly configService: ToolsKeyValueConfigService,
+  ) {}
+
+  @EmitEvent('tools.keyValue.updated')
+  @ApplySchema(ToolsKeyValueFieldSchema)
+  async main(
+    payload: ToolsUpdateKeyValueByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ToolsKeyValue> {
+    const keyValue = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!keyValue) {
+      throw new NotFoundException(`ToolsKeyValue with id: ${payload.id}, not found`);
+    }
+
+    // Determine the effective type: payload may change the type, or keep the existing one.
+    const effectiveType: ToolsKeyValueTypeEnum = (payload.type ??
+      keyValue.type) as ToolsKeyValueTypeEnum;
+
+    // Compute the diff to only persist changed fields.
+    const dataToUpdate = Obj.diff(payload, keyValue);
+
+    // When value is present in the diff AND the effective type is SECRET, encrypt it centrally.
+    // This fixes the legacy edge case where type+value changed together toward SECRET and
+    // the value was stored unencrypted or double-processed.
+    if (dataToUpdate.value !== undefined && effectiveType === ToolsKeyValueTypeEnum.SECRET) {
+      dataToUpdate.value = this.configService.serializeValueByType(
+        dataToUpdate.value,
+        ToolsKeyValueTypeEnum.SECRET,
+      );
+    }
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}

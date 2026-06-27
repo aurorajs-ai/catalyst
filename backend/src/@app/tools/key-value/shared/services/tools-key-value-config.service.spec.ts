@@ -1,0 +1,457 @@
+import { ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql';
+import { ToolsFindKeyValueService, ToolsUpdateKeyValueByIdService } from '@app/tools/key-value';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Test, TestingModule } from '@nestjs/testing';
+import { ToolsKeyValueConfigService } from './tools-key-value-config.service';
+
+// ─── Fixtures ────────────────────────────────────────────────────────────────
+
+const buildFakeKeyValue = (overrides: Partial<ToolsKeyValue> = {}): ToolsKeyValue => ({
+  id: 'kv-0000-0000-0000-000000000001',
+  rowId: 1,
+  key: 'app.feature.enabled',
+  type: ToolsKeyValueTypeEnum.BOOLEAN,
+  value: 'true',
+  isCached: true,
+  isActive: true,
+  description: null,
+  createdAt: null,
+  updatedAt: null,
+  deletedAt: null,
+  ...overrides,
+});
+
+// ─── Suite ───────────────────────────────────────────────────────────────────
+
+describe('ToolsKeyValueConfigService', () => {
+  let service: ToolsKeyValueConfigService;
+  let findKeyValueService: { main: jest.Mock };
+  let updateKeyValueByIdService: { main: jest.Mock };
+  let cacheManager: { get: jest.Mock; set: jest.Mock; del: jest.Mock };
+
+  beforeEach(async () => {
+    findKeyValueService = { main: jest.fn() };
+    updateKeyValueByIdService = { main: jest.fn() };
+    cacheManager = { get: jest.fn(), set: jest.fn(), del: jest.fn() };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        ToolsKeyValueConfigService,
+        { provide: ToolsFindKeyValueService, useValue: findKeyValueService },
+        { provide: ToolsUpdateKeyValueByIdService, useValue: updateKeyValueByIdService },
+        { provide: CACHE_MANAGER, useValue: cacheManager },
+      ],
+    }).compile();
+
+    service = module.get(ToolsKeyValueConfigService);
+  });
+
+  // ─── 3.1 / 3.2: Parse by type ────────────────────────────────────────────
+
+  describe('parseValueByType (via getKeyValue)', () => {
+    it('BOOLEAN: returns boolean true when value is "true"', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.BOOLEAN, value: 'true', isCached: false }),
+      );
+      const result = await service.getKeyValue('app.feature.enabled');
+      expect(result).toBe(true);
+    });
+
+    it('BOOLEAN: returns boolean false when value is "false"', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.BOOLEAN, value: 'false', isCached: false }),
+      );
+      expect(await service.getKeyValue('app.feature.enabled')).toBe(false);
+    });
+
+    it('NUMBER: returns numeric value when type is NUMBER', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.NUMBER, value: '42', isCached: false }),
+      );
+      const result = await service.getKeyValue('app.retry.count');
+      expect(result).toBe(42);
+      expect(typeof result).toBe('number');
+    });
+
+    it('STRING: returns raw string when type is STRING', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({
+          type: ToolsKeyValueTypeEnum.STRING,
+          value: 'hello world',
+          isCached: false,
+        }),
+      );
+      expect(await service.getKeyValue('app.greeting')).toBe('hello world');
+    });
+
+    it('OBJECT: returns parsed object when type is OBJECT', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({
+          type: ToolsKeyValueTypeEnum.OBJECT,
+          value: '{"foo":"bar"}',
+          isCached: false,
+        }),
+      );
+      expect(await service.getKeyValue('app.config')).toEqual({ foo: 'bar' });
+    });
+
+    it('ARRAY: returns parsed array when type is ARRAY', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({
+          type: ToolsKeyValueTypeEnum.ARRAY,
+          value: '[1,2,3]',
+          isCached: false,
+        }),
+      );
+      expect(await service.getKeyValue('app.items')).toEqual([1, 2, 3]);
+    });
+
+    it('DATE: returns a Date object for type DATE — never undefined (legacy bug fix)', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({
+          type: ToolsKeyValueTypeEnum.DATE,
+          value: '2026-01-15',
+          isCached: false,
+        }),
+      );
+      const result = await service.getKeyValue('app.start.date');
+      expect(result).not.toBeUndefined();
+      expect(result).toBeInstanceOf(Date);
+    });
+
+    it('TIME: returns a string temporal for type TIME — never undefined (legacy bug fix)', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({
+          type: ToolsKeyValueTypeEnum.TIME,
+          value: '14:30:00',
+          isCached: false,
+        }),
+      );
+      const result = await service.getKeyValue('app.open.time');
+      expect(result).not.toBeUndefined();
+      expect(result).toBe('14:30:00');
+    });
+
+    it('TIMESTAMP: returns a Date object for type TIMESTAMP — never undefined (legacy bug fix)', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({
+          type: ToolsKeyValueTypeEnum.TIMESTAMP,
+          value: '2026-01-15T14:30:00.000Z',
+          isCached: false,
+        }),
+      );
+      const result = await service.getKeyValue('app.created.at');
+      expect(result).not.toBeUndefined();
+      expect(result).toBeInstanceOf(Date);
+    });
+
+    it('throws a loud error for an unrecognized type (not silent undefined)', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({
+          type: 'UNKNOWN_TYPE' as ToolsKeyValueTypeEnum,
+          value: 'something',
+          isCached: false,
+        }),
+      );
+      await expect(service.getKeyValue('app.unknown')).rejects.toThrow(
+        /Unrecognized ToolsKeyValue type/,
+      );
+    });
+  });
+
+  // ─── 3.3 / 3.4: Cache-first logic ────────────────────────────────────────
+
+  describe('getKeyValue — cache-first', () => {
+    it('returns value from cache on cache HIT without calling the DB', async () => {
+      cacheManager.get.mockResolvedValue(true);
+
+      const result = await service.getKeyValue('app.feature.enabled');
+
+      expect(result).toBe(true);
+      expect(findKeyValueService.main).not.toHaveBeenCalled();
+    });
+
+    it('on cache MISS with isCached=true: calls DB, repopulates cache, returns parsed value', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.BOOLEAN, value: 'true', isCached: true }),
+      );
+
+      const result = await service.getKeyValue('app.feature.enabled');
+
+      expect(findKeyValueService.main).toHaveBeenCalledTimes(1);
+      expect(findKeyValueService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { key: 'app.feature.enabled' } }),
+      );
+      expect(cacheManager.set).toHaveBeenCalledWith(
+        'tools:kv:app.feature.enabled',
+        expect.anything(),
+      );
+      expect(result).toBe(true);
+    });
+
+    it('on cache MISS with isCached=false: calls DB but does NOT repopulate cache', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.NUMBER, value: '99', isCached: false }),
+      );
+
+      const result = await service.getKeyValue('app.temp.value');
+
+      expect(findKeyValueService.main).toHaveBeenCalledTimes(1);
+      expect(cacheManager.set).not.toHaveBeenCalled();
+      expect(result).toBe(99);
+    });
+  });
+
+  // ─── 3.5 / 3.6: isActive check ───────────────────────────────────────────
+
+  describe('getKeyValue — isActive', () => {
+    it('returns null when the record has isActive=false (treated as absent)', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ isActive: false, isCached: false }),
+      );
+
+      const result = await service.getKeyValue('app.deprecated.flag');
+
+      expect(result).toBeNull();
+    });
+
+    it('returns the value when the record has isActive=true', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({
+          isActive: true,
+          type: ToolsKeyValueTypeEnum.STRING,
+          value: 'active',
+          isCached: false,
+        }),
+      );
+
+      const result = await service.getKeyValue('app.active.setting');
+
+      expect(result).toBe('active');
+    });
+  });
+
+  // ─── Security: SECRET must never be written to cache ─────────────────────
+
+  describe('getKeyValue — SECRET never cached (LOW security fix)', () => {
+    it('does NOT write decrypted SECRET to cache even when isCached=true', async () => {
+      // Arrange: SECRET record marked as cacheable — must still be excluded from cache write.
+      const { Crypt } =
+        jest.requireActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
+      const decryptSpy = jest
+        .spyOn(Crypt, 'decryptWithAuroraPrivateKey')
+        .mockReturnValue('decrypted-secret');
+
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({
+          type: ToolsKeyValueTypeEnum.SECRET,
+          value: 'encrypted-payload',
+          isCached: true, // would normally trigger a cache write — must be suppressed for SECRET
+        }),
+      );
+
+      await service.getKeyValue('app.secret.key');
+
+      // The decrypted plaintext must NOT reach the cache.
+      expect(cacheManager.set).not.toHaveBeenCalled();
+
+      decryptSpy.mockRestore();
+    });
+  });
+
+  // ─── 3.7 / 3.8: SECRET encrypt/decrypt ───────────────────────────────────
+
+  describe('getKeyValue — SECRET decrypt', () => {
+    it('decrypts SECRET value when reading (returns decrypted string, not raw ciphertext)', async () => {
+      const { Crypt } =
+        jest.requireActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
+      const decryptSpy = jest
+        .spyOn(Crypt, 'decryptWithAuroraPrivateKey')
+        .mockReturnValue('decrypted-secret');
+
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({
+          type: ToolsKeyValueTypeEnum.SECRET,
+          value: 'encrypted-payload',
+          isCached: false,
+        }),
+      );
+
+      const result = await service.getKeyValue('app.secret.key');
+
+      expect(decryptSpy).toHaveBeenCalledWith('encrypted-payload');
+      expect(result).toBe('decrypted-secret');
+
+      decryptSpy.mockRestore();
+    });
+  });
+
+  describe('setKeyValue — SECRET encrypt on write', () => {
+    it('encrypts value via Crypt.encryptWithAuroraPublicKey when type is SECRET', async () => {
+      const { Crypt } =
+        jest.requireActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
+      const encryptSpy = jest
+        .spyOn(Crypt, 'encryptWithAuroraPublicKey')
+        .mockReturnValue('encrypted-ciphertext');
+
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, isCached: false }),
+      );
+      updateKeyValueByIdService.main.mockResolvedValue(undefined);
+
+      await service.setKeyValue('app.secret.key', 'plaintext-secret', ToolsKeyValueTypeEnum.SECRET);
+
+      expect(encryptSpy).toHaveBeenCalledWith('plaintext-secret');
+      expect(updateKeyValueByIdService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ value: 'encrypted-ciphertext' }),
+        undefined,
+        undefined,
+      );
+
+      encryptSpy.mockRestore();
+    });
+  });
+
+  // ─── 3.9 / 3.10: setKeyValue ─────────────────────────────────────────────
+
+  describe('setKeyValue', () => {
+    it('persists serialized value for non-SECRET types', async () => {
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.BOOLEAN, isCached: false }),
+      );
+      updateKeyValueByIdService.main.mockResolvedValue(undefined);
+
+      await service.setKeyValue('app.feature.enabled', true, ToolsKeyValueTypeEnum.BOOLEAN);
+
+      expect(updateKeyValueByIdService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ value: 'true' }),
+        undefined,
+        undefined,
+      );
+    });
+
+    it('persists JSON string for OBJECT type', async () => {
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.OBJECT, isCached: false }),
+      );
+      updateKeyValueByIdService.main.mockResolvedValue(undefined);
+
+      await service.setKeyValue('app.config', { foo: 'bar' }, ToolsKeyValueTypeEnum.OBJECT);
+
+      expect(updateKeyValueByIdService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ value: JSON.stringify({ foo: 'bar' }) }),
+        undefined,
+        undefined,
+      );
+    });
+
+    it('updates cache after write when record is cacheable (isCached=true)', async () => {
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.BOOLEAN, isCached: true }),
+      );
+      updateKeyValueByIdService.main.mockResolvedValue(undefined);
+
+      await service.setKeyValue('app.feature.enabled', false, ToolsKeyValueTypeEnum.BOOLEAN);
+
+      expect(cacheManager.set).toHaveBeenCalledWith(
+        'tools:kv:app.feature.enabled',
+        expect.anything(),
+      );
+    });
+
+    it('does NOT update cache after write when record is not cacheable (isCached=false)', async () => {
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.BOOLEAN, isCached: false }),
+      );
+      updateKeyValueByIdService.main.mockResolvedValue(undefined);
+
+      await service.setKeyValue('app.temp.value', false, ToolsKeyValueTypeEnum.BOOLEAN);
+
+      expect(cacheManager.set).not.toHaveBeenCalled();
+    });
+
+    it('does NOT write to cache after SECRET write even when isCached=true (mirrored write-path guard)', async () => {
+      // Arrange: SECRET record marked as cacheable — the write path must suppress cache
+      // repopulation just like the read path (task 9.1b). Without the guard,
+      // setKeyValue calls parseValueByType(ciphertext, SECRET) which DECRYPTS and then
+      // writes the plaintext secret to cache.
+      const { Crypt } =
+        jest.requireActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
+      const encryptSpy = jest
+        .spyOn(Crypt, 'encryptWithAuroraPublicKey')
+        .mockReturnValue('encrypted-ciphertext');
+
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, isCached: true }),
+      );
+      updateKeyValueByIdService.main.mockResolvedValue(undefined);
+
+      await service.setKeyValue('app.secret.key', 'plaintext-secret', ToolsKeyValueTypeEnum.SECRET);
+
+      // Persist must happen (not the concern here).
+      expect(updateKeyValueByIdService.main).toHaveBeenCalledTimes(1);
+      // Cache must NOT be written — decrypted plaintext must not leak into cache.
+      expect(cacheManager.set).not.toHaveBeenCalled();
+
+      encryptSpy.mockRestore();
+    });
+
+    it('uses query by key to find the record to update', async () => {
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.NUMBER, isCached: false }),
+      );
+      updateKeyValueByIdService.main.mockResolvedValue(undefined);
+
+      await service.setKeyValue('app.retry.count', 5, ToolsKeyValueTypeEnum.NUMBER);
+
+      expect(findKeyValueService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { key: 'app.retry.count' } }),
+      );
+    });
+  });
+
+  // ─── Cache key format ─────────────────────────────────────────────────────
+
+  describe('cache key format', () => {
+    it('uses "tools:kv:<key>" as cache key prefix', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ key: 'my.custom.key', isCached: false }),
+      );
+
+      await service.getKeyValue('my.custom.key');
+
+      expect(cacheManager.get).toHaveBeenCalledWith('tools:kv:my.custom.key');
+    });
+  });
+
+  // ─── Non-tautological sentinel ────────────────────────────────────────────
+
+  describe('sentinel: confirms tests are non-tautological', () => {
+    it('returns null when DB returns null (no record for key)', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(null);
+
+      const result = await service.getKeyValue('app.nonexistent');
+
+      expect(result).toBeNull();
+      expect(findKeyValueService.main).toHaveBeenCalledTimes(1);
+    });
+  });
+});

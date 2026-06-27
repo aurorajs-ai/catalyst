@@ -1,593 +1,213 @@
 {
   "files": [
     {
-      "integrity": "sha1:c591fff6077bf5f23f14ad5683f67f0542e460fb",
+      "integrity": "sha1:2c233341055b1b76a785f9ce8c8c919df1c36b1b",
       "path": "backend/src/@app/tools/tools.seed.ts"
     },
     {
-      "integrity": "sha1:53fba8239dcf305fe941e4ef04facb255ea9abe3",
-      "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-value.command-handler.spec.ts"
+      "integrity": "sha1:e113e91f14e906baed37b7d3774561a0d1c16244",
+      "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-value.handler.ts"
     },
     {
-      "integrity": "sha1:59fc73440468686a740a659fb836652b65aba8f8",
-      "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-value.command-handler.ts"
-    },
-    {
-      "integrity": "sha1:91424ea8d83fce99bc3e8535d3c870c9e1131c9b",
-      "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-value.command.ts"
-    },
-    {
-      "integrity": "sha1:3aac63edee53427dfa0f32dd0dc16ee8fcd90740",
-      "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-value.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:212da227181e86df227c43a7cacc89e9f3495b95",
+      "integrity": "sha1:7901f1303a9fe056b583e366605e3d7ca5da6e19",
       "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-value.service.ts"
     },
     {
-      "integrity": "sha1:90b837033c48ab1cccaf87192cedfa09588a7675",
-      "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-values.command-handler.spec.ts"
+      "integrity": "sha1:089c8a5a2dab34b9874b5529b01b846c4ca7bd42",
+      "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-values.handler.ts"
     },
     {
-      "integrity": "sha1:977a72ae813cd496e56c4ff87eb29b94a32d7dfc",
-      "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-values.command-handler.ts"
-    },
-    {
-      "integrity": "sha1:be320341c4a757a185b2b8cd0285006f21ba2a9b",
-      "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-values.command.ts"
-    },
-    {
-      "integrity": "sha1:7f3eed968030180c7b14be3d4a0b2ea0c83394be",
-      "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-values.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:ddb884aacd58796d4307f931c92cb56b8eb20f9e",
+      "integrity": "sha1:90b4754ac5a9863c36f0d5f09108d5410c4de2cb",
       "path": "backend/src/@app/tools/key-value/application/create/tools-create-key-values.service.ts"
     },
     {
-      "integrity": "sha1:cf6aba97560e9b9dc70f15a921a23ddc2bc9cffc",
-      "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-value-by-id.command-handler.spec.ts"
+      "integrity": "sha1:215cac544a0365029cab78b671fa03832138e1dc",
+      "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-value-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:3cb87d59ebb7f7ffa0726c5ab7de1559e481e0a9",
-      "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-value-by-id.command-handler.ts"
-    },
-    {
-      "integrity": "sha1:6f3b3056a432c7387cf8d5e292167e075c832552",
-      "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-value-by-id.command.ts"
-    },
-    {
-      "integrity": "sha1:f4dfe668981cec3a7a46ae098c248295117ce06f",
-      "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-value-by-id.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:85b394b7ff7e163c7a105967ada66ae78faf707f",
+      "integrity": "sha1:07a7d1382dc65e8bf28d20d4d0fc6c1da758edb7",
       "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-value-by-id.service.ts"
     },
     {
-      "integrity": "sha1:f1d3fb7668c14aa0f335696cd3fb339134e3884e",
-      "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-values.command-handler.spec.ts"
+      "integrity": "sha1:d7dfeda2d3015d1f3fc95f185ea49626dd2335b7",
+      "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-values.handler.ts"
     },
     {
-      "integrity": "sha1:b163ffa2388f226aed8b0a06addd88811169f0b7",
-      "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-values.command-handler.ts"
-    },
-    {
-      "integrity": "sha1:03d77a1d882e61a1320613d65b2761ae6c2af4f3",
-      "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-values.command.ts"
-    },
-    {
-      "integrity": "sha1:2cd2ac2070825f652888ed263d4f615eccc5cd29",
-      "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-values.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:d5001446c2b59ec13f4e7dff36eee14735a4f6fe",
+      "integrity": "sha1:d134010a3c80f4da09ad30aac68f4fcdb5305c2e",
       "path": "backend/src/@app/tools/key-value/application/delete/tools-delete-key-values.service.ts"
     },
     {
-      "integrity": "sha1:d4d58874401c368ecf13e55d6639ac80b8a6d24e",
-      "path": "backend/src/@app/tools/key-value/application/events/tools-add-key-values-context.event.ts"
+      "integrity": "sha1:6f68f0d4686b80a1d73c35ba4468318e8eec040e",
+      "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:580e1510ab9b7147fe92b9bb5a077bc6ce036c1a",
-      "path": "backend/src/@app/tools/key-value/application/events/tools-created-key-value.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:a8f60b3c198ed4574ef86b624403e27ec7a0e1a8",
-      "path": "backend/src/@app/tools/key-value/application/events/tools-created-key-value.event.ts"
-    },
-    {
-      "integrity": "sha1:599390c105e7389fffc9cab272fb5f33a1c2e7ef",
-      "path": "backend/src/@app/tools/key-value/application/events/tools-created-key-values.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:99a8ce1f97b98c69db67c8301f8b93816988b3de",
-      "path": "backend/src/@app/tools/key-value/application/events/tools-created-key-values.event.ts"
-    },
-    {
-      "integrity": "sha1:c71242e6a17a564b752f08a92afa80ab636874c3",
-      "path": "backend/src/@app/tools/key-value/application/events/tools-deleted-key-value.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:39b0ead9f0a525bcc9d210f5ffad9fbd91e3a97e",
-      "path": "backend/src/@app/tools/key-value/application/events/tools-deleted-key-value.event.ts"
-    },
-    {
-      "integrity": "sha1:84c29442287bc7cb96b13ab9462bcf942c005dcb",
-      "path": "backend/src/@app/tools/key-value/application/events/tools-deleted-key-values.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:8577b7c5275822013d005ac9c53973891e39fb33",
-      "path": "backend/src/@app/tools/key-value/application/events/tools-deleted-key-values.event.ts"
-    },
-    {
-      "integrity": "sha1:3014b1e578a1d8db2fed2f6b3bc35bfe71aba37e",
-      "path": "backend/src/@app/tools/key-value/application/events/tools-updated-key-value.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:53604a669a983baa9ed7df003c9ed27e5408bf78",
-      "path": "backend/src/@app/tools/key-value/application/events/tools-updated-key-value.event.ts"
-    },
-    {
-      "integrity": "sha1:9e510c9cfdf34c8daea516d93e9b5fe6028dd167",
-      "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value-by-id.query-handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:df15e33281d1504a778ce0d0ffadea55ea099eac",
-      "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value-by-id.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:5299c18a23d9dbce175b3333ab88c16d4673671b",
-      "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value-by-id.query.ts"
-    },
-    {
-      "integrity": "sha1:774512ae75ad53b341f8ab08fafda2d8fe177968",
-      "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value-by-id.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:179f03887f99a7c33faa72f7e6750b3d9342b2eb",
+      "integrity": "sha1:dbabe42ed73da9606d92c73396478c8d8d80ecc6",
       "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value-by-id.service.ts"
     },
     {
-      "integrity": "sha1:6e0aa55b84ec67d68259c30f7750085c317c6290",
-      "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value.query-handler.spec.ts"
+      "integrity": "sha1:319e1608ef8adabf86627f59ae0d2332410bcec7",
+      "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value.handler.ts"
     },
     {
-      "integrity": "sha1:1a66e3829c4847a420a9e6a387542f144ca759fc",
-      "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:67d79135e4ad6dd2f7a811b8fd507f5b94405a12",
-      "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value.query.ts"
-    },
-    {
-      "integrity": "sha1:61f4d5f4b2ceef1e36b1d5d5a831d43e4d8e5e8a",
-      "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:81568b6676a915d092f6f573e23e4b778cd531cf",
+      "integrity": "sha1:42c8f20d155a3976e322a3bed722d6751452d87c",
       "path": "backend/src/@app/tools/key-value/application/find/tools-find-key-value.service.ts"
     },
     {
-      "integrity": "sha1:ae9abf35913173b7af8e54edb6023f340888113b",
-      "path": "backend/src/@app/tools/key-value/application/get/tools-get-key-values.query-handler.spec.ts"
+      "integrity": "sha1:0156a50f65f15676de79ffb4e3f7fa71a83faeb3",
+      "path": "backend/src/@app/tools/key-value/application/get/tools-get-key-values.handler.ts"
     },
     {
-      "integrity": "sha1:ac3cf9c27140c8c90714370cf63255c6f1f5acbf",
-      "path": "backend/src/@app/tools/key-value/application/get/tools-get-key-values.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:540d039a72579dd946b3e2f0c3aa023b8f37dc76",
-      "path": "backend/src/@app/tools/key-value/application/get/tools-get-key-values.query.ts"
-    },
-    {
-      "integrity": "sha1:8d017e33052f06cae656a65785da5a87cc374e1e",
-      "path": "backend/src/@app/tools/key-value/application/get/tools-get-key-values.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:b6565600b65e3f6c9a25ba86aeb907d120c05cfc",
+      "integrity": "sha1:18eee263fd435a57766b93612f7d277580cfa8f5",
       "path": "backend/src/@app/tools/key-value/application/get/tools-get-key-values.service.ts"
     },
     {
-      "integrity": "sha1:1367c513c3489d70f90636c822c5df85e5e3ccaf",
-      "path": "backend/src/@app/tools/key-value/application/paginate/tools-paginate-key-values.query-handler.spec.ts"
+      "integrity": "sha1:c09d64c70e99652e1c089eaa0063040f6b962a9a",
+      "path": "backend/src/@app/tools/key-value/application/paginate/tools-paginate-key-values.handler.ts"
     },
     {
-      "integrity": "sha1:56261697dba8e425816937e2a90e252baeb323bc",
-      "path": "backend/src/@app/tools/key-value/application/paginate/tools-paginate-key-values.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:148d40d2965d7c020a52afbb46f62a153fc04fd6",
-      "path": "backend/src/@app/tools/key-value/application/paginate/tools-paginate-key-values.query.ts"
-    },
-    {
-      "integrity": "sha1:f3ed074d16a637ee48096aaa773b66b989f0e67a",
-      "path": "backend/src/@app/tools/key-value/application/paginate/tools-paginate-key-values.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:2d447aac85a93436aa4b1f1369c7a9802ff6a7a7",
+      "integrity": "sha1:fd8b930ad31d29d04105f46413a41b79e6850a7e",
       "path": "backend/src/@app/tools/key-value/application/paginate/tools-paginate-key-values.service.ts"
     },
     {
-      "integrity": "sha1:8c3c51311331e56e9d5b9696ce382f47ce3153c1",
-      "path": "backend/src/@app/tools/key-value/application/sagas/tools-key-value.sagas.ts"
+      "integrity": "sha1:4929313ade41b2e8e4122c5daf32eba1ebff37f6",
+      "path": "backend/src/@app/tools/key-value/application/update/tools-update-key-value-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:2564b943e2e570ae231578ced71fc5de919c7dba",
-      "path": "backend/src/@app/tools/key-value/application/update/tools-update-key-value-by-id.command-handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:e8d1ad88c28361df8f5d44ba71d562dce199fb86",
-      "path": "backend/src/@app/tools/key-value/application/update/tools-update-key-value-by-id.command-handler.ts"
-    },
-    {
-      "integrity": "sha1:17acfe6a9fb385082fa4f033087609cd269fc67b",
-      "path": "backend/src/@app/tools/key-value/application/update/tools-update-key-value-by-id.command.ts"
-    },
-    {
-      "integrity": "sha1:aaba4306cf2b578e5be04d0008d97c6cfc44722c",
-      "path": "backend/src/@app/tools/key-value/application/update/tools-update-key-value-by-id.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:c88b4daf6a66a5def6cbd32ab3ef1efb7106f39e",
+      "integrity": "sha1:377683a5842cf588f2027cd9fde46eb7de1208d8",
       "path": "backend/src/@app/tools/key-value/application/update/tools-update-key-value-by-id.service.ts"
     },
     {
-      "integrity": "sha1:b8a0f15a5fa739c2145bd314f88112b034e72ef4",
-      "path": "backend/src/@app/tools/key-value/domain/tools-key-value.aggregate.ts"
+      "integrity": "sha1:73148ebf2fdced46d82e591d07f4a43870da77b2",
+      "path": "backend/src/@app/tools/key-value/domain/tools-key-value.field-schema.ts"
     },
     {
-      "integrity": "sha1:902d65a64737421667cd93000ea6bae4f9b94c9e",
-      "path": "backend/src/@app/tools/key-value/domain/tools-key-value.mapper.ts"
+      "integrity": "sha1:5fb33e0608b8bfdc24766e5e3aa4148c67aa5033",
+      "path": "backend/src/@app/tools/key-value/domain/index.ts"
     },
     {
-      "integrity": "sha1:1d1f0716dea49ae64f355901c3fa054622a76fa1",
-      "path": "backend/src/@app/tools/key-value/domain/tools-key-value.repository.ts"
-    },
-    {
-      "integrity": "sha1:22d4e28f09dc2d0603ea57fffadc5f34b14705c5",
-      "path": "backend/src/@app/tools/key-value/domain/tools-key-value.response.ts"
-    },
-    {
-      "integrity": "sha1:beae81187c74670dce84627c354b00f6b6178062",
-      "path": "backend/src/@app/tools/key-value/domain/types/index.ts"
-    },
-    {
-      "integrity": "sha1:daa7274ee622bbfc8c8a27a8d2f1ae2b0c0177a9",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/index.ts"
-    },
-    {
-      "integrity": "sha1:f6e1542fee5db5da7724f523ed0d65ed2e4207aa",
+      "integrity": "sha1:eb9f39b21d8f789d39f326135b7d8a83f8dfc5ba",
       "path": "backend/src/@app/tools/key-value/index.ts"
     },
     {
-      "integrity": "sha1:9afaa90f4817f62f8769f48f446efd90ea688f55",
-      "path": "backend/src/@app/tools/key-value/infrastructure/mock/tools-mock-key-value.data.ts"
-    },
-    {
-      "integrity": "sha1:20654bd342e9490bc1ca8864c671e34cc7f89593",
-      "path": "backend/src/@app/tools/key-value/infrastructure/mock/tools-mock-key-value.repository.ts"
-    },
-    {
-      "integrity": "sha1:d8187a81a9a223b16294c17cfe303c75333f8d5d",
-      "path": "backend/src/@app/tools/key-value/infrastructure/mock/tools-mock-key-value.seeder.ts"
-    },
-    {
-      "integrity": "sha1:cecce6ab784ca31250e51fa49b805545e29c6942",
+      "integrity": "sha1:2b4b1fbcd488766415a88cab9a14c1c9c302efce",
       "path": "backend/src/@app/tools/key-value/infrastructure/sequelize/tools-sequelize-key-value.model.ts"
     },
     {
-      "integrity": "sha1:175b2b38dcc9c43b97ed4b5f1d44f8a53ac3425d",
+      "integrity": "sha1:92cdb023bd7b28e24a9113426782b43f79281b7b",
       "path": "backend/src/@app/tools/key-value/infrastructure/sequelize/tools-sequelize-key-value.repository.ts"
     },
     {
-      "integrity": "sha1:8b430b90a964e0f76ac1fd47edea55d9998eb2cb",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/tools-key-value-id.ts"
+      "integrity": "sha1:d2c9557d4fc76f8f238dd98e7b132f1e80e7aff0",
+      "path": "backend/src/@app/tools/index.ts"
     },
     {
-      "integrity": "sha1:422c546ab4dd367532f79ac7f929d27a4f6c24c9",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/tools-key-value-row-id.ts"
+      "integrity": "sha1:8488a842dda25657ef6103d512e00e081c608030",
+      "path": "backend/src/@api/tools/tools.module.ts"
     },
     {
-      "integrity": "sha1:562b119e8621c83e1666191c16af26358c75302c",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/tools-key-value-key.ts"
-    },
-    {
-      "integrity": "sha1:0530c957b01745ac37a35d23ec2af3ec92daa2a0",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/tools-key-value-type.ts"
-    },
-    {
-      "integrity": "sha1:b4b816c99596d24ce015b114c924896cb1d1bf2f",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/tools-key-value-value.ts"
-    },
-    {
-      "integrity": "sha1:3cbc2d2b08bd60e305e62ba2f43f5c459614c1cb",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/tools-key-value-is-cached.ts"
-    },
-    {
-      "integrity": "sha1:58fed8e3d7913149eac861e9d30ed807cb192cec",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/tools-key-value-is-active.ts"
-    },
-    {
-      "integrity": "sha1:67865c4762cd4a8d745815365b8e0759221944fd",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/tools-key-value-description.ts"
-    },
-    {
-      "integrity": "sha1:b09a802a490405795ee714df2ac170179e6d6837",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/tools-key-value-created-at.ts"
-    },
-    {
-      "integrity": "sha1:1939c14484065104e1c2eb31f8aaf15a0fff8fcb",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/tools-key-value-updated-at.ts"
-    },
-    {
-      "integrity": "sha1:f41d7611744c9beb1fb8088ace10a5aaba16d009",
-      "path": "backend/src/@app/tools/key-value/domain/value-objects/tools-key-value-deleted-at.ts"
-    },
-    {
-      "integrity": "sha1:a5bf6f5a7cf16286306eb07142dcf4a83f82c7c7",
-      "path": "backend/src/@app/tools/key-value/domain/types/tools-key-value-type.enum.ts"
-    },
-    {
-      "integrity": "sha1:dc0dfabbad9adb94210eb90d5168464b998ebd69",
+      "integrity": "sha1:1492650a871da991452d923a62c151cbb1f49a41",
       "path": "backend/src/@api/tools/tools.seeder.ts"
     },
     {
-      "integrity": "sha1:d1e414a881d5262c1090370fafffaa40cd022abe",
-      "path": "backend/src/@api/tools/key-value/controllers/tools-create-key-value.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:bf2d6cde93bcab0e4dd57136bc0481d7cbb86322",
+      "integrity": "sha1:ae3b95f3e7ac4b9aed6b5cf7bde014570be5218c",
       "path": "backend/src/@api/tools/key-value/controllers/tools-create-key-value.controller.ts"
     },
     {
-      "integrity": "sha1:029747114e147b4c6656400ed2305e2b64f7f6c4",
-      "path": "backend/src/@api/tools/key-value/controllers/tools-create-key-values.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:495c79510c521a5bb1f9c55920cbfed3e19f1df9",
+      "integrity": "sha1:c29b8cb2e4ea14dfb324788ea5f98985b5602967",
       "path": "backend/src/@api/tools/key-value/controllers/tools-create-key-values.controller.ts"
     },
     {
-      "integrity": "sha1:a280352fb27a7cfdb6a0bf91db63b81f528ce920",
-      "path": "backend/src/@api/tools/key-value/controllers/tools-delete-key-value-by-id.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:89200a5fc68d25c2e9fc0517aa91c94d75e7f7b0",
+      "integrity": "sha1:a25130be2a3a41aa8d2c63cc45588d5aa8bda262",
       "path": "backend/src/@api/tools/key-value/controllers/tools-delete-key-value-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:b5338403a575b2297ee38c71bd9ea02138a52b35",
-      "path": "backend/src/@api/tools/key-value/controllers/tools-delete-key-values.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:5d412fe39bd9e569991c5609f812029ad106b3e0",
+      "integrity": "sha1:ff95e5c34fcd21da494a82cae7ffa093127c7973",
       "path": "backend/src/@api/tools/key-value/controllers/tools-delete-key-values.controller.ts"
     },
     {
-      "integrity": "sha1:43cdc52d01325f7bd48fe988f3dc8861cea7121b",
-      "path": "backend/src/@api/tools/key-value/controllers/tools-find-key-value-by-id.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:035f55bda0b9a0e79042079017430e1db6b777f3",
+      "integrity": "sha1:41639bb17d56ec9503578044a64244ae60b736ad",
       "path": "backend/src/@api/tools/key-value/controllers/tools-find-key-value-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:acff66e8e622836ec09da595b19a1c7c9f273ef4",
-      "path": "backend/src/@api/tools/key-value/controllers/tools-find-key-value.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:6dc3e731378cb3bab2c37d07dfa56652ac9b3f90",
+      "integrity": "sha1:5361dac179ed6fd5250eca0988d0af31aa77c8cf",
       "path": "backend/src/@api/tools/key-value/controllers/tools-find-key-value.controller.ts"
     },
     {
-      "integrity": "sha1:6dfeaaa800b3137832bbf43aa77af442d2fc277b",
-      "path": "backend/src/@api/tools/key-value/controllers/tools-get-key-values.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:60c54702886f1123970a022d63fc92d69ef86573",
+      "integrity": "sha1:529a372df364128b34e3fecc8f81da0a4f5e1dff",
       "path": "backend/src/@api/tools/key-value/controllers/tools-get-key-values.controller.ts"
     },
     {
-      "integrity": "sha1:80fe94bc34369ce12b6190e5c26efebd80c7e6e9",
-      "path": "backend/src/@api/tools/key-value/controllers/tools-paginate-key-values.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:5b711a9f9b77fd3e8b820751ef9bf88afad61535",
+      "integrity": "sha1:b50bc6cd8f340de34becb203ddb6cc180b8a4ca9",
       "path": "backend/src/@api/tools/key-value/controllers/tools-paginate-key-values.controller.ts"
     },
     {
-      "integrity": "sha1:3d536fc266e84e65279df3fbeb307e29b48aa1d3",
-      "path": "backend/src/@api/tools/key-value/controllers/tools-update-key-value-by-id.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:1fa9f5b548c60f6a889e5dd15844fa488e107e93",
+      "integrity": "sha1:25f717bc7a1ff0c3044b8a6b526b3f87326cca63",
       "path": "backend/src/@api/tools/key-value/controllers/tools-update-key-value-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:aa26cb209e1a1da31fcb5ce09865ddb31d169ce0",
+      "integrity": "sha1:e8ef85c0e94f43478e333398b7a318ede94d8111",
       "path": "backend/src/@api/tools/key-value/dto/tools-key-value.dto.ts"
     },
     {
-      "integrity": "sha1:da6b51c9ab64243efc0b643ecbcdbc53fc9ce407",
+      "integrity": "sha1:4ce07e7173d19bb5861d12faadbef0cb64f535f7",
       "path": "backend/src/@api/tools/key-value/dto/tools-create-key-value.dto.ts"
     },
     {
-      "integrity": "sha1:ea132897e1c9a7398497fd4364e8a35ed4a83e16",
+      "integrity": "sha1:0c30b5b39564218adce1bd5116113a9aae24b8b3",
       "path": "backend/src/@api/tools/key-value/dto/tools-update-key-value-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:43bedd499186fa12048639dae98dec067601d3bc",
+      "integrity": "sha1:68548f2908327c87835116f0fe50a241fa5ea473",
       "path": "backend/src/@api/tools/key-value/dto/tools-update-key-values.dto.ts"
     },
     {
-      "integrity": "sha1:481c70aae10216706b3a56115279e82d3679ae03",
+      "integrity": "sha1:fb01b1e96bfbaca8e5fe5cda453cfb0385516c45",
       "path": "backend/src/@api/tools/key-value/dto/index.ts"
     },
     {
-      "integrity": "sha1:5537f0cd71d28f5b1ad6210ddad5e197333c3388",
+      "integrity": "sha1:409631c453ef1d1c0aa58f8f44dac88e758131be",
       "path": "backend/src/@api/tools/key-value/graphql/tools-key-value.graphql"
     },
     {
-      "integrity": "sha1:9f955f43480989cccb032cf0d8a53e316429a082",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-create-key-value.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:7dd4cff4d4fa470e615272a4c26271d5a9b3327f",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-create-key-value.handler.ts"
-    },
-    {
-      "integrity": "sha1:0a26aabad74d6c9411633359f0b14c9aa18512da",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-create-key-values.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:f4de948bf270f25da47c8d179cc4556809255b38",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-create-key-values.handler.ts"
-    },
-    {
-      "integrity": "sha1:2557da7345ef04b59afc53914461e0c9dea962f8",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-delete-key-value-by-id.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:2e71d3f67d85a8743fb43c3031e825843cced9ff",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-delete-key-value-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:6a67b3b1d4637e5ab75cb77d01dae33ed5ea5440",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-delete-key-values.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:3f88c795aace2aa85c2dff0271693adc06d9a697",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-delete-key-values.handler.ts"
-    },
-    {
-      "integrity": "sha1:5ad706d05760095bd7182a4b8f877cea9878df5a",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-find-key-value-by-id.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:e1adf8f0d16f42c827591ee1c42a2c8c0ca9541d",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-find-key-value-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:d752c1cf8fbb0d67586e1153c71b04d525a39543",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-find-key-value.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:9bd5d7eb3ed6d6f85d62200a68a0e34687e61171",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-find-key-value.handler.ts"
-    },
-    {
-      "integrity": "sha1:b3047ba535ddef403eef3f659fbb8e080196f2d9",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-get-key-values.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:dcc5aa6bbc36e8604acc9bc2e5b079c0eb26f06e",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-get-key-values.handler.ts"
-    },
-    {
-      "integrity": "sha1:05df3c660e91952e95ef05931f07e40fafbceaac",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-paginate-key-values.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:68ce8f91eb2439d4690367621fba9c84a6ebcebd",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-paginate-key-values.handler.ts"
-    },
-    {
-      "integrity": "sha1:9c1c906e718a560aeadbd5f70134db906c449838",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-update-key-value-by-id.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:0ee056c9a19530b6b62e62a525b40dd271bd02b7",
-      "path": "backend/src/@api/tools/key-value/handlers/tools-update-key-value-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:8ec1f82e66726e6d07a1134893621197276befbd",
+      "integrity": "sha1:bdeaa8df17ca9bf944a993862b0986368ded4864",
       "path": "backend/src/@api/tools/key-value/index.ts"
     },
     {
-      "integrity": "sha1:fba37c3175b8d1ab04e983aa3bd551e72228e790",
-      "path": "backend/src/@api/tools/key-value/resolvers/tools-create-key-value.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:66a31989e51ad313c8e15df5e3aeb547ef6e5d46",
+      "integrity": "sha1:c526ae7effc7094e807322f37c53aa2541998f32",
       "path": "backend/src/@api/tools/key-value/resolvers/tools-create-key-value.resolver.ts"
     },
     {
-      "integrity": "sha1:291dfec5bda3d0e082e04d5562d04e48e218cba0",
-      "path": "backend/src/@api/tools/key-value/resolvers/tools-create-key-values.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:4968a9da1e22d014c57dfdcc0d5fc954a47dcbf4",
+      "integrity": "sha1:e7e653e2fc1b0bcc7ee803c4a8e851ed7fd87c30",
       "path": "backend/src/@api/tools/key-value/resolvers/tools-create-key-values.resolver.ts"
     },
     {
-      "integrity": "sha1:b96ce7630fd2edfba2ccf9525fddb1fd3c2b379a",
-      "path": "backend/src/@api/tools/key-value/resolvers/tools-delete-key-value-by-id.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:326237fe5e735df04abb269e5b757bf1b34f6210",
+      "integrity": "sha1:a370aacedf88d1019dfa27673d6594a70bb099d5",
       "path": "backend/src/@api/tools/key-value/resolvers/tools-delete-key-value-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:34a15c6b7a3c2c517347f5abf273888b396fa3ca",
-      "path": "backend/src/@api/tools/key-value/resolvers/tools-delete-key-values.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:65b966f686536143c292fc13c6effb88f2a6fdd7",
+      "integrity": "sha1:1d2bd9fdd0d74ee2045316b63399b892d8a503d6",
       "path": "backend/src/@api/tools/key-value/resolvers/tools-delete-key-values.resolver.ts"
     },
     {
-      "integrity": "sha1:9e7eddfe744c06bce1cc5e1bd73d927508afc838",
-      "path": "backend/src/@api/tools/key-value/resolvers/tools-find-key-value-by-id.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:af141d413dc5bcf3e60d6bfbca05a8a724c94bf8",
+      "integrity": "sha1:a8817907cdb74bcc326b847ffb8f5a08e2074842",
       "path": "backend/src/@api/tools/key-value/resolvers/tools-find-key-value-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:698ce4bd4fd50ae697b266b13d9f26e48d88d320",
-      "path": "backend/src/@api/tools/key-value/resolvers/tools-find-key-value.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:936a140323127f55c996b1606076af5803b4fc2c",
+      "integrity": "sha1:ab558f5a80fa8916b956610cc62318813a3ce878",
       "path": "backend/src/@api/tools/key-value/resolvers/tools-find-key-value.resolver.ts"
     },
     {
-      "integrity": "sha1:51f75f0744cddec92715f9a9b455bb11113c5d55",
-      "path": "backend/src/@api/tools/key-value/resolvers/tools-get-key-values.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:0399c75003fd426e4414d1ea2beea81f41abc10e",
+      "integrity": "sha1:a560d0ab21f858ce8ba11228ed95380c0e2c79f1",
       "path": "backend/src/@api/tools/key-value/resolvers/tools-get-key-values.resolver.ts"
     },
     {
-      "integrity": "sha1:4f18d4b8b1f4d9fd35aeebc5ffce2dd883bf7b56",
-      "path": "backend/src/@api/tools/key-value/resolvers/tools-paginate-key-values.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:f03831fe95d00d2d668ea20827ffe377dbe86984",
+      "integrity": "sha1:8da3b1c980f993e20f8e430388d1a66fa6d337d5",
       "path": "backend/src/@api/tools/key-value/resolvers/tools-paginate-key-values.resolver.ts"
     },
     {
-      "integrity": "sha1:4bba9ba7267d7e274aa5389eb3c502d0468d3047",
-      "path": "backend/src/@api/tools/key-value/resolvers/tools-update-key-value-by-id.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:15919e887b5bfb5e04c351268df04eab25689cb0",
+      "integrity": "sha1:d30d18f18d5f1eee9796503fc18591791e236535",
       "path": "backend/src/@api/tools/key-value/resolvers/tools-update-key-value-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:408aa68ad6707ff05e5c07b45358b7771306fe25",
-      "path": "backend/src/@api/tools/key-value/seeder/tools-key-value.seeder.ts"
-    },
-    {
-      "integrity": "sha1:4f4a9fdb14b3e553b96c8e379b1276a72606299a",
-      "path": "backend/test/acceptance/tools/key-value.e2e-spec.ts"
-    },
-    {
-      "integrity": "sha1:185791f3a9c601db058da9c850b43ad92b530e0d",
-      "path": "backend/postman/tools/tools.key-value.postman.json"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.2.0"
 }
