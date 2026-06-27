@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CurrentAccountService } from '@aurora';
+import { CurrentAccountService, HealthService } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCommand } from '@ng-icons/lucide';
@@ -61,6 +61,9 @@ import type { NavItem, NavSubItem } from './types';
 
         <hlm-sidebar-footer>
           <app-nav-user [user]="user()" />
+          @if (version()) {
+            <p class="text-muted-foreground -mt-2.5 -mb-3.5 px-2 text-[11px]">v{{ version() }}</p>
+          }
         </hlm-sidebar-footer>
       </hlm-sidebar>
       <ng-content />
@@ -72,8 +75,12 @@ export class AppSidebar {
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly currentAccount = inject(CurrentAccountService);
+  private readonly healthService = inject(HealthService);
 
   readonly data = navigationData();
+
+  /** Application version string from the backend health endpoint, or null while pending/failed. */
+  readonly version = this.healthService.version;
 
   // The logged-in user shown in the sidebar footer, loaded via `iamMeAccount`
   // (CurrentAccountService). Blank until it resolves — never the old hardcoded values.

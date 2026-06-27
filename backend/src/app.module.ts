@@ -10,6 +10,7 @@ import { SapIntegrationModule } from '@api/sap-integration/sap-integration.modul
 import { CoreModule } from '@aurora/core.module';
 import { AuthenticationModule } from '@aurora/modules/authentication';
 import { HandlerRegistryModule } from '@aurora/modules/handler-registry';
+import { HealthModule } from '@aurora/modules/health';
 import { BridgesModule } from '@bridges/bridges.module';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
@@ -21,9 +22,7 @@ import { AppService } from './app.service';
     AuthenticationModule,
     BridgesModule,
     HandlerRegistryModule,
-    // QueueManagerModule owns BullModule.forRootAsync (Design D2).
-    // It must be imported BEFORE SapIntegrationModule so the global
-    // BullMQ connection is available when SapQueueModule.registerQueueAsync runs.
+    HealthModule,
     QueueManagerModule,
     IamModule,
     AuthorizationCodeModule,
