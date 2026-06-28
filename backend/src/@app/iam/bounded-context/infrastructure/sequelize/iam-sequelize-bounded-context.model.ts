@@ -18,6 +18,15 @@ import { Column, HasMany, Model, Table } from 'sequelize-typescript';
       fields: ['row_id'],
       unique: true,
     },
+    // Unique index. Source of truth: `index: unique` on `root` in cliter/iam/bounded-context.aurora.yaml.
+    // Hand-added as a stopgap because the currently-installed catalyst CLI did not emit it on regen.
+    // Once the CLI is rebuilt/reinstalled (it emits index:unique via indexesManager), a regen will
+    // produce this natively — REMOVE this manual entry then to avoid a duplicate index. Backs the
+    // seeder ON CONFLICT (root).
+    {
+      fields: ['root'],
+      unique: true,
+    },
   ],
 })
 export class IamBoundedContextModel extends Model<IamBoundedContextModel> {

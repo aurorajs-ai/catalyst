@@ -39,6 +39,7 @@ aggregateProperties:
     type: varchar
     maxLength: 64
     nullable: false
+    index: unique
     widget:
       span: 8
   - name: sort

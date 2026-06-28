@@ -33,6 +33,7 @@ aggregateProperties:
     type: varchar
     maxLength: 128
     nullable: false
+    index: unique
     widget:
       span: 12
   - name: boundedContextId
