@@ -1,18 +1,20 @@
-<% const bcId = it.uuid(); %>
+<%_ const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName); _%>
+<%_ const bcId = it.filters.uuid(bcKebab); _%>
+<%_ const bcAccessId = it.filters.uuid(bcKebab + '.access'); _%>
 /**
 * @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+* @source cliter/<%= bcKebab %>
 */
 export const boundedContexts = [
   {
     id      : '<%= bcId %>',
     name    : '<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>',
-    root    : '<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>',
+    root    : '<%= bcKebab %>',
     sort    : 0,
     isActive: true,
   },
 ];
 
 export const permissions = [
-  { id: '<%= it.uuid() %>',  name: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.access', boundedContextId: '<%= bcId %>', roleIds: []},
+  { id: '<%= bcAccessId %>',  name: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.access', boundedContextId: '<%= bcId %>', roleIds: []},
 ];
