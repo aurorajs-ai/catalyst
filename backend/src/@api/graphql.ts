@@ -59,6 +59,12 @@ export enum ToolsKeyValueTypeEnum {
     TIMESTAMP = "TIMESTAMP"
 }
 
+export enum ToolsProcedureTypeEnum {
+    FUNCTION = "FUNCTION",
+    PROCEDURE = "PROCEDURE",
+    TRIGGER = "TRIGGER"
+}
+
 export enum CoreLangDir {
     LTR = "LTR",
     RTL = "RTL"
@@ -903,6 +909,54 @@ export interface ToolsUpdateKeyValuesInput {
     description?: Nullable<GraphQLString>;
 }
 
+export interface ToolsCreateProcedureInput {
+    id: string;
+    name: GraphQLString;
+    type: ToolsProcedureTypeEnum;
+    version: GraphQLInt;
+    isActive: GraphQLBoolean;
+    isExecuted: GraphQLBoolean;
+    isUpdated: GraphQLBoolean;
+    upScript?: Nullable<GraphQLString>;
+    downScript?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    hash?: Nullable<GraphQLString>;
+    executedAt?: Nullable<GraphQLISODateTime>;
+    checkedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsUpdateProcedureByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    type?: Nullable<ToolsProcedureTypeEnum>;
+    version?: Nullable<GraphQLInt>;
+    isActive?: Nullable<GraphQLBoolean>;
+    isExecuted?: Nullable<GraphQLBoolean>;
+    isUpdated?: Nullable<GraphQLBoolean>;
+    upScript?: Nullable<GraphQLString>;
+    downScript?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    hash?: Nullable<GraphQLString>;
+    executedAt?: Nullable<GraphQLISODateTime>;
+    checkedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsUpdateProceduresInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    type?: Nullable<ToolsProcedureTypeEnum>;
+    version?: Nullable<GraphQLInt>;
+    isActive?: Nullable<GraphQLBoolean>;
+    isExecuted?: Nullable<GraphQLBoolean>;
+    isUpdated?: Nullable<GraphQLBoolean>;
+    upScript?: Nullable<GraphQLString>;
+    downScript?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    hash?: Nullable<GraphQLString>;
+    executedAt?: Nullable<GraphQLISODateTime>;
+    checkedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface QueryStatement {
     where?: Nullable<JSON>;
     attributes?: Nullable<JSON>;
@@ -1073,6 +1127,10 @@ export interface IQuery {
     toolsFindKeyValueById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsGetKeyValues(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue>[] | Promise<Nullable<ToolsKeyValue>[]>;
     toolsPaginateKeyValues(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    toolsFindProcedure(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
+    toolsFindProcedureById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
+    toolsGetProcedures(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure>[] | Promise<Nullable<ToolsProcedure>[]>;
+    toolsPaginateProcedures(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     coreGetLangs(): Nullable<CoreLang>[] | Promise<Nullable<CoreLang>[]>;
     coreGetFallbackLang(): Nullable<CoreLang> | Promise<Nullable<CoreLang>>;
     coreGetSearchKeyLang(): Nullable<CoreSearchKeyLang> | Promise<Nullable<CoreSearchKeyLang>>;
@@ -1214,6 +1272,16 @@ export interface IMutation {
     toolsUpdateKeyValueById(payload: ToolsUpdateKeyValueByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsDeleteKeyValueById(id: string, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsDeleteKeyValues(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue>[] | Promise<Nullable<ToolsKeyValue>[]>;
+    toolsCreateProcedure(payload: ToolsCreateProcedureInput): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
+    toolsCreateProcedures(payload: Nullable<ToolsCreateProcedureInput>[]): boolean | Promise<boolean>;
+    toolsUpdateProcedureById(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
+    toolsUpdateProcedures(payload: ToolsUpdateProceduresInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure>[] | Promise<Nullable<ToolsProcedure>[]>;
+    toolsDeleteProcedureById(id: string, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
+    toolsDeleteProcedures(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure>[] | Promise<Nullable<ToolsProcedure>[]>;
+    toolsUpScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
+    toolsDownScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
+    toolsCheckScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
+    toolsRunScriptsProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
 }
 
 export interface HubAppAccount {
@@ -1690,6 +1758,26 @@ export interface ToolsKeyValue {
     isCached: GraphQLBoolean;
     isActive: GraphQLBoolean;
     description?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsProcedure {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    type: ToolsProcedureTypeEnum;
+    version: GraphQLInt;
+    isActive: GraphQLBoolean;
+    isExecuted: GraphQLBoolean;
+    isUpdated: GraphQLBoolean;
+    upScript?: Nullable<GraphQLString>;
+    downScript?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    hash?: Nullable<GraphQLString>;
+    executedAt?: Nullable<GraphQLISODateTime>;
+    checkedAt?: Nullable<GraphQLISODateTime>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
