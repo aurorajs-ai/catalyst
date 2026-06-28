@@ -41,6 +41,19 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
     NgIcon,
   ],
   providers: [provideTranslocoScope('tools'), provideIcons({ lucideEye, lucideEyeOff })],
+  styles: [
+    `
+      /* SECRET masking WITHOUT type=password. A type=password input makes Chrome
+         treat the form as a login: it injects ::-webkit-credentials-auto-fill-button
+         (which Chrome forbids hiding via CSS) over our reveal toggle and autofills
+         saved credentials into the sibling "key" field. Masking a type=text input via
+         -webkit-text-security avoids all of that. Covers Chromium/WebKit (panel target);
+         Firefox lacks support and would show the value — acceptable for this admin panel. */
+      .secret-masked {
+        -webkit-text-security: disc;
+      }
+    `,
+  ],
   template: `
     <ng-container *transloco="let t; scope: 'tools'">
       <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
@@ -308,14 +321,16 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
               <div class="relative flex items-center">
                 <input
                   id="value-secret"
+                  type="text"
                   class="pr-10"
-                  [type]="showValue() ? 'text' : 'password'"
+                  [class.secret-masked]="!showValue()"
                   [formField]="signalForm.value"
+                  autocomplete="off"
                   hlmInput
                 />
                 <button
                   type="button"
-                  class="absolute top-1/2 right-2 -translate-y-1/2 p-1"
+                  class="absolute inset-y-0 right-2 my-auto h-8 p-1"
                   [attr.aria-label]="
                     showValue() ? t('tools.key-value.HideValue') : t('tools.key-value.ShowValue')
                   "

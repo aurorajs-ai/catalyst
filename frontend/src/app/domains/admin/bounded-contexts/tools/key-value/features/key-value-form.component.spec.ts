@@ -169,6 +169,28 @@ describe('KeyValueFormComponent — rich per-type form (TDD)', () => {
     expect(component.signalForm.value().value()).toBe('false');
   });
 
+  // ── Regression: SECRET masking CSS class driven by showValue() ──────────────
+  // The input uses type="text" + [class.secret-masked]="!showValue()" (CSS
+  // -webkit-text-security). This test would fail if someone reverted to
+  // type="password"/[type] binding or removed the class binding.
+
+  it('SECRET input has secret-masked class when showValue is false and loses it after reveal', () => {
+    // Arrange: set type to SECRET so the @case('SECRET') branch renders.
+    component.signalForm.type().value.set(ToolsKeyValueTypeEnum.SECRET);
+    fixture.detectChanges();
+
+    const input: HTMLInputElement | null = fixture.nativeElement.querySelector('#value-secret');
+    expect(input).not.toBeNull();
+
+    // showValue() is false by default → class must be present.
+    expect(input!.classList.contains('secret-masked')).toBe(true);
+
+    // After reveal → class must be absent.
+    component.toggleShowValue();
+    fixture.detectChanges();
+    expect(input!.classList.contains('secret-masked')).toBe(false);
+  });
+
   // ── Regression: new-form defaults (YAML defaultValue must be honoured) ────
   // isActive YAML default is true  → model must default to true (not false).
   // isCached YAML default is false → model must default to false.
