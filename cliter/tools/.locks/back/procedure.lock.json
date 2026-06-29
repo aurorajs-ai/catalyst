@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:93f93f6f64e8cdebf9a2b94b9eeeb730404cab60",
+      "integrity": "sha1:d0c2ac281dd8391543959970e4b9c08503c1200c",
       "path": "backend/src/@app/tools/tools.seed.ts"
     },
     {
@@ -89,15 +89,7 @@
       "path": "backend/src/@app/tools/procedure/infrastructure/sequelize/tools-sequelize-procedure.repository.ts"
     },
     {
-      "integrity": "sha1:d2c9557d4fc76f8f238dd98e7b132f1e80e7aff0",
-      "path": "backend/src/@app/tools/index.ts"
-    },
-    {
-      "integrity": "sha1:8488a842dda25657ef6103d512e00e081c608030",
-      "path": "backend/src/@api/tools/tools.module.ts"
-    },
-    {
-      "integrity": "sha1:1492650a871da991452d923a62c151cbb1f49a41",
+      "integrity": "sha1:1cc16bb043ddfd18a051eb770602d9952ff36529",
       "path": "backend/src/@api/tools/tools.seeder.ts"
     },
     {
@@ -133,19 +125,19 @@
       "path": "backend/src/@api/tools/procedure/controllers/tools-update-procedures.controller.ts"
     },
     {
-      "integrity": "sha1:00808fe8f205454c02ef8221ff77d05ba8cd4ff8",
+      "integrity": "sha1:5f3167b933552fa74d2a46ee1ca06571c7e15851",
       "path": "backend/src/@api/tools/procedure/dto/tools-procedure.dto.ts"
     },
     {
-      "integrity": "sha1:71e72c1d6427290bdc4dd036ce1ca2e2bca2153c",
+      "integrity": "sha1:28a0664584adf22e377c216944dfb3ffd5d26a58",
       "path": "backend/src/@api/tools/procedure/dto/tools-create-procedure.dto.ts"
     },
     {
-      "integrity": "sha1:4058ee878ff94a010d3c79a46ba1e909c8f7ab21",
+      "integrity": "sha1:962f7da09cf1315d855056b23d9264e52ec328b6",
       "path": "backend/src/@api/tools/procedure/dto/tools-update-procedure-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:99448bfdd63eeccd8d37adcb89ce48856ba7d367",
+      "integrity": "sha1:49e7168049141270aa441e671ca5f51cb5b137b4",
       "path": "backend/src/@api/tools/procedure/dto/tools-update-procedures.dto.ts"
     },
     {
@@ -153,7 +145,7 @@
       "path": "backend/src/@api/tools/procedure/dto/index.ts"
     },
     {
-      "integrity": "sha1:c6da2d48c8d709a9f1c0e94568208c056104ab93",
+      "integrity": "sha1:7794ecbe75aa71a52eee9faa7c803885bad77f36",
       "path": "backend/src/@api/tools/procedure/graphql/tools-procedure.graphql"
     },
     {

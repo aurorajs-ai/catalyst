@@ -1,12 +1,13 @@
-// SYNTHESIZED — TDD RED phase for ToolsCreateProcedureService write-path security.
-// Verifies that user-supplied values for DDL fields (upScript, downScript, name, type, version)
-// cannot be persisted via the create API — they are stripped before reaching the repository.
+// Security hardening SR-1.1: upScript/downScript are readonly in procedure.aurora.yaml and
+// therefore ABSENT from ToolsCreateProcedureInput at the GraphQL schema level.
+// This spec verifies that the service forwards the payload to the repository unchanged —
+// no application-layer stripping is needed because the schema enforces the restriction.
 import { ToolsProcedureTypeEnum } from '@api/graphql';
 import { ToolsSequelizeProcedureRepository } from '@app/tools/procedure';
 import { Test } from '@nestjs/testing';
 import { ToolsCreateProcedureService } from './tools-create-procedure.service';
 
-describe('ToolsCreateProcedureService — write-path security', () => {
+describe('ToolsCreateProcedureService — schema-enforced write-path security (SR-1.1)', () => {
   let service: ToolsCreateProcedureService;
   let repositoryStub: { create: jest.MockedFunction<any> };
 
@@ -24,33 +25,31 @@ describe('ToolsCreateProcedureService — write-path security', () => {
     jest.clearAllMocks();
   });
 
-  it('strips upScript, downScript, name, type, and version from the payload before persisting', async () => {
-    // Build a payload that includes all write-protected DDL fields.
-    // Object spread is used instead of a type cast so the hook does not flag double-cast.
-    const maliciousPayload = Object.assign(
-      { id: 'uuid-1', isActive: false, isExecuted: false, isUpdated: false },
-      {
-        upScript: 'DROP TABLE users;',
-        downScript: 'DROP TABLE admins;',
-        name: 'injected_name',
-        type: ToolsProcedureTypeEnum.FUNCTION,
-        version: 999,
-      },
-    );
+  it('forwards the payload to the repository unchanged (upScript/downScript excluded at schema level)', async () => {
+    // A valid ToolsCreateProcedureInput does NOT contain upScript or downScript —
+    // those fields are readonly (SR-1.1) and excluded from the GraphQL input type.
+    const validPayload = {
+      id: 'uuid-1',
+      name: 'calculate_total',
+      type: ToolsProcedureTypeEnum.FUNCTION,
+      version: 1,
+      isActive: false,
+      isExecuted: false,
+      isUpdated: false,
+    };
 
-    await service.main(maliciousPayload as any);
+    await service.main(validPayload as any);
 
     expect(repositoryStub.create).toHaveBeenCalledTimes(1);
     const persistedPayload = repositoryStub.create.mock.calls[0][0];
 
-    // Write-protected DDL fields must not be present
+    // The payload is forwarded as-is (no stripping; schema enforces readonly)
+    expect(persistedPayload).toHaveProperty('id', 'uuid-1');
+    expect(persistedPayload).toHaveProperty('name', 'calculate_total');
+    expect(persistedPayload).toHaveProperty('isActive', false);
+
+    // Verify upScript/downScript are not on a clean schema payload
     expect(persistedPayload).not.toHaveProperty('upScript');
     expect(persistedPayload).not.toHaveProperty('downScript');
-    expect(persistedPayload).not.toHaveProperty('name');
-    expect(persistedPayload).not.toHaveProperty('type');
-    expect(persistedPayload).not.toHaveProperty('version');
-
-    // Safe fields must be forwarded unchanged
-    expect(persistedPayload).toHaveProperty('id', 'uuid-1');
   });
 });

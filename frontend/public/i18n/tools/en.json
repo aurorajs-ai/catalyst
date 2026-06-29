@@ -26,6 +26,38 @@
     "ShowValue": "Show value",
     "HideValue": "Hide value"
   },
+  "migration": {
+    "DownScript": "Down script",
+    "ExecutedAt": "Installed at",
+    "ExecutionOrder": "Order",
+    "IsActive": "Active",
+    "IsExecuted": "Installed",
+    "Migration": "Migration",
+    "MigrationDetails": "Migration details",
+    "MigrationDetailsDescription": "Read-only migration information. Scripts are managed in git.",
+    "Name": "Name",
+    "NoMigrationsFound": "No migrations found.",
+    "RowId": "Row ID",
+    "Title": "Migrations",
+    "UpScript": "Up script",
+    "actions": {
+      "Install": "Install",
+      "RunScripts": "Install pending",
+      "Uninstall": "Uninstall"
+    },
+    "badges": {
+      "No": "No",
+      "Yes": "Yes"
+    },
+    "dialogs": {
+      "ConfirmInstall": "Install migration",
+      "ConfirmInstallDescription": "This will deploy the up-script for \"{{ name }}\" to the database. Continue?",
+      "ConfirmRunScripts": "Install all pending migrations",
+      "ConfirmRunScriptsDescription": "This will install all pending migration up-scripts in a single all-or-nothing transaction. Continue?",
+      "ConfirmUninstall": "Uninstall migration",
+      "ConfirmUninstallDescription": "This will run the down-script for \"{{ name }}\". Continue?"
+    }
+  },
   "procedure": {
     "CheckedAt": "Checked at",
     "DownScript": "Down script",

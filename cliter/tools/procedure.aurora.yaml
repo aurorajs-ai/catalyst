@@ -67,13 +67,15 @@ aggregateProperties:
   - name: upScript
     type: text
     nullable: true
+    readonly: true
     description: |
-      SQL script to create or update the stored procedure/function/trigger. Contains the full CREATE OR REPLACE statement. Executed when deploying the procedure.
+      SQL script to create or update the stored procedure/function/trigger. Contains the full CREATE OR REPLACE statement. Executed when deploying the procedure. Seeder-only: not writable via the CRUD API (security hardening SR-1.1).
   - name: downScript
     type: text
     nullable: true
+    readonly: true
     description: |
-      SQL script to remove or revert the stored procedure/function/trigger. Typically a DROP statement. Used for rollback scenarios.
+      SQL script to remove or revert the stored procedure/function/trigger. Typically a DROP statement. Used for rollback scenarios. Seeder-only: not writable via the CRUD API (security hardening SR-1.1).
   - name: sort
     type: smallint
     unsigned: true

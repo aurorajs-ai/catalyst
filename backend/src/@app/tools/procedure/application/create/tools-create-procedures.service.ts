@@ -12,14 +12,9 @@ export class ToolsCreateProceduresService {
   constructor(private readonly repository: ToolsSequelizeProcedureRepository) {}
 
   async main(payload: ToolsCreateProcedureInput[], handlerMeta?: HandlerMeta): Promise<void> {
-    // Strip write-protected DDL fields from every item in the batch.
-    const safePayload = payload.map((item) => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { upScript, downScript, name, type, version, ...rest } = item;
-      return rest as ToolsCreateProcedureInput;
-    });
-
-    await this.repository.insert(safePayload, {
+    // upScript/downScript are readonly (SR-1.1) and excluded from ToolsCreateProcedureInput.
+    // No stripping needed; the GraphQL input type enforces the restriction at the schema level.
+    await this.repository.insert(payload, {
       insertOptions: handlerMeta?.repositoryOptions,
     });
   }

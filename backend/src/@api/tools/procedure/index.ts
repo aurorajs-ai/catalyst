@@ -11,8 +11,6 @@ export { ToolsUpdateProceduresDto } from './dto/tools-update-procedures.dto';
 // 2 - export controllers
 export {
   ToolsCheckScriptProcedureController,
-  ToolsCreateProcedureController,
-  ToolsCreateProceduresController,
   ToolsDeleteProcedureByIdController,
   ToolsDeleteProceduresController,
   ToolsDownScriptProcedureController,
@@ -29,8 +27,6 @@ export {
 // 3 - export resolvers
 export {
   ToolsCheckScriptProcedureResolver,
-  ToolsCreateProcedureResolver,
-  ToolsCreateProceduresResolver,
   ToolsDeleteProcedureByIdResolver,
   ToolsDeleteProceduresResolver,
   ToolsDownScriptProcedureResolver,
@@ -46,8 +42,6 @@ export {
 
 // 4 - import controllers
 import { ToolsCheckScriptProcedureController } from './controllers/tools-check-script-procedure.controller';
-import { ToolsCreateProcedureController } from './controllers/tools-create-procedure.controller';
-import { ToolsCreateProceduresController } from './controllers/tools-create-procedures.controller';
 import { ToolsDeleteProcedureByIdController } from './controllers/tools-delete-procedure-by-id.controller';
 import { ToolsDeleteProceduresController } from './controllers/tools-delete-procedures.controller';
 import { ToolsDownScriptProcedureController } from './controllers/tools-down-script-procedure.controller';
@@ -62,8 +56,6 @@ import { ToolsUpdateProceduresController } from './controllers/tools-update-proc
 
 // 5 - import resolvers
 import { ToolsCheckScriptProcedureResolver } from './resolvers/tools-check-script-procedure.resolver';
-import { ToolsCreateProcedureResolver } from './resolvers/tools-create-procedure.resolver';
-import { ToolsCreateProceduresResolver } from './resolvers/tools-create-procedures.resolver';
 import { ToolsDeleteProcedureByIdResolver } from './resolvers/tools-delete-procedure-by-id.resolver';
 import { ToolsDeleteProceduresResolver } from './resolvers/tools-delete-procedures.resolver';
 import { ToolsDownScriptProcedureResolver } from './resolvers/tools-down-script-procedure.resolver';
@@ -77,7 +69,6 @@ import { ToolsUpdateProcedureByIdResolver } from './resolvers/tools-update-proce
 import { ToolsUpdateProceduresResolver } from './resolvers/tools-update-procedures.resolver';
 
 export const ToolsProcedureApiControllers = [
-  // create excluded — procedures are file-born; no legitimate API-create path
   ToolsPaginateProceduresController,
   ToolsGetProceduresController,
   ToolsFindProcedureByIdController,
@@ -93,7 +84,6 @@ export const ToolsProcedureApiControllers = [
 ];
 
 export const ToolsProcedureApiResolvers = [
-  // create excluded — procedures are file-born; no legitimate API-create path
   ToolsPaginateProceduresResolver,
   ToolsGetProceduresResolver,
   ToolsFindProcedureByIdResolver,

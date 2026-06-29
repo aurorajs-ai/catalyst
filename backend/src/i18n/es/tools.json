@@ -2,6 +2,9 @@
   "error": {
     "ddlExecutionFailed": "Error al ejecutar DDL para el procedimiento \"{name}\"",
     "upScriptMissing": "No hay up-script definido para el procedimiento \"{name}\" versión {version}",
-    "downScriptMissing": "No hay down-script definido para el procedimiento \"{name}\" versión {version}"
+    "downScriptMissing": "No hay down-script definido para el procedimiento \"{name}\" versión {version}",
+    "migrationExecutionFailed": "Error al ejecutar la migración \"{name}\"",
+    "migrationUpScriptMissing": "No hay up-script definido para la migración \"{name}\"",
+    "migrationDownScriptMissing": "No hay down-script definido para la migración \"{name}\""
   }
 }

@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/migration.aurora.yaml
+ */
+import { ToolsCreateMigrationInput } from '@api/graphql';
+import { ToolsCreateMigrationsService } from '@app/tools/migration';
+import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ToolsCreateMigrationsHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly createService: ToolsCreateMigrationsService,
+  ) {}
+
+  @EmitEvent('tools.migration.created', { returnInputPayload: true })
+  @ApplySchema(ToolsMigrationFieldSchema)
+  async main(payload: ToolsCreateMigrationInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
+    await this.createService.main(payload, handlerMeta);
+
+    return true;
+  }
+}
