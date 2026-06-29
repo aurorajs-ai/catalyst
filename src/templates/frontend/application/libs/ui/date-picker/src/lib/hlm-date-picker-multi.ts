@@ -14,9 +14,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
+import type { BrnOverlayState } from '@spartan-ng/brain/overlay';
 import { BrnPopover } from '@spartan-ng/brain/popover';
 import { HlmCalendarMulti } from '@spartan-ng/helm/calendar';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
@@ -45,8 +45,7 @@ export const HLM_DATE_PICKER_MUTLI_VALUE_ACCESSOR = {
     <hlm-popover
       [state]="_popoverState()"
       sideOffset="5"
-      (stateChanged)="_popoverState.set($event)"
-      (closed)="_onTouched?.()"
+      (stateChanged)="_onStateChange($event)"
     >
       <ng-content />
 
@@ -56,6 +55,7 @@ export const HLM_DATE_PICKER_MUTLI_VALUE_ACCESSOR = {
       >
         <ng-content select="[hlmDatePickerHeader]" />
         <hlm-calendar-multi
+          class="rounded-none border-0"
           [date]="_mutableDate()"
           [captionLayout]="captionLayout()"
           [min]="min()"
@@ -63,7 +63,6 @@ export const HLM_DATE_PICKER_MUTLI_VALUE_ACCESSOR = {
           [minSelection]="minSelection()"
           [maxSelection]="maxSelection()"
           [disabled]="_disabled()"
-          calendarClass="border-0 rounded-none"
           (dateChange)="_handleChange($event)"
         />
         <ng-content select="[hlmDatePickerFooter]" />
@@ -123,7 +122,7 @@ export class HlmDatePickerMulti<T> implements HlmDatePickerBase<T>, ControlValue
   /** Defines how the date should be transformed before saving to model/form. */
   public readonly transformDates = input<(date: T[]) => T[]>(this._config.transformDates);
 
-  protected readonly _popoverState = signal<BrnDialogState | null>(null);
+  protected readonly _popoverState = signal<BrnOverlayState | null>(null);
 
   protected readonly _disabled = linkedSignal(this.disabled);
 
@@ -143,6 +142,11 @@ export class HlmDatePickerMulti<T> implements HlmDatePickerBase<T>, ControlValue
 
   protected _onChange?: ChangeFn<T[]>;
   protected _onTouched?: TouchFn;
+
+  protected _onStateChange(state: BrnOverlayState) {
+    this._popoverState.set(state);
+    if (state === 'closed') this._onTouched?.();
+  }
 
   protected _handleChange(value: T[] | undefined) {
     if (value === undefined) return;

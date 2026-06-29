@@ -774,3 +774,47 @@
   --shadow-xl: 0px 8px 15px 0px hsl(0 0% 0% / 0.3), 0px 8px 10px -1px hsl(0 0% 0% / 0.3);
   --shadow-2xl: 0px 8px 15px 0px hsl(0 0% 0% / 0.75);
 }
+
+/* ── Hub launchpad — favorites dock scroll-fade ────────────────────────────────
+   Applied to the overflow-x:auto wrapper that carries [auScrollFade].
+   The directive toggles .is-fade-start / .is-fade-end; we clip the mask accordingly.
+   Fade width: 3rem (48 px) — generous enough to hint at hidden content.
+
+   CDK drag preview lives on <body> (outside this element) so the mask-image never
+   clips the ghost card during a drag. */
+
+.hub-favorites-dock {
+  /* Both edges fading: left start transparent → opaque, right opaque → transparent */
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 3rem,
+    black calc(100% - 3rem),
+    transparent
+  );
+}
+
+/* No hidden content to the left → remove left fade */
+.hub-favorites-dock:not(.is-fade-start) {
+  mask-image: linear-gradient(to right, black, black calc(100% - 3rem), transparent);
+}
+
+/* No hidden content to the right → remove right fade */
+.hub-favorites-dock:not(.is-fade-end) {
+  mask-image: linear-gradient(to right, transparent, black 3rem, black);
+}
+
+/* Nothing hidden on either side → no mask at all */
+.hub-favorites-dock:not(.is-fade-start):not(.is-fade-end) {
+  mask-image: none;
+}
+
+/* ── Hub launchpad — favorites dock drag handle (touch) ────────────────────────
+   The grip is revealed on hover/focus on pointer devices (Tailwind group-hover /
+   focus-visible utilities on the element). On touch devices there is no hover, so
+   reveal it permanently — otherwise the dock would have no visible reorder affordance. */
+@media (hover: none) {
+  .hub-dock-tile .au-widget-drag-handle {
+    opacity: 1;
+  }
+}

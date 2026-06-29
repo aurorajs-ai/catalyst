@@ -4,14 +4,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
+  inject,
   input,
   linkedSignal,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCalendar, lucideX } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
-import { HlmDatePickerAnchor } from './hlm-date-picker-anchor';
+import { HlmInputGroup, HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import {
   HlmDatePickerTriggerBase,
   provideHlmDatePickerTrigger,
@@ -20,58 +21,55 @@ import { injectHlmDatePicker, injectHlmDatePickerConfig } from './hlm-date-picke
 
 @Component({
   selector: 'hlm-date-picker-input',
-  imports: [HlmInputGroupImports, HlmButtonImports, HlmDatePickerAnchor, NgIcon],
+  imports: [HlmInputGroupImports, NgIcon],
   providers: [
     provideIcons({ lucideCalendar, lucideX }),
     provideHlmDatePickerTrigger(HlmDatePickerInput),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [HlmInputGroup],
   template: `
-    <hlm-input-group
-      [hlmDatePickerAnchorFor]="_popover()"
-      hlmDatePickerAnchor
-    >
-      <input
-        [value]="_inputValue()"
-        [id]="inputId()"
-        [placeholder]="placeholder()"
-        [disabled]="_disabled()"
-        [forceInvalid]="forceInvalid()"
-        hlmInputGroupInput
-        (click)="_handleClick()"
-        (keydown.arrowDown)="_open()"
-        (keydown.enter)="_handleEnter($event)"
-        (input)="_handleInputChange($event)"
-        (blur)="_commitDate()"
-      />
-      <hlm-input-group-addon align="inline-end">
-        @if (_showClearButton()) {
-          <button
-            [attr.aria-label]="clearAriaLabel()"
-            [disabled]="_disabled()"
-            hlmInputGroupButton
-            size="icon-xs"
-            variant="ghost"
-            (click)="_clear()"
-          >
-            <ng-icon name="lucideX" />
-          </button>
-        }
+    <input
+      [value]="_inputValue()"
+      [id]="inputId()"
+      [placeholder]="placeholder()"
+      [disabled]="_disabled()"
+      [forceInvalid]="forceInvalid()"
+      hlmInputGroupInput
+      (click)="_handleClick()"
+      (keydown.arrowDown)="_open()"
+      (keydown.enter)="_handleEnter($event)"
+      (input)="_handleInputChange($event)"
+      (blur)="_commitDate()"
+    />
+    <hlm-input-group-addon align="inline-end">
+      @if (_showClearButton()) {
         <button
-          [attr.aria-label]="calendarAriaLabel()"
+          [attr.aria-label]="clearAriaLabel()"
           [disabled]="_disabled()"
           hlmInputGroupButton
           size="icon-xs"
-          (click)="_popover().open()"
+          variant="ghost"
+          (click)="_clear()"
         >
-          <ng-icon name="lucideCalendar" />
+          <ng-icon name="lucideX" />
         </button>
-      </hlm-input-group-addon>
-    </hlm-input-group>
+      }
+      <button
+        [attr.aria-label]="calendarAriaLabel()"
+        [disabled]="_disabled()"
+        hlmInputGroupButton
+        size="icon-xs"
+        (click)="_popover().open()"
+      >
+        <ng-icon name="lucideCalendar" />
+      </button>
+    </hlm-input-group-addon>
   `,
 })
 export class HlmDatePickerInput<T> implements HlmDatePickerTriggerBase {
   private static _nextId = 0;
+  private readonly _host = inject(ElementRef);
   private readonly _datePicker = injectHlmDatePicker<T>();
   private readonly _config = injectHlmDatePickerConfig<T>();
 
@@ -151,6 +149,10 @@ export class HlmDatePickerInput<T> implements HlmDatePickerTriggerBase {
       return previous.value;
     },
   });
+
+  constructor() {
+    effect(() => this._popover()?.setOrigin(this._host.nativeElement));
+  }
 
   protected _handleInputChange(event: Event) {
     const text = (event.target as HTMLInputElement).value;

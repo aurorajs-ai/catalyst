@@ -1,7 +1,9 @@
 {
   "ActiveFilters": "Filtros activos",
   "AddFilter": "Añadir filtro",
+  "Back": "Volver",
   "Cancel": "Cancelar",
+  "Close": "Cerrar",
   "ClearFilters": "Limpiar filtros",
   "Columns": "Columnas",
   "Contains": "Contiene",
@@ -84,5 +86,6 @@
     "UniqueEmail": "Este email ya está en uso.",
     "UniqueUsername": "Este nombre de usuario ya está en uso."
   },
-  "Value": "Valor..."
+  "Value": "Valor...",
+  "View": "Ver"
 }

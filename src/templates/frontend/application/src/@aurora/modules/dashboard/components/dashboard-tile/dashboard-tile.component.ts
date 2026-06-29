@@ -12,7 +12,6 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGripVertical, lucideRefreshCw, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { isRefreshable } from '../../../widget/refreshable-widget';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -57,7 +56,7 @@ export const REFRESH_COOLDOWN_MS = 3000;
  */
 @Component({
   selector: 'au-dashboard-tile',
-  imports: [NgIcon, HlmButtonImports, HlmIconImports],
+  imports: [NgIcon, HlmButtonImports],
   providers: [provideIcons({ lucideGripVertical, lucideRefreshCw, lucideX })],
   host: {
     // `h-full` makes the tile fill the gridster cell. Without it the tile sizes to its content,
@@ -110,7 +109,7 @@ export const REFRESH_COOLDOWN_MS = 3000;
         >
           <ng-icon
             name="lucideGripVertical"
-            class="size-4"
+            class="text-[length:--spacing(4)]"
           />
         </button>
       </div>
@@ -139,7 +138,7 @@ export const REFRESH_COOLDOWN_MS = 3000;
         >
           <ng-icon
             name="lucideRefreshCw"
-            class="size-4 motion-reduce:animate-none"
+            class="text-[length:--spacing(4)] motion-reduce:animate-none"
             [class.animate-spin]="refreshing()"
           />
         </button>
@@ -159,7 +158,7 @@ export const REFRESH_COOLDOWN_MS = 3000;
         >
           <ng-icon
             name="lucideX"
-            class="size-4"
+            class="text-[length:--spacing(4)]"
           />
         </button>
       }

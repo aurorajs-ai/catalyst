@@ -3,14 +3,13 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideDownload } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import type { Table } from '@tanstack/angular-table';
 import type { LabeledColumn } from '../types';
 
 @Component({
   selector: 'au-table-export',
-  imports: [NgIcon, TranslocoDirective, HlmButtonImports, HlmIconImports, HlmPopoverImports],
+  imports: [NgIcon, TranslocoDirective, HlmButtonImports, HlmPopoverImports],
   providers: [provideIcons({ lucideDownload })],
   host: { class: 'block' },
   template: `
@@ -27,8 +26,6 @@ import type { LabeledColumn } from '../types';
         <ng-icon
           name="lucideDownload"
           class="sm:mr-1"
-          hlm
-          size="sm"
         />
         <span class="hidden sm:inline">{{ t('Export') }}</span>
       </button>

@@ -17,7 +17,7 @@ import { classes } from '@spartan-ng/helm/utils';
       <ng-icon
         name="lucideCheck"
         aria-hidden="true"
-        class="absolute end-2 flex items-center justify-center text-[calc(var(--spacing)*4)]"
+        class="absolute end-2 flex items-center justify-center text-[length:--spacing(4)]"
       />
     }
   `,

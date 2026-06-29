@@ -10,9 +10,12 @@ import { classes } from '@spartan-ng/helm/utils';
   imports: [HlmInputGroupImports, NgIcon, BrnCommandInput],
   providers: [provideIcons({ lucideSearch })],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    'data-slot': 'command-input-wrapper',
+  },
   template: `
     <hlm-input-group
-      class="bg-input/30 border-input/30 h-8 rounded-lg shadow-none *:data-[slot=input-group-addon]:pl-2"
+      class="bg-input/30 border-input/30 h-8! rounded-lg! shadow-none! *:data-[slot=input-group-addon]:pl-2!"
     >
       <input
         class="w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
@@ -23,7 +26,10 @@ import { classes } from '@spartan-ng/helm/utils';
       />
 
       <hlm-input-group-addon>
-        <ng-icon name="lucideSearch" />
+        <ng-icon
+          name="lucideSearch"
+          class="shrink-0 text-[length:--spacing(4)] opacity-50"
+        />
       </hlm-input-group-addon>
     </hlm-input-group>
   `,
