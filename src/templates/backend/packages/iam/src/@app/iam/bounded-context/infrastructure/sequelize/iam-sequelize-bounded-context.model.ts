@@ -18,6 +18,10 @@ import { Column, HasMany, Model, Table } from 'sequelize-typescript';
       fields: ['row_id'],
       unique: true,
     },
+    {
+      fields: ['root'],
+      unique: true,
+    },
   ],
 })
 export class IamBoundedContextModel extends Model<IamBoundedContextModel> {
