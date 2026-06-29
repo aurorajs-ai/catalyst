@@ -2,12 +2,11 @@ import { Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowDown, lucideArrowUp, lucideArrowUpDown } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { type HeaderContext, injectFlexRenderContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-sort-button',
-  imports: [HlmButtonImports, HlmIconImports, NgIcon],
+  imports: [HlmButtonImports, NgIcon],
   providers: [provideIcons({ lucideArrowUpDown, lucideArrowUp, lucideArrowDown })],
   host: { class: 'flex' },
   template: `
@@ -22,8 +21,6 @@ import { type HeaderContext, injectFlexRenderContext } from '@tanstack/angular-t
       <ng-icon
         class="ml-1"
         [name]="sortIcon()"
-        hlm
-        size="xs"
       />
     </button>
   `,

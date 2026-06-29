@@ -3,7 +3,6 @@ import { FormField, type FieldTree } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEye, lucideEyeOff, lucideRefreshCw } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { usePasswordGenerator } from '../../composables/atoms/auth/use-password-generator';
 import { usePasswordToggle } from '../../composables/atoms/auth/use-password-toggle';
@@ -59,7 +58,7 @@ const GENERATOR_DEFAULTS: CreatePasswordOptions = {
  */
 @Component({
   selector: 'aurora-password-input',
-  imports: [FormField, NgIcon, HlmButtonImports, HlmIconImports, HlmInputImports],
+  imports: [FormField, NgIcon, HlmButtonImports, HlmInputImports],
   providers: [provideIcons({ lucideEye, lucideEyeOff, lucideRefreshCw })],
   host: { class: 'block' },
   template: `
@@ -91,11 +90,7 @@ const GENERATOR_DEFAULTS: CreatePasswordOptions = {
           size="icon"
           (click)="onToggle()"
         >
-          <ng-icon
-            [name]="toggle.visible() ? 'lucideEyeOff' : 'lucideEye'"
-            hlm
-            size="sm"
-          />
+          <ng-icon [name]="toggle.visible() ? 'lucideEyeOff' : 'lucideEye'" />
         </button>
 
         <!-- Generate: create a new password (conditionally rendered) -->
@@ -110,11 +105,7 @@ const GENERATOR_DEFAULTS: CreatePasswordOptions = {
             size="icon"
             (click)="onGenerate()"
           >
-            <ng-icon
-              name="lucideRefreshCw"
-              hlm
-              size="sm"
-            />
+            <ng-icon name="lucideRefreshCw" />
           </button>
         }
       </div>

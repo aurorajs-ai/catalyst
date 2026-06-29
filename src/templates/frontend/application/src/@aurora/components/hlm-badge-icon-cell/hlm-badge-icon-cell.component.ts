@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { NgIcon } from '@ng-icons/core';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 /**
@@ -23,7 +23,7 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
  */
 @Component({
   selector: 'au-hlm-badge-icon-cell',
-  imports: [HlmIconImports, HlmTooltipImports],
+  imports: [NgIcon, HlmTooltipImports],
   host: { class: 'inline-flex items-center' },
   template: `
     <span
@@ -32,10 +32,8 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
       [tooltipDisabled]="!hasItems()"
     >
       <ng-icon
-        class="text-foreground/70"
+        class="text-foreground/70 text-[length:--spacing(4)]"
         [name]="iconName()"
-        hlm
-        size="sm"
       />
       @if (hasItems()) {
         <span

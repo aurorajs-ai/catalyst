@@ -11,12 +11,12 @@ import { classes } from '@spartan-ng/helm/utils';
   template: `
     <ng-icon
       name="lucideChevronRight"
-      class="text-base"
+      class="text-[length:--spacing(4)] rtl:rotate-180"
     />
   `,
 })
 export class HlmDropdownMenuItemSubIndicator {
   constructor() {
-    classes(() => 'ms-auto size-4');
+    classes(() => 'ms-auto flex items-center justify-center');
   }
 }

@@ -4,7 +4,6 @@ import { lucideCheck, lucideLink2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import {
   type CellContext,
   flexRenderComponent,
@@ -48,9 +47,15 @@ import {
       [state]="open() ? 'open' : 'closed'"
       (closed)="onDialogClosed()"
     >
+      <!-- Override the default bg-popover (0.269) with bg-card (0.205). In dark
+           mode popover collapses to the same lightness as the table header
+           (bg-muted, 0.269), so on a popover the header band visually merges
+           into the dialog. Rendering the dialog on bg-card — the same surface
+           the table rows sit on — makes the muted header band and borders stand
+           out, matching the linked table's card panel. -->
       <hlm-dialog-content
         *hlmDialogPortal="let ctx"
-        class="sm:max-w-3xl"
+        class="!bg-card sm:max-w-3xl"
       >
         <hlm-dialog-header>
           <h2 hlmDialogTitle>{{ title() }}</h2>
@@ -92,12 +97,17 @@ import {
           </div>
         </div>
 
+        <!-- The dialog is bg-card, so the table renders transparently on it:
+             rows show the card surface, the bg-muted header band and border
+             dividers stand out. surface="card" keeps the sticky column
+             backgrounds in sync with the card dialog. -->
         <au-data-table
           [table]="binding.table"
           [loading]="loading()"
           [emptyMessage]="emptyMessage()"
           [rowClickable]="canPickRow"
           [maxHeight]="'480px'"
+          surface="card"
           (rowClick)="onRowClick($event)"
         />
 
@@ -244,7 +254,7 @@ export class GridPickDialog<T extends { id: string }> {
 
 @Component({
   selector: 'au-grid-pick-dialog-row-cell',
-  imports: [NgIcon, HlmCheckboxImports, HlmIconImports],
+  imports: [NgIcon, HlmCheckboxImports],
   providers: [provideIcons({ lucideCheck })],
   host: { class: 'flex' },
   template: `
@@ -257,9 +267,7 @@ export class GridPickDialog<T extends { id: string }> {
       <ng-icon
         name="lucideCheck"
         aria-label="Already linked"
-        class="text-muted-foreground"
-        hlm
-        size="sm"
+        class="text-muted-foreground text-[length:--spacing(4)]"
       />
     }
   `,
@@ -289,7 +297,7 @@ export class GridPickDialogHeadCell {
 
 @Component({
   selector: 'au-grid-pick-dialog-row-link-cell',
-  imports: [NgIcon, HlmButtonImports, HlmIconImports],
+  imports: [NgIcon, HlmButtonImports],
   providers: [provideIcons({ lucideLink2 })],
   host: { class: 'flex h-6 items-center' },
   template: `
@@ -302,11 +310,7 @@ export class GridPickDialogHeadCell {
         variant="ghost"
         (click)="onClick()"
       >
-        <ng-icon
-          name="lucideLink2"
-          hlm
-          size="sm"
-        />
+        <ng-icon name="lucideLink2" />
       </button>
     }
   `,

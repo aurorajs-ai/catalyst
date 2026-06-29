@@ -17,7 +17,6 @@ import {
 import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
@@ -36,7 +35,6 @@ type Theme = 'light' | 'dark' | 'system';
     HlmBreadcrumbImports,
     HlmButtonImports,
     HlmDropdownMenuImports,
-    HlmIconImports,
     HlmTooltipImports,
   ],
   providers: [
@@ -104,11 +102,7 @@ type Theme = 'light' | 'dark' | 'system';
           variant="ghost"
           size="icon-sm"
         >
-          <ng-icon
-            name="lucideLanguages"
-            hlm
-            size="sm"
-          />
+          <ng-icon name="lucideLanguages" />
         </button>
         <ng-template #langMenu>
           <hlm-dropdown-menu class="w-36">
@@ -121,8 +115,6 @@ type Theme = 'light' | 'dark' | 'system';
                   name="lucideCheck"
                   class="mr-2"
                   [class.invisible]="currentLang() !== lang.iso6392"
-                  hlm
-                  size="sm"
                 />
                 {{ lang.name }}
               </button>
@@ -139,11 +131,7 @@ type Theme = 'light' | 'dark' | 'system';
           size="icon-sm"
           (click)="toggleFullscreen()"
         >
-          <ng-icon
-            [name]="isFullscreen() ? 'lucideMinimize' : 'lucideMaximize'"
-            hlm
-            size="sm"
-          />
+          <ng-icon [name]="isFullscreen() ? 'lucideMinimize' : 'lucideMaximize'" />
         </button>
 
         <!-- Palette selector (orthogonal to light/dark; dev/staging only, hidden in prod) -->
@@ -156,11 +144,7 @@ type Theme = 'light' | 'dark' | 'system';
             variant="ghost"
             size="icon-sm"
           >
-            <ng-icon
-              name="lucideSwatchBook"
-              hlm
-              size="sm"
-            />
+            <ng-icon name="lucideSwatchBook" />
           </button>
           <ng-template #paletteMenu>
             <hlm-dropdown-menu class="w-44">
@@ -173,8 +157,6 @@ type Theme = 'light' | 'dark' | 'system';
                     name="lucideCheck"
                     class="mr-2"
                     [class.invisible]="activePalette() !== palette.id"
-                    hlm
-                    size="sm"
                   />
                   {{ palette.label }}
                 </button>
@@ -192,11 +174,7 @@ type Theme = 'light' | 'dark' | 'system';
           variant="ghost"
           size="icon-sm"
         >
-          <ng-icon
-            [name]="themeIcon()"
-            hlm
-            size="sm"
-          />
+          <ng-icon [name]="themeIcon()" />
         </button>
         <ng-template #themeMenu>
           <hlm-dropdown-menu class="w-36">
@@ -208,8 +186,6 @@ type Theme = 'light' | 'dark' | 'system';
               <ng-icon
                 name="lucideSun"
                 class="mr-2"
-                hlm
-                size="sm"
               />
               Light
             </button>
@@ -221,8 +197,6 @@ type Theme = 'light' | 'dark' | 'system';
               <ng-icon
                 name="lucideMoon"
                 class="mr-2"
-                hlm
-                size="sm"
               />
               Dark
             </button>
@@ -234,8 +208,6 @@ type Theme = 'light' | 'dark' | 'system';
               <ng-icon
                 name="lucideMonitor"
                 class="mr-2"
-                hlm
-                size="sm"
               />
               System
             </button>
