@@ -8,7 +8,6 @@ hasTenant: false
 hasAuditing: true
 front:
   gender: feminine
-  detailMode: view
   outlineIcon: lucideBraces
   solidIcon: lucideBraces
 description: |
