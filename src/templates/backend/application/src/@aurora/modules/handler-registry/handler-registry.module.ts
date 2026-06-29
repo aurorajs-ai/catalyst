@@ -1,12 +1,14 @@
 import { Global, Module } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
+import { EventDispatcher } from './event-dispatcher';
 import { KeyedHandlerRegistry } from './keyed-handler-registry';
 
 /**
- * Framework-level module that makes `KeyedHandlerRegistry` available globally.
+ * Framework-level module that makes `KeyedHandlerRegistry` and `EventDispatcher`
+ * available globally.
  *
  * Marked @Global() so any module (e.g. SapSyncWorker in the SAP integration BC)
- * can inject `KeyedHandlerRegistry` without having to import this module explicitly.
+ * can inject either provider without having to import this module explicitly.
  *
  * Imports `DiscoveryModule` from `@nestjs/core` — required for `DiscoveryService`
  * which the registry uses in `onModuleInit` to scan all registered providers.
@@ -16,7 +18,7 @@ import { KeyedHandlerRegistry } from './keyed-handler-registry';
 @Global()
 @Module({
   imports: [DiscoveryModule],
-  providers: [KeyedHandlerRegistry],
-  exports: [KeyedHandlerRegistry],
+  providers: [KeyedHandlerRegistry, EventDispatcher],
+  exports: [KeyedHandlerRegistry, EventDispatcher],
 })
 export class HandlerRegistryModule {}
