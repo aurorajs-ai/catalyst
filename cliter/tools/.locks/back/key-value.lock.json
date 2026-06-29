@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:2c233341055b1b76a785f9ce8c8c919df1c36b1b",
+      "integrity": "sha1:d0c2ac281dd8391543959970e4b9c08503c1200c",
       "path": "backend/src/@app/tools/tools.seed.ts"
     },
     {
@@ -97,15 +97,7 @@
       "path": "backend/src/@app/tools/key-value/infrastructure/sequelize/tools-sequelize-key-value.repository.ts"
     },
     {
-      "integrity": "sha1:d2c9557d4fc76f8f238dd98e7b132f1e80e7aff0",
-      "path": "backend/src/@app/tools/index.ts"
-    },
-    {
-      "integrity": "sha1:8488a842dda25657ef6103d512e00e081c608030",
-      "path": "backend/src/@api/tools/tools.module.ts"
-    },
-    {
-      "integrity": "sha1:1492650a871da991452d923a62c151cbb1f49a41",
+      "integrity": "sha1:1cc16bb043ddfd18a051eb770602d9952ff36529",
       "path": "backend/src/@api/tools/tools.seeder.ts"
     },
     {
