@@ -3,7 +3,7 @@
  *
  * Tests are grouped by the two branches of the lazy upsert:
  *   A — No existing preference row → create with isFavorite: true (favorited)
- *   B — Existing preference row → flip isFavorite, keep sort, keep the row
+ *   B — Existing preference row → flip isFavorite only; x/y are untouched (no sort field)
  *
  * Security invariant:
  *   The handler NEVER uses a caller-supplied accountId; it always uses currentAccount.id.
@@ -49,7 +49,8 @@ function makePivotRow(overrides: Record<string, unknown> = {}): Record<string, u
     appId: APP_ID_A,
     accountId: ACCOUNT_ID,
     isFavorite: false,
-    sort: null,
+    x: null,
+    y: null,
     ...overrides,
   };
 }
@@ -128,14 +129,14 @@ describe('HubToggleFavoriteAppHandler', () => {
     });
   });
 
-  // ── Branch B: row exists → flip isFavorite, keep sort, keep the row ────────
+  // ── Branch B: row exists → flip isFavorite only; x/y are NOT touched ───────
 
   describe('B — existing preference row', () => {
     it('flips isFavorite from false to true WITHOUT deleting the row', async () => {
-      const existing = makePivotRow({ isFavorite: false, sort: 3 });
+      const existing = makePivotRow({ isFavorite: false, x: 3, y: 1 });
       findByIdService.main
         .mockResolvedValueOnce(existing)
-        .mockResolvedValueOnce(makePivotRow({ isFavorite: true, sort: 3 }));
+        .mockResolvedValueOnce(makePivotRow({ isFavorite: true, x: 3, y: 1 }));
 
       const currentAccount = { id: ACCOUNT_ID };
       await handler.main({ appId: APP_ID_A }, currentAccount as any);
@@ -153,10 +154,10 @@ describe('HubToggleFavoriteAppHandler', () => {
     });
 
     it('flips isFavorite from true to false WITHOUT deleting the row', async () => {
-      const existing = makePivotRow({ isFavorite: true, sort: 3 });
+      const existing = makePivotRow({ isFavorite: true, x: 2, y: 0 });
       findByIdService.main
         .mockResolvedValueOnce(existing)
-        .mockResolvedValueOnce(makePivotRow({ isFavorite: false, sort: 3 }));
+        .mockResolvedValueOnce(makePivotRow({ isFavorite: false, x: 2, y: 0 }));
 
       const currentAccount = { id: ACCOUNT_ID };
       const result = await handler.main({ appId: APP_ID_A }, currentAccount as any);
@@ -173,33 +174,20 @@ describe('HubToggleFavoriteAppHandler', () => {
       expect(result).toMatchObject({ appId: APP_ID_A, isFavorite: false });
     });
 
-    it('resets sort to null when flipping isFavorite (app enters the new group at the end)', async () => {
-      // FIX 4: when toggle FLIPS the flag (either direction), sort must be set to null.
-      // The app enters a new group — its previous sort position in the old group is irrelevant.
-      const existing = makePivotRow({ isFavorite: true, sort: 5 });
+    it('does NOT write a sort field — sort no longer exists on the pivot', async () => {
+      // sort was removed in the add-hub-launchpad-personalization change.
+      // toggle-favorite only writes isFavorite; placement is handled by saveMyLaunchpadLayout.
+      const existing = makePivotRow({ isFavorite: false, x: 1, y: 2 });
       findByIdService.main
         .mockResolvedValueOnce(existing)
-        .mockResolvedValueOnce(makePivotRow({ isFavorite: false, sort: null }));
+        .mockResolvedValueOnce(makePivotRow({ isFavorite: true, x: 1, y: 2 }));
 
       const currentAccount = { id: ACCOUNT_ID };
       await handler.main({ appId: APP_ID_A }, currentAccount as any);
 
       const updatePayload = updateService.main.mock.calls[0][0];
-      // sort MUST be explicitly set to null (not just absent — the service needs it to write null)
-      expect(updatePayload).toHaveProperty('sort', null);
-    });
-
-    it('resets sort to null when flipping from false to true', async () => {
-      const existing = makePivotRow({ isFavorite: false, sort: 3 });
-      findByIdService.main
-        .mockResolvedValueOnce(existing)
-        .mockResolvedValueOnce(makePivotRow({ isFavorite: true, sort: null }));
-
-      const currentAccount = { id: ACCOUNT_ID };
-      await handler.main({ appId: APP_ID_A }, currentAccount as any);
-
-      const updatePayload = updateService.main.mock.calls[0][0];
-      expect(updatePayload).toHaveProperty('sort', null);
+      // sort must NOT be present — the column was removed
+      expect(updatePayload).not.toHaveProperty('sort');
     });
   });
 });

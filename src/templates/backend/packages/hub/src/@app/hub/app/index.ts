@@ -29,7 +29,7 @@ export {
   HubGetAppsHandler,
   HubMyPreferencesAppHandler,
   HubPaginateAppsHandler,
-  HubReorderAppsAppHandler,
+  HubSaveMyLaunchpadLayoutAppHandler,
   HubToggleFavoriteAppHandler,
   HubUpdateAppByIdHandler,
 };
@@ -51,7 +51,7 @@ import { HubFindAppHandler } from './application/find/hub-find-app.handler';
 import { HubGetAppsHandler } from './application/get/hub-get-apps.handler';
 import { HubMyPreferencesAppHandler } from './application/my-preferences/hub-my-preferences-app.handler';
 import { HubPaginateAppsHandler } from './application/paginate/hub-paginate-apps.handler';
-import { HubReorderAppsAppHandler } from './application/reorder-apps/hub-reorder-apps-app.handler';
+import { HubSaveMyLaunchpadLayoutAppHandler } from './application/save-my-launchpad-layout/hub-save-my-launchpad-layout-app.handler';
 import { HubToggleFavoriteAppHandler } from './application/toggle-favorite/hub-toggle-favorite-app.handler';
 import { HubUpdateAppByIdHandler } from './application/update/hub-update-app-by-id.handler';
 
@@ -64,7 +64,7 @@ export const HubAppHandlers = [
   HubUpdateAppByIdHandler,
   HubDeleteAppByIdHandler,
   HubToggleFavoriteAppHandler,
-  HubReorderAppsAppHandler,
+  HubSaveMyLaunchpadLayoutAppHandler,
   HubMyPreferencesAppHandler,
 ];
 

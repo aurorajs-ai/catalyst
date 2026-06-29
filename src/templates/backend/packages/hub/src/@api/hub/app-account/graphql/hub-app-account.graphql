@@ -17,30 +17,37 @@ type HubAppAccount {
   """
   isFavorite: GraphQLBoolean!
   """
-  The account's personal position for this app within its group (favorites or non-favorites). Null until the user performs a drag-and-drop reorder. Lower values appear first within the group. Falls back to HubApp.sort (global) when null.
+  Canonical desktop column position for this app in the account's launchpad grid — the ONLY horizontal position state. Favorites (isFavorite=true) live in the single-row dock: x = dock order (left-to-right), y is always 0. Non-favorites live in the 2D all-apps grid (grid-fixed, float:false / gravity — tiles pack toward the top-left, NO gaps): x is the column position. Null means the account has never placed the tile; the frontend falls back to flow placement within the group.
   """
-  sort: GraphQLInt
+  x: GraphQLInt
+  """
+  Canonical desktop row position for this app in the account's launchpad grid — the ONLY vertical position state. Favorites (isFavorite=true) always have y=0 (single-row dock). Non-favorites have a row position in the 2D all-apps grid (grid-fixed, float:false / gravity — tiles pack upward, NO gaps above a tile). Null means the account has never placed the tile; the frontend falls back to flow placement within the group.
+  """
+  y: GraphQLInt
 }
 
 input HubCreateAppAccountInput {
   appId: ID!
   accountId: ID!
   isFavorite: GraphQLBoolean!
-  sort: GraphQLInt
+  x: GraphQLInt
+  y: GraphQLInt
 }
 
 input HubUpdateAppAccountByIdInput {
   appId: ID!
   accountId: ID!
   isFavorite: GraphQLBoolean
-  sort: GraphQLInt
+  x: GraphQLInt
+  y: GraphQLInt
 }
 
 input HubUpdateAppsAccountsInput {
   appId: ID
   accountId: ID
   isFavorite: GraphQLBoolean
-  sort: GraphQLInt
+  x: GraphQLInt
+  y: GraphQLInt
 }
 type Query {
   hubFindAppAccount(query: QueryStatement, constraint: QueryStatement): HubAppAccount
