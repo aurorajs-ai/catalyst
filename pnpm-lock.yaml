@@ -308,7 +308,7 @@ importers:
         version: 22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/platform-browser@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@apollo/client':
         specifier: ^4.2.0
-        version: 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
+        version: 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
       '@aurorajs.dev/core-front':
         specifier: file:../../aurora-core-front/dist
         version: file:../aurora-core-front/dist(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.0.4)
@@ -325,17 +325,17 @@ importers:
         specifier: ^32.2.0
         version: 32.5.0
       '@spartan-ng/brain':
-        specifier: 1.0.1
-        version: 1.0.1(@angular/cdk@22.0.2(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/platform-browser@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/forms@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/platform-browser@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)))(rxjs@7.8.2))(clsx@2.1.1)(luxon@3.7.2)(rxjs@7.8.2)(tailwindcss@4.3.0)(tw-animate-css@1.4.0)
+        specifier: 1.0.2
+        version: 1.0.2(@angular/cdk@22.0.2(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/platform-browser@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/forms@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/platform-browser@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)))(rxjs@7.8.2))(clsx@2.1.1)(luxon@3.7.2)(rxjs@7.8.2)(tailwindcss@4.3.0)(tw-animate-css@1.4.0)
       '@tanstack/angular-table':
         specifier: ^8.21.4
         version: 8.21.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))
       apollo-angular:
         specifier: ^14.1.0
-        version: 14.1.0(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2)
+        version: 14.1.0(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2)
       apollo-upload-client:
         specifier: ^19.0.0
-        version: 19.0.0(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2)
+        version: 19.0.0(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2)
       class-variance-authority:
         specifier: ^0.7.0
         version: 0.7.1
@@ -389,8 +389,8 @@ importers:
         specifier: ^5.0.9
         version: 5.0.10(graphql@16.14.0)
       '@spartan-ng/cli':
-        specifier: 1.0.1
-        version: 1.0.1(9fde831d1913e945ad3215dfad4d754a)
+        specifier: 1.0.2
+        version: 1.0.2(9fde831d1913e945ad3215dfad4d754a)
       '@tailwindcss/postcss':
         specifier: ^4.3.0
         version: 4.3.0
@@ -4556,8 +4556,8 @@ packages:
   '@so-ric/colorspace@1.1.6':
     resolution: {integrity: sha512-/KiKkpHNOBgkFJwu9sh48LkHSMYGyuTcSFK/qMBdnOAlrRJzRSXAOFB5qwzaVQuDl8wAvHVMkaASQDReTahxuw==}
 
-  '@spartan-ng/brain@1.0.1':
-    resolution: {integrity: sha512-PfZkAzW96PJqiQ20QaqXOECB0dxZ9UrqqMnej5kxWdcj7eOGr3Wq4vzVxxRjBoW8JSqvbrA5d5tgAQ4YRRQYOQ==}
+  '@spartan-ng/brain@1.0.2':
+    resolution: {integrity: sha512-5JaI/C9ZheJWWQq07PrYUmEFrF6K3WhgfblfeOsWHO/T1vFZL+dotGDOoncEfxfaNHmX7ApS1otNHuzc9SMstQ==}
     peerDependencies:
       '@angular/cdk': '>=21.0.0 <23.0.0'
       '@angular/common': '>=21.0.0 <23.0.0'
@@ -4572,8 +4572,8 @@ packages:
       luxon:
         optional: true
 
-  '@spartan-ng/cli@1.0.1':
-    resolution: {integrity: sha512-5NJGUVeKELnqetofHnOWBAro9oykYqAe3ru8PMkZBdjJD1D+xJGh1asiL72fKm9H/EKDdGGNaIQDKNPiTdItUQ==}
+  '@spartan-ng/cli@1.0.2':
+    resolution: {integrity: sha512-MLjtfkhMLn9ZRkkHBF2D2U8L4Yd3viMsbdzzIX94NmXmhoFk4WmmcvrcecRsbFOHLPQffZXOi5s/WqxtUhpIsA==}
     peerDependencies:
       tslib: ^2.3.0
 
@@ -7095,6 +7095,7 @@ packages:
   git-raw-commits@5.0.1:
     resolution: {integrity: sha512-Y+csSm2GD/PCSh6Isd/WiMjNAydu0VBiG9J7EdQsNA5P9uXvLayqjmTsNlK5Gs9IhblFZqOU0yid5Il5JPoLiQ==}
     engines: {node: '>=18'}
+    deprecated: Deprecated and no longer maintained. Use @conventional-changelog/git-client instead.
     hasBin: true
 
   glob-parent@5.1.2:
@@ -11796,7 +11797,7 @@ snapshots:
     dependencies:
       graphql: 16.14.0
 
-  '@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))':
+  '@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@16.14.0)
       '@wry/caches': 1.0.1
@@ -11808,7 +11809,7 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.8.1
     optionalDependencies:
-      graphql-ws: 6.0.8(graphql@16.14.0)(ws@8.18.0)
+      graphql-ws: 6.0.8(graphql@16.14.0)(ws@8.20.0)
       subscriptions-transport-ws: 0.11.0(graphql@16.14.0)
 
   '@apollo/protobufjs@1.2.8':
@@ -16344,7 +16345,7 @@ snapshots:
       color: 5.0.3
       text-hex: 1.0.0
 
-  '@spartan-ng/brain@1.0.1(@angular/cdk@22.0.2(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/platform-browser@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/forms@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/platform-browser@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)))(rxjs@7.8.2))(clsx@2.1.1)(luxon@3.7.2)(rxjs@7.8.2)(tailwindcss@4.3.0)(tw-animate-css@1.4.0)':
+  '@spartan-ng/brain@1.0.2(@angular/cdk@22.0.2(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/platform-browser@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/forms@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/platform-browser@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)))(rxjs@7.8.2))(clsx@2.1.1)(luxon@3.7.2)(rxjs@7.8.2)(tailwindcss@4.3.0)(tw-animate-css@1.4.0)':
     dependencies:
       '@angular/cdk': 22.0.2(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@angular/platform-browser@22.0.4(@angular/common@22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@angular/common': 22.0.4(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -16358,7 +16359,7 @@ snapshots:
     optionalDependencies:
       luxon: 3.7.2
 
-  '@spartan-ng/cli@1.0.1(9fde831d1913e945ad3215dfad4d754a)':
+  '@spartan-ng/cli@1.0.2(9fde831d1913e945ad3215dfad4d754a)':
     dependencies:
       '@angular/core': 22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)
       '@nx/angular': 22.7.1(d4e6bf50fa43d4e694229bddd76734aa)
@@ -17356,17 +17357,17 @@ snapshots:
       normalize-path: 3.0.0
       picomatch: 2.3.2
 
-  apollo-angular@14.1.0(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2):
+  apollo-angular@14.1.0(@angular/core@22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2))(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2):
     dependencies:
       '@angular/core': 22.0.4(@angular/compiler@22.0.4)(rxjs@7.8.2)
-      '@apollo/client': 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
+      '@apollo/client': 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
       graphql: 16.14.0
       rxjs: 7.8.2
       tslib: 2.8.1
 
-  apollo-upload-client@19.0.0(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2):
+  apollo-upload-client@19.0.0(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2):
     dependencies:
-      '@apollo/client': 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
+      '@apollo/client': 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
       extract-files: 13.0.0
       graphql: 16.14.0
       rxjs: 7.8.2
@@ -19483,13 +19484,6 @@ snapshots:
     optionalDependencies:
       '@types/express': 5.0.6
 
-  graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0):
-    dependencies:
-      graphql: 16.14.0
-    optionalDependencies:
-      ws: 8.18.0
-    optional: true
-
   graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0):
     dependencies:
       graphql: 16.14.0
@@ -21032,7 +21026,7 @@ snapshots:
 
   mjml-accordion@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21046,7 +21040,7 @@ snapshots:
 
   mjml-body@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21060,7 +21054,7 @@ snapshots:
 
   mjml-button@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21074,7 +21068,7 @@ snapshots:
 
   mjml-carousel@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21109,7 +21103,7 @@ snapshots:
 
   mjml-column@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21146,7 +21140,7 @@ snapshots:
 
   mjml-divider@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21160,7 +21154,7 @@ snapshots:
 
   mjml-group@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21174,7 +21168,7 @@ snapshots:
 
   mjml-head-attributes@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21188,7 +21182,7 @@ snapshots:
 
   mjml-head-breakpoint@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21202,7 +21196,7 @@ snapshots:
 
   mjml-head-font@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21216,7 +21210,7 @@ snapshots:
 
   mjml-head-html-attributes@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21230,7 +21224,7 @@ snapshots:
 
   mjml-head-preview@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21244,7 +21238,7 @@ snapshots:
 
   mjml-head-style@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21258,7 +21252,7 @@ snapshots:
 
   mjml-head-title@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21272,7 +21266,7 @@ snapshots:
 
   mjml-head@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21286,7 +21280,7 @@ snapshots:
 
   mjml-hero@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21300,7 +21294,7 @@ snapshots:
 
   mjml-image@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21314,7 +21308,7 @@ snapshots:
 
   mjml-navbar@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21328,7 +21322,7 @@ snapshots:
 
   mjml-parser-xml@5.3.0:
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       detect-node: 2.1.0
       htmlparser2: 9.1.0
       lodash: 4.18.1
@@ -21372,7 +21366,7 @@ snapshots:
 
   mjml-raw@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21386,7 +21380,7 @@ snapshots:
 
   mjml-section@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21400,7 +21394,7 @@ snapshots:
 
   mjml-social@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21414,7 +21408,7 @@ snapshots:
 
   mjml-spacer@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21428,7 +21422,7 @@ snapshots:
 
   mjml-table@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21442,7 +21436,7 @@ snapshots:
 
   mjml-text@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
     transitivePeerDependencies:
@@ -21460,7 +21454,7 @@ snapshots:
 
   mjml-wrapper@5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.2
+      '@babel/runtime': 7.29.7
       lodash: 4.18.1
       mjml-core: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
       mjml-section: 5.3.0(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
