@@ -1,0 +1,19 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/migration.aurora.yaml
+ */
+import { ToolsCreateMigrationInput } from '@api/graphql';
+import { ToolsSequelizeMigrationRepository } from '@app/tools/migration';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsCreateMigrationService {
+  constructor(private readonly repository: ToolsSequelizeMigrationRepository) {}
+
+  async main(payload: ToolsCreateMigrationInput, handlerMeta?: HandlerMeta): Promise<void> {
+    await this.repository.create(payload, {
+      createOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

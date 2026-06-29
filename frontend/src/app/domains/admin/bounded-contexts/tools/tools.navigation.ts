@@ -26,6 +26,13 @@ export const toolsNavigation: NavItem[] = [
         icon: 'lucideDatabaseBackup',
         permission: 'tools.procedure.access',
       },
+      {
+        title: 'Migrations',
+        translation: 'navigation.Migrations',
+        url: '/tools/migration',
+        icon: 'lucideDatabaseZap',
+        permission: 'tools.migration.access',
+      },
     ],
   },
 ];

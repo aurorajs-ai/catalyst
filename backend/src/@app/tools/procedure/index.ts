@@ -70,8 +70,6 @@ import { ToolsUpdateProcedureByIdHandler } from './application/update/tools-upda
 import { ToolsUpdateProceduresHandler } from './application/update/tools-update-procedures.handler';
 
 export const ToolsProcedureHandlers = [
-  ToolsCreateProcedureHandler,
-  ToolsCreateProceduresHandler,
   ToolsPaginateProceduresHandler,
   ToolsGetProceduresHandler,
   ToolsFindProcedureByIdHandler,
@@ -87,8 +85,6 @@ export const ToolsProcedureHandlers = [
 ];
 
 export const ToolsProcedureServices = [
-  ToolsCreateProcedureService,
-  ToolsCreateProceduresService,
   ToolsPaginateProceduresService,
   ToolsGetProceduresService,
   ToolsFindProcedureService,

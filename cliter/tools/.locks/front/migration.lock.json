@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/es.json"
+    },
+    {
+      "integrity": "sha1:163400778574f444418f1204fa36cb77a15820f4",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.navigation.ts"
+    },
+    {
+      "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.routes.ts"
+    },
+    {
+      "integrity": "sha1:937b96f0b8963f4d4467a32bef70c41a2eaccd2a",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:177680a3238c9172c04f0f27db40676ae0d74927",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/migration.columns.ts"
+    },
+    {
+      "integrity": "sha1:941d9fb1d34627acf12ffa0d067240d8577e9ed3",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/data-access/migration.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:27f573438628aa447ea4e466feb783beeebd5c1c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/data-access/migration.graphql.ts"
+    },
+    {
+      "integrity": "sha1:da5f8f2721a0d8e1659b8654d7f53ffca8c917ad",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/data-access/migration.list-config.ts"
+    },
+    {
+      "integrity": "sha1:d9b3cfe54c7b9695a5ceffb667baae79b624dff2",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/data-access/migration.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:1baf247e75e975abdb6d8c2c2e6289553d433978",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:db4fd30902b28d8e3165d9e12a43330c9425182b",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/features/migration-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:e34f6758a9017305a1af4ec0a70e94e8406d1285",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/features/migration-form.component.ts"
+    },
+    {
+      "integrity": "sha1:1a8d0a78f668df8d9079a0acfbd0b32a6904c55b",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/features/migration-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:ab157e647b191f147537fffd86175fa7bcf8baa8",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/features/migration-list.component.ts"
+    },
+    {
+      "integrity": "sha1:fe5d202ae1aae464bd0075ea479ec673c555092c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/features/index.ts"
+    },
+    {
+      "integrity": "sha1:8cc8bb98e5e043118e575ae337f77f8f73a19e49",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/migration/index.ts"
+    },
+    {
+      "integrity": "sha1:7832a627491137eb6d6ec6f226564d1c0b076b7c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

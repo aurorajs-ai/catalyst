@@ -1104,16 +1104,21 @@ export type Mutation = {
   toolsCheckScriptProcedure: Scalars['Boolean']['output'];
   toolsCreateKeyValue?: Maybe<ToolsKeyValue>;
   toolsCreateKeyValues: Scalars['Boolean']['output'];
-  toolsCreateProcedure?: Maybe<ToolsProcedure>;
-  toolsCreateProcedures: Scalars['Boolean']['output'];
   toolsDeleteKeyValueById?: Maybe<ToolsKeyValue>;
   toolsDeleteKeyValues: Array<Maybe<ToolsKeyValue>>;
+  toolsDeleteMigrationById?: Maybe<ToolsMigration>;
+  toolsDeleteMigrations: Array<Maybe<ToolsMigration>>;
   toolsDeleteProcedureById?: Maybe<ToolsProcedure>;
   toolsDeleteProcedures: Array<Maybe<ToolsProcedure>>;
+  toolsDownScriptMigration: Scalars['Boolean']['output'];
   toolsDownScriptProcedure: Scalars['Boolean']['output'];
+  toolsRunScriptsMigration: Scalars['Boolean']['output'];
   toolsRunScriptsProcedure: Scalars['Boolean']['output'];
+  toolsUpScriptMigration: Scalars['Boolean']['output'];
   toolsUpScriptProcedure: Scalars['Boolean']['output'];
   toolsUpdateKeyValueById?: Maybe<ToolsKeyValue>;
+  toolsUpdateMigrationById?: Maybe<ToolsMigration>;
+  toolsUpdateMigrations: Array<Maybe<ToolsMigration>>;
   toolsUpdateProcedureById?: Maybe<ToolsProcedure>;
   toolsUpdateProcedures: Array<Maybe<ToolsProcedure>>;
 };
@@ -1883,16 +1888,6 @@ export type MutationToolsCreateKeyValuesArgs = {
 };
 
 
-export type MutationToolsCreateProcedureArgs = {
-  payload: ToolsCreateProcedureInput;
-};
-
-
-export type MutationToolsCreateProceduresArgs = {
-  payload: Array<InputMaybe<ToolsCreateProcedureInput>>;
-};
-
-
 export type MutationToolsDeleteKeyValueByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   id: Scalars['ID']['input'];
@@ -1900,6 +1895,18 @@ export type MutationToolsDeleteKeyValueByIdArgs = {
 
 
 export type MutationToolsDeleteKeyValuesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationToolsDeleteMigrationByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationToolsDeleteMigrationsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
@@ -1917,15 +1924,33 @@ export type MutationToolsDeleteProceduresArgs = {
 };
 
 
+export type MutationToolsDownScriptMigrationArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: ToolsUpdateMigrationByIdInput;
+};
+
+
 export type MutationToolsDownScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: ToolsUpdateProcedureByIdInput;
 };
 
 
+export type MutationToolsRunScriptsMigrationArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: ToolsUpdateMigrationByIdInput;
+};
+
+
 export type MutationToolsRunScriptsProcedureArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: ToolsUpdateProcedureByIdInput;
+};
+
+
+export type MutationToolsUpScriptMigrationArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: ToolsUpdateMigrationByIdInput;
 };
 
 
@@ -1938,6 +1963,19 @@ export type MutationToolsUpScriptProcedureArgs = {
 export type MutationToolsUpdateKeyValueByIdArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: ToolsUpdateKeyValueByIdInput;
+};
+
+
+export type MutationToolsUpdateMigrationByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: ToolsUpdateMigrationByIdInput;
+};
+
+
+export type MutationToolsUpdateMigrationsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: ToolsUpdateMigrationsInput;
+  query?: InputMaybe<QueryStatement>;
 };
 
 
@@ -2600,11 +2638,15 @@ export type Query = {
   sapIntegrationPaginateSapSyncStates: Pagination;
   toolsFindKeyValue?: Maybe<ToolsKeyValue>;
   toolsFindKeyValueById?: Maybe<ToolsKeyValue>;
+  toolsFindMigration?: Maybe<ToolsMigration>;
+  toolsFindMigrationById?: Maybe<ToolsMigration>;
   toolsFindProcedure?: Maybe<ToolsProcedure>;
   toolsFindProcedureById?: Maybe<ToolsProcedure>;
   toolsGetKeyValues: Array<Maybe<ToolsKeyValue>>;
+  toolsGetMigrations: Array<Maybe<ToolsMigration>>;
   toolsGetProcedures: Array<Maybe<ToolsProcedure>>;
   toolsPaginateKeyValues: Pagination;
+  toolsPaginateMigrations: Pagination;
   toolsPaginateProcedures: Pagination;
 };
 
@@ -3307,6 +3349,18 @@ export type QueryToolsFindKeyValueByIdArgs = {
 };
 
 
+export type QueryToolsFindMigrationArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryToolsFindMigrationByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
 export type QueryToolsFindProcedureArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
@@ -3325,6 +3379,12 @@ export type QueryToolsGetKeyValuesArgs = {
 };
 
 
+export type QueryToolsGetMigrationsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
 export type QueryToolsGetProceduresArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
@@ -3332,6 +3392,12 @@ export type QueryToolsGetProceduresArgs = {
 
 
 export type QueryToolsPaginateKeyValuesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryToolsPaginateMigrationsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
 };
@@ -4059,9 +4125,17 @@ export type ToolsCreateKeyValueInput = {
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type ToolsCreateMigrationInput = {
+  executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  executionOrder?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  isExecuted: Scalars['GraphQLBoolean']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
 export type ToolsCreateProcedureInput = {
   checkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  downScript?: InputMaybe<Scalars['GraphQLString']['input']>;
   executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   hash?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
@@ -4071,7 +4145,6 @@ export type ToolsCreateProcedureInput = {
   name: Scalars['GraphQLString']['input'];
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
   type: ToolsProcedureTypeEnum;
-  upScript?: InputMaybe<Scalars['GraphQLString']['input']>;
   version: Scalars['GraphQLInt']['input'];
 };
 
@@ -4113,6 +4186,34 @@ export enum ToolsKeyValueTypeEnum {
   TIMESTAMP = 'TIMESTAMP'
 }
 
+export type ToolsMigration = {
+  __typename?: 'ToolsMigration';
+  /** Timestamp when the migration record was created. NULL allowed. Standard audit field for tracking when the migration was registered in the system. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL means active record. When set, migration is excluded from normal queries but preserved for audit trail. Enables safe deletion with recovery capability. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** SQL or script content for reverting the migration (rollback). NULL if not yet defined. Contains the commands to rollback changes made by upScript. Essential for safe migration rollbacks. Seeder-only: not writable via the CRUD API (security hardening SR-1.1). */
+  downScript?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp when the migration was executed. NULL indicates not yet executed. Automatically set when isExecuted changes to TRUE. Used for audit trail and execution history. */
+  executedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Display and execution order. Lower numbers execute first. NULL allowed for migrations without specific ordering requirements. Unsigned to prevent negative values. Useful for controlling migration sequence beyond version. */
+  executionOrder?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Unique identifier for the migration record. UUID v4 format, generated automatically on creation. Primary key for the migrations table. */
+  id: Scalars['ID']['output'];
+  /** Indicates if this migration is currently active in the system. FALSE by default. When TRUE, the migration is eligible for execution. Use to temporarily disable problematic migrations without deletion. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Tracks whether the migration has been successfully executed. FALSE by default. Set to TRUE after successful execution. Used to prevent duplicate migrations and track deployment state. */
+  isExecuted: Scalars['GraphQLBoolean']['output'];
+  /** Human-readable name of the migration. Typically follows a convention like "create_users_table" or "add_email_to_customers". Maximum 128 characters. Must be descriptive of the migration's purpose. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing numeric identifier for ordering and quick lookups. Unique across all migrations. Used for sorting migrations chronologically by creation order. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** SQL or script content for applying the migration (forward). NULL if not yet defined. Contains the commands to upgrade the database schema or data. Unlimited length for complex migrations. Seeder-only: not writable via the CRUD API (security hardening SR-1.1). */
+  upScript?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp of the last update to the migration record. NULL allowed. Standard audit field for tracking modifications to migration metadata. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
 export type ToolsProcedure = {
   __typename?: 'ToolsProcedure';
   /** Timestamp of last hash verification against deployed database object. Updated by check-script endpoint. */
@@ -4121,7 +4222,7 @@ export type ToolsProcedure = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. When set, the procedure is marked for removal but kept for audit trail. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** SQL script to remove or revert the stored procedure/function/trigger. Typically a DROP statement. Used for rollback scenarios. */
+  /** SQL script to remove or revert the stored procedure/function/trigger. Typically a DROP statement. Used for rollback scenarios. Seeder-only: not writable via the CRUD API (security hardening SR-1.1). */
   downScript?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the upScript was successfully executed. Automatically set by the run-scripts endpoint. */
   executedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -4143,7 +4244,7 @@ export type ToolsProcedure = {
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Type of database object. FUNCTION: Returns a value and can be used in SELECT statements. PROCEDURE: Executes actions without returning a value. TRIGGER: Automatically fires on table events (INSERT/UPDATE/DELETE). */
   type: ToolsProcedureTypeEnum;
-  /** SQL script to create or update the stored procedure/function/trigger. Contains the full CREATE OR REPLACE statement. Executed when deploying the procedure. */
+  /** SQL script to create or update the stored procedure/function/trigger. Contains the full CREATE OR REPLACE statement. Executed when deploying the procedure. Seeder-only: not writable via the CRUD API (security hardening SR-1.1). */
   upScript?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when this procedure record was last modified. Automatically updated on any field change. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -4177,9 +4278,26 @@ export type ToolsUpdateKeyValuesInput = {
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type ToolsUpdateMigrationByIdInput = {
+  executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  executionOrder?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isExecuted?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateMigrationsInput = {
+  executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  executionOrder?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isExecuted?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
 export type ToolsUpdateProcedureByIdInput = {
   checkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  downScript?: InputMaybe<Scalars['GraphQLString']['input']>;
   executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   hash?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
@@ -4189,13 +4307,11 @@ export type ToolsUpdateProcedureByIdInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
   type?: InputMaybe<ToolsProcedureTypeEnum>;
-  upScript?: InputMaybe<Scalars['GraphQLString']['input']>;
   version?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type ToolsUpdateProceduresInput = {
   checkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  downScript?: InputMaybe<Scalars['GraphQLString']['input']>;
   executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   hash?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -4205,6 +4321,5 @@ export type ToolsUpdateProceduresInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
   type?: InputMaybe<ToolsProcedureTypeEnum>;
-  upScript?: InputMaybe<Scalars['GraphQLString']['input']>;
   version?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };

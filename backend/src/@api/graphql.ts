@@ -909,6 +909,33 @@ export interface ToolsUpdateKeyValuesInput {
     description?: Nullable<GraphQLString>;
 }
 
+export interface ToolsCreateMigrationInput {
+    id: string;
+    name: GraphQLString;
+    isActive: GraphQLBoolean;
+    isExecuted: GraphQLBoolean;
+    executionOrder?: Nullable<GraphQLInt>;
+    executedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsUpdateMigrationByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+    isExecuted?: Nullable<GraphQLBoolean>;
+    executionOrder?: Nullable<GraphQLInt>;
+    executedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsUpdateMigrationsInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+    isExecuted?: Nullable<GraphQLBoolean>;
+    executionOrder?: Nullable<GraphQLInt>;
+    executedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface ToolsCreateProcedureInput {
     id: string;
     name: GraphQLString;
@@ -917,8 +944,6 @@ export interface ToolsCreateProcedureInput {
     isActive: GraphQLBoolean;
     isExecuted: GraphQLBoolean;
     isUpdated: GraphQLBoolean;
-    upScript?: Nullable<GraphQLString>;
-    downScript?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
     hash?: Nullable<GraphQLString>;
     executedAt?: Nullable<GraphQLISODateTime>;
@@ -933,8 +958,6 @@ export interface ToolsUpdateProcedureByIdInput {
     isActive?: Nullable<GraphQLBoolean>;
     isExecuted?: Nullable<GraphQLBoolean>;
     isUpdated?: Nullable<GraphQLBoolean>;
-    upScript?: Nullable<GraphQLString>;
-    downScript?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
     hash?: Nullable<GraphQLString>;
     executedAt?: Nullable<GraphQLISODateTime>;
@@ -949,8 +972,6 @@ export interface ToolsUpdateProceduresInput {
     isActive?: Nullable<GraphQLBoolean>;
     isExecuted?: Nullable<GraphQLBoolean>;
     isUpdated?: Nullable<GraphQLBoolean>;
-    upScript?: Nullable<GraphQLString>;
-    downScript?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
     hash?: Nullable<GraphQLString>;
     executedAt?: Nullable<GraphQLISODateTime>;
@@ -1127,6 +1148,10 @@ export interface IQuery {
     toolsFindKeyValueById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsGetKeyValues(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue>[] | Promise<Nullable<ToolsKeyValue>[]>;
     toolsPaginateKeyValues(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    toolsFindMigration(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsMigration> | Promise<Nullable<ToolsMigration>>;
+    toolsFindMigrationById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ToolsMigration> | Promise<Nullable<ToolsMigration>>;
+    toolsGetMigrations(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsMigration>[] | Promise<Nullable<ToolsMigration>[]>;
+    toolsPaginateMigrations(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     toolsFindProcedure(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
     toolsFindProcedureById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
     toolsGetProcedures(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure>[] | Promise<Nullable<ToolsProcedure>[]>;
@@ -1272,8 +1297,13 @@ export interface IMutation {
     toolsUpdateKeyValueById(payload: ToolsUpdateKeyValueByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsDeleteKeyValueById(id: string, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsDeleteKeyValues(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsKeyValue>[] | Promise<Nullable<ToolsKeyValue>[]>;
-    toolsCreateProcedure(payload: ToolsCreateProcedureInput): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
-    toolsCreateProcedures(payload: Nullable<ToolsCreateProcedureInput>[]): boolean | Promise<boolean>;
+    toolsUpdateMigrationById(payload: ToolsUpdateMigrationByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ToolsMigration> | Promise<Nullable<ToolsMigration>>;
+    toolsUpdateMigrations(payload: ToolsUpdateMigrationsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsMigration>[] | Promise<Nullable<ToolsMigration>[]>;
+    toolsDeleteMigrationById(id: string, constraint?: Nullable<QueryStatement>): Nullable<ToolsMigration> | Promise<Nullable<ToolsMigration>>;
+    toolsDeleteMigrations(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsMigration>[] | Promise<Nullable<ToolsMigration>[]>;
+    toolsUpScriptMigration(payload: ToolsUpdateMigrationByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
+    toolsDownScriptMigration(payload: ToolsUpdateMigrationByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
+    toolsRunScriptsMigration(payload: ToolsUpdateMigrationByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
     toolsUpdateProcedureById(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
     toolsUpdateProcedures(payload: ToolsUpdateProceduresInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure>[] | Promise<Nullable<ToolsProcedure>[]>;
     toolsDeleteProcedureById(id: string, constraint?: Nullable<QueryStatement>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
@@ -1758,6 +1788,21 @@ export interface ToolsKeyValue {
     isCached: GraphQLBoolean;
     isActive: GraphQLBoolean;
     description?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsMigration {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    isActive: GraphQLBoolean;
+    isExecuted: GraphQLBoolean;
+    upScript?: Nullable<GraphQLString>;
+    downScript?: Nullable<GraphQLString>;
+    executionOrder?: Nullable<GraphQLInt>;
+    executedAt?: Nullable<GraphQLISODateTime>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

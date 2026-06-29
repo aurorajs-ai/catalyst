@@ -9,6 +9,10 @@ import {
   keyValueNewResolver,
 } from './key-value/data-access/key-value.resolvers';
 import {
+  migrationDetailResolver,
+  migrationListResolver,
+} from './migration/data-access/migration.resolvers';
+import {
   procedureDetailResolver,
   procedureListResolver,
 } from './procedure/data-access/procedure.resolvers';
@@ -41,5 +45,16 @@ export const toolsRoutes: Routes = [
     loadComponent: () => import('./procedure/features/procedure-detail.component'),
     data: { mode: 'view' },
     resolve: { item: procedureDetailResolver },
+  },
+  {
+    path: 'migration',
+    loadComponent: () => import('./migration/features/migration-list.component'),
+    resolve: { pagination: migrationListResolver },
+  },
+  {
+    path: 'migration/view/:id',
+    loadComponent: () => import('./migration/features/migration-detail.component'),
+    data: { mode: 'view' },
+    resolve: { item: migrationDetailResolver },
   },
 ];

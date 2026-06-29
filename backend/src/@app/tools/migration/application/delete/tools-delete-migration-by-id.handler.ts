@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/migration.aurora.yaml
+ */
+import { ToolsMigration } from '@api/graphql';
+import {
+  ToolsDeleteMigrationByIdService,
+  ToolsFindMigrationByIdService,
+} from '@app/tools/migration';
+import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ToolsDeleteMigrationByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteByIdService: ToolsDeleteMigrationByIdService,
+    private readonly findByIdService: ToolsFindMigrationByIdService,
+  ) {}
+
+  @EmitEvent('tools.migration.deleted')
+  @Format(ToolsMigrationFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ToolsMigration> {
+    const migration = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!migration) {
+      throw new NotFoundException(`ToolsMigration with id: ${id}, not found`);
+    }
+
+    await this.deleteByIdService.main(id, constraint, handlerMeta);
+
+    return migration;
+  }
+}

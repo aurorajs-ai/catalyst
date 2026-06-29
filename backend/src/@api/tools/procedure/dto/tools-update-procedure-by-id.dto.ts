@@ -56,20 +56,6 @@ export class ToolsUpdateProcedureByIdDto {
   isUpdated?: boolean;
 
   @ApiProperty({
-    type: String,
-    description:
-      'SQL script to create or update the stored procedure/function/trigger. Contains the full CREATE OR REPLACE statement. Executed when deploying the procedure.',
-  })
-  upScript?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
-      'SQL script to remove or revert the stored procedure/function/trigger. Typically a DROP statement. Used for rollback scenarios.',
-  })
-  downScript?: string;
-
-  @ApiProperty({
     type: Number,
     description:
       'Execution order within the same version. Lower numbers execute first. Used when multiple procedures have dependencies.',

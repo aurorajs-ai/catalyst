@@ -40,11 +40,11 @@ type ToolsProcedure {
   """
   isUpdated: GraphQLBoolean!
   """
-  SQL script to create or update the stored procedure/function/trigger. Contains the full CREATE OR REPLACE statement. Executed when deploying the procedure.
+  SQL script to create or update the stored procedure/function/trigger. Contains the full CREATE OR REPLACE statement. Executed when deploying the procedure. Seeder-only: not writable via the CRUD API (security hardening SR-1.1).
   """
   upScript: GraphQLString
   """
-  SQL script to remove or revert the stored procedure/function/trigger. Typically a DROP statement. Used for rollback scenarios.
+  SQL script to remove or revert the stored procedure/function/trigger. Typically a DROP statement. Used for rollback scenarios. Seeder-only: not writable via the CRUD API (security hardening SR-1.1).
   """
   downScript: GraphQLString
   """
@@ -85,8 +85,6 @@ input ToolsCreateProcedureInput {
   isActive: GraphQLBoolean!
   isExecuted: GraphQLBoolean!
   isUpdated: GraphQLBoolean!
-  upScript: GraphQLString
-  downScript: GraphQLString
   sort: GraphQLInt
   hash: GraphQLString
   executedAt: GraphQLISODateTime
@@ -101,8 +99,6 @@ input ToolsUpdateProcedureByIdInput {
   isActive: GraphQLBoolean
   isExecuted: GraphQLBoolean
   isUpdated: GraphQLBoolean
-  upScript: GraphQLString
-  downScript: GraphQLString
   sort: GraphQLInt
   hash: GraphQLString
   executedAt: GraphQLISODateTime
@@ -117,8 +113,6 @@ input ToolsUpdateProceduresInput {
   isActive: GraphQLBoolean
   isExecuted: GraphQLBoolean
   isUpdated: GraphQLBoolean
-  upScript: GraphQLString
-  downScript: GraphQLString
   sort: GraphQLInt
   hash: GraphQLString
   executedAt: GraphQLISODateTime
@@ -135,10 +129,6 @@ type Query {
 }
 
 type Mutation {
-  toolsCreateProcedure(payload: ToolsCreateProcedureInput!): ToolsProcedure
-
-  toolsCreateProcedures(payload: [ToolsCreateProcedureInput]!): Boolean!
-
   toolsUpdateProcedureById(
     payload: ToolsUpdateProcedureByIdInput!
     constraint: QueryStatement

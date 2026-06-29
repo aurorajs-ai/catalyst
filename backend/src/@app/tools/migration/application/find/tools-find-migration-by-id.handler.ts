@@ -1,0 +1,29 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/migration.aurora.yaml
+ */
+import { ToolsMigration } from '@api/graphql';
+import { ToolsFindMigrationByIdService } from '@app/tools/migration';
+import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class ToolsFindMigrationByIdHandler {
+  constructor(private readonly findByIdService: ToolsFindMigrationByIdService) {}
+
+  @Format(ToolsMigrationFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ToolsMigration> {
+    const migration = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!migration) {
+      throw new NotFoundException(`ToolsMigration with id: ${id}, not found`);
+    }
+
+    return migration;
+  }
+}

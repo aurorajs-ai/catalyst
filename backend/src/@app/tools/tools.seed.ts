@@ -97,4 +97,43 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.procedure */
+
+  /* #region tools.migration */
+  {
+    id: '4c971cfe-d4b0-595f-ba43-25ee1eeb6552',
+    name: 'tools.migration.access',
+    boundedContextId: 'c0a2e25a-1a8e-4929-aff9-15a6b5737dfa',
+    roleIds: [],
+  },
+  {
+    id: '01b44d69-2fb9-5b0c-aa92-9db6231e6564',
+    name: 'tools.migration.get',
+    boundedContextId: 'c0a2e25a-1a8e-4929-aff9-15a6b5737dfa',
+    roleIds: [],
+  },
+  {
+    id: '224f2540-b859-5b45-a7af-0fa09cfa928b',
+    name: 'tools.migration.create',
+    boundedContextId: 'c0a2e25a-1a8e-4929-aff9-15a6b5737dfa',
+    roleIds: [],
+  },
+  {
+    id: '5eced31f-8e24-5145-9999-31cb032a1ac2',
+    name: 'tools.migration.update',
+    boundedContextId: 'c0a2e25a-1a8e-4929-aff9-15a6b5737dfa',
+    roleIds: [],
+  },
+  {
+    id: 'd2ff2548-a20a-5201-a6e1-046cd1cd9ff5',
+    name: 'tools.migration.upsert',
+    boundedContextId: 'c0a2e25a-1a8e-4929-aff9-15a6b5737dfa',
+    roleIds: [],
+  },
+  {
+    id: '9007e73a-1de7-568b-802b-4ecafa24241a',
+    name: 'tools.migration.delete',
+    boundedContextId: 'c0a2e25a-1a8e-4929-aff9-15a6b5737dfa',
+    roleIds: [],
+  },
+  /* #endregion tools.migration */
 ];

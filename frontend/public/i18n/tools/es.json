@@ -26,6 +26,38 @@
     "ShowValue": "Mostrar valor",
     "HideValue": "Ocultar valor"
   },
+  "migration": {
+    "DownScript": "Script de desinstalación",
+    "ExecutedAt": "Instalado el",
+    "ExecutionOrder": "Orden",
+    "IsActive": "Activo",
+    "IsExecuted": "Instalado",
+    "Migration": "Migración",
+    "MigrationDetails": "Detalles de la migración",
+    "MigrationDetailsDescription": "Información de solo lectura. Los scripts se gestionan en git.",
+    "Name": "Nombre",
+    "NoMigrationsFound": "No se encontraron migraciones.",
+    "RowId": "ID de fila",
+    "Title": "Migraciones",
+    "UpScript": "Script de instalación",
+    "actions": {
+      "Install": "Instalar",
+      "RunScripts": "Instalar pendientes",
+      "Uninstall": "Desinstalar"
+    },
+    "badges": {
+      "No": "No",
+      "Yes": "Sí"
+    },
+    "dialogs": {
+      "ConfirmInstall": "Instalar migración",
+      "ConfirmInstallDescription": "Se ejecutará el up-script de \"{{ name }}\" en la base de datos. ¿Continuar?",
+      "ConfirmRunScripts": "Instalar todas las migraciones pendientes",
+      "ConfirmRunScriptsDescription": "Se instalarán todos los up-scripts pendientes en una única transacción todo-o-nada. ¿Continuar?",
+      "ConfirmUninstall": "Desinstalar migración",
+      "ConfirmUninstallDescription": "Se ejecutará el down-script de \"{{ name }}\". ¿Continuar?"
+    }
+  },
   "procedure": {
     "CheckedAt": "Verificado el",
     "DownScript": "Script de desinstalación",
