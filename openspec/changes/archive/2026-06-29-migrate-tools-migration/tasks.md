@@ -57,24 +57,24 @@ Gates (fresh context, before commit/PR):
 
 ## 6. Final CLI generate + reconcile
 
-- [ ] 6.1 Re-run `catalyst generate back module --name=tools/migration` and `catalyst generate front module --name=tools/migration`; reconcile any `.origin` (accept template improvements, keep custom logic — catalyst-cli three-way merge). Confirm both builds green.
+- [x] 6.1 Re-run `catalyst generate back module --name=tools/migration` and `catalyst generate front module --name=tools/migration`; reconcile any `.origin` (accept template improvements, keep custom logic — catalyst-cli three-way merge). Confirm both builds green.
 
 ## 7. Security review (MANDATORY — fresh context)
 
-- [ ] 7.1 Run `/security-review` in fresh context — this change EXECUTES SQL/DDL (high security surface). Fix confirmed findings: DDL sourced only from git-tracked files (not user input), `Operator` canonical filters (no raw `{id:[...]}`), no sensitive SQL leaked in logs/errors to the client, all-or-nothing transactional deploy.
+- [x] 7.1 Run `/security-review` in fresh context — this change EXECUTES SQL/DDL (high security surface). Fix confirmed findings: DDL sourced only from git-tracked files (not user input), `Operator` canonical filters (no raw `{id:[...]}`), no sensitive SQL leaked in logs/errors to the client, all-or-nothing transactional deploy.
 
 ## 8. Judgment-day (Complex — fresh context)
 
-- [ ] 8.1 Run `judgment-day` (dual review) in fresh context. The review MUST judge test quality, not just presence: each new test must FAIL if its logic breaks (transactional rollback, seeder idempotency + natural-key upsert, executionOrder derivation, run-scripts ordering, `Operator` canonical filter). It MUST also verify NO drift machinery was copied from procedure (no `hash`/`isUpdated`/`checkedAt`/`type`/catalog introspection — D1). Fix confirmed findings.
+- [x] 8.1 Run `judgment-day` (dual review) in fresh context. The review MUST judge test quality, not just presence: each new test must FAIL if its logic breaks (transactional rollback, seeder idempotency + natural-key upsert, executionOrder derivation, run-scripts ordering, `Operator` canonical filter). It MUST also verify NO drift machinery was copied from procedure (no `hash`/`isUpdated`/`checkedAt`/`type`/catalog introspection — D1). Fix confirmed findings.
 
 ## 9. Validate + tests
 
-- [ ] 9.1 Run `openspec validate --change "migrate-tools-migration" --strict` (requirements have SHALL/MUST on the first body line; each requirement has ≥1 WHEN/THEN scenario).
-- [ ] 9.2 Run the scoped backend and frontend test suites green; run both builds.
+- [x] 9.1 Run `openspec validate --change "migrate-tools-migration" --strict` (requirements have SHALL/MUST on the first body line; each requirement has ≥1 WHEN/THEN scenario).
+- [x] 9.2 Run the scoped backend and frontend test suites green; run both builds.
 
 ## 10. Archive (final, OPTIONAL — not per-section yet)
 
-- [ ] 10.1 After full apply + gates pass, archive the change (`/opsx:archive`). NOTE: the user is NOT archiving per-section yet — leave this as the final optional task.
+- [x] 10.1 After full apply + gates pass, archive the change (`/opsx:archive`). NOTE: the user is NOT archiving per-section yet — leave this as the final optional task.
 
 ## 11. Security hardening SR-1.1 (post security-review finding 1.1)
 
