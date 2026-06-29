@@ -14,6 +14,11 @@
         "include": "assets/**/*",
         "outDir": "dist/src",
         "watchAssets": true
+      },
+      {
+        "include": "database/**/*",
+        "outDir": "dist/src",
+        "watchAssets": true
       }
     ]
   }
