@@ -53,9 +53,16 @@ export class HubAppAccountModel extends Model<HubAppAccountModel> {
   isFavorite: boolean;
 
   @Column({
-    field: 'sort',
+    field: 'x',
     allowNull: true,
     type: DataTypes.SMALLINT,
   })
-  sort: number;
+  x: number;
+
+  @Column({
+    field: 'y',
+    allowNull: true,
+    type: DataTypes.SMALLINT,
+  })
+  y: number;
 }

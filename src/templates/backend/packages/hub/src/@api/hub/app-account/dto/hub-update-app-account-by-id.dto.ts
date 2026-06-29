@@ -31,7 +31,14 @@ export class HubUpdateAppAccountByIdDto {
   @ApiProperty({
     type: Number,
     description:
-      "The account's personal position for this app within its group (favorites or non-favorites). Null until the user performs a drag-and-drop reorder. Lower values appear first within the group. Falls back to HubApp.sort (global) when null.",
+      "Canonical desktop column position for this app in the account's launchpad grid — the ONLY horizontal position state. Favorites (isFavorite=true) live in the single-row dock: x = dock order (left-to-right), y is always 0. Non-favorites live in the 2D others grid: x is the free column position (float:true, gaps allowed). Null means the account has never placed the tile; the frontend falls back to flow placement within the group.",
   })
-  sort?: number;
+  x?: number;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      "Canonical desktop row position for this app in the account's launchpad grid — the ONLY vertical position state. Favorites (isFavorite=true) always have y=0 (single-row dock). Non-favorites have a free y value in the 2D others grid (float:true, gaps allowed). Null means the account has never placed the tile; the frontend falls back to flow placement within the group.",
+  })
+  y?: number;
 }
