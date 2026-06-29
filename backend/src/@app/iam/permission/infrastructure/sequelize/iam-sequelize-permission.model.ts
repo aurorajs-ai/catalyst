@@ -20,11 +20,6 @@ import { BelongsTo, BelongsToMany, Column, ForeignKey, Model, Table } from 'sequ
       fields: ['row_id'],
       unique: true,
     },
-    // Unique index. Source of truth: `index: unique` on `name` in cliter/iam/permission.aurora.yaml.
-    // Hand-added as a stopgap because the currently-installed catalyst CLI did not emit it on regen.
-    // Once the CLI is rebuilt/reinstalled (it emits index:unique via indexesManager), a regen will
-    // produce this natively — REMOVE this manual entry then to avoid a duplicate index. Backs the
-    // seeder ON CONFLICT (name).
     {
       fields: ['name'],
       unique: true,
