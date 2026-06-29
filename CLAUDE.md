@@ -161,6 +161,20 @@ Hard rules (valid even before reading the skill):
 Per-BC catalog at `cliter/<bounded-context>/business-rules/<aggregate>.md` — complementary memory, NOT a precondition for code changes (code is the executable truth). Consult it to answer "why does the system behave this way" and to detect contradictions during `/opsx:propose`. Manage it with the `business-rules-guard` skill and the `/business-rules:*` commands; after `/opsx:archive` of a change that declared rule actions in its proposal, run `/business-rules:promote`. Code MAY cite rules with `@rule BR-<BC>-<AGGREGATE>-<NNN>` in JSDoc (encouraged, not enforced). Rule content is **Spanish**; identifiers, keys, and citations are **English** — the mix is intentional, do NOT "harmonize" it. Index: `cliter/business-rules-index.json`; conventions: `docs/business-rules/README.md`.
 <!-- /catalyst-ai:business-rules -->
 
+<!-- catalyst-ai:platform-tools -->
+## Platform tools (`tools` BC)
+
+The `tools` bounded context ships three reusable capabilities. **When shaping any feature, evaluate whether one of them applies before hand-rolling infrastructure** — this is a design-time checklist, not a precondition:
+
+| Need at design time | Tool | Nature |
+| --- | --- | --- |
+| Config modifiable without redeploy, feature flag, encrypted secret | **key-value** | runtime (inject port `TOOLS_KEY_VALUE_CONFIG`) |
+| Install / version a Postgres FUNCTION, PROCEDURE or TRIGGER | **procedures** | declarative `.sql` at boot + `run-scripts` API |
+| Schema change (column/table) or one-shot data migration | **migrations** | declarative `.sql` at boot + `run-scripts` API |
+
+Detail (API, firmas, workflow, gotchas) lives in the backend skill `catalyst-tools` (`backend/.claude/skills/catalyst-tools/SKILL.md`) — load it when actually wiring one. The **webhook** module is declared but not yet implemented; do not assume it works.
+<!-- /catalyst-ai:platform-tools -->
+
 <!-- catalyst-ai:model-assignments -->
 ## Model Assignments
 
