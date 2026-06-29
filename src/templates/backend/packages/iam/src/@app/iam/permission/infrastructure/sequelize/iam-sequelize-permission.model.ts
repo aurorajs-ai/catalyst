@@ -21,6 +21,10 @@ import { BelongsTo, BelongsToMany, Column, ForeignKey, Model, Table } from 'sequ
       unique: true,
     },
     {
+      fields: ['name'],
+      unique: true,
+    },
+    {
       fields: ['bounded_context_id'],
       unique: false,
     },
