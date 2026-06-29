@@ -21,13 +21,13 @@ export class OAuthSeeder implements OnApplicationBootstrap {
 
   async onApplicationBootstrap(): Promise<void> {
     await this.boundedContextSeeder.seedAll(boundedContexts, {
-      updateOnDuplicate: ['name', 'root', 'sort', 'isActive'],
-      conflictAttributes: ['id'],
+      updateOnDuplicate: ['name', 'sort', 'isActive'],
+      conflictAttributes: ['root'],
     });
 
     void this.permissionSeeder.seedAll(permissions, {
-      updateOnDuplicate: ['name', 'boundedContextId'],
-      conflictAttributes: ['id'],
+      updateOnDuplicate: ['boundedContextId'],
+      conflictAttributes: ['name'],
     });
   }
 }
