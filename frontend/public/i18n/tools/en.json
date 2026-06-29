@@ -25,5 +25,51 @@
     "InvalidJson": "Invalid JSON — fix before saving",
     "ShowValue": "Show value",
     "HideValue": "Hide value"
+  },
+  "procedure": {
+    "CheckedAt": "Checked at",
+    "DownScript": "Down script",
+    "ExecutedAt": "Installed at",
+    "Hash": "Hash",
+    "IsActive": "Active",
+    "IsExecuted": "Installed",
+    "IsUpdated": "Drift",
+    "Name": "Name",
+    "NoProceduresFound": "No procedures found.",
+    "Procedure": "Procedure",
+    "ProcedureDetails": "Procedure details",
+    "ProcedureDetailsDescription": "Read-only procedure information. Scripts are managed in git.",
+    "RowId": "Row ID",
+    "Sort": "Sort",
+    "Title": "Procedures",
+    "Type": "Type",
+    "Type.FUNCTION": "Function",
+    "Type.PROCEDURE": "Procedure",
+    "Type.TRIGGER": "Trigger",
+    "UpScript": "Up script",
+    "Version": "Version",
+    "actions": {
+      "Check": "Check drift",
+      "Install": "Install",
+      "RunScripts": "Install all",
+      "Uninstall": "Uninstall"
+    },
+    "badges": {
+      "Active": "Active",
+      "Clean": "Clean",
+      "Detected": "Detected",
+      "Drift": "Drift",
+      "Inactive": "Inactive",
+      "No": "No",
+      "Yes": "Yes"
+    },
+    "dialogs": {
+      "ConfirmInstall": "Install procedure",
+      "ConfirmInstallDescription": "This will deploy the up-script for \"{{ name }}\" to the database. Continue?",
+      "ConfirmRunScripts": "Install all pending scripts",
+      "ConfirmRunScriptsDescription": "This will install all pending procedure up-scripts in a single all-or-nothing transaction. Continue?",
+      "ConfirmUninstall": "Uninstall procedure",
+      "ConfirmUninstallDescription": "This will run the down-script for \"{{ name }}\". Continue?"
+    }
   }
 }

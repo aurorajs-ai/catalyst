@@ -1,0 +1,34 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/procedure.aurora.yaml
+ */
+import { ToolsUpdateProcedureByIdInput } from '@api/graphql';
+import { ToolsSequelizeProcedureRepository } from '@app/tools/procedure';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsUpdateProcedureByIdService {
+  constructor(private readonly repository: ToolsSequelizeProcedureRepository) {}
+
+  async main(
+    payload: ToolsUpdateProcedureByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    // Allow-list: the ONLY user-writable field is `isActive`.
+    // All other fields are either file-sourced (upScript/downScript/name/type/version)
+    // or system-managed by lifecycle endpoints/seeder
+    // (hash/executedAt/checkedAt/isExecuted/isUpdated/sort).
+    const safePayload: ToolsUpdateProcedureByIdInput = {
+      id: payload.id,
+      isActive: payload.isActive,
+    };
+
+    await this.repository.updateById(safePayload, {
+      constraint,
+      handlerMeta,
+      updateByIdOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

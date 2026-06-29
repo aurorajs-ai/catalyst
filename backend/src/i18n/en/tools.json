@@ -1,0 +1,7 @@
+{
+  "error": {
+    "ddlExecutionFailed": "DDL execution failed for procedure \"{name}\"",
+    "upScriptMissing": "No up-script defined for procedure \"{name}\" version {version}",
+    "downScriptMissing": "No down-script defined for procedure \"{name}\" version {version}"
+  }
+}

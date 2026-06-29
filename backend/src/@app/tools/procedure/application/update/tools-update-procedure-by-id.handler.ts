@@ -1,0 +1,49 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/procedure.aurora.yaml
+ */
+import { ToolsProcedure, ToolsUpdateProcedureByIdInput } from '@api/graphql';
+import {
+  ToolsFindProcedureByIdService,
+  ToolsUpdateProcedureByIdService,
+} from '@app/tools/procedure';
+import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ToolsUpdateProcedureByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: ToolsUpdateProcedureByIdService,
+    private readonly findByIdService: ToolsFindProcedureByIdService,
+  ) {}
+
+  @EmitEvent('tools.procedure.updated')
+  @ApplySchema(ToolsProcedureFieldSchema)
+  async main(
+    payload: ToolsUpdateProcedureByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ToolsProcedure> {
+    const procedure = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!procedure) {
+      throw new NotFoundException(`ToolsProcedure with id: ${payload.id}, not found`);
+    }
+
+    const dataToUpdate = Obj.diff(payload, procedure);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}
