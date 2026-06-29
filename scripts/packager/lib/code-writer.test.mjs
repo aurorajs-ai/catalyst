@@ -19,9 +19,12 @@ import { describe, it } from 'node:test';
 import { IndentationText, NewLineKind, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 import {
   addDecoratorPropertyItem,
+  removeBcEntriesFromNavObject,
+  removeObjectItemsByPropertyValue,
   removeProviderFromArray,
   removeSpreadAssignmentsFromObjectLiteral,
 } from './code-writer.mjs';
+import { kebabToCamel } from './application-helpers.mjs';
 
 const INITIAL_SOURCE = '@Module({ providers: [Foo] })\nclass SomeModule {}\n';
 const OBJECT_ITEM = '{ provide: TOKEN, useExisting: Bar }';
@@ -284,5 +287,143 @@ describe('removeProviderFromArray (real helper)', () => {
 
     assert.doesNotThrow(() => removeProviderFromArray(arr, 'Target'));
     assert.equal(arr.getElements().length, 2);
+  });
+});
+
+// ── Tests for removeObjectItemsByPropertyValue (defensive fix) ───────────────
+
+/**
+ * Build a source file containing a mixed array for testing the defensive fix.
+ * Array shape: one spread element and two object literals — mirrors the real
+ * navigation-data.ts `navMain` which mixes `...queueManagerNavigation` spreads
+ * with `{ url: '/dashboard', ... }` hardcoded items.
+ */
+function createMixedNavArray() {
+  const code =
+    'const navMain = [\n' +
+    '  { url: \'/dashboard\', title: \'Dashboard\' },\n' +
+    '  ...fooNavigation,\n' +
+    '  { url: \'/hub\', title: \'Hub\' },\n' +
+    '];\n';
+  return createInMemorySourceFile(code);
+}
+
+function getMixedNavArray(sf) {
+  const decl = sf.getVariableDeclarationOrThrow('navMain');
+  return decl.getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+}
+
+describe('removeObjectItemsByPropertyValue (defensive: mixed array with spreads)', () => {
+  it('removes the matching object without throwing on the spread element', () => {
+    const sf = createMixedNavArray();
+    const arr = getMixedNavArray(sf);
+
+    // Before: 3 elements — two objects and one spread
+    assert.equal(arr.getElements().length, 3);
+
+    // Must NOT throw (the bug: SpreadElement has no .getPropertyOrThrow)
+    assert.doesNotThrow(() => removeObjectItemsByPropertyValue(arr, 'url', ['/dashboard']));
+
+    // After: the '/dashboard' object is gone, the spread and '/hub' remain
+    const text = arr.getText();
+    assert.ok(!text.includes("'/dashboard'"), "dashboard object must be removed");
+    assert.ok(text.includes('fooNavigation'), 'spread element must survive');
+    assert.ok(text.includes("'/hub'"), "hub object must remain");
+  });
+
+  it('does not remove object when no value matches', () => {
+    const sf = createMixedNavArray();
+    const arr = getMixedNavArray(sf);
+
+    removeObjectItemsByPropertyValue(arr, 'url', ['/nonexistent']);
+
+    assert.equal(arr.getElements().length, 3, 'no elements must be removed');
+    // Pin the exact survivors: a wrongly-removed non-matching item would fail here even
+    // though the length assertion above might pass after a different element was dropped.
+    const text = arr.getText();
+    assert.ok(text.includes("'/dashboard'"), 'dashboard object must remain');
+    assert.ok(text.includes('fooNavigation'), 'spread element must remain');
+    assert.ok(text.includes("'/hub'"), 'hub object must remain');
+  });
+
+  it('is a no-op on an empty valuesToDelete list', () => {
+    const sf = createMixedNavArray();
+    const arr = getMixedNavArray(sf);
+
+    assert.doesNotThrow(() => removeObjectItemsByPropertyValue(arr, 'url', []));
+    assert.equal(arr.getElements().length, 3);
+  });
+});
+
+// ── Tests for kebabToCamel helper ─────────────────────────────────────────────
+
+describe('kebabToCamel (BC name converter)', () => {
+  it('converts single-word names unchanged', () => {
+    assert.equal(kebabToCamel('iam'), 'iam');
+    assert.equal(kebabToCamel('hub'), 'hub');
+    assert.equal(kebabToCamel('tools'), 'tools');
+  });
+
+  it('converts two-segment kebab names to camelCase', () => {
+    assert.equal(kebabToCamel('o-auth'), 'oAuth');
+    assert.equal(kebabToCamel('queue-manager'), 'queueManager');
+  });
+
+  it('converts three-segment kebab names to camelCase', () => {
+    assert.equal(kebabToCamel('sap-integration'), 'sapIntegration');
+  });
+
+  it('collapses a dash before a non-letter so no literal dash survives', () => {
+    // A dash followed by a digit/uppercase must not leak through as a literal `-`,
+    // which would produce an invalid identifier (e.g. `foo-4bar`).
+    assert.equal(kebabToCamel('foo-4bar'), 'foo4bar');
+    assert.ok(!kebabToCamel('foo-4bar').includes('-'), 'no literal dash may survive');
+  });
+});
+
+// ── Tests for removeBcEntriesFromNavObject ───────────────────────────────────
+
+/**
+ * Build a source file mimicking the navigationData factory return object: several
+ * top-level array properties, each wrapped in `satisfies NavItem[]`, mixing BC nav
+ * spreads with hardcoded `{ url }` items.
+ */
+function createNavigationDataFile() {
+  const code =
+    'const navigationData = () => ({\n' +
+    "  navMain: [...fooNavigation, ...barNavigation] satisfies NavItem[],\n" +
+    "  navSecondary: [{ title: 'Support', url: '/support' }] satisfies NavItem[],\n" +
+    "  projects: [{ title: 'Dashboard', url: '/dashboard' }, ...bazNavigation] satisfies NavItem[],\n" +
+    '});\n';
+  return createInMemorySourceFile(code);
+}
+
+function getNavigationDataReturnObject(sf) {
+  const decl = sf.getVariableDeclarationOrThrow('navigationData');
+  const arrowFn = decl.getInitializerIfKindOrThrow(SyntaxKind.ArrowFunction);
+  return arrowFn.getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)[0];
+}
+
+describe('removeBcEntriesFromNavObject (real helper)', () => {
+  it('removes BC spreads and url-matched items across all arrays without throwing', () => {
+    const sf = createNavigationDataFile();
+    const returnObj = getNavigationDataReturnObject(sf);
+
+    assert.doesNotThrow(() =>
+      removeBcEntriesFromNavObject(returnObj, {
+        spreadNames: ['fooNavigation', 'barNavigation', 'bazNavigation'],
+        urlsToRemove: ['/dashboard'],
+      }),
+    );
+
+    const text = returnObj.getText();
+    // navMain spreads removed → navMain empty
+    assert.ok(!text.includes('fooNavigation'), 'fooNavigation spread must be gone');
+    assert.ok(!text.includes('barNavigation'), 'barNavigation spread must be gone');
+    // projects: both the /dashboard object AND the ...bazNavigation spread removed
+    assert.ok(!text.includes("'/dashboard'"), 'dashboard item must be removed from projects');
+    assert.ok(!text.includes('bazNavigation'), 'bazNavigation spread must be gone');
+    // navSecondary's support item preserved
+    assert.ok(text.includes("'/support'"), 'navSecondary support item must be preserved');
   });
 });

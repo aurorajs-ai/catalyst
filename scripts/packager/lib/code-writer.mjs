@@ -148,8 +148,16 @@ export function removeArrayItemsByValue(arrayToManage, valuesToDelete) {
  */
 export function removeObjectItemsByPropertyValue(arrayToManage, propertyName, valuesToDelete) {
   for (const [index, value] of arrayToManage.getElements().entries()) {
-    const valueName = value
-      .getPropertyOrThrow(propertyName)
+    // Defense-in-depth: skip spread elements (e.g. `...fooNavigation`) and any
+    // non-object-literal element — they have no properties to match. Without this
+    // guard, a stray spread causes `value.getPropertyOrThrow` to throw at runtime.
+    const objectLiteral = value.asKind(SyntaxKind.ObjectLiteralExpression);
+    if (!objectLiteral) continue;
+
+    const prop = objectLiteral.getProperty(propertyName);
+    if (!prop) continue;
+
+    const valueName = prop
       .getInitializerIfKindOrThrow(SyntaxKind.StringLiteral)
       .getText();
 
@@ -157,6 +165,58 @@ export function removeObjectItemsByPropertyValue(arrayToManage, propertyName, va
       arrayToManage.removeElement(index);
       removeObjectItemsByPropertyValue(arrayToManage, propertyName, valuesToDelete);
       break;
+    }
+  }
+}
+
+/**
+ * Unwrap an array-property initializer to its underlying {@link ArrayLiteralExpression}.
+ *
+ * Navigation/route config arrays are commonly written as `[...] satisfies T[]`, where the
+ * initializer node is a `SatisfiesExpression` wrapping the array. This helper returns the
+ * inner array in that case, or the node itself when it is already an array literal.
+ *
+ * @param {import('ts-morph').Expression} [initializer] - The property initializer node.
+ * @returns {import('ts-morph').ArrayLiteralExpression | undefined} The array literal, or
+ *   `undefined` when the (unwrapped) node is not an array literal.
+ */
+export function unwrapArrayInitializer(initializer) {
+  if (!initializer) return undefined;
+  const node =
+    initializer.getKind() === SyntaxKind.SatisfiesExpression
+      ? initializer.getExpression()
+      : initializer;
+  return node.getKind() === SyntaxKind.ArrayLiteralExpression ? node : undefined;
+}
+
+/**
+ * Strip bounded-context entries from a navigation-data factory's return object literal.
+ *
+ * Iterates every top-level property of `returnObjectLiteral`; for each whose initializer
+ * unwraps (via {@link unwrapArrayInitializer}) to an array literal, it removes the BC nav
+ * spreads (`...<spreadName>`) and — when `urlsToRemove` is non-empty — the hardcoded items
+ * matched by their `url` value. Iterating ALL arrays is the drift-proof choice: arrays with
+ * no matching entries are left untouched, and items living outside `navMain` (e.g. the
+ * Dashboard entry under `projects`) are still removed.
+ *
+ * @param {ObjectLiteralExpression} returnObjectLiteral - The `navigationData` return object.
+ * @param {{ spreadNames: string[], urlsToRemove?: string[] }} options
+ *   `spreadNames` are BC spread identifiers WITHOUT the `...` prefix (e.g. `'iamNavigation'`);
+ *   `urlsToRemove` are `url` values of hardcoded items to drop (e.g. `'/dashboard'`).
+ */
+export function removeBcEntriesFromNavObject(
+  returnObjectLiteral,
+  { spreadNames, urlsToRemove = [] },
+) {
+  const spreadElements = spreadNames.map((name) => `...${name}`);
+
+  for (const prop of returnObjectLiteral.getProperties()) {
+    const arrayNode = unwrapArrayInitializer(prop.getInitializer?.());
+    if (!arrayNode) continue;
+
+    removeArrayItemsByValue(arrayNode, spreadElements);
+    if (urlsToRemove.length > 0) {
+      removeObjectItemsByPropertyValue(arrayNode, 'url', urlsToRemove);
     }
   }
 }
