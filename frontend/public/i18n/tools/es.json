@@ -25,5 +25,51 @@
     "InvalidJson": "JSON no válido — corrige antes de guardar",
     "ShowValue": "Mostrar valor",
     "HideValue": "Ocultar valor"
+  },
+  "procedure": {
+    "CheckedAt": "Verificado el",
+    "DownScript": "Script de desinstalación",
+    "ExecutedAt": "Instalado el",
+    "Hash": "Hash",
+    "IsActive": "Activo",
+    "IsExecuted": "Instalado",
+    "IsUpdated": "Drift",
+    "Name": "Nombre",
+    "NoProceduresFound": "No se encontraron procedures.",
+    "Procedure": "Procedure",
+    "ProcedureDetails": "Detalles del procedure",
+    "ProcedureDetailsDescription": "Información de solo lectura. Los scripts se gestionan en git.",
+    "RowId": "ID de fila",
+    "Sort": "Orden",
+    "Title": "Procedures",
+    "Type": "Tipo",
+    "Type.FUNCTION": "Función",
+    "Type.PROCEDURE": "Procedure",
+    "Type.TRIGGER": "Trigger",
+    "UpScript": "Script de instalación",
+    "Version": "Versión",
+    "actions": {
+      "Check": "Verificar drift",
+      "Install": "Instalar",
+      "RunScripts": "Instalar todos",
+      "Uninstall": "Desinstalar"
+    },
+    "badges": {
+      "Active": "Activo",
+      "Clean": "Limpio",
+      "Detected": "Detectado",
+      "Drift": "Drift",
+      "Inactive": "Inactivo",
+      "No": "No",
+      "Yes": "Sí"
+    },
+    "dialogs": {
+      "ConfirmInstall": "Instalar procedure",
+      "ConfirmInstallDescription": "Se ejecutará el up-script de \"{{ name }}\" en la base de datos. ¿Continuar?",
+      "ConfirmRunScripts": "Instalar todos los scripts pendientes",
+      "ConfirmRunScriptsDescription": "Se instalarán todos los up-scripts pendientes en una única transacción. ¿Continuar?",
+      "ConfirmUninstall": "Desinstalar procedure",
+      "ConfirmUninstallDescription": "Se ejecutará el down-script de \"{{ name }}\". ¿Continuar?"
+    }
   }
 }

@@ -1,0 +1,33 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/procedure.aurora.yaml
+ */
+import { ToolsUpdateProcedureByIdDto } from '@api/tools/procedure';
+import { ToolsRunScriptsProcedureHandler } from '@app/tools/procedure';
+import { Auth } from '@aurora/decorators';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, Post } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[tools] procedure')
+@Controller('tools/procedure/run-scripts')
+@Auth('tools.procedure.update')
+export class ToolsRunScriptsProcedureController {
+  constructor(private readonly handler: ToolsRunScriptsProcedureHandler) {}
+
+  @Post()
+  @ApiOperation({ summary: 'run-scripts procedure' })
+  @ApiCreatedResponse({
+    description: 'The operation has been successfully executed.',
+    type: Boolean,
+  })
+  async main(
+    @Body() payload: ToolsUpdateProcedureByIdDto,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ) {
+    return await this.handler.main(payload, constraint, {
+      timezone,
+    });
+  }
+}

@@ -19,6 +19,13 @@ export const toolsNavigation: NavItem[] = [
         icon: 'lucideBraces',
         permission: 'tools.keyValue.access',
       },
+      {
+        title: 'Procedures',
+        translation: 'navigation.Procedures',
+        url: '/tools/procedure',
+        icon: 'lucideDatabaseBackup',
+        permission: 'tools.procedure.access',
+      },
     ],
   },
 ];

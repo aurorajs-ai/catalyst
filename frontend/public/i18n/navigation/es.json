@@ -17,13 +17,14 @@
   "IAM": "IAM",
   "Inactive": "Inactivos",
   "Invitations": "Invitaciones",
-  "KeyValues": "KeyValues",
+  "KeyValues": "Key Values",
   "Northwind": "Northwind",
   "Members": "Miembros",
   "OAuth": "OAuth",
   "Overview": "Resumen",
   "Permissions": "Permisos",
   "Platform": "Plataforma",
+  "Procedures": "Procedures",
   "Projects": "Proyectos",
   "QueueDetail": "Detalle de cola",
   "QueueManager": "Gestor de colas",
@@ -41,6 +42,5 @@
   "Team": "Equipo",
   "Tenants": "Tenants",
   "Tools": "Herramientas",
-  "KeyValues": "Key Values",
   "Users": "Usuarios"
 }
