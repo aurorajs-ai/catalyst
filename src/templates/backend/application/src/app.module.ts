@@ -13,7 +13,7 @@ import { AppService } from './app.service';
     AuthenticationModule,
     BridgesModule,
     HandlerRegistryModule,
-    HealthModule,
+    HealthModule
   ],
   controllers: [AppController],
   providers: [AppService],
