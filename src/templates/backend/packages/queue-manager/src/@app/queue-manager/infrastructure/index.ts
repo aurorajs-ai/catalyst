@@ -1,0 +1,1 @@
+export { BullBoardQueueInspectorAdapter } from './adapters';

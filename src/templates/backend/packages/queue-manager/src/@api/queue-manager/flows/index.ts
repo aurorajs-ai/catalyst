@@ -1,0 +1,24 @@
+/**
+ * Queue-manager flows barrel — follows the same barrel-and-spread convention
+ * as Cliter aggregates (HR-FLOWS-001 COMPLY).
+ */
+import {
+  QueueManagerAuthorResolver,
+  QueueManagerDestroyResolver,
+  QueueManagerOperateResolver,
+  QueueManagerReadResolver,
+} from './resolvers/queue-manager.resolver';
+
+export {
+  QueueManagerAuthorResolver,
+  QueueManagerDestroyResolver,
+  QueueManagerOperateResolver,
+  QueueManagerReadResolver,
+};
+
+export const QueueManagerFlowsApiResolvers = [
+  QueueManagerReadResolver,
+  QueueManagerOperateResolver,
+  QueueManagerAuthorResolver,
+  QueueManagerDestroyResolver,
+];
