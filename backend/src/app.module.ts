@@ -6,6 +6,7 @@ import { NorthwindModule } from '@api/northwind/northwind.module';
 import { OAuthModule } from '@api/o-auth/o-auth.module';
 import { PartnerModule } from '@api/partner/partner.module';
 import { QueueManagerModule } from '@api/queue-manager/queue-manager.module';
+import { ReportingModule } from '@api/reporting/reporting.module';
 import { SapIntegrationModule } from '@api/sap-integration/sap-integration.module';
 import { ToolsModule } from '@api/tools/tools.module';
 import { CoreModule } from '@aurora/core.module';
@@ -34,6 +35,7 @@ import { AppService } from './app.service';
     SapIntegrationModule,
     PartnerModule,
     ToolsModule,
+    ReportingModule,
   ],
   controllers: [AppController],
   providers: [AppService],

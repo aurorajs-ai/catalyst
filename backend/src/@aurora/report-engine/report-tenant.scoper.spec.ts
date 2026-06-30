@@ -1,0 +1,186 @@
+import type { ReportAccount, ReportCube } from './report-cube.types';
+import { ReportTenantScoper } from './report-tenant.scoper';
+
+// ---------------------------------------------------------------------------
+// Fixture cubes
+// ---------------------------------------------------------------------------
+
+/** Cube with a scalar (non-array) tenant column on the primary table. */
+const scalarTenantCube: ReportCube = {
+  key: 'test.scalar-tenant',
+  resultMode: 'client',
+  primaryTableAlias: 'orders',
+  primaryTableSql: 'orders o',
+  dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
+  measures: [
+    { key: 'total', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+  ],
+  tenantColumns: {
+    orders: { column: 'o.tenant_id', isArray: false },
+  },
+};
+
+/** Cube with an array (uuid[]) tenant column on the primary table. */
+const arrayTenantCube: ReportCube = {
+  key: 'test.array-tenant',
+  resultMode: 'client',
+  primaryTableAlias: 'products',
+  primaryTableSql: 'products p',
+  dimensions: [{ key: 'category', expression: 'p.category', tableAlias: 'products' }],
+  measures: [{ key: 'count', expression: '*', tableAlias: 'products', aggregateFunction: 'COUNT' }],
+  tenantColumns: {
+    products: { column: 'p.tenant_ids', isArray: true },
+  },
+};
+
+/** Cube with a nullable array tenant column (NULL = visible to all). */
+const nullableArrayTenantCube: ReportCube = {
+  key: 'test.nullable-array-tenant',
+  resultMode: 'client',
+  primaryTableAlias: 'reports',
+  primaryTableSql: 'reports r',
+  dimensions: [{ key: 'name', expression: 'r.name', tableAlias: 'reports' }],
+  measures: [{ key: 'count', expression: '*', tableAlias: 'reports', aggregateFunction: 'COUNT' }],
+  tenantColumns: {
+    reports: { column: 'r.tenant_ids', isArray: true, nullable: true },
+  },
+};
+
+/** Cube joining two tables each with their own tenant columns. */
+const twoTableCube: ReportCube = {
+  key: 'test.two-table',
+  resultMode: 'client',
+  primaryTableAlias: 'orders',
+  primaryTableSql: 'orders o',
+  dimensions: [
+    { key: 'status', expression: 'o.status', tableAlias: 'orders' },
+    { key: 'category', expression: 'p.category', tableAlias: 'products' },
+  ],
+  measures: [{ key: 'count', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' }],
+  joins: [
+    {
+      tableAlias: 'products',
+      sql: 'LEFT JOIN products p ON p.id = o.product_id',
+      type: 'left',
+      cardinality: 'one',
+    },
+  ],
+  tenantColumns: {
+    orders: { column: 'o.tenant_id', isArray: false },
+    products: { column: 'p.tenant_id', isArray: false },
+  },
+};
+
+const account: ReportAccount = {
+  dTenants: ['tenant-uuid-1', 'tenant-uuid-2'],
+};
+
+// ---------------------------------------------------------------------------
+// Tests
+// ---------------------------------------------------------------------------
+
+describe('ReportTenantScoper', () => {
+  let scoper: ReportTenantScoper;
+
+  beforeEach(() => {
+    scoper = new ReportTenantScoper();
+  });
+
+  describe('Scenario: Scalar tenant column generates ANY predicate (Sequelize-compatible)', () => {
+    it('returns a WHERE predicate using = ANY(:bind) for isArray=false columns', () => {
+      // Fix for correctness bug: `col IN (:bind)` does NOT expand arrays in Sequelize
+      // bind mode — the driver sends the array as a single value, not a list.
+      // `col = ANY(:bind)` works correctly with a bound array in PostgreSQL.
+      const result = scoper.buildPredicates(scalarTenantCube, account);
+
+      expect(result.predicates).toHaveLength(1);
+      expect(result.predicates[0]).toContain('= ANY(');
+      expect(result.predicates[0]).toContain('o.tenant_id');
+    });
+
+    it('includes the bind parameter key in the predicate string', () => {
+      const result = scoper.buildPredicates(scalarTenantCube, account);
+
+      // The predicate must reference a bind key, not interpolate raw values
+      expect(result.predicates[0]).toMatch(/:\w+/);
+    });
+
+    it('puts the dTenants array in the bind map — works with multiple accessible tenants', () => {
+      const multiTenantAccount: ReportAccount = {
+        dTenants: ['tenant-uuid-1', 'tenant-uuid-2', 'tenant-uuid-3'],
+      };
+      const result = scoper.buildPredicates(scalarTenantCube, multiTenantAccount);
+
+      const bindValues = Object.values(result.binds);
+      expect(bindValues).toHaveLength(1);
+      // The full array must be passed as the bind value — not just the first element
+      expect(bindValues[0]).toEqual(multiTenantAccount.dTenants);
+      expect((bindValues[0] as string[]).length).toBe(3);
+    });
+  });
+
+  describe('Scenario: Array tenant column generates overlap predicate', () => {
+    it('returns a WHERE predicate using && for isArray=true columns', () => {
+      const result = scoper.buildPredicates(arrayTenantCube, account);
+
+      expect(result.predicates).toHaveLength(1);
+      expect(result.predicates[0]).toContain('&&');
+      expect(result.predicates[0]).toContain('p.tenant_ids');
+    });
+
+    it('W1: array predicate is col && :bind (no ARRAY[] wrapper that causes uuid[][])', () => {
+      // Bug: old code emitted `col && ARRAY[:bind]`. When Sequelize binds a JS array
+      // to that placeholder, Postgres sees uuid[] && uuid[][] — a type mismatch error.
+      // Design D3 specifies `tenant_col && :dTenants` with the array bound directly.
+      const result = scoper.buildPredicates(arrayTenantCube, account);
+
+      expect(result.predicates[0]).not.toContain('ARRAY[');
+      // Exact shape from design.md D3: col && :bindKey
+      expect(result.predicates[0]).toMatch(/p\.tenant_ids\s*&&\s*:\w+/);
+    });
+  });
+
+  describe('IS NULL OR && branch when the column is declared nullable', () => {
+    it('includes IS NULL OR in the predicate for nullable array columns', () => {
+      const result = scoper.buildPredicates(nullableArrayTenantCube, account);
+
+      expect(result.predicates[0]).toContain('IS NULL');
+      expect(result.predicates[0]).toContain('&&');
+    });
+  });
+
+  describe('Scenario: Tenant predicate applied to every joined table', () => {
+    it('returns one predicate per table (primary + each join) in a two-table cube', () => {
+      const result = scoper.buildPredicates(twoTableCube, account);
+
+      expect(result.predicates).toHaveLength(2);
+    });
+
+    it('each table alias has its own predicate referencing its own tenant column', () => {
+      const result = scoper.buildPredicates(twoTableCube, account);
+
+      const allPredicates = result.predicates.join(' ');
+      expect(allPredicates).toContain('o.tenant_id');
+      expect(allPredicates).toContain('p.tenant_id');
+    });
+  });
+
+  describe('Scenario: Unauthenticated call is rejected before SQL execution', () => {
+    it('throws UnauthorizedException when account is null', () => {
+      expect(() =>
+        scoper.buildPredicates(scalarTenantCube, null as unknown as ReportAccount),
+      ).toThrow();
+    });
+
+    it('throws UnauthorizedException when account is undefined', () => {
+      expect(() =>
+        scoper.buildPredicates(scalarTenantCube, undefined as unknown as ReportAccount),
+      ).toThrow();
+    });
+
+    it('throws when dTenants is empty (empty tenant set means no access)', () => {
+      const emptyAccount: ReportAccount = { dTenants: [] };
+      expect(() => scoper.buildPredicates(scalarTenantCube, emptyAccount)).toThrow();
+    });
+  });
+});

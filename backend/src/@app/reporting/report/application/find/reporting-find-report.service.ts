@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/reporting/report.aurora.yaml
+ */
+import { ReportingReport } from '@api/graphql';
+import { ReportingSequelizeReportRepository } from '@app/reporting/report';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ReportingFindReportService {
+  constructor(private readonly repository: ReportingSequelizeReportRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ReportingReport> {
+    return await this.repository.find({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+  }
+}

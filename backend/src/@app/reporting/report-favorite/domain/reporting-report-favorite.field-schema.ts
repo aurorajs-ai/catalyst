@@ -1,0 +1,43 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/reporting/report-favorite.aurora.yaml
+ */
+import { IamAccountFieldSchema } from '@app/iam/account';
+import { ReportFieldSchema } from '@app/reporting/report';
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for ReportFavorite, derived from cliter/reporting/report-favorite.aurora.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const ReportFavoriteFieldSchema: FieldSchema[] = [
+  {
+    name: 'reportId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'report',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => ReportFieldSchema,
+  },
+  {
+    name: 'accountId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'account',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamAccountFieldSchema,
+  },
+  {
+    name: 'isFavorite',
+    type: 'boolean',
+    nullable: false,
+  },
+];

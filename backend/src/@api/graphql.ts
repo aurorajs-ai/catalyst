@@ -774,6 +774,87 @@ export interface PartnerUpdatePartnerReplicasInput {
     syncedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface ReportingCreateReportFavoriteInput {
+    reportId: string;
+    accountId: string;
+    isFavorite: GraphQLBoolean;
+}
+
+export interface ReportingUpdateReportFavoriteByIdInput {
+    reportId: string;
+    accountId: string;
+    isFavorite?: Nullable<GraphQLBoolean>;
+}
+
+export interface ReportingUpdateReportsFavoritesInput {
+    reportId?: Nullable<string>;
+    accountId?: Nullable<string>;
+    isFavorite?: Nullable<GraphQLBoolean>;
+}
+
+export interface ReportingCreateReportInput {
+    id: string;
+    definitionKey: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    category: GraphQLString;
+    owner?: Nullable<GraphQLString>;
+    updateFrequency?: Nullable<GraphQLString>;
+    selection: JSON;
+    isSystem: GraphQLBoolean;
+    accountId?: Nullable<string>;
+    visibility: GraphQLString;
+    tenantId?: Nullable<string>;
+    lastRunAt?: Nullable<GraphQLISODateTime>;
+    lastRowCount?: Nullable<GraphQLInt>;
+    favoriteIds?: Nullable<string[]>;
+}
+
+export interface ReportingUpdateReportByIdInput {
+    id: string;
+    definitionKey?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
+    category?: Nullable<GraphQLString>;
+    owner?: Nullable<GraphQLString>;
+    updateFrequency?: Nullable<GraphQLString>;
+    selection?: Nullable<JSON>;
+    isSystem?: Nullable<GraphQLBoolean>;
+    accountId?: Nullable<string>;
+    visibility?: Nullable<GraphQLString>;
+    tenantId?: Nullable<string>;
+    lastRunAt?: Nullable<GraphQLISODateTime>;
+    lastRowCount?: Nullable<GraphQLInt>;
+    favoriteIds?: Nullable<string[]>;
+}
+
+export interface ReportingExecuteReportInput {
+    definitionKey: GraphQLString;
+    selection: JSON;
+    params?: Nullable<JSON>;
+    pagination?: Nullable<JSON>;
+    sort?: Nullable<JSON>;
+    filters?: Nullable<JSON>;
+}
+
+export interface ReportingUpdateReportsInput {
+    id?: Nullable<string>;
+    definitionKey?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
+    category?: Nullable<GraphQLString>;
+    owner?: Nullable<GraphQLString>;
+    updateFrequency?: Nullable<GraphQLString>;
+    selection?: Nullable<JSON>;
+    isSystem?: Nullable<GraphQLBoolean>;
+    accountId?: Nullable<string>;
+    visibility?: Nullable<GraphQLString>;
+    tenantId?: Nullable<string>;
+    lastRunAt?: Nullable<GraphQLISODateTime>;
+    lastRowCount?: Nullable<GraphQLInt>;
+    favoriteIds?: Nullable<string[]>;
+}
+
 export interface SapIntegrationCreateSapEventLogInput {
     id: string;
     eventId: GraphQLString;
@@ -1132,6 +1213,15 @@ export interface IQuery {
     queueManagerFindJob(queueName: string, jobId: string): Nullable<QueueManagerJob> | Promise<Nullable<QueueManagerJob>>;
     queueManagerGetRedisStats(): QueueManagerRedisStats | Promise<QueueManagerRedisStats>;
     queueManagerGetMetrics(queueName: string, type: string, start?: Nullable<number>, end?: Nullable<number>): QueueManagerMetrics | Promise<QueueManagerMetrics>;
+    reportingFindReportFavorite(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
+    reportingFindReportFavoriteById(reportId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
+    reportingGetReportsFavorites(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite>[] | Promise<Nullable<ReportingReportFavorite>[]>;
+    reportingPaginateReportsFavorites(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    reportingFindReport(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
+    reportingFindReportById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
+    reportingGetReports(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReport>[] | Promise<Nullable<ReportingReport>[]>;
+    reportingPaginateReports(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    reportingGetReportingCatalogReport(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReport>[] | Promise<Nullable<ReportingReport>[]>;
     sapIntegrationFindSapEventLog(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationFindSapEventLogById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationGetSapEventLogs(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
@@ -1274,6 +1364,18 @@ export interface IMutation {
     queueManagerCleanQueue(queueName: string, status: string, graceMs: number): boolean | Promise<boolean>;
     queueManagerEmptyQueue(queueName: string): boolean | Promise<boolean>;
     queueManagerObliterateQueue(queueName: string): boolean | Promise<boolean>;
+    reportingCreateReportFavorite(payload: ReportingCreateReportFavoriteInput): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
+    reportingCreateReportsFavorites(payload: Nullable<ReportingCreateReportFavoriteInput>[]): boolean | Promise<boolean>;
+    reportingUpdateReportFavoriteById(payload: ReportingUpdateReportFavoriteByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
+    reportingDeleteReportFavoriteById(reportId: string, accountId: string, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
+    reportingDeleteReportsFavorites(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite>[] | Promise<Nullable<ReportingReportFavorite>[]>;
+    reportingCreateReport(payload: ReportingCreateReportInput): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
+    reportingUpdateReportById(payload: ReportingUpdateReportByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
+    reportingUpdateReports(payload: ReportingUpdateReportsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReport>[] | Promise<Nullable<ReportingReport>[]>;
+    reportingDeleteReportById(id: string, constraint?: Nullable<QueryStatement>): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
+    reportingDeleteReports(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReport>[] | Promise<Nullable<ReportingReport>[]>;
+    reportingExecuteReportReport(payload: ReportingExecuteReportInput): ReportingReportResult | Promise<ReportingReportResult>;
+    reportingToggleReportFavoriteReport(payload: ReportingUpdateReportByIdInput, constraint?: Nullable<QueryStatement>): boolean | Promise<boolean>;
     sapIntegrationCreateSapEventLog(payload: SapIntegrationCreateSapEventLogInput): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationUpdateSapEventLogById(payload: SapIntegrationUpdateSapEventLogByIdInput, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationUpdateSapEventLogs(payload: SapIntegrationUpdateSapEventLogsInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
@@ -1730,6 +1832,55 @@ export interface QueueManagerMetrics {
     meta: QueueManagerMetricsMeta;
     data: number[];
     count: number;
+}
+
+export interface ReportingReportFavorite {
+    reportId: string;
+    report?: Nullable<ReportingReport>;
+    accountId: string;
+    account?: Nullable<IamAccount>;
+    isFavorite: GraphQLBoolean;
+}
+
+export interface ReportingReport {
+    id: string;
+    rowId: GraphQLInt;
+    definitionKey: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    category: GraphQLString;
+    owner?: Nullable<GraphQLString>;
+    updateFrequency?: Nullable<GraphQLString>;
+    selection: JSON;
+    isSystem: GraphQLBoolean;
+    accountId?: Nullable<string>;
+    visibility: GraphQLString;
+    tenantId?: Nullable<string>;
+    lastRunAt?: Nullable<GraphQLISODateTime>;
+    lastRowCount?: Nullable<GraphQLInt>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+    favorites?: Nullable<Nullable<IamAccount>[]>;
+}
+
+export interface ReportingColumnMeta {
+    key: GraphQLString;
+    type: GraphQLString;
+    label?: Nullable<GraphQLString>;
+    unit?: Nullable<GraphQLString>;
+}
+
+export interface ReportingResultMeta {
+    total?: Nullable<GraphQLInt>;
+    mode: GraphQLString;
+}
+
+export interface ReportingReportResult {
+    columns: ReportingColumnMeta[];
+    rows: JSON;
+    meta: ReportingResultMeta;
+    tooLarge?: Nullable<GraphQLBoolean>;
 }
 
 export interface SapIntegrationSapEventLog {

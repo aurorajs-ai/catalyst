@@ -3,6 +3,7 @@ import { iamNavigation } from './bounded-contexts/iam';
 import { northwindNavigation } from './bounded-contexts/northwind';
 import { oAuthNavigation } from './bounded-contexts/o-auth';
 import { queueManagerNavigation } from './bounded-contexts/queue-manager';
+import { reportingNavigation } from './bounded-contexts/reporting';
 import { sapIntegrationNavigation } from './bounded-contexts/sap-integration';
 import { toolsNavigation } from './bounded-contexts/tools';
 import type { NavItem } from './layout/sidebar/types';
@@ -14,6 +15,7 @@ export const navigationData = () => ({
     ...iamNavigation,
     ...oAuthNavigation,
     ...queueManagerNavigation,
+    ...reportingNavigation,
     ...sapIntegrationNavigation,
     ...toolsNavigation,
   ] satisfies NavItem[],

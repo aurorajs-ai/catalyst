@@ -1,0 +1,50 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/reporting/report.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen:
+ *  - @Auth('reporting.report.get') — uses the seeded CRUD permission. Custom per-op
+ *    permissions (get-reporting-catalog, execute, toggle-favorite) are not emitted by
+ *    catalyst generate and would 403 every caller until manually inserted.
+ *    Must match REPORTING_READ_PERMISSION in the handler.
+ *  - @CurrentAccount() param decorator — forwarded to handlerMeta.currentAccount.
+ *    Without this the handler permission gate, tenant filter, and visibility filter
+ *    all receive undefined → returns empty catalog for all callers.
+ */
+import { IamAccount } from '@api/graphql';
+import { ReportingGetReportingCatalogReportHandler } from '@app/reporting/report';
+import { Auth } from '@aurora/decorators';
+import {
+  Auditing,
+  AuditingMeta,
+  CurrentAccount,
+  QueryStatement,
+  Timezone,
+} from '@aurorajs.dev/core-back';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[reporting] report')
+@Controller('reporting/report/get-reporting-catalog')
+@Auth('reporting.report.get')
+export class ReportingGetReportingCatalogReportController {
+  constructor(private readonly handler: ReportingGetReportingCatalogReportHandler) {}
+
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'get-reporting-catalog report' })
+  @ApiOkResponse({ description: 'The operation has been successfully executed.', type: Array })
+  async main(
+    @CurrentAccount() currentAccount: IamAccount,
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    @Auditing() auditing?: AuditingMeta,
+  ) {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+      currentAccount,
+    } as any);
+  }
+}

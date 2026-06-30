@@ -1,0 +1,28 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/reporting/report.aurora.yaml
+ */
+import { ReportingReport } from '@api/graphql';
+import { ReportingDeleteReportsHandler } from '@app/reporting/report';
+import { Auth } from '@aurora/decorators';
+import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('reporting.report.delete')
+export class ReportingDeleteReportsResolver {
+  constructor(private readonly handler: ReportingDeleteReportsHandler) {}
+
+  @Mutation('reportingDeleteReports')
+  async main(
+    @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    @Auditing() auditing?: AuditingMeta,
+  ): Promise<ReportingReport[]> {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
+  }
+}

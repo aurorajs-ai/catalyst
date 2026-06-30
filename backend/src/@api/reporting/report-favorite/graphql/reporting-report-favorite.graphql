@@ -1,0 +1,72 @@
+# @aurora-catalyst-generated
+# @source cliter/reporting/report-favorite.aurora.yaml
+
+type ReportingReportFavorite {
+  """
+  Foreign-key reference to the Report row being favorited. Composite PK with accountId.
+  """
+  reportId: ID!
+  report: ReportingReport
+  """
+  Foreign-key reference to the IamAccount that owns this favorite.ALWAYS resolved from @CurrentAccount() — never accepted from client payload.BR-REPORT-FAVORITE: mirrors BR-HUB-APP-ACCOUNT-001.
+  """
+  accountId: ID!
+  account: IamAccount
+  """
+  Whether this account has favorited this report. Toggled by thetoggle-favorite operation (lazy upsert). Defaults to true on creationsince the first interaction is always a "star".
+  """
+  isFavorite: GraphQLBoolean!
+}
+
+input ReportingCreateReportFavoriteInput {
+  reportId: ID!
+  accountId: ID!
+  isFavorite: GraphQLBoolean!
+}
+
+input ReportingUpdateReportFavoriteByIdInput {
+  reportId: ID!
+  accountId: ID!
+  isFavorite: GraphQLBoolean
+}
+
+input ReportingUpdateReportsFavoritesInput {
+  reportId: ID
+  accountId: ID
+  isFavorite: GraphQLBoolean
+}
+type Query {
+  reportingFindReportFavorite(query: QueryStatement, constraint: QueryStatement): ReportingReportFavorite
+
+  reportingFindReportFavoriteById(
+    reportId: ID
+    accountId: ID
+    constraint: QueryStatement
+  ): ReportingReportFavorite
+
+  reportingGetReportsFavorites(query: QueryStatement, constraint: QueryStatement): [ReportingReportFavorite]!
+
+  reportingPaginateReportsFavorites(query: QueryStatement, constraint: QueryStatement): Pagination!
+}
+
+type Mutation {
+  reportingCreateReportFavorite(payload: ReportingCreateReportFavoriteInput!): ReportingReportFavorite
+
+  reportingCreateReportsFavorites(payload: [ReportingCreateReportFavoriteInput]!): Boolean!
+
+  reportingUpdateReportFavoriteById(
+    payload: ReportingUpdateReportFavoriteByIdInput!
+    constraint: QueryStatement
+  ): ReportingReportFavorite
+
+  reportingDeleteReportFavoriteById(
+    reportId: ID!
+    accountId: ID!
+    constraint: QueryStatement
+  ): ReportingReportFavorite
+
+  reportingDeleteReportsFavorites(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): [ReportingReportFavorite]!
+}
