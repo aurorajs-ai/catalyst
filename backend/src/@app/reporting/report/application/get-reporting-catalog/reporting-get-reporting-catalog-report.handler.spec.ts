@@ -10,6 +10,8 @@
  *   - "Account only sees reports within their tenant scope"
  *   - "Account-scoped reports are visible only to their owner"
  *   - "Response is a flat list of reports (NOT grouped) — guards the SDL contract"
+ *   - "favoriteIds=[account.id] on favorited reports, [] on the rest" (Change 4)
+ *   - "favoriteIds=[] on all reports when account has no favorites" (Change 4)
  */
 import { Test } from '@nestjs/testing';
 
@@ -72,15 +74,22 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
   let handler: ReportingGetReportingCatalogReportHandler;
 
   const mockGetReportsService = { main: jest.fn() };
+  const mockGetFavoritesService = { main: jest.fn() };
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    // Default: favorites service returns empty — overridden per scenario as needed.
+    mockGetFavoritesService.main.mockResolvedValue([]);
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingGetReportingCatalogReportHandler,
         {
           provide: 'REPORTING_GET_REPORTS_SERVICE',
           useValue: mockGetReportsService,
+        },
+        {
+          provide: 'REPORTING_GET_REPORT_FAVORITES_SERVICE',
+          useValue: mockGetFavoritesService,
         },
       ],
     }).compile();
@@ -182,6 +191,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
     const r2 = makeReport({ id: 'r2', category: 'HR', tenantId: 'tenant-A' });
 
     mockGetReportsService.main.mockResolvedValue([r1, r2]);
+    mockGetFavoritesService.main.mockResolvedValue([]);
 
     const result = await handler.main(undefined, undefined, {
       timezone: 'UTC',
@@ -197,6 +207,62 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       expect(r).toHaveProperty('definitionKey');
       expect(r).not.toHaveProperty('group');
       expect(r).not.toHaveProperty('reports');
+    }
+  });
+
+  // ────────────────────────────────────────────────────────────────────────
+  // Scenario 5 (Change 4): favoriteIds enrichment via favorites field
+  // The SDL ReportingReport has `favorites?: IamAccount[]` (not favoriteIds).
+  // The handler sets favorites=[{ id: account.id }] on favorited reports,
+  // and favorites=[] on the rest.
+  // TDD — RED before the handler re-injects REPORTING_GET_REPORT_FAVORITES_SERVICE.
+  // ────────────────────────────────────────────────────────────────────────
+  it('sets favorites=[{id:account.id}] on favorited reports and favorites=[] on the rest', async () => {
+    const account = makeAccount({ id: 'account-uuid-1', dTenants: ['tenant-A'] });
+    const reportA = makeReport({ id: 'report-A', tenantId: 'tenant-A' });
+    const reportB = makeReport({ id: 'report-B', tenantId: 'tenant-A' });
+
+    mockGetReportsService.main.mockResolvedValue([reportA, reportB]);
+    mockGetFavoritesService.main.mockResolvedValue([
+      { reportId: 'report-A', accountId: account.id, isFavorite: true },
+    ]);
+
+    const result = await handler.main(undefined, undefined, {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      currentAccount: account,
+    } as any);
+
+    const resultA = result.find((r) => r.id === 'report-A') as any;
+    const resultB = result.find((r) => r.id === 'report-B') as any;
+
+    // Favorited: favorites contains the account as a stub object with at least id
+    expect(resultA?.favorites).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: account.id })]),
+    );
+    // Not favorited: favorites is empty array
+    expect(resultB?.favorites).toEqual([]);
+  });
+
+  // ────────────────────────────────────────────────────────────────────────
+  // Scenario 6 (Change 4): All reports get favorites=[] when no favorites
+  // ────────────────────────────────────────────────────────────────────────
+  it('sets favorites=[] on all reports when the account has no favorites', async () => {
+    const account = makeAccount({ id: 'account-uuid-2', dTenants: ['tenant-A'] });
+    const reportA = makeReport({ id: 'report-A', tenantId: 'tenant-A' });
+    const reportB = makeReport({ id: 'report-B', tenantId: 'tenant-A' });
+
+    mockGetReportsService.main.mockResolvedValue([reportA, reportB]);
+    mockGetFavoritesService.main.mockResolvedValue([]);
+
+    const result = await handler.main(undefined, undefined, {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      currentAccount: account,
+    } as any);
+
+    for (const r of result as unknown as Array<Record<string, unknown>>) {
+      expect(r['favorites']).toEqual([]);
     }
   });
 });

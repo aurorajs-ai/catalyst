@@ -13,9 +13,15 @@
  *   (a) account having the reporting-read permission (dPermissions.all)
  *   (b) report.tenantId IN account.dTenants  (tenant scoping, or NULL = global)
  *   (c) report.isSystem = true  OR  report.accountId = currentAccount.id  (visibility)
+ *
+ * Enrichment:
+ *   (d) favorites field: set to [{ id: account.id }] for reports the current
+ *       account has favorited, [] otherwise. Allows the frontend to compute the
+ *       favorites section client-side without a separate query.
  */
 import { ReportingReport } from '@api/graphql';
 import { ReportingGetReportsService } from '@app/reporting/report';
+import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 
@@ -31,6 +37,8 @@ export class ReportingGetReportingCatalogReportHandler {
   constructor(
     @Inject('REPORTING_GET_REPORTS_SERVICE')
     private readonly getReportsService: Pick<ReportingGetReportsService, 'main'>,
+    @Inject('REPORTING_GET_REPORT_FAVORITES_SERVICE')
+    private readonly getReportsFavoritesService: Pick<ReportingGetReportsFavoritesService, 'main'>,
   ) {}
 
   async main(
@@ -57,12 +65,31 @@ export class ReportingGetReportingCatalogReportHandler {
 
     // (b) Tenant scoping + (c) visibility filter. Returned FLAT — the catalog
     // component groups by category and computes the favorites section client-side.
-    return allReports.filter((r: any) => {
+    const visibleReports = allReports.filter((r: any) => {
       // Tenant scope: include if tenantId is null (global) or matches dTenants
       const tenantOk = r.tenantId == null || dTenants.includes(r.tenantId);
       // Visibility: system reports visible to all; account-scoped only to owner
       const visibilityOk = r.isSystem === true || r.accountId === account?.id;
       return tenantOk && visibilityOk;
+    });
+
+    // (d) Favorites enrichment — fetch the current account's favorites and mark
+    //     each visible report with favorites=[{ id: account.id }] or [].
+    const favoriteRows: any[] = await this.getReportsFavoritesService.main(
+      { where: { accountId: account?.id, isFavorite: true } } as any,
+      undefined,
+      handlerMeta,
+    );
+
+    const favoritedReportIds = new Set<string>(favoriteRows.map((row: any) => row.reportId));
+
+    return visibleReports.map((r: any) => {
+      const isFavorited = favoritedReportIds.has(r.id);
+      const plain = typeof r.get === 'function' ? r.get({ plain: true }) : { ...r };
+      return {
+        ...plain,
+        favorites: isFavorited ? [{ id: account.id }] : [],
+      };
     });
   }
 }
