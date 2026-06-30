@@ -16,10 +16,14 @@
 import '@angular/compiler';
 import { signal, type Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { CurrentAccountService, AURORA_WIDGET, type AuroraWidgetDef } from '@aurora';
+import {
+  AURORA_WIDGET,
+  CurrentAccountService,
+  type AuroraWidgetDef,
+  type DashboardGridItem,
+} from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, throwError } from 'rxjs';
-import { type DashboardGridItem } from '../../../../../../@aurora/modules/dashboard/components';
 import type { DashboardLayout, DashboardLayoutItem } from '../layout';
 import { LayoutService } from '../layout';
 import DashboardComponent from './dashboard.component';
@@ -161,10 +165,7 @@ class FakeCurrentAccount {
   load(): void {}
 }
 
-function setupComponent(options: {
-  widgets: AuroraWidgetDef[];
-  layout: DashboardLayout | null;
-}) {
+function setupComponent(options: { widgets: AuroraWidgetDef[]; layout: DashboardLayout | null }) {
   const fetchMyLayout = vi.fn().mockReturnValue(of(options.layout));
   const saveMyLayout = vi.fn().mockReturnValue(of(true));
   const layoutService = { fetchMyLayout, saveMyLayout };

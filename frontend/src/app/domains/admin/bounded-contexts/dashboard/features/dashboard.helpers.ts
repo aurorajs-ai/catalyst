@@ -1,5 +1,4 @@
-import type { AuroraWidgetDef } from '@aurora';
-import type { DashboardGridItem } from '../../../../../../@aurora/modules/dashboard/components';
+import type { AuroraWidgetDef, DashboardGridItem } from '@aurora';
 import type { DashboardLayoutItem } from '../layout';
 
 /**

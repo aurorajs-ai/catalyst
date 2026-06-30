@@ -1,0 +1,141 @@
+/**
+ * Unit tests for report-catalog.mappers.ts
+ *
+ * What is tested here (no Angular, no Apollo):
+ *   - mapGqlCatalogToReportDefinitions: maps backend ReportingReport rows
+ *     from the catalog query → ReportDefinition[] (frontend type).
+ *
+ * What is deferred to a live-env smoke test:
+ *   - The actual GraphQL query call (requires running Angular app + GraphQL server).
+ *
+ * Backend contract (verified SDL 2026-06-30):
+ *   ReportingReport { id, definitionKey, name, description, category, owner,
+ *     updateFrequency, selection, isSystem, accountId, visibility, tenantId,
+ *     lastRunAt, lastRowCount }
+ */
+
+import { describe, expect, it } from 'vitest';
+import type { GqlCatalogReport } from './report-catalog.mappers';
+import { mapGqlCatalogToReportDefinitions } from './report-catalog.mappers';
+
+// ---------------------------------------------------------------------------
+// Fixtures
+// ---------------------------------------------------------------------------
+
+const rowFull: GqlCatalogReport = {
+  id: 'uuid-001',
+  definitionKey: 'reporting.pilot',
+  name: 'Informe piloto',
+  description: 'Descripción del informe piloto',
+  category: 'Ventas',
+  owner: 'Equipo Comercial',
+  updateFrequency: 'Diario',
+  selection: { dimensions: ['region'], measures: ['total'] },
+  lastRunAt: '2026-06-28T10:00:00.000Z',
+  lastRowCount: 42,
+  isSystem: true,
+  visibility: 'public',
+};
+
+const rowMinimal: GqlCatalogReport = {
+  id: 'uuid-002',
+  definitionKey: 'reporting.minimal',
+  name: 'Mínimo',
+  description: 'Sin opcionales',
+  category: 'RRHH',
+  owner: null,
+  updateFrequency: null,
+  selection: null,
+  lastRunAt: null,
+  lastRowCount: null,
+  isSystem: false,
+  visibility: 'private',
+};
+
+// ---------------------------------------------------------------------------
+// mapGqlCatalogToReportDefinitions
+// ---------------------------------------------------------------------------
+
+describe('mapGqlCatalogToReportDefinitions', () => {
+  it('returns an array with the same length as the input', () => {
+    const result = mapGqlCatalogToReportDefinitions([rowFull, rowMinimal]);
+    expect(result).toHaveLength(2);
+  });
+
+  it('maps id, definitionKey, name, description, category', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowFull]);
+    expect(def.id).toBe('uuid-001');
+    expect(def.definitionKey).toBe('reporting.pilot');
+    expect(def.name).toBe('Informe piloto');
+    expect(def.description).toBe('Descripción del informe piloto');
+    expect(def.category).toBe('Ventas');
+  });
+
+  it('maps optional owner and updateFrequency when present', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowFull]);
+    expect(def.owner).toBe('Equipo Comercial');
+    expect(def.updateFrequency).toBe('Diario');
+  });
+
+  it('maps null owner to undefined', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowMinimal]);
+    expect(def.owner).toBeUndefined();
+  });
+
+  it('maps null updateFrequency to undefined', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowMinimal]);
+    expect(def.updateFrequency).toBeUndefined();
+  });
+
+  it('maps lastRunAt when present', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowFull]);
+    expect(def.lastRunAt).toBe('2026-06-28T10:00:00.000Z');
+  });
+
+  it('maps null lastRunAt to undefined', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowMinimal]);
+    expect(def.lastRunAt).toBeUndefined();
+  });
+
+  it('maps lastRowCount when present', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowFull]);
+    expect(def.lastRowCount).toBe(42);
+  });
+
+  it('maps null lastRowCount to undefined', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowMinimal]);
+    expect(def.lastRowCount).toBeUndefined();
+  });
+
+  it('maps selection.dimensions and measures when present', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowFull]);
+    expect(def.selection?.dimensions).toEqual(['region']);
+    expect(def.selection?.measures).toEqual(['total']);
+  });
+
+  it('maps null selection to undefined', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowMinimal]);
+    expect(def.selection).toBeUndefined();
+  });
+
+  it('always sets columns to empty array (derived at runtime from execution result)', () => {
+    const [defFull, defMinimal] = mapGqlCatalogToReportDefinitions([rowFull, rowMinimal]);
+    expect(defFull.columns).toEqual([]);
+    expect(defMinimal.columns).toEqual([]);
+  });
+
+  it('always sets resultMode to "client" (resolved at runtime from execution result)', () => {
+    const [defFull, defMinimal] = mapGqlCatalogToReportDefinitions([rowFull, rowMinimal]);
+    expect(defFull.resultMode).toBe('client');
+    expect(defMinimal.resultMode).toBe('client');
+  });
+
+  it('does NOT set filterDescriptors (derived from execution result)', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowFull]);
+    expect(def.filterDescriptors).toBeUndefined();
+  });
+
+  it('returns empty array for empty input', () => {
+    expect(mapGqlCatalogToReportDefinitions([])).toEqual([]);
+  });
+});

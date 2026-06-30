@@ -11,7 +11,7 @@
  * W2 fix: `createCatalogItem` was dead code — the dialog built the item inline and
  * never called it. It has been removed; the real add flow is now directly tested below.
  */
-import type { DashboardGridItem } from '../../../../../../@aurora/modules/dashboard/components';
+import type { DashboardGridItem } from '@aurora';
 import {
   CATALOG_ALL,
   type CatalogWidgetDef,

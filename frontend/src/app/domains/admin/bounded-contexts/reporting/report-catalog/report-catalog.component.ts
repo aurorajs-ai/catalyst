@@ -8,7 +8,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import type { ReportDefinition } from '@aurora';
+import { CATEGORY_COLORS, FAVORITES_COLOR } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -23,14 +26,10 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import type { ReportDefinition } from '../../../../../../@aurora/report-viewer/report-viewer.types';
-import {
-  CATEGORY_COLORS,
-  FAVORITES_COLOR,
-} from '../../../../../../@aurora/report-viewer/report-viewer.types';
+import { catchError, of } from 'rxjs';
 import { ReportViewerComponent } from '../report-viewer/report-viewer.component';
 import { makeExecuteReportFn } from './data-access/execute-report.fetcher';
-import { MOCK_REPORTS } from './mock-reports';
+import { queryReportCatalog } from './data-access/report-catalog.fetcher';
 
 const numFmt = new Intl.NumberFormat('es-ES');
 
@@ -44,7 +43,10 @@ const numFmt = new Intl.NumberFormat('es-ES');
  * Design gotcha (D8): collapse uses min-width/max-width, NOT width alone.
  * No `transition` on width — blocks reflow and theme-variable transitions.
  *
- * Phase 2: mock data. Phase 3: replace `allReports` with GraphQL catalog query.
+ * Phase 3 (this file): `allReports` is sourced from the GraphQL catalog query
+ * (`reportingGetReportingCatalogReport`). The Observable is converted to a
+ * signal via `toSignal` — initialValue=[] so the list renders empty while
+ * loading, error state is caught and shown as a message below the search bar.
  *
  * Phase 3 wiring (done here):
  *   - `selectReport` calls `makeExecuteReportFn(report)` inside
@@ -52,9 +54,14 @@ const numFmt = new Intl.NumberFormat('es-ES');
  *     template click handlers run outside it). The resulting `ExecuteReportFn`
  *     is forwarded to the viewer via `setExecuteFn`, replacing the null/mock path.
  *
- * DEFER to live env:
- *   - Catalog forbidden/empty-catalog state (depends on Phase-3 catalog query).
- *   - Verify end-to-end with `graphql:generate` + DB provisioned.
+ * Favorites: purely client-side (Set<id>). The backend does not expose a
+ * favorites flag on the catalog yet — this is a known follow-up (see below).
+ *
+ * FOLLOW-UP: Backend favorites flag not yet available.
+ *   Currently favorites are tracked client-side only (lost on navigation).
+ *   Once the backend exposes a `isFavorite` field on ReportingReport, wire it
+ *   in `mapGqlCatalogToReportDefinitions` and initialise the favorites Set from
+ *   the mapped data.
  */
 @Component({
   selector: 'app-report-catalog',
@@ -85,7 +92,7 @@ const numFmt = new Intl.NumberFormat('es-ES');
       <div class="flex h-full overflow-hidden">
         <!-- ── Left panel (catalog) ──────────────────────────────────── -->
         <aside
-          class="bg-card border-border flex flex-col border-r"
+          class="bg-muted border-border flex flex-col border-r"
           [style.min-width]="collapsed() ? '54px' : '376px'"
           [style.max-width]="collapsed() ? '54px' : '376px'"
           [attr.aria-label]="t('reporting.CatalogTitle')"
@@ -160,7 +167,11 @@ const numFmt = new Intl.NumberFormat('es-ES');
               role="list"
               class="flex-1 overflow-y-auto p-2"
             >
-              @if (noResults()) {
+              @if (catalogError()) {
+                <p class="text-destructive px-3 py-6 text-center text-sm">
+                  {{ t('reporting.CatalogLoadError') }}
+                </p>
+              } @else if (noResults()) {
                 <p class="text-muted-foreground px-3 py-6 text-center text-sm">
                   {{ t('reporting.NoSearchResults', { query: query }) }}
                 </p>
@@ -205,7 +216,7 @@ const numFmt = new Intl.NumberFormat('es-ES');
                             [showDelay]="320"
                             [hideDelay]="160"
                             [class.border-border]="selectedReport()?.id === report.id"
-                            [class.bg-muted]="selectedReport()?.id === report.id"
+                            [class.bg-secondary]="selectedReport()?.id === report.id"
                             hlmHoverCardTrigger
                             (click)="selectReport(report)"
                           >
@@ -215,7 +226,7 @@ const numFmt = new Intl.NumberFormat('es-ES');
                           </button>
                           <!-- Star button: sibling of card button, not a child -->
                           <button
-                            class="hover:bg-muted focus-visible:ring-ring shrink-0 self-center rounded-sm p-1.5 focus-visible:ring-2 focus-visible:outline-none"
+                            class="hover:bg-secondary focus-visible:ring-ring shrink-0 self-center rounded-sm p-1.5 focus-visible:ring-2 focus-visible:outline-none"
                             [attr.aria-label]="
                               isFavorite(report)
                                 ? t('reporting.ToggleFavoriteRemove')
@@ -284,7 +295,7 @@ const numFmt = new Intl.NumberFormat('es-ES');
                             [showDelay]="320"
                             [hideDelay]="160"
                             [class.border-border]="selectedReport()?.id === report.id"
-                            [class.bg-muted]="selectedReport()?.id === report.id"
+                            [class.bg-secondary]="selectedReport()?.id === report.id"
                             hlmHoverCardTrigger
                             (click)="selectReport(report)"
                           >
@@ -294,7 +305,7 @@ const numFmt = new Intl.NumberFormat('es-ES');
                           </button>
                           <!-- Star button: sibling of card button, not a child -->
                           <button
-                            class="hover:bg-muted focus-visible:ring-ring shrink-0 self-center rounded-sm p-1.5 focus-visible:ring-2 focus-visible:outline-none"
+                            class="hover:bg-secondary focus-visible:ring-ring shrink-0 self-center rounded-sm p-1.5 focus-visible:ring-2 focus-visible:outline-none"
                             [attr.aria-label]="
                               isFavorite(report)
                                 ? t('reporting.ToggleFavoriteRemove')
@@ -488,9 +499,30 @@ export class ReportCatalogComponent {
 
   protected readonly favColor = FAVORITES_COLOR;
 
-  // ── Data (Phase 2: mock; Phase 3: GraphQL catalog query) ──────────────────
+  // ── Data (Phase 3: GraphQL catalog query) ────────────────────────────────
 
-  private readonly allReports = signal<ReportDefinition[]>(MOCK_REPORTS);
+  /**
+   * Error signal set to true when the catalog query fails.
+   * `queryReportCatalog()` is called here (field initializer = injection context),
+   * so `inject(Apollo)` resolves correctly.
+   */
+  protected readonly catalogError = signal(false);
+
+  /**
+   * Observable→signal conversion. `initialValue: []` means the list renders
+   * empty while the query is in flight (no spinner needed for the initial load).
+   * `catchError` prevents the signal from entering an error state that would
+   * propagate to the template as an uncaught exception.
+   */
+  private readonly allReports = toSignal(
+    queryReportCatalog().pipe(
+      catchError(() => {
+        this.catalogError.set(true);
+        return of([] as ReportDefinition[]);
+      }),
+    ),
+    { initialValue: [] as ReportDefinition[] },
+  );
 
   protected readonly totalCount = computed(() => this.allReports().length);
 
@@ -510,6 +542,13 @@ export class ReportCatalogComponent {
 
   // ── Favorites ─────────────────────────────────────────────────────────────
 
+  /**
+   * Favorites are tracked client-side only (Set of report IDs).
+   *
+   * FOLLOW-UP: The backend does not yet expose an `isFavorite` flag on
+   * ReportingReport. Once available, initialise this Set from the mapped
+   * catalog data in `mapGqlCatalogToReportDefinitions`.
+   */
   protected readonly favoriteReports = computed(() =>
     this.filteredReports().filter((r) => this.favorites().has(r.id)),
   );

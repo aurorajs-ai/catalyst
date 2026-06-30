@@ -8,6 +8,28 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import type {
+  AppliedFilters,
+  DataTableColumnDef,
+  DataTableData,
+  DataTableResult,
+  ExecuteReportResultFE,
+  LabeledColumn,
+  ReportDefinition,
+  ViewerState,
+} from '@aurora';
+import {
+  buildReportColumns,
+  ColumnToggle,
+  DataTable,
+  isTooLargeResult,
+  ReportFetchAdapter,
+  ReportFilterFormComponent,
+  TableExport,
+  TablePagination,
+  usePaginatedDataTable,
+  useStaticDataTable,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -21,28 +43,6 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { from, map } from 'rxjs';
-import { ColumnToggle } from '../../../../../../@aurora/components/data-table/components/column-toggle.component';
-import { DataTable } from '../../../../../../@aurora/components/data-table/components/data-table.component';
-import { TableExport } from '../../../../../../@aurora/components/data-table/components/table-export.component';
-import { TablePagination } from '../../../../../../@aurora/components/data-table/components/table-pagination.component';
-import type {
-  DataTableColumnDef,
-  DataTableData,
-  LabeledColumn,
-} from '../../../../../../@aurora/components/data-table/types';
-import type { DataTableResult } from '../../../../../../@aurora/composables/presets/use-data-table';
-import { usePaginatedDataTable } from '../../../../../../@aurora/composables/presets/use-paginated-data-table';
-import { useStaticDataTable } from '../../../../../../@aurora/composables/presets/use-static-data-table';
-import { buildReportColumns } from '../../../../../../@aurora/report-viewer/build-report-columns';
-import { ReportFetchAdapter } from '../../../../../../@aurora/report-viewer/report-fetch-adapter';
-import { ReportFilterFormComponent } from '../../../../../../@aurora/report-viewer/report-filter-form.component';
-import type {
-  AppliedFilters,
-  ExecuteReportResultFE,
-  ReportDefinition,
-  ViewerState,
-} from '../../../../../../@aurora/report-viewer/report-viewer.types';
-import { isTooLargeResult } from '../../../../../../@aurora/report-viewer/report-viewer.types';
 
 /**
  * Generic report viewer component (T13).

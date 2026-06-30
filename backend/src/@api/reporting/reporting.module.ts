@@ -4,7 +4,7 @@
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *   - ReportEngineModule import: Phase-1 engine (read-only pool + preflight).
- *   - createReportAccumulator + provideReport: registers pilot cube (T19).
+ *   - createReportAccumulator + provideReport: registers the report cubes.
  *   - DI token bindings: wires services/handlers into the hand-written handlers
  *     that use string injection tokens (REPORTING_*, EXECUTE_REPORT_SERVICE, etc.).
  *   - ReportingUpdateReportExecutionCacheHandler: registered as provider (not in barrel).
@@ -28,7 +28,7 @@ import {
   ReportingFindReportFavoriteService,
   ReportingGetReportsFavoritesService,
 } from '@app/reporting/report-favorite';
-import { pilotReportCube } from '@app/reporting/report/infrastructure/cubes/pilot-report.cube';
+import { accountsByRoleCube } from '@app/reporting/report/infrastructure/cubes/accounts-by-role.cube';
 import { ReportingSystemReportsSeeder } from '@app/reporting/report/infrastructure/seeds/reporting-system-reports.seed';
 import {
   createReportAccumulator,
@@ -62,9 +62,10 @@ const cubes = createReportAccumulator();
     ReportingSystemReportsSeeder,
 
     // ─────────────────────────────────────────────────────────────────────
-    // Pilot cube registration (T19) — barrel-and-spread pattern
+    // Report cube registration — barrel-and-spread pattern (shared accumulator)
+    // IAM cube: accounts grouped by role and active status.
     // ─────────────────────────────────────────────────────────────────────
-    ...provideReport(pilotReportCube, cubes),
+    ...provideReport(accountsByRoleCube, cubes),
 
     // ─────────────────────────────────────────────────────────────────────
     // Generated CRUD handlers + services + repositories

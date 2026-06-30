@@ -23,7 +23,7 @@ import type {
 import type {
   DashboardGridItem,
   DashboardGridItemGeometry,
-} from '../../../../../../../@aurora/modules/dashboard/components';
+} from '@aurora';
 
 /** Which grid a group of apps belongs to. */
 export type LaunchpadGroup = 'favorites' | 'others';

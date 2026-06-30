@@ -22,13 +22,9 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import type { ExecuteReportParams, ExecuteReportResultFE, ReportDefinition } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
-import type { ExecuteReportParams } from '../../../../../../@aurora/report-viewer/report-fetch-adapter';
-import type {
-  ExecuteReportResultFE,
-  ReportDefinition,
-} from '../../../../../../@aurora/report-viewer/report-viewer.types';
 import { ReportViewerComponent } from './report-viewer.component';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────

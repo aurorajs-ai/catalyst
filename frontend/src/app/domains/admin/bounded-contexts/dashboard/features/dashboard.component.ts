@@ -51,7 +51,7 @@ import {
   AuDashboardTileImports,
   type DashboardGridItem,
   type DashboardGridItemGeometry,
-} from '../../../../../../@aurora/modules/dashboard/components';
+} from '@aurora';
 import type { DashboardLayoutItem } from '../layout';
 import { LayoutService } from '../layout';
 import { resolveLayoutItems } from './dashboard.helpers';

@@ -25,3 +25,4 @@ export type {
   GraphQLTranslationError,
 } from './graphql.types';
 export { GRAPHQL_AUTH_HANDLER, GRAPHQL_ERROR_HANDLER } from './handlers/graphql.tokens';
+export { parseGqlFields } from './parse-gql-fields';

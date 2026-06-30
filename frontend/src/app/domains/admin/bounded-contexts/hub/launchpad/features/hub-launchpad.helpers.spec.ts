@@ -10,8 +10,8 @@
  *
  * Every assertion is written so it FAILS if the corresponding logic is absent or inverted.
  */
+import type { DashboardGridItemGeometry } from '@aurora';
 import type { HubApp, HubAppPreference } from '@src/src/app/aurora.types';
-import type { DashboardGridItemGeometry } from '../../../../../../../@aurora/modules/dashboard/components';
 import {
   buildSaveMyLaunchpadLayoutPayload,
   groupApps,
