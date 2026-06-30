@@ -79,21 +79,22 @@ export class ReportTenantScoper {
     const col = tenantDecl.column;
 
     if (!tenantDecl.isArray) {
-      // Scalar FK: col = ANY(:bindKey)
+      // Scalar FK: col = ANY($bindKey)
       //
-      // NOT `col IN (:bindKey)` — Sequelize named-bind mode passes the array as a
-      // single bound value, not an expanded list, so `IN (:x)` would match only if
-      // the column value literally equals the array object.  PostgreSQL's `= ANY(:x)`
-      // accepts a bound array natively and expands it correctly.
-      return `${col} = ANY(:${bindKey})`;
+      // Uses Sequelize BIND syntax ($name), executed with { bind } — NOT replacements (:name),
+      // which would send a literal ":" to PostgreSQL ("syntax error at or near ':'").
+      // NOT `col IN ($bindKey)` — bind mode passes the array as a single bound value, not an
+      // expanded list, so `IN ($x)` would match only if the column literally equals the array.
+      // PostgreSQL's `= ANY($x)` accepts a bound array natively and expands it correctly.
+      return `${col} = ANY($${bindKey})`;
     }
 
     // Array column: && overlap operator (hooks GIN index).
     //
-    // Design D3 specifies `tenant_col && :dTenants` — bind the JS array directly,
-    // no ARRAY[] constructor wrapper. `col && ARRAY[:bind]` wraps an already-array
+    // Design D3 specifies `tenant_col && $dTenants` (BIND syntax) — bind the JS array directly,
+    // no ARRAY[] constructor wrapper. `col && ARRAY[$bind]` wraps an already-array
     // bound value into uuid[][] which PostgreSQL rejects with a type mismatch.
-    const overlapPredicate = `${col} && :${bindKey}`;
+    const overlapPredicate = `${col} && $${bindKey}`;
 
     if (tenantDecl.nullable) {
       // NULL means "visible to all tenants" (global records).

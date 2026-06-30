@@ -184,13 +184,13 @@ export class ReportQueryBuilder {
     }
 
     if (options.limit !== undefined) {
-      sql += ` LIMIT :_limit`;
-      bind['_limit'] = options.limit;
+      sql += ` LIMIT $reportLimit`;
+      bind['reportLimit'] = options.limit;
     }
 
     if (options.offset !== undefined) {
-      sql += ` OFFSET :_offset`;
-      bind['_offset'] = options.offset;
+      sql += ` OFFSET $reportOffset`;
+      bind['reportOffset'] = options.offset;
     }
 
     if (options.countOnly) {
