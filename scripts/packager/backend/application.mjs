@@ -43,6 +43,7 @@ async function copyApplication() {
       // framework-internal regression guard for NestJS DI precedence — not consumer-facing
       '!src/@aurora/modules/authentication/nestjs-provider-precedence.spec.ts',
       '!src/assets/**',
+      '!src/i18n/**',
       '!.sops.yaml',
       '!test/acceptance/**',
     ],
