@@ -17,6 +17,7 @@ import {
 } from '@app/reporting';
 import {
   ReportingCreateReportService,
+  ReportingDeleteReportsService,
   ReportingFindReportService,
   ReportingGetReportsService,
   ReportingUpdateReportByIdService,
@@ -116,6 +117,10 @@ import { ReportingSeeder } from './reporting.seeder';
     {
       provide: 'REPORTING_CREATE_REPORT_SERVICE',
       useClass: ReportingCreateReportService,
+    },
+    {
+      provide: 'REPORTING_DELETE_REPORTS_SERVICE',
+      useClass: ReportingDeleteReportsService,
     },
   ],
 })

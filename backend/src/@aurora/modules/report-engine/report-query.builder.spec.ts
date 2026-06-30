@@ -113,6 +113,50 @@ describe('ReportQueryBuilder', () => {
     });
   });
 
+  describe('Scenario: Column labels (Change 2)', () => {
+    it('uses dim.label when present, falling back to dim.key then selection key', async () => {
+      const cubeWithLabels: ReportCube = {
+        ...salesCube,
+        dimensions: [
+          { key: 'status', expression: 'o.status', tableAlias: 'orders', label: 'Estado' },
+          { key: 'region', expression: 'o.region', tableAlias: 'orders' }, // no label — should fall back to key
+        ],
+        measures: [
+          {
+            key: 'total_amount',
+            expression: 'o.amount',
+            tableAlias: 'orders',
+            aggregateFunction: 'SUM',
+            label: 'Total (€)',
+          },
+          {
+            key: 'order_count',
+            expression: '*',
+            tableAlias: 'orders',
+            aggregateFunction: 'COUNT',
+            // no label — should fall back to key
+          },
+        ],
+      };
+
+      const sequelize = makeMockSequelize([]);
+      const builder = new ReportQueryBuilder(sequelize as any);
+
+      const result = await builder.buildAndExecute(cubeWithLabels, salesSelection, []);
+
+      const byKey = Object.fromEntries(result.columns.map((c: ColumnMeta) => [c.key, c.label]));
+
+      // dim with label: uses the declared label
+      expect(byKey['status']).toBe('Estado');
+      // dim without label: falls back to key
+      expect(byKey['region']).toBe('region');
+      // measure with label: uses the declared label
+      expect(byKey['total_amount']).toBe('Total (€)');
+      // measure without label: falls back to key
+      expect(byKey['order_count']).toBe('order_count');
+    });
+  });
+
   describe('SQL construction', () => {
     it('calls sequelize.query with parametrized binds (not raw string interpolation)', async () => {
       const sequelize = makeMockSequelize([]);
