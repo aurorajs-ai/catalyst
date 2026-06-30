@@ -19,7 +19,7 @@ import {
   PartnerUpdatePartnerReplicaByIdService,
   PartnerUpdatePartnerReplicasService,
 } from '@app/partner/partner-replica';
-import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry';
+import { KeyedHandlerRegistry } from '@aurora/modules';
 import { DiscoveryModule } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BusinessPartnerProjectorAdapter } from './business-partner-projector.adapter';

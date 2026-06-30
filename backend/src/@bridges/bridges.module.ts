@@ -7,7 +7,7 @@ import {
   ACCOUNT_LOADER,
   AuthenticationModule,
   CREDENTIAL_VERIFIER,
-} from '@aurora/modules/authentication';
+} from '@aurora/modules';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
   IAM_BOUNDED_CONTEXT_WRITER,

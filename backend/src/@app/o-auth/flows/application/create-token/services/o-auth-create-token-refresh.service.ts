@@ -10,12 +10,7 @@ import {
   OAuthSequelizeRefreshTokenRepository,
 } from '@app/o-auth/refresh-token';
 import { oAuthAuthenticateApplication } from '@app/o-auth/shared';
-import {
-  ACCOUNT_LOADER,
-  type IAccountLoader,
-  type IJwtSigner,
-  JWT_SIGNER,
-} from '@aurora/modules/authentication/domain/ports';
+import { ACCOUNT_LOADER, type IAccountLoader, type IJwtSigner, JWT_SIGNER } from '@aurora/modules';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { InvalidGrantError, UnauthorizedClientError } from '../../../domain/errors';

@@ -30,7 +30,7 @@ import {
   OAuthFindApplicationClientByIdService,
 } from '@app/o-auth/application-client';
 import { OAuthCreateClientHandler, OAuthFindClientService } from '@app/o-auth/client';
-import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
+import { bootstrapSeederIsEnabled } from '@aurora/services';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 

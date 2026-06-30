@@ -5,7 +5,7 @@
 import { OAuthHandlers, OAuthModels, OAuthRepositories, OAuthServices } from '@app/o-auth';
 import { OAuthFlowsHandlers, OAuthFlowsServices } from '@app/o-auth/flows';
 import { TokenRetentionService } from '@app/o-auth/shared';
-import { AuthenticationModule } from '@aurora/modules/authentication';
+import { AuthenticationModule } from '@aurora/modules';
 import { SharedModule } from '@aurora/shared.module';
 import { OAuthApplicationProvisionerAdapter } from '@bridges/o-auth/application/adapters';
 import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters';

@@ -8,7 +8,7 @@ jest.mock('bcrypt', () => ({
 import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
-import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports';
+import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules';
 import { Test, TestingModule } from '@nestjs/testing';
 import { InvalidClientError } from '../../../domain/errors';
 import type { OAuthRevokeTokenInput } from '../../../domain/flows.types';

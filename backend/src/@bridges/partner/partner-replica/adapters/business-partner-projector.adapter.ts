@@ -8,7 +8,7 @@ import {
   PartnerUpdatePartnerReplicaByIdService,
   PartnerUpdatePartnerReplicasService,
 } from '@app/partner/partner-replica';
-import { Handler } from '@aurora/modules/handler-registry';
+import { Handler } from '@aurora/modules';
 import { Operator, QueryStatement, uuid } from '@aurorajs.dev/core-back';
 import { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration';
 import { Injectable, UnprocessableEntityException } from '@nestjs/common';

@@ -1,4 +1,4 @@
-import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports';
+import { HUB_SESSION_MANAGER } from '@aurora/modules';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Response } from 'express';

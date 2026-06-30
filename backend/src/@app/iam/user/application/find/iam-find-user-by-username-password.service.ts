@@ -1,5 +1,5 @@
 // Consumed by `@bridges/iam/user/adapters/iam-credential-verifier.adapter.ts` to back the
-// `ICredentialVerifier` port declared in `@aurora/modules/authentication/domain/ports/`.
+// `ICredentialVerifier` port declared in `@aurora/modules`.
 import { IamSequelizeUserRepository, IamUserModel } from '@app/iam/user';
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';

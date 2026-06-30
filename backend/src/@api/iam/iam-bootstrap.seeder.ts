@@ -43,7 +43,7 @@ import { IamCreateRoleService, IamFindRoleService, IamGetRolesService } from '@a
 import { IamCreateRoleAccountService, IamFindRoleAccountByIdService } from '@app/iam/role-account';
 import { iamCreatePermissionsFromRoles } from '@app/iam/shared';
 import { IamCreateUserHandler } from '@app/iam/user';
-import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
+import { bootstrapSeederIsEnabled } from '@aurora/services';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 
 // ---------------------------------------------------------------------------

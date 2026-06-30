@@ -1,5 +1,5 @@
 import { OAuthRevokeTokenHandler } from '@app/o-auth/flows';
-import { GqlThrottlerGuard } from '@aurora/modules/graphql';
+import { GqlThrottlerGuard } from '@aurora/modules';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
 import { OAuthRevokeTokenResolver } from './o-auth-revoke-token.resolver';

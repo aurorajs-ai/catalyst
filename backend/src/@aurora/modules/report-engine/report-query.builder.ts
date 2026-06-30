@@ -153,7 +153,11 @@ export class ReportQueryBuilder {
     const selectParts = this.buildSelectParts(cube, selection);
     const fromClause = cube.primaryTableSql;
     const joinClauses = this.buildJoinClauses(cube);
-    const wherePredicates = [...tenantPredicates, ...(options.extraWhere ?? [])];
+    const wherePredicates = [
+      ...tenantPredicates,
+      ...(cube.baseFilter ?? []),
+      ...(options.extraWhere ?? []),
+    ];
     const groupByParts = this.buildGroupByParts(cube, selection);
     const havingPredicates = options.extraHaving ?? [];
 

@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
 
-import { AURORA_REPORT, createReportAccumulator, provideReport } from './aurora-report.token';
+import { AURORA_REPORT } from './aurora-report.token';
 import { ExecuteReportService } from './execute-report.service';
 import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types';
 import { ReportRegistry } from './report-registry';
@@ -57,18 +57,10 @@ describe('ReportRegistry', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
 
-    // createReportAccumulator + provideReport: accumulator-based multi-registration.
-    // provideReport pushes to the shared array and returns a useValue provider
-    // pointing at that same array reference. Last provider wins in NestJS, but
-    // since both point to the same (mutated) array, both cubes are present.
-    const cubes = createReportAccumulator();
-
+    // Provide AURORA_REPORT directly — both cubes in a single useValue array.
+    // This mirrors what ReportEngineModule.forFeature() does internally.
     const moduleRef = await Test.createTestingModule({
-      providers: [
-        ReportRegistry,
-        ...provideReport(clientCube, cubes),
-        ...provideReport(serverCube, cubes),
-      ],
+      providers: [ReportRegistry, { provide: AURORA_REPORT, useValue: [clientCube, serverCube] }],
     }).compile();
 
     registry = moduleRef.get(ReportRegistry);

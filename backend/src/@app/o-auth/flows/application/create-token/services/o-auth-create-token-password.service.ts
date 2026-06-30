@@ -11,7 +11,7 @@ import {
   type ICredentialVerifier,
   type IJwtSigner,
   JWT_SIGNER,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { InvalidGrantError } from '../../../domain/errors';

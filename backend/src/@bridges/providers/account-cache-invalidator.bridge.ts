@@ -1,7 +1,4 @@
-import {
-  ACCOUNT_CACHE_INVALIDATOR,
-  AuthenticationCacheInvalidatorAdapter,
-} from '@aurora/modules/authentication';
+import { ACCOUNT_CACHE_INVALIDATOR, AuthenticationCacheInvalidatorAdapter } from '@aurora/modules';
 import { Provider } from '@nestjs/common';
 
 export const accountCacheInvalidatorBridge: Provider = {
