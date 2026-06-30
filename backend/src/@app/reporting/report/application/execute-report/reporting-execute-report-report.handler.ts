@@ -14,7 +14,7 @@
  * HR-ACL-001 COMPLY: account from currentAccount, never from payload.
  * HR-FLOWS-001 COMPLY: single composite handler, no duplicated dispatch across transports.
  */
-import type { ExecuteReportParams, ReportResult, ReportSelection } from '@aurora/report-engine';
+import type { ExecuteReportParams, ReportResult, ReportSelection } from '@aurora/modules';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 

@@ -101,8 +101,8 @@ describe('ReportTenantScoper', () => {
     it('includes the bind parameter key in the predicate string', () => {
       const result = scoper.buildPredicates(scalarTenantCube, account);
 
-      // The predicate must reference a bind key, not interpolate raw values
-      expect(result.predicates[0]).toMatch(/:\w+/);
+      // The predicate must reference a bind key ($name, Sequelize bind syntax), not raw values
+      expect(result.predicates[0]).toMatch(/\$\w+/);
     });
 
     it('puts the dTenants array in the bind map — works with multiple accessible tenants', () => {
@@ -135,8 +135,8 @@ describe('ReportTenantScoper', () => {
       const result = scoper.buildPredicates(arrayTenantCube, account);
 
       expect(result.predicates[0]).not.toContain('ARRAY[');
-      // Exact shape from design.md D3: col && :bindKey
-      expect(result.predicates[0]).toMatch(/p\.tenant_ids\s*&&\s*:\w+/);
+      // Exact shape from design.md D3: col && $bindKey (Sequelize bind syntax)
+      expect(result.predicates[0]).toMatch(/p\.tenant_ids\s*&&\s*\$\w+/);
     });
   });
 

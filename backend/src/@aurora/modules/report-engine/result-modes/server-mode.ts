@@ -122,18 +122,20 @@ export class ServerMode {
     const filterBinds: Record<string, unknown> = {};
 
     for (const filter of filters) {
-      const bindKey = `filter_${filter.id}`;
+      // Sanitize the id into a word-safe bind key — Sequelize $name binds match /\$(\w+)/.
+      const bindKey = `filter_${filter.id.replace(/[^a-zA-Z0-9]/g, '_')}`;
       filterBinds[bindKey] = filter.value;
 
       if (dimensionKeys.has(filter.id)) {
         const dim = dimsByKey.get(filter.id);
         if (dim) {
-          extraWhere.push(`${dim.expression} = :${bindKey}`);
+          // BIND syntax ($name), executed with { bind } — NOT replacements (:name).
+          extraWhere.push(`${dim.expression} = $${bindKey}`);
         }
       } else if (measureKeys.has(filter.id)) {
         const measure = measuresByKey.get(filter.id);
         if (measure) {
-          extraHaving.push(`${measure.aggregateFunction}(${measure.expression}) >= :${bindKey}`);
+          extraHaving.push(`${measure.aggregateFunction}(${measure.expression}) >= $${bindKey}`);
         }
       }
       // Unknown filter fields skipped — whitelist validator catches them upstream.
