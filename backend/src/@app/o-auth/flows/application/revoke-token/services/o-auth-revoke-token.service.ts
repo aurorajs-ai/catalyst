@@ -2,10 +2,7 @@ import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
 import { oAuthAuthenticateApplication } from '@app/o-auth/shared';
-import {
-  ACCOUNT_CACHE_INVALIDATOR,
-  type IAccountCacheInvalidator,
-} from '@aurora/modules/authentication/domain/ports';
+import { ACCOUNT_CACHE_INVALIDATOR, type IAccountCacheInvalidator } from '@aurora/modules';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { OAuthRevokeTokenInput, OAuthRevokeTokenResponse } from '../../../domain/flows.types';
 

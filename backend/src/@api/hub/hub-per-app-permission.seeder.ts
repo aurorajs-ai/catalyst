@@ -23,7 +23,7 @@
 import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
 import { HubGetAppsService } from '@app/hub/app';
 import { hubAppAccessPermissionName } from '@app/hub/app/domain';
-import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
+import { bootstrapSeederIsEnabled } from '@aurora/services';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import type { IIamPermissionWriter } from '@bridges/iam/permission';

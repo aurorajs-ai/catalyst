@@ -11,7 +11,7 @@ import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthSequelizeAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token';
-import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
+import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules';
 import { Test, TestingModule } from '@nestjs/testing';
 import { createHash } from 'node:crypto';
 import { InvalidGrantError } from '../../../domain/errors';

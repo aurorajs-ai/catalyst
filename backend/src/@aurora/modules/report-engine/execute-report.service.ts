@@ -58,7 +58,7 @@ export class ExecuteReportService {
     if (!cube) {
       throw new NotFoundException(
         `[ReportEngine] Report cube "${key}" is not registered. ` +
-          `Ensure the BC that owns this cube calls provideReport(cube) in its module.`,
+          `Ensure the BC that owns this cube registers it via ReportEngineModule.forFeature([cube]) in its module imports.`,
       );
     }
 

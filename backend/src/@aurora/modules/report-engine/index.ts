@@ -4,8 +4,8 @@
  * HR-PORTS-001 COMPLY: everything exported here is @aurora-layer only.
  */
 
-// Token + registration helper
-export { AURORA_REPORT, createReportAccumulator, provideReport } from './aurora-report.token';
+// Token
+export { AURORA_REPORT } from './aurora-report.token';
 
 // Core types
 export type {

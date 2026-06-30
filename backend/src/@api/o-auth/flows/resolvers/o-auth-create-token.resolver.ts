@@ -6,7 +6,7 @@ import {
 import type { OAuthCreateTokenInput, OAuthCreateTokenResponse } from '@app/o-auth/flows';
 import { OAuthCreateTokenHandler } from '@app/o-auth/flows';
 import { oAuthParseBasicAuth } from '@app/o-auth/shared';
-import { GqlThrottlerGuard } from '@aurora/modules/graphql';
+import { GqlThrottlerGuard } from '@aurora/modules';
 import { Injectable, UseGuards } from '@nestjs/common';
 import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
 import { Throttle } from '@nestjs/throttler';

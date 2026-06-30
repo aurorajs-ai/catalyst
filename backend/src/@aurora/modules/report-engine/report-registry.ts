@@ -7,14 +7,14 @@ import type { ReportCube } from './report-cube.types';
  * Holds all registered `ReportCube` definitions, received via DI inversion
  * through the `AURORA_REPORT` string token.
  *
- * No cube is imported directly — each BC registers its own cubes via
- * `provideReport(cube, cubes)` in its module, passing a shared accumulator array.
- * The accumulator pattern is used because NestJS does NOT aggregate `multi: true`
- * providers for string or Symbol tokens — last provider wins, not an array.
- * `provideReport` pushes each cube onto the shared array and always provides
- * the same array reference, so `@Inject(AURORA_REPORT)` receives all cubes.
+ * No cube is imported directly — each BC registers its cubes by importing
+ * `ReportEngineModule.forFeature([...cubes])`. That dynamic module provides both
+ * `AURORA_REPORT` (the cubes array) and this registry in the SAME DI scope, so the
+ * registry resolves the cubes. (Providing `AURORA_REPORT` in the consumer module
+ * while the registry lives in the engine module does NOT work — NestJS encapsulation
+ * hides the importing module's providers from the imported module.)
  *
- * `@Optional()` makes the constructor still work when no BC has registered any cube.
+ * `@Optional()` makes the constructor still work when no cube has been registered.
  *
  * HR-PORTS-001 COMPLY: no imports from @app or @api.
  */

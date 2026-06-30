@@ -34,7 +34,7 @@ jest.mock('@aurora/services/bootstrap-gate', () => ({
 }));
 
 import { HubGetAppsService } from '@app/hub/app';
-import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
+import { bootstrapSeederIsEnabled } from '@aurora/services';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import { Test, TestingModule } from '@nestjs/testing';

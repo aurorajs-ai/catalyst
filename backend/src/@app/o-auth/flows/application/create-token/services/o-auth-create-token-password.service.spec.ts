@@ -9,11 +9,7 @@ import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token';
-import {
-  ACCOUNT_LOADER,
-  CREDENTIAL_VERIFIER,
-  JWT_SIGNER,
-} from '@aurora/modules/authentication/domain/ports';
+import { ACCOUNT_LOADER, CREDENTIAL_VERIFIER, JWT_SIGNER } from '@aurora/modules';
 import { InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {

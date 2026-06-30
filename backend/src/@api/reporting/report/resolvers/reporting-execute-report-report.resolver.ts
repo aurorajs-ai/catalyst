@@ -14,7 +14,7 @@
 import { IamAccount } from '@api/graphql';
 import { ExecuteReportInput, ReportingExecuteReportReportHandler } from '@app/reporting/report';
 import { Auth } from '@aurora/decorators';
-import type { ReportResult } from '@aurora/report-engine';
+import type { ReportResult } from '@aurora/modules';
 import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

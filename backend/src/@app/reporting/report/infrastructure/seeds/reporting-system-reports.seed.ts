@@ -13,8 +13,8 @@ import type {
   ReportingCreateReportService,
   ReportingFindReportService,
 } from '@app/reporting/report';
-import type { ReportCube } from '@aurora/report-engine';
-import { AURORA_REPORT } from '@aurora/report-engine';
+import type { ReportCube } from '@aurora/modules';
+import { AURORA_REPORT } from '@aurora/modules';
 import { Inject, Injectable, Logger, OnApplicationBootstrap, Optional } from '@nestjs/common';
 
 @Injectable()

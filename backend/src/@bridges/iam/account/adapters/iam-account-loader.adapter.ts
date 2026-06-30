@@ -2,11 +2,7 @@ import { IamAccount, IamRole } from '@api/graphql';
 import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account';
 import { IamGetRolesService } from '@app/iam/role';
 import { iamCreatePermissionsFromRoles } from '@app/iam/shared';
-import type {
-  AuthenticatedAccount,
-  IAccountLoader,
-  IAccountLoaderOptions,
-} from '@aurora/modules/authentication/domain/ports';
+import type { AuthenticatedAccount, IAccountLoader, IAccountLoaderOptions } from '@aurora/modules';
 import { Obj } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 

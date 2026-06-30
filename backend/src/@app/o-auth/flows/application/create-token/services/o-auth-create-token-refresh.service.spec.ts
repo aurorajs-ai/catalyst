@@ -15,7 +15,7 @@ import {
   OAuthCreateRefreshTokenService,
   OAuthSequelizeRefreshTokenRepository,
 } from '@app/o-auth/refresh-token';
-import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
+import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   InvalidClientError,
