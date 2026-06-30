@@ -1,0 +1,149 @@
+# queue-manager GraphQL schema
+# Read operations gated by queue-manager.read
+# Operate mutations gated by queue-manager.operate
+# Author mutations gated by queue-manager.author
+# Destroy mutations gated by queue-manager.destroy
+
+scalar JSON
+
+type QueueManagerJobCounts {
+  latest: Float!
+  active: Float!
+  waiting: Float!
+  waitingChildren: Float!
+  prioritized: Float!
+  completed: Float!
+  failed: Float!
+  delayed: Float!
+  paused: Float!
+}
+
+type QueueManagerRetentionWindow {
+  count: Float
+  age: Float
+}
+
+type QueueManagerRetention {
+  completed: QueueManagerRetentionWindow
+  failed: QueueManagerRetentionWindow
+}
+
+type QueueManagerQueueSummary {
+  name: String!
+  counts: QueueManagerJobCounts!
+  isPaused: Boolean!
+  retention: QueueManagerRetention
+}
+
+type QueueManagerJobJson {
+  id: String
+  name: String!
+  timestamp: Float!
+  processedOn: Float
+  finishedOn: Float
+  attemptsMade: Float!
+  failedReason: String
+  stacktrace: [String!]!
+  data: JSON
+  returnValue: JSON
+  opts: JSON
+  delay: Float
+  progress: JSON
+}
+
+type QueueManagerJob {
+  json: QueueManagerJobJson!
+  state: String!
+  logs: [String!]!
+}
+
+type QueueManagerPaginatedJobs {
+  jobs: [QueueManagerJobJson!]!
+  totalCount: Float!
+  page: Float!
+  pageSize: Float!
+}
+
+type QueueManagerRedisMemory {
+  used: Float!
+  total: Float!
+  peak: Float!
+  fragmentationRatio: Float!
+}
+
+type QueueManagerRedisClients {
+  connected: Float!
+  blocked: Float!
+}
+
+type QueueManagerRedisStats {
+  version: String!
+  mode: String!
+  port: Float!
+  os: String!
+  uptime: Float!
+  memory: QueueManagerRedisMemory!
+  clients: QueueManagerRedisClients!
+}
+
+type QueueManagerMetricsMeta {
+  count: Float!
+  prevTS: Float!
+  prevCount: Float!
+}
+
+type QueueManagerMetrics {
+  meta: QueueManagerMetricsMeta!
+  data: [Float!]!
+  count: Float!
+}
+
+type Query {
+  queueManagerGetQueues: [QueueManagerQueueSummary!]!
+  queueManagerFindQueue(name: String!): QueueManagerQueueSummary
+  queueManagerPaginateJobs(
+    queueName: String!
+    status: String!
+    page: Float!
+    pageSize: Float!
+  ): QueueManagerPaginatedJobs!
+  queueManagerFindJob(queueName: String!, jobId: String!): QueueManagerJob
+  queueManagerGetRedisStats: QueueManagerRedisStats!
+  queueManagerGetMetrics(
+    queueName: String!
+    type: String!
+    start: Float
+    end: Float
+  ): QueueManagerMetrics!
+}
+
+type Mutation {
+  # operate tier
+  queueManagerRetryJob(queueName: String!, jobId: String!): Boolean!
+  queueManagerRetryAllJobs(queueName: String!): Boolean!
+  queueManagerPromoteJob(queueName: String!, jobId: String!): Boolean!
+  queueManagerPromoteAllJobs(queueName: String!): Boolean!
+  queueManagerPauseQueue(queueName: String!): Boolean!
+  queueManagerResumeQueue(queueName: String!): Boolean!
+
+  # author tier
+  queueManagerAddJob(
+    queueName: String!
+    name: String!
+    data: JSON!
+    opts: JSON
+  ): QueueManagerJobJson!
+  queueManagerDuplicateJob(
+    queueName: String!
+    jobId: String!
+    name: String!
+    data: JSON!
+    opts: JSON
+  ): QueueManagerJobJson!
+  queueManagerUpdateJobData(queueName: String!, jobId: String!, data: JSON!): Boolean!
+
+  # destroy tier
+  queueManagerCleanQueue(queueName: String!, status: String!, graceMs: Float!): Boolean!
+  queueManagerEmptyQueue(queueName: String!): Boolean!
+  queueManagerObliterateQueue(queueName: String!): Boolean!
+}
