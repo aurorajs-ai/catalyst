@@ -1,17 +1,18 @@
 /**
  * E2E smoke test — Reporting pipeline (T19.3)
  *
- * Proves the full Phase-1+3 pipeline end-to-end:
+ * Proves the full Phase-1+3 pipeline end-to-end using the IAM cube
+ * (`reporting.iam.accounts-by-role`):
  *
- *   1. Pilot cube is registered and appears in the catalog.
+ *   1. The cube is registered and its seeded system report appears in the catalog.
  *   2. executeReport returns data rows scoped to the authenticated account's tenants.
  *   3. lastRunAt and lastRowCount are updated on the system report row after execution.
  *
  * PREREQUISITE (operator dependency):
- *   - A running PostgreSQL instance with the reporting_report table created
- *     (migration 0001_create_example_demo_table.sql or equivalent must have run).
+ *   - A running PostgreSQL instance with the reporting_report + iam_account /
+ *     iam_role / iam_role_account tables created and migrated.
  *   - The read-only pool role (REPORTING_POOL_*) must be provisioned in the DB.
- *   - At least one row in reporting_report must exist so the pilot cube returns data.
+ *   - The system report row for the cube must be seeded (auto-seeded on boot).
  *
  * DB-DEPENDENT: This test is SKIPPED by default (see REPORTING_E2E=true env-var gate below).
  * To run locally:
@@ -41,7 +42,6 @@ import {
   ReportingExecuteReportReportHandler,
   ReportingGetReportingCatalogReportHandler,
 } from '@app/reporting/report';
-import type { CatalogGroup } from '@app/reporting/report/application/get-reporting-catalog/reporting-get-reporting-catalog-report.handler';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Sequelize } from 'sequelize-typescript';
@@ -63,7 +63,7 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
     timezone: 'UTC',
     currentAccount: {
       id: '00000000-0000-0000-0000-000000000001',
-      dPermissions: { all: ['reporting.report.get-reporting-catalog', 'reporting.report.execute'] },
+      dPermissions: { all: ['reporting.report.get'] },
       dTenants: [],
     },
   };
@@ -84,32 +84,31 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
   });
 
   // ---------------------------------------------------------------------------
-  // Test 1 — Pilot cube appears in the catalog
+  // Test 1 — IAM cube appears in the catalog
   // ---------------------------------------------------------------------------
-  it('pilot cube appears in the get-reporting-catalog response', async () => {
+  it('IAM cube appears in the get-reporting-catalog response', async () => {
     const catalogHandler = app.get(ReportingGetReportingCatalogReportHandler);
 
-    const groups: CatalogGroup[] = await catalogHandler.main({}, undefined, fakeHandlerMeta as any);
+    // The catalog handler returns a FLAT ReportingReport[] (grouping is client-side).
+    const reports = await catalogHandler.main({}, undefined, fakeHandlerMeta as any);
 
-    // At least one group with a report whose definitionKey starts with 'reporting.pilot'
-    const allReports = groups.flatMap((g) => g.reports);
-    const pilotReport = allReports.find((r) => r.definitionKey === 'reporting.pilot');
+    const iamReport = reports.find((r) => r.definitionKey === 'reporting.iam.accounts-by-role');
 
-    expect(pilotReport).toBeDefined();
-    expect(pilotReport?.isSystem).toBe(true);
+    expect(iamReport).toBeDefined();
+    expect(iamReport?.isSystem).toBe(true);
   });
 
   // ---------------------------------------------------------------------------
   // Test 2 — executeReport returns a result (rows or tooLarge)
   // ---------------------------------------------------------------------------
-  it('executeReport returns data for the pilot cube', async () => {
+  it('executeReport returns data for the IAM cube', async () => {
     const executeHandler = app.get(ReportingExecuteReportReportHandler);
 
     const input: ExecuteReportInput = {
-      definitionKey: 'reporting.pilot',
+      definitionKey: 'reporting.iam.accounts-by-role',
       selection: {
-        dimensions: ['category'],
-        measures: ['total_reports'],
+        dimensions: ['role', 'is_active'],
+        measures: ['total_accounts'],
       },
     };
 
@@ -132,10 +131,10 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
     const executeHandler = app.get(ReportingExecuteReportReportHandler);
 
     const input: ExecuteReportInput = {
-      definitionKey: 'reporting.pilot',
+      definitionKey: 'reporting.iam.accounts-by-role',
       selection: {
-        dimensions: ['category'],
-        measures: ['total_reports'],
+        dimensions: ['role', 'is_active'],
+        measures: ['total_accounts'],
       },
     };
 
@@ -147,7 +146,7 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
 
     const [rows] = await sequelize.query(
       `SELECT last_run_at, last_row_count FROM reporting_report
-       WHERE definition_key = 'reporting.pilot' AND is_system = true
+       WHERE definition_key = 'reporting.iam.accounts-by-role' AND is_system = true
        LIMIT 1`,
       { raw: true },
     );

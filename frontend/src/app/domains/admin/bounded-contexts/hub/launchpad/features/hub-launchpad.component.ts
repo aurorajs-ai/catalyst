@@ -29,7 +29,7 @@ import {
   type DashboardGridItem,
   type DashboardGridItemGeometry,
   dockColsForViewport,
-} from '../../../../../../../@aurora/modules/dashboard/components';
+} from '@aurora';
 import { APP_LIST_CONFIG } from '../../app';
 import {
   myPreferencesQuery,

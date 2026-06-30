@@ -177,5 +177,39 @@ describe('ReportQueryBuilder', () => {
       // Must be parseable as 42, not undefined/NaN/0
       expect(parseInt(String(result.rows[0][0]), 10)).toBe(42);
     });
+
+    it('baseFilter predicates appear in the generated WHERE clause', async () => {
+      // RED: this test must FAIL before cube.baseFilter is spliced into wherePredicates
+      // in buildSql. The builder currently only merges tenantPredicates and extraWhere;
+      // baseFilter is not yet read from the cube.
+      //
+      // GREEN: once buildSql reads cube.baseFilter and inserts it between tenantPredicates
+      // and extraWhere, the generated SQL will include the predicate and this test passes.
+      //
+      // REFACTOR note: the predicate is a developer-written fixed SQL fragment (not user input),
+      // so it is safe to embed verbatim — same trust model as the JOIN clauses in cube.joins.
+      const cubeWithBaseFilter: ReportCube = {
+        ...salesCube,
+        baseFilter: ['x.deleted_at IS NULL'],
+      };
+
+      const sequelize = makeMockSequelize([]);
+      const builder = new ReportQueryBuilder(sequelize as any);
+
+      // Pass a tenant predicate too — baseFilter must appear alongside tenant predicates
+      const tenantPredicates = ['o.tenant_id IN (:dTenants_orders)'];
+      await builder.buildAndExecute(cubeWithBaseFilter, salesSelection, tenantPredicates, {
+        binds: { dTenants_orders: ['tenant-1'] },
+      });
+
+      const [calledSql] = sequelize.query.mock.calls[0];
+
+      // The WHERE clause must contain the baseFilter predicate verbatim.
+      expect(calledSql).toContain('x.deleted_at IS NULL');
+      // It must also still contain the tenant predicate — baseFilter doesn't replace it.
+      expect(calledSql).toContain('o.tenant_id IN (:dTenants_orders)');
+      // Removing baseFilter from the cube definition would break this assertion,
+      // proving the test is not tautological.
+    });
   });
 });

@@ -132,6 +132,26 @@ export interface ReportCube {
   /** Optional joins. */
   joins?: CubeJoin[];
   /**
+   * Fixed WHERE predicates applied to EVERY execution of this cube.
+   *
+   * Each entry is a raw SQL fragment written by the cube author (a developer, reviewed via PR).
+   * These are NOT user-supplied values and carry NO bind parameters — they are developer-trusted
+   * fixed conditions, analogous to the JOIN clauses in `cube.joins`.
+   *
+   * Typical use: permanent scoping conditions that should never be overridable at runtime —
+   * e.g. excluding system/internal rows (`'acc.type != 'system''`), restricting to a status,
+   * or a soft-delete guard IF the table is paranoid. (Aurora currently uses hard delete, so a
+   * deleted_at guard is not needed today, but the engine bypasses Sequelize hooks via raw SQL,
+   * so any such guard must be expressed here explicitly.)
+   *
+   * Predicate ordering in the generated WHERE clause:
+   *   tenantPredicates → baseFilter → extraWhere (caller-supplied runtime filters)
+   *
+   * @example
+   * baseFilter: ["acc.type != 'system'"]
+   */
+  baseFilter?: string[];
+  /**
    * Tenant column mapping by table alias.
    * EVERY table referenced by the cube (primary + all joins) MUST have an entry here.
    * A cube missing any entry is non-executable (BR-REPORT: tenant-scoping-always).

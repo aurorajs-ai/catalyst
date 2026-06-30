@@ -20,13 +20,9 @@
  */
 
 import { inject } from '@angular/core';
+import type { ExecuteReportParams, ReportDefinition, ReportResultFE } from '@aurora';
 import { Apollo } from 'apollo-angular';
 import { map, type Observable } from 'rxjs';
-import type { ExecuteReportParams } from '../../../../../../../@aurora/report-viewer/report-fetch-adapter';
-import type {
-  ReportDefinition,
-  ReportResultFE,
-} from '../../../../../../../@aurora/report-viewer/report-viewer.types';
 import { EXECUTE_REPORT_MUTATION } from './execute-report.graphql';
 import {
   buildExecuteReportPayload,

@@ -13,7 +13,7 @@ import type { AuroraWidgetDef } from '@aurora';
 import type {
   DashboardGridItem,
   DashboardGridItemGeometry,
-} from '../../../../../../@aurora/modules/dashboard/components';
+} from '@aurora';
 import type { DashboardSaveLayoutItem, DashboardSaveMyLayoutInput } from '../layout';
 import { findNextPosition } from './dashboard.helpers';
 

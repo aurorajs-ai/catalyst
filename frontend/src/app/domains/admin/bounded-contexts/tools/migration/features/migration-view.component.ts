@@ -1,5 +1,6 @@
 // #region AI customizations
 import { Component, inject, input, linkedSignal, signal, viewChildren } from '@angular/core';
+import { parseGqlFields } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -14,7 +15,6 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import { parseGqlFields } from '@src/src/@aurora/modules/graphql/parse-gql-fields';
 import { type ToolsMigration } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { lastValueFrom } from 'rxjs';

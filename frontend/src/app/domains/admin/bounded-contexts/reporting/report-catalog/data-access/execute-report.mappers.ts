@@ -8,13 +8,13 @@
  * Used by execute-report.fetcher.ts (which does carry Angular/Apollo imports).
  */
 
-import type { ExecuteReportParams } from '../../../../../../../@aurora/report-viewer/report-fetch-adapter';
 import type {
+  ExecuteReportParams,
   ExecuteReportResultFE,
   ReportColumnMeta,
   ReportDefinition,
   ReportResultFE,
-} from '../../../../../../../@aurora/report-viewer/report-viewer.types';
+} from '@aurora';
 
 // ---------------------------------------------------------------------------
 // Raw GraphQL response shapes (mirror backend ReportingReportResult)

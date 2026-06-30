@@ -16,8 +16,8 @@
  * No `id` field. Any regression back to the V1 id-sentinel will fail these tests.
  */
 
+import type { ReportDefinition } from '@aurora';
 import { describe, expect, it } from 'vitest';
-import type { ReportDefinition } from '../../../../../../../@aurora/report-viewer/report-viewer.types';
 import {
   buildExecuteReportPayload,
   mapGqlResultToFE,

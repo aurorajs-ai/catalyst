@@ -1,11 +1,15 @@
 /**
  * Unit tests for ReportingGetReportingCatalogReportHandler.
  *
+ * Wire contract: the handler returns a FLAT ReportingReport[] matching the SDL
+ * (`reportingGetReportingCatalogReport: [ReportingReport]!`). Category grouping
+ * and the favorites section are done CLIENT-SIDE in the catalog component.
+ *
  * Spec scenarios covered:
  *   - "Account without reporting permission receives empty catalog"
  *   - "Account only sees reports within their tenant scope"
- *   - "Catalog response includes favorites section"
- *   - "Catalog response groups reports by category"
+ *   - "Account-scoped reports are visible only to their owner"
+ *   - "Response is a flat list of reports (NOT grouped) — guards the SDL contract"
  */
 import { Test } from '@nestjs/testing';
 
@@ -68,7 +72,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
   let handler: ReportingGetReportingCatalogReportHandler;
 
   const mockGetReportsService = { main: jest.fn() };
-  const mockGetReportsFavoritesService = { main: jest.fn() };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -78,10 +81,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
         {
           provide: 'REPORTING_GET_REPORTS_SERVICE',
           useValue: mockGetReportsService,
-        },
-        {
-          provide: 'REPORTING_GET_REPORT_FAVORITES_SERVICE',
-          useValue: mockGetReportsFavoritesService,
         },
       ],
     }).compile();
@@ -110,7 +109,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
   // ────────────────────────────────────────────────────────────────────────
   // Scenario 2: Account only sees reports within their tenant scope
   // ────────────────────────────────────────────────────────────────────────
-  it('filters reports to those matching account.dTenants', async () => {
+  it('filters reports to those matching account.dTenants (null tenant = global)', async () => {
     const account = makeAccount({ dTenants: ['tenant-A'] });
 
     const reportTenantA = makeReport({ id: 'r-a', tenantId: 'tenant-A', category: 'Finance' });
@@ -123,7 +122,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
     });
 
     mockGetReportsService.main.mockResolvedValue([reportTenantA, reportTenantB, reportNullTenant]);
-    mockGetReportsFavoritesService.main.mockResolvedValue([]);
 
     const result = await handler.main(undefined, undefined, {
       timezone: 'UTC',
@@ -131,8 +129,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       currentAccount: account,
     } as any);
 
-    const allReports = result.flatMap((g: { reports: unknown[] }) => g.reports);
-    const ids = allReports.map((r: { id: string }) => r.id);
+    const ids = result.map((r: { id: string }) => r.id);
     expect(ids).toContain('r-a');
     expect(ids).not.toContain('r-b');
     // null tenantId system report is included (global)
@@ -140,16 +137,26 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
   });
 
   // ────────────────────────────────────────────────────────────────────────
-  // Scenario 3: Catalog response includes favorites section
+  // Scenario 3: Account-scoped reports are visible only to their owner
   // ────────────────────────────────────────────────────────────────────────
-  it('includes a favorites group when account has favorited reports', async () => {
-    const account = makeAccount();
-    const favReport = makeReport({ id: 'fav-1', category: 'Finance' });
+  it('hides account-scoped reports owned by a different account', async () => {
+    const account = makeAccount({ id: 'me', dTenants: ['tenant-A'] });
 
-    mockGetReportsService.main.mockResolvedValue([favReport]);
-    mockGetReportsFavoritesService.main.mockResolvedValue([
-      { reportId: 'fav-1', accountId: account.id, isFavorite: true },
-    ]);
+    const mine = makeReport({
+      id: 'mine',
+      isSystem: false,
+      accountId: 'me',
+      tenantId: 'tenant-A',
+    });
+    const someoneElses = makeReport({
+      id: 'theirs',
+      isSystem: false,
+      accountId: 'other',
+      tenantId: 'tenant-A',
+    });
+    const system = makeReport({ id: 'sys', isSystem: true, accountId: null, tenantId: 'tenant-A' });
+
+    mockGetReportsService.main.mockResolvedValue([mine, someoneElses, system]);
 
     const result = await handler.main(undefined, undefined, {
       timezone: 'UTC',
@@ -157,23 +164,24 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       currentAccount: account,
     } as any);
 
-    const favGroup = result.find((g: { group: string }) => g.group === '__favorites__');
-    expect(favGroup).toBeDefined();
-    expect(favGroup.reports).toHaveLength(1);
-    expect(favGroup.reports[0].id).toBe('fav-1');
+    const ids = result.map((r: { id: string }) => r.id);
+    expect(ids).toContain('mine'); // own account-scoped report
+    expect(ids).toContain('sys'); // system report visible to all
+    expect(ids).not.toContain('theirs'); // another account's private report
   });
 
   // ────────────────────────────────────────────────────────────────────────
-  // Scenario 4: Reports grouped by category
+  // Scenario 4: Response is a FLAT list of reports (NOT grouped).
+  // This guards the SDL contract `[ReportingReport]!` — a regression to the old
+  // CatalogGroup[] shape would make result[i].id undefined and fail here (and
+  // GraphQL would throw "Cannot return null for non-nullable field id").
   // ────────────────────────────────────────────────────────────────────────
-  it('groups reports by category', async () => {
+  it('returns a flat ReportingReport[] with top-level id (not a grouped shape)', async () => {
     const account = makeAccount();
     const r1 = makeReport({ id: 'r1', category: 'Finance', tenantId: 'tenant-A' });
-    const r2 = makeReport({ id: 'r2', category: 'Finance', tenantId: 'tenant-A' });
-    const r3 = makeReport({ id: 'r3', category: 'HR', tenantId: 'tenant-A' });
+    const r2 = makeReport({ id: 'r2', category: 'HR', tenantId: 'tenant-A' });
 
-    mockGetReportsService.main.mockResolvedValue([r1, r2, r3]);
-    mockGetReportsFavoritesService.main.mockResolvedValue([]);
+    mockGetReportsService.main.mockResolvedValue([r1, r2]);
 
     const result = await handler.main(undefined, undefined, {
       timezone: 'UTC',
@@ -181,12 +189,14 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       currentAccount: account,
     } as any);
 
-    const financeGroup = result.find((g: { group: string }) => g.group === 'Finance');
-    const hrGroup = result.find((g: { group: string }) => g.group === 'HR');
-
-    expect(financeGroup).toBeDefined();
-    expect(financeGroup.reports).toHaveLength(2);
-    expect(hrGroup).toBeDefined();
-    expect(hrGroup.reports).toHaveLength(1);
+    expect(Array.isArray(result)).toBe(true);
+    expect(result).toHaveLength(2);
+    // Every element is a report with a top-level id — NOT a { group, reports } wrapper.
+    for (const r of result as unknown as Array<Record<string, unknown>>) {
+      expect(typeof r['id']).toBe('string');
+      expect(r).toHaveProperty('definitionKey');
+      expect(r).not.toHaveProperty('group');
+      expect(r).not.toHaveProperty('reports');
+    }
   });
 });
