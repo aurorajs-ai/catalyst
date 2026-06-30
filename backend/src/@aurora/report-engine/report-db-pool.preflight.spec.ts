@@ -35,6 +35,20 @@ const HAS_WRITE = [{ has_write: true }];
 // ---------------------------------------------------------------------------
 
 describe('ReportPreflightService', () => {
+  // Enforced-path scenarios run with a dedicated read-only role configured
+  // (REPORTS_DB_USER set). The dev-fallback scenario deletes it explicitly.
+  const ORIGINAL_REPORTS_DB_USER = process.env['REPORTS_DB_USER'];
+  beforeEach(() => {
+    process.env['REPORTS_DB_USER'] = 'reports_ro';
+  });
+  afterEach(() => {
+    if (ORIGINAL_REPORTS_DB_USER === undefined) {
+      delete process.env['REPORTS_DB_USER'];
+    } else {
+      process.env['REPORTS_DB_USER'] = ORIGINAL_REPORTS_DB_USER;
+    }
+  });
+
   describe('Scenario: Successful preflight — read-only role has no effective write access', () => {
     it('completes onModuleInit without throwing when introspection returns no write access', async () => {
       const seq = makeSequelize();
@@ -149,6 +163,31 @@ describe('ReportPreflightService', () => {
       const mockPool: any = { query: jest.fn(), close: jest.fn() };
       const svc = new ReportPreflightService(mockPool);
       expect(svc).toBeDefined();
+    });
+  });
+
+  describe('Scenario: Dev fallback — REPORTS_DB_USER unset (no dedicated read-only role)', () => {
+    it('skips the write-denial check and does NOT fail boot (dev fallback), running only connectivity', async () => {
+      delete process.env['REPORTS_DB_USER'];
+      const seq = makeSequelize();
+      // Only the connectivity query is mocked — the privilege introspection must NOT run.
+      seq.query.mockResolvedValueOnce(CONNECTIVITY_OK);
+
+      const svc = new ReportPreflightService(seq);
+      await expect(svc.onModuleInit()).resolves.not.toThrow();
+
+      // Guard works: the write-denial introspection query is never issued.
+      // If the dev guard were removed, a second query would run (and this assertion fails).
+      expect(seq.query).toHaveBeenCalledTimes(1);
+    });
+
+    it('still fails boot if connectivity itself fails — connectivity is always enforced', async () => {
+      delete process.env['REPORTS_DB_USER'];
+      const seq = makeSequelize();
+      seq.query.mockRejectedValueOnce(new Error('connection refused'));
+
+      const svc = new ReportPreflightService(seq);
+      await expect(svc.onModuleInit()).rejects.toThrow(InternalServerErrorException);
     });
   });
 });
