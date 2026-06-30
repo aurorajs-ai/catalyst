@@ -62,7 +62,24 @@ export class ReportPreflightService implements OnModuleInit {
       );
     }
 
-    // Step 2: effective privilege check (fail-closed)
+    // Dev guard: only ENFORCE read-only when a dedicated reporting role is configured.
+    // Without REPORTS_DB_USER the pool falls back to the MAIN (write-capable) credentials
+    // (see report-db-pool.provider) so the app can still boot in local development. In that
+    // case we do NOT abort boot — but we WARN loudly, because the engine is NOT running
+    // read-only. Production MUST set REPORTS_DB_USER (SOPS) so the fail-closed check below runs.
+    if (!process.env['REPORTS_DB_USER']) {
+      this.logger.warn(
+        '[ReportPreflightService] REPORTS_DB_USER is NOT set — the report pool is using the main ' +
+          '(write-capable) database credentials as a DEV FALLBACK. Read-only enforcement is SKIPPED. ' +
+          'This is for local development ONLY. In production you MUST provision a dedicated read-only ' +
+          'role and set REPORTS_DB_USER / REPORTS_DB_PASSWORD via SOPS — otherwise report execution ' +
+          'runs without the read-only safety net.',
+      );
+      return;
+    }
+
+    // Step 2: effective privilege check (fail-closed) — enforced whenever a dedicated
+    // reporting role is configured.
     //
     // has_table_privilege resolves the full privilege chain: direct grants +
     // role-membership inheritance + PUBLIC grants. This is the only correct way

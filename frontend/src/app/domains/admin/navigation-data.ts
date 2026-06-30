@@ -12,11 +12,11 @@ export const navigationData = () => ({
   // "Plataforma": módulos transversales de administración de la plataforma.
   navMain: [
     ...hubNavigation,
+    ...reportingNavigation,
+    ...queueManagerNavigation,
+    ...sapIntegrationNavigation,
     ...iamNavigation,
     ...oAuthNavigation,
-    ...queueManagerNavigation,
-    ...reportingNavigation,
-    ...sapIntegrationNavigation,
     ...toolsNavigation,
   ] satisfies NavItem[],
   navSecondary: [

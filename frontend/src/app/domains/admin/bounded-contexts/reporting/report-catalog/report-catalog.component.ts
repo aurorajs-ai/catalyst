@@ -232,11 +232,17 @@ const numFmt = new Intl.NumberFormat('es-ES');
                             />
                           </button>
                         </div>
-                        <hlm-hover-card-portal>
-                          <ng-container
-                            *ngTemplateOutlet="hoverContent; context: { $implicit: report, t: t }"
-                          />
-                        </hlm-hover-card-portal>
+                        <ng-template hlmHoverCardPortal>
+                          <div
+                            class="bg-popover border-border w-[296px] rounded-xl border p-4"
+                            hlmHoverCardContent
+                            style="box-shadow: 0 16px 44px rgba(0,0,0,.28)"
+                          >
+                            <ng-container
+                              *ngTemplateOutlet="hoverContent; context: { $implicit: report, t: t }"
+                            />
+                          </div>
+                        </ng-template>
                       </div>
                     }
                   </div>
@@ -305,11 +311,17 @@ const numFmt = new Intl.NumberFormat('es-ES');
                             />
                           </button>
                         </div>
-                        <hlm-hover-card-portal>
-                          <ng-container
-                            *ngTemplateOutlet="hoverContent; context: { $implicit: report, t: t }"
-                          />
-                        </hlm-hover-card-portal>
+                        <ng-template hlmHoverCardPortal>
+                          <div
+                            class="bg-popover border-border w-[296px] rounded-xl border p-4"
+                            hlmHoverCardContent
+                            style="box-shadow: 0 16px 44px rgba(0,0,0,.28)"
+                          >
+                            <ng-container
+                              *ngTemplateOutlet="hoverContent; context: { $implicit: report, t: t }"
+                            />
+                          </div>
+                        </ng-template>
                       </div>
                     }
                   </div>
@@ -397,55 +409,49 @@ const numFmt = new Intl.NumberFormat('es-ES');
         let-report
         let-t="t"
       >
-        <div
-          class="bg-popover border-border w-[296px] rounded-xl border p-4"
-          hlmHoverCardContent
-          style="box-shadow: 0 16px 44px rgba(0,0,0,.28)"
-        >
-          <div class="mb-2 flex items-center gap-2">
-            <div
-              class="flex size-7 shrink-0 items-center justify-center rounded-md"
-              [style.background-color]="categoryColor(report.category) + '21'"
-            >
-              <ng-icon
-                name="lucideBarChart2"
-                aria-hidden="true"
-                class="size-4"
-                [style.color]="categoryColor(report.category)"
-              />
-            </div>
-            <span class="text-[13.5px] font-semibold">{{ report.name }}</span>
-          </div>
-          <span
-            class="mb-3 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
+        <div class="mb-2 flex items-center gap-2">
+          <div
+            class="flex size-7 shrink-0 items-center justify-center rounded-md"
             [style.background-color]="categoryColor(report.category) + '21'"
-            [style.color]="categoryColor(report.category)"
           >
-            {{ report.category }}
-          </span>
-          <p class="text-muted-foreground mb-3 text-[12.5px] leading-[1.55]">
-            {{ report.description }}
-          </p>
-          <hr class="border-border mb-3" />
-          <div class="grid grid-cols-2 gap-2 text-[12px]">
-            <div>
-              <span class="text-muted-foreground block">
-                {{ t('reporting.HeaderFrequency') }}
-              </span>
-              <p class="font-medium">{{ report.updateFrequency ?? '—' }}</p>
-            </div>
-            <div>
-              <span class="text-muted-foreground block">{{ t('reporting.HeaderRows') }}</span>
-              <p class="font-medium">
-                {{ report.lastRowCount != null ? formatNum(report.lastRowCount) : '—' }}
-              </p>
-            </div>
-            <div class="col-span-2">
-              <span class="text-muted-foreground block">
-                {{ t('reporting.HeaderUpdated') }}
-              </span>
-              <p class="font-medium">{{ relative(report.lastRunAt, t) || '—' }}</p>
-            </div>
+            <ng-icon
+              name="lucideBarChart2"
+              aria-hidden="true"
+              class="size-4"
+              [style.color]="categoryColor(report.category)"
+            />
+          </div>
+          <span class="text-[13.5px] font-semibold">{{ report.name }}</span>
+        </div>
+        <span
+          class="mb-3 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
+          [style.background-color]="categoryColor(report.category) + '21'"
+          [style.color]="categoryColor(report.category)"
+        >
+          {{ report.category }}
+        </span>
+        <p class="text-muted-foreground mb-3 text-[12.5px] leading-[1.55]">
+          {{ report.description }}
+        </p>
+        <hr class="border-border mb-3" />
+        <div class="grid grid-cols-2 gap-2 text-[12px]">
+          <div>
+            <span class="text-muted-foreground block">
+              {{ t('reporting.HeaderFrequency') }}
+            </span>
+            <p class="font-medium">{{ report.updateFrequency ?? '—' }}</p>
+          </div>
+          <div>
+            <span class="text-muted-foreground block">{{ t('reporting.HeaderRows') }}</span>
+            <p class="font-medium">
+              {{ report.lastRowCount != null ? formatNum(report.lastRowCount) : '—' }}
+            </p>
+          </div>
+          <div class="col-span-2">
+            <span class="text-muted-foreground block">
+              {{ t('reporting.HeaderUpdated') }}
+            </span>
+            <p class="font-medium">{{ relative(report.lastRunAt, t) || '—' }}</p>
           </div>
         </div>
       </ng-template>
