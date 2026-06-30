@@ -1,0 +1,181 @@
+import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types';
+import { ReportQueryBuilder } from './report-query.builder';
+
+// ---------------------------------------------------------------------------
+// Fixture cube
+// ---------------------------------------------------------------------------
+
+const salesCube: ReportCube = {
+  key: 'test.sales',
+  resultMode: 'client',
+  primaryTableAlias: 'orders',
+  primaryTableSql: 'orders o',
+  dimensions: [
+    { key: 'status', expression: 'o.status', tableAlias: 'orders' },
+    { key: 'region', expression: 'o.region', tableAlias: 'orders' },
+  ],
+  measures: [
+    { key: 'total_amount', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+    { key: 'order_count', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' },
+  ],
+  tenantColumns: {
+    orders: { column: 'tenant_id', isArray: false },
+  },
+};
+
+const salesSelection: ReportSelection = {
+  dimensions: ['status', 'region'],
+  measures: ['total_amount', 'order_count'],
+};
+
+// ---------------------------------------------------------------------------
+// Mock Sequelize instance
+// ---------------------------------------------------------------------------
+
+/**
+ * Sequelize with QueryTypes.SELECT returns T[] directly (not [T[], Metadata]).
+ * The objects are keyed by the column alias used in the SELECT clause.
+ */
+function makeMockSequelize(rows: Record<string, unknown>[] = []): { query: jest.Mock } {
+  return {
+    query: jest.fn().mockResolvedValue(rows),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Tests
+// ---------------------------------------------------------------------------
+
+describe('ReportQueryBuilder', () => {
+  describe('Scenario: Result shape always contains columns, rows, and meta', () => {
+    it('returns an object with columns, rows, and meta when query succeeds', async () => {
+      const mockObjects = [
+        { status: 'active', region: 'north', total_amount: '1000', order_count: '5' },
+      ];
+      const sequelize = makeMockSequelize(mockObjects);
+      const builder = new ReportQueryBuilder(sequelize as any);
+
+      const result = await builder.buildAndExecute(salesCube, salesSelection, []);
+
+      expect(result).toHaveProperty('columns');
+      expect(result).toHaveProperty('rows');
+      expect(result).toHaveProperty('meta');
+      expect(Array.isArray(result.columns)).toBe(true);
+      expect(Array.isArray(result.rows)).toBe(true);
+    });
+
+    it('rows contains data from sequelize.query converted to column-ordered arrays', async () => {
+      const mockObjects = [
+        { status: 'active', region: 'north', total_amount: '1000', order_count: '5' },
+        { status: 'closed', region: 'south', total_amount: '500', order_count: '3' },
+      ];
+      const sequelize = makeMockSequelize(mockObjects);
+      const builder = new ReportQueryBuilder(sequelize as any);
+
+      const result = await builder.buildAndExecute(salesCube, salesSelection, []);
+
+      // Rows are ordered arrays following columns: [status, region, total_amount, order_count]
+      expect(result.rows).toEqual([
+        ['active', 'north', '1000', '5'],
+        ['closed', 'south', '500', '3'],
+      ]);
+    });
+  });
+
+  describe('Scenario: Columns list dimensions first, then measures', () => {
+    it('returns dimension columns before measure columns', async () => {
+      const sequelize = makeMockSequelize([]);
+      const builder = new ReportQueryBuilder(sequelize as any);
+
+      const result = await builder.buildAndExecute(salesCube, salesSelection, []);
+
+      const dimColumns = result.columns.filter((c: ColumnMeta) => c.type === 'dimension');
+      const measureColumns = result.columns.filter((c: ColumnMeta) => c.type === 'measure');
+
+      expect(dimColumns.length).toBe(2);
+      expect(measureColumns.length).toBe(2);
+
+      // All dimensions must appear before any measure in the array
+      const lastDimIndex = result.columns.findLastIndex((c: ColumnMeta) => c.type === 'dimension');
+      const firstMeasureIndex = result.columns.findIndex((c: ColumnMeta) => c.type === 'measure');
+
+      expect(lastDimIndex).toBeLessThan(firstMeasureIndex);
+    });
+
+    it('column keys match the selection dimensions followed by selection measures', async () => {
+      const sequelize = makeMockSequelize([]);
+      const builder = new ReportQueryBuilder(sequelize as any);
+
+      const result = await builder.buildAndExecute(salesCube, salesSelection, []);
+
+      const keys = result.columns.map((c: ColumnMeta) => c.key);
+      expect(keys).toEqual(['status', 'region', 'total_amount', 'order_count']);
+    });
+  });
+
+  describe('SQL construction', () => {
+    it('calls sequelize.query with parametrized binds (not raw string interpolation)', async () => {
+      const sequelize = makeMockSequelize([]);
+      const builder = new ReportQueryBuilder(sequelize as any);
+
+      const tenantPredicates = ['o.tenant_id IN (:dTenants_orders)'];
+      await builder.buildAndExecute(salesCube, salesSelection, tenantPredicates, {
+        binds: { dTenants_orders: ['tenant-1', 'tenant-2'] },
+      });
+
+      const [calledSql, calledOptions] = sequelize.query.mock.calls[0];
+
+      // SQL must be a string
+      expect(typeof calledSql).toBe('string');
+      // Options must carry bind object (parametrized, not interpolated)
+      expect(calledOptions).toHaveProperty('bind');
+    });
+
+    it('includes GROUP BY in the generated SQL', async () => {
+      const sequelize = makeMockSequelize([]);
+      const builder = new ReportQueryBuilder(sequelize as any);
+
+      await builder.buildAndExecute(salesCube, salesSelection, []);
+
+      const [calledSql] = sequelize.query.mock.calls[0];
+      expect(calledSql.toUpperCase()).toContain('GROUP BY');
+    });
+
+    it('wraps the GROUP BY query in SELECT COUNT(*) FROM (...) when countOnly=true', async () => {
+      // Bug fix: countOnly was declared in BuildExecuteOptions but never honoured in buildSql.
+      // Server mode uses countOnly=true for the total-groups query — must produce a count query.
+      const sequelize = makeMockSequelize([{ count: '42' }]);
+      const builder = new ReportQueryBuilder(sequelize as any);
+
+      await builder.buildAndExecute(salesCube, salesSelection, [], { countOnly: true });
+
+      const [calledSql] = sequelize.query.mock.calls[0];
+      const upper = calledSql.toUpperCase();
+      // Must be a COUNT wrapper, not a plain GROUP BY select
+      expect(upper).toContain('SELECT COUNT(*)');
+      expect(upper).toContain('FROM (');
+      // The inner GROUP BY must still be present (inside the subquery)
+      expect(upper).toContain('GROUP BY');
+    });
+
+    it('C1: countOnly path returns parseable numeric count in rows[0][0], not undefined', async () => {
+      // Real-seam test: mock ONLY sequelize.query, run the REAL builder.buildAndExecute.
+      // Before the fix, buildAndExecute routes the { count: '42' } object through
+      // objectsToArrays(rawRows, columns) where columns are [status, region, total_amount,
+      // order_count] — none matches 'count' → rows: [[undefined,undefined,undefined,undefined]].
+      // extractGroupCount(rows) then gets parseInt(undefined) = NaN → total:0.
+      // After the fix: countOnly path bypasses objectsToArrays and returns rows:[[42]] directly.
+      const sequelize = makeMockSequelize([{ count: '42' }]);
+      const builder = new ReportQueryBuilder(sequelize as any);
+
+      const result = await builder.buildAndExecute(salesCube, salesSelection, [], {
+        countOnly: true,
+      });
+
+      expect(result.rows).toHaveLength(1);
+      expect(result.rows[0]).toHaveLength(1);
+      // Must be parseable as 42, not undefined/NaN/0
+      expect(parseInt(String(result.rows[0][0]), 10)).toBe(42);
+    });
+  });
+});

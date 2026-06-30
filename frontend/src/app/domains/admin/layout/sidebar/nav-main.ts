@@ -18,6 +18,7 @@ import { iamIcons } from '../../bounded-contexts/iam/iam-icons.providers';
 import { lacremIcons } from '../../bounded-contexts/lacrem/lacrem-icons.providers';
 import { oAuthIcons } from '../../bounded-contexts/o-auth/o-auth-icons.providers';
 import { queueManagerIcons } from '../../bounded-contexts/queue-manager/queue-manager-icons.providers';
+import { reportingIcons } from '../../bounded-contexts/reporting/reporting-icons.providers';
 import { sapIntegrationIcons } from '../../bounded-contexts/sap-integration/sap-integration-icons.providers';
 import { toolsIcons } from '../../bounded-contexts/tools/tools-icons.providers';
 import { NavSubItems } from './nav-sub-items';
@@ -49,6 +50,7 @@ import type { NavItem, NavSubItem } from './types';
       ...iamIcons,
       ...oAuthIcons,
       ...lacremIcons,
+      ...reportingIcons,
       ...sapIntegrationIcons,
       ...queueManagerIcons,
       ...toolsIcons,

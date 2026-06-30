@@ -1,0 +1,184 @@
+/**
+ * Viewer mode-dispatch tests (T13 judgment-day finding #7).
+ *
+ * Guards the critical invariant: the viewer chooses the correct table composable
+ * based on `resultMode`:
+ *   - server  → `usePaginatedDataTable`  (tableBinding has `refetch` + `seed`)
+ *   - client  → `useStaticDataTable`     (tableBinding is a plain DataTableResult,
+ *                                          no `refetch` method)
+ *
+ * Mutation check: deleting the `if (mode === 'server')` branch in
+ * `ReportViewerComponent.executeReport()` causes both server-mode assertions to fail:
+ *   - `tableBinding()` has no `refetch` (useStaticDataTable returns plain DataTableResult)
+ *   - `binding.refetch()` is undefined, so the paginate-closure test also fails
+ *
+ * Bootstrap strategy: `overrideComponent` strips the heavy Spartan/DataTable template
+ * imports so JSDOM can instantiate the class without canvas/DOM rendering crashes.
+ * TranslocoTestingModule satisfies `inject(TranslocoService)` in the constructor.
+ *
+ * Timing: Angular effects do not fire until `TestBed.flushEffects()`. After the
+ * effect fires it dispatches `void executeReport(...)` — an async Promise. We flush
+ * effects, then wait one micro-tick for the Promise to resolve.
+ */
+import '@angular/compiler';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { of } from 'rxjs';
+import type { ExecuteReportParams } from '../../../../../../@aurora/report-viewer/report-fetch-adapter';
+import type {
+  ExecuteReportResultFE,
+  ReportDefinition,
+} from '../../../../../../@aurora/report-viewer/report-viewer.types';
+import { ReportViewerComponent } from './report-viewer.component';
+
+// ── Fixtures ──────────────────────────────────────────────────────────────────
+
+const mockResult: ExecuteReportResultFE = {
+  columns: [
+    { key: 'region', role: 'dimension', label: 'Region' },
+    { key: 'total', role: 'measure', label: 'Total' },
+  ],
+  rows: [['Spain', 100]],
+  meta: { total: 1, mode: 'server' },
+};
+
+function makeReport(resultMode: 'client' | 'server'): ReportDefinition {
+  return {
+    id: 'r1',
+    definitionKey: 'reporting.pilot',
+    name: 'Test',
+    description: '',
+    category: 'Test',
+    resultMode,
+    columns: mockResult.columns,
+  };
+}
+
+function makeSpy() {
+  const calls: ExecuteReportParams[] = [];
+  const fn = (params: ExecuteReportParams) => {
+    calls.push(params);
+    return of(mockResult);
+  };
+  return { fn, calls };
+}
+
+// ── Helper ────────────────────────────────────────────────────────────────────
+
+/**
+ * Flush Angular effects and wait for the async executeReport chain to settle.
+ *
+ * Flow: setInput() → effect() queued → flushEffects() runs it →
+ *       void executeReport(...) → Promise(adapter.fetch) resolves (micro-tick).
+ */
+async function runEffectsAndFlush(): Promise<void> {
+  TestBed.flushEffects();
+  // One micro-tick: resolves the `firstValueFrom(of(mockResult))` Promise inside fetch().
+  await Promise.resolve();
+  // One more: gives signal assignments (`tableBinding.set(...)`) a chance to propagate.
+  await Promise.resolve();
+}
+
+// ── Suite ─────────────────────────────────────────────────────────────────────
+
+describe('ReportViewerComponent — mode dispatch', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        ReportViewerComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: { reporting: {} }, es: { reporting: {} } },
+          translocoConfig: { defaultLang: 'en' },
+        }),
+      ],
+    });
+
+    // Strip heavy Spartan / DataTable imports so JSDOM can instantiate the class.
+    TestBed.overrideComponent(ReportViewerComponent, { set: { imports: [], template: '' } });
+  });
+
+  // ── Server mode ─────────────────────────────────────────────────────────────
+
+  describe('server mode', () => {
+    it('uses usePaginatedDataTable — tableBinding has refetch and seed', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('server'));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      const binding = component['tableBinding']() as unknown as Record<string, unknown> | null;
+      expect(binding).not.toBeNull();
+      // PaginatedDataTable exposes `refetch` and `seed`; StaticDataTable does not.
+      // Reverting the server branch → useStaticDataTable → no refetch → test fails.
+      expect(typeof binding?.['refetch']).toBe('function');
+      expect(typeof binding?.['seed']).toBe('function');
+    });
+
+    it('paginate closure calls executeFn again when invoked with new pagination', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('server'));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      // Initial fetch happened once.
+      const callsAfterInit = spy.calls.length;
+      expect(callsAfterInit).toBe(1);
+
+      // refetch() invokes the paginate closure → adapter.fetch() → executeFn again.
+      // This is the exact path that fires on every TanStack page/sort change.
+      const binding = component['tableBinding']() as unknown as { refetch: () => Promise<void> };
+      await binding.refetch();
+
+      // Removing the server branch makes refetch() undefined → TypeError above.
+      // Even if it somehow existed, executeFn would not be called again.
+      expect(spy.calls.length).toBeGreaterThan(callsAfterInit);
+    });
+  });
+
+  // ── Client mode ─────────────────────────────────────────────────────────────
+
+  describe('client mode', () => {
+    it('uses useStaticDataTable — tableBinding has no refetch method', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('client'));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      const binding = component['tableBinding']() as unknown as Record<string, unknown> | null;
+      expect(binding).not.toBeNull();
+      // StaticDataTable returns a plain DataTableResult — no `refetch`.
+      expect(typeof binding?.['refetch']).not.toBe('function');
+    });
+
+    it('calls executeFn exactly once — no re-fetch on change detection', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('client'));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      const callsAfterInit = spy.calls.length;
+
+      // Another detectChanges cycle must NOT trigger a re-fetch.
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      expect(spy.calls.length).toBe(callsAfterInit);
+    });
+  });
+});

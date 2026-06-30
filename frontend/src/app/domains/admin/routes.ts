@@ -57,6 +57,11 @@ export default [
         loadChildren: () =>
           import('./bounded-contexts/tools/tools.routes').then((m) => m.toolsRoutes),
       },
+      {
+        path: 'reporting',
+        loadChildren: () =>
+          import('./bounded-contexts/reporting/reporting.routes').then((m) => m.reportingRoutes),
+      },
     ],
   },
 ] satisfies Routes;

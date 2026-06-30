@@ -87,6 +87,7 @@ import { isElasticColumn, isRigidColumn, type DataTableColumnDef } from '../type
                   [class.sticky]="isHeaderSticky(header)"
                   [class.bg-muted]="isHeaderSticky(header)"
                   [class.z-30]="isHeaderSticky(header)"
+                  [class.text-right]="isHeaderRightAligned(header)"
                   hlmTh
                 >
                   @if (!header.isPlaceholder) {
@@ -262,6 +263,12 @@ export class DataTable<T> {
     const colDef = cell.column.columnDef as DataTableColumnDef<T>;
     const meta = colDef.meta as { overflow?: string } | undefined;
     return meta?.overflow === 'visible';
+  }
+
+  protected isHeaderRightAligned(header: Header<T, unknown>): boolean {
+    const colDef = header.column.columnDef as DataTableColumnDef<T>;
+    const meta = colDef.meta as { headerAlign?: string } | undefined;
+    return meta?.headerAlign === 'right';
   }
 
   protected cellTooltipFor(cell: Cell<T, unknown>): string | null {

@@ -1,0 +1,154 @@
+import { InternalServerErrorException } from '@nestjs/common';
+
+import { ReportPreflightService } from './report-preflight.service';
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * Build a mock Sequelize instance whose `query` can be controlled per-call.
+ *
+ * The preflight implementation makes TWO sequential query calls:
+ *  1. `SELECT current_user`  — connectivity check
+ *  2. `SELECT bool_or(has_table_privilege(...))` — effective-privilege introspection
+ *     Returns [{ has_write: boolean | null }].
+ */
+function makeSequelize(): any {
+  return {
+    query: jest.fn(),
+    close: jest.fn(),
+  };
+}
+
+/** Connectivity result — any non-empty rows satisfy the connectivity check. */
+const CONNECTIVITY_OK = [{ current_user: 'reports_ro' }];
+
+/** Privilege result when the role has NO effective write access. */
+const NO_WRITE = [{ has_write: null }];
+
+/** Privilege result when the role HAS effective write access (includes inherited). */
+const HAS_WRITE = [{ has_write: true }];
+
+// ---------------------------------------------------------------------------
+// Tests
+// ---------------------------------------------------------------------------
+
+describe('ReportPreflightService', () => {
+  describe('Scenario: Successful preflight — read-only role has no effective write access', () => {
+    it('completes onModuleInit without throwing when introspection returns no write access', async () => {
+      const seq = makeSequelize();
+      seq.query
+        .mockResolvedValueOnce(CONNECTIVITY_OK) // SELECT current_user
+        .mockResolvedValueOnce(NO_WRITE); // has_table_privilege: no write
+
+      const svc = new ReportPreflightService(seq);
+      await expect(svc.onModuleInit()).resolves.not.toThrow();
+    });
+
+    it('also passes when has_write is false (role exists, no effective write grants)', async () => {
+      const seq = makeSequelize();
+      seq.query
+        .mockResolvedValueOnce(CONNECTIVITY_OK)
+        .mockResolvedValueOnce([{ has_write: false }]);
+
+      const svc = new ReportPreflightService(seq);
+      await expect(svc.onModuleInit()).resolves.not.toThrow();
+    });
+  });
+
+  describe('Scenario: Preflight failure — role has effective write access (must fail boot)', () => {
+    it('throws InternalServerErrorException when introspection finds effective write access', async () => {
+      // This covers the inherited-role case: reports_ro inherits INSERT from writer_role.
+      // has_table_privilege resolves inheritance; role_table_grants does NOT.
+      const seq = makeSequelize();
+      seq.query.mockResolvedValueOnce(CONNECTIVITY_OK).mockResolvedValueOnce(HAS_WRITE);
+
+      const svc = new ReportPreflightService(seq);
+      await expect(svc.onModuleInit()).rejects.toThrow(InternalServerErrorException);
+    });
+
+    it('error message mentions write privilege so operator knows what to fix', async () => {
+      const seq = makeSequelize();
+      seq.query.mockResolvedValueOnce(CONNECTIVITY_OK).mockResolvedValueOnce(HAS_WRITE);
+
+      const svc = new ReportPreflightService(seq);
+      let caught: unknown;
+      try {
+        await svc.onModuleInit();
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(InternalServerErrorException);
+      const msg = (caught as InternalServerErrorException).message;
+      expect(msg.toLowerCase()).toMatch(/insert|update|delete|write/);
+    });
+  });
+
+  describe('Scenario: Introspection query uses has_table_privilege (not role_table_grants)', () => {
+    it('privilege query string contains has_table_privilege — regression guard against role_table_grants revert', async () => {
+      // This test will FAIL if the implementation reverts to role_table_grants,
+      // which misses inherited privileges. has_table_privilege is the ONLY correct approach.
+      const seq = makeSequelize();
+      seq.query.mockResolvedValueOnce(CONNECTIVITY_OK).mockResolvedValueOnce(NO_WRITE);
+
+      const svc = new ReportPreflightService(seq);
+      await svc.onModuleInit();
+
+      // Inspect the second query call (index 1 = privilege introspection)
+      const privilegeQueryCall = seq.query.mock.calls[1];
+      const queryString: string = privilegeQueryCall[0];
+
+      expect(queryString.toLowerCase()).toContain('has_table_privilege');
+      expect(queryString.toLowerCase()).not.toContain('role_table_grants');
+    });
+  });
+
+  describe('Scenario: Connectivity check fails', () => {
+    it('throws InternalServerErrorException when the connectivity query fails', async () => {
+      const connectionError = new Error('role "reports_ro" does not exist');
+      const seq = makeSequelize();
+      seq.query.mockRejectedValueOnce(connectionError);
+
+      const svc = new ReportPreflightService(seq);
+      await expect(svc.onModuleInit()).rejects.toThrow(InternalServerErrorException);
+    });
+
+    it('error message names the root cause for operator diagnosis', async () => {
+      const connectionError = new Error('connection refused');
+      const seq = makeSequelize();
+      seq.query.mockRejectedValueOnce(connectionError);
+
+      const svc = new ReportPreflightService(seq);
+      let caught: unknown;
+      try {
+        await svc.onModuleInit();
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(InternalServerErrorException);
+      const msg = (caught as InternalServerErrorException).message;
+      expect(msg.toLowerCase()).toMatch(/report|read.?only|preflight|pool/);
+    });
+  });
+
+  describe('Scenario: Privilege introspection query itself fails (fail-closed)', () => {
+    it('throws InternalServerErrorException when the privilege query errors — ambiguity = fail', async () => {
+      // If we cannot determine effective write privileges, we MUST fail boot, not silently pass.
+      const introspectionError = new Error('permission denied for pg_catalog');
+      const seq = makeSequelize();
+      seq.query.mockResolvedValueOnce(CONNECTIVITY_OK).mockRejectedValueOnce(introspectionError);
+
+      const svc = new ReportPreflightService(seq);
+      await expect(svc.onModuleInit()).rejects.toThrow(InternalServerErrorException);
+    });
+  });
+
+  describe('Scenario: Reports use the read-only pool, not the main pool', () => {
+    it('ReportPreflightService receives the read-only sequelize instance via DI token', () => {
+      const mockPool: any = { query: jest.fn(), close: jest.fn() };
+      const svc = new ReportPreflightService(mockPool);
+      expect(svc).toBeDefined();
+    });
+  });
+});

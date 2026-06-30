@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/reporting/report.aurora.yaml
+ */
+import { ReportingReport } from '@api/graphql';
+import {
+  ReportingDeleteReportByIdService,
+  ReportingFindReportByIdService,
+} from '@app/reporting/report';
+import { ReportFieldSchema } from '@app/reporting/report/domain';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ReportingDeleteReportByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteByIdService: ReportingDeleteReportByIdService,
+    private readonly findByIdService: ReportingFindReportByIdService,
+  ) {}
+
+  @EmitEvent('reporting.report.deleted')
+  @Format(ReportFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ReportingReport> {
+    const report = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!report) {
+      throw new NotFoundException(`Report with id: ${id}, not found`);
+    }
+
+    await this.deleteByIdService.main(id, constraint, handlerMeta);
+
+    return report;
+  }
+}

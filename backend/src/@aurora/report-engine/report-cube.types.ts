@@ -1,0 +1,234 @@
+/**
+ * Core type definitions for the Report Engine.
+ * HR-PORTS-001 COMPLY: no imports from @app or @api.
+ */
+
+// ---------------------------------------------------------------------------
+// Cube definition types
+// ---------------------------------------------------------------------------
+
+export type ResultMode = 'client' | 'server';
+
+export const RESULT_MODE = {
+  CLIENT: 'client',
+  SERVER: 'server',
+} as const;
+
+export type JoinType = 'inner' | 'left' | 'right';
+
+export const JOIN_TYPE = {
+  INNER: 'inner',
+  LEFT: 'left',
+  RIGHT: 'right',
+} as const;
+
+/** Cardinality of a join: one = the joined table does NOT multiply rows; many = it does. */
+export type JoinCardinality = 'one' | 'many';
+
+export const JOIN_CARDINALITY = {
+  ONE: 'one',
+  MANY: 'many',
+} as const;
+
+export type AggregateFunction = 'COUNT' | 'SUM' | 'AVG' | 'MIN' | 'MAX';
+
+export const AGGREGATE_FUNCTION = {
+  COUNT: 'COUNT',
+  SUM: 'SUM',
+  AVG: 'AVG',
+  MIN: 'MIN',
+  MAX: 'MAX',
+} as const;
+
+export type TimeGrain = 'day' | 'month' | 'year';
+
+export const TIME_GRAIN = {
+  DAY: 'day',
+  MONTH: 'month',
+  YEAR: 'year',
+} as const;
+
+export type ColumnType = 'dimension' | 'measure';
+
+export const COLUMN_TYPE = {
+  DIMENSION: 'dimension',
+  MEASURE: 'measure',
+} as const;
+
+/** Tenant column declaration for a single table/join alias. */
+export interface TenantColumnDeclaration {
+  /** The actual SQL column name for the tenant filter. */
+  column: string;
+  /** True when the column is uuid[] (array), false when scalar uuid FK. */
+  isArray: boolean;
+  /**
+   * True when NULL means "visible to everyone" (global records).
+   * Generates: `col IS NULL OR col && :dTenants` instead of just `col && :dTenants`.
+   */
+  nullable?: boolean;
+}
+
+/** A dimension column declaration inside a cube. */
+export interface CubeDimension {
+  /** Alias used in selections and result columns. */
+  key: string;
+  /** SQL expression (e.g. `orders.status`, `date_trunc('month', orders.created_at)`). */
+  expression: string;
+  /** Table alias this dimension belongs to. Used for cardinality checks. */
+  tableAlias: string;
+  /** Allowed time grains if this is a temporal column. Omit for non-temporal. */
+  timeGrains?: TimeGrain[];
+}
+
+/** A measure column declaration inside a cube. */
+export interface CubeMeasure {
+  /** Alias used in selections and result columns. */
+  key: string;
+  /** SQL expression for the value BEFORE applying the aggregate function. */
+  expression: string;
+  /** Table alias this measure belongs to. */
+  tableAlias: string;
+  /** The aggregate function to apply. */
+  aggregateFunction: AggregateFunction;
+  /** Optional unit label (e.g. '€', '%') for display purposes. */
+  unit?: string;
+}
+
+/** A join descriptor inside a cube definition. */
+export interface CubeJoin {
+  /** Alias for the joined table. Used to look up tenantColumns. */
+  tableAlias: string;
+  /** SQL for the JOIN clause, e.g. `LEFT JOIN iam.accounts a ON a.id = orders.account_id`. */
+  sql: string;
+  /** Join type. */
+  type: JoinType;
+  /**
+   * Cardinality relative to the primary (fact) table.
+   * `one` = does not multiply rows (safe for all aggregations).
+   * `many` = multiplies rows (SUM/AVG on the fact table become unsafe).
+   */
+  cardinality: JoinCardinality;
+}
+
+/** The cube definition — the compile-time whitelist for one report type. */
+export interface ReportCube {
+  /** Unique identifier string, e.g. `reporting.pilot`. */
+  key: string;
+  /**
+   * Result delivery mode.
+   * - `client`: single full query up to hard cap; client-side sort/filter.
+   * - `server`: server-side paginated query + COUNT query.
+   * Default: `client`.
+   */
+  resultMode: ResultMode;
+  /** The primary (fact) table alias. Also a key in tenantColumns. */
+  primaryTableAlias: string;
+  /** SQL fragment for the primary table / FROM clause (e.g. `orders o`). */
+  primaryTableSql: string;
+  /** Dimension whitelist. */
+  dimensions: CubeDimension[];
+  /** Measure whitelist. */
+  measures: CubeMeasure[];
+  /** Optional joins. */
+  joins?: CubeJoin[];
+  /**
+   * Tenant column mapping by table alias.
+   * EVERY table referenced by the cube (primary + all joins) MUST have an entry here.
+   * A cube missing any entry is non-executable (BR-REPORT: tenant-scoping-always).
+   */
+  tenantColumns: Record<string, TenantColumnDeclaration>;
+}
+
+// ---------------------------------------------------------------------------
+// Selection / Instance types (the runtime jsonb "what to query")
+// ---------------------------------------------------------------------------
+
+/** An applied sort directive. */
+export interface SortingState {
+  id: string;
+  desc: boolean;
+}
+
+/** An applied column filter. */
+export interface ColumnFilter {
+  id: string;
+  value: unknown;
+}
+
+/** Pagination input from the caller. */
+export interface PaginationInput {
+  page: number;
+  pageSize: number;
+}
+
+/**
+ * The INSTANCE / selection — the runtime subset of a cube chosen by the report definition.
+ * Every field here must be validated against the cube's whitelist before SQL construction.
+ */
+export interface ReportSelection {
+  /** Keys of dimensions to include. */
+  dimensions: string[];
+  /** Keys of measures to include. */
+  measures: string[];
+  /** Default filters to apply. */
+  filters?: ColumnFilter[];
+  /** Default sort. */
+  sort?: SortingState[];
+}
+
+// ---------------------------------------------------------------------------
+// Result types
+// ---------------------------------------------------------------------------
+
+/** Metadata for a single column in the query result. */
+export interface ColumnMeta {
+  /** Dimension or measure key. */
+  key: string;
+  /** Column type for rendering hints. */
+  type: ColumnType;
+  /** Display label. */
+  label?: string;
+  /** Unit suffix for measures (e.g. '€', '%'). */
+  unit?: string;
+}
+
+/** Metadata about the query execution result. */
+export interface ResultMeta {
+  /**
+   * Total number of groups (server mode: for pagination).
+   * null in client mode (no pagination).
+   */
+  total: number | null;
+  /** The result mode used for this execution. */
+  mode: ResultMode;
+}
+
+/** Normal execution result. */
+export interface ExecuteReportResult {
+  columns: ColumnMeta[];
+  rows: unknown[][];
+  meta: ResultMeta;
+}
+
+/** Sentinel returned when client-mode result exceeds the hard row cap. */
+export interface TooLargeResult {
+  tooLarge: true;
+  columns: [];
+  rows: [];
+  meta: { total: null };
+}
+
+export type ReportResult = ExecuteReportResult | TooLargeResult;
+
+/** Parameters passed to executeReport. */
+export interface ExecuteReportParams {
+  params?: Record<string, unknown>;
+  pagination?: PaginationInput;
+  sort?: SortingState[];
+  filters?: ColumnFilter[];
+}
+
+/** The authenticated account shape as seen by the engine (port-facing minimal interface). */
+export interface ReportAccount {
+  dTenants: string[];
+}

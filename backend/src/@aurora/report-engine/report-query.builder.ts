@@ -1,0 +1,257 @@
+import { Inject, Injectable } from '@nestjs/common';
+import type { Sequelize } from 'sequelize';
+import { QueryTypes } from 'sequelize';
+
+import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types';
+import { REPORT_DB_POOL } from './report-db-pool.token';
+
+/** Options passed to `buildAndExecute` for extra binds (e.g. tenant values). */
+export interface BuildExecuteOptions {
+  /** Named bind parameters merged with any builder-generated binds. */
+  binds?: Record<string, unknown>;
+  /** LIMIT — overrides default (no limit for base queries). */
+  limit?: number;
+  /** OFFSET for pagination. */
+  offset?: number;
+  /**
+   * Additional WHERE predicates (already parametrized, e.g. tenant predicates).
+   * These are AND-joined with any selection filters.
+   */
+  extraWhere?: string[];
+  /**
+   * Additional HAVING predicates (already parametrized, e.g. measure filters in server mode).
+   */
+  extraHaving?: string[];
+  /** Override ORDER BY clause. */
+  orderBy?: string;
+  /** When true, build a COUNT query over the GROUP BY subquery instead of returning rows. */
+  countOnly?: boolean;
+}
+
+/** Raw builder result before result-mode processing. */
+export interface BuilderResult {
+  columns: ColumnMeta[];
+  rows: unknown[][];
+  meta: { mode: 'client' | 'server'; total: number | null };
+}
+
+/**
+ * Builds and executes a GROUP BY SQL query for a given cube and selection.
+ *
+ * Design rules (D6 in design.md):
+ * - Uses Sequelize POJO + `sequelize.query` raw. No Drizzle/Knex.
+ * - Only parametrized binds — NEVER interpolates user-supplied values as strings.
+ * - Does NOT apply tenant predicates by itself (added by ReportTenantScoper before calling).
+ * - Does NOT apply pagination (handled by result-mode layer above).
+ *
+ * HR-PORTS-001 COMPLY: no imports from @app or @api.
+ */
+@Injectable()
+export class ReportQueryBuilder {
+  constructor(
+    @Inject(REPORT_DB_POOL)
+    private readonly sequelize: Sequelize,
+  ) {}
+
+  /**
+   * Builds the GROUP BY SQL from the cube + selection, merges extra predicates,
+   * executes via `sequelize.query`, and returns `{ columns, rows, meta }`.
+   *
+   * @param cube              - The cube definition (whitelist).
+   * @param selection         - The selected dimensions and measures.
+   * @param tenantPredicates  - Pre-built tenant WHERE predicates (parametrized strings).
+   * @param options           - Additional limits, offsets, binds, etc.
+   */
+  async buildAndExecute(
+    cube: ReportCube,
+    selection: ReportSelection,
+    tenantPredicates: string[],
+    options: BuildExecuteOptions = {},
+  ): Promise<BuilderResult> {
+    const { sql, bind } = this.buildSql(cube, selection, tenantPredicates, options);
+
+    // QueryTypes.SELECT returns T[] directly (no [rows, metadata] tuple).
+    const rawRows = (await this.sequelize.query(sql, {
+      type: QueryTypes.SELECT,
+      raw: true,
+      nest: false,
+      bind,
+    })) as Record<string, unknown>[];
+
+    // countOnly path: the query is `SELECT COUNT(*) AS count FROM (...)`.
+    // The result is a single row { count: '<n>' } — do NOT route through
+    // objectsToArrays (which maps by selection column keys, not 'count') or
+    // the value becomes undefined and extractGroupCount returns 0 (meta.total always 0).
+    if (options.countOnly) {
+      const firstRow = rawRows[0] ?? {};
+      // COUNT(*) aliased as "count"; return as a one-element array row.
+      const countValue = firstRow['count'] ?? firstRow['COUNT(*)'] ?? 0;
+      return {
+        columns: [],
+        rows: [[countValue]],
+        meta: { mode: cube.resultMode, total: null },
+      };
+    }
+
+    const columns = this.buildColumnMeta(cube, selection);
+    // Convert plain objects (keyed by column alias) to ordered value arrays.
+    const rows = this.objectsToArrays(rawRows, columns);
+
+    return {
+      columns,
+      rows,
+      meta: {
+        mode: cube.resultMode,
+        total: null,
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Column metadata (dimensions first, then measures — spec requirement)
+  // ---------------------------------------------------------------------------
+
+  buildColumnMeta(cube: ReportCube, selection: ReportSelection): ColumnMeta[] {
+    const dimsByKey = new Map(cube.dimensions.map((d) => [d.key, d]));
+    const measuresByKey = new Map(cube.measures.map((m) => [m.key, m]));
+
+    const dimColumns: ColumnMeta[] = selection.dimensions.map((key) => {
+      const dim = dimsByKey.get(key);
+      return {
+        key,
+        type: 'dimension' as const,
+        label: dim?.key ?? key,
+      };
+    });
+
+    const measureColumns: ColumnMeta[] = selection.measures.map((key) => {
+      const measure = measuresByKey.get(key);
+      return {
+        key,
+        type: 'measure' as const,
+        label: measure?.key ?? key,
+        unit: measure?.unit,
+      };
+    });
+
+    // Dimensions FIRST, then measures — required by spec.
+    return [...dimColumns, ...measureColumns];
+  }
+
+  // ---------------------------------------------------------------------------
+  // SQL construction — parametrized binds only, no string interpolation
+  // ---------------------------------------------------------------------------
+
+  buildSql(
+    cube: ReportCube,
+    selection: ReportSelection,
+    tenantPredicates: string[],
+    options: BuildExecuteOptions = {},
+  ): { sql: string; bind: Record<string, unknown> } {
+    const bind: Record<string, unknown> = { ...(options.binds ?? {}) };
+
+    const selectParts = this.buildSelectParts(cube, selection);
+    const fromClause = cube.primaryTableSql;
+    const joinClauses = this.buildJoinClauses(cube);
+    const wherePredicates = [...tenantPredicates, ...(options.extraWhere ?? [])];
+    const groupByParts = this.buildGroupByParts(cube, selection);
+    const havingPredicates = options.extraHaving ?? [];
+
+    let sql = `SELECT ${selectParts.join(', ')} FROM ${fromClause}`;
+
+    if (joinClauses.length > 0) {
+      sql += ` ${joinClauses.join(' ')}`;
+    }
+
+    if (wherePredicates.length > 0) {
+      sql += ` WHERE ${wherePredicates.join(' AND ')}`;
+    }
+
+    if (groupByParts.length > 0) {
+      sql += ` GROUP BY ${groupByParts.join(', ')}`;
+    }
+
+    if (havingPredicates.length > 0) {
+      sql += ` HAVING ${havingPredicates.join(' AND ')}`;
+    }
+
+    if (options.orderBy) {
+      sql += ` ORDER BY ${options.orderBy}`;
+    }
+
+    if (options.limit !== undefined) {
+      sql += ` LIMIT :_limit`;
+      bind['_limit'] = options.limit;
+    }
+
+    if (options.offset !== undefined) {
+      sql += ` OFFSET :_offset`;
+      bind['_offset'] = options.offset;
+    }
+
+    if (options.countOnly) {
+      // Wrap the full GROUP BY query as a subquery and count the resulting groups.
+      // This gives the number of distinct dimension-value groups, not the source row count —
+      // which is what server-mode pagination needs for its `meta.total` field.
+      // The "AS count" alias is required: buildAndExecute reads rawRows[0]['count'] in the
+      // countOnly branch — without the alias the key would be 'COUNT(*)' (driver-dependent).
+      sql = `SELECT COUNT(*) AS count FROM (${sql}) AS _report_count_subquery`;
+    }
+
+    return { sql, bind };
+  }
+
+  // ---------------------------------------------------------------------------
+  // SELECT clause — dimension expressions + aggregate(measure expressions)
+  // ---------------------------------------------------------------------------
+
+  private buildSelectParts(cube: ReportCube, selection: ReportSelection): string[] {
+    const dimsByKey = new Map(cube.dimensions.map((d) => [d.key, d]));
+    const measuresByKey = new Map(cube.measures.map((m) => [m.key, m]));
+
+    const dimParts = selection.dimensions.map((key) => {
+      const dim = dimsByKey.get(key);
+      return `${dim!.expression} AS "${key}"`;
+    });
+
+    const measureParts = selection.measures.map((key) => {
+      const measure = measuresByKey.get(key);
+      return `${measure!.aggregateFunction}(${measure!.expression}) AS "${key}"`;
+    });
+
+    return [...dimParts, ...measureParts];
+  }
+
+  // ---------------------------------------------------------------------------
+  // JOIN clauses — taken verbatim from the cube definition (safe: cube-level trust)
+  // ---------------------------------------------------------------------------
+
+  private buildJoinClauses(cube: ReportCube): string[] {
+    if (!cube.joins) {
+      return [];
+    }
+
+    return cube.joins.map((join) => join.sql);
+  }
+
+  // ---------------------------------------------------------------------------
+  // GROUP BY clause — only dimension expressions
+  // ---------------------------------------------------------------------------
+
+  private buildGroupByParts(cube: ReportCube, selection: ReportSelection): string[] {
+    const dimsByKey = new Map(cube.dimensions.map((d) => [d.key, d]));
+
+    return selection.dimensions.map((key) => {
+      const dim = dimsByKey.get(key);
+      return dim!.expression;
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Row conversion: sequelize plain objects → column-ordered arrays
+  // ---------------------------------------------------------------------------
+
+  private objectsToArrays(objects: Record<string, unknown>[], columns: ColumnMeta[]): unknown[][] {
+    return objects.map((obj) => columns.map((col) => obj[col.key]));
+  }
+}

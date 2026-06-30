@@ -1083,6 +1083,18 @@ export type Mutation = {
   queueManagerRetryAllJobs: Scalars['Boolean']['output'];
   queueManagerRetryJob: Scalars['Boolean']['output'];
   queueManagerUpdateJobData: Scalars['Boolean']['output'];
+  reportingCreateReport?: Maybe<ReportingReport>;
+  reportingCreateReportFavorite?: Maybe<ReportingReportFavorite>;
+  reportingCreateReportsFavorites: Scalars['Boolean']['output'];
+  reportingDeleteReportById?: Maybe<ReportingReport>;
+  reportingDeleteReportFavoriteById?: Maybe<ReportingReportFavorite>;
+  reportingDeleteReports: Array<Maybe<ReportingReport>>;
+  reportingDeleteReportsFavorites: Array<Maybe<ReportingReportFavorite>>;
+  reportingExecuteReportReport: ReportingReportResult;
+  reportingToggleReportFavoriteReport: Scalars['Boolean']['output'];
+  reportingUpdateReportById?: Maybe<ReportingReport>;
+  reportingUpdateReportFavoriteById?: Maybe<ReportingReportFavorite>;
+  reportingUpdateReports: Array<Maybe<ReportingReport>>;
   sapIntegrationCreateSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationCreateSapSyncError?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationCreateSapSyncState?: Maybe<SapIntegrationSapSyncState>;
@@ -1764,6 +1776,76 @@ export type MutationQueueManagerUpdateJobDataArgs = {
   data: Scalars['JSON']['input'];
   jobId: Scalars['String']['input'];
   queueName: Scalars['String']['input'];
+};
+
+
+export type MutationReportingCreateReportArgs = {
+  payload: ReportingCreateReportInput;
+};
+
+
+export type MutationReportingCreateReportFavoriteArgs = {
+  payload: ReportingCreateReportFavoriteInput;
+};
+
+
+export type MutationReportingCreateReportsFavoritesArgs = {
+  payload: Array<InputMaybe<ReportingCreateReportFavoriteInput>>;
+};
+
+
+export type MutationReportingDeleteReportByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationReportingDeleteReportFavoriteByIdArgs = {
+  accountId: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatement>;
+  reportId: Scalars['ID']['input'];
+};
+
+
+export type MutationReportingDeleteReportsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationReportingDeleteReportsFavoritesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type MutationReportingExecuteReportReportArgs = {
+  payload: ReportingExecuteReportInput;
+};
+
+
+export type MutationReportingToggleReportFavoriteReportArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: ReportingUpdateReportByIdInput;
+};
+
+
+export type MutationReportingUpdateReportByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: ReportingUpdateReportByIdInput;
+};
+
+
+export type MutationReportingUpdateReportFavoriteByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: ReportingUpdateReportFavoriteByIdInput;
+};
+
+
+export type MutationReportingUpdateReportsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  payload: ReportingUpdateReportsInput;
+  query?: InputMaybe<QueryStatement>;
 };
 
 
@@ -2624,6 +2706,15 @@ export type Query = {
   queueManagerGetQueues: Array<QueueManagerQueueSummary>;
   queueManagerGetRedisStats: QueueManagerRedisStats;
   queueManagerPaginateJobs: QueueManagerPaginatedJobs;
+  reportingFindReport?: Maybe<ReportingReport>;
+  reportingFindReportById?: Maybe<ReportingReport>;
+  reportingFindReportFavorite?: Maybe<ReportingReportFavorite>;
+  reportingFindReportFavoriteById?: Maybe<ReportingReportFavorite>;
+  reportingGetReportingCatalogReport: Array<Maybe<ReportingReport>>;
+  reportingGetReports: Array<Maybe<ReportingReport>>;
+  reportingGetReportsFavorites: Array<Maybe<ReportingReportFavorite>>;
+  reportingPaginateReports: Pagination;
+  reportingPaginateReportsFavorites: Pagination;
   sapIntegrationFindSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationFindSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationFindSapSyncError?: Maybe<SapIntegrationSapSyncError>;
@@ -3262,6 +3353,61 @@ export type QueryQueueManagerPaginateJobsArgs = {
   pageSize: Scalars['Float']['input'];
   queueName: Scalars['String']['input'];
   status: Scalars['String']['input'];
+};
+
+
+export type QueryReportingFindReportArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryReportingFindReportByIdArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryReportingFindReportFavoriteArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryReportingFindReportFavoriteByIdArgs = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatement>;
+  reportId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryReportingGetReportingCatalogReportArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryReportingGetReportsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryReportingGetReportsFavoritesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryReportingPaginateReportsArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
+};
+
+
+export type QueryReportingPaginateReportsFavoritesArgs = {
+  constraint?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatement>;
 };
 
 
@@ -3904,6 +4050,202 @@ export type QueueManagerRetentionWindow = {
   __typename?: 'QueueManagerRetentionWindow';
   age?: Maybe<Scalars['Float']['output']>;
   count?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Metadata for a single column returned by executeReport. */
+export type ReportingColumnMeta = {
+  __typename?: 'ReportingColumnMeta';
+  /** Dimension or measure key matching the cube definition. */
+  key: Scalars['GraphQLString']['output'];
+  /** Optional human-readable display label. */
+  label?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Column role: "dimension" or "measure". */
+  type: Scalars['GraphQLString']['output'];
+  /** Optional unit suffix for measures (e.g. "€", "%"). */
+  unit?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export type ReportingCreateReportFavoriteInput = {
+  accountId: Scalars['ID']['input'];
+  isFavorite: Scalars['GraphQLBoolean']['input'];
+  reportId: Scalars['ID']['input'];
+};
+
+export type ReportingCreateReportInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  category: Scalars['GraphQLString']['input'];
+  definitionKey: Scalars['GraphQLString']['input'];
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  favoriteIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  id: Scalars['ID']['input'];
+  isSystem: Scalars['GraphQLBoolean']['input'];
+  lastRowCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  lastRunAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  name: Scalars['GraphQLString']['input'];
+  owner?: InputMaybe<Scalars['GraphQLString']['input']>;
+  selection: Scalars['JSON']['input'];
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+  updateFrequency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  visibility: Scalars['GraphQLString']['input'];
+};
+
+/**
+ * Input for the executeReport mutation.
+ * definitionKey must match a registered ReportCube (e.g. "reporting.pilot").
+ * selection is the cube instance (ReportSelection jsonb): dimensions, measures,
+ * optional default filters and sort. params/pagination/sort/filters are optional
+ * runtime overrides forwarded to the engine.
+ */
+export type ReportingExecuteReportInput = {
+  /** Key of the registered ReportCube to execute (e.g. "reporting.pilot"). */
+  definitionKey: Scalars['GraphQLString']['input'];
+  /** Optional client-side filter override: [{ id, value }]. */
+  filters?: InputMaybe<Scalars['JSON']['input']>;
+  /** Optional server-mode pagination: { page, pageSize }. */
+  pagination?: InputMaybe<Scalars['JSON']['input']>;
+  /** Optional extra parameters forwarded to the engine (open-ended map). */
+  params?: InputMaybe<Scalars['JSON']['input']>;
+  /**
+   * Cube instance (ReportSelection): which dimensions and measures to include,
+   * plus optional default filters and sort. Validated against the cube whitelist.
+   */
+  selection: Scalars['JSON']['input'];
+  /** Optional sort override: [{ id, desc }]. */
+  sort?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type ReportingReport = {
+  __typename?: 'ReportingReport';
+  /** Owning account for non-system (user-created) reports.NULL for system reports (isSystem=true). Used to enforce account-scopedvisibility (visibility='account'). BR-REPORT-FAVORITE: this field is setfrom @CurrentAccount() on creation, never from client payload. */
+  accountId?: Maybe<Scalars['ID']['output']>;
+  /** Category for grouping reports in the catalog (e.g. "Finance", "Operations", "HR").The catalog left panel groups cards by this value. */
+  category: Scalars['GraphQLString']['output'];
+  /** Timestamp when the report row was created. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Key that matches a registered ReportCube (e.g. "reporting.pilot").The engine looks up the cube by this key at execution time. Must matcha cube registered via provideReport() in the module's DI container. */
+  definitionKey: Scalars['GraphQLString']['output'];
+  /** Soft-delete timestamp. NULL = active. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Full description of what the report shows and how to interpret its results.Displayed in the HoverCard detail popover in the catalog. */
+  description?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Per-account favorites: the set of IamAccount records that have favorited this report.Pivot aggregate is ReportFavorite. accountId always from JWT, never from payload. */
+  favorites?: Maybe<Array<Maybe<IamAccount>>>;
+  /** Unique identifier for the report row. UUID v4. */
+  id: Scalars['ID']['output'];
+  /** When true, this is a seeded system report visible to all accounts with thereporting-read permission, regardless of accountId. When false, visibilityis controlled by the `visibility` field. */
+  isSystem: Scalars['GraphQLBoolean']['output'];
+  /** Cached count of rows returned by the most recent successful execution. Updatedasynchronously alongside lastRunAt. Used for the catalog badge.MUST NOT block the response. */
+  lastRowCount?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Cached timestamp of the most recent successful execution. Updated asynchronouslyafter each successful executeReport call (fire-and-forget). Used for the catalogbadge. MUST NOT block the response. */
+  lastRunAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Human-readable display name for the report (shown in the catalog card). */
+  name: Scalars['GraphQLString']['output'];
+  /** Team or person responsible for maintaining this report. Informational metadata. */
+  owner?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing sequential identifier for internal ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** The cube instance (ReportSelection jsonb): which dimensions, measures, defaultfilters and default sort to apply. Validated against the cube's whitelist atexecution time (BR-REPORT / selection-whitelist). Stored as JSONB. */
+  selection: Scalars['JSON']['output'];
+  /** Scoping tenant for this report. The catalog query filters by`tenantId IN account.dTenants`. NULL means not scoped to any specific tenant(would be visible regardless of tenant context — use with care, typically onlyfor isSystem reports that span all tenants). */
+  tenantId?: Maybe<Scalars['ID']['output']>;
+  /** Declarative update frequency label (e.g. "daily", "weekly", "on-demand").Informational badge in the catalog; does NOT trigger a scheduler in this phase. */
+  updateFrequency?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp of the last modification. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Controls who can see this report in the catalog: 'public' - visible to any account with reporting permission (subject to tenant scope). 'account' - visible only to the owning accountId.System reports (isSystem=true) ignore this field and are always visible. */
+  visibility: Scalars['GraphQLString']['output'];
+};
+
+export type ReportingReportFavorite = {
+  __typename?: 'ReportingReportFavorite';
+  account?: Maybe<IamAccount>;
+  /** Foreign-key reference to the IamAccount that owns this favorite.ALWAYS resolved from @CurrentAccount() — never accepted from client payload.BR-REPORT-FAVORITE: mirrors BR-HUB-APP-ACCOUNT-001. */
+  accountId: Scalars['ID']['output'];
+  /** Whether this account has favorited this report. Toggled by thetoggle-favorite operation (lazy upsert). Defaults to true on creationsince the first interaction is always a "star". */
+  isFavorite: Scalars['GraphQLBoolean']['output'];
+  report?: Maybe<ReportingReport>;
+  /** Foreign-key reference to the Report row being favorited. Composite PK with accountId. */
+  reportId: Scalars['ID']['output'];
+};
+
+/**
+ * Result object returned by reportingExecuteReportReport.
+ * columns describes each output column; rows is the raw data matrix (JSON scalar
+ * to avoid a typed N×M schema); meta carries pagination / mode metadata.
+ * tooLarge is set to true when client mode hit the hard row cap — in that case
+ * columns and rows are empty arrays.
+ */
+export type ReportingReportResult = {
+  __typename?: 'ReportingReportResult';
+  /** Ordered list of column descriptors matching the column order in rows. */
+  columns: Array<ReportingColumnMeta>;
+  /** Execution metadata (pagination total, result mode). */
+  meta: ReportingResultMeta;
+  /**
+   * Row data as a JSON array of arrays (each inner array corresponds to a row,
+   * values aligned with the columns list). Uses JSON scalar because rows are
+   * dynamically shaped.
+   */
+  rows: Scalars['JSON']['output'];
+  /** True when client mode exceeded the hard row cap. columns and rows are empty. */
+  tooLarge?: Maybe<Scalars['GraphQLBoolean']['output']>;
+};
+
+/** Execution metadata returned alongside the result rows. */
+export type ReportingResultMeta = {
+  __typename?: 'ReportingResultMeta';
+  /** Delivery mode used: "client" (full dataset) or "server" (paginated). */
+  mode: Scalars['GraphQLString']['output'];
+  /** Total number of groups in server-pagination mode; null in client mode. */
+  total?: Maybe<Scalars['GraphQLInt']['output']>;
+};
+
+export type ReportingUpdateReportByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  category?: InputMaybe<Scalars['GraphQLString']['input']>;
+  definitionKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  favoriteIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  id: Scalars['ID']['input'];
+  isSystem?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lastRowCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  lastRunAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  owner?: InputMaybe<Scalars['GraphQLString']['input']>;
+  selection?: InputMaybe<Scalars['JSON']['input']>;
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+  updateFrequency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  visibility?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ReportingUpdateReportFavoriteByIdInput = {
+  accountId: Scalars['ID']['input'];
+  isFavorite?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  reportId: Scalars['ID']['input'];
+};
+
+export type ReportingUpdateReportsFavoritesInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  isFavorite?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  reportId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ReportingUpdateReportsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  category?: InputMaybe<Scalars['GraphQLString']['input']>;
+  definitionKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  favoriteIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isSystem?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lastRowCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  lastRunAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  owner?: InputMaybe<Scalars['GraphQLString']['input']>;
+  selection?: InputMaybe<Scalars['JSON']['input']>;
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+  updateFrequency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  visibility?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type SapIntegrationCreateSapEventLogInput = {
