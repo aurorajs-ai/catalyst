@@ -120,7 +120,7 @@ export class ReportQueryBuilder {
       return {
         key,
         type: 'dimension' as const,
-        label: dim?.key ?? key,
+        label: dim?.label ?? dim?.key ?? key,
       };
     });
 
@@ -129,7 +129,7 @@ export class ReportQueryBuilder {
       return {
         key,
         type: 'measure' as const,
-        label: measure?.key ?? key,
+        label: measure?.label ?? measure?.key ?? key,
         unit: measure?.unit,
       };
     });

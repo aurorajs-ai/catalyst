@@ -78,6 +78,8 @@ export interface CubeDimension {
   tableAlias: string;
   /** Allowed time grains if this is a temporal column. Omit for non-temporal. */
   timeGrains?: TimeGrain[];
+  /** Human-readable header label for this column. Fallback: key. */
+  label?: string;
 }
 
 /** A measure column declaration inside a cube. */
@@ -92,6 +94,8 @@ export interface CubeMeasure {
   aggregateFunction: AggregateFunction;
   /** Optional unit label (e.g. '€', '%') for display purposes. */
   unit?: string;
+  /** Human-readable header label for this column. Fallback: key. */
+  label?: string;
 }
 
 /** A join descriptor inside a cube definition. */
@@ -114,6 +118,23 @@ export interface CubeJoin {
 export interface ReportCube {
   /** Unique identifier string, e.g. `reporting.pilot`. */
   key: string;
+  /**
+   * Human-readable name for the catalog row seeded from this cube.
+   * Used by ReportingSystemReportsSeeder as the report name.
+   * If absent, falls back to `${cube.key} (system)`.
+   */
+  displayName?: string;
+  /**
+   * Catalog category for the seeded report row (e.g. 'IAM', 'Sales').
+   * If absent, falls back to 'System'.
+   */
+  category?: string;
+  /**
+   * Short description of what this cube measures.
+   * Used by the seeder as the report description.
+   * If absent, falls back to `Auto-seeded system report for cube ${cube.key}.`.
+   */
+  description?: string;
   /**
    * Result delivery mode.
    * - `client`: single full query up to hard cap; client-side sort/filter.
