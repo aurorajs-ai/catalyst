@@ -76,10 +76,16 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
   const mockGetReportsService = { main: jest.fn() };
   const mockGetFavoritesService = { main: jest.fn() };
 
+  // Default registry stub: no cubes registered — no cube-level permission restrictions.
+  const mockReportRegistry = { findByKey: jest.fn().mockReturnValue(undefined) };
+
   beforeEach(async () => {
     jest.clearAllMocks();
     // Default: favorites service returns empty — overridden per scenario as needed.
     mockGetFavoritesService.main.mockResolvedValue([]);
+    // Default: registry returns undefined for all keys — no restrictions.
+    mockReportRegistry.findByKey.mockReturnValue(undefined);
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingGetReportingCatalogReportHandler,
@@ -90,6 +96,10 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
         {
           provide: 'REPORTING_GET_REPORT_FAVORITES_SERVICE',
           useValue: mockGetFavoritesService,
+        },
+        {
+          provide: 'REPORT_REGISTRY',
+          useValue: mockReportRegistry,
         },
       ],
     }).compile();
@@ -264,5 +274,127 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
     for (const r of result as unknown as Array<Record<string, unknown>>) {
       expect(r['favorites']).toEqual([]);
     }
+  });
+
+  // ────────────────────────────────────────────────────────────────────────
+  // Scenarios 7–9 (per-report cube-permission filter):
+  // The handler injects ReportRegistry and filters out reports whose cube
+  // declares requiredPermissions that the account does not hold.
+  //
+  // Fixture:
+  //   - reportA → cube with requiredPermissions: ['x.read']
+  //   - reportB → cube with NO requiredPermissions
+  //   - reportC → definitionKey not in registry (cube unknown) — kept (no restriction)
+  // ────────────────────────────────────────────────────────────────────────
+  describe('Cube-level permission filter (ReportRegistry integration)', () => {
+    let handlerWithRegistry: ReportingGetReportingCatalogReportHandler;
+
+    const mockRegistryWithPermissions = {
+      findByKey: jest.fn(),
+    };
+
+    const mockGetReportsServiceForRegistry = { main: jest.fn() };
+    const mockGetFavoritesServiceForRegistry = { main: jest.fn() };
+
+    // A → cube requires 'x.read'
+    const reportA = makeReport({
+      id: 'report-A',
+      definitionKey: 'cube.restricted',
+      tenantId: 'tenant-A',
+    });
+    // B → cube has no requiredPermissions
+    const reportB = makeReport({
+      id: 'report-B',
+      definitionKey: 'cube.open',
+      tenantId: 'tenant-A',
+    });
+    // C → cube not registered at all
+    const reportC = makeReport({
+      id: 'report-C',
+      definitionKey: 'cube.unknown',
+      tenantId: 'tenant-A',
+    });
+
+    beforeEach(async () => {
+      jest.clearAllMocks();
+      mockGetFavoritesServiceForRegistry.main.mockResolvedValue([]);
+      mockGetReportsServiceForRegistry.main.mockResolvedValue([reportA, reportB, reportC]);
+
+      // By default: A requires 'x.read', B has no restrictions, C is unknown
+      mockRegistryWithPermissions.findByKey.mockImplementation((key: string) => {
+        if (key === 'cube.restricted') return { key, requiredPermissions: ['x.read'] };
+        if (key === 'cube.open') return { key }; // no requiredPermissions
+        return undefined; // cube.unknown → not registered
+      });
+
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          ReportingGetReportingCatalogReportHandler,
+          {
+            provide: 'REPORTING_GET_REPORTS_SERVICE',
+            useValue: mockGetReportsServiceForRegistry,
+          },
+          {
+            provide: 'REPORTING_GET_REPORT_FAVORITES_SERVICE',
+            useValue: mockGetFavoritesServiceForRegistry,
+          },
+          {
+            provide: 'REPORT_REGISTRY',
+            useValue: mockRegistryWithPermissions,
+          },
+        ],
+      }).compile();
+
+      handlerWithRegistry = moduleRef.get(ReportingGetReportingCatalogReportHandler);
+    });
+
+    // Scenario 7: account WITHOUT 'x.read' → sees B and C but NOT A
+    it('excludes reports whose cube requires a permission the account does not hold', async () => {
+      const account = makeAccount({ dTenants: ['tenant-A'] }); // no 'x.read'
+
+      const result = await handlerWithRegistry.main(undefined, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        currentAccount: account,
+      } as any);
+
+      const ids = result.map((r) => r.id);
+      expect(ids).not.toContain('report-A'); // cube requires 'x.read' — excluded
+      expect(ids).toContain('report-B'); // cube has no restrictions — included
+      expect(ids).toContain('report-C'); // cube unknown — kept (no restriction to enforce)
+    });
+
+    // Scenario 8: account WITH 'x.read' → sees all three
+    it('includes reports whose cube required permissions the account holds', async () => {
+      const account = makeAccount({
+        dTenants: ['tenant-A'],
+        dPermissions: { all: ['reporting.report.get', 'x.read'] },
+      });
+
+      const result = await handlerWithRegistry.main(undefined, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        currentAccount: account,
+      } as any);
+
+      const ids = result.map((r) => r.id);
+      expect(ids).toContain('report-A'); // has 'x.read' → permitted
+      expect(ids).toContain('report-B');
+      expect(ids).toContain('report-C');
+    });
+
+    // Scenario 9: cube not registered → report is kept (no restriction to enforce)
+    it('keeps reports whose cube is not registered in the registry (no restriction to enforce)', async () => {
+      const account = makeAccount({ dTenants: ['tenant-A'] }); // no 'x.read'
+
+      const result = await handlerWithRegistry.main(undefined, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        currentAccount: account,
+      } as any);
+
+      const ids = result.map((r) => r.id);
+      expect(ids).toContain('report-C'); // cube unknown → not filtered out
+    });
   });
 });

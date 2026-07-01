@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { checkCardinality } from './report-cardinality.guard';
 import type {
@@ -23,6 +23,7 @@ export const CARDINALITY_GUARD_TOKEN = 'REPORT_CARDINALITY_GUARD';
  *
  * Pipeline for each `executeReport` call:
  *   1. Resolve cube from registry (throws NotFoundException if unknown).
+ *   1b. Check requiredPermissions — rejects with ForbiddenException if account lacks any.
  *   2. Validate selection against the cube's whitelist (throws SelectionValidationError).
  *   3. Check cardinality — reject unsafe SUM/AVG through many-joins (throws CardinalityError).
  *   4. Scope tenant — build WHERE predicates from account.dTenants (throws UnauthorizedException).
@@ -60,6 +61,23 @@ export class ExecuteReportService {
         `[ReportEngine] Report cube "${key}" is not registered. ` +
           `Ensure the BC that owns this cube registers it via ReportEngineModule.forFeature([cube]) in its module imports.`,
       );
+    }
+
+    // Step 1b: enforce cube-level required permissions (AND semantics).
+    // This is a security boundary: if the cube exposes data from a domain the
+    // account has no read access to, reject before any SQL is built.
+    if (cube.requiredPermissions?.length) {
+      const missingPermissions = cube.requiredPermissions.filter(
+        (permission) => !account.permissions.includes(permission),
+      );
+
+      if (missingPermissions.length > 0) {
+        throw new ForbiddenException(
+          `[ReportEngine] Access denied for cube "${key}". ` +
+            `This report exposes data that requires the following permission(s): ${missingPermissions.join(', ')}. ` +
+            `The authenticated account does not hold them.`,
+        );
+      }
     }
 
     // Step 2: validate selection against whitelist

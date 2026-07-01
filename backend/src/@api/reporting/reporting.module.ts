@@ -31,7 +31,7 @@ import {
 } from '@app/reporting/report-favorite';
 import { accountsByRoleCube } from '@app/reporting/report/infrastructure/cubes/accounts-by-role.cube';
 import { ReportingSystemReportsSeeder } from '@app/reporting/report/infrastructure/seeds/reporting-system-reports.seed';
-import { ExecuteReportService, ReportEngineModule } from '@aurora/modules';
+import { ExecuteReportService, ReportEngineModule, ReportRegistry } from '@aurora/modules';
 import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
@@ -81,6 +81,11 @@ import { ReportingSeeder } from './reporting.seeder';
     {
       provide: 'REPORTING_GET_REPORT_FAVORITES_SERVICE',
       useClass: ReportingGetReportsFavoritesService,
+    },
+    // GetReportingCatalog: registry for cube-level permission filtering
+    {
+      provide: 'REPORT_REGISTRY',
+      useExisting: ReportRegistry,
     },
     // ToggleReportFavorite token bindings
     {

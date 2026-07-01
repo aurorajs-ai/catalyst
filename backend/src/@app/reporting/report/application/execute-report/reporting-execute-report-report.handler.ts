@@ -43,7 +43,7 @@ export class ReportingExecuteReportReportHandler {
       executeReport(
         key: string,
         selection: ReportSelection,
-        account: { dTenants: string[] },
+        account: { dTenants: string[]; permissions: string[] },
         params: ExecuteReportParams,
       ): Promise<ReportResult>;
     },
@@ -67,7 +67,10 @@ export class ReportingExecuteReportReportHandler {
     const result = await this.executeReportService.executeReport(
       payload.definitionKey,
       payload.selection,
-      { dTenants: account.dTenants ?? [] },
+      {
+        dTenants: account.dTenants ?? [],
+        permissions: account.dPermissions?.all ?? [],
+      },
       {
         params: payload.params,
         pagination: payload.pagination,

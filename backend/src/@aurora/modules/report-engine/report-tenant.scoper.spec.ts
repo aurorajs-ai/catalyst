@@ -73,6 +73,7 @@ const twoTableCube: ReportCube = {
 
 const account: ReportAccount = {
   dTenants: ['tenant-uuid-1', 'tenant-uuid-2'],
+  permissions: [],
 };
 
 // ---------------------------------------------------------------------------
@@ -108,6 +109,7 @@ describe('ReportTenantScoper', () => {
     it('puts the dTenants array in the bind map — works with multiple accessible tenants', () => {
       const multiTenantAccount: ReportAccount = {
         dTenants: ['tenant-uuid-1', 'tenant-uuid-2', 'tenant-uuid-3'],
+        permissions: [],
       };
       const result = scoper.buildPredicates(scalarTenantCube, multiTenantAccount);
 
@@ -179,7 +181,7 @@ describe('ReportTenantScoper', () => {
     });
 
     it('throws when dTenants is empty (empty tenant set means no access)', () => {
-      const emptyAccount: ReportAccount = { dTenants: [] };
+      const emptyAccount: ReportAccount = { dTenants: [], permissions: [] };
       expect(() => scoper.buildPredicates(scalarTenantCube, emptyAccount)).toThrow();
     });
   });
