@@ -30,5 +30,6 @@
   "OpenReport": "Abrir reporte: {{ name }}",
   "RelativeMinutes": "hace {{ count }} min",
   "RelativeHours": "hace {{ count }} h",
-  "RelativeDays": "hace {{ count }} d"
+  "RelativeDays": "hace {{ count }} d",
+  "Title": "Reportes"
 }
