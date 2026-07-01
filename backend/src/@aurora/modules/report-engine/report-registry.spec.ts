@@ -37,6 +37,7 @@ const serverCube: ReportCube = {
 
 const account: ReportAccount = {
   dTenants: ['tenant-1'],
+  permissions: [],
 };
 
 const mockBuilder = {

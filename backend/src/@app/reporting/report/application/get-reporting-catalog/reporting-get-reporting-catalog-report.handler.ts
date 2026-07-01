@@ -22,6 +22,7 @@
 import { ReportingReport } from '@api/graphql';
 import { ReportingGetReportsService } from '@app/reporting/report';
 import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite';
+import { ReportRegistry } from '@aurora/modules';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 
@@ -39,6 +40,8 @@ export class ReportingGetReportingCatalogReportHandler {
     private readonly getReportsService: Pick<ReportingGetReportsService, 'main'>,
     @Inject('REPORTING_GET_REPORT_FAVORITES_SERVICE')
     private readonly getReportsFavoritesService: Pick<ReportingGetReportsFavoritesService, 'main'>,
+    @Inject('REPORT_REGISTRY')
+    private readonly reportRegistry: Pick<ReportRegistry, 'findByKey'>,
   ) {}
 
   async main(
@@ -55,6 +58,7 @@ export class ReportingGetReportingCatalogReportHandler {
     }
 
     const dTenants: string[] = account?.dTenants ?? [];
+    const accountPermissions: string[] = account?.dPermissions?.all ?? [];
 
     // Fetch all reports
     const allReports: ReportingReport[] = await this.getReportsService.main(
@@ -73,6 +77,24 @@ export class ReportingGetReportingCatalogReportHandler {
       return tenantOk && visibilityOk;
     });
 
+    // (e) Cube-level permission filter — discard reports whose cube declares
+    //     requiredPermissions that the current account does not hold.
+    //     If the cube is not registered, keep the report (no restriction to enforce).
+    const permissionFilteredReports = visibleReports.filter((r: any) => {
+      const cube = this.reportRegistry.findByKey(r.definitionKey);
+
+      if (!cube?.requiredPermissions?.length) {
+        // No cube registered or no restrictions declared — report is visible
+        return true;
+      }
+
+      const accountHasAllRequired = cube.requiredPermissions.every((permission) =>
+        accountPermissions.includes(permission),
+      );
+
+      return accountHasAllRequired;
+    });
+
     // (d) Favorites enrichment — fetch the current account's favorites and mark
     //     each visible report with favorites=[{ id: account.id }] or [].
     const favoriteRows: any[] = await this.getReportsFavoritesService.main(
@@ -83,7 +105,7 @@ export class ReportingGetReportingCatalogReportHandler {
 
     const favoritedReportIds = new Set<string>(favoriteRows.map((row: any) => row.reportId));
 
-    return visibleReports.map((r: any) => {
+    return permissionFilteredReports.map((r: any) => {
       const isFavorited = favoritedReportIds.has(r.id);
       const plain = typeof r.get === 'function' ? r.get({ plain: true }) : { ...r };
       return {

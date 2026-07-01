@@ -178,6 +178,18 @@ export interface ReportCube {
    * A cube missing any entry is non-executable (BR-REPORT: tenant-scoping-always).
    */
   tenantColumns: Record<string, TenantColumnDeclaration>;
+  /**
+   * Permissions of the SOURCE DATA that this report exposes (AND semantics: the account
+   * must hold ALL of them to execute this cube).
+   *
+   * This is a SECURITY BOUNDARY — it must be declared by the cube author (developer) and
+   * is immutable at runtime. Absence or empty array means no extra requirement beyond the
+   * general `reporting.report.get` permission already checked by the catalog/execute handler.
+   *
+   * @example
+   * requiredPermissions: ['iam.account.get']
+   */
+  requiredPermissions?: string[];
 }
 
 // ---------------------------------------------------------------------------
@@ -272,4 +284,10 @@ export interface ExecuteReportParams {
 /** The authenticated account shape as seen by the engine (port-facing minimal interface). */
 export interface ReportAccount {
   dTenants: string[];
+  /**
+   * The account's effective permissions (flattened from all assigned roles).
+   * Maps to `dPermissions.all` on IamAccount.
+   * Required for the engine to enforce cube-level `requiredPermissions`.
+   */
+  permissions: string[];
 }
