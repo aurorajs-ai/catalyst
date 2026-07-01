@@ -31,16 +31,16 @@ import type { LabeledColumn } from '../types';
       </button>
       <hlm-popover-content
         *hlmPopoverPortal
-        class="w-44 p-2"
+        class="flex w-44 flex-col gap-1 p-2"
       >
         <button
-          class="hover:bg-accent flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors"
+          class="hover:bg-accent flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors"
           (click)="exportCSV()"
         >
           {{ t('DownloadCSV') }}
         </button>
         <button
-          class="hover:bg-accent flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors"
+          class="hover:bg-accent flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors"
           (click)="exportExcel()"
         >
           {{ t('DownloadExcel') }}
