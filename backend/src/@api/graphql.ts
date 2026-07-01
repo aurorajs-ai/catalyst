@@ -1869,6 +1869,7 @@ export interface ReportingColumnMeta {
     type: GraphQLString;
     label?: Nullable<GraphQLString>;
     unit?: Nullable<GraphQLString>;
+    display?: Nullable<JSON>;
 }
 
 export interface ReportingResultMeta {
