@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
+  effect,
   inject,
   Injector,
   runInInjectionContext,
@@ -30,6 +31,7 @@ import { catchError, of } from 'rxjs';
 import { ReportViewerComponent } from '../report-viewer/report-viewer.component';
 import { makeExecuteReportFn } from './data-access/execute-report.fetcher';
 import { queryReportCatalog } from './data-access/report-catalog.fetcher';
+import { toggleReportFavorite } from './data-access/toggle-favorite.fetcher';
 
 const numFmt = new Intl.NumberFormat('es-ES');
 
@@ -170,6 +172,10 @@ const numFmt = new Intl.NumberFormat('es-ES');
               @if (catalogError()) {
                 <p class="text-destructive px-3 py-6 text-center text-sm">
                   {{ t('reporting.CatalogLoadError') }}
+                </p>
+              } @else if (catalogEmpty()) {
+                <p class="text-muted-foreground px-3 py-6 text-center text-sm">
+                  {{ t('reporting.CatalogEmpty') }}
                 </p>
               } @else if (noResults()) {
                 <p class="text-muted-foreground px-3 py-6 text-center text-sm">
@@ -526,6 +532,14 @@ export class ReportCatalogComponent {
 
   protected readonly totalCount = computed(() => this.allReports().length);
 
+  /**
+   * Whether the catalog has loaded with no error, no active search, and zero reports.
+   * Distinct from `noResults` (which is search-with-no-matches).
+   */
+  protected readonly catalogEmpty = computed(
+    () => !this.catalogError() && this.query.trim().length === 0 && this.allReports().length === 0,
+  );
+
   // ── Filtered (search) ────────────────────────────────────────────────────
 
   private readonly filteredReports = computed(() => {
@@ -543,12 +557,27 @@ export class ReportCatalogComponent {
   // ── Favorites ─────────────────────────────────────────────────────────────
 
   /**
-   * Favorites are tracked client-side only (Set of report IDs).
+   * Favorites set is initialised from the backend catalog data (reports where
+   * `isFavorite === true` as mapped by `mapGqlCatalogToReportDefinitions`).
    *
-   * FOLLOW-UP: The backend does not yet expose an `isFavorite` flag on
-   * ReportingReport. Once available, initialise this Set from the mapped
-   * catalog data in `mapGqlCatalogToReportDefinitions`.
+   * An `effect` keeps the Set in sync whenever `allReports` changes (e.g. on
+   * re-fetch), but only seeds it on the FIRST non-empty load to avoid
+   * overwriting optimistic client-side toggles that happened before the
+   * next server round-trip.
    */
+  private seededFromBackend = false;
+
+  constructor() {
+    effect(() => {
+      const reports = this.allReports();
+      if (reports.length === 0 || this.seededFromBackend) return;
+
+      const initialFavorites = new Set(reports.filter((r) => r.isFavorite).map((r) => r.id));
+      this.favorites.set(initialFavorites);
+      this.seededFromBackend = true;
+    });
+  }
+
   protected readonly favoriteReports = computed(() =>
     this.filteredReports().filter((r) => this.favorites().has(r.id)),
   );
@@ -614,12 +643,27 @@ export class ReportCatalogComponent {
 
   protected toggleFavorite(event: Event, report: ReportDefinition): void {
     event.stopPropagation();
-    const next = new Set(this.favorites());
-    if (next.has(report.id)) {
-      next.delete(report.id);
+
+    // Optimistic update: apply the toggle immediately so the UI responds instantly.
+    const previousFavorites = new Set(this.favorites());
+    const optimisticFavorites = new Set(previousFavorites);
+    if (optimisticFavorites.has(report.id)) {
+      optimisticFavorites.delete(report.id);
     } else {
-      next.add(report.id);
+      optimisticFavorites.add(report.id);
     }
-    this.favorites.set(next);
+    this.favorites.set(optimisticFavorites);
+
+    // Persist to backend. `toggleReportFavorite` calls `inject(Apollo)` internally;
+    // template click handlers run outside the synchronous injection context, so we
+    // re-enter it via `runInInjectionContext` using the component's injector.
+    runInInjectionContext(this.injector, () =>
+      toggleReportFavorite(report.id).subscribe({
+        error: () => {
+          // Revert optimistic update if the mutation fails.
+          this.favorites.set(previousFavorites);
+        },
+      }),
+    );
   }
 }
