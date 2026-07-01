@@ -8,27 +8,26 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import type { DataTableColumnDef, DataTableData, DataTableResult, LabeledColumn } from '@aurora';
+import {
+  ColumnToggle,
+  DataTable,
+  TableExport,
+  TablePagination,
+  usePaginatedDataTable,
+  useStaticDataTable,
+} from '@aurora';
 import type {
   AppliedFilters,
-  DataTableColumnDef,
-  DataTableData,
-  DataTableResult,
   ExecuteReportResultFE,
-  LabeledColumn,
   ReportDefinition,
   ViewerState,
 } from '@aurora';
 import {
   buildReportColumns,
-  ColumnToggle,
-  DataTable,
   isTooLargeResult,
   ReportFetchAdapter,
   ReportFilterFormComponent,
-  TableExport,
-  TablePagination,
-  usePaginatedDataTable,
-  useStaticDataTable,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';

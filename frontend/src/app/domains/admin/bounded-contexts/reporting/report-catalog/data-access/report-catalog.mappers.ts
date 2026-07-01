@@ -15,12 +15,21 @@ import type { ReportDefinition } from '@aurora';
 // ---------------------------------------------------------------------------
 
 /**
+ * Minimal account shape returned inside `favorites` on a catalog row.
+ * The backend returns [{ id: currentAccountId }] when favorited, or [] / null when not.
+ */
+export interface GqlFavoriteAccount {
+  id: string;
+}
+
+/**
  * Raw row returned by `reportingGetReportingCatalogReport`.
  *
- * Backend SDL (verified 2026-06-30):
+ * Backend SDL (verified 2026-07-01):
  *   id, definitionKey, name, description, category, owner, updateFrequency,
  *   selection (JSON), isSystem, accountId, visibility, tenantId,
- *   lastRunAt, lastRowCount
+ *   lastRunAt, lastRowCount,
+ *   favorites ([IamAccount]) — non-empty ⟺ current account has favorited this report.
  */
 export interface GqlCatalogReport {
   id: string;
@@ -38,6 +47,12 @@ export interface GqlCatalogReport {
   lastRowCount: number | null;
   isSystem: boolean;
   visibility: string;
+  /**
+   * Per-account favorites pivot: [{ id: currentAccountId }] when favorited, [] or null otherwise.
+   * Non-empty array ⟺ current account has favorited this report (backend scopes the catalog
+   * to the current account, so favorites will only ever contain the current account or be empty).
+   */
+  favorites: GqlFavoriteAccount[] | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -58,6 +73,25 @@ export function mapGqlCatalogToReportDefinitions(rows: GqlCatalogReport[]): Repo
   return rows.map((row) => mapSingleRow(row));
 }
 
+/**
+ * Returns a Set of report ids that the current account has favorited.
+ *
+ * A row is favorited when its `favorites` array is non-empty (the backend
+ * scopes the catalog to the current account, so `favorites` is either
+ * `[{ id: currentAccountId }]` or `[]` / `null`).
+ *
+ * Pure function — no DI, no side effects.
+ */
+export function extractFavoriteIds(rows: GqlCatalogReport[]): Set<string> {
+  const favoriteIds = new Set<string>();
+  for (const row of rows) {
+    if (row.favorites != null && row.favorites.length > 0) {
+      favoriteIds.add(row.id);
+    }
+  }
+  return favoriteIds;
+}
+
 function mapSingleRow(row: GqlCatalogReport): ReportDefinition {
   return {
     id: row.id,
@@ -75,5 +109,7 @@ function mapSingleRow(row: GqlCatalogReport): ReportDefinition {
     columns: [],
     // resultMode is similarly unknown until execution; default to 'client'.
     resultMode: 'client',
+    // isFavorite: non-empty favorites array means the current account has favorited this report.
+    isFavorite: (row.favorites?.length ?? 0) > 0,
   };
 }

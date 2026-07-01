@@ -31,6 +31,9 @@ export const GET_REPORT_CATALOG_QUERY = gql`
       lastRowCount
       isSystem
       visibility
+      favorites {
+        id
+      }
     }
   }
 `;
