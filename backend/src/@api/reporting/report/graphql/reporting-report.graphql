@@ -171,6 +171,12 @@ type ReportingColumnMeta {
   Optional unit suffix for measures (e.g. "€", "%").
   """
   unit: GraphQLString
+  """
+  Optional serializable display config declared by the cube author (D1/D2).
+  Carried as a JSON scalar to avoid SDL churn as new hints are added.
+  Absent when the cube column declares no display config.
+  """
+  display: JSON
 }
 
 """

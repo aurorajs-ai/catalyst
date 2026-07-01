@@ -68,6 +68,74 @@ export interface TenantColumnDeclaration {
   nullable?: boolean;
 }
 
+// ---------------------------------------------------------------------------
+// Column display config (serializable — crosses GraphQL as JSON)
+// ---------------------------------------------------------------------------
+
+/**
+ * Column data type values for display hints.
+ * Mirrors the data-table ColumnDataType enum VALUES as a string union
+ * so the backend cube can reference them WITHOUT importing frontend types.
+ * HR-PORTS-001 COMPLY: no import from @app or frontend.
+ */
+export type ColumnDisplayType = 'BOOLEAN' | 'DATE' | 'ENUM' | 'NUMBER' | 'STRING' | 'TIMESTAMP';
+
+/**
+ * Serializable per-column presentation config declared by the cube author.
+ *
+ * ALL fields are optional and data-only (no functions).
+ * This object crosses the GraphQL wire as a JSON scalar and is interpreted
+ * by the frontend `buildReportColumns`. The backend MUST NOT import frontend
+ * or TanStack types; the frontend owns all function-typed parts.
+ *
+ * Design principle: `DataTableColumnDef` is the source of truth; `display` is its
+ * serializable projection. Non-serializable parts (functions like `cell`) are
+ * referenced by name via `cellRenderer`.
+ *
+ * Excluded fields and rationale:
+ * - `hidden`: removed — was never a `DataTableColumnDef` field and was never wired.
+ *   The real mechanism is the table's `columnVisibility` (out of scope). Dead hint.
+ * - `relation`: not applicable to reports. Report rows are positional `unknown[][]`
+ *   with engine-assigned accessors by index; there is no Sequelize `include` to derive.
+ * - `sticky`: deferred — depends on the column-pinning quirk; add when a wide report needs it.
+ *
+ * D1 (design.md): never add function-typed fields here.
+ */
+export interface ColumnDisplay {
+  /**
+   * Human-readable header label for this column.
+   * Moved here from the top-level `CubeDimension.label`/`CubeMeasure.label` so that
+   * all presentational config lives in one place. `buildColumnMeta` resolves
+   * `ColumnMeta.label` as `display?.label ?? key`.
+   */
+  label?: string;
+  /** Column data type for cell renderer selection. */
+  columnType?: ColumnDisplayType;
+  /** Preferred column width in pixels. */
+  size?: number;
+  /** Minimum column width in pixels. */
+  minSize?: number;
+  /** Whether the column is sortable. Default: true. */
+  sortable?: boolean;
+  /** Whether the column is filterable. Default: true. */
+  filterable?: boolean;
+  /** Whether the column is exportable. Default: true. */
+  exportable?: boolean;
+  /** Whether the column participates in full-text search. Mirrors DataTableColumnDef.searchable. */
+  searchable?: boolean;
+  /**
+   * Header and cell text alignment.
+   * Only 'left' and 'right' are supported; 'center' is not a data-table mechanism.
+   */
+  align?: 'left' | 'right';
+  /**
+   * Key of a registered frontend cell renderer.
+   * The frontend registry resolves this key to a CellFactory (dependency inversion by name).
+   * When the key is not registered, falls back to columnType/role rendering (D4).
+   */
+  cellRenderer?: string;
+}
+
 /** A dimension column declaration inside a cube. */
 export interface CubeDimension {
   /** Alias used in selections and result columns. */
@@ -78,8 +146,11 @@ export interface CubeDimension {
   tableAlias: string;
   /** Allowed time grains if this is a temporal column. Omit for non-temporal. */
   timeGrains?: TimeGrain[];
-  /** Human-readable header label for this column. Fallback: key. */
-  label?: string;
+  /**
+   * Optional declarative display config. Absent = current role-based rendering (D5).
+   * The human-readable header label is declared as `display.label` (moved from top-level).
+   */
+  display?: ColumnDisplay;
 }
 
 /** A measure column declaration inside a cube. */
@@ -94,8 +165,13 @@ export interface CubeMeasure {
   aggregateFunction: AggregateFunction;
   /** Optional unit label (e.g. '€', '%') for display purposes. */
   unit?: string;
-  /** Human-readable header label for this column. Fallback: key. */
-  label?: string;
+  /**
+   * Optional declarative display config. Absent = current role-based rendering (D5).
+   * The human-readable header label is declared as `display.label` (moved from top-level).
+   * Note: `unit` stays here (out of scope for the label-move; it is a data annotation,
+   * not a column presentation hint).
+   */
+  display?: ColumnDisplay;
 }
 
 /** A join descriptor inside a cube definition. */
@@ -243,6 +319,8 @@ export interface ColumnMeta {
   label?: string;
   /** Unit suffix for measures (e.g. '€', '%'). */
   unit?: string;
+  /** Optional serializable display config declared by the cube author (D1). */
+  display?: ColumnDisplay;
 }
 
 /** Metadata about the query execution result. */

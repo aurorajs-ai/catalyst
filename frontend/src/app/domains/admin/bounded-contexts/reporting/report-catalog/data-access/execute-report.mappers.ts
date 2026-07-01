@@ -9,6 +9,7 @@
  */
 
 import type {
+  ColumnDisplay,
   ExecuteReportParams,
   ExecuteReportResultFE,
   ReportColumnMeta,
@@ -27,6 +28,7 @@ export interface GqlColumnMeta {
   /** 'dimension' | 'measure' — matches column role from report-cube.types.ts */
   type: string;
   unit?: string | null;
+  display?: unknown | null;
 }
 
 /** Raw result meta as returned by the GraphQL layer (ReportingResultMeta). */
@@ -108,12 +110,18 @@ export function mapGqlResultToFE(raw: GqlReportResult): ReportResultFE {
 
   const normal = raw as GqlExecuteReportResult;
 
-  const columns: ReportColumnMeta[] = (normal.columns ?? []).map((c) => ({
-    key: c.key,
-    role: c.type === 'measure' ? 'measure' : 'dimension',
-    label: c.label ?? undefined,
-    unit: c.unit ?? undefined,
-  }));
+  const columns: ReportColumnMeta[] = (normal.columns ?? []).map((c) => {
+    const col: ReportColumnMeta = {
+      key: c.key,
+      role: c.type === 'measure' ? 'measure' : 'dimension',
+      label: c.label ?? undefined,
+      unit: c.unit ?? undefined,
+    };
+    if (c.display != null) {
+      col.display = c.display as ColumnDisplay;
+    }
+    return col;
+  });
 
   const meta: ExecuteReportResultFE['meta'] = {
     total: normal.meta?.total ?? null,

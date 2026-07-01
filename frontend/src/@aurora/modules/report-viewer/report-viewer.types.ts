@@ -4,6 +4,67 @@
  * ColumnMeta / ResultMeta / ExecuteReportResult shapes for the frontend.
  * HR-PORTS-001: no import from the backend module.
  */
+import type { ColumnAlign } from '../../components/data-table/types';
+
+// ---------------------------------------------------------------------------
+// Column display config (mirrors backend ColumnDisplay — serializable only)
+// ---------------------------------------------------------------------------
+
+/**
+ * Column data type for display hints (mirrors backend ColumnDisplayType).
+ * Uses string union so the frontend can extend it without coupling to the backend enum.
+ */
+export type ColumnDisplayType = 'BOOLEAN' | 'DATE' | 'ENUM' | 'NUMBER' | 'STRING' | 'TIMESTAMP';
+
+/**
+ * Serializable per-column presentation config received from the backend via GraphQL JSON.
+ * The frontend `buildReportColumns` interprets this into the `DataTableColumnDef`.
+ * All fields are optional (D5: absent display = current role-based rendering).
+ *
+ * Design principle: `DataTableColumnDef` is the source of truth; `display` is its
+ * serializable projection. Non-serializable parts (functions like `cell`) are
+ * referenced by name via `cellRenderer`.
+ *
+ * Excluded fields and rationale:
+ * - `hidden`: removed — was never a `DataTableColumnDef` field and was never wired.
+ *   The real mechanism is the table's `columnVisibility` (out of scope). Dead hint.
+ * - `relation`: not applicable to reports. Report rows are positional `unknown[][]`
+ *   with engine-assigned accessors by index; there is no Sequelize `include` to derive.
+ * - `sticky`: deferred — depends on the column-pinning quirk; add when a wide report needs it.
+ */
+export interface ColumnDisplay {
+  /**
+   * Human-readable header label for this column.
+   * Priority: display.label > meta.label > meta.key.
+   */
+  label?: string;
+  /** Column data type for cell renderer selection. */
+  columnType?: ColumnDisplayType;
+  /** Preferred column width in pixels. */
+  size?: number;
+  /** Minimum column width in pixels. */
+  minSize?: number;
+  /** Whether the column is sortable. */
+  sortable?: boolean;
+  /** Whether the column is filterable. */
+  filterable?: boolean;
+  /** Whether the column is exportable. */
+  exportable?: boolean;
+  /** Whether the column participates in full-text search. Mirrors DataTableColumnDef.searchable. */
+  searchable?: boolean;
+  /**
+   * Header and cell text alignment. Typed as `ColumnAlign` to stay in sync with
+   * `DataTableColumnDef.align` — the single source of truth for alignment values.
+   * Only 'left' and 'right' are supported; 'center' is not a data-table mechanism.
+   */
+  align?: ColumnAlign;
+  /**
+   * Key of a registered frontend cell renderer (D4).
+   * Resolved via the report cell-renderer registry.
+   * Falls back to columnType/role when not registered.
+   */
+  cellRenderer?: string;
+}
 
 // ---------------------------------------------------------------------------
 // Column metadata (mirrors backend ColumnMeta)
@@ -32,6 +93,8 @@ export interface ReportColumnMeta {
   unit?: string;
   /** Data type hint for cell rendering. Defaults to STRING/NUMBER per role. */
   dataType?: ColumnDataTypeReporting;
+  /** Optional serializable display config from the cube author (D1). Absent = role-based rendering (D5). */
+  display?: ColumnDisplay;
 }
 
 // ---------------------------------------------------------------------------
