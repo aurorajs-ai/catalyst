@@ -4055,6 +4055,12 @@ export type QueueManagerRetentionWindow = {
 /** Metadata for a single column returned by executeReport. */
 export type ReportingColumnMeta = {
   __typename?: 'ReportingColumnMeta';
+  /**
+   * Optional serializable display config declared by the cube author (D1/D2).
+   * Carried as a JSON scalar to avoid SDL churn as new hints are added.
+   * Absent when the cube column declares no display config.
+   */
+  display?: Maybe<Scalars['JSON']['output']>;
   /** Dimension or measure key matching the cube definition. */
   key: Scalars['GraphQLString']['output'];
   /** Optional human-readable display label. */
