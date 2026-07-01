@@ -22,7 +22,11 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import type { ExecuteReportParams, ExecuteReportResultFE, ReportDefinition } from '@aurora';
+import type {
+  ExecuteReportParams,
+  ExecuteReportResultFE,
+  ReportDefinition,
+} from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { ReportViewerComponent } from './report-viewer.component';

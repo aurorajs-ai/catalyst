@@ -16,7 +16,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { GqlCatalogReport } from './report-catalog.mappers';
-import { mapGqlCatalogToReportDefinitions } from './report-catalog.mappers';
+import { extractFavoriteIds, mapGqlCatalogToReportDefinitions } from './report-catalog.mappers';
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -35,6 +35,7 @@ const rowFull: GqlCatalogReport = {
   lastRowCount: 42,
   isSystem: true,
   visibility: 'public',
+  favorites: [],
 };
 
 const rowMinimal: GqlCatalogReport = {
@@ -50,6 +51,14 @@ const rowMinimal: GqlCatalogReport = {
   lastRowCount: null,
   isSystem: false,
   visibility: 'private',
+  favorites: null,
+};
+
+/** Row where the current account has favorited this report. */
+const rowFavorited: GqlCatalogReport = {
+  ...rowFull,
+  id: 'uuid-003',
+  favorites: [{ id: 'account-abc' }],
 };
 
 // ---------------------------------------------------------------------------
@@ -137,5 +146,51 @@ describe('mapGqlCatalogToReportDefinitions', () => {
 
   it('returns empty array for empty input', () => {
     expect(mapGqlCatalogToReportDefinitions([])).toEqual([]);
+  });
+
+  it('sets isFavorite=true when favorites array is non-empty', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowFavorited]);
+    expect(def.isFavorite).toBe(true);
+  });
+
+  it('sets isFavorite=false when favorites array is empty', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowFull]);
+    expect(def.isFavorite).toBe(false);
+  });
+
+  it('sets isFavorite=false when favorites is null', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowMinimal]);
+    expect(def.isFavorite).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// extractFavoriteIds
+// ---------------------------------------------------------------------------
+
+describe('extractFavoriteIds', () => {
+  it('returns a Set with the ids of all favorited reports', () => {
+    const result = extractFavoriteIds([rowFavorited, rowFull]);
+    expect(result.has('uuid-003')).toBe(true);
+  });
+
+  it('does NOT include non-favorited report ids', () => {
+    const result = extractFavoriteIds([rowFavorited, rowFull]);
+    expect(result.has('uuid-001')).toBe(false);
+  });
+
+  it('returns an empty Set when no reports are favorited', () => {
+    const result = extractFavoriteIds([rowFull, rowMinimal]);
+    expect(result.size).toBe(0);
+  });
+
+  it('returns an empty Set for empty input', () => {
+    const result = extractFavoriteIds([]);
+    expect(result.size).toBe(0);
+  });
+
+  it('handles null favorites gracefully', () => {
+    const result = extractFavoriteIds([rowMinimal]);
+    expect(result.size).toBe(0);
   });
 });
