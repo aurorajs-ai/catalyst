@@ -30,5 +30,6 @@
   "OpenReport": "Open report: {{ name }}",
   "RelativeMinutes": "{{ count }} min ago",
   "RelativeHours": "{{ count }} h ago",
-  "RelativeDays": "{{ count }} d ago"
+  "RelativeDays": "{{ count }} d ago",
+  "Title": "Reports"
 }
