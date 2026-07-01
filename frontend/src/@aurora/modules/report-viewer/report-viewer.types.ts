@@ -129,6 +129,11 @@ export interface ReportDefinition {
     dimensions: string[];
     measures: string[];
   };
+  /**
+   * Whether the current account has favorited this report.
+   * Derived from the catalog query `favorites` field: non-empty array ⟺ true.
+   */
+  isFavorite?: boolean;
 }
 
 // ---------------------------------------------------------------------------
