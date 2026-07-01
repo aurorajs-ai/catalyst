@@ -56,6 +56,7 @@ export const EXECUTE_REPORT_MUTATION_V2 = gql`
         type
         label
         unit
+        display
       }
       rows
       meta {
