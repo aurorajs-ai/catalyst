@@ -113,13 +113,23 @@ describe('ReportQueryBuilder', () => {
     });
   });
 
-  describe('Scenario: Column labels (Change 2)', () => {
-    it('uses dim.label when present, falling back to dim.key then selection key', async () => {
-      const cubeWithLabels: ReportCube = {
+  describe('Scenario: Column labels resolved from display.label (Change 2 correction)', () => {
+    it('resolves ColumnMeta.label from display.label, falling back to key when absent', async () => {
+      const cubeWithDisplayLabels: ReportCube = {
         ...salesCube,
         dimensions: [
-          { key: 'status', expression: 'o.status', tableAlias: 'orders', label: 'Estado' },
-          { key: 'region', expression: 'o.region', tableAlias: 'orders' }, // no label — should fall back to key
+          {
+            key: 'status',
+            expression: 'o.status',
+            tableAlias: 'orders',
+            display: { label: 'Estado' },
+          },
+          {
+            key: 'region',
+            expression: 'o.region',
+            tableAlias: 'orders',
+            // no display.label — should fall back to key
+          },
         ],
         measures: [
           {
@@ -127,14 +137,14 @@ describe('ReportQueryBuilder', () => {
             expression: 'o.amount',
             tableAlias: 'orders',
             aggregateFunction: 'SUM',
-            label: 'Total (€)',
+            display: { label: 'Total (€)' },
           },
           {
             key: 'order_count',
             expression: '*',
             tableAlias: 'orders',
             aggregateFunction: 'COUNT',
-            // no label — should fall back to key
+            // no display.label — should fall back to key
           },
         ],
       };
@@ -142,18 +152,97 @@ describe('ReportQueryBuilder', () => {
       const sequelize = makeMockSequelize([]);
       const builder = new ReportQueryBuilder(sequelize as any);
 
-      const result = await builder.buildAndExecute(cubeWithLabels, salesSelection, []);
+      const result = await builder.buildAndExecute(cubeWithDisplayLabels, salesSelection, []);
 
       const byKey = Object.fromEntries(result.columns.map((c: ColumnMeta) => [c.key, c.label]));
 
-      // dim with label: uses the declared label
+      // dim with display.label: uses the label from display
       expect(byKey['status']).toBe('Estado');
-      // dim without label: falls back to key
+      // dim without display.label: falls back to key
       expect(byKey['region']).toBe('region');
-      // measure with label: uses the declared label
+      // measure with display.label: uses the label from display
       expect(byKey['total_amount']).toBe('Total (€)');
-      // measure without label: falls back to key
+      // measure without display.label: falls back to key
       expect(byKey['order_count']).toBe('order_count');
+    });
+  });
+
+  describe('Scenario: buildColumnMeta propagates display config (D1)', () => {
+    it('copies each column display into the emitted ColumnMeta when declared', async () => {
+      const cubeWithDisplay: ReportCube = {
+        ...salesCube,
+        dimensions: [
+          {
+            key: 'status',
+            expression: 'o.status',
+            tableAlias: 'orders',
+            display: {
+              label: 'Estado',
+              columnType: 'STRING',
+              size: 200,
+              sortable: false,
+              searchable: true,
+            },
+          },
+          {
+            key: 'region',
+            expression: 'o.region',
+            tableAlias: 'orders',
+            // No display — must emit undefined for this column
+          },
+        ],
+        measures: [
+          {
+            key: 'total_amount',
+            expression: 'o.amount',
+            tableAlias: 'orders',
+            aggregateFunction: 'SUM',
+            display: { label: 'Total (€)', columnType: 'NUMBER', align: 'right', minSize: 120 },
+          },
+          {
+            key: 'order_count',
+            expression: '*',
+            tableAlias: 'orders',
+            aggregateFunction: 'COUNT',
+            // No display — must emit undefined
+          },
+        ],
+      };
+
+      const sequelize = makeMockSequelize([]);
+      const builder = new ReportQueryBuilder(sequelize as any);
+      const columns = builder.buildColumnMeta(cubeWithDisplay, salesSelection);
+      const byKey = Object.fromEntries(columns.map((c) => [c.key, c.display]));
+
+      // Dimension with display: config propagated including label and searchable
+      expect(byKey['status']).toEqual({
+        label: 'Estado',
+        columnType: 'STRING',
+        size: 200,
+        sortable: false,
+        searchable: true,
+      });
+      // Dimension without display: no display in output
+      expect(byKey['region']).toBeUndefined();
+      // Measure with display: config propagated including label
+      expect(byKey['total_amount']).toEqual({
+        label: 'Total (€)',
+        columnType: 'NUMBER',
+        align: 'right',
+        minSize: 120,
+      });
+      // Measure without display: no display in output
+      expect(byKey['order_count']).toBeUndefined();
+    });
+
+    it('emits undefined display when no column in the cube has a display', async () => {
+      const sequelize = makeMockSequelize([]);
+      const builder = new ReportQueryBuilder(sequelize as any);
+      const columns = builder.buildColumnMeta(salesCube, salesSelection);
+
+      for (const col of columns) {
+        expect(col.display).toBeUndefined();
+      }
     });
   });
 

@@ -28,6 +28,13 @@ export const StickySide = {
 
 export type StickySide = ValueOf<typeof StickySide>;
 
+export const ColumnAlign = {
+  LEFT: 'left',
+  RIGHT: 'right',
+} as const;
+
+export type ColumnAlign = ValueOf<typeof ColumnAlign>;
+
 /**
  * Recursive descriptor of a column's association chain. Mirrors the shape of
  * Sequelize's `include` so a list of `ColumnRelation` can be passed straight
@@ -66,6 +73,16 @@ export type DataTableColumnDef<T> = ColumnDef<T> & {
    * viewport is narrower than the table's `min-width`.
    */
   readonly sticky?: StickySide;
+  /**
+   * Single knob that right-aligns both the column header and its string data
+   * cells. Only `'right'` produces a `text-right` class; `'left'` (and absent)
+   * is the default and adds no class. Component-rendered cells (selection,
+   * actions, boolean) self-manage their own layout and are unaffected by this
+   * field — they have no inner content `<div>` and carry no `align`.
+   * `meta.headerAlign` remains a low-level header-only override for the rare
+   * case where header and cell alignment should differ.
+   */
+  readonly align?: ColumnAlign;
 };
 
 /**

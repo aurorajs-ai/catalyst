@@ -117,21 +117,32 @@ export class ReportQueryBuilder {
 
     const dimColumns: ColumnMeta[] = selection.dimensions.map((key) => {
       const dim = dimsByKey.get(key);
-      return {
+      // label is resolved from display.label; the top-level label field was removed
+      // (design correction: all presentational config lives in display).
+      const dimMeta: ColumnMeta = {
         key,
         type: 'dimension' as const,
-        label: dim?.label ?? dim?.key ?? key,
+        label: dim?.display?.label ?? dim?.key ?? key,
       };
+      if (dim?.display !== undefined) {
+        dimMeta.display = dim.display;
+      }
+      return dimMeta;
     });
 
     const measureColumns: ColumnMeta[] = selection.measures.map((key) => {
       const measure = measuresByKey.get(key);
-      return {
+      // label is resolved from display.label; the top-level label field was removed.
+      const measureMeta: ColumnMeta = {
         key,
         type: 'measure' as const,
-        label: measure?.label ?? measure?.key ?? key,
+        label: measure?.display?.label ?? measure?.key ?? key,
         unit: measure?.unit,
       };
+      if (measure?.display !== undefined) {
+        measureMeta.display = measure.display;
+      }
+      return measureMeta;
     });
 
     // Dimensions FIRST, then measures — required by spec.
