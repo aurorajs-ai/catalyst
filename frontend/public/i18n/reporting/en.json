@@ -1,6 +1,7 @@
 {
   "AddFilter": "Add filter",
   "Apply": "Apply",
+  "CatalogEmpty": "No reports available yet.",
   "CatalogLoadError": "Could not load the report catalog. Please try again.",
   "CatalogTitle": "Report catalog",
   "CatalogSubtitle": "{{ count }} reports available",
