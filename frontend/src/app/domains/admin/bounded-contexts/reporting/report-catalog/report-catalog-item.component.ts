@@ -71,7 +71,7 @@ const numFmt = new Intl.NumberFormat('es-ES');
             <!-- Row 1: icon (hover trigger) + name -->
             <div class="flex items-center gap-2.5">
               <div
-                class="flex size-10 shrink-0 items-center justify-center rounded-[10px]"
+                class="flex size-9 shrink-0 items-center justify-center rounded-[10px]"
                 [style.background-color]="categoryColor() + '21'"
                 [showDelay]="320"
                 [hideDelay]="160"
@@ -85,7 +85,7 @@ const numFmt = new Intl.NumberFormat('es-ES');
                 />
               </div>
               <div class="min-w-0 flex-1">
-                <div class="truncate text-[15px] leading-tight font-semibold">
+                <div class="truncate text-[13px] leading-tight font-semibold">
                   {{ report().name }}
                 </div>
                 <!-- Meta line — color dot + rows + updated -->
@@ -96,7 +96,7 @@ const numFmt = new Intl.NumberFormat('es-ES');
                     [style.background-color]="categoryColor()"
                   ></span>
                   <span
-                    class="text-muted-foreground flex min-w-0 items-center gap-1 truncate text-[12.5px] tabular-nums"
+                    class="text-muted-foreground flex min-w-0 items-center gap-1 truncate text-[11.5px] tabular-nums"
                   >
                     @if (report().lastRowCount != null) {
                       {{ formatNum(report().lastRowCount!) }} {{ t('reporting.RowsUnit') }}
