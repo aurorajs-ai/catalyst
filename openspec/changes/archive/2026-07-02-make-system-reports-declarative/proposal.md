@@ -124,7 +124,7 @@ None
 
 ### Nuevas
 
-- `BR-REPORT` en `reporting/report` — Todo cubo registrado DEBE declarar al menos un
+- BR-REPORT en `reporting/report` — Todo cubo registrado DEBE declarar al menos un
   `systemReport` (≥1); el registro del cubo (`validateCubeRegistration`) falla el arranque
   si no lo hace. Se elimina el reporte de sistema mínimo auto-generado
   (`dimensions[0]` + `measures[0]`): la descubribilidad del catálogo se garantiza mediante

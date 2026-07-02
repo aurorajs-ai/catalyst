@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-02T17:33:42.685Z",
+  "generatedAt": "2026-07-02T17:43:23.380Z",
   "totalFiles": 12,
-  "totalRules": 40,
-  "activeRules": 31,
+  "totalRules": 41,
+  "activeRules": 32,
   "derogatedRules": 9,
   "proposedRules": 0,
   "byId": {
@@ -2016,6 +2016,254 @@
       "severity": "informational",
       "last_updated": "2026-06-17"
     },
+    "BR-REPORT-CATEGORY-001": {
+      "id": "BR-REPORT-CATEGORY-001",
+      "title": "El color de una categoría debe ser un hex RGB válido (#rrggbb)",
+      "filePath": "cliter/reporting/business-rules/report-category.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report-category"
+      ],
+      "paths": [
+        "backend/src/@app/reporting/report-category/**",
+        "backend/src/@app/reporting/reporting.seed.ts",
+        "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
+        "cliter/reporting/report-category.aurora.yaml",
+        "frontend/public/i18n/reporting/**"
+      ],
+      "keywords": [
+        "color hex",
+        "hex color",
+        "nombre único",
+        "unique name",
+        "validación color",
+        "color validation",
+        "categoría de reporte",
+        "report category"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-CATEGORY-002": {
+      "id": "BR-REPORT-CATEGORY-002",
+      "title": "El nombre de una categoría debe ser único",
+      "filePath": "cliter/reporting/business-rules/report-category.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report-category"
+      ],
+      "paths": [
+        "backend/src/@app/reporting/report-category/**",
+        "backend/src/@app/reporting/reporting.seed.ts",
+        "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
+        "cliter/reporting/report-category.aurora.yaml",
+        "frontend/public/i18n/reporting/**"
+      ],
+      "keywords": [
+        "color hex",
+        "hex color",
+        "nombre único",
+        "unique name",
+        "validación color",
+        "color validation",
+        "categoría de reporte",
+        "report category"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-FAVORITE-001": {
+      "id": "BR-REPORT-FAVORITE-001",
+      "title": "El favorito de un reporte pertenece exclusivamente a la cuenta del JWT",
+      "filePath": "cliter/reporting/business-rules/report-favorite.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report-favorite"
+      ],
+      "paths": [
+        "backend/src/@app/reporting/report-favorite/**",
+        "backend/src/@api/reporting/report-favorite/**",
+        "backend/src/@app/reporting/report/application/toggle-report-favorite/**",
+        "cliter/reporting/report-favorite.aurora.yaml"
+      ],
+      "keywords": [
+        "favorito de reporte",
+        "report favorite",
+        "propiedad del favorito",
+        "favorite ownership",
+        "accountId del JWT",
+        "currentAccount",
+        "lazy upsert",
+        "idempotente",
+        "idempotent",
+        "IDOR",
+        "account scoping",
+        "ReportFavorite"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-001": {
+      "id": "BR-REPORT-001",
+      "title": "El motor SIEMPRE scopea por tenant en cada tabla del cubo",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@api/reporting/report/**",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-002": {
+      "id": "BR-REPORT-002",
+      "title": "La selección solo es válida contra la whitelist del cubo",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@api/reporting/report/**",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-003": {
+      "id": "BR-REPORT-003",
+      "title": "El resultado de un reporte en modo cliente tiene un cap duro de filas",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@api/reporting/report/**",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-004": {
+      "id": "BR-REPORT-004",
+      "title": "Todo cubo registrado DEBE declarar al menos un `systemReport`",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@api/reporting/report/**",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
     "BR-OAUTH-APPLICATION-001": {
       "id": "BR-OAUTH-APPLICATION-001",
       "title": "El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible",
@@ -2307,216 +2555,6 @@
       "severity": "blocking",
       "last_updated": "2026-06-09"
     },
-    "BR-REPORT-CATEGORY-001": {
-      "id": "BR-REPORT-CATEGORY-001",
-      "title": "El color de una categoría debe ser un hex RGB válido (#rrggbb)",
-      "filePath": "cliter/reporting/business-rules/report-category.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report-category"
-      ],
-      "paths": [
-        "backend/src/@app/reporting/report-category/**",
-        "backend/src/@app/reporting/reporting.seed.ts",
-        "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
-        "cliter/reporting/report-category.aurora.yaml",
-        "frontend/public/i18n/reporting/**"
-      ],
-      "keywords": [
-        "color hex",
-        "hex color",
-        "nombre único",
-        "unique name",
-        "validación color",
-        "color validation",
-        "categoría de reporte",
-        "report category"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
-    "BR-REPORT-CATEGORY-002": {
-      "id": "BR-REPORT-CATEGORY-002",
-      "title": "El nombre de una categoría debe ser único",
-      "filePath": "cliter/reporting/business-rules/report-category.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report-category"
-      ],
-      "paths": [
-        "backend/src/@app/reporting/report-category/**",
-        "backend/src/@app/reporting/reporting.seed.ts",
-        "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
-        "cliter/reporting/report-category.aurora.yaml",
-        "frontend/public/i18n/reporting/**"
-      ],
-      "keywords": [
-        "color hex",
-        "hex color",
-        "nombre único",
-        "unique name",
-        "validación color",
-        "color validation",
-        "categoría de reporte",
-        "report category"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
-    "BR-REPORT-FAVORITE-001": {
-      "id": "BR-REPORT-FAVORITE-001",
-      "title": "El favorito de un reporte pertenece exclusivamente a la cuenta del JWT",
-      "filePath": "cliter/reporting/business-rules/report-favorite.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report-favorite"
-      ],
-      "paths": [
-        "backend/src/@app/reporting/report-favorite/**",
-        "backend/src/@api/reporting/report-favorite/**",
-        "backend/src/@app/reporting/report/application/toggle-report-favorite/**",
-        "cliter/reporting/report-favorite.aurora.yaml"
-      ],
-      "keywords": [
-        "favorito de reporte",
-        "report favorite",
-        "propiedad del favorito",
-        "favorite ownership",
-        "accountId del JWT",
-        "currentAccount",
-        "lazy upsert",
-        "idempotente",
-        "idempotent",
-        "IDOR",
-        "account scoping",
-        "ReportFavorite"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
-    "BR-REPORT-001": {
-      "id": "BR-REPORT-001",
-      "title": "El motor SIEMPRE scopea por tenant en cada tabla del cubo",
-      "filePath": "cliter/reporting/business-rules/report.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/report-engine/**",
-        "backend/src/@app/reporting/report/**",
-        "backend/src/@api/reporting/report/**",
-        "cliter/reporting/report.aurora.yaml"
-      ],
-      "keywords": [
-        "tenant scoping",
-        "scoping por tenant",
-        "dTenants",
-        "whitelist de cubo",
-        "cube whitelist",
-        "selección",
-        "selection",
-        "modo cliente",
-        "client mode",
-        "cap de filas",
-        "row cap",
-        "resultado demasiado amplio",
-        "report engine",
-        "motor de reportes",
-        "ejecución de reporte",
-        "Report"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
-    "BR-REPORT-002": {
-      "id": "BR-REPORT-002",
-      "title": "La selección solo es válida contra la whitelist del cubo",
-      "filePath": "cliter/reporting/business-rules/report.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/report-engine/**",
-        "backend/src/@app/reporting/report/**",
-        "backend/src/@api/reporting/report/**",
-        "cliter/reporting/report.aurora.yaml"
-      ],
-      "keywords": [
-        "tenant scoping",
-        "scoping por tenant",
-        "dTenants",
-        "whitelist de cubo",
-        "cube whitelist",
-        "selección",
-        "selection",
-        "modo cliente",
-        "client mode",
-        "cap de filas",
-        "row cap",
-        "resultado demasiado amplio",
-        "report engine",
-        "motor de reportes",
-        "ejecución de reporte",
-        "Report"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
-    "BR-REPORT-003": {
-      "id": "BR-REPORT-003",
-      "title": "El resultado de un reporte en modo cliente tiene un cap duro de filas",
-      "filePath": "cliter/reporting/business-rules/report.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/report-engine/**",
-        "backend/src/@app/reporting/report/**",
-        "backend/src/@api/reporting/report/**",
-        "cliter/reporting/report.aurora.yaml"
-      ],
-      "keywords": [
-        "tenant scoping",
-        "scoping por tenant",
-        "dTenants",
-        "whitelist de cubo",
-        "cube whitelist",
-        "selección",
-        "selection",
-        "modo cliente",
-        "client mode",
-        "cap de filas",
-        "row cap",
-        "resultado demasiado amplio",
-        "report engine",
-        "motor de reportes",
-        "ejecución de reporte",
-        "Report"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
     "BR-SAP-EVENT-LOG-001": {
       "id": "BR-SAP-EVENT-LOG-001",
       "title": "El registro durable de un evento refleja el número real de intentos de procesamiento y el instante del último intento terminal; el campo `status` es el único discriminador del resultado (procesado vs dead-letter).",
@@ -2645,7 +2683,8 @@
       "BR-REPORT-FAVORITE-001",
       "BR-REPORT-001",
       "BR-REPORT-002",
-      "BR-REPORT-003"
+      "BR-REPORT-003",
+      "BR-REPORT-004"
     ],
     "sap-integration": [
       "BR-SAP-EVENT-LOG-001"
@@ -2791,17 +2830,6 @@
       "BR-NORTHWIND-SHIPMENT-002",
       "BR-NORTHWIND-SHIPMENT-003"
     ],
-    "o-auth/authorization-code": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "o-auth/hub-session": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
     "reporting/report-category": [
       "BR-REPORT-CATEGORY-001",
       "BR-REPORT-CATEGORY-002"
@@ -2812,7 +2840,19 @@
     "reporting/report": [
       "BR-REPORT-001",
       "BR-REPORT-002",
-      "BR-REPORT-003"
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "o-auth/authorization-code": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "o-auth/hub-session": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "sap-integration/sap-event-log": [
       "BR-SAP-EVENT-LOG-001"
@@ -4124,6 +4164,164 @@
       "BR-NORTHWIND-SHIPMENT-002",
       "BR-NORTHWIND-SHIPMENT-003"
     ],
+    "color hex": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "hex color": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "nombre único": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "unique name": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "validación color": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "color validation": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "categoría de reporte": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "report category": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "favorito de reporte": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "report favorite": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "propiedad del favorito": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "favorite ownership": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "accountid del jwt": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "idempotente": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "idempotent": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "idor": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "account scoping": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "reportfavorite": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "tenant scoping": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "scoping por tenant": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "dtenants": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "whitelist de cubo": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "cube whitelist": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "selección": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "selection": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "modo cliente": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "client mode": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "cap de filas": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "row cap": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "resultado demasiado amplio": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "report engine": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "motor de reportes": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "ejecución de reporte": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "report": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
     "secret hasheado": [
       "BR-OAUTH-APPLICATION-001"
     ],
@@ -4301,148 +4499,6 @@
     "clearcookie": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
-    ],
-    "color hex": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "hex color": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "nombre único": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "unique name": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "validación color": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "color validation": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "categoría de reporte": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "report category": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "favorito de reporte": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "report favorite": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "propiedad del favorito": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "favorite ownership": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "accountid del jwt": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "idempotente": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "idempotent": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "idor": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "account scoping": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "reportfavorite": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "tenant scoping": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "scoping por tenant": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "dtenants": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "whitelist de cubo": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "cube whitelist": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "selección": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "selection": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "modo cliente": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "client mode": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "cap de filas": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "row cap": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "resultado demasiado amplio": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "report engine": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "motor de reportes": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "ejecución de reporte": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
-    ],
-    "report": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003"
     ],
     "registro durable de eventos": [
       "BR-SAP-EVENT-LOG-001"
@@ -5049,6 +5105,101 @@
       ]
     },
     {
+      "pattern": "backend/src/@app/reporting/report-category/**",
+      "ruleIds": [
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/reporting/reporting.seed.ts",
+      "ruleIds": [
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
+      "ruleIds": [
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
+      ]
+    },
+    {
+      "pattern": "cliter/reporting/report-category.aurora.yaml",
+      "ruleIds": [
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
+      ]
+    },
+    {
+      "pattern": "frontend/public/i18n/reporting/**",
+      "ruleIds": [
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/reporting/report-favorite/**",
+      "ruleIds": [
+        "BR-REPORT-FAVORITE-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/reporting/report-favorite/**",
+      "ruleIds": [
+        "BR-REPORT-FAVORITE-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/reporting/report/application/toggle-report-favorite/**",
+      "ruleIds": [
+        "BR-REPORT-FAVORITE-001"
+      ]
+    },
+    {
+      "pattern": "cliter/reporting/report-favorite.aurora.yaml",
+      "ruleIds": [
+        "BR-REPORT-FAVORITE-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/modules/report-engine/**",
+      "ruleIds": [
+        "BR-REPORT-001",
+        "BR-REPORT-002",
+        "BR-REPORT-003",
+        "BR-REPORT-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/reporting/report/**",
+      "ruleIds": [
+        "BR-REPORT-001",
+        "BR-REPORT-002",
+        "BR-REPORT-003",
+        "BR-REPORT-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/reporting/report/**",
+      "ruleIds": [
+        "BR-REPORT-001",
+        "BR-REPORT-002",
+        "BR-REPORT-003",
+        "BR-REPORT-004"
+      ]
+    },
+    {
+      "pattern": "cliter/reporting/report.aurora.yaml",
+      "ruleIds": [
+        "BR-REPORT-001",
+        "BR-REPORT-002",
+        "BR-REPORT-003",
+        "BR-REPORT-004"
+      ]
+    },
+    {
       "pattern": "cliter/o-auth/application.aurora.yaml",
       "ruleIds": [
         "BR-OAUTH-APPLICATION-001"
@@ -5174,97 +5325,6 @@
       "ruleIds": [
         "BR-OAUTH-HUBSESSION-001",
         "BR-OAUTH-HUBSESSION-002"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/report-category/**",
-      "ruleIds": [
-        "BR-REPORT-CATEGORY-001",
-        "BR-REPORT-CATEGORY-002"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/reporting.seed.ts",
-      "ruleIds": [
-        "BR-REPORT-CATEGORY-001",
-        "BR-REPORT-CATEGORY-002"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
-      "ruleIds": [
-        "BR-REPORT-CATEGORY-001",
-        "BR-REPORT-CATEGORY-002"
-      ]
-    },
-    {
-      "pattern": "cliter/reporting/report-category.aurora.yaml",
-      "ruleIds": [
-        "BR-REPORT-CATEGORY-001",
-        "BR-REPORT-CATEGORY-002"
-      ]
-    },
-    {
-      "pattern": "frontend/public/i18n/reporting/**",
-      "ruleIds": [
-        "BR-REPORT-CATEGORY-001",
-        "BR-REPORT-CATEGORY-002"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/report-favorite/**",
-      "ruleIds": [
-        "BR-REPORT-FAVORITE-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@api/reporting/report-favorite/**",
-      "ruleIds": [
-        "BR-REPORT-FAVORITE-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/report/application/toggle-report-favorite/**",
-      "ruleIds": [
-        "BR-REPORT-FAVORITE-001"
-      ]
-    },
-    {
-      "pattern": "cliter/reporting/report-favorite.aurora.yaml",
-      "ruleIds": [
-        "BR-REPORT-FAVORITE-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@aurora/modules/report-engine/**",
-      "ruleIds": [
-        "BR-REPORT-001",
-        "BR-REPORT-002",
-        "BR-REPORT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/report/**",
-      "ruleIds": [
-        "BR-REPORT-001",
-        "BR-REPORT-002",
-        "BR-REPORT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@api/reporting/report/**",
-      "ruleIds": [
-        "BR-REPORT-001",
-        "BR-REPORT-002",
-        "BR-REPORT-003"
-      ]
-    },
-    {
-      "pattern": "cliter/reporting/report.aurora.yaml",
-      "ruleIds": [
-        "BR-REPORT-001",
-        "BR-REPORT-002",
-        "BR-REPORT-003"
       ]
     },
     {
