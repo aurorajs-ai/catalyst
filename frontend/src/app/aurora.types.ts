@@ -1823,7 +1823,6 @@ export type MutationReportingDeleteReportCategoryByIdArgs = {
 
 
 export type MutationReportingDeleteReportFavoriteByIdArgs = {
-  accountId: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatement>;
   reportId: Scalars['ID']['input'];
 };
@@ -3426,7 +3425,6 @@ export type QueryReportingFindReportFavoriteArgs = {
 
 
 export type QueryReportingFindReportFavoriteByIdArgs = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatement>;
   reportId?: InputMaybe<Scalars['ID']['input']>;
 };
