@@ -93,8 +93,8 @@ describe('ExecuteReportService', () => {
         {
           findByKey: (key: string) => (key === 'sales-by-region' ? clientCube : undefined),
         } as any,
-        { validateReportSelection: jest.fn() } as any,
-        { checkCardinality: jest.fn() } as any,
+        { validateReportSelection: jest.fn() },
+        { checkCardinality: jest.fn() },
         {
           buildPredicates: jest.fn().mockReturnValue({ predicates: [], binds: {} }),
         } as any,
@@ -105,7 +105,7 @@ describe('ExecuteReportService', () => {
             meta: { mode: 'client', total: null },
           }),
         } as any,
-        null as any,
+        null,
         mockBuilder as any,
       );
 
@@ -122,11 +122,11 @@ describe('ExecuteReportService', () => {
     it('throws NotFoundException when the cube key is not registered', async () => {
       const service = new ExecuteReportService(
         { findByKey: () => undefined } as any,
-        { validateReportSelection: jest.fn() } as any,
-        { checkCardinality: jest.fn() } as any,
+        { validateReportSelection: jest.fn() },
+        { checkCardinality: jest.fn() },
         { buildPredicates: jest.fn().mockReturnValue({ predicates: [], binds: {} }) } as any,
         { execute: jest.fn() } as any,
-        null as any,
+        null,
         mockBuilder as any,
       );
 

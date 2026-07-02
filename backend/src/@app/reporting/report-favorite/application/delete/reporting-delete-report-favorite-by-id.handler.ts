@@ -1,6 +1,13 @@
 /**
- * @aurora-catalyst-generated
+ * @aurora-catalyst-generated (scaffold — hand-written logic applied)
  * @source cliter/reporting/report-favorite.aurora.yaml
+ *
+ * BR-REPORT-FAVORITE: accountId ALWAYS resolved from handlerMeta.currentAccount.id.
+ * The generated scaffold took accountId as a plain positional arg and used it
+ * directly for both the lookup and the delete — an IDOR (any authenticated
+ * caller could delete another account's favorite by supplying that account's
+ * id). Mirrors the already-hardened create/update handlers and the
+ * toggle-favorite handler in @app/reporting/report.
  */
 import { ReportingReportFavorite } from '@api/graphql';
 import {
@@ -9,7 +16,7 @@ import {
 } from '@app/reporting/report-favorite';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -24,10 +31,18 @@ export class ReportingDeleteReportFavoriteByIdHandler {
   @Format(ReportingReportFavoriteFieldSchema)
   async main(
     reportId: string,
-    accountId: string,
     constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
+    handlerMeta?: HandlerMeta & { currentAccount?: any },
   ): Promise<ReportingReportFavorite> {
+    const accountId: string | undefined = handlerMeta?.currentAccount?.id;
+
+    if (!accountId) {
+      throw new UnauthorizedException(
+        '[ReportingDeleteReportFavoriteById] Authenticated account is required. Ensure the endpoint carries @CurrentAccount().',
+      );
+    }
+
+    // BR-REPORT-FAVORITE: accountId from JWT principal only — never from a client arg.
     const reportFavorite = await this.findByIdService.main(
       reportId,
       accountId,

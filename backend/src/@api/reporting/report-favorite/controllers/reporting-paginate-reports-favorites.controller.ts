@@ -1,10 +1,18 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-favorite.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen:
+ *  - @CurrentAccount() param decorator — forwarded to handlerMeta.currentAccount.
+ *    BR-REPORT-FAVORITE: accountId is resolved from the JWT principal in the
+ *    handler, NEVER from the client `query`. Without this,
+ *    handlerMeta.currentAccount is undefined and the handler's fail-closed
+ *    guard rejects every request.
  */
+import { IamAccount } from '@api/graphql';
 import { ReportingPaginateReportsFavoritesHandler } from '@app/reporting/report-favorite';
 import { Auth } from '@aurora/decorators';
-import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
@@ -21,11 +29,13 @@ export class ReportingPaginateReportsFavoritesController {
   @ApiQuery({ name: 'queryStatement', type: QueryStatement })
   @ApiQuery({ name: 'constraint', type: QueryStatement })
   async main(
+    @CurrentAccount() currentAccount: IamAccount,
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ) {
     return await this.handler.main(queryStatement, constraint, {
+      currentAccount,
       timezone,
     });
   }

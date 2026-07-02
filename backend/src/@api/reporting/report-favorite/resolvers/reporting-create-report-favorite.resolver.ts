@@ -1,11 +1,21 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-favorite.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen:
+ *  - @CurrentAccount() param decorator — forwarded to handlerMeta.currentAccount.
+ *    BR-REPORT-FAVORITE: accountId is resolved from the JWT principal in the
+ *    handler, NEVER from the payload. Without this, handlerMeta.currentAccount
+ *    is undefined and the handler's fail-closed guard rejects every request.
  */
-import { ReportingCreateReportFavoriteInput, ReportingReportFavorite } from '@api/graphql';
+import {
+  IamAccount,
+  ReportingCreateReportFavoriteInput,
+  ReportingReportFavorite,
+} from '@api/graphql';
 import { ReportingCreateReportFavoriteHandler } from '@app/reporting/report-favorite';
 import { Auth } from '@aurora/decorators';
-import { Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -15,10 +25,12 @@ export class ReportingCreateReportFavoriteResolver {
 
   @Mutation('reportingCreateReportFavorite')
   async main(
+    @CurrentAccount() currentAccount: IamAccount,
     @Args('payload') payload: ReportingCreateReportFavoriteInput,
     @Timezone() timezone?: string,
   ): Promise<ReportingReportFavorite> {
     return await this.handler.main(payload, {
+      currentAccount,
       timezone,
     });
   }

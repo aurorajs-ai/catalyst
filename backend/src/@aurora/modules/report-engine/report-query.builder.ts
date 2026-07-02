@@ -226,12 +226,12 @@ export class ReportQueryBuilder {
 
     const dimParts = selection.dimensions.map((key) => {
       const dim = dimsByKey.get(key);
-      return `${dim!.expression} AS "${key}"`;
+      return `${dim.expression} AS "${key}"`;
     });
 
     const measureParts = selection.measures.map((key) => {
       const measure = measuresByKey.get(key);
-      return `${measure!.aggregateFunction}(${measure!.expression}) AS "${key}"`;
+      return `${measure.aggregateFunction}(${measure.expression}) AS "${key}"`;
     });
 
     return [...dimParts, ...measureParts];
@@ -258,7 +258,7 @@ export class ReportQueryBuilder {
 
     return selection.dimensions.map((key) => {
       const dim = dimsByKey.get(key);
-      return dim!.expression;
+      return dim.expression;
     });
   }
 

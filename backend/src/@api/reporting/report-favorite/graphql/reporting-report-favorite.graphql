@@ -43,7 +43,6 @@ type Query {
 
   reportingFindReportFavoriteById(
     reportId: ID
-    accountId: ID
     constraint: QueryStatement
   ): ReportingReportFavorite
 
@@ -69,7 +68,6 @@ type Mutation {
 
   reportingDeleteReportFavoriteById(
     reportId: ID!
-    accountId: ID!
     constraint: QueryStatement
   ): ReportingReportFavorite
 

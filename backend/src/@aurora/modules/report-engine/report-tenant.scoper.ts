@@ -86,7 +86,16 @@ export class ReportTenantScoper {
       // NOT `col IN ($bindKey)` — bind mode passes the array as a single bound value, not an
       // expanded list, so `IN ($x)` would match only if the column literally equals the array.
       // PostgreSQL's `= ANY($x)` accepts a bound array natively and expands it correctly.
-      return `${col} = ANY($${bindKey})`;
+      const scalarPredicate = `${col} = ANY($${bindKey})`;
+
+      if (tenantDecl.nullable) {
+        // NULL means "visible to all tenants" (global records) — mirrors the array
+        // branch below. Without this, a scalar nullable tenant column silently
+        // excludes global rows from every report (fails closed, no leak, but wrong).
+        return `(${col} IS NULL OR ${scalarPredicate})`;
+      }
+
+      return scalarPredicate;
     }
 
     // Array column: && overlap operator (hooks GIN index).

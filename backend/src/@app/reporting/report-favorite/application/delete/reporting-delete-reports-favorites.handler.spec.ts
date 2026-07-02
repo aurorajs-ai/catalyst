@@ -1,0 +1,122 @@
+/**
+ * Unit tests for ReportingDeleteReportsFavoritesHandler (bulk delete).
+ *
+ * BR-REPORT-FAVORITE: accountId ALWAYS from currentAccount, NEVER from a
+ * client-supplied filter. The generated scaffold forwarded the client
+ * `queryStatement` straight to the get/delete services with no account
+ * scoping — an IDOR: an authenticated caller could delete ANY account's
+ * favorites by crafting a `queryStatement.where` that matches them (or an
+ * empty/omitted where matching everyone). This test fails against that bug
+ * and passes once the handler merges `accountId` (from
+ * handlerMeta.currentAccount.id) into the WHERE clause sent to both services.
+ */
+import { Operator } from '@aurorajs.dev/core-back';
+import { UnauthorizedException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test } from '@nestjs/testing';
+
+import {
+  ReportingDeleteReportsFavoritesService,
+  ReportingGetReportsFavoritesService,
+} from '@app/reporting/report-favorite';
+
+import { ReportingDeleteReportsFavoritesHandler } from './reporting-delete-reports-favorites.handler';
+
+const JWT_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
+const ATTACKER_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000002';
+
+const makeAccount = (id = JWT_ACCOUNT_ID) => ({
+  id,
+  dTenants: ['tenant-A'],
+  dPermissions: { all: ['reporting.reportFavorite.delete'] },
+});
+
+describe('ReportingDeleteReportsFavoritesHandler', () => {
+  let handler: ReportingDeleteReportsFavoritesHandler;
+
+  const mockEventEmitter = { emit: jest.fn() };
+  const mockDeleteService = { main: jest.fn() };
+  const mockGetService = { main: jest.fn() };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        ReportingDeleteReportsFavoritesHandler,
+        { provide: EventEmitter2, useValue: mockEventEmitter },
+        { provide: ReportingDeleteReportsFavoritesService, useValue: mockDeleteService },
+        { provide: ReportingGetReportsFavoritesService, useValue: mockGetService },
+      ],
+    }).compile();
+
+    handler = moduleRef.get(ReportingDeleteReportsFavoritesHandler);
+  });
+
+  // ────────────────────────────────────────────────────────────────────────
+  // Scenario 1: no client-supplied WHERE at all — must still be scoped to
+  // currentAccount.id, not delete/get everyone's favorites.
+  // ────────────────────────────────────────────────────────────────────────
+  it('scopes the query to currentAccount.id when the client sends no where clause', async () => {
+    const account = makeAccount(JWT_ACCOUNT_ID);
+    mockGetService.main.mockResolvedValue([]);
+
+    await handler.main(undefined, undefined, {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      currentAccount: account,
+    } as any);
+
+    expect(mockGetService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ accountId: JWT_ACCOUNT_ID }) }),
+      undefined,
+      expect.anything(),
+    );
+    expect(mockDeleteService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ accountId: JWT_ACCOUNT_ID }) }),
+      undefined,
+      expect.anything(),
+    );
+  });
+
+  // ────────────────────────────────────────────────────────────────────────
+  // Scenario 2: a hostile client-supplied where (e.g. targeting another
+  // account's reportId) is combined with — never replaces — the
+  // currentAccount.id scope, so it cannot escape the account boundary.
+  // ────────────────────────────────────────────────────────────────────────
+  it('merges (does not replace) a client-supplied where with currentAccount.id scoping', async () => {
+    const account = makeAccount(JWT_ACCOUNT_ID);
+    mockGetService.main.mockResolvedValue([]);
+
+    await handler.main({ where: { accountId: ATTACKER_ACCOUNT_ID } } as any, undefined, {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      currentAccount: account,
+    } as any);
+
+    const [scopedQueryStatement] = mockDeleteService.main.mock.calls[0];
+
+    // EXACT structural assertion on the Operator.and combinator — the client's
+    // where must be AND-ed with currentAccount.id, never OR-ed (which would let
+    // the hostile accountId alone satisfy the predicate and escape the scope).
+    // A loose `toContain`/`not.toHaveBeenCalledWith` pair does NOT catch an
+    // Operator.and → Operator.or mutation in the handler; this does.
+    expect(scopedQueryStatement.where).toEqual({
+      [Operator.and]: [{ accountId: ATTACKER_ACCOUNT_ID }, { accountId: JWT_ACCOUNT_ID }],
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────────────
+  // Scenario 3: No currentAccount → fail closed with UnauthorizedException.
+  // ────────────────────────────────────────────────────────────────────────
+  it('throws UnauthorizedException when currentAccount is absent (fail closed)', async () => {
+    await expect(
+      handler.main(undefined, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+      } as any),
+    ).rejects.toThrow(UnauthorizedException);
+
+    expect(mockGetService.main).not.toHaveBeenCalled();
+    expect(mockDeleteService.main).not.toHaveBeenCalled();
+  });
+});
