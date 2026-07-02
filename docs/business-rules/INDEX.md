@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-02T17:33:42.685Z`
-- Reglas totales: **40**
-  - Activas: 31
+- Generado: `2026-07-02T17:43:23.380Z`
+- Reglas totales: **41**
+  - Activas: 32
   - Derogadas: 9
   - Propuestas: 0
 - Archivos: 12
@@ -49,6 +49,7 @@
 | `BR-REPORT-001` | El motor SIEMPRE scopea por tenant en cada tabla del cubo | reporting | report | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-002` | La selección solo es válida contra la whitelist del cubo | reporting | report | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-003` | El resultado de un reporte en modo cliente tiene un cap duro de filas | reporting | report | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report.md) |
+| `BR-REPORT-004` | Todo cubo registrado DEBE declarar al menos un `systemReport` | reporting | report | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-CATEGORY-001` | El color de una categoría debe ser un hex RGB válido (#rrggbb) | reporting | report-category | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-category.md) |
 | `BR-REPORT-CATEGORY-002` | El nombre de una categoría debe ser único | reporting | report-category | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-category.md) |
 | `BR-REPORT-FAVORITE-001` | El favorito de un reporte pertenece exclusivamente a la cuenta del JWT | reporting | report-favorite | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-favorite.md) |

@@ -178,3 +178,45 @@ En modo de resultado `client`, el motor ejecuta una única consulta con `LIMIT c
 ### Reglas relacionadas
 
 - **BR-REPORT-001** — el cap protege memoria/DoS de forma independiente al scoping por tenant; ambas guardas corren en el mismo pipeline de ejecución.
+
+---
+
+## BR-REPORT-004 — Todo cubo registrado DEBE declarar al menos un `systemReport`
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-07-02-make-system-reports-declarative/proposal.md`                |
+
+### Enunciado
+
+Todo `ReportCube` registrado DEBE declarar al menos un `systemReport` (≥1). El registro del
+cubo (`validateCubeRegistration` → `validateSystemReports`) **lanza y falla el arranque** si
+`systemReports` está ausente o vacío — la misma puerta de registro que exige `tenantColumns`
+(BR-REPORT-001). Se eliminó el reporte de sistema mínimo auto-generado (`dimensions[0]` +
+`measures[0]`): como el catálogo lista **filas** de `reporting_report` y no cubos, la
+descubribilidad de un cubo se garantiza mediante instancias **declaradas por el autor del
+cubo**, nunca fabricadas en runtime.
+
+### Casos exhaustivos
+
+| #   | Declaración `systemReports` en el cubo                        | Resultado                                                                                  |
+| --- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1   | Ausente (`undefined`)                                          | `throw` en el registro del cubo → la app no arranca                                         |
+| 2   | `[]` (array vacío)                                             | `throw` en el registro del cubo → la app no arranca                                         |
+| 3   | ≥1 entrada válida                                              | Pasa; el loader siembra cada instancia (find-or-create por `{ definitionKey, name, isSystem }`) |
+| 4   | Entrada con selección fuera de whitelist o que viola cardinalidad | `throw` por BR-REPORT-002 (validación por instancia, previa a la siembra)                    |
+
+### Implementa
+
+- `backend/src/@aurora/modules/report-engine/report-cube.validator.ts:48-55` — `validateSystemReports` lanza si `systemReports` está ausente o vacío; el mensaje cita `BR-REPORT: system-report-required`.
+- `backend/src/@aurora/modules/report-engine/report-cube.types.ts:303` — `ReportCube.systemReports` es un campo **requerido** (no opcional): backstop en tiempo de compilación.
+- `backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts` — siembra las instancias declaradas y reconcilia huérfanos; ya no existe la rama de fallback mínimo.
+
+### Tests
+
+- `backend/src/@aurora/modules/report-engine/report-cube.validator.spec.ts:192` — «throws naming the cube and citing BR-REPORT when systemReports is omitted».
+- `backend/src/@aurora/modules/report-engine/report-cube.validator.spec.ts:204` — «throws citing BR-REPORT when systemReports is an empty array».
+- `backend/src/@aurora/modules/report-engine/report-cube.validator.spec.ts:213` — «does not throw when the cube declares at least one systemReports entry».
+
