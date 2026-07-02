@@ -1084,7 +1084,6 @@ export type Mutation = {
   queueManagerRetryJob: Scalars['Boolean']['output'];
   queueManagerUpdateJobData: Scalars['Boolean']['output'];
   reportingCreateReport?: Maybe<ReportingReport>;
-  reportingCreateReportCategories: Scalars['Boolean']['output'];
   reportingCreateReportCategory?: Maybe<ReportingReportCategory>;
   reportingCreateReportFavorite?: Maybe<ReportingReportFavorite>;
   reportingCreateReportsFavorites: Scalars['Boolean']['output'];
@@ -1101,7 +1100,6 @@ export type Mutation = {
   reportingUpdateReportCategoryById?: Maybe<ReportingReportCategory>;
   reportingUpdateReportFavoriteById?: Maybe<ReportingReportFavorite>;
   reportingUpdateReports: Array<Maybe<ReportingReport>>;
-  reportingUpsertReportCategory?: Maybe<ReportingReportCategory>;
   sapIntegrationCreateSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationCreateSapSyncError?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationCreateSapSyncState?: Maybe<SapIntegrationSapSyncState>;
@@ -1791,11 +1789,6 @@ export type MutationReportingCreateReportArgs = {
 };
 
 
-export type MutationReportingCreateReportCategoriesArgs = {
-  payload: Array<InputMaybe<ReportingCreateReportCategoryInput>>;
-};
-
-
 export type MutationReportingCreateReportCategoryArgs = {
   payload: ReportingCreateReportCategoryInput;
 };
@@ -1888,11 +1881,6 @@ export type MutationReportingUpdateReportsArgs = {
   constraint?: InputMaybe<QueryStatement>;
   payload: ReportingUpdateReportsInput;
   query?: InputMaybe<QueryStatement>;
-};
-
-
-export type MutationReportingUpsertReportCategoryArgs = {
-  payload: ReportingUpdateReportCategoryByIdInput;
 };
 
 
@@ -2753,24 +2741,19 @@ export type Query = {
   queueManagerGetQueues: Array<QueueManagerQueueSummary>;
   queueManagerGetRedisStats: QueueManagerRedisStats;
   queueManagerPaginateJobs: QueueManagerPaginatedJobs;
-  reportingCountReportCategory?: Maybe<Scalars['Int']['output']>;
   reportingFindReport?: Maybe<ReportingReport>;
   reportingFindReportById?: Maybe<ReportingReport>;
   reportingFindReportCategory?: Maybe<ReportingReportCategory>;
   reportingFindReportCategoryById?: Maybe<ReportingReportCategory>;
   reportingFindReportFavorite?: Maybe<ReportingReportFavorite>;
   reportingFindReportFavoriteById?: Maybe<ReportingReportFavorite>;
-  reportingGetRawReportCategories?: Maybe<Scalars['Any']['output']>;
   reportingGetReportCategories: Array<Maybe<ReportingReportCategory>>;
   reportingGetReportingCatalogReport: Array<Maybe<ReportingReport>>;
   reportingGetReports: Array<Maybe<ReportingReport>>;
   reportingGetReportsFavorites: Array<Maybe<ReportingReportFavorite>>;
-  reportingMaxReportCategory?: Maybe<Scalars['Float']['output']>;
-  reportingMinReportCategory?: Maybe<Scalars['Float']['output']>;
   reportingPaginateReportCategories: Pagination;
   reportingPaginateReports: Pagination;
   reportingPaginateReportsFavorites: Pagination;
-  reportingSumReportCategory?: Maybe<Scalars['Float']['output']>;
   sapIntegrationFindSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationFindSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationFindSapSyncError?: Maybe<SapIntegrationSapSyncError>;
@@ -3412,12 +3395,6 @@ export type QueryQueueManagerPaginateJobsArgs = {
 };
 
 
-export type QueryReportingCountReportCategoryArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
-};
-
-
 export type QueryReportingFindReportArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
@@ -3455,12 +3432,6 @@ export type QueryReportingFindReportFavoriteByIdArgs = {
 };
 
 
-export type QueryReportingGetRawReportCategoriesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
-};
-
-
 export type QueryReportingGetReportCategoriesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
@@ -3485,20 +3456,6 @@ export type QueryReportingGetReportsFavoritesArgs = {
 };
 
 
-export type QueryReportingMaxReportCategoryArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  field: Scalars['String']['input'];
-  query?: InputMaybe<QueryStatement>;
-};
-
-
-export type QueryReportingMinReportCategoryArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  field: Scalars['String']['input'];
-  query?: InputMaybe<QueryStatement>;
-};
-
-
 export type QueryReportingPaginateReportCategoriesArgs = {
   constraint?: InputMaybe<QueryStatement>;
   query?: InputMaybe<QueryStatement>;
@@ -3513,13 +3470,6 @@ export type QueryReportingPaginateReportsArgs = {
 
 export type QueryReportingPaginateReportsFavoritesArgs = {
   constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
-};
-
-
-export type QueryReportingSumReportCategoryArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  field: Scalars['String']['input'];
   query?: InputMaybe<QueryStatement>;
 };
 
@@ -4284,7 +4234,7 @@ export type ReportingReport = {
 
 export type ReportingReportCategory = {
   __typename?: 'ReportingReportCategory';
-  /** Hex color code assigned to this category (e.g. "#f97316"). Used to tintreport icon backgrounds (13% alpha) and to paint the catalog dot per reportcard. Format validated as #rrggbb by business rule BR-REPORT-CATEGORY. */
+  /** Hex color code assigned to this category (e.g. "#f97316"). Used to tintreport icon backgrounds (13% alpha) and to paint the catalog dot per reportcard. Format validated as #rrggbb by business rule BR-REPORT-CATEGORY-001. */
   color: Scalars['GraphQLString']['output'];
   /** Timestamp when the category row was created. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;

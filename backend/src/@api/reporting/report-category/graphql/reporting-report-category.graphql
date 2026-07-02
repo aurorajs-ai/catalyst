@@ -15,7 +15,7 @@ type ReportingReportCategory {
   """
   name: GraphQLString!
   """
-  Hex color code assigned to this category (e.g. "#f97316"). Used to tintreport icon backgrounds (13% alpha) and to paint the catalog dot per reportcard. Format validated as #rrggbb by business rule BR-REPORT-CATEGORY.
+  Hex color code assigned to this category (e.g. "#f97316"). Used to tintreport icon backgrounds (13% alpha) and to paint the catalog dot per reportcard. Format validated as #rrggbb by business rule BR-REPORT-CATEGORY-001.
   """
   color: GraphQLString!
   """
@@ -66,37 +66,13 @@ type Query {
     constraint: QueryStatement
   ): [ReportingReportCategory]!
 
-  reportingGetRawReportCategories(query: QueryStatement, constraint: QueryStatement): Any
-
   reportingPaginateReportCategories(query: QueryStatement, constraint: QueryStatement): Pagination!
-
-  reportingCountReportCategory(query: QueryStatement, constraint: QueryStatement): Int
-
-  reportingSumReportCategory(
-    field: String!
-    query: QueryStatement
-    constraint: QueryStatement
-  ): Float
-
-  reportingMaxReportCategory(
-    field: String!
-    query: QueryStatement
-    constraint: QueryStatement
-  ): Float
-
-  reportingMinReportCategory(
-    field: String!
-    query: QueryStatement
-    constraint: QueryStatement
-  ): Float
 }
 
 type Mutation {
   reportingCreateReportCategory(
     payload: ReportingCreateReportCategoryInput!
   ): ReportingReportCategory
-
-  reportingCreateReportCategories(payload: [ReportingCreateReportCategoryInput]!): Boolean!
 
   reportingUpdateReportCategoryById(
     payload: ReportingUpdateReportCategoryByIdInput!
@@ -108,10 +84,6 @@ type Mutation {
     query: QueryStatement
     constraint: QueryStatement
   ): [ReportingReportCategory]!
-
-  reportingUpsertReportCategory(
-    payload: ReportingUpdateReportCategoryByIdInput!
-  ): ReportingReportCategory
 
   reportingDeleteReportCategoryById(id: ID!, constraint: QueryStatement): ReportingReportCategory
 
