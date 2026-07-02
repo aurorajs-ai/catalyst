@@ -1,13 +1,30 @@
 /**
  * Idempotent seed for system reports.
  *
+ * OWNERSHIP SEMANTICS: `isSystem` rows are OWNED BY THE CODE. On every boot this
+ * seed converges the database to the declared state (cube `systemReports`, or
+ * the minimal auto-generated instance). A manual edit to a system row's `name`
+ * will be reverted on the next boot: the renamed row is deleted and the
+ * canonical one recreated. Curate system reports in code, never in the DB.
+ *
  * Order of operations:
  *   1. Seed all known report-category rows (find-or-create by name).
  *   2. Build a name→id map from the seeded categories.
- *   3. For each registered cube, find-or-create a system report row,
- *      resolving the cube's category name to the corresponding categoryId UUID.
- *      Falls back to the System category if the cube's name has no matching row.
- *   4. Delete orphan system report rows whose definitionKey is no longer registered.
+ *   3. For each registered cube, seed its curated system report instance(s):
+ *      - If the cube declares `systemReports` (non-empty), find-or-create each
+ *        declared instance by `{ definitionKey, name, isSystem: true }`.
+ *      - Otherwise, find-or-create the minimal auto-generated instance (current
+ *        behavior) — same key, plus `name` for consistency with the above.
+ *      Category resolution (cube's category name → categoryId UUID, falling back
+ *      to the System category) is unchanged.
+ *   4. Delete orphan system report rows (favorites of each deleted row are
+ *      deleted first — the pivot FK has no DB-level cascade):
+ *      - rows whose definitionKey is no longer registered by any cube
+ *        (unconditional), AND
+ *      - rows of a REGISTERED cube whose `name` is not among that cube's
+ *        expected names — gated on the cube having fully seeded/verified its
+ *        expected set THIS boot, so a transient seeding failure never leaves a
+ *        cube with zero reports.
  *
  * HR-PORTS-001 COMPLY: no imports from other @app BCs.
  */
@@ -23,9 +40,17 @@ import type {
   ReportingCreateReportCategoryService,
   ReportingFindReportCategoryService,
 } from '@app/reporting/report-category';
-import type { ReportCube } from '@aurora/modules/report-engine';
+import type { ReportingDeleteReportsFavoritesService } from '@app/reporting/report-favorite';
+import type { ReportCube, ReportSelection } from '@aurora/modules/report-engine';
 import { AURORA_REPORT } from '@aurora/modules/report-engine';
 import { Inject, Injectable, Logger, OnApplicationBootstrap, Optional } from '@nestjs/common';
+
+/** One resolved system-report instance ready to be find-or-created. */
+interface ResolvedSystemReportInstance {
+  name: string;
+  description: string;
+  selection: ReportSelection;
+}
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Category palette — seeded idempotently on every bootstrap.
@@ -70,6 +95,8 @@ export class ReportingSystemReportsSeeder implements OnApplicationBootstrap {
     private readonly findCategoryService: Pick<ReportingFindReportCategoryService, 'main'>,
     @Inject('REPORTING_CREATE_REPORT_CATEGORY_SERVICE')
     private readonly createCategoryService: Pick<ReportingCreateReportCategoryService, 'main'>,
+    @Inject('REPORTING_DELETE_REPORT_FAVORITE_SERVICE')
+    private readonly deleteFavoriteService: Pick<ReportingDeleteReportsFavoritesService, 'main'>,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -83,13 +110,18 @@ export class ReportingSystemReportsSeeder implements OnApplicationBootstrap {
     // Step 1: seed all category rows and build name→id map
     const categoryIdByName = await this.seedCategories();
 
-    // Step 2: seed one system report per registered cube
+    // Step 2: seed the system report instance(s) for each registered cube,
+    // tracking which cubes fully converged (all expected instances seeded/verified)
+    const convergedCubeKeys = new Set<string>();
     for (const cube of this.cubes) {
-      await this.seedSystemReport(cube, categoryIdByName);
+      const converged = await this.seedCubeSystemReports(cube, categoryIdByName);
+      if (converged) {
+        convergedCubeKeys.add(cube.key);
+      }
     }
 
     // Step 3: delete orphan system report rows
-    await this.deleteOrphanSystemReports();
+    await this.deleteOrphanSystemReports(convergedCubeKeys);
   }
 
   // ────────────────────────────────────────────────────────────────────────────
@@ -174,35 +206,91 @@ export class ReportingSystemReportsSeeder implements OnApplicationBootstrap {
   }
 
   // ────────────────────────────────────────────────────────────────────────────
-  // Step 2 — seed a system report for one cube
-  // Resolves the cube's category name to a categoryId UUID.
-  // Falls back to the System category id if no match.
-  // Skips seeding entirely if neither the cube's category NOR the System category
-  // resolves to a real seeded id — categoryId is a NOT NULL FK and must reference
-  // a real row; fabricating a UUID would cause a FK violation.
+  // Step 2 — seed the system report instance(s) for one cube
+  // When the cube declares `systemReports` (non-empty), seed exactly those
+  // curated instances and skip the minimal auto-generated one. Otherwise, fall
+  // back to the minimal auto-generated instance built from the cube's first
+  // dimension/measure (current behavior).
+  // Returns true only when EVERY expected instance was seeded or verified —
+  // the convergence signal that gates name-based orphan cleanup.
   // ────────────────────────────────────────────────────────────────────────────
+  private async seedCubeSystemReports(
+    cube: ReportCube,
+    categoryIdByName: Map<string, string>,
+  ): Promise<boolean> {
+    if (cube.systemReports && cube.systemReports.length > 0) {
+      let allSeeded = true;
+      for (const systemReport of cube.systemReports) {
+        const seeded = await this.seedSystemReport(cube, categoryIdByName, {
+          name: systemReport.name,
+          description: systemReport.description ?? this.defaultDescription(cube),
+          selection: systemReport.selection,
+        });
+        allSeeded = seeded && allSeeded;
+      }
+      return allSeeded;
+    }
+
+    return this.seedSystemReport(cube, categoryIdByName, {
+      name: this.minimalInstanceName(cube),
+      description: this.defaultDescription(cube),
+      selection: this.buildMinimalSelection(cube),
+    });
+  }
+
+  /** The seeded name of the minimal auto-generated instance for a cube. */
+  private minimalInstanceName(cube: ReportCube): string {
+    return cube.displayName ?? `${cube.key} (system)`;
+  }
+
+  private defaultDescription(cube: ReportCube): string {
+    return cube.description ?? `Auto-seeded system report for cube ${cube.key}.`;
+  }
+
+  /** Minimal default selection built from the cube's first dimension/measure. */
+  private buildMinimalSelection(cube: ReportCube): ReportSelection {
+    const defaultDimension = cube.dimensions[0]?.key;
+    const defaultMeasure = cube.measures[0]?.key;
+    return {
+      dimensions: defaultDimension ? [defaultDimension] : [],
+      measures: defaultMeasure ? [defaultMeasure] : [],
+    };
+  }
+
+  /**
+   * Find-or-create a single system report instance.
+   * Resolves the cube's category name to a categoryId UUID, falling back to the
+   * System category id if no match. Skips seeding entirely if neither the cube's
+   * category NOR the System category resolves to a real seeded id — categoryId
+   * is a NOT NULL FK and must reference a real row; fabricating a UUID would
+   * cause a FK violation.
+   * Returns true when the instance exists after the call (found or created);
+   * false on skip or failure — callers use it as the convergence signal.
+   */
   private async seedSystemReport(
     cube: ReportCube,
     categoryIdByName: Map<string, string>,
-  ): Promise<void> {
+    instance: ResolvedSystemReportInstance,
+  ): Promise<boolean> {
     try {
-      // Idempotency check — skip if already seeded
+      // Idempotency check — find-or-create by definitionKey + name + isSystem, so a
+      // cube can declare several curated instances without colliding on the key alone.
       const existing = await this.findReportService.main(
-        { where: { definitionKey: cube.key, isSystem: true } } as any,
+        { where: { definitionKey: cube.key, name: instance.name, isSystem: true } } as any,
         undefined,
         undefined,
       );
 
       if (existing?.id) {
         this.logger.debug(
-          `[SystemReportSeed] Report for cube "${cube.key}" already exists — skipping.`,
+          `[SystemReportSeed] Report "${instance.name}" for cube "${cube.key}" already exists — skipping.`,
         );
-        return;
+        return true;
       }
 
       // Resolve cube's category name → UUID; fall back to System if not found.
       // Do NOT fall back to a fabricated UUID — categoryId is a NOT NULL FK constraint.
-      const cubeCategory: string = (cube as any).category ?? SYSTEM_CATEGORY_NAME;
+      const cubeCategory: string = cube.category ?? SYSTEM_CATEGORY_NAME;
       const categoryId: string | undefined =
         categoryIdByName.get(cubeCategory) ?? categoryIdByName.get(SYSTEM_CATEGORY_NAME);
 
@@ -210,51 +298,61 @@ export class ReportingSystemReportsSeeder implements OnApplicationBootstrap {
         this.logger.warn(
           `[SystemReportSeed] No resolved categoryId for cube "${cube.key}" (tried "${cubeCategory}" and "${SYSTEM_CATEGORY_NAME}") — skipping to avoid FK violation.`,
         );
-        return;
+        return false;
       }
-
-      // Build a minimal default selection from the cube whitelist
-      const defaultDimension = cube.dimensions[0]?.key;
-      const defaultMeasure = cube.measures[0]?.key;
-      const selection = {
-        dimensions: defaultDimension ? [defaultDimension] : [],
-        measures: defaultMeasure ? [defaultMeasure] : [],
-      };
 
       await this.createReportService.main(
         {
           id: randomUUID(),
           definitionKey: cube.key,
-          name: (cube as any).displayName ?? `${cube.key} (system)`,
-          description:
-            (cube as any).description ?? `Auto-seeded system report for cube ${cube.key}.`,
+          name: instance.name,
+          description: instance.description,
           categoryId,
           owner: 'aurora',
           updateFrequency: 'on-demand',
-          selection,
+          selection: instance.selection,
           isSystem: true,
           accountId: null,
+          // Seeded rows are always public: they are isSystem:true with accountId:null,
+          // and the catalog ignores `visibility` for system rows.
           visibility: 'public',
           tenantId: null,
         } as any,
         undefined,
       );
 
-      this.logger.log(`[SystemReportSeed] Seeded system report for cube "${cube.key}".`);
+      this.logger.log(
+        `[SystemReportSeed] Seeded system report "${instance.name}" for cube "${cube.key}".`,
+      );
+      return true;
     } catch (err) {
       this.logger.error(
-        `[SystemReportSeed] Failed to seed system report for cube "${cube.key}": ${(err as Error).message}`,
+        `[SystemReportSeed] Failed to seed system report "${instance.name}" for cube "${cube.key}": ${(err as Error).message}`,
       );
+      return false;
     }
   }
 
   // ────────────────────────────────────────────────────────────────────────────
   // Step 3 — remove orphan system report rows
-  // Deletes system report rows whose definitionKey is no longer registered.
+  // Deletes:
+  //   (a) rows whose definitionKey is no longer registered by any cube
+  //       (unconditional — real orphans), and
+  //   (b) rows of a REGISTERED cube whose `name` is not among that cube's
+  //       expected names (declared systemReports, or the minimal name) — ONLY
+  //       when the cube fully converged this boot, so a transient seeding
+  //       failure never leaves a registered cube with zero reports.
+  // Favorites of each deleted row are deleted first: the pivot FK is declared
+  // with constraints:false, so the DB does not cascade.
+  // NOTE: declaring `systemReports` on a cube that already seeded its minimal
+  // instance REPLACES it — the seed converges the DB to the declared state
+  // (see the ownership note in the file header).
   // ────────────────────────────────────────────────────────────────────────────
-  private async deleteOrphanSystemReports(): Promise<void> {
+  private async deleteOrphanSystemReports(convergedCubeKeys: Set<string>): Promise<void> {
     try {
-      const registeredKeys = new Set((this.cubes ?? []).map((c) => c.key));
+      const expectedNamesByKey = new Map<string, Set<string>>(
+        (this.cubes ?? []).map((cube) => [cube.key, this.expectedSystemReportNames(cube)]),
+      );
 
       const allSystemRows: any[] = await this.getReportService.main(
         { where: { isSystem: true } } as any,
@@ -262,29 +360,47 @@ export class ReportingSystemReportsSeeder implements OnApplicationBootstrap {
         undefined,
       );
 
-      const orphanKeys = allSystemRows
-        .filter((row: any) => !registeredKeys.has(row.definitionKey))
-        .map((row: any) => row.definitionKey);
+      const rowsToDelete = allSystemRows.filter((row: any) => {
+        const expectedNames = expectedNamesByKey.get(row.definitionKey);
+        if (!expectedNames) {
+          return true;
+        }
+        return convergedCubeKeys.has(row.definitionKey) && !expectedNames.has(row.name);
+      });
 
-      if (orphanKeys.length === 0) {
+      if (rowsToDelete.length === 0) {
         return;
       }
 
-      for (const orphanKey of orphanKeys) {
+      for (const row of rowsToDelete) {
+        await this.deleteFavoriteService.main(
+          { where: { reportId: row.id } },
+          undefined,
+          undefined,
+        );
         await this.deleteReportService.main(
-          { where: { definitionKey: orphanKey, isSystem: true } } as any,
+          { where: { definitionKey: row.definitionKey, name: row.name, isSystem: true } } as any,
           undefined,
           undefined,
         );
       }
 
       this.logger.log(
-        `[SystemReportSeed] Deleted ${orphanKeys.length} orphan system report(s): ${orphanKeys.join(', ')}.`,
+        `[SystemReportSeed] Deleted ${rowsToDelete.length} orphan system report(s): ` +
+          `${rowsToDelete.map((row: any) => `${row.definitionKey}/${row.name}`).join(', ')}.`,
       );
     } catch (err) {
       this.logger.error(
         `[SystemReportSeed] Failed to delete orphan system reports: ${(err as Error).message}`,
       );
     }
+  }
+
+  /** The set of report names expected to exist for a registered cube. */
+  private expectedSystemReportNames(cube: ReportCube): Set<string> {
+    if (cube.systemReports && cube.systemReports.length > 0) {
+      return new Set(cube.systemReports.map((systemReport) => systemReport.name));
+    }
+    return new Set([this.minimalInstanceName(cube)]);
   }
 }

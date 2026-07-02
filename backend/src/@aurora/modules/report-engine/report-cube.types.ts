@@ -174,6 +174,29 @@ export interface CubeMeasure {
   display?: ColumnDisplay;
 }
 
+/**
+ * A curated system-report instance declared by the cube author.
+ *
+ * Colocated with the cube (not a separate DI token/registry) because the instance
+ * is conceptually owned by its cube: it travels through the `AURORA_REPORT` token
+ * already injected by `ReportingSystemReportsSeeder` — zero new DI wiring.
+ *
+ * `selection` is validated at registration time (`validateCubeRegistration`) against
+ * the cube's own whitelist and the cardinality guard, so an invalid instance fails
+ * the boot instead of failing at execution time.
+ */
+export interface CubeSystemReport {
+  /** Human-readable name. Becomes the seeded report row's `name` (find-or-create key). */
+  name: string;
+  /** Short description. Falls back to the cube's `description` when absent. */
+  description?: string;
+  /** The dimensions/measures/filters/sort selection for this instance. */
+  selection: ReportSelection;
+  // No `visibility` field on purpose: seeded rows are always isSystem:true with
+  // accountId:null, and the catalog ignores `visibility` for system rows — the
+  // seeder always writes 'public'.
+}
+
 /** A join descriptor inside a cube definition. */
 export interface CubeJoin {
   /** Alias for the joined table. Used to look up tenantColumns. */
@@ -266,6 +289,18 @@ export interface ReportCube {
    * requiredPermissions: ['iam.account.get']
    */
   requiredPermissions?: string[];
+  /**
+   * Curated system-report instances to seed for this cube.
+   *
+   * When declared (non-empty), `ReportingSystemReportsSeeder` seeds exactly these
+   * instances (find-or-create by `{ definitionKey, name, isSystem: true }`) and does
+   * NOT create the minimal auto-generated instance. When absent or empty, the seeder
+   * falls back to the minimal auto-generated instance (current behavior).
+   *
+   * Each entry's `selection` is validated against this cube's whitelist and the
+   * cardinality guard at registration time — see `validateCubeRegistration`.
+   */
+  systemReports?: CubeSystemReport[];
 }
 
 // ---------------------------------------------------------------------------
