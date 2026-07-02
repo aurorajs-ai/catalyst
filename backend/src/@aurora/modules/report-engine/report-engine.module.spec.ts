@@ -37,6 +37,9 @@ const fakeCube: ReportCube = {
   tenantColumns: {
     test_table: { column: 't.tenant_id', isArray: false },
   },
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['dim1'], measures: ['measure1'] } },
+  ],
 };
 
 // ---------------------------------------------------------------------------
@@ -84,6 +87,7 @@ describe('ReportEngineModule.forFeature — cross-module DI scope', () => {
       measures: [],
       // tenantColumns missing the 'some_table' alias — validateCubeRegistration throws
       tenantColumns: {},
+      systemReports: [],
     };
 
     // forFeature should throw synchronously when validating the invalid cube

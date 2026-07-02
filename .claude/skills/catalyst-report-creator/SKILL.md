@@ -40,15 +40,19 @@ executes reports from two artifacts:
 - An **instance** (`ReportingReport` row) is a concrete selection over a cube's whitelist:
   `definitionKey` (the cube key, no physical FK) + `selection` jsonb (`dimensions`,
   `measures`, `filters?`, `sort?`). **System instances are declared on the cube itself**
-  (`systemReports?: CubeSystemReport[]`) and seeded idempotently at boot by
-  `reporting-system-reports.seed.ts`. Ad-hoc user instances created through the admin CRUD
-  exist but are out of this skill's scope.
+  (`systemReports: CubeSystemReport[]`, **REQUIRED, ≥1 entry**) and seeded idempotently at
+  boot by `ReportingSystemReportLoaderService`, invoked from the generated
+  `@api/reporting/reporting.seeder.ts`. Ad-hoc user instances created through the admin
+  CRUD exist but are out of this skill's scope.
 
 Engine guarantees you rely on (do not re-implement them): tenant scoping of every cube
 table (BR-REPORT-001), selection validation against the whitelist, join-cardinality guard
 for unsafe aggregations. Declared `systemReports` are validated at **boot** by
-`validateCubeRegistration` — an invalid selection or a missing `tenantColumns` entry
-prevents the app from starting. That is by design: fail at registration, not at runtime.
+`validateCubeRegistration` — an invalid selection, a missing `tenantColumns` entry, OR a
+cube declaring **zero** `systemReports` (BR-REPORT: system-report-required) prevents the
+app from starting. There is no runtime fallback: unlike the old auto-generated minimal
+instance, a cube with no declared `systemReports` fails registration instead of falling
+back to a fabricated default — fail at registration, not at runtime.
 
 ## Step 0 — Inventory (always, before answering anything)
 
@@ -71,7 +75,7 @@ Read every cube file the search returns — the inventory is small and each file
 
 | Level | Question | Action |
 | ----- | -------- | ------ |
-| **L1** | Does an existing instance (declared `systemReports` entry or the cube's minimal default) already answer this need? | Tell the user it already exists, name it, and create nothing unless they insist. |
+| **L1** | Does an existing instance (a declared `systemReports` entry) already answer this need? | Tell the user it already exists, name it, and create nothing unless they insist. |
 | **L2** | Does an existing cube's whitelist cover every dimension, measure and filter the need requires? | Create **only an instance**: declare it in that cube's `systemReports` (Path A). |
 | **L3** | Is there a cube over the same context that ALMOST covers it? | Decide **extend vs new cube** with the criterion below; then Path A or B. |
 | **L4** | No related cube exists. | Author a **new cube + its instance** (Path B). |
@@ -152,9 +156,10 @@ backstop, not the plan):
 - Measures in the selection must pass the cardinality guard (no `SUM`/`AVG` from the
   "one" side of a `many` join).
 - System rows are **code-owned**: the seed converges the DB to what the cubes declare.
-  Declaring `systemReports` on a cube replaces its auto-generated minimal instance on the
-  next boot; renaming an entry deletes the old row (with its favorites) and creates a new
-  one. Treat `name` as identity — rename only when you accept that reset.
+  `systemReports` is REQUIRED (≥1 entry) — a cube declaring zero fails registration at
+  boot (BR-REPORT: system-report-required); there is no runtime fallback. Renaming an
+  entry deletes the old row (with its favorites) and creates a new one. Treat `name` as
+  identity — rename only when you accept that reset.
 
 ## Path B — new cube (+ instance)
 
@@ -167,9 +172,13 @@ columns, cardinality, permissions, display, registration). Condensed checklist:
 - [ ] Every join declares `cardinality` (`one`/`many`) with a comment justifying it
 - [ ] `requiredPermissions` uses only permissions already seeded by the owning BCs
 - [ ] `display` values are serializable only — never functions
-- [ ] New category → add to `CATEGORY_PALETTE` in `reporting-system-reports.seed.ts`
+- [ ] New category → add to the `reportCategories` array in `@app/reporting/reporting.seed.ts`
 - [ ] Register in `ReportEngineModule.forFeature([...])` of the BC's `@api` module
-- [ ] Declare the requested instance in `systemReports`
+- [ ] **MANDATORY**: declare `systemReports: [...]` with ≥1 entry — a cube with zero
+      declared instances fails boot (BR-REPORT: system-report-required). For a brand-new
+      cube with no explicit instance requested yet, emit the same useful default as
+      before, now visible in the file at authoring time:
+      `{ name: '<Display name>', selection: { dimensions: [<firstDimensionKey>], measures: [<firstMeasureKey>] } }`
 
 ## Verification
 
@@ -178,7 +187,7 @@ columns, cardinality, permissions, display, registration). Condensed checklist:
 pnpm --filter aurora-back test -- src/@aurora/modules/report-engine/ src/@app/reporting/
 
 # Boot smoke: registration validates cubes and systemReports fail-fast,
-# then the seed logs [SystemReportSeed] lines for each created instance
+# then the seeder logs [SystemReportLoad] lines for each created instance
 pnpm --filter aurora-back start:dev
 ```
 
@@ -191,6 +200,7 @@ to smoke the actual SQL.
 | Gotcha | Consequence |
 | ------ | ----------- |
 | `tenantColumns` missing for one alias | App does not boot (by design) |
+| `systemReports` missing or empty | App does not boot (by design) — BR-REPORT: system-report-required |
 | Pivot/lookup tables without own tenant column | Point them transitively to the fact table's column (see reference) |
 | `many` join + `SUM`/`AVG` from the "one" side | Rejected by the cardinality guard; with 2+ `many` joins even the `many` side becomes unsafe |
 | Custom permission in `requiredPermissions` | Never auto-seeded → everyone gets 403; reuse `<bc>.<aggregate>.get` |
@@ -205,7 +215,8 @@ to smoke the actual SQL.
 - **Cube authoring walkthrough**: `references/cube-authoring.md`
 - Canonical example cube: `backend/src/@app/reporting/report/infrastructure/cubes/accounts-by-role.cube.ts`
 - Engine types (single source of truth for shapes): `backend/src/@aurora/modules/report-engine/report-cube.types.ts`
-- Boot validation: `backend/src/@aurora/modules/report-engine/report-cube.validator.ts`
-- Seed (instances + `CATEGORY_PALETTE`): `backend/src/@app/reporting/report/infrastructure/seeds/reporting-system-reports.seed.ts`
+- Boot validation (throws on empty `systemReports`): `backend/src/@aurora/modules/report-engine/report-cube.validator.ts`
+- Category palette (data): `reportCategories` array in `backend/src/@app/reporting/reporting.seed.ts`
+- System-report loader (seeding + orphan reconciliation): `backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts`, invoked from `backend/src/@api/reporting/reporting.seeder.ts`
 - Business rules: `cliter/reporting/business-rules/report.md` (BR-REPORT-001/002/003…)
 - BC architecture and operator notes: `cliter/reporting/CONTEXT.md`

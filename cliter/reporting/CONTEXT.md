@@ -129,10 +129,11 @@ column with a FK constraint.
 2. Restart the backend — `sync({ alter: true })` will recreate all three tables with the
    correct schema, including `categoryId` FK and the new `report_category` table.
 
-**There is NO data migration**: this is pre-production. The seed
-(`reporting-system-reports.seed.ts`) inserts system reports idempotently at boot; after
-the drop-and-recreate it re-seeds cleanly (Phase 2 updates the seed to resolve
-`categoryId` from seeded `report_category` rows).
+**There is NO data migration**: this is pre-production. `ReportingSystemReportLoaderService`
+(`@app/reporting/shared/services/`, invoked from the generated `ReportingSeeder` in
+`@api/reporting/reporting.seeder.ts`) converges declared `systemReports` idempotently at
+boot; after the drop-and-recreate it re-seeds cleanly, resolving `categoryId` from the
+`report_category` rows seeded beforehand by `ReportingSeedReportCategoriesService`.
 
 ---
 

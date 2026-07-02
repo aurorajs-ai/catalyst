@@ -21,6 +21,9 @@ const salesCube: ReportCube = {
   tenantColumns: {
     orders: { column: 'tenant_id', isArray: false },
   },
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['status'], measures: ['total_amount'] } },
+  ],
 };
 
 const salesSelection: ReportSelection = {

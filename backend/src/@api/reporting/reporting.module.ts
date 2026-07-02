@@ -8,6 +8,10 @@
  *   - DI token bindings: wires services/handlers into the hand-written handlers
  *     that use string injection tokens (REPORTING_*, EXECUTE_REPORT_SERVICE, etc.).
  *   - ReportingUpdateReportExecutionCacheHandler: registered as provider (not in barrel).
+ *   - ReportingSeedReportCategoriesService + ReportingSystemReportLoaderService:
+ *     hand-written providers (concrete-class DI, no string tokens) invoked from
+ *     `reporting.seeder.ts` to seed categories and converge cube-declared system
+ *     reports. Replace the deleted `ReportingSystemReportsSeeder`.
  */
 import {
   ReportingHandlers,
@@ -16,17 +20,12 @@ import {
   ReportingServices,
 } from '@app/reporting';
 import {
-  ReportingCreateReportService,
-  ReportingDeleteReportsService,
   ReportingFindReportService,
   ReportingGetReportsService,
   ReportingUpdateReportByIdService,
   ReportingUpdateReportExecutionCacheHandler,
 } from '@app/reporting/report';
-import {
-  ReportingCreateReportCategoryService,
-  ReportingFindReportCategoryService,
-} from '@app/reporting/report-category';
+import { ReportingSeedReportCategoriesService } from '@app/reporting/report-category/application/create/reporting-seed-report-categories.service';
 import {
   ReportingCreateReportFavoriteService,
   ReportingDeleteReportsFavoritesService,
@@ -34,7 +33,7 @@ import {
   ReportingGetReportsFavoritesService,
 } from '@app/reporting/report-favorite';
 import { accountsByRoleCube } from '@app/reporting/report/infrastructure/cubes/accounts-by-role.cube';
-import { ReportingSystemReportsSeeder } from '@app/reporting/report/infrastructure/seeds/reporting-system-reports.seed';
+import { ReportingSystemReportLoaderService } from '@app/reporting/shared/services/reporting-system-report-loader.service';
 import { ExecuteReportService, ReportEngineModule, ReportRegistry } from '@aurora/modules';
 import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
@@ -66,7 +65,8 @@ import { ReportingSeeder } from './reporting.seeder';
   ],
   providers: [
     ReportingSeeder,
-    ReportingSystemReportsSeeder,
+    ReportingSeedReportCategoriesService,
+    ReportingSystemReportLoaderService,
 
     // ─────────────────────────────────────────────────────────────────────
     // Generated CRUD handlers + services + repositories
@@ -129,24 +129,6 @@ import { ReportingSeeder } from './reporting.seeder';
     {
       provide: 'REPORTING_FIND_REPORT_SERVICE',
       useClass: ReportingFindReportService,
-    },
-    // SystemReportsSeeder token bindings — report services
-    {
-      provide: 'REPORTING_CREATE_REPORT_SERVICE',
-      useClass: ReportingCreateReportService,
-    },
-    {
-      provide: 'REPORTING_DELETE_REPORTS_SERVICE',
-      useClass: ReportingDeleteReportsService,
-    },
-    // SystemReportsSeeder token bindings — category services (find-or-create by name)
-    {
-      provide: 'REPORTING_FIND_REPORT_CATEGORY_SERVICE',
-      useClass: ReportingFindReportCategoryService,
-    },
-    {
-      provide: 'REPORTING_CREATE_REPORT_CATEGORY_SERVICE',
-      useClass: ReportingCreateReportCategoryService,
     },
     ...ReportingReportCategoryApiResolvers,
   ],

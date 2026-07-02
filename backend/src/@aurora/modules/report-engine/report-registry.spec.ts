@@ -21,6 +21,9 @@ const clientCube: ReportCube = {
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
   },
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['region'], measures: ['total'] } },
+  ],
 };
 
 const serverCube: ReportCube = {
@@ -33,6 +36,9 @@ const serverCube: ReportCube = {
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
   },
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['status'], measures: ['count'] } },
+  ],
 };
 
 const account: ReportAccount = {

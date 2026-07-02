@@ -119,4 +119,15 @@ export const accountsByRoleCube: ReportCube = {
       nullable: false,
     },
   },
+
+  // Curated system-report instance. `name` MUST stay 'Cuentas por rol' — it reproduces
+  // today's fabricated minimal instance (displayName + first dimension/measure), so the
+  // find-or-create key does not reset the existing DB row (or its favorites). See
+  // design.md D6 before renaming this instance.
+  systemReports: [
+    {
+      name: 'Cuentas por rol',
+      selection: { dimensions: ['role'], measures: ['total_accounts'] },
+    },
+  ],
 };

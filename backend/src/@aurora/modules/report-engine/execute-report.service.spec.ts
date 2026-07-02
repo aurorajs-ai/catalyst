@@ -31,6 +31,7 @@ const makeCube = (overrides: Partial<ReportCube> = {}): ReportCube => ({
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
   },
+  systemReports: [{ name: 'Test report', selection: { dimensions: ['dim1'], measures: ['m1'] } }],
   ...overrides,
 });
 

@@ -16,6 +16,9 @@ const cube: ReportCube = {
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
   },
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['status'], measures: ['count'] } },
+  ],
 };
 
 const selection: ReportSelection = {

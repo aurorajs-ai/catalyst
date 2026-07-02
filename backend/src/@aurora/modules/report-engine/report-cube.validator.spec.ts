@@ -19,6 +19,9 @@ const validCube: ReportCube = {
   tenantColumns: {
     orders: { column: 'tenant_id', isArray: false },
   },
+  systemReports: [
+    { name: 'Orders by status', selection: { dimensions: ['status'], measures: ['total'] } },
+  ],
 };
 
 const cubeWithJoin: ReportCube = {
@@ -40,6 +43,32 @@ const cubeWithJoin: ReportCube = {
     orders: { column: 'tenant_id', isArray: false },
     products: { column: 'tenant_id', isArray: false },
   },
+  systemReports: [
+    { name: 'Orders by category', selection: { dimensions: ['category'], measures: ['count'] } },
+  ],
+};
+
+// Simulates a hand-written cube that omits `systemReports` despite the type
+// requiring it (e.g. a literal assembled dynamically, or a bypass of strict
+// typing) — the runtime guard in `validateSystemReports` must still catch it.
+// `Partial<ReportCube>` (not `as unknown as`, HR-ACL-001) models "field absent at runtime".
+const cubeWithOmittedSystemReports: Partial<ReportCube> = {
+  key: 'test.omitted-system-reports',
+  resultMode: 'client',
+  primaryTableAlias: 'orders',
+  primaryTableSql: 'orders o',
+  dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
+  measures: [
+    { key: 'total', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+  ],
+  tenantColumns: {
+    orders: { column: 'tenant_id', isArray: false },
+  },
+};
+
+const cubeWithEmptySystemReports: ReportCube = {
+  ...validCube,
+  systemReports: [],
 };
 
 const cubeWithMissingTenantColumn: ReportCube = {
@@ -61,6 +90,9 @@ const cubeWithMissingTenantColumn: ReportCube = {
     orders: { column: 'tenant_id', isArray: false },
     // 'products' is intentionally missing
   },
+  systemReports: [
+    { name: 'Orders by category', selection: { dimensions: ['category'], measures: ['count'] } },
+  ],
 };
 
 const cubeMissingPrimaryTenantColumn: ReportCube = {
@@ -75,6 +107,9 @@ const cubeMissingPrimaryTenantColumn: ReportCube = {
   tenantColumns: {
     // 'orders' (the primary table alias) is intentionally missing
   },
+  systemReports: [
+    { name: 'Orders by status', selection: { dimensions: ['status'], measures: ['total'] } },
+  ],
 };
 
 const validCubeWithSystemReports: ReportCube = {
@@ -151,8 +186,31 @@ describe('validateCubeRegistration', () => {
     it('does not throw for a cube with a join when every table alias has a tenantColumns entry', () => {
       expect(() => validateCubeRegistration(cubeWithJoin)).not.toThrow();
     });
+  });
 
-    it('does not throw for a cube with no systemReports declared (regression)', () => {
+  describe('Scenario: Cube registration requires at least one systemReport (BR-REPORT: system-report-required)', () => {
+    it('throws naming the cube and citing BR-REPORT when systemReports is omitted', () => {
+      expect(() => validateCubeRegistration(cubeWithOmittedSystemReports as ReportCube)).toThrow(
+        /does not declare any systemReports/,
+      );
+      expect(() => validateCubeRegistration(cubeWithOmittedSystemReports as ReportCube)).toThrow(
+        /system-report-required/,
+      );
+      expect(() => validateCubeRegistration(cubeWithOmittedSystemReports as ReportCube)).toThrow(
+        /test\.omitted-system-reports/,
+      );
+    });
+
+    it('throws citing BR-REPORT when systemReports is an empty array', () => {
+      expect(() => validateCubeRegistration(cubeWithEmptySystemReports)).toThrow(
+        /does not declare any systemReports/,
+      );
+      expect(() => validateCubeRegistration(cubeWithEmptySystemReports)).toThrow(
+        /system-report-required/,
+      );
+    });
+
+    it('does not throw when the cube declares at least one systemReports entry', () => {
       expect(() => validateCubeRegistration(validCube)).not.toThrow();
     });
   });
