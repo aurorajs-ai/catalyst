@@ -4,7 +4,7 @@
  */
 import { ReportingReportFavorite } from '@api/graphql';
 import { ReportingFindReportFavoriteService } from '@app/reporting/report-favorite';
-import { ReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -12,7 +12,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 export class ReportingFindReportFavoriteHandler {
   constructor(private readonly findService: ReportingFindReportFavoriteService) {}
 
-  @Format(ReportFavoriteFieldSchema)
+  @Format(ReportingReportFavoriteFieldSchema)
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
@@ -21,7 +21,7 @@ export class ReportingFindReportFavoriteHandler {
     const reportFavorite = await this.findService.main(queryStatement, constraint, handlerMeta);
 
     if (!reportFavorite) {
-      throw new NotFoundException(`ReportFavorite not found`);
+      throw new NotFoundException(`ReportingReportFavorite not found`);
     }
 
     return reportFavorite;

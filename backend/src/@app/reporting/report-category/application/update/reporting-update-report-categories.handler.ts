@@ -1,0 +1,41 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/reporting/report-category.aurora.yaml
+ */
+import { ReportingReportCategory, ReportingUpdateReportCategoriesInput } from '@api/graphql';
+import {
+  ReportingGetReportCategoriesService,
+  ReportingUpdateReportCategoriesService,
+} from '@app/reporting/report-category';
+import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain';
+import { reportingAssertValidColor } from '@app/reporting/report-category/shared';
+import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ReportingUpdateReportCategoriesHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateService: ReportingUpdateReportCategoriesService,
+    private readonly getService: ReportingGetReportCategoriesService,
+  ) {}
+
+  @EmitEvent('reporting.reportCategory.updated')
+  @ApplySchema(ReportingReportCategoryFieldSchema)
+  async main(
+    payload: ReportingUpdateReportCategoriesInput,
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ReportingReportCategory[]> {
+    // BR-REPORT-CATEGORY-001: enforce #rrggbb hex format when color is being bulk-updated.
+    if (payload.color != null) {
+      reportingAssertValidColor(payload.color);
+    }
+
+    await this.updateService.main(payload, queryStatement, constraint, handlerMeta);
+
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}

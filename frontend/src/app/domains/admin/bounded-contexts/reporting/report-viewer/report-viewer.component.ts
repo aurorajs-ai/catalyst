@@ -8,31 +8,33 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { DataTableColumnDef, DataTableData, DataTableResult, LabeledColumn } from '@aurora';
-import {
-  ColumnToggle,
-  DataTable,
-  TableExport,
-  TablePagination,
-  usePaginatedDataTable,
-  useStaticDataTable,
-} from '@aurora';
 import type {
   AppliedFilters,
+  DataTableColumnDef,
+  DataTableData,
+  DataTableResult,
   ExecuteReportResultFE,
+  LabeledColumn,
   ReportDefinition,
   ViewerState,
 } from '@aurora';
 import {
   buildReportColumns,
+  ColumnToggle,
+  DataTable,
   isTooLargeResult,
   ReportFetchAdapter,
   ReportFilterFormComponent,
+  TableExport,
+  TablePagination,
+  usePaginatedDataTable,
+  useStaticDataTable,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideAlertTriangle,
+  lucideClock,
   lucideFilter,
   lucideLock,
   lucideRefreshCw,
@@ -88,6 +90,7 @@ import { from, map } from 'rxjs';
       lucideLock,
       lucideFilter,
       lucideRefreshCw,
+      lucideClock,
       lucideTableProperties,
     }),
   ],
@@ -208,13 +211,45 @@ import { from, map } from 'rxjs';
         <!-- ── Populated ─────────────────────────────────────────────── -->
         @case ('populated') {
           <div class="flex flex-col gap-3">
-            <!-- Viewer header -->
-            <div class="border-border flex items-start justify-between border-b pb-3">
-              <div class="flex flex-col gap-1">
-                <h2 class="text-lg font-semibold">{{ report()?.name }}</h2>
-                <p class="text-muted-foreground max-w-xl text-sm">{{ report()?.description }}</p>
+            <!-- Viewer header — floats on the page background (no box, no divider) -->
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex min-w-0 flex-col gap-1">
+                <h2 class="text-xl font-bold tracking-tight">{{ report()?.name }}</h2>
+                <p class="text-muted-foreground max-w-2xl text-sm">{{ report()?.description }}</p>
+                <!-- Meta badges: category pill · frequency · last updated -->
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  @if (report()?.category; as cat) {
+                    <span
+                      class="inline-flex items-center rounded-full px-2 py-0.5 text-[11.5px] font-semibold"
+                      [style.background-color]="cat.color + '21'"
+                      [style.color]="cat.color"
+                    >
+                      {{ cat.name }}
+                    </span>
+                  }
+                  @if (report()?.updateFrequency) {
+                    <span class="text-muted-foreground flex items-center gap-1.5 text-[12.5px]">
+                      <ng-icon
+                        name="lucideRefreshCw"
+                        aria-hidden="true"
+                        class="size-[13px]"
+                      />
+                      {{ report()?.updateFrequency }}
+                    </span>
+                  }
+                  @if (report()?.lastRunAt) {
+                    <span class="text-muted-foreground flex items-center gap-1.5 text-[12.5px]">
+                      <ng-icon
+                        name="lucideClock"
+                        aria-hidden="true"
+                        class="size-[13px]"
+                      />
+                      {{ t('reporting.HeaderUpdated') }} {{ relativeTime(report()?.lastRunAt, t) }}
+                    </span>
+                  }
+                </div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex shrink-0 items-center gap-2">
                 @if (tableBinding()) {
                   <au-column-toggle
                     [table]="tableBinding()!.table"
@@ -229,9 +264,9 @@ import { from, map } from 'rxjs';
               </div>
             </div>
 
-            <!-- Filter bar -->
+            <!-- Filter bar — floats, no divider (reference §3.2) -->
             @if ((report()?.filterDescriptors ?? []).length > 0) {
-              <div class="border-border border-b pb-3">
+              <div class="pb-1">
                 <au-report-filter-form
                   [filterDescriptors]="report()?.filterDescriptors ?? []"
                   (filtersChange)="onFiltersChange($event)"
@@ -248,8 +283,12 @@ import { from, map } from 'rxjs';
                 maxHeight="calc(100vh - 280px)"
               />
 
-              <!-- Pagination -->
-              <au-table-pagination [table]="tableBinding()!.table" />
+              <!-- Pagination — read-only: no row selection in report viewer -->
+              <au-table-pagination
+                [table]="tableBinding()!.table"
+                [readOnly]="true"
+                [pageSizes]="[10, 25, 50, 100]"
+              />
             }
           </div>
         }
@@ -271,6 +310,24 @@ export class ReportViewerComponent {
 
   /** Skeleton row placeholders (8 rows). */
   protected readonly skeletonRows = Array.from({ length: 8 }, (_, i) => i);
+
+  /**
+   * Relative time for the header "Actualizado hace X" badge.
+   * `t` is the transloco translate function from the template context.
+   */
+  protected relativeTime(
+    isoDate: string | undefined,
+    t: (key: string, params?: object) => string,
+  ): string {
+    if (!isoDate) return '';
+    const diffMs = Date.now() - new Date(isoDate).getTime();
+    const diffMin = Math.floor(diffMs / 60_000);
+    if (diffMin < 60) return t('reporting.RelativeMinutes', { count: diffMin });
+    const diffH = Math.floor(diffMin / 60);
+    if (diffH < 24) return t('reporting.RelativeHours', { count: diffH });
+    const diffD = Math.floor(diffH / 24);
+    return t('reporting.RelativeDays', { count: diffD });
+  }
 
   // ── State machine ────────────────────────────────────────────────────────
 

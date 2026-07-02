@@ -23,20 +23,46 @@ export interface GqlFavoriteAccount {
 }
 
 /**
+ * Raw category relation row returned by the catalog query (D4).
+ * The backend handler eager-loads the relation; field selection alone is not enough
+ * (project gotcha — graphql-fields-vs-sequelize-include).
+ */
+export interface GqlCatalogCategory {
+  id: string;
+  name: string;
+  color: string;
+}
+
+/**
+ * Null-safe raw category shape: the backend SDL declares `category` as nullable
+ * (no `!`). An operator can soft-delete a category, leaving its reports with
+ * `category: null` until they are re-categorized.
+ */
+export type GqlCatalogCategoryOrNull = GqlCatalogCategory | null | undefined;
+
+/**
  * Raw row returned by `reportingGetReportingCatalogReport`.
  *
- * Backend SDL (verified 2026-07-01):
- *   id, definitionKey, name, description, category, owner, updateFrequency,
- *   selection (JSON), isSystem, accountId, visibility, tenantId,
+ * Backend SDL (Phase 3 — 2026-07-01):
+ *   id, definitionKey, name, description, category { id name color }, owner,
+ *   updateFrequency, selection (JSON), isSystem, accountId, visibility, tenantId,
  *   lastRunAt, lastRowCount,
  *   favorites ([IamAccount]) — non-empty ⟺ current account has favorited this report.
+ *
+ * `category` is nullable on the wire: the SDL declares it without `!`. An operator
+ * may soft-delete a category, leaving a report with `category: null` until it is
+ * re-categorized.
  */
 export interface GqlCatalogReport {
   id: string;
   definitionKey: string;
   name: string;
   description: string;
-  category: string;
+  /**
+   * Eager-loaded category relation. The handler passes `include` explicitly.
+   * Nullable: the SDL does not declare this field as non-null (`!`).
+   */
+  category: GqlCatalogCategoryOrNull;
   owner: string | null;
   updateFrequency: string | null;
   /** JSON blob: { dimensions: string[]; measures: string[] } | null */
@@ -98,7 +124,16 @@ function mapSingleRow(row: GqlCatalogReport): ReportDefinition {
     definitionKey: row.definitionKey,
     name: row.name,
     description: row.description,
-    category: row.category,
+    // Map the nested relation to ReportCategory (D4: color travels from the wire).
+    // category is nullable on the wire — guard against null/undefined so a
+    // soft-deleted category does not crash the catalog mapping.
+    category: row.category
+      ? {
+          id: row.category.id,
+          name: row.category.name,
+          color: row.category.color,
+        }
+      : undefined,
     owner: row.owner ?? undefined,
     updateFrequency: row.updateFrequency ?? undefined,
     lastRunAt: row.lastRunAt ?? undefined,

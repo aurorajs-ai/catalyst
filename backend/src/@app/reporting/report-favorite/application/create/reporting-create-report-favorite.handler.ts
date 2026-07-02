@@ -2,14 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-favorite.aurora.yaml
  */
-import { ReportingCreateReportFavoriteInput,
-  ReportingReportFavorite
-} from '@api/graphql';
+import { ReportingCreateReportFavoriteInput, ReportingReportFavorite } from '@api/graphql';
 import {
   ReportingCreateReportFavoriteService,
   ReportingFindReportFavoriteByIdService,
 } from '@app/reporting/report-favorite';
-import { ReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -23,7 +21,7 @@ export class ReportingCreateReportFavoriteHandler {
   ) {}
 
   @EmitEvent('reporting.reportFavorite.created')
-  @ApplySchema(ReportFavoriteFieldSchema)
+  @ApplySchema(ReportingReportFavoriteFieldSchema)
   async main(
     payload: ReportingCreateReportFavoriteInput,
     handlerMeta?: HandlerMeta,

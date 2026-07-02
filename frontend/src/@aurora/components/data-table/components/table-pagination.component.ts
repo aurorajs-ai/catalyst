@@ -39,8 +39,12 @@ import type { Table } from '@tanstack/angular-table';
       class="mt-1 flex items-center justify-between"
     >
       <span class="${hlmMuted} hidden sm:inline">
-        {{ table().getSelectedRowModel().rows.length }} {{ t('Of') }} {{ table().getRowCount() }}
-        {{ t('RowsSelected') }}
+        @if (readOnly()) {
+          {{ table().getRowCount() }} {{ t('Rows') }}
+        } @else {
+          {{ table().getSelectedRowModel().rows.length }} {{ t('Of') }} {{ table().getRowCount() }}
+          {{ t('RowsSelected') }}
+        }
       </span>
       <div class="flex w-full items-center gap-2 sm:w-auto sm:gap-8">
         <div class="flex items-center gap-2">
@@ -125,4 +129,9 @@ import type { Table } from '@tanstack/angular-table';
 export class TablePagination<T> {
   readonly table = input.required<Table<T>>();
   readonly pageSizes = input<number[]>([5, 10, 20, 10000]);
+  /**
+   * When true, hides the row-selection count and shows only the total row count.
+   * Use for read-only tables (e.g. report viewer) that have no row selection.
+   */
+  readonly readOnly = input<boolean>(false);
 }

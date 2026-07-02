@@ -5,6 +5,12 @@ import {
   ReportingSequelizeReportRepository,
 } from './report';
 import {
+  ReportingReportCategoryHandlers,
+  ReportingReportCategoryModel,
+  ReportingReportCategoryServices,
+  ReportingSequelizeReportCategoryRepository,
+} from './report-category';
+import {
   ReportingReportFavoriteHandlers,
   ReportingReportFavoriteModel,
   ReportingReportFavoriteServices,
@@ -15,10 +21,23 @@ import {
  * @aurora-catalyst-generated
  * @source cliter/reporting
  */
-export const ReportingHandlers = [...ReportingReportHandlers, ...ReportingReportFavoriteHandlers];
-export const ReportingServices = [...ReportingReportServices, ...ReportingReportFavoriteServices];
-export const ReportingModels = [ReportingReportModel, ReportingReportFavoriteModel];
+export const ReportingHandlers = [
+  ...ReportingReportHandlers,
+  ...ReportingReportFavoriteHandlers,
+  ...ReportingReportCategoryHandlers,
+];
+export const ReportingServices = [
+  ...ReportingReportServices,
+  ...ReportingReportFavoriteServices,
+  ...ReportingReportCategoryServices,
+];
+export const ReportingModels = [
+  ReportingReportModel,
+  ReportingReportFavoriteModel,
+  ReportingReportCategoryModel,
+];
 export const ReportingRepositories = [
   ReportingSequelizeReportRepository,
   ReportingSequelizeReportFavoriteRepository,
+  ReportingSequelizeReportCategoryRepository,
 ];

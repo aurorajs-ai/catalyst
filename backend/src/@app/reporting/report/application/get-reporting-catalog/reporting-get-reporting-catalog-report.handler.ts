@@ -4,8 +4,8 @@
  *
  * GetReportingCatalog — catalog listing handler.
  *
- * Returns a FLAT list of ReportingReport matching the SDL contract
- * (`reportingGetReportingCatalogReport: [ReportingReport]!`). Category grouping
+ * Returns a FLAT list of Report matching the SDL contract
+ * (`reportingGetReportingCatalogReport: [Report]!`). Category grouping
  * and the favorites section are done CLIENT-SIDE in the catalog component — the
  * wire contract is a flat list, NOT a grouped shape.
  *
@@ -18,6 +18,9 @@
  *   (d) favorites field: set to [{ id: account.id }] for reports the current
  *       account has favorited, [] otherwise. Allows the frontend to compute the
  *       favorites section client-side without a separate query.
+ *   (e) category relation: eager-loaded via Sequelize include so category.color
+ *       reaches the wire. GraphQL field selection alone does NOT trigger the
+ *       eager-load — the explicit include on the QueryStatement is required.
  */
 import { ReportingReport } from '@api/graphql';
 import { ReportingGetReportsService } from '@app/reporting/report';
@@ -32,6 +35,13 @@ import { Inject, Injectable } from '@nestjs/common';
 // are not seeded by `catalyst generate` — using an unseeded permission would 403
 // every caller until an operator manually inserts the row.
 const REPORTING_READ_PERMISSION = 'reporting.report.get';
+
+// QueryStatement constraint that eager-loads the category relation.
+// GraphQL field selection alone does NOT trigger Sequelize eager-loading in this
+// codebase — the include must be passed explicitly so category.color reaches the wire.
+const CATALOG_CONSTRAINT: QueryStatement = {
+  include: [{ association: 'category' }],
+};
 
 @Injectable()
 export class ReportingGetReportingCatalogReportHandler {
@@ -60,10 +70,12 @@ export class ReportingGetReportingCatalogReportHandler {
     const dTenants: string[] = account?.dTenants ?? [];
     const accountPermissions: string[] = account?.dPermissions?.all ?? [];
 
-    // Fetch all reports
+    // Fetch all reports with the category relation eager-loaded.
+    // The CATALOG_CONSTRAINT passes include: [{ association: 'category' }] so
+    // category.color is populated — GraphQL field selection alone does not trigger it.
     const allReports: ReportingReport[] = await this.getReportsService.main(
       undefined,
-      undefined,
+      CATALOG_CONSTRAINT,
       handlerMeta,
     );
 

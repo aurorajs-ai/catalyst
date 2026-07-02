@@ -3,13 +3,14 @@
  * @source cliter/reporting/report.aurora.yaml
  */
 import { IamAccountFieldSchema } from '@app/iam/account';
+import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for Report, derived from cliter/reporting/report.aurora.yaml.
+ * Field schema for ReportingReport, derived from cliter/reporting/report.aurora.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
-export const ReportFieldSchema: FieldSchema[] = [
+export const ReportingReportFieldSchema: FieldSchema[] = [
   {
     name: 'id',
     type: 'id',
@@ -36,11 +37,16 @@ export const ReportFieldSchema: FieldSchema[] = [
     nullable: true,
   },
   {
-    name: 'category',
-    type: 'varchar',
+    name: 'categoryId',
+    type: 'id',
     nullable: false,
-    maxLength: 64,
-    rules: { minLength: 1 },
+    maxLength: 36,
+  },
+  {
+    name: 'category',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => ReportingReportCategoryFieldSchema,
   },
   {
     name: 'owner',

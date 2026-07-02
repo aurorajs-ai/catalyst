@@ -26,7 +26,8 @@ const makeReport = (
     id: string;
     definitionKey: string;
     name: string;
-    category: string;
+    categoryId: string | null;
+    category: { id: string; name: string; color: string } | null;
     tenantId: string | null;
     isSystem: boolean;
     accountId: string | null;
@@ -42,7 +43,8 @@ const makeReport = (
   id: 'report-uuid-1',
   definitionKey: 'reporting.pilot',
   name: 'Pilot Report',
-  category: 'Finance',
+  categoryId: 'cat-uuid-default',
+  category: { id: 'cat-uuid-default', name: 'Finance', color: '#6366f1' },
   tenantId: 'tenant-A',
   isSystem: true,
   accountId: null,
@@ -131,13 +133,24 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
   it('filters reports to those matching account.dTenants (null tenant = global)', async () => {
     const account = makeAccount({ dTenants: ['tenant-A'] });
 
-    const reportTenantA = makeReport({ id: 'r-a', tenantId: 'tenant-A', category: 'Finance' });
-    const reportTenantB = makeReport({ id: 'r-b', tenantId: 'tenant-B', category: 'HR' });
+    const reportTenantA = makeReport({
+      id: 'r-a',
+      tenantId: 'tenant-A',
+      categoryId: 'cat-finance',
+      category: { id: 'cat-finance', name: 'Finance', color: '#6366f1' },
+    });
+    const reportTenantB = makeReport({
+      id: 'r-b',
+      tenantId: 'tenant-B',
+      categoryId: 'cat-hr',
+      category: { id: 'cat-hr', name: 'HR', color: '#f97316' },
+    });
     const reportNullTenant = makeReport({
       id: 'r-null',
       tenantId: null,
       isSystem: true,
-      category: 'Ops',
+      categoryId: 'cat-ops',
+      category: { id: 'cat-ops', name: 'Ops', color: '#71717a' },
     });
 
     mockGetReportsService.main.mockResolvedValue([reportTenantA, reportTenantB, reportNullTenant]);
@@ -148,7 +161,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       currentAccount: account,
     } as any);
 
-    const ids = result.map((r: { id: string }) => r.id);
+    const ids = result.map((r: any) => r.id);
     expect(ids).toContain('r-a');
     expect(ids).not.toContain('r-b');
     // null tenantId system report is included (global)
@@ -183,7 +196,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       currentAccount: account,
     } as any);
 
-    const ids = result.map((r: { id: string }) => r.id);
+    const ids = result.map((r: any) => r.id);
     expect(ids).toContain('mine'); // own account-scoped report
     expect(ids).toContain('sys'); // system report visible to all
     expect(ids).not.toContain('theirs'); // another account's private report
@@ -197,8 +210,18 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
   // ────────────────────────────────────────────────────────────────────────
   it('returns a flat ReportingReport[] with top-level id (not a grouped shape)', async () => {
     const account = makeAccount();
-    const r1 = makeReport({ id: 'r1', category: 'Finance', tenantId: 'tenant-A' });
-    const r2 = makeReport({ id: 'r2', category: 'HR', tenantId: 'tenant-A' });
+    const r1 = makeReport({
+      id: 'r1',
+      tenantId: 'tenant-A',
+      categoryId: 'cat-finance',
+      category: { id: 'cat-finance', name: 'Finance', color: '#6366f1' },
+    });
+    const r2 = makeReport({
+      id: 'r2',
+      tenantId: 'tenant-A',
+      categoryId: 'cat-hr',
+      category: { id: 'cat-hr', name: 'HR', color: '#f97316' },
+    });
 
     mockGetReportsService.main.mockResolvedValue([r1, r2]);
     mockGetFavoritesService.main.mockResolvedValue([]);
@@ -243,8 +266,8 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       currentAccount: account,
     } as any);
 
-    const resultA = result.find((r) => r.id === 'report-A') as any;
-    const resultB = result.find((r) => r.id === 'report-B') as any;
+    const resultA = (result as any[]).find((r) => r.id === 'report-A');
+    const resultB = (result as any[]).find((r) => r.id === 'report-B');
 
     // Favorited: favorites contains the account as a stub object with at least id
     expect(resultA?.favorites).toEqual(
@@ -358,7 +381,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
         currentAccount: account,
       } as any);
 
-      const ids = result.map((r) => r.id);
+      const ids = (result as any[]).map((r) => r.id);
       expect(ids).not.toContain('report-A'); // cube requires 'x.read' — excluded
       expect(ids).toContain('report-B'); // cube has no restrictions — included
       expect(ids).toContain('report-C'); // cube unknown — kept (no restriction to enforce)
@@ -377,7 +400,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
         currentAccount: account,
       } as any);
 
-      const ids = result.map((r) => r.id);
+      const ids = (result as any[]).map((r) => r.id);
       expect(ids).toContain('report-A'); // has 'x.read' → permitted
       expect(ids).toContain('report-B');
       expect(ids).toContain('report-C');
@@ -393,8 +416,63 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
         currentAccount: account,
       } as any);
 
-      const ids = result.map((r) => r.id);
+      const ids = (result as any[]).map((r) => r.id);
       expect(ids).toContain('report-C'); // cube unknown → not filtered out
     });
+  });
+
+  // ────────────────────────────────────────────────────────────────────────
+  // Scenario 10 (Task 3.1 — TDD): each report in the response carries
+  // category.color and category.name populated from the eager-loaded relation.
+  //
+  // The catalog handler MUST pass an explicit Sequelize `include` for the
+  // `category` association — GraphQL field selection alone does NOT trigger
+  // eager-loading in this codebase. Without the include, `r.category` is null
+  // and `r.category.color` is undefined; the frontend's color tint never renders.
+  // ────────────────────────────────────────────────────────────────────────
+  it('each report carries category.color and category.name from the eager-loaded relation', async () => {
+    const account = makeAccount({ dTenants: ['tenant-A'] });
+
+    // Reports returned by the service already carry the hydrated category object,
+    // simulating what Sequelize returns when the include is passed.
+    const reportWithCategory = makeReport({
+      id: 'r-cat-1',
+      tenantId: 'tenant-A',
+      category: undefined, // old string field removed — category is now the relation object
+    });
+    // Attach the eager-loaded category object as Sequelize would
+    const reportWithCategoryHydrated = {
+      ...reportWithCategory,
+      categoryId: 'cat-uuid-iam',
+      category: { id: 'cat-uuid-iam', name: 'IAM', color: '#6366f1' },
+    };
+
+    mockGetReportsService.main.mockResolvedValue([reportWithCategoryHydrated]);
+    mockGetFavoritesService.main.mockResolvedValue([]);
+
+    const result = await handler.main(undefined, undefined, {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      currentAccount: account,
+    } as any);
+
+    expect(result).toHaveLength(1);
+
+    // Load-bearing assertion: the service MUST be called with include: [{ association: 'category' }]
+    // so Sequelize performs the eager-load. Without this, category comes back null and the
+    // frontend's color tint never renders. This assertion genuinely fails if the eager-load
+    // include is removed from the handler.
+    expect(mockGetReportsService.main).toHaveBeenCalledWith(
+      undefined,
+      expect.objectContaining({
+        include: expect.arrayContaining([expect.objectContaining({ association: 'category' })]),
+      }),
+      expect.anything(),
+    );
+
+    // NOTE: the color/name assertions (report.category.color === '#6366f1') were removed.
+    // They were tautological: the mock pre-hydrates category on the input object and the
+    // handler only spreads it through — the assertions proved nothing about eager-loading.
+    // The include assertion above is the only one that would fail if eager-loading were dropped.
   });
 });

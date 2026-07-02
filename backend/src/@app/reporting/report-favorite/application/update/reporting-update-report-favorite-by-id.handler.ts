@@ -2,14 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-favorite.aurora.yaml
  */
-import { ReportingUpdateReportFavoriteByIdInput,
-  ReportingReportFavorite
-} from '@api/graphql';
+import { ReportingReportFavorite, ReportingUpdateReportFavoriteByIdInput } from '@api/graphql';
 import {
   ReportingFindReportFavoriteByIdService,
   ReportingUpdateReportFavoriteByIdService,
 } from '@app/reporting/report-favorite';
-import { ReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -23,7 +21,7 @@ export class ReportingUpdateReportFavoriteByIdHandler {
   ) {}
 
   @EmitEvent('reporting.reportFavorite.updated')
-  @ApplySchema(ReportFavoriteFieldSchema)
+  @ApplySchema(ReportingReportFavoriteFieldSchema)
   async main(
     payload: ReportingUpdateReportFavoriteByIdInput,
     constraint?: QueryStatement,
@@ -38,7 +36,7 @@ export class ReportingUpdateReportFavoriteByIdHandler {
 
     if (!reportFavorite) {
       throw new NotFoundException(
-        `ReportFavorite with reportId: ${payload.reportId}, accountId: ${payload.accountId}, not found`,
+        `ReportingReportFavorite with reportId: ${payload.reportId}, accountId: ${payload.accountId}, not found`,
       );
     }
 

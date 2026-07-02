@@ -4,7 +4,7 @@
  */
 import { ReportingReportFavorite } from '@api/graphql';
 import { ReportingFindReportFavoriteByIdService } from '@app/reporting/report-favorite';
-import { ReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -12,7 +12,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 export class ReportingFindReportFavoriteByIdHandler {
   constructor(private readonly findByIdService: ReportingFindReportFavoriteByIdService) {}
 
-  @Format(ReportFavoriteFieldSchema)
+  @Format(ReportingReportFavoriteFieldSchema)
   async main(
     reportId: string,
     accountId: string,
@@ -28,7 +28,7 @@ export class ReportingFindReportFavoriteByIdHandler {
 
     if (!reportFavorite) {
       throw new NotFoundException(
-        `ReportFavorite with reportId: ${reportId}, accountId: ${accountId}, not found`,
+        `ReportingReportFavorite with reportId: ${reportId}, accountId: ${accountId}, not found`,
       );
     }
 

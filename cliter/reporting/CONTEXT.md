@@ -12,10 +12,29 @@ transport surfaces: a GraphQL `executeReport` mutation and a catalog listing que
 
 ## Modules
 
-| Module            | Aggregate        | Purpose                                              |
-| ----------------- | ---------------- | ---------------------------------------------------- |
-| `report`          | `Report`         | Report metadata (name, category, selection jsonb, visibility, system flag) |
-| `report-favorite` | `ReportFavorite` | Per-account M2M pivot: account ↔ favorited report    |
+| Module            | Aggregate                      | Purpose                                              |
+| ----------------- | ------------------------------ | ---------------------------------------------------- |
+| `report`          | `ReportingReport`              | Report metadata (name, categoryId FK, selection jsonb, visibility, system flag) |
+| `report-category` | `ReportingReportCategory`      | Catalog categories: name (unique) + hex color for icon tint and catalog grouping |
+| `report-favorite` | `ReportingReportFavorite`      | Per-account M2M pivot: account ↔ favorited report    |
+
+### `report.categoryId` — FK to `report_category`
+
+The `category` varchar field was replaced by a `categoryId` foreign key (`type: id`,
+`nullable: false`, `index: index`). The relationship block:
+
+```yaml
+relationship:
+  type: many-to-one
+  field: category
+  relationshipName: reports
+  aggregateName: ReportingReportCategory
+  modulePath: reporting/report-category
+  key: id
+```
+
+The **child** (`report`) declares the FK; the **parent** (`report_category`) declares only
+the inverse navigation property `reports` (no FK on the parent side — Aurora convention).
 
 ---
 
@@ -27,6 +46,8 @@ transport surfaces: a GraphQL `executeReport` mutation and a catalog listing que
 | `BR-REPORT-002`                | Selection fields are validated against the cube whitelist before SQL is built |
 | `BR-REPORT-003`                | Client-mode reports enforce a hard row cap (`REPORT_CLIENT_ROW_CAP`, default 50 000) |
 | `BR-REPORT-FAVORITE-001`       | `accountId` on a favorite row comes exclusively from the JWT (`@CurrentAccount()`), never from client payload |
+| `BR-REPORT-CATEGORY-001`       | `color` MUST be a valid `#rrggbb` hex string (7 chars, lowercase or uppercase). Enforced by `reportingAssertValidColor()` (`@app/reporting/report-category/shared`) called in the body of every write handler (create, bulk-create, update-by-id, bulk-update, upsert) before persistence. NOTE: core-back's varchar type handler ignores `rules.pattern` — FieldSchema alone cannot enforce this rule; handler-body validation is the real enforcement point. |
+| `BR-REPORT-CATEGORY-002`       | `name` MUST be unique across all `report_category` rows. Enforced by a DB unique index on the `name` column (declared via `index: unique` in `report-category.aurora.yaml`). |
 
 Full rule catalog (after `/business-rules:promote`): `cliter/reporting/business-rules/`
 
@@ -88,8 +109,39 @@ reject cube registration if any table is missing its tenant column declaration.
 
 ---
 
+## OPERATOR NOTE — Dev schema reset required (D2)
+
+This BC is **pre-production** (not deployed, no real data). The change from `report.category`
+(varchar) to `report.categoryId` (FK to `report_category`) cannot be applied with
+`sync({ alter: true })` alone — Sequelize's `alter` mode does not reliably replace a plain
+column with a FK constraint.
+
+**Any developer with an existing local `reporting` schema MUST:**
+
+1. Drop the local `reporting` tables once:
+
+   ```sql
+   DROP TABLE IF EXISTS reporting_report_favorite;
+   DROP TABLE IF EXISTS reporting_report;
+   DROP TABLE IF EXISTS reporting_report_category;
+   ```
+
+2. Restart the backend — `sync({ alter: true })` will recreate all three tables with the
+   correct schema, including `categoryId` FK and the new `report_category` table.
+
+**There is NO data migration**: this is pre-production. The seed
+(`reporting-system-reports.seed.ts`) inserts system reports idempotently at boot; after
+the drop-and-recreate it re-seeds cleanly (Phase 2 updates the seed to resolve
+`categoryId` from seeded `report_category` rows).
+
+---
+
 ## Open Questions
 
 - RLS Phase 2: add row-level security policies (`ENABLE ROW LEVEL SECURITY` + `app.accessible_tenants`)
   as an additive layer without rewriting the engine (design D4 migration plan).
 - `updateFrequency` enum values: to be determined by product when the first system reports ship.
+- Color of the `IAM` category — handoff §7 does not list it. Default: `#71717a` (System/generic).
+  Adjust once design confirms a distinct tone (e.g. indigo `#6366f1`).
+- Whether to retire `CATEGORY_COLORS` (frontend hardcoded map) once all system reports have a
+  non-null `categoryId` after the reseed — to be decided in Phase 3 apply.

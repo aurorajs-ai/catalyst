@@ -3,8 +3,8 @@
  * @source cliter/reporting/report.aurora.yaml
  */
 import {
-  ReportingReport,
   ReportingCreateReportInput,
+  ReportingReport,
   ReportingUpdateReportByIdInput,
   ReportingUpdateReportsInput,
 } from '@api/graphql';

@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
@@ -12,29 +11,24 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import type { ReportDefinition } from '@aurora';
-import { CATEGORY_COLORS, FAVORITES_COLOR, useBreadcrumbs } from '@aurora';
+import { FAVORITES_COLOR, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  lucideBarChart2,
   lucideChartBar,
   lucideChevronLeft,
   lucideChevronRight,
-  lucideClock,
   lucideSearch,
-  lucideStar,
-  lucideTableProperties,
+  lucideX,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
-import { HlmInputImports } from '@spartan-ng/helm/input';
 import { catchError, of } from 'rxjs';
 import { ReportViewerComponent } from '../report-viewer/report-viewer.component';
 import { makeExecuteReportFn } from './data-access/execute-report.fetcher';
 import { queryReportCatalog } from './data-access/report-catalog.fetcher';
 import { toggleReportFavorite } from './data-access/toggle-favorite.fetcher';
-
-const numFmt = new Intl.NumberFormat('es-ES');
+import { ReportCatalogItemComponent } from './report-catalog-item.component';
+import { categoryColorFromReport, filterReports } from './report-catalog-logic';
 
 /**
  * Catalog master-detail layout (T14).
@@ -42,9 +36,6 @@ const numFmt = new Intl.NumberFormat('es-ES');
  * Left panel (376px, collapsible to 54px rail): report list grouped by
  * category + Favorites section + search.
  * Right panel: `<app-report-viewer>`.
- *
- * Design gotcha (D8): collapse uses min-width/max-width, NOT width alone.
- * No `transition` on width — blocks reflow and theme-variable transitions.
  *
  * Phase 3 (this file): `allReports` is sourced from the GraphQL catalog query
  * (`reportingGetReportingCatalogReport`). The Observable is converted to a
@@ -65,39 +56,81 @@ const numFmt = new Intl.NumberFormat('es-ES');
  *   Once the backend exposes a `isFavorite` field on ReportingReport, wire it
  *   in `mapGqlCatalogToReportDefinitions` and initialise the favorites Set from
  *   the mapped data.
+ *
+ * Collapse animation (D6, Task 7):
+ *   The master+detail wrapper uses CSS grid; `grid-template-columns` transitions
+ *   between `376px 1fr` (expanded) and `54px 1fr` (collapsed). This avoids
+ *   animating `width` on the flex item, which blocks reflow (handoff §2.4 gotcha).
+ *   `overflow: hidden` on the aside clips content during the transition.
+ *
+ * HoverCard (D8, Task 8.1):
+ *   `hlmHoverCardTrigger` is on the icon element only inside ReportCatalogItemComponent,
+ *   which owns the `hlmHoverCard` wrapper. This fixes NG0201 (BUG-1): the old
+ *   root-level ng-template approach used the declaration-site injector (component root),
+ *   so the trigger couldn't resolve the per-item BrnHoverCardContentService.
+ *
+ * Full-height left column (D8, Task 8.2):
+ *   The aside uses `h-full` and the list container `overflow-y: auto` so the
+ *   sidebar always fills the available height regardless of content length.
+ *   The admin layout wrapper div carries `min-h-0` (BUG-2 fix) so `flex-1`
+ *   resolves to a bounded height, allowing child `h-full` to propagate correctly.
  */
 @Component({
   selector: 'app-report-catalog',
+  // The routed component host is display:block by default → it only takes content
+  // height, so the inner `h-full` chain collapses. Make the host a flex child that
+  // fills the layout's full-height content wrapper.
+  host: { class: 'flex flex-col min-h-0 flex-1' },
   imports: [
-    NgTemplateOutlet,
     FormsModule,
     TranslocoDirective,
     NgIcon,
     HlmButtonImports,
-    HlmInputImports,
-    HlmHoverCardImports,
     ReportViewerComponent,
+    ReportCatalogItemComponent,
   ],
   providers: [
     provideTranslocoScope('reporting'),
     provideIcons({
       lucideSearch,
-      lucideStar,
-      lucideBarChart2,
+      lucideX,
       lucideChartBar,
-      lucideTableProperties,
-      lucideClock,
       lucideChevronLeft,
       lucideChevronRight,
     }),
   ],
+  styles: `
+    .catalog-explorer {
+      display: flex;
+      gap: 18px;
+      min-height: 0;
+      flex: 1;
+    }
+    .catalog-aside {
+      flex: none;
+      width: 376px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .catalog-aside.collapsed {
+      width: 54px;
+    }
+  `,
   template: `
     <ng-container *transloco="let t; scope: 'reporting'">
-      <div class="flex h-full flex-col overflow-hidden">
-        <!-- ── Section header (breadcrumb set via the useBreadcrumbs field) ── -->
-        <!-- Padding/placement mirrors listContainerClass('standalone') so the title
-             lines up with the other sections (e.g. iam/role): px-4 pt-2 sm:px-6, no border. -->
-        <div class="px-4 pt-2 pb-3 sm:px-6">
+      <!--
+        Page header uses the SAME code as the listing pages (e.g. iam/role):
+        container padding = listContainerClass('standalone') horizontal+top
+        (px-4 pt-2 sm:px-6) and the identical "mb-2 flex items-center
+        justify-between" header block, so the title sits in the exact same
+        position as every listing. The content below keeps the full-height
+        master-detail layout.
+      -->
+      <div class="flex h-full flex-col overflow-hidden px-4 pt-2 sm:px-6">
+        <div class="mb-2 flex items-center justify-between">
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
               name="lucideChartBar"
@@ -107,18 +140,14 @@ const numFmt = new Intl.NumberFormat('es-ES');
           </h1>
         </div>
 
-        <!-- ── Master-detail ──────────────────────────────────────────── -->
-        <!-- Horizontal + bottom margins mirror listContainerClass('standalone')
-             (px-4 sm:px-6 pb-6) so the content lines up with the list screens.
-             The inner card (rounded border) matches the list's contained look. -->
-        <div class="flex min-h-0 flex-1 overflow-hidden px-4 pb-6 sm:px-6">
-          <div class="border-border flex min-h-0 flex-1 overflow-hidden rounded-md border">
-            <!-- ── Left panel (catalog) ──────────────────────────────────── -->
+        <!-- ── Master-detail: two independent boxes with gap ─────────────── -->
+        <div class="min-h-0 flex-1 overflow-hidden pb-6">
+          <div class="catalog-explorer h-full">
+            <!-- ── Left panel (catalog) — its OWN box ─────────────────────── -->
             <aside
-              class="bg-muted border-border flex flex-col border-r"
-              [style.min-width]="collapsed() ? '54px' : '376px'"
-              [style.max-width]="collapsed() ? '54px' : '376px'"
+              class="catalog-aside border-border bg-muted/40 rounded-xl border"
               [attr.aria-label]="t('reporting.CatalogTitle')"
+              [class.collapsed]="collapsed()"
             >
               @if (collapsed()) {
                 <!-- Rail mode -->
@@ -144,17 +173,16 @@ const numFmt = new Intl.NumberFormat('es-ES');
                   </span>
                 </div>
               } @else {
-                <!-- Full panel -->
-                <div class="flex items-center justify-between border-b p-4 pb-3">
-                  <div>
-                    <h2 class="text-[19px] leading-tight font-[680]">
-                      {{ t('reporting.CatalogTitle') }}
-                    </h2>
-                    <p class="text-muted-foreground mt-0.5 text-[13px]">
-                      {{ t('reporting.CatalogSubtitle', { count: totalCount() }) }}
-                    </p>
-                  </div>
+                <!-- Full panel — single header row: title · count · collapse (reference §2.1) -->
+                <div class="flex items-center gap-2 px-3.5 pt-3">
+                  <h2 class="min-w-0 flex-1 truncate text-[15px] font-[650]">
+                    {{ t('reporting.CatalogTitle') }}
+                  </h2>
+                  <span class="text-muted-foreground text-xs tabular-nums">
+                    {{ totalCount() }}
+                  </span>
                   <button
+                    class="size-7"
                     [attr.aria-label]="t('reporting.CollapseLabel')"
                     hlmBtn
                     variant="ghost"
@@ -168,27 +196,46 @@ const numFmt = new Intl.NumberFormat('es-ES');
                   </button>
                 </div>
 
-                <!-- Search -->
-                <div class="relative px-4 py-2">
-                  <ng-icon
-                    name="lucideSearch"
-                    aria-hidden="true"
-                    class="text-muted-foreground absolute top-1/2 left-6.5 size-4 -translate-y-1/2"
-                  />
-                  <input
-                    type="search"
-                    class="h-9 w-full pl-8 text-sm"
-                    [attr.aria-label]="t('reporting.SearchPlaceholder')"
-                    [(ngModel)]="query"
-                    [placeholder]="t('reporting.SearchPlaceholder')"
-                    hlmInput
-                  />
+                <!-- Search — divider below separates the header zone from the list.
+                     Icon/clear are positioned relative to the input itself (inner
+                     relative wrapper), so they stay vertically centered. The native
+                     webkit search cancel button is hidden in favour of a styled one. -->
+                <div class="border-b px-3.5 pt-2.5 pb-3">
+                  <div class="relative">
+                    <ng-icon
+                      name="lucideSearch"
+                      aria-hidden="true"
+                      class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
+                    />
+                    <input
+                      type="search"
+                      class="bg-background border-border h-9 w-full rounded-lg border pl-8 text-sm [&::-webkit-search-cancel-button]:hidden"
+                      [attr.aria-label]="t('reporting.SearchPlaceholder')"
+                      [class.pr-8]="query()"
+                      [ngModel]="query()"
+                      [placeholder]="t('reporting.SearchPlaceholder')"
+                      (ngModelChange)="query.set($event)"
+                    />
+                    @if (query()) {
+                      <button
+                        class="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:outline-none"
+                        [attr.aria-label]="t('reporting.ClearSearch')"
+                        (click)="query.set('')"
+                      >
+                        <ng-icon
+                          name="lucideX"
+                          aria-hidden="true"
+                          class="size-4"
+                        />
+                      </button>
+                    }
+                  </div>
                 </div>
 
-                <!-- List -->
+                <!-- List — flex-1 + overflow-y-auto ensures full-height scroll (D8/8.2) -->
                 <div
                   role="list"
-                  class="flex-1 overflow-y-auto p-2"
+                  class="min-h-0 flex-1 overflow-y-auto p-2"
                 >
                   @if (catalogError()) {
                     <p class="text-destructive px-3 py-6 text-center text-sm">
@@ -200,7 +247,7 @@ const numFmt = new Intl.NumberFormat('es-ES');
                     </p>
                   } @else if (noResults()) {
                     <p class="text-muted-foreground px-3 py-6 text-center text-sm">
-                      {{ t('reporting.NoSearchResults', { query: query }) }}
+                      {{ t('reporting.NoSearchResults', { query: query() }) }}
                     </p>
                   } @else {
                     <!-- Favorites section -->
@@ -210,173 +257,63 @@ const numFmt = new Intl.NumberFormat('es-ES');
                         class="mb-1"
                         [attr.aria-label]="t('reporting.Favorites')"
                       >
-                        <div class="mb-1 flex items-center gap-2 px-3 py-1">
+                        <div class="mb-1.5 flex items-center gap-2 px-2.5 pt-2.5 pb-0.5">
                           <span
                             aria-hidden="true"
                             class="inline-block size-[7px] rounded-[2px]"
                             [style.background-color]="favColor"
                           ></span>
                           <span class="text-[11px] font-semibold tracking-[0.05em] uppercase">
-                            {{ t('reporting.Favorites') }} · {{ favoriteReports().length }}
+                            {{ t('reporting.Favorites') }}
+                          </span>
+                          <span
+                            class="text-muted-foreground/70 text-[11px] font-semibold tabular-nums"
+                          >
+                            {{ favoriteReports().length }}
                           </span>
                         </div>
                         @for (report of favoriteReports(); track report.id) {
-                          <div
-                            role="listitem"
-                            class="relative mb-0.5"
-                            hlmHoverCard
-                          >
-                            <!--
-                          a11y fix #3: card button and star button are siblings, NOT nested.
-                          The wrapper div uses flex so they appear side-by-side.
-                        -->
-                            <div class="flex items-stretch">
-                              <button
-                                class="focus-visible:ring-ring min-w-0 flex-1 rounded-[10px] border border-transparent p-2.5 text-left focus-visible:ring-2 focus-visible:outline-none"
-                                [style.box-shadow]="
-                                  selectedReport()?.id === report.id
-                                    ? 'inset 3px 0 0 ' + categoryColor(report.category)
-                                    : ''
-                                "
-                                [attr.aria-current]="
-                                  selectedReport()?.id === report.id ? 'true' : null
-                                "
-                                [attr.aria-label]="t('reporting.OpenReport', { name: report.name })"
-                                [showDelay]="320"
-                                [hideDelay]="160"
-                                [class.border-border]="selectedReport()?.id === report.id"
-                                [class.bg-secondary]="selectedReport()?.id === report.id"
-                                hlmHoverCardTrigger
-                                (click)="selectReport(report)"
-                              >
-                                <ng-container
-                                  *ngTemplateOutlet="
-                                    cardContent;
-                                    context: { $implicit: report, t: t }
-                                  "
-                                />
-                              </button>
-                              <!-- Star button: sibling of card button, not a child -->
-                              <button
-                                class="hover:bg-secondary focus-visible:ring-ring shrink-0 self-center rounded-sm p-1.5 focus-visible:ring-2 focus-visible:outline-none"
-                                [attr.aria-label]="
-                                  isFavorite(report)
-                                    ? t('reporting.ToggleFavoriteRemove')
-                                    : t('reporting.ToggleFavoriteAdd')
-                                "
-                                [attr.aria-pressed]="isFavorite(report)"
-                                (click)="toggleFavorite($event, report)"
-                              >
-                                <ng-icon
-                                  name="lucideStar"
-                                  class="size-[15px]"
-                                  [style.color]="isFavorite(report) ? favColor : ''"
-                                  [class.text-muted-foreground]="!isFavorite(report)"
-                                />
-                              </button>
-                            </div>
-                            <ng-template hlmHoverCardPortal>
-                              <div
-                                class="bg-popover border-border w-[296px] rounded-xl border p-4"
-                                hlmHoverCardContent
-                                style="box-shadow: 0 16px 44px rgba(0,0,0,.28)"
-                              >
-                                <ng-container
-                                  *ngTemplateOutlet="
-                                    hoverContent;
-                                    context: { $implicit: report, t: t }
-                                  "
-                                />
-                              </div>
-                            </ng-template>
-                          </div>
+                          <app-report-catalog-item
+                            [report]="report"
+                            [selected]="selectedReport()?.id === report.id"
+                            [favorite]="isFavorite(report)"
+                            (select)="selectReport(report)"
+                            (toggleFavorite)="toggleFavorite($event, report)"
+                          />
                         }
                       </div>
                     }
 
                     <!-- Category groups -->
-                    @for (group of groupedReports(); track group.category) {
+                    @for (group of groupedReports(); track group.categoryName) {
                       <div
                         role="group"
                         class="mb-1"
-                        [attr.aria-label]="group.category"
+                        [attr.aria-label]="group.categoryName"
                       >
-                        <div class="mb-1 flex items-center gap-2 px-3 py-1">
+                        <div class="mb-1.5 flex items-center gap-2 px-2.5 pt-2.5 pb-0.5">
                           <span
                             aria-hidden="true"
                             class="inline-block size-[7px] rounded-[2px]"
-                            [style.background-color]="categoryColor(group.category)"
+                            [style.background-color]="group.categoryColor"
                           ></span>
                           <span class="text-[11px] font-semibold tracking-[0.05em] uppercase">
-                            {{ group.category }} · {{ group.reports.length }}
+                            {{ group.categoryName }}
+                          </span>
+                          <span
+                            class="text-muted-foreground/70 text-[11px] font-semibold tabular-nums"
+                          >
+                            {{ group.reports.length }}
                           </span>
                         </div>
                         @for (report of group.reports; track report.id) {
-                          <div
-                            role="listitem"
-                            class="relative mb-0.5"
-                            hlmHoverCard
-                          >
-                            <div class="flex items-stretch">
-                              <button
-                                class="focus-visible:ring-ring min-w-0 flex-1 rounded-[10px] border border-transparent p-2.5 text-left focus-visible:ring-2 focus-visible:outline-none"
-                                [style.box-shadow]="
-                                  selectedReport()?.id === report.id
-                                    ? 'inset 3px 0 0 ' + categoryColor(report.category)
-                                    : ''
-                                "
-                                [attr.aria-current]="
-                                  selectedReport()?.id === report.id ? 'true' : null
-                                "
-                                [attr.aria-label]="t('reporting.OpenReport', { name: report.name })"
-                                [showDelay]="320"
-                                [hideDelay]="160"
-                                [class.border-border]="selectedReport()?.id === report.id"
-                                [class.bg-secondary]="selectedReport()?.id === report.id"
-                                hlmHoverCardTrigger
-                                (click)="selectReport(report)"
-                              >
-                                <ng-container
-                                  *ngTemplateOutlet="
-                                    cardContent;
-                                    context: { $implicit: report, t: t }
-                                  "
-                                />
-                              </button>
-                              <!-- Star button: sibling of card button, not a child -->
-                              <button
-                                class="hover:bg-secondary focus-visible:ring-ring shrink-0 self-center rounded-sm p-1.5 focus-visible:ring-2 focus-visible:outline-none"
-                                [attr.aria-label]="
-                                  isFavorite(report)
-                                    ? t('reporting.ToggleFavoriteRemove')
-                                    : t('reporting.ToggleFavoriteAdd')
-                                "
-                                [attr.aria-pressed]="isFavorite(report)"
-                                (click)="toggleFavorite($event, report)"
-                              >
-                                <ng-icon
-                                  name="lucideStar"
-                                  class="size-[15px]"
-                                  [style.color]="isFavorite(report) ? favColor : ''"
-                                  [class.text-muted-foreground]="!isFavorite(report)"
-                                />
-                              </button>
-                            </div>
-                            <ng-template hlmHoverCardPortal>
-                              <div
-                                class="bg-popover border-border w-[296px] rounded-xl border p-4"
-                                hlmHoverCardContent
-                                style="box-shadow: 0 16px 44px rgba(0,0,0,.28)"
-                              >
-                                <ng-container
-                                  *ngTemplateOutlet="
-                                    hoverContent;
-                                    context: { $implicit: report, t: t }
-                                  "
-                                />
-                              </div>
-                            </ng-template>
-                          </div>
+                          <app-report-catalog-item
+                            [report]="report"
+                            [selected]="selectedReport()?.id === report.id"
+                            [favorite]="isFavorite(report)"
+                            (select)="selectReport(report)"
+                            (toggleFavorite)="toggleFavorite($event, report)"
+                          />
                         }
                       </div>
                     }
@@ -385,8 +322,9 @@ const numFmt = new Intl.NumberFormat('es-ES');
               }
             </aside>
 
-            <!-- ── Right panel (viewer) ─────────────────────────────────── -->
-            <main class="flex min-w-0 flex-1 flex-col overflow-auto p-6">
+            <!-- ── Right panel (viewer) — borderless: header/filters float on the page
+                 background; only the data table carries its own frame (reference design) -->
+            <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-auto pt-1 pl-2">
               <app-report-viewer
                 #viewer
                 [report]="selectedReport()"
@@ -395,122 +333,6 @@ const numFmt = new Intl.NumberFormat('es-ES');
           </div>
         </div>
       </div>
-
-      <!-- ── Shared card content template ────────────────────────────── -->
-      <!--
-        The translate fn (t) is threaded via context because ng-template lives outside the
-        transloco structural directive scope — passing it explicitly avoids
-        a second transloco wrapper on each card.
-      -->
-      <ng-template
-        #cardContent
-        let-report
-        let-t="t"
-      >
-        <!-- Row 1: icon + name (star is a sibling button, not nested here) -->
-        <div class="flex items-center gap-2">
-          <div
-            class="flex size-7 shrink-0 items-center justify-center rounded-md"
-            [style.background-color]="categoryColor(report.category) + '21'"
-          >
-            <ng-icon
-              name="lucideBarChart2"
-              aria-hidden="true"
-              class="size-4"
-              [style.color]="categoryColor(report.category)"
-            />
-          </div>
-          <span class="min-w-0 flex-1 truncate text-[13.5px] font-semibold">
-            {{ report.name }}
-          </span>
-        </div>
-        <!-- Row 2: category badge -->
-        <div class="mt-1 pl-9">
-          <span
-            class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
-            [style.background-color]="categoryColor(report.category) + '21'"
-            [style.color]="categoryColor(report.category)"
-          >
-            {{ report.category }}
-          </span>
-        </div>
-        <!-- Row 3: meta badges -->
-        <div class="mt-1 flex items-center gap-3 pl-9">
-          @if (report.lastRowCount != null) {
-            <span class="text-muted-foreground flex items-center gap-1 text-[11.5px]">
-              <ng-icon
-                name="lucideTableProperties"
-                aria-hidden="true"
-                class="size-3"
-              />
-              {{ formatNum(report.lastRowCount) }} {{ t('reporting.RowsUnit') }}
-            </span>
-          }
-          @if (report.lastRunAt) {
-            <span class="text-muted-foreground flex items-center gap-1 text-[11.5px]">
-              <ng-icon
-                name="lucideClock"
-                aria-hidden="true"
-                class="size-3"
-              />
-              {{ relative(report.lastRunAt, t) }}
-            </span>
-          }
-        </div>
-      </ng-template>
-
-      <!-- ── HoverCard content template ──────────────────────────────── -->
-      <ng-template
-        #hoverContent
-        let-report
-        let-t="t"
-      >
-        <div class="mb-2 flex items-center gap-2">
-          <div
-            class="flex size-7 shrink-0 items-center justify-center rounded-md"
-            [style.background-color]="categoryColor(report.category) + '21'"
-          >
-            <ng-icon
-              name="lucideBarChart2"
-              aria-hidden="true"
-              class="size-4"
-              [style.color]="categoryColor(report.category)"
-            />
-          </div>
-          <span class="text-[13.5px] font-semibold">{{ report.name }}</span>
-        </div>
-        <span
-          class="mb-3 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
-          [style.background-color]="categoryColor(report.category) + '21'"
-          [style.color]="categoryColor(report.category)"
-        >
-          {{ report.category }}
-        </span>
-        <p class="text-muted-foreground mb-3 text-[12.5px] leading-[1.55]">
-          {{ report.description }}
-        </p>
-        <hr class="border-border mb-3" />
-        <div class="grid grid-cols-2 gap-2 text-[12px]">
-          <div>
-            <span class="text-muted-foreground block">
-              {{ t('reporting.HeaderFrequency') }}
-            </span>
-            <p class="font-medium">{{ report.updateFrequency ?? '—' }}</p>
-          </div>
-          <div>
-            <span class="text-muted-foreground block">{{ t('reporting.HeaderRows') }}</span>
-            <p class="font-medium">
-              {{ report.lastRowCount != null ? formatNum(report.lastRowCount) : '—' }}
-            </p>
-          </div>
-          <div class="col-span-2">
-            <span class="text-muted-foreground block">
-              {{ t('reporting.HeaderUpdated') }}
-            </span>
-            <p class="font-medium">{{ relative(report.lastRunAt, t) || '—' }}</p>
-          </div>
-        </div>
-      </ng-template>
     </ng-container>
   `,
 })
@@ -518,7 +340,16 @@ export class ReportCatalogComponent {
   // ── State ─────────────────────────────────────────────────────────────────
 
   protected readonly collapsed = signal(false);
-  protected query = '';
+
+  /**
+   * Search query as a signal (Task 5 fix — D7).
+   *
+   * The previous `protected query = ''` was a plain class property; `filteredReports`
+   * is a `computed()` that depends on `query`, but Angular's computed only re-runs
+   * when a tracked *signal* changes. A plain property change is invisible to the
+   * reactive graph, so the filter never fired. Converted to `signal('')`.
+   */
+  protected readonly query = signal('');
 
   // Section breadcrumb (top bar) — same pattern as other admin sections (e.g. iam/role).
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Reporting' }]);
@@ -579,21 +410,21 @@ export class ReportCatalogComponent {
    * Distinct from `noResults` (which is search-with-no-matches).
    */
   protected readonly catalogEmpty = computed(
-    () => !this.catalogError() && this.query.trim().length === 0 && this.allReports().length === 0,
+    () =>
+      !this.catalogError() && this.query().trim().length === 0 && this.allReports().length === 0,
   );
 
   // ── Filtered (search) ────────────────────────────────────────────────────
 
-  private readonly filteredReports = computed(() => {
-    const q = this.query.toLowerCase().trim();
-    if (!q) return this.allReports();
-    return this.allReports().filter(
-      (r) => r.name.toLowerCase().includes(q) || r.category.toLowerCase().includes(q),
-    );
-  });
+  /**
+   * Reactive filter using the `query` signal (Task 5 fix).
+   * Delegates to the pure `filterReports` helper which matches on report.name
+   * and report.category.name.
+   */
+  private readonly filteredReports = computed(() => filterReports(this.allReports(), this.query()));
 
   protected readonly noResults = computed(
-    () => this.query.trim().length > 0 && this.filteredReports().length === 0,
+    () => this.query().trim().length > 0 && this.filteredReports().length === 0,
   );
 
   // ── Favorites ─────────────────────────────────────────────────────────────
@@ -626,46 +457,30 @@ export class ReportCatalogComponent {
 
   // ── Grouped by category ───────────────────────────────────────────────────
 
+  /**
+   * Groups filtered reports by category.name (stable key after the FK migration).
+   * Each group carries the resolved color so the template reads it once per group.
+   */
   protected readonly groupedReports = computed(() => {
     const groups = new Map<string, ReportDefinition[]>();
     for (const r of this.filteredReports()) {
-      const group = groups.get(r.category) ?? [];
+      const key = r.category?.name ?? 'Sin categoría';
+      const group = groups.get(key) ?? [];
       group.push(r);
-      groups.set(r.category, group);
+      groups.set(key, group);
     }
-    return Array.from(groups.entries()).map(([category, reports]) => ({ category, reports }));
+    return Array.from(groups.entries()).map(([categoryName, reports]) => ({
+      categoryName,
+      // Resolve color once per group from the first report's category (all share the same category).
+      categoryColor: categoryColorFromReport(reports[0]),
+      reports,
+    }));
   });
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
   protected isFavorite(r: ReportDefinition): boolean {
     return this.favorites().has(r.id);
-  }
-
-  protected categoryColor(category: string): string {
-    return CATEGORY_COLORS[category] ?? '#6b7280';
-  }
-
-  protected formatNum(n: number): string {
-    return numFmt.format(n);
-  }
-
-  /**
-   * Relative time using transloco params for i18n correctness.
-   * `t` is the transloco translate function threaded from the template context.
-   */
-  protected relative(
-    isoDate: string | undefined,
-    t: (key: string, params?: object) => string,
-  ): string {
-    if (!isoDate) return '';
-    const diffMs = Date.now() - new Date(isoDate).getTime();
-    const diffMin = Math.floor(diffMs / 60_000);
-    if (diffMin < 60) return t('reporting.RelativeMinutes', { count: diffMin });
-    const diffH = Math.floor(diffMin / 60);
-    if (diffH < 24) return t('reporting.RelativeHours', { count: diffH });
-    const diffD = Math.floor(diffH / 24);
-    return t('reporting.RelativeDays', { count: diffD });
   }
 
   // ── Actions ───────────────────────────────────────────────────────────────
@@ -683,7 +498,7 @@ export class ReportCatalogComponent {
     this.viewer().setExecuteFn(executeFn);
   }
 
-  protected toggleFavorite(event: Event, report: ReportDefinition): void {
+  protected toggleFavorite(event: MouseEvent, report: ReportDefinition): void {
     event.stopPropagation();
 
     // Optimistic update: apply the toggle immediately so the UI responds instantly.

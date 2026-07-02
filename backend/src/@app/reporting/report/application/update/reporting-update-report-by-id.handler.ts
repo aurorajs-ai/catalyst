@@ -2,14 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report.aurora.yaml
  */
-import { ReportingUpdateReportByIdInput,
-  ReportingReport
-} from '@api/graphql';
+import { ReportingReport, ReportingUpdateReportByIdInput } from '@api/graphql';
 import {
   ReportingFindReportByIdService,
   ReportingUpdateReportByIdService,
 } from '@app/reporting/report';
-import { ReportFieldSchema } from '@app/reporting/report/domain';
+import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -23,7 +21,7 @@ export class ReportingUpdateReportByIdHandler {
   ) {}
 
   @EmitEvent('reporting.report.updated')
-  @ApplySchema(ReportFieldSchema)
+  @ApplySchema(ReportingReportFieldSchema)
   async main(
     payload: ReportingUpdateReportByIdInput,
     constraint?: QueryStatement,
@@ -32,7 +30,7 @@ export class ReportingUpdateReportByIdHandler {
     const report = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 
     if (!report) {
-      throw new NotFoundException(`Report with id: ${payload.id}, not found`);
+      throw new NotFoundException(`ReportingReport with id: ${payload.id}, not found`);
     }
 
     const dataToUpdate = Obj.diff(payload, report);

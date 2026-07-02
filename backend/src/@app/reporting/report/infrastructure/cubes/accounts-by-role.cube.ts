@@ -74,7 +74,7 @@ export const accountsByRoleCube: ReportCube = {
       display: {
         label: 'Nº de cuentas',
         columnType: 'NUMBER',
-        align: 'left',
+        // no align override: NUMBER/measure default to right-aligned (handoff §4)
         size: 160,
         minSize: 120,
       },

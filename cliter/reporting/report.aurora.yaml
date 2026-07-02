@@ -2,7 +2,7 @@ version: 0.0.1
 boundedContextName: reporting
 moduleName: report
 moduleNames: reports
-aggregateName: Report
+aggregateName: ReportingReport
 hasOAuth: true
 hasTenant: false
 hasAuditing: true
@@ -58,13 +58,25 @@ aggregateProperties:
       Displayed in the HoverCard detail popover in the catalog.
     widget:
       span: 12
-  - name: category
-    type: varchar
-    maxLength: 64
+  - name: categoryId
+    type: id
     nullable: false
+    index: index
     description: |
-      Category for grouping reports in the catalog (e.g. "Finance", "Operations", "HR").
-      The catalog left panel groups cards by this value.
+      FK to the report_category row that classifies this report. Drives icon tint + catalog grouping.
+    relationship:
+      type: many-to-one
+      field: category
+      relationshipName: reports
+      aggregateName: ReportingReportCategory
+      modulePath: reporting/report-category
+      key: id
+      # avoidConstraint: without it the CLI emits an incomplete `references: { key }`
+      # (no target model) on the generated @Column, which breaks Sequelize's
+      # model-manager toposort at boot ("Dependency name must be given as a not empty
+      # string"). Matches every other FK in the codebase: association via @ForeignKey,
+      # app-level integrity — no DB-level FK constraint.
+      avoidConstraint: true
     widget:
       span: 6
   - name: owner
@@ -184,7 +196,7 @@ aggregateProperties:
         boundedContextName: reporting
         moduleName: report-favorite
         moduleNames: reports-favorites
-        aggregateName: ReportFavorite
+        aggregateName: ReportingReportFavorite
         hasOAuth: true
         hasAuditing: false
         aggregateProperties:
@@ -196,7 +208,7 @@ aggregateProperties:
               Foreign-key reference to the Report row being favorited. Composite PK with accountId.
             relationship:
               type: many-to-one
-              aggregateName: Report
+              aggregateName: ReportingReport
               modulePath: reporting/report
               field: report
               avoidConstraint: true

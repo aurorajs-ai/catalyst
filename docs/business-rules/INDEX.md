@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-06-25T20:45:19.085Z`
-- Reglas totales: **34**
-  - Activas: 25
+- Generado: `2026-07-02T00:22:23.395Z`
+- Reglas totales: **36**
+  - Activas: 27
   - Derogadas: 9
   - Propuestas: 0
-- Archivos: 9
+- Archivos: 10
 
 ## Catálogo
 
@@ -46,4 +46,6 @@
 | `BR-OAUTH-AUTHCODE-005` | `/authorize`: validación de petición y redirect_uri sin open-redirect | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-HUBSESSION-001` | El logout RP-initiated termina la sesión del hub | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
 | `BR-OAUTH-HUBSESSION-002` | Validación same-origin de `post_logout_redirect_uri` (anti open-redirect) | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
+| `BR-REPORT-CATEGORY-001` | El color de una categoría debe ser un hex RGB válido (#rrggbb) | reporting | report-category | `active` | `blocking` | 2026-07-01 | [link](../../cliter/reporting/business-rules/report-category.md) |
+| `BR-REPORT-CATEGORY-002` | El nombre de una categoría debe ser único | reporting | report-category | `active` | `blocking` | 2026-07-01 | [link](../../cliter/reporting/business-rules/report-category.md) |
 | `BR-SAP-EVENT-LOG-001` | El registro durable de un evento refleja el número real de intentos de procesamiento y el instante del último intento terminal; el campo `status` es el único discriminador del resultado (procesado vs dead-letter). | sap-integration | sap-event-log | `active` | `informational` | 2026-06-24 | [link](../../cliter/sap-integration/business-rules/sap-event-log.md) |

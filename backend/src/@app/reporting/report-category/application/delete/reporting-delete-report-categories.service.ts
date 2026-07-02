@@ -1,0 +1,33 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/reporting/report-category.aurora.yaml
+ */
+import { ReportingSequelizeReportCategoryRepository } from '@app/reporting/report-category';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ReportingDeleteReportCategoriesService {
+  constructor(private readonly repository: ReportingSequelizeReportCategoryRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    const reportCategories = await this.repository.get({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+
+    if (reportCategories.length === 0) return;
+
+    await this.repository.delete({
+      queryStatement,
+      constraint,
+      handlerMeta,
+      deleteOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

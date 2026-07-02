@@ -4,7 +4,7 @@
  */
 import { Pagination } from '@api/graphql';
 import { ReportingPaginateReportsService } from '@app/reporting/report';
-import { ReportFieldSchema } from '@app/reporting/report/domain';
+import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -12,7 +12,7 @@ import { Injectable } from '@nestjs/common';
 export class ReportingPaginateReportsHandler {
   constructor(private readonly paginateService: ReportingPaginateReportsService) {}
 
-  @Format(ReportFieldSchema)
+  @Format(ReportingReportFieldSchema)
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,

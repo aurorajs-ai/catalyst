@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/reporting/report-category.aurora.yaml
+ */
+import { ReportingReportCategory } from '@api/graphql';
+import {
+  ReportingDeleteReportCategoryByIdService,
+  ReportingFindReportCategoryByIdService,
+} from '@app/reporting/report-category';
+import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ReportingDeleteReportCategoryByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteByIdService: ReportingDeleteReportCategoryByIdService,
+    private readonly findByIdService: ReportingFindReportCategoryByIdService,
+  ) {}
+
+  @EmitEvent('reporting.reportCategory.deleted')
+  @Format(ReportingReportCategoryFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ReportingReportCategory> {
+    const reportCategory = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!reportCategory) {
+      throw new NotFoundException(`ReportingReportCategory with id: ${id}, not found`);
+    }
+
+    await this.deleteByIdService.main(id, constraint, handlerMeta);
+
+    return reportCategory;
+  }
+}

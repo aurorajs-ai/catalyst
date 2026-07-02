@@ -3,10 +3,11 @@
  * @source cliter/reporting/report.aurora.yaml
  */
 import { IamAccountModel } from '@app/iam/account';
+import { ReportingReportCategoryModel } from '@app/reporting/report-category';
 import { ReportingReportFavoriteModel } from '@app/reporting/report-favorite';
 import { Auditable } from '@aurorajs.dev/core-back';
 import { DataTypes } from 'sequelize';
-import { BelongsToMany, Column, Model, Table } from 'sequelize-typescript';
+import { BelongsTo, BelongsToMany, Column, ForeignKey, Model, Table } from 'sequelize-typescript';
 
 @Auditable()
 @Table({
@@ -21,6 +22,10 @@ import { BelongsToMany, Column, Model, Table } from 'sequelize-typescript';
     },
     {
       fields: ['definition_key'],
+      unique: false,
+    },
+    {
+      fields: ['category_id'],
       unique: false,
     },
     {
@@ -71,12 +76,18 @@ export class ReportingReportModel extends Model<ReportingReportModel> {
   })
   description: string;
 
+  @ForeignKey(() => ReportingReportCategoryModel)
   @Column({
-    field: 'category',
+    field: 'category_id',
     allowNull: false,
-    type: DataTypes.STRING(64),
+    type: DataTypes.UUID,
   })
-  category: string;
+  categoryId: string;
+
+  @BelongsTo(() => ReportingReportCategoryModel, {
+    foreignKey: 'category_id',
+  })
+  category: ReportingReportCategoryModel;
 
   @Column({
     field: 'owner',
@@ -166,7 +177,7 @@ export class ReportingReportModel extends Model<ReportingReportModel> {
 
   @BelongsToMany(() => IamAccountModel, {
     through: () => ReportingReportFavoriteModel,
-    uniqueKey: 'Uq01ReportFavorite',
+    uniqueKey: 'Uq01ReportingReportFavorite',
     constraints: false,
   })
   favorites: IamAccountModel[];

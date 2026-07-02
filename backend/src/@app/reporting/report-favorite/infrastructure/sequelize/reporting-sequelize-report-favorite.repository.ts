@@ -3,8 +3,8 @@
  * @source cliter/reporting/report-favorite.aurora.yaml
  */
 import {
-  ReportingReportFavorite,
   ReportingCreateReportFavoriteInput,
+  ReportingReportFavorite,
   ReportingUpdateReportFavoriteByIdInput,
   ReportingUpdateReportsFavoritesInput,
 } from '@api/graphql';

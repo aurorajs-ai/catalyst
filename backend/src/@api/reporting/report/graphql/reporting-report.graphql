@@ -23,9 +23,10 @@ type ReportingReport {
   """
   description: GraphQLString
   """
-  Category for grouping reports in the catalog (e.g. "Finance", "Operations", "HR").The catalog left panel groups cards by this value.
+  FK to the report_category row that classifies this report. Drives icon tint + catalog grouping.
   """
-  category: GraphQLString!
+  categoryId: ID!
+  category: ReportingReportCategory
   """
   Team or person responsible for maintaining this report. Informational metadata.
   """
@@ -85,7 +86,7 @@ input ReportingCreateReportInput {
   definitionKey: GraphQLString!
   name: GraphQLString!
   description: GraphQLString
-  category: GraphQLString!
+  categoryId: ID!
   owner: GraphQLString
   updateFrequency: GraphQLString
   selection: JSON!
@@ -103,7 +104,25 @@ input ReportingUpdateReportByIdInput {
   definitionKey: GraphQLString
   name: GraphQLString
   description: GraphQLString
-  category: GraphQLString
+  categoryId: ID
+  owner: GraphQLString
+  updateFrequency: GraphQLString
+  selection: JSON
+  isSystem: GraphQLBoolean
+  accountId: ID
+  visibility: GraphQLString
+  tenantId: ID
+  lastRunAt: GraphQLISODateTime
+  lastRowCount: GraphQLInt
+  favoriteIds: [ID!]
+}
+
+input ReportingUpdateReportsInput {
+  id: ID
+  definitionKey: GraphQLString
+  name: GraphQLString
+  description: GraphQLString
+  categoryId: ID
   owner: GraphQLString
   updateFrequency: GraphQLString
   selection: JSON
@@ -221,23 +240,6 @@ type ReportingReportResult {
   tooLarge: GraphQLBoolean
 }
 
-input ReportingUpdateReportsInput {
-  id: ID
-  definitionKey: GraphQLString
-  name: GraphQLString
-  description: GraphQLString
-  category: GraphQLString
-  owner: GraphQLString
-  updateFrequency: GraphQLString
-  selection: JSON
-  isSystem: GraphQLBoolean
-  accountId: ID
-  visibility: GraphQLString
-  tenantId: ID
-  lastRunAt: GraphQLISODateTime
-  lastRowCount: GraphQLInt
-  favoriteIds: [ID!]
-}
 type Query {
   reportingFindReport(query: QueryStatement, constraint: QueryStatement): ReportingReport
 
@@ -248,7 +250,10 @@ type Query {
   reportingPaginateReports(query: QueryStatement, constraint: QueryStatement): Pagination!
 
   # additionalApis
-  reportingGetReportingCatalogReport(query: QueryStatement, constraint: QueryStatement): [ReportingReport]!
+  reportingGetReportingCatalogReport(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): [ReportingReport]!
 }
 
 type Mutation {

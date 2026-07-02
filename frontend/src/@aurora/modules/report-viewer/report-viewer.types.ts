@@ -154,7 +154,7 @@ export function isTooLargeResult(r: ReportResultFE): r is TooLargeResultFE {
 
 export type ReportResultMode = 'client' | 'server';
 
-/** Category color tokens (intentional brand constants, theme-independent). */
+/** Category color tokens — fallback for reports whose category is missing or null. */
 export const CATEGORY_COLORS: Record<string, string> = {
   Ventas: '#f97316',
   Finanzas: '#16a34a',
@@ -165,6 +165,18 @@ export const CATEGORY_COLORS: Record<string, string> = {
 
 export const FAVORITES_COLOR = '#f5b301';
 
+/**
+ * Category relation as returned by the catalog query (D4).
+ * The color travels from the wire — the frontend no longer reads CATEGORY_COLORS
+ * for the primary color path; that map is a fallback only.
+ */
+export interface ReportCategory {
+  id: string;
+  name: string;
+  /** Hex color string, e.g. '#f97316'. */
+  color: string;
+}
+
 /** A report in the catalog list. */
 export interface ReportDefinition {
   id: string;
@@ -172,7 +184,13 @@ export interface ReportDefinition {
   definitionKey: string;
   name: string;
   description: string;
-  category: string;
+  /**
+   * Category relation carrying id, name, and color from the wire (D4).
+   * Nullable: the backend SDL does not declare it as non-null.
+   * A report may have no category when its category was soft-deleted.
+   * Use `categoryColorFromReport` (which has a null-safe fallback) for display.
+   */
+  category?: ReportCategory;
   /** Owner display name. */
   owner?: string;
   /** Human-readable update frequency. */

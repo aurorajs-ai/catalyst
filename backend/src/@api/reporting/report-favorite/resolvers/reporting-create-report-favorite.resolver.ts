@@ -2,9 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-favorite.aurora.yaml
  */
-import { ReportingCreateReportFavoriteInput,
-  ReportingReportFavorite
-} from '@api/graphql';
+import { ReportingCreateReportFavoriteInput, ReportingReportFavorite } from '@api/graphql';
 import { ReportingCreateReportFavoriteHandler } from '@app/reporting/report-favorite';
 import { Auth } from '@aurora/decorators';
 import { Timezone } from '@aurorajs.dev/core-back';

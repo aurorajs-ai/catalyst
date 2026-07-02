@@ -774,6 +774,24 @@ export interface PartnerUpdatePartnerReplicasInput {
     syncedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface ReportingCreateReportCategoryInput {
+    id: string;
+    name: GraphQLString;
+    color: GraphQLString;
+}
+
+export interface ReportingUpdateReportCategoryByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    color?: Nullable<GraphQLString>;
+}
+
+export interface ReportingUpdateReportCategoriesInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    color?: Nullable<GraphQLString>;
+}
+
 export interface ReportingCreateReportFavoriteInput {
     reportId: string;
     accountId: string;
@@ -797,7 +815,7 @@ export interface ReportingCreateReportInput {
     definitionKey: GraphQLString;
     name: GraphQLString;
     description?: Nullable<GraphQLString>;
-    category: GraphQLString;
+    categoryId: string;
     owner?: Nullable<GraphQLString>;
     updateFrequency?: Nullable<GraphQLString>;
     selection: JSON;
@@ -815,7 +833,25 @@ export interface ReportingUpdateReportByIdInput {
     definitionKey?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     description?: Nullable<GraphQLString>;
-    category?: Nullable<GraphQLString>;
+    categoryId?: Nullable<string>;
+    owner?: Nullable<GraphQLString>;
+    updateFrequency?: Nullable<GraphQLString>;
+    selection?: Nullable<JSON>;
+    isSystem?: Nullable<GraphQLBoolean>;
+    accountId?: Nullable<string>;
+    visibility?: Nullable<GraphQLString>;
+    tenantId?: Nullable<string>;
+    lastRunAt?: Nullable<GraphQLISODateTime>;
+    lastRowCount?: Nullable<GraphQLInt>;
+    favoriteIds?: Nullable<string[]>;
+}
+
+export interface ReportingUpdateReportsInput {
+    id?: Nullable<string>;
+    definitionKey?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
+    categoryId?: Nullable<string>;
     owner?: Nullable<GraphQLString>;
     updateFrequency?: Nullable<GraphQLString>;
     selection?: Nullable<JSON>;
@@ -835,24 +871,6 @@ export interface ReportingExecuteReportInput {
     pagination?: Nullable<JSON>;
     sort?: Nullable<JSON>;
     filters?: Nullable<JSON>;
-}
-
-export interface ReportingUpdateReportsInput {
-    id?: Nullable<string>;
-    definitionKey?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    description?: Nullable<GraphQLString>;
-    category?: Nullable<GraphQLString>;
-    owner?: Nullable<GraphQLString>;
-    updateFrequency?: Nullable<GraphQLString>;
-    selection?: Nullable<JSON>;
-    isSystem?: Nullable<GraphQLBoolean>;
-    accountId?: Nullable<string>;
-    visibility?: Nullable<GraphQLString>;
-    tenantId?: Nullable<string>;
-    lastRunAt?: Nullable<GraphQLISODateTime>;
-    lastRowCount?: Nullable<GraphQLInt>;
-    favoriteIds?: Nullable<string[]>;
 }
 
 export interface SapIntegrationCreateSapEventLogInput {
@@ -1213,6 +1231,15 @@ export interface IQuery {
     queueManagerFindJob(queueName: string, jobId: string): Nullable<QueueManagerJob> | Promise<Nullable<QueueManagerJob>>;
     queueManagerGetRedisStats(): QueueManagerRedisStats | Promise<QueueManagerRedisStats>;
     queueManagerGetMetrics(queueName: string, type: string, start?: Nullable<number>, end?: Nullable<number>): QueueManagerMetrics | Promise<QueueManagerMetrics>;
+    reportingFindReportCategory(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
+    reportingFindReportCategoryById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
+    reportingGetReportCategories(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory>[] | Promise<Nullable<ReportingReportCategory>[]>;
+    reportingGetRawReportCategories(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<Any> | Promise<Nullable<Any>>;
+    reportingPaginateReportCategories(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
+    reportingCountReportCategory(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<number> | Promise<Nullable<number>>;
+    reportingSumReportCategory(field: string, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<number> | Promise<Nullable<number>>;
+    reportingMaxReportCategory(field: string, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<number> | Promise<Nullable<number>>;
+    reportingMinReportCategory(field: string, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<number> | Promise<Nullable<number>>;
     reportingFindReportFavorite(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
     reportingFindReportFavoriteById(reportId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
     reportingGetReportsFavorites(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite>[] | Promise<Nullable<ReportingReportFavorite>[]>;
@@ -1364,6 +1391,13 @@ export interface IMutation {
     queueManagerCleanQueue(queueName: string, status: string, graceMs: number): boolean | Promise<boolean>;
     queueManagerEmptyQueue(queueName: string): boolean | Promise<boolean>;
     queueManagerObliterateQueue(queueName: string): boolean | Promise<boolean>;
+    reportingCreateReportCategory(payload: ReportingCreateReportCategoryInput): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
+    reportingCreateReportCategories(payload: Nullable<ReportingCreateReportCategoryInput>[]): boolean | Promise<boolean>;
+    reportingUpdateReportCategoryById(payload: ReportingUpdateReportCategoryByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
+    reportingUpdateReportCategories(payload: ReportingUpdateReportCategoriesInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory>[] | Promise<Nullable<ReportingReportCategory>[]>;
+    reportingUpsertReportCategory(payload: ReportingUpdateReportCategoryByIdInput): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
+    reportingDeleteReportCategoryById(id: string, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
+    reportingDeleteReportCategories(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory>[] | Promise<Nullable<ReportingReportCategory>[]>;
     reportingCreateReportFavorite(payload: ReportingCreateReportFavoriteInput): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
     reportingCreateReportsFavorites(payload: Nullable<ReportingCreateReportFavoriteInput>[]): boolean | Promise<boolean>;
     reportingUpdateReportFavoriteById(payload: ReportingUpdateReportFavoriteByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
@@ -1834,6 +1868,17 @@ export interface QueueManagerMetrics {
     count: number;
 }
 
+export interface ReportingReportCategory {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    color: GraphQLString;
+    reports?: Nullable<Nullable<ReportingReport>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface ReportingReportFavorite {
     reportId: string;
     report?: Nullable<ReportingReport>;
@@ -1848,7 +1893,8 @@ export interface ReportingReport {
     definitionKey: GraphQLString;
     name: GraphQLString;
     description?: Nullable<GraphQLString>;
-    category: GraphQLString;
+    categoryId: string;
+    category?: Nullable<ReportingReportCategory>;
     owner?: Nullable<GraphQLString>;
     updateFrequency?: Nullable<GraphQLString>;
     selection: JSON;

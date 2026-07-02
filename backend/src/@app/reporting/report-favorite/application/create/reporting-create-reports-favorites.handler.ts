@@ -4,7 +4,7 @@
  */
 import { ReportingCreateReportFavoriteInput } from '@api/graphql';
 import { ReportingCreateReportsFavoritesService } from '@app/reporting/report-favorite';
-import { ReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -17,7 +17,7 @@ export class ReportingCreateReportsFavoritesHandler {
   ) {}
 
   @EmitEvent('reporting.reportFavorite.created', { returnInputPayload: true })
-  @ApplySchema(ReportFavoriteFieldSchema)
+  @ApplySchema(ReportingReportFavoriteFieldSchema)
   async main(
     payload: ReportingCreateReportFavoriteInput[],
     handlerMeta?: HandlerMeta,

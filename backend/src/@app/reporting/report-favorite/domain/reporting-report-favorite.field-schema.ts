@@ -3,14 +3,14 @@
  * @source cliter/reporting/report-favorite.aurora.yaml
  */
 import { IamAccountFieldSchema } from '@app/iam/account';
-import { ReportFieldSchema } from '@app/reporting/report';
+import { ReportingReportFieldSchema } from '@app/reporting/report';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ReportFavorite, derived from cliter/reporting/report-favorite.aurora.yaml.
+ * Field schema for ReportingReportFavorite, derived from cliter/reporting/report-favorite.aurora.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
-export const ReportFavoriteFieldSchema: FieldSchema[] = [
+export const ReportingReportFavoriteFieldSchema: FieldSchema[] = [
   {
     name: 'reportId',
     type: 'id',
@@ -21,7 +21,7 @@ export const ReportFavoriteFieldSchema: FieldSchema[] = [
     name: 'report',
     type: 'relation',
     cardinality: 'one',
-    target: () => ReportFieldSchema,
+    target: () => ReportingReportFieldSchema,
   },
   {
     name: 'accountId',

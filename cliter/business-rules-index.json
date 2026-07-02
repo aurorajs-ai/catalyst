@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-06-25T20:45:19.085Z",
-  "totalFiles": 9,
-  "totalRules": 34,
-  "activeRules": 25,
+  "generatedAt": "2026-07-02T00:22:23.395Z",
+  "totalFiles": 10,
+  "totalRules": 36,
+  "activeRules": 27,
   "derogatedRules": 9,
   "proposedRules": 0,
   "byId": {
@@ -1902,6 +1902,120 @@
       "severity": "blocking",
       "last_updated": "2026-06-11"
     },
+    "BR-LACREM-SHIPMENT-001": {
+      "id": "BR-LACREM-SHIPMENT-001",
+      "title": "La sincronización agrupa los registros de SAP por centro+material y suma las cantidades",
+      "filePath": "cliter/lacrem/business-rules/shipment.md",
+      "bounded_contexts": [
+        "lacrem"
+      ],
+      "aggregates": [
+        "lacrem/shipment"
+      ],
+      "paths": [
+        "cliter/lacrem/shipment.aurora.yaml",
+        "backend/src/@app/lacrem/shared/services/lacrem-stock.mapper.ts",
+        "backend/src/@app/lacrem/shared/services/lacrem-shipment-sync.service.ts",
+        "backend/src/@app/lacrem/shared/services/lacrem-stock.scheduler.ts"
+      ],
+      "keywords": [
+        "sincronización de stock",
+        "stock sync",
+        "agrupación por centro y material",
+        "grouping by center and material",
+        "WERKS",
+        "MATERIAL",
+        "suma de cantidades",
+        "quantity sum",
+        "descarte de centro vacío",
+        "empty center discard",
+        "reintentos",
+        "retry policy",
+        "Shipment",
+        "SAP Datasphere",
+        "Lacrem API",
+        "log write-once"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-06-17"
+    },
+    "BR-LACREM-SHIPMENT-002": {
+      "id": "BR-LACREM-SHIPMENT-002",
+      "title": "Los registros con centro (WERKS) vacío se descartan y no se envían a Lacrem",
+      "filePath": "cliter/lacrem/business-rules/shipment.md",
+      "bounded_contexts": [
+        "lacrem"
+      ],
+      "aggregates": [
+        "lacrem/shipment"
+      ],
+      "paths": [
+        "cliter/lacrem/shipment.aurora.yaml",
+        "backend/src/@app/lacrem/shared/services/lacrem-stock.mapper.ts",
+        "backend/src/@app/lacrem/shared/services/lacrem-shipment-sync.service.ts",
+        "backend/src/@app/lacrem/shared/services/lacrem-stock.scheduler.ts"
+      ],
+      "keywords": [
+        "sincronización de stock",
+        "stock sync",
+        "agrupación por centro y material",
+        "grouping by center and material",
+        "WERKS",
+        "MATERIAL",
+        "suma de cantidades",
+        "quantity sum",
+        "descarte de centro vacío",
+        "empty center discard",
+        "reintentos",
+        "retry policy",
+        "Shipment",
+        "SAP Datasphere",
+        "Lacrem API",
+        "log write-once"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-06-17"
+    },
+    "BR-LACREM-SHIPMENT-003": {
+      "id": "BR-LACREM-SHIPMENT-003",
+      "title": "Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera",
+      "filePath": "cliter/lacrem/business-rules/shipment.md",
+      "bounded_contexts": [
+        "lacrem"
+      ],
+      "aggregates": [
+        "lacrem/shipment"
+      ],
+      "paths": [
+        "cliter/lacrem/shipment.aurora.yaml",
+        "backend/src/@app/lacrem/shared/services/lacrem-stock.mapper.ts",
+        "backend/src/@app/lacrem/shared/services/lacrem-shipment-sync.service.ts",
+        "backend/src/@app/lacrem/shared/services/lacrem-stock.scheduler.ts"
+      ],
+      "keywords": [
+        "sincronización de stock",
+        "stock sync",
+        "agrupación por centro y material",
+        "grouping by center and material",
+        "WERKS",
+        "MATERIAL",
+        "suma de cantidades",
+        "quantity sum",
+        "descarte de centro vacío",
+        "empty center discard",
+        "reintentos",
+        "retry policy",
+        "Shipment",
+        "SAP Datasphere",
+        "Lacrem API",
+        "log write-once"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-06-17"
+    },
     "BR-OAUTH-APPLICATION-001": {
       "id": "BR-OAUTH-APPLICATION-001",
       "title": "El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible",
@@ -2193,119 +2307,65 @@
       "severity": "blocking",
       "last_updated": "2026-06-09"
     },
-    "BR-LACREM-SHIPMENT-001": {
-      "id": "BR-LACREM-SHIPMENT-001",
-      "title": "La sincronización agrupa los registros de SAP por centro+material y suma las cantidades",
-      "filePath": "cliter/lacrem/business-rules/shipment.md",
+    "BR-REPORT-CATEGORY-001": {
+      "id": "BR-REPORT-CATEGORY-001",
+      "title": "El color de una categoría debe ser un hex RGB válido (#rrggbb)",
+      "filePath": "cliter/reporting/business-rules/report-category.md",
       "bounded_contexts": [
-        "lacrem"
+        "reporting"
       ],
       "aggregates": [
-        "lacrem/shipment"
+        "reporting/report-category"
       ],
       "paths": [
-        "cliter/lacrem/shipment.aurora.yaml",
-        "backend/src/@app/lacrem/shared/services/lacrem-stock.mapper.ts",
-        "backend/src/@app/lacrem/shared/services/lacrem-shipment-sync.service.ts",
-        "backend/src/@app/lacrem/shared/services/lacrem-stock.scheduler.ts"
+        "backend/src/@app/reporting/report-category/**",
+        "backend/src/@app/reporting/report/infrastructure/seeds/reporting-system-reports.seed.ts",
+        "cliter/reporting/report-category.aurora.yaml",
+        "frontend/public/i18n/reporting/**"
       ],
       "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Lacrem API",
-        "log write-once"
+        "color hex",
+        "hex color",
+        "nombre único",
+        "unique name",
+        "validación color",
+        "color validation",
+        "categoría de reporte",
+        "report category"
       ],
       "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
+      "severity": "blocking",
+      "last_updated": "2026-07-01"
     },
-    "BR-LACREM-SHIPMENT-002": {
-      "id": "BR-LACREM-SHIPMENT-002",
-      "title": "Los registros con centro (WERKS) vacío se descartan y no se envían a Lacrem",
-      "filePath": "cliter/lacrem/business-rules/shipment.md",
+    "BR-REPORT-CATEGORY-002": {
+      "id": "BR-REPORT-CATEGORY-002",
+      "title": "El nombre de una categoría debe ser único",
+      "filePath": "cliter/reporting/business-rules/report-category.md",
       "bounded_contexts": [
-        "lacrem"
+        "reporting"
       ],
       "aggregates": [
-        "lacrem/shipment"
+        "reporting/report-category"
       ],
       "paths": [
-        "cliter/lacrem/shipment.aurora.yaml",
-        "backend/src/@app/lacrem/shared/services/lacrem-stock.mapper.ts",
-        "backend/src/@app/lacrem/shared/services/lacrem-shipment-sync.service.ts",
-        "backend/src/@app/lacrem/shared/services/lacrem-stock.scheduler.ts"
+        "backend/src/@app/reporting/report-category/**",
+        "backend/src/@app/reporting/report/infrastructure/seeds/reporting-system-reports.seed.ts",
+        "cliter/reporting/report-category.aurora.yaml",
+        "frontend/public/i18n/reporting/**"
       ],
       "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Lacrem API",
-        "log write-once"
+        "color hex",
+        "hex color",
+        "nombre único",
+        "unique name",
+        "validación color",
+        "color validation",
+        "categoría de reporte",
+        "report category"
       ],
       "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
-    },
-    "BR-LACREM-SHIPMENT-003": {
-      "id": "BR-LACREM-SHIPMENT-003",
-      "title": "Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera",
-      "filePath": "cliter/lacrem/business-rules/shipment.md",
-      "bounded_contexts": [
-        "lacrem"
-      ],
-      "aggregates": [
-        "lacrem/shipment"
-      ],
-      "paths": [
-        "cliter/lacrem/shipment.aurora.yaml",
-        "backend/src/@app/lacrem/shared/services/lacrem-stock.mapper.ts",
-        "backend/src/@app/lacrem/shared/services/lacrem-shipment-sync.service.ts",
-        "backend/src/@app/lacrem/shared/services/lacrem-stock.scheduler.ts"
-      ],
-      "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Lacrem API",
-        "log write-once"
-      ],
-      "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
+      "severity": "blocking",
+      "last_updated": "2026-07-01"
     },
     "BR-SAP-EVENT-LOG-001": {
       "id": "BR-SAP-EVENT-LOG-001",
@@ -2428,6 +2488,10 @@
       "BR-LACREM-SHIPMENT-001",
       "BR-LACREM-SHIPMENT-002",
       "BR-LACREM-SHIPMENT-003"
+    ],
+    "reporting": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
     ],
     "sap-integration": [
       "BR-SAP-EVENT-LOG-001"
@@ -2568,6 +2632,11 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
     ],
+    "lacrem/shipment": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
     "o-auth/authorization-code": [
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
@@ -2579,10 +2648,9 @@
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
     ],
-    "lacrem/shipment": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
+    "reporting/report-category": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
     ],
     "sap-integration/sap-event-log": [
       "BR-SAP-EVENT-LOG-001"
@@ -3812,6 +3880,86 @@
     "clave huérfana": [
       "BR-IAM-ACCOUNT-001"
     ],
+    "sincronización de stock": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "stock sync": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "agrupación por centro y material": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "grouping by center and material": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "werks": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "material": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "suma de cantidades": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "quantity sum": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "descarte de centro vacío": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "empty center discard": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "reintentos": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "retry policy": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "shipment": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "sap datasphere": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "lacrem api": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
+    "log write-once": [
+      "BR-LACREM-SHIPMENT-001",
+      "BR-LACREM-SHIPMENT-002",
+      "BR-LACREM-SHIPMENT-003"
+    ],
     "secret hasheado": [
       "BR-OAUTH-APPLICATION-001"
     ],
@@ -3990,85 +4138,37 @@
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
     ],
-    "sincronización de stock": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
+    "color hex": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
     ],
-    "stock sync": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
+    "hex color": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
     ],
-    "agrupación por centro y material": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
+    "nombre único": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
     ],
-    "grouping by center and material": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
+    "unique name": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
     ],
-    "werks": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
+    "validación color": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
     ],
-    "material": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
+    "color validation": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
     ],
-    "suma de cantidades": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
+    "categoría de reporte": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
     ],
-    "quantity sum": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
-    ],
-    "descarte de centro vacío": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
-    ],
-    "empty center discard": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
-    ],
-    "reintentos": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
-    ],
-    "retry policy": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
-    ],
-    "shipment": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
-    ],
-    "sap datasphere": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
-    ],
-    "lacrem api": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
-    ],
-    "log write-once": [
-      "BR-LACREM-SHIPMENT-001",
-      "BR-LACREM-SHIPMENT-002",
-      "BR-LACREM-SHIPMENT-003"
+    "report category": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
     ],
     "registro durable de eventos": [
       "BR-SAP-EVENT-LOG-001"
@@ -4643,6 +4743,38 @@
       ]
     },
     {
+      "pattern": "cliter/lacrem/shipment.aurora.yaml",
+      "ruleIds": [
+        "BR-LACREM-SHIPMENT-001",
+        "BR-LACREM-SHIPMENT-002",
+        "BR-LACREM-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/lacrem/shared/services/lacrem-stock.mapper.ts",
+      "ruleIds": [
+        "BR-LACREM-SHIPMENT-001",
+        "BR-LACREM-SHIPMENT-002",
+        "BR-LACREM-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/lacrem/shared/services/lacrem-shipment-sync.service.ts",
+      "ruleIds": [
+        "BR-LACREM-SHIPMENT-001",
+        "BR-LACREM-SHIPMENT-002",
+        "BR-LACREM-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/lacrem/shared/services/lacrem-stock.scheduler.ts",
+      "ruleIds": [
+        "BR-LACREM-SHIPMENT-001",
+        "BR-LACREM-SHIPMENT-002",
+        "BR-LACREM-SHIPMENT-003"
+      ]
+    },
+    {
       "pattern": "cliter/o-auth/application.aurora.yaml",
       "ruleIds": [
         "BR-OAUTH-APPLICATION-001"
@@ -4771,35 +4903,31 @@
       ]
     },
     {
-      "pattern": "cliter/lacrem/shipment.aurora.yaml",
+      "pattern": "backend/src/@app/reporting/report-category/**",
       "ruleIds": [
-        "BR-LACREM-SHIPMENT-001",
-        "BR-LACREM-SHIPMENT-002",
-        "BR-LACREM-SHIPMENT-003"
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
       ]
     },
     {
-      "pattern": "backend/src/@app/lacrem/shared/services/lacrem-stock.mapper.ts",
+      "pattern": "backend/src/@app/reporting/report/infrastructure/seeds/reporting-system-reports.seed.ts",
       "ruleIds": [
-        "BR-LACREM-SHIPMENT-001",
-        "BR-LACREM-SHIPMENT-002",
-        "BR-LACREM-SHIPMENT-003"
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
       ]
     },
     {
-      "pattern": "backend/src/@app/lacrem/shared/services/lacrem-shipment-sync.service.ts",
+      "pattern": "cliter/reporting/report-category.aurora.yaml",
       "ruleIds": [
-        "BR-LACREM-SHIPMENT-001",
-        "BR-LACREM-SHIPMENT-002",
-        "BR-LACREM-SHIPMENT-003"
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
       ]
     },
     {
-      "pattern": "backend/src/@app/lacrem/shared/services/lacrem-stock.scheduler.ts",
+      "pattern": "frontend/public/i18n/reporting/**",
       "ruleIds": [
-        "BR-LACREM-SHIPMENT-001",
-        "BR-LACREM-SHIPMENT-002",
-        "BR-LACREM-SHIPMENT-003"
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
       ]
     },
     {

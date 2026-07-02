@@ -17,7 +17,7 @@ export class ReportingReportFavoriteDto {
 
   @ApiProperty({
     type: () => ReportingReportDto,
-    description: 'Report [input here api field description]',
+    description: 'ReportingReport [input here api field description]',
   })
   report?: ReportingReportDto;
 
