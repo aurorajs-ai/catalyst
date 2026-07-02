@@ -77,3 +77,12 @@ aggregateProperties:
     type: dateTime
     nullable: true
     description: Soft-delete timestamp. NULL = active.
+excludedOperations:
+  - count
+  - createBatch
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

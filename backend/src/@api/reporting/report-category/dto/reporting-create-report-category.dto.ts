@@ -21,7 +21,7 @@ export class ReportingCreateReportCategoryDto {
   @ApiProperty({
     type: String,
     description:
-      'Hex color code assigned to this category (e.g. "#f97316"). Used to tintreport icon backgrounds (13% alpha) and to paint the catalog dot per reportcard. Format validated as #rrggbb by business rule BR-REPORT-CATEGORY.',
+      'Hex color code assigned to this category (e.g. "#f97316"). Used to tintreport icon backgrounds (13% alpha) and to paint the catalog dot per reportcard. Format validated as #rrggbb by business rule BR-REPORT-CATEGORY-001.',
   })
   color: string;
 }

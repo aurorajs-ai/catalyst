@@ -1234,12 +1234,7 @@ export interface IQuery {
     reportingFindReportCategory(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
     reportingFindReportCategoryById(id?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
     reportingGetReportCategories(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory>[] | Promise<Nullable<ReportingReportCategory>[]>;
-    reportingGetRawReportCategories(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<Any> | Promise<Nullable<Any>>;
     reportingPaginateReportCategories(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
-    reportingCountReportCategory(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<number> | Promise<Nullable<number>>;
-    reportingSumReportCategory(field: string, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<number> | Promise<Nullable<number>>;
-    reportingMaxReportCategory(field: string, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<number> | Promise<Nullable<number>>;
-    reportingMinReportCategory(field: string, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<number> | Promise<Nullable<number>>;
     reportingFindReportFavorite(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
     reportingFindReportFavoriteById(reportId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
     reportingGetReportsFavorites(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite>[] | Promise<Nullable<ReportingReportFavorite>[]>;
@@ -1392,10 +1387,8 @@ export interface IMutation {
     queueManagerEmptyQueue(queueName: string): boolean | Promise<boolean>;
     queueManagerObliterateQueue(queueName: string): boolean | Promise<boolean>;
     reportingCreateReportCategory(payload: ReportingCreateReportCategoryInput): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
-    reportingCreateReportCategories(payload: Nullable<ReportingCreateReportCategoryInput>[]): boolean | Promise<boolean>;
     reportingUpdateReportCategoryById(payload: ReportingUpdateReportCategoryByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
     reportingUpdateReportCategories(payload: ReportingUpdateReportCategoriesInput, query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory>[] | Promise<Nullable<ReportingReportCategory>[]>;
-    reportingUpsertReportCategory(payload: ReportingUpdateReportCategoryByIdInput): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
     reportingDeleteReportCategoryById(id: string, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory> | Promise<Nullable<ReportingReportCategory>>;
     reportingDeleteReportCategories(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory>[] | Promise<Nullable<ReportingReportCategory>[]>;
     reportingCreateReportFavorite(payload: ReportingCreateReportFavoriteInput): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
