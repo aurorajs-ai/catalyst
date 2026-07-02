@@ -1236,7 +1236,7 @@ export interface IQuery {
     reportingGetReportCategories(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportCategory>[] | Promise<Nullable<ReportingReportCategory>[]>;
     reportingPaginateReportCategories(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     reportingFindReportFavorite(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
-    reportingFindReportFavoriteById(reportId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
+    reportingFindReportFavoriteById(reportId?: Nullable<string>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
     reportingGetReportsFavorites(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite>[] | Promise<Nullable<ReportingReportFavorite>[]>;
     reportingPaginateReportsFavorites(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Pagination | Promise<Pagination>;
     reportingFindReport(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
@@ -1394,7 +1394,7 @@ export interface IMutation {
     reportingCreateReportFavorite(payload: ReportingCreateReportFavoriteInput): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
     reportingCreateReportsFavorites(payload: Nullable<ReportingCreateReportFavoriteInput>[]): boolean | Promise<boolean>;
     reportingUpdateReportFavoriteById(payload: ReportingUpdateReportFavoriteByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
-    reportingDeleteReportFavoriteById(reportId: string, accountId: string, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
+    reportingDeleteReportFavoriteById(reportId: string, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite> | Promise<Nullable<ReportingReportFavorite>>;
     reportingDeleteReportsFavorites(query?: Nullable<QueryStatement>, constraint?: Nullable<QueryStatement>): Nullable<ReportingReportFavorite>[] | Promise<Nullable<ReportingReportFavorite>[]>;
     reportingCreateReport(payload: ReportingCreateReportInput): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
     reportingUpdateReportById(payload: ReportingUpdateReportByIdInput, constraint?: Nullable<QueryStatement>): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
