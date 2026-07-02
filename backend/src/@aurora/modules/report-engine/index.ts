@@ -16,6 +16,7 @@ export type {
   CubeDimension,
   CubeJoin,
   CubeMeasure,
+  CubeSystemReport,
   ExecuteReportParams,
   ExecuteReportResult,
   JoinCardinality,

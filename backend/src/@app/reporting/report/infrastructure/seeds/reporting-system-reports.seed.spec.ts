@@ -1,16 +1,20 @@
 /**
- * Unit tests for ReportingSystemReportsSeeder — orphan cleanup (Change 3).
+ * Unit tests for ReportingSystemReportsSeeder. All suites were written RED
+ * before their implementation (TDD).
  *
- * TDD: these tests were written RED before the orphan-deletion logic was added
- * to onApplicationBootstrap. They drove the implementation of the cleanup step.
- *
- * Scenarios:
- *   - Given one registered cube X and two system rows [X, orphan],
- *     after bootstrap the orphan row is deleted and the registered one is kept.
- *   - Given one registered cube X and only [X] in the database,
- *     no deletion happens.
- *   - Given zero cubes registered, no deletion and no seeding happens
- *     (early-exit branch).
+ * Suites:
+ *   - "orphan cleanup" — rows whose definitionKey is not registered are deleted;
+ *     no deletion without orphans; early exit when no cubes are registered.
+ *   - "category seeding (Task 4.1)" — category rows seeded idempotently before
+ *     reports; category NAME resolved to categoryId UUID; System fallback; skip
+ *     when no category resolves (FK safety).
+ *   - "declared systemReports (curated instances)" — cubes may declare curated
+ *     instances (find-or-create by definitionKey + name + isSystem); declaring
+ *     them suppresses the minimal auto-generated instance; second boot does not
+ *     duplicate.
+ *   - "orphan cleanup by name" — rows of a REGISTERED cube whose name is not
+ *     among the expected set are deleted, gated on the cube having fully
+ *     converged this boot; favorites of a deleted row are deleted first.
  */
 // Import from the report-engine sub-barrel — avoids the ESM-heavy authentication
 // chain that @aurora/modules (parent barrel) transitively includes via @aurora/modules/index.ts.
@@ -36,9 +40,14 @@ const makeCube = (key: string) => ({
   tenantColumns: { tbl: { column: 'tbl.tenant_id', isArray: false } },
 });
 
-const makeSystemRow = (definitionKey: string, id = `id-${definitionKey}`) => ({
+const makeSystemRow = (
+  definitionKey: string,
+  name: string,
+  id = `id-${definitionKey}-${name}`,
+) => ({
   id,
   definitionKey,
+  name,
   isSystem: true,
 });
 
@@ -53,10 +62,11 @@ async function buildSeeder(
   mockGetService: { main: jest.Mock },
   mockDeleteService: { main: jest.Mock },
 ): Promise<ReportingSystemReportsSeeder> {
-  // The seeder now requires category services — provide no-op stubs so orphan
-  // cleanup tests continue to work without exercising category seeding logic.
+  // The seeder now requires category + favorites services — provide no-op stubs
+  // so orphan cleanup tests continue to work without exercising that logic.
   const noopFindCategory = { main: jest.fn().mockResolvedValue(null) };
   const noopCreateCategory = { main: jest.fn().mockResolvedValue(undefined) };
+  const noopDeleteFavorites = { main: jest.fn().mockResolvedValue(undefined) };
 
   const moduleRef = await Test.createTestingModule({
     providers: [
@@ -88,6 +98,10 @@ async function buildSeeder(
       {
         provide: 'REPORTING_CREATE_REPORT_CATEGORY_SERVICE',
         useValue: noopCreateCategory,
+      },
+      {
+        provide: 'REPORTING_DELETE_REPORT_FAVORITE_SERVICE',
+        useValue: noopDeleteFavorites,
       },
     ],
   }).compile();
@@ -132,8 +146,8 @@ describe('ReportingSystemReportsSeeder — orphan cleanup', () => {
     mockFindService.main.mockResolvedValue({ id: 'existing-id-for-cube-x' });
 
     // get service returns both the registered cube row AND an orphan row
-    const orphanRow = makeSystemRow('cube.orphan', 'orphan-id');
-    const registeredRow = makeSystemRow('cube.x', 'existing-id-for-cube-x');
+    const orphanRow = makeSystemRow('cube.orphan', 'Cube Orphan (system)', 'orphan-id');
+    const registeredRow = makeSystemRow('cube.x', 'cube.x (system)', 'existing-id-for-cube-x');
     mockGetService.main.mockResolvedValue([registeredRow, orphanRow]);
 
     // delete service resolves cleanly
@@ -181,7 +195,7 @@ describe('ReportingSystemReportsSeeder — orphan cleanup', () => {
     mockFindService.main.mockResolvedValue({ id: 'existing-id' });
 
     // get: only the registered row, no orphan
-    const registeredRow = makeSystemRow('cube.x', 'existing-id');
+    const registeredRow = makeSystemRow('cube.x', 'cube.x (system)', 'existing-id');
     mockGetService.main.mockResolvedValue([registeredRow]);
 
     const seeder = await buildSeeder(
@@ -227,16 +241,31 @@ describe('ReportingSystemReportsSeeder — orphan cleanup', () => {
 //   (c) Be idempotent: running twice neither duplicates categories nor reports.
 // ──────────────────────────────────────────────────────────────────────────────
 
+interface SeederServiceMocks {
+  mockFindReportService: { main: jest.Mock };
+  mockCreateReportService: { main: jest.Mock };
+  mockGetReportService: { main: jest.Mock };
+  mockDeleteReportService: { main: jest.Mock };
+  mockFindCategoryService: { main: jest.Mock };
+  mockCreateCategoryService: { main: jest.Mock };
+  mockDeleteFavoriteService: { main: jest.Mock };
+}
+
+function makeServiceMocks(): SeederServiceMocks {
+  return {
+    mockFindReportService: { main: jest.fn() },
+    mockCreateReportService: { main: jest.fn() },
+    mockGetReportService: { main: jest.fn() },
+    mockDeleteReportService: { main: jest.fn() },
+    mockFindCategoryService: { main: jest.fn() },
+    mockCreateCategoryService: { main: jest.fn() },
+    mockDeleteFavoriteService: { main: jest.fn() },
+  };
+}
+
 async function buildSeederWithCategories(
   cubes: ReturnType<typeof makeCube & { category?: string }>[] | null,
-  services: {
-    mockFindReportService: { main: jest.Mock };
-    mockCreateReportService: { main: jest.Mock };
-    mockGetReportService: { main: jest.Mock };
-    mockDeleteReportService: { main: jest.Mock };
-    mockFindCategoryService: { main: jest.Mock };
-    mockCreateCategoryService: { main: jest.Mock };
-  },
+  services: SeederServiceMocks,
 ): Promise<ReportingSystemReportsSeeder> {
   const moduleRef = await Test.createTestingModule({
     providers: [
@@ -266,6 +295,10 @@ async function buildSeederWithCategories(
         provide: 'REPORTING_CREATE_REPORT_CATEGORY_SERVICE',
         useValue: services.mockCreateCategoryService,
       },
+      {
+        provide: 'REPORTING_DELETE_REPORT_FAVORITE_SERVICE',
+        useValue: services.mockDeleteFavoriteService,
+      },
     ],
   }).compile();
 
@@ -285,24 +318,10 @@ const makeCubeWithCategory = (key: string, category?: string) => ({
 });
 
 describe('ReportingSystemReportsSeeder — category seeding (Task 4.1)', () => {
-  let services: {
-    mockFindReportService: { main: jest.Mock };
-    mockCreateReportService: { main: jest.Mock };
-    mockGetReportService: { main: jest.Mock };
-    mockDeleteReportService: { main: jest.Mock };
-    mockFindCategoryService: { main: jest.Mock };
-    mockCreateCategoryService: { main: jest.Mock };
-  };
+  let services: SeederServiceMocks;
 
   beforeEach(() => {
-    services = {
-      mockFindReportService: { main: jest.fn() },
-      mockCreateReportService: { main: jest.fn() },
-      mockGetReportService: { main: jest.fn() },
-      mockDeleteReportService: { main: jest.fn() },
-      mockFindCategoryService: { main: jest.fn() },
-      mockCreateCategoryService: { main: jest.fn() },
-    };
+    services = makeServiceMocks();
   });
 
   afterEach(() => {
@@ -325,7 +344,7 @@ describe('ReportingSystemReportsSeeder — category seeding (Task 4.1)', () => {
     // Report already exists — skip report seeding, focus on category side
     services.mockFindReportService.main.mockResolvedValue({ id: 'existing-report-id' });
     services.mockGetReportService.main.mockResolvedValue([
-      makeSystemRow('iam.accounts-by-role', 'existing-report-id'),
+      makeSystemRow('iam.accounts-by-role', 'iam.accounts-by-role Report', 'existing-report-id'),
     ]);
     services.mockDeleteReportService.main.mockResolvedValue(undefined);
 
@@ -402,7 +421,7 @@ describe('ReportingSystemReportsSeeder — category seeding (Task 4.1)', () => {
     });
     services.mockFindReportService.main.mockResolvedValue({ id: 'existing-report-id' });
     services.mockGetReportService.main.mockResolvedValue([
-      makeSystemRow('iam.accounts-by-role', 'existing-report-id'),
+      makeSystemRow('iam.accounts-by-role', 'iam.accounts-by-role Report', 'existing-report-id'),
     ]);
     services.mockDeleteReportService.main.mockResolvedValue(undefined);
 
@@ -486,5 +505,333 @@ describe('ReportingSystemReportsSeeder — category seeding (Task 4.1)', () => {
     // The create report service must NOT be called — seeding is skipped rather
     // than fabricating a UUID that would cause a FK violation.
     expect(services.mockCreateReportService.main).not.toHaveBeenCalled();
+  });
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Parte 2 (design.md) — curated `systemReports` declared on the cube.
+// A cube may declare several curated instances instead of relying on the
+// single minimal auto-generated one. TDD RED before the seeder read
+// `cube.systemReports`.
+// ──────────────────────────────────────────────────────────────────────────────
+
+describe('ReportingSystemReportsSeeder — declared systemReports (curated instances)', () => {
+  let services: SeederServiceMocks;
+
+  beforeEach(() => {
+    services = makeServiceMocks();
+    // Every category resolves to an existing row — keeps these tests focused on
+    // report seeding, not category find-or-create (covered by Task 4.1 above).
+    services.mockFindCategoryService.main.mockImplementation((qs: any) =>
+      Promise.resolve({ id: `cat-${qs.where.name}`, name: qs.where.name, color: '#000000' }),
+    );
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('seeds each declared system report instance, find-or-create by definitionKey + name + isSystem', async () => {
+    const cube = {
+      ...makeCube('cube.curated'),
+      systemReports: [
+        { name: 'By status', selection: { dimensions: ['dim1'], measures: ['measure1'] } },
+        {
+          name: 'By status detailed',
+          selection: { dimensions: ['dim1'], measures: ['measure1'] },
+        },
+      ],
+    };
+
+    services.mockFindReportService.main.mockResolvedValue(null);
+    services.mockCreateReportService.main.mockResolvedValue(undefined);
+    services.mockGetReportService.main.mockResolvedValue([]);
+    services.mockDeleteReportService.main.mockResolvedValue(undefined);
+
+    const seeder = await buildSeederWithCategories([cube], services);
+    await seeder.onApplicationBootstrap();
+
+    expect(services.mockCreateReportService.main).toHaveBeenCalledTimes(2);
+    expect(services.mockCreateReportService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ definitionKey: 'cube.curated', name: 'By status', isSystem: true }),
+      undefined,
+    );
+    expect(services.mockCreateReportService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        definitionKey: 'cube.curated',
+        name: 'By status detailed',
+        isSystem: true,
+      }),
+      undefined,
+    );
+  });
+
+  it('does NOT create the minimal auto-generated instance when systemReports is declared', async () => {
+    const cube = {
+      ...makeCube('cube.curated'),
+      systemReports: [
+        { name: 'Only declared', selection: { dimensions: ['dim1'], measures: ['measure1'] } },
+      ],
+    };
+
+    services.mockFindReportService.main.mockResolvedValue(null);
+    services.mockCreateReportService.main.mockResolvedValue(undefined);
+    services.mockGetReportService.main.mockResolvedValue([]);
+    services.mockDeleteReportService.main.mockResolvedValue(undefined);
+
+    const seeder = await buildSeederWithCategories([cube], services);
+    await seeder.onApplicationBootstrap();
+
+    expect(services.mockCreateReportService.main).toHaveBeenCalledTimes(1);
+    expect(services.mockCreateReportService.main).not.toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'cube.curated (system)' }),
+      undefined,
+    );
+  });
+
+  it('creates the minimal auto-generated instance when the cube declares no systemReports (regression)', async () => {
+    const cube = makeCube('cube.plain');
+
+    services.mockFindReportService.main.mockResolvedValue(null);
+    services.mockCreateReportService.main.mockResolvedValue(undefined);
+    services.mockGetReportService.main.mockResolvedValue([]);
+    services.mockDeleteReportService.main.mockResolvedValue(undefined);
+
+    const seeder = await buildSeederWithCategories([cube], services);
+    await seeder.onApplicationBootstrap();
+
+    expect(services.mockCreateReportService.main).toHaveBeenCalledTimes(1);
+    expect(services.mockCreateReportService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        definitionKey: 'cube.plain',
+        name: 'cube.plain (system)',
+        isSystem: true,
+      }),
+      undefined,
+    );
+  });
+
+  it('does not duplicate a declared instance on a second boot (find-or-create)', async () => {
+    const cube = {
+      ...makeCube('cube.curated'),
+      systemReports: [
+        { name: 'Already there', selection: { dimensions: ['dim1'], measures: ['measure1'] } },
+      ],
+    };
+
+    // The stored row is only returned when the query filters by the FULL
+    // find-or-create key (definitionKey + name + isSystem) — a query missing
+    // any of the three misses the row, so create would fire and fail the test.
+    const storedRow = makeSystemRow('cube.curated', 'Already there', 'existing-id');
+    services.mockFindReportService.main.mockImplementation((qs: any) => {
+      const matches =
+        qs?.where?.definitionKey === storedRow.definitionKey &&
+        qs?.where?.name === storedRow.name &&
+        qs?.where?.isSystem === true;
+      return Promise.resolve(matches ? storedRow : null);
+    });
+    services.mockCreateReportService.main.mockResolvedValue(undefined);
+    services.mockGetReportService.main.mockResolvedValue([storedRow]);
+    services.mockDeleteReportService.main.mockResolvedValue(undefined);
+
+    const seeder = await buildSeederWithCategories([cube], services);
+
+    await seeder.onApplicationBootstrap();
+    await seeder.onApplicationBootstrap();
+
+    expect(services.mockCreateReportService.main).not.toHaveBeenCalled();
+  });
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Orphan cleanup extended to per-instance `name` (Parte 2, design.md).
+// A row of a REGISTERED cube whose `name` is no longer among the cube's
+// expected names (declared systemReports, or the minimal name) is an orphan too.
+// ──────────────────────────────────────────────────────────────────────────────
+
+describe('ReportingSystemReportsSeeder — orphan cleanup by name', () => {
+  let services: SeederServiceMocks;
+
+  beforeEach(() => {
+    services = makeServiceMocks();
+    services.mockFindCategoryService.main.mockImplementation((qs: any) =>
+      Promise.resolve({ id: `cat-${qs.where.name}`, name: qs.where.name, color: '#000000' }),
+    );
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('deletes a row of a registered cube whose name is not among the declared systemReports', async () => {
+    const cube = {
+      ...makeCube('cube.curated'),
+      systemReports: [
+        { name: 'Kept report', selection: { dimensions: ['dim1'], measures: ['measure1'] } },
+      ],
+    };
+
+    // 'Kept report' already exists — skip create; the row set also carries a stale name.
+    services.mockFindReportService.main.mockResolvedValue({ id: 'kept-id' });
+    services.mockGetReportService.main.mockResolvedValue([
+      makeSystemRow('cube.curated', 'Kept report', 'kept-id'),
+      makeSystemRow('cube.curated', 'Stale report', 'stale-id'),
+    ]);
+    services.mockDeleteReportService.main.mockResolvedValue(undefined);
+
+    const seeder = await buildSeederWithCategories([cube], services);
+    await seeder.onApplicationBootstrap();
+
+    expect(services.mockDeleteReportService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          definitionKey: 'cube.curated',
+          name: 'Stale report',
+          isSystem: true,
+        }),
+      }),
+      undefined,
+      undefined,
+    );
+    expect(services.mockDeleteReportService.main).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ name: 'Kept report' }),
+      }),
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('deletes the stale minimal row when a cube that already seeded it newly declares systemReports', async () => {
+    const cube = {
+      ...makeCube('cube.curated'),
+      systemReports: [
+        { name: 'New curated name', selection: { dimensions: ['dim1'], measures: ['measure1'] } },
+      ],
+    };
+
+    // The new curated instance is not seeded yet; the DB still has the old minimal row.
+    services.mockFindReportService.main.mockResolvedValue(null);
+    services.mockCreateReportService.main.mockResolvedValue(undefined);
+    services.mockGetReportService.main.mockResolvedValue([
+      makeSystemRow('cube.curated', 'cube.curated (system)', 'old-minimal-id'),
+    ]);
+    services.mockDeleteReportService.main.mockResolvedValue(undefined);
+
+    const seeder = await buildSeederWithCategories([cube], services);
+    await seeder.onApplicationBootstrap();
+
+    expect(services.mockDeleteReportService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          definitionKey: 'cube.curated',
+          name: 'cube.curated (system)',
+          isSystem: true,
+        }),
+      }),
+      undefined,
+      undefined,
+    );
+  });
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // Convergence gate: name-based cleanup only runs for cubes whose expected
+  // instances were ALL seeded/verified this boot. A transient failure while
+  // creating the curated replacement must NOT leave the cube with zero reports.
+  // ────────────────────────────────────────────────────────────────────────────
+  it('does not delete the stale minimal row when creating its curated replacement failed', async () => {
+    const cube = {
+      ...makeCube('cube.curated'),
+      systemReports: [
+        { name: 'New curated name', selection: { dimensions: ['dim1'], measures: ['measure1'] } },
+      ],
+    };
+
+    services.mockFindReportService.main.mockResolvedValue(null);
+    services.mockCreateReportService.main.mockRejectedValue(new Error('transient DB error'));
+    services.mockGetReportService.main.mockResolvedValue([
+      makeSystemRow('cube.curated', 'cube.curated (system)', 'old-minimal-id'),
+    ]);
+    services.mockDeleteReportService.main.mockResolvedValue(undefined);
+
+    const seeder = await buildSeederWithCategories([cube], services);
+    await seeder.onApplicationBootstrap();
+
+    expect(services.mockDeleteReportService.main).not.toHaveBeenCalled();
+  });
+
+  it('still deletes unregistered-key orphans even when a registered cube failed to seed', async () => {
+    const cube = {
+      ...makeCube('cube.curated'),
+      systemReports: [
+        { name: 'New curated name', selection: { dimensions: ['dim1'], measures: ['measure1'] } },
+      ],
+    };
+
+    services.mockFindReportService.main.mockResolvedValue(null);
+    services.mockCreateReportService.main.mockRejectedValue(new Error('transient DB error'));
+    services.mockGetReportService.main.mockResolvedValue([
+      makeSystemRow('cube.curated', 'cube.curated (system)', 'old-minimal-id'),
+      makeSystemRow('cube.gone', 'cube.gone (system)', 'gone-id'),
+    ]);
+    services.mockDeleteReportService.main.mockResolvedValue(undefined);
+
+    const seeder = await buildSeederWithCategories([cube], services);
+    await seeder.onApplicationBootstrap();
+
+    // The unregistered-key orphan is deleted unconditionally…
+    expect(services.mockDeleteReportService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ definitionKey: 'cube.gone', isSystem: true }),
+      }),
+      undefined,
+      undefined,
+    );
+    // …but the stale row of the NON-converged registered cube is kept.
+    expect(services.mockDeleteReportService.main).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ definitionKey: 'cube.curated' }),
+      }),
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // Dangling favorites: reporting_report_favorite has no DB-level cascade
+  // (constraints:false) — the seeder must delete a row's favorites BEFORE
+  // deleting the row itself.
+  // ────────────────────────────────────────────────────────────────────────────
+  it('deletes the favorites of a row (by reportId) before deleting the row itself', async () => {
+    const cube = {
+      ...makeCube('cube.curated'),
+      systemReports: [
+        { name: 'Kept report', selection: { dimensions: ['dim1'], measures: ['measure1'] } },
+      ],
+    };
+
+    services.mockFindReportService.main.mockResolvedValue({ id: 'kept-id' });
+    services.mockGetReportService.main.mockResolvedValue([
+      makeSystemRow('cube.curated', 'Kept report', 'kept-id'),
+      makeSystemRow('cube.curated', 'Stale report', 'stale-id'),
+    ]);
+    services.mockDeleteReportService.main.mockResolvedValue(undefined);
+    services.mockDeleteFavoriteService.main.mockResolvedValue(undefined);
+
+    const seeder = await buildSeederWithCategories([cube], services);
+    await seeder.onApplicationBootstrap();
+
+    expect(services.mockDeleteFavoriteService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ reportId: 'stale-id' }),
+      }),
+      undefined,
+      undefined,
+    );
+
+    // Favorites are deleted BEFORE the report row (no dangling window).
+    const favoritesCallOrder = services.mockDeleteFavoriteService.main.mock.invocationCallOrder[0];
+    const reportCallOrder = services.mockDeleteReportService.main.mock.invocationCallOrder[0];
+    expect(favoritesCallOrder).toBeLessThan(reportCallOrder);
   });
 });
