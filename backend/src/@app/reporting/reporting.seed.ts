@@ -12,6 +12,28 @@ export const boundedContexts = [
   },
 ];
 
+/* #region customizations */
+/**
+ * Default report-category palette, seeded INSERT-ONLY (never overwritten on reboot —
+ * see `ReportingSeedReportCategoriesService`). `report-category` is an operator-editable
+ * CRUD entity (`reporting.reportCategory.update` permission exists above), NOT a
+ * code-owned `isSystem` row: this array is the INITIAL seed, not an authoritative
+ * source the boot re-imposes. Ids are deterministic (uuidv5 of
+ * `reporting.reportCategory.<name>`, same namespace as `boundedContexts`/`permissions`
+ * above) so re-seeding is a no-op for already-present categories. Colors come from the
+ * design-handoff palette (§7 of refine-reporting-catalog-and-categories).
+ */
+export const reportCategories = [
+  { id: '4926ca88-4693-5e11-8bb5-9ea37939c057', name: 'Ventas', color: '#f97316' },
+  { id: 'a1d33605-60f0-50bf-aa72-8522f5631e39', name: 'Finanzas', color: '#16a34a' },
+  { id: '65d98849-30a3-5368-8dab-08e6b463f05b', name: 'RRHH', color: '#8b5cf6' },
+  { id: 'f118d6ff-a377-508c-b118-14d394dcf59c', name: 'Operaciones', color: '#3b82f6' },
+  { id: '46ecd5b0-245b-5325-88cb-8e8a1da7e151', name: 'Marketing', color: '#ec4899' },
+  { id: '5ab00feb-0a17-5320-aa73-1ebecf6d46b1', name: 'System', color: '#71717a' },
+  { id: '4ee211c8-0643-5cb2-b37b-19342e6b7f0e', name: 'IAM', color: '#6366f1' },
+];
+/* #endregion customizations */
+
 export const permissions = [
   {
     id: '2014e7ba-f244-5730-9774-1b1a33c7b4f2',

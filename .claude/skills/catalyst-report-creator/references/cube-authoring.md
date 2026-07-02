@@ -107,15 +107,31 @@ manual via the IAM panel — tell the user which permissions the new cube requir
 ## 9. Category
 
 `category` is a NAME resolved to a `categoryId` FK by the seed, falling back to `System`.
-Existing palette (in `reporting-system-reports.seed.ts`): Ventas, Finanzas, RRHH,
-Operaciones, Marketing, System, IAM. A new category needs a `CATEGORY_PALETTE` entry with
-a color — ask the user for the name, propose a color.
+Existing palette (in the `reportCategories` array of `@app/reporting/reporting.seed.ts`):
+Ventas, Finanzas, RRHH, Operaciones, Marketing, System, IAM. A new category needs a
+`reportCategories` entry with a fixed id (uuidv5 of `reporting.reportCategory.<name>`,
+same determinism convention as `boundedContexts`/`permissions`) and a color — ask the user
+for the name, propose a color. Seeding is INSERT-ONLY: it never overwrites an operator's
+color edit on reboot.
 
-## 10. systemReports (the curated instances)
+## 10. systemReports (the curated instances, MANDATORY)
 
-Declare the requested instance(s) on the cube — see Path A in SKILL.md for the shape and
-the seed semantics (find-or-create by `definitionKey + name`, replacement of the minimal
-auto-instance, orphan cleanup on rename).
+`systemReports` is **REQUIRED** — every registered cube MUST declare at least one entry.
+`validateCubeRegistration` throws at boot for a cube with zero declared instances
+(BR-REPORT: system-report-required); there is no runtime fallback to a fabricated minimal
+instance. For a brand-new cube with no explicit instance requested yet, emit the same
+useful default as before — now visible in the file at authoring time — using the first
+declared dimension and measure:
+
+```ts
+systemReports: [
+  { name: '<Display name>', selection: { dimensions: ['<firstDimensionKey>'], measures: ['<firstMeasureKey>'] } },
+],
+```
+
+See Path A in SKILL.md for the full shape and the seed semantics (find-or-create by
+`definitionKey + name`, orphan cleanup on rename/removal — renaming an entry deletes the
+old row and its favorites, so treat `name` as identity).
 
 ## 11. Registration
 

@@ -46,6 +46,9 @@ const cubeWithManyJoin: ReportCube = {
     orders: { column: 'tenant_id', isArray: false },
     order_items: { column: 'tenant_id', isArray: false },
   },
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['status'], measures: ['item_count'] } },
+  ],
 };
 
 /**
@@ -73,6 +76,12 @@ const cubeWithOneJoin: ReportCube = {
     orders: { column: 'tenant_id', isArray: false },
     accounts: { column: 'tenant_id', isArray: false },
   },
+  systemReports: [
+    {
+      name: 'Test report',
+      selection: { dimensions: ['account_name'], measures: ['total_amount'] },
+    },
+  ],
 };
 
 /**
@@ -115,6 +124,9 @@ const cubeWithOneAndManyJoin: ReportCube = {
     accounts: { column: 'tenant_id', isArray: false },
     order_items: { column: 'tenant_id', isArray: false },
   },
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['status'], measures: ['account_revenue'] } },
+  ],
 };
 
 /**
@@ -159,6 +171,9 @@ const cubeWithTwoManyJoins: ReportCube = {
     order_items: { column: 'tenant_id', isArray: false },
     order_notes: { column: 'tenant_id', isArray: false },
   },
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['status'], measures: ['item_qty_total'] } },
+  ],
 };
 
 /** Cube with no joins — everything is safe. */
@@ -174,6 +189,9 @@ const cubeNoJoins: ReportCube = {
   tenantColumns: {
     orders: { column: 'tenant_id', isArray: false },
   },
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['status'], measures: ['total_amount'] } },
+  ],
 };
 
 // ---------------------------------------------------------------------------

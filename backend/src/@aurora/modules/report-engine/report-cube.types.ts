@@ -179,7 +179,7 @@ export interface CubeMeasure {
  *
  * Colocated with the cube (not a separate DI token/registry) because the instance
  * is conceptually owned by its cube: it travels through the `AURORA_REPORT` token
- * already injected by `ReportingSystemReportsSeeder` — zero new DI wiring.
+ * already injected by `ReportingSystemReportLoaderService` — zero new DI wiring.
  *
  * `selection` is validated at registration time (`validateCubeRegistration`) against
  * the cube's own whitelist and the cardinality guard, so an invalid instance fails
@@ -218,20 +218,20 @@ export interface ReportCube {
   /** Unique identifier string, e.g. `reporting.pilot`. */
   key: string;
   /**
-   * Human-readable name for the catalog row seeded from this cube.
-   * Used by ReportingSystemReportsSeeder as the report name.
-   * If absent, falls back to `${cube.key} (system)`.
+   * Human-readable display name for the cube. Informational only — each
+   * `systemReports` entry declares its own `name`, which is what the loader
+   * seeds as the report row's name. Not consumed by any runtime fallback.
    */
   displayName?: string;
   /**
-   * Catalog category for the seeded report row (e.g. 'IAM', 'Sales').
+   * Catalog category for the seeded report rows of this cube (e.g. 'IAM', 'Sales').
    * If absent, falls back to 'System'.
    */
   category?: string;
   /**
-   * Short description of what this cube measures.
-   * Used by the seeder as the report description.
-   * If absent, falls back to `Auto-seeded system report for cube ${cube.key}.`.
+   * Short description of what this cube measures. Falls back to a report
+   * instance's own `description` when declared there; otherwise used as the
+   * cube-level default description for its seeded system reports.
    */
   description?: string;
   /**
@@ -290,17 +290,20 @@ export interface ReportCube {
    */
   requiredPermissions?: string[];
   /**
-   * Curated system-report instances to seed for this cube.
+   * Curated system-report instances to seed for this cube. REQUIRED — every
+   * registered cube MUST declare at least one entry (BR-REPORT:
+   * system-report-required) so it stays discoverable in the catalog. There is no
+   * runtime fallback: a cube with zero declared instances fails registration
+   * (`validateCubeRegistration` throws) instead of falling back to a fabricated
+   * minimal instance.
    *
-   * When declared (non-empty), `ReportingSystemReportsSeeder` seeds exactly these
-   * instances (find-or-create by `{ definitionKey, name, isSystem: true }`) and does
-   * NOT create the minimal auto-generated instance. When absent or empty, the seeder
-   * falls back to the minimal auto-generated instance (current behavior).
+   * Seeded (find-or-create by `{ definitionKey, name, isSystem: true }`) by the
+   * `ReportingSystemReportLoaderService` invoked from `reporting.seeder.ts`.
    *
    * Each entry's `selection` is validated against this cube's whitelist and the
    * cardinality guard at registration time — see `validateCubeRegistration`.
    */
-  systemReports?: CubeSystemReport[];
+  systemReports: CubeSystemReport[];
 }
 
 // ---------------------------------------------------------------------------

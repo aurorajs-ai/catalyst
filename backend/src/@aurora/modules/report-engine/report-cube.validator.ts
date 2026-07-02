@@ -46,7 +46,12 @@ export function validateCubeRegistration(cube: ReportCube): void {
  */
 function validateSystemReports(cube: ReportCube): void {
   if (!cube.systemReports || cube.systemReports.length === 0) {
-    return;
+    throw new Error(
+      `[ReportEngine] Cube "${cube.key}" does not declare any systemReports. ` +
+        `Every registered cube MUST declare at least one curated system report so it stays ` +
+        `discoverable in the catalog (BR-REPORT: system-report-required). ` +
+        `Add a systemReports: [{ name, selection: { dimensions, measures } }] entry to the cube definition.`,
+    );
   }
 
   const seenNames = new Set<string>();

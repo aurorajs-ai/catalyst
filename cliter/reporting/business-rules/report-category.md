@@ -3,7 +3,7 @@ bounded_contexts:
   - reporting
 aggregates:
   - reporting/report-category
-last_updated: 2026-07-01
+last_updated: 2026-07-02
 keywords:
   - color hex
   - hex color
@@ -15,7 +15,8 @@ keywords:
   - report category
 paths:
   - backend/src/@app/reporting/report-category/**
-  - backend/src/@app/reporting/report/infrastructure/seeds/reporting-system-reports.seed.ts
+  - backend/src/@app/reporting/reporting.seed.ts
+  - backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts
   - cliter/reporting/report-category.aurora.yaml
   - frontend/public/i18n/reporting/**
 ---
@@ -26,7 +27,7 @@ paths:
 >
 > - **ReportCategory**: entidad del bounded context `reporting` que representa una categoría de agrupación de reportes. Cada categoría lleva un `name` único (la etiqueta del panel izquierdo del catálogo) y un `color` en formato hexadecimal RGB (`#rrggbb`) que tinta los iconos y los puntos del catálogo.
 > - **color-picker**: widget del form que garantiza que el campo se edita visualmente, pero no valida el formato en el servidor — la validación de formato es una regla de negocio, no del YAML ni del tipo varchar de core-back.
-> - **idempotent seed**: el `ReportingSystemReportsSeeder` arranca en cada boot y usa find-or-create por nombre para las categorías del sistema, de modo que no genera duplicados aunque se ejecute varias veces.
+> - **idempotent seed**: `ReportingSeedReportCategoriesService` (invocado desde `ReportingSeeder` en cada boot) inserta las categorías INSERT-ONLY (`ignoreDuplicates: true`), apoyándose en el índice único de `name`, de modo que no genera duplicados aunque se ejecute varias veces.
 
 ---
 
@@ -93,7 +94,7 @@ El campo `color` de una `ReportCategory` DEBE ser un código hexadecimal RGB de 
 
 ### Enunciado
 
-El campo `name` de una `ReportCategory` DEBE ser único en la tabla `reporting_report_category`: no puede existir más de una fila con el mismo nombre. La unicidad está garantizada por un índice único en la columna `name`, declarado vía `index: unique` en `cliter/reporting/report-category.aurora.yaml` y materializado en el modelo Sequelize. La categoría es la unidad de clasificación y agrupación del catálogo de reportes; nombres duplicados romperían la agrupación visual y la asociación de color, que asume una correspondencia uno-a-uno entre nombre y fila de categoría. El seed de arranque (`ReportingSystemReportsSeeder`) aprovecha esta unicidad para implementar idempotencia vía find-or-create-by-name.
+El campo `name` de una `ReportCategory` DEBE ser único en la tabla `reporting_report_category`: no puede existir más de una fila con el mismo nombre. La unicidad está garantizada por un índice único en la columna `name`, declarado vía `index: unique` en `cliter/reporting/report-category.aurora.yaml` y materializado en el modelo Sequelize. La categoría es la unidad de clasificación y agrupación del catálogo de reportes; nombres duplicados romperían la agrupación visual y la asociación de color, que asume una correspondencia uno-a-uno entre nombre y fila de categoría. El seed de arranque (`ReportingSeedReportCategoriesService`) aprovecha esta unicidad para implementar idempotencia vía inserción INSERT-ONLY (`ignoreDuplicates: true`).
 
 ### Casos exhaustivos
 
@@ -110,12 +111,12 @@ El campo `name` de una `ReportCategory` DEBE ser único en la tabla `reporting_r
 
 - `cliter/reporting/report-category.aurora.yaml:37` — `index: unique` en el campo `name`; fuente de la declaración del índice único de la columna.
 - `backend/src/@app/reporting/report-category/infrastructure/sequelize/reporting-sequelize-report-category.model.ts:22-25` — `indexes: [{ fields: ['name'], unique: true }]` en el decorator `@Table`; materialización del índice único en Sequelize.
-- `backend/src/@app/reporting/report/infrastructure/seeds/reporting-system-reports.seed.ts:112-173` — `findOrCreateCategory()`: find-or-create-by-name que aprovecha la unicidad del `name` para implementar idempotencia en el seed de arranque.
+- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.ts:17-19` — `seedAll()`: inserta las categorías vía `repository.insert(categories, { insertOptions: { ignoreDuplicates: true } })`, apoyándose en el índice único de `name` para implementar idempotencia en el seed de arranque.
 
 ### Tests
 
-- `backend/src/@app/reporting/report/infrastructure/seeds/reporting-system-reports.seed.spec.ts:'does not create duplicate categories or reports when seeded twice'` — verifica que el reseed no genera duplicados de categorías.
-- `backend/src/@app/reporting/report/infrastructure/seeds/reporting-system-reports.seed.spec.ts:'seeds report-category rows for each distinct category in the cubes'` — verifica que las categorías se intentan crear (y se re-encuentran si ya existen).
+- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.spec.ts:'forwards the categories and wraps ignoreDuplicates as insertOptions'` — verifica que el seed inserta vía `ignoreDuplicates: true`.
+- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.spec.ts:'the service itself always constructs ignoreDuplicates:true and never updateOnDuplicate'` — verifica que el reseed nunca sobreescribe una fila existente (no duplica ni actualiza).
 
 ### Reglas relacionadas
 
