@@ -67,7 +67,20 @@ export class ReportPreflightService implements OnModuleInit {
     // (see report-db-pool.provider) so the app can still boot in local development. In that
     // case we do NOT abort boot — but we WARN loudly, because the engine is NOT running
     // read-only. Production MUST set REPORTS_DB_USER (SOPS) so the fail-closed check below runs.
+    //
+    // Fail closed (D4): in production this dev fallback is REFUSED, not warned. Same
+    // NODE_ENV gate as reportDbPoolProvider — if REPORTS_DB_USER is missing in production,
+    // boot MUST fail here even if the pool provider itself somehow did not already throw.
     if (!process.env['REPORTS_DB_USER']) {
+      if (process.env['NODE_ENV'] === 'production') {
+        throw new InternalServerErrorException(
+          `[ReportPreflightService] REPORTS_DB_USER is NOT set in production. The dev fallback ` +
+            `to the main (write-capable) database credentials is REFUSED in production (design D4: ` +
+            `fail closed if it can write). Provision a dedicated read-only role and set ` +
+            `REPORTS_DB_USER / REPORTS_DB_PASSWORD via SOPS before booting.`,
+        );
+      }
+
       this.logger.warn(
         '[ReportPreflightService] REPORTS_DB_USER is NOT set — the report pool is using the main ' +
           '(write-capable) database credentials as a DEV FALLBACK. Read-only enforcement is SKIPPED. ' +

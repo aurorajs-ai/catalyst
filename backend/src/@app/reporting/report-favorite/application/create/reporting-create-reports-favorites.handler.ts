@@ -1,12 +1,16 @@
 /**
- * @aurora-catalyst-generated
+ * @aurora-catalyst-generated (scaffold — hand-written logic applied)
  * @source cliter/reporting/report-favorite.aurora.yaml
+ *
+ * BR-REPORT-FAVORITE: accountId ALWAYS resolved from handlerMeta.currentAccount.id
+ * — applied to EVERY item in the bulk payload. Any accountId present in an item
+ * is silently ignored (mirrors the single create handler).
  */
 import { ReportingCreateReportFavoriteInput } from '@api/graphql';
 import { ReportingCreateReportsFavoritesService } from '@app/reporting/report-favorite';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -20,9 +24,23 @@ export class ReportingCreateReportsFavoritesHandler {
   @ApplySchema(ReportingReportFavoriteFieldSchema)
   async main(
     payload: ReportingCreateReportFavoriteInput[],
-    handlerMeta?: HandlerMeta,
+    handlerMeta?: HandlerMeta & { currentAccount?: any },
   ): Promise<boolean> {
-    await this.createService.main(payload, handlerMeta);
+    const accountId: string | undefined = handlerMeta?.currentAccount?.id;
+
+    if (!accountId) {
+      throw new UnauthorizedException(
+        '[ReportingCreateReportsFavorites] Authenticated account is required. Ensure the endpoint carries @CurrentAccount().',
+      );
+    }
+
+    // BR-REPORT-FAVORITE: accountId from JWT principal only — never from payload.
+    const sanitizedPayload: ReportingCreateReportFavoriteInput[] = payload.map((item) => ({
+      ...item,
+      accountId,
+    }));
+
+    await this.createService.main(sanitizedPayload, handlerMeta);
 
     return true;
   }

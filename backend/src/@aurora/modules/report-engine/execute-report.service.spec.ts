@@ -53,13 +53,13 @@ const defaultSelection = { dimensions: ['dim1'], measures: ['m1'] };
 function makeService(cubeOrUndefined: ReportCube | undefined): ExecuteReportService {
   return new ExecuteReportService(
     { findByKey: () => cubeOrUndefined } as any,
-    { validateReportSelection: jest.fn() } as any,
-    { checkCardinality: jest.fn() } as any,
+    { validateReportSelection: jest.fn() },
+    { checkCardinality: jest.fn() },
     { buildPredicates: jest.fn().mockReturnValue({ predicates: [], binds: {} }) } as any,
     {
       execute: jest.fn().mockResolvedValue(stubClientResult),
     } as any,
-    null as any,
+    null,
     {} as any, // builder — not exercised in these tests
   );
 }

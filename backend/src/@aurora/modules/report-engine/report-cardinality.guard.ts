@@ -20,6 +20,15 @@ const FANOUT_UNSAFE_AGGREGATES = new Set(['SUM', 'AVG']);
  * A many-cardinality join multiplies ALL rows in the result, so any SUM/AVG
  * on a one-side table is inflated — not just measures on the primary table.
  *
+ * Extension — cross fan-out from multiple many-joins: with exactly ONE
+ * many-join, a SUM/AVG on that many-join table's OWN column is safe (each
+ * row of that table appears once per group, no multiplication). With TWO OR
+ * MORE many-joins, every many-join table's rows get cross-multiplied by every
+ * OTHER many-join (the SQL cross-joins their fan-outs), so a SUM/AVG on ANY
+ * many-join table is ALSO unsafe in that case. There is no existing
+ * "safe-measure" declarative escape hatch in `ReportCube` today — if one is
+ * added later, it should be consulted here before throwing.
+ *
  * HR-PORTS-001 COMPLY: no imports from @app or @api.
  *
  * @throws {CardinalityError} naming the first unsafe measure detected.
@@ -38,6 +47,10 @@ export function checkCardinality(cube: ReportCube, selection: ReportSelection): 
   // rows in the result — including those from one-side tables.
   const oneSideAliases = collectOneSideAliases(cube);
 
+  // Cross fan-out risk: with 2+ many-joins, each many-join's rows are also
+  // multiplied by every OTHER many-join's fan-out (see extension note above).
+  const hasCrossFanoutRisk = manyJoinAliases.size > 1;
+
   const measuresByKey = new Map<string, CubeMeasure>(cube.measures.map((m) => [m.key, m]));
 
   for (const measureKey of selection.measures) {
@@ -48,7 +61,7 @@ export function checkCardinality(cube: ReportCube, selection: ReportSelection): 
       continue;
     }
 
-    if (isMeasureUnsafe(measure, oneSideAliases)) {
+    if (isMeasureUnsafe(measure, oneSideAliases, manyJoinAliases, hasCrossFanoutRisk)) {
       throw new CardinalityError(
         cube.key,
         measureKey,
@@ -107,22 +120,40 @@ function collectOneSideAliases(cube: ReportCube): Set<string> {
 }
 
 /**
- * A measure is unsafe when:
- * 1. Its aggregate function is SUM or AVG (not COUNT/MIN/MAX), AND
- * 2. Its `tableAlias` is on the "one" side of the result (primary table or one-join table).
+ * A measure is unsafe when its aggregate function is SUM or AVG (not
+ * COUNT/MIN/MAX) AND either:
+ * 1. Its `tableAlias` is on the "one" side of the result (primary table or
+ *    one-join table) — inflated by ANY many-join's fan-out, OR
+ * 2. Its `tableAlias` IS a many-join table itself, but there are 2+
+ *    many-joins on the cube — cross fan-out: the OTHER many-join(s) multiply
+ *    this table's rows too (SQL cross-joins the fan-outs together).
  *
  * The caller is responsible for only calling this when at least one many-join
  * exists (checkCardinality short-circuits when there are no many-joins at all).
  *
  * The logic: many-cardinality joins multiply ALL rows in the result set.
- * Any SUM/AVG on a one-side table gets inflated by the many-join factor.
- * COUNT(*) does not have this problem — it counts multiplied rows intentionally.
+ * Any SUM/AVG on a one-side table gets inflated by the many-join factor. With
+ * only ONE many-join, a SUM/AVG on that many-join table's OWN column is safe
+ * (its rows appear exactly once per group). With TWO OR MORE many-joins, a
+ * SUM/AVG on ANY many-join table is ALSO unsafe — it gets inflated by every
+ * OTHER many-join's fan-out. COUNT(*) never has this problem — it counts
+ * multiplied rows intentionally.
  */
-function isMeasureUnsafe(measure: CubeMeasure, oneSideAliases: Set<string>): boolean {
-  return (
-    FANOUT_UNSAFE_AGGREGATES.has(measure.aggregateFunction) &&
-    oneSideAliases.has(measure.tableAlias)
-  );
+function isMeasureUnsafe(
+  measure: CubeMeasure,
+  oneSideAliases: Set<string>,
+  manyJoinAliases: Set<string>,
+  hasCrossFanoutRisk: boolean,
+): boolean {
+  if (!FANOUT_UNSAFE_AGGREGATES.has(measure.aggregateFunction)) {
+    return false;
+  }
+
+  if (oneSideAliases.has(measure.tableAlias)) {
+    return true;
+  }
+
+  return hasCrossFanoutRisk && manyJoinAliases.has(measure.tableAlias);
 }
 
 /** Typed error for cardinality fan-out violations. */

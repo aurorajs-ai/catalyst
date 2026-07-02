@@ -27,6 +27,20 @@ const DEFAULT_PAGE_SIZE = 25;
 /** Default starting page. */
 const DEFAULT_PAGE = 1;
 
+/** Minimum starting page — clamps hostile/malformed `page` values (0, negative). */
+const MIN_PAGE = 1;
+
+/** Minimum page size — a `pageSize` of 0 would emit `LIMIT 0` (always-empty page). */
+const MIN_PAGE_SIZE = 1;
+
+/**
+ * Maximum allowed page size. `pagination` is client wire input — without a cap, a
+ * client can request an unbounded page (memory pressure on the app server, and a
+ * effectively-unpaginated query against the DB — a DoS vector). 1000 rows is a
+ * generous ceiling for any UI-driven table while still bounding worst-case memory.
+ */
+const MAX_PAGE_SIZE = 1000;
+
 /**
  * Executes a report cube in **server mode**.
  *
@@ -97,10 +111,16 @@ export class ServerMode {
   // ---------------------------------------------------------------------------
 
   private resolvePagination(pagination?: PaginationInput): { page: number; pageSize: number } {
-    return {
-      page: pagination?.page ?? DEFAULT_PAGE,
-      pageSize: pagination?.pageSize ?? DEFAULT_PAGE_SIZE,
-    };
+    const rawPage = pagination?.page ?? DEFAULT_PAGE;
+    const rawPageSize = pagination?.pageSize ?? DEFAULT_PAGE_SIZE;
+
+    // Clamp: page:0 or negative must never produce a negative OFFSET (Postgres 500).
+    const page = Math.max(MIN_PAGE, rawPage);
+    // Clamp: pageSize:0 must never produce LIMIT 0; oversized pageSize must never
+    // produce an unbounded query (memory/DoS — see MAX_PAGE_SIZE comment above).
+    const pageSize = Math.min(Math.max(MIN_PAGE_SIZE, rawPageSize), MAX_PAGE_SIZE);
+
+    return { page, pageSize };
   }
 
   // ---------------------------------------------------------------------------

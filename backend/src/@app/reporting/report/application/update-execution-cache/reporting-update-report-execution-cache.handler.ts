@@ -6,12 +6,19 @@
  * background (fire-and-forget) so it never blocks the response.
  *
  * Per spec: "These two fields MUST NOT block the response."
+ *
+ * Tenant scoping (BR-REPORT): `definitionKey` is user-settable and NOT unique —
+ * two different tenants can register reports with the same key. The find below
+ * MUST scope by the current account's tenants so it can NEVER match a report
+ * row outside the account's tenants. Mirrors the visibility rule used by
+ * GetReportingCatalog: tenantId IS NULL (global) OR tenantId IN account.dTenants.
+ * If currentAccount is absent, the update is skipped (fire-and-forget — log only).
  */
 import {
   ReportingFindReportService,
   ReportingUpdateReportByIdService,
 } from '@app/reporting/report';
-import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { HandlerMeta, Operator } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 export interface UpdateExecutionCacheInput {
@@ -36,10 +43,37 @@ export class ReportingUpdateReportExecutionCacheHandler {
     input: UpdateExecutionCacheInput,
     handlerMeta?: HandlerMeta & { currentAccount?: any },
   ): Promise<void> {
+    // No authenticated account — nothing to scope the query with. Skip rather
+    // than fall back to an unscoped find (fire-and-forget: log + return, never throw).
+    if (!handlerMeta?.currentAccount) {
+      this.logger.warn(
+        `[ExecutionCache] No currentAccount in handlerMeta — skipping cache update for ` +
+          `definitionKey="${input.definitionKey}" (cannot scope the lookup safely).`,
+      );
+      return;
+    }
+
     try {
-      // Find the report by definitionKey to get its id
+      const dTenants: string[] = handlerMeta.currentAccount.dTenants ?? [];
+
+      // Tenant scope: definitionKey is user-settable and NOT unique — two tenants
+      // can register a report with the same key. The predicate below can NEVER
+      // match a report row outside this account's tenants (global rows with
+      // tenantId = null remain visible, mirroring GetReportingCatalog's rule).
       const report = await this.findReportService.main(
-        { where: { definitionKey: input.definitionKey } } as QueryStatement,
+        {
+          where: {
+            [Operator.and]: [
+              { definitionKey: input.definitionKey },
+              {
+                [Operator.or]: [
+                  { tenantId: { [Operator.is]: null } },
+                  { tenantId: { [Operator.in]: dTenants } },
+                ],
+              },
+            ],
+          },
+        },
         undefined,
         handlerMeta,
       );
@@ -56,8 +90,8 @@ export class ReportingUpdateReportExecutionCacheHandler {
           id: report.id,
           lastRunAt: new Date().toISOString(),
           lastRowCount: input.rowCount,
-        } as any,
-        { where: { id: report.id } } as any,
+        },
+        { where: { id: report.id } },
         handlerMeta,
       );
     } catch (err) {

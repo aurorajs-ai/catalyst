@@ -190,4 +190,46 @@ describe('ReportPreflightService', () => {
       await expect(svc.onModuleInit()).rejects.toThrow(InternalServerErrorException);
     });
   });
+
+  describe('Scenario: Production without REPORTS_DB_USER — dev fallback MUST be refused (D4)', () => {
+    const ORIGINAL_NODE_ENV = process.env['NODE_ENV'];
+    afterEach(() => {
+      if (ORIGINAL_NODE_ENV === undefined) {
+        delete process.env['NODE_ENV'];
+      } else {
+        process.env['NODE_ENV'] = ORIGINAL_NODE_ENV;
+      }
+    });
+
+    it('fails boot instead of warning when NODE_ENV=production and REPORTS_DB_USER is unset', async () => {
+      process.env['NODE_ENV'] = 'production';
+      delete process.env['REPORTS_DB_USER'];
+      const seq = makeSequelize();
+      // Only connectivity is mocked — the dev-fallback warn+return path must NOT be
+      // taken in production, so boot must fail before any privilege introspection.
+      seq.query.mockResolvedValueOnce(CONNECTIVITY_OK);
+
+      const svc = new ReportPreflightService(seq);
+      await expect(svc.onModuleInit()).rejects.toThrow(InternalServerErrorException);
+    });
+
+    it('error message mentions REPORTS_DB_USER and production for operator diagnosis', async () => {
+      process.env['NODE_ENV'] = 'production';
+      delete process.env['REPORTS_DB_USER'];
+      const seq = makeSequelize();
+      seq.query.mockResolvedValueOnce(CONNECTIVITY_OK);
+
+      const svc = new ReportPreflightService(seq);
+      let caught: unknown;
+      try {
+        await svc.onModuleInit();
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(InternalServerErrorException);
+      const msg = (caught as InternalServerErrorException).message;
+      expect(msg).toContain('REPORTS_DB_USER');
+      expect(msg.toLowerCase()).toContain('production');
+    });
+  });
 });

@@ -1,6 +1,10 @@
 /**
- * @aurora-catalyst-generated
+ * @aurora-catalyst-generated (scaffold — hand-written logic applied)
  * @source cliter/reporting/report-favorite.aurora.yaml
+ *
+ * BR-REPORT-FAVORITE: accountId ALWAYS resolved from handlerMeta.currentAccount.id.
+ * Any accountId present in the payload is silently ignored — both the lookup
+ * (composite key reportId+accountId) and the write use currentAccount.id.
  */
 import { ReportingReportFavorite, ReportingUpdateReportFavoriteByIdInput } from '@api/graphql';
 import {
@@ -9,7 +13,7 @@ import {
 } from '@app/reporting/report-favorite';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -25,38 +29,46 @@ export class ReportingUpdateReportFavoriteByIdHandler {
   async main(
     payload: ReportingUpdateReportFavoriteByIdInput,
     constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
+    handlerMeta?: HandlerMeta & { currentAccount?: any },
   ): Promise<ReportingReportFavorite> {
+    const accountId: string | undefined = handlerMeta?.currentAccount?.id;
+
+    if (!accountId) {
+      throw new UnauthorizedException(
+        '[ReportingUpdateReportFavoriteById] Authenticated account is required. Ensure the endpoint carries @CurrentAccount().',
+      );
+    }
+
+    // BR-REPORT-FAVORITE: accountId from JWT principal only — never from payload.
     const reportFavorite = await this.findByIdService.main(
       payload.reportId,
-      payload.accountId,
+      accountId,
       constraint,
       handlerMeta,
     );
 
     if (!reportFavorite) {
       throw new NotFoundException(
-        `ReportingReportFavorite with reportId: ${payload.reportId}, accountId: ${payload.accountId}, not found`,
+        `ReportingReportFavorite with reportId: ${payload.reportId}, accountId: ${accountId}, not found`,
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, reportFavorite);
+    const payloadWithResolvedAccountId: ReportingUpdateReportFavoriteByIdInput = {
+      ...payload,
+      accountId,
+    };
+    const dataToUpdate = Obj.diff(payloadWithResolvedAccountId, reportFavorite);
 
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
         reportId: payload.reportId,
-        accountId: payload.accountId,
+        accountId,
       },
       constraint,
       handlerMeta,
     );
 
-    return await this.findByIdService.main(
-      payload.reportId,
-      payload.accountId,
-      constraint,
-      handlerMeta,
-    );
+    return await this.findByIdService.main(payload.reportId, accountId, constraint, handlerMeta);
   }
 }

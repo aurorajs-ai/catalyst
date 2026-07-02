@@ -1,3 +1,5 @@
+import { UnauthorizedException } from '@nestjs/common';
+
 import type { ReportAccount, ReportCube } from './report-cube.types';
 import { ReportTenantScoper } from './report-tenant.scoper';
 
@@ -43,6 +45,21 @@ const nullableArrayTenantCube: ReportCube = {
   measures: [{ key: 'count', expression: '*', tableAlias: 'reports', aggregateFunction: 'COUNT' }],
   tenantColumns: {
     reports: { column: 'r.tenant_ids', isArray: true, nullable: true },
+  },
+};
+
+/** Cube with a nullable SCALAR tenant column (NULL = visible to all, global row). */
+const nullableScalarTenantCube: ReportCube = {
+  key: 'test.nullable-scalar-tenant',
+  resultMode: 'client',
+  primaryTableAlias: 'catalog_items',
+  primaryTableSql: 'catalog_items c',
+  dimensions: [{ key: 'name', expression: 'c.name', tableAlias: 'catalog_items' }],
+  measures: [
+    { key: 'count', expression: '*', tableAlias: 'catalog_items', aggregateFunction: 'COUNT' },
+  ],
+  tenantColumns: {
+    catalog_items: { column: 'c.tenant_id', isArray: false, nullable: true },
   },
 };
 
@@ -151,6 +168,28 @@ describe('ReportTenantScoper', () => {
     });
   });
 
+  describe('Scenario: nullable SCALAR tenant column also gets the IS NULL OR branch (bug fix)', () => {
+    it('includes IS NULL OR in the predicate for a scalar column declared nullable:true', () => {
+      // Bug: the scalar (isArray=false) branch ignored `nullable` entirely and always
+      // emitted a bare `col = ANY($bind)`, excluding global (NULL) rows from the
+      // result even when the cube declares them as visible-to-everyone. This
+      // silently hides data (fails closed, no leak, but wrong) — the array branch
+      // already handles this correctly; the scalar branch must mirror it.
+      const result = scoper.buildPredicates(nullableScalarTenantCube, account);
+
+      expect(result.predicates[0]).toContain('IS NULL');
+      expect(result.predicates[0]).toContain('= ANY(');
+      expect(result.predicates[0]).toContain('c.tenant_id');
+    });
+
+    it('does NOT include IS NULL OR for a scalar column declared nullable:false (unchanged fail-closed behavior)', () => {
+      const result = scoper.buildPredicates(scalarTenantCube, account);
+
+      expect(result.predicates[0]).not.toContain('IS NULL');
+      expect(result.predicates[0]).toContain('= ANY(');
+    });
+  });
+
   describe('Scenario: Tenant predicate applied to every joined table', () => {
     it('returns one predicate per table (primary + each join) in a two-table cube', () => {
       const result = scoper.buildPredicates(twoTableCube, account);
@@ -169,20 +208,20 @@ describe('ReportTenantScoper', () => {
 
   describe('Scenario: Unauthenticated call is rejected before SQL execution', () => {
     it('throws UnauthorizedException when account is null', () => {
-      expect(() =>
-        scoper.buildPredicates(scalarTenantCube, null as unknown as ReportAccount),
-      ).toThrow();
+      expect(() => scoper.buildPredicates(scalarTenantCube, null)).toThrow(UnauthorizedException);
     });
 
     it('throws UnauthorizedException when account is undefined', () => {
       expect(() =>
         scoper.buildPredicates(scalarTenantCube, undefined as unknown as ReportAccount),
-      ).toThrow();
+      ).toThrow(UnauthorizedException);
     });
 
-    it('throws when dTenants is empty (empty tenant set means no access)', () => {
+    it('throws UnauthorizedException when dTenants is empty (empty tenant set means no access)', () => {
       const emptyAccount: ReportAccount = { dTenants: [], permissions: [] };
-      expect(() => scoper.buildPredicates(scalarTenantCube, emptyAccount)).toThrow();
+      expect(() => scoper.buildPredicates(scalarTenantCube, emptyAccount)).toThrow(
+        UnauthorizedException,
+      );
     });
   });
 });

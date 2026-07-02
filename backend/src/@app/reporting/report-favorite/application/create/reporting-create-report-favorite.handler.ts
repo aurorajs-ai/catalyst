@@ -1,6 +1,10 @@
 /**
- * @aurora-catalyst-generated
+ * @aurora-catalyst-generated (scaffold — hand-written logic applied)
  * @source cliter/reporting/report-favorite.aurora.yaml
+ *
+ * BR-REPORT-FAVORITE: accountId ALWAYS resolved from handlerMeta.currentAccount.id.
+ * Any accountId present in the payload is silently ignored (mirrors the DTO doc
+ * comment on ReportingCreateReportFavoriteDto and the toggle-favorite handler).
  */
 import { ReportingCreateReportFavoriteInput, ReportingReportFavorite } from '@api/graphql';
 import {
@@ -9,7 +13,7 @@ import {
 } from '@app/reporting/report-favorite';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -24,10 +28,21 @@ export class ReportingCreateReportFavoriteHandler {
   @ApplySchema(ReportingReportFavoriteFieldSchema)
   async main(
     payload: ReportingCreateReportFavoriteInput,
-    handlerMeta?: HandlerMeta,
+    handlerMeta?: HandlerMeta & { currentAccount?: any },
   ): Promise<ReportingReportFavorite> {
-    await this.createService.main(payload, handlerMeta);
+    const accountId: string | undefined = handlerMeta?.currentAccount?.id;
 
-    return await this.findByIdService.main(payload.reportId, payload.accountId, {}, handlerMeta);
+    if (!accountId) {
+      throw new UnauthorizedException(
+        '[ReportingCreateReportFavorite] Authenticated account is required. Ensure the endpoint carries @CurrentAccount().',
+      );
+    }
+
+    // BR-REPORT-FAVORITE: accountId from JWT principal only — never from payload.
+    const sanitizedPayload: ReportingCreateReportFavoriteInput = { ...payload, accountId };
+
+    await this.createService.main(sanitizedPayload, handlerMeta);
+
+    return await this.findByIdService.main(sanitizedPayload.reportId, accountId, {}, handlerMeta);
   }
 }

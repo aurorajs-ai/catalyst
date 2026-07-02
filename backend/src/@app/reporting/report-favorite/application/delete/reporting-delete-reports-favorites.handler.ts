@@ -1,6 +1,14 @@
 /**
- * @aurora-catalyst-generated
+ * @aurora-catalyst-generated (scaffold — hand-written logic applied)
  * @source cliter/reporting/report-favorite.aurora.yaml
+ *
+ * BR-REPORT-FAVORITE: accountId ALWAYS resolved from handlerMeta.currentAccount.id.
+ * The generated scaffold forwarded the client-supplied `queryStatement`
+ * straight to the get/delete services with NO account scoping — an IDOR
+ * (any authenticated caller could delete another account's favorites by
+ * crafting — or omitting — a `where` clause). The fix merges `accountId`
+ * into the WHERE clause via `Operator.and` so the client's own filter can
+ * narrow the result but can never widen it past the caller's own account.
  */
 import { ReportingReportFavorite } from '@api/graphql';
 import {
@@ -8,8 +16,8 @@ import {
   ReportingGetReportsFavoritesService,
 } from '@app/reporting/report-favorite';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
-import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { EmitEvent, Format, HandlerMeta, Operator, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -25,11 +33,31 @@ export class ReportingDeleteReportsFavoritesHandler {
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
+    handlerMeta?: HandlerMeta & { currentAccount?: any },
   ): Promise<ReportingReportFavorite[]> {
-    const reportsFavorites = await this.getService.main(queryStatement, constraint, handlerMeta);
+    const accountId: string | undefined = handlerMeta?.currentAccount?.id;
 
-    await this.deleteService.main(queryStatement, constraint, handlerMeta);
+    if (!accountId) {
+      throw new UnauthorizedException(
+        '[ReportingDeleteReportsFavorites] Authenticated account is required. Ensure the endpoint carries @CurrentAccount().',
+      );
+    }
+
+    // BR-REPORT-FAVORITE: AND the client where with accountId — narrows, never widens.
+    const scopedQueryStatement: QueryStatement = {
+      ...queryStatement,
+      where: queryStatement?.where
+        ? { [Operator.and]: [queryStatement.where, { accountId }] }
+        : { accountId },
+    };
+
+    const reportsFavorites = await this.getService.main(
+      scopedQueryStatement,
+      constraint,
+      handlerMeta,
+    );
+
+    await this.deleteService.main(scopedQueryStatement, constraint, handlerMeta);
 
     return reportsFavorites;
   }

@@ -228,4 +228,58 @@ describe('ServerMode', () => {
       expect(orderBy.split(',').length).toBeGreaterThan(1);
     });
   });
+
+  describe('Scenario: Pagination input is clamped against hostile/malformed client values', () => {
+    it('clamps page:0 to offset 0 (not a negative OFFSET)', async () => {
+      const builder = makeBuilder(10, makeRows(10));
+      const mode = new ServerMode();
+
+      await mode.execute(cube, selection, [], builder as any, {
+        pagination: { page: 0, pageSize: 10 },
+      });
+
+      const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
+      expect(dataCall?.[3]?.offset).toBe(0);
+    });
+
+    it('clamps a negative page (page:-5) to offset 0', async () => {
+      const builder = makeBuilder(10, makeRows(10));
+      const mode = new ServerMode();
+
+      await mode.execute(cube, selection, [], builder as any, {
+        pagination: { page: -5, pageSize: 10 },
+      });
+
+      const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
+      expect(dataCall?.[3]?.offset).toBe(0);
+    });
+
+    it('caps an oversized pageSize at MAX_PAGE_SIZE instead of passing it through unbounded', async () => {
+      const builder = makeBuilder(10, makeRows(10));
+      const mode = new ServerMode();
+
+      await mode.execute(cube, selection, [], builder as any, {
+        pagination: { page: 1, pageSize: 1_000_000 },
+      });
+
+      const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
+      // Exact cap assertion — a `toBeLessThan(1_000_000)` inequality would still
+      // pass if MAX_PAGE_SIZE were silently changed to any other value below that
+      // ceiling (e.g. 900_000). Asserting the exact documented cap (1000) catches
+      // a MAX_PAGE_SIZE regression the inequality would miss.
+      expect(dataCall?.[3]?.limit).toBe(1000);
+    });
+
+    it('clamps pageSize:0 to a minimum of 1 (not LIMIT 0)', async () => {
+      const builder = makeBuilder(10, makeRows(10));
+      const mode = new ServerMode();
+
+      await mode.execute(cube, selection, [], builder as any, {
+        pagination: { page: 1, pageSize: 0 },
+      });
+
+      const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
+      expect(dataCall?.[3]?.limit).toBe(1);
+    });
+  });
 });
