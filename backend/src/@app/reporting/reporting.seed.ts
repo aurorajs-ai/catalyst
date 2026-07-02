@@ -20,6 +20,15 @@ export const permissions = [
     roleIds: [],
   },
 
+  /* #region customizations */
+  {
+    id: 'c603619b-c15c-52b2-a060-2fb3fcbbc24e',
+    name: 'reporting.reportManager.access',
+    boundedContextId: '20bbb86f-d350-51f5-8f84-d7d90afe6d5f',
+    roleIds: [],
+  },
+  /* #endregion customizations */
+
   /* #region reporting.report */
   {
     id: 'd2d0b5a9-2900-5728-b7b0-c52dbc5a1f72',
