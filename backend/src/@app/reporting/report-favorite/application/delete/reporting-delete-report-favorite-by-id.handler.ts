@@ -7,7 +7,7 @@ import {
   ReportingDeleteReportFavoriteByIdService,
   ReportingFindReportFavoriteByIdService,
 } from '@app/reporting/report-favorite';
-import { ReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -21,7 +21,7 @@ export class ReportingDeleteReportFavoriteByIdHandler {
   ) {}
 
   @EmitEvent('reporting.reportFavorite.deleted')
-  @Format(ReportFavoriteFieldSchema)
+  @Format(ReportingReportFavoriteFieldSchema)
   async main(
     reportId: string,
     accountId: string,
@@ -37,7 +37,7 @@ export class ReportingDeleteReportFavoriteByIdHandler {
 
     if (!reportFavorite) {
       throw new NotFoundException(
-        `ReportFavorite with reportId: ${reportId}, accountId: ${accountId}, not found`,
+        `ReportingReportFavorite with reportId: ${reportId}, accountId: ${accountId}, not found`,
       );
     }
 

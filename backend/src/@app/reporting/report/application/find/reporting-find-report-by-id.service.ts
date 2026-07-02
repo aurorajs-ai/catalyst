@@ -11,7 +11,11 @@ import { Injectable } from '@nestjs/common';
 export class ReportingFindReportByIdService {
   constructor(private readonly repository: ReportingSequelizeReportRepository) {}
 
-  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<ReportingReport> {
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ReportingReport> {
     return await this.repository.findById(id, {
       constraint,
       handlerMeta,

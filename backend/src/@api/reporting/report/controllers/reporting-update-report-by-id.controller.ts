@@ -2,9 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report.aurora.yaml
  */
-import { ReportingUpdateReportByIdDto,
-  ReportingReportDto
-} from '@api/reporting/report';
+import { ReportingReportDto, ReportingUpdateReportByIdDto } from '@api/reporting/report';
 import { ReportingUpdateReportByIdHandler } from '@app/reporting/report';
 import { Auth } from '@aurora/decorators';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';

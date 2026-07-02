@@ -1,0 +1,23 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/reporting/report-category.aurora.yaml
+ */
+import { ReportingReportCategory } from '@api/graphql';
+import { ReportingGetReportCategoriesService } from '@app/reporting/report-category';
+import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ReportingGetReportCategoriesHandler {
+  constructor(private readonly getService: ReportingGetReportCategoriesService) {}
+
+  @Format(ReportingReportCategoryFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ReportingReportCategory[]> {
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}

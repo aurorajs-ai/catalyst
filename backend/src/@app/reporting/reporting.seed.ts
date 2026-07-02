@@ -58,4 +58,43 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion reporting.report */
+
+  /* #region reporting.reportCategory */
+  {
+    id: '44411e9b-0f75-5925-8e04-8385e0c00030',
+    name: 'reporting.reportCategory.access',
+    boundedContextId: '20bbb86f-d350-51f5-8f84-d7d90afe6d5f',
+    roleIds: [],
+  },
+  {
+    id: '2e433337-d5c0-524f-a9f4-ca2b1c934499',
+    name: 'reporting.reportCategory.get',
+    boundedContextId: '20bbb86f-d350-51f5-8f84-d7d90afe6d5f',
+    roleIds: [],
+  },
+  {
+    id: '868b5194-b06f-5a35-b2ec-23a383e48108',
+    name: 'reporting.reportCategory.create',
+    boundedContextId: '20bbb86f-d350-51f5-8f84-d7d90afe6d5f',
+    roleIds: [],
+  },
+  {
+    id: '05c37901-d68b-5bd6-a49f-8b89bbbc26ee',
+    name: 'reporting.reportCategory.update',
+    boundedContextId: '20bbb86f-d350-51f5-8f84-d7d90afe6d5f',
+    roleIds: [],
+  },
+  {
+    id: '558a4f39-74c8-5e9c-a6d8-81eba8a9affc',
+    name: 'reporting.reportCategory.upsert',
+    boundedContextId: '20bbb86f-d350-51f5-8f84-d7d90afe6d5f',
+    roleIds: [],
+  },
+  {
+    id: 'a2f78083-1acd-5f54-9d53-4871e51c1364',
+    name: 'reporting.reportCategory.delete',
+    boundedContextId: '20bbb86f-d350-51f5-8f84-d7d90afe6d5f',
+    roleIds: [],
+  },
+  /* #endregion reporting.reportCategory */
 ];

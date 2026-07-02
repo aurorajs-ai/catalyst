@@ -7,7 +7,7 @@ import {
   ReportingDeleteReportByIdService,
   ReportingFindReportByIdService,
 } from '@app/reporting/report';
-import { ReportFieldSchema } from '@app/reporting/report/domain';
+import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -21,7 +21,7 @@ export class ReportingDeleteReportByIdHandler {
   ) {}
 
   @EmitEvent('reporting.report.deleted')
-  @Format(ReportFieldSchema)
+  @Format(ReportingReportFieldSchema)
   async main(
     id: string,
     constraint?: QueryStatement,
@@ -30,7 +30,7 @@ export class ReportingDeleteReportByIdHandler {
     const report = await this.findByIdService.main(id, constraint, handlerMeta);
 
     if (!report) {
-      throw new NotFoundException(`Report with id: ${id}, not found`);
+      throw new NotFoundException(`ReportingReport with id: ${id}, not found`);
     }
 
     await this.deleteByIdService.main(id, constraint, handlerMeta);

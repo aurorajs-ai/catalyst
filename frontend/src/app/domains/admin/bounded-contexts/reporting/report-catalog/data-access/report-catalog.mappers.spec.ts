@@ -8,10 +8,10 @@
  * What is deferred to a live-env smoke test:
  *   - The actual GraphQL query call (requires running Angular app + GraphQL server).
  *
- * Backend contract (verified SDL 2026-06-30):
- *   ReportingReport { id, definitionKey, name, description, category, owner,
- *     updateFrequency, selection, isSystem, accountId, visibility, tenantId,
- *     lastRunAt, lastRowCount }
+ * Backend contract (Phase 3 — 2026-07-01):
+ *   ReportingReport { id, definitionKey, name, description,
+ *     category { id name color }, owner, updateFrequency, selection,
+ *     isSystem, accountId, visibility, tenantId, lastRunAt, lastRowCount }
  */
 
 import { describe, expect, it } from 'vitest';
@@ -27,7 +27,7 @@ const rowFull: GqlCatalogReport = {
   definitionKey: 'reporting.pilot',
   name: 'Informe piloto',
   description: 'Descripción del informe piloto',
-  category: 'Ventas',
+  category: { id: 'cat-1', name: 'Ventas', color: '#f97316' },
   owner: 'Equipo Comercial',
   updateFrequency: 'Diario',
   selection: { dimensions: ['region'], measures: ['total'] },
@@ -43,7 +43,7 @@ const rowMinimal: GqlCatalogReport = {
   definitionKey: 'reporting.minimal',
   name: 'Mínimo',
   description: 'Sin opcionales',
-  category: 'RRHH',
+  category: { id: 'cat-2', name: 'RRHH', color: '#8b5cf6' },
   owner: null,
   updateFrequency: null,
   selection: null,
@@ -59,6 +59,26 @@ const rowFavorited: GqlCatalogReport = {
   ...rowFull,
   id: 'uuid-003',
   favorites: [{ id: 'account-abc' }],
+};
+
+/**
+ * Row with category: null — simulates a report whose category was soft-deleted
+ * (the backend SDL declares category as nullable).
+ */
+const rowNullCategory: GqlCatalogReport = {
+  id: 'uuid-004',
+  definitionKey: 'reporting.orphan',
+  name: 'Informe sin categoría',
+  description: 'Categoría eliminada',
+  category: null,
+  owner: null,
+  updateFrequency: null,
+  selection: null,
+  lastRunAt: null,
+  lastRowCount: null,
+  isSystem: true,
+  visibility: 'public',
+  favorites: [],
 };
 
 // ---------------------------------------------------------------------------
@@ -77,7 +97,15 @@ describe('mapGqlCatalogToReportDefinitions', () => {
     expect(def.definitionKey).toBe('reporting.pilot');
     expect(def.name).toBe('Informe piloto');
     expect(def.description).toBe('Descripción del informe piloto');
-    expect(def.category).toBe('Ventas');
+    expect(def.category).toEqual({ id: 'cat-1', name: 'Ventas', color: '#f97316' });
+  });
+
+  it('maps category.color from the wire (D4 — not from CATEGORY_COLORS map)', () => {
+    const [def] = mapGqlCatalogToReportDefinitions([rowFull]);
+    // category is non-null here (rowFull provides it) — assert it is defined before accessing
+    expect(def.category).toBeDefined();
+    expect(def.category?.color).toBe('#f97316');
+    expect(def.category?.name).toBe('Ventas');
   });
 
   it('maps optional owner and updateFrequency when present', () => {
@@ -146,6 +174,17 @@ describe('mapGqlCatalogToReportDefinitions', () => {
 
   it('returns empty array for empty input', () => {
     expect(mapGqlCatalogToReportDefinitions([])).toEqual([]);
+  });
+
+  it('maps a row with category: null without throwing and yields undefined category', () => {
+    // When the category relation is null (soft-deleted category), the mapper must not
+    // dereference null.id / null.name / null.color — doing so would throw a TypeError
+    // and crash the entire catalog mapping for all reports.
+    expect(() => mapGqlCatalogToReportDefinitions([rowNullCategory])).not.toThrow();
+    const [def] = mapGqlCatalogToReportDefinitions([rowNullCategory]);
+    // category maps to undefined (no fallback object — the grouping and color
+    // helpers in the component apply their own fallback via category?.name ?? 'Sin categoría').
+    expect(def.category).toBeUndefined();
   });
 
   it('sets isFavorite=true when favorites array is non-empty', () => {

@@ -14,7 +14,7 @@ const mockClientReport: ReportDefinition = {
   definitionKey: 'test.client',
   name: 'Test Report',
   description: 'A test report',
-  category: 'Ventas',
+  category: { id: 'cat-1', name: 'Ventas', color: '#f97316' },
   resultMode: 'client',
   columns: mockColumns,
 };
@@ -24,7 +24,7 @@ const mockServerReport: ReportDefinition = {
   definitionKey: 'test.server',
   name: 'Server Report',
   description: 'A server report',
-  category: 'Finanzas',
+  category: { id: 'cat-2', name: 'Finanzas', color: '#16a34a' },
   resultMode: 'server',
   columns: mockColumns,
 };

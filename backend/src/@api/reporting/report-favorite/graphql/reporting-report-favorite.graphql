@@ -36,7 +36,10 @@ input ReportingUpdateReportsFavoritesInput {
   isFavorite: GraphQLBoolean
 }
 type Query {
-  reportingFindReportFavorite(query: QueryStatement, constraint: QueryStatement): ReportingReportFavorite
+  reportingFindReportFavorite(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): ReportingReportFavorite
 
   reportingFindReportFavoriteById(
     reportId: ID
@@ -44,13 +47,18 @@ type Query {
     constraint: QueryStatement
   ): ReportingReportFavorite
 
-  reportingGetReportsFavorites(query: QueryStatement, constraint: QueryStatement): [ReportingReportFavorite]!
+  reportingGetReportsFavorites(
+    query: QueryStatement
+    constraint: QueryStatement
+  ): [ReportingReportFavorite]!
 
   reportingPaginateReportsFavorites(query: QueryStatement, constraint: QueryStatement): Pagination!
 }
 
 type Mutation {
-  reportingCreateReportFavorite(payload: ReportingCreateReportFavoriteInput!): ReportingReportFavorite
+  reportingCreateReportFavorite(
+    payload: ReportingCreateReportFavoriteInput!
+  ): ReportingReportFavorite
 
   reportingCreateReportsFavorites(payload: [ReportingCreateReportFavoriteInput]!): Boolean!
 

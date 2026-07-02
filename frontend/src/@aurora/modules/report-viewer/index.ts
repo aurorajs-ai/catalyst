@@ -15,6 +15,7 @@ export type {
   ColumnDisplayType,
   ExecuteReportResultFE,
   FilterDescriptor,
+  ReportCategory,
   ReportColumnMeta,
   ReportDefinition,
   ReportResultFE,

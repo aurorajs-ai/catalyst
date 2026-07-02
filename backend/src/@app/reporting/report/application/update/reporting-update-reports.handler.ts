@@ -2,11 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report.aurora.yaml
  */
-import { ReportingUpdateReportsInput,
-  ReportingReport
-} from '@api/graphql';
+import { ReportingReport, ReportingUpdateReportsInput } from '@api/graphql';
 import { ReportingGetReportsService, ReportingUpdateReportsService } from '@app/reporting/report';
-import { ReportFieldSchema } from '@app/reporting/report/domain';
+import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -20,7 +18,7 @@ export class ReportingUpdateReportsHandler {
   ) {}
 
   @EmitEvent('reporting.report.updated')
-  @ApplySchema(ReportFieldSchema)
+  @ApplySchema(ReportingReportFieldSchema)
   async main(
     payload: ReportingUpdateReportsInput,
     queryStatement?: QueryStatement,

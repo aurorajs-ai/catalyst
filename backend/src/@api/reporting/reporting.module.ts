@@ -24,6 +24,10 @@ import {
   ReportingUpdateReportExecutionCacheHandler,
 } from '@app/reporting/report';
 import {
+  ReportingCreateReportCategoryService,
+  ReportingFindReportCategoryService,
+} from '@app/reporting/report-category';
+import {
   ReportingCreateReportFavoriteService,
   ReportingDeleteReportsFavoritesService,
   ReportingFindReportFavoriteService,
@@ -36,6 +40,10 @@ import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { ReportingReportApiControllers, ReportingReportApiResolvers } from './report';
+import {
+  ReportingReportCategoryApiControllers,
+  ReportingReportCategoryApiResolvers,
+} from './report-category';
 import {
   ReportingReportFavoriteApiControllers,
   ReportingReportFavoriteApiResolvers,
@@ -51,7 +59,11 @@ import { ReportingSeeder } from './reporting.seeder';
     // sees the cubes (NestJS encapsulation prevents cross-module token visibility otherwise).
     ReportEngineModule.forFeature([accountsByRoleCube]),
   ],
-  controllers: [...ReportingReportApiControllers, ...ReportingReportFavoriteApiControllers],
+  controllers: [
+    ...ReportingReportApiControllers,
+    ...ReportingReportFavoriteApiControllers,
+    ...ReportingReportCategoryApiControllers,
+  ],
   providers: [
     ReportingSeeder,
     ReportingSystemReportsSeeder,
@@ -118,7 +130,7 @@ import { ReportingSeeder } from './reporting.seeder';
       provide: 'REPORTING_FIND_REPORT_SERVICE',
       useClass: ReportingFindReportService,
     },
-    // SystemReportsSeeder token bindings
+    // SystemReportsSeeder token bindings — report services
     {
       provide: 'REPORTING_CREATE_REPORT_SERVICE',
       useClass: ReportingCreateReportService,
@@ -127,6 +139,16 @@ import { ReportingSeeder } from './reporting.seeder';
       provide: 'REPORTING_DELETE_REPORTS_SERVICE',
       useClass: ReportingDeleteReportsService,
     },
+    // SystemReportsSeeder token bindings — category services (find-or-create by name)
+    {
+      provide: 'REPORTING_FIND_REPORT_CATEGORY_SERVICE',
+      useClass: ReportingFindReportCategoryService,
+    },
+    {
+      provide: 'REPORTING_CREATE_REPORT_CATEGORY_SERVICE',
+      useClass: ReportingCreateReportCategoryService,
+    },
+    ...ReportingReportCategoryApiResolvers,
   ],
 })
 export class ReportingModule {}

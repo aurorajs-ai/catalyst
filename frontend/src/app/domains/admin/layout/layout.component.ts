@@ -16,7 +16,7 @@ import { SiteHeader } from './site-header';
         hlmSidebarInset
       >
         <app-site-header />
-        <div class="flex flex-1 flex-col px-4 pb-4">
+        <div class="flex min-h-0 flex-1 flex-col px-4 pb-4">
           <router-outlet />
         </div>
       </main>

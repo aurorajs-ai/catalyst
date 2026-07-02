@@ -2,8 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-favorite.aurora.yaml
  */
-import { ReportingUpdateReportFavoriteByIdDto,
-  ReportingReportFavoriteDto
+import {
+  ReportingReportFavoriteDto,
+  ReportingUpdateReportFavoriteByIdDto,
 } from '@api/reporting/report-favorite';
 import { ReportingUpdateReportFavoriteByIdHandler } from '@app/reporting/report-favorite';
 import { Auth } from '@aurora/decorators';

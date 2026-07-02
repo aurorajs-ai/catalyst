@@ -22,11 +22,7 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import type {
-  ExecuteReportParams,
-  ExecuteReportResultFE,
-  ReportDefinition,
-} from '@aurora';
+import type { ExecuteReportParams, ExecuteReportResultFE, ReportDefinition } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { ReportViewerComponent } from './report-viewer.component';
@@ -48,7 +44,7 @@ function makeReport(resultMode: 'client' | 'server'): ReportDefinition {
     definitionKey: 'reporting.pilot',
     name: 'Test',
     description: '',
-    category: 'Test',
+    category: { id: 'cat-test', name: 'Test', color: '#71717a' },
     resultMode,
     columns: mockResult.columns,
   };

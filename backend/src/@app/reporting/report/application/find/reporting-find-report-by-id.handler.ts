@@ -4,7 +4,7 @@
  */
 import { ReportingReport } from '@api/graphql';
 import { ReportingFindReportByIdService } from '@app/reporting/report';
-import { ReportFieldSchema } from '@app/reporting/report/domain';
+import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -12,7 +12,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 export class ReportingFindReportByIdHandler {
   constructor(private readonly findByIdService: ReportingFindReportByIdService) {}
 
-  @Format(ReportFieldSchema)
+  @Format(ReportingReportFieldSchema)
   async main(
     id: string,
     constraint?: QueryStatement,
@@ -21,7 +21,7 @@ export class ReportingFindReportByIdHandler {
     const report = await this.findByIdService.main(id, constraint, handlerMeta);
 
     if (!report) {
-      throw new NotFoundException(`Report with id: ${id}, not found`);
+      throw new NotFoundException(`ReportingReport with id: ${id}, not found`);
     }
 
     return report;

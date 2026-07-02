@@ -1,0 +1,69 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:4a816704ec51a21be2dde785f4159b2be081a938",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/reporting.types.ts"
+    },
+    {
+      "integrity": "sha1:c2693b37ceb68670cddf19da5874de44a0d001af",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report/report.columns.ts"
+    },
+    {
+      "integrity": "sha1:9eef664e854efbcd7714a5e8fd4c0059c9059327",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report/data-access/report.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:555074eb1af570b5dbbb244141e021bd653a6713",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report/data-access/report.graphql.ts"
+    },
+    {
+      "integrity": "sha1:e9d0ba4cea248d0ecca61c511dc6cc1eb56911a6",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report/data-access/report.list-config.ts"
+    },
+    {
+      "integrity": "sha1:91071ff2bb9a38eef127309951a1d976927e347d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report/data-access/report.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:acfd3150f60334aa6b655fdc83947ea72ab890d4",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:0bf3dadc46f5d6f98b6a1050f104f17caba5eb64",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report/features/report-form.component.ts"
+    },
+    {
+      "integrity": "sha1:a7a383b321bf2fd86896e47be9d4a82393b9e437",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report/features/report-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:4fa0e56419b35da176271d17ba59145feb97ec93",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report/features/report-list.component.ts"
+    },
+    {
+      "integrity": "sha1:ff54a17735189f84d73d83d10c848778ffd5071a",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report/features/index.ts"
+    },
+    {
+      "integrity": "sha1:eb169fbfdd7f2523b8a41b567cb1d5b8d5edc39a",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report/index.ts"
+    },
+    {
+      "integrity": "sha1:4a816704ec51a21be2dde785f4159b2be081a938",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/reporting.types.ts"
+    },
+    {
+      "integrity": "sha1:c2aed683687ce4ef9cb5bff1db2680ec2f608232",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report-favorite/data-access/report-favorite.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:554ff9a5044a1891c787528128b38e7aa05ffc1b",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report-favorite/data-access/report-favorite.graphql.ts"
+    },
+    {
+      "integrity": "sha1:737d097f9a660fb2e4117d65989186defc33958f",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/reporting/report-favorite/data-access/report-favorite.list-config.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

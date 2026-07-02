@@ -4,7 +4,7 @@
  */
 import { ReportingReport } from '@api/graphql';
 import { ReportingDeleteReportsService, ReportingGetReportsService } from '@app/reporting/report';
-import { ReportFieldSchema } from '@app/reporting/report/domain';
+import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -18,7 +18,7 @@ export class ReportingDeleteReportsHandler {
   ) {}
 
   @EmitEvent('reporting.report.deleted')
-  @Format(ReportFieldSchema)
+  @Format(ReportingReportFieldSchema)
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,

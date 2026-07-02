@@ -33,7 +33,7 @@ const baseReport: ReportDefinition = {
   definitionKey: 'reporting.pilot',
   name: 'Pilot Report',
   description: 'Test',
-  category: 'Ventas',
+  category: { id: 'cat-1', name: 'Ventas', color: '#f97316' },
   resultMode: 'client',
   columns: [
     { key: 'region', role: 'dimension', label: 'Región' },

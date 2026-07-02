@@ -4,7 +4,7 @@
  */
 import { ReportingReportFavorite } from '@api/graphql';
 import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite';
-import { ReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -12,7 +12,7 @@ import { Injectable } from '@nestjs/common';
 export class ReportingGetReportsFavoritesHandler {
   constructor(private readonly getService: ReportingGetReportsFavoritesService) {}
 
-  @Format(ReportFavoriteFieldSchema)
+  @Format(ReportingReportFavoriteFieldSchema)
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,

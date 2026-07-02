@@ -3,6 +3,7 @@
  * @source cliter/reporting/report.aurora.yaml
  */
 import { IamAccountDto } from '@api/iam/account';
+import { ReportingReportCategoryDto } from '@api/reporting/report-category';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ReportingReportDto {
@@ -41,9 +42,16 @@ export class ReportingReportDto {
   @ApiProperty({
     type: String,
     description:
-      'Category for grouping reports in the catalog (e.g. "Finance", "Operations", "HR").The catalog left panel groups cards by this value.',
+      'FK to the report_category row that classifies this report. Drives icon tint + catalog grouping.',
+    example: 'c718101f-0aec-5ddb-8ed7-e82ec051bfe1',
   })
-  category: string;
+  categoryId: string;
+
+  @ApiProperty({
+    type: () => ReportingReportCategoryDto,
+    description: 'ReportingReportCategory [input here api field description]',
+  })
+  category?: ReportingReportCategoryDto;
 
   @ApiProperty({
     type: String,
