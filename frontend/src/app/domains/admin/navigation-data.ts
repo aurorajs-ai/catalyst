@@ -9,6 +9,16 @@ import { toolsNavigation } from './bounded-contexts/tools';
 import type { NavItem } from './layout/sidebar/types';
 
 export const navigationData = () => ({
+  // "Proyectos": el dashboard y los dominios de negocio (proyectos).
+  projects: [
+    {
+      title: 'Dashboard',
+      translation: 'navigation.Dashboard',
+      url: '/dashboard',
+      icon: 'lucideLayoutDashboard',
+    },
+    ...northwindNavigation,
+  ] satisfies NavItem[],
   // "Plataforma": módulos transversales de administración de la plataforma.
   navMain: [
     ...hubNavigation,
@@ -29,14 +39,4 @@ export const navigationData = () => ({
     { title: 'Feedback', translation: 'navigation.Feedback', url: '/feedback', icon: 'lucideSend' },
   ] satisfies NavItem[],
   packages: [] satisfies NavItem[],
-  // "Proyectos": el dashboard y los dominios de negocio (proyectos).
-  projects: [
-    {
-      title: 'Dashboard',
-      translation: 'navigation.Dashboard',
-      url: '/dashboard',
-      icon: 'lucideLayoutDashboard',
-    },
-    ...northwindNavigation,
-  ] satisfies NavItem[],
 });
