@@ -9,12 +9,12 @@ import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
 import { WidgetType } from './widget-type.js';
 import {
   DASHBOARD_COLUMN_TYPES,
+  DRIZZLE_COLUMNS,
   DTO_TYPES,
   GENDER,
   GRAPHQL_TYPES,
   JAVASCRIPT_MODEL_TYPES,
   JAVASCRIPT_TYPES,
-  SEQUELIZE_TYPES,
   SWAGGER_TYPES,
 } from './config.js';
 import { loadSchema, parseBoundedContextModule } from './schema-loader.js';
@@ -109,38 +109,18 @@ export function getDefaultValue(property: Property): unknown {
     return property.defaultValue;
   }
 
+  // Object/array defaults (json/jsonb columns): a template string would
+  // collapse them to '[object Object]' — serialize to a valid inline literal.
+  if (typeof property.defaultValue === 'object' && property.defaultValue !== null) {
+    return JSON.stringify(property.defaultValue);
+  }
+
   return `'${property.defaultValue}'`;
 }
 
-export function getSequelizeType(property: Property): string {
-  let param: unknown;
-  if (property.type === 'char' && property.length !== undefined) param = property.length;
-  else switch (property.type) {
- case 'array': {
- param = property.arrayOptions;
- break;
- }
-
- case 'decimal': {
- param = property.decimals;
- break;
- }
-
- case 'enum': {
- param = property;
- break;
- }
-
- case 'varchar': {
- param = property;
- break;
- }
-
- default: { param = property.length;
- }
- }
-
-  return SEQUELIZE_TYPES[property.type](param);
+/** Drizzle `pgTable` column builder expression for a property (successor of `getSequelizeType`). */
+export function getDrizzleColumn(property: Property): string {
+  return DRIZZLE_COLUMNS[property.type](property);
 }
 
 export function getJavascriptType(property: Property): string {
@@ -456,9 +436,9 @@ export function addI18nPropertySignature(property: Property, kebab = false): str
   return property.isI18n ? (kebab ? 'i18n-' : 'I18n') : '';
 }
 
-/** Wrapper for getSequelizeType that accepts an optional config argument (ignored). */
-export function getPropertySequelizeType(property: Property, _config?: unknown): string {
-  return getSequelizeType(property);
+/** Wrapper for getDrizzleColumn that accepts an optional config argument (ignored). */
+export function getPropertyDrizzleColumn(property: Property, _config?: unknown): string {
+  return getDrizzleColumn(property);
 }
 
 export type FieldSchemaEntry =

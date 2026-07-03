@@ -6,14 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Model } from './infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.model';
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nModel } from './infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.model';
-<% } -%>
-export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository } from './infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.repository';
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nRepository } from './infrastructure/sequelize/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sequelize-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.repository';
-<% } -%>
+export { <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Table } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.schema';
+export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.repository';
 
 // 3 - export services
 export {
@@ -64,11 +58,6 @@ export {
   <% } -%>
   <% if (it.filters.isAllowPath(it.schema, 'deleteById', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.service.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
-  <% } -%>
-  <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-  <% if (it.filters.isAllowPath(it.schema, 'deleteById', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id-i18n.service.ts`)) { -%>
-  <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdI18nService,
-  <% } -%>
   <% } -%>
   <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.service.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
@@ -170,11 +159,6 @@ import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fm
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'deleteById', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.service.ts`)) { -%>
 import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService } from './application/delete/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.service';
-<% } -%>
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<% if (it.filters.isAllowPath(it.schema, 'deleteById', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id-i18n.service.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdI18nService } from './application/delete/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id-i18n.service';
-<% } -%>
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.service.ts`)) { -%>
 import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service } from './application/delete/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.service';
@@ -319,11 +303,6 @@ export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   <% } -%>
   <% if (it.filters.isAllowPath(it.schema, 'deleteById', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.service.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
-  <% } -%>
-  <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-  <% if (it.filters.isAllowPath(it.schema, 'deleteById', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id-i18n.service.ts`)) { -%>
-  <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdI18nService,
-  <% } -%>
   <% } -%>
   <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.service.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,

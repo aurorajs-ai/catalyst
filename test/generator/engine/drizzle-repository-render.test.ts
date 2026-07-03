@@ -1,3 +1,19 @@
+/**
+ * Drizzle repository .eta render — many-to-many hook guard regression test.
+ *
+ * Migrated (retarget-cli-codegen-to-drizzle §6) from the Sequelize repository
+ * template (`model.$add`/`model.$set`, association-name only, no pivot table
+ * details needed at the repository layer — Sequelize resolves the join table
+ * via the model's own decorator metadata) to its Drizzle successor, which
+ * persists m2m links via EXPLICIT pivot-table writes and therefore needs
+ * `relationship.pivot` metadata (bounded context, module, aggregate) to know
+ * which physical pivot `pgTable` to write to. This is an inherent
+ * consequence of the ORM swap — Drizzle has no ORM-level association magic to
+ * lean on, so every many-to-many relationship targeted at Drizzle MUST
+ * declare an explicit pivot (design.md D1: "pivots m2m: pgTable pivote
+ * propio").
+ */
+
 import { expect } from 'chai';
 import path from 'node:path';
 
@@ -12,9 +28,19 @@ const TEMPLATE = path.join(
   '@app',
   '__module_name__',
   'infrastructure',
-  'sequelize',
-  '__bounded_context_name__-sequelize-__module_name__.repository.ts.eta',
+  'drizzle',
+  '__bounded_context_name__-drizzle-__module_name__.repository.ts.eta',
 );
+
+function pivotFor(bc: string, ownMod: string, targetSingular: string, targetAggregate: string) {
+  return {
+    aggregateName: `${targetAggregate}${ownMod}`,
+    aggregateProperties: [],
+    boundedContextName: bc,
+    moduleName: `${targetSingular}-${ownMod}`,
+    moduleNames: `${targetSingular}s-${ownMod}`,
+  };
+}
 
 const M2M_AGGREGATE = {
   aggregateName: 'IamAccount',
@@ -28,6 +54,7 @@ const M2M_AGGREGATE = {
         avoidConstraint: false,
         field: '',
         modulePath: 'iam/role',
+        pivot: pivotFor('iam', 'account', 'role', 'IamRole'),
         singularName: 'role',
         type: 'many-to-many',
       },
@@ -41,6 +68,7 @@ const M2M_AGGREGATE = {
         avoidConstraint: false,
         field: '',
         modulePath: 'iam/tenant',
+        pivot: pivotFor('iam', 'account', 'tenant', 'IamTenant'),
         singularName: 'tenant',
         type: 'many-to-many',
       },
@@ -51,7 +79,7 @@ const M2M_AGGREGATE = {
   moduleName: 'account',
 };
 
-describe('sequelize-repository .eta render', () => {
+describe('drizzle-repository .eta render — many-to-many pivot writes', () => {
   it('createdAggregateHook guards each many-to-many with Array.isArray && length > 0', () => {
     const output = render(TEMPLATE, { schema: M2M_AGGREGATE });
 
@@ -73,17 +101,29 @@ describe('sequelize-repository .eta render', () => {
     );
   });
 
-  it('updatedByIdAggregateHook keeps its existing Array.isArray guard (no regression)', () => {
+  it('updatedByIdAggregateHook keeps its Array.isArray-only guard (no length > 0 — empty array clears all links)', () => {
     const output = render(TEMPLATE, { schema: M2M_AGGREGATE });
 
+    // The bare guard (`))` right after the prop — no `&& …` clause) matches
+    // ONLY the update hook; the create hook's guard continues with `) && …`.
     expect(output).to.include('if (Array.isArray(aggregate?.roleIds))');
     expect(output).to.include('if (Array.isArray(aggregate?.tenantIds))');
-    // The update hook intentionally omits the `&& length > 0` clause because
-    // $set([]) has meaningful semantics (remove all associations). Do not
-    // regress by "symmetrizing" both hooks incorrectly.
-    expect(output).to.not.include(
-      'if (Array.isArray(aggregate?.roleIds) && aggregate.roleIds.length > 0))',
-    );
+    // The update hook intentionally omits the `&& length > 0` clause: an
+    // empty array must still reconcile (remove every existing pivot link),
+    // matching the old model.$set([]) semantics. Do not regress by
+    // "symmetrizing" both hooks incorrectly. Asserted by COUNT: the guarded
+    // pattern must appear exactly once per property (the create hook), so a
+    // second occurrence (the update hook regressing to the same guard) fails.
+    for (const propName of ['roleIds', 'tenantIds']) {
+      const guardWithLength = new RegExp(
+        `Array\\.isArray\\(aggregate\\?\\.${propName}\\) && aggregate\\.${propName}\\.length > 0`,
+        'g',
+      );
+      expect(
+        output.match(guardWithLength) ?? [],
+        `the "Array.isArray && length > 0" guard for ${propName} must appear exactly once (create hook only)`,
+      ).to.have.lengthOf(1);
+    }
   });
 
   it('aggregate without many-to-many emits neither hook', () => {
@@ -101,6 +141,7 @@ describe('sequelize-repository .eta render', () => {
         ],
         boundedContextName: 'iam',
         moduleName: 'tag',
+        moduleNames: 'tags',
       },
     });
 
@@ -122,6 +163,7 @@ describe('sequelize-repository .eta render', () => {
               avoidConstraint: false,
               field: '',
               modulePath: 'iam/role',
+              pivot: pivotFor('kitchen-sink', 'my-module', 'role', 'IamRole'),
               singularName: 'role',
               type: 'many-to-many',
             },
@@ -130,6 +172,7 @@ describe('sequelize-repository .eta render', () => {
         ],
         boundedContextName: 'kitchen-sink',
         moduleName: 'my-module',
+        moduleNames: 'my-modules',
       },
     });
 

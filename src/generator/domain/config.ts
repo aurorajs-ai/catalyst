@@ -1,5 +1,7 @@
 import type { Property, PropertyType } from './model.js';
 
+import { toSnakeCase } from '../utils/string-utils.js';
+
 export const FRONT_APPS_CONTAINER = '@apps';
 export const FRONT_TYPES_PATH = '@src/app/aurora.types';
 
@@ -255,44 +257,91 @@ export const DEFAULT_TYPE_LENGTH: Partial<Record<PropertyType, number>> = {
   varchar: 255,
 };
 
-function getPropertyStringEnumOptions(property: Property): string {
-  const options = property.enumOptions ?? property.arrayOptions?.enumOptions;
-  return options?.map((o) => `'${o.trim().toUpperCase()}'`).join(',') ?? '';
-}
+type DrizzleColumnBuilder = (property: Property) => string;
 
-type SequelizeTypeBuilder = (param: unknown) => string;
-
-export const SEQUELIZE_TYPES: Record<string, SequelizeTypeBuilder> = {
-  array(param) {
-    const opts = param as { type: string };
-    return `DataTypes.ARRAY(${SEQUELIZE_TYPES[opts.type](opts)})`;
+/**
+ * Maps `PropertyType` → Drizzle `pgTable` column builder expression, keyed by
+ * type (successor of `SEQUELIZE_TYPES`). Each builder receives the FULL
+ * property (not a narrowed param) because a Drizzle column bundles the DB
+ * field name and its type-specific options in one call — unlike a Sequelize
+ * `DataTypes.*` descriptor, which never carried the column name.
+ *
+ * `enum` is emitted as a plain `varchar` column (no `pgEnum`/CHECK
+ * constraint): the allowed values are enforced at the DTO/GraphQL layer, same
+ * as the Sequelize incumbent's app-level validation — a native
+ * Postgres/Drizzle enum type would need a separate top-level declaration
+ * shared across every module referencing it, which is out of scope for a
+ * per-module column builder (see design.md D4).
+ */
+export const DRIZZLE_COLUMNS: Record<string, DrizzleColumnBuilder> = {
+  array(property) {
+    const opts = property.arrayOptions!;
+    const innerProperty: Property = {
+      ...property,
+      arrayOptions: undefined,
+      enumOptions: opts.enumOptions ?? property.enumOptions,
+      length: opts.length,
+      maxLength: opts.maxLength,
+      type: opts.type,
+    };
+    return `${DRIZZLE_COLUMNS[opts.type](innerProperty)}.array()`;
   },
-  bigint: () => 'DataTypes.BIGINT',
-  blob: () => 'DataTypes.BLOB',
-  'blob.long': () => "DataTypes.BLOB('long')",
-  'blob.medium': () => "DataTypes.BLOB('medium')",
-  'blob.tiny': () => "DataTypes.BLOB('tiny')",
-  boolean: () => 'DataTypes.BOOLEAN',
-  char: (length) => `DataTypes.CHAR(${String(length)})`,
-  date: () => 'DataTypes.DATE',
-  dateTime: () => 'DataTypes.DATE',
-  decimal: (decimals) =>
-    `DataTypes.DECIMAL(${(decimals as number[]).join(',')})`,
-  encrypted: () => 'DataTypes.TEXT',
-  enum: (prop) =>
-    `DataTypes.ENUM(${getPropertyStringEnumOptions(prop as Property)})`,
-  float: () => 'DataTypes.FLOAT',
-  id: () => 'DataTypes.UUID',
-  int: () => 'DataTypes.INTEGER',
-  json: () => 'DataTypes.JSON',
-  jsonb: () => 'DataTypes.JSONB',
-  password: (length) => `DataTypes.STRING(${String(length)})`,
-  smallint: () => 'DataTypes.SMALLINT',
-  text: () => 'DataTypes.TEXT',
-  timestamp: () => 'DataTypes.BIGINT',
-  varchar(prop) {
-    const p = prop as Property;
-    return `DataTypes.STRING(${p.maxLength ? String(p.maxLength) : ''})`;
+  bigint: (property) => `bigint('${toSnakeCase(property.name)}', { mode: 'number' })`,
+  blob: (property) => `bytea('${toSnakeCase(property.name)}')`,
+  'blob.long': (property) => `bytea('${toSnakeCase(property.name)}')`,
+  'blob.medium': (property) => `bytea('${toSnakeCase(property.name)}')`,
+  'blob.tiny': (property) => `bytea('${toSnakeCase(property.name)}')`,
+  boolean: (property) => `boolean('${toSnakeCase(property.name)}')`,
+  char(property) {
+    const field = toSnakeCase(property.name);
+    // A bare char() is Postgres CHAR(1) — silently truncates any value
+    // longer than 1 char. Fall back to DEFAULT_TYPE_LENGTH.char instead of
+    // emitting an unbounded-looking call that is actually CHAR(1).
+    const length = property.length ?? DEFAULT_TYPE_LENGTH.char;
+    return `char('${field}', { length: ${length} })`;
+  },
+  // Sequelize incumbent mapped `date` to DataTypes.DATE = TIMESTAMP WITH TIME
+  // ZONE on Postgres — mirror it with withTimezone (parity, not a redesign).
+  date: (property) => `timestamp('${toSnakeCase(property.name)}', { mode: 'string', withTimezone: true })`,
+  dateTime(property) {
+    const field = toSnakeCase(property.name);
+    const withTimezone = property.applyTimezone !== false;
+    return withTimezone
+      ? `timestamp('${field}', { mode: 'string', withTimezone: true })`
+      : `timestamp('${field}', { mode: 'string' })`;
+  },
+  decimal(property) {
+    const field = toSnakeCase(property.name);
+    // `decimals` is only usable as a [precision, scale] pair — a malformed
+    // single-element array must not fall through to a destructured
+    // `scale: undefined`, which would emit invalid-looking generated code.
+    if (!property.decimals || property.decimals.length !== 2) return `numeric('${field}')`;
+    const [precision, scale] = property.decimals;
+    return `numeric('${field}', { precision: ${precision}, scale: ${scale} })`;
+  },
+  encrypted: (property) => `text('${toSnakeCase(property.name)}')`,
+  enum: (property) => `varchar('${toSnakeCase(property.name)}')`,
+  float: (property) => `real('${toSnakeCase(property.name)}')`,
+  id: (property) => `uuid('${toSnakeCase(property.name)}')`,
+  int: (property) => `integer('${toSnakeCase(property.name)}')`,
+  json: (property) => `json('${toSnakeCase(property.name)}')`,
+  jsonb: (property) => `jsonb('${toSnakeCase(property.name)}')`,
+  password(property) {
+    const field = toSnakeCase(property.name);
+    // Consistency with varchar's DEFAULT_TYPE_LENGTH fallback — no reason a
+    // password column should default to unbounded while varchar defaults to 255.
+    const length = property.length ?? DEFAULT_TYPE_LENGTH.password;
+    return `varchar('${field}', { length: ${length} })`;
+  },
+  smallint: (property) => `smallint('${toSnakeCase(property.name)}')`,
+  text: (property) => `text('${toSnakeCase(property.name)}')`,
+  timestamp: (property) => `bigint('${toSnakeCase(property.name)}', { mode: 'number' })`,
+  varchar(property) {
+    const field = toSnakeCase(property.name);
+    // Sequelize STRING() without an explicit length is VARCHAR(255) — fall
+    // back to the same default instead of emitting an unbounded varchar.
+    const length = property.maxLength ?? DEFAULT_TYPE_LENGTH.varchar;
+    return `varchar('${field}', { length: ${length} })`;
   },
 };
 
@@ -345,6 +394,10 @@ export const BACK_PACKAGES: PackageDefinition[] = [
     name: 'Identity (IAM + OAuth)',
     packageFolder: 'identity',
   },
+  {
+    name: 'Queue Manager',
+    packageFolder: 'queue-manager',
+  },
 ];
 
 export const FRONT_PACKAGES: PackageDefinition[] = [
@@ -352,6 +405,10 @@ export const FRONT_PACKAGES: PackageDefinition[] = [
     members: ['iam', 'o-auth'],
     name: 'Identity (IAM + OAuth)',
     packageFolder: 'identity',
+  },
+  {
+    name: 'Queue Manager',
+    packageFolder: 'queue-manager',
   },
 ];
 

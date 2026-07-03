@@ -10,7 +10,7 @@ import type {
     ReturnTypeStatement,
     VariableInjectionStatement,
 } from '../domain/model.js';
-import { toSnakeCase } from './string-utils.js';
+import { toCamelCase, toSnakeCase } from './string-utils.js';
 
 export interface ImportManagerOptions {
     commandType?: 'export' | 'import';
@@ -164,7 +164,17 @@ export interface IndexesManagerOptions {
     isI18n?: boolean;
 }
 
-/** Generate Sequelize index definitions from Property[]. */
+/**
+ * Generate Drizzle `index()`/`uniqueIndex()` builder calls from `Property[]`
+ * (successor of the Sequelize `@Table` `indexes:` array emission). Each entry
+ * is a standalone expression meant to sit inside a `pgTable` third-argument
+ * callback: `(table) => [ <entry>, <entry>, ... ]`.
+ *
+ * The index NAME is snake_case (a DB identifier, defaulting to
+ * `<field(s)>_key` for unique / `<field(s)>_idx` for plain when `indexName`
+ * is not specified); the `.on(table.<field>)` accessors stay camelCase — they
+ * are JS property access into the pgTable object, not DB identifiers.
+ */
 export function indexesManager({
     indexProperties = [],
     isI18n = false,
@@ -175,34 +185,25 @@ export function indexesManager({
         props = props.filter((property) => property.isI18n === isI18n);
     }
 
-    let response = '';
-    for (const [i, indexProperty] of props.entries()) {
-        response += '\t\t{\n';
-        response += '\t\t\tfields: [';
+    const entries = props.map((indexProperty) => {
+        const fields = indexProperty.indexFields ?? [indexProperty.name];
+        const isUnique = indexProperty.index === 'unique';
+        const builderFn = isUnique ? 'uniqueIndex' : 'index';
 
-        if (Array.isArray(indexProperty.indexFields)) {
-            for (const [j, indexField] of indexProperty.indexFields.entries()) {
-                if (j === indexProperty.indexFields.length - 1) {
-                    response += `'${toSnakeCase(indexField)}'`;
-                    continue;
-                }
+        const name = indexProperty.indexName
+            ? toSnakeCase(indexProperty.indexName)
+            : `${fields.map((f) => toSnakeCase(f)).join('_')}_${isUnique ? 'key' : 'idx'}`;
 
-                response += `'${toSnakeCase(indexField)}', `;
-            }
-        } else {
-            response += `'${toSnakeCase(indexProperty.name)}'`;
+        const accessors = fields.map((f) => `table.${toCamelCase(f)}`).join(', ');
+
+        if (indexProperty.indexUsing) {
+            return `${builderFn}('${name}').using('${indexProperty.indexUsing}', ${accessors})`;
         }
 
-        response += '],\n';
-        response += `\t\t\tunique: ${indexProperty.index === 'unique' ? 'true' : 'false'},\n`;
-        if (indexProperty.indexName)
-            response += `\t\t\tname: '${toSnakeCase(indexProperty.indexName)}',\n`;
-        if (indexProperty.indexUsing)
-            response += `\t\t\tusing: '${indexProperty.indexUsing}',\n`;
-        response += `\t\t},${i === props.length - 1 ? '' : '\n'}`;
-    }
+        return `${builderFn}('${name}').on(${accessors})`;
+    });
 
-    return response;
+    return entries.join(',\n');
 }
 
 export interface VariablesInjectorManagerOptions {

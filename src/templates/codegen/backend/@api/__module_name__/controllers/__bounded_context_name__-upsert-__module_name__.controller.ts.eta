@@ -22,9 +22,6 @@
     },
   ];
 _%>
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push({ items: 'ContentLanguage', path: it.config.AURORA_CORE_BACK }); _%>
-<% } -%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
 <% } -%>
@@ -62,9 +59,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
     @CurrentAccount() account: IamAccountResponse,
     <% } -%>
     @Timezone() timezone?: string,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    @ContentLanguage() contentLanguage?: string,
-    <% } -%>
     <% if (it.schema.hasAuditing) { -%>
     @Auditing() auditing?: AuditingMeta,
     <% } -%>
@@ -77,9 +71,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
       <% } -%>
       {
         timezone,
-        <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-        meta: { contentLanguage },
-        <% } -%>
         <% if (it.schema.hasAuditing) { -%>
         repositoryOptions: { auditing },
         <% } -%>

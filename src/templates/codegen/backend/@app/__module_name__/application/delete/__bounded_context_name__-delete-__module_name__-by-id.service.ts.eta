@@ -5,22 +5,14 @@
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
   { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
-  { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+  { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Drizzle${it.fmt.toPascalCase(it.schema.moduleName)}Repository`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
 ]; _%>
-<% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push(
-  { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}I18nRepository`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
-  { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}${it.fmt.toPascalCase(it.schema.moduleName)}AvailableLangs`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/value-objects` },
-  { items: '* as _', path: 'lodash', defaultImport: true },
-); _%>
-<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService
 {
   constructor(
-    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
-    <%~ include('/partials/declare-i18n-repository', { ...it }) %>
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
   ) {}
 
   async main(
@@ -31,11 +23,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
     handlerMeta?: HandlerMeta,
   ): Promise<void>
   {
-    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    const fallbackLang = handlerMeta.meta.fallbackLang;
-    const contentLanguage = handlerMeta.meta.contentLanguage;
-
-    <% } -%>
     const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.repository
       .findById(
         <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length === 1) { -%>
@@ -56,65 +43,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
         },
       );
 
-    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    if (<%= it.fmt.toCamelCase(it.schema.moduleName) %>.langId === fallbackLang.id)
-    {
-      // delete all translations if delete fallback language
-      await this.repository
-        .deleteById(
-          <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id,
-          {
-            deleteOptions: handlerMeta?.repositoryOptions,
-            handlerMeta,
-          },
-        );
-
-      await this.repositoryI18n
-        .delete(
-          {
-            queryStatement: {
-              where: {
-                <%= it.fmt.toCamelCase(it.schema.moduleName) %>Id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id,
-              },
-            },
-            deleteOptions: handlerMeta?.repositoryOptions,
-          },
-        );
-    }
-    else
-    {
-      // delete only one translation
-      await this.repositoryI18n
-        .delete(
-          {
-            queryStatement: {
-              where: {
-                <%= it.fmt.toCamelCase(it.schema.moduleName) %>Id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id,
-                langId: contentLanguage.id,
-              },
-            },
-            deleteOptions: handlerMeta?.repositoryOptions,
-          },
-        );
-
-      // update available langs when delete translation
-      <%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>AvailableLangs(<%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs.removeItem(contentLanguage.id));
-
-      await this.repository
-        .update(
-          <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
-          {
-            dataFactory   : aggregate => _.pick(aggregate.toDTO(), 'id', 'availableLangs'),
-            updateOptions : handlerMeta?.repositoryOptions,
-            queryStatement: {
-              where: {
-                id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id,
-              },
-            },
-          },
-        );
-    }
-    <% } else { -%>
     await this.repository
       .deleteById(
         <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length === 1) { -%>
@@ -134,6 +62,5 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
           <% } -%>
         },
       );
-    <% } -%>
   }
 }

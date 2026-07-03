@@ -24,12 +24,6 @@
     },
   ];
 _%>
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push(
-  { items: ['BadRequestException'], path: '@nestjs/common' },
-  { items: ['CoreAddI18nConstraintService', 'CoreGetSearchKeyLangService', 'CoreGetContentLanguageObjectService'], path: it.config.AURORA_CORE_BACK },
-); _%>
-<% } -%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>
 <% } -%>
@@ -41,11 +35,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
     private readonly findByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
-    private readonly coreGetContentLanguageObjectService: CoreGetContentLanguageObjectService,
-    private readonly coreGetSearchKeyLangService: CoreGetSearchKeyLangService,
-    <% } -%>
   ) {}
 
   @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.updated')
@@ -59,29 +48,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
-    if (!contentLanguage) throw new BadRequestException('To update a multi-language object, the content-language header must be defined.');
-
-    const constraintToFindById = await this.coreAddI18nConstraintService.add(
-      {},
-      '<%= it.fmt.toCamelCase(it.schema.moduleName) %>I18n',
-      contentLanguage,
-      {
-        searchKeyLang: this.coreGetSearchKeyLangService.get(),
-      },
-    );
-
-    <% } -%>
     const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
       <% } -%>
-      <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-      constraintToFindById,
-      <% } else { -%>
       constraint,
-      <% } -%>
       handlerMeta,
     );
 
@@ -93,43 +64,22 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
 
     const dataToUpdate = Obj.diff(payload, <%= it.fmt.toCamelCase(it.schema.moduleName) %>);
 
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    const contentLanguageObject = await this.coreGetContentLanguageObjectService.get(contentLanguage);
-
-    <% } -%>
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
         <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
         <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
         <% } -%>
-        <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-        langId: contentLanguageObject.id,
-        <% } -%>
       },
       constraint,
-      <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-      {
-        ...handlerMeta,
-        meta: {
-          ...handlerMeta?.meta,
-          contentLanguage: contentLanguageObject,
-        },
-      },
-      <% } else { -%>
       handlerMeta,
-      <% } -%>
     );
 
     return await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
       <% } -%>
-      <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-      constraintToFindById,
-      <% } else { -%>
       constraint,
-      <% } -%>
       handlerMeta,
     );
   }

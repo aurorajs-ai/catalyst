@@ -7,7 +7,7 @@
   { items: ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
   {
     items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sequelize${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Drizzle${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
       it.schema.aggregateName,
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
@@ -19,19 +19,12 @@
     path: '@api/graphql',
   },
 ]; _%>
-<% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push(
-  { items: ['ConflictException', 'NotFoundException'], path: '@nestjs/common' },
-  { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}I${it.fmt.toPascalCase(it.schema.moduleName)}I18nRepository`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
-  { items: '* as _', path: 'lodash', defaultImport: true },
-); _%>
-<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service
 {
   constructor(
-    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sequelize<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,<%~ include('/partials/declare-i18n-repository', { ...it }) %>
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
   ) {}
 
   async main(
@@ -39,74 +32,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
     handlerMeta?: HandlerMeta,
   ): Promise<void>
   {
-    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    const contentLanguage = handlerMeta.meta.contentLanguage;
 
-    // override langId value object with header content-language value
-    payload.langId = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nLangId(contentLanguage.id);
-
-    <% } -%>
-
-    <% if (it.predicates.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    try
-    {
-      // try get object from database
-      const <%= it.fmt.toCamelCase(it.schema.moduleName) %>InDB = await this.repository.findById(
-        <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id,
-        {
-          constraint: {
-            include: ['<%= it.fmt.toCamelCase(it.schema.moduleName) %>I18n'],
-          },
-        },
-      );
-
-      if (<%= it.fmt.toCamelCase(it.schema.moduleName) %>InDB.availableLangs.value.includes(contentLanguage.id)) throw new ConflictException(`Error to upsert <%= it.schema.aggregateName %>, the id ${contentLanguage.id} already exist in database`);
-
-      // add new lang id to data lang field to upsert field
-      <%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>AvailableLangs(_.union(<%= it.fmt.toCamelCase(it.schema.moduleName) %>InDB.availableLangs.value, [contentLanguage.id]));
-      await this.repository.update(
-        <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
-        {
-          dataFactory  : aggregate => _.pick(aggregate.toI18nDTO(), 'id', 'availableLangs'),
-          updateOptions: handlerMeta?.repositoryOptions,
-        },
-      );
-    }
-    catch (error)
-    {
-      if (error instanceof NotFoundException)
-      {
-        <%= it.fmt.toCamelCase(it.schema.moduleName) %>.availableLangs = new <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>AvailableLangs([contentLanguage.id]);
-        await this.repository
-          .upsert(
-            <%= it.fmt.toCamelCase(it.schema.moduleName) %>,
-            {
-              upsertOptions: handlerMeta?.repositoryOptions,
-            },
-          );
-      }
-    }
-
-    const modelInDB = await this.repositoryI18n
-      .find({
-        queryStatement: {
-          where: {
-            <%= it.fmt.toCamelCase(it.schema.moduleName) %>Id: <%= it.fmt.toCamelCase(it.schema.moduleName) %>.id.value,
-            langId: contentLanguage.id,
-          },
-        },
-      });
-
-    // save new i18n record
-    await this.repositoryI18n
-      .upsert(
-        payload,
-        {
-          dataFactory  : (aggregate: <%= it.schema.aggregateName %> ) => aggregate.toI18nDTO(),
-          upsertOptions: handlerMeta?.repositoryOptions,
-        },
-      );
-    <% } else { -%>
     await this.repository
       .upsert(
         payload,
@@ -114,6 +40,5 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
           upsertOptions: handlerMeta?.repositoryOptions,
         },
       );
-    <% } -%>
   }
 }

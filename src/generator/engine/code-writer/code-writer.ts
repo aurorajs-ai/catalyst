@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { IndentationText, Node, Project, QuoteKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
-import type { DetailMode, Property } from '../../domain/model.js';
+import type { DetailMode, ModuleDefinitionSchema, Property } from '../../domain/model.js';
 
 import {
   ADMIN_CONTAINER,
@@ -26,9 +26,13 @@ import {
 import {
   getForeignRelationshipProperties,
   getWithoutTimestampsProperties,
-  hasI18nProperties,
   uuid,
 } from '../../domain/property-filters.js';
+import { buildBcRelationsModuleEntry } from '../../domain/relations-builder.js';
+import {
+  emptyBcRelationsSkeleton,
+  upsertBcRelationsFile,
+} from '../../utils/relations-file.js';
 import {
   toCamelCase,
   toKebabCase,
@@ -196,8 +200,11 @@ export class CodeWriter {
       ) as InitializerExpressionGetableNode,
     ) as ArrayLiteralExpression;
 
+    // No model registration in the Drizzle world: the module's pgTable is
+    // registered in the per-BC relations file (`<bc>.relations.ts`, see
+    // declareBackSchemaInBcRelations), NOT in the NestJS module's `imports:`
+    // array — the `SequelizeModule.forFeature` anchor (and its throw) is gone.
     const appImports = [
-      `${bcPascal}Models`,
       `${bcPascal}Handlers`,
       `${bcPascal}Services`,
       `${bcPascal}Repositories`,
@@ -215,13 +222,6 @@ export class CodeWriter {
     ];
 
     ImportDriver.createImportItems(sourceFile, `./${modKebab}`, apiImports);
-
-    const modelArrayArgument = this.getModelArrayArgument(decoratorArgs);
-    ArrayDriver.addArrayItem(
-      sourceFile,
-      `...${bcPascal}Models`,
-      modelArrayArgument,
-    );
 
     const providerItems = [
       `...${bcPascal}Handlers`,
@@ -272,6 +272,50 @@ export class CodeWriter {
     ArrayDriver.addArrayItems(sourceFile, [`${bcPascal}Module`], importsArray);
 
     this.saveAndTrack(sourceFile);
+  }
+
+  /**
+   * Upserts a module's `pgTable` entry into the per-BC Drizzle relations
+   * assembly file (`@api/<bc>/<bc>.relations.ts`) — the successor of the
+   * `SequelizeModule.forFeature` model registration (design D3). The anchor
+   * is the stably-named exported variable `<bcCamel>Schema` (not a fragile
+   * call expression), and the write is a marker-based idempotent upsert:
+   * regenerating one module touches only that module's block; regenerating
+   * twice produces byte-identical output.
+   *
+   * When the file does not exist yet (FIRST module of the BC), it is created
+   * from the empty skeleton instead of throwing — the throw in the old
+   * `getModelArrayArgument` was a fossil of the anchor being a library import.
+   * A file that exists but lacks the anchor is treated as corrupted and
+   * reported, never silently rewritten.
+   */
+  declareBackSchemaInBcRelations(schema: ModuleDefinitionSchema): void {
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const bcCamel = toCamelCase(this.boundedContextName);
+
+    const relationsPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      this.apiDirectory,
+      bcKebab,
+      `${bcKebab}.relations.ts`,
+    );
+
+    let content: string;
+    if (fs.existsSync(relationsPath)) {
+      content = fs.readFileSync(relationsPath, 'utf8');
+      if (!content.includes(`export const ${bcCamel}Schema`)) {
+        throw new Error(
+          `Cannot register module '${schema.moduleName}': ${relationsPath} exists but does not export the '${bcCamel}Schema' anchor. Restore the file or delete it so the generator can recreate it.`,
+        );
+      }
+    } else {
+      fs.mkdirSync(join(relationsPath, '..'), { recursive: true });
+      content = emptyBcRelationsSkeleton(bcKebab);
+    }
+
+    const entry = buildBcRelationsModuleEntry(schema);
+    fs.writeFileSync(relationsPath, upsertBcRelationsFile(content, entry), 'utf8');
   }
 
   declareFrontBoundedContext(): void {
@@ -390,7 +434,7 @@ export class CodeWriter {
   }
 
   generateBackAppBoundedContextReferences(
-    properties: Property[],
+    _properties: Property[],
     excluded: string[] = [],
   ): void {
     if (excluded.includes('src/@app/**')) return;
@@ -410,11 +454,13 @@ export class CodeWriter {
       ),
     );
 
+    // No Model entry (Drizzle has no model classes — the pgTable symbol is
+    // exported by the module barrel and consumed by the per-BC relations
+    // file) and no I18n variant (dead branch removed per D7).
     const imports = [
       `${bcPascal}${modPascal}Handlers`,
       `${bcPascal}${modPascal}Services`,
-      `${bcPascal}${modPascal}Model`,
-      `${bcPascal}Sequelize${modPascal}Repository`,
+      `${bcPascal}Drizzle${modPascal}Repository`,
     ];
 
     ImportDriver.createImportItems(sourceFile, `./${modKebab}`, imports);
@@ -433,36 +479,9 @@ export class CodeWriter {
 
     ArrayDriver.addArrayItem(
       sourceFile,
-      `${bcPascal}${modPascal}Model`,
-      `${bcPascal}Models`,
-    );
-
-    ArrayDriver.addArrayItem(
-      sourceFile,
-      `${bcPascal}Sequelize${modPascal}Repository`,
+      `${bcPascal}Drizzle${modPascal}Repository`,
       `${bcPascal}Repositories`,
     );
-
-    if (hasI18nProperties(properties)) {
-      const i18nImports = [
-        `${bcPascal}${modPascal}I18nModel`,
-        `${bcPascal}Sequelize${modPascal}I18nRepository`,
-      ];
-
-      ImportDriver.createImportItems(sourceFile, `./${modKebab}`, i18nImports);
-
-      ArrayDriver.addArrayItem(
-        sourceFile,
-        `${bcPascal}${modPascal}I18nModel`,
-        `${bcPascal}Models`,
-      );
-
-      ArrayDriver.addArrayItem(
-        sourceFile,
-        `${bcPascal}Sequelize${modPascal}I18nRepository`,
-        `${bcPascal}Repositories`,
-      );
-    }
 
     this.saveAndTrack(sourceFile);
   }
@@ -1005,28 +1024,6 @@ export class CodeWriter {
     }
 
     this.saveAndTrack(sourceFile);
-  }
-
-  private getModelArrayArgument(
-    decoratorArgs: ObjectLiteralExpression,
-  ): ArrayLiteralExpression {
-    const importsArray = getInitializer(
-      decoratorArgs.getProperty('imports') as InitializerExpressionGetableNode,
-    ) as ArrayLiteralExpression;
-
-    const sequelizeElement = importsArray
-      .getElements()
-      .find((el) => el.getText().startsWith('SequelizeModule.forFeature')) as
-      | CallExpression
-      | undefined;
-
-    if (!sequelizeElement) {
-      throw new Error(
-        'SequelizeModule.forFeature is not defined in the module.',
-      );
-    }
-
-    return sequelizeElement.getArguments()[0] as ArrayLiteralExpression;
   }
 
   private getModuleDecoratorArguments(

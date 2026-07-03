@@ -6,7 +6,7 @@
   let importsArray = [
     { items: ['Body', 'Controller', 'Delete'], path: '@nestjs/common' },
     { items: ['ApiTags', 'ApiOkResponse', 'ApiOperation', 'ApiBody', 'ApiQuery'], path: '@nestjs/swagger' },
-    { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: ['AuroraQueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     {
       items: [
         `${it.schema.aggregateName}Dto`,
@@ -21,9 +21,6 @@
     },
   ];
 _%>
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push({ items: ['ContentLanguage'], path: it.config.AURORA_CORE_BACK }); _%>
-<% } -%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
 <% } -%>
@@ -52,8 +49,8 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
   @Delete()
   @ApiOperation({ summary: 'Delete <%= it.fmt.toKebabCase(it.schema.moduleNames) %> in batch according to query' })
   @ApiOkResponse({ description: 'The records has been deleted successfully.', type: [<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto]})
-  @ApiBody({ type: QueryStatement })
-  @ApiQuery({ name: 'query', type: QueryStatement })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
   <% if (it.schema.hasTenant) { -%>
   @TenantConstraint()
   <% } -%>
@@ -61,12 +58,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
     <% if (it.schema.hasTenant) { -%>
     @CurrentAccount() account: IamAccountResponse,
     <% } -%>
-    @Body('query') queryStatement?: QueryStatement,
-    @Body('constraint') constraint?: QueryStatement,
+    @Body('query') queryStatement?: AuroraQueryStatement,
+    @Body('constraint') constraint?: AuroraQueryStatement,
     @Timezone() timezone?: string,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    @ContentLanguage() contentLanguage?: string,
-    <% } -%>
     <% if (it.schema.hasAuditing) { -%>
     @Auditing() auditing?: AuditingMeta,
     <% } -%>
@@ -80,9 +74,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
       constraint,
       {
         timezone,
-        <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-        meta: { contentLanguage },
-        <% } -%>
         <% if (it.schema.hasAuditing) { -%>
         repositoryOptions: { auditing },
         <% } -%>

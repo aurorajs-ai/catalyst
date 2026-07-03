@@ -5,7 +5,7 @@
 <%_
   let importsArray = [
     { items: ['Resolver', 'Args', 'Query'], path: '@nestjs/graphql' },
-    { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: ['AuroraQueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     {
       items: [
         `${it.fmt.toPascalCase(it.schema.boundedContextName)}Max${it.fmt.toPascalCase(it.schema.moduleName)}Handler`,
@@ -23,9 +23,6 @@ _%>
 <% } -%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
-<% } -%>
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push({ items: ['ContentLanguage'], path: it.config.AURORA_CORE_BACK }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Resolver()
@@ -47,12 +44,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.f
     <% if (it.schema.hasTenant) { -%>
     @CurrentAccount() account: IamAccountResponse,
     <% } -%>
-    @Args('query') queryStatement?: QueryStatement,
-    @Args('constraint') constraint?: QueryStatement,
+    @Args('query') queryStatement?: AuroraQueryStatement,
+    @Args('constraint') constraint?: AuroraQueryStatement,
     @Timezone() timezone?: string,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    @ContentLanguage() contentLanguage?: string,
-    <% } -%>
   ): Promise<number>
   {
     return await this.handler.main(
@@ -64,9 +58,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.f
       constraint,
       {
         timezone,
-        <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-        meta: { contentLanguage },
-        <% } -%>
       },
     );
   }

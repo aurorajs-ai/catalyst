@@ -27,12 +27,6 @@
     },
   ];
 _%>
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push(
-  { items: ['BadRequestException'], path: '@nestjs/common' },
-  { items: ['CoreAddI18nConstraintService', 'CoreGetSearchKeyLangService', 'CoreGetContentLanguageObjectService'], path: it.config.AURORA_CORE_BACK },
-); _%>
-<% } -%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>
 <% } -%>
@@ -44,11 +38,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
     private readonly eventEmitter: EventEmitter2,
     private readonly upsertService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service,
     private readonly findByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
-    private readonly coreGetContentLanguageObjectService: CoreGetContentLanguageObjectService,
-    private readonly coreGetSearchKeyLangService: CoreGetSearchKeyLangService,
-    <% } -%>
   ) {}
 
   @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.upserted')
@@ -61,46 +50,16 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
-    if (!contentLanguage) throw new BadRequestException('To upsert a multi-language object, the content-language header must be defined.');
-
-    <% } -%>
     await this.upsertService.main(
       payload,
-      <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-      {
-        ...handlerMeta,
-        meta: {
-          ...handlerMeta?.meta,
-          contentLanguage: await this.coreGetContentLanguageObjectService.get(contentLanguage),
-        },
-      },
-      <% } else { -%>
       handlerMeta,
-      <% } -%>
     );
 
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    const constraint = await this.coreAddI18nConstraintService.add(
-      {},
-      '<%= it.fmt.toCamelCase(it.schema.moduleName) %>I18n',
-      contentLanguage,
-      {
-        searchKeyLang: this.coreGetSearchKeyLangService.get(),
-      },
-    );
-
-    <% } -%>
     return await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
       <% } -%>
-      <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-      constraint,
-      <% } else { -%>
       {},
-      <% } -%>
       handlerMeta,
     );
   }
