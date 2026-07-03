@@ -1,0 +1,966 @@
+import {
+  BadRequestException,
+  ConflictException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
+import { defineRelations } from 'drizzle-orm';
+import { DrizzleQueryError } from 'drizzle-orm/errors';
+import { pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { AuroraQueryStatement } from '../../../../domain/persistence/aurora-query-dsl';
+import { DrizzleCriteria } from '../drizzle.criteria';
+import { DrizzleRepository } from './drizzle.repository';
+
+// ────────────────────────────────────────────────────────────────────
+// Fixtures — real (unconnected) pg-core tables + RQB v2 relations, with the
+// db EXECUTION surface mocked (findMany/findFirst/$count/insert/update/delete).
+// Mirrors sequelize-catalyst.repository.spec.ts: mock the driver, not Postgres.
+// ────────────────────────────────────────────────────────────────────
+const roles = pgTable('roles', {
+  id: uuid('id').primaryKey(),
+  name: text('name'),
+});
+
+const users = pgTable('users', {
+  id: uuid('id').primaryKey(),
+  name: text('name'),
+  roleId: uuid('role_id'),
+});
+
+const relationsConfig = defineRelations({ roles, users }, (r) => ({
+  users: { role: r.one.roles({ from: r.users.roleId, to: r.roles.id }) },
+  roles: { users: r.many.users() },
+}));
+
+/**
+ * Pulls every Column-shaped chunk's db column name out of a compiled drizzle
+ * SQL condition (recursing into nested `queryChunks`) — used to prove WHICH
+ * fields a `$count` call's where-SQL actually references, so a paginate test
+ * can tie the total/count calls to their correct scope instead of trusting
+ * two identical mock return values.
+ */
+function collectColumnNames(sqlWrapper: unknown): string[] {
+  const names = new Set<string>();
+  const visit = (node: unknown): void => {
+    if (typeof node !== 'object' || node === null) return;
+    if ('name' in node && 'table' in node && typeof (node as { name: unknown }).name === 'string') {
+      names.add((node as { name: string }).name);
+    }
+    const chunks = (node as { queryChunks?: unknown[] }).queryChunks;
+    if (Array.isArray(chunks)) {
+      for (const chunk of chunks) visit(chunk);
+    }
+  };
+  visit(sqlWrapper);
+  return [...names];
+}
+
+interface MockModel {
+  id: string;
+  name: string;
+}
+
+class TestRepository extends DrizzleRepository<MockModel, any> {}
+
+/** Chainable, thenable core-builder mock: records calls, resolves `result` when awaited. */
+function createThenableBuilder(result: unknown) {
+  const calls: Record<string, unknown[][]> = {};
+  const record = (name: string, args: unknown[]) => {
+    (calls[name] ??= []).push(args);
+    return builder;
+  };
+  const builder: any = {
+    select: (...args: unknown[]) => record('select', args),
+    from: (...args: unknown[]) => record('from', args),
+    leftJoin: (...args: unknown[]) => record('leftJoin', args),
+    where: (...args: unknown[]) => record('where', args),
+    orderBy: (...args: unknown[]) => record('orderBy', args),
+    groupBy: (...args: unknown[]) => record('groupBy', args),
+    limit: (...args: unknown[]) => record('limit', args),
+    offset: (...args: unknown[]) => record('offset', args),
+    values: (...args: unknown[]) => record('values', args),
+    set: (...args: unknown[]) => record('set', args),
+    onConflictDoUpdate: (...args: unknown[]) => record('onConflictDoUpdate', args),
+    returning: (...args: unknown[]) => record('returning', args),
+    then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
+      Promise.resolve(result).then(resolve, reject),
+  };
+  return { builder, calls };
+}
+
+function createMockDb({
+  rows = [] as unknown[],
+  row = null as unknown,
+  countResult = 0,
+  builderResult = [] as unknown,
+} = {}) {
+  const { builder, calls: builderCalls } = createThenableBuilder(builderResult);
+  const db = {
+    query: {
+      users: {
+        findMany: jest.fn().mockResolvedValue(rows),
+        findFirst: jest.fn().mockResolvedValue(row),
+      },
+    },
+    $count: jest.fn().mockResolvedValue(countResult),
+    select: builder.select,
+    insert: jest.fn().mockReturnValue(builder),
+    update: jest.fn().mockReturnValue(builder),
+    delete: jest.fn().mockReturnValue(builder),
+  };
+  return { db, builder, builderCalls };
+}
+
+function createRepo(dbOptions: Parameters<typeof createMockDb>[0] = {}) {
+  const { db, builder, builderCalls } = createMockDb(dbOptions);
+  const repo = new TestRepository();
+  const mapper = {
+    mapModelToAggregate: jest.fn((model: unknown) => ({ mapped: model })),
+    mapModelsToAggregates: jest.fn((models: unknown[]) =>
+      models.map((model) => ({ mapped: model })),
+    ),
+  };
+  Object.assign(repo, {
+    db,
+    table: users,
+    queryKey: 'users',
+    criteria: new DrizzleCriteria(),
+    relationsContext: {
+      tableRelations: (relationsConfig as any).users.relations,
+      tablesRelations: relationsConfig,
+    },
+    relationJoins: {
+      role: { table: roles, sourceColumn: users.roleId, targetColumn: roles.id },
+    },
+    aggregateName: 'User',
+    mapper,
+    auditingRunner: { create: jest.fn() },
+  });
+  return { repo, db, builder, builderCalls, mapper };
+}
+
+const UUID_A = '11111111-1111-4111-8111-111111111111';
+
+describe('DrizzleRepository — read paths', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('get', () => {
+    it('executes the translated DSL via RQB findMany and maps rows to aggregates', async () => {
+      const { repo, db, mapper } = createRepo({ rows: [{ id: '1', name: 'Ana' }] });
+
+      const queryStatement: AuroraQueryStatement = {
+        where: { name: { iLike: '%a%' } },
+        relations: { role: true },
+        order: [{ field: 'name', dir: 'asc' }],
+        limit: 5,
+        offset: 10,
+      };
+      const result = await repo.get({ queryStatement });
+
+      expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
+      const config = db.query.users.findMany.mock.calls[0][0];
+      expect(config.where).toEqual({ name: { ilike: '%a%' } });
+      expect(config.with).toEqual({ role: true });
+      expect(config.orderBy).toEqual({ name: 'asc' });
+      expect(config.limit).toBe(5);
+      expect(config.offset).toBe(10);
+
+      expect(mapper.mapModelsToAggregates).toHaveBeenCalledWith(
+        [{ id: '1', name: 'Ana' }],
+        undefined,
+      );
+      expect(result).toEqual([{ mapped: { id: '1', name: 'Ana' } }]);
+    });
+
+    it('routes an order-by-relation-column query to the core builder fallback', async () => {
+      const { repo, db, builderCalls } = createRepo({ builderResult: [{ id: '1' }] });
+
+      const result = await repo.get({
+        queryStatement: { order: [{ field: 'role.name', dir: 'asc' }] },
+        cQMetadata: { excludeMapModelToAggregate: true },
+      });
+
+      expect(db.query.users.findMany).not.toHaveBeenCalled();
+      expect(builderCalls.from[0]).toEqual([users]);
+      expect(builderCalls.leftJoin).toHaveLength(1);
+      expect(builderCalls.orderBy).toHaveLength(1);
+      expect(result).toEqual([{ id: '1' }]);
+    });
+
+    it('attaches requested relations to the flat core-builder rows via a second RQB query keyed by id', async () => {
+      const { repo, db } = createRepo({
+        builderResult: [{ id: '1', name: 'Ana', roleId: 'r1' }],
+      });
+      db.query.users.findMany.mockResolvedValue([{ id: '1', role: { id: 'r1', name: 'Admin' } }]);
+
+      const queryStatement: AuroraQueryStatement = {
+        order: [{ field: 'role.name', dir: 'asc' }],
+        relations: { role: true },
+      };
+      const result = await repo.get({
+        queryStatement,
+        cQMetadata: { excludeMapModelToAggregate: true },
+      });
+
+      // relation shaping runs through a SECOND RQB query scoped to the
+      // parent ids the core builder returned, requesting exactly the
+      // translated `with` — `translation.with` must not be silently dropped.
+      expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
+      const config = db.query.users.findMany.mock.calls[0][0];
+      expect(config.where).toEqual({ id: { in: ['1'] } });
+      expect(config.with).toEqual({ role: true });
+
+      // the merged row keeps the FLAT parent shape (same as the RQB path)
+      // with the requested relation attached — not Drizzle's table-keyed
+      // nested shape (`{ users: {...}, roles: {...} }`) a bare join produces.
+      expect(result).toEqual([
+        { id: '1', name: 'Ana', roleId: 'r1', role: { id: 'r1', name: 'Admin' } },
+      ]);
+    });
+
+    it('skips the relation-attachment query when no relations are requested', async () => {
+      const { repo, db } = createRepo({ builderResult: [{ id: '1' }] });
+
+      await repo.get({
+        queryStatement: { order: [{ field: 'role.name', dir: 'asc' }] },
+        cQMetadata: { excludeMapModelToAggregate: true },
+      });
+
+      expect(db.query.users.findMany).not.toHaveBeenCalled();
+    });
+
+    it('skips mapping when excludeMapModelToAggregate is set', async () => {
+      const { repo, mapper } = createRepo({ rows: [{ id: '1' }] });
+
+      const result = await repo.get({ cQMetadata: { excludeMapModelToAggregate: true } });
+
+      expect(mapper.mapModelsToAggregates).not.toHaveBeenCalled();
+      expect(result).toEqual([{ id: '1' }]);
+    });
+  });
+
+  describe('find', () => {
+    it('executes findFirst and maps the row', async () => {
+      const { repo, db, mapper } = createRepo({ row: { id: '1', name: 'Ana' } });
+
+      const result = await repo.find({ queryStatement: { where: { name: { eq: 'Ana' } } } });
+
+      expect(db.query.users.findFirst).toHaveBeenCalledTimes(1);
+      const config = db.query.users.findFirst.mock.calls[0][0];
+      expect(config.where).toEqual({ name: { eq: 'Ana' } });
+      expect(mapper.mapModelToAggregate).toHaveBeenCalledWith({ id: '1', name: 'Ana' }, undefined);
+      expect(result).toEqual({ mapped: { id: '1', name: 'Ana' } });
+    });
+
+    it('returns null when no row matches', async () => {
+      const { repo } = createRepo({ row: null });
+      await expect(repo.find()).resolves.toBeNull();
+    });
+  });
+
+  describe('findById', () => {
+    it('builds an eq filter on id and executes findFirst', async () => {
+      const { repo, db } = createRepo({ row: { id: UUID_A } });
+
+      await repo.findById(UUID_A, { cQMetadata: { excludeMapModelToAggregate: true } });
+
+      const config = db.query.users.findFirst.mock.calls[0][0];
+      expect(config.where).toEqual({ id: { eq: UUID_A } });
+    });
+
+    it('accepts a UuidValueObject-like id and uses its value', async () => {
+      const { repo, db } = createRepo({ row: { id: UUID_A } });
+
+      await repo.findById({ value: UUID_A } as any, {
+        cQMetadata: { excludeMapModelToAggregate: true },
+      });
+
+      const config = db.query.users.findFirst.mock.calls[0][0];
+      expect(config.where).toEqual({ id: { eq: UUID_A } });
+    });
+
+    it('uses findArguments as eq filters when id is undefined (composite keys)', async () => {
+      const { repo, db } = createRepo({ row: { id: UUID_A } });
+
+      await repo.findById(undefined, {
+        findArguments: { langId: 'l1', bookId: 'b1' },
+        cQMetadata: { excludeMapModelToAggregate: true },
+      });
+
+      const config = db.query.users.findFirst.mock.calls[0][0];
+      expect(config.where).toEqual({ langId: { eq: 'l1' }, bookId: { eq: 'b1' } });
+    });
+  });
+
+  describe('count', () => {
+    it('counts via db.$count over the parent table with the compiled where SQL', async () => {
+      const { repo, db } = createRepo({ countResult: 7 });
+
+      const total = await repo.count({ queryStatement: { where: { name: { eq: 'x' } } } });
+
+      expect(db.$count).toHaveBeenCalledTimes(1);
+      const [countTable, whereSql] = db.$count.mock.calls[0];
+      expect(countTable).toBe(users);
+      expect(whereSql).toBeDefined();
+      expect(total).toBe(7);
+    });
+
+    it('counts without a where SQL when the query has no filter', async () => {
+      const { repo, db } = createRepo({ countResult: 3 });
+
+      const total = await repo.count();
+
+      const [countTable, whereSql] = db.$count.mock.calls[0];
+      expect(countTable).toBe(users);
+      expect(whereSql).toBeUndefined();
+      expect(total).toBe(3);
+    });
+  });
+
+  describe('max / min / sum', () => {
+    it.each([
+      ['max', 99],
+      ['min', 1],
+      ['sum', 150],
+    ] as const)('%s aggregates through the core select builder', async (fn, value) => {
+      const { repo, builderCalls } = createRepo({ builderResult: [{ value }] });
+
+      const result = await (repo as any)[fn]('name', {
+        queryStatement: { where: { name: { eq: 'x' } } },
+      });
+
+      // aggregation routed to the core builder: select({ value: fn(col) }).from(table).where(sql)
+      expect(builderCalls.select).toHaveLength(1);
+      const [selection] = builderCalls.select[0] as [Record<string, unknown>];
+      expect(Object.keys(selection)).toEqual(['value']);
+      expect(builderCalls.from[0]).toEqual([users]);
+      expect(builderCalls.where).toHaveLength(1);
+      expect(result).toBe(value);
+    });
+
+    it('coerces the pg driver string-typed aggregate result to a number', async () => {
+      // node-postgres returns SQL aggregates (sum/avg, and max/min on numeric
+      // columns) as STRINGS over the wire — never a JS number.
+      const { repo } = createRepo({ builderResult: [{ value: '150.5' }] });
+
+      const result = await repo.sum('amount', {
+        queryStatement: { where: { name: { eq: 'x' } } },
+      });
+
+      expect(result).toBe(150.5);
+      expect(typeof result).toBe('number');
+    });
+
+    it('preserves a null aggregate result (empty set) instead of coercing it to 0/NaN', async () => {
+      const { repo } = createRepo({ builderResult: [{ value: null }] });
+
+      const result = await repo.sum('amount', {
+        queryStatement: { where: { name: { eq: 'x' } } },
+      });
+
+      expect(result).toBeNull();
+    });
+  });
+});
+
+describe('DrizzleRepository — paginate', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('computes total from the constraint-only scope and count from the merged query+constraint scope', async () => {
+    const { repo, db, mapper } = createRepo({ rows: [{ id: '1' }, { id: '2' }] });
+    // DIFFERENT values per call, keyed on call order (total is requested
+    // first, count second — see `DrizzleRepository.paginate`), so a
+    // regression that swaps/conflates the two scopes cannot hide behind two
+    // identical mock values.
+    (db.$count as jest.Mock).mockResolvedValueOnce(5).mockResolvedValueOnce(2);
+
+    const result = await repo.paginate({
+      queryStatement: { where: { name: { iLike: '%a%' } }, limit: 2, offset: 0 },
+      constraint: { where: { roleId: { eq: 'r1' } } },
+    });
+
+    expect(db.$count).toHaveBeenCalledTimes(2);
+    expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
+    expect(mapper.mapModelsToAggregates).toHaveBeenCalledTimes(1);
+    expect(result.total).toBe(5);
+    expect(result.count).toBe(2);
+    expect(result.total).not.toBe(result.count);
+    expect(result.rows).toEqual([{ mapped: { id: '1' } }, { mapped: { id: '2' } }]);
+
+    // tie each $count call to the RIGHT where scope by inspecting which
+    // columns the compiled SQL condition actually references.
+    const [, totalWhereSql] = db.$count.mock.calls[0];
+    expect(collectColumnNames(totalWhereSql)).toEqual(['role_id']);
+
+    const [, countWhereSql] = db.$count.mock.calls[1];
+    expect(collectColumnNames(countWhereSql).sort()).toEqual(['name', 'role_id']);
+  });
+
+  it('counts DISTINCT parent rows via $count on the parent table even when a to-many relation is loaded', async () => {
+    const { repo, db } = createRepo({
+      rows: [{ id: '1', users: [{ id: 'u1' }, { id: 'u2' }] }],
+      countResult: 1,
+    });
+
+    const queryStatement: AuroraQueryStatement = { relations: { role: true } };
+    const result = await repo.paginate({
+      queryStatement,
+      cQMetadata: { excludeMapModelToAggregate: true },
+    });
+
+    // total MUST come from $count over the PARENT table (never a joined row product):
+    // loading a to-many relation must not inflate the total.
+    for (const call of db.$count.mock.calls) {
+      expect(call[0]).toBe(users);
+    }
+    // and the relation shaping must NOT leak into the count filter
+    for (const call of db.$count.mock.calls) {
+      expect(call[1]).toBeUndefined();
+    }
+    expect(result.total).toBe(1);
+    expect(result.count).toBe(1);
+    expect(result.rows).toHaveLength(1);
+  });
+});
+
+// ────────────────────────────────────────────────────────────────────
+// Unique-constraint mapping — 23505 via DrizzleQueryError.cause (group 8)
+// ────────────────────────────────────────────────────────────────────
+describe('DrizzleRepository — unique constraint error mapping', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  function createFailingRepo(cause: Error & { code?: string; detail?: string }) {
+    const { repo, db } = createRepo({ row: null });
+    const error = new DrizzleQueryError('insert into "users" ...', [], cause);
+    const failingBuilder = {
+      values: () => failingBuilder,
+      returning: () => Promise.reject(error),
+    };
+    (db.insert as jest.Mock).mockReturnValue(failingBuilder);
+    return { repo };
+  }
+
+  it('maps a Postgres 23505 unique violation to ConflictException with the Sequelize translation payload', async () => {
+    const cause = Object.assign(new Error('duplicate key value violates unique constraint'), {
+      code: '23505',
+      detail: 'Key (name)=(Ana) already exists.',
+    });
+    const { repo } = createFailingRepo(cause);
+    const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
+
+    await expect(repo.create(aggregate)).rejects.toMatchObject({
+      constructor: ConflictException,
+      response: {
+        statusCode: 409,
+        error: 'Conflict',
+        translation: 'Errors.UniqueConstraint',
+        params: { field: 'name', value: 'Ana' },
+      },
+    });
+  });
+
+  it('does NOT leak the SQL text or bound params into the exception message', async () => {
+    const cause = Object.assign(new Error('duplicate key value violates unique constraint'), {
+      code: '23505',
+      detail: 'Key (name)=(Ana) already exists.',
+    });
+    const { repo } = createFailingRepo(cause);
+    const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
+
+    const thrown: ConflictException = await repo.create(aggregate).then(
+      () => {
+        throw new Error('expected create to reject');
+      },
+      (error: ConflictException) => error,
+    );
+
+    // DrizzleQueryError.message embeds the full parametrized SQL text + bound
+    // params — none of it may reach the client through the GraphQL error
+    // pipeline (the Sequelize incumbent sends a generic message).
+    const response = thrown.getResponse() as { message: string };
+    expect(response.message).not.toContain('insert into');
+    expect(response.message).not.toContain('"users"');
+    expect(thrown.message).not.toContain('insert into');
+  });
+
+  it('lets a non-23505 database error propagate unchanged', async () => {
+    const cause = Object.assign(new Error('connection refused'), { code: '08006' });
+    const { repo } = createFailingRepo(cause);
+    const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
+
+    await expect(repo.create(aggregate)).rejects.toBeInstanceOf(DrizzleQueryError);
+  });
+});
+
+// ────────────────────────────────────────────────────────────────────
+// Transaction threading through repositoryOptions (group 9)
+// ────────────────────────────────────────────────────────────────────
+describe('DrizzleRepository — transaction threading', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('read methods run on the tx handle passed via repositoryOptions.transaction', async () => {
+    const { repo, db } = createRepo();
+    const tx = {
+      query: { users: { findMany: jest.fn().mockResolvedValue([]), findFirst: jest.fn() } },
+      $count: jest.fn().mockResolvedValue(0),
+    };
+
+    await repo.get({
+      cQMetadata: {
+        excludeMapModelToAggregate: true,
+        repositoryOptions: { transaction: tx },
+      },
+    });
+
+    expect(tx.query.users.findMany).toHaveBeenCalledTimes(1);
+    expect(db.query.users.findMany).not.toHaveBeenCalled();
+  });
+
+  it('write methods run on the tx handle passed via the write options', async () => {
+    const { repo, db } = createRepo({ row: null });
+    const { builder: txBuilder, calls: txCalls } = createThenableBuilder([{ id: UUID_A }]);
+    const tx = {
+      query: { users: { findMany: jest.fn(), findFirst: jest.fn().mockResolvedValue(null) } },
+      insert: jest.fn().mockReturnValue(txBuilder),
+    };
+    const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
+
+    await repo.create(aggregate, { createOptions: { transaction: tx } });
+
+    expect(tx.insert).toHaveBeenCalledWith(users);
+    expect(txCalls.returning).toHaveLength(1);
+    expect(db.insert).not.toHaveBeenCalled();
+  });
+
+  it('methods run on the base connection when no transaction is supplied', async () => {
+    const { repo, db } = createRepo();
+
+    await repo.get({ cQMetadata: { excludeMapModelToAggregate: true } });
+
+    expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ────────────────────────────────────────────────────────────────────
+// Write paths — explicit .returning() on every operation (group 6)
+// ────────────────────────────────────────────────────────────────────
+const makeAggregate = (data: Record<string, unknown>) =>
+  ({
+    ...data,
+    id: { value: data.id },
+    toRepository: () => data,
+  }) as any;
+
+describe('DrizzleRepository — write paths', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('create', () => {
+    it('inserts with .returning() when no duplicate exists', async () => {
+      const { repo, db, builderCalls } = createRepo({
+        row: null,
+        builderResult: [{ id: UUID_A, name: 'Ana' }],
+      });
+      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
+
+      await repo.create(aggregate);
+
+      // duplicate check went through findFirst with an eq filter on id
+      const finderConfig = db.query.users.findFirst.mock.calls[0][0];
+      expect(finderConfig.where).toEqual({ id: { eq: UUID_A } });
+
+      expect(db.insert).toHaveBeenCalledWith(users);
+      expect(builderCalls.values[0]).toEqual([{ id: UUID_A, name: 'Ana' }]);
+      expect(builderCalls.returning).toHaveLength(1);
+    });
+
+    it('throws ConflictException when the id already exists', async () => {
+      const { repo, db } = createRepo({ row: { id: UUID_A } });
+      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
+
+      await expect(repo.create(aggregate)).rejects.toBeInstanceOf(ConflictException);
+      expect(db.insert).not.toHaveBeenCalled();
+    });
+
+    it('invokes the createdAggregateHook after the insert', async () => {
+      const { repo } = createRepo({ row: null, builderResult: [{ id: UUID_A }] });
+      const hook = jest.spyOn(repo as any, 'createdAggregateHook');
+      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
+
+      await repo.create(aggregate);
+
+      expect(hook).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('insert (bulk)', () => {
+    it('bulk-inserts all rows with .returning()', async () => {
+      const { repo, db, builderCalls } = createRepo({
+        builderResult: [{ id: '1' }, { id: '2' }],
+      });
+      const aggregates = [makeAggregate({ id: '1' }), makeAggregate({ id: '2' })];
+
+      await repo.insert(aggregates);
+
+      expect(db.insert).toHaveBeenCalledWith(users);
+      expect(builderCalls.values[0]).toEqual([[{ id: '1' }, { id: '2' }]]);
+      expect(builderCalls.returning).toHaveLength(1);
+    });
+  });
+
+  describe('updateById', () => {
+    it('updates the found row with .returning(), cleaning undefined fields', async () => {
+      const { repo, db, builderCalls } = createRepo({
+        row: { id: UUID_A, name: 'Old' },
+        builderResult: [{ id: UUID_A, name: 'New' }],
+      });
+      const aggregate = makeAggregate({ id: UUID_A, name: 'New', notSet: undefined });
+
+      await repo.updateById(aggregate);
+
+      expect(db.update).toHaveBeenCalledWith(users);
+      const [payload] = builderCalls.set[0] as [Record<string, unknown>];
+      expect(payload).toEqual({ id: UUID_A, name: 'New' });
+      expect(payload).not.toHaveProperty('notSet');
+      expect(builderCalls.where).toHaveLength(1);
+      expect(builderCalls.where[0][0]).toBeDefined();
+      expect(builderCalls.returning).toHaveLength(1);
+    });
+
+    it('throws NotFoundException when the row does not exist', async () => {
+      const { repo, db } = createRepo({ row: null });
+      const aggregate = makeAggregate({ id: UUID_A });
+
+      await expect(repo.updateById(aggregate)).rejects.toBeInstanceOf(NotFoundException);
+      expect(db.update).not.toHaveBeenCalled();
+    });
+
+    // ITEM 3 pin: an explicit empty `findArguments` compiles an empty where —
+    // the pre-check `findFirst` still matches (mocked to return a row), so
+    // NotFoundException never fires, and the write reaches the last line of
+    // defense in `executeUpdate` (`assertWhereSqlPresent`) with `whereSql`
+    // undefined and `allowNoWhere` false (updateById never threads `allRows`).
+    it('updateById(aggregate, { findArguments: {} }) hits assertWhereSqlPresent, not NotFoundException', async () => {
+      const { repo, db } = createRepo({ row: { id: UUID_A, name: 'Old' } });
+      const aggregate = makeAggregate({ id: UUID_A, name: 'New' });
+
+      await expect(
+        repo.updateById(aggregate, { findArguments: {} }),
+      ).rejects.toBeInstanceOf(InternalServerErrorException);
+      expect(db.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('update', () => {
+    it('rejects an update without a where statement', async () => {
+      const { repo } = createRepo();
+      const aggregate = makeAggregate({ id: UUID_A });
+
+      await expect(repo.update(aggregate)).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    // ITEM 4: the plain `update()` guard message was copy-pasted from
+    // `updateAndIncrement()`'s wording ("To increment multiple records...").
+    // `update()` never increments anything — reword to say "update".
+    it('rejects an update without a where statement with an "update" (not "increment") message', async () => {
+      const { repo } = createRepo();
+      const aggregate = makeAggregate({ id: UUID_A });
+
+      await expect(repo.update(aggregate)).rejects.toThrow(
+        'To update multiple records, you must define a where statement else use allRows: true, property in updateOptions',
+      );
+    });
+
+    // Security regression pin: `where: {}` is truthy in JS — a `!queryStatement.where`
+    // guard alone lets it slip through and compile to `.where(undefined)`,
+    // which drizzle-orm executes as an unconditional full-table UPDATE.
+    it('rejects an update with an empty where object the same way as a missing where', async () => {
+      const { repo, db } = createRepo();
+      const aggregate = makeAggregate({ id: UUID_A });
+
+      await expect(repo.update(aggregate, { queryStatement: { where: {} } })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(db.update).not.toHaveBeenCalled();
+    });
+
+    it('allows an update with no where statement when allRows: true is set', async () => {
+      const { repo, db, builderCalls } = createRepo({ builderResult: [{ id: UUID_A }] });
+      const aggregate = makeAggregate({ id: UUID_A, name: 'X' });
+
+      await repo.update(aggregate, { updateOptions: { allRows: true } });
+
+      expect(db.update).toHaveBeenCalledWith(users);
+      expect(builderCalls.set).toHaveLength(1);
+    });
+
+    it('updates matching rows with .returning()', async () => {
+      const { repo, db, builderCalls } = createRepo({ builderResult: [{ id: UUID_A }] });
+      const aggregate = makeAggregate({ id: UUID_A, name: 'X' });
+
+      await repo.update(aggregate, {
+        queryStatement: { where: { name: { eq: 'Old' } } },
+      });
+
+      expect(db.update).toHaveBeenCalledWith(users);
+      expect(builderCalls.set).toHaveLength(1);
+      expect(builderCalls.where[0][0]).toBeDefined();
+      expect(builderCalls.returning).toHaveLength(1);
+    });
+  });
+
+  describe('updateAndIncrement', () => {
+    it('turns numeric payload fields into SQL increment expressions', async () => {
+      const { repo, builderCalls } = createRepo({ builderResult: [{ id: UUID_A }] });
+      const aggregate = makeAggregate({ id: UUID_A, name: 5 });
+
+      await repo.updateAndIncrement(aggregate, {
+        queryStatement: { where: { id: { eq: UUID_A } } },
+      });
+
+      const [payload] = builderCalls.set[0] as [Record<string, unknown>];
+      // numeric value replaced by a drizzle SQL expression (`"name" + 5`), not a raw number
+      expect(typeof payload.name).not.toBe('number');
+      expect(payload.name).toHaveProperty('queryChunks');
+    });
+
+    it('rejects an increment with an empty where object the same way as a missing where', async () => {
+      const { repo, db } = createRepo();
+      const aggregate = makeAggregate({ id: UUID_A, name: 5 });
+
+      await expect(
+        repo.updateAndIncrement(aggregate, { queryStatement: { where: {} } }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(db.update).not.toHaveBeenCalled();
+    });
+
+    it('allows an increment with no where statement when allRows: true is set', async () => {
+      const { repo, db, builderCalls } = createRepo({ builderResult: [{ id: UUID_A }] });
+      const aggregate = makeAggregate({ id: UUID_A, name: 5 });
+
+      await repo.updateAndIncrement(aggregate, {
+        updateAndIncrementOptions: { allRows: true },
+      });
+
+      expect(db.update).toHaveBeenCalledWith(users);
+      expect(builderCalls.set).toHaveLength(1);
+    });
+  });
+
+  describe('upsert', () => {
+    it('inserts with onConflictDoUpdate targeting the pk and .returning()', async () => {
+      const { repo, db, builderCalls } = createRepo({ builderResult: [{ id: UUID_A }] });
+      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
+
+      await repo.upsert(aggregate);
+
+      expect(db.insert).toHaveBeenCalledWith(users);
+      // the FULL data (including the conflict-target column) is still inserted
+      expect(builderCalls.values[0]).toEqual([{ id: UUID_A, name: 'Ana' }]);
+      const [conflictConfig] = builderCalls.onConflictDoUpdate[0] as [Record<string, unknown>];
+      expect(conflictConfig.target).toBe(users.id);
+      expect(builderCalls.returning).toHaveLength(1);
+    });
+
+    it('excludes the conflict-target column(s) from the ON CONFLICT DO UPDATE SET payload', async () => {
+      const { repo, builderCalls } = createRepo({ builderResult: [{ id: UUID_A }] });
+      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
+
+      await repo.upsert(aggregate);
+
+      // re-writing the conflict-target column (the pk here) on every
+      // conflicting upsert is pointless — it can never change — and, for a
+      // composite/business key acting as the conflict target, would be
+      // actively wrong to overwrite.
+      const [conflictConfig] = builderCalls.onConflictDoUpdate[0] as [Record<string, unknown>];
+      expect(conflictConfig.set).toEqual({ name: 'Ana' });
+      expect(conflictConfig.set).not.toHaveProperty('id');
+    });
+
+    it('excludes createdAt from the ON CONFLICT DO UPDATE SET payload when the caller provides one', async () => {
+      const { repo, builderCalls } = createRepo({ builderResult: [{ id: UUID_A }] });
+      const providedCreatedAt = '2020-01-01T00:00:00.000Z';
+      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana', createdAt: providedCreatedAt });
+
+      await repo.upsert(aggregate);
+
+      // createdAt travels in `values` (for the insert branch) but must NEVER
+      // rewrite an existing row's original createdAt on the conflict branch.
+      expect(builderCalls.values[0]).toEqual([
+        { id: UUID_A, name: 'Ana', createdAt: providedCreatedAt },
+      ]);
+      const [conflictConfig] = builderCalls.onConflictDoUpdate[0] as [Record<string, unknown>];
+      expect(conflictConfig.set).not.toHaveProperty('createdAt');
+    });
+  });
+
+  describe('deleteById', () => {
+    it('deletes the found row with .returning()', async () => {
+      const { repo, db, builderCalls } = createRepo({
+        row: { id: UUID_A },
+        builderResult: [{ id: UUID_A }],
+      });
+
+      await repo.deleteById(UUID_A);
+
+      expect(db.delete).toHaveBeenCalledWith(users);
+      expect(builderCalls.where[0][0]).toBeDefined();
+      expect(builderCalls.returning).toHaveLength(1);
+    });
+
+    it('throws NotFoundException when the row does not exist', async () => {
+      const { repo, db } = createRepo({ row: null });
+
+      await expect(repo.deleteById(UUID_A)).rejects.toBeInstanceOf(NotFoundException);
+      expect(db.delete).not.toHaveBeenCalled();
+    });
+
+    // Defense-in-depth pin (ITEM 2): `deleteById(undefined)` with no
+    // `findArguments` compiles an EMPTY where (`toEqWhere({})`), so the
+    // pre-check `findFirst` matches the FIRST row in the table instead of
+    // returning null — the NotFoundException guard never fires. Without the
+    // `executeDelete` last-line-of-defense, `compileWhereSql` would resolve
+    // to `undefined` and `.where(undefined)` would wipe every row.
+    it('deleteById(undefined) with no findArguments must NOT wipe the table', async () => {
+      const { repo, db } = createRepo({ row: { id: UUID_A, name: 'Ana' } });
+
+      // ITEM 3 pin: the last line of defense (`assertWhereSqlPresent` in
+      // drizzle-base.repository.ts) must fire the InternalServerErrorException
+      // branch specifically — not just "some" rejection — and db.delete must
+      // never be reached.
+      await expect(repo.deleteById(undefined)).rejects.toBeInstanceOf(
+        InternalServerErrorException,
+      );
+      expect(db.delete).not.toHaveBeenCalled();
+    });
+
+    // Same last-line-of-defense as above, on the same-shaped explicit call the
+    // ITEM description names directly: an empty `findArguments` compiles an
+    // empty where, `compileWhereSql` resolves to `undefined`, and
+    // `executeDelete`'s `allowNoWhere` stays `false` (deleteById never passes
+    // `allRows` through) — the InternalServerErrorException branch, not
+    // NotFoundException, must fire.
+    it('deleteById(undefined, { findArguments: {} }) hits assertWhereSqlPresent, not NotFoundException', async () => {
+      const { repo, db } = createRepo({ row: { id: UUID_A, name: 'Ana' } });
+
+      await expect(
+        repo.deleteById(undefined, { findArguments: {} }),
+      ).rejects.toBeInstanceOf(InternalServerErrorException);
+      expect(db.delete).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('explicit auditing wiring (no lifecycle hooks)', () => {
+    const createAuditing = () => ({ account: { id: 'acc-1' } }) as any;
+
+    it('create with auditing meta emits a CREATED audit event through the runner', async () => {
+      const { repo } = createRepo({
+        row: null,
+        builderResult: [{ id: UUID_A, name: 'Ana' }],
+      });
+      const auditing = createAuditing();
+      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
+
+      await repo.create(aggregate, { createOptions: { auditing } });
+
+      const runnerCreate = (repo as any).auditingRunner.create as jest.Mock;
+      expect(runnerCreate).toHaveBeenCalledTimes(1);
+      const [meta, , event, , modelName, auditableId, , newValue] = runnerCreate.mock.calls[0];
+      expect(meta).toBe(auditing);
+      expect(event).toBe('CREATED');
+      expect(modelName).toBe('User');
+      expect(auditableId).toBe(UUID_A);
+      expect(newValue).toEqual({ id: UUID_A, name: 'Ana' });
+    });
+
+    it('updateById with auditing meta emits UPDATED with old/new deltas from the pre-read row', async () => {
+      const { repo } = createRepo({
+        row: { id: UUID_A, name: 'Old' },
+        builderResult: [{ id: UUID_A, name: 'New' }],
+      });
+      const auditing = createAuditing();
+      const aggregate = makeAggregate({ id: UUID_A, name: 'New' });
+
+      await repo.updateById(aggregate, { updateByIdOptions: { auditing } });
+
+      const runnerCreate = (repo as any).auditingRunner.create as jest.Mock;
+      expect(runnerCreate).toHaveBeenCalledTimes(1);
+      const [, , event, , , , oldValue, newValue] = runnerCreate.mock.calls[0];
+      expect(event).toBe('UPDATED');
+      // previous state captured WITHOUT _previousDataValues: read-before-write
+      expect(oldValue).toEqual({ name: 'Old' });
+      expect(newValue).toEqual({ name: 'New' });
+    });
+
+    it('deleteById with auditing meta emits DELETED carrying the prior row', async () => {
+      const { repo } = createRepo({
+        row: { id: UUID_A, name: 'Ana' },
+        builderResult: [{ id: UUID_A }],
+      });
+      const auditing = createAuditing();
+
+      await repo.deleteById(UUID_A, { deleteOptions: { auditing } });
+
+      const runnerCreate = (repo as any).auditingRunner.create as jest.Mock;
+      expect(runnerCreate).toHaveBeenCalledTimes(1);
+      const [, , event, , , , oldValue] = runnerCreate.mock.calls[0];
+      expect(event).toBe('DELETED');
+      expect(oldValue).toEqual({ id: UUID_A, name: 'Ana' });
+    });
+
+    it('a write WITHOUT auditing meta emits no audit event', async () => {
+      const { repo } = createRepo({ row: null, builderResult: [{ id: UUID_A }] });
+      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
+
+      await repo.create(aggregate);
+
+      expect((repo as any).auditingRunner.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('delete', () => {
+    it('rejects a delete without a where statement', async () => {
+      const { repo } = createRepo();
+      await expect(repo.delete()).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    // Security regression pin — see the matching `update` test above for the
+    // `.where(undefined)` = full-table-write rationale (here: full-table DELETE).
+    it('rejects a delete with an empty where object the same way as a missing where', async () => {
+      const { repo, db } = createRepo();
+
+      await expect(repo.delete({ queryStatement: { where: {} } })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(db.delete).not.toHaveBeenCalled();
+    });
+
+    it('allows a delete with no where statement when allRows: true is set', async () => {
+      const { repo, db, builderCalls } = createRepo({ builderResult: [{ id: UUID_A }] });
+
+      await repo.delete({ deleteOptions: { allRows: true } });
+
+      expect(db.delete).toHaveBeenCalledWith(users);
+      expect(builderCalls.returning).toHaveLength(1);
+    });
+
+    it('deletes matching rows with .returning()', async () => {
+      const { repo, db, builderCalls } = createRepo({ builderResult: [{ id: UUID_A }] });
+
+      await repo.delete({ queryStatement: { where: { name: { eq: 'x' } } } });
+
+      expect(db.delete).toHaveBeenCalledWith(users);
+      expect(builderCalls.where[0][0]).toBeDefined();
+      expect(builderCalls.returning).toHaveLength(1);
+    });
+  });
+});
