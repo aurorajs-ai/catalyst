@@ -573,3 +573,95 @@ describe('DrizzleCriteria', () => {
     });
   });
 });
+
+// ────────────────────────────────────────────────────────────────────
+// Limitation (f) closed by retarget-cli-codegen-to-drizzle §11.1/11.2:
+// `implements()` threads `cQMetadata.timezone` through the DSL date-filter
+// handling — same observable behavior as the Sequelize incumbent
+// (`setSequelizeFunctions`): a scalar filter value matching the
+// `YYYY-MM-DD HH:mm:ss` timestamp shape is re-interpreted from the request
+// timezone into the datasource timezone (process.env.TZ) BEFORE the where
+// is compiled. Non-timestamp values and metadata without a timezone pass
+// through untouched.
+// ────────────────────────────────────────────────────────────────────
+describe('DrizzleCriteria — cQMetadata.timezone threading (limitation f)', () => {
+  const criteria = new DrizzleCriteria();
+  const originalTz = process.env.TZ;
+
+  beforeAll(() => {
+    process.env.TZ = 'UTC';
+  });
+
+  afterAll(() => {
+    process.env.TZ = originalTz;
+  });
+
+  it('normalizes a scalar timestamp filter value from the request timezone to the datasource timezone', () => {
+    const out = criteria.implements(
+      { where: { createdAt: { gte: '2024-06-15 14:30:00' } } },
+      { timezone: 'America/New_York' },
+    ) as { where: { createdAt: { gte: string } } };
+
+    // 14:30 in New York (EDT, UTC-4) = 18:30 UTC
+    expect(out.where.createdAt.gte).toBe('2024-06-15 18:30:00');
+  });
+
+  it('normalizes BOTH bounds of a between filter (decomposed to gte/lte)', () => {
+    const out = criteria.implements(
+      { where: { createdAt: { between: ['2024-06-15 00:00:00', '2024-06-15 23:59:59'] } } },
+      { timezone: 'America/New_York' },
+    ) as { where: { createdAt: { gte: string; lte: string } } };
+
+    expect(out.where.createdAt.gte).toBe('2024-06-15 04:00:00');
+    expect(out.where.createdAt.lte).toBe('2024-06-16 03:59:59');
+  });
+
+  it('normalizes timestamp elements inside an `in` array filter', () => {
+    const out = criteria.implements(
+      { where: { createdAt: { in: ['2024-06-15 14:30:00', '2024-06-16 14:30:00'] } } },
+      { timezone: 'America/New_York' },
+    ) as { where: { createdAt: { in: string[] } } };
+
+    expect(out.where.createdAt.in).toEqual(['2024-06-15 18:30:00', '2024-06-16 18:30:00']);
+  });
+
+  it('normalizes timestamp values inside a relation node where', () => {
+    const statement: AuroraQueryStatement = {
+      relations: {
+        role: { where: { updatedAt: { lt: '2024-06-15 14:30:00' } } },
+      },
+    };
+    const out = criteria.implements(
+      statement,
+      { timezone: 'America/New_York' },
+    ) as { with: { role: { where: { updatedAt: { lt: string } } } } };
+
+    expect(out.with.role.where.updatedAt.lt).toBe('2024-06-15 18:30:00');
+  });
+
+  it('leaves values untouched when cQMetadata has no timezone', () => {
+    const out = criteria.implements(
+      { where: { createdAt: { gte: '2024-06-15 14:30:00' } } },
+      {},
+    ) as { where: { createdAt: { gte: string } } };
+
+    expect(out.where.createdAt.gte).toBe('2024-06-15 14:30:00');
+  });
+
+  it('leaves values untouched when no cQMetadata is passed at all', () => {
+    const out = criteria.implements({
+      where: { createdAt: { gte: '2024-06-15 14:30:00' } },
+    }) as { where: { createdAt: { gte: string } } };
+
+    expect(out.where.createdAt.gte).toBe('2024-06-15 14:30:00');
+  });
+
+  it('leaves non-timestamp strings untouched even with a timezone present', () => {
+    const out = criteria.implements(
+      { where: { name: { eq: 'not-a-timestamp' }, createdAt: { isNull: false } } },
+      { timezone: 'America/New_York' },
+    ) as { where: { name: { eq: string } } };
+
+    expect(out.where.name.eq).toBe('not-a-timestamp');
+  });
+});

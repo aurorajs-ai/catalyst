@@ -4,7 +4,8 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { pgTable, primaryKey, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { AuroraQueryStatement } from '../../../../domain/persistence/aurora-query-dsl';
 import { DrizzleCriteria } from '../drizzle.criteria';
 import { DrizzleCatalystRepository } from './drizzle-catalyst.repository';
 
@@ -56,6 +57,7 @@ function createThenableBuilder(result: unknown) {
     values: (...args: unknown[]) => record('values', args),
     set: (...args: unknown[]) => record('set', args),
     onConflictDoUpdate: (...args: unknown[]) => record('onConflictDoUpdate', args),
+    onConflictDoNothing: (...args: unknown[]) => record('onConflictDoNothing', args),
     returning: (...args: unknown[]) => record('returning', args),
     then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
       Promise.resolve(result).then(resolve, reject),
@@ -453,5 +455,132 @@ describe('DrizzleCatalystRepository', () => {
       expect(builderCalls.where).toHaveLength(1);
       expect(builderCalls.limit).toBeUndefined();
     });
+  });
+});
+
+// ────────────────────────────────────────────────────────────────────
+// Limitation (b) closed by retarget-cli-codegen-to-drizzle §11.3/11.4:
+// `attachRelations` resolves the primary key from TABLE METADATA instead of
+// assuming a column literally named `id`. Tables with a non-`id` PK or a
+// composite PK re-attach their relations on the core-fallback path instead
+// of silently skipping them.
+// ────────────────────────────────────────────────────────────────────
+const coded = pgTable('coded', {
+  code: varchar('code').primaryKey(),
+  name: text('name'),
+  roleId: uuid('role_id'),
+});
+
+const membership = pgTable(
+  'membership',
+  {
+    userId: uuid('user_id'),
+    roleId: uuid('role_id'),
+    note: text('note'),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.roleId] })],
+);
+
+describe('attachRelations resolves the primary key from table metadata (limitation b)', () => {
+  it('re-attaches relations for a table whose PK is NOT named id (was silently skipped)', async () => {
+    const flatRows = [
+      { code: 'A', name: 'Ana', roleId: UUID_A },
+      { code: 'B', name: 'Bob', roleId: UUID_A },
+    ];
+    const relatedRows = [
+      { code: 'A', role: { id: UUID_A, name: 'admin' } },
+      { code: 'B', role: { id: UUID_A, name: 'admin' } },
+    ];
+    const { repo, db } = createRepo({
+      table: coded,
+      queryKey: 'coded',
+      rows: relatedRows,
+      builderResult: flatRows,
+    });
+    Object.assign(repo, {
+      relationJoins: {
+        role: { table: roles, sourceColumn: coded.roleId, targetColumn: roles.id },
+      },
+    });
+
+    const statement: AuroraQueryStatement = {
+      order: [{ field: 'role.name', dir: 'asc' }],
+      relations: { role: true },
+    };
+    const result = await repo.get({ queryStatement: statement });
+
+    // the shaping query MUST have run, keyed by the REAL pk column (code)
+    expect(db.query.coded.findMany).toHaveBeenCalledTimes(1);
+    expect(db.query.coded.findMany).toHaveBeenCalledWith({
+      where: { code: { in: ['A', 'B'] } },
+      with: { role: true },
+    });
+    expect(result).toEqual([
+      { code: 'A', name: 'Ana', roleId: UUID_A, role: { id: UUID_A, name: 'admin' } },
+      { code: 'B', name: 'Bob', roleId: UUID_A, role: { id: UUID_A, name: 'admin' } },
+    ]);
+  });
+
+  it('re-attaches relations for a table with a COMPOSITE primary key', async () => {
+    const UUID_B = '33333333-3333-4333-8333-333333333333';
+    const flatRows = [
+      { userId: UUID_A, roleId: UUID_B, note: 'x' },
+    ];
+    const relatedRows = [
+      { userId: UUID_A, roleId: UUID_B, role: { id: UUID_B, name: 'admin' } },
+    ];
+    const { repo, db } = createRepo({
+      table: membership,
+      queryKey: 'membership',
+      rows: relatedRows,
+      builderResult: flatRows,
+    });
+    Object.assign(repo, {
+      relationJoins: {
+        role: { table: roles, sourceColumn: membership.roleId, targetColumn: roles.id },
+      },
+    });
+
+    const statement: AuroraQueryStatement = {
+      order: [{ field: 'role.name', dir: 'asc' }],
+      relations: { role: true },
+    };
+    const result = await repo.get({ queryStatement: statement });
+
+    expect(db.query.membership.findMany).toHaveBeenCalledTimes(1);
+    const findManyConfig = (db.query.membership.findMany as jest.Mock).mock.calls[0][0];
+    // composite key: one OR branch per parent row, matching BOTH pk columns
+    expect(findManyConfig.with).toEqual({ role: true });
+    expect(findManyConfig.where).toEqual({
+      OR: [{ userId: { eq: UUID_A }, roleId: { eq: UUID_B } }],
+    });
+    expect(result).toEqual([
+      { userId: UUID_A, roleId: UUID_B, note: 'x', role: { id: UUID_B, name: 'admin' } },
+    ]);
+  });
+
+  it('still works for the conventional id PK (regression guard)', async () => {
+    const flatRows = [{ id: UUID_A, name: 'Ana', roleId: UUID_A }];
+    const relatedRows = [{ id: UUID_A, role: { id: UUID_A, name: 'admin' } }];
+    const { repo, db } = createRepo({ rows: relatedRows, builderResult: flatRows });
+    Object.assign(repo, {
+      relationJoins: {
+        role: { table: roles, sourceColumn: stamped.roleId, targetColumn: roles.id },
+      },
+    });
+
+    const statement: AuroraQueryStatement = {
+      order: [{ field: 'role.name', dir: 'asc' }],
+      relations: { role: true },
+    };
+    const result = await repo.get({ queryStatement: statement });
+
+    expect(db.query.stamped.findMany).toHaveBeenCalledWith({
+      where: { id: { in: [UUID_A] } },
+      with: { role: true },
+    });
+    expect(result).toEqual([
+      { id: UUID_A, name: 'Ana', roleId: UUID_A, role: { id: UUID_A, name: 'admin' } },
+    ]);
   });
 });

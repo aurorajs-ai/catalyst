@@ -1,4 +1,7 @@
-import { asc, avg, count, desc, eq, getTableColumns, max, min, relationsFilterToSQL, sum } from 'drizzle-orm';
+import dayjs from 'dayjs';
+import timezone from 'dayjs/plugin/timezone';
+import utc from 'dayjs/plugin/utc';
+import { asc, avg, count, desc, eq, getColumns, max, min, relationsFilterToSQL, sum } from 'drizzle-orm';
 import { isEmpty, merge } from 'lodash';
 import {
   AURORA_LOGICAL_OPERATOR,
@@ -13,9 +16,13 @@ import {
   AuroraWhereClause,
   AuroraWhereLeaf,
   CQMetadata,
+  DateTime,
   ICriteria,
   QueryStatement,
 } from '../../../domain';
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 /** RQB v2 `where` shape produced by the translation — Aurora operator keys renamed. */
 export type DrizzleRqbWhere = Record<string, unknown>;
@@ -159,9 +166,9 @@ const AGGREGATE_FUNCTION_BUILDERS: Record<AuroraAggregateFunction, (column: unkn
  * port signature and the new DSL type.
  */
 export class DrizzleCriteria implements ICriteria {
-  implements(queryStatement?: QueryStatement, _cQMetadata?: CQMetadata): QueryStatement {
+  implements(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): QueryStatement {
     const dsl: AuroraQueryStatement = AuroraQueryDslValidator.validate(queryStatement ?? {});
-    return this.translate(dsl);
+    return this.translate(dsl, cQMetadata);
   }
 
   mergeQueryConstraintStatement(
@@ -192,9 +199,13 @@ export class DrizzleCriteria implements ICriteria {
    * `ICriteria` port) so repositories can consume the richly-typed result
    * directly instead of reading loosely-typed fields off `QueryStatement`.
    */
-  translate(queryStatement: AuroraQueryStatement): DrizzleQueryTranslation {
-    const where = this.translateWhereClause(queryStatement.where);
-    const withClause = this.translateRelationsBlock(queryStatement.relations);
+  translate(
+    queryStatement: AuroraQueryStatement,
+    cQMetadata?: CQMetadata,
+  ): DrizzleQueryTranslation {
+    const requestTimezone = cQMetadata?.timezone;
+    const where = this.translateWhereClause(queryStatement.where, requestTimezone);
+    const withClause = this.translateRelationsBlock(queryStatement.relations, requestTimezone);
 
     const needsAggregationFallback = queryStatement.aggregation !== undefined;
     const needsOrderFallback = this.hasRelationOrderColumn(queryStatement.order);
@@ -249,7 +260,7 @@ export class DrizzleCriteria implements ICriteria {
     // query keyed on the returned parent ids (see `attachRelations`).
     let query = aggregation
       ? db.select(this.buildAggregationSelection(baseTable, relationJoins, aggregation))
-      : db.select(getTableColumns(baseTable as never));
+      : db.select(getColumns(baseTable as never));
 
     query = query.from(baseTable);
 
@@ -319,7 +330,10 @@ export class DrizzleCriteria implements ICriteria {
   // where / relations / order translation (RQB v2 object syntax)
   // ────────────────────────────────────────────────────────────────
 
-  private translateWhereClause(where?: AuroraWhereClause): DrizzleRqbWhere | undefined {
+  private translateWhereClause(
+    where?: AuroraWhereClause,
+    requestTimezone?: string,
+  ): DrizzleRqbWhere | undefined {
     if (!where) return undefined;
 
     const translated: DrizzleRqbWhere = {};
@@ -327,7 +341,7 @@ export class DrizzleCriteria implements ICriteria {
     for (const [key, value] of Object.entries(where)) {
       if (key === AURORA_LOGICAL_OPERATOR.AND || key === AURORA_LOGICAL_OPERATOR.OR) {
         translated[LOGICAL_OPERATOR_TO_RQB[key]] = (value as AuroraWhereClause[]).map((clause) =>
-          this.translateWhereClause(clause),
+          this.translateWhereClause(clause, requestTimezone),
         );
         continue;
       }
@@ -335,6 +349,7 @@ export class DrizzleCriteria implements ICriteria {
       if (key === AURORA_LOGICAL_OPERATOR.NOT) {
         translated[LOGICAL_OPERATOR_TO_RQB[key]] = this.translateWhereClause(
           value as AuroraWhereClause,
+          requestTimezone,
         );
         continue;
       }
@@ -345,17 +360,19 @@ export class DrizzleCriteria implements ICriteria {
         childKeys.length > 0 && childKeys.every((key) => WHERE_LEAF_OPERATOR_KEYS.has(key));
 
       translated[key] = isLeaf
-        ? this.translateWhereLeaf(child as AuroraWhereLeaf)
-        : this.translateWhereClause(child as AuroraWhereClause);
+        ? this.translateWhereLeaf(child as AuroraWhereLeaf, requestTimezone)
+        : this.translateWhereClause(child as AuroraWhereClause, requestTimezone);
     }
 
     return translated;
   }
 
-  private translateWhereLeaf(leaf: AuroraWhereLeaf): DrizzleRqbWhere {
+  private translateWhereLeaf(leaf: AuroraWhereLeaf, requestTimezone?: string): DrizzleRqbWhere {
     const translated: DrizzleRqbWhere = {};
 
-    for (const [operator, value] of Object.entries(leaf)) {
+    for (const [operator, rawValue] of Object.entries(leaf)) {
+      const value = this.normalizeTimestampFilterValue(rawValue, requestTimezone);
+
       if (operator === AURORA_WHERE_OPERATOR.IS_NULL) {
         translated[value ? 'isNull' : 'isNotNull'] = true;
         continue;
@@ -380,24 +397,53 @@ export class DrizzleCriteria implements ICriteria {
     return translated;
   }
 
-  private translateRelationsBlock(relations?: AuroraRelationsBlock): DrizzleRqbWith | undefined {
+  /**
+   * Limitation (f) closed (deferred by F1 to F2): re-interprets a filter
+   * value that LOOKS like a timestamp (`YYYY-MM-DD HH:mm:ss`) from the
+   * request timezone (`cQMetadata.timezone`) into the datasource timezone
+   * (`process.env.TZ`), mirroring the Sequelize incumbent's
+   * `setSequelizeFunctions` date handling. Arrays (`in`, `between` bounds)
+   * are normalized element-wise; everything else passes through untouched.
+   */
+  private normalizeTimestampFilterValue(value: unknown, requestTimezone?: string): unknown {
+    if (!requestTimezone) return value;
+
+    if (Array.isArray(value)) {
+      return value.map((element) => this.normalizeTimestampFilterValue(element, requestTimezone));
+    }
+
+    if (!DateTime.isTimestamp(value)) return value;
+
+    return dayjs
+      .tz(value as string, requestTimezone)
+      .tz(process.env.TZ ?? dayjs.tz.guess?.() ?? 'UTC')
+      .format('YYYY-MM-DD HH:mm:ss');
+  }
+
+  private translateRelationsBlock(
+    relations?: AuroraRelationsBlock,
+    requestTimezone?: string,
+  ): DrizzleRqbWith | undefined {
     if (!relations) return undefined;
 
     const translated: DrizzleRqbWith = {};
     for (const [name, node] of Object.entries(relations)) {
-      translated[name] = node === true ? true : this.translateRelationNode(node);
+      translated[name] = node === true ? true : this.translateRelationNode(node, requestTimezone);
     }
     return translated;
   }
 
-  private translateRelationNode(node: AuroraRelationNode): Exclude<DrizzleRqbWith[string], true> {
+  private translateRelationNode(
+    node: AuroraRelationNode,
+    requestTimezone?: string,
+  ): Exclude<DrizzleRqbWith[string], true> {
     // Emit only defined keys (same convention as `toRqbFindConfig`) — an
     // `undefined` `where`/`orderBy`/`with` still travels as an own key
     // otherwise, which changes the RQB v2 config shape unnecessarily.
     const translated: Exclude<DrizzleRqbWith[string], true> = {};
-    const where = this.translateWhereClause(node.where);
+    const where = this.translateWhereClause(node.where, requestTimezone);
     const orderBy = this.toRqbOrderBy(node.order);
-    const withClause = this.translateRelationsBlock(node.relations);
+    const withClause = this.translateRelationsBlock(node.relations, requestTimezone);
 
     if (where !== undefined) translated.where = where;
     if (orderBy !== undefined) translated.orderBy = orderBy;
