@@ -13,11 +13,11 @@ import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
 import { toCamelCase } from '../utils/string-utils.js';
 import { DELETED_AT_FIELD, TIMESTAMP_FIELDS } from './config.js';
 import {
-  hasBelongsToDecorator,
-  hasBelongsToManyDecorator,
-  hasColumnDecorator,
-  hasHasManyDecorator,
-  hasHasOneDecorator,
+  isDrizzleColumn,
+  isDrizzleManyRelation,
+  isDrizzleManyToManyRelation,
+  isDrizzleOneRelationInverse,
+  isDrizzleOneRelationOwner,
   isPivot,
 } from './property-predicates.js';
 import { WidgetType } from './widget-type.js';
@@ -125,25 +125,32 @@ export const hasPivotProperties = (props: Property[]): boolean =>
 export const hasCompositePrimaryKeys = (props: Property[]): boolean =>
   props.filter((p) => p.primaryKey).length > 1;
 
-export const hasForeignKeyDecoratorProperties = (props: Property[]): boolean =>
+/**
+ * True when at least one property owns a physical FK column — many-to-one or
+ * one-to-one (successor of `hasForeignKeyDecoratorProperties`, which decided
+ * whether the Sequelize model imported the `ForeignKey` decorator). In
+ * Drizzle a FK is an inline `.references(...)` on the column itself, so this
+ * decides whether the schema template adds that modifier — no import needed.
+ */
+export const hasDrizzleForeignKeyColumnProperties = (props: Property[]): boolean =>
   props?.some(
     (p) =>
-      (hasColumnDecorator(p) && p.relationship?.type === 'one-to-one') ||
-      (hasColumnDecorator(p) && p.relationship?.type === 'many-to-one'),
+      (isDrizzleColumn(p) && p.relationship?.type === 'one-to-one') ||
+      (isDrizzleColumn(p) && p.relationship?.type === 'many-to-one'),
   );
 
-export const hasBelongsToManyDecoratorProperties = (
+export const hasDrizzleManyToManyRelationProperties = (
   props: Property[],
-): boolean => props?.some(hasBelongsToManyDecorator);
+): boolean => props?.some(isDrizzleManyToManyRelation);
 
-export const hasHasManyDecoratorProperties = (props: Property[]): boolean =>
-  props?.some(hasHasManyDecorator);
+export const hasDrizzleManyRelationProperties = (props: Property[]): boolean =>
+  props?.some(isDrizzleManyRelation);
 
-export const hasHasOneDecoratorProperties = (props: Property[]): boolean =>
-  props?.some(hasHasOneDecorator);
+export const hasDrizzleOneRelationInverseProperties = (props: Property[]): boolean =>
+  props?.some(isDrizzleOneRelationInverse);
 
-export const hasBelongsToDecoratorProperties = (props: Property[]): boolean =>
-  props?.some(hasBelongsToDecorator);
+export const hasDrizzleOneRelationOwnerProperties = (props: Property[]): boolean =>
+  props?.some(isDrizzleOneRelationOwner);
 
 export const getI18nProperties = (props: Property[]): Property[] =>
   props?.filter((p) => p.isI18n);

@@ -3,13 +3,13 @@ import { expect } from 'chai';
 import type { Property } from '../../../src/generator/domain/model.js';
 
 import {
-  hasBelongsToDecorator,
-  hasBelongsToManyDecorator,
-  hasColumnDecorator,
-  hasHasManyDecorator,
-  hasHasOneDecorator,
   isAutoIncrement,
   isBinary,
+  isDrizzleColumn,
+  isDrizzleManyRelation,
+  isDrizzleManyToManyRelation,
+  isDrizzleOneRelationInverse,
+  isDrizzleOneRelationOwner,
   isI18n,
   isManyToMany,
   isManyToOne,
@@ -202,9 +202,9 @@ describe('property-predicates', () => {
     });
   });
 
-  describe('hasColumnDecorator', () => {
+  describe('isDrizzleColumn', () => {
     it('returns true for regular column', () => {
-      expect(hasColumnDecorator(makeProperty())).to.be.true;
+      expect(isDrizzleColumn(makeProperty())).to.be.true;
     });
 
     it('returns false for one-to-many relationship', () => {
@@ -212,7 +212,7 @@ describe('property-predicates', () => {
         relationship: { aggregateName: 'Item', avoidConstraint: false, field: '', modulePath: 'app/item', type: 'one-to-many' },
         type: 'relationship',
       });
-      expect(hasColumnDecorator(prop)).to.be.false;
+      expect(isDrizzleColumn(prop)).to.be.false;
     });
 
     it('returns false for many-to-many relationship', () => {
@@ -220,7 +220,7 @@ describe('property-predicates', () => {
         relationship: { aggregateName: 'Tag', avoidConstraint: false, field: '', modulePath: 'app/tag', type: 'many-to-many' },
         type: 'relationship',
       });
-      expect(hasColumnDecorator(prop)).to.be.false;
+      expect(isDrizzleColumn(prop)).to.be.false;
     });
 
     it('returns false for one-to-one without field', () => {
@@ -228,7 +228,7 @@ describe('property-predicates', () => {
         relationship: { aggregateName: 'Profile', avoidConstraint: false, field: '', modulePath: 'app/profile', type: 'one-to-one' },
         type: 'relationship',
       });
-      expect(hasColumnDecorator(prop)).to.be.false;
+      expect(isDrizzleColumn(prop)).to.be.false;
     });
 
     it('returns true for one-to-one with field', () => {
@@ -236,7 +236,7 @@ describe('property-predicates', () => {
         relationship: { aggregateName: 'Profile', avoidConstraint: false, field: 'profileId', modulePath: 'app/profile', type: 'one-to-one' },
         type: 'id',
       });
-      expect(hasColumnDecorator(prop)).to.be.true;
+      expect(isDrizzleColumn(prop)).to.be.true;
     });
 
     it('returns true for many-to-one with field', () => {
@@ -244,17 +244,17 @@ describe('property-predicates', () => {
         relationship: { aggregateName: 'Category', avoidConstraint: false, field: 'categoryId', modulePath: 'app/category', type: 'many-to-one' },
         type: 'id',
       });
-      expect(hasColumnDecorator(prop)).to.be.true;
+      expect(isDrizzleColumn(prop)).to.be.true;
     });
   });
 
-  describe('hasBelongsToDecorator', () => {
+  describe('isDrizzleOneRelationOwner', () => {
     it('returns true for many-to-one with field', () => {
       const prop = makeProperty({
         relationship: { aggregateName: 'Category', avoidConstraint: false, field: 'categoryId', modulePath: 'app/category', type: 'many-to-one' },
         type: 'id',
       });
-      expect(hasBelongsToDecorator(prop)).to.be.true;
+      expect(isDrizzleOneRelationOwner(prop)).to.be.true;
     });
 
     it('returns true for one-to-one with field', () => {
@@ -262,7 +262,7 @@ describe('property-predicates', () => {
         relationship: { aggregateName: 'Profile', avoidConstraint: false, field: 'profileId', modulePath: 'app/profile', type: 'one-to-one' },
         type: 'id',
       });
-      expect(hasBelongsToDecorator(prop)).to.be.true;
+      expect(isDrizzleOneRelationOwner(prop)).to.be.true;
     });
 
     it('returns false for many-to-one without field', () => {
@@ -270,17 +270,17 @@ describe('property-predicates', () => {
         relationship: { aggregateName: 'Category', avoidConstraint: false, field: '', modulePath: 'app/category', type: 'many-to-one' },
         type: 'id',
       });
-      expect(hasBelongsToDecorator(prop)).to.be.false;
+      expect(isDrizzleOneRelationOwner(prop)).to.be.false;
     });
   });
 
-  describe('hasHasOneDecorator', () => {
+  describe('isDrizzleOneRelationInverse', () => {
     it('returns true for one-to-one without field', () => {
       const prop = makeProperty({
         relationship: { aggregateName: 'Profile', avoidConstraint: false, field: '', modulePath: 'app/profile', type: 'one-to-one' },
         type: 'relationship',
       });
-      expect(hasHasOneDecorator(prop)).to.be.true;
+      expect(isDrizzleOneRelationInverse(prop)).to.be.true;
     });
 
     it('returns false for one-to-one with field', () => {
@@ -288,17 +288,17 @@ describe('property-predicates', () => {
         relationship: { aggregateName: 'Profile', avoidConstraint: false, field: 'profileId', modulePath: 'app/profile', type: 'one-to-one' },
         type: 'id',
       });
-      expect(hasHasOneDecorator(prop)).to.be.false;
+      expect(isDrizzleOneRelationInverse(prop)).to.be.false;
     });
   });
 
-  describe('hasHasManyDecorator', () => {
+  describe('isDrizzleManyRelation', () => {
     it('returns true for one-to-many', () => {
       const prop = makeProperty({
         relationship: { aggregateName: 'Item', avoidConstraint: false, field: '', modulePath: 'app/item', type: 'one-to-many' },
         type: 'relationship',
       });
-      expect(hasHasManyDecorator(prop)).to.be.true;
+      expect(isDrizzleManyRelation(prop)).to.be.true;
     });
 
     it('returns false for many-to-one', () => {
@@ -306,17 +306,17 @@ describe('property-predicates', () => {
         relationship: { aggregateName: 'Category', avoidConstraint: false, field: 'categoryId', modulePath: 'app/category', type: 'many-to-one' },
         type: 'id',
       });
-      expect(hasHasManyDecorator(prop)).to.be.false;
+      expect(isDrizzleManyRelation(prop)).to.be.false;
     });
   });
 
-  describe('hasBelongsToManyDecorator', () => {
+  describe('isDrizzleManyToManyRelation', () => {
     it('returns true for many-to-many', () => {
       const prop = makeProperty({
         relationship: { aggregateName: 'Tag', avoidConstraint: false, field: '', modulePath: 'app/tag', singularName: 'tag', type: 'many-to-many' },
         type: 'relationship',
       });
-      expect(hasBelongsToManyDecorator(prop)).to.be.true;
+      expect(isDrizzleManyToManyRelation(prop)).to.be.true;
     });
 
     it('returns false for one-to-many', () => {
@@ -324,7 +324,7 @@ describe('property-predicates', () => {
         relationship: { aggregateName: 'Item', avoidConstraint: false, field: '', modulePath: 'app/item', type: 'one-to-many' },
         type: 'relationship',
       });
-      expect(hasBelongsToManyDecorator(prop)).to.be.false;
+      expect(isDrizzleManyToManyRelation(prop)).to.be.false;
     });
   });
 });

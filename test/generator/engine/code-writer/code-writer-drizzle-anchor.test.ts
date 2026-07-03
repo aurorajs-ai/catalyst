@@ -1,0 +1,279 @@
+/**
+ * code-writer — Drizzle AST anchor (retarget-cli-codegen-to-drizzle §8,
+ * design D3).
+ *
+ * The old anchor was the `SequelizeModule.forFeature([...])` call expression
+ * inside the @api module's `imports:` array — `getModelArrayArgument()` found
+ * it or THREW. Its successor is the per-BC relations file
+ * (`@api/<bc>/<bc>.relations.ts`) with the stably-named exported variable
+ * `<bcCamel>Schema`: the code-writer upserts each module's table entry there
+ * idempotently, CREATING the file when it does not exist yet (first module of
+ * a BC — no throw).
+ *
+ * Also covered: `declareBackApplicationItemsInModule` registers providers/
+ * controllers WITHOUT touching the module's `imports:` array (no model
+ * registration exists in the Drizzle world), and
+ * `generateBackAppBoundedContextReferences` aggregates
+ * `<Bc>Drizzle<Mod>Repository` (no Model entry, no Sequelize name, no I18n
+ * variant).
+ */
+
+import { expect } from 'chai';
+import fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+import type { ModuleDefinitionSchema, Property } from '../../../../src/generator/domain/model.js';
+
+import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+
+interface Sandbox {
+  cleanup: () => void;
+  root: string;
+  srcDir: string;
+}
+
+function makeSandbox(): Sandbox {
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'code-writer-drizzle-'));
+  const srcDir = path.join(root, 'src');
+  fs.mkdirSync(srcDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(root, 'tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: {
+        module: 'ESNext',
+        moduleResolution: 'NodeNext',
+        target: 'ES2022',
+      },
+    }),
+    'utf8',
+  );
+
+  const originalCwd = process.cwd();
+  process.chdir(root);
+
+  return {
+    cleanup() {
+      process.chdir(originalCwd);
+      fs.rmSync(root, { force: true, recursive: true });
+    },
+    root,
+    srcDir,
+  };
+}
+
+function makeCodeWriter(srcDir: string, moduleName = 'user', moduleNames = 'users'): CodeWriter {
+  return new CodeWriter({
+    aggregateName: 'IamUser',
+    apiDirectory: '@api',
+    appDirectory: '@app',
+    boundedContextName: 'iam',
+    hasI18n: false,
+    moduleName,
+    moduleNames,
+    srcDirectory: path.relative(process.cwd(), srcDir),
+  });
+}
+
+/** The Drizzle-shaped @api module the template now emits — NO SequelizeModule.forFeature. */
+const DRIZZLE_MODULE_SOURCE = `import { SharedModule } from '@aurora/shared.module';
+import { Module } from '@nestjs/common';
+import { IamSeeder } from './iam.seeder';
+
+@Module({
+  imports: [
+    SharedModule,
+  ],
+  controllers: [],
+  providers: [
+    IamSeeder,
+  ],
+})
+export class IamModule {}
+`;
+
+/** The Drizzle-shaped @app BC barrel scaffold — no <Bc>Models aggregator. */
+const APP_BARREL_SOURCE = `export const IamHandlers = [];
+export const IamServices = [];
+export const IamRepositories = [];
+`;
+
+function writeApiModule(srcDir: string): string {
+  const dir = path.join(srcDir, '@api', 'iam');
+  fs.mkdirSync(dir, { recursive: true });
+  const filePath = path.join(dir, 'iam.module.ts');
+  fs.writeFileSync(filePath, DRIZZLE_MODULE_SOURCE, 'utf8');
+  return filePath;
+}
+
+function writeAppBarrel(srcDir: string): string {
+  const dir = path.join(srcDir, '@app', 'iam');
+  fs.mkdirSync(dir, { recursive: true });
+  const filePath = path.join(dir, 'index.ts');
+  fs.writeFileSync(filePath, APP_BARREL_SOURCE, 'utf8');
+  return filePath;
+}
+
+function makeSchema(moduleName: string, moduleNames: string): ModuleDefinitionSchema {
+  return {
+    aggregateName: `Iam${moduleName[0].toUpperCase()}${moduleName.slice(1)}`,
+    aggregateProperties: [
+      { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+      { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
+    ],
+    boundedContextName: 'iam',
+    hasAuditing: false,
+    hasOAuth: false,
+    hasTenant: false,
+    moduleName,
+    moduleNames,
+  };
+}
+
+const USER_PROPERTIES: Property[] = [
+  { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+  { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
+];
+
+describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
+  let sandbox: Sandbox;
+
+  beforeEach(() => {
+    sandbox = makeSandbox();
+  });
+
+  afterEach(() => {
+    sandbox.cleanup();
+  });
+
+  describe('declareBackApplicationItemsInModule — no SequelizeModule.forFeature anchor', () => {
+    it('does NOT throw on a Drizzle-shaped module without SequelizeModule.forFeature', () => {
+      const modulePath = writeApiModule(sandbox.srcDir);
+      const writer = makeCodeWriter(sandbox.srcDir);
+
+      expect(() => writer.declareBackApplicationItemsInModule()).to.not.throw();
+
+      const written = fs.readFileSync(modulePath, 'utf8');
+      expect(written).to.not.contain('SequelizeModule');
+    });
+
+    it('registers handlers/services/repositories/resolvers as providers and controllers', () => {
+      const modulePath = writeApiModule(sandbox.srcDir);
+      const writer = makeCodeWriter(sandbox.srcDir);
+
+      writer.declareBackApplicationItemsInModule();
+
+      const written = fs.readFileSync(modulePath, 'utf8');
+      expect(written).to.contain('...IamHandlers');
+      expect(written).to.contain('...IamServices');
+      expect(written).to.contain('...IamRepositories');
+      expect(written).to.contain('...IamUserApiResolvers');
+      expect(written).to.contain('...IamUserApiControllers');
+    });
+
+    it('does NOT import or register a <Bc>Models aggregator (no model registration in Drizzle)', () => {
+      const modulePath = writeApiModule(sandbox.srcDir);
+      const writer = makeCodeWriter(sandbox.srcDir);
+
+      writer.declareBackApplicationItemsInModule();
+
+      const written = fs.readFileSync(modulePath, 'utf8');
+      expect(written).to.not.contain('IamModels');
+    });
+  });
+
+  describe('declareBackSchemaInBcRelations — stably-named exported schema anchor', () => {
+    it('CREATES the per-BC relations file with the exported anchor when missing (first module — no throw)', () => {
+      const writer = makeCodeWriter(sandbox.srcDir);
+
+      expect(() => writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'))).to.not.throw();
+
+      const relationsPath = path.join(sandbox.srcDir, '@api', 'iam', 'iam.relations.ts');
+      expect(fs.existsSync(relationsPath), 'relations file must be created').to.be.true;
+
+      const written = fs.readFileSync(relationsPath, 'utf8');
+      expect(written).to.contain('export const iamSchema');
+      expect(written).to.contain('export const iamRelations = defineRelations(iamSchema');
+      expect(written).to.contain('iamUser: iamUserTable,');
+      expect(written).to.match(/import \{ iamUserTable \} from '@app\/iam\/user'/);
+    });
+
+    it('is idempotent — registering the same module twice yields identical content', () => {
+      const writer = makeCodeWriter(sandbox.srcDir);
+      const schema = makeSchema('user', 'users');
+
+      writer.declareBackSchemaInBcRelations(schema);
+      const relationsPath = path.join(sandbox.srcDir, '@api', 'iam', 'iam.relations.ts');
+      const once = fs.readFileSync(relationsPath, 'utf8');
+
+      writer.declareBackSchemaInBcRelations(schema);
+      const twice = fs.readFileSync(relationsPath, 'utf8');
+
+      expect(twice).to.equal(once);
+    });
+
+    it('registering a SECOND module upserts only its entry, preserving the first', () => {
+      const writer = makeCodeWriter(sandbox.srcDir);
+      writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
+      writer.declareBackSchemaInBcRelations(makeSchema('role', 'roles'));
+
+      const relationsPath = path.join(sandbox.srcDir, '@api', 'iam', 'iam.relations.ts');
+      const written = fs.readFileSync(relationsPath, 'utf8');
+
+      expect(written).to.contain('iamUser: iamUserTable,');
+      expect(written).to.contain('iamRole: iamRoleTable,');
+    });
+
+    it('throws a descriptive error when the file exists but the anchor variable is missing (corrupted file)', () => {
+      const dir = path.join(sandbox.srcDir, '@api', 'iam');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'iam.relations.ts'), '// not a relations file\n', 'utf8');
+
+      const writer = makeCodeWriter(sandbox.srcDir);
+
+      expect(() => writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'))).to.throw(
+        /iamSchema/,
+      );
+    });
+  });
+
+  describe('generateBackAppBoundedContextReferences — Drizzle repository naming', () => {
+    it('aggregates <Bc>Drizzle<Mod>Repository into <Bc>Repositories (import + array item)', () => {
+      const barrelPath = writeAppBarrel(sandbox.srcDir);
+      const writer = makeCodeWriter(sandbox.srcDir);
+
+      writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+
+      const written = fs.readFileSync(barrelPath, 'utf8');
+      expect(written).to.contain('IamDrizzleUserRepository');
+      expect(written).to.match(/IamRepositories = \[[^\]]*IamDrizzleUserRepository/s);
+      expect(written).to.contain('...IamUserHandlers');
+      expect(written).to.contain('...IamUserServices');
+    });
+
+    it('does NOT emit the Sequelize repository name, a Model entry, or the I18n variant', () => {
+      const barrelPath = writeAppBarrel(sandbox.srcDir);
+      const writer = makeCodeWriter(sandbox.srcDir);
+
+      writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+
+      const written = fs.readFileSync(barrelPath, 'utf8');
+      expect(written).to.not.contain('IamSequelizeUserRepository');
+      expect(written).to.not.contain('IamUserModel');
+      expect(written).to.not.contain('I18n');
+    });
+
+    it('is idempotent — running twice yields identical content', () => {
+      const barrelPath = writeAppBarrel(sandbox.srcDir);
+      const writer = makeCodeWriter(sandbox.srcDir);
+
+      writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+      const once = fs.readFileSync(barrelPath, 'utf8');
+
+      writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+      const twice = fs.readFileSync(barrelPath, 'utf8');
+
+      expect(twice).to.equal(once);
+    });
+  });
+});

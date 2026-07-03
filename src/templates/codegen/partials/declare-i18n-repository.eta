@@ -1,3 +1,0 @@
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-private readonly repositoryI18n: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>I<%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nRepository,
-<% } -%>

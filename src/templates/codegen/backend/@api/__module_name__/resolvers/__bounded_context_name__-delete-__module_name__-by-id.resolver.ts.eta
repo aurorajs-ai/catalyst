@@ -5,7 +5,7 @@
 <%_
   let importsArray = [
     { items: ['Args', 'Resolver', 'Mutation'], path: '@nestjs/graphql' },
-    { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: ['AuroraQueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     {
       items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Delete${it.fmt.toPascalCase(it.schema.moduleName)}ByIdHandler`,
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
@@ -13,9 +13,6 @@
     { items: it.schema.aggregateName, path: '@api/graphql' },
   ];
 _%>
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push({ items: 'ContentLanguage', path: it.config.AURORA_CORE_BACK }); _%>
-<% } -%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
 <% } -%>
@@ -51,11 +48,8 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
     <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
     @Args('<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>') <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.mappers.getPropertyJavascriptDeleteType(prop, it.config) %>,
     <% } -%>
-    @Args('constraint') constraint?: QueryStatement,
+    @Args('constraint') constraint?: AuroraQueryStatement,
     @Timezone() timezone?: string,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    @ContentLanguage() contentLanguage?: string,
-    <% } -%>
     <% if (it.schema.hasAuditing) { -%>
     @Auditing() auditing?: AuditingMeta,
     <% } -%>
@@ -71,9 +65,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
       constraint,
       {
         timezone,
-        <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-        meta: { contentLanguage },
-        <% } -%>
         <% if (it.schema.hasAuditing) { -%>
         repositoryOptions: { auditing },
         <% } -%>

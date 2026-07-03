@@ -32,11 +32,11 @@ import {
   JAVASCRIPT_TYPES,
   PROPERTY_TYPE,
   QUOTATION_TYPES,
-  SEQUELIZE_TYPES,
   SWAGGER_TYPES,
   UNACCENT_MAP,
 } from '../../../src/generator/domain/config.js';
 import { getColumnSizingForProperty } from '../../../src/generator/domain/column-width.js';
+import { getDrizzleColumn } from '../../../src/generator/domain/property-mappers.js';
 import { getDefaultSpan } from '../../../src/generator/domain/property-width.js';
 import { isTimezone } from '../../../src/generator/domain/property-predicates.js';
 import { getControlValueType, getPickModelDefault } from '../../../src/generator/domain/property-pick-model.js';
@@ -69,15 +69,19 @@ describe('GRAPHQL_TYPES', () => {
 });
 
 // ─────────────────────────────────────────────
-// 3. SEQUELIZE_TYPES
+// 3. getDrizzleColumn (Drizzle successor of SEQUELIZE_TYPES — retarget-cli-codegen-to-drizzle §2)
 // ─────────────────────────────────────────────
-describe('SEQUELIZE_TYPES', () => {
-  it('dateTime → DataTypes.DATE', () => {
-    expect(SEQUELIZE_TYPES['dateTime']?.(undefined)).to.equal('DataTypes.DATE');
+describe('getDrizzleColumn — dateTime / timestamp', () => {
+  it('dateTime → timestamp column, mode: string + withTimezone', () => {
+    expect(getDrizzleColumn(makeProperty('dateTime', { name: 'x' }))).to.equal(
+      "timestamp('x', { mode: 'string', withTimezone: true })",
+    );
   });
 
-  it('timestamp → DataTypes.BIGINT (re-modeled from DataTypes.DATE)', () => {
-    expect(SEQUELIZE_TYPES['timestamp']?.(undefined)).to.equal('DataTypes.BIGINT');
+  it('timestamp → bigint column, mode: number (re-modeled epoch, was DataTypes.BIGINT)', () => {
+    expect(getDrizzleColumn(makeProperty('timestamp', { name: 'x' }))).to.equal(
+      "bigint('x', { mode: 'number' })",
+    );
   });
 });
 

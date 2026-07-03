@@ -14,12 +14,6 @@
     },
   ];
 _%>
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push(
-  { items: ['BadRequestException'], path: '@nestjs/common' },
-  { items: ['CoreAddI18nConstraintService', 'CoreGetSearchKeyLangService', 'Utils'], path: it.config.AURORA_CORE_BACK },
-); _%>
-<% } -%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>
 <% } -%>
@@ -27,18 +21,8 @@ _%>
 @Injectable()
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler
 {
-  <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-  i18nColumns: string[] = [<% for (const [i, prop] of it.filters.getI18nSearchableProperties(it.schema.aggregateProperties, [`${it.fmt.toCamelCase(it.schema.moduleName)}Id`]).entries()) { -%>'<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>'<% if (i < it.filters.getI18nSearchableProperties(it.schema.aggregateProperties, [`${it.fmt.toCamelCase(it.schema.moduleName)}Id`]).length - 1) { -%>, <% } -%><% } -%>];
-  i18nRelationship: string = '<%= it.fmt.toCamelCase(it.schema.moduleName) %>I18n';
-  i18nFunctionReplace = (key: string): string => this.i18nColumns.includes(key) ? `$${this.i18nRelationship}.${key}$` : key;
-
-  <% } -%>
   constructor(
     private readonly getService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
-    private readonly coreGetSearchKeyLangService: CoreGetSearchKeyLangService,
-    <% } -%>
   ) {}
 
   @Format(<%= it.schema.aggregateName %>FieldSchema)
@@ -51,25 +35,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>[]>
   {
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
-    if (!contentLanguage) throw new BadRequestException('To get a multi-language objects, the content-language header must be defined.');
-
-    constraint = await this.coreAddI18nConstraintService.add(
-      constraint,
-      this.i18nRelationship,
-      contentLanguage,
-      {
-        searchKeyLang        : this.coreGetSearchKeyLangService.get(),
-        defineDefaultLanguage: false,
-      },
-    );
-
-    // Replace all i18n keys by $<%= it.fmt.toCamelCase(it.schema.moduleName) %>I18n.key$
-    queryStatement = Utils.deepMapKeys(queryStatement, this.i18nFunctionReplace);
-    constraint = Utils.deepMapKeys(constraint, this.i18nFunctionReplace);
-
-    <% } -%>
     return await this.getService.main(
       queryStatement,
       constraint,

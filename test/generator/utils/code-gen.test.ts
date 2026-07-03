@@ -176,47 +176,67 @@ describe('code-gen', () => {
     });
   });
 
-  describe('indexesManager', () => {
-    it('generates index for a property with index', () => {
+  describe('indexesManager (Drizzle index()/uniqueIndex() successor — tasks.md §4)', () => {
+    it('generates a Drizzle index() call for a property with index', () => {
       const props: Property[] = [
         { index: 'index', name: 'email', type: 'varchar' },
       ];
       const result = indexesManager({ indexProperties: props });
-      expect(result).to.contain("fields: ['email']");
-      expect(result).to.contain('unique: false');
+      expect(result).to.equal("index('email_idx').on(table.email)");
     });
 
-    it('generates unique index', () => {
+    it('generates a Drizzle uniqueIndex() call for a unique index', () => {
       const props: Property[] = [
         { index: 'unique', name: 'email', type: 'varchar' },
       ];
       const result = indexesManager({ indexProperties: props });
-      expect(result).to.contain('unique: true');
+      expect(result).to.equal("uniqueIndex('email_key').on(table.email)");
     });
 
-    it('generates composite index with indexFields', () => {
+    it('generates a composite index over multiple columns from indexFields', () => {
       const props: Property[] = [
         { index: 'index', indexFields: ['firstName', 'lastName'], name: 'fullName', type: 'varchar' },
       ];
       const result = indexesManager({ indexProperties: props });
-      // indexesManager snake-cases field names (DB column convention).
-      expect(result).to.contain("'first_name', 'last_name'");
+      // the default index name snake-cases the field list; the .on() accessors
+      // stay camelCase (JS property access into the pgTable object).
+      expect(result).to.equal(
+        "index('first_name_last_name_idx').on(table.firstName, table.lastName)",
+      );
     });
 
-    it('includes indexName when specified', () => {
+    it('uses indexName (snake_cased) as the Drizzle index name when specified', () => {
       const props: Property[] = [
-        { index: 'index', indexName: 'idx_email', name: 'email', type: 'varchar' },
+        { index: 'index', indexName: 'idxEmail', name: 'email', type: 'varchar' },
       ];
       const result = indexesManager({ indexProperties: props });
-      expect(result).to.contain("name: 'idx_email'");
+      expect(result).to.equal("index('idx_email').on(table.email)");
     });
 
-    it('includes indexUsing when specified', () => {
+    it('emits .using(...) when indexUsing is specified', () => {
       const props: Property[] = [
         { index: 'index', indexUsing: 'GIN', name: 'data', type: 'jsonb' },
       ];
       const result = indexesManager({ indexProperties: props });
-      expect(result).to.contain("using: 'GIN'");
+      expect(result).to.equal("index('data_idx').using('GIN', table.data)");
+    });
+
+    it('joins multiple index entries with a comma + newline', () => {
+      const props: Property[] = [
+        { index: 'unique', name: 'email', type: 'varchar' },
+        { index: 'index', name: 'status', type: 'enum' },
+      ];
+      const result = indexesManager({ indexProperties: props });
+      expect(result).to.equal(
+        "uniqueIndex('email_key').on(table.email),\nindex('status_idx').on(table.status)",
+      );
+    });
+
+    it('emits no Sequelize @Table indexes: array shape (no fields:/unique: keys)', () => {
+      const props: Property[] = [{ index: 'unique', name: 'email', type: 'varchar' }];
+      const result = indexesManager({ indexProperties: props });
+      expect(result).to.not.match(/fields:\s*\[/);
+      expect(result).to.not.match(/unique:\s*(true|false)/);
     });
   });
 

@@ -15,9 +15,6 @@
     },
   ];
 _%>
-<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%_ importsArray.push({ items: 'ContentLanguage', path: it.config.AURORA_CORE_BACK }); _%>
-<% } -%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
 <% } -%>
@@ -49,9 +46,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= i
     <% } -%>
     @Args('sql') sql?: string,
     @Timezone() timezone?: string,
-    <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-    @ContentLanguage() contentLanguage?: string,
-    <% } -%>
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>[]>
   {
     return await this.handler.main(
@@ -61,9 +55,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= i
       sql,
       {
         timezone,
-        <% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-        meta: { contentLanguage },
-        <% } -%>
       },
     );
   }

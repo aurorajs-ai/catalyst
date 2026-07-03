@@ -1,0 +1,144 @@
+version: 0.0.1
+boundedContextName: iam
+moduleName: drizzle-showcase
+moduleNames: drizzle-showcases
+aggregateName: IamDrizzleShowcase
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+  - name: status
+    type: enum
+    nullable: false
+    enumOptions:
+      - active
+      - inactive
+    index: index
+  - name: tags
+    type: array
+    nullable: true
+    arrayOptions:
+      type: varchar
+  - name: settings
+    type: jsonb
+    nullable: true
+  - name: clientId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: OAuthClient
+      modulePath: o-auth/client
+      key: id
+      field: client
+      avoidConstraint: false
+  - name: parentId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamDrizzleShowcase
+      modulePath: iam/drizzle-showcase
+      key: id
+      field: parent
+      avoidConstraint: false
+  - name: applications
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      aggregateName: IamApplication
+      modulePath: iam/application
+      key: drizzleShowcaseId
+      avoidConstraint: true
+  - name: roles
+    type: relationship
+    nullable: true
+    relationship:
+      type: many-to-many
+      singularName: role
+      aggregateName: IamRole
+      modulePath: iam/role
+      isDenormalized: true
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: role-drizzle-showcase
+        moduleNames: roles-drizzle-showcases
+        aggregateName: IamRoleDrizzleShowcase
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: roleId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamRole
+              modulePath: iam/role
+              field: role
+              avoidConstraint: true
+          - name: drizzleShowcaseId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamDrizzleShowcase
+              modulePath: iam/drizzle-showcase
+              field: drizzleShowcase
+              avoidConstraint: true
+  - name: permissions
+    type: relationship
+    nullable: true
+    relationship:
+      type: many-to-many
+      singularName: permission
+      aggregateName: IamPermission
+      modulePath: iam/permission
+      isDenormalized: true
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: permission-drizzle-showcase
+        moduleNames: permissions-drizzle-showcases
+        aggregateName: IamPermissionDrizzleShowcase
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: permissionId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamPermission
+              modulePath: iam/permission
+              field: permission
+              avoidConstraint: true
+          - name: drizzleShowcaseId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamDrizzleShowcase
+              modulePath: iam/drizzle-showcase
+              field: drizzleShowcase
+              avoidConstraint: true
+  - name: createdAt
+    type: timestamp
+    nullable: true
+  - name: updatedAt
+    type: timestamp
+    nullable: true

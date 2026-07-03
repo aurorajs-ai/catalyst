@@ -7,13 +7,13 @@ import {
   buildFieldSchemaImports,
   getColumnDataType,
   getDefaultValue,
+  getDrizzleColumn,
   getDtoType,
   getGraphqlType,
   getJavascriptType,
   getPropertyEnumOptions,
   getPropertyName,
   getReferenceKey,
-  getSequelizeType,
   getSwaggerType,
   isAllowProperty,
 } from '../../../src/generator/domain/property-mappers.js';
@@ -91,6 +91,22 @@ describe('property-mappers', () => {
     it('wraps string value in quotes', () => {
       expect(getDefaultValue(makeProperty({ defaultValue: 'hello' }))).to.equal("'hello'");
     });
+
+    it('JSON-serializes an object default (jsonb column) instead of collapsing it to [object Object]', () => {
+      const prop = makeProperty({
+        defaultValue: { enabled: true, retries: 3 } as never,
+        type: 'jsonb',
+      });
+      expect(getDefaultValue(prop)).to.equal('{"enabled":true,"retries":3}');
+    });
+
+    it('JSON-serializes an array default on a json column', () => {
+      const prop = makeProperty({
+        defaultValue: ['a', 'b'] as never,
+        type: 'json',
+      });
+      expect(getDefaultValue(prop)).to.equal('["a","b"]');
+    });
   });
 
   describe('getJavascriptType', () => {
@@ -127,43 +143,170 @@ describe('property-mappers', () => {
     });
   });
 
-  describe('getSequelizeType', () => {
-    it('maps varchar to DataTypes.STRING', () => {
-      const result = getSequelizeType(makeProperty({ type: 'varchar' }));
-      expect(result).to.contain('DataTypes.STRING');
+  describe('getDrizzleColumn (successor of getSequelizeType — tasks.md §2.1)', () => {
+    it('maps id to a uuid column', () => {
+      const result = getDrizzleColumn(makeProperty({ name: 'id', type: 'id' }));
+      expect(result).to.equal("uuid('id')");
     });
 
-    it('maps int to DataTypes.INTEGER', () => {
-      expect(getSequelizeType(makeProperty({ type: 'int' }))).to.equal('DataTypes.INTEGER');
+    it('maps varchar to a varchar column with length from maxLength', () => {
+      const prop = makeProperty({ maxLength: 255, name: 'name', type: 'varchar' });
+      expect(getDrizzleColumn(prop)).to.equal("varchar('name', { length: 255 })");
     });
 
-    it('maps boolean to DataTypes.BOOLEAN', () => {
-      expect(getSequelizeType(makeProperty({ type: 'boolean' }))).to.equal('DataTypes.BOOLEAN');
+    it('maps varchar without maxLength to the DEFAULT_TYPE_LENGTH fallback (parity with Sequelize STRING() = VARCHAR(255))', () => {
+      const prop = makeProperty({ name: 'name', type: 'varchar' });
+      expect(getDrizzleColumn(prop)).to.equal("varchar('name', { length: 255 })");
     });
 
-    it('maps enum to DataTypes.ENUM', () => {
-      const prop = makeProperty({ enumOptions: ['ACTIVE', 'INACTIVE'], type: 'enum' });
-      const result = getSequelizeType(prop);
-      expect(result).to.contain('DataTypes.ENUM');
-      expect(result).to.contain('ACTIVE');
+    it('maps char to a char column with length', () => {
+      const prop = makeProperty({ length: 5, name: 'code', type: 'char' });
+      expect(getDrizzleColumn(prop)).to.equal("char('code', { length: 5 })");
     });
 
-    it('maps blob to DataTypes.BLOB', () => {
-      expect(getSequelizeType(makeProperty({ type: 'blob' }))).to.equal('DataTypes.BLOB');
+    it('maps char without a length to the DEFAULT_TYPE_LENGTH fallback (bare char() is CHAR(1) — silent truncation)', () => {
+      const prop = makeProperty({ name: 'code', type: 'char' });
+      expect(getDrizzleColumn(prop)).to.equal("char('code', { length: 127 })");
     });
 
-    it('maps id to DataTypes.UUID', () => {
-      expect(getSequelizeType(makeProperty({ type: 'id' }))).to.equal('DataTypes.UUID');
+    it('maps text to a text column', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'bio', type: 'text' }))).to.equal(
+        "text('bio')",
+      );
     });
 
-    it('maps decimal with precision', () => {
-      const prop = makeProperty({ decimals: [10, 2], type: 'decimal' });
-      expect(getSequelizeType(prop)).to.equal('DataTypes.DECIMAL(10,2)');
+    it('maps int to an integer column', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'age', type: 'int' }))).to.equal(
+        "integer('age')",
+      );
     });
 
-    it('maps char with length', () => {
-      const prop = makeProperty({ length: 5, type: 'char' });
-      expect(getSequelizeType(prop)).to.equal('DataTypes.CHAR(5)');
+    it('maps bigint to a bigint column with mode: number', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'rowId', type: 'bigint' }))).to.equal(
+        "bigint('row_id', { mode: 'number' })",
+      );
+    });
+
+    it('maps smallint to a smallint column', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'priority', type: 'smallint' }))).to.equal(
+        "smallint('priority')",
+      );
+    });
+
+    it('maps decimal to a numeric column with precision/scale', () => {
+      const prop = makeProperty({ decimals: [10, 2], name: 'amount', type: 'decimal' });
+      expect(getDrizzleColumn(prop)).to.equal(
+        "numeric('amount', { precision: 10, scale: 2 })",
+      );
+    });
+
+    it('maps decimal with a malformed single-element decimals array to a bare numeric column (never emits scale: undefined)', () => {
+      const prop = makeProperty({ decimals: [10] as unknown as [number, number], name: 'amount', type: 'decimal' });
+      expect(getDrizzleColumn(prop)).to.equal("numeric('amount')");
+    });
+
+    it('maps float to a real column', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'ratio', type: 'float' }))).to.equal(
+        "real('ratio')",
+      );
+    });
+
+    it('maps boolean to a boolean column', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'isActive', type: 'boolean' }))).to.equal(
+        "boolean('is_active')",
+      );
+    });
+
+    it('maps date to a timestamptz column (parity with Sequelize DataTypes.DATE = TIMESTAMP WITH TIME ZONE)', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'birthDate', type: 'date' }))).to.equal(
+        "timestamp('birth_date', { mode: 'string', withTimezone: true })",
+      );
+    });
+
+    it('maps dateTime to a timestamp column with mode: string + withTimezone', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'startsAt', type: 'dateTime' }))).to.equal(
+        "timestamp('starts_at', { mode: 'string', withTimezone: true })",
+      );
+    });
+
+    it('maps dateTime with applyTimezone: false to mode: string without withTimezone', () => {
+      const prop = makeProperty({ applyTimezone: false, name: 'startsAt', type: 'dateTime' });
+      expect(getDrizzleColumn(prop)).to.equal("timestamp('starts_at', { mode: 'string' })");
+    });
+
+    it('maps timestamp (numeric epoch) to a bigint column with mode: number', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'createdAt', type: 'timestamp' }))).to.equal(
+        "bigint('created_at', { mode: 'number' })",
+      );
+    });
+
+    it('maps enum to a varchar column (options enforced at the DTO/GraphQL layer)', () => {
+      const prop = makeProperty({ enumOptions: ['ACTIVE', 'INACTIVE'], name: 'status', type: 'enum' });
+      expect(getDrizzleColumn(prop)).to.equal("varchar('status')");
+    });
+
+    it('maps array to <inner>.array() (varchar elements inherit the 255 fallback — Sequelize ARRAY(STRING()) parity)', () => {
+      const prop = makeProperty({
+        arrayOptions: { type: 'varchar' },
+        name: 'tags',
+        type: 'array',
+      });
+      expect(getDrizzleColumn(prop)).to.equal("varchar('tags', { length: 255 }).array()");
+    });
+
+    it('maps array of id to uuid(...).array()', () => {
+      const prop = makeProperty({
+        arrayOptions: { type: 'id' },
+        name: 'tagIds',
+        type: 'array',
+      });
+      expect(getDrizzleColumn(prop)).to.equal("uuid('tag_ids').array()");
+    });
+
+    it('maps json to a json column', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'meta', type: 'json' }))).to.equal(
+        "json('meta')",
+      );
+    });
+
+    it('maps jsonb to a jsonb column', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'settings', type: 'jsonb' }))).to.equal(
+        "jsonb('settings')",
+      );
+    });
+
+    it('maps blob to a bytea column', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'payload', type: 'blob' }))).to.equal(
+        "bytea('payload')",
+      );
+    });
+
+    it('maps blob.long / blob.medium / blob.tiny to a bytea column', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'x', type: 'blob.long' }))).to.equal(
+        "bytea('x')",
+      );
+      expect(getDrizzleColumn(makeProperty({ name: 'x', type: 'blob.medium' }))).to.equal(
+        "bytea('x')",
+      );
+      expect(getDrizzleColumn(makeProperty({ name: 'x', type: 'blob.tiny' }))).to.equal(
+        "bytea('x')",
+      );
+    });
+
+    it('maps encrypted to a text column (encryption stays in the Aurora type, not the column)', () => {
+      expect(getDrizzleColumn(makeProperty({ name: 'secret', type: 'encrypted' }))).to.equal(
+        "text('secret')",
+      );
+    });
+
+    it('maps password to a varchar column (bcrypt hashing stays in the Aurora type)', () => {
+      const prop = makeProperty({ length: 255, name: 'password', type: 'password' });
+      expect(getDrizzleColumn(prop)).to.equal("varchar('password', { length: 255 })");
+    });
+
+    it('maps password without a length to the DEFAULT_TYPE_LENGTH fallback (consistency with varchar/char)', () => {
+      const prop = makeProperty({ name: 'password', type: 'password' });
+      expect(getDrizzleColumn(prop)).to.equal("varchar('password', { length: 255 })");
     });
   });
 

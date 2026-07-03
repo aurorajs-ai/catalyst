@@ -1,18 +1,24 @@
 /**
  * Backend codegen — snake_case DB identifier emission regression test.
  *
- * Verifies that the Sequelize model template emits:
- *   - `tableName` in snake_case (`iam_snake_case_sample`).
- *   - Every `@Column({ field: ... })` string in snake_case.
- *   - `references.key:` and `foreignKey:` strings in snake_case.
- *   - `@HasMany.foreignKey` (from `relationship.key`) in snake_case.
- *   - Denormalized pivot field as `<singular>_ids`.
- *   - `@Table.indexes` `fields:` and `name:` in snake_case.
- *   - TypeScript identifiers (left of `:`) preserved in camelCase / PascalCase.
- *   - `uniqueKey:` of belongsToMany pivot preserved in PascalCase — es un
- *     label interno de sequelize-typescript que agrupa columnas del mismo
- *     UNIQUE compuesto. NO se traduce a identifier físico en Postgres
- *     (verificado empíricamente con `pg_constraint` + `pg_indexes`).
+ * Migrated (retarget-cli-codegen-to-drizzle §5) from the Sequelize model
+ * template to its successor, the `pgTable` schema template. Verifies that
+ * the schema template emits:
+ *   - `pgTable(...)` with the table name in snake_case (`iam_snake_case_sample`).
+ *   - Every column builder's first-arg field-name string in snake_case.
+ *   - `.references(() => <target>.<key>)` reference-key accessor (camelCase
+ *     JS property access — a DB identifier ONLY when it resolves to a
+ *     column's own snake_case name, which happens inside the TARGET table's
+ *     own definition, not here).
+ *   - `.array()` denormalized pivot column as `<singular>_ids` (DB) /
+ *     `<singular>Ids` (TS).
+ *   - `index()`/`uniqueIndex()` names in snake_case, `.on(table.<camelField>)`
+ *     accessors in camelCase.
+ *   - TypeScript identifiers (left of `:`) preserved in camelCase.
+ *
+ * Sequelize-only concepts with no Drizzle equivalent (`modelName`, the
+ * `@BelongsToMany` `uniqueKey` label, the `@Table.indexes` `fields:` array
+ * shape) are dropped rather than translated — see design.md D1/D4.
  */
 
 import { expect } from 'chai';
@@ -30,12 +36,13 @@ import { hasI18nProperties } from '../../../src/generator/domain/property-filter
 import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
 import { render } from '../../../src/generator/engine/template-engine.js';
+import { assertNoSequelizeTokens } from './__helpers__/no-sequelize-tokens.js';
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(TEST_DIR, '__fixtures__');
 
-const TEMPLATE_MODEL =
-  'backend/@app/__module_name__/infrastructure/sequelize/__bounded_context_name__-sequelize-__module_name__.model.ts.eta';
+const TEMPLATE_SCHEMA =
+  'backend/@app/__module_name__/infrastructure/drizzle/__bounded_context_name__-drizzle-__module_name__.schema.ts.eta';
 
 function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
   return {
@@ -59,117 +66,91 @@ function withFixturesCwd<T>(fn: () => T): T {
   }
 }
 
-describe('backend codegen — snake_case DB identifier emission', () => {
+describe('backend codegen — snake_case DB identifier emission (pgTable schema template)', () => {
   let rendered: string;
 
   before(() => {
     withFixturesCwd(() => {
       const schema = loadSchema('iam', 'snake-case-sample');
-      rendered = render(TEMPLATE_MODEL, buildTemplateData(schema));
+      rendered = render(TEMPLATE_SCHEMA, buildTemplateData(schema));
     });
   });
 
-  describe('@Table decorator', () => {
-    it("emits modelName in PascalCase", () => {
-      expect(rendered).to.match(/modelName:\s*'IamSnakeCaseSample'/);
-    });
+  it('emits no Sequelize tokens', () => {
+    expect(() => assertNoSequelizeTokens(rendered)).to.not.throw();
+  });
 
-    it('emits tableName in snake_case', () => {
-      expect(rendered).to.match(/tableName:\s*'iam_snake_case_sample'/);
+  describe('pgTable declaration', () => {
+    it('emits the table symbol in camelCase + "Table" and the DB name in snake_case', () => {
+      expect(rendered).to.match(/export const iamSnakeCaseSampleTable = pgTable\(\s*'iam_snake_case_sample'/);
     });
   });
 
-  describe('@Column field strings', () => {
-    it("emits field: 'row_id' (snake_case) for the rowId property", () => {
-      expect(rendered).to.match(/field:\s*'row_id'/);
+  describe('column field strings (first arg to the column builder)', () => {
+    it("emits 'row_id' (snake_case) for the rowId property", () => {
+      expect(rendered).to.match(/bigint\('row_id'/);
     });
 
-    it("emits field: 'tenant_name' for the tenantName property", () => {
-      expect(rendered).to.match(/field:\s*'tenant_name'/);
+    it("emits 'tenant_name' for the tenantName property", () => {
+      expect(rendered).to.match(/varchar\('tenant_name'/);
     });
 
-    it("emits field: 'client_id' for the clientId FK property", () => {
-      expect(rendered).to.match(/field:\s*'client_id'/);
+    it("emits 'client_id' for the clientId FK property", () => {
+      expect(rendered).to.match(/uuid\('client_id'/);
     });
 
-    it("emits field: 'created_at' / 'updated_at' for timestamp properties", () => {
-      expect(rendered).to.match(/field:\s*'created_at'/);
-      expect(rendered).to.match(/field:\s*'updated_at'/);
+    it("emits 'created_at' / 'updated_at' for timestamp properties", () => {
+      expect(rendered).to.match(/bigint\('created_at'/);
+      expect(rendered).to.match(/bigint\('updated_at'/);
     });
 
-    it('does NOT emit any field: string with camelCase or PascalCase characters', () => {
-      const matches = [...rendered.matchAll(/field:\s*'([^']+)'/g)];
+    it('does NOT emit any column field-name string with camelCase or PascalCase characters', () => {
+      const columnBuilders = [
+        'uuid', 'varchar', 'char', 'text', 'integer', 'bigint', 'smallint',
+        'numeric', 'real', 'boolean', 'timestamp', 'json', 'jsonb', 'bytea',
+      ].join('|');
+      const pattern = new RegExp(`\\b(?:${columnBuilders})\\('([^']+)'`, 'g');
+      const matches = [...rendered.matchAll(pattern)];
       expect(matches.length).to.be.greaterThan(0);
       for (const m of matches) {
         const value = m[1];
-        expect(value, `field string '${value}' must be snake_case`).to.match(
-          /^[a-z0-9_]+$/,
-        );
+        expect(value, `field string '${value}' must be snake_case`).to.match(/^[a-z0-9_]+$/);
       }
     });
   });
 
-  describe('TypeScript identifiers (logical layer)', () => {
-    it('preserves camelCase property identifiers on the right side of @Column', () => {
-      // `<camelCase>: <Type>;` — left of `:` is logical TS, must stay camelCase.
+  describe('TypeScript identifiers (logical layer, left of ":")', () => {
+    it('preserves camelCase property identifiers', () => {
       expect(rendered).to.match(/\browId:\s*/);
       expect(rendered).to.match(/\btenantName:\s*/);
       expect(rendered).to.match(/\bclientId:\s*/);
       expect(rendered).to.match(/\bcreatedAt:\s*/);
     });
+  });
 
-    it('preserves PascalCase aggregate class name', () => {
-      expect(rendered).to.match(/export class IamSnakeCaseSampleModel/);
+  describe('FK .references(() => target.key)', () => {
+    it("references the custom key 'rowId' (camelCase JS accessor) declared on the relationship", () => {
+      expect(rendered).to.match(/\.references\(\(\) => oAuthClientTable\.rowId\)/);
     });
   });
 
-  describe('@BelongsTo foreignKey + references.key', () => {
-    it("emits foreignKey: 'client_id' on the @BelongsTo decorator", () => {
-      expect(rendered).to.match(
-        /@BelongsTo\([^)]*\)[^@]*foreignKey:\s*'client_id'/s,
-      );
-    });
-
-    it("emits references.key: 'row_id' (snake_case of YAML 'rowId')", () => {
-      expect(rendered).to.match(/references:\s*\{\s*key:\s*'row_id'/);
-    });
-
-    it('preserves the TS field identifier (camelCase) on the belongsTo line', () => {
-      // `client: OAuthClientModel;` — `client` is logical, must stay camelCase.
-      expect(rendered).to.match(/\bclient:\s*OAuthClientModel\b/);
-    });
-  });
-
-  describe('@HasMany foreignKey from relationship.key', () => {
-    it("emits foreignKey: 'snake_case_sample_id' (snake_case of relationship.key)", () => {
-      expect(rendered).to.match(
-        /@HasMany\([^)]*\)[^@]*foreignKey:\s*'snake_case_sample_id'/s,
-      );
-    });
-  });
-
-  describe('Denormalized pivot field (m2m)', () => {
-    it("emits field: 'role_ids' for the denormalized many-to-many", () => {
-      expect(rendered).to.match(/field:\s*'role_ids'/);
+  describe('Denormalized pivot column (m2m)', () => {
+    it("emits 'role_ids' (snake_case) as the array column's DB field name", () => {
+      expect(rendered).to.match(/uuid\('role_ids'\)\.array\(\)/);
     });
 
     it('preserves the TS identifier roleIds (camelCase + Ids suffix)', () => {
-      expect(rendered).to.match(/\broleIds:\s*string\[\]/);
+      expect(rendered).to.match(/\broleIds:\s*uuid\('role_ids'\)\.array\(\)/);
     });
   });
 
-  describe('uniqueKey of @BelongsToMany pivot (internal Sequelize label)', () => {
-    it('keeps PascalCase Uq01<PivotAggregate> form — Sequelize label, not a physical DB identifier', () => {
-      expect(rendered).to.match(/uniqueKey:\s*'Uq01IamRoleSnakeCaseSample'/);
+  describe('index()/uniqueIndex() names and accessors', () => {
+    it('emits a snake_case index name and a camelCase .on(table.<field>) accessor for the unique rowId index', () => {
+      expect(rendered).to.match(/uniqueIndex\('row_id_key'\)\.on\(table\.rowId\)/);
     });
-  });
 
-  describe('@Table.indexes fields and names', () => {
-    it('emits index fields in snake_case', () => {
-      // rowId has index: unique → fields: ['row_id']
-      // tenantName has index: index → fields: ['tenant_name']
-      expect(rendered).to.match(/fields:\s*\['row_id'\]/);
-      expect(rendered).to.match(/fields:\s*\['tenant_name'\]/);
+    it('emits a snake_case index name and a camelCase .on(table.<field>) accessor for the plain tenantName index', () => {
+      expect(rendered).to.match(/index\('tenant_name_idx'\)\.on\(table\.tenantName\)/);
     });
   });
 });

@@ -1,0 +1,112 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const columnProperties = it.schema.aggregateProperties.filter((prop) => it.predicates.isDrizzleColumn(prop));
+  const denormalizedManyToManyProperties = it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties)
+    .filter((prop) => prop.relationship.isDenormalized);
+  const isComposite = it.filters.hasCompositePrimaryKeys(it.schema.aggregateProperties);
+
+  // Collect the exact set of drizzle-orm/pg-core column builder identifiers
+  // this module's columns use, by reading the leading identifier off each
+  // rendered column expression, e.g. varchar(code, ...) implies varchar.
+  const pgCoreBuilders = new Set(['pgTable']);
+  for (const prop of columnProperties) {
+    const built = it.mappers.getPropertyDrizzleColumn(prop);
+    const match = /^(\w+)\(/.exec(built);
+    if (match) pgCoreBuilders.add(match[1]);
+  }
+  if (denormalizedManyToManyProperties.length > 0) pgCoreBuilders.add('uuid');
+  if (it.filters.hasIndexProperties(it.schema.aggregateProperties)) {
+    pgCoreBuilders.add('index');
+    pgCoreBuilders.add('uniqueIndex');
+  }
+  if (isComposite) pgCoreBuilders.add('primaryKey');
+
+  // Cross-module FK imports (many-to-one / one-to-one-with-field targets),
+  // excluding self-references and avoidConstraint relations (no .references()
+  // at all). Self-references DO still get a `.references()` call below — they
+  // are excluded from THIS import list only because the target table is this
+  // very file's own `pgTable` const, already in scope; they instead need the
+  // `AnyPgColumn` type import added below for the lazy self-reference callback
+  // Drizzle requires when a table references its own not-yet-fully-declared binding.
+  const fkImportCandidates = [
+    ...it.filters.getWithImportRelationshipManyToOneProperties(it.schema.aggregateProperties),
+    ...it.filters.getWithRelationshipOneToOneWithFieldProperties(it.schema.aggregateProperties),
+  ];
+  const hasSelfReferentialFk = fkImportCandidates.some((prop) =>
+    prop.relationship.aggregateName === it.schema.aggregateName && !prop.relationship.avoidConstraint,
+  );
+  if (hasSelfReferentialFk) pgCoreBuilders.add('AnyPgColumn');
+
+  const importsArray = [
+    { items: [...pgCoreBuilders].sort(), path: 'drizzle-orm/pg-core' },
+  ];
+
+  for (const prop of fkImportCandidates) {
+    if (prop.relationship.aggregateName === it.schema.aggregateName) continue;
+    if (prop.relationship.avoidConstraint) continue;
+    const targetBc = it.fmt.toCamelCase(prop.relationship.modulePath.split('/')[0]);
+    const targetMod = it.fmt.toPascalCase(prop.relationship.modulePath.split('/').slice(1).join('-'));
+    importsArray.push({
+      items: [`${targetBc}${targetMod}Table`],
+      path: `${it.config.APP_CONTAINER}/${prop.relationship.modulePath}`,
+    });
+  }
+  const selfTableConst = `${it.fmt.toCamelCase(it.schema.boundedContextName)}${it.fmt.toPascalCase(it.schema.moduleName)}Table`;
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Table = pgTable('<%= it.fmt.toSnakeCase(it.schema.boundedContextName) %>_<%= it.fmt.toSnakeCase(it.schema.moduleName) %>', {
+<% for (const prop of columnProperties) { -%>
+  <%_
+    const isSingleColumnPrimaryKey = prop.primaryKey && !isComposite;
+    let columnLine = it.mappers.getPropertyDrizzleColumn(prop);
+    if (isSingleColumnPrimaryKey) columnLine += '.primaryKey()';
+    // .primaryKey() already implies NOT NULL — skip the redundant .notNull().
+    if (prop.nullable === false && !isSingleColumnPrimaryKey) columnLine += '.notNull()';
+    if (
+      (prop.relationship?.type === it.relationshipType.MANY_TO_ONE || (prop.relationship?.type === it.relationshipType.ONE_TO_ONE && prop.relationship.field)) &&
+      !prop.relationship.avoidConstraint
+    ) {
+      if (prop.relationship.aggregateName === it.schema.aggregateName) {
+        // Self-reference: `selfTableConst` isn't fully initialized yet at this
+        // point in module evaluation (we're still inside its own `pgTable(...)`
+        // call), so Drizzle requires a lazily-evaluated callback instead of a
+        // direct reference — by the time Drizzle invokes it (query-build time,
+        // long after the module finished loading), the const is bound.
+        columnLine += `.references((): AnyPgColumn => ${selfTableConst}.${it.fmt.toCamelCase(it.mappers.getReferenceKeyProperty(prop))})`;
+      } else {
+        const targetBc = it.fmt.toCamelCase(prop.relationship.modulePath.split('/')[0]);
+        const targetMod = it.fmt.toPascalCase(prop.relationship.modulePath.split('/').slice(1).join('-'));
+        columnLine += `.references(() => ${targetBc}${targetMod}Table.${it.fmt.toCamelCase(it.mappers.getReferenceKeyProperty(prop))})`;
+      }
+    }
+    if (prop.defaultValue !== undefined) columnLine += `.default(${it.mappers.getDefaultValueProperty(prop)})`;
+  -%>
+  <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%~ columnLine %>,
+<% } -%>
+<% for (const prop of denormalizedManyToManyProperties) { -%>
+  <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: uuid('<%= it.fmt.toSnakeCase(prop.relationship.singularName) %>_ids').array()<% if (prop.nullable === false) { %>.notNull()<% } %>,
+<% } -%>
+}<% if (it.filters.hasIndexProperties(it.schema.aggregateProperties) || isComposite) { -%>, (table) => [
+<%_
+  const tableLevelEntries = [];
+  if (it.filters.hasIndexProperties(it.schema.aggregateProperties)) {
+    const indexEntries = it.gen.indexesManager({
+      indexProperties: it.filters.getIndexesProperties(it.schema.aggregateProperties),
+      isI18n: false,
+    });
+    // indexesManager joins multi-entry output with a bare ",\n" — re-indent
+    // continuation lines to align with this block's 2-space indentation.
+    tableLevelEntries.push(indexEntries.replaceAll(',\n', ',\n  '));
+  }
+  if (isComposite) {
+    const pkColumns = it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)
+      .map((p) => `table.${it.fmt.toCamelCase(it.mappers.getPropertyName(p))}`)
+      .join(', ');
+    tableLevelEntries.push(`primaryKey({ columns: [${pkColumns}] })`);
+  }
+-%>
+<%~ '\n  ' + tableLevelEntries.join(',\n  ') %>,
+]<% } -%>);

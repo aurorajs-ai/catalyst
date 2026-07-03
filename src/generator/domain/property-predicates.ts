@@ -51,34 +51,51 @@ export const isUnaccent = (p: Property): boolean =>
 export const hasQuotation = (p: Property): boolean =>
   QUOTATION_TYPES[p.type] ?? false;
 
-/** Property maps to a @Column in Sequelize. */
-export const hasColumnDecorator = (p: Property): boolean =>
+/**
+ * Property emits a physical `pgTable` column (successor of Sequelize's
+ * `hasColumnDecorator` — property maps to a `@Column`). False only for
+ * relation-only properties that have no backing column: one-to-many,
+ * many-to-many, and one-to-one without an owning field.
+ */
+export const isDrizzleColumn = (p: Property): boolean =>
   p.relationship?.type !== 'one-to-many' &&
   p.relationship?.type !== 'many-to-many' &&
   !(p.relationship?.type === 'one-to-one' && !p.relationship.field);
 
-/** Property maps to a @HasOne decorator. */
-export const hasHasOneDecorator = (p: Property): boolean =>
+/**
+ * Property is the non-owning side of a one-to-one relation — no FK column on
+ * this table (successor of Sequelize's `hasHasOneDecorator` / `@HasOne`).
+ * In RQB v2 this becomes a `one()` relation WITHOUT `fields`/`references`.
+ */
+export const isDrizzleOneRelationInverse = (p: Property): boolean =>
   p.relationship?.type === 'one-to-one' && !p.relationship.field;
 
-/** Property maps to a @BelongsTo decorator. */
-export const hasBelongsToDecorator = (p: Property): boolean =>
+/**
+ * Property owns the FK column and names the relation accessor — many-to-one,
+ * or one-to-one with a field (successor of Sequelize's `hasBelongsToDecorator`
+ * / `@BelongsTo`). In RQB v2 this becomes a `one()` relation WITH
+ * `fields`/`references`.
+ */
+export const isDrizzleOneRelationOwner = (p: Property): boolean =>
   (p.relationship?.type === 'many-to-one' && Boolean(p.relationship.field)) ||
   (p.relationship?.type === 'one-to-one' && Boolean(p.relationship?.field));
 
-/** Property maps to a @HasMany decorator. */
-export const hasHasManyDecorator = (p: Property): boolean =>
+/**
+ * Property is the "many" side of a one-to-many relation (successor of
+ * Sequelize's `hasHasManyDecorator` / `@HasMany`). In RQB v2 this becomes a
+ * `many()` relation.
+ */
+export const isDrizzleManyRelation = (p: Property): boolean =>
   p.relationship?.type === 'one-to-many';
 
-/** Property maps to a @BelongsToMany decorator. */
-export const hasBelongsToManyDecorator = (p: Property): boolean =>
+/**
+ * Property is a many-to-many relation via a pivot table (successor of
+ * Sequelize's `hasBelongsToManyDecorator` / `@BelongsToMany`). In RQB v2 this
+ * is expressed as `many()` through the pivot table.
+ */
+export const isDrizzleManyToManyRelation = (p: Property): boolean =>
   p.relationship?.type === 'many-to-many';
 
-export const hasBelongsToDecoratorProperty = hasBelongsToDecorator;
-export const hasBelongsToManyDecoratorProperty = hasBelongsToManyDecorator;
-export const hasColumnDecoratorProperty = hasColumnDecorator;
-export const hasHasManyDecoratorProperty = hasHasManyDecorator;
-export const hasHasOneDecoratorProperty = hasHasOneDecorator;
 export const hasQuotationProperty = hasQuotation;
 export const isBinaryProperty = isBinary;
 export const isI18nAvailableLangsProperty = (prop: Property, _aggregateProperties?: Property[]): boolean =>
@@ -96,13 +113,8 @@ export const isTimezoneProperty = isTimezone;
 export const isUnaccentProperty = isUnaccent;
 
 export {
-  hasBelongsToDecoratorProperties,
-  hasBelongsToManyDecoratorProperties,
   hasCompositePrimaryKeys,
   hasEnumProperties,
-  hasForeignKeyDecoratorProperties,
-  hasHasManyDecoratorProperties,
-  hasHasOneDecoratorProperties,
   hasI18nProperties,
   hasIndexProperties,
   hasPivotProperties,

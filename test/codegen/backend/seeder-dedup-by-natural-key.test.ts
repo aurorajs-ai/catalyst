@@ -82,31 +82,32 @@ describe('backend codegen — seeder dedup by natural key (seeder-dedup-by-natur
       rendered = render(SEEDER_TPL, { schema: TOOLS_SCHEMA });
     });
 
-    describe('permissionSeeder.seedAll — conflict on name', () => {
-      it("uses conflictAttributes: ['name'] for permissions", () => {
-        expect(rendered).to.include("conflictAttributes: ['name']");
+    describe('permissionSeeder.seedAll — conflict on name (Drizzle conflictTarget — retarget-cli-codegen-to-drizzle §7.3)', () => {
+      it("uses conflictTarget: ['name'] for permissions", () => {
+        expect(rendered).to.include("conflictTarget: ['name']");
       });
 
-      it("uses updateOnDuplicate: ['boundedContextId'] for permissions (name excluded)", () => {
-        expect(rendered).to.include("updateOnDuplicate: ['boundedContextId']");
+      it('does NOT use the Sequelize updateOnDuplicate/conflictAttributes option NAMES (renamed to the Drizzle-native conflictTarget/conflictUpdateFields)', () => {
+        expect(rendered).to.not.match(/updateOnDuplicate/);
+        expect(rendered).to.not.match(/conflictAttributes/);
       });
 
-      it("does NOT use conflictAttributes: ['id'] for permissions", () => {
-        expect(rendered).to.not.include("conflictAttributes: ['id']");
+      it("does NOT use conflictTarget: ['id'] for permissions", () => {
+        expect(rendered).to.not.include("conflictTarget: ['id']");
+      });
+
+      it("restricts the ON CONFLICT SET payload to conflictUpdateFields: ['boundedContextId'] — parity with the old Sequelize updateOnDuplicate allowlist, so a re-seed never clobbers a permission's other fields", () => {
+        expect(rendered).to.include("conflictUpdateFields: ['boundedContextId']");
       });
     });
 
-    describe('boundedContextSeeder.seedAll — conflict on root', () => {
-      it("uses conflictAttributes: ['root'] for bounded contexts", () => {
-        expect(rendered).to.include("conflictAttributes: ['root']");
+    describe('boundedContextSeeder.seedAll — conflict on root (Drizzle conflictTarget)', () => {
+      it("uses conflictTarget: ['root'] for bounded contexts", () => {
+        expect(rendered).to.include("conflictTarget: ['root']");
       });
 
-      it("uses updateOnDuplicate: ['name', 'sort', 'isActive'] for bounded contexts (root excluded)", () => {
-        expect(rendered).to.include("updateOnDuplicate: ['name', 'sort', 'isActive']");
-      });
-
-      it("'root' is absent from updateOnDuplicate", () => {
-        expect(rendered).to.not.match(/updateOnDuplicate:\s*\[.*'root'.*\]/);
+      it("restricts the ON CONFLICT SET payload to conflictUpdateFields: ['name', 'sort', 'isActive'] — parity with the old Sequelize updateOnDuplicate allowlist", () => {
+        expect(rendered).to.include("conflictUpdateFields: ['name', 'sort', 'isActive']");
       });
     });
   });

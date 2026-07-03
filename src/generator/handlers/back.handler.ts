@@ -56,36 +56,33 @@ export async function generateBackModule(
   // 2. Generate @app pivot files
   await generateAppPivotFiles(ctx, result);
 
-  // 3. Generate @app i18n files
-  await generateAppI18nFiles(ctx, result);
-
-  // 4. Generate @api files
+  // 3. Generate @api files
   await generateApiFiles(ctx, result);
 
-  // 5. Generate @api pivot files
+  // 4. Generate @api pivot files
   await generateApiPivotFiles(ctx, result);
 
-  // 6. Generate additional API files
+  // 5. Generate additional API files
   await generateAdditionalApiFiles(ctx, result);
 
-  // 7. Wire ts-morph references
+  // 6. Wire ts-morph references
   await addReferences(ctx);
 
-  // 8. Wire pivot references
+  // 7. Wire pivot references
   await addPivotReferences(ctx);
 
-  // 9. Optionally generate testing files
+  // 8. Optionally generate testing files
   if (options.hasTestingFiles) {
     await generateTestingFiles(ctx, result);
   }
 
-  // 10. Generate postman files
+  // 9. Generate postman files
   await generatePostmanFiles(ctx, result);
 
-  // 11. Save YAML config
+  // 10. Save YAML config
   saveSchema(schema);
 
-  // 12. Write lock file
+  // 11. Write lock file
   saveLockFiles(
     toKebabCase(schema.boundedContextName),
     schema.moduleName,
@@ -387,23 +384,6 @@ async function generateAppPivotFiles(
   }
 }
 
-async function generateAppI18nFiles(
-  ctx: GenerationContext,
-  result: GenerationResult,
-): Promise<void> {
-  const { schema } = ctx;
-  if (!hasI18nProperties(schema.aggregateProperties)) return;
-
-  const bcKebab = toKebabCase(schema.boundedContextName);
-  const outputBase = join(ctx.baseDir, 'src', APP_CONTAINER, bcKebab);
-  const templatesDir = getTemplatesDir();
-  const i18nPath = join(templatesDir, 'backend', 'i18n-@app');
-  if (!fs.existsSync(i18nPath)) return;
-
-  const options = buildOptions(ctx.schema, ctx);
-  await generateContents(logger, i18nPath, outputBase, '', options, result);
-}
-
 async function generateApiFiles(
   ctx: GenerationContext,
   result: GenerationResult,
@@ -571,6 +551,12 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
     schema.excludedFiles,
   );
   codeWriter.declareBackApplicationItemsInModule();
+  // successor of the SequelizeModule.forFeature model registration (D3):
+  // upsert this module's pgTable into the per-BC relations assembly
+  if (!schema.excludedFiles?.includes('src/@api/**')) {
+    codeWriter.declareBackSchemaInBcRelations(schema);
+  }
+
   codeWriter.declareBackBoundedContextModuleInApplicationModule();
   codeWriter.addSeedPermissions();
 
@@ -610,6 +596,13 @@ async function addPivotReferences(ctx: GenerationContext): Promise<void> {
       schema.excludedFiles,
     );
     codeWriter.declareBackApplicationItemsInModule();
+    // the pivot is its own module (own pgTable) — it needs its own entry in
+    // the SAME per-BC relations file the parent module's m2m entry
+    // references via `.through(r.<pivotKey>...)`.
+    if (!schema.excludedFiles?.includes('src/@api/**')) {
+      codeWriter.declareBackSchemaInBcRelations(buildPivotSchema(pivot));
+    }
+
     codeWriter.declareBackBoundedContextModuleInApplicationModule();
 
     // eslint-disable-next-line no-await-in-loop
