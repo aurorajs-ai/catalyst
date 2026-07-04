@@ -166,68 +166,6 @@ describe('Obj', () => {
     });
   });
 
-  describe('deepMapKeysOperators', () => {
-    it('should transform keys of a flat object', () => {
-      const result = Obj.deepMapKeysOperators(
-        { firstName: 'John', lastName: 'Doe' },
-        (key) => key.toUpperCase(),
-      );
-      expect(result).toEqual({ FIRSTNAME: 'John', LASTNAME: 'Doe' });
-    });
-
-    it('should recursively transform nested object keys', () => {
-      const result = Obj.deepMapKeysOperators(
-        { user: { firstName: 'John' } },
-        (key) => key.toUpperCase(),
-      );
-      expect(result).toEqual({ USER: { FIRSTNAME: 'John' } });
-    });
-
-    it('should process arrays of objects', () => {
-      const result = Obj.deepMapKeysOperators(
-        [{ myKey: 1 }, { myKey: 2 }],
-        (key) => key.toUpperCase(),
-      );
-      expect(result).toEqual([{ MYKEY: 1 }, { MYKEY: 2 }]);
-    });
-
-    it('should return primitives as-is', () => {
-      expect(Obj.deepMapKeysOperators('hello', (k) => k.toUpperCase())).toBe(
-        'hello',
-      );
-      expect(Obj.deepMapKeysOperators(42, (k) => k.toUpperCase())).toBe(42);
-      expect(Obj.deepMapKeysOperators(null, (k) => k.toUpperCase())).toBeNull();
-    });
-
-    it('should skip objects with constructor name Fn', () => {
-      class Fn {
-        value = 'test';
-      }
-      const fnObj = new Fn();
-      const result = Obj.deepMapKeysOperators(fnObj, (key) => key.toUpperCase());
-      expect(result).toBe(fnObj);
-    });
-
-    it('should skip objects with constructor name Cast', () => {
-      class Cast {
-        value = 'test';
-      }
-      const castObj = new Cast();
-      const result = Obj.deepMapKeysOperators(castObj, (key) =>
-        key.toUpperCase(),
-      );
-      expect(result).toBe(castObj);
-    });
-
-    it('should handle nested arrays with objects', () => {
-      const result = Obj.deepMapKeysOperators(
-        { items: [{ nestedKey: 'value' }] },
-        (key) => `_${key}`,
-      );
-      expect(result).toEqual({ _items: [{ _nestedKey: 'value' }] });
-    });
-  });
-
   describe('removeUndefined', () => {
     it('should remove undefined values from a flat object', () => {
       const result = Obj.removeUndefined({ a: 1, b: undefined, c: 'three' });

@@ -86,74 +86,53 @@ describe('CoreAddI18nConstraintService', () => {
       expect(service).toBeDefined();
     });
 
-    test('should return a QueryStatement with uuid lang pass by parameter', async () => {
+    test('should return an QueryStatement with uuid lang pass by parameter', async () => {
       expect(
         await service.add({}, 'i18NRelation', '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a', {
           searchKeyLang: CoreSearchKeyLang.ID,
         }),
       ).toEqual({
-        include: [
-          {
-            association: 'i18NRelation',
-            required: true,
-            where: {
-              langId: '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a',
-            },
+        relations: {
+          i18NRelation: {
+            where: { langId: { eq: '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a' } },
           },
-        ],
+        },
       });
     });
 
-    test('should return a QueryStatement with iso6392 lang pass by parameter', async () => {
+    test('should return an QueryStatement with iso6392 lang pass by parameter', async () => {
       expect(await service.add({}, 'i18NRelation', 'es')).toEqual({
-        include: [
-          {
-            association: 'i18NRelation',
-            required: true,
-            where: {
-              langId: '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a',
-            },
+        relations: {
+          i18NRelation: {
+            where: { langId: { eq: '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a' } },
           },
-        ],
+        },
       });
     });
 
-    test('should return a QueryStatement with iso6392 lang pass by parameter', async () => {
+    test('should return an QueryStatement with iso6392 lang pass by parameter (2)', async () => {
       expect(await service.add({}, 'i18NRelation', 'en')).toEqual({
-        include: [
-          {
-            association: 'i18NRelation',
-            required: true,
-            where: {
-              langId: '7c4754e7-3363-48ca-af99-632522226b51',
-            },
+        relations: {
+          i18NRelation: {
+            where: { langId: { eq: '7c4754e7-3363-48ca-af99-632522226b51' } },
           },
-        ],
+        },
       });
     });
 
-    test('should return a QueryStatement with undefined lang pass by parameter and take default lang', async () => {
+    test('should return an QueryStatement with undefined lang pass by parameter and take default lang', async () => {
       expect(await service.add({}, 'i18NRelation', 'xx')).toEqual({
-        include: [
-          {
-            association: 'i18NRelation',
-            required: true,
-            where: {
-              langId: '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a',
-            },
+        relations: {
+          i18NRelation: {
+            where: { langId: { eq: '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a' } },
           },
-        ],
+        },
       });
     });
 
-    test('should return a QueryStatement without lang constraint', async () => {
+    test('should return an QueryStatement without lang constraint', async () => {
       expect(await service.add({}, 'i18NRelation', '*')).toEqual({
-        include: [
-          {
-            association: 'i18NRelation',
-            required: true,
-          },
-        ],
+        relations: { i18NRelation: true },
       });
     });
   });

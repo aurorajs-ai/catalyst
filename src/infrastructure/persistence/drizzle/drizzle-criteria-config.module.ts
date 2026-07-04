@@ -3,14 +3,17 @@ import { ICriteria } from '../../../domain/persistence';
 import { DrizzleCriteria } from './drizzle.criteria';
 
 /**
- * The documented `ICriteria` → `DrizzleCriteria` DI swap point, mirroring the
- * consumer's `criteria-config.module.ts` (which today binds `ICriteria` →
- * `SequelizeCriteria`).
+ * The documented `ICriteria` → `DrizzleCriteria` DI swap point.
  *
- * NOT ACTIVATED IN F1: no consumer imports this module — the active binding
- * stays on Sequelize until a later phase (F2+) switches consumers by
- * importing this module in place of the Sequelize one. It exists so the swap
- * is a one-line module substitution, not a rewiring exercise.
+ * STILL NOT ACTIVATED as of F5: the consumer's `CriteriaConfigModule`
+ * (`backend/src/@aurora/modules/criteria/criteria-config.module.ts`) wires
+ * `DrizzleCriteria` directly (registered under both its own class token AND
+ * the `ICriteria` port token via `useExisting`) instead of importing this
+ * module — the generated Drizzle repositories inject the CONCRETE
+ * `DrizzleCriteria` class, not the `ICriteria` abstraction (a CLI template
+ * gap tracked as a follow-up, not this module's concern). Kept as the
+ * documented swap point regardless — a future consumer wiring against the
+ * `ICriteria` port directly can import this module verbatim.
  */
 @Module({
   providers: [

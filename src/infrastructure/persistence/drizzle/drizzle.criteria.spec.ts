@@ -1,9 +1,9 @@
 import { defineRelations } from 'drizzle-orm';
 import { numeric, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import {
-  AuroraQueryDslError,
-  AuroraQueryStatement,
-} from '../../../domain/persistence/aurora-query-dsl';
+  QueryDslError,
+  QueryStatement,
+} from '../../../domain/persistence/query-dsl';
 import {
   DrizzleCoreFallbackTranslation,
   DrizzleCriteria,
@@ -99,7 +99,7 @@ describe('DrizzleCriteria', () => {
 
   describe('operator translation (Aurora → RQB v2, identity-like rename)', () => {
     it('maps every Aurora where operator to its RQB v2 equivalent', () => {
-      const dsl: AuroraQueryStatement = {
+      const dsl: QueryStatement = {
         where: {
           a: { iLike: '%x%' },
           b: { eq: 1 },
@@ -140,13 +140,13 @@ describe('DrizzleCriteria', () => {
     });
 
     it('maps isNull: false to the RQB isNotNull operator', () => {
-      const dsl: AuroraQueryStatement = { where: { active: { isNull: false } } };
+      const dsl: QueryStatement = { where: { active: { isNull: false } } };
       const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
       expect(translated.where).toEqual({ active: { isNotNull: true } });
     });
 
     it('maps the and/or/not logical connectors to the UPPERCASE RQB v2 connectors', () => {
-      const dsl: AuroraQueryStatement = {
+      const dsl: QueryStatement = {
         where: {
           and: [{ name: { eq: 'x' } }, { not: { active: { isNull: true } } }],
           or: [{ name: { eq: 'y' } }],
@@ -164,7 +164,7 @@ describe('DrizzleCriteria', () => {
 
   describe('relation key inside where is an EXISTS parent filter', () => {
     it('translates a nested relation where without filtering-vs-shaping confusion', () => {
-      const dsl: AuroraQueryStatement = {
+      const dsl: QueryStatement = {
         where: { role: { name: { iLike: '%admin%' } } },
       };
       const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
@@ -176,7 +176,7 @@ describe('DrizzleCriteria', () => {
 
   describe('relations node shapes children without filtering parents', () => {
     it('translates the relations block into RQB v2 `with`, preserving shape-only semantics', () => {
-      const dsl: AuroraQueryStatement = {
+      const dsl: QueryStatement = {
         relations: {
           role: {
             where: { active: { eq: true } },
@@ -206,13 +206,13 @@ describe('DrizzleCriteria', () => {
 
   describe('mergeQueryConstraintStatement ANDs query + constraint', () => {
     it('combines both where trees under a logical AND when both are present', () => {
-      const query: AuroraQueryStatement = { where: { name: { eq: 'x' } }, limit: 10 };
-      const constraint: AuroraQueryStatement = { where: { tenantId: { eq: 't1' } } };
+      const query: QueryStatement = { where: { name: { eq: 'x' } }, limit: 10 };
+      const constraint: QueryStatement = { where: { tenantId: { eq: 't1' } } };
 
       const merged = criteria.mergeQueryConstraintStatement(
         query,
         constraint,
-      ) as AuroraQueryStatement;
+      ) as QueryStatement;
 
       expect(merged.where).toEqual({
         and: [{ name: { eq: 'x' } }, { tenantId: { eq: 't1' } }],
@@ -221,25 +221,25 @@ describe('DrizzleCriteria', () => {
     });
 
     it('keeps the single where clause when only one side provides it', () => {
-      const query: AuroraQueryStatement = { where: { name: { eq: 'x' } } };
-      const constraint: AuroraQueryStatement = {};
+      const query: QueryStatement = { where: { name: { eq: 'x' } } };
+      const constraint: QueryStatement = {};
 
       const merged = criteria.mergeQueryConstraintStatement(
         query,
         constraint,
-      ) as AuroraQueryStatement;
+      ) as QueryStatement;
 
       expect(merged.where).toEqual({ name: { eq: 'x' } });
     });
 
     it('deep-merges relations from both sides instead of the constraint replacing the query relations', () => {
-      const query: AuroraQueryStatement = { relations: { role: true } };
-      const constraint: AuroraQueryStatement = { relations: { tags: true } };
+      const query: QueryStatement = { relations: { role: true } };
+      const constraint: QueryStatement = { relations: { tags: true } };
 
       const merged = criteria.mergeQueryConstraintStatement(
         query,
         constraint,
-      ) as AuroraQueryStatement;
+      ) as QueryStatement;
 
       // A shallow `{ ...query, ...constraint }` spread would drop `role`
       // entirely (constraint.relations wholesale-replaces query.relations).
@@ -247,13 +247,13 @@ describe('DrizzleCriteria', () => {
     });
 
     it('does not AND-wrap when one side has an explicit empty where object', () => {
-      const query: AuroraQueryStatement = { where: {} };
-      const constraint: AuroraQueryStatement = { where: { name: { eq: 'x' } } };
+      const query: QueryStatement = { where: {} };
+      const constraint: QueryStatement = { where: { name: { eq: 'x' } } };
 
       const merged = criteria.mergeQueryConstraintStatement(
         query,
         constraint,
-      ) as AuroraQueryStatement;
+      ) as QueryStatement;
 
       // `{}` is truthy in JS — a naive `query.where && constraint.where` gate
       // would still AND-wrap, emitting the nonsensical `{ and: [{}, x] }`.
@@ -263,33 +263,33 @@ describe('DrizzleCriteria', () => {
 
   describe('ICriteria port contract (implements)', () => {
     it('delegates implements() to translate() after whitelist validation', () => {
-      const dsl: AuroraQueryStatement = { where: { name: { eq: 'x' } } };
+      const dsl: QueryStatement = { where: { name: { eq: 'x' } } };
       const result = criteria.implements(dsl);
       expect(result).toEqual(criteria.translate(dsl));
     });
 
     // Pins the security boundary WIRING: `implements()` MUST run every
-    // incoming statement through `AuroraQueryDslValidator.validate()` before
+    // incoming statement through `QueryDslValidator.validate()` before
     // translating it. A regression that removes that call (e.g. inlines
     // `translate()` directly) would let an unwhitelisted operator reach SQL
     // compilation silently — this test fails loudly instead.
     it('rejects an unwhitelisted where operator by invoking the DSL validator', () => {
-      const dsl = { where: { x: { bogusOperator: 1 } } } as unknown as AuroraQueryStatement;
+      const dsl = { where: { x: { bogusOperator: 1 } } } as unknown as QueryStatement;
 
-      expect(() => criteria.implements(dsl)).toThrow(AuroraQueryDslError);
+      expect(() => criteria.implements(dsl)).toThrow(QueryDslError);
     });
   });
 
   describe('core select builder fallback — routing decision', () => {
     it('routes to the core engine when order references a relation column', () => {
-      const dsl: AuroraQueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
+      const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
       const translated = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
       expect(translated.engine).toBe('core');
       expect(translated.reason).toBe('order-by-relation');
     });
 
     it('routes to the core engine when an aggregation block is present', () => {
-      const dsl: AuroraQueryStatement = {
+      const dsl: QueryStatement = {
         aggregation: { fields: [{ fn: 'avg', field: 'salary' }] },
       };
       const translated = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
@@ -298,7 +298,7 @@ describe('DrizzleCriteria', () => {
     });
 
     it('stays on the rqb engine for a plain own-field order', () => {
-      const dsl: AuroraQueryStatement = { order: [{ field: 'name', dir: 'desc' }] };
+      const dsl: QueryStatement = { order: [{ field: 'name', dir: 'desc' }] };
       const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
       expect(translated.engine).toBe('rqb');
       expect(translated.orderBy).toEqual({ name: 'desc' });
@@ -307,7 +307,7 @@ describe('DrizzleCriteria', () => {
 
   describe('core select builder fallback — join + orderBy execution', () => {
     it('joins the relation and orders by its column via the core builder', () => {
-      const dsl: AuroraQueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
+      const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
       const translation = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
 
       const { builder, calls } = createMockCoreBuilder();
@@ -339,7 +339,7 @@ describe('DrizzleCriteria', () => {
     });
 
     it('selects explicit flat parent-table columns instead of a bare whole-row select', () => {
-      const dsl: AuroraQueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
+      const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
       const translation = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
 
       const { builder, calls } = createMockCoreBuilder();
@@ -365,7 +365,7 @@ describe('DrizzleCriteria', () => {
     });
 
     it('throws when the fallback needs a relation join that was not supplied', () => {
-      const dsl: AuroraQueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
+      const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
       const translation = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
       const { builder } = createMockCoreBuilder();
 
@@ -377,7 +377,7 @@ describe('DrizzleCriteria', () => {
 
   describe('core select builder fallback — aggregation execution', () => {
     it('groups by the requested field and selects the aggregate function over the target column', () => {
-      const dsl: AuroraQueryStatement = {
+      const dsl: QueryStatement = {
         aggregation: {
           fields: [{ fn: 'avg', field: 'level', as: 'avgLevel' }],
           groupBy: ['id'],
@@ -410,7 +410,7 @@ describe('DrizzleCriteria', () => {
     // (`relationsFilterToSQL`, the same function `whereToSql`/`$count`/the
     // core-builder fallback use), not just asserting object shape equality.
     it('compiles `contains` to a real `@>` SQL condition against a native Postgres array column', () => {
-      const dsl: AuroraQueryStatement = { where: { tags: { contains: ['vip'] } } };
+      const dsl: QueryStatement = { where: { tags: { contains: ['vip'] } } };
       const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
       expect(translated.where).toEqual({ tags: { arrayContains: ['vip'] } });
 
@@ -420,7 +420,7 @@ describe('DrizzleCriteria', () => {
     });
 
     it('compiles `overlap` to a real `&&` SQL condition against a native Postgres array column', () => {
-      const dsl: AuroraQueryStatement = { where: { tags: { overlap: ['eu', 'us'] } } };
+      const dsl: QueryStatement = { where: { tags: { overlap: ['eu', 'us'] } } };
       const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
       expect(translated.where).toEqual({ tags: { arrayOverlaps: ['eu', 'us'] } });
 
@@ -432,7 +432,7 @@ describe('DrizzleCriteria', () => {
 
   describe('contains/overlap scalar RHS normalization (ITEM 2)', () => {
     it('normalizes a scalar `contains` RHS to a single-element array before compiling to real SQL', () => {
-      const dsl: AuroraQueryStatement = { where: { tags: { contains: 'vip' } } };
+      const dsl: QueryStatement = { where: { tags: { contains: 'vip' } } };
       const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
       expect(translated.where).toEqual({ tags: { arrayContains: ['vip'] } });
 
@@ -443,14 +443,14 @@ describe('DrizzleCriteria', () => {
       expect(findColumnRef(whereSql)).toEqual({ table: products, name: 'tags' });
     });
 
-    // NOTE: calls `translate()` directly, bypassing `AuroraQueryDslValidator` —
+    // NOTE: calls `translate()` directly, bypassing `QueryDslValidator` —
     // this alone does NOT prove a scalar `overlap` RHS is reachable in
     // production, where every statement is validated first via `implements()`.
     // Until ITEM 1 (validator symmetry), the validator rejected a scalar
     // `overlap` RHS, making this branch dead in practice. The load-bearing
     // proof is the `implements()` test right below.
     it('normalizes a scalar `overlap` RHS to a single-element array before compiling to real SQL (translate() only — see implements() test below for the reachable proof)', () => {
-      const dsl = { where: { tags: { overlap: 'eu' } } } as unknown as AuroraQueryStatement;
+      const dsl = { where: { tags: { overlap: 'eu' } } } as unknown as QueryStatement;
       const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
       expect(translated.where).toEqual({ tags: { arrayOverlaps: ['eu'] } });
 
@@ -460,13 +460,13 @@ describe('DrizzleCriteria', () => {
     });
 
     // ITEM 1 — the load-bearing proof: a scalar `overlap` RHS must survive
-    // `AuroraQueryDslValidator` (via the public `implements()` port method,
+    // `QueryDslValidator` (via the public `implements()` port method,
     // exactly as every repository call reaches this class) AND compile to
     // real SQL — not just `translate()` called directly, which skips
     // validation entirely and would keep "passing" even if the validator
     // still rejected this shape.
     it('validates AND compiles a scalar `overlap` RHS through implements() — mirrors the already-accepted scalar `contains`', () => {
-      const dsl: AuroraQueryStatement = { where: { tags: { overlap: 'eu' } } };
+      const dsl: QueryStatement = { where: { tags: { overlap: 'eu' } } };
 
       const translated = criteria.implements(dsl) as DrizzleRqbTranslation;
       expect(translated.where).toEqual({ tags: { arrayOverlaps: ['eu'] } });
@@ -477,7 +477,7 @@ describe('DrizzleCriteria', () => {
     });
 
     it('leaves an array RHS unchanged for `contains`/`overlap`', () => {
-      const dsl: AuroraQueryStatement = {
+      const dsl: QueryStatement = {
         where: { tags: { contains: ['vip', 'eu'] }, otherTags: { overlap: ['us', 'ca'] } },
       };
       const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
@@ -490,7 +490,7 @@ describe('DrizzleCriteria', () => {
 
   describe('translateRelationNode strips undefined keys (ITEM 5)', () => {
     it('emits only the keys the relation node actually declares', () => {
-      const dsl: AuroraQueryStatement = {
+      const dsl: QueryStatement = {
         relations: { role: { where: { active: { eq: true } } } },
       };
       const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
@@ -537,7 +537,7 @@ describe('DrizzleCriteria', () => {
 
   describe('core select builder fallback — where application', () => {
     it('applies the supplied where SQL to the builder chain', () => {
-      const dsl: AuroraQueryStatement = {
+      const dsl: QueryStatement = {
         where: { name: { eq: 'x' } },
         order: [{ field: 'role.name', dir: 'asc' }],
       };
@@ -558,7 +558,7 @@ describe('DrizzleCriteria', () => {
     });
 
     it('does not call where on the builder when no where SQL is supplied', () => {
-      const dsl: AuroraQueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
+      const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
       const translation = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
 
       const { builder, calls } = createMockCoreBuilder();
@@ -600,68 +600,69 @@ describe('DrizzleCriteria — cQMetadata.timezone threading (limitation f)', () 
     const out = criteria.implements(
       { where: { createdAt: { gte: '2024-06-15 14:30:00' } } },
       { timezone: 'America/New_York' },
-    ) as { where: { createdAt: { gte: string } } };
+    );
+    const where = out.where as { createdAt: { gte: string } };
 
     // 14:30 in New York (EDT, UTC-4) = 18:30 UTC
-    expect(out.where.createdAt.gte).toBe('2024-06-15 18:30:00');
+    expect(where.createdAt.gte).toBe('2024-06-15 18:30:00');
   });
 
   it('normalizes BOTH bounds of a between filter (decomposed to gte/lte)', () => {
     const out = criteria.implements(
       { where: { createdAt: { between: ['2024-06-15 00:00:00', '2024-06-15 23:59:59'] } } },
       { timezone: 'America/New_York' },
-    ) as { where: { createdAt: { gte: string; lte: string } } };
+    );
+    const where = out.where as { createdAt: { gte: string; lte: string } };
 
-    expect(out.where.createdAt.gte).toBe('2024-06-15 04:00:00');
-    expect(out.where.createdAt.lte).toBe('2024-06-16 03:59:59');
+    expect(where.createdAt.gte).toBe('2024-06-15 04:00:00');
+    expect(where.createdAt.lte).toBe('2024-06-16 03:59:59');
   });
 
   it('normalizes timestamp elements inside an `in` array filter', () => {
     const out = criteria.implements(
       { where: { createdAt: { in: ['2024-06-15 14:30:00', '2024-06-16 14:30:00'] } } },
       { timezone: 'America/New_York' },
-    ) as { where: { createdAt: { in: string[] } } };
+    );
+    const where = out.where as { createdAt: { in: string[] } };
 
-    expect(out.where.createdAt.in).toEqual(['2024-06-15 18:30:00', '2024-06-16 18:30:00']);
+    expect(where.createdAt.in).toEqual(['2024-06-15 18:30:00', '2024-06-16 18:30:00']);
   });
 
   it('normalizes timestamp values inside a relation node where', () => {
-    const statement: AuroraQueryStatement = {
+    const statement: QueryStatement = {
       relations: {
         role: { where: { updatedAt: { lt: '2024-06-15 14:30:00' } } },
       },
     };
-    const out = criteria.implements(
-      statement,
-      { timezone: 'America/New_York' },
-    ) as { with: { role: { where: { updatedAt: { lt: string } } } } };
+    const out = criteria.implements(statement, { timezone: 'America/New_York' });
+    const withClause = out.with as { role: { where: { updatedAt: { lt: string } } } };
 
-    expect(out.with.role.where.updatedAt.lt).toBe('2024-06-15 18:30:00');
+    expect(withClause.role.where.updatedAt.lt).toBe('2024-06-15 18:30:00');
   });
 
   it('leaves values untouched when cQMetadata has no timezone', () => {
-    const out = criteria.implements(
-      { where: { createdAt: { gte: '2024-06-15 14:30:00' } } },
-      {},
-    ) as { where: { createdAt: { gte: string } } };
+    const out = criteria.implements({ where: { createdAt: { gte: '2024-06-15 14:30:00' } } }, {});
+    const where = out.where as { createdAt: { gte: string } };
 
-    expect(out.where.createdAt.gte).toBe('2024-06-15 14:30:00');
+    expect(where.createdAt.gte).toBe('2024-06-15 14:30:00');
   });
 
   it('leaves values untouched when no cQMetadata is passed at all', () => {
     const out = criteria.implements({
       where: { createdAt: { gte: '2024-06-15 14:30:00' } },
-    }) as { where: { createdAt: { gte: string } } };
+    });
+    const where = out.where as { createdAt: { gte: string } };
 
-    expect(out.where.createdAt.gte).toBe('2024-06-15 14:30:00');
+    expect(where.createdAt.gte).toBe('2024-06-15 14:30:00');
   });
 
   it('leaves non-timestamp strings untouched even with a timezone present', () => {
     const out = criteria.implements(
       { where: { name: { eq: 'not-a-timestamp' }, createdAt: { isNull: false } } },
       { timezone: 'America/New_York' },
-    ) as { where: { name: { eq: string } } };
+    );
+    const where = out.where as { name: { eq: string } };
 
-    expect(out.where.name.eq).toBe('not-a-timestamp');
+    expect(where.name.eq).toBe('not-a-timestamp');
   });
 });

@@ -8,7 +8,7 @@ import { defineRelations } from 'drizzle-orm';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { pgTable, text, uuid } from 'drizzle-orm/pg-core';
-import { AuroraQueryStatement } from '../../../../domain/persistence/aurora-query-dsl';
+import { QueryStatement } from '../../../../domain/persistence/query-dsl';
 import { DrizzleCriteria } from '../drizzle.criteria';
 import { DrizzleRepository } from './drizzle.repository';
 
@@ -164,7 +164,7 @@ describe('DrizzleRepository — read paths', () => {
     it('executes the translated DSL via RQB findMany and maps rows to aggregates', async () => {
       const { repo, db, mapper } = createRepo({ rows: [{ id: '1', name: 'Ana' }] });
 
-      const queryStatement: AuroraQueryStatement = {
+      const queryStatement: QueryStatement = {
         where: { name: { iLike: '%a%' } },
         relations: { role: true },
         order: [{ field: 'name', dir: 'asc' }],
@@ -209,7 +209,7 @@ describe('DrizzleRepository — read paths', () => {
       });
       db.query.users.findMany.mockResolvedValue([{ id: '1', role: { id: 'r1', name: 'Admin' } }]);
 
-      const queryStatement: AuroraQueryStatement = {
+      const queryStatement: QueryStatement = {
         order: [{ field: 'role.name', dir: 'asc' }],
         relations: { role: true },
       };
@@ -420,7 +420,7 @@ describe('DrizzleRepository — paginate', () => {
       countResult: 1,
     });
 
-    const queryStatement: AuroraQueryStatement = { relations: { role: true } };
+    const queryStatement: QueryStatement = { relations: { role: true } };
     const result = await repo.paginate({
       queryStatement,
       cQMetadata: { excludeMapModelToAggregate: true },

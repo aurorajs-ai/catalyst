@@ -1,80 +1,80 @@
-import { AuroraQueryDslValidator } from './aurora-query-dsl-validator';
-import { AuroraQueryDslError } from './aurora-query-dsl.error';
+import { QueryDslValidator } from './query-dsl-validator';
+import { QueryDslError } from './query-dsl.error';
 
-describe('AuroraQueryDslValidator', () => {
+describe('QueryDslValidator', () => {
   describe('default-deny: unknown operators/keys are rejected', () => {
     it('rejects an unknown operator inside a where leaf', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: { name: { bogusOperator: 'x' } },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('rejects an unknown top-level block key', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: { name: { eq: 'x' } },
           bogusBlock: { foo: 'bar' },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('rejects an unknown key inside a relation node', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           relations: { role: { bogusKey: true } },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('rejects an unknown aggregation function', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           aggregation: { fields: [{ fn: 'median', field: 'age' }] },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('rejects an unknown order direction', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           order: [{ field: 'name', dir: 'sideways' }],
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
   });
 
   describe('no raw escape hatches', () => {
     it('rejects a raw literal expression inside a where leaf', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: { name: { literal: 'DROP TABLE users;' } },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('rejects a raw fn/col escape hatch at the top level', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           attributes: { fn: 'COUNT', col: '*' },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('rejects a raw SQL string passed as the where clause itself', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: '1=1; DROP TABLE users;',
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
   });
 
   describe('well-formed queries are accepted', () => {
     it('accepts a query using only whitelisted operators and block shapes', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: {
             and: [
               { name: { iLike: '%admin%' } },
@@ -104,7 +104,7 @@ describe('AuroraQueryDslValidator', () => {
 
     it('accepts a relation key inside where as an EXISTS parent filter', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: { role: { name: { iLike: '%admin%' } } },
         }),
       ).not.toThrow();
@@ -112,7 +112,7 @@ describe('AuroraQueryDslValidator', () => {
 
     it('accepts every whitelisted where operator', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: {
             a: { iLike: '%x%' },
             b: { eq: 1 },
@@ -134,7 +134,7 @@ describe('AuroraQueryDslValidator', () => {
 
     it('accepts a relation flagged simply with `true`', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           relations: { role: true },
         }),
       ).not.toThrow();
@@ -144,30 +144,30 @@ describe('AuroraQueryDslValidator', () => {
   describe('shape errors are rejected even with whitelisted keys', () => {
     it('rejects a `between` operator that is not a 2-element tuple', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: { age: { between: [1, 2, 3] } },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('rejects an `and` value that is not an array', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: { and: { name: { eq: 'x' } } },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('rejects an order entry missing `field`', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           order: [{ dir: 'asc' }],
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('rejects a non-object query statement', () => {
-      expect(() => AuroraQueryDslValidator.validate('not-an-object')).toThrow(AuroraQueryDslError);
+      expect(() => QueryDslValidator.validate('not-an-object')).toThrow(QueryDslError);
     });
   });
 
@@ -183,35 +183,35 @@ describe('AuroraQueryDslValidator', () => {
       ['Infinity offset', { offset: Infinity }],
       ['unsafe-integer offset', { offset: Number.MAX_SAFE_INTEGER + 1 }],
     ])('rejects %s', (_label, statement) => {
-      expect(() => AuroraQueryDslValidator.validate(statement)).toThrow(AuroraQueryDslError);
+      expect(() => QueryDslValidator.validate(statement)).toThrow(QueryDslError);
     });
 
     it('rejects a limit above the default cap (10000)', () => {
-      expect(() => AuroraQueryDslValidator.validate({ limit: 1e12 })).toThrow(AuroraQueryDslError);
-      expect(() => AuroraQueryDslValidator.validate({ limit: 10001 })).toThrow(AuroraQueryDslError);
+      expect(() => QueryDslValidator.validate({ limit: 1e12 })).toThrow(QueryDslError);
+      expect(() => QueryDslValidator.validate({ limit: 10001 })).toThrow(QueryDslError);
     });
 
     it('accepts limits up to the default cap (frontend prefetch uses 1000)', () => {
-      expect(() => AuroraQueryDslValidator.validate({ limit: 1000, offset: 0 })).not.toThrow();
-      expect(() => AuroraQueryDslValidator.validate({ limit: 10000 })).not.toThrow();
+      expect(() => QueryDslValidator.validate({ limit: 1000, offset: 0 })).not.toThrow();
+      expect(() => QueryDslValidator.validate({ limit: 10000 })).not.toThrow();
     });
 
     it('honors a custom maxLimit via validator options', () => {
-      expect(() => AuroraQueryDslValidator.validate({ limit: 500 }, { maxLimit: 100 })).toThrow(
-        AuroraQueryDslError,
+      expect(() => QueryDslValidator.validate({ limit: 500 }, { maxLimit: 100 })).toThrow(
+        QueryDslError,
       );
       expect(() =>
-        AuroraQueryDslValidator.validate({ limit: 100 }, { maxLimit: 100 }),
+        QueryDslValidator.validate({ limit: 100 }, { maxLimit: 100 }),
       ).not.toThrow();
     });
 
     it('applies the same bounds inside relation nodes', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({ relations: { role: { limit: -5 } } }),
-      ).toThrow(AuroraQueryDslError);
+        QueryDslValidator.validate({ relations: { role: { limit: -5 } } }),
+      ).toThrow(QueryDslError);
       expect(() =>
-        AuroraQueryDslValidator.validate({ relations: { role: { limit: 1e12 } } }),
-      ).toThrow(AuroraQueryDslError);
+        QueryDslValidator.validate({ relations: { role: { limit: 1e12 } } }),
+      ).toThrow(QueryDslError);
     });
   });
 
@@ -220,36 +220,36 @@ describe('AuroraQueryDslValidator', () => {
       'rejects "%s" used as a field key in where',
       (reservedKey) => {
         expect(() =>
-          AuroraQueryDslValidator.validate({ where: { [reservedKey]: { eq: 1 } } }),
-        ).toThrow(AuroraQueryDslError);
+          QueryDslValidator.validate({ where: { [reservedKey]: { eq: 1 } } }),
+        ).toThrow(QueryDslError);
       },
     );
 
     it('rejects a reserved key nested inside a relation where (every depth)', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: { role: { RAW: { eq: 1 } } },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('rejects a reserved key as a relation name in the relations block', () => {
-      expect(() => AuroraQueryDslValidator.validate({ relations: { RAW: true } })).toThrow(
-        AuroraQueryDslError,
+      expect(() => QueryDslValidator.validate({ relations: { RAW: true } })).toThrow(
+        QueryDslError,
       );
     });
 
     it('rejects a reserved key inside a relation node where', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           relations: { role: { where: { NOT: { eq: 1 } } } },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('still accepts the lowercase Aurora logical connectors', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: { and: [{ name: { eq: 'x' } }], not: { active: { isNull: true } } },
         }),
       ).not.toThrow();
@@ -258,38 +258,38 @@ describe('AuroraQueryDslValidator', () => {
 
   describe('empty operator objects are rejected (ITEM 4)', () => {
     it('rejects `{ name: {} }` at the top level instead of silently passing as a relation where', () => {
-      expect(() => AuroraQueryDslValidator.validate({ where: { name: {} } })).toThrow(
-        AuroraQueryDslError,
+      expect(() => QueryDslValidator.validate({ where: { name: {} } })).toThrow(
+        QueryDslError,
       );
     });
 
     it('rejects an empty operator object nested inside a relation where', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           where: { role: { name: {} } },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
   });
 
   describe('dot-path order inside a relation node is rejected (ITEM 6)', () => {
     it('still accepts a dot-path order at the TOP level (routed to the core-builder fallback)', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({ order: [{ field: 'role.name', dir: 'asc' }] }),
+        QueryDslValidator.validate({ order: [{ field: 'role.name', dir: 'asc' }] }),
       ).not.toThrow();
     });
 
     it('rejects a dot-path order field inside a relation node (no fallback exists at that depth)', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           relations: { role: { order: [{ field: 'permissions.name', dir: 'asc' }] } },
         }),
-      ).toThrow(AuroraQueryDslError);
+      ).toThrow(QueryDslError);
     });
 
     it('still accepts an own-column order field inside a relation node', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({
+        QueryDslValidator.validate({
           relations: { role: { order: [{ field: 'name', dir: 'asc' }] } },
         }),
       ).not.toThrow();
@@ -299,26 +299,26 @@ describe('AuroraQueryDslValidator', () => {
   describe('overlap accepts a scalar RHS, mirroring contains (ITEM 1)', () => {
     it('accepts a scalar `overlap` RHS the same way it already accepts a scalar `contains` RHS', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({ where: { tags: { overlap: 'eu' } } }),
+        QueryDslValidator.validate({ where: { tags: { overlap: 'eu' } } }),
       ).not.toThrow();
     });
 
     it('still accepts an array `overlap` RHS', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({ where: { tags: { overlap: ['eu', 'us'] } } }),
+        QueryDslValidator.validate({ where: { tags: { overlap: ['eu', 'us'] } } }),
       ).not.toThrow();
     });
 
     it('still rejects a non-scalar, non-array `overlap` RHS', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({ where: { tags: { overlap: { nope: true } } } }),
-      ).toThrow(AuroraQueryDslError);
+        QueryDslValidator.validate({ where: { tags: { overlap: { nope: true } } } }),
+      ).toThrow(QueryDslError);
     });
 
     it('still rejects an `overlap` array containing a non-scalar element', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({ where: { tags: { overlap: [{ nope: true }] } } }),
-      ).toThrow(AuroraQueryDslError);
+        QueryDslValidator.validate({ where: { tags: { overlap: [{ nope: true }] } } }),
+      ).toThrow(QueryDslError);
     });
   });
 
@@ -340,30 +340,30 @@ describe('AuroraQueryDslValidator', () => {
     }
 
     it('accepts a where tree at the default max depth (10) and rejects one level deeper', () => {
-      expect(() => AuroraQueryDslValidator.validate({ where: nestWhere(9) })).not.toThrow();
-      expect(() => AuroraQueryDslValidator.validate({ where: nestWhere(10) })).toThrow(
-        AuroraQueryDslError,
+      expect(() => QueryDslValidator.validate({ where: nestWhere(9) })).not.toThrow();
+      expect(() => QueryDslValidator.validate({ where: nestWhere(10) })).toThrow(
+        QueryDslError,
       );
     });
 
     it('rejects a deeply nested relations block instead of recursing to a RangeError', () => {
-      expect(() => AuroraQueryDslValidator.validate({ relations: nestRelations(50) })).toThrow(
-        AuroraQueryDslError,
+      expect(() => QueryDslValidator.validate({ relations: nestRelations(50) })).toThrow(
+        QueryDslError,
       );
     });
 
     it('honors a custom maxDepth via validator options', () => {
       expect(() =>
-        AuroraQueryDslValidator.validate({ where: nestWhere(3) }, { maxDepth: 3 }),
-      ).toThrow(AuroraQueryDslError);
+        QueryDslValidator.validate({ where: nestWhere(3) }, { maxDepth: 3 }),
+      ).toThrow(QueryDslError);
       expect(() =>
-        AuroraQueryDslValidator.validate({ where: nestWhere(2) }, { maxDepth: 3 }),
+        QueryDslValidator.validate({ where: nestWhere(2) }, { maxDepth: 3 }),
       ).not.toThrow();
     });
 
     it('never surfaces a RangeError for extreme depths — always the validation error', () => {
-      expect(() => AuroraQueryDslValidator.validate({ where: nestWhere(5000) })).toThrow(
-        AuroraQueryDslError,
+      expect(() => QueryDslValidator.validate({ where: nestWhere(5000) })).toThrow(
+        QueryDslError,
       );
     });
   });

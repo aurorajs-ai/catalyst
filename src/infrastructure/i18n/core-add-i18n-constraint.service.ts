@@ -5,6 +5,23 @@ import { Cache } from 'cache-manager';
 import { QueryStatement } from '../../domain';
 import { CoreSearchKeyLang } from '../../domain/types';
 
+/**
+ * F5 D1 cascade (task 3.3) — retyped from the legacy `QueryStatement`
+ * (Sequelize-shaped `include: [{association, required, where}]`) to the DSL
+ * `QueryStatement` (`relations: Record<string, true | RelationNode>`).
+ * This is NOT a mechanical type-rename: `QueryStatement` carries no
+ * `include` key at all (design.md: "Carries no ORM-specific keys"), so the
+ * body is ported to the `relations` shape. Confirmed UNUSED today (no
+ * `.add(...)` call site in the consumer backend — only registered as a
+ * provider in `shared.module.ts`) — zero blast radius for the one semantic
+ * gap this port cannot close: Sequelize's `required: true` forced an INNER
+ * JOIN (excluding parent rows with no matching translation); RQB v2's
+ * `with`-shaping has no equivalent — a relation named in `relations` is
+ * always LEFT JOIN LATERAL (present-but-null when no match), never a row
+ * filter. A future consumer needing "only rows WITH a translation" must
+ * express that as a `where` EXISTS-on-parent filter instead, not this
+ * relation-shaping helper.
+ */
 @Injectable()
 export class CoreAddI18nConstraintService {
   constructor(
@@ -27,20 +44,14 @@ export class CoreAddI18nConstraintService {
   ): Promise<QueryStatement> {
     if (!constraint) constraint = {};
 
-    const include = constraint.include || [];
+    const relations = constraint.relations ?? {};
 
     // if contentLanguage is *, return all languages records
     // value from content-language header
     if (contentLanguage === '*') {
-      // if i18n relation is already included, don't include again
-      if (!include.some((include: any) => include.association === i18NRelation)) {
-        constraint.include = [
-          ...include,
-          {
-            association: i18NRelation,
-            required: true,
-          },
-        ];
+      // if i18n relation is already present, don't overwrite it
+      if (!(i18NRelation in relations)) {
+        constraint.relations = { ...relations, [i18NRelation]: true };
       }
 
       return constraint;
@@ -75,16 +86,12 @@ export class CoreAddI18nConstraintService {
       );
     }
 
-    if (!include.some((include: any) => include.association === i18NRelation)) {
-      constraint.include = [
-        ...include,
-        {
-          association: i18NRelation,
-          required: true,
-          // add lang constrain if is defined to ger only records with this lang
-          where: lang ? { langId: lang.id } : undefined,
-        },
-      ];
+    if (!(i18NRelation in relations)) {
+      // add lang constraint if defined, to only shape this lang's translation row
+      constraint.relations = {
+        ...relations,
+        [i18NRelation]: lang ? { where: { langId: { eq: lang.id } } } : true,
+      };
     }
 
     return constraint;

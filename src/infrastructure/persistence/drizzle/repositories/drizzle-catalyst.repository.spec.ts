@@ -4,8 +4,11 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
+import { defineRelations } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { pgTable, primaryKey, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
-import { AuroraQueryStatement } from '../../../../domain/persistence/aurora-query-dsl';
+import { Pool } from 'pg';
+import { QueryStatement } from '../../../../domain/persistence/query-dsl';
 import { DrizzleCriteria } from '../drizzle.criteria';
 import { DrizzleCatalystRepository } from './drizzle-catalyst.repository';
 
@@ -503,7 +506,7 @@ describe('attachRelations resolves the primary key from table metadata (limitati
       },
     });
 
-    const statement: AuroraQueryStatement = {
+    const statement: QueryStatement = {
       order: [{ field: 'role.name', dir: 'asc' }],
       relations: { role: true },
     };
@@ -541,7 +544,7 @@ describe('attachRelations resolves the primary key from table metadata (limitati
       },
     });
 
-    const statement: AuroraQueryStatement = {
+    const statement: QueryStatement = {
       order: [{ field: 'role.name', dir: 'asc' }],
       relations: { role: true },
     };
@@ -569,7 +572,7 @@ describe('attachRelations resolves the primary key from table metadata (limitati
       },
     });
 
-    const statement: AuroraQueryStatement = {
+    const statement: QueryStatement = {
       order: [{ field: 'role.name', dir: 'asc' }],
       relations: { role: true },
     };
@@ -582,5 +585,270 @@ describe('attachRelations resolves the primary key from table metadata (limitati
     expect(result).toEqual([
       { id: UUID_A, name: 'Ana', roleId: UUID_A, role: { id: UUID_A, name: 'admin' } },
     ]);
+  });
+});
+
+// ────────────────────────────────────────────────────────────────────
+// Relation-key `where` on the $count path (F4 E2E finding).
+//
+// A relation key inside `where` (EXISTS-on-parent, e.g.
+// `{ role: { name: { iLike } } }`) compiles through
+// `criteria.whereToSql(table, where, relationsContext)`. Without the RQB v2
+// relational context, drizzle's `relationsFilterToSQL` throws
+// `Unknown relational filter field` — which broke every paginate whose
+// search/filter touched a relation column (rows resolved via RQB, the COUNT
+// died). The context must be derived from the connection's processed
+// relations registry (`db._.relations`, keyed by `queryKey`).
+// ────────────────────────────────────────────────────────────────────
+describe('relation-key where on the $count path (relations context derivation)', () => {
+  // Harvest the PROCESSED TablesRelationalConfig exactly as a live connection
+  // carries it: `drizzle({ client, schema, relations })` → `db._.relations`.
+  // The Pool never connects — construction is lazy.
+  const relationsDef = defineRelations({ stamped, roles }, (r) => ({
+    stamped: { role: r.one.roles({ from: r.stamped.roleId, to: r.roles.id }) },
+  }));
+  // Same `as never` the production DrizzleConfigModule uses: the drizzle()
+  // config overloads reject mixed schema+relations inference.
+  const harvestDb = drizzle({
+    client: new Pool({ host: 'localhost', port: 1 }),
+    schema: { stamped, roles },
+    relations: relationsDef,
+  } as never);
+  const processedRelations = (harvestDb as unknown as { _: { relations: unknown } })._.relations;
+
+  it('paginate compiles a relation-key where for $count instead of throwing', async () => {
+    const { repo, db } = createRepo({ rows: [], countResult: 0 });
+    Object.assign(db, { _: { relations: processedRelations } });
+
+    const statement: QueryStatement = {
+      where: { or: [{ name: { iLike: '%ana%' } }, { role: { name: { iLike: '%ana%' } } }] },
+      order: [{ field: 'id', dir: 'desc' }],
+      limit: 10,
+      offset: 0,
+    };
+
+    await expect(repo.paginate({ queryStatement: statement })).resolves.toEqual({
+      total: 0,
+      count: 0,
+      rows: [],
+    });
+
+    // paginate counts twice: total (constraint-only → empty where here) and
+    // count (the composed query where). The compiled EXISTS filter must reach
+    // the SECOND $count as real SQL, not undefined.
+    expect(db.$count).toHaveBeenCalledTimes(2);
+    const countWhere = (db.$count as jest.Mock).mock.calls[1][1];
+    expect(countWhere).toBeDefined();
+  });
+
+  it('derives the context ONCE and caches it on the repository (reference identity, F4 round1 ITEM 5c)', async () => {
+    const { repo, db } = createRepo({ rows: [], countResult: 0 });
+    Object.assign(db, { _: { relations: processedRelations } });
+
+    const statement: QueryStatement = {
+      where: { role: { name: { eq: 'admin' } } },
+    };
+    await repo.paginate({ queryStatement: statement });
+    const contextAfterFirstCall = (repo as unknown as { relationsContext?: object })
+      .relationsContext;
+    expect(contextAfterFirstCall).toBeDefined();
+
+    await repo.paginate({ queryStatement: statement });
+    const contextAfterSecondCall = (repo as unknown as { relationsContext?: object })
+      .relationsContext;
+
+    // The weak version of this guard only checked `toBeDefined()` after two
+    // calls — that passes even if the context were RE-DERIVED (a fresh object)
+    // on every call, which would defeat the whole point of caching (re-reading
+    // `db._.relations` on every query). Reference identity across calls is the
+    // only assertion that actually proves a SINGLE derivation.
+    expect(contextAfterSecondCall).toBe(contextAfterFirstCall);
+  });
+
+  it('column-only where still compiles without any relations registry (regression guard)', async () => {
+    const { repo, db } = createRepo({ rows: [], countResult: 0 });
+    // NO db._ at all — plain mock connection.
+
+    await expect(
+      repo.paginate({ queryStatement: { where: { name: { eq: 'Ana' } } } }),
+    ).resolves.toEqual({ total: 0, count: 0, rows: [] });
+    // Second $count = the filtered count carrying the column-only where.
+    expect((db.$count as jest.Mock).mock.calls[1][1]).toBeDefined();
+  });
+});
+
+// ────────────────────────────────────────────────────────────────────
+// Order-by-relation dot-path join derivation (F4 round1, MERGE-BLOCKING).
+//
+// `relationJoins` (consumed by `buildCoreFallbackSelect`/`resolveColumn` for
+// the order-by-relation / aggregation core-builder fallback) defaults to `{}`
+// and is populated by NOTHING in production — `order: [{ field: 'role.name' }]`
+// used to throw the OPAQUE `Unknown relation "role"...` at query time, on
+// every generated module with a sortable to-one relation column (the
+// frontend data-table emits exactly that DSL shape on a relation column
+// header click). Fixed by lazily deriving join descriptors from the SAME
+// processed relations registry `resolveRelationsContext()` already reads
+// (`db._.relations[queryKey].relations`), mirroring that method's
+// cache-and-precedence rules.
+// ────────────────────────────────────────────────────────────────────
+describe('order-by-relation dot-path resolves a join from the relations registry (ITEM 1, F4 round1)', () => {
+  const historyEntries = pgTable('history_entries', {
+    id: uuid('id').primaryKey(),
+    stampedId: uuid('stamped_id'),
+    note: text('note'),
+  });
+
+  // Harvest the PROCESSED TablesRelationalConfig exactly as a live connection
+  // carries it — same pattern as the relations-context harvest above, plus a
+  // to-MANY relation (`historyEntries`) to exercise the descriptive-error path.
+  const relationsDef = defineRelations({ stamped, roles, historyEntries }, (r) => ({
+    stamped: {
+      role: r.one.roles({ from: r.stamped.roleId, to: r.roles.id }),
+      historyEntries: r.many.historyEntries({
+        from: r.stamped.id,
+        to: r.historyEntries.stampedId,
+      }),
+    },
+  }));
+  const harvestDb = drizzle({
+    client: new Pool({ host: 'localhost', port: 1 }),
+    schema: { stamped, roles, historyEntries },
+    relations: relationsDef,
+  } as never);
+  const processedRelations = (harvestDb as unknown as { _: { relations: unknown } })._.relations;
+
+  it('compiles a join and orders by the to-one relation column instead of throwing (production repro)', async () => {
+    const orderedRows = [
+      { id: UUID_A, name: 'Ana', roleId: UUID_A },
+    ];
+    const { repo, db, builderCalls } = createRepo({ builderResult: orderedRows });
+    Object.assign(db, { _: { relations: processedRelations } });
+    // relationJoins is the untouched default ({}) — NOTHING pre-wires it here,
+    // reproducing the exact production shape (`DrizzleRepositoryBase.relationJoins = {}`).
+
+    const result = await repo.get({
+      queryStatement: {
+        order: [
+          { field: 'role.name', dir: 'asc' },
+          { field: 'id', dir: 'desc' },
+        ],
+      },
+    });
+
+    expect(result).toEqual(orderedRows);
+    expect(builderCalls.leftJoin).toHaveLength(1);
+    const [joinedTable, joinCondition] = builderCalls.leftJoin[0];
+    expect(joinedTable).toBe(roles);
+    expect(joinCondition).toBeDefined();
+    expect(builderCalls.orderBy).toHaveLength(1);
+  });
+
+  it('rejects a dot-path naming a to-MANY relation with a descriptive error, not the opaque "Unknown relation"', async () => {
+    const { repo, db } = createRepo({ builderResult: [] });
+    Object.assign(db, { _: { relations: processedRelations } });
+
+    await expect(
+      repo.get({
+        queryStatement: { order: [{ field: 'historyEntries.note', dir: 'asc' }] },
+      }),
+    ).rejects.toThrow(/to-MANY relation.*historyEntries/);
+  });
+
+  it('STILL rejects a to-MANY dot-path with the descriptive error on a WARM cache (F4 round2, ITEM 1 anti-theater)', async () => {
+    // Same repo INSTANCE serves both queries — the first call (to-ONE order)
+    // populates `relationJoins`, exactly reproducing production traffic
+    // (order-by-role, then later order-by-historyEntries on the same
+    // long-lived repository). Before the fix, `resolveRelationJoins` short-
+    // circuited on the now-non-empty cache BEFORE `assertJoinableRelations`
+    // ever ran, so this SECOND call fell through to the opaque core-fallback
+    // "Unknown relation" error instead of the descriptive one.
+    const { repo, db } = createRepo({ builderResult: [{ id: UUID_A, name: 'Ana' }] });
+    Object.assign(db, { _: { relations: processedRelations } });
+
+    await repo.get({ queryStatement: { order: [{ field: 'role.name', dir: 'asc' }] } });
+    expect(
+      Object.keys((repo as unknown as { relationJoins: Record<string, unknown> }).relationJoins)
+        .length,
+    ).toBeGreaterThan(0);
+
+    await expect(
+      repo.get({
+        queryStatement: { order: [{ field: 'historyEntries.note', dir: 'asc' }] },
+      }),
+    ).rejects.toThrow(/to-MANY relation.*historyEntries/);
+  });
+
+  it('column-only order (no dot-path) still resolves via RQB without touching the relations registry', async () => {
+    const { repo, db } = createRepo({ rows: [{ id: UUID_A, name: 'Ana' }] });
+    // NO db._ at all — plain mock connection.
+
+    const result = await repo.get({
+      queryStatement: { order: [{ field: 'name', dir: 'asc' }] },
+    });
+
+    expect(result).toEqual([{ id: UUID_A, name: 'Ana' }]);
+    expect(db.query.stamped.findMany).toHaveBeenCalledWith({ orderBy: { name: 'asc' } });
+  });
+
+  it('derives relationJoins ONCE and caches it on the repository (reference identity, F4 round1 ITEM 5c)', async () => {
+    const { repo, db } = createRepo({ builderResult: [{ id: UUID_A, name: 'Ana' }] });
+    Object.assign(db, { _: { relations: processedRelations } });
+
+    await repo.get({ queryStatement: { order: [{ field: 'role.name', dir: 'asc' }] } });
+    const joinsAfterFirstCall = (
+      repo as unknown as { relationJoins: Record<string, unknown> }
+    ).relationJoins;
+    expect(Object.keys(joinsAfterFirstCall).length).toBeGreaterThan(0);
+
+    await repo.get({ queryStatement: { order: [{ field: 'role.name', dir: 'asc' }] } });
+    const joinsAfterSecondCall = (
+      repo as unknown as { relationJoins: Record<string, unknown> }
+    ).relationJoins;
+
+    // Same rationale as the relationsContext guard above: `toBeDefined`/
+    // non-empty alone would pass even if `resolveRelationJoins` rebuilt the
+    // map from `db._.relations` on every query. Reference identity proves the
+    // SECOND call reused the cached map instead of re-deriving it.
+    expect(joinsAfterSecondCall).toBe(joinsAfterFirstCall);
+  });
+});
+
+// ────────────────────────────────────────────────────────────────────
+// Composite-column FK guard (F4 round2, ITEM 3).
+//
+// `DrizzleRelationJoin` carries exactly ONE source/target column pair.
+// `resolveRelationJoins` used to silently truncate `sourceColumns`/
+// `targetColumns` to their FIRST entry (`[0]`) with no length check —
+// unreachable today (every generated to-one relation is single-column) but
+// wrong-by-design: a composite (multi-column) foreign key would compile a
+// join on only PART of the constraint, matching the wrong row instead of
+// failing loudly. Synthesized directly (no real Drizzle schema declares a
+// composite to-one FK yet) to exercise the guard.
+// ────────────────────────────────────────────────────────────────────
+describe('composite-column FK guard in resolveRelationJoins (F4 round2, ITEM 3)', () => {
+  it('rejects a to-ONE relation backed by a composite (multi-column) foreign key with a descriptive error', async () => {
+    const { repo, db } = createRepo({ builderResult: [] });
+    Object.assign(db, {
+      _: {
+        relations: {
+          stamped: {
+            relations: {
+              compositeRel: {
+                relationType: 'one',
+                sourceColumns: [stamped.roleId, stamped.id],
+                targetColumns: [roles.id, roles.name],
+                targetTable: roles,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    await expect(
+      repo.get({
+        queryStatement: { order: [{ field: 'compositeRel.name', dir: 'asc' }] },
+      }),
+    ).rejects.toThrow(/compositeRel.*composite.*foreign key/i);
   });
 });

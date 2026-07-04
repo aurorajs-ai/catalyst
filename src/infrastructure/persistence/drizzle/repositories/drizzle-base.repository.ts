@@ -5,14 +5,15 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import { omit } from 'lodash';
 import {
   AuditingRunner,
-  AuroraQueryStatement,
-  AuroraWhereClause,
+  AggregationBlock,
   QueryStatement,
+  WhereClause,
 } from '../../../../domain/persistence';
 import { CQMetadata, LiteralObject } from '../../../../domain/types';
 import {
   DrizzleCoreFallbackTranslation,
   DrizzleCriteria,
+  DrizzleProcessedRelation,
   DrizzleQueryTranslation,
   DrizzleRelationJoin,
   DrizzleRelationsContext,
@@ -93,11 +94,242 @@ export abstract class DrizzleRepositoryBase {
     queryStatement?: QueryStatement,
     cQMetadata?: CQMetadata,
   ): DrizzleQueryTranslation {
-    return this.criteria.implements(queryStatement, cQMetadata) as DrizzleQueryTranslation;
+    // No cast: `DrizzleCriteria` implements the generic
+    // `ICriteria<QueryStatement, DrizzleQueryTranslation>` port, so
+    // `implements()` returns the rich translation descriptor directly.
+    return this.criteria.implements(queryStatement, cQMetadata);
   }
 
   protected compileWhereSql(translation: DrizzleQueryTranslation): unknown {
-    return this.criteria.whereToSql(this.table, translation.where, this.relationsContext);
+    return this.criteria.whereToSql(this.table, translation.where, this.resolveRelationsContext());
+  }
+
+  /**
+   * Resolves the RQB v2 relational context needed to compile relation-key
+   * `where` filters (EXISTS-on-parent) OUTSIDE `db.query` — i.e. for `$count`
+   * and the core-builder fallback. Derived lazily from the connection's
+   * processed relations registry (`db._.relations`, keyed by `queryKey` —
+   * the same TablesRelationalConfig RQB itself consults) and cached; an
+   * explicitly assigned `relationsContext` takes precedence. Returns
+   * `undefined` when the connection carries no relations registry (plain
+   * column filters compile fine without it).
+   */
+  protected resolveRelationsContext(): DrizzleRelationsContext | undefined {
+    if (this.relationsContext) return this.relationsContext;
+
+    const connection = this.db as unknown as {
+      _?: { relations?: Record<string, { relations?: Record<string, unknown> }> };
+    };
+    const tablesRelations = connection?._?.relations;
+    const tableRelations = tablesRelations?.[this.queryKey]?.relations;
+    if (!tablesRelations || !tableRelations) return undefined;
+
+    this.relationsContext = {
+      tableRelations,
+      tablesRelations: tablesRelations as Record<string, unknown>,
+    };
+    return this.relationsContext;
+  }
+
+  /**
+   * Resolves the join descriptors the core-builder fallback needs to compile
+   * an order-by-relation-column or relation-column aggregation/groupBy
+   * (`buildCoreFallbackSelect`/`resolveColumn` in `DrizzleCriteria`).
+   * `relationJoins` defaults to `{}` and was populated by NOTHING in
+   * production — any `order: [{ field: 'user.name' }]` routed to the
+   * core-builder fallback with an empty map, which made `resolveColumn` throw
+   * the opaque `Unknown relation "user"...` (F4 round1, MERGE-BLOCKING —
+   * every generated module with a sortable to-one relation column hit this on
+   * the FIRST header click). Mirrors `resolveRelationsContext()`: derives
+   * lazily from the connection's processed relations registry
+   * (`db._.relations[queryKey].relations`, keyed by `queryKey`) and caches on
+   * `relationJoins` itself — an explicit assignment with NO relations
+   * registry present (unit tests wire fixtures this way) short-circuits
+   * derivation entirely, since there is nothing to derive from or validate
+   * against.
+   *
+   * Only to-ONE relations resolve to a joinable descriptor: a to-MANY join
+   * would duplicate the parent row per child (the documented F1 limitation),
+   * and `DrizzleRelationJoin` only carries a single source/target column pair
+   * anyway. A to-MANY relation is therefore left OUT of the derived map on
+   * purpose — `assertJoinableRelations` rejects it here with a message naming
+   * the limitation, instead of letting the generic "Unknown relation" throw
+   * from deep inside the criteria layer once the join lookup misses.
+   *
+   * F4 round2 (ITEM 1): the derivation loop + `assertJoinableRelations` run on
+   * EVERY call when the relations registry is available (cheap — a handful of
+   * object entries), NOT only on the first, cache-populating call. The
+   * previous shape short-circuited on `Object.keys(this.relationJoins).length
+   * > 0` BEFORE ever reaching the assertion — so a repository instance that
+   * had already served ONE to-ONE order/aggregation query (warming the cache)
+   * would let a LATER to-MANY dot-path skip validation entirely and fall
+   * through to the opaque core-fallback "Unknown relation" error instead of
+   * this method's descriptive one. Only the DERIVED JOIN MAP itself is
+   * cached (assigned once, reused by reference after) — an explicit
+   * assignment (unit tests wire fixtures this way, with no relations
+   * registry present) still wins and skips derivation/assertion entirely.
+   */
+  protected resolveRelationJoins(
+    translation: DrizzleCoreFallbackTranslation,
+  ): Record<string, DrizzleRelationJoin> {
+    const connection = this.db as unknown as {
+      _?: { relations?: Record<string, { relations?: Record<string, DrizzleProcessedRelation> }> };
+    };
+    const tableRelations = connection?._?.relations?.[this.queryKey]?.relations;
+    if (!tableRelations) return this.relationJoins;
+
+    const derivedJoins: Record<string, DrizzleRelationJoin> = {};
+    const toManyRelationNames = new Set<string>();
+    // F5 D7 (task 2.3/2.4) — the needed-set `assertJoinableRelations` already
+    // gates the to-MANY guard against; `assertSingleColumnJoin` must see the
+    // SAME set, not every to-one relation the table happens to declare (see
+    // that method's own doc for why an UNREFERENCED composite-FK relation
+    // must never fail a query that never touches it).
+    const neededRelationNames = new Set(this.criteria.collectNeededRelations(translation));
+
+    for (const [relationName, relation] of Object.entries(tableRelations)) {
+      if (relation.relationType === 'one') {
+        if (neededRelationNames.has(relationName)) {
+          this.assertSingleColumnJoin(relationName, relation);
+        }
+        derivedJoins[relationName] = {
+          table: relation.targetTable,
+          sourceColumn: relation.sourceColumns[0],
+          targetColumn: relation.targetColumns[0],
+        };
+      } else {
+        toManyRelationNames.add(relationName);
+      }
+    }
+
+    this.assertJoinableRelations([...neededRelationNames], toManyRelationNames);
+
+    if (Object.keys(this.relationJoins).length === 0) {
+      this.relationJoins = derivedJoins;
+    }
+    return this.relationJoins;
+  }
+
+  /**
+   * F4 round2 (ITEM 3): `DrizzleRelationJoin` carries exactly ONE
+   * source/target column pair, so a to-ONE relation backed by a COMPOSITE
+   * (multi-column) foreign key would silently truncate to
+   * `sourceColumns[0]`/`targetColumns[0]` — compiling a join on only PART of
+   * the constraint, which can match the wrong row instead of failing loudly.
+   * Wrong-by-design if a composite FK is ever introduced — reject it here,
+   * naming the relation and the single-column limitation, instead of
+   * emitting a silently-partial join.
+   *
+   * F5 D7 (task 2.3/2.4, symmetry fix): the caller (`resolveRelationJoins`)
+   * only invokes this for a relation actually present in
+   * `collectNeededRelations(translation)` — the SAME needed-set
+   * `assertJoinableRelations` gates the to-MANY guard against. Before this
+   * fix, EVERY to-one relation on the table was asserted eagerly, so a
+   * composite-FK relation the current order/aggregation never referenced
+   * could still fail a query that has nothing to do with it.
+   */
+  private assertSingleColumnJoin(relationName: string, relation: DrizzleProcessedRelation): void {
+    if (relation.sourceColumns.length === 1 && relation.targetColumns.length === 1) return;
+
+    throw new InternalServerErrorException(
+      `Cannot join the relation "${relationName}" on "${this.aggregateName}" — it has a ` +
+        'composite (multi-column) foreign key, and the core-builder fallback join only ' +
+        'supports a SINGLE source/target column pair per to-ONE relation.',
+    );
+  }
+
+  /**
+   * Rejects, with a message naming the F1 limitation, any relation name a
+   * translation's order/aggregation dot-paths need that resolves to a
+   * to-MANY relation — the core-builder fallback can only express a to-ONE
+   * join (see `resolveRelationJoins`).
+   */
+  private assertJoinableRelations(
+    neededRelationNames: string[],
+    toManyRelationNames: Set<string>,
+  ): void {
+    const unjoinableRelationNames = neededRelationNames.filter((relationName) =>
+      toManyRelationNames.has(relationName),
+    );
+    if (unjoinableRelationNames.length === 0) return;
+
+    throw new InternalServerErrorException(
+      `Cannot order/aggregate by the to-MANY relation(s) "${unjoinableRelationNames.join(
+        ', ',
+      )}" on "${this.aggregateName}" — the core-builder fallback can only join to-ONE relations ` +
+        '(a to-MANY join would duplicate the parent row per child, the documented F1 limitation). ' +
+        'Filter or select through the relation instead of ordering/grouping by it.',
+    );
+  }
+
+  /**
+   * F5 D7 (task 2.1/2.2) — validates every relation name a `with`/`relations`
+   * clause references, at EVERY nesting level, against the schema's
+   * processed relations registry, BEFORE the clause reaches RQB v2's
+   * `db.query...findMany` or the core-builder fallback's `attachRelations`
+   * second query. Both paths pass the SAME `translation.with` straight
+   * through with no existence check.
+   *
+   * Root cause (verified empirically against real drizzle-orm 1.0.0-rc.4,
+   * standalone repro outside core-back): a schema with N GENUINELY
+   * registered relations loads them ALL simultaneously with zero issue
+   * — one-to-one, many-to-many-through-a-pivot, and implicit
+   * reverse-relation inference alike. The crash the F4 smoke flagged
+   * (`Cannot read properties of undefined (reading 'targetTable')` in
+   * `PgDialect.buildRelationalQuery`) reproduces the INSTANT a `with` block
+   * names a relation that is NOT registered — even alone — because
+   * `buildRelationalQuery` does `tableConfig.relations[k]` and dereferences
+   * the result UNCONDITIONALLY, with no existence check of its own. This is
+   * NOT a multi-relation assembly defect and NOT an upstream drizzle-orm bug
+   * to work around: it is a missing input-validation guard on THIS seam. The
+   * smoke's synthetic repro (`{user,client,roles,tenants}` on `iamAccount`)
+   * crashed because `client` was never a real relation on that aggregate,
+   * not because four relations were requested at once.
+   *
+   * A no-op when the connection carries no relations registry at all
+   * (`resolveRelationsContext()` returns `undefined` — plain unit-test mocks
+   * with no `db._.relations` wired) — nothing to validate against, and
+   * plain RQB `with: {relation: true}` still compiles fine without it.
+   */
+  private assertKnownRelationsInWith(withClause: DrizzleRqbWith | undefined): void {
+    if (!withClause) return;
+    const context = this.resolveRelationsContext();
+    if (!context) return;
+
+    this.assertKnownRelations(
+      withClause,
+      context.tableRelations as Record<string, DrizzleProcessedRelation>,
+      context.tablesRelations as Record<
+        string,
+        { relations?: Record<string, DrizzleProcessedRelation> }
+      >,
+      this.aggregateName,
+    );
+  }
+
+  private assertKnownRelations(
+    withClause: DrizzleRqbWith,
+    tableRelations: Record<string, DrizzleProcessedRelation> | undefined,
+    tablesRelations: Record<string, { relations?: Record<string, DrizzleProcessedRelation> }>,
+    parentLabel: string,
+  ): void {
+    if (!tableRelations) return;
+
+    for (const [relationName, node] of Object.entries(withClause)) {
+      const relation = tableRelations[relationName];
+      if (!relation) {
+        throw new InternalServerErrorException(
+          `Unknown relation "${relationName}" requested on "${parentLabel}" — no such relation is ` +
+            'declared in the schema. Check the `relations` DSL block for a typo or a stale field.',
+        );
+      }
+
+      const nestedWith = node === true ? undefined : node.with;
+      if (!nestedWith) continue;
+
+      const nestedTableRelations = tablesRelations[relation.targetTableName]?.relations;
+      this.assertKnownRelations(nestedWith, nestedTableRelations, tablesRelations, relationName);
+    }
   }
 
   protected async executeFindMany(
@@ -106,16 +338,20 @@ export abstract class DrizzleRepositoryBase {
   ): Promise<LiteralObject[]> {
     const translation = this.translateStatement(queryStatement, cQMetadata);
     const connection = this.getConnection(cQMetadata?.repositoryOptions);
+    this.assertKnownRelationsInWith(translation.with);
 
     if (translation.engine === 'core') {
       const rows = await (this.criteria.buildCoreFallbackSelect(
         connection as never,
         this.table,
-        this.relationJoins,
+        this.resolveRelationJoins(translation),
         translation,
         this.compileWhereSql(translation),
       ) as unknown as Promise<LiteralObject[]>);
-      return this.attachRelations(rows, translation.with, connection);
+      const coercedRows = translation.aggregation
+        ? this.coerceAggregationRows(rows, translation.aggregation)
+        : rows;
+      return this.attachRelations(coercedRows, translation.with, connection);
     }
 
     return connection.query[this.queryKey].findMany(this.toRqbFindConfig(translation));
@@ -216,6 +452,7 @@ export abstract class DrizzleRepositoryBase {
   ): Promise<LiteralObject | null> {
     const translation = this.translateStatement(queryStatement, cQMetadata);
     const connection = this.getConnection(cQMetadata?.repositoryOptions);
+    this.assertKnownRelationsInWith(translation.with);
 
     if (translation.engine === 'core') {
       // Same core-fallback path as `executeFindMany` (order-by-relation /
@@ -225,11 +462,14 @@ export abstract class DrizzleRepositoryBase {
       const rows = await (this.criteria.buildCoreFallbackSelect(
         connection as never,
         this.table,
-        this.relationJoins,
+        this.resolveRelationJoins(translation),
         { ...translation, limit: 1 },
         this.compileWhereSql(translation),
       ) as unknown as Promise<LiteralObject[]>);
-      const [row] = await this.attachRelations(rows, translation.with, connection);
+      const coercedRows = translation.aggregation
+        ? this.coerceAggregationRows(rows, translation.aggregation)
+        : rows;
+      const [row] = await this.attachRelations(coercedRows, translation.with, connection);
       return row ?? null;
     }
 
@@ -260,8 +500,8 @@ export abstract class DrizzleRepositoryBase {
     // aggregate statement — a carried `limit`/`offset` mis-windows the single
     // aggregate row, and a carried `order` on a non-grouped aggregate is a SQL
     // error. Sequelize's max/min/sum ignore them too (parity).
-    const statement: AuroraQueryStatement = {
-      ...omit(queryStatement as AuroraQueryStatement, ['order', 'limit', 'offset']),
+    const statement: QueryStatement = {
+      ...omit(queryStatement, ['order', 'limit', 'offset']),
       aggregation: { fields: [{ fn, field: column, as: 'value' }] },
     };
     const translation = this.translateStatement(
@@ -273,7 +513,7 @@ export abstract class DrizzleRepositoryBase {
     const rows = await (this.criteria.buildCoreFallbackSelect(
       connection as never,
       this.table,
-      this.relationJoins,
+      this.resolveRelationJoins(translation),
       translation,
       this.compileWhereSql(translation),
     ) as unknown as Promise<{ value: unknown }[]>);
@@ -289,6 +529,60 @@ export abstract class DrizzleRepositoryBase {
    */
   private coerceAggregateNumber(value: unknown): number {
     return value === null || value === undefined ? (value as unknown as number) : Number(value);
+  }
+
+  /**
+   * F5 D7 (task 2.5/2.6) — closes F1 limitation (c): `coerceAggregateNumber`
+   * above only ran on `executeAggregate`'s single synthesized row (the
+   * port's `max`/`min`/`sum`). A caller-composed `aggregation` block WITH
+   * `groupBy` (the general DSL aggregation path — e.g. a reporting cube's
+   * grouped stat) returns MULTIPLE rows from the core-builder fallback, each
+   * carrying node-postgres's raw STRING for `sum`/`avg` (and `max`/`min` on
+   * numeric columns), untouched. Only the AGGREGATE FIELD keys are coerced —
+   * `groupBy` columns are left as-is, they are not aggregate values and may
+   * be non-numeric (e.g. a text category).
+   *
+   * F5 round-1 fix: unlike `executeAggregate`'s single value (contractually
+   * always numeric per the port), a caller-composed `aggregation` block can
+   * target ANY column — `max`/`min` on a timestamp column returns a JS `Date`
+   * over the wire, and on a text column a plain non-numeric string.
+   * `coerceAggregateNumber`'s unconditional `Number(value)` would silently
+   * turn a `Date` into epoch-ms and a non-numeric string into `NaN`. Each
+   * field key is therefore coerced through `coerceAggregateFieldValue`,
+   * which coerces ONLY genuinely-numeric strings and leaves every other
+   * value (Date, non-numeric string, null/undefined) untouched.
+   */
+  private coerceAggregationRows(
+    rows: LiteralObject[],
+    aggregation: AggregationBlock,
+  ): LiteralObject[] {
+    const aggregateKeys = aggregation.fields.map(
+      (field) => field.as ?? `${field.fn}_${field.field}`,
+    );
+
+    return rows.map((row) => {
+      const coerced: LiteralObject = { ...row };
+      for (const key of aggregateKeys) {
+        coerced[key] = this.coerceAggregateFieldValue(coerced[key]);
+      }
+      return coerced;
+    });
+  }
+
+  /**
+   * Coerces a SINGLE aggregate field value from `coerceAggregationRows` —
+   * unlike `coerceAggregateNumber` (which always assumes a numeric aggregate,
+   * the `executeAggregate` port contract), this helper only coerces a value
+   * that IS a genuinely numeric string (the node-postgres wire shape for
+   * `sum`/`avg`/`count`, and `max`/`min` on numeric columns). Anything else —
+   * a `Date` (`max`/`min` on a timestamp column), a non-numeric string
+   * (`max`/`min` on a text column), or `null`/`undefined` (aggregate over an
+   * empty result set) — passes through unchanged.
+   */
+  private coerceAggregateFieldValue(value: unknown): unknown {
+    if (typeof value !== 'string' || value === '') return value;
+    const numeric = Number(value);
+    return Number.isNaN(numeric) ? value : numeric;
   }
 
   // ────────────────────────────────────────────────────────────────
@@ -523,7 +817,11 @@ export abstract class DrizzleRepositoryBase {
     conflictTarget: unknown,
     conflictUpdateFields?: string[],
   ): LiteralObject {
-    const fieldNames = this.resolveConflictUpdateFieldNames(data, conflictTarget, conflictUpdateFields);
+    const fieldNames = this.resolveConflictUpdateFieldNames(
+      data,
+      conflictTarget,
+      conflictUpdateFields,
+    );
     const updateSet: LiteralObject = {};
     for (const fieldName of fieldNames) {
       updateSet[fieldName] = data[fieldName];
@@ -570,11 +868,11 @@ export abstract class DrizzleRepositoryBase {
   // ────────────────────────────────────────────────────────────────
 
   /** Turns plain find arguments (`{ id: 'x' }`) into a DSL where tree (`{ id: { eq: 'x' } }`). */
-  protected toEqWhere(findArguments: LiteralObject): AuroraWhereClause {
+  protected toEqWhere(findArguments: LiteralObject): WhereClause {
     return Object.entries(findArguments).reduce<LiteralObject>((where, [field, value]) => {
       where[field] = { eq: value };
       return where;
-    }, {}) as AuroraWhereClause;
+    }, {}) as WhereClause;
   }
 
   /**
