@@ -1,4 +1,4 @@
-import { System, setTimeZoneApplication } from '@aurorajs.dev/core-back';
+import { setTimeZoneApplication } from '@aurorajs.dev/core-back';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
@@ -11,7 +11,6 @@ import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
 import { json, urlencoded } from 'express';
-import { env } from 'node:process';
 import { logger } from './@aurora/services';
 import { AppModule } from './app.module';
 
@@ -116,10 +115,6 @@ async function bootstrap(): Promise<void> {
   }
 
   await app.listen(configService.get<number>('APP_PORT') ?? 3000);
-
-  if (env.NODE_ENV !== 'production') {
-    System.memoryWatcher();
-  }
 }
 
 bootstrap();
