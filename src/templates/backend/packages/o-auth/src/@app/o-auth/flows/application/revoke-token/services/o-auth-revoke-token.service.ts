@@ -1,7 +1,10 @@
-import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
 import { oAuthAuthenticateApplication } from '@app/o-auth/shared';
+import type { QueryStatement } from '@aurorajs.dev/core-back';
+// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
+// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
 import {
   ACCOUNT_CACHE_INVALIDATOR,
   type IAccountCacheInvalidator,
@@ -15,8 +18,8 @@ export class OAuthRevokeTokenService {
 
   constructor(
     private readonly findApplication: OAuthFindApplicationService,
-    private readonly refreshTokenRepo: OAuthSequelizeRefreshTokenRepository,
-    private readonly accessTokenRepo: OAuthSequelizeAccessTokenRepository,
+    private readonly refreshTokenRepo: OAuthDrizzleRefreshTokenRepository,
+    private readonly accessTokenRepo: OAuthDrizzleAccessTokenRepository,
     // Cross-BC port (authentication is the supplier; this o-auth flow is the consumer).
     // Provided app-wide by the @Global() BridgesModule — no module import needed here.
     @Inject(ACCOUNT_CACHE_INVALIDATOR)
@@ -32,8 +35,8 @@ export class OAuthRevokeTokenService {
 
     // 2. Look up the refresh token. RFC 7009 §2.2 + RFC 6819 §5.3.4: unknown or already-revoked
     // tokens are a successful no-op — never reveal whether the token existed.
-    const refreshRow = await this.refreshTokenRepo.repository.findOne({
-      where: { token: payload.token },
+    const refreshRow = await this.refreshTokenRepo.find({
+      queryStatement: { where: { token: { eq: payload.token } } } satisfies QueryStatement,
     });
     if (refreshRow && !refreshRow.isRevoked) {
       // The accountId — needed to evict the cached JWT account snapshot — lives on the paired
@@ -43,14 +46,8 @@ export class OAuthRevokeTokenService {
       // Revoke the refresh token AND its paired access token (mirror the rotation in
       // o-auth-create-token-refresh.service.ts). The access flag is audit/consistency only —
       // access JWTs are validated statelessly and are NOT checked against isRevoked.
-      await this.refreshTokenRepo.repository.update(
-        { isRevoked: true },
-        { where: { id: refreshRow.id } },
-      );
-      await this.accessTokenRepo.repository.update(
-        { isRevoked: true },
-        { where: { id: refreshRow.accessTokenId } },
-      );
+      await this.refreshTokenRepo.updateById({ id: refreshRow.id, isRevoked: true });
+      await this.accessTokenRepo.updateById({ id: refreshRow.accessTokenId, isRevoked: true });
 
       // Evict the cached account so a revoked token's stale permissions snapshot stops being
       // effective immediately, instead of lingering until the 5-min cache TTL expires.
@@ -64,8 +61,8 @@ export class OAuthRevokeTokenService {
 
   /** Resolve the owning accountId from the paired access token. Null when absent. */
   private async findAccountId(accessTokenId: string): Promise<string | null> {
-    const accessRow = await this.accessTokenRepo.repository.findOne({
-      where: { id: accessTokenId },
+    const accessRow = await this.accessTokenRepo.find({
+      queryStatement: { where: { id: { eq: accessTokenId } } } satisfies QueryStatement,
     });
     return accessRow?.accountId ?? null;
   }

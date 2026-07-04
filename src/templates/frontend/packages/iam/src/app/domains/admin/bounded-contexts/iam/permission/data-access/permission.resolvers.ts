@@ -6,7 +6,7 @@ import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
-  getRelationIncludes,
+  getRelationsNode,
   queryFindById,
   queryGet,
   queryPaginate,
@@ -23,13 +23,13 @@ export const permissionListResolver: ResolveFn<{
   boundedContextOptions: IamBoundedContext[];
 }> = () => {
   const { queryPagination, paginationKey, fields } = PERMISSION_LIST_CONFIG;
-  const include = getRelationIncludes(getPermissionStandaloneColumns());
+  const relations = getRelationsNode(getPermissionStandaloneColumns());
   const pagination$ = queryPaginate<IamPermission>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
-      include: include.length > 0 ? include : undefined,
+      relations,
     },
   });
   const boundedContextOptions$ = queryGet<IamBoundedContext>(

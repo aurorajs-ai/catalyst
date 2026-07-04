@@ -3,13 +3,13 @@
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
 import { OAuthRefreshToken } from '@api/graphql';
-import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class OAuthPaginateRefreshTokensService {
-  constructor(private readonly repository: OAuthSequelizeRefreshTokenRepository) {}
+  constructor(private readonly repository: OAuthDrizzleRefreshTokenRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

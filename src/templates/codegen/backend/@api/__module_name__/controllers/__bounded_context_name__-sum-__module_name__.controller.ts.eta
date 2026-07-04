@@ -6,7 +6,7 @@
   let importsArray = [
     { items: ['Body', 'Controller', 'HttpCode', 'Post'], path: '@nestjs/common' },
     { items: ['ApiOkResponse', 'ApiOperation', 'ApiQuery', 'ApiTags'], path: '@nestjs/swagger' },
-    { items: ['AuroraQueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     {
       items: [
         `${it.fmt.toPascalCase(it.schema.boundedContextName)}Sum${it.fmt.toPascalCase(it.schema.moduleName)}Handler`,
@@ -52,8 +52,8 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sum<%= it.f
     <% if (it.schema.hasTenant) { -%>
     @CurrentAccount() account: IamAccountResponse,
     <% } -%>
-    @Body('query') queryStatement?: AuroraQueryStatement,
-    @Body('constraint') constraint?: AuroraQueryStatement,
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   )
   {

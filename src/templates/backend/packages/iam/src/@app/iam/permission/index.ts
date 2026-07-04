@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { IamPermissionModel } from './infrastructure/sequelize/iam-sequelize-permission.model';
-export { IamSequelizePermissionRepository } from './infrastructure/sequelize/iam-sequelize-permission.repository';
+export { IamDrizzlePermissionRepository } from './infrastructure/drizzle/iam-drizzle-permission.repository';
+export { iamPermissionTable } from './infrastructure/drizzle/iam-drizzle-permission.schema';
 
 // 3 - export services
 export {

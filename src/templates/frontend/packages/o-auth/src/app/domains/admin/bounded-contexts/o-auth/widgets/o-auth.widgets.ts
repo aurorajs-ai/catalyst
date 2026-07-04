@@ -40,7 +40,7 @@ import gql from 'graphql-tag';
  * Replaces the old `paginate(limit:0)` stopgap; no rows are fetched, no variables needed.
  */
 const accessTokenCountQuery = gql`
-  query OAuthCountAccessTokens($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthCountAccessTokens($query: QueryStatementInput, $constraint: QueryStatementInput) {
     count: oAuthCountAccessToken(query: $query, constraint: $constraint)
   }
 `;
@@ -61,7 +61,7 @@ function mapCountToTotal(raw: unknown): number {
  * Uses `limit: 10_000` — clients is a bounded-size admin entity.
  */
 const clientGrantTypesQuery = gql`
-  query OAuthGetClientGrantTypes($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthGetClientGrantTypes($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: oAuthGetClients(query: $query, constraint: $constraint) {
       id
       grantType
@@ -105,7 +105,7 @@ function mapClientsToBarSeries(raw: unknown): ChartSeries[] {
  * Ordered by `createdAt_DESC` so the latest tokens appear first.
  */
 const accessTokenRecentQuery = gql`
-  query OAuthGetRecentAccessTokens($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthGetRecentAccessTokens($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: oAuthGetAccessTokens(query: $query, constraint: $constraint) {
       id
       rowId
@@ -221,7 +221,9 @@ export const oAuthWidgetProviders = [
       source: {
         kind: 'graphql',
         document: accessTokenRecentQuery,
-        variables: { query: { offset: 0, limit: 10, order: [['createdAt', 'DESC']] } },
+        variables: {
+          query: { offset: 0, limit: 10, order: [{ field: 'createdAt', dir: 'desc' }] },
+        },
         map: mapAccessTokensToRows,
         fetchPolicy: 'network-only',
       },

@@ -29,7 +29,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query HubPaginateApps($query: QueryStatement, $constraint: QueryStatement) {
+  query HubPaginateApps($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: hubPaginateApps(query: $query, constraint: $constraint) {
       total
       rows
@@ -39,7 +39,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query HubGetApps($query: QueryStatement, $constraint: QueryStatement) {
+  query HubGetApps($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: hubGetApps(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -48,7 +48,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query HubFindAppById($id: ID, $constraint: QueryStatement) {
+  query HubFindAppById($id: ID, $constraint: QueryStatementInput) {
     object: hubFindAppById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -57,7 +57,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query HubFindApp($query: QueryStatement, $constraint: QueryStatement) {
+  query HubFindApp($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: hubFindApp(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -93,7 +93,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation HubUpdateAppById (
     $payload: HubUpdateAppByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     hubUpdateAppById (
       payload: $payload
@@ -107,8 +107,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation HubUpdateApps (
     $payload: HubUpdateAppsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     hubUpdateApps (
       payload: $payload
@@ -123,7 +123,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation HubDeleteAppById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     hubDeleteAppById (
       id: $id
@@ -136,8 +136,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation HubDeleteApps (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     hubDeleteApps (
       query: $query

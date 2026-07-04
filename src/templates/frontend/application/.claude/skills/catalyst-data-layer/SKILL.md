@@ -116,7 +116,7 @@ a structure.
 ResolveFn (queryPaginate)  →  route.data['pagination']  →  Component
                                                             ├── useGraphqlList(CONFIG)
                                                             ├── useDataTable(columns, data)
-                                                            └── buildSearch/Filter/SortWhere(...) for refetch
+                                                            └── buildSearchWhere/buildFilterWhere/buildSortOrder(...) for refetch
 ```
 
 - Consume `useGraphqlList<Entity>(CONFIG)` to get `{ paginate, pagination, deleteById, loading }`.
@@ -182,13 +182,13 @@ This is reserved for the rare case that neither a fetcher nor a composable fits.
 **Before you reach for `inject(Apollo)`**, verify no fetcher covers your case — check
 `fetchers/index.ts`. The escape hatch is the exception, not the default.
 
-## QueryStatement builders — cross-reference
+## Aurora Query DSL builders — cross-reference
 
 The helpers `buildSearchWhere`, `buildFilterWhere`, and `buildSortOrder` live under
 `@aurora/components/data-table/lib/` and are fully documented in the
 [`catalyst-data-table-management`](../catalyst-data-table-management/SKILL.md) skill. They produce
-Sequelize-compatible `where` / `order` objects that pass straight into a fetcher's
-`variables.query`.
+Aurora Query DSL `where` / `order` objects (bare operator keys, dot-path/nested-relation shape) that
+pass straight into a fetcher's `variables.query`.
 
 - **In a resolver**: use `buildSortOrder([])` to produce the default empty ordering for the initial
   list pre-load. No other builder is needed there.
@@ -214,21 +214,22 @@ Use `signal()` from `@angular/core`. The project follows the signals-first rule 
 `frontend/CLAUDE.md`. Mixing RxJS Subjects with signals fragments the change-detection model and
 breaks downstream `computed()` derivations.
 
-### ❌ GraphQL operator string literals like `'[iLike]'` or `'[or]'`
+### ❌ Bracketed/`$`-wrapped operator string literals like `'[iLike]'` or `'$assoc.col$'`
 
-Use the `Operator` enum from `@aurorajs.dev/core-front`:
+That was the legacy Sequelize wire shape. The current wire contract is the Aurora Query DSL — bare
+operator keys, no brackets, no `Operator` enum (the old `@aurorajs.dev/core-front` `Operator` enum is
+superseded by `WHERE_OPERATOR`/`LOGICAL_OPERATOR` in `@aurora/query-dsl`, re-exported
+from the `@aurora` barrel):
 
 ```typescript
-import { Operator } from '@aurorajs.dev/core-front';
-
-// ✅ correct
+// ✅ correct — bare DSL keys, relation nesting instead of a $dollar$ path
 return {
-  [Operator.or]: columns.map((col) => ({
-    [col]: { [Operator.iLike]: `%${value}%` },
-  })),
+  or: columns.map((col) => nestWhereCondition(col, { iLike: `%${value}%` })),
 };
+// flat column   → { name: { iLike: '%v%' } }
+// relation path → { boundedContext: { name: { iLike: '%v%' } } }
 
-// ❌ anti-pattern — compiles, but drifts if the serialization changes
+// ❌ anti-pattern — the OLD Sequelize wire shape, rejected by the DSL validator
 return {
   '[or]': columns.map((col) => ({
     [col]: { '[iLike]': `%${value}%` },
@@ -236,8 +237,9 @@ return {
 };
 ```
 
-The string literals compile today because the enum serializes to the same bracketed form, but they
-silently break if the enum's internal representation ever changes.
+Don't hand-roll the DSL shape — use `buildSearchWhere`/`buildFilterWhere`/`buildSortOrder` from
+`catalyst-data-table-management`, which already produce the bare-operator/nested-relation shape
+above.
 
 ## Related skills
 

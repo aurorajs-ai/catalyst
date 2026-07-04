@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { IamRoleModel } from './infrastructure/sequelize/iam-sequelize-role.model';
-export { IamSequelizeRoleRepository } from './infrastructure/sequelize/iam-sequelize-role.repository';
+export { IamDrizzleRoleRepository } from './infrastructure/drizzle/iam-drizzle-role.repository';
+export { iamRoleTable } from './infrastructure/drizzle/iam-drizzle-role.schema';
 
 // 3 - export services
 export {

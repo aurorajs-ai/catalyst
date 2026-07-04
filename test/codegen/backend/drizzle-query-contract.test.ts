@@ -2,22 +2,22 @@
  * Backend codegen — GraphQL/REST wire contract points at the Aurora Query DSL
  * input (tasks.md §9, design D6).
  *
- * The `query`/`constraint` ARG NAMES are preserved; their TYPE changes:
- *   - GraphQL SDL args: `AuroraQueryStatementInput` (the input's module-level
+ * The `query`/`constraint` ARG NAMES are preserved; their TYPE is the DSL:
+ *   - GraphQL SDL args: `QueryStatementInput` (the input's module-level
  *     DEFINITION lives in the one-shot `core.graphql` scaffold whose swap is
  *     the F3 cutover — F2 templates only reference the name).
- *   - Resolver/controller TS args: `AuroraQueryStatement` (the DSL statement
- *     type the F1 engine exports from `@aurorajs.dev/core-back` TODAY —
- *     unlike the graphql-codegen `AuroraQueryStatementInput` TS type, which
- *     will only exist after F3 regenerates `@api/graphql` types).
+ *   - Resolver/controller TS args: `QueryStatement` (the DSL statement
+ *     type exported by `@aurorajs.dev/core-back`).
  *   - Swagger `@ApiQuery` decorators: `type: Object` (the DSL statement is a
  *     TS interface, not a class — there is no runtime constructor to hand to
- *     Swagger; the legacy `QueryStatement` CLASS is Sequelize-shaped and
- *     banned from the emitted args).
+ *     Swagger).
  *
- * The @app handlers/services keep the permissive `QueryStatement` type from
- * core-back (all-optional, `AuroraQueryStatement` is structurally assignable
- * to it) — D6 scopes F2 to the WIRE args only.
+ * Naming note (F5 group 11): the DSL vocabulary ships UNPREFIXED in the
+ * 3.0.0/2.0.0 majors — `AuroraQueryStatement` → `QueryStatement`,
+ * `AuroraQueryStatementInput` → `QueryStatementInput`. The legacy
+ * Sequelize-shaped `QueryStatement` class was DELETED in the same phase, so
+ * the bare name is unambiguous; the banned tokens are now the transitional
+ * Aurora-prefixed names, which must never be emitted again.
  */
 
 import { expect } from 'chai';
@@ -46,8 +46,14 @@ const SCHEMA = {
   moduleNames: 'tags',
 };
 
-/** Matches any reference to the Sequelize-shaped statement type, excluding the Aurora-prefixed successor. */
-const SEQUELIZE_QUERY_STATEMENT = /(?<!Aurora)QueryStatement\b(?!Input)/;
+/**
+ * Matches any reference to the transitional Aurora-prefixed DSL names
+ * (`AuroraQueryStatement`, `AuroraQueryStatementInput`), retired by the F5
+ * group-11 rename. The legacy Sequelize-shaped `QueryStatement` class no
+ * longer exists, so the bare name IS the DSL — only the prefixed fossils are
+ * banned from emitted code.
+ */
+const LEGACY_PREFIXED_QUERY_STATEMENT = /\bAuroraQueryStatement(?:Input)?\b/;
 
 const RESOLVER_TEMPLATES = [
   '__bounded_context_name__-count-__module_name__.resolver.ts.eta',
@@ -88,24 +94,24 @@ describe('backend codegen — query/constraint wire contract points at the Auror
       sdl = render(tpl, { schema: SCHEMA, ...ENUMS });
     });
 
-    it('declares the query/constraint args as AuroraQueryStatementInput (names preserved)', () => {
-      expect(sdl).to.match(/query: AuroraQueryStatementInput/);
-      expect(sdl).to.match(/constraint: AuroraQueryStatementInput/);
+    it('declares the query/constraint args as QueryStatementInput (names preserved)', () => {
+      expect(sdl).to.match(/query: QueryStatementInput/);
+      expect(sdl).to.match(/constraint: QueryStatementInput/);
     });
 
-    it('contains no Sequelize-shaped QueryStatement reference', () => {
-      expect(sdl).to.not.match(SEQUELIZE_QUERY_STATEMENT);
+    it('contains no Aurora-prefixed legacy name', () => {
+      expect(sdl).to.not.match(LEGACY_PREFIXED_QUERY_STATEMENT);
     });
   });
 
   describe('GraphQL resolvers — @Args typed with the DSL statement', () => {
     for (const file of RESOLVER_TEMPLATES) {
-      it(`${file}: args use AuroraQueryStatement, no Sequelize QueryStatement`, () => {
+      it(`${file}: args use QueryStatement, no Aurora-prefixed legacy names`, () => {
         const tpl = templatePath('backend', '@api', '__module_name__', 'resolvers', file);
         const out = render(tpl, { schema: SCHEMA });
-        expect(out, `${file} must reference AuroraQueryStatement`).to.contain('AuroraQueryStatement');
-        expect(out, `${file} must not reference the Sequelize QueryStatement`).to.not.match(
-          SEQUELIZE_QUERY_STATEMENT,
+        expect(out, `${file} must reference QueryStatement`).to.contain('QueryStatement');
+        expect(out, `${file} must not reference the Aurora-prefixed legacy names`).to.not.match(
+          LEGACY_PREFIXED_QUERY_STATEMENT,
         );
       });
     }
@@ -113,19 +119,19 @@ describe('backend codegen — query/constraint wire contract points at the Auror
     it('the paginate resolver preserves the query/constraint arg names', () => {
       const tpl = templatePath('backend', '@api', '__module_name__', 'resolvers', '__bounded_context_name__-paginate-__module_names__.resolver.ts.eta');
       const out = render(tpl, { schema: SCHEMA });
-      expect(out).to.contain("@Args('query') queryStatement?: AuroraQueryStatement");
-      expect(out).to.contain("@Args('constraint') constraint?: AuroraQueryStatement");
+      expect(out).to.contain("@Args('query') queryStatement?: QueryStatement");
+      expect(out).to.contain("@Args('constraint') constraint?: QueryStatement");
     });
   });
 
   describe('REST controllers — @Body args typed with the DSL statement', () => {
     for (const file of CONTROLLER_TEMPLATES) {
-      it(`${file}: args use AuroraQueryStatement, no Sequelize QueryStatement`, () => {
+      it(`${file}: args use QueryStatement, no Aurora-prefixed legacy names`, () => {
         const tpl = templatePath('backend', '@api', '__module_name__', 'controllers', file);
         const out = render(tpl, { schema: SCHEMA });
-        expect(out, `${file} must reference AuroraQueryStatement`).to.contain('AuroraQueryStatement');
-        expect(out, `${file} must not reference the Sequelize QueryStatement`).to.not.match(
-          SEQUELIZE_QUERY_STATEMENT,
+        expect(out, `${file} must reference QueryStatement`).to.contain('QueryStatement');
+        expect(out, `${file} must not reference the Aurora-prefixed legacy names`).to.not.match(
+          LEGACY_PREFIXED_QUERY_STATEMENT,
         );
       });
     }
@@ -133,16 +139,16 @@ describe('backend codegen — query/constraint wire contract points at the Auror
     it('the paginate controller preserves the query/constraint body keys and documents the args as Object', () => {
       const tpl = templatePath('backend', '@api', '__module_name__', 'controllers', '__bounded_context_name__-paginate-__module_names__.controller.ts.eta');
       const out = render(tpl, { schema: SCHEMA });
-      expect(out).to.contain("@Body('query') queryStatement?: AuroraQueryStatement");
-      expect(out).to.contain("@Body('constraint') constraint?: AuroraQueryStatement");
+      expect(out).to.contain("@Body('query') queryStatement?: QueryStatement");
+      expect(out).to.contain("@Body('constraint') constraint?: QueryStatement");
       expect(out).to.match(/@ApiQuery\(\{ name: 'queryStatement', type: Object \}\)/);
     });
 
-    it('no controller passes an interface-only type (AuroraQueryStatement) in decorator VALUE position (TS2693)', () => {
-      // `AuroraQueryStatement` is `export interface` — erased at compile time, so it
-      // has no runtime value. It is legal in TYPE position (`@Body() x: AuroraQueryStatement`)
+    it('no controller passes an interface-only type (QueryStatement) in decorator VALUE position (TS2693)', () => {
+      // `QueryStatement` is `export interface` — erased at compile time, so it
+      // has no runtime value. It is legal in TYPE position (`@Body() x: QueryStatement`)
       // but a TS2693 compile error ("only refers to a type, but is being used as a
-      // value here") the moment a decorator hands it to swagger as `{ type: AuroraQueryStatement }`.
+      // value here") the moment a decorator hands it to swagger as `{ type: QueryStatement }`.
       // Every sibling `@ApiQuery` already documents the DSL body as `type: Object`;
       // `@ApiBody` must mirror that, never the interface itself.
       for (const file of CONTROLLER_TEMPLATES) {
@@ -152,8 +158,8 @@ describe('backend codegen — query/constraint wire contract points at the Auror
         for (const decorator of decoratorValuePositions) {
           expect(
             decorator,
-            `${file}: decorator "${decorator}" must not reference AuroraQueryStatement in value position`,
-          ).to.not.match(/:\s*AuroraQueryStatement\b/);
+            `${file}: decorator "${decorator}" must not reference QueryStatement in value position`,
+          ).to.not.match(/:\s*QueryStatement\b/);
         }
       }
     });
@@ -171,18 +177,18 @@ describe('backend codegen — query/constraint wire contract points at the Auror
       schema: ADDITIONAL_API,
     };
 
-    it('the additional resolver args use AuroraQueryStatement', () => {
+    it('the additional resolver args use QueryStatement', () => {
       const tpl = templatePath('backend', 'additional-@api', '__module_name__', 'resolvers', '__additional_api_name__.resolver.ts.eta');
       const out = render(tpl, ADDITIONAL_DATA);
-      expect(out).to.contain('AuroraQueryStatement');
-      expect(out).to.not.match(SEQUELIZE_QUERY_STATEMENT);
+      expect(out).to.contain('QueryStatement');
+      expect(out).to.not.match(LEGACY_PREFIXED_QUERY_STATEMENT);
     });
 
-    it('the additional controller args use AuroraQueryStatement', () => {
+    it('the additional controller args use QueryStatement', () => {
       const tpl = templatePath('backend', 'additional-@api', '__module_name__', 'controllers', '__additional_api_name__.controller.ts.eta');
       const out = render(tpl, ADDITIONAL_DATA);
-      expect(out).to.contain('AuroraQueryStatement');
-      expect(out).to.not.match(SEQUELIZE_QUERY_STATEMENT);
+      expect(out).to.contain('QueryStatement');
+      expect(out).to.not.match(LEGACY_PREFIXED_QUERY_STATEMENT);
     });
   });
 });

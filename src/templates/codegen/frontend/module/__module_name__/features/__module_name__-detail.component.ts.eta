@@ -246,8 +246,7 @@
     // bundle. The decomposition avoids a circular self-reference in
     // linked.constraint that TypeScript flags as TS7022 when the pivot field
     // is declared as a single useRelationshipPivot call.
-    importsArray.push({ items: ['getRelationIncludes', 'getSearchableColumnIds', 'type DataTableData', 'GridSelectMultipleElements', 'type ServerTableState', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
-    importsArray.push({ items: ['Operator'], path: '@aurorajs.dev/core-front' });
+    importsArray.push({ items: ['getRelationsNode', 'getSearchableColumnIds', 'type DataTableData', 'GridSelectMultipleElements', 'type ServerTableState', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
     importsArray.push({ items: ['of'], path: 'rxjs' });
     if (!relMeta.some(m => m.needsColumns)) {
       importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });
@@ -436,9 +435,9 @@ export default class <%= modPascal %>DetailComponent {
   protected readonly <%= meta.relSingular %>CandidatesColumns: DataTableColumnDef<<%= meta.targetAggregate %>>[] =
     get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
   // Linked + candidates share the same target columns factory, so the FK
-  // include tree and searchable column ids are identical for both tables.
+  // relations node and searchable column ids are identical for both tables.
   // Computed once and reused.
-  private readonly <%= meta.relSingular %>RelationIncludes = getRelationIncludes(this.<%= meta.relSingular %>LinkedColumns);
+  private readonly <%= meta.relSingular %>Relations = getRelationsNode(this.<%= meta.relSingular %>LinkedColumns);
   private readonly <%= meta.relSingular %>SearchColumns = getSearchableColumnIds(this.<%= meta.relSingular %>LinkedColumns);
   private readonly <%= meta.relSingular %>List = useGraphqlList<<%= meta.targetAggregate %>>(<%= meta.targetUpperSnake %>_LIST_CONFIG);
   private readonly <%= meta.relSingular %>Membership = usePivotMembership<<%= meta.pivotAggregate %>>({
@@ -464,17 +463,15 @@ export default class <%= modPascal %>DetailComponent {
     columns: this.<%= meta.relSingular %>LinkedColumns,
     searchableColumnIds: this.<%= meta.relSingular %>SearchColumns,
     constraint: () => ({
-      id: { [Operator.in]: Array.from(this.<%= meta.relSingular %>Membership.linkedIds()) },
+      id: { in: Array.from(this.<%= meta.relSingular %>Membership.linkedIds()) },
     }),
-    relationIncludes: () =>
-      this.<%= meta.relSingular %>RelationIncludes.length > 0 ? this.<%= meta.relSingular %>RelationIncludes : [],
+    relations: () => this.<%= meta.relSingular %>Relations,
   });
   private readonly <%= meta.relSingular %>CandidatesTable = usePaginatedDataTable<<%= meta.targetAggregate %>>({
     paginate: (input) => this.<%= meta.relSingular %>List.paginate(input),
     columns: this.<%= meta.relSingular %>CandidatesColumns,
     searchableColumnIds: this.<%= meta.relSingular %>SearchColumns,
-    relationIncludes: () =>
-      this.<%= meta.relSingular %>RelationIncludes.length > 0 ? this.<%= meta.relSingular %>RelationIncludes : [],
+    relations: () => this.<%= meta.relSingular %>Relations,
   });
   protected readonly <%= meta.relSingular %>Pivot = {
     linked: this.<%= meta.relSingular %>LinkedTable,

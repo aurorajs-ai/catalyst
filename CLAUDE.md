@@ -210,7 +210,7 @@ Frame + buttons live in the shell's partial (`view-frame.eta` for view mode, `di
 
 **`front.displayField` semantics.** Two shapes: identifier (e.g. `'email'`) or template (e.g. `'{code} - {name}'`). Default `'name'`. Helpers in `src/generator/domain/display-field.ts` (`getDisplayField`, `getDisplayFieldExpr`, `getDisplayFieldFirstIdentifier`) and reachable from templates via `it.filters.<name>`. Cross-schema FK resolution: `it.crossSchema.getTargetDisplayField(modulePath)` returns the first identifier.
 
-**FK column auto-include.** For each many-to-one FK property, `<mod>.columns.ts` emits an additional column with dot-path id `<rel>.<targetDisplayField>` and `relation: { association: '<rel>' }`. The list-component derives `getRelationIncludes(this.baseColumns)` and passes the resulting tree as `include` to every `paginate()` call. `toSequelizeWhereKey` translates `'a.b'` to `'$a.b$'` for Sequelize search/sort/filter on FK columns.
+**FK column auto-include.** For each many-to-one FK property, `<mod>.columns.ts` emits an additional column with dot-path id `<rel>.<targetDisplayField>` and `relation: { association: '<rel>' }`. The resolver/list-component derives `getRelationsNode(this.baseColumns)` and passes the resulting tree as the Aurora Query DSL `relations` node on every `paginate()`/`get()` query. The DSL builders (`buildSearchWhere`/`buildFilterWhere`/`buildSortOrder`) resolve a dot-path column id directly — a flat `{ field: { op } }` leaf for own columns, a nested `{ <rel>: { field: { op } } }` object for relation columns, and a dot-path string on `order[].field` — no bracketed/`$`-wrapped Sequelize translation step.
 
 **Cells folder convention.** `aurora-catalyst/frontend/src/@aurora/components/data-table/` separates:
 

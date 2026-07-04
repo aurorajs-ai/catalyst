@@ -3,13 +3,13 @@
  * @source cliter/o-auth/application.aurora.yaml
  */
 import { OAuthApplication } from '@api/graphql';
-import { OAuthSequelizeApplicationRepository } from '@app/o-auth/application';
+import { OAuthDrizzleApplicationRepository } from '@app/o-auth/application';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class OAuthPaginateApplicationsService {
-  constructor(private readonly repository: OAuthSequelizeApplicationRepository) {}
+  constructor(private readonly repository: OAuthDrizzleApplicationRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

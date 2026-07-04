@@ -3,13 +3,13 @@
  * @source cliter/hub/app.aurora.yaml
  */
 import { HubUpdateAppByIdInput } from '@api/graphql';
-import { HubSequelizeAppRepository } from '@app/hub/app';
+import { HubDrizzleAppRepository } from '@app/hub/app';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class HubUpdateAppByIdService {
-  constructor(private readonly repository: HubSequelizeAppRepository) {}
+  constructor(private readonly repository: HubDrizzleAppRepository) {}
 
   async main(
     payload: HubUpdateAppByIdInput,

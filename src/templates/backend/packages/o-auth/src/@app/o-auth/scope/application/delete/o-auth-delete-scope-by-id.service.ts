@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/scope.aurora.yaml
  */
-import { OAuthSequelizeScopeRepository } from '@app/o-auth/scope';
+import { OAuthDrizzleScopeRepository } from '@app/o-auth/scope';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class OAuthDeleteScopeByIdService {
-  constructor(private readonly repository: OAuthSequelizeScopeRepository) {}
+  constructor(private readonly repository: OAuthDrizzleScopeRepository) {}
 
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
     const scope = await this.repository.findById(id, {

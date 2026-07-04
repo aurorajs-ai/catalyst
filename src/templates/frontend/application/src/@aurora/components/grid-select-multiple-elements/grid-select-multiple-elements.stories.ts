@@ -212,8 +212,8 @@ export class RoleDetailComponent {
     linkedListConfig: {
       paginate: input => this.permissionRoleShell.list.paginate(input).pipe(map(toPermissionRow)),
       searchableColumnIds: ['permission.name'],
-      constraint: () => ({ where: { roleId: this.parentId() } }),
-      relationIncludes: () => [{ association: 'permission' }],
+      constraint: () => ({ roleId: { eq: this.parentId() } }),
+      relations: () => ({ permission: true }),
       columns: this.linkedColumns,
     },
     candidatesListConfig: {

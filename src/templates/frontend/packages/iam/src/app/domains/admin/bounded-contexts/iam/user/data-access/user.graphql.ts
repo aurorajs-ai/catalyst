@@ -37,7 +37,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query IamPaginateUsers($query: QueryStatement, $constraint: QueryStatement) {
+  query IamPaginateUsers($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: iamPaginateUsers(query: $query, constraint: $constraint) {
       total
       rows
@@ -47,7 +47,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query IamGetUsers($query: QueryStatement, $constraint: QueryStatement) {
+  query IamGetUsers($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: iamGetUsers(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -56,7 +56,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query IamFindUserById($id: ID, $constraint: QueryStatement) {
+  query IamFindUserById($id: ID, $constraint: QueryStatementInput) {
     object: iamFindUserById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -65,7 +65,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query IamFindUser($query: QueryStatement, $constraint: QueryStatement) {
+  query IamFindUser($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: iamFindUser(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -94,7 +94,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation IamUpdateUserById (
     $payload: IamUpdateUserByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamUpdateUserById (
       payload: $payload
@@ -108,8 +108,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation IamUpdateUsers (
     $payload: IamUpdateUsersInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamUpdateUsers (
       payload: $payload
@@ -124,7 +124,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation IamDeleteUserById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamDeleteUserById (
       id: $id
@@ -137,8 +137,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation IamDeleteUsers (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamDeleteUsers (
       query: $query
@@ -151,13 +151,13 @@ export const deleteMutation = gql`
 
 // Mutation additionalApis
 export const forgotPasswordUserMutation = gql`
-  mutation IamForgotPasswordUser($payload: IamUpdateUserByIdInput!, $constraint: QueryStatement) {
+  mutation IamForgotPasswordUser($payload: IamUpdateUserByIdInput!, $constraint: QueryStatementInput) {
     iamForgotPasswordUser(payload: $payload, constraint: $constraint)
   }
 `;
 
 export const resetPasswordUserMutation = gql`
-  mutation IamResetPasswordUser($payload: IamUpdateUserByIdInput!, $constraint: QueryStatement) {
+  mutation IamResetPasswordUser($payload: IamUpdateUserByIdInput!, $constraint: QueryStatementInput) {
     iamResetPasswordUser(payload: $payload, constraint: $constraint)
   }
 `;

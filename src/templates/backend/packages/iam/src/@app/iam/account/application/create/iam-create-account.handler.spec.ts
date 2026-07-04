@@ -229,6 +229,21 @@ describe('IamCreateAccountHandler', () => {
     expect(createService.main).not.toHaveBeenCalled();
   });
 
+  it('queries roles via the Aurora Query DSL — relations.permissions (not Sequelize include)', async () => {
+    getRolesService.main.mockResolvedValueOnce([{ id: ROLE_ID, permissions: [{ name: 'p1' }] }]);
+
+    const payload = buildPayload({ roleIds: [ROLE_ID] });
+    await handler.main(payload, buildCurrentAccount());
+
+    expect(getRolesService.main).toHaveBeenCalledTimes(1);
+    const [queryStatement] = getRolesService.main.mock.calls[0];
+
+    // DSL shape: relations block loads permissions, NOT a Sequelize include array.
+    expect(queryStatement).not.toHaveProperty('include');
+    expect(queryStatement.relations).toEqual({ permissions: true });
+    expect(queryStatement.where).toEqual({ id: { in: [ROLE_ID] } });
+  });
+
   it('allows caller with SUDO to assign any role', async () => {
     getRolesService.main.mockResolvedValueOnce([
       { id: ROLE_ID, permissions: [{ name: 'never-held-by-caller' }] },

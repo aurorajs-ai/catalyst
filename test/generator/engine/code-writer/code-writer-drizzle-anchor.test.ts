@@ -1,14 +1,21 @@
 /**
  * code-writer — Drizzle AST anchor (retarget-cli-codegen-to-drizzle §8,
- * design D3).
+ * design D3; upsert mechanism rewritten to ts-morph AST in group 13, design
+ * D12).
  *
  * The old anchor was the `SequelizeModule.forFeature([...])` call expression
  * inside the @api module's `imports:` array — `getModelArrayArgument()` found
  * it or THREW. Its successor is the per-BC relations file
- * (`@api/<bc>/<bc>.relations.ts`) with the stably-named exported variable
- * `<bcCamel>Schema`: the code-writer upserts each module's table entry there
- * idempotently, CREATING the file when it does not exist yet (first module of
- * a BC — no throw).
+ * (`@app/<bc>/<bc>.relations.ts`, BC root — moved from `@api/<bc>/` in F5
+ * group 12.1) with the stably-named exported variable `<bcCamel>Schema`: the
+ * code-writer upserts each module's table entry there idempotently, CREATING
+ * the file when it does not exist yet (first module of a BC — no throw).
+ *
+ * Group 13 amendment (user rationale: "the `AURORA:*` marker comments don't
+ * add anything, the code is semantic enough"): the upsert is no longer a
+ * text-marker transform — it locates the import, the `<bcCamel>Schema`
+ * property, and the `defineRelations(...)` callback's property by ts-morph
+ * AST shape, and the emitted files carry ZERO `AURORA:` comments.
  *
  * Also covered: `declareBackApplicationItemsInModule` registers providers/
  * controllers WITHOUT touching the module's `imports:` array (no model
@@ -188,14 +195,17 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
 
       expect(() => writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'))).to.not.throw();
 
-      const relationsPath = path.join(sandbox.srcDir, '@api', 'iam', 'iam.relations.ts');
+      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
       expect(fs.existsSync(relationsPath), 'relations file must be created').to.be.true;
 
       const written = fs.readFileSync(relationsPath, 'utf8');
       expect(written).to.contain('export const iamSchema');
       expect(written).to.contain('export const iamRelations = defineRelations(iamSchema');
-      expect(written).to.contain('iamUser: iamUserTable,');
+      expect(written).to.contain('iamUser: iamUserTable');
       expect(written).to.match(/import \{ iamUserTable \} from '@app\/iam\/user'/);
+      // group 13: the marker mechanism is gone — the file must carry ZERO
+      // `AURORA:*` comments (user rationale: "the code is semantic enough").
+      expect(written).to.not.contain('AURORA:');
     });
 
     it('is idempotent — registering the same module twice yields identical content', () => {
@@ -203,7 +213,7 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       const schema = makeSchema('user', 'users');
 
       writer.declareBackSchemaInBcRelations(schema);
-      const relationsPath = path.join(sandbox.srcDir, '@api', 'iam', 'iam.relations.ts');
+      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
       const once = fs.readFileSync(relationsPath, 'utf8');
 
       writer.declareBackSchemaInBcRelations(schema);
@@ -212,20 +222,35 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       expect(twice).to.equal(once);
     });
 
+    it('does NOT duplicate the import when re-registering the same module (AST upsert, not append)', () => {
+      const writer = makeCodeWriter(sandbox.srcDir);
+      const schema = makeSchema('user', 'users');
+
+      writer.declareBackSchemaInBcRelations(schema);
+      writer.declareBackSchemaInBcRelations(schema);
+
+      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
+      const written = fs.readFileSync(relationsPath, 'utf8');
+
+      expect((written.match(/import \{ iamUserTable \}/g) ?? []).length).to.equal(1);
+      expect((written.match(/iamUser: iamUserTable/g) ?? []).length).to.equal(1);
+    });
+
     it('registering a SECOND module upserts only its entry, preserving the first', () => {
       const writer = makeCodeWriter(sandbox.srcDir);
       writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
       writer.declareBackSchemaInBcRelations(makeSchema('role', 'roles'));
 
-      const relationsPath = path.join(sandbox.srcDir, '@api', 'iam', 'iam.relations.ts');
+      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
       const written = fs.readFileSync(relationsPath, 'utf8');
 
-      expect(written).to.contain('iamUser: iamUserTable,');
-      expect(written).to.contain('iamRole: iamRoleTable,');
+      expect(written).to.contain('iamUser: iamUserTable');
+      expect(written).to.contain('iamRole: iamRoleTable');
+      expect(written).to.not.contain('AURORA:');
     });
 
-    it('throws a descriptive error when the file exists but the anchor variable is missing (corrupted file)', () => {
-      const dir = path.join(sandbox.srcDir, '@api', 'iam');
+    it('throws a descriptive error when the file exists but the `iamSchema` object literal is missing (corrupted file)', () => {
+      const dir = path.join(sandbox.srcDir, '@app', 'iam');
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'iam.relations.ts'), '// not a relations file\n', 'utf8');
 
@@ -233,6 +258,22 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
 
       expect(() => writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'))).to.throw(
         /iamSchema/,
+      );
+    });
+
+    it('throws a descriptive error when `iamSchema` exists but `defineRelations(...)` cannot be located (corrupted file)', () => {
+      const dir = path.join(sandbox.srcDir, '@app', 'iam');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, 'iam.relations.ts'),
+        'export const iamSchema = {};\n',
+        'utf8',
+      );
+
+      const writer = makeCodeWriter(sandbox.srcDir);
+
+      expect(() => writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'))).to.throw(
+        /defineRelations/,
       );
     });
   });

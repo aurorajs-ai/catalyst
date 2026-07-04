@@ -10,7 +10,7 @@ import {
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
-  getRelationIncludes,
+  getRelationsNode,
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelection,
@@ -233,7 +233,7 @@ export default class AuthorizationCodeListComponent {
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
-  private readonly relationIncludes = getRelationIncludes(this.baseColumns);
+  private readonly relations = getRelationsNode(this.baseColumns);
   protected readonly columns: DataTableColumnDef<OAuthAuthorizationCode>[] = [
     {
       id: 'actions',
@@ -275,7 +275,7 @@ export default class AuthorizationCodeListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
-    relationIncludes: () => (this.relationIncludes.length > 0 ? this.relationIncludes : []),
+    relations: () => this.relations,
   });
 
   constructor() {

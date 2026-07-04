@@ -1,9 +1,12 @@
-import { HubAppHandlers, HubAppModel, HubAppServices, HubSequelizeAppRepository } from './app';
+import {
+  HubAppHandlers,
+  HubAppServices,
+  HubDrizzleAppRepository,
+} from './app';
 import {
   HubAppAccountHandlers,
-  HubAppAccountModel,
   HubAppAccountServices,
-  HubSequelizeAppAccountRepository,
+  HubDrizzleAppAccountRepository,
 } from './app-account';
 
 /**
@@ -12,5 +15,7 @@ import {
  */
 export const HubHandlers = [...HubAppHandlers, ...HubAppAccountHandlers];
 export const HubServices = [...HubAppServices, ...HubAppAccountServices];
-export const HubModels = [HubAppModel, HubAppAccountModel];
-export const HubRepositories = [HubSequelizeAppRepository, HubSequelizeAppAccountRepository];
+export const HubRepositories = [
+  HubDrizzleAppRepository,
+  HubDrizzleAppAccountRepository,
+];

@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { queryPaginate } from './query-paginate';
 
 const MOCK_QUERY = gql`
-  query PaginateTags($query: QueryStatement, $constraint: QueryStatement) {
+  query PaginateTags($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: iamPaginateTags(query: $query, constraint: $constraint) {
       total
       count

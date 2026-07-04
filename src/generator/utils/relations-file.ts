@@ -1,36 +1,56 @@
 /**
  * Per-BC Drizzle relations assembly file — idempotent incremental update
- * (design.md D1, tasks.md §5.3/5.4).
+ * (design.md D12, tasks.md group 13).
  *
  * RQB v2's `defineRelations` must be called once per bounded context with
  * every module's `pgTable` in scope. `upsertBcRelationsFile` lets a single
- * module regeneration update only ITS block inside the file's three marked
- * regions — schema imports, schema map entries, relations map entries —
- * without touching any other module's block. This is a plain-text marker
- * transform (NOT ts-morph/AST): the AST anchor strategy (D3) is reserved for
- * the code-writer rewrite in group 8, out of scope for this change.
+ * module regeneration update only ITS entry inside the file, via ts-morph
+ * AST manipulation (amendment group 13, user rationale: "the `AURORA:*`
+ * markers don't add anything, the code is semantic enough on its own" — text
+ * anchors are replaced by structural ones):
+ *
+ * 1. the barrel import bringing the module's `pgTable` into scope,
+ * 2. the module's property inside the `<bc>Schema` object literal,
+ * 3. the module's property inside the `defineRelations(...)` callback's
+ *    returned object literal.
+ *
+ * Idempotent: applying the same entry twice yields identical output.
+ * Applying a DIFFERENT entry for an already-registered `key` replaces its
+ * property in place, leaving every other module's property untouched. A
+ * module with zero relations keeps its property as an empty object literal
+ * (`<key>: {}`) — the property itself is never removed, only its body is
+ * emptied; this mirrors the pre-AST marker mechanism's behavior.
  */
 
+import type { ObjectLiteralExpression, SourceFile } from 'ts-morph';
+
+import { SyntaxKind } from 'ts-morph';
+
+import { CallExpressionDriver } from '../engine/code-writer/drivers/call-expression.driver.js';
+import { ImportDriver } from '../engine/code-writer/drivers/import.driver.js';
+import { ObjectDriver } from '../engine/code-writer/drivers/object.driver.js';
 import { toCamelCase } from './string-utils.js';
 
-export interface BcRelationsModuleEntry {
-  /** Import statement bringing the module's `pgTable` into scope. */
-  importLine: string;
-  /** Stable per-module marker key — typically the module's camelCase name. */
-  moduleKey: string;
-  /** Entry block inside the `defineRelations` callback's returned object. */
-  relationsEntryBlock: string;
-  /** Entry line inside the `<bc>Schema` map (`  <key>: <table>,`). */
-  schemaEntryLine: string;
+/** One relation accessor inside a module's `defineRelations` entry. */
+export interface BcRelationEntry {
+  /** RHS expression source, e.g. `r.many.iamRole({ from: ..., to: ... })` or `r.one.iamUser()`. */
+  expression: string;
+  /** Relation accessor name, e.g. `roles`. */
+  label: string;
 }
 
-const REGION = {
-  imports: 'SCHEMA-IMPORTS',
-  relations: 'RELATIONS-ENTRIES',
-  schema: 'SCHEMA-ENTRIES',
-} as const;
+export interface BcRelationsModuleEntry {
+  /** Barrel path bringing the module's `pgTable` into scope, e.g. `@app/iam/user`. */
+  importPath: string;
+  /** Property key shared by the `<bc>Schema` map and the `defineRelations` map, e.g. `iamUser`. */
+  key: string;
+  /** Relation entries for this module — empty when the module has no relationships. */
+  relations: BcRelationEntry[];
+  /** Table symbol imported from `importPath` and used as the schema-map value, e.g. `iamUserTable`. */
+  tableSymbol: string;
+}
 
-/** Emits the initial, empty per-BC relations assembly skeleton. */
+/** Emits the initial, empty per-BC relations assembly skeleton — no marker comments. */
 export function emptyBcRelationsSkeleton(boundedContextName: string): string {
   const bcCamel = toCamelCase(boundedContextName);
 
@@ -40,77 +60,77 @@ export function emptyBcRelationsSkeleton(boundedContextName: string): string {
 */
 import { defineRelations } from 'drizzle-orm';
 
-// AURORA:${REGION.imports}-START
-// AURORA:${REGION.imports}-END
-
 export const ${bcCamel}Schema = {
-  // AURORA:${REGION.schema}-START
-  // AURORA:${REGION.schema}-END
 };
 
 export const ${bcCamel}Relations = defineRelations(${bcCamel}Schema, (r) => ({
-  // AURORA:${REGION.relations}-START
-  // AURORA:${REGION.relations}-END
 }));
 `;
 }
 
-/**
- * Replaces the per-module marked block (if present) or inserts a new one
- * right before the region's END marker (if absent). Both the region and the
- * module markers are matched literally — no AST parsing.
- */
-function upsertModuleBlockInRegion(
-  content: string,
-  regionName: string,
-  moduleKey: string,
-  blockBody: string,
-): string {
-  // Marker id is scoped by region — the three regions share the same
-  // moduleKey, so an unscoped marker would collide across regions (the
-  // "does this module block already exist" check would match whichever
-  // region's block happens to come first in the file).
-  const moduleStart = `// AURORA:MODULE:${regionName}:${moduleKey}-START`;
-  const moduleEnd = `// AURORA:MODULE:${regionName}:${moduleKey}-END`;
-  const newBlock = `${moduleStart}\n${blockBody}\n${moduleEnd}`;
+function buildRelationsObjectLiteralText(relations: BcRelationEntry[]): string {
+  if (relations.length === 0) return '{}';
 
-  const existingModuleBlockPattern = new RegExp(
-    `${escapeRegExp(moduleStart)}[\\s\\S]*?${escapeRegExp(moduleEnd)}`,
-  );
-
-  if (existingModuleBlockPattern.test(content)) {
-    return content.replace(existingModuleBlockPattern, newBlock);
-  }
-
-  const regionEndMarker = `// AURORA:${regionName}-END`;
-  const regionEndIndex = content.indexOf(regionEndMarker);
-  if (regionEndIndex === -1) {
-    throw new Error(`Region end marker not found: ${regionEndMarker}`);
-  }
-
-  return (
-    content.slice(0, regionEndIndex) +
-    newBlock +
-    '\n' +
-    content.slice(regionEndIndex)
-  );
+  const lines = relations.map((relation) => `  ${relation.label}: ${relation.expression},`);
+  return ['{', ...lines, '}'].join('\n');
 }
 
-function escapeRegExp(text: string): string {
-  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+function getBcSchemaObjectLiteralOrThrow(
+  sourceFile: SourceFile,
+  boundedContextCamelCase: string,
+): ObjectLiteralExpression {
+  const anchorName = `${boundedContextCamelCase}Schema`;
+  const schemaDecl = sourceFile.getVariableDeclaration(anchorName);
+  const schemaObj = schemaDecl?.getInitializerIfKind(SyntaxKind.ObjectLiteralExpression);
+
+  if (!schemaObj) {
+    throw new Error(
+      `Cannot register module: ${sourceFile.getFilePath()} exists but does not export the '${anchorName}' anchor as an object literal. Restore the file or delete it so the generator can recreate it.`,
+    );
+  }
+
+  return schemaObj;
+}
+
+function getBcRelationsObjectLiteralOrThrow(
+  sourceFile: SourceFile,
+  boundedContextCamelCase: string,
+): ObjectLiteralExpression {
+  const anchorName = `${boundedContextCamelCase}Schema`;
+  const defineRelationsCall = CallExpressionDriver.findCallExpression(sourceFile, 'defineRelations');
+
+  const arrowFn = defineRelationsCall
+    ?.getArguments()[1]
+    ?.asKind(SyntaxKind.ArrowFunction);
+  const body = arrowFn?.getBody();
+  const relationsObj =
+    body?.asKind(SyntaxKind.ParenthesizedExpression)?.getExpression().asKind(SyntaxKind.ObjectLiteralExpression) ??
+    body?.asKind(SyntaxKind.ObjectLiteralExpression);
+
+  if (!relationsObj) {
+    throw new Error(
+      `Cannot register module: ${sourceFile.getFilePath()} exists but does not call defineRelations(${anchorName}, (r) => ({ ... })) with an object-literal callback body. Restore the file or delete it so the generator can recreate it.`,
+    );
+  }
+
+  return relationsObj;
 }
 
 /**
- * Upserts one module's entry across the three marked regions of a per-BC
- * relations assembly file. Idempotent: applying the same entry twice yields
- * identical output. Applying a DIFFERENT entry for an already-registered
- * `moduleKey` replaces its block in place, leaving every other module's
- * block untouched.
+ * Upserts one module's entry across the per-BC relations assembly file's
+ * three AST anchors (import, schema-map property, relations-map property).
+ * Mutates `sourceFile` in place — the caller is responsible for saving it.
  */
-export function upsertBcRelationsFile(content: string, entry: BcRelationsModuleEntry): string {
-  let next = content;
-  next = upsertModuleBlockInRegion(next, REGION.imports, entry.moduleKey, entry.importLine);
-  next = upsertModuleBlockInRegion(next, REGION.schema, entry.moduleKey, entry.schemaEntryLine);
-  next = upsertModuleBlockInRegion(next, REGION.relations, entry.moduleKey, entry.relationsEntryBlock);
-  return next;
+export function upsertBcRelationsFile(
+  sourceFile: SourceFile,
+  boundedContextCamelCase: string,
+  entry: BcRelationsModuleEntry,
+): void {
+  ImportDriver.createImportItems(sourceFile, entry.importPath, [entry.tableSymbol]);
+
+  const schemaObj = getBcSchemaObjectLiteralOrThrow(sourceFile, boundedContextCamelCase);
+  ObjectDriver.upsertProperty(schemaObj, entry.key, entry.tableSymbol);
+
+  const relationsObj = getBcRelationsObjectLiteralOrThrow(sourceFile, boundedContextCamelCase);
+  ObjectDriver.upsertProperty(relationsObj, entry.key, buildRelationsObjectLiteralText(entry.relations));
 }

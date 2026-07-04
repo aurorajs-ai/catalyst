@@ -276,18 +276,31 @@ export class CodeWriter {
 
   /**
    * Upserts a module's `pgTable` entry into the per-BC Drizzle relations
-   * assembly file (`@api/<bc>/<bc>.relations.ts`) — the successor of the
-   * `SequelizeModule.forFeature` model registration (design D3). The anchor
-   * is the stably-named exported variable `<bcCamel>Schema` (not a fragile
-   * call expression), and the write is a marker-based idempotent upsert:
-   * regenerating one module touches only that module's block; regenerating
-   * twice produces byte-identical output.
+   * assembly file (`@app/<bc>/<bc>.relations.ts`) — the successor of the
+   * `SequelizeModule.forFeature` model registration (design D3). The anchors
+   * are structural (ts-morph AST, design D12, group 13 amendment — no
+   * `AURORA:*` marker comments): the barrel import, the `<bcCamel>Schema`
+   * object literal property, and the `defineRelations(...)` callback's
+   * returned object literal property. Regenerating one module touches only
+   * that module's property; regenerating twice produces byte-identical
+   * output.
+   *
+   * LOCATION (F5 group 12.1, decisión del usuario 2026-07-04): moved from
+   * `@api/<bc>/` to `@app/<bc>/` (BC root) — the file is pure persistence
+   * infrastructure (its only consumers are the central Drizzle assembly +
+   * its spec; no `<bc>.module.ts` imports it), and it imports every table
+   * FROM `@app/<bc>/*` already. It landed in `@api` by inertia (successor of
+   * `SequelizeModule.forFeature`, which WAS module-consumed); `@app` is the
+   * correct home now, mirroring how `<bc>.module.ts` sits at the `@api` BC
+   * root for the opposite (consumed-by-DI) reason.
    *
    * When the file does not exist yet (FIRST module of the BC), it is created
    * from the empty skeleton instead of throwing — the throw in the old
    * `getModelArrayArgument` was a fossil of the anchor being a library import.
-   * A file that exists but lacks the anchor is treated as corrupted and
-   * reported, never silently rewritten.
+   * A file that exists but does not export the `<bcCamel>Schema` object
+   * literal, or does not call `defineRelations(...)` with an object-literal
+   * callback body, is treated as corrupted and reported, never silently
+   * rewritten.
    */
   declareBackSchemaInBcRelations(schema: ModuleDefinitionSchema): void {
     const bcKebab = toKebabCase(this.boundedContextName);
@@ -296,26 +309,21 @@ export class CodeWriter {
     const relationsPath = join(
       process.cwd(),
       this.srcDirectory,
-      this.apiDirectory,
+      this.appDirectory,
       bcKebab,
       `${bcKebab}.relations.ts`,
     );
 
-    let content: string;
-    if (fs.existsSync(relationsPath)) {
-      content = fs.readFileSync(relationsPath, 'utf8');
-      if (!content.includes(`export const ${bcCamel}Schema`)) {
-        throw new Error(
-          `Cannot register module '${schema.moduleName}': ${relationsPath} exists but does not export the '${bcCamel}Schema' anchor. Restore the file or delete it so the generator can recreate it.`,
-        );
-      }
-    } else {
+    if (!fs.existsSync(relationsPath)) {
       fs.mkdirSync(join(relationsPath, '..'), { recursive: true });
-      content = emptyBcRelationsSkeleton(bcKebab);
+      fs.writeFileSync(relationsPath, emptyBcRelationsSkeleton(bcKebab), 'utf8');
     }
 
+    const sourceFile = this.project.addSourceFileAtPath(relationsPath);
     const entry = buildBcRelationsModuleEntry(schema);
-    fs.writeFileSync(relationsPath, upsertBcRelationsFile(content, entry), 'utf8');
+    upsertBcRelationsFile(sourceFile, bcCamel, entry);
+
+    this.saveAndTrack(sourceFile);
   }
 
   declareFrontBoundedContext(): void {

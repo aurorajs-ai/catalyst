@@ -4,5 +4,6 @@ export * from './directives';
 export * from './lib';
 export * from './modules';
 export * from './pipes';
+export * from './query-dsl';
 export * from './types';
 export * from './validators';

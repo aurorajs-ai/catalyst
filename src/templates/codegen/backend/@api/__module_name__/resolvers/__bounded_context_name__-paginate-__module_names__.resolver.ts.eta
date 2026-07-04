@@ -5,7 +5,7 @@
 <%_
   let importsArray = [
     { items: ['Resolver', 'Args', 'Query'], path: '@nestjs/graphql' },
-    { items: ['AuroraQueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     { items: ['Pagination'], path: '@api/graphql' },
     {
       items: [
@@ -44,8 +44,8 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%=
     <% if (it.schema.hasTenant) { -%>
     @CurrentAccount() account: IamAccountResponse,
     <% } -%>
-    @Args('query') queryStatement?: AuroraQueryStatement,
-    @Args('constraint') constraint?: AuroraQueryStatement,
+    @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ): Promise<Pagination>
   {

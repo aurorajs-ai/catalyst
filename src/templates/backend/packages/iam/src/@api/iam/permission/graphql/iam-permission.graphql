@@ -61,13 +61,13 @@ input IamUpdatePermissionsInput {
   roleIds: [ID!]
 }
 type Query {
-  iamFindPermission(query: QueryStatement, constraint: QueryStatement): IamPermission
+  iamFindPermission(query: QueryStatementInput, constraint: QueryStatementInput): IamPermission
 
-  iamFindPermissionById(id: ID, constraint: QueryStatement): IamPermission
+  iamFindPermissionById(id: ID, constraint: QueryStatementInput): IamPermission
 
-  iamGetPermissions(query: QueryStatement, constraint: QueryStatement): [IamPermission]!
+  iamGetPermissions(query: QueryStatementInput, constraint: QueryStatementInput): [IamPermission]!
 
-  iamPaginatePermissions(query: QueryStatement, constraint: QueryStatement): Pagination!
+  iamPaginatePermissions(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
@@ -77,16 +77,16 @@ type Mutation {
 
   iamUpdatePermissionById(
     payload: IamUpdatePermissionByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): IamPermission
 
   iamUpdatePermissions(
     payload: IamUpdatePermissionsInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [IamPermission]!
 
-  iamDeletePermissionById(id: ID!, constraint: QueryStatement): IamPermission
+  iamDeletePermissionById(id: ID!, constraint: QueryStatementInput): IamPermission
 
-  iamDeletePermissions(query: QueryStatement, constraint: QueryStatement): [IamPermission]!
+  iamDeletePermissions(query: QueryStatementInput, constraint: QueryStatementInput): [IamPermission]!
 }

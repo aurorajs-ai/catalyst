@@ -1,7 +1,7 @@
 /**
  * E2E smoke test — HUB atomic OAuth provisioning (Task Group 7).
  *
- * Strategy: bootstrap the full AppModule (real DB, real Sequelize), then retrieve
+ * Strategy: bootstrap the full AppModule (real DB, real Drizzle), then retrieve
  * HubCreateAppHandler directly from the NestJS DI container and call handler.main().
  * This avoids the Jest+@Auth ESM limitation (the @Auth decorator drags in jwks-rsa
  * and cache-manager ESM that ts-jest cannot transform) while still exercising the
@@ -11,8 +11,9 @@
  * The @Auth decorator lives on the resolver/controller, not on the handler.
  * @see project memory "Jest + @Auth ESM limitation"
  *
- * DB assertions: Sequelize instance retrieved via `moduleRef.get(Sequelize, { strict: false })`
- * and used for raw SQL queries (QueryTypes.SELECT). This avoids getModelToken() scoping.
+ * DB assertions: Drizzle connection retrieved via
+ * `moduleRef.get(DRIZZLE_CONNECTION, { strict: false })` and used for raw SQL
+ * queries via drizzle-orm's `sql` tagged template. This avoids getModelToken() scoping.
  *
  * What this suite asserts:
  *   7.1a Happy path — HubApp + OAuthApplication + OAuthClient (AUTHORIZATION_CODE)
@@ -49,12 +50,21 @@ jest.mock(
   }),
 );
 
-import { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
+// TYPE-ONLY static import (erased at runtime) — a VALUE import here would make
+// this spec the module-graph ENTRY POINT into the hub aggregate: the handler
+// file and its aggregate barrel import each other (codegen convention), so
+// whichever file loads first freezes `undefined` into the barrel's
+// HubAppHandlers/HubAppServices arrays, and NestJS throws the misleading
+// "A circular dependency has been detected inside HubModule" at compile().
+// The class VALUE is dynamically imported in beforeAll AFTER AppModule has
+// fully loaded the aggregate in its own (safe) order.
+import type { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { sql, type SQL } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { QueryTypes } from 'sequelize';
-import { Sequelize } from 'sequelize-typescript';
 import { AppModule } from '../../../src/app.module';
 
 // ---------------------------------------------------------------------------
@@ -80,15 +90,9 @@ const ROLLBACK_REDIRECT_URI = `https://rb-${randomUUID().slice(0, 8)}.example.co
 
 type Row = Record<string, unknown>;
 
-async function selectRows(
-  sequelize: Sequelize,
-  sql: string,
-  replacements: Record<string, unknown>,
-): Promise<Row[]> {
-  return sequelize.query<Row>(sql, {
-    replacements,
-    type: QueryTypes.SELECT,
-  });
+async function selectRows(db: NodePgDatabase, query: SQL): Promise<Row[]> {
+  const { rows } = await db.execute<Row>(query);
+  return rows;
 }
 
 // ---------------------------------------------------------------------------
@@ -98,7 +102,7 @@ async function selectRows(
 describe('HUB — atomic OAuth provisioning (e2e)', () => {
   let app: INestApplication;
   let handler: HubCreateAppHandler;
-  let seq: Sequelize;
+  let db: NodePgDatabase;
 
   beforeAll(async () => {
     process.env.OAUTH_STRATEGY = 'none';
@@ -110,47 +114,42 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
     app = moduleRef.createNestApplication();
     await app.init();
 
+    // Dynamic import AFTER AppModule finished loading — cache is complete, no cycle.
+    const { HubCreateAppHandler: HubCreateAppHandlerClass } = await import(
+      '@app/hub/app/application/create/hub-create-app.handler'
+    );
     // strict: false searches all DI sub-modules (models are registered per-module)
-    handler = moduleRef.get(HubCreateAppHandler, { strict: false });
-    seq = moduleRef.get(Sequelize, { strict: false });
+    handler = moduleRef.get(HubCreateAppHandlerClass, { strict: false });
+    db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
   });
 
   afterAll(async () => {
-    if (!seq) {
+    if (!db) {
       await app?.close();
       return;
     }
 
     // Clean up happy-path rows
     // Pivot first (composite PK; deleting application also cascades nothing in o_auth_client)
-    await seq.query(`DELETE FROM o_auth_application_client WHERE application_id = :applicationId`, {
-      replacements: { applicationId: E2E_APPLICATION_ID },
-    });
+    await db.execute(
+      sql`DELETE FROM o_auth_application_client WHERE application_id = ${E2E_APPLICATION_ID}`,
+    );
     // Client: identified via pivot (we don't have its ID here; clean by application join)
-    await seq.query(
-      `DELETE FROM o_auth_client
+    await db.execute(
+      sql`DELETE FROM o_auth_client
        WHERE id IN (
          SELECT client_id FROM o_auth_application_client
-         WHERE application_id = :applicationId
+         WHERE application_id = ${E2E_APPLICATION_ID}
        )`,
-      { replacements: { applicationId: E2E_APPLICATION_ID } },
     );
-    await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, {
-      replacements: { id: E2E_APPLICATION_ID },
-    });
-    await seq.query(`DELETE FROM hub_app WHERE id = :id`, { replacements: { id: E2E_APP_ID } });
+    await db.execute(sql`DELETE FROM o_auth_application WHERE id = ${E2E_APPLICATION_ID}`);
+    await db.execute(sql`DELETE FROM hub_app WHERE id = ${E2E_APP_ID}`);
 
     // Clean up rollback-scenario rows
-    await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, {
-      replacements: { id: ROLLBACK_COLLIDER_ID },
-    });
+    await db.execute(sql`DELETE FROM o_auth_application WHERE id = ${ROLLBACK_COLLIDER_ID}`);
     // Defensive: these should not exist after the rollback, but clean anyway
-    await seq.query(`DELETE FROM hub_app WHERE id = :id`, {
-      replacements: { id: ROLLBACK_APP_ID },
-    });
-    await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, {
-      replacements: { id: ROLLBACK_APPLICATION_ID },
-    });
+    await db.execute(sql`DELETE FROM hub_app WHERE id = ${ROLLBACK_APP_ID}`);
+    await db.execute(sql`DELETE FROM o_auth_application WHERE id = ${ROLLBACK_APPLICATION_ID}`);
 
     delete process.env.OAUTH_STRATEGY;
     await app.close();
@@ -189,25 +188,25 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
     });
 
     it('7.1 — HubApp row exists in the DB', async () => {
-      const rows = await selectRows(seq, `SELECT id, code FROM hub_app WHERE id = :id`, {
-        id: E2E_APP_ID,
-      });
+      const rows = await selectRows(db, sql`SELECT id, code FROM hub_app WHERE id = ${E2E_APP_ID}`);
       expect(rows).toHaveLength(1);
       expect(rows[0]['code']).toBe(E2E_CODE);
     });
 
     it('7.1 — OAuthApplication row exists with the same code as the HubApp', async () => {
-      const rows = await selectRows(seq, `SELECT id, code FROM o_auth_application WHERE id = :id`, {
-        id: E2E_APPLICATION_ID,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id, code FROM o_auth_application WHERE id = ${E2E_APPLICATION_ID}`,
+      );
       expect(rows).toHaveLength(1);
       expect(rows[0]['code']).toBe(E2E_CODE);
     });
 
     it('7.1 — HubApp.applicationId links to OAuthApplication.id', async () => {
-      const rows = await selectRows(seq, `SELECT application_id FROM hub_app WHERE id = :id`, {
-        id: E2E_APP_ID,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT application_id FROM hub_app WHERE id = ${E2E_APP_ID}`,
+      );
       expect(rows).toHaveLength(1);
       expect(rows[0]['application_id']).toBe(E2E_APPLICATION_ID);
     });
@@ -215,12 +214,11 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
     it('7.1 — OAuthClient with AUTHORIZATION_CODE grant is linked via the pivot', async () => {
       // Join through the pivot to scope by applicationId — avoids false hits from prior runs
       const rows = await selectRows(
-        seq,
-        `SELECT c.id, c.grant_type, c.redirect
+        db,
+        sql`SELECT c.id, c.grant_type, c.redirect
          FROM o_auth_client c
          JOIN o_auth_application_client ac ON ac.client_id = c.id
-         WHERE ac.application_id = :applicationId`,
-        { applicationId: E2E_APPLICATION_ID },
+         WHERE ac.application_id = ${E2E_APPLICATION_ID}`,
       );
       expect(rows).toHaveLength(1);
       expect(rows[0]['grant_type']).toBe('AUTHORIZATION_CODE');
@@ -228,11 +226,10 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
 
     it('7.1 — pivot row links OAuthApplication ↔ OAuthClient', async () => {
       const rows = await selectRows(
-        seq,
-        `SELECT application_id, client_id
+        db,
+        sql`SELECT application_id, client_id
          FROM o_auth_application_client
-         WHERE application_id = :applicationId`,
-        { applicationId: E2E_APPLICATION_ID },
+         WHERE application_id = ${E2E_APPLICATION_ID}`,
       );
       expect(rows).toHaveLength(1);
       expect(typeof rows[0]['client_id']).toBe('string');
@@ -241,12 +238,11 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
 
     it('7.2 — provisioned OAuthClient has empty/null scopeOptions', async () => {
       const rows = await selectRows(
-        seq,
-        `SELECT c.scope_options
+        db,
+        sql`SELECT c.scope_options
          FROM o_auth_client c
          JOIN o_auth_application_client ac ON ac.client_id = c.id
-         WHERE ac.application_id = :applicationId`,
-        { applicationId: E2E_APPLICATION_ID },
+         WHERE ac.application_id = ${E2E_APPLICATION_ID}`,
       );
       expect(rows).toHaveLength(1);
       const scopeOptions = rows[0]['scope_options'];
@@ -257,12 +253,11 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
 
     it('7.2 — OAuthClient.redirect equals the submitted redirectUri', async () => {
       const rows = await selectRows(
-        seq,
-        `SELECT c.redirect
+        db,
+        sql`SELECT c.redirect
          FROM o_auth_client c
          JOIN o_auth_application_client ac ON ac.client_id = c.id
-         WHERE ac.application_id = :applicationId`,
-        { applicationId: E2E_APPLICATION_ID },
+         WHERE ac.application_id = ${E2E_APPLICATION_ID}`,
       );
       expect(rows).toHaveLength(1);
       expect(rows[0]['redirect']).toBe(E2E_REDIRECT_URI);
@@ -315,17 +310,9 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
 
     beforeAll(async () => {
       // Pre-create the colliding application via raw INSERT
-      await seq.query(
-        `INSERT INTO o_auth_application (id, code, name, secret, is_master)
-         VALUES (:id, :code, :name, :secret, false)`,
-        {
-          replacements: {
-            id: ROLLBACK_COLLIDER_ID,
-            code: ROLLBACK_CODE,
-            name: 'Collider — e2e rollback test; cleaned in afterAll',
-            secret: 'irrelevant-collider-secret-e2e',
-          },
-        },
+      await db.execute(
+        sql`INSERT INTO o_auth_application (id, code, name, secret, is_master)
+         VALUES (${ROLLBACK_COLLIDER_ID}, ${ROLLBACK_CODE}, ${'Collider — e2e rollback test; cleaned in afterAll'}, ${'irrelevant-collider-secret-e2e'}, false)`,
       );
     });
 
@@ -354,16 +341,15 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
     });
 
     it('NO HubApp row with ROLLBACK_APP_ID was committed (real rollback)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
-        id: ROLLBACK_APP_ID,
-      });
+      const rows = await selectRows(db, sql`SELECT id FROM hub_app WHERE id = ${ROLLBACK_APP_ID}`);
       expect(rows).toHaveLength(0);
     });
 
     it('NO OAuthApplication row with ROLLBACK_APPLICATION_ID was committed (real rollback)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, {
-        id: ROLLBACK_APPLICATION_ID,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_application WHERE id = ${ROLLBACK_APPLICATION_ID}`,
+      );
       expect(rows).toHaveLength(0);
     });
   });

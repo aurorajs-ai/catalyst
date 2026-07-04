@@ -42,7 +42,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query IamPaginateTenants($query: QueryStatement, $constraint: QueryStatement) {
+  query IamPaginateTenants($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: iamPaginateTenants(query: $query, constraint: $constraint) {
       total
       rows
@@ -52,7 +52,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query IamGetTenants($query: QueryStatement, $constraint: QueryStatement) {
+  query IamGetTenants($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: iamGetTenants(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -61,7 +61,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query IamFindTenantById($id: ID, $constraint: QueryStatement) {
+  query IamFindTenantById($id: ID, $constraint: QueryStatementInput) {
     object: iamFindTenantById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -70,7 +70,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query IamFindTenant($query: QueryStatement, $constraint: QueryStatement) {
+  query IamFindTenant($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: iamFindTenant(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -99,7 +99,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation IamUpdateTenantById (
     $payload: IamUpdateTenantByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamUpdateTenantById (
       payload: $payload
@@ -113,8 +113,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation IamUpdateTenants (
     $payload: IamUpdateTenantsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamUpdateTenants (
       payload: $payload
@@ -129,7 +129,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation IamDeleteTenantById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamDeleteTenantById (
       id: $id
@@ -142,8 +142,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation IamDeleteTenants (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamDeleteTenants (
       query: $query
@@ -157,8 +157,8 @@ export const deleteMutation = gql`
 // Queries additionalApis
 export const getWithTenantConstraintTenantsQuery = gql`
   query IamGetWithTenantConstraintTenants (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamGetWithTenantConstraintTenants (
       query: $query
@@ -171,8 +171,8 @@ export const getWithTenantConstraintTenantsQuery = gql`
 
 export const paginateWithTenantConstraintTenantsQuery = gql`
   query IamPaginateWithTenantConstraintTenants (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamPaginateWithTenantConstraintTenants (
       query: $query

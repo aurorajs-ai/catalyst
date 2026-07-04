@@ -11,8 +11,8 @@ You are wiring `@Sanitize`, `@Format`, or `@ApplySchema` on a handler's `main()`
 a `*.field-schema.ts` file and need to understand what a given field type means at runtime; or you
 are computing a delta between an incoming payload and the persisted record via `Obj.diff`.
 
-For querying (QueryStatement, Operator, include), use [`query-statement.md`](query-statement.md)
-instead.
+For querying (QueryStatement, the DSL operator constants, relations), use
+[`query-statement.md`](query-statement.md) instead.
 
 ## The `FieldSchema` interface
 

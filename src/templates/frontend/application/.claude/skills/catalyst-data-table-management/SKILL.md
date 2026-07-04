@@ -276,7 +276,7 @@ All in `@aurora/components/data-table/lib/`:
 | `getExportableColumns(columns)`   | `LabeledColumn[]`           | List component → `au-table-export`             |
 | `getToggleableColumns(columns)`   | `LabeledColumn[]`           | List component → `au-column-toggle`            |
 | `getSearchableColumnIds(columns)` | `string[]`                  | List component → search logic                  |
-| `getRelationIncludes(columns)`    | `{ association: string }[]` | List component / resolver → query `include`    |
+| `getRelationsNode(columns)`       | `RelationsBlock \| undefined` | List component / resolver → query DSL `relations` |
 
 ---
 
@@ -286,9 +286,11 @@ A column that displays / sorts / filters / searches a field from an **associated
 the row's own table) is a relation column. Two pieces describe it:
 
 1. The column id uses dot notation (e.g. `'boundedContext.name'`) — TanStack uses it as the accessor
-   and the data-table builders translate it into Sequelize syntax.
+   and the data-table builders translate it into an Aurora Query DSL nested `where` object / dot-path
+   `order` field.
 2. The column declares its association explicitly via `relation: { association }` — used by
-   `getRelationIncludes` to derive the `include` array.
+   `getRelationsNode` to derive the DSL `relations` node (the successor of the Sequelize `include`
+   tree).
 
 ### How to declare one
 
@@ -299,8 +301,9 @@ the row's own table) is a relation column. Two pieces describe it:
   // The explicit `id` MUST be set when `accessorKey` contains a dot.
   accessorKey: 'boundedContext.name',
   id: 'boundedContext.name',
-  // Explicit declaration: this column reads from the `boundedContext` association.
-  // The string MUST match the Sequelize association name on the backend model.
+  // Explicit declaration: this column reads from the `boundedContext` relation.
+  // The string MUST match the relation name the backend schema declares (the
+  // DSL whitelist validator rejects unknown relations).
   relation: { association: 'boundedContext' },
   label: () => translator?.translate('iam.permission.BoundedContext') ?? 'Bounded Context',
   sortable: true,
@@ -310,7 +313,7 @@ the row's own table) is a relation column. Two pieces describe it:
   cell: (info) => `${info.getValue<string>() ?? ''}`,
 }
 
-// Deep chain (nested associations) — same shape as Sequelize's `include`
+// Deep chain (nested relations) — same shape as the old Sequelize `include`
 {
   accessorKey: 'account.user.name',
   id: 'account.user.name',
@@ -327,38 +330,39 @@ the row's own table) is a relation column. Two pieces describe it:
 
 ### What the builders do automatically
 
-| Builder            | Flat id (`'name'`)               | Relation id (`'boundedContext.name'`)               |
-| ------------------ | -------------------------------- | --------------------------------------------------- |
-| `buildSearchWhere` | `{ name: { '[iLike]': '%v%' } }` | `{ '$boundedContext.name$': { '[iLike]': '%v%' } }` |
-| `buildFilterWhere` | `{ name: { '[iLike]': '%v%' } }` | `{ '$boundedContext.name$': { '[iLike]': '%v%' } }` |
-| `buildSortOrder`   | `[['name', 'ASC']]`              | `[['boundedContext', 'name', 'ASC']]`               |
+| Builder             | Flat id (`'name'`)                | Relation id (`'boundedContext.name'`)             |
+| -------------------- | ---------------------------------- | ---------------------------------------------------- |
+| `buildSearchWhere`  | `{ name: { iLike: '%v%' } }`     | `{ boundedContext: { name: { iLike: '%v%' } } }` |
+| `buildFilterWhere`  | `{ name: { iLike: '%v%' } }`     | `{ boundedContext: { name: { iLike: '%v%' } } }` |
+| `buildSortOrder`    | `[{ field: 'name', dir: 'asc' }]` | `[{ field: 'boundedContext.name', dir: 'asc' }]` |
 
-The dollar-wrapped `$assoc.col$` and the array form `['assoc','col',dir]` are Sequelize's documented
-syntax for predicates and order over an `include`d association.
+Bare operator keys (`iLike`, `eq`, `in`, …) with NO `[...]` bracket wrapping and NO `$`-prefix are the
+Aurora Query DSL leaf grammar. A relation predicate nests as a plain object keyed by the relation
+name (`{ boundedContext: { name: { iLike } } }`) — an EXISTS-style filter, not a join column
+reference. `order` stays a dot-path STRING on the `field` key (`'boundedContext.name'`); the backend
+resolves the join transparently — there is no array-tuple form (`['assoc','col',dir]`) anymore.
 
-### Wiring the `include`
+### Wiring the `relations` node
 
-For Sequelize to resolve `$assoc.col$` it must eager-load the association. Use `getRelationIncludes`
-on the columns and pass the result on every paginate query (initial resolver and subsequent
-fetches):
+For the DSL to eager-load the relation (so its columns come back on each row), derive the
+`relations` node from the columns with `getRelationsNode` and pass it on every paginate query
+(initial resolver and subsequent fetches):
 
 ```typescript
-// permission-list.component.ts
-private readonly relationIncludes = getRelationIncludes(this.baseColumns);
+// permission-list.component.ts / permission.resolvers.ts
+const relations = getRelationsNode(getPermissionStandaloneColumns());
 
-// inside fetchData:
-const include = this.relationIncludes.length > 0 ? this.relationIncludes : undefined;
-this.list.paginate({
-  query: { where, order, offset, limit, include },
-  // constraint mirrors `where`+`include` so total reflects the filtered count
-  constraint: where ? { where, include } : undefined,
+queryPaginate<IamPermission>(queryPagination, paginationKey, fields, {
+  query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]), relations },
 });
 ```
 
-`getRelationIncludes` reads the column's `relation` field (it does NOT scan ids), so the dependency
-is visible at the column definition site. It also **deep-merges** relation trees: two columns
-referencing the same root association share an entry, and their nested `include` chains are unioned
-without duplicates. Source column objects are never mutated.
+`getRelationsNode` reads the column's `relation` field (it does NOT scan ids), so the dependency is
+visible at the column definition site. It also **deep-merges** relation trees: two columns
+referencing the same root association share an entry (`{ account: { relations: { user: true,
+tenant: true } } }`), and their nested chains are unioned without duplicates. Source column objects
+are never mutated. Returns `undefined` when no column declares a relation, so callers pass the
+result straight through (no length/emptiness checks needed).
 
 ### Limitations
 
@@ -366,8 +370,10 @@ without duplicates. Source column objects are never mutated.
   any other purpose.
 - The `relation` field expresses the chain to **load**, not the field path itself — keep them in
   sync. Mismatched declarations (e.g. `id: 'account.user.name'` paired with
-  `relation: { association: 'account' }` only) will produce a query whose `where`/`order` cannot
-  resolve at the database level.
+  `relation: { association: 'account' }` only) will produce a query whose `relations` node doesn't
+  reach as deep as the `where`/`order` dot-path references.
+- Sorting by a to-MANY relation column is rejected by the backend with a descriptive error (it would
+  duplicate parent rows per child) — only to-ONE relation columns are safe to mark `sortable: true`.
 
 ---
 

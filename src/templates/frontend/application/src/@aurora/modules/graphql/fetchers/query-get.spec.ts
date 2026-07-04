@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { queryGet } from './query-get';
 
 const MOCK_QUERY = gql`
-  query GetTags($query: QueryStatement, $constraint: QueryStatement) {
+  query GetTags($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: iamGetTags(query: $query, constraint: $constraint) {
       id
       name

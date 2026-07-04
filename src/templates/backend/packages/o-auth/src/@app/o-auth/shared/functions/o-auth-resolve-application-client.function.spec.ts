@@ -54,8 +54,8 @@ describe('oAuthResolveApplicationClient', () => {
     await oAuthResolveApplicationClient(buildFind(main), args());
 
     expect(main).toHaveBeenCalledWith({
-      where: { code: APPLICATION_CODE },
-      include: [{ association: 'clients' }],
+      where: { code: { eq: APPLICATION_CODE } },
+      relations: { clients: true },
     });
   });
 
@@ -202,8 +202,8 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
     await oAuthResolveApplicationClientWithoutSecret(buildFind(main), argsWithoutSecret());
 
     expect(main).toHaveBeenCalledWith({
-      where: { code: APPLICATION_CODE },
-      include: [{ association: 'clients' }],
+      where: { code: { eq: APPLICATION_CODE } },
+      relations: { clients: true },
     });
   });
 

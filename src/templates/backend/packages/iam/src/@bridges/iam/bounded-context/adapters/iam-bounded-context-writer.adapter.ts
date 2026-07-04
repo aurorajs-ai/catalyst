@@ -16,7 +16,6 @@ import {
   IamFindBoundedContextService,
 } from '@app/iam/bounded-context';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
-import { Operator } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import type { IamBoundedContextWriterInput, IIamBoundedContextWriter } from '../ports';
 
@@ -50,14 +49,10 @@ export class IamBoundedContextWriterAdapter implements IIamBoundedContextWriter 
   }
 
   async findIdByName(name: string, options?: RepositoryOptions): Promise<string | null> {
-    const bc = await this.findService.main(
-      { where: { name: { [Operator.eq]: name } } },
-      undefined,
-      {
-        timezone: process.env.TZ,
-        repositoryOptions: options ?? {},
-      },
-    );
+    const bc = await this.findService.main({ where: { name: { eq: name } } }, undefined, {
+      timezone: process.env.TZ,
+      repositoryOptions: options ?? {},
+    });
     return bc?.id ?? null;
   }
 
@@ -68,7 +63,7 @@ export class IamBoundedContextWriterAdapter implements IIamBoundedContextWriter 
     };
 
     const bc = await this.findService.main(
-      { where: { name: { [Operator.eq]: name } } },
+      { where: { name: { eq: name } } },
       undefined,
       handlerMeta,
     );

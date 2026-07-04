@@ -293,6 +293,30 @@ describe('IamBootstrapSeeder', () => {
       expect(updateMeta).toMatchObject({ repositoryOptions: { auditing: null } });
     });
 
+    it('queries the admin role via the Aurora Query DSL — relations.permissions (not Sequelize include)', async () => {
+      findRole.main.mockResolvedValue({ id: ROLE_ID });
+      findAccount.main.mockResolvedValue({
+        id: BOOTSTRAP_ADMIN_ACCOUNT_ID,
+        dPermissions: { all: ['perm.old'] },
+      });
+      getPermissions.main.mockResolvedValue([{ id: 'p-1', name: 'perm.old' }]);
+      getPermissionsRoles.main.mockResolvedValue([{ permissionId: 'p-1', roleId: ROLE_ID }]);
+      findRoleAccountById.main.mockResolvedValue({
+        roleId: ROLE_ID,
+        accountId: BOOTSTRAP_ADMIN_ACCOUNT_ID,
+      });
+      getRoles.main.mockResolvedValue([{ id: ROLE_ID, permissions: [{ name: 'perm.old' }] }]);
+
+      await seeder.onApplicationBootstrap();
+
+      expect(getRoles.main).toHaveBeenCalledTimes(1);
+      const [queryStatement, constraintArg] = getRoles.main.mock.calls[0];
+      expect(queryStatement).not.toHaveProperty('include');
+      expect(constraintArg).not.toHaveProperty('include');
+      expect(queryStatement.where).toEqual({ id: { in: [ROLE_ID] } });
+      expect(constraintArg.relations).toEqual({ permissions: true });
+    });
+
     it('skips update when stored dPermissions.all count matches computed count', async () => {
       findRole.main.mockResolvedValue({ id: ROLE_ID });
       findAccount.main.mockResolvedValue({

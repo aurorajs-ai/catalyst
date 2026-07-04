@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { OAuthRefreshTokenModel } from './infrastructure/sequelize/o-auth-sequelize-refresh-token.model';
-export { OAuthSequelizeRefreshTokenRepository } from './infrastructure/sequelize/o-auth-sequelize-refresh-token.repository';
+export { OAuthDrizzleRefreshTokenRepository } from './infrastructure/drizzle/o-auth-drizzle-refresh-token.repository';
+export { oAuthRefreshTokenTable } from './infrastructure/drizzle/o-auth-drizzle-refresh-token.schema';
 
 // 3 - export services
 export {

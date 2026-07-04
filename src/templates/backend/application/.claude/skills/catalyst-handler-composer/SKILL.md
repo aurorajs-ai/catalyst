@@ -405,9 +405,9 @@ hand-written handlers match it to keep diffs clean on regeneration.
   composer skill and the review skill are complementary: compose here, audit there.
 - **`catalyst-field-schema`** — the declarative data-access layer: `FieldSchema` type, 16 type
   handlers, the three decorators (`@ApplySchema` / `@Format` / `@Sanitize`), `Obj.diff` helper,
-  `QueryStatement` shape, `Operator` enum, and the current `include` + `formatRecord` security gap
-  with its workaround. Read this whenever you wire a decorator on `main()` or reach for a custom
-  `where` / `include` clause.
+  `QueryStatement` shape, the DSL operator constants, and the `relations` + `formatRecord`
+  recursive-formatting pipeline. Read this whenever you wire a decorator on `main()` or reach for a
+  custom `where` / `relations` clause.
 - **`catalyst-nestjs-primitives`** — catalyst-authored primitives (`@Auth`,
   `AuthenticationJwtGuard`, `AuthorizationPermissionsGuard`), upstream catalog (`@Timezone`,
   `@Auditing`, `@CurrentAccount`, `@ContentLanguage`, `@TenantPolicy`, `@TenantConstraint`), the

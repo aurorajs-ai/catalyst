@@ -41,21 +41,26 @@ import {
 } from '@app/iam/permission-role';
 import { IamCreateRoleService, IamFindRoleService, IamGetRolesService } from '@app/iam/role';
 import { IamCreateRoleAccountService, IamFindRoleAccountByIdService } from '@app/iam/role-account';
-import { iamCreatePermissionsFromRoles } from '@app/iam/shared';
+import {
+  BOOTSTRAP_ADMIN_ACCOUNT_ID,
+  BOOTSTRAP_ADMIN_ROLE_ID,
+  iamCreatePermissionsFromRoles,
+} from '@app/iam/shared';
 import { IamCreateUserHandler } from '@app/iam/user';
-import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
+import { bootstrapSeederIsEnabled } from '@aurora/services';
+import { QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 
 // ---------------------------------------------------------------------------
 // Shared bootstrap constants — must match OAuthBootstrapSeeder exactly.
 // Override with env vars before first production deployment.
+// BOOTSTRAP_ADMIN_ACCOUNT_ID / BOOTSTRAP_ADMIN_ROLE_ID moved to the leaf file
+// `@app/iam/shared/iam-bootstrap.constants.ts` (re-exported below for
+// existing consumers, e.g. e2e specs).
 // ---------------------------------------------------------------------------
-export const BOOTSTRAP_ADMIN_ACCOUNT_ID =
-  process.env.BOOTSTRAP_ADMIN_ACCOUNT_ID ?? 'a0000000-0000-4000-8000-000000000001';
+export { BOOTSTRAP_ADMIN_ACCOUNT_ID, BOOTSTRAP_ADMIN_ROLE_ID };
 const BOOTSTRAP_ADMIN_USER_ID =
   process.env.BOOTSTRAP_ADMIN_USER_ID ?? 'a0000000-0000-4000-8000-000000000002';
-export const BOOTSTRAP_ADMIN_ROLE_ID =
-  process.env.BOOTSTRAP_ADMIN_ROLE_ID ?? 'a0000000-0000-4000-8000-000000000003';
 const BOOTSTRAP_ADMIN_EMAIL = process.env.BOOTSTRAP_ADMIN_EMAIL ?? 'admin@aurora.dev';
 const BOOTSTRAP_ADMIN_PASSWORD = process.env.BOOTSTRAP_ADMIN_PASSWORD ?? 'admin1234';
 
@@ -109,7 +114,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
       // this is a fresh system (safe to seed) or an initialized system where
       // the admin was deliberately removed (must NOT be resurrected).
       const bootstrapAccount = await this.findAccountService.main({
-        where: { id: BOOTSTRAP_ADMIN_ACCOUNT_ID },
+        where: { id: { eq: BOOTSTRAP_ADMIN_ACCOUNT_ID } },
       });
 
       if (!bootstrapAccount) {
@@ -149,7 +154,9 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
   }
 
   private async seedRole(): Promise<void> {
-    const existing = await this.findRoleService.main({ where: { id: BOOTSTRAP_ADMIN_ROLE_ID } });
+    const existing = await this.findRoleService.main({
+      where: { id: { eq: BOOTSTRAP_ADMIN_ROLE_ID } },
+    });
     if (existing) {
       this.logger.debug('IamRole already exists, skipping');
       return;
@@ -187,7 +194,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
    */
   private async seedAccountAndUser(): Promise<void> {
     const existing = await this.findAccountService.main({
-      where: { email: BOOTSTRAP_ADMIN_EMAIL },
+      where: { email: { eq: BOOTSTRAP_ADMIN_EMAIL } },
     });
     if (existing) {
       this.logger.debug('IamAccount already exists, skipping');
@@ -267,7 +274,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
 
     // Fetch existing permission-role rows for this role so we insert only missing ones.
     const existingPrs = await this.getPermissionsRolesService.main({
-      where: { roleId: BOOTSTRAP_ADMIN_ROLE_ID },
+      where: { roleId: { eq: BOOTSTRAP_ADMIN_ROLE_ID } },
     });
     const existingPermissionIds = new Set(existingPrs.map((pr) => pr.permissionId));
 
@@ -338,7 +345,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
    */
   private async denormalizeAccountPermissions(): Promise<void> {
     const account = await this.findAccountService.main({
-      where: { id: BOOTSTRAP_ADMIN_ACCOUNT_ID },
+      where: { id: { eq: BOOTSTRAP_ADMIN_ACCOUNT_ID } },
     });
     if (!account) {
       this.logger.debug('Account not found — skipping dPermissions denormalization');
@@ -346,8 +353,10 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
     }
 
     const roles = await this.getRolesService.main(
-      { where: { id: [BOOTSTRAP_ADMIN_ROLE_ID] } },
-      { include: [{ association: 'permissions' }] },
+      {
+        where: { id: { in: [BOOTSTRAP_ADMIN_ROLE_ID] } },
+      } satisfies QueryStatement,
+      { relations: { permissions: true } } satisfies QueryStatement,
     );
 
     if (roles.length === 0) {

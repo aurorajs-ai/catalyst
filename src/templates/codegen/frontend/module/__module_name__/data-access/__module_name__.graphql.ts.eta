@@ -50,8 +50,8 @@ _%>
 // default methods
 export const paginationQuery = gql`
   query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     pagination: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
       query: $query
@@ -66,8 +66,8 @@ export const paginationQuery = gql`
 
 export const getQuery = gql`
   query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     objects: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
       query: $query
@@ -86,7 +86,7 @@ export const findByIdQuery = gql`
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
     $<%= it.fmt.toCamelCase(property.name) %>: ID
 <% } -%>
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     object: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
@@ -104,8 +104,8 @@ export const findByIdQuery = gql`
 
 export const findQuery = gql`
   query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     object: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
       query: $query
@@ -144,7 +144,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
     $payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
       payload: $payload
@@ -158,8 +158,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
     $payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
       payload: $payload
@@ -176,7 +176,7 @@ export const deleteByIdMutation = gql`
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
     $<%= it.fmt.toCamelCase(property.name) %>: ID!
 <% } -%>
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
@@ -191,8 +191,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
       query: $query
@@ -210,8 +210,8 @@ export const deleteMutation = gql`
 <% } -%>
 export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Query = gql`
   query <%= it.additionalApi.getClassNameAdditionalApi(api) %> (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     <%= it.additionalApi.getResolverNameAdditionalApi(api) %> (
       query: $query
@@ -232,7 +232,7 @@ export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Query = gq
 export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Mutation = gql`
   mutation <%= it.additionalApi.getClassNameAdditionalApi(api) %> (
     $payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     <%= it.additionalApi.getResolverNameAdditionalApi(api) %> (
       payload: $payload

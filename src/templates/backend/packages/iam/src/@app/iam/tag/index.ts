@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { IamTagModel } from './infrastructure/sequelize/iam-sequelize-tag.model';
-export { IamSequelizeTagRepository } from './infrastructure/sequelize/iam-sequelize-tag.repository';
+export { IamDrizzleTagRepository } from './infrastructure/drizzle/iam-drizzle-tag.repository';
+export { iamTagTable } from './infrastructure/drizzle/iam-drizzle-tag.schema';
 
 // 3 - export services
 export {

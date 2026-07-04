@@ -1,18 +1,33 @@
-import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
-import { OAuthSequelizeCredentialRepository } from '@app/o-auth/credential';
-import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
+// TDD RED phase (F3 Drizzle port) — rewrites the Sequelize-era spec to the raw-SQL
+// contract over DRIZZLE_CONNECTION (design D3c): advisory lock + 3 DELETEs run via
+// `tx.execute(sql...)` inside ONE `db.transaction`, counts read from pg's rowCount.
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { ConfigService } from '@nestjs/config';
-import { getConnectionToken } from '@nestjs/sequelize';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Op } from 'sequelize';
 import { TokenRetentionService } from './token-retention.service';
+
+// Drizzle `sql` tagged templates produce queryChunks mixing StringChunk (static
+// text — its `value` is a string ARRAY) and the interpolated values themselves
+// (raw primitives at construction time; parameterization happens at serialization).
+const isStringChunk = (chunk: unknown): chunk is { value: string[] } =>
+  !!chunk && typeof chunk === 'object' && Array.isArray((chunk as { value?: unknown }).value);
+
+/** Extract interpolated (to-be-bound) values from a drizzle `sql` tagged-template object. */
+const boundParams = (query: unknown): unknown[] => {
+  const chunks = (query as { queryChunks?: unknown[] }).queryChunks ?? [];
+  return chunks.filter((chunk) => !isStringChunk(chunk));
+};
+
+/** Flatten a drizzle `sql` object's static text for containment assertions. */
+const sqlText = (query: unknown): string => {
+  const chunks = (query as { queryChunks?: unknown[] }).queryChunks ?? [];
+  return chunks.map((chunk) => (isStringChunk(chunk) ? chunk.value.join('') : '?')).join(' ');
+};
 
 describe('TokenRetentionService', () => {
   let service: TokenRetentionService;
-  let accessTokenRepo: { repository: { destroy: jest.Mock } };
-  let refreshTokenRepo: { repository: { destroy: jest.Mock } };
-  let credentialRepo: { repository: { destroy: jest.Mock } };
-  let sequelize: { transaction: jest.Mock; query: jest.Mock };
+  let tx: { execute: jest.Mock };
+  let db: { transaction: jest.Mock };
 
   const buildModule = async (
     env: Record<string, string | number> = {},
@@ -20,14 +35,15 @@ describe('TokenRetentionService', () => {
   ): Promise<void> => {
     const lockAcquired = options.lockAcquired !== false;
 
-    accessTokenRepo = { repository: { destroy: jest.fn().mockResolvedValue(3) } };
-    refreshTokenRepo = { repository: { destroy: jest.fn().mockResolvedValue(5) } };
-    credentialRepo = { repository: { destroy: jest.fn().mockResolvedValue(12) } };
+    tx = { execute: jest.fn() };
+    // Call 1 = advisory lock SELECT; calls 2..4 = the three DELETEs (access/refresh/credential).
+    tx.execute
+      .mockResolvedValueOnce({ rows: [{ acquired: lockAcquired }] })
+      .mockResolvedValueOnce({ rows: [], rowCount: 3 })
+      .mockResolvedValueOnce({ rows: [], rowCount: 5 })
+      .mockResolvedValueOnce({ rows: [], rowCount: 12 });
 
-    sequelize = {
-      transaction: jest.fn().mockImplementation(async (cb) => cb('SENTINEL_TX')),
-      query: jest.fn().mockResolvedValue([{ acquired: lockAcquired }]),
-    };
+    db = { transaction: jest.fn().mockImplementation(async (cb) => cb(tx)) };
 
     const config = {
       get: jest.fn((key: string, fallback?: unknown) =>
@@ -39,10 +55,7 @@ describe('TokenRetentionService', () => {
       providers: [
         TokenRetentionService,
         { provide: ConfigService, useValue: config },
-        { provide: getConnectionToken(), useValue: sequelize },
-        { provide: OAuthSequelizeAccessTokenRepository, useValue: accessTokenRepo },
-        { provide: OAuthSequelizeRefreshTokenRepository, useValue: refreshTokenRepo },
-        { provide: OAuthSequelizeCredentialRepository, useValue: credentialRepo },
+        { provide: DRIZZLE_CONNECTION, useValue: db },
       ],
     }).compile();
 
@@ -56,29 +69,22 @@ describe('TokenRetentionService', () => {
     const result = await service.purge();
 
     expect(result).toEqual({ access: 3, refresh: 5, credential: 12 });
-    expect(sequelize.transaction).toHaveBeenCalledTimes(1);
-    expect(sequelize.query).toHaveBeenCalledWith(
-      expect.stringContaining('pg_try_advisory_xact_lock'),
-      expect.objectContaining({
-        replacements: { lockId: expect.any(Number) },
-        transaction: 'SENTINEL_TX',
-      }),
-    );
-    expect(accessTokenRepo.repository.destroy).toHaveBeenCalledTimes(1);
-    expect(refreshTokenRepo.repository.destroy).toHaveBeenCalledTimes(1);
-    expect(credentialRepo.repository.destroy).toHaveBeenCalledTimes(1);
+    expect(db.transaction).toHaveBeenCalledTimes(1);
+    expect(tx.execute).toHaveBeenCalledTimes(4);
 
-    const accessCall = accessTokenRepo.repository.destroy.mock.calls[0][0] as {
-      where: { expiresAt: Record<symbol, Date> };
-      force: boolean;
-      transaction: string;
-    };
-    const accessCutoff = accessCall.where.expiresAt[Op.lt];
-    expect(accessCutoff).toBeInstanceOf(Date);
-    expect(accessCutoff.getTime()).toBeGreaterThanOrEqual(before - 7 * 24 * 60 * 60 * 1000 - 5);
-    expect(accessCutoff.getTime()).toBeLessThanOrEqual(Date.now() - 7 * 24 * 60 * 60 * 1000 + 5);
-    expect(accessCall.force).toBe(true);
-    expect(accessCall.transaction).toBe('SENTINEL_TX');
+    // Call 1 — advisory lock inside the SAME transaction, lock id as a bound param.
+    const lockQuery = tx.execute.mock.calls[0][0];
+    expect(sqlText(lockQuery)).toContain('pg_try_advisory_xact_lock');
+    expect(boundParams(lockQuery)).toEqual([expect.any(Number)]);
+
+    // Call 2 — access token DELETE with cutoff ≈ now - 7d as a bound param.
+    const accessQuery = tx.execute.mock.calls[1][0];
+    expect(sqlText(accessQuery)).toContain('o_auth_access_token');
+    expect(sqlText(accessQuery)).toContain('expires_at');
+    const [accessCutoff] = boundParams(accessQuery) as [string];
+    const accessCutoffMs = new Date(accessCutoff).getTime();
+    expect(accessCutoffMs).toBeGreaterThanOrEqual(before - 7 * 24 * 60 * 60 * 1000 - 5);
+    expect(accessCutoffMs).toBeLessThanOrEqual(Date.now() - 7 * 24 * 60 * 60 * 1000 + 5);
   });
 
   it('skips purge when another instance holds the advisory lock', async () => {
@@ -87,11 +93,9 @@ describe('TokenRetentionService', () => {
     const result = await service.purge();
 
     expect(result).toBeNull();
-    expect(sequelize.transaction).toHaveBeenCalledTimes(1);
-    expect(sequelize.query).toHaveBeenCalledTimes(1);
-    expect(accessTokenRepo.repository.destroy).not.toHaveBeenCalled();
-    expect(refreshTokenRepo.repository.destroy).not.toHaveBeenCalled();
-    expect(credentialRepo.repository.destroy).not.toHaveBeenCalled();
+    expect(db.transaction).toHaveBeenCalledTimes(1);
+    // Only the lock SELECT ran — no DELETE was issued.
+    expect(tx.execute).toHaveBeenCalledTimes(1);
   });
 
   it('respects custom retention days from env vars', async () => {
@@ -104,40 +108,26 @@ describe('TokenRetentionService', () => {
 
     await service.purge();
 
-    const accessCutoff = (
-      accessTokenRepo.repository.destroy.mock.calls[0][0] as {
-        where: { expiresAt: Record<symbol, Date> };
-      }
-    ).where.expiresAt[Op.lt];
-    const refreshCutoff = (
-      refreshTokenRepo.repository.destroy.mock.calls[0][0] as {
-        where: { expiresAt: Record<symbol, Date> };
-      }
-    ).where.expiresAt[Op.lt];
-    const credentialCutoff = (
-      credentialRepo.repository.destroy.mock.calls[0][0] as {
-        where: { createdAt: Record<symbol, Date> };
-      }
-    ).where.createdAt[Op.lt];
+    const [accessCutoff] = boundParams(tx.execute.mock.calls[1][0]) as [string];
+    const [refreshCutoff] = boundParams(tx.execute.mock.calls[2][0]) as [string];
+    const [credentialCutoff] = boundParams(tx.execute.mock.calls[3][0]) as [string];
 
-    expect(accessCutoff.getTime()).toBeCloseTo(before - 30 * 24 * 60 * 60 * 1000, -3);
-    expect(refreshCutoff.getTime()).toBeCloseTo(before - 60 * 24 * 60 * 60 * 1000, -3);
-    expect(credentialCutoff.getTime()).toBeCloseTo(before - 365 * 24 * 60 * 60 * 1000, -3);
+    expect(new Date(accessCutoff).getTime()).toBeCloseTo(before - 30 * 24 * 60 * 60 * 1000, -3);
+    expect(new Date(refreshCutoff).getTime()).toBeCloseTo(before - 60 * 24 * 60 * 60 * 1000, -3);
+    expect(new Date(credentialCutoff).getTime()).toBeCloseTo(
+      before - 365 * 24 * 60 * 60 * 1000,
+      -3,
+    );
   });
 
-  it('uses `expiresAt` for tokens and `createdAt` for credentials', async () => {
+  it('uses `expires_at` for tokens and `created_at` for credentials', async () => {
     await buildModule();
 
     await service.purge();
 
-    expect(
-      (accessTokenRepo.repository.destroy.mock.calls[0][0] as { where: object }).where,
-    ).toHaveProperty('expiresAt');
-    expect(
-      (refreshTokenRepo.repository.destroy.mock.calls[0][0] as { where: object }).where,
-    ).toHaveProperty('expiresAt');
-    expect(
-      (credentialRepo.repository.destroy.mock.calls[0][0] as { where: object }).where,
-    ).toHaveProperty('createdAt');
+    expect(sqlText(tx.execute.mock.calls[1][0])).toContain('expires_at');
+    expect(sqlText(tx.execute.mock.calls[2][0])).toContain('expires_at');
+    expect(sqlText(tx.execute.mock.calls[3][0])).toContain('created_at');
+    expect(sqlText(tx.execute.mock.calls[3][0])).toContain('o_auth_credential');
   });
 });

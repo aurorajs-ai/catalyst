@@ -23,7 +23,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query IamPaginatePermissionsRoles($query: QueryStatement, $constraint: QueryStatement) {
+  query IamPaginatePermissionsRoles($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: iamPaginatePermissionsRoles(query: $query, constraint: $constraint) {
       total
       rows
@@ -33,7 +33,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query IamGetPermissionsRoles($query: QueryStatement, $constraint: QueryStatement) {
+  query IamGetPermissionsRoles($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: iamGetPermissionsRoles(query: $query, constraint: $constraint) {
       permissionId
       roleId
@@ -43,7 +43,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query IamFindPermissionRoleById($permissionId: ID, $roleId: ID, $constraint: QueryStatement) {
+  query IamFindPermissionRoleById($permissionId: ID, $roleId: ID, $constraint: QueryStatementInput) {
     object: iamFindPermissionRoleById(
       permissionId: $permissionId
       roleId: $roleId
@@ -57,7 +57,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query IamFindPermissionRole($query: QueryStatement, $constraint: QueryStatement) {
+  query IamFindPermissionRole($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: iamFindPermissionRole(query: $query, constraint: $constraint) {
       permissionId
       roleId
@@ -87,7 +87,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation IamUpdatePermissionRoleById (
     $payload: IamUpdatePermissionRoleByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamUpdatePermissionRoleById (
       payload: $payload
@@ -101,8 +101,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation IamUpdatePermissionsRoles (
     $payload: IamUpdatePermissionsRolesInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamUpdatePermissionsRoles (
       payload: $payload
@@ -118,7 +118,7 @@ export const deleteByIdMutation = gql`
   mutation IamDeletePermissionRoleById (
     $permissionId: ID!
     $roleId: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamDeletePermissionRoleById (
       permissionId: $permissionId
@@ -132,8 +132,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation IamDeletePermissionsRoles (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamDeletePermissionsRoles (
       query: $query

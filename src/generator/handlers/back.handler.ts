@@ -552,8 +552,12 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
   );
   codeWriter.declareBackApplicationItemsInModule();
   // successor of the SequelizeModule.forFeature model registration (D3):
-  // upsert this module's pgTable into the per-BC relations assembly
-  if (!schema.excludedFiles?.includes('src/@api/**')) {
+  // upsert this module's pgTable into the per-BC relations assembly. The
+  // relations file now lives at `@app/<bc>/` (F5 group 12.1) and imports the
+  // pgTable from the module's OWN `@app/<bc>/<module>` output, so the gate
+  // checks the `src/@app/**` exclusion (not `src/@api/**` — that gated the
+  // file's OLD location, back when it lived under `@api/<bc>/`).
+  if (!schema.excludedFiles?.includes('src/@app/**')) {
     codeWriter.declareBackSchemaInBcRelations(schema);
   }
 
@@ -597,9 +601,9 @@ async function addPivotReferences(ctx: GenerationContext): Promise<void> {
     );
     codeWriter.declareBackApplicationItemsInModule();
     // the pivot is its own module (own pgTable) — it needs its own entry in
-    // the SAME per-BC relations file the parent module's m2m entry
-    // references via `.through(r.<pivotKey>...)`.
-    if (!schema.excludedFiles?.includes('src/@api/**')) {
+    // the SAME per-BC relations file (now at `@app/<bc>/`, F5 group 12.1) the
+    // parent module's m2m entry references via `.through(r.<pivotKey>...)`.
+    if (!schema.excludedFiles?.includes('src/@app/**')) {
       codeWriter.declareBackSchemaInBcRelations(buildPivotSchema(pivot));
     }
 

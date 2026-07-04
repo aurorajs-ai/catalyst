@@ -218,13 +218,13 @@ type HubAppPreference {
 }
 
 type Query {
-  hubFindApp(query: QueryStatement, constraint: QueryStatement): HubApp
+  hubFindApp(query: QueryStatementInput, constraint: QueryStatementInput): HubApp
 
-  hubFindAppById(id: ID, constraint: QueryStatement): HubApp
+  hubFindAppById(id: ID, constraint: QueryStatementInput): HubApp
 
-  hubGetApps(query: QueryStatement, constraint: QueryStatement): [HubApp]!
+  hubGetApps(query: QueryStatementInput, constraint: QueryStatementInput): [HubApp]!
 
-  hubPaginateApps(query: QueryStatement, constraint: QueryStatement): Pagination!
+  hubPaginateApps(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 
   hubMyPreferencesApp: [HubAppPreference!]!
 }
@@ -232,9 +232,9 @@ type Query {
 type Mutation {
   hubCreateApp(payload: HubCreateAppInput!): HubApp
 
-  hubUpdateAppById(payload: HubUpdateAppByIdInput!, constraint: QueryStatement): HubApp
+  hubUpdateAppById(payload: HubUpdateAppByIdInput!, constraint: QueryStatementInput): HubApp
 
-  hubDeleteAppById(id: ID!, constraint: QueryStatement): HubApp
+  hubDeleteAppById(id: ID!, constraint: QueryStatementInput): HubApp
 
   hubToggleFavoriteApp(payload: HubToggleFavoriteAppInput!): HubToggleFavoriteResult!
 

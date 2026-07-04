@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { IamBoundedContextModel } from './infrastructure/sequelize/iam-sequelize-bounded-context.model';
-export { IamSequelizeBoundedContextRepository } from './infrastructure/sequelize/iam-sequelize-bounded-context.repository';
+export { IamDrizzleBoundedContextRepository } from './infrastructure/drizzle/iam-drizzle-bounded-context.repository';
+export { iamBoundedContextTable } from './infrastructure/drizzle/iam-drizzle-bounded-context.schema';
 
 // 3 - export services
 export {

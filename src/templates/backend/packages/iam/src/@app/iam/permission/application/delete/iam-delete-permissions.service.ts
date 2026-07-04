@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { IamSequelizePermissionRepository } from '@app/iam/permission';
+import { IamDrizzlePermissionRepository } from '@app/iam/permission';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamDeletePermissionsService {
-  constructor(private readonly repository: IamSequelizePermissionRepository) {}
+  constructor(private readonly repository: IamDrizzlePermissionRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

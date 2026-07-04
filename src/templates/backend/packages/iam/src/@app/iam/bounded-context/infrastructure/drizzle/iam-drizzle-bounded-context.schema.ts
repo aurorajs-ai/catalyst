@@ -1,0 +1,30 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/bounded-context.aurora.yaml
+ */
+import {
+  bigint,
+  boolean,
+  pgTable,
+  smallint,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
+
+export const iamBoundedContextTable = pgTable(
+  'iam_bounded_context',
+  {
+    id: uuid('id').primaryKey(),
+    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    name: varchar('name', { length: 128 }).notNull(),
+    root: varchar('root', { length: 64 }).notNull(),
+    sort: smallint('sort'),
+    isActive: boolean('is_active').notNull().default(false),
+    createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
+    updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
+    deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
+  },
+  (table) => [uniqueIndex('row_id_key').on(table.rowId), uniqueIndex('root_key').on(table.root)],
+);

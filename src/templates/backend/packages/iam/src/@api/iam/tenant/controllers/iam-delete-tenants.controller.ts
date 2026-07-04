@@ -21,8 +21,8 @@ export class IamDeleteTenantsController {
     description: 'The records has been deleted successfully.',
     type: [IamTenantDto],
   })
-  @ApiBody({ type: QueryStatement })
-  @ApiQuery({ name: 'query', type: QueryStatement })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
   async main(
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,

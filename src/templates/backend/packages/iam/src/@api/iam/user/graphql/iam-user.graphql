@@ -114,30 +114,30 @@ input IamUpdateUsersInput {
   meta: JSON
 }
 type Query {
-  iamFindUser(query: QueryStatement, constraint: QueryStatement): IamUser
+  iamFindUser(query: QueryStatementInput, constraint: QueryStatementInput): IamUser
 
-  iamFindUserById(id: ID, constraint: QueryStatement): IamUser
+  iamFindUserById(id: ID, constraint: QueryStatementInput): IamUser
 
-  iamGetUsers(query: QueryStatement, constraint: QueryStatement): [IamUser]!
+  iamGetUsers(query: QueryStatementInput, constraint: QueryStatementInput): [IamUser]!
 
-  iamPaginateUsers(query: QueryStatement, constraint: QueryStatement): Pagination!
+  iamPaginateUsers(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
-  iamUpdateUserById(payload: IamUpdateUserByIdInput!, constraint: QueryStatement): IamUser
+  iamUpdateUserById(payload: IamUpdateUserByIdInput!, constraint: QueryStatementInput): IamUser
 
   iamUpdateUsers(
     payload: IamUpdateUsersInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [IamUser]!
 
-  iamDeleteUserById(id: ID!, constraint: QueryStatement): IamUser
+  iamDeleteUserById(id: ID!, constraint: QueryStatementInput): IamUser
 
-  iamDeleteUsers(query: QueryStatement, constraint: QueryStatement): [IamUser]!
+  iamDeleteUsers(query: QueryStatementInput, constraint: QueryStatementInput): [IamUser]!
 
   # additionalApis
-  iamForgotPasswordUser(payload: IamUpdateUserByIdInput!, constraint: QueryStatement): Boolean!
+  iamForgotPasswordUser(payload: IamUpdateUserByIdInput!, constraint: QueryStatementInput): Boolean!
 
-  iamResetPasswordUser(payload: IamUpdateUserByIdInput!, constraint: QueryStatement): Boolean!
+  iamResetPasswordUser(payload: IamUpdateUserByIdInput!, constraint: QueryStatementInput): Boolean!
 }
