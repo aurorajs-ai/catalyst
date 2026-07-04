@@ -12,13 +12,22 @@ import { ToolsModule } from '@api/tools/tools.module';
 import { CoreModule } from '@aurora/core.module';
 import { AuthenticationModule, HandlerRegistryModule, HealthModule } from '@aurora/modules';
 import { BridgesModule } from '@bridges/bridges.module';
+import { auroraDrizzleRelations, auroraDrizzleSchema } from '@config/drizzle';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
 @Module({
   imports: [
-    CoreModule,
+    // group 12.2 (HR-PORTS-001 fix): app.module.ts is the ONE composition
+    // root allowed to know about every BC's schema/relations — it assembles
+    // them (via `@config/drizzle`, NOT `@aurora/`) and hands the merged
+    // `{ schema, relations }` into CoreModule.forRoot(). `@aurora/` stays
+    // wholesale-replaceable with zero app-specific knowledge.
+    CoreModule.forRoot({
+      relations: auroraDrizzleRelations,
+      schema: auroraDrizzleSchema,
+    }),
     AuthenticationModule,
     BridgesModule,
     HandlerRegistryModule,

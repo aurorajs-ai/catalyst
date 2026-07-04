@@ -3,13 +3,13 @@
  * @source cliter/iam/tenant.aurora.yaml
  */
 import { IamTenant } from '@api/graphql';
-import { IamSequelizeTenantRepository } from '@app/iam/tenant';
+import { IamDrizzleTenantRepository } from '@app/iam/tenant';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamPaginateTenantsService {
-  constructor(private readonly repository: IamSequelizeTenantRepository) {}
+  constructor(private readonly repository: IamDrizzleTenantRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

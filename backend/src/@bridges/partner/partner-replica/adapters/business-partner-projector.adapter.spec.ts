@@ -4,7 +4,7 @@ import {
   PartnerUpdatePartnerReplicaByIdService,
   PartnerUpdatePartnerReplicasService,
 } from '@app/partner/partner-replica';
-import { Operator } from '@aurorajs.dev/core-back';
+import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { SapEvent } from '@bridges/sap-integration';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BusinessPartnerProjectorAdapter } from './business-partner-projector.adapter';
@@ -135,14 +135,19 @@ describe('BusinessPartnerProjectorAdapter', () => {
   // ─── project() — INSERT path (row does not exist) ────────────────────────
 
   describe('project() — INSERT path (findService returns null)', () => {
-    it('calls findService with [Operator.eq] query on businessPartner before any write', async () => {
+    it('calls findService with the canonical Aurora Query DSL leaf shape ({ eq: value }) on businessPartner before any write', async () => {
       findService.main.mockResolvedValue(null);
 
       await adapter.project(buildValidRaw(), CREATED_EVENT);
 
       expect(findService.main).toHaveBeenCalledWith({
-        where: { businessPartner: { [Operator.eq]: '1000667' } },
+        where: { businessPartner: { eq: '1000667' } },
       });
+
+      // ANTI-THEATER: feed the exact shape through the REAL validator — a mock-shape
+      // assertion alone would happily pass even against the legacy/broken shape.
+      const [calledWith] = findService.main.mock.calls[0];
+      expect(() => QueryDslValidator.validate(calledWith)).not.toThrow();
     });
 
     it('calls createService (not updateByIdService) when the row does not exist', async () => {
@@ -328,7 +333,7 @@ describe('BusinessPartnerProjectorAdapter', () => {
   // ─── remove() — mark-inactive policy (D9) ────────────────────────────────
 
   describe('remove() — mark-inactive policy', () => {
-    it('calls update service with active=false for the given businessPartner key', async () => {
+    it('calls update service with active=false for the given businessPartner key using the canonical Aurora Query DSL', async () => {
       await adapter.remove('1000667', DELETED_EVENT);
 
       expect(updateService.main).toHaveBeenCalledTimes(1);
@@ -336,7 +341,10 @@ describe('BusinessPartnerProjectorAdapter', () => {
       expect(updatePayload.active).toBe(false);
 
       const queryStatement = updateService.main.mock.calls[0][1];
-      expect(queryStatement).toBeDefined();
+      expect(queryStatement).toEqual({ where: { businessPartner: { eq: '1000667' } } });
+
+      // ANTI-THEATER: feed the exact shape through the REAL validator.
+      expect(() => QueryDslValidator.validate(queryStatement)).not.toThrow();
     });
 
     it('does NOT call createService or updateByIdService on remove()', async () => {

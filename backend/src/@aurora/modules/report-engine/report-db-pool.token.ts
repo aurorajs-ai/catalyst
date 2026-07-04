@@ -1,5 +1,5 @@
 /**
- * DI token for the read-only Sequelize connection pool used by the report engine.
+ * DI token for the read-only `pg.Pool` connection pool used by the report engine.
  *
  * The pool is provided by `report-db-pool.provider.ts` and injected into
  * `ReportQueryBuilder` and `ReportPreflightService`.

@@ -1,21 +1,23 @@
-import { ToolsProcedureModel } from '@app/tools/procedure/infrastructure/sequelize/tools-sequelize-procedure.model';
-import { getModelToken } from '@nestjs/sequelize';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
 import { Test } from '@nestjs/testing';
-import * as fs from 'node:fs';
 import { ToolsLoadProceduresService } from './tools-load-procedures.service';
+import fs = require('fs');
 
-// Mock node:fs at module level so properties are configurable before any import runs.
-jest.mock('node:fs');
-
-const mockReaddir = jest.mocked(fs.readdirSync);
-const mockReadFile = jest.mocked(fs.readFileSync);
-const mockExists = jest.mocked(fs.existsSync);
+// Targeted per-method spies set up AFTER module load (NOT jest.mock('node:fs') —
+// that hoists above every import and auto-mocks the whole module, which also
+// clobbers fs for transitive imports: the Drizzle repository barrel pulls in
+// bcrypt's native loader, which needs a REAL fs.readdirSync to find its .node
+// binding at import time. spyOn on the CJS `fs` module object (not the frozen
+// `node:fs` ESM namespace) keeps every untouched export real and redefinable.
+const mockReaddir = jest.spyOn(fs, 'readdirSync');
+const mockReadFile = jest.spyOn(fs, 'readFileSync');
+const mockExists = jest.spyOn(fs, 'existsSync');
 
 describe('ToolsLoadProceduresService', () => {
   let service: ToolsLoadProceduresService;
 
-  const mockModel = {
-    bulkCreate: jest.fn(),
+  const mockRepository = {
+    insert: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -25,8 +27,8 @@ describe('ToolsLoadProceduresService', () => {
       providers: [
         ToolsLoadProceduresService,
         {
-          provide: getModelToken(ToolsProcedureModel),
-          useValue: mockModel,
+          provide: ToolsDrizzleProcedureRepository,
+          useValue: mockRepository,
         },
       ],
     }).compile();
@@ -64,28 +66,28 @@ describe('ToolsLoadProceduresService', () => {
         calc_total: ['1.sql', '2.sql'],
         audit_log: ['1.sql'],
       });
-      mockModel.bulkCreate.mockResolvedValue([]);
+      mockRepository.insert.mockResolvedValue(undefined);
 
       await service.onApplicationBootstrap();
 
       // 3 rows total: calc_total v1, calc_total v2, audit_log v1
-      expect(mockModel.bulkCreate).toHaveBeenCalledTimes(1);
-      const [rows, options] = mockModel.bulkCreate.mock.calls[0];
+      expect(mockRepository.insert).toHaveBeenCalledTimes(1);
+      const [rows, options] = mockRepository.insert.mock.calls[0];
       expect(rows).toHaveLength(3);
-      expect(options).toMatchObject({
-        updateOnDuplicate: expect.arrayContaining(['upScript', 'downScript']),
-        conflictAttributes: expect.arrayContaining(['name', 'version']),
+      expect(options.insertOptions).toMatchObject({
+        conflictUpdateFields: expect.arrayContaining(['upScript', 'downScript']),
+        conflictTarget: expect.arrayContaining(['name', 'version']),
       });
     });
 
     it('each built row includes name, version, upScript, downScript, and a valid type', async () => {
       // validSql has "CREATE OR REPLACE FUNCTION" in the @up body → type must be FUNCTION
       mockFsForProcedures({ calculate_order_total: ['1.sql'] });
-      mockModel.bulkCreate.mockResolvedValue([]);
+      mockRepository.insert.mockResolvedValue(undefined);
 
       await service.onApplicationBootstrap();
 
-      const rows: Array<Record<string, unknown>> = mockModel.bulkCreate.mock.calls[0][0];
+      const rows: Array<Record<string, unknown>> = mockRepository.insert.mock.calls[0][0];
       expect(rows).toHaveLength(1);
       const row = rows[0];
 
@@ -107,14 +109,14 @@ describe('ToolsLoadProceduresService', () => {
 
     it('is idempotent: calling twice upserts the same (name, version) keys both times', async () => {
       mockFsForProcedures({ my_fn: ['1.sql'] });
-      mockModel.bulkCreate.mockResolvedValue([]);
+      mockRepository.insert.mockResolvedValue(undefined);
 
       await service.onApplicationBootstrap();
       await service.onApplicationBootstrap();
 
-      expect(mockModel.bulkCreate).toHaveBeenCalledTimes(2);
-      const firstCallRows: Array<Record<string, unknown>> = mockModel.bulkCreate.mock.calls[0][0];
-      const secondCallRows: Array<Record<string, unknown>> = mockModel.bulkCreate.mock.calls[1][0];
+      expect(mockRepository.insert).toHaveBeenCalledTimes(2);
+      const firstCallRows: Array<Record<string, unknown>> = mockRepository.insert.mock.calls[0][0];
+      const secondCallRows: Array<Record<string, unknown>> = mockRepository.insert.mock.calls[1][0];
       // UUIDs differ between runs; the upsert key (name+version) must be the same.
       expect(firstCallRows.map((r) => ({ name: r.name, version: r.version }))).toEqual(
         secondCallRows.map((r) => ({ name: r.name, version: r.version })),
@@ -125,7 +127,7 @@ describe('ToolsLoadProceduresService', () => {
       mockFsForProcedures({ bad_fn: ['1.sql'] }, 'no delimiters here');
 
       await expect(service.onApplicationBootstrap()).rejects.toThrow();
-      expect(mockModel.bulkCreate).not.toHaveBeenCalled();
+      expect(mockRepository.insert).not.toHaveBeenCalled();
     });
 
     it('error message names the offending file path', async () => {

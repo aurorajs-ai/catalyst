@@ -8,8 +8,8 @@ import {
   PartnerUpdatePartnerReplicaByIdService,
   PartnerUpdatePartnerReplicasService,
 } from '@app/partner/partner-replica';
-import { Handler } from '@aurora/modules';
-import { Operator, QueryStatement, uuid } from '@aurorajs.dev/core-back';
+import { Handler } from '@aurora/modules/handler-registry';
+import { QueryStatement, uuid } from '@aurorajs.dev/core-back';
 import { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration';
 import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 
@@ -143,7 +143,7 @@ export class BusinessPartnerProjectorAdapter implements SapEventProjector {
     // This avoids the race condition where a fresh uuid() PK on retry can hit
     // the UNIQUE(businessPartner) constraint with an INSERT instead of an UPDATE.
     const existing = await this.findService.main({
-      where: { businessPartner: { [Operator.eq]: bp.BusinessPartner } },
+      where: { businessPartner: { eq: bp.BusinessPartner } },
     });
 
     if (existing) {
@@ -159,7 +159,7 @@ export class BusinessPartnerProjectorAdapter implements SapEventProjector {
     // Mark-inactive policy (D9): SAP BP Deleted → set active=false in the local replica.
     // No OData call — the entity does not exist in SAP when remove() is called.
     const updatePayload = { active: false };
-    const queryStatement: QueryStatement = { where: { businessPartner: { [Operator.eq]: key } } };
+    const queryStatement: QueryStatement = { where: { businessPartner: { eq: key } } };
 
     await this.updateService.main(updatePayload, queryStatement);
   }

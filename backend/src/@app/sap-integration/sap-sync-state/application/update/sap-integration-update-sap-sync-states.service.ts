@@ -3,13 +3,13 @@
  * @source cliter/sap-integration/sap-sync-state.aurora.yaml
  */
 import { SapIntegrationUpdateSapSyncStatesInput } from '@api/graphql';
-import { SapIntegrationSequelizeSapSyncStateRepository } from '@app/sap-integration/sap-sync-state';
+import { SapIntegrationDrizzleSapSyncStateRepository } from '@app/sap-integration/sap-sync-state';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class SapIntegrationUpdateSapSyncStatesService {
-  constructor(private readonly repository: SapIntegrationSequelizeSapSyncStateRepository) {}
+  constructor(private readonly repository: SapIntegrationDrizzleSapSyncStateRepository) {}
 
   async main(
     payload: SapIntegrationUpdateSapSyncStatesInput,

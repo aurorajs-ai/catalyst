@@ -1,5 +1,7 @@
 import { OAuthRevokeTokenHandler } from '@app/o-auth/flows';
-import { GqlThrottlerGuard } from '@aurora/modules';
+// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
+// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+import { GqlThrottlerGuard } from '@aurora/modules/graphql';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
 import { OAuthRevokeTokenResolver } from './o-auth-revoke-token.resolver';

@@ -17,7 +17,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query LacremPaginateShipments($query: QueryStatement, $constraint: QueryStatement) {
+  query LacremPaginateShipments($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: lacremPaginateShipments(query: $query, constraint: $constraint) {
       total
       rows
@@ -27,7 +27,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query LacremGetShipments($query: QueryStatement, $constraint: QueryStatement) {
+  query LacremGetShipments($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: lacremGetShipments(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -36,7 +36,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query LacremFindShipmentById($id: ID, $constraint: QueryStatement) {
+  query LacremFindShipmentById($id: ID, $constraint: QueryStatementInput) {
     object: lacremFindShipmentById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -45,7 +45,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query LacremFindShipment($query: QueryStatement, $constraint: QueryStatement) {
+  query LacremFindShipment($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: lacremFindShipment(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -74,7 +74,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation LacremUpdateShipmentById (
     $payload: LacremUpdateShipmentByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     lacremUpdateShipmentById (
       payload: $payload
@@ -88,8 +88,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation LacremUpdateShipments (
     $payload: LacremUpdateShipmentsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     lacremUpdateShipments (
       payload: $payload
@@ -104,7 +104,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation LacremDeleteShipmentById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     lacremDeleteShipmentById (
       id: $id
@@ -117,8 +117,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation LacremDeleteShipments (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     lacremDeleteShipments (
       query: $query

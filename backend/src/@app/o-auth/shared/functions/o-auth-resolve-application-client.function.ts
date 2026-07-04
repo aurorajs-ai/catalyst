@@ -1,4 +1,5 @@
 import { type OAuthClient, OAuthClientGrantTypeEnum } from '@api/graphql';
+import type { QueryStatement } from '@aurorajs.dev/core-back';
 import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { InvalidRequestError, UnauthorizedClientError } from '../../flows/domain/errors';
 import {
@@ -50,10 +51,12 @@ const selectClientByGrantType = (
  * so only a genuine "not found" result (null return) is converted to `InvalidRequestError`.
  */
 const findApplicationByCode = async (findApplication: OAuthFindApplicationPort, code: string) => {
+  // Aurora Query DSL: filter by scalar `code` and eager-load the `clients`
+  // relation via the `relations` block (D3a — dar-forma-a-hijos).
   const application = await findApplication.main({
-    where: { code },
-    include: [{ association: 'clients' }],
-  });
+    where: { code: { eq: code } },
+    relations: { clients: true },
+  } satisfies QueryStatement);
   if (!application) throw new InvalidRequestError();
   return application;
 };

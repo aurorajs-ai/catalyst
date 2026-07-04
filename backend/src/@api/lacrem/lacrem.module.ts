@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/lacrem
  */
-import { LacremHandlers, LacremModels, LacremRepositories, LacremServices } from '@app/lacrem';
+import { LacremHandlers, LacremRepositories, LacremServices } from '@app/lacrem';
 import {
   LacremDatasphereService,
   LacremPushService,
@@ -13,12 +13,11 @@ import {
 import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
-import { SequelizeModule } from '@nestjs/sequelize';
 import { LacremSeeder } from './lacrem.seeder';
 import { LacremShipmentApiControllers, LacremShipmentApiResolvers } from './shipment';
 
 @Module({
-  imports: [SharedModule, SequelizeModule.forFeature([...LacremModels]), ScheduleModule.forRoot()],
+  imports: [SharedModule, ScheduleModule.forRoot()],
   controllers: [...LacremShipmentApiControllers],
   providers: [
     LacremSeeder,

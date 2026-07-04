@@ -5,10 +5,12 @@ jest.mock('bcrypt', () => ({
   compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
-import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
+// Deep import — the '@aurora/modules' barrel drags the authentication module's
+// jwks-rsa/jose ESM chain, which ts-jest cannot parse (pre-existing limitation).
+import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports';
 import { Test, TestingModule } from '@nestjs/testing';
 import { InvalidClientError } from '../../../domain/errors';
 import type { OAuthRevokeTokenInput } from '../../../domain/flows.types';
@@ -38,29 +40,25 @@ const buildInput = (overrides: Partial<OAuthRevokeTokenInput> = {}): OAuthRevoke
 describe('OAuthRevokeTokenService', () => {
   let service: OAuthRevokeTokenService;
   let findApplication: { main: jest.Mock };
-  let refreshTokenRepo: { repository: { findOne: jest.Mock; update: jest.Mock } };
-  let accessTokenRepo: { repository: { findOne: jest.Mock; update: jest.Mock } };
+  let refreshTokenRepo: { find: jest.Mock; updateById: jest.Mock };
+  let accessTokenRepo: { find: jest.Mock; updateById: jest.Mock };
   let cacheInvalidator: { invalidate: jest.Mock };
 
   beforeEach(async () => {
     findApplication = { main: jest.fn().mockResolvedValue(buildApplication()) };
     refreshTokenRepo = {
-      repository: {
-        findOne: jest.fn().mockResolvedValue({
-          id: REFRESH_TOKEN_ID,
-          accessTokenId: ACCESS_TOKEN_ID,
-          isRevoked: false,
-        }),
-        update: jest.fn().mockResolvedValue(undefined),
-      },
+      find: jest.fn().mockResolvedValue({
+        id: REFRESH_TOKEN_ID,
+        accessTokenId: ACCESS_TOKEN_ID,
+        isRevoked: false,
+      }),
+      updateById: jest.fn().mockResolvedValue(undefined),
     };
     accessTokenRepo = {
-      repository: {
-        // The accountId — needed to invalidate the cached JWT account — lives on the
-        // paired access token, not on the refresh token.
-        findOne: jest.fn().mockResolvedValue({ id: ACCESS_TOKEN_ID, accountId: ACCOUNT_ID }),
-        update: jest.fn().mockResolvedValue(undefined),
-      },
+      // The accountId — needed to invalidate the cached JWT account — lives on the
+      // paired access token, not on the refresh token.
+      find: jest.fn().mockResolvedValue({ id: ACCESS_TOKEN_ID, accountId: ACCOUNT_ID }),
+      updateById: jest.fn().mockResolvedValue(undefined),
     };
     cacheInvalidator = { invalidate: jest.fn().mockResolvedValue(undefined) };
 
@@ -68,8 +66,8 @@ describe('OAuthRevokeTokenService', () => {
       providers: [
         OAuthRevokeTokenService,
         { provide: OAuthFindApplicationService, useValue: findApplication },
-        { provide: OAuthSequelizeRefreshTokenRepository, useValue: refreshTokenRepo },
-        { provide: OAuthSequelizeAccessTokenRepository, useValue: accessTokenRepo },
+        { provide: OAuthDrizzleRefreshTokenRepository, useValue: refreshTokenRepo },
+        { provide: OAuthDrizzleAccessTokenRepository, useValue: accessTokenRepo },
         { provide: ACCOUNT_CACHE_INVALIDATOR, useValue: cacheInvalidator },
       ],
     }).compile();
@@ -81,14 +79,15 @@ describe('OAuthRevokeTokenService', () => {
     it('revokes the refresh token and its paired access token, returns revoked=true', async () => {
       const result = await service.main(buildInput());
 
-      expect(refreshTokenRepo.repository.update).toHaveBeenCalledWith(
-        { isRevoked: true },
-        { where: { id: REFRESH_TOKEN_ID } },
-      );
-      expect(accessTokenRepo.repository.update).toHaveBeenCalledWith(
-        { isRevoked: true },
-        { where: { id: ACCESS_TOKEN_ID } },
-      );
+      // Drizzle port: revocation via repository.updateById (parameterized by id).
+      expect(refreshTokenRepo.updateById).toHaveBeenCalledWith({
+        id: REFRESH_TOKEN_ID,
+        isRevoked: true,
+      });
+      expect(accessTokenRepo.updateById).toHaveBeenCalledWith({
+        id: ACCESS_TOKEN_ID,
+        isRevoked: true,
+      });
       expect(result).toEqual({ revoked: true });
     });
   });
@@ -103,7 +102,7 @@ describe('OAuthRevokeTokenService', () => {
     });
 
     it('does NOT invalidate any cache when the token is unknown (no owner to evict)', async () => {
-      refreshTokenRepo.repository.findOne.mockResolvedValue(null);
+      refreshTokenRepo.find.mockResolvedValue(null);
 
       await service.main(buildInput());
 
@@ -111,7 +110,7 @@ describe('OAuthRevokeTokenService', () => {
     });
 
     it('does NOT invalidate again when the token is already revoked', async () => {
-      refreshTokenRepo.repository.findOne.mockResolvedValue({
+      refreshTokenRepo.find.mockResolvedValue({
         id: REFRESH_TOKEN_ID,
         accessTokenId: ACCESS_TOKEN_ID,
         isRevoked: true,
@@ -125,7 +124,7 @@ describe('OAuthRevokeTokenService', () => {
     it('does NOT invalidate when the paired access token has no accountId (guard against invalidate(null))', async () => {
       // accountId is nullable on the access token; a missing/null owner must skip eviction
       // rather than calling invalidate with a null key.
-      accessTokenRepo.repository.findOne.mockResolvedValue({
+      accessTokenRepo.find.mockResolvedValue({
         id: ACCESS_TOKEN_ID,
         accountId: null,
       });
@@ -135,7 +134,7 @@ describe('OAuthRevokeTokenService', () => {
       expect(cacheInvalidator.invalidate).not.toHaveBeenCalled();
       expect(result).toEqual({ revoked: true });
       // The revocation itself still happens — only the cache eviction is skipped.
-      expect(refreshTokenRepo.repository.update).toHaveBeenCalled();
+      expect(refreshTokenRepo.updateById).toHaveBeenCalled();
     });
 
     it('still returns revoked=true when cache invalidation fails (best-effort, never blocks logout)', async () => {
@@ -144,7 +143,7 @@ describe('OAuthRevokeTokenService', () => {
       const result = await service.main(buildInput());
 
       expect(result).toEqual({ revoked: true });
-      expect(refreshTokenRepo.repository.update).toHaveBeenCalled();
+      expect(refreshTokenRepo.updateById).toHaveBeenCalled();
     });
   });
 
@@ -153,30 +152,30 @@ describe('OAuthRevokeTokenService', () => {
       findApplication.main.mockRejectedValue(new Error('NotFound'));
 
       await expect(service.main(buildInput())).rejects.toBeInstanceOf(InvalidClientError);
-      expect(refreshTokenRepo.repository.findOne).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.find).not.toHaveBeenCalled();
     });
 
     it('throws InvalidClientError when the application secret mismatches', async () => {
       findApplication.main.mockResolvedValue(buildApplication({ secret: 'wrong' }));
 
       await expect(service.main(buildInput())).rejects.toBeInstanceOf(InvalidClientError);
-      expect(refreshTokenRepo.repository.findOne).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.find).not.toHaveBeenCalled();
     });
   });
 
   describe('idempotent / non-enumerable', () => {
     it('returns revoked=true and performs no update when the token is unknown', async () => {
-      refreshTokenRepo.repository.findOne.mockResolvedValue(null);
+      refreshTokenRepo.find.mockResolvedValue(null);
 
       const result = await service.main(buildInput());
 
       expect(result).toEqual({ revoked: true });
-      expect(refreshTokenRepo.repository.update).not.toHaveBeenCalled();
-      expect(accessTokenRepo.repository.update).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
     });
 
     it('returns revoked=true and performs no update when the token is already revoked', async () => {
-      refreshTokenRepo.repository.findOne.mockResolvedValue({
+      refreshTokenRepo.find.mockResolvedValue({
         id: REFRESH_TOKEN_ID,
         accessTokenId: ACCESS_TOKEN_ID,
         isRevoked: true,
@@ -185,8 +184,8 @@ describe('OAuthRevokeTokenService', () => {
       const result = await service.main(buildInput());
 
       expect(result).toEqual({ revoked: true });
-      expect(refreshTokenRepo.repository.update).not.toHaveBeenCalled();
-      expect(accessTokenRepo.repository.update).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
     });
   });
 });

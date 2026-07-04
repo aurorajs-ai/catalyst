@@ -64,10 +64,12 @@ const tryFindApplicationByCode = async (
   code: string,
 ): Promise<OAuthApplication | null> => {
   try {
+    // Aurora Query DSL: filter by scalar `code` and eager-load the `clients`
+    // relation via the `relations` block (D3a — dar-forma-a-hijos).
     const application = await findApplication.main({
-      where: { code },
-      include: [{ association: 'clients' }],
-    });
+      where: { code: { eq: code } },
+      relations: { clients: true },
+    } satisfies QueryStatement);
     return application ?? null;
   } catch {
     return null;

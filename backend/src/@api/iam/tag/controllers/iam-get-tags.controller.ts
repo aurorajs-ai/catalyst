@@ -19,8 +19,8 @@ export class IamGetTagsController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Get tags according to query' })
   @ApiOkResponse({ description: 'The records has been found successfully.', type: [IamTagDto] })
-  @ApiBody({ type: QueryStatement })
-  @ApiQuery({ name: 'query', type: QueryStatement })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
   async main(
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,

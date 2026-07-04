@@ -13,7 +13,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query IamPaginateTags($query: QueryStatement, $constraint: QueryStatement) {
+  query IamPaginateTags($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: iamPaginateTags(query: $query, constraint: $constraint) {
       total
       rows
@@ -23,7 +23,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query IamGetTags($query: QueryStatement, $constraint: QueryStatement) {
+  query IamGetTags($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: iamGetTags(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -32,7 +32,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query IamFindTagById($id: ID, $constraint: QueryStatement) {
+  query IamFindTagById($id: ID, $constraint: QueryStatementInput) {
     object: iamFindTagById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -41,7 +41,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query IamFindTag($query: QueryStatement, $constraint: QueryStatement) {
+  query IamFindTag($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: iamFindTag(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -70,7 +70,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation IamUpdateTagById (
     $payload: IamUpdateTagByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamUpdateTagById (
       payload: $payload
@@ -84,8 +84,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation IamUpdateTags (
     $payload: IamUpdateTagsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamUpdateTags (
       payload: $payload
@@ -100,7 +100,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation IamDeleteTagById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamDeleteTagById (
       id: $id
@@ -113,8 +113,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation IamDeleteTags (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamDeleteTags (
       query: $query

@@ -3,13 +3,13 @@
  * @source cliter/iam/user.aurora.yaml
  */
 import { IamCreateUserInput } from '@api/graphql';
-import { IamSequelizeUserRepository } from '@app/iam/user';
+import { IamDrizzleUserRepository } from '@app/iam/user';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamCreateUserService {
-  constructor(private readonly repository: IamSequelizeUserRepository) {}
+  constructor(private readonly repository: IamDrizzleUserRepository) {}
 
   async main(payload: IamCreateUserInput, handlerMeta?: HandlerMeta): Promise<void> {
     await this.repository.create(payload, {

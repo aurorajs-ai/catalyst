@@ -17,8 +17,15 @@ export class HubMyPreferencesAppHandler {
   async main(currentAccount: IamAccount, handlerMeta?: HandlerMeta): Promise<HubAppPreference[]> {
     const accountId = currentAccount.id;
 
-    // Retrieve only the rows that belong to this account
-    const rows = await this.getService.main({ where: { accountId } }, undefined, handlerMeta);
+    // Retrieve only the rows that belong to this account.
+    // Aurora Query DSL leaf form is REQUIRED — a bare `{ accountId }` shorthand
+    // (Sequelize-style) is rejected by QueryDslValidator's default-deny
+    // whitelist (F3 Drizzle cutover).
+    const rows = await this.getService.main(
+      { where: { accountId: { eq: accountId } } },
+      undefined,
+      handlerMeta,
+    );
 
     // Map to the agreed return shape: appId + isFavorite + x + y (sort removed — (x, y) is the sole position state)
     return (rows ?? []).map((row: any) => ({

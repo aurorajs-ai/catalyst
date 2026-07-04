@@ -115,6 +115,25 @@ describe('HubLaunchpadComponent — loading state', () => {
   });
 });
 
+// ── (a2) Launchpad visibility query shape (BR-HUB-APP-016) ────────────────────
+
+describe('HubLaunchpadComponent — apps query shape (Aurora Query DSL)', () => {
+  it('fetches only active apps with the bare-eq DSL where (BR-HUB-APP-016 preserved)', () => {
+    const querySpy = vi.fn().mockReturnValue(of({ data: { objects: [] } }));
+    const { component } = setupComponent(querySpy);
+
+    TestBed.runInInjectionContext(() => component.ngOnInit());
+
+    // The apps fetch is the only apollo.query carrying variables.query.
+    const appsCall = querySpy.mock.calls.find((call) => call[0]?.variables?.query);
+    // Exact canonical Aurora Query DSL where — a regression to the Sequelize
+    // `[Operator.eq]` bracketed key FAILS this deep-equal.
+    expect(appsCall?.[0].variables).toEqual({
+      query: { where: { isActive: { eq: true } } },
+    });
+  });
+});
+
 // ── (b) favoriteApps / otherApps split ───────────────────────────────────────
 
 describe('HubLaunchpadComponent — favoriteApps / otherApps split', () => {

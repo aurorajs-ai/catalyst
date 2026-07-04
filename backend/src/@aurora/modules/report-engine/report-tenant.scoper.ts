@@ -81,8 +81,10 @@ export class ReportTenantScoper {
     if (!tenantDecl.isArray) {
       // Scalar FK: col = ANY($bindKey)
       //
-      // Uses Sequelize BIND syntax ($name), executed with { bind } — NOT replacements (:name),
-      // which would send a literal ":" to PostgreSQL ("syntax error at or near ':'").
+      // Uses NAMED bind syntax ($name) — ReportQueryBuilder.toPositionalParams translates
+      // this to pg's native positional form ($1, $2, …) immediately before execution, so
+      // this scoper needed ZERO changes across the Sequelize→pg cutover (F3). NOT replacements
+      // (:name), which would send a literal ":" to PostgreSQL ("syntax error at or near ':'").
       // NOT `col IN ($bindKey)` — bind mode passes the array as a single bound value, not an
       // expanded list, so `IN ($x)` would match only if the column literally equals the array.
       // PostgreSQL's `= ANY($x)` accepts a bound array natively and expands it correctly.
@@ -100,8 +102,8 @@ export class ReportTenantScoper {
 
     // Array column: && overlap operator (hooks GIN index).
     //
-    // Design D3 specifies `tenant_col && $dTenants` (BIND syntax) — bind the JS array directly,
-    // no ARRAY[] constructor wrapper. `col && ARRAY[$bind]` wraps an already-array
+    // Design D3 specifies `tenant_col && $dTenants` (named bind syntax) — bind the JS array
+    // directly, no ARRAY[] constructor wrapper. `col && ARRAY[$bind]` wraps an already-array
     // bound value into uuid[][] which PostgreSQL rejects with a type mismatch.
     const overlapPredicate = `${col} && $${bindKey}`;
 

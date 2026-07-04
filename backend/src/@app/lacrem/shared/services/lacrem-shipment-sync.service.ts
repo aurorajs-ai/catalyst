@@ -11,8 +11,8 @@
  *
  * Multi-instance safety:
  *   The actual @Cron entry-point (lacrem-stock.scheduler.ts, grupo 6) acquires a
- *   pg_try_advisory_xact_lock before calling syncStock(). This service is
- *   deliberately lock-free so it stays unit-testable without a real Sequelize
+ *   SESSION-level pg_try_advisory_lock before calling syncStock(). This service
+ *   is deliberately lock-free so it stays unit-testable without a real Sequelize
  *   connection. The advisory lock lives in the scheduler wrapper.
  *
  * @Cron wiring:

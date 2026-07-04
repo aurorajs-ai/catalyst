@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/lacrem/shipment.aurora.yaml
+ */
+import {
+  LacremCreateShipmentInput,
+  LacremShipment,
+  LacremUpdateShipmentByIdInput,
+  LacremUpdateShipmentsInput,
+} from '@api/graphql';
+import { lacremShipmentTable } from '@app/lacrem/shipment';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class LacremDrizzleShipmentRepository extends DrizzleCatalystRepository<
+  typeof lacremShipmentTable.$inferSelect,
+  LacremShipment,
+  LacremCreateShipmentInput,
+  LacremUpdateShipmentByIdInput,
+  LacremUpdateShipmentsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = lacremShipmentTable;
+    this.queryKey = 'lacremShipment';
+    this.aggregateName = 'LacremShipment';
+  }
+}

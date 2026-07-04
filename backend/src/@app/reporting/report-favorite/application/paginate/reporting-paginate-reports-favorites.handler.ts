@@ -7,14 +7,14 @@
  * straight to the paginate service with NO account scoping — an IDOR (any
  * authenticated caller could page through another account's favorites by
  * crafting — or omitting — a `where` clause). The fix merges `accountId`
- * into the WHERE clause via `Operator.and` so the client's own filter can
- * narrow the result but can never widen it past the caller's own account.
- * Mirrors the already-hardened get-list handler.
+ * into the WHERE clause via the canonical `and` combinator so the client's
+ * own filter can narrow the result but can never widen it past the caller's
+ * own account. Mirrors the already-hardened get-list handler.
  */
 import { Pagination } from '@api/graphql';
 import { ReportingPaginateReportsFavoritesService } from '@app/reporting/report-favorite';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
-import { Format, HandlerMeta, Operator, QueryStatement } from '@aurorajs.dev/core-back';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 
 @Injectable()
@@ -36,11 +36,13 @@ export class ReportingPaginateReportsFavoritesHandler {
     }
 
     // BR-REPORT-FAVORITE: AND the client where with accountId — narrows, never widens.
+    // Canonical Aurora Query DSL: `and` as a plain string key (never `[Operator.and]`
+    // computed brackets), every comparison as an operator OBJECT (`{ eq: value }`).
     const scopedQueryStatement: QueryStatement = {
       ...queryStatement,
       where: queryStatement?.where
-        ? { [Operator.and]: [queryStatement.where, { accountId }] }
-        : { accountId },
+        ? { and: [queryStatement.where, { accountId: { eq: accountId } }] }
+        : { accountId: { eq: accountId } },
     };
 
     return await this.paginateService.main(scopedQueryStatement, constraint, handlerMeta);

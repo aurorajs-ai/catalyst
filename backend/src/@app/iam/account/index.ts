@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { IamAccountModel } from './infrastructure/sequelize/iam-sequelize-account.model';
-export { IamSequelizeAccountRepository } from './infrastructure/sequelize/iam-sequelize-account.repository';
+export { IamDrizzleAccountRepository } from './infrastructure/drizzle/iam-drizzle-account.repository';
+export { iamAccountTable } from './infrastructure/drizzle/iam-drizzle-account.schema';
 
 // 3 - export services
 export {

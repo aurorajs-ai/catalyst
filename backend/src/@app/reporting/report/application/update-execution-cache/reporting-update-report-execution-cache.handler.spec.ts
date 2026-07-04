@@ -11,7 +11,6 @@
  *     — never propagate to the caller).
  *   - "Errors are logged and swallowed, never propagated" (fire-and-forget).
  */
-import { Operator } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
 
 import { ReportingUpdateReportExecutionCacheHandler } from './reporting-update-report-execution-cache.handler';
@@ -59,13 +58,10 @@ describe('ReportingUpdateReportExecutionCacheHandler', () => {
     expect(mockFindReportService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
-          [Operator.and]: [
-            { definitionKey: 'reporting.pilot' },
+          and: [
+            { definitionKey: { eq: 'reporting.pilot' } },
             {
-              [Operator.or]: [
-                { tenantId: { [Operator.is]: null } },
-                { tenantId: { [Operator.in]: ['tenant-A', 'tenant-B'] } },
-              ],
+              or: [{ tenantId: { isNull: true } }, { tenantId: { in: ['tenant-A', 'tenant-B'] } }],
             },
           ],
         },
@@ -107,7 +103,7 @@ describe('ReportingUpdateReportExecutionCacheHandler', () => {
 
     expect(mockUpdateService.main).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'report-uuid-1', lastRowCount: 42 }),
-      expect.objectContaining({ where: { id: 'report-uuid-1' } }),
+      expect.objectContaining({ where: { id: { eq: 'report-uuid-1' } } }),
       expect.anything(),
     );
   });

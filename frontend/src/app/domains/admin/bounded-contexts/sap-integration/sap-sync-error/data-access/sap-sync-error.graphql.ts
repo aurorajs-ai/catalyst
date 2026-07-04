@@ -21,7 +21,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query SapIntegrationPaginateSapSyncErrors($query: QueryStatement, $constraint: QueryStatement) {
+  query SapIntegrationPaginateSapSyncErrors($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: sapIntegrationPaginateSapSyncErrors(query: $query, constraint: $constraint) {
       total
       rows
@@ -31,7 +31,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query SapIntegrationGetSapSyncErrors($query: QueryStatement, $constraint: QueryStatement) {
+  query SapIntegrationGetSapSyncErrors($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: sapIntegrationGetSapSyncErrors(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -40,7 +40,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query SapIntegrationFindSapSyncErrorById($id: ID, $constraint: QueryStatement) {
+  query SapIntegrationFindSapSyncErrorById($id: ID, $constraint: QueryStatementInput) {
     object: sapIntegrationFindSapSyncErrorById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -49,7 +49,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query SapIntegrationFindSapSyncError($query: QueryStatement, $constraint: QueryStatement) {
+  query SapIntegrationFindSapSyncError($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: sapIntegrationFindSapSyncError(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -78,7 +78,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation SapIntegrationUpdateSapSyncErrorById (
     $payload: SapIntegrationUpdateSapSyncErrorByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     sapIntegrationUpdateSapSyncErrorById (
       payload: $payload
@@ -92,8 +92,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation SapIntegrationUpdateSapSyncErrors (
     $payload: SapIntegrationUpdateSapSyncErrorsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     sapIntegrationUpdateSapSyncErrors (
       payload: $payload
@@ -108,7 +108,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation SapIntegrationDeleteSapSyncErrorById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     sapIntegrationDeleteSapSyncErrorById (
       id: $id
@@ -121,8 +121,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation SapIntegrationDeleteSapSyncErrors (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     sapIntegrationDeleteSapSyncErrors (
       query: $query

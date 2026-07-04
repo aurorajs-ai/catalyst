@@ -93,6 +93,28 @@ describe('OAuthBootstrapSeeder', () => {
     expect(createApp.main).not.toHaveBeenCalled();
   });
 
+  it('queries existence with Aurora Query DSL operator objects, not bare Sequelize-style equality', async () => {
+    // F3 cutover: DrizzleCriteria's default-deny whitelist validator rejects a bare
+    // `{ code: 'x' }` leaf — every comparison must be an operator object, e.g.
+    // `{ code: { eq: 'x' } }`. A mocked service hides this at the unit-test boundary
+    // unless the exact `where` shape is pinned here.
+    findApp.main.mockResolvedValue(null);
+    findClient.main.mockResolvedValue(null);
+    findAppClient.main.mockResolvedValue(null);
+    createApp.main.mockResolvedValue(undefined);
+    createClient.main.mockResolvedValue(undefined);
+    createAppClient.main.mockResolvedValue(undefined);
+
+    await seeder.onApplicationBootstrap();
+
+    expect(findApp.main).toHaveBeenCalledWith({
+      where: { code: { eq: BOOTSTRAP_OAUTH_APP_CODE } },
+    });
+    expect(findClient.main).toHaveBeenCalledWith({
+      where: { id: { eq: BOOTSTRAP_OAUTH_CLIENT_ID } },
+    });
+  });
+
   it('(a) creates application via handler with the PLAINTEXT secret on a fresh boot', async () => {
     findApp.main.mockResolvedValue(null);
     findClient.main.mockResolvedValue(null);

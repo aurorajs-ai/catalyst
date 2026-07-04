@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { ToolsSequelizeKeyValueRepository } from '@app/tools/key-value';
+import { ToolsDrizzleKeyValueRepository } from '@app/tools/key-value';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ToolsDeleteKeyValuesService {
-  constructor(private readonly repository: ToolsSequelizeKeyValueRepository) {}
+  constructor(private readonly repository: ToolsDrizzleKeyValueRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

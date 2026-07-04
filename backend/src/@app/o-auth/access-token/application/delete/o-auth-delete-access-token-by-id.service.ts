@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/access-token.aurora.yaml
  */
-import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class OAuthDeleteAccessTokenByIdService {
-  constructor(private readonly repository: OAuthSequelizeAccessTokenRepository) {}
+  constructor(private readonly repository: OAuthDrizzleAccessTokenRepository) {}
 
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
     const accessToken = await this.repository.findById(id, {

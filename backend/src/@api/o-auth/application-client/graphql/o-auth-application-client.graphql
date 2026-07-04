@@ -24,22 +24,25 @@ input OAuthUpdateApplicationsClientsInput {
 }
 type Query {
   oAuthFindApplicationClient(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): OAuthApplicationClient
 
   oAuthFindApplicationClientById(
     applicationId: ID
     clientId: ID
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): OAuthApplicationClient
 
   oAuthGetApplicationsClients(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [OAuthApplicationClient]!
 
-  oAuthPaginateApplicationsClients(query: QueryStatement, constraint: QueryStatement): Pagination!
+  oAuthPaginateApplicationsClients(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
@@ -49,17 +52,17 @@ type Mutation {
 
   oAuthUpdateApplicationClientById(
     payload: OAuthUpdateApplicationClientByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): OAuthApplicationClient
 
   oAuthDeleteApplicationClientById(
     applicationId: ID!
     clientId: ID!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): OAuthApplicationClient
 
   oAuthDeleteApplicationsClients(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [OAuthApplicationClient]!
 }

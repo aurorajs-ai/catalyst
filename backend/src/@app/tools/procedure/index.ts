@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { ToolsProcedureModel } from './infrastructure/sequelize/tools-sequelize-procedure.model';
-export { ToolsSequelizeProcedureRepository } from './infrastructure/sequelize/tools-sequelize-procedure.repository';
+export { ToolsDrizzleProcedureRepository } from './infrastructure/drizzle/tools-drizzle-procedure.repository';
+export { toolsProcedureTable } from './infrastructure/drizzle/tools-drizzle-procedure.schema';
 
 // 3 - export services
 export {

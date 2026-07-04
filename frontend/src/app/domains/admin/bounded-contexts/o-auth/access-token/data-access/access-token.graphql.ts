@@ -38,7 +38,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query OAuthPaginateAccessTokens($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthPaginateAccessTokens($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: oAuthPaginateAccessTokens(query: $query, constraint: $constraint) {
       total
       rows
@@ -48,7 +48,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query OAuthGetAccessTokens($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthGetAccessTokens($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: oAuthGetAccessTokens(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -57,7 +57,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query OAuthFindAccessTokenById($id: ID, $constraint: QueryStatement) {
+  query OAuthFindAccessTokenById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindAccessTokenById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -66,7 +66,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query OAuthFindAccessToken($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthFindAccessToken($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: oAuthFindAccessToken(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -95,7 +95,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation OAuthUpdateAccessTokenById (
     $payload: OAuthUpdateAccessTokenByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateAccessTokenById (
       payload: $payload
@@ -109,8 +109,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation OAuthUpdateAccessTokens (
     $payload: OAuthUpdateAccessTokensInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateAccessTokens (
       payload: $payload
@@ -125,7 +125,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation OAuthDeleteAccessTokenById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteAccessTokenById (
       id: $id
@@ -138,8 +138,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation OAuthDeleteAccessTokens (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteAccessTokens (
       query: $query

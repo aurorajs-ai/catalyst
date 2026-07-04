@@ -1,4 +1,9 @@
-import { IamSequelizeUserRepository } from '@app/iam/user';
+// TDD RED phase (F3 Drizzle port) — rewrites the Sequelize `include`-based spec
+// to the Aurora Query DSL contract: `where.account.username` filters the
+// PARENT (user) by the child (account) via EXISTS, `relations.account: true`
+// loads the child so `user.account.isActive` is readable — the two are
+// separate DSL blocks by design (D3a: dar-forma-a-hijos ≠ filtrar-padres).
+import { IamDrizzleUserRepository } from '@app/iam/user';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 import { IamFindUserByUsernamePasswordService } from './iam-find-user-by-username-password.service';
@@ -8,16 +13,16 @@ const KNOWN_PASSWORD = 'hunter2';
 const HASHED_PASSWORD = bcrypt.hashSync(KNOWN_PASSWORD, 10);
 
 const buildUser = (
-  overrides: { password?: string; isActive?: boolean } = {},
+  overrides: { password?: string | null; isActive?: boolean } = {},
 ): {
   id: string;
   accountId: string;
-  password: string;
+  password: string | null;
   account: { id: string; isActive: boolean; username: string };
 } => ({
   id: 'u1',
   accountId: 'a1',
-  password: overrides.password ?? HASHED_PASSWORD,
+  password: overrides.password === undefined ? HASHED_PASSWORD : overrides.password,
   account: {
     id: 'a1',
     username: KNOWN_USERNAME,
@@ -35,7 +40,7 @@ describe('IamFindUserByUsernamePasswordService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         IamFindUserByUsernamePasswordService,
-        { provide: IamSequelizeUserRepository, useValue: repository },
+        { provide: IamDrizzleUserRepository, useValue: repository },
       ],
     }).compile();
 
@@ -51,12 +56,8 @@ describe('IamFindUserByUsernamePasswordService', () => {
     expect(result).toBe(user);
     expect(repository.find).toHaveBeenCalledWith({
       queryStatement: {
-        include: [
-          {
-            association: 'account',
-            where: { username: KNOWN_USERNAME },
-          },
-        ],
+        where: { account: { username: { eq: KNOWN_USERNAME } } },
+        relations: { account: true },
       },
     });
   });
@@ -87,6 +88,14 @@ describe('IamFindUserByUsernamePasswordService', () => {
 
   it('returns null when the stored password is empty (defensive against null/empty hash)', async () => {
     repository.find.mockResolvedValue(buildUser({ password: '' }));
+
+    const result = await service.main(KNOWN_USERNAME, KNOWN_PASSWORD);
+
+    expect(result).toBeNull();
+  });
+
+  it('returns null when the stored password is null (defensive against a never-set hash)', async () => {
+    repository.find.mockResolvedValue(buildUser({ password: null }));
 
     const result = await service.main(KNOWN_USERNAME, KNOWN_PASSWORD);
 

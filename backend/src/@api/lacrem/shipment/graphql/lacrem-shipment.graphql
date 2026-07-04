@@ -75,13 +75,22 @@ input LacremUpdateShipmentsInput {
   response: GraphQLString
 }
 type Query {
-  lacremFindShipment(query: QueryStatement, constraint: QueryStatement): LacremShipment
+  lacremFindShipment(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): LacremShipment
 
-  lacremFindShipmentById(id: ID, constraint: QueryStatement): LacremShipment
+  lacremFindShipmentById(id: ID, constraint: QueryStatementInput): LacremShipment
 
-  lacremGetShipments(query: QueryStatement, constraint: QueryStatement): [LacremShipment]!
+  lacremGetShipments(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [LacremShipment]!
 
-  lacremPaginateShipments(query: QueryStatement, constraint: QueryStatement): Pagination!
+  lacremPaginateShipments(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {

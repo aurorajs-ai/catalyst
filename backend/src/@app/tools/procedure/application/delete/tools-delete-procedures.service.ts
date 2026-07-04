@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { ToolsSequelizeProcedureRepository } from '@app/tools/procedure';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ToolsDeleteProceduresService {
-  constructor(private readonly repository: ToolsSequelizeProcedureRepository) {}
+  constructor(private readonly repository: ToolsDrizzleProcedureRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

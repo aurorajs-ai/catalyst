@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { HubAppModel } from './infrastructure/sequelize/hub-sequelize-app.model';
-export { HubSequelizeAppRepository } from './infrastructure/sequelize/hub-sequelize-app.repository';
+export { HubDrizzleAppRepository } from './infrastructure/drizzle/hub-drizzle-app.repository';
+export { hubAppTable } from './infrastructure/drizzle/hub-drizzle-app.schema';
 
 // 3 - export services
 export {

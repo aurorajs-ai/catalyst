@@ -26,8 +26,8 @@ export class ReportingPaginateReportsFavoritesController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Paginate reports-favorites' })
   @ApiOkResponse({ description: 'The records has been paginated successfully.', type: Pagination })
-  @ApiQuery({ name: 'queryStatement', type: QueryStatement })
-  @ApiQuery({ name: 'constraint', type: QueryStatement })
+  @ApiQuery({ name: 'queryStatement', type: Object })
+  @ApiQuery({ name: 'constraint', type: Object })
   async main(
     @CurrentAccount() currentAccount: IamAccount,
     @Body('query') queryStatement?: QueryStatement,

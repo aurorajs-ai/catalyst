@@ -10,7 +10,7 @@ import {
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
-  getRelationIncludes,
+  getRelationsNode,
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelection,
@@ -281,7 +281,7 @@ export default class PermissionListComponent implements OnInit {
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
-  private readonly relationIncludes = getRelationIncludes(this.baseColumns);
+  private readonly relations = getRelationsNode(this.baseColumns);
   protected readonly columns: DataTableColumnDef<IamPermission>[] = [
     {
       id: 'actions',
@@ -323,9 +323,11 @@ export default class PermissionListComponent implements OnInit {
     defaultPageSize: DEFAULT_PAGE_SIZE,
     constraint: () => {
       const pf = this.parentFilter();
-      return pf ? { [pf.field]: pf.value } : null;
+      // Bare scalar equality is not valid DSL: the F3 whitelist validator
+      // requires the `{ eq: ... }` leaf.
+      return pf ? { [pf.field]: { eq: pf.value } } : null;
     },
-    relationIncludes: () => (this.relationIncludes.length > 0 ? this.relationIncludes : []),
+    relations: () => this.relations,
   });
 
   constructor() {

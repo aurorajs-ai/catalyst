@@ -24,7 +24,7 @@
   "dependencies": {
     "@apollo/server": "^5.4.0",
     "@as-integrations/express5": "^1.1.2",
-    "@aurorajs.dev/core-back": "file:../../aurora-core-back",
+    "@aurorajs.dev/core-back": "link:../../aurora-core-back",
     "@bull-board/api": "^8.0.1",
     "@nestjs-modules/mailer": "^2.3.4",
     "@nestjs/apollo": "^13.2.4",
@@ -40,7 +40,6 @@
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/schedule": "^6.1.3",
-    "@nestjs/sequelize": "^11.0.1",
     "@nestjs/serve-static": "^5.0.4",
     "@nestjs/swagger": "^11.2.6",
     "@nestjs/throttler": "^6.5.0",
@@ -50,6 +49,7 @@
     "cache-manager": "^7.2.8",
     "chalk": "^4.1.2",
     "dayjs": "^1.11.19",
+    "drizzle-orm": "1.0.0-rc.4",
     "graphql": "^16.13.2",
     "graphql-type-json": "^0.3.2",
     "graphql-upload": "^17.0.0",
@@ -60,11 +60,8 @@
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pg": "^8.18.0",
-    "pg-hstore": "^2.3.4",
     "reflect-metadata": "^0.2.2",
     "rxjs": "7.8.2",
-    "sequelize": "^6.37.7",
-    "sequelize-typescript": "^2.1.6",
     "ts-morph": "^28.0.0",
     "winston": "^3.19.0"
   },
@@ -117,6 +114,10 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
+    "transformIgnorePatterns": [
+      "/node_modules/",
+      "aurora-core-back/dist"
+    ],
     "moduleNameMapper": {
       "^uuid$": "<rootDir>/../test/mocks/uuid.mock.ts",
       "^mime$": "<rootDir>/../test/mocks/mime.mock.ts",

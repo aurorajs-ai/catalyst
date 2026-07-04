@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app-account.aurora.yaml
  */
-import { HubSequelizeAppAccountRepository } from '@app/hub/app-account';
+import { HubDrizzleAppAccountRepository } from '@app/hub/app-account';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class HubDeleteAppAccountByIdService {
-  constructor(private readonly repository: HubSequelizeAppAccountRepository) {}
+  constructor(private readonly repository: HubDrizzleAppAccountRepository) {}
 
   async main(
     appId: string,

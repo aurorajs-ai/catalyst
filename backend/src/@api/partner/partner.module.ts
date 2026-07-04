@@ -2,11 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/partner
  */
-import { PartnerHandlers, PartnerModels, PartnerRepositories, PartnerServices } from '@app/partner';
+import { PartnerHandlers, PartnerRepositories, PartnerServices } from '@app/partner';
 import { SharedModule } from '@aurora/shared.module';
 import { BusinessPartnerProjectorAdapter } from '@bridges/partner/partner-replica/adapters';
 import { Module } from '@nestjs/common';
-import { SequelizeModule } from '@nestjs/sequelize';
 import {
   PartnerPartnerReplicaApiControllers,
   PartnerPartnerReplicaApiResolvers,
@@ -14,7 +13,7 @@ import {
 import { PartnerSeeder } from './partner.seeder';
 
 @Module({
-  imports: [SharedModule, SequelizeModule.forFeature([...PartnerModels])],
+  imports: [SharedModule],
   controllers: [...PartnerPartnerReplicaApiControllers],
   providers: [
     PartnerSeeder,

@@ -3,13 +3,13 @@
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
 import { SapIntegrationSapEventLog } from '@api/graphql';
-import { SapIntegrationSequelizeSapEventLogRepository } from '@app/sap-integration/sap-event-log';
+import { SapIntegrationDrizzleSapEventLogRepository } from '@app/sap-integration/sap-event-log';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class SapIntegrationPaginateSapEventLogsService {
-  constructor(private readonly repository: SapIntegrationSequelizeSapEventLogRepository) {}
+  constructor(private readonly repository: SapIntegrationDrizzleSapEventLogRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

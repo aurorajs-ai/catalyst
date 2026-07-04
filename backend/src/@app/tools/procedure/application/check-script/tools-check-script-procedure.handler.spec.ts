@@ -1,10 +1,8 @@
-// SYNTHESIZED — TDD spec for ToolsCheckScriptProcedureHandler.
+// SYNTHESIZED — TDD spec for ToolsCheckScriptProcedureHandler (Drizzle port, F3).
 import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql';
 import { ToolsFindProcedureByIdService } from '@app/tools/procedure';
-import { ToolsProcedureModel } from '@app/tools/procedure/infrastructure/sequelize/tools-sequelize-procedure.model';
 import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
 import { NotFoundException } from '@nestjs/common';
-import { getModelToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import { ToolsCheckScriptProcedureHandler } from './tools-check-script-procedure.handler';
 
@@ -12,8 +10,7 @@ describe('ToolsCheckScriptProcedureHandler', () => {
   let handler: ToolsCheckScriptProcedureHandler;
 
   const findProcedureByIdService = { main: jest.fn() };
-  const executeProcedureService = { computeLiveHash: jest.fn() };
-  const procedureModelStub = { findOne: jest.fn() };
+  const executeProcedureService = { computeLiveHash: jest.fn(), updateFlags: jest.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
@@ -24,7 +21,6 @@ describe('ToolsCheckScriptProcedureHandler', () => {
         ToolsCheckScriptProcedureHandler,
         { provide: ToolsFindProcedureByIdService, useValue: findProcedureByIdService },
         { provide: ToolsExecuteProcedureService, useValue: executeProcedureService },
-        { provide: getModelToken(ToolsProcedureModel), useValue: procedureModelStub },
       ],
     }).compile();
 
@@ -40,11 +36,10 @@ describe('ToolsCheckScriptProcedureHandler', () => {
       version: 1,
       hash: 'a'.repeat(64),
     };
-    const modelInstance = { update: jest.fn().mockResolvedValue(undefined) };
 
     findProcedureByIdService.main.mockResolvedValue(procedure);
-    procedureModelStub.findOne.mockResolvedValue(modelInstance);
     executeProcedureService.computeLiveHash.mockResolvedValue('a'.repeat(64));
+    executeProcedureService.updateFlags.mockResolvedValue(undefined);
 
     await handler.main(payload, undefined, handlerMeta);
 
@@ -62,18 +57,17 @@ describe('ToolsCheckScriptProcedureHandler', () => {
       version: 2,
       hash: storedHash,
     };
-    const modelInstance = { update: jest.fn().mockResolvedValue(undefined) };
 
     findProcedureByIdService.main.mockResolvedValue(procedure);
-    procedureModelStub.findOne.mockResolvedValue(modelInstance);
     executeProcedureService.computeLiveHash.mockResolvedValue(storedHash);
+    executeProcedureService.updateFlags.mockResolvedValue(undefined);
 
     const result = await handler.main(payload, undefined, handlerMeta);
 
     expect(result).toBe(true);
-    expect(modelInstance.update).toHaveBeenCalledWith(
+    expect(executeProcedureService.updateFlags).toHaveBeenCalledWith(
+      'uuid-ver',
       expect.objectContaining({ isUpdated: false, checkedAt: expect.any(String) }),
-      expect.anything(),
     );
   });
 
@@ -88,18 +82,17 @@ describe('ToolsCheckScriptProcedureHandler', () => {
       version: 1,
       hash: storedHash,
     };
-    const modelInstance = { update: jest.fn().mockResolvedValue(undefined) };
 
     findProcedureByIdService.main.mockResolvedValue(procedure);
-    procedureModelStub.findOne.mockResolvedValue(modelInstance);
     executeProcedureService.computeLiveHash.mockResolvedValue(liveHash);
+    executeProcedureService.updateFlags.mockResolvedValue(undefined);
 
     const result = await handler.main(payload, undefined, handlerMeta);
 
     expect(result).toBe(true);
-    expect(modelInstance.update).toHaveBeenCalledWith(
+    expect(executeProcedureService.updateFlags).toHaveBeenCalledWith(
+      'uuid-ver',
       expect.objectContaining({ isUpdated: true, checkedAt: expect.any(String) }),
-      expect.anything(),
     );
   });
 
@@ -112,11 +105,10 @@ describe('ToolsCheckScriptProcedureHandler', () => {
       version: 1,
       hash: 'c'.repeat(64),
     };
-    const modelInstance = { update: jest.fn().mockResolvedValue(undefined) };
 
     findProcedureByIdService.main.mockResolvedValue(procedure);
-    procedureModelStub.findOne.mockResolvedValue(modelInstance);
     executeProcedureService.computeLiveHash.mockResolvedValue('c'.repeat(64));
+    executeProcedureService.updateFlags.mockResolvedValue(undefined);
 
     await handler.main(payload, undefined, handlerMeta);
 

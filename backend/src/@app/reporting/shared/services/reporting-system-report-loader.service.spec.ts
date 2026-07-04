@@ -141,9 +141,9 @@ describe('ReportingSystemReportLoaderService', () => {
       expect(deleteReportService.main).toHaveBeenCalledWith(
         {
           where: {
-            definitionKey: 'reporting.removed-cube',
-            name: 'Removed report',
-            isSystem: true,
+            definitionKey: { eq: 'reporting.removed-cube' },
+            name: { eq: 'Removed report' },
+            isSystem: { eq: true },
           },
         },
         undefined,
@@ -165,7 +165,11 @@ describe('ReportingSystemReportLoaderService', () => {
 
       expect(deleteReportService.main).toHaveBeenCalledWith(
         {
-          where: { definitionKey: registeredCube.key, name: 'Old stale name', isSystem: true },
+          where: {
+            definitionKey: { eq: registeredCube.key },
+            name: { eq: 'Old stale name' },
+            isSystem: { eq: true },
+          },
         },
         undefined,
         undefined,
@@ -188,7 +192,7 @@ describe('ReportingSystemReportLoaderService', () => {
 
       expect(deleteReportService.main).not.toHaveBeenCalledWith(
         expect.objectContaining({
-          where: expect.objectContaining({ name: 'Old stale name' }),
+          where: expect.objectContaining({ name: { eq: 'Old stale name' } }),
         }),
         undefined,
         undefined,

@@ -26,8 +26,17 @@
 // pulls in mime (an ESM-only package) that ts-jest cannot transform.
 // We mock the whole chain to prevent the ESM parse error.
 jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({
+// The handler deep-imports its service (cycle-proofing — see the handler's
+// import comment), so the DEEP path carries the canonical stub class; the
+// barrel mock ALIASES it (same class identity) because the spec's DI provider
+// references the class via the barrel — two distinct classes would break
+// Nest's paramtype-token matching ("can't resolve dependencies").
+jest.mock('@app/hub/app/application/get/hub-get-apps.service', () => ({
   HubGetAppsService: class HubGetAppsService {},
+}));
+jest.mock('@app/hub/app', () => ({
+  HubGetAppsService: jest.requireMock('@app/hub/app/application/get/hub-get-apps.service')
+    .HubGetAppsService,
 }));
 jest.mock('@app/hub/app/domain', () => ({
   hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
@@ -70,14 +79,14 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
   // ── Security: include must be stripped ───────────────────────────────────
 
   it('(sec-1) strips `include` from constraint before calling the service', async () => {
-    await handler.main(undefined, { include: [{ association: 'application' }] }, handlerMeta);
+    await handler.main(undefined, { include: [{ association: 'application' }] } as never, handlerMeta);
 
     const [, receivedConstraint] = getService.main.mock.calls[0];
     expect(receivedConstraint).not.toHaveProperty('include');
   });
 
   it('(sec-2) strips `include` from queryStatement before calling the service', async () => {
-    await handler.main({ include: [{ association: 'application' }] }, undefined, handlerMeta);
+    await handler.main({ include: [{ association: 'application' }] } as never, undefined, handlerMeta);
 
     const [receivedQuery] = getService.main.mock.calls[0];
     expect(receivedQuery).not.toHaveProperty('include');
@@ -85,8 +94,8 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
 
   it('(sec-3) strips `include` from BOTH queryStatement and constraint simultaneously', async () => {
     await handler.main(
-      { include: [{ association: 'someRelation' }] },
-      { include: [{ association: 'application' }] },
+      { include: [{ association: 'someRelation' }] } as never,
+      { include: [{ association: 'application' }] } as never,
       handlerMeta,
     );
 
@@ -95,13 +104,46 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
     expect(receivedConstraint).not.toHaveProperty('include');
   });
 
+  // ── Security (Drizzle port): the DSL `relations` block is the new eager-load
+  //    vector — a client-supplied `relations: { application: true }` would load
+  //    OAuthApplication rows (secret column) exactly like the old `include` did.
+  //    BR-HUB-APP-016: the launchpad read must never eager-load the application. ──
+
+  it('(sec-4) strips DSL `relations` from constraint before calling the service', async () => {
+    await handler.main(undefined, { relations: { application: true } } as never, handlerMeta);
+
+    const [, receivedConstraint] = getService.main.mock.calls[0];
+    expect(receivedConstraint).not.toHaveProperty('relations');
+  });
+
+  it('(sec-5) strips DSL `relations` from queryStatement before calling the service', async () => {
+    await handler.main({ relations: { application: true } } as never, undefined, handlerMeta);
+
+    const [receivedQuery] = getService.main.mock.calls[0];
+    expect(receivedQuery).not.toHaveProperty('relations');
+  });
+
+  it('(sec-6) strips BOTH `include` (legacy) and `relations` (DSL) simultaneously', async () => {
+    await handler.main(
+      { include: [{ association: 'x' }], relations: { application: true } } as never,
+      { relations: { application: true }, where: { isActive: { eq: true } } } as never,
+      handlerMeta,
+    );
+
+    const [receivedQuery, receivedConstraint] = getService.main.mock.calls[0];
+    expect(receivedQuery).not.toHaveProperty('include');
+    expect(receivedQuery).not.toHaveProperty('relations');
+    expect(receivedConstraint).not.toHaveProperty('relations');
+    expect(receivedConstraint).toMatchObject({ where: { isActive: { eq: true } } });
+  });
+
   // ── Preservation: legitimate filters must survive sanitization ────────────
 
   it('(pres-1) preserves `where` in constraint after stripping include', async () => {
     const constraint = {
       where: { isActive: { eq: true } },
       include: [{ association: 'application' }],
-    };
+    } as never;
 
     await handler.main(undefined, constraint, handlerMeta);
 
@@ -113,7 +155,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
     const queryStatement = {
       where: { name: { like: '%portal%' } },
       include: [{ association: 'someOther' }],
-    };
+    } as never;
 
     await handler.main(queryStatement, undefined, handlerMeta);
 
@@ -126,7 +168,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
       limit: 10,
       offset: 20,
       include: [{ association: 'other' }],
-    };
+    } as never;
 
     await handler.main(queryStatement, undefined, handlerMeta);
 

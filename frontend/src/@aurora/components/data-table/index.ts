@@ -12,7 +12,7 @@ export * from './lib/build-filter-where';
 export * from './lib/build-search-where';
 export * from './lib/build-sort-order';
 export * from './lib/column-helpers';
-export * from './lib/get-relation-includes';
+export * from './lib/get-relations-node';
 export * from './services/column-config-storage';
 export * from './services/in-memory-column-config-storage';
 export * from './types';

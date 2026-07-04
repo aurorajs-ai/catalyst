@@ -1,20 +1,17 @@
 import {
+  ReportingDrizzleReportRepository,
   ReportingReportHandlers,
-  ReportingReportModel,
   ReportingReportServices,
-  ReportingSequelizeReportRepository,
 } from './report';
 import {
+  ReportingDrizzleReportCategoryRepository,
   ReportingReportCategoryHandlers,
-  ReportingReportCategoryModel,
   ReportingReportCategoryServices,
-  ReportingSequelizeReportCategoryRepository,
 } from './report-category';
 import {
+  ReportingDrizzleReportFavoriteRepository,
   ReportingReportFavoriteHandlers,
-  ReportingReportFavoriteModel,
   ReportingReportFavoriteServices,
-  ReportingSequelizeReportFavoriteRepository,
 } from './report-favorite';
 
 /**
@@ -31,13 +28,8 @@ export const ReportingServices = [
   ...ReportingReportFavoriteServices,
   ...ReportingReportCategoryServices,
 ];
-export const ReportingModels = [
-  ReportingReportModel,
-  ReportingReportFavoriteModel,
-  ReportingReportCategoryModel,
-];
 export const ReportingRepositories = [
-  ReportingSequelizeReportRepository,
-  ReportingSequelizeReportFavoriteRepository,
-  ReportingSequelizeReportCategoryRepository,
+  ReportingDrizzleReportRepository,
+  ReportingDrizzleReportFavoriteRepository,
+  ReportingDrizzleReportCategoryRepository,
 ];

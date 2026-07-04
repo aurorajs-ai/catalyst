@@ -3,13 +3,13 @@
  * @source cliter/tools/key-value.aurora.yaml
  */
 import { ToolsKeyValue } from '@api/graphql';
-import { ToolsSequelizeKeyValueRepository } from '@app/tools/key-value';
+import { ToolsDrizzleKeyValueRepository } from '@app/tools/key-value';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ToolsFindKeyValueService {
-  constructor(private readonly repository: ToolsSequelizeKeyValueRepository) {}
+  constructor(private readonly repository: ToolsDrizzleKeyValueRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

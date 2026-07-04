@@ -3,20 +3,19 @@
  * @source cliter/o-auth/client.aurora.yaml
  */
 import { OAuthUpdateClientByIdInput } from '@api/graphql';
-import { OAuthSequelizeClientRepository } from '@app/o-auth/client';
+import { OAuthDrizzleClientRepository } from '@app/o-auth/client';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class OAuthUpdateClientByIdService {
-  constructor(private readonly repository: OAuthSequelizeClientRepository) {}
+  constructor(private readonly repository: OAuthDrizzleClientRepository) {}
 
   async main(
     payload: OAuthUpdateClientByIdInput,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<void> {
-    // update by id
     await this.repository.updateById(payload, {
       constraint,
       handlerMeta,

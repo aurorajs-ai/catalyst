@@ -1,10 +1,11 @@
 import { inject, Injector, runInInjectionContext, signal, type Signal } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
 import type { DataTableData } from '../../../components/data-table/types';
+import type { QueryStatement } from '../../../query-dsl';
 
 export interface TableDataFetchInput {
-  readonly query: Record<string, unknown>;
-  readonly constraint?: Record<string, unknown>;
+  readonly query: QueryStatement;
+  readonly constraint?: QueryStatement;
 }
 
 export interface TableDataConfig<T> {

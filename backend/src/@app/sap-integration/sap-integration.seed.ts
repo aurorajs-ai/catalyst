@@ -97,4 +97,43 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion sapIntegration.sapEventLog */
+
+  /* #region sapIntegration.sapSyncState */
+  {
+    id: '3ada4b50-d771-5ad1-a69f-bc956850120b',
+    name: 'sapIntegration.sapSyncState.access',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: 'df958d90-0b27-55bc-8700-43ad550f42d1',
+    name: 'sapIntegration.sapSyncState.get',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: '12a5f838-4284-57c6-8420-4fb746fcaea2',
+    name: 'sapIntegration.sapSyncState.create',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: '2f645ccf-c367-5590-8244-cb45bf8732fe',
+    name: 'sapIntegration.sapSyncState.update',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: 'fbd59e76-30fa-5c4f-ba54-70ab4a9454e6',
+    name: 'sapIntegration.sapSyncState.upsert',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: '0f4e713b-9b6b-5a4a-be8c-0d78d383c3ae',
+    name: 'sapIntegration.sapSyncState.delete',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  /* #endregion sapIntegration.sapSyncState */
 ];

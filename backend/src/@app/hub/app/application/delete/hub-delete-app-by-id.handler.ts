@@ -7,7 +7,7 @@
  *   HubCreateAppHandler's D3 block). Pattern for reuse:
  *     1. Read the HubApp BEFORE opening the transaction (fail fast on NotFound,
  *        capture applicationId for the provisioner).
- *     2. Open a Sequelize transaction.
+ *     2. Open a Drizzle transaction (callback-scoped `db.transaction`).
  *     3. Inside the callback: deprovision OAuth identity → delete HubApp.
  *        Both writes join the same transaction — any throw rolls everything back.
  *     4. Return the pre-fetched app (post-commit read not required; app is already gone).
@@ -15,19 +15,35 @@
  *   Single-owner invariant: this handler is the ONLY route that deprovisions a
  *   satellite OAuth identity (HR-BRIDGES-001 / BR-HUB-APP derogated + new rules).
  *
- *   Non-transactional reads (platform limitation): the findByIdService call in
- *   Step 1 and the deleteByIdService's internal existence read are NON-transactional
- *   because `repositoryOptions` is not threaded to read operations (same limitation
- *   documented on HubCreateAppHandler). Only the destroy operations join the TX.
- *   This means a concurrent delete could produce a NotFoundException or a no-op
- *   destroy — both are safe outcomes (idempotent net result: rows gone).
+ *   Read transactionality: the Drizzle engine DOES thread
+ *   `repositoryOptions.transaction` through reads (DrizzleRepositoryBase.
+ *   getConnection() — same mechanism as writes; there is no platform limitation).
+ *   - The Step-1 findByIdService read is non-transactional BY DESIGN: it runs
+ *     BEFORE the transaction opens, so a missing app fails fast (NotFound)
+ *     without ever opening a TX.
+ *   - The deleteByIdService call receives txMeta, so its internal existence
+ *     read AND the destroy both join the TX (as do the IAM removals below).
+ *   A concurrent delete can still win between the pre-TX read and the TX: the
+ *   in-TX existence read then throws NotFoundException, rolling this TX back
+ *   (deprovision writes included) — a safe outcome (idempotent net result:
+ *   rows gone, deleted once by the winner).
  *
  * @see openspec/changes/add-hub-app-deprovisioning/design.md — decisions D2, D4, D6
  */
 import { HubApp } from '@api/graphql';
-import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
+// Deep service imports (NOT the '@app/hub/app' barrel) — see
+// hub-create-app.handler.ts: self-barrel imports break under the hub e2e
+// specs' deep-import-first module order (undefined entry in HubAppHandlers).
+import { HubDeleteAppByIdService } from '@app/hub/app/application/delete/hub-delete-app-by-id.service';
+import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
-import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  EmitEvent,
+  Format,
+  HandlerMeta,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import type { IIamPermissionWriter } from '@bridges/iam/permission';
@@ -36,7 +52,14 @@ import type { IOAuthApplicationProvisioner } from '@bridges/o-auth/application';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Sequelize } from 'sequelize-typescript';
+
+/**
+ * Minimal transaction-opening surface of the Drizzle connection this handler
+ * needs (kept structural so unit tests mock it without a live Postgres).
+ */
+interface HubTransactionalConnection {
+  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
+}
 
 @Injectable()
 export class HubDeleteAppByIdHandler {
@@ -47,7 +70,8 @@ export class HubDeleteAppByIdHandler {
     /* #region customizations */
     @Inject(OAUTH_APPLICATION_PROVISIONER)
     private readonly provisioner: IOAuthApplicationProvisioner,
-    private readonly sequelize: Sequelize,
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: HubTransactionalConnection,
     // ─────────────────────────────────────────────────────────────────────────
     // MANUALLY MAINTAINED: cross-BC IAM writer ports (H2.5, design D4)
     // Leaf-first deprovision: permission_role pivots → permission → bounded_context
@@ -70,13 +94,15 @@ export class HubDeleteAppByIdHandler {
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // MANUALLY MAINTAINED: Sequelize transaction — both writes join this TX.
+    // MANUALLY MAINTAINED: Drizzle transaction (callback-scoped) — both writes join
+    // this TX (the tx handle travels via repositoryOptions.transaction, design D6).
+    // @rule BR-HUB-APP-015
     // Any throw inside the callback rolls everything back (atomicity).
     // D6: deprovision BEFORE deleteById so that if deprovision fails the
     //     HubApp delete never ran; either order rolls back identically under
     //     the transaction, but deprovision-first keeps the causal read correct.
     // ─────────────────────────────────────────────────────────────────────────
-    await this.sequelize.transaction(async (t) => {
+    await this.db.transaction(async (t) => {
       const txMeta: HandlerMeta = {
         ...handlerMeta,
         timezone: handlerMeta?.timezone ?? process.env.TZ,

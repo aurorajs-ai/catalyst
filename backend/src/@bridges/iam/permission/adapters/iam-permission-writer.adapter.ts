@@ -22,7 +22,6 @@ import {
 } from '@app/iam/permission-role';
 import { IamFindRoleByIdService } from '@app/iam/role';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
-import { Operator } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 import type { IamPermissionWriterInput, IIamPermissionWriter } from '../ports';
 
@@ -54,14 +53,10 @@ export class IamPermissionWriterAdapter implements IIamPermissionWriter {
   }
 
   async findIdByName(name: string, options?: RepositoryOptions): Promise<string | null> {
-    const permission = await this.findService.main(
-      { where: { name: { [Operator.eq]: name } } },
-      undefined,
-      {
-        timezone: process.env.TZ,
-        repositoryOptions: options ?? {},
-      },
-    );
+    const permission = await this.findService.main({ where: { name: { eq: name } } }, undefined, {
+      timezone: process.env.TZ,
+      repositoryOptions: options ?? {},
+    });
     return permission?.id ?? null;
   }
 
@@ -73,7 +68,7 @@ export class IamPermissionWriterAdapter implements IIamPermissionWriter {
 
     // Resolve the permission id first (by name)
     const permission = await this.findService.main(
-      { where: { name: { [Operator.eq]: name } } },
+      { where: { name: { eq: name } } },
       undefined,
       handlerMeta,
     );
@@ -84,7 +79,7 @@ export class IamPermissionWriterAdapter implements IIamPermissionWriter {
 
     // Leaf-first: delete permission_role pivot rows before the permission itself
     await this.deletePermissionsRolesService.main(
-      { where: { permissionId: { [Operator.eq]: permissionId } } },
+      { where: { permissionId: { eq: permissionId } } },
       undefined,
       handlerMeta,
     );
@@ -127,7 +122,7 @@ export class IamPermissionWriterAdapter implements IIamPermissionWriter {
     // Idempotent: check for existing pivot before inserting
     const existing = await this.getPermissionsRolesService.main(
       {
-        where: { permissionId: { [Operator.eq]: permissionId }, roleId: { [Operator.eq]: roleId } },
+        where: { permissionId: { eq: permissionId }, roleId: { eq: roleId } },
       },
       undefined,
       handlerMeta,

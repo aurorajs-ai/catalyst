@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/o-auth/scope.aurora.yaml
+ */
+import {
+  OAuthCreateScopeInput,
+  OAuthScope,
+  OAuthUpdateScopeByIdInput,
+  OAuthUpdateScopesInput,
+} from '@api/graphql';
+import { oAuthScopeTable } from '@app/o-auth/scope';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class OAuthDrizzleScopeRepository extends DrizzleCatalystRepository<
+  typeof oAuthScopeTable.$inferSelect,
+  OAuthScope,
+  OAuthCreateScopeInput,
+  OAuthUpdateScopeByIdInput,
+  OAuthUpdateScopesInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = oAuthScopeTable;
+    this.queryKey = 'oAuthScope';
+    this.aggregateName = 'OAuthScope';
+  }
+}

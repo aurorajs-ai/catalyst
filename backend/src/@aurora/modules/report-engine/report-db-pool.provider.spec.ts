@@ -1,6 +1,9 @@
 import { InternalServerErrorException } from '@nestjs/common';
+import { Pool } from 'pg';
 
 import { reportDbPoolProvider } from './report-db-pool.provider';
+
+const EXPECTED_POOL_CLASS = Pool;
 
 /**
  * Unit tests for `reportDbPoolProvider`'s credential-resolution factory.
@@ -8,6 +11,10 @@ import { reportDbPoolProvider } from './report-db-pool.provider';
  * Design D4 (fail-closed): the read-only pool MUST NOT silently fall back to
  * the main write-capable credentials in production. Missing REPORTS_DB_USER
  * in production is a BOOT FAILURE, not a warning.
+ *
+ * F3 cutover: the factory builds its OWN `pg.Pool` (design decision — the
+ * report-engine does NOT go through the Drizzle aggregation port), replacing
+ * the incumbent's own Sequelize pool. Same env vars, same fail-closed guard.
  */
 describe('reportDbPoolProvider', () => {
   const ORIGINAL_ENV = { ...process.env };
@@ -61,6 +68,28 @@ describe('reportDbPoolProvider', () => {
       process.env['REPORTS_DB_PASSWORD'] = 'secret';
 
       expect(() => buildPool()).not.toThrow();
+    });
+  });
+
+  describe('Scenario: F3 cutover — the factory builds a pg.Pool, not a Sequelize instance', () => {
+    it('returns an instance of pg.Pool', () => {
+      process.env['NODE_ENV'] = 'test';
+      delete process.env['REPORTS_DB_USER'];
+
+      const pool = buildPool();
+
+      expect(pool).toBeInstanceOf(EXPECTED_POOL_CLASS);
+    });
+
+    it('the built pool exposes the pg.Pool query surface (query/connect/end)', () => {
+      process.env['NODE_ENV'] = 'test';
+      delete process.env['REPORTS_DB_USER'];
+
+      const pool = buildPool() as { query: unknown; connect: unknown; end: unknown };
+
+      expect(typeof pool.query).toBe('function');
+      expect(typeof pool.connect).toBe('function');
+      expect(typeof pool.end).toBe('function');
     });
   });
 });

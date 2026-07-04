@@ -37,21 +37,21 @@ input ReportingUpdateReportsFavoritesInput {
 }
 type Query {
   reportingFindReportFavorite(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): ReportingReportFavorite
 
   reportingFindReportFavoriteById(
     reportId: ID
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): ReportingReportFavorite
 
   reportingGetReportsFavorites(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [ReportingReportFavorite]!
 
-  reportingPaginateReportsFavorites(query: QueryStatement, constraint: QueryStatement): Pagination!
+  reportingPaginateReportsFavorites(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
@@ -63,16 +63,16 @@ type Mutation {
 
   reportingUpdateReportFavoriteById(
     payload: ReportingUpdateReportFavoriteByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): ReportingReportFavorite
 
   reportingDeleteReportFavoriteById(
     reportId: ID!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): ReportingReportFavorite
 
   reportingDeleteReportsFavorites(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [ReportingReportFavorite]!
 }

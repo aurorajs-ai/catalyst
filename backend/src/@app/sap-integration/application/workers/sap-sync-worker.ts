@@ -3,7 +3,7 @@ import {
   SapIntegrationSapSyncErrorStageEnum,
 } from '@api/graphql';
 import { SapClient, mergeSpecs } from '@app/sap-integration/infrastructure/services';
-import { KeyedHandlerRegistry } from '@aurora/modules';
+import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry';
 import type { SapEvent, SapEventProjector } from '@bridges/sap-integration';
 import { SAP_SYNC_QUEUE } from '@config/bullmq';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';

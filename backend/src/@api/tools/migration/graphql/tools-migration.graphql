@@ -79,44 +79,44 @@ input ToolsUpdateMigrationsInput {
   executedAt: GraphQLISODateTime
 }
 type Query {
-  toolsFindMigration(query: QueryStatement, constraint: QueryStatement): ToolsMigration
+  toolsFindMigration(query: QueryStatementInput, constraint: QueryStatementInput): ToolsMigration
 
-  toolsFindMigrationById(id: ID, constraint: QueryStatement): ToolsMigration
+  toolsFindMigrationById(id: ID, constraint: QueryStatementInput): ToolsMigration
 
-  toolsGetMigrations(query: QueryStatement, constraint: QueryStatement): [ToolsMigration]!
+  toolsGetMigrations(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsMigration]!
 
-  toolsPaginateMigrations(query: QueryStatement, constraint: QueryStatement): Pagination!
+  toolsPaginateMigrations(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
   toolsUpdateMigrationById(
     payload: ToolsUpdateMigrationByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): ToolsMigration
 
   toolsUpdateMigrations(
     payload: ToolsUpdateMigrationsInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [ToolsMigration]!
 
-  toolsDeleteMigrationById(id: ID!, constraint: QueryStatement): ToolsMigration
+  toolsDeleteMigrationById(id: ID!, constraint: QueryStatementInput): ToolsMigration
 
-  toolsDeleteMigrations(query: QueryStatement, constraint: QueryStatement): [ToolsMigration]!
+  toolsDeleteMigrations(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsMigration]!
 
   # additionalApis
   toolsUpScriptMigration(
     payload: ToolsUpdateMigrationByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): Boolean!
 
   toolsDownScriptMigration(
     payload: ToolsUpdateMigrationByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): Boolean!
 
   toolsRunScriptsMigration(
     payload: ToolsUpdateMigrationByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): Boolean!
 }

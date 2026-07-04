@@ -1,4 +1,5 @@
-import { DynamicModule, Module } from '@nestjs/common';
+import { DynamicModule, Inject, Module, OnApplicationShutdown, Optional } from '@nestjs/common';
+import type { Pool } from 'pg';
 
 import { AURORA_REPORT } from './aurora-report.token';
 import {
@@ -10,6 +11,7 @@ import { checkCardinality } from './report-cardinality.guard';
 import type { ReportCube } from './report-cube.types';
 import { validateCubeRegistration } from './report-cube.validator';
 import { reportDbPoolProvider } from './report-db-pool.provider';
+import { REPORT_DB_POOL } from './report-db-pool.token';
 import { ReportPreflightService } from './report-preflight.service';
 import { ReportQueryBuilder } from './report-query.builder';
 import { ReportRegistry } from './report-registry';
@@ -40,7 +42,27 @@ import { ServerMode } from './result-modes/server-mode';
  * HR-PORTS-001 COMPLY: no imports from @app or @api.
  */
 @Module({})
-export class ReportEngineModule {
+export class ReportEngineModule implements OnApplicationShutdown {
+  constructor(
+    // @Optional: the bare (non-forFeature) module class carries no provider for
+    // the token — only the DynamicModule returned by forFeature does.
+    @Optional()
+    @Inject(REPORT_DB_POOL)
+    private readonly reportDbPool: Pool | undefined,
+  ) {}
+
+  /**
+   * Ends the report pool on shutdown — without it, the pool's open sockets
+   * keep the Node event loop alive after `app.close()`, hanging every Jest
+   * e2e run ("Jest did not exit one second after the test run has
+   * completed"). Mirrors `DrizzleConfigModule`'s teardown (core-back).
+   */
+  async onApplicationShutdown(): Promise<void> {
+    if (this.reportDbPool && !this.reportDbPool.ended) {
+      await this.reportDbPool.end();
+    }
+  }
+
   /**
    * Creates a dynamic NestJS module that registers the provided cubes inside
    * the engine's own DI scope — where `ReportRegistry` lives — so the registry

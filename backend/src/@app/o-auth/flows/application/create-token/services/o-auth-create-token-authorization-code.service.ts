@@ -1,11 +1,19 @@
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthSequelizeAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
+import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token';
 import { oAuthResolveApplicationClient } from '@app/o-auth/shared';
-import { ACCOUNT_LOADER, type IAccountLoader, type IJwtSigner, JWT_SIGNER } from '@aurora/modules';
+import type { QueryStatement } from '@aurorajs.dev/core-back';
+// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
+// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+import {
+  ACCOUNT_LOADER,
+  type IAccountLoader,
+  type IJwtSigner,
+  JWT_SIGNER,
+} from '@aurora/modules/authentication/domain/ports';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { InvalidGrantError, InvalidRequestError } from '../../../domain/errors';
@@ -39,7 +47,7 @@ export class OAuthCreateTokenAuthorizationCodeService {
     @Inject(ACCOUNT_LOADER)
     private readonly accountLoader: IAccountLoader,
     private readonly findApplication: OAuthFindApplicationService,
-    private readonly authCodeRepo: OAuthSequelizeAuthorizationCodeRepository,
+    private readonly authCodeRepo: OAuthDrizzleAuthorizationCodeRepository,
     private readonly createAccessToken: OAuthCreateAccessTokenService,
     private readonly createRefreshToken: OAuthCreateRefreshTokenService,
     private readonly createCredential: OAuthCreateCredentialService,
@@ -57,8 +65,8 @@ export class OAuthCreateTokenAuthorizationCodeService {
 
     // 2. Look up the authorization code by its code string value.
     // All failure modes (not found, expired, mismatched bindings) → invalid_grant.
-    const authCode = await this.authCodeRepo.repository.findOne({
-      where: { code: payload.code },
+    const authCode = await this.authCodeRepo.find({
+      queryStatement: { where: { code: { eq: payload.code } } } satisfies QueryStatement,
     });
 
     if (!authCode) throw new InvalidGrantError();

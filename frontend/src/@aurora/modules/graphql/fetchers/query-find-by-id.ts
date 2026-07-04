@@ -14,7 +14,7 @@ export function queryFindById<T>(
   variables?: FindByIdVariables,
 ): Observable<T | null> {
   const apollo = inject(Apollo);
-  const query = fields ? parseGqlFields(statement, fields, variables?.constraint ?? {}) : statement;
+  const query = fields ? parseGqlFields(statement, fields) : statement;
 
   return apollo
     .query<Record<string, T>>({

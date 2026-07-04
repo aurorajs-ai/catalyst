@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { ToolsKeyValueModel } from './infrastructure/sequelize/tools-sequelize-key-value.model';
-export { ToolsSequelizeKeyValueRepository } from './infrastructure/sequelize/tools-sequelize-key-value.repository';
+export { ToolsDrizzleKeyValueRepository } from './infrastructure/drizzle/tools-drizzle-key-value.repository';
+export { toolsKeyValueTable } from './infrastructure/drizzle/tools-drizzle-key-value.schema';
 
 // 3 - export services
 export {

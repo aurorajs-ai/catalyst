@@ -42,10 +42,14 @@ import {
   ReportingExecuteReportReportHandler,
   ReportingGetReportingCatalogReportHandler,
 } from '@app/reporting/report';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Sequelize } from 'sequelize-typescript';
+import { sql } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AppModule } from '../../../src/app.module';
+
+type Row = Record<string, unknown>;
 
 // ---------------------------------------------------------------------------
 // DB-dependent gate — skip the whole suite unless REPORTING_E2E=true
@@ -55,7 +59,7 @@ const describeOrSkip = RUN_E2E ? describe : describe.skip;
 
 describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
   let app: INestApplication;
-  let sequelize: Sequelize;
+  let db: NodePgDatabase;
 
   // A minimal fake HandlerMeta carrying all permissions and an empty tenant list
   // (system reports have null tenantId → they are always visible).
@@ -76,7 +80,7 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
     app = moduleRef.createNestApplication();
     await app.init();
 
-    sequelize = app.get(Sequelize);
+    db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
   });
 
   afterAll(async () => {
@@ -144,14 +148,13 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
     // Give the fire-and-forget cache update time to settle (it is intentionally async)
     await new Promise((resolve) => setTimeout(resolve, 500));
 
-    const [rows] = await sequelize.query(
-      `SELECT last_run_at, last_row_count FROM reporting_report
-       WHERE definition_key = 'reporting.iam.accounts-by-role' AND is_system = true
-       LIMIT 1`,
-      { raw: true },
-    );
+    const { rows } = await db.execute<Row>(sql`
+      SELECT last_run_at, last_row_count FROM reporting_report
+      WHERE definition_key = 'reporting.iam.accounts-by-role' AND is_system = true
+      LIMIT 1
+    `);
 
-    const row = (rows as Array<{ last_run_at: Date | null; last_row_count: number | null }>)[0];
+    const row = rows[0] as { last_run_at: Date | null; last_row_count: number | null } | undefined;
 
     expect(row).toBeDefined();
     expect(row?.last_run_at).not.toBeNull();

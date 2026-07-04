@@ -1,10 +1,8 @@
-// SYNTHESIZED — TDD spec for ToolsDownScriptMigrationHandler.
+// SYNTHESIZED — TDD spec for ToolsDownScriptMigrationHandler (Drizzle port, F3).
 import { ToolsMigration, ToolsUpdateMigrationByIdInput } from '@api/graphql';
 import { ToolsFindMigrationByIdService } from '@app/tools/migration';
-import { ToolsMigrationModel } from '@app/tools/migration/infrastructure/sequelize/tools-sequelize-migration.model';
 import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services';
 import { HttpException, NotFoundException } from '@nestjs/common';
-import { getModelToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import { ToolsDownScriptMigrationHandler } from './tools-down-script-migration.handler';
 
@@ -13,7 +11,6 @@ describe('ToolsDownScriptMigrationHandler', () => {
 
   const findMigrationByIdService = { main: jest.fn() };
   const executeMigrationService = { executeDdl: jest.fn() };
-  const migrationModelStub = { findOne: jest.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
@@ -24,7 +21,6 @@ describe('ToolsDownScriptMigrationHandler', () => {
         ToolsDownScriptMigrationHandler,
         { provide: ToolsFindMigrationByIdService, useValue: findMigrationByIdService },
         { provide: ToolsExecuteMigrationService, useValue: executeMigrationService },
-        { provide: getModelToken(ToolsMigrationModel), useValue: migrationModelStub },
       ],
     }).compile();
 
@@ -39,7 +35,6 @@ describe('ToolsDownScriptMigrationHandler', () => {
       downScript: 'ALTER TABLE "User" DROP COLUMN "phone";',
     };
     findMigrationByIdService.main.mockResolvedValue(migration);
-    migrationModelStub.findOne.mockResolvedValue({ update: jest.fn() });
     executeMigrationService.executeDdl.mockResolvedValue(undefined);
 
     await handler.main(payload, undefined, handlerMeta);
@@ -56,10 +51,8 @@ describe('ToolsDownScriptMigrationHandler', () => {
       isActive: true,
       isExecuted: true,
     };
-    const modelInstance = { update: jest.fn().mockResolvedValue(undefined) };
 
     findMigrationByIdService.main.mockResolvedValue(migration);
-    migrationModelStub.findOne.mockResolvedValue(modelInstance);
     executeMigrationService.executeDdl.mockResolvedValue(undefined);
 
     const result = await handler.main(payload, undefined, handlerMeta);
@@ -67,8 +60,10 @@ describe('ToolsDownScriptMigrationHandler', () => {
     expect(result).toBe(true);
 
     const [callArg] = executeMigrationService.executeDdl.mock.calls[0] as [
-      { flagUpdates: Record<string, unknown> },
+      { migrationId: string; flagUpdates: Record<string, unknown> },
     ];
+
+    expect(callArg.migrationId).toBe('uuid-mig');
 
     // isExecuted=false and executedAt=null MUST be set (D5)
     expect(callArg.flagUpdates).toMatchObject({ isExecuted: false, executedAt: null });
@@ -91,7 +86,6 @@ describe('ToolsDownScriptMigrationHandler', () => {
       name: 'no_script',
       downScript: null,
     });
-    migrationModelStub.findOne.mockResolvedValue({ update: jest.fn() });
 
     await expect(handler.main(payload, undefined, handlerMeta)).rejects.toThrow(HttpException);
   });
@@ -103,7 +97,6 @@ describe('ToolsDownScriptMigrationHandler', () => {
       name: 'bad_migration',
       downScript: 'INVALID SQL;',
     });
-    migrationModelStub.findOne.mockResolvedValue({ update: jest.fn() });
     executeMigrationService.executeDdl.mockRejectedValue(
       new HttpException({ translation: 'tools.error.migrationExecutionFailed' }, 422),
     );

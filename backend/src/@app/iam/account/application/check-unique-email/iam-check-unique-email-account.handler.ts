@@ -17,8 +17,11 @@ export class IamCheckUniqueEmailAccountHandler {
   ): Promise<boolean> {
     const normalized = email.toLowerCase();
     const avoid = new Set(avoidEmails.map((value) => value.toLowerCase()));
+    // Aurora Query DSL leaf form is REQUIRED — a bare `{ email: normalized }` shorthand
+    // (Sequelize-style) is rejected by QueryDslValidator's default-deny whitelist
+    // (F3 Drizzle cutover).
     const matches = await this.getService.main(
-      { where: { email: normalized } },
+      { where: { email: { eq: normalized } } },
       undefined,
       handlerMeta,
     );

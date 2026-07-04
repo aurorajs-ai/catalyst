@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { IamUserModel } from './infrastructure/sequelize/iam-sequelize-user.model';
-export { IamSequelizeUserRepository } from './infrastructure/sequelize/iam-sequelize-user.repository';
+export { IamDrizzleUserRepository } from './infrastructure/drizzle/iam-drizzle-user.repository';
+export { iamUserTable } from './infrastructure/drizzle/iam-drizzle-user.schema';
 
 // 3 - export services
 export {
@@ -30,6 +30,7 @@ export {
 
 // 4 - export handlers
 export {
+  IamCountUserHandler,
   IamCreateUserHandler,
   IamDeleteUserByIdHandler,
   IamDeleteUsersHandler,
@@ -60,6 +61,7 @@ import { IamUpdateUserByIdService } from './application/update/iam-update-user-b
 import { IamUpdateUsersService } from './application/update/iam-update-users.service';
 
 // 6 - import handlers
+import { IamCountUserHandler } from './application/count/iam-count-user.handler';
 import { IamCreateUserHandler } from './application/create/iam-create-user.handler';
 import { IamDeleteUserByIdHandler } from './application/delete/iam-delete-user-by-id.handler';
 import { IamDeleteUsersHandler } from './application/delete/iam-delete-users.handler';
@@ -74,6 +76,7 @@ import { IamUpdateUsersHandler } from './application/update/iam-update-users.han
 
 export const IamUserHandlers = [
   IamCreateUserHandler,
+  IamCountUserHandler,
   IamPaginateUsersHandler,
   IamGetUsersHandler,
   IamFindUserByIdHandler,

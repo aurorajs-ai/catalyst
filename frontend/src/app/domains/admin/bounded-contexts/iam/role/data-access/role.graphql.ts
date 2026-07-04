@@ -37,7 +37,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query IamPaginateRoles($query: QueryStatement, $constraint: QueryStatement) {
+  query IamPaginateRoles($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: iamPaginateRoles(query: $query, constraint: $constraint) {
       total
       rows
@@ -47,7 +47,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query IamGetRoles($query: QueryStatement, $constraint: QueryStatement) {
+  query IamGetRoles($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: iamGetRoles(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -56,7 +56,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query IamFindRoleById($id: ID, $constraint: QueryStatement) {
+  query IamFindRoleById($id: ID, $constraint: QueryStatementInput) {
     object: iamFindRoleById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -65,7 +65,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query IamFindRole($query: QueryStatement, $constraint: QueryStatement) {
+  query IamFindRole($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: iamFindRole(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -94,7 +94,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation IamUpdateRoleById (
     $payload: IamUpdateRoleByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamUpdateRoleById (
       payload: $payload
@@ -108,8 +108,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation IamUpdateRoles (
     $payload: IamUpdateRolesInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamUpdateRoles (
       payload: $payload
@@ -124,7 +124,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation IamDeleteRoleById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamDeleteRoleById (
       id: $id
@@ -137,8 +137,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation IamDeleteRoles (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamDeleteRoles (
       query: $query
@@ -153,7 +153,7 @@ export const deleteMutation = gql`
 export const inheritPermissionsRoleRoleMutation = gql`
   mutation IamInheritPermissionsRoleRole(
     $payload: IamUpdateRoleByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamInheritPermissionsRoleRole(payload: $payload, constraint: $constraint)
   }

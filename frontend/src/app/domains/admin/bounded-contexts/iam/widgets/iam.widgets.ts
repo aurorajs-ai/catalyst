@@ -22,7 +22,6 @@
  */
 import type { ChartSeries } from '@aurora';
 import { defineChartWidget, defineStatWidget, provideWidget, WIDGET_CATEGORY } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-front';
 import gql from 'graphql-tag';
 
 // ── Stat data source ──────────────────────────────────────────────────────────
@@ -34,7 +33,7 @@ import gql from 'graphql-tag';
  * "Active accounts" label) — isActive is distinct from soft-delete (deletedAt).
  */
 const accountCountQuery = gql`
-  query IamCountAccounts($query: QueryStatement, $constraint: QueryStatement) {
+  query IamCountAccounts($query: QueryStatementInput, $constraint: QueryStatementInput) {
     count: iamCountAccount(query: $query, constraint: $constraint)
   }
 `;
@@ -55,7 +54,7 @@ function mapCountToTotal(raw: unknown): number {
  * Uses `limit: 10_000` — accounts is a bounded-size admin entity.
  */
 const accountTypesQuery = gql`
-  query IamGetAccountTypes($query: QueryStatement, $constraint: QueryStatement) {
+  query IamGetAccountTypes($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: iamGetAccounts(query: $query, constraint: $constraint) {
       id
       type
@@ -115,7 +114,7 @@ export const iamWidgetProviders = [
       source: {
         kind: 'graphql',
         document: accountCountQuery,
-        variables: { query: { where: { isActive: { [Operator.eq]: true } } } },
+        variables: { query: { where: { isActive: { eq: true } } } },
         map: mapCountToTotal,
         fetchPolicy: 'network-only',
       },

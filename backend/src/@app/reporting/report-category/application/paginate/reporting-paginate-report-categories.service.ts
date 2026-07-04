@@ -3,13 +3,13 @@
  * @source cliter/reporting/report-category.aurora.yaml
  */
 import { ReportingReportCategory } from '@api/graphql';
-import { ReportingSequelizeReportCategoryRepository } from '@app/reporting/report-category';
+import { ReportingDrizzleReportCategoryRepository } from '@app/reporting/report-category';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ReportingPaginateReportCategoriesService {
-  constructor(private readonly repository: ReportingSequelizeReportCategoryRepository) {}
+  constructor(private readonly repository: ReportingDrizzleReportCategoryRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

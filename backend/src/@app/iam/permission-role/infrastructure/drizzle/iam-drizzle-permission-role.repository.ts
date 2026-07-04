@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/permission-role.aurora.yaml
+ */
+import {
+  IamCreatePermissionRoleInput,
+  IamPermissionRole,
+  IamUpdatePermissionRoleByIdInput,
+  IamUpdatePermissionsRolesInput,
+} from '@api/graphql';
+import { iamPermissionRoleTable } from '@app/iam/permission-role';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamDrizzlePermissionRoleRepository extends DrizzleCatalystRepository<
+  typeof iamPermissionRoleTable.$inferSelect,
+  IamPermissionRole,
+  IamCreatePermissionRoleInput,
+  IamUpdatePermissionRoleByIdInput,
+  IamUpdatePermissionsRolesInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = iamPermissionRoleTable;
+    this.queryKey = 'iamPermissionRole';
+    this.aggregateName = 'IamPermissionRole';
+  }
+}

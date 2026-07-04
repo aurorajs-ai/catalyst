@@ -3,13 +3,13 @@
  * @source cliter/lacrem/shipment.aurora.yaml
  */
 import { LacremShipment } from '@api/graphql';
-import { LacremSequelizeShipmentRepository } from '@app/lacrem/shipment';
+import { LacremDrizzleShipmentRepository } from '@app/lacrem/shipment';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class LacremFindShipmentByIdService {
-  constructor(private readonly repository: LacremSequelizeShipmentRepository) {}
+  constructor(private readonly repository: LacremDrizzleShipmentRepository) {}
 
   async main(
     id: string,

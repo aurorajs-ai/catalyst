@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { LacremShipmentModel } from './infrastructure/sequelize/lacrem-sequelize-shipment.model';
-export { LacremSequelizeShipmentRepository } from './infrastructure/sequelize/lacrem-sequelize-shipment.repository';
+export { LacremDrizzleShipmentRepository } from './infrastructure/drizzle/lacrem-drizzle-shipment.repository';
+export { lacremShipmentTable } from './infrastructure/drizzle/lacrem-drizzle-shipment.schema';
 
 // 3 - export services
 export {

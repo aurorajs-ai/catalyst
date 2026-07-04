@@ -6,7 +6,7 @@ import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
-  getRelationIncludes,
+  getRelationsNode,
   queryFindById,
   queryPaginate,
   type DataTableData,
@@ -17,13 +17,13 @@ import { REPORT_DETAIL_CONFIG } from './report.detail-config';
 import { REPORT_LIST_CONFIG } from './report.list-config';
 export const reportListResolver: ResolveFn<DataTableData<ReportingReport>> = () => {
   const { queryPagination, paginationKey, fields } = REPORT_LIST_CONFIG;
-  const include = getRelationIncludes(getReportStandaloneColumns());
+  const relations = getRelationsNode(getReportStandaloneColumns());
   return queryPaginate<ReportingReport>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
-      include: include.length > 0 ? include : undefined,
+      relations,
     },
   });
 };

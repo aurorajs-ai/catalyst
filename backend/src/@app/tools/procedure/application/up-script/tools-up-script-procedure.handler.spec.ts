@@ -1,14 +1,14 @@
-// SYNTHESIZED — TDD spec for ToolsUpScriptProcedureHandler.
+// SYNTHESIZED — TDD spec for ToolsUpScriptProcedureHandler (Drizzle port, F3).
+// Drops the Sequelize model-instance fetch entirely — executeDdl now updates
+// flags via a parameterized UPDATE by procedureId inside the service itself.
 import {
   ToolsProcedure,
   ToolsProcedureTypeEnum,
   ToolsUpdateProcedureByIdInput,
 } from '@api/graphql';
 import { ToolsFindProcedureByIdService } from '@app/tools/procedure';
-import { ToolsProcedureModel } from '@app/tools/procedure/infrastructure/sequelize/tools-sequelize-procedure.model';
 import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
 import { HttpException, NotFoundException } from '@nestjs/common';
-import { getModelToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import { ToolsUpScriptProcedureHandler } from './tools-up-script-procedure.handler';
 
@@ -17,7 +17,6 @@ describe('ToolsUpScriptProcedureHandler', () => {
 
   const findProcedureByIdService = { main: jest.fn() };
   const executeProcedureService = { executeDdl: jest.fn() };
-  const procedureModelStub = { findOne: jest.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
@@ -28,7 +27,6 @@ describe('ToolsUpScriptProcedureHandler', () => {
         ToolsUpScriptProcedureHandler,
         { provide: ToolsFindProcedureByIdService, useValue: findProcedureByIdService },
         { provide: ToolsExecuteProcedureService, useValue: executeProcedureService },
-        { provide: getModelToken(ToolsProcedureModel), useValue: procedureModelStub },
       ],
     }).compile();
 
@@ -45,9 +43,6 @@ describe('ToolsUpScriptProcedureHandler', () => {
       upScript: 'CREATE OR REPLACE FUNCTION foo() ...',
     };
     findProcedureByIdService.main.mockResolvedValue(procedure);
-    procedureModelStub.findOne.mockResolvedValue({
-      update: jest.fn().mockResolvedValue(undefined),
-    });
     executeProcedureService.executeDdl.mockResolvedValue(undefined);
 
     await handler.main(payload, undefined, handlerMeta);
@@ -70,10 +65,8 @@ describe('ToolsUpScriptProcedureHandler', () => {
       isActive: false,
       isExecuted: false,
     };
-    const modelInstance = { update: jest.fn().mockResolvedValue(undefined) };
 
     findProcedureByIdService.main.mockResolvedValue(procedure);
-    procedureModelStub.findOne.mockResolvedValue(modelInstance);
     executeProcedureService.executeDdl.mockResolvedValue(undefined);
 
     const result = await handler.main(payload, undefined, handlerMeta);
@@ -81,8 +74,11 @@ describe('ToolsUpScriptProcedureHandler', () => {
     expect(result).toBe(true);
 
     const [callArg] = executeProcedureService.executeDdl.mock.calls[0] as [
-      { flagUpdates: Record<string, unknown> },
+      { procedureId: string; flagUpdates: Record<string, unknown> },
     ];
+
+    // Drizzle port: procedureId travels instead of a live Sequelize model instance.
+    expect(callArg.procedureId).toBe('uuid-ver');
 
     // Execution state flags MUST be set
     expect(callArg.flagUpdates).toMatchObject({ isExecuted: true, isUpdated: false });
@@ -108,7 +104,6 @@ describe('ToolsUpScriptProcedureHandler', () => {
       version: 1,
       upScript: null,
     });
-    procedureModelStub.findOne.mockResolvedValue({ update: jest.fn() });
 
     await expect(handler.main(payload, undefined, handlerMeta)).rejects.toThrow(HttpException);
   });
@@ -122,7 +117,6 @@ describe('ToolsUpScriptProcedureHandler', () => {
       version: 1,
       upScript: 'CREATE OR REPLACE FUNCTION bad_fn() ...',
     });
-    procedureModelStub.findOne.mockResolvedValue({ update: jest.fn() });
     executeProcedureService.executeDdl.mockRejectedValue(
       new HttpException({ translation: 'tools.error.ddlExecutionFailed' }, 422),
     );

@@ -95,4 +95,26 @@ describe('ReportEngineModule.forFeature — cross-module DI scope', () => {
       /missing a tenantColumns entry/,
     );
   });
+
+  it('ends the report pg.Pool on application shutdown (jest exits cleanly, no leaked sockets)', async () => {
+    // The report pool is the engine's OWN connection (separate read-only
+    // credentials); without teardown its sockets keep the Node event loop
+    // alive after app.close() — the "Jest did not exit one second after the
+    // test run has completed" hang. Mirrors DrizzleConfigModule's teardown.
+    const fakePool = { end: jest.fn().mockResolvedValue(undefined), ended: false };
+    const moduleInstance = new ReportEngineModule(fakePool as never);
+
+    await moduleInstance.onApplicationShutdown();
+
+    expect(fakePool.end).toHaveBeenCalledTimes(1);
+  });
+
+  it('shutdown is a no-op when the pool is already ended (no double-end crash)', async () => {
+    const fakePool = { end: jest.fn().mockResolvedValue(undefined), ended: true };
+    const moduleInstance = new ReportEngineModule(fakePool as never);
+
+    await moduleInstance.onApplicationShutdown();
+
+    expect(fakePool.end).not.toHaveBeenCalled();
+  });
 });

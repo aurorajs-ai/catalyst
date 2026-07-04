@@ -1,29 +1,32 @@
+import type { OrderClause } from '../../../query-dsl';
 import { buildSortOrder } from './build-sort-order';
 
 describe('buildSortOrder', () => {
   it('returns the fallback when sorting is empty', () => {
-    expect(buildSortOrder([])).toEqual([['rowId', 'DESC']]);
+    expect(buildSortOrder([])).toEqual([{ field: 'rowId', dir: 'desc' }]);
   });
 
   it('honors the fallback column and direction overrides', () => {
-    expect(buildSortOrder([], 'createdAt', 'ASC')).toEqual([['createdAt', 'ASC']]);
+    expect(buildSortOrder([], 'createdAt', 'asc')).toEqual([{ field: 'createdAt', dir: 'asc' }]);
   });
 
   it('maps a single sort entry and appends the fallback', () => {
     expect(buildSortOrder([{ id: 'name', desc: false }])).toEqual([
-      ['name', 'ASC'],
-      ['rowId', 'ASC'],
+      { field: 'name', dir: 'asc' },
+      { field: 'rowId', dir: 'asc' },
     ]);
   });
 
   it('does not duplicate the fallback when it is already in the sort', () => {
-    expect(buildSortOrder([{ id: 'rowId', desc: true }])).toEqual([['rowId', 'DESC']]);
+    expect(buildSortOrder([{ id: 'rowId', desc: true }])).toEqual([
+      { field: 'rowId', dir: 'desc' },
+    ]);
   });
 
-  it('splits dotted ids into the array form for relation columns', () => {
+  it('keeps the dot-path in field for relation columns (no array split)', () => {
     expect(buildSortOrder([{ id: 'boundedContext.name', desc: false }])).toEqual([
-      ['boundedContext', 'name', 'ASC'],
-      ['rowId', 'ASC'],
+      { field: 'boundedContext.name', dir: 'asc' },
+      { field: 'rowId', dir: 'asc' },
     ]);
   });
 
@@ -34,9 +37,17 @@ describe('buildSortOrder', () => {
         { id: 'name', desc: false },
       ]),
     ).toEqual([
-      ['boundedContext', 'name', 'DESC'],
-      ['name', 'ASC'],
-      ['rowId', 'DESC'],
+      { field: 'boundedContext.name', dir: 'desc' },
+      { field: 'name', dir: 'asc' },
+      { field: 'rowId', dir: 'desc' },
     ]);
+  });
+
+  it('emits entries assignable to the DSL order contract (compile-time anchor)', () => {
+    // If the builder regressed to the Sequelize `string[][]` shape, this
+    // `satisfies`-typed assignment would fail the type-checked test build.
+    const order: OrderClause[] = buildSortOrder([{ id: 'name', desc: false }]);
+    expect(order.every((entry) => typeof entry.field === 'string')).toBe(true);
+    expect(order.every((entry) => entry.dir === 'asc' || entry.dir === 'desc')).toBe(true);
   });
 });

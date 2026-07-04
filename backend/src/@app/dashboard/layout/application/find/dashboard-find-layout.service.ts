@@ -3,13 +3,13 @@
  * @source cliter/dashboard/layout.aurora.yaml
  */
 import { DashboardLayout } from '@api/graphql';
-import { DashboardSequelizeLayoutRepository } from '@app/dashboard/layout';
+import { DashboardDrizzleLayoutRepository } from '@app/dashboard/layout';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class DashboardFindLayoutService {
-  constructor(private readonly repository: DashboardSequelizeLayoutRepository) {}
+  constructor(private readonly repository: DashboardDrizzleLayoutRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

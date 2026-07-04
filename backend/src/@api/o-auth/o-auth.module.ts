@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth
  */
-import { OAuthHandlers, OAuthModels, OAuthRepositories, OAuthServices } from '@app/o-auth';
+import { OAuthHandlers, OAuthRepositories, OAuthServices } from '@app/o-auth';
 import { OAuthFlowsHandlers, OAuthFlowsServices } from '@app/o-auth/flows';
 import { TokenRetentionService } from '@app/o-auth/shared';
 import { AuthenticationModule } from '@aurora/modules';
@@ -11,7 +11,6 @@ import { OAuthApplicationProvisionerAdapter } from '@bridges/o-auth/application/
 import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
-import { SequelizeModule } from '@nestjs/sequelize';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { OAuthAccessTokenApiControllers, OAuthAccessTokenApiResolvers } from './access-token';
 import { OAuthApplicationApiControllers, OAuthApplicationApiResolvers } from './application';
@@ -34,7 +33,6 @@ import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope';
 @Module({
   imports: [
     SharedModule,
-    SequelizeModule.forFeature([...OAuthModels]),
     AuthenticationModule,
     ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([{ name: 'default', limit: 100, ttl: 60_000 }]),

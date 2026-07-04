@@ -79,18 +79,24 @@ input PartnerUpdatePartnerReplicasInput {
 }
 type Query {
   partnerFindPartnerReplica(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): PartnerPartnerReplica
 
-  partnerFindPartnerReplicaById(id: ID, constraint: QueryStatement): PartnerPartnerReplica
+  partnerFindPartnerReplicaById(
+    id: ID
+    constraint: QueryStatementInput
+  ): PartnerPartnerReplica
 
   partnerGetPartnerReplicas(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [PartnerPartnerReplica]!
 
-  partnerPaginatePartnerReplicas(query: QueryStatement, constraint: QueryStatement): Pagination!
+  partnerPaginatePartnerReplicas(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
@@ -98,21 +104,24 @@ type Mutation {
 
   partnerUpdatePartnerReplicaById(
     payload: PartnerUpdatePartnerReplicaByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): PartnerPartnerReplica
 
   partnerUpdatePartnerReplicas(
     payload: PartnerUpdatePartnerReplicasInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [PartnerPartnerReplica]!
 
   partnerUpsertPartnerReplica(payload: PartnerUpdatePartnerReplicaByIdInput!): PartnerPartnerReplica
 
-  partnerDeletePartnerReplicaById(id: ID!, constraint: QueryStatement): PartnerPartnerReplica
+  partnerDeletePartnerReplicaById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): PartnerPartnerReplica
 
   partnerDeletePartnerReplicas(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [PartnerPartnerReplica]!
 }

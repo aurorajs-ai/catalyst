@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamSequelizeAccountRepository } from '@app/iam/account';
+import { IamDrizzleAccountRepository } from '@app/iam/account';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamDeleteAccountsService {
-  constructor(private readonly repository: IamSequelizeAccountRepository) {}
+  constructor(private readonly repository: IamDrizzleAccountRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

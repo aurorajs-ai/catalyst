@@ -20,9 +20,13 @@
  *
  * MANUALLY MAINTAINED — H2.5, design D6 (boot reconciliation).
  */
-import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
+// From @app/iam/shared (leaf constants), NOT @api/iam/iam-bootstrap.seeder: that
+// reverse-layer import (@app → @api) closed a module-load cycle under Jest's
+// ordering — NestJS surfaced it as "A circular dependency has been detected
+// inside HubModule" (an undefined entry in HubModule's providers array).
 import { HubGetAppsService } from '@app/hub/app';
 import { hubAppAccessPermissionName } from '@app/hub/app/domain';
+import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared';
 import { bootstrapSeederIsEnabled } from '@aurora/services';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';

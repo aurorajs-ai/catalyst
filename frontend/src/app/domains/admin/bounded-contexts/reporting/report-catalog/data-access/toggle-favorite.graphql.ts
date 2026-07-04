@@ -5,7 +5,7 @@
  * - Operation:   `reportingToggleReportFavoriteReport` (Mutation)
  * - Auth:        @Auth('reporting.report.get')
  * - Variables:   payload: ReportingUpdateReportByIdInput! (uses `id` field for the report id)
- *                constraint: QueryStatement (optional)
+ *                constraint: QueryStatementInput (optional)
  * - Returns:     Boolean! — true when the report is now favorited, false when unfavorited.
  *
  * BR-REPORT-FAVORITE / BR-HUB-APP-ACCOUNT-001:

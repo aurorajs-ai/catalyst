@@ -1,5 +1,4 @@
 import { computed, type Signal } from '@angular/core';
-import { Operator } from '@aurorajs.dev/core-front';
 import type { ColumnPinningState, Row } from '@tanstack/angular-table';
 import type { Observable } from 'rxjs';
 import { buildFilterWhere } from '../../components/data-table/lib/build-filter-where';
@@ -13,6 +12,11 @@ import {
   type DataTableData,
   type ServerTableState,
 } from '../../components/data-table/types';
+import type {
+  QueryStatement,
+  RelationsBlock,
+  WhereClause,
+} from '../../query-dsl';
 import { useTableColumnOrder } from '../atoms/data-table/use-table-column-order';
 import { useTableColumnPinning } from '../atoms/data-table/use-table-column-pinning';
 import { useTableColumnVisibility } from '../atoms/data-table/use-table-column-visibility';
@@ -26,14 +30,22 @@ import { useDataTable, type DataTableResult } from './use-data-table';
 
 export interface PaginatedDataTableConfig<T> {
   readonly paginate: (input: {
-    query: Record<string, unknown>;
-    constraint?: Record<string, unknown>;
+    query: QueryStatement;
+    constraint?: QueryStatement;
   }) => Observable<DataTableData<T>>;
   readonly columns: DataTableColumnDef<T>[] | (() => DataTableColumnDef<T>[]);
   readonly searchableColumnIds?: string[];
   readonly defaultPageSize?: number;
-  readonly constraint?: () => Record<string, unknown> | null | undefined;
-  readonly relationIncludes?: () => unknown[];
+  /** External `where` constraint ANDed with the user's search/filter where. */
+  readonly constraint?: () => WhereClause | null | undefined;
+  /**
+   * Aurora Query DSL `relations` node shaping the loaded children — derive it
+   * from the columns via `getRelationsNode(columns)` and pass it through
+   * (node object or `undefined`, no emptiness checks needed):
+   *
+   *   relations: () => this.relations
+   */
+  readonly relations?: () => RelationsBlock | undefined;
   readonly getRowId?: (row: T, index: number) => string;
   readonly enableRowSelection?: boolean | ((row: Row<T>) => boolean);
 }
@@ -94,8 +106,8 @@ export function usePaginatedDataTable<T>(
   const tableData = useTableData<T>({ fetch: config.paginate });
 
   function buildFetchInput(): {
-    query: Record<string, unknown>;
-    constraint?: Record<string, unknown>;
+    query: QueryStatement;
+    constraint?: QueryStatement;
   } {
     const order = buildSortOrder(sort.state());
     const offset = pagination.offset();
@@ -104,18 +116,18 @@ export function usePaginatedDataTable<T>(
     const filterWhere = buildFilterWhere(filters.value());
     const userWhere =
       searchWhere && filterWhere
-        ? { [Operator.and]: [searchWhere, filterWhere] }
-        : (searchWhere ?? filterWhere ?? null);
-    const constraintWhere = config.constraint?.() ?? null;
+        ? { and: [searchWhere, filterWhere] }
+        : (searchWhere ?? filterWhere);
+    const constraintWhere = config.constraint?.() ?? undefined;
     const where =
       constraintWhere && userWhere
-        ? { [Operator.and]: [constraintWhere, userWhere] }
+        ? { and: [constraintWhere, userWhere] }
         : (constraintWhere ?? userWhere);
-    const includes = config.relationIncludes?.() ?? [];
-    const include = includes.length > 0 ? includes : undefined;
-    const query: Record<string, unknown> = { where, order, offset, limit, include };
-    const constraint =
-      where || include ? ({ where, include } as Record<string, unknown>) : undefined;
+    const relations = config.relations?.();
+    const query: QueryStatement = { where, order, offset, limit, relations };
+    // Constraint mirrors where+relations so the total reflects the filtered count.
+    const constraint: QueryStatement | undefined =
+      where || relations ? { where, relations } : undefined;
     return { query, constraint };
   }
 

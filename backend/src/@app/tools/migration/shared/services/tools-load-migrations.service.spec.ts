@@ -1,21 +1,23 @@
-import { ToolsMigrationModel } from '@app/tools/migration/infrastructure/sequelize/tools-sequelize-migration.model';
-import { getModelToken } from '@nestjs/sequelize';
+import { ToolsDrizzleMigrationRepository } from '@app/tools/migration';
 import { Test } from '@nestjs/testing';
-import * as fs from 'node:fs';
 import { ToolsLoadMigrationsService } from './tools-load-migrations.service';
+import fs = require('fs');
 
-// Mock node:fs at module level so properties are configurable before any import runs.
-jest.mock('node:fs');
-
-const mockReaddir = jest.mocked(fs.readdirSync);
-const mockReadFile = jest.mocked(fs.readFileSync);
-const mockExists = jest.mocked(fs.existsSync);
+// Targeted per-method spies set up AFTER module load (NOT jest.mock('node:fs') —
+// that hoists above every import and auto-mocks the whole module, which also
+// clobbers fs for transitive imports: the Drizzle repository barrel pulls in
+// bcrypt's native loader, which needs a REAL fs.readdirSync to find its .node
+// binding at import time). spyOn on the CJS `fs` module object (not the frozen
+// `node:fs` ESM namespace) keeps every untouched export real and redefinable.
+const mockReaddir = jest.spyOn(fs, 'readdirSync');
+const mockReadFile = jest.spyOn(fs, 'readFileSync');
+const mockExists = jest.spyOn(fs, 'existsSync');
 
 describe('ToolsLoadMigrationsService', () => {
   let service: ToolsLoadMigrationsService;
 
-  const mockModel = {
-    bulkCreate: jest.fn(),
+  const mockRepository = {
+    insert: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -25,8 +27,8 @@ describe('ToolsLoadMigrationsService', () => {
       providers: [
         ToolsLoadMigrationsService,
         {
-          provide: getModelToken(ToolsMigrationModel),
-          useValue: mockModel,
+          provide: ToolsDrizzleMigrationRepository,
+          useValue: mockRepository,
         },
       ],
     }).compile();
@@ -67,21 +69,21 @@ describe('ToolsLoadMigrationsService', () => {
   describe('onApplicationBootstrap', () => {
     it('upserts one row per SQL file, deriving executionOrder from the NNN prefix', async () => {
       mockFsForMigrations(['0001_create_users.sql', '0002_add_phone.sql']);
-      mockModel.bulkCreate.mockResolvedValue([]);
+      mockRepository.insert.mockResolvedValue(undefined);
 
       await service.onApplicationBootstrap();
 
-      expect(mockModel.bulkCreate).toHaveBeenCalledTimes(1);
-      const [rows, options] = mockModel.bulkCreate.mock.calls[0];
+      expect(mockRepository.insert).toHaveBeenCalledTimes(1);
+      const [rows, options] = mockRepository.insert.mock.calls[0];
       expect(rows).toHaveLength(2);
-      expect(options).toMatchObject({
-        updateOnDuplicate: expect.arrayContaining([
+      expect(options.insertOptions).toMatchObject({
+        conflictUpdateFields: expect.arrayContaining([
           'upScript',
           'downScript',
           'executionOrder',
           'updatedAt',
         ]),
-        conflictAttributes: ['name'],
+        conflictTarget: ['name'],
       });
 
       // executionOrder derived from NNN prefix
@@ -93,47 +95,47 @@ describe('ToolsLoadMigrationsService', () => {
 
     it('derives name from the slug (everything after the NNN_ prefix, without .sql)', async () => {
       mockFsForMigrations(['0001_create_users_table.sql']);
-      mockModel.bulkCreate.mockResolvedValue([]);
+      mockRepository.insert.mockResolvedValue(undefined);
 
       await service.onApplicationBootstrap();
 
-      const rows: Array<Record<string, unknown>> = mockModel.bulkCreate.mock.calls[0][0];
+      const rows: Array<Record<string, unknown>> = mockRepository.insert.mock.calls[0][0];
       expect(rows[0]).toHaveProperty('name', 'create_users_table');
     });
 
     it('upserts by natural key "name" — NOT by UUID', async () => {
       mockFsForMigrations(['0001_create_users.sql']);
-      mockModel.bulkCreate.mockResolvedValue([]);
+      mockRepository.insert.mockResolvedValue(undefined);
 
       await service.onApplicationBootstrap();
 
-      const [, options] = mockModel.bulkCreate.mock.calls[0];
+      const [, options] = mockRepository.insert.mock.calls[0];
       // MUST use name as conflict key — no hardcoded UUID
-      expect(options.conflictAttributes).toEqual(['name']);
-      expect(options.conflictAttributes).not.toContain('id');
+      expect(options.insertOptions.conflictTarget).toEqual(['name']);
+      expect(options.insertOptions.conflictTarget).not.toContain('id');
     });
 
     it('registers rows with isActive:false and isExecuted:false (D6)', async () => {
       mockFsForMigrations(['0001_create_users.sql']);
-      mockModel.bulkCreate.mockResolvedValue([]);
+      mockRepository.insert.mockResolvedValue(undefined);
 
       await service.onApplicationBootstrap();
 
-      const rows: Array<Record<string, unknown>> = mockModel.bulkCreate.mock.calls[0][0];
+      const rows: Array<Record<string, unknown>> = mockRepository.insert.mock.calls[0][0];
       expect(rows[0]).toHaveProperty('isActive', false);
       expect(rows[0]).toHaveProperty('isExecuted', false);
     });
 
     it('is idempotent: two runs produce the same name/executionOrder keys both times', async () => {
       mockFsForMigrations(['0001_my_migration.sql']);
-      mockModel.bulkCreate.mockResolvedValue([]);
+      mockRepository.insert.mockResolvedValue(undefined);
 
       await service.onApplicationBootstrap();
       await service.onApplicationBootstrap();
 
-      expect(mockModel.bulkCreate).toHaveBeenCalledTimes(2);
-      const firstCallRows: Array<Record<string, unknown>> = mockModel.bulkCreate.mock.calls[0][0];
-      const secondCallRows: Array<Record<string, unknown>> = mockModel.bulkCreate.mock.calls[1][0];
+      expect(mockRepository.insert).toHaveBeenCalledTimes(2);
+      const firstCallRows: Array<Record<string, unknown>> = mockRepository.insert.mock.calls[0][0];
+      const secondCallRows: Array<Record<string, unknown>> = mockRepository.insert.mock.calls[1][0];
       // UUIDs differ between runs; the upsert key (name) and executionOrder must be the same.
       expect(
         firstCallRows.map((r) => ({ name: r.name, executionOrder: r.executionOrder })),
@@ -144,7 +146,7 @@ describe('ToolsLoadMigrationsService', () => {
       mockFsForMigrations(['0001_bad.sql'], { '0001_bad.sql': 'no delimiters here' });
 
       await expect(service.onApplicationBootstrap()).rejects.toThrow();
-      expect(mockModel.bulkCreate).not.toHaveBeenCalled();
+      expect(mockRepository.insert).not.toHaveBeenCalled();
     });
 
     it('error message names the offending file path', async () => {
@@ -158,7 +160,7 @@ describe('ToolsLoadMigrationsService', () => {
 
       await service.onApplicationBootstrap();
 
-      expect(mockModel.bulkCreate).not.toHaveBeenCalled();
+      expect(mockRepository.insert).not.toHaveBeenCalled();
     });
 
     it('fails fast when a SQL file has a non-numeric prefix (e.g. "create_users.sql")', async () => {
@@ -167,7 +169,7 @@ describe('ToolsLoadMigrationsService', () => {
       await expect(service.onApplicationBootstrap()).rejects.toThrow(
         /create_users\.sql.*numeric prefix/i,
       );
-      expect(mockModel.bulkCreate).not.toHaveBeenCalled();
+      expect(mockRepository.insert).not.toHaveBeenCalled();
     });
 
     it('error message names the offending file path for non-numeric prefix', async () => {
@@ -178,11 +180,11 @@ describe('ToolsLoadMigrationsService', () => {
 
     it('skips non-SQL files in the migrations directory', async () => {
       mockFsForMigrations(['0001_valid.sql', 'README.md', '.gitkeep']);
-      mockModel.bulkCreate.mockResolvedValue([]);
+      mockRepository.insert.mockResolvedValue(undefined);
 
       await service.onApplicationBootstrap();
 
-      const rows: Array<Record<string, unknown>> = mockModel.bulkCreate.mock.calls[0][0];
+      const rows: Array<Record<string, unknown>> = mockRepository.insert.mock.calls[0][0];
       // Only the .sql file should produce a row
       expect(rows).toHaveLength(1);
       expect(rows[0]).toHaveProperty('name', 'valid');

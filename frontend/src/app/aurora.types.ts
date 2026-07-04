@@ -1164,19 +1164,19 @@ export type MutationHubCreateAppsAccountsArgs = {
 export type MutationHubDeleteAppAccountByIdArgs = {
   accountId: Scalars['ID']['input'];
   appId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationHubDeleteAppByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationHubDeleteAppsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -1191,13 +1191,13 @@ export type MutationHubToggleFavoriteAppArgs = {
 
 
 export type MutationHubUpdateAppAccountByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: HubUpdateAppAccountByIdInput;
 };
 
 
 export type MutationHubUpdateAppByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: HubUpdateAppByIdInput;
 };
 
@@ -1283,266 +1283,266 @@ export type MutationIamCreateTenantsAccountsArgs = {
 
 
 export type MutationIamDeleteAccountByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationIamDeleteAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamDeleteBoundedContextByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationIamDeleteBoundedContextsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamDeletePermissionByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationIamDeletePermissionRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   permissionId: Scalars['ID']['input'];
   roleId: Scalars['ID']['input'];
 };
 
 
 export type MutationIamDeletePermissionsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamDeletePermissionsRolesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamDeleteRoleAccountByIdArgs = {
   accountId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   roleId: Scalars['ID']['input'];
 };
 
 
 export type MutationIamDeleteRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationIamDeleteRolesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamDeleteRolesAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamDeleteTagByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationIamDeleteTenantAccountByIdArgs = {
   accountId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   tenantId: Scalars['ID']['input'];
 };
 
 
 export type MutationIamDeleteTenantByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationIamDeleteTenantsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamDeleteTenantsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamDeleteUserByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationIamDeleteUsersArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamForgotPasswordUserArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateUserByIdInput;
 };
 
 
 export type MutationIamInheritPermissionsRoleRoleArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateRoleByIdInput;
 };
 
 
 export type MutationIamResetPasswordUserArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateUserByIdInput;
 };
 
 
 export type MutationIamUpdateAccountByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateAccountByIdInput;
 };
 
 
 export type MutationIamUpdateAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateAccountsInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamUpdateBoundedContextByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateBoundedContextByIdInput;
 };
 
 
 export type MutationIamUpdateBoundedContextsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateBoundedContextsInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamUpdateMeAccountArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateAccountByIdInput;
 };
 
 
 export type MutationIamUpdatePermissionByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdatePermissionByIdInput;
 };
 
 
 export type MutationIamUpdatePermissionRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdatePermissionRoleByIdInput;
 };
 
 
 export type MutationIamUpdatePermissionsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdatePermissionsInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamUpdatePermissionsRolesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdatePermissionsRolesInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamUpdateRoleAccountByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateRoleAccountByIdInput;
 };
 
 
 export type MutationIamUpdateRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateRoleByIdInput;
 };
 
 
 export type MutationIamUpdateRolesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateRolesInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamUpdateRolesAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateRolesAccountsInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamUpdateTagByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateTagByIdInput;
 };
 
 
 export type MutationIamUpdateTenantAccountByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateTenantAccountByIdInput;
 };
 
 
 export type MutationIamUpdateTenantByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateTenantByIdInput;
 };
 
 
 export type MutationIamUpdateTenantsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateTenantsInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamUpdateTenantsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateTenantsAccountsInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationIamUpdateUserByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateUserByIdInput;
 };
 
 
 export type MutationIamUpdateUsersArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateUsersInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -1587,13 +1587,13 @@ export type MutationOAuthCreateTokenArgs = {
 
 
 export type MutationOAuthDeleteAccessTokenByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationOAuthDeleteApplicationByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
@@ -1601,42 +1601,42 @@ export type MutationOAuthDeleteApplicationByIdArgs = {
 export type MutationOAuthDeleteApplicationClientByIdArgs = {
   applicationId: Scalars['ID']['input'];
   clientId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationOAuthDeleteApplicationsClientsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationOAuthDeleteAuthorizationCodeByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationOAuthDeleteAuthorizationCodesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationOAuthDeleteClientByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationOAuthDeleteRefreshTokenByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationOAuthDeleteScopeByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
@@ -1647,31 +1647,31 @@ export type MutationOAuthRevokeTokenArgs = {
 
 
 export type MutationOAuthUpdateApplicationByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateApplicationByIdInput;
 };
 
 
 export type MutationOAuthUpdateApplicationClientByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateApplicationClientByIdInput;
 };
 
 
 export type MutationOAuthUpdateAuthorizationCodeByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateAuthorizationCodeByIdInput;
 };
 
 
 export type MutationOAuthUpdateClientByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateClientByIdInput;
 };
 
 
 export type MutationOAuthUpdateScopeByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateScopeByIdInput;
 };
 
@@ -1682,27 +1682,27 @@ export type MutationPartnerCreatePartnerReplicaArgs = {
 
 
 export type MutationPartnerDeletePartnerReplicaByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationPartnerDeletePartnerReplicasArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationPartnerUpdatePartnerReplicaByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: PartnerUpdatePartnerReplicaByIdInput;
 };
 
 
 export type MutationPartnerUpdatePartnerReplicasArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: PartnerUpdatePartnerReplicasInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -1805,38 +1805,38 @@ export type MutationReportingCreateReportsFavoritesArgs = {
 
 
 export type MutationReportingDeleteReportByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationReportingDeleteReportCategoriesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationReportingDeleteReportCategoryByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationReportingDeleteReportFavoriteByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   reportId: Scalars['ID']['input'];
 };
 
 
 export type MutationReportingDeleteReportsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationReportingDeleteReportsFavoritesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -1846,40 +1846,40 @@ export type MutationReportingExecuteReportReportArgs = {
 
 
 export type MutationReportingToggleReportFavoriteReportArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportByIdInput;
 };
 
 
 export type MutationReportingUpdateReportByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportByIdInput;
 };
 
 
 export type MutationReportingUpdateReportCategoriesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportCategoriesInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationReportingUpdateReportCategoryByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportCategoryByIdInput;
 };
 
 
 export type MutationReportingUpdateReportFavoriteByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportFavoriteByIdInput;
 };
 
 
 export type MutationReportingUpdateReportsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportsInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -1899,77 +1899,77 @@ export type MutationSapIntegrationCreateSapSyncStateArgs = {
 
 
 export type MutationSapIntegrationDeleteSapEventLogByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationSapIntegrationDeleteSapEventLogsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationSapIntegrationDeleteSapSyncErrorByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationSapIntegrationDeleteSapSyncErrorsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationSapIntegrationDeleteSapSyncStateByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationSapIntegrationDeleteSapSyncStatesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationSapIntegrationUpdateSapEventLogByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapEventLogByIdInput;
 };
 
 
 export type MutationSapIntegrationUpdateSapEventLogsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapEventLogsInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationSapIntegrationUpdateSapSyncErrorByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapSyncErrorByIdInput;
 };
 
 
 export type MutationSapIntegrationUpdateSapSyncErrorsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapSyncErrorsInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationSapIntegrationUpdateSapSyncStateByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapSyncStateByIdInput;
 };
 
 
 export type MutationSapIntegrationUpdateSapSyncStatesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapSyncStatesInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -1989,7 +1989,7 @@ export type MutationSapIntegrationUpsertSapSyncStateArgs = {
 
 
 export type MutationToolsCheckScriptProcedureArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
 };
 
@@ -2005,106 +2005,106 @@ export type MutationToolsCreateKeyValuesArgs = {
 
 
 export type MutationToolsDeleteKeyValueByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationToolsDeleteKeyValuesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationToolsDeleteMigrationByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationToolsDeleteMigrationsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationToolsDeleteProcedureByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationToolsDeleteProceduresArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationToolsDownScriptMigrationArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationByIdInput;
 };
 
 
 export type MutationToolsDownScriptProcedureArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
 };
 
 
 export type MutationToolsRunScriptsMigrationArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationByIdInput;
 };
 
 
 export type MutationToolsRunScriptsProcedureArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
 };
 
 
 export type MutationToolsUpScriptMigrationArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationByIdInput;
 };
 
 
 export type MutationToolsUpScriptProcedureArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
 };
 
 
 export type MutationToolsUpdateKeyValueByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateKeyValueByIdInput;
 };
 
 
 export type MutationToolsUpdateMigrationByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationByIdInput;
 };
 
 
 export type MutationToolsUpdateMigrationsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationsInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type MutationToolsUpdateProcedureByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
 };
 
 
 export type MutationToolsUpdateProceduresArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProceduresInput;
-  query?: InputMaybe<QueryStatement>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type OAuthAccessToken = {
@@ -2649,6 +2649,7 @@ export type Query = {
   iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
   iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
   iamCountAccount?: Maybe<Scalars['Int']['output']>;
+  iamCountUser?: Maybe<Scalars['Int']['output']>;
   iamFindAccount?: Maybe<IamAccount>;
   iamFindAccountById?: Maybe<IamAccount>;
   iamFindBoundedContext?: Maybe<IamBoundedContext>;
@@ -2787,57 +2788,57 @@ export type QueryCoreGetBase64FromFileArgs = {
 
 
 export type QueryHubFindAppArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryHubFindAppAccountArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryHubFindAppAccountByIdArgs = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   appId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryHubFindAppByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryHubGetAppsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryHubGetAppsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryHubPaginateAppsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryHubPaginateAppsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamCheckPasswordMeAccountArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -2854,516 +2855,522 @@ export type QueryIamCheckUniqueUsernameAccountArgs = {
 
 
 export type QueryIamCountAccountArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryIamCountUserArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamFindAccountArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamFindAccountByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryIamFindBoundedContextArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamFindBoundedContextByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryIamFindPermissionArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamFindPermissionByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryIamFindPermissionRoleArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamFindPermissionRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   permissionId?: InputMaybe<Scalars['ID']['input']>;
   roleId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryIamFindRoleArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamFindRoleAccountArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamFindRoleAccountByIdArgs = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   roleId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryIamFindRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryIamFindTagArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamFindTagByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryIamFindTenantArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamFindTenantAccountArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamFindTenantAccountByIdArgs = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   tenantId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryIamFindTenantByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryIamFindUserArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamFindUserByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryIamGetAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamGetBoundedContextsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamGetPermissionsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamGetPermissionsRolesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamGetRolesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamGetRolesAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamGetTagsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamGetTenantsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamGetTenantsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamGetUsersArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamGetWithTenantConstraintTenantsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginateAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginateBoundedContextsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginatePermissionsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginatePermissionsRolesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginateRolesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginateRolesAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginateTagsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginateTenantsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginateTenantsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginateUsersArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginateWithTenantConstraintAccountsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryIamPaginateWithTenantConstraintTenantsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryLacremFindShipmentArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryLacremFindShipmentByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryLacremGetShipmentsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryLacremPaginateShipmentsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthCountAccessTokenArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthFindAccessTokenArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthFindAccessTokenByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryOAuthFindApplicationArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthFindApplicationByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryOAuthFindApplicationClientArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthFindApplicationClientByIdArgs = {
   applicationId?: InputMaybe<Scalars['ID']['input']>;
   clientId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthFindAuthorizationCodeArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthFindAuthorizationCodeByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryOAuthFindClientArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthFindClientByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryOAuthFindCredentialArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthFindCredentialByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryOAuthFindRefreshTokenArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthFindRefreshTokenByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryOAuthFindScopeArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthFindScopeByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryOAuthGetAccessTokensArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthGetApplicationsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthGetApplicationsClientsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthGetAuthorizationCodesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthGetClientsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthGetCredentialsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthGetRefreshTokensArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthGetScopesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthPaginateAccessTokensArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthPaginateApplicationsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthPaginateApplicationsClientsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthPaginateAuthorizationCodesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthPaginateClientsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthPaginateCredentialsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthPaginateRefreshTokensArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryOAuthPaginateScopesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryPartnerFindPartnerReplicaArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryPartnerFindPartnerReplicaByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryPartnerGetPartnerReplicasArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryPartnerPaginatePartnerReplicasArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -3395,268 +3402,279 @@ export type QueryQueueManagerPaginateJobsArgs = {
 
 
 export type QueryReportingFindReportArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryReportingFindReportByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryReportingFindReportCategoryArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryReportingFindReportCategoryByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryReportingFindReportFavoriteArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryReportingFindReportFavoriteByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   reportId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryReportingGetReportCategoriesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryReportingGetReportingCatalogReportArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryReportingGetReportsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryReportingGetReportsFavoritesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryReportingPaginateReportCategoriesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryReportingPaginateReportsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryReportingPaginateReportsFavoritesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QuerySapIntegrationFindSapEventLogArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QuerySapIntegrationFindSapEventLogByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QuerySapIntegrationFindSapSyncErrorArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QuerySapIntegrationFindSapSyncErrorByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QuerySapIntegrationFindSapSyncStateArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QuerySapIntegrationFindSapSyncStateByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QuerySapIntegrationGetSapEventLogsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QuerySapIntegrationGetSapSyncErrorsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QuerySapIntegrationGetSapSyncStatesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QuerySapIntegrationPaginateSapEventLogsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QuerySapIntegrationPaginateSapSyncErrorsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QuerySapIntegrationPaginateSapSyncStatesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryToolsFindKeyValueArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryToolsFindKeyValueByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryToolsFindMigrationArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryToolsFindMigrationByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryToolsFindProcedureArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryToolsFindProcedureByIdArgs = {
-  constraint?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
 export type QueryToolsGetKeyValuesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryToolsGetMigrationsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryToolsGetProceduresArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryToolsPaginateKeyValuesArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryToolsPaginateMigrationsArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
 export type QueryToolsPaginateProceduresArgs = {
-  constraint?: InputMaybe<QueryStatement>;
-  query?: InputMaybe<QueryStatement>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 /**
  * -----------------------------------------------------------------------------
- * # QueryStatement → Query Options (How-To)
+ * # QueryStatementInput → the Aurora Query DSL (How-To)
  * -----------------------------------------------------------------------------
- * It explains how to express Sequelize queries through your GraphQL input:
+ * The Aurora Query DSL is the ORM-neutral wire contract for querying aggregates.
+ * It replaced the Sequelize-shaped `QueryStatement` (F3 cutover): it is
+ * isomorphic to Drizzle's Relational Query Builder v2 and carries NO
+ * ORM-specific keys — no `include`, `attributes`, `literal`, `fn`, or `col`.
  *
  * ```graphql
- * input QueryStatement {
+ * input QueryStatementInput {
  *   where: JSON
- *   attributes: JSON
- *   include: [GraphQLString]
+ *   relations: JSON
  *   order: JSON
- *   group: JSON
+ *   aggregation: JSON
  *   limit: GraphQLInt
  *   offset: GraphQLInt
- *   distinct: GraphQLBoolean
- *   col: GraphQLString
  * }
  * ```
  *
  * ## GENERAL NOTES
- * - **WHERE operators**: Sequelize uses Symbol operators (e.g., `[Op.gte]`) but the API must use _stringified_ keys wrapped in brackets, e.g. `"[gte]"`, `"[or]"`.
- *   ```json
- *   { "where": { "age": { "[gte]": 18 } } }
- *   ```
- * - **INCLUDE**: Prefer association names:
- *   ```json
- *   { "include": [ { "association": "tableToRelate" } ] }
- *   ```
- *   You can nest includes, add `where`/`attributes`/`required` per-include, etc.
- * - **DIALECTS**: Some operators (`iLike`, `regexp`, array containment) are dialect-specific.
+ * - **Four blocks, each with ONE job**: `where` filters rows (parent rows,
+ *   including via a relation-key EXISTS check); `relations` shapes which
+ *   children get loaded and how, WITHOUT touching which parent rows come back;
+ *   `order` sorts, including by a relation column via dot-path; `aggregation`
+ *   routes count/sum/avg/min/max/group queries to the core select builder.
+ *   This is a deliberate split from Sequelize's `include`, which conflated
+ *   "load this association", "filter parents by it", and "shape the joined
+ *   rows" into one option bag — the DSL never lets you accidentally do two of
+ *   those at once.
+ * - **No raw escape hatch**: there is no `literal`, `fn`, `col`, or raw-SQL key
+ *   anywhere in the DSL. Every query is validated by a default-deny whitelist
+ *   walker before translation — an operator or key that is not on the
+ *   whitelist is rejected before it reaches the database. This closes the
+ *   injection surface the old `attributes: { literal: ... }` escape hatch
+ *   opened.
+ * - **Operator names are Aurora-owned**, not Sequelize Symbol operators: no
+ *   `[Op.gte]`/`"[gte]"` bracket-stringified keys — a leaf comparison is a
+ *   plain object, e.g. `{ "age": { "gte": 18 } }`.
  *
  * # WHERE — Filtering
- * Combine field predicates and logical operators.
+ * A nested filter tree. Each key is either a logical connector (`and`/`or`/
+ * `not`) or a field/relation name mapped to a leaf comparison (or, for a
+ * relation name, a nested `where` node evaluated as an EXISTS check against
+ * that relation).
  *
  * ### Logical combinations
  * ```json
  * {
  *   "where": {
- *     "[and]": [
- *       { "status": "active" },
- *       { "age": { "[gte]": 18 } }
+ *     "and": [
+ *       { "status": { "eq": "active" } },
+ *       { "age": { "gte": 18 } }
  *     ]
  *   }
  * }
@@ -3664,348 +3682,282 @@ export type QueryToolsPaginateProceduresArgs = {
  *
  * Other forms:
  * ```json
- * { "where": { "[or]": [ { "role": "admin" }, { "role": "editor" } ] } }
- * { "where": { "[not]": { "deletedAt": { "[ne]": null } } } }
+ * { "where": { "or": [ { "role": { "eq": "admin" } }, { "role": { "eq": "editor" } } ] } }
+ * { "where": { "not": { "deletedAt": { "isNull": false } } } }
  * ```
  *
- * Supported: `[and]`, `[or]`, `[not]`.
+ * Supported: `and`, `or`, `not`.
  *
- * ### Filtering on included associations
- * When you use include to join related tables, you can filter on fields of the included association directly from the top-level where using path syntax.
- * This requires wrapping the association and field name in $...$.
+ * ### Filtering parents by a relation (EXISTS, not a join)
+ * A relation key placed inside `where` filters the PARENT rows by an EXISTS on
+ * that relation — it does NOT shape or load the related rows. To also load
+ * the relation's data, add it (independently) to the `relations` block below.
  *
- * Example: filter by a field of an included association:
  * ```json
- * {
- *   "include": [ { "association": "tableToRelate" } ],
- *   "where": { "$tableToRelate.name$": "nameToSearch" }
- * }
+ * { "where": { "role": { "name": { "iLike": "%admin%" } } } }
  * ```
- * This will generate a condition on the name column of the tableToRelate join.
- *
- * ### Disambiguating columns with the same name
- * If both the root table and the included association contain columns with the same name, you must qualify the column with its table (or alias) inside $...$ to avoid ambiguity.
- *
- * Example:
- * ```json
- * {
- *   "include": [ { "association": "tableToRelate" } ],
- *   "where": { "$TableToRelate.name$": "nameToSearch" }
- * }
- * ```
- * This makes sure the condition applies to the name column of the TableToRelate table instead of the root table.
- *
- * Conclusion:
- * When performing queries with include joins, you can target columns of either the root table or the included tables by wrapping the table/association name and column in $...$.
- * Use the association alias defined in the include or the actual table name to fully control filtering across joined tables.
+ * Only parent rows that have at least one related `role` whose `name` matches
+ * are returned. This is the DSL's answer to Sequelize's
+ * `{ "include": [...], "where": { "$role.name$": "..." } }` path-syntax
+ * join-filter — no `$...$` qualification needed, no ambiguity about which
+ * table a bare column name belongs to (the relation key already scopes it).
  *
  * ### Equality & nulls
  * ```json
- * { "where": { "id": 123 } }
- * { "where": { "id": { "[eq]": 123 } } }
- * { "where": { "tenantId": { "[ne]": "public" } } }
- * { "where": { "deletedAt": { "[is]": null } } }
+ * { "where": { "id": { "eq": 123 } } }
+ * { "where": { "tenantId": { "ne": "public" } } }
+ * { "where": { "deletedAt": { "isNull": true } } }
  * ```
  *
- * Supported: `[eq]`, `[ne]`, `[is]`.
+ * Supported: `eq`, `ne`, `isNull`.
  *
  * ### Comparisons (numbers/dates)
  * ```json
- * { "where": { "price": { "[gt]": 10 } } }
- * { "where": { "price": { "[gte]": 10, "[lte]": 100 } } }
- * { "where": { "createdAt": { "[lt]": "2025-01-01T00:00:00Z" } } }
+ * { "where": { "price": { "gt": 10 } } }
+ * { "where": { "price": { "gte": 10 } } }
+ * { "where": { "createdAt": { "lt": "2025-01-01T00:00:00Z" } } }
  * ```
  *
- * Supported: `[gt]`, `[gte]`, `[lt]`, `[lte]`.
+ * Supported: `gt`, `gte`, `lt`, `lte`.
  *
  * ### Ranges
  * ```json
- * { "where": { "score": { "[between]": [70, 90] } } }
- * { "where": { "score": { "[notBetween]": [0, 10] } } }
+ * { "where": { "score": { "between": [70, 90] } } }
  * ```
  *
- * Supported: `[between]`, `[notBetween]`.
+ * Supported: `between` (two-element tuple `[min, max]`).
  *
  * ### Sets (IN / NOT IN)
  * ```json
- * { "where": { "status": { "[in]": ["draft", "published"] } } }
- * { "where": { "status": { "[notIn]": ["archived"] } } }
+ * { "where": { "status": { "in": ["draft", "published"] } } }
+ * { "where": { "status": { "notIn": ["archived"] } } }
  * ```
  *
- * Supported: `[in]`, `[notIn]`.
+ * Supported: `in`, `notIn`.
  *
  * ### Pattern matching (strings)
  * ```json
- * { "where": { "name": { "[like]": "%desk%" } } }
- * { "where": { "name": { "[notLike]": "Admin%" } } }
- * { "where": { "name": { "[iLike]": "%madrid%" } } }
- * { "where": { "name": { "[notILike]": "TEST%" } } }
- * { "where": { "name": { "[startsWith]": "Pro" } } }
- * { "where": { "name": { "[endsWith]": "Max" } } }
- * { "where": { "name": { "[substring]": "Air" } } }
- * { "where": { "sku":  { "[regexp]": "^[A-Z]{3}-[0-9]+$" } } }
- * { "where": { "sku":  { "[notRegexp]": "test" } } }
- * { "where": { "sku":  { "[iRegexp]": "abc" } } }
- * { "where": { "sku":  { "[notIRegexp]": "xyz" } } }
+ * { "where": { "name": { "iLike": "%madrid%" } } }
  * ```
  *
- * Supported: `[like]`, `[notLike]`, `[iLike]`, `[notILike]`, `[startsWith]`, `[endsWith]`, `[substring]`, `[regexp]`, `[notRegexp]`, `[iRegexp]`, `[notIRegexp]`.
- *
- * ### Column vs column
- * ```json
- * { "where": { "updatedAt": { "[col]": "createdAt" } } }
- * ```
+ * Supported: `iLike` (case-insensitive `LIKE`, dialect-specific to Postgres —
+ * the DSL keeps the name close to the operator most APIs already use).
  *
  * ### Arrays
  * ```json
- * { "where": { "tags": { "[overlap]": ["react", "node"] } } }
- * { "where": { "tags": { "[contains]": ["graphql"] } } }
- * { "where": { "roles": { "[any]": ["admin", "editor"] } } }
+ * { "where": { "tags": { "overlap": ["react", "node"] } } }
+ * { "where": { "tags": { "contains": ["graphql"] } } }
  * ```
  *
- * # INCLUDE — Eager Loading Associations
- * Recommended shape:
+ * Supported: `contains`, `overlap`.
+ *
+ * # RELATIONS — Shaping Loaded Children
+ * `relations` is a SEPARATE block from `where`. It declares, per relation,
+ * either `true` (load with no extra shaping) or a recursive query node that
+ * restricts/orders/paginates the LOADED CHILDREN without touching which parent
+ * rows come back.
+ *
+ * Load with no shaping:
  * ```json
- * { "include": [ { "association": "tableToRelate" } ] }
+ * { "relations": { "role": true } }
  * ```
  *
- * Include with filters:
+ * Shape the loaded children (parents are untouched — a parent with no
+ * matching child still appears, with an empty relation):
  * ```json
  * {
- *   "include": [
- *     {
- *       "association": "fleetAircraft",
- *       "attributes": ["id", "registration"],
- *       "where": { "status": "active" },
- *       "required": true
+ *   "relations": {
+ *     "role": {
+ *       "where": { "active": { "eq": true } },
+ *       "order": [{ "field": "name", "dir": "asc" }],
+ *       "limit": 5
  *     }
- *   ]
+ *   }
  * }
  * ```
  *
- * - where inside an include turns the join into a filter on the associated table.
- * - required: true makes it an INNER JOIN (exclude parents without a matching child, default is left join).
- * - attributes inside an include limits columns of the associated model.
- *
- * Nested includes:
+ * Nested relations (recursive):
  * ```json
  * {
- *   "include": [
- *     {
- *       "association": "fleetAircraft",
- *       "include": [
- *         { "association": "aircraftModel" }
- *       ]
+ *   "relations": {
+ *     "fleetAircraft": {
+ *       "relations": {
+ *         "aircraftModel": true
+ *       }
  *     }
- *   ]
+ *   }
  * }
  * ```
  *
- * You can also rely on { "include": { "all": true, "nested": true } }
- * (when building queries in code) to include everything recursively.
- * In your API, prefer explicit association names for control and safety.
- *
- * Many-to-many specifics:
- * ```json
- * {
- *   "include": [
- *     {
- *       "association": "userRoles",
- *       "through": { "attributes": ["assignedAt"] }
- *     }
- *   ]
- * }
- * ```
- *
- * Ordering & limiting with includes
- * - You can order by included fields using top-level `order` with a path
- *   (see ORDER section below).
- * - Limiting rows inside a hasMany include requires `separate: true` on that
- *   include in Sequelize (code-level option). If you need this behavior, mirror
- *   it in your API contract; otherwise limits apply at the root result set.
- *
- * ---
- *
- * # ATTRIBUTES — Projection / computed fields
- * The attributes option defines which columns should be returned in the query result.
- * By default, Sequelize selects all columns from the model. With attributes, you can:
- * - Include only specific columns (whitelist).
- * - Exclude specific columns (blacklist).
- * - Rename (alias) columns.
- * - Add computed or aggregated fields using Sequelize functions (fn, col, literal).
- *
- * Select, alias, and compute:
- * ```json
- * {
- *   "attributes": [
- *     "id",
- *     "name",
- *     ["email", "contactEmail"],  // alias
- *     { "fn": "count", "col": "orders.id", "as": "orderCount" }, // aggregate
- *     { "literal": "NOW()", "as": "now" }  // raw SQL literal (use with care)
- *   ]
- * }
- * ```
- *
- * Exclude shape:
- * ```json
- * { "attributes": { "exclude": ["password", "secretToken"] } }
- * ```
- *
- * Notes
- * - `fn`, `col`, `cast`, and `literal` expressions are supported by Sequelize.
- * - Aggregates typically pair with `group`.
+ * Many-to-many relations use the same shape as any other relation — the DSL
+ * does not expose a pivot-table option bag (`through`); pivot columns, if
+ * needed, are modeled as their own aggregate/relation.
  *
  * ---
  *
  * # ORDER — Sorting
- * The order option defines the sort order of the query result set.
- * It accepts an array of sorting rules. Each rule specifies a column (or expression) and the direction (ASC for ascending, DESC for descending).
+ * An array of `{ field, dir }` entries. `field` accepts a dot-path to a
+ * relation column; `dir` is `"asc"` or `"desc"`.
  *
- * Simple:
  * ```json
- * { "order": [["createdAt", "DESC"]] }
- * { "order": [["name", "ASC"], ["id", "DESC"]] }
+ * { "order": [{ "field": "createdAt", "dir": "desc" }] }
+ * { "order": [{ "field": "name", "dir": "asc" }, { "field": "id", "dir": "desc" }] }
  * ```
- * Order by an included model field (path syntax):
+ *
+ * Order by a relation column (dot-path):
  * ```json
- * { "order": [["$fleetAircraft.registration$", "ASC"]] }
+ * { "order": [{ "field": "role.name", "dir": "asc" }] }
  * ```
- * Order by a function:
+ * When the RQB v2 engine cannot express ordering the parent by a relation
+ * column, the query transparently routes to the core select builder (a join)
+ * — the caller receives the same DSL result shape either way.
+ *
+ * ### KNOWN LIMITATION — cannot order by an `aggregation` alias
+ * `order.field` must name a REAL column (own table, or `relation.column` via
+ * dot-path) — it is resolved with a plain column lookup against the base table
+ * (or the joined relation table), never against the `SELECT` list. It CANNOT
+ * name an `aggregation.fields[].as` alias:
  * ```json
- * { "order": [[{ "fn": "lower", "col": "name" }, "ASC"]] }
+ * {
+ *   "aggregation": { "fields": [{ "fn": "count", "field": "id", "as": "total" }], "groupBy": ["status"] },
+ *   "order": [{ "field": "total", "dir": "desc" }]
+ * }
  * ```
+ * `total` is not a column on the base table, so this resolves to an undefined
+ * column and fails at the core select builder — the aggregate function is never
+ * re-materialized in the `ORDER BY` clause the way it is in the `SELECT` clause.
+ * This differs from the report-engine's cube query builder
+ * (`ReportServerMode.buildOrderBy`), which sidesteps the problem entirely by
+ * re-expanding the full aggregate expression (e.g. `COUNT(o.amount) DESC`)
+ * instead of referencing the alias — that path has no equivalent limitation.
+ * Until the DSL/`DrizzleCriteria` core-builder fallback gains the same
+ * re-expansion, order by one of the `groupBy` fields (a real column) instead of
+ * an aggregation alias.
  *
  * ---
  *
- * # GROUP — Aggregation
- * The group option is used to aggregate rows in the result set, similar to the SQL GROUP BY clause.
- * It is typically combined with aggregate functions in the attributes field (e.g., COUNT, SUM, AVG).
+ * # AGGREGATION — count / sum / avg / min / max / group
+ * The aggregation block is ALWAYS routed to Drizzle's core select builder
+ * (RQB does not support aggregations). It is Aurora-owned keys only — never a
+ * raw SQL string.
  *
- * Group by columns/expressions (use with aggregates in attributes):
  * ```json
  * {
- *   "attributes": [
- *     "status",
- *     { "fn": "count", "col": "*", "as": "cnt" }
- *   ],
- *   "group": ["status"],
- *   "order": [["status", "ASC"]]
+ *   "aggregation": {
+ *     "fields": [
+ *       { "fn": "count", "field": "*", "as": "total" },
+ *       { "fn": "avg", "field": "salary", "as": "avgSalary" }
+ *     ],
+ *     "groupBy": ["status"]
+ *   }
  * }
  * ```
+ *
+ * Supported functions: `count`, `sum`, `avg`, `min`, `max`.
  *
  * ---
  *
  * # LIMIT / OFFSET — Pagination
- * The limit and offset options are used to control pagination in query results.
- * They correspond to SQL’s LIMIT and OFFSET clauses.
- * - limit → maximum number of rows to return.
- * - offset → number of rows to skip before starting to return results.
  * ```json
  * { "limit": 20, "offset": 40 }
  * ```
- * Notes
- * - With hasMany includes, root rows can duplicate due to joins; use
- *   `"distinct": true` (and optionally `"col": "id"`) when counting.
- * - Per-include limiting needs `separate: true` on that include (code-level).
+ * - `limit` → maximum number of rows to return.
+ * - `offset` → number of rows to skip before returning results.
+ *
+ * Unlike Sequelize, there is no `distinct`/`col` pair to de-duplicate
+ * root-row counts inflated by a join: the DSL's `relations` block never joins
+ * in a way that duplicates parent rows (it is a separate query per relation
+ * level, RQB-style), so no manual de-duplication flag is needed.
  *
  * ---
  *
- * # DISTINCT & COL — Counting
- * The distinct option ensures that query results (and counts) are unique, preventing duplicates that may appear when joining associated tables.
- * It corresponds to SQL DISTINCT keyword.
- * ```json
- * { "distinct": true, "col": "id" }
- * ```
- * Notes
- * - `distinct: true` applies COUNT(DISTINCT ...) on the PK (or on `col`).
- * - Use to avoid inflated counts caused by JOINs when using findAndCountAll.
+ * # VALIDATION CAPS — hard limits enforced by `QueryDslValidator`
+ * Every statement is walked by the default-deny whitelist validator BEFORE
+ * translation. Two structural caps apply regardless of the caller's own
+ * pagination or nesting choices (`@aurorajs.dev/core-back`,
+ * `domain/persistence/query-dsl/query-dsl-validator.ts`,
+ * `DEFAULT_MAX_LIMIT` / `DEFAULT_MAX_DEPTH`):
+ * - **`limit` ≤ 10000** — a `limit` above this value is rejected outright
+ *   (closes the unbounded-pagination hole a huge `limit` would otherwise open).
+ * - **Nesting `depth` ≤ 10** — applies to the `where` tree (including nested
+ *   `and`/`or`/`not` and relation-EXISTS nesting) and to the `relations` block
+ *   (including nested `relations.<name>.relations...`). Crafted JSON deeper than
+ *   10 levels is rejected with a validation error instead of risking a stack
+ *   overflow.
+ *
+ * Both are process-wide defaults, not per-request configurable from the wire —
+ * a statement that violates either cap never reaches the database.
  *
  * ---
  *
  * # END-TO-END EXAMPLES
- * ### Example 1, Active engines with aircraft ordered by registration
+ * ### Example 1 — Active accounts with roles ordered by role name
  * ```json
  * {
- *   "where": { "status": "active" },
- *   "include": [
- *     {
- *       "association": "fleetAircraft",
- *       "attributes": ["id", "registration"],
- *       "where": { "registration": { "[notLike]": "TEST%" } },
- *       "required": true
- *     }
- *   ],
- *   "order": [["$fleetAircraft.registration$", "ASC"]],
+ *   "where": { "status": { "eq": "active" } },
+ *   "relations": {
+ *     "role": { "order": [{ "field": "name", "dir": "asc" }] }
+ *   },
+ *   "order": [{ "field": "role.name", "dir": "asc" }],
  *   "limit": 50,
- *   "offset": 0,
- *   "distinct": true
+ *   "offset": 0
  * }
  * ```
  *
- * ### Example 2, Case-insensitive search + range + nested include
+ * ### Example 2 — Case-insensitive search + range + nested relation
  * ```json
  * {
  *   "where": {
- *     "[and]": [
- *       { "name": { "[iLike]": "%aion%" } },
- *       { "createdAt": { "[between]": ["2025-01-01", "2025-12-31"] } }
+ *     "and": [
+ *       { "name": { "iLike": "%aion%" } },
+ *       { "createdAt": { "between": ["2025-01-01", "2025-12-31"] } }
  *     ]
  *   },
- *   "include": [
- *     { "association": "engineModel", "attributes": ["id", "name"] },
- *     {
- *       "association": "fleetAircraft",
- *       "include": [
- *         { "association": "aircraftModel", "attributes": ["code", "name"] }
- *       ]
+ *   "relations": {
+ *     "engineModel": true,
+ *     "fleetAircraft": {
+ *       "relations": { "aircraftModel": true }
  *     }
- *   ],
- *   "order": [["createdAt", "DESC"]]
+ *   },
+ *   "order": [{ "field": "createdAt", "dir": "desc" }]
  * }
  * ```
  *
- * ### Example 2, Aggregation with group
+ * ### Example 3 — Aggregation with group
  * ```json
  * {
- *   "attributes": [
- *     "status",
- *     { "fn": "count", "col": "*", "as": "total" }
- *   ],
- *   "group": ["status"],
- *   "order": [["status", "ASC"]]
+ *   "aggregation": {
+ *     "fields": [{ "fn": "count", "field": "*", "as": "total" }],
+ *     "groupBy": ["status"]
+ *   },
+ *   "order": [{ "field": "status", "dir": "asc" }]
  * }
  * ```
  *
  * ---
  *
  * # OPERATOR REFERENCE
- * - **Logical**:      [and], [or], [not]
- * - **Equality**:     [eq], [ne], [is]
- * - **Comparison**:   [gt], [gte], [lt], [lte]
- * - **Ranges**:       [between], [notBetween]
- * - **Sets**:         [in], [notIn]
- * - **Patterns**:     [like], [notLike], [iLike], [notILike],
- *                     [startsWith], [endsWith], [substring],
- *                     [regexp], [notRegexp], [iRegexp], [notIRegexp]
- * - **Column ref**:   [col]
- * - **Arrays**:       [overlap], [contains], [contained], [any]
+ * - **Logical**:      and, or, not
+ * - **Equality**:     eq, ne, isNull
+ * - **Comparison**:   gt, gte, lt, lte
+ * - **Ranges**:        between
+ * - **Sets**:         in, notIn
+ * - **Patterns**:     iLike
+ * - **Arrays**:       contains, overlap
+ * - **Aggregation**:  count, sum, avg, min, max (with optional groupBy)
+ *
+ * Any operator or key NOT in this list is rejected by the default-deny
+ * whitelist validator before the query is translated — including MySQL-only
+ * fossils Sequelize used to accept (`IndexHints`) and any raw-SQL escape hatch
+ * (`literal`, `fn`, `col`). See `openspec/specs/aurora-query-dsl/spec.md` for
+ * the full normative contract.
  */
-export type QueryStatement = {
-  attributes?: InputMaybe<Scalars['JSON']['input']>;
-  col?: InputMaybe<Scalars['GraphQLString']['input']>;
-  distinct?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  group?: InputMaybe<Scalars['JSON']['input']>;
-  having?: InputMaybe<Scalars['Any']['input']>;
-  include?: InputMaybe<Scalars['JSON']['input']>;
-  indexHints?: InputMaybe<Scalars['JSON']['input']>;
+export type QueryStatementInput = {
+  aggregation?: InputMaybe<Scalars['JSON']['input']>;
   limit?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  lock?: InputMaybe<Scalars['Any']['input']>;
   offset?: InputMaybe<Scalars['GraphQLInt']['input']>;
   order?: InputMaybe<Scalars['JSON']['input']>;
-  raw?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  skipLocked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  subQuery?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  relations?: InputMaybe<Scalars['JSON']['input']>;
   where?: InputMaybe<Scalars['JSON']['input']>;
 };
 

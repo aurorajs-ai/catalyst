@@ -8,10 +8,12 @@ jest.mock('bcrypt', () => ({
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthSequelizeAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
+import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token';
-import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules';
+// Deep import — the '@aurora/modules' barrel drags the authentication module's
+// jwks-rsa/jose ESM chain, which ts-jest cannot parse (pre-existing limitation).
+import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
 import { Test, TestingModule } from '@nestjs/testing';
 import { createHash } from 'node:crypto';
 import { InvalidGrantError } from '../../../domain/errors';
@@ -80,7 +82,7 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
   let createAccessToken: { main: jest.Mock };
   let createRefreshToken: { main: jest.Mock };
   let createCredential: { main: jest.Mock };
-  let authCodeRepo: { consumeCode: jest.Mock; repository: { findOne: jest.Mock } };
+  let authCodeRepo: { consumeCode: jest.Mock; find: jest.Mock };
 
   beforeEach(async () => {
     accountLoader = { loadById: jest.fn().mockResolvedValue({ id: ACCOUNT_ID }) };
@@ -100,9 +102,7 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
     createCredential = { main: jest.fn().mockResolvedValue(undefined) };
     authCodeRepo = {
       consumeCode: jest.fn().mockResolvedValue(true), // default: successful atomic consume
-      repository: {
-        findOne: jest.fn().mockResolvedValue(buildAuthCode()),
-      },
+      find: jest.fn().mockResolvedValue(buildAuthCode()),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -114,7 +114,7 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
         { provide: OAuthCreateAccessTokenService, useValue: createAccessToken },
         { provide: OAuthCreateRefreshTokenService, useValue: createRefreshToken },
         { provide: OAuthCreateCredentialService, useValue: createCredential },
-        { provide: OAuthSequelizeAuthorizationCodeRepository, useValue: authCodeRepo },
+        { provide: OAuthDrizzleAuthorizationCodeRepository, useValue: authCodeRepo },
       ],
     }).compile();
 
@@ -210,7 +210,7 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
 
   describe('invalid_grant — code not found', () => {
     it('throws InvalidGrantError when the authorization code does not exist', async () => {
-      authCodeRepo.repository.findOne.mockResolvedValue(null);
+      authCodeRepo.find.mockResolvedValue(null);
 
       await expect(service.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
       expect(jwtSigner.signAccess).not.toHaveBeenCalled();
@@ -224,7 +224,7 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
 
   describe('invalid_grant — expired code', () => {
     it('throws InvalidGrantError when the code expiresAt is in the past', async () => {
-      authCodeRepo.repository.findOne.mockResolvedValue(
+      authCodeRepo.find.mockResolvedValue(
         buildAuthCode({ expiresAt: new Date(Date.now() - 1000).toISOString() }),
       );
 
@@ -240,7 +240,7 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
 
   describe('invalid_grant — clientId mismatch', () => {
     it('throws InvalidGrantError when the code was issued for a different client', async () => {
-      authCodeRepo.repository.findOne.mockResolvedValue(
+      authCodeRepo.find.mockResolvedValue(
         buildAuthCode({ clientId: 'cli-different-0000-0000-000000000000' }),
       );
 

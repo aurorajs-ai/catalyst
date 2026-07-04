@@ -101,18 +101,24 @@ input OAuthUpdateAuthorizationCodesInput {
 }
 type Query {
   oAuthFindAuthorizationCode(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): OAuthAuthorizationCode
 
-  oAuthFindAuthorizationCodeById(id: ID, constraint: QueryStatement): OAuthAuthorizationCode
+  oAuthFindAuthorizationCodeById(
+    id: ID
+    constraint: QueryStatementInput
+  ): OAuthAuthorizationCode
 
   oAuthGetAuthorizationCodes(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [OAuthAuthorizationCode]!
 
-  oAuthPaginateAuthorizationCodes(query: QueryStatement, constraint: QueryStatement): Pagination!
+  oAuthPaginateAuthorizationCodes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
@@ -120,13 +126,16 @@ type Mutation {
 
   oAuthUpdateAuthorizationCodeById(
     payload: OAuthUpdateAuthorizationCodeByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): OAuthAuthorizationCode
 
-  oAuthDeleteAuthorizationCodeById(id: ID!, constraint: QueryStatement): OAuthAuthorizationCode
+  oAuthDeleteAuthorizationCodeById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): OAuthAuthorizationCode
 
   oAuthDeleteAuthorizationCodes(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [OAuthAuthorizationCode]!
 }

@@ -46,7 +46,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query ReportingPaginateReports($query: QueryStatement, $constraint: QueryStatement) {
+  query ReportingPaginateReports($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: reportingPaginateReports(query: $query, constraint: $constraint) {
       total
       rows
@@ -56,7 +56,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query ReportingGetReports($query: QueryStatement, $constraint: QueryStatement) {
+  query ReportingGetReports($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: reportingGetReports(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -65,7 +65,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query ReportingFindReportById($id: ID, $constraint: QueryStatement) {
+  query ReportingFindReportById($id: ID, $constraint: QueryStatementInput) {
     object: reportingFindReportById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -74,7 +74,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query ReportingFindReport($query: QueryStatement, $constraint: QueryStatement) {
+  query ReportingFindReport($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: reportingFindReport(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -103,7 +103,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation ReportingUpdateReportById (
     $payload: ReportingUpdateReportByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     reportingUpdateReportById (
       payload: $payload
@@ -117,8 +117,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation ReportingUpdateReports (
     $payload: ReportingUpdateReportsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     reportingUpdateReports (
       payload: $payload
@@ -133,7 +133,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation ReportingDeleteReportById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     reportingDeleteReportById (
       id: $id
@@ -146,8 +146,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation ReportingDeleteReports (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     reportingDeleteReports (
       query: $query
@@ -161,8 +161,8 @@ export const deleteMutation = gql`
 // Queries additionalApis
 export const getReportingCatalogReportQuery = gql`
   query ReportingGetReportingCatalogReport (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     reportingGetReportingCatalogReport (
       query: $query
@@ -177,7 +177,7 @@ export const getReportingCatalogReportQuery = gql`
 export const executeReportReportMutation = gql`
   mutation ReportingExecuteReportReport(
     $payload: ReportingUpdateReportByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     reportingExecuteReportReport(payload: $payload, constraint: $constraint)
   }
@@ -186,7 +186,7 @@ export const executeReportReportMutation = gql`
 export const toggleReportFavoriteReportMutation = gql`
   mutation ReportingToggleReportFavoriteReport(
     $payload: ReportingUpdateReportByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     reportingToggleReportFavoriteReport(payload: $payload, constraint: $constraint)
   }

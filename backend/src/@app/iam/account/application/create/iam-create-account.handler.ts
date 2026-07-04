@@ -21,11 +21,12 @@ import { IamCreateUserService } from '@app/iam/user';
 import {
   ApplySchema,
   Arr,
+  QueryStatement,
   EmitEvent,
   HandlerMeta,
   Obj,
-  Operator,
   uuid,
+  type WhereClause,
 } from '@aurorajs.dev/core-back';
 import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client';
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
@@ -62,12 +63,12 @@ export class IamCreateAccountHandler {
     // #endregion
 
     // #region uniqueness validation
-    const orWhere: Record<string, string> = { username: payload.username };
-    if (payload.email) orWhere.email = payload.email;
-    if (payload.code) orWhere.code = payload.code;
+    const orClauses: WhereClause[] = [{ username: { eq: payload.username } }];
+    if (payload.email) orClauses.push({ email: { eq: payload.email } });
+    if (payload.code) orClauses.push({ code: { eq: payload.code } });
 
     const existingAccounts = await this.getAccountsService.main({
-      where: { [Operator.or]: orWhere },
+      where: { or: orClauses },
     });
 
     if (existingAccounts.length > 0) {
@@ -102,9 +103,9 @@ export class IamCreateAccountHandler {
     const roles =
       roleIds.length > 0
         ? await this.getRolesService.main({
-            where: { id: roleIds },
-            include: [{ association: 'permissions' }],
-          })
+            where: { id: { in: roleIds } },
+            relations: { permissions: true },
+          } satisfies QueryStatement)
         : [];
     // #endregion
 

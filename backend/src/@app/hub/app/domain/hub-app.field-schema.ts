@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
  */
+import { IamAccountFieldSchema } from '@app/iam/account';
 import { OAuthApplicationFieldSchema } from '@app/o-auth/application';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
@@ -90,5 +91,11 @@ export const HubAppFieldSchema: FieldSchema[] = [
     name: 'deletedAt',
     type: 'dateTime',
     nullable: true,
+  },
+  {
+    name: 'accounts',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => IamAccountFieldSchema,
   },
 ];

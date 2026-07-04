@@ -7,14 +7,14 @@
  * straight to the get service with NO account scoping — an IDOR (any
  * authenticated caller could read another account's favorites by crafting —
  * or omitting — a `where` clause). The fix merges `accountId` into the WHERE
- * clause via `Operator.and` so the client's own filter can narrow the result
- * but can never widen it past the caller's own account. Mirrors the
- * already-hardened bulk-delete handler.
+ * clause via the canonical `and` combinator so the client's own filter can
+ * narrow the result but can never widen it past the caller's own account.
+ * Mirrors the already-hardened bulk-delete handler.
  */
 import { ReportingReportFavorite } from '@api/graphql';
 import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
-import { Format, HandlerMeta, Operator, QueryStatement } from '@aurorajs.dev/core-back';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 
 @Injectable()
@@ -36,11 +36,13 @@ export class ReportingGetReportsFavoritesHandler {
     }
 
     // BR-REPORT-FAVORITE: AND the client where with accountId — narrows, never widens.
+    // Canonical Aurora Query DSL: `and` as a plain string key (never `[Operator.and]`
+    // computed brackets), every comparison as an operator OBJECT (`{ eq: value }`).
     const scopedQueryStatement: QueryStatement = {
       ...queryStatement,
       where: queryStatement?.where
-        ? { [Operator.and]: [queryStatement.where, { accountId }] }
-        : { accountId },
+        ? { and: [queryStatement.where, { accountId: { eq: accountId } }] }
+        : { accountId: { eq: accountId } },
     };
 
     return await this.getService.main(scopedQueryStatement, constraint, handlerMeta);

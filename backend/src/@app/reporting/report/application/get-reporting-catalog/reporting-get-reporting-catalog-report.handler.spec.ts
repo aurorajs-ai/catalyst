@@ -422,12 +422,13 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
   });
 
   // ────────────────────────────────────────────────────────────────────────
-  // Scenario 10 (Task 3.1 — TDD): each report in the response carries
-  // category.color and category.name populated from the eager-loaded relation.
+  // Scenario 10 (Task 8.3/8.4 — TDD, Drizzle cutover): each report in the
+  // response carries category.color and category.name populated from the
+  // eager-loaded relation.
   //
-  // The catalog handler MUST pass an explicit Sequelize `include` for the
-  // `category` association — GraphQL field selection alone does NOT trigger
-  // eager-loading in this codebase. Without the include, `r.category` is null
+  // The catalog handler MUST pass the Aurora Query DSL `relations: { category: true }`
+  // node for the `category` relation — GraphQL field selection alone does NOT
+  // trigger eager-loading in this codebase. Without it, `r.category` is null
   // and `r.category.color` is undefined; the frontend's color tint never renders.
   // ────────────────────────────────────────────────────────────────────────
   it('each report carries category.color and category.name from the eager-loaded relation', async () => {
@@ -458,14 +459,15 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
     expect(result).toHaveLength(1);
 
-    // Load-bearing assertion: the service MUST be called with include: [{ association: 'category' }]
-    // so Sequelize performs the eager-load. Without this, category comes back null and the
-    // frontend's color tint never renders. This assertion genuinely fails if the eager-load
-    // include is removed from the handler.
+    // Load-bearing assertion: the service MUST be called with the Aurora Query DSL
+    // relations: { category: true } node so the Drizzle engine performs the eager-load.
+    // Without this, category comes back null and the frontend's color tint never
+    // renders. This assertion genuinely fails if the DSL relations node is removed
+    // or reverted to the old Sequelize `include` shape.
     expect(mockGetReportsService.main).toHaveBeenCalledWith(
       undefined,
       expect.objectContaining({
-        include: expect.arrayContaining([expect.objectContaining({ association: 'category' })]),
+        relations: expect.objectContaining({ category: true }),
       }),
       expect.anything(),
     );

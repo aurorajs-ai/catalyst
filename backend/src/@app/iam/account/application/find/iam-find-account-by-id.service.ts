@@ -3,13 +3,13 @@
  * @source cliter/iam/account.aurora.yaml
  */
 import { IamAccount } from '@api/graphql';
-import { IamSequelizeAccountRepository } from '@app/iam/account';
+import { IamDrizzleAccountRepository } from '@app/iam/account';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamFindAccountByIdService {
-  constructor(private readonly repository: IamSequelizeAccountRepository) {}
+  constructor(private readonly repository: IamDrizzleAccountRepository) {}
 
   async main(
     id: string,

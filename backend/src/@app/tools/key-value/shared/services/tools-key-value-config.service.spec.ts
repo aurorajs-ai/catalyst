@@ -1,5 +1,6 @@
 import { ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql';
 import { ToolsFindKeyValueService, ToolsUpdateKeyValueByIdService } from '@app/tools/key-value';
+import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ToolsKeyValueConfigService } from './tools-key-value-config.service';
@@ -191,7 +192,7 @@ describe('ToolsKeyValueConfigService', () => {
 
       expect(findKeyValueService.main).toHaveBeenCalledTimes(1);
       expect(findKeyValueService.main).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { key: 'app.feature.enabled' } }),
+        expect.objectContaining({ where: { key: { eq: 'app.feature.enabled' } } }),
       );
       expect(cacheManager.set).toHaveBeenCalledWith(
         'tools:kv:app.feature.enabled',
@@ -421,8 +422,36 @@ describe('ToolsKeyValueConfigService', () => {
       await service.setKeyValue('app.retry.count', 5, ToolsKeyValueTypeEnum.NUMBER);
 
       expect(findKeyValueService.main).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { key: 'app.retry.count' } }),
+        expect.objectContaining({ where: { key: { eq: 'app.retry.count' } } }),
       );
+    });
+  });
+
+  // ─── ITEM 1 (F3 security review, S1 MEDIUM): Aurora Query DSL leaf shape ──
+  //
+  // QueryDslValidator.validate() default-denies a bare Sequelize-style
+  // shorthand `{ key: 'x' }` — every comparison must be an operator object
+  // (`{ eq: 'x' }`). Because findKeyValueService is mocked above, that runtime
+  // failure is invisible to the tests unless the exact `where` shape emitted
+  // by the service is fed through the REAL validator here.
+  describe('F3 cutover — Aurora Query DSL where shape (ITEM 1)', () => {
+    it('getKeyValue builds a where clause the real QueryDslValidator accepts', async () => {
+      cacheManager.get.mockResolvedValue(null);
+      findKeyValueService.main.mockResolvedValue(null);
+
+      await service.getKeyValue('app.feature.enabled');
+
+      const [calledWith] = findKeyValueService.main.mock.calls[0];
+      expect(() => QueryDslValidator.validate(calledWith)).not.toThrow();
+    });
+
+    it('setKeyValue builds a where clause the real QueryDslValidator accepts', async () => {
+      findKeyValueService.main.mockResolvedValue(null);
+
+      await service.setKeyValue('app.feature.enabled', true, ToolsKeyValueTypeEnum.BOOLEAN);
+
+      const [calledWith] = findKeyValueService.main.mock.calls[0];
+      expect(() => QueryDslValidator.validate(calledWith)).not.toThrow();
     });
   });
 

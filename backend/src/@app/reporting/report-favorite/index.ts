@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { ReportingReportFavoriteModel } from './infrastructure/sequelize/reporting-sequelize-report-favorite.model';
-export { ReportingSequelizeReportFavoriteRepository } from './infrastructure/sequelize/reporting-sequelize-report-favorite.repository';
+export { ReportingDrizzleReportFavoriteRepository } from './infrastructure/drizzle/reporting-drizzle-report-favorite.repository';
+export { reportingReportFavoriteTable } from './infrastructure/drizzle/reporting-drizzle-report-favorite.schema';
 
 // 3 - export services
 export {

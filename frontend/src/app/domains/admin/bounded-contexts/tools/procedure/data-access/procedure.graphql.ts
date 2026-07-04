@@ -24,7 +24,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query ToolsPaginateProcedures($query: QueryStatement, $constraint: QueryStatement) {
+  query ToolsPaginateProcedures($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: toolsPaginateProcedures(query: $query, constraint: $constraint) {
       total
       rows
@@ -34,7 +34,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query ToolsGetProcedures($query: QueryStatement, $constraint: QueryStatement) {
+  query ToolsGetProcedures($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: toolsGetProcedures(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -43,7 +43,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query ToolsFindProcedureById($id: ID, $constraint: QueryStatement) {
+  query ToolsFindProcedureById($id: ID, $constraint: QueryStatementInput) {
     object: toolsFindProcedureById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -52,7 +52,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query ToolsFindProcedure($query: QueryStatement, $constraint: QueryStatement) {
+  query ToolsFindProcedure($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: toolsFindProcedure(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -81,7 +81,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation ToolsUpdateProcedureById (
     $payload: ToolsUpdateProcedureByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsUpdateProcedureById (
       payload: $payload
@@ -95,8 +95,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation ToolsUpdateProcedures (
     $payload: ToolsUpdateProceduresInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     toolsUpdateProcedures (
       payload: $payload
@@ -111,7 +111,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation ToolsDeleteProcedureById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsDeleteProcedureById (
       id: $id
@@ -124,8 +124,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation ToolsDeleteProcedures (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     toolsDeleteProcedures (
       query: $query
@@ -140,7 +140,7 @@ export const deleteMutation = gql`
 export const upScriptProcedureMutation = gql`
   mutation ToolsUpScriptProcedure(
     $payload: ToolsUpdateProcedureByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsUpScriptProcedure(payload: $payload, constraint: $constraint)
   }
@@ -149,7 +149,7 @@ export const upScriptProcedureMutation = gql`
 export const downScriptProcedureMutation = gql`
   mutation ToolsDownScriptProcedure(
     $payload: ToolsUpdateProcedureByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsDownScriptProcedure(payload: $payload, constraint: $constraint)
   }
@@ -158,7 +158,7 @@ export const downScriptProcedureMutation = gql`
 export const checkScriptProcedureMutation = gql`
   mutation ToolsCheckScriptProcedure(
     $payload: ToolsUpdateProcedureByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsCheckScriptProcedure(payload: $payload, constraint: $constraint)
   }
@@ -167,7 +167,7 @@ export const checkScriptProcedureMutation = gql`
 export const runScriptsProcedureMutation = gql`
   mutation ToolsRunScriptsProcedure(
     $payload: ToolsUpdateProcedureByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsRunScriptsProcedure(payload: $payload, constraint: $constraint)
   }

@@ -13,8 +13,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { DashboardLayoutItemModel } from './infrastructure/sequelize/dashboard-sequelize-layout-item.model';
-export { DashboardSequelizeLayoutItemRepository } from './infrastructure/sequelize/dashboard-sequelize-layout-item.repository';
+export { DashboardDrizzleLayoutItemRepository } from './infrastructure/drizzle/dashboard-drizzle-layout-item.repository';
+export { dashboardLayoutItemTable } from './infrastructure/drizzle/dashboard-drizzle-layout-item.schema';
 
 // 3 - export services (only those reused by save-my-layout)
 export {

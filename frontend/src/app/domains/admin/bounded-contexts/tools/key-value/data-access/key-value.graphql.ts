@@ -18,7 +18,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query ToolsPaginateKeyValues($query: QueryStatement, $constraint: QueryStatement) {
+  query ToolsPaginateKeyValues($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: toolsPaginateKeyValues(query: $query, constraint: $constraint) {
       total
       rows
@@ -28,7 +28,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query ToolsGetKeyValues($query: QueryStatement, $constraint: QueryStatement) {
+  query ToolsGetKeyValues($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: toolsGetKeyValues(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -37,7 +37,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query ToolsFindKeyValueById($id: ID, $constraint: QueryStatement) {
+  query ToolsFindKeyValueById($id: ID, $constraint: QueryStatementInput) {
     object: toolsFindKeyValueById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -46,7 +46,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query ToolsFindKeyValue($query: QueryStatement, $constraint: QueryStatement) {
+  query ToolsFindKeyValue($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: toolsFindKeyValue(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -75,7 +75,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation ToolsUpdateKeyValueById (
     $payload: ToolsUpdateKeyValueByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsUpdateKeyValueById (
       payload: $payload
@@ -89,8 +89,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation ToolsUpdateKeyValues (
     $payload: ToolsUpdateKeyValuesInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     toolsUpdateKeyValues (
       payload: $payload
@@ -105,7 +105,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation ToolsDeleteKeyValueById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsDeleteKeyValueById (
       id: $id
@@ -118,8 +118,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation ToolsDeleteKeyValues (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     toolsDeleteKeyValues (
       query: $query

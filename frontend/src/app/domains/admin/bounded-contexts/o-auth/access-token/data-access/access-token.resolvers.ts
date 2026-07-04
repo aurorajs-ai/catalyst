@@ -6,7 +6,7 @@ import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
-  getRelationIncludes,
+  getRelationsNode,
   queryFindById,
   queryPaginate,
   type DataTableData,
@@ -17,13 +17,13 @@ import { ACCESS_TOKEN_DETAIL_CONFIG } from './access-token.detail-config';
 import { ACCESS_TOKEN_LIST_CONFIG } from './access-token.list-config';
 export const accessTokenListResolver: ResolveFn<DataTableData<OAuthAccessToken>> = () => {
   const { queryPagination, paginationKey, fields } = ACCESS_TOKEN_LIST_CONFIG;
-  const include = getRelationIncludes(getAccessTokenStandaloneColumns());
+  const relations = getRelationsNode(getAccessTokenStandaloneColumns());
   return queryPaginate<OAuthAccessToken>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
-      include: include.length > 0 ? include : undefined,
+      relations,
     },
   });
 };

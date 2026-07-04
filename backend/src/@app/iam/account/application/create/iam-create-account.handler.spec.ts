@@ -185,7 +185,15 @@ describe('IamCreateAccountHandler', () => {
     await handler.main(buildPayload({ code: null }), buildCurrentAccount());
 
     const callArgs = getAccountsService.main.mock.calls[0][0];
-    expect(callArgs.where['[or]']).not.toHaveProperty('code');
+    // Aurora Query DSL: `or` is an ARRAY of where clauses, each field wrapped in
+    // an operator object (`{ eq: value }`) — not the legacy Sequelize `'[or]'`
+    // bracket-string key mapped to a flat field:value bag.
+    expect(callArgs.where.or).toEqual(
+      expect.arrayContaining([{ username: { eq: expect.any(String) } }]),
+    );
+    expect(callArgs.where.or.some((clause: Record<string, unknown>) => 'code' in clause)).toBe(
+      false,
+    );
   });
 
   it('overrides dApplicationCodes and dPermissions with computed values', async () => {
@@ -227,6 +235,21 @@ describe('IamCreateAccountHandler', () => {
       response: { statusCode: 401, translation: 'iam.error.insufficientPermissions' },
     });
     expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('queries roles via the Aurora Query DSL — relations.permissions (not Sequelize include)', async () => {
+    getRolesService.main.mockResolvedValueOnce([{ id: ROLE_ID, permissions: [{ name: 'p1' }] }]);
+
+    const payload = buildPayload({ roleIds: [ROLE_ID] });
+    await handler.main(payload, buildCurrentAccount());
+
+    expect(getRolesService.main).toHaveBeenCalledTimes(1);
+    const [queryStatement] = getRolesService.main.mock.calls[0];
+
+    // DSL shape: relations block loads permissions, NOT a Sequelize include array.
+    expect(queryStatement).not.toHaveProperty('include');
+    expect(queryStatement.relations).toEqual({ permissions: true });
+    expect(queryStatement.where).toEqual({ id: { in: [ROLE_ID] } });
   });
 
   it('allows caller with SUDO to assign any role', async () => {

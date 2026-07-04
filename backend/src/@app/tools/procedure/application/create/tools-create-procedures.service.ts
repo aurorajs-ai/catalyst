@@ -3,13 +3,13 @@
  * @source cliter/tools/procedure.aurora.yaml
  */
 import { ToolsCreateProcedureInput } from '@api/graphql';
-import { ToolsSequelizeProcedureRepository } from '@app/tools/procedure';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ToolsCreateProceduresService {
-  constructor(private readonly repository: ToolsSequelizeProcedureRepository) {}
+  constructor(private readonly repository: ToolsDrizzleProcedureRepository) {}
 
   async main(payload: ToolsCreateProcedureInput[], handlerMeta?: HandlerMeta): Promise<void> {
     // upScript/downScript are readonly (SR-1.1) and excluded from ToolsCreateProcedureInput.

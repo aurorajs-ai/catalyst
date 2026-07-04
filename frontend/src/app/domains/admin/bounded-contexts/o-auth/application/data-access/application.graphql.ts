@@ -29,7 +29,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query OAuthPaginateApplications($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthPaginateApplications($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: oAuthPaginateApplications(query: $query, constraint: $constraint) {
       total
       rows
@@ -39,7 +39,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query OAuthGetApplications($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthGetApplications($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: oAuthGetApplications(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -48,7 +48,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query OAuthFindApplicationById($id: ID, $constraint: QueryStatement) {
+  query OAuthFindApplicationById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindApplicationById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -57,7 +57,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query OAuthFindApplication($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthFindApplication($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: oAuthFindApplication(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -86,7 +86,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation OAuthUpdateApplicationById (
     $payload: OAuthUpdateApplicationByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateApplicationById (
       payload: $payload
@@ -100,8 +100,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation OAuthUpdateApplications (
     $payload: OAuthUpdateApplicationsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateApplications (
       payload: $payload
@@ -116,7 +116,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation OAuthDeleteApplicationById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteApplicationById (
       id: $id
@@ -129,8 +129,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation OAuthDeleteApplications (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteApplications (
       query: $query

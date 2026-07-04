@@ -3,13 +3,13 @@
  * @source cliter/reporting/report-favorite.aurora.yaml
  */
 import { ReportingCreateReportFavoriteInput, ReportingReportFavorite } from '@api/graphql';
-import { ReportingSequelizeReportFavoriteRepository } from '@app/reporting/report-favorite';
+import { ReportingDrizzleReportFavoriteRepository } from '@app/reporting/report-favorite';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ReportingCreateReportFavoriteService {
-  constructor(private readonly repository: ReportingSequelizeReportFavoriteRepository) {}
+  constructor(private readonly repository: ReportingDrizzleReportFavoriteRepository) {}
 
   async main(
     payload: ReportingCreateReportFavoriteInput,
@@ -19,8 +19,8 @@ export class ReportingCreateReportFavoriteService {
       createOptions: handlerMeta?.repositoryOptions,
       finderQueryStatement: (aggregate: ReportingReportFavorite) => ({
         where: {
-          reportId: aggregate.reportId,
-          accountId: aggregate.accountId,
+          reportId: { eq: aggregate.reportId },
+          accountId: { eq: aggregate.accountId },
         },
       }),
     });

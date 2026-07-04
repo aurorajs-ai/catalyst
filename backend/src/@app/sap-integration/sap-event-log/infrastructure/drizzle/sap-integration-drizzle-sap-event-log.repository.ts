@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-event-log.aurora.yaml
+ */
+import {
+  SapIntegrationCreateSapEventLogInput,
+  SapIntegrationSapEventLog,
+  SapIntegrationUpdateSapEventLogByIdInput,
+  SapIntegrationUpdateSapEventLogsInput,
+} from '@api/graphql';
+import { sapIntegrationSapEventLogTable } from '@app/sap-integration/sap-event-log';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class SapIntegrationDrizzleSapEventLogRepository extends DrizzleCatalystRepository<
+  typeof sapIntegrationSapEventLogTable.$inferSelect,
+  SapIntegrationSapEventLog,
+  SapIntegrationCreateSapEventLogInput,
+  SapIntegrationUpdateSapEventLogByIdInput,
+  SapIntegrationUpdateSapEventLogsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = sapIntegrationSapEventLogTable;
+    this.queryKey = 'sapIntegrationSapEventLog';
+    this.aggregateName = 'SapIntegrationSapEventLog';
+  }
+}

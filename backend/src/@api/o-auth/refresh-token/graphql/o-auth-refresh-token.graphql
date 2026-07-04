@@ -65,15 +65,24 @@ input OAuthUpdateRefreshTokensInput {
   expiresAt: GraphQLISODateTime
 }
 type Query {
-  oAuthFindRefreshToken(query: QueryStatement, constraint: QueryStatement): OAuthRefreshToken
+  oAuthFindRefreshToken(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): OAuthRefreshToken
 
-  oAuthFindRefreshTokenById(id: ID, constraint: QueryStatement): OAuthRefreshToken
+  oAuthFindRefreshTokenById(id: ID, constraint: QueryStatementInput): OAuthRefreshToken
 
-  oAuthGetRefreshTokens(query: QueryStatement, constraint: QueryStatement): [OAuthRefreshToken]!
+  oAuthGetRefreshTokens(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [OAuthRefreshToken]!
 
-  oAuthPaginateRefreshTokens(query: QueryStatement, constraint: QueryStatement): Pagination!
+  oAuthPaginateRefreshTokens(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
-  oAuthDeleteRefreshTokenById(id: ID!, constraint: QueryStatement): OAuthRefreshToken
+  oAuthDeleteRefreshTokenById(id: ID!, constraint: QueryStatementInput): OAuthRefreshToken
 }

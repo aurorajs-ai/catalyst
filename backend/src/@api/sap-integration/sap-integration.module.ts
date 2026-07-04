@@ -20,7 +20,6 @@
  */
 import {
   SapIntegrationHandlers,
-  SapIntegrationModels,
   SapIntegrationRepositories,
   SapIntegrationServices,
 } from '@app/sap-integration';
@@ -44,7 +43,6 @@ import { SapQueueModule } from '@config/bullmq';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
-import { SequelizeModule } from '@nestjs/sequelize';
 import { sapConnectionPortProvider } from './sap-connection-port.provider';
 import {
   SapIntegrationSapEventLogApiControllers,
@@ -63,7 +61,6 @@ import {
 @Module({
   imports: [
     SharedModule,
-    SequelizeModule.forFeature([...SapIntegrationModels]),
     HttpModule,
     SapQueueModule,
     // ScheduleModule without forRoot() — forRoot() is already called by OAuthModule

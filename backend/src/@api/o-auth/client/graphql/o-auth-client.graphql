@@ -116,13 +116,22 @@ input OAuthUpdateClientsInput {
   isActive: GraphQLBoolean
 }
 type Query {
-  oAuthFindClient(query: QueryStatement, constraint: QueryStatement): OAuthClient
+  oAuthFindClient(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): OAuthClient
 
-  oAuthFindClientById(id: ID, constraint: QueryStatement): OAuthClient
+  oAuthFindClientById(id: ID, constraint: QueryStatementInput): OAuthClient
 
-  oAuthGetClients(query: QueryStatement, constraint: QueryStatement): [OAuthClient]!
+  oAuthGetClients(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [OAuthClient]!
 
-  oAuthPaginateClients(query: QueryStatement, constraint: QueryStatement): Pagination!
+  oAuthPaginateClients(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
@@ -130,8 +139,8 @@ type Mutation {
 
   oAuthUpdateClientById(
     payload: OAuthUpdateClientByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): OAuthClient
 
-  oAuthDeleteClientById(id: ID!, constraint: QueryStatement): OAuthClient
+  oAuthDeleteClientById(id: ID!, constraint: QueryStatementInput): OAuthClient
 }

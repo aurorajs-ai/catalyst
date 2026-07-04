@@ -21,13 +21,13 @@ export class HubSeeder implements OnApplicationBootstrap {
 
   async onApplicationBootstrap(): Promise<void> {
     await this.boundedContextSeeder.seedAll(boundedContexts, {
-      updateOnDuplicate: ['name', 'sort', 'isActive'],
-      conflictAttributes: ['root'],
+      conflictUpdateFields: ['name', 'sort', 'isActive'],
+      conflictTarget: ['root'],
     });
 
     void this.permissionSeeder.seedAll(permissions, {
-      updateOnDuplicate: ['boundedContextId'],
-      conflictAttributes: ['name'],
+      conflictUpdateFields: ['boundedContextId'],
+      conflictTarget: ['name'],
     });
   }
 }
