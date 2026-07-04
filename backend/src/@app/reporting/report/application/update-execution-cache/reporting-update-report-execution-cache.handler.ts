@@ -18,7 +18,7 @@ import {
   ReportingFindReportService,
   ReportingUpdateReportByIdService,
 } from '@app/reporting/report';
-import { HandlerMeta, Operator } from '@aurorajs.dev/core-back';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 export interface UpdateExecutionCacheInput {
@@ -63,13 +63,10 @@ export class ReportingUpdateReportExecutionCacheHandler {
       const report = await this.findReportService.main(
         {
           where: {
-            [Operator.and]: [
-              { definitionKey: input.definitionKey },
+            and: [
+              { definitionKey: { eq: input.definitionKey } },
               {
-                [Operator.or]: [
-                  { tenantId: { [Operator.is]: null } },
-                  { tenantId: { [Operator.in]: dTenants } },
-                ],
+                or: [{ tenantId: { isNull: true } }, { tenantId: { in: dTenants } }],
               },
             ],
           },
@@ -91,7 +88,7 @@ export class ReportingUpdateReportExecutionCacheHandler {
           lastRunAt: new Date().toISOString(),
           lastRowCount: input.rowCount,
         },
-        { where: { id: report.id } },
+        { where: { id: { eq: report.id } } },
         handlerMeta,
       );
     } catch (err) {

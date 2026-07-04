@@ -3,20 +3,19 @@
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
 import { OAuthUpdateAuthorizationCodeByIdInput } from '@api/graphql';
-import { OAuthSequelizeAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
+import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class OAuthUpdateAuthorizationCodeByIdService {
-  constructor(private readonly repository: OAuthSequelizeAuthorizationCodeRepository) {}
+  constructor(private readonly repository: OAuthDrizzleAuthorizationCodeRepository) {}
 
   async main(
     payload: OAuthUpdateAuthorizationCodeByIdInput,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<void> {
-    // update by id
     await this.repository.updateById(payload, {
       constraint,
       handlerMeta,

@@ -24,8 +24,8 @@ import {
   EmitEvent,
   HandlerMeta,
   Obj,
-  Operator,
   QueryStatement,
+  type WhereClause,
 } from '@aurorajs.dev/core-back';
 import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
@@ -56,7 +56,7 @@ export class IamUpdateAccountByIdHandler {
     // #region fetch existing account with user relation
     const existing = await this.findByIdService.main(
       payload.id,
-      { include: [{ association: 'user' }] },
+      { relations: { user: true } } satisfies QueryStatement,
       handlerMeta,
     );
 
@@ -66,20 +66,20 @@ export class IamUpdateAccountByIdHandler {
     // #endregion
 
     // #region uniqueness validation (excluding self)
-    const orWhere: Record<string, string> = {};
+    const orClauses: WhereClause[] = [];
     if (payload.username && payload.username !== existing.username) {
-      orWhere.username = payload.username;
+      orClauses.push({ username: { eq: payload.username } });
     }
     if (payload.email && payload.email !== existing.email) {
-      orWhere.email = payload.email;
+      orClauses.push({ email: { eq: payload.email } });
     }
     if (payload.code && payload.code !== existing.code) {
-      orWhere.code = payload.code;
+      orClauses.push({ code: { eq: payload.code } });
     }
 
-    if (Object.keys(orWhere).length > 0) {
+    if (orClauses.length > 0) {
       const collisions = await this.getAccountsService.main({
-        where: { [Operator.or]: orWhere },
+        where: { or: orClauses },
       });
 
       if (collisions.length > 0) {
@@ -121,9 +121,9 @@ export class IamUpdateAccountByIdHandler {
       const roles =
         roleIds.length > 0
           ? await this.getRolesService.main({
-              where: { id: roleIds },
-              include: [{ association: 'permissions' }],
-            })
+              where: { id: { in: roleIds } },
+              relations: { permissions: true },
+            } satisfies QueryStatement)
           : [];
       computedPermissions = iamCreatePermissionsFromRoles(roles);
     }

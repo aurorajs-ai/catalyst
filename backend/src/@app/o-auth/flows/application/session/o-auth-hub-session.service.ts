@@ -1,4 +1,9 @@
-import { HUB_SESSION_MANAGER, type IHubSessionManager } from '@aurora/modules';
+// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
+// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+import {
+  HUB_SESSION_MANAGER,
+  type IHubSessionManager,
+} from '@aurora/modules/authentication/domain/ports';
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';

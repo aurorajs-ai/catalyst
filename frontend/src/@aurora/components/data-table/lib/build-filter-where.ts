@@ -1,53 +1,52 @@
-import { Operator } from '@aurorajs.dev/core-front';
+import type { WhereClause, WhereLeaf } from '../../../query-dsl';
 import type { ColumnFilter } from '../types';
-import { toSequelizeWhereKey } from './nested-column';
+import { nestWhereCondition } from './nested-column';
 
-const OPERATOR_MAP: Record<string, string> = {
-  contains: Operator.iLike,
-  equals: Operator.eq,
-  startsWith: Operator.iLike,
-  endsWith: Operator.iLike,
-  greaterThan: Operator.gt,
-  lessThan: Operator.lt,
-};
-
-function wrapValue(operator: string, value: string): string {
+/**
+ * Maps a UI filter operator + value to the corresponding Aurora Query DSL
+ * leaf comparison. Text operators wrap the value in the right `iLike`
+ * wildcards; comparison operators pass the value through. An unknown
+ * operator falls back to a bare `iLike` on the raw value (legacy behavior,
+ * preserved 1:1).
+ */
+function toFilterLeaf(operator: string, value: string): WhereLeaf {
   switch (operator) {
     case 'contains':
-      return `%${value}%`;
+      return { iLike: `%${value}%` };
     case 'startsWith':
-      return `${value}%`;
+      return { iLike: `${value}%` };
     case 'endsWith':
-      return `%${value}`;
+      return { iLike: `%${value}` };
+    case 'equals':
+      return { eq: value };
+    case 'greaterThan':
+      return { gt: value };
+    case 'lessThan':
+      return { lt: value };
     default:
-      return value;
+      return { iLike: value };
   }
 }
 
 /**
- * Converts ColumnFilter[] from the TableFilters into a
- * Sequelize-compatible `where` clause using Aurora operators.
+ * Converts ColumnFilter[] from the TableFilters into an Aurora Query DSL
+ * `where` clause with bare operator keys.
  *
- * Multiple filters on different columns are combined with AND.
- * Multiple filters on the same column are combined with OR.
+ * Multiple filters are combined with a bare `and`; a single filter is
+ * returned unwrapped. Filter columns using dot notation
+ * (e.g. `'boundedContext.name'`) are translated to the DSL's nested relation
+ * object (EXISTS filter) automatically.
  *
- * Filter columns using dot notation (e.g. `'boundedContext.name'`) are
- * translated to Sequelize's `$assoc.col$` syntax automatically. The list
- * query must `include` the corresponding association — derive it via
- * `getRelationIncludes(columns)`.
- *
- * @returns A where object for QueryStatement, or undefined if no filters
+ * @returns A DSL where clause, or undefined if no filters
  */
-export function buildFilterWhere(filters: ColumnFilter[]): Record<string, unknown> | undefined {
+export function buildFilterWhere(filters: ColumnFilter[]): WhereClause | undefined {
   if (!filters.length) return undefined;
 
-  const conditions = filters.map((f) => ({
-    [toSequelizeWhereKey(f.column)]: {
-      [OPERATOR_MAP[f.operator] ?? Operator.iLike]: wrapValue(f.operator, f.value),
-    },
-  }));
+  const conditions = filters.map((filter) =>
+    nestWhereCondition(filter.column, toFilterLeaf(filter.operator, filter.value)),
+  );
 
   if (conditions.length === 1) return conditions[0];
 
-  return { [Operator.and]: conditions };
+  return { and: conditions };
 }

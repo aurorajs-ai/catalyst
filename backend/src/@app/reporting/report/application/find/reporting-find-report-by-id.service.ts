@@ -3,13 +3,13 @@
  * @source cliter/reporting/report.aurora.yaml
  */
 import { ReportingReport } from '@api/graphql';
-import { ReportingSequelizeReportRepository } from '@app/reporting/report';
+import { ReportingDrizzleReportRepository } from '@app/reporting/report';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ReportingFindReportByIdService {
-  constructor(private readonly repository: ReportingSequelizeReportRepository) {}
+  constructor(private readonly repository: ReportingDrizzleReportRepository) {}
 
   async main(
     id: string,

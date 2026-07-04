@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/dashboard/layout.aurora.yaml
+ */
+import {
+  DashboardCreateLayoutInput,
+  DashboardLayout,
+  DashboardUpdateLayoutByIdInput,
+  DashboardUpdateLayoutsInput,
+} from '@api/graphql';
+import { dashboardLayoutTable } from '@app/dashboard/layout';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class DashboardDrizzleLayoutRepository extends DrizzleCatalystRepository<
+  typeof dashboardLayoutTable.$inferSelect,
+  DashboardLayout,
+  DashboardCreateLayoutInput,
+  DashboardUpdateLayoutByIdInput,
+  DashboardUpdateLayoutsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = dashboardLayoutTable;
+    this.queryKey = 'dashboardLayout';
+    this.aggregateName = 'DashboardLayout';
+  }
+}

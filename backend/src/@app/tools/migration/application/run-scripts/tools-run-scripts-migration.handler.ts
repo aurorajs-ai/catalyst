@@ -5,12 +5,10 @@
 import { ToolsUpdateMigrationByIdInput } from '@api/graphql';
 import { ToolsUpdateMigrationByIdDto } from '@api/tools/migration';
 import { ToolsGetMigrationsService } from '@app/tools/migration';
-import { ToolsMigrationModel } from '@app/tools/migration/infrastructure/sequelize/tools-sequelize-migration.model';
 import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services';
-import { HandlerMeta, Operator, QueryStatement } from '@aurorajs.dev/core-back';
-import { HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
-import { InjectConnection, InjectModel } from '@nestjs/sequelize';
-import { Sequelize, Transaction } from 'sequelize';
+import { DrizzleRawSqlConnection } from '@app/tools/shared';
+import { DRIZZLE_CONNECTION, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 
 // #region AI customizations
 /**
@@ -23,7 +21,7 @@ import { Sequelize, Transaction } from 'sequelize';
  *  - Ordered by executionOrder ASC — purely correlative, NO version gate (D2).
  *  - The legacy SUBSTRING(version FROM 2) gate is GONE.
  *
- * All-or-nothing (D4): a single Sequelize transaction wraps all DDL executions.
+ * All-or-nothing (D4): ONE Drizzle transaction wraps all DDL executions.
  * If any DDL fails, Postgres rolls back the entire batch — no partial state.
  *
  * Security: the DDL comes from git-tracked .sql files. No catalog introspection (D1).
@@ -33,11 +31,8 @@ import { Sequelize, Transaction } from 'sequelize';
 export class ToolsRunScriptsMigrationHandler {
   constructor(
     private readonly getMigrationsService: ToolsGetMigrationsService,
-    @InjectModel(ToolsMigrationModel)
-    private readonly migrationModel: typeof ToolsMigrationModel,
     private readonly executeMigrationService: ToolsExecuteMigrationService,
-    @InjectConnection()
-    private readonly sequelize: Sequelize,
+    @Inject(DRIZZLE_CONNECTION) private readonly db: DrizzleRawSqlConnection,
   ) {}
 
   async main(
@@ -46,14 +41,16 @@ export class ToolsRunScriptsMigrationHandler {
     handlerMeta?: HandlerMeta,
   ): Promise<boolean> {
     // Step 1 — fetch active pending migrations, ordered by executionOrder ASC.
-    // Canonical Aurora QueryStatement: Operator enum as computed keys (never string literals),
-    // field equality as { fieldName: value } — never the old {column, operator, value} shape.
+    // Canonical Aurora Query DSL: `and`/`or` as plain string keys (never `[Operator.and]`
+    // computed brackets), every comparison as an operator OBJECT (`{ eq: value }`) —
+    // never a bare scalar. QueryDslValidator's default-deny whitelist rejects
+    // the legacy Sequelize-style shape at runtime (F3 Drizzle cutover).
     // WHERE isActive=true AND isExecuted=false ORDER BY executionOrder ASC (D2/D4/D5)
     const pendingQuery: QueryStatement = {
       where: {
-        [Operator.and]: [{ isActive: true }, { isExecuted: false }],
+        and: [{ isActive: { eq: true } }, { isExecuted: { eq: false } }],
       },
-      order: [['executionOrder', 'ASC']],
+      order: [{ field: 'executionOrder', dir: 'asc' }],
     };
 
     const pendingMigrations = await this.getMigrationsService.main(
@@ -66,25 +63,11 @@ export class ToolsRunScriptsMigrationHandler {
       return true;
     }
 
-    // Step 2 — fetch raw model instances for flag updates inside the transaction
-    const targetIds = pendingMigrations.map((m) => m.id);
-    const modelInstances = await this.migrationModel.findAll({
-      where: { id: targetIds },
-    });
-    const instanceById = new Map(modelInstances.map((m) => [m.id, m]));
-
-    // Step 3 — deploy all pending migrations in ONE all-or-nothing transaction (D4)
-    await this.sequelize.transaction(async (t: Transaction) => {
+    // Step 2 — deploy all pending migrations in ONE all-or-nothing transaction (D4).
+    // Drizzle port: no raw model instances to prefetch — executeDdl updates
+    // flags by id, parameterized, inside the shared `tx` handle.
+    await this.db.transaction(async (tx) => {
       for (const migration of pendingMigrations) {
-        const modelInstance = instanceById.get(migration.id);
-
-        // Model row missing — data integrity violation; abort the entire batch.
-        if (!modelInstance) {
-          throw new NotFoundException(
-            `ToolsMigration model row with id: ${migration.id}, not found`,
-          );
-        }
-
         // Active+pending migration with no upScript — fail the batch with feedback.
         if (!migration.upScript) {
           throw new HttpException(
@@ -99,13 +82,13 @@ export class ToolsRunScriptsMigrationHandler {
 
         await this.executeMigrationService.executeDdl({
           ddl: migration.upScript,
+          migrationId: migration.id,
           migrationName: migration.name,
-          migrationModel: modelInstance,
-          transaction: t,
+          transaction: tx,
           // isActive is user-controlled — run-scripts must not touch it (D5)
           flagUpdates: {
             isExecuted: true,
-            executedAt: new Date(),
+            executedAt: new Date().toISOString(),
           },
         });
       }

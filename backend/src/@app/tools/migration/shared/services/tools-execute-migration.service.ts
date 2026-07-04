@@ -1,31 +1,31 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { InjectConnection } from '@nestjs/sequelize';
-import { QueryTypes, Sequelize, Transaction } from 'sequelize';
+import { DrizzleRawSqlConnection } from '@app/tools/shared';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
+
+/** camelCase field → snake_case `tools_migration` column (F1 Drizzle schema naming). */
+const FLAG_COLUMN_MAP: Record<string, string> = {
+  isActive: 'is_active',
+  isExecuted: 'is_executed',
+  executedAt: 'executed_at',
+};
 
 export interface ExecuteMigrationDdlOptions {
   /** The raw SQL DDL statement to execute (up-script or down-script). */
   ddl: string;
+  /** UUID of the ToolsMigration row to update after a successful deploy. */
+  migrationId: string;
   /** Migration name as stored in the database (for error messages). */
   migrationName: string;
-  /**
-   * A Sequelize model instance (already fetched by the caller) so this
-   * service does not need a repository reference itself.
-   */
-  migrationModel: {
-    update: (
-      values: Record<string, unknown>,
-      opts: { transaction: Transaction },
-    ) => Promise<unknown>;
-  };
   /** Flags to set on the row after a successful deploy. */
   flagUpdates: Record<string, unknown>;
   /**
-   * Optional external transaction to join. When provided, executeDdl runs ALL
-   * operations (DDL + flag update) on this transaction and does NOT open a new
-   * one. Used by run-scripts to achieve a genuine all-or-nothing batch deploy.
-   * When absent, executeDdl opens its own transaction (single up/down use case).
+   * Optional external transaction handle to join. When provided, executeDdl
+   * runs ALL operations (DDL + flag update) on this handle and does NOT open a
+   * new one. Used by run-scripts to achieve a genuine all-or-nothing batch
+   * deploy. When absent, executeDdl opens its own transaction.
    */
-  transaction?: Transaction;
+  transaction?: DrizzleRawSqlConnection;
 }
 
 /**
@@ -34,11 +34,13 @@ export interface ExecuteMigrationDdlOptions {
  * Low-level transactional DDL execution for the tools/migration lifecycle.
  *
  * Responsibilities:
- *  1. Open ONE Sequelize transaction (or join an external one for batches).
- *  2. Execute the given DDL with QueryTypes.RAW (NOT QueryTypes.SELECT).
- *  3. After success, update the ToolsMigration row flags inside the SAME tx.
- *  4. On any failure: let the callback throw so Sequelize rolls back the
- *     transaction automatically — no half-applied state.
+ *  1. Open ONE Drizzle transaction (`db.transaction`) unless an external
+ *     handle is provided.
+ *  2. Execute the given DDL via `db.execute(sql.raw(ddl))`.
+ *  3. After success, update the ToolsMigration row flags inside the SAME tx,
+ *     parameterized by id.
+ *  4. On any failure: let the callback throw so the Drizzle transaction rolls
+ *     back automatically — no half-applied state.
  *
  * Key differences from ToolsExecuteProcedureService (D1):
  *  - NO catalog introspection (no pg_get_functiondef, no pg_get_triggerdef).
@@ -48,33 +50,33 @@ export interface ExecuteMigrationDdlOptions {
  */
 @Injectable()
 export class ToolsExecuteMigrationService {
-  constructor(@InjectConnection() private readonly sequelize: Sequelize) {}
+  constructor(@Inject(DRIZZLE_CONNECTION) private readonly db: DrizzleRawSqlConnection) {}
 
   /**
    * Execute a DDL statement in a Postgres transaction and update the migration
    * row flags — all atomically.
    *
-   * On failure the transaction rolls back automatically (Sequelize propagates
-   * the exception from the callback) and the caller receives an HttpException
+   * On failure the transaction rolls back automatically (the callback throws
+   * before the transaction resolves) and the caller receives an HttpException
    * with a translation key suitable for the Aurora error pipeline.
    */
   async executeDdl(options: ExecuteMigrationDdlOptions): Promise<void> {
-    const { ddl, migrationName, migrationModel, flagUpdates, transaction: externalTx } = options;
+    const { ddl, migrationId, migrationName, flagUpdates, transaction: externalTx } = options;
 
-    const runOnTransaction = async (t: Transaction): Promise<void> => {
-      // Step 1 — execute the DDL with the correct mode (NOT QueryTypes.SELECT)
-      await this.sequelize.query(ddl, {
-        type: QueryTypes.RAW,
-        transaction: t,
-      });
+    const runOnTx = async (tx: DrizzleRawSqlConnection): Promise<void> => {
+      // Step 1 — execute the DDL. `sql.raw` because the DDL text IS the statement.
+      await tx.execute(sql.raw(ddl));
 
-      // Step 2 — update the row flags inside the same transaction
-      await migrationModel.update(flagUpdates, { transaction: t });
+      // Step 2 — update the row flags inside the same transaction, parameterized by id.
+      const setFragments = Object.entries(flagUpdates).map(
+        ([field, value]) => sql`${sql.identifier(FLAG_COLUMN_MAP[field] ?? field)} = ${value}`,
+      );
+      await tx.execute(
+        sql`UPDATE tools_migration SET ${sql.join(setFragments, sql.raw(', '))} WHERE id = ${migrationId}`,
+      );
     };
 
-    const work = externalTx
-      ? runOnTransaction(externalTx)
-      : this.sequelize.transaction(runOnTransaction);
+    const work = externalTx ? runOnTx(externalTx) : this.db.transaction(runOnTx);
 
     await work.catch((error: unknown) => {
       const rawMessage = error instanceof Error ? error.message : String(error);

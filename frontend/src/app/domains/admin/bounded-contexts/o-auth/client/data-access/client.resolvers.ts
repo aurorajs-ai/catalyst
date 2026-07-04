@@ -42,7 +42,7 @@ export const clientListResolver: ResolveFn<{
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
     },
-    constraint: { include: [{ association: 'applications' }] },
+    constraint: { relations: { applications: true } },
   });
   const applicationOptions$ = queryGet<OAuthApplication>(
     APPLICATION_LIST_CONFIG.queryGet,
@@ -81,7 +81,7 @@ export const clientDetailResolver: ResolveFn<
   if (!id) return null;
   const { queryObject, objectKey, fields } = CLIENT_DETAIL_CONFIG;
   const item$ = queryFindById<OAuthClient>(queryObject, objectKey, id, fields, {
-    constraint: { include: [{ association: 'applications' }] },
+    constraint: { relations: { applications: true } },
   });
   const applicationOptions$ = queryGet<OAuthApplication>(
     APPLICATION_LIST_CONFIG.queryGet,

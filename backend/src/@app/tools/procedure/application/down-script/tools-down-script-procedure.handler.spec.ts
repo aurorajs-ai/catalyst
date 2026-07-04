@@ -1,10 +1,8 @@
-// SYNTHESIZED — TDD spec for ToolsDownScriptProcedureHandler.
+// SYNTHESIZED — TDD spec for ToolsDownScriptProcedureHandler (Drizzle port, F3).
 import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql';
 import { ToolsFindProcedureByIdService } from '@app/tools/procedure';
-import { ToolsProcedureModel } from '@app/tools/procedure/infrastructure/sequelize/tools-sequelize-procedure.model';
 import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
 import { HttpException, NotFoundException } from '@nestjs/common';
-import { getModelToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import { ToolsDownScriptProcedureHandler } from './tools-down-script-procedure.handler';
 
@@ -13,7 +11,6 @@ describe('ToolsDownScriptProcedureHandler', () => {
 
   const findProcedureByIdService = { main: jest.fn() };
   const executeProcedureService = { executeDdl: jest.fn() };
-  const procedureModelStub = { findOne: jest.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
@@ -24,7 +21,6 @@ describe('ToolsDownScriptProcedureHandler', () => {
         ToolsDownScriptProcedureHandler,
         { provide: ToolsFindProcedureByIdService, useValue: findProcedureByIdService },
         { provide: ToolsExecuteProcedureService, useValue: executeProcedureService },
-        { provide: getModelToken(ToolsProcedureModel), useValue: procedureModelStub },
       ],
     }).compile();
 
@@ -41,9 +37,6 @@ describe('ToolsDownScriptProcedureHandler', () => {
       downScript: 'DROP FUNCTION IF EXISTS foo();',
     };
     findProcedureByIdService.main.mockResolvedValue(procedure);
-    procedureModelStub.findOne.mockResolvedValue({
-      update: jest.fn().mockResolvedValue(undefined),
-    });
     executeProcedureService.executeDdl.mockResolvedValue(undefined);
 
     await handler.main(payload, undefined, handlerMeta);
@@ -64,10 +57,8 @@ describe('ToolsDownScriptProcedureHandler', () => {
       isActive: true,
       isExecuted: true,
     };
-    const modelInstance = { update: jest.fn().mockResolvedValue(undefined) };
 
     findProcedureByIdService.main.mockResolvedValue(procedure);
-    procedureModelStub.findOne.mockResolvedValue(modelInstance);
     executeProcedureService.executeDdl.mockResolvedValue(undefined);
 
     const result = await handler.main(payload, undefined, handlerMeta);
@@ -75,8 +66,10 @@ describe('ToolsDownScriptProcedureHandler', () => {
     expect(result).toBe(true);
 
     const [callArg] = executeProcedureService.executeDdl.mock.calls[0] as [
-      { flagUpdates: Record<string, unknown> },
+      { procedureId: string; flagUpdates: Record<string, unknown> },
     ];
+
+    expect(callArg.procedureId).toBe('uuid-ver');
 
     // Execution state flags MUST be cleared
     expect(callArg.flagUpdates).toMatchObject({
@@ -107,7 +100,6 @@ describe('ToolsDownScriptProcedureHandler', () => {
       version: 1,
       downScript: null,
     });
-    procedureModelStub.findOne.mockResolvedValue({ update: jest.fn() });
 
     await expect(handler.main(payload, undefined, handlerMeta)).rejects.toThrow(HttpException);
   });
@@ -121,7 +113,6 @@ describe('ToolsDownScriptProcedureHandler', () => {
       version: 1,
       downScript: 'DROP FUNCTION IF EXISTS bad_fn();',
     });
-    procedureModelStub.findOne.mockResolvedValue({ update: jest.fn() });
     executeProcedureService.executeDdl.mockRejectedValue(
       new HttpException({ translation: 'tools.error.ddlExecutionFailed' }, 422),
     );

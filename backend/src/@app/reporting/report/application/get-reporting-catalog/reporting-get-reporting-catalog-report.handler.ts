@@ -18,9 +18,10 @@
  *   (d) favorites field: set to [{ id: account.id }] for reports the current
  *       account has favorited, [] otherwise. Allows the frontend to compute the
  *       favorites section client-side without a separate query.
- *   (e) category relation: eager-loaded via Sequelize include so category.color
- *       reaches the wire. GraphQL field selection alone does NOT trigger the
- *       eager-load — the explicit include on the QueryStatement is required.
+ *   (e) category relation: eager-loaded via the Aurora Query DSL `relations` node
+ *       so category.color reaches the wire. GraphQL field selection alone does NOT
+ *       trigger the eager-load — the explicit `relations` node on the QueryStatement
+ *       is required.
  */
 import { ReportingReport } from '@api/graphql';
 import { ReportingGetReportsService } from '@app/reporting/report';
@@ -36,12 +37,17 @@ import { Inject, Injectable } from '@nestjs/common';
 // every caller until an operator manually inserts the row.
 const REPORTING_READ_PERMISSION = 'reporting.report.get';
 
-// QueryStatement constraint that eager-loads the category relation.
-// GraphQL field selection alone does NOT trigger Sequelize eager-loading in this
-// codebase — the include must be passed explicitly so category.color reaches the wire.
-const CATALOG_CONSTRAINT: QueryStatement = {
-  include: [{ association: 'category' }],
-};
+// QueryStatement constraint that eager-loads the category relation via the
+// Aurora Query DSL. GraphQL field selection alone does NOT trigger eager-loading
+// in this codebase — the `relations` node must be passed explicitly so
+// category.color reaches the wire. `DrizzleCatalystRepository`'s public methods
+// are still typed with the legacy Sequelize-shaped `QueryStatement` (no `relations`
+// key) even though the runtime already consumes the Aurora Query DSL — build a
+// properly-typed `QueryStatement` and narrow with a single direct cast at
+// the call site (HR-ACL-001 COMPLY: one-step cast, no double-cast escape hatch).
+const CATALOG_CONSTRAINT = {
+  relations: { category: true },
+} satisfies QueryStatement;
 
 @Injectable()
 export class ReportingGetReportingCatalogReportHandler {
@@ -71,7 +77,7 @@ export class ReportingGetReportingCatalogReportHandler {
     const accountPermissions: string[] = account?.dPermissions?.all ?? [];
 
     // Fetch all reports with the category relation eager-loaded.
-    // The CATALOG_CONSTRAINT passes include: [{ association: 'category' }] so
+    // The CATALOG_CONSTRAINT passes relations: { category: true } so
     // category.color is populated — GraphQL field selection alone does not trigger it.
     const allReports: ReportingReport[] = await this.getReportsService.main(
       undefined,
@@ -110,7 +116,9 @@ export class ReportingGetReportingCatalogReportHandler {
     // (d) Favorites enrichment — fetch the current account's favorites and mark
     //     each visible report with favorites=[{ id: account.id }] or [].
     const favoriteRows: any[] = await this.getReportsFavoritesService.main(
-      { where: { accountId: account?.id, isFavorite: true } } as any,
+      {
+        where: { accountId: { eq: account?.id }, isFavorite: { eq: true } },
+      } satisfies QueryStatement,
       undefined,
       handlerMeta,
     );

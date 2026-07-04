@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
-import { OAuthSequelizeAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
+import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class OAuthDeleteAuthorizationCodeByIdService {
-  constructor(private readonly repository: OAuthSequelizeAuthorizationCodeRepository) {}
+  constructor(private readonly repository: OAuthDrizzleAuthorizationCodeRepository) {}
 
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
     const authorizationCode = await this.repository.findById(id, {

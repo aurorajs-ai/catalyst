@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { OAuthScopeModel } from './infrastructure/sequelize/o-auth-sequelize-scope.model';
-export { OAuthSequelizeScopeRepository } from './infrastructure/sequelize/o-auth-sequelize-scope.repository';
+export { OAuthDrizzleScopeRepository } from './infrastructure/drizzle/o-auth-drizzle-scope.repository';
+export { oAuthScopeTable } from './infrastructure/drizzle/o-auth-drizzle-scope.schema';
 
 // 3 - export services
 export {

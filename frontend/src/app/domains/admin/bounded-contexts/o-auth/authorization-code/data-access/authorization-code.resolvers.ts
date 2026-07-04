@@ -6,7 +6,7 @@ import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
-  getRelationIncludes,
+  getRelationsNode,
   queryFindById,
   queryPaginate,
   type DataTableData,
@@ -19,13 +19,13 @@ export const authorizationCodeListResolver: ResolveFn<
   DataTableData<OAuthAuthorizationCode>
 > = () => {
   const { queryPagination, paginationKey, fields } = AUTHORIZATION_CODE_LIST_CONFIG;
-  const include = getRelationIncludes(getAuthorizationCodeStandaloneColumns());
+  const relations = getRelationsNode(getAuthorizationCodeStandaloneColumns());
   return queryPaginate<OAuthAuthorizationCode>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
-      include: include.length > 0 ? include : undefined,
+      relations,
     },
   });
 };

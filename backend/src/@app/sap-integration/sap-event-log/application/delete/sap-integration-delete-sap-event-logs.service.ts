@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { SapIntegrationSequelizeSapEventLogRepository } from '@app/sap-integration/sap-event-log';
+import { SapIntegrationDrizzleSapEventLogRepository } from '@app/sap-integration/sap-event-log';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class SapIntegrationDeleteSapEventLogsService {
-  constructor(private readonly repository: SapIntegrationSequelizeSapEventLogRepository) {}
+  constructor(private readonly repository: SapIntegrationDrizzleSapEventLogRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

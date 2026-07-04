@@ -55,18 +55,24 @@ input ReportingUpdateReportCategoriesInput {
 }
 type Query {
   reportingFindReportCategory(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): ReportingReportCategory
 
-  reportingFindReportCategoryById(id: ID, constraint: QueryStatement): ReportingReportCategory
+  reportingFindReportCategoryById(
+    id: ID
+    constraint: QueryStatementInput
+  ): ReportingReportCategory
 
   reportingGetReportCategories(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [ReportingReportCategory]!
 
-  reportingPaginateReportCategories(query: QueryStatement, constraint: QueryStatement): Pagination!
+  reportingPaginateReportCategories(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
@@ -76,19 +82,22 @@ type Mutation {
 
   reportingUpdateReportCategoryById(
     payload: ReportingUpdateReportCategoryByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): ReportingReportCategory
 
   reportingUpdateReportCategories(
     payload: ReportingUpdateReportCategoriesInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [ReportingReportCategory]!
 
-  reportingDeleteReportCategoryById(id: ID!, constraint: QueryStatement): ReportingReportCategory
+  reportingDeleteReportCategoryById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): ReportingReportCategory
 
   reportingDeleteReportCategories(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [ReportingReportCategory]!
 }

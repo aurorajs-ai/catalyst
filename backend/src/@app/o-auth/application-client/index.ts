@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { OAuthApplicationClientModel } from './infrastructure/sequelize/o-auth-sequelize-application-client.model';
-export { OAuthSequelizeApplicationClientRepository } from './infrastructure/sequelize/o-auth-sequelize-application-client.repository';
+export { OAuthDrizzleApplicationClientRepository } from './infrastructure/drizzle/o-auth-drizzle-application-client.repository';
+export { oAuthApplicationClientTable } from './infrastructure/drizzle/o-auth-drizzle-application-client.schema';
 
 // 3 - export services
 export {

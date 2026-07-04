@@ -14,9 +14,7 @@ export function queryPaginate<T>(
   variables?: FetchVariables,
 ): Observable<DataTableData<T>> {
   const apollo = inject(Apollo);
-  const query = fields
-    ? parseGqlFields(statement, fields, variables?.query ?? {}, variables?.constraint ?? {})
-    : statement;
+  const query = fields ? parseGqlFields(statement, fields) : statement;
 
   return apollo
     .query<Record<string, DataTableData<T>>>({

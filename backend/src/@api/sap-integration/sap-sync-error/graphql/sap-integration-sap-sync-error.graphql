@@ -109,20 +109,23 @@ input SapIntegrationUpdateSapSyncErrorsInput {
 }
 type Query {
   sapIntegrationFindSapSyncError(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): SapIntegrationSapSyncError
 
-  sapIntegrationFindSapSyncErrorById(id: ID, constraint: QueryStatement): SapIntegrationSapSyncError
+  sapIntegrationFindSapSyncErrorById(
+    id: ID
+    constraint: QueryStatementInput
+  ): SapIntegrationSapSyncError
 
   sapIntegrationGetSapSyncErrors(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [SapIntegrationSapSyncError]!
 
   sapIntegrationPaginateSapSyncErrors(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): Pagination!
 }
 
@@ -133,13 +136,13 @@ type Mutation {
 
   sapIntegrationUpdateSapSyncErrorById(
     payload: SapIntegrationUpdateSapSyncErrorByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): SapIntegrationSapSyncError
 
   sapIntegrationUpdateSapSyncErrors(
     payload: SapIntegrationUpdateSapSyncErrorsInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [SapIntegrationSapSyncError]!
 
   sapIntegrationUpsertSapSyncError(
@@ -148,11 +151,11 @@ type Mutation {
 
   sapIntegrationDeleteSapSyncErrorById(
     id: ID!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): SapIntegrationSapSyncError
 
   sapIntegrationDeleteSapSyncErrors(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [SapIntegrationSapSyncError]!
 }

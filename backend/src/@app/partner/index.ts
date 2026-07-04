@@ -1,8 +1,7 @@
 import {
+  PartnerDrizzlePartnerReplicaRepository,
   PartnerPartnerReplicaHandlers,
-  PartnerPartnerReplicaModel,
   PartnerPartnerReplicaServices,
-  PartnerSequelizePartnerReplicaRepository,
 } from './partner-replica';
 
 /**
@@ -11,5 +10,4 @@ import {
  */
 export const PartnerHandlers = [...PartnerPartnerReplicaHandlers];
 export const PartnerServices = [...PartnerPartnerReplicaServices];
-export const PartnerModels = [PartnerPartnerReplicaModel];
-export const PartnerRepositories = [PartnerSequelizePartnerReplicaRepository];
+export const PartnerRepositories = [PartnerDrizzlePartnerReplicaRepository];

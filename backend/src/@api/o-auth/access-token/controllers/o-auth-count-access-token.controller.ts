@@ -18,8 +18,8 @@ export class OAuthCountAccessTokenController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Count access-tokens according to query' })
   @ApiOkResponse({ description: 'The records has been counted successfully.', type: Number })
-  @ApiQuery({ name: 'queryStatement', type: QueryStatement })
-  @ApiQuery({ name: 'constraint', type: QueryStatement })
+  @ApiQuery({ name: 'queryStatement', type: Object })
+  @ApiQuery({ name: 'constraint', type: Object })
   async main(
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,

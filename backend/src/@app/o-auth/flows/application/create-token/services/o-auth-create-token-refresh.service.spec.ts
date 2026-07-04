@@ -7,15 +7,17 @@ jest.mock('bcrypt', () => ({
 
 import {
   OAuthCreateAccessTokenService,
-  OAuthSequelizeAccessTokenRepository,
+  OAuthDrizzleAccessTokenRepository,
 } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
 import {
   OAuthCreateRefreshTokenService,
-  OAuthSequelizeRefreshTokenRepository,
+  OAuthDrizzleRefreshTokenRepository,
 } from '@app/o-auth/refresh-token';
-import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules';
+// Deep import — the '@aurora/modules' barrel drags the authentication module's
+// jwks-rsa/jose ESM chain, which ts-jest cannot parse (pre-existing limitation).
+import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   InvalidClientError,
@@ -61,8 +63,8 @@ describe('OAuthCreateTokenRefreshService', () => {
   let accountLoader: { loadById: jest.Mock };
   let jwtSigner: { signAccess: jest.Mock; signRefresh: jest.Mock };
   let findApplication: { main: jest.Mock };
-  let refreshTokenRepo: { repository: { findOne: jest.Mock; update: jest.Mock } };
-  let accessTokenRepo: { repository: { findByPk: jest.Mock; update: jest.Mock } };
+  let refreshTokenRepo: { find: jest.Mock; updateById: jest.Mock };
+  let accessTokenRepo: { findById: jest.Mock; updateById: jest.Mock };
   let createAccessToken: { main: jest.Mock };
   let createRefreshToken: { main: jest.Mock };
   let createCredential: { main: jest.Mock };
@@ -82,26 +84,22 @@ describe('OAuthCreateTokenRefreshService', () => {
     // Default: app has only a PASSWORD client — the production scenario.
     findApplication = { main: jest.fn().mockResolvedValue(buildApplicationPasswordOnly()) };
     refreshTokenRepo = {
-      repository: {
-        findOne: jest.fn().mockResolvedValue({
-          id: REFRESH_TOKEN_ID,
-          accessTokenId: ACCESS_TOKEN_ID,
-          isRevoked: false,
-          expiresAt: futureDate(),
-        }),
-        update: jest.fn().mockResolvedValue(undefined),
-      },
+      find: jest.fn().mockResolvedValue({
+        id: REFRESH_TOKEN_ID,
+        accessTokenId: ACCESS_TOKEN_ID,
+        isRevoked: false,
+        expiresAt: futureDate(),
+      }),
+      updateById: jest.fn().mockResolvedValue(undefined),
     };
     // access row carries the issuing client id (PASSWORD_CLIENT_ID — same app).
     accessTokenRepo = {
-      repository: {
-        findByPk: jest.fn().mockResolvedValue({
-          id: ACCESS_TOKEN_ID,
-          clientId: PASSWORD_CLIENT_ID,
-          accountId: ACCOUNT_ID,
-        }),
-        update: jest.fn().mockResolvedValue(undefined),
-      },
+      findById: jest.fn().mockResolvedValue({
+        id: ACCESS_TOKEN_ID,
+        clientId: PASSWORD_CLIENT_ID,
+        accountId: ACCOUNT_ID,
+      }),
+      updateById: jest.fn().mockResolvedValue(undefined),
     };
     createAccessToken = { main: jest.fn().mockResolvedValue(undefined) };
     createRefreshToken = { main: jest.fn().mockResolvedValue(undefined) };
@@ -113,8 +111,8 @@ describe('OAuthCreateTokenRefreshService', () => {
         { provide: ACCOUNT_LOADER, useValue: accountLoader },
         { provide: JWT_SIGNER, useValue: jwtSigner },
         { provide: OAuthFindApplicationService, useValue: findApplication },
-        { provide: OAuthSequelizeRefreshTokenRepository, useValue: refreshTokenRepo },
-        { provide: OAuthSequelizeAccessTokenRepository, useValue: accessTokenRepo },
+        { provide: OAuthDrizzleRefreshTokenRepository, useValue: refreshTokenRepo },
+        { provide: OAuthDrizzleAccessTokenRepository, useValue: accessTokenRepo },
         { provide: OAuthCreateAccessTokenService, useValue: createAccessToken },
         { provide: OAuthCreateRefreshTokenService, useValue: createRefreshToken },
         { provide: OAuthCreateCredentialService, useValue: createCredential },
@@ -154,17 +152,29 @@ describe('OAuthCreateTokenRefreshService', () => {
     it('rotates: revokes old pair, issues new pair, persists credential with grantType=REFRESH_TOKEN', async () => {
       await handler.main(buildInput());
 
-      expect(refreshTokenRepo.repository.update).toHaveBeenCalledWith(
-        { isRevoked: true },
-        { where: { id: REFRESH_TOKEN_ID } },
-      );
-      expect(accessTokenRepo.repository.update).toHaveBeenCalledWith(
-        { isRevoked: true },
-        { where: { id: ACCESS_TOKEN_ID } },
-      );
+      // Drizzle port: single-use rotation via repository.updateById (parameterized by id).
+      expect(refreshTokenRepo.updateById).toHaveBeenCalledWith({
+        id: REFRESH_TOKEN_ID,
+        isRevoked: true,
+      });
+      expect(accessTokenRepo.updateById).toHaveBeenCalledWith({
+        id: ACCESS_TOKEN_ID,
+        isRevoked: true,
+      });
       expect(createCredential.main).toHaveBeenCalledWith(
         expect.objectContaining({ grantType: 'REFRESH_TOKEN', accountId: ACCOUNT_ID }),
       );
+    });
+
+    it('looks up the refresh token via the Aurora Query DSL (where.token.eq) and the access row via findById', async () => {
+      await handler.main(buildInput());
+
+      const [findArgs] = refreshTokenRepo.find.mock.calls[0];
+      expect(findArgs.queryStatement).not.toHaveProperty('include');
+      expect(findArgs.queryStatement.where).toEqual({
+        token: { eq: 'opaque-refresh-token-value' },
+      });
+      expect(accessTokenRepo.findById).toHaveBeenCalledWith(ACCESS_TOKEN_ID);
     });
 
     it('truncates userAgent longer than 255 chars', async () => {
@@ -190,13 +200,13 @@ describe('OAuthCreateTokenRefreshService', () => {
     it('throws InvalidClientError when the application is not found', async () => {
       findApplication.main.mockRejectedValue(new Error('NotFound'));
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidClientError);
-      expect(refreshTokenRepo.repository.findOne).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.find).not.toHaveBeenCalled();
     });
 
     it('throws InvalidClientError when the application secret mismatches', async () => {
       findApplication.main.mockResolvedValue(buildApplicationPasswordOnly({ secret: 'wrong' }));
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidClientError);
-      expect(refreshTokenRepo.repository.findOne).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.find).not.toHaveBeenCalled();
     });
   });
 
@@ -207,7 +217,7 @@ describe('OAuthCreateTokenRefreshService', () => {
      */
     it('throws UnauthorizedClientError when the issuing client does not belong to the authenticated app', async () => {
       // Access row was issued by a client from a DIFFERENT application.
-      accessTokenRepo.repository.findByPk.mockResolvedValue({
+      accessTokenRepo.findById.mockResolvedValue({
         id: ACCESS_TOKEN_ID,
         clientId: OTHER_APP_CLIENT_ID, // not in buildApplicationPasswordOnly().clients
         accountId: ACCOUNT_ID,
@@ -215,31 +225,31 @@ describe('OAuthCreateTokenRefreshService', () => {
 
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
       // Binding check must happen before rotation.
-      expect(refreshTokenRepo.repository.update).not.toHaveBeenCalled();
-      expect(accessTokenRepo.repository.update).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
     });
   });
 
   describe('invalid_grant', () => {
     it('throws when the refresh token does not exist', async () => {
-      refreshTokenRepo.repository.findOne.mockResolvedValue(null);
+      refreshTokenRepo.find.mockResolvedValue(null);
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
-      expect(refreshTokenRepo.repository.update).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
     });
 
     it('throws when the refresh token is revoked', async () => {
-      refreshTokenRepo.repository.findOne.mockResolvedValue({
+      refreshTokenRepo.find.mockResolvedValue({
         id: REFRESH_TOKEN_ID,
         accessTokenId: ACCESS_TOKEN_ID,
         isRevoked: true,
         expiresAt: futureDate(),
       });
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
-      expect(refreshTokenRepo.repository.update).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
     });
 
     it('throws when the refresh token is expired', async () => {
-      refreshTokenRepo.repository.findOne.mockResolvedValue({
+      refreshTokenRepo.find.mockResolvedValue({
         id: REFRESH_TOKEN_ID,
         accessTokenId: ACCESS_TOKEN_ID,
         isRevoked: false,
@@ -249,7 +259,7 @@ describe('OAuthCreateTokenRefreshService', () => {
     });
 
     it('throws when the linked access token row is missing', async () => {
-      accessTokenRepo.repository.findByPk.mockResolvedValue(null);
+      accessTokenRepo.findById.mockResolvedValue(null);
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
     });
 
@@ -258,8 +268,8 @@ describe('OAuthCreateTokenRefreshService', () => {
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
       // Account loading is verified BEFORE revocation, so the old tokens stay untouched.
       // The user can re-attempt with the same refresh token if the account is restored.
-      expect(refreshTokenRepo.repository.update).not.toHaveBeenCalled();
-      expect(accessTokenRepo.repository.update).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
     });
   });
 });

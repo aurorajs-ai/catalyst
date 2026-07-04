@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/dashboard/layout-item.aurora.yaml
+ */
+import {
+  DashboardCreateLayoutItemInput,
+  DashboardLayoutItem,
+  DashboardUpdateLayoutItemByIdInput,
+  DashboardUpdateLayoutItemsInput,
+} from '@api/graphql';
+import { dashboardLayoutItemTable } from '@app/dashboard/layout-item';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class DashboardDrizzleLayoutItemRepository extends DrizzleCatalystRepository<
+  typeof dashboardLayoutItemTable.$inferSelect,
+  DashboardLayoutItem,
+  DashboardCreateLayoutItemInput,
+  DashboardUpdateLayoutItemByIdInput,
+  DashboardUpdateLayoutItemsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = dashboardLayoutItemTable;
+    this.queryKey = 'dashboardLayoutItem';
+    this.aggregateName = 'DashboardLayoutItem';
+  }
+}

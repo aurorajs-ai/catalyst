@@ -19,8 +19,8 @@ export class IamFindRoleController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Find role according to query' })
   @ApiOkResponse({ description: 'The record has been successfully created.', type: IamRoleDto })
-  @ApiBody({ type: QueryStatement })
-  @ApiQuery({ name: 'query', type: QueryStatement })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
   async main(
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,

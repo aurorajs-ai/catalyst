@@ -3,7 +3,7 @@
 // This spec verifies that the service forwards the payload to the repository unchanged —
 // no application-layer stripping is needed because the schema enforces the restriction.
 import { ToolsProcedureTypeEnum } from '@api/graphql';
-import { ToolsSequelizeProcedureRepository } from '@app/tools/procedure';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
 import { Test } from '@nestjs/testing';
 import { ToolsCreateProcedureService } from './tools-create-procedure.service';
 
@@ -17,7 +17,7 @@ describe('ToolsCreateProcedureService — schema-enforced write-path security (S
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsCreateProcedureService,
-        { provide: ToolsSequelizeProcedureRepository, useValue: repositoryStub },
+        { provide: ToolsDrizzleProcedureRepository, useValue: repositoryStub },
       ],
     }).compile();
 

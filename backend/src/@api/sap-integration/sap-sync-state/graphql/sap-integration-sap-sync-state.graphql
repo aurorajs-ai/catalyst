@@ -72,20 +72,23 @@ input SapIntegrationUpdateSapSyncStatesInput {
 }
 type Query {
   sapIntegrationFindSapSyncState(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): SapIntegrationSapSyncState
 
-  sapIntegrationFindSapSyncStateById(id: ID, constraint: QueryStatement): SapIntegrationSapSyncState
+  sapIntegrationFindSapSyncStateById(
+    id: ID
+    constraint: QueryStatementInput
+  ): SapIntegrationSapSyncState
 
   sapIntegrationGetSapSyncStates(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [SapIntegrationSapSyncState]!
 
   sapIntegrationPaginateSapSyncStates(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): Pagination!
 }
 
@@ -96,13 +99,13 @@ type Mutation {
 
   sapIntegrationUpdateSapSyncStateById(
     payload: SapIntegrationUpdateSapSyncStateByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): SapIntegrationSapSyncState
 
   sapIntegrationUpdateSapSyncStates(
     payload: SapIntegrationUpdateSapSyncStatesInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [SapIntegrationSapSyncState]!
 
   sapIntegrationUpsertSapSyncState(
@@ -111,11 +114,11 @@ type Mutation {
 
   sapIntegrationDeleteSapSyncStateById(
     id: ID!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): SapIntegrationSapSyncState
 
   sapIntegrationDeleteSapSyncStates(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [SapIntegrationSapSyncState]!
 }

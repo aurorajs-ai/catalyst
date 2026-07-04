@@ -53,8 +53,10 @@ export class ToolsKeyValueConfigService {
     }
 
     // 2 — Cache miss: go to DB.
+    // Aurora Query DSL leaf form is REQUIRED — a bare `{ key }` shorthand (Sequelize-style)
+    // is rejected by QueryDslValidator's default-deny whitelist (F3 Drizzle cutover).
     const record = await this.findKeyValueService.main({
-      where: { key },
+      where: { key: { eq: key } },
     });
 
     if (!record) {
@@ -87,8 +89,9 @@ export class ToolsKeyValueConfigService {
    * then keeps the cache coherent when the record is cacheable.
    */
   async setKeyValue(key: string, value: unknown, type: ToolsKeyValueTypeEnum): Promise<void> {
+    // Aurora Query DSL leaf form is REQUIRED — see the getKeyValue comment above.
     const record = await this.findKeyValueService.main({
-      where: { key },
+      where: { key: { eq: key } },
     });
 
     if (!record) {

@@ -5,11 +5,9 @@
 import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql';
 import { ToolsUpdateProcedureByIdDto } from '@api/tools/procedure';
 import { ToolsFindProcedureByIdService } from '@app/tools/procedure';
-import { ToolsProcedureModel } from '@app/tools/procedure/infrastructure/sequelize/tools-sequelize-procedure.model';
 import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
 
 /**
  * ToolsDownScriptProcedureHandler
@@ -30,8 +28,6 @@ import { InjectModel } from '@nestjs/sequelize';
 export class ToolsDownScriptProcedureHandler {
   constructor(
     private readonly findProcedureByIdService: ToolsFindProcedureByIdService,
-    @InjectModel(ToolsProcedureModel)
-    private readonly procedureModel: typeof ToolsProcedureModel,
     private readonly executeProcedureService: ToolsExecuteProcedureService,
   ) {}
 
@@ -59,20 +55,14 @@ export class ToolsDownScriptProcedureHandler {
       );
     }
 
-    // Step 3 — fetch the raw model instance for flag updates inside the tx
-    const modelInstance = await this.procedureModel.findOne({ where: { id: procedure.id } });
-
-    if (!modelInstance) {
-      throw new NotFoundException(`ToolsProcedure model row with id: ${procedure.id}, not found`);
-    }
-
-    // Step 4 — drop inside a transaction; errors propagate as HttpException
+    // Step 3 — drop inside a transaction; errors propagate as HttpException.
+    // Drizzle port: the flag update is a parameterized UPDATE by id inside the
+    // service — no live model instance to fetch first (D3c raw-SQL port).
     await this.executeProcedureService.executeDdl({
       ddl: procedure.downScript,
       procedureId: procedure.id,
       procedureName: procedure.name,
       procedureType: procedure.type ?? ToolsProcedureTypeEnum.FUNCTION,
-      procedureModel: modelInstance,
       // isActive is user-controlled opt-in (for run-all) — uninstall must not touch it.
       flagUpdates: {
         isExecuted: false,

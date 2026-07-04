@@ -1,9 +1,21 @@
-import { ToolsMigrationModel } from '@app/tools/migration/infrastructure/sequelize/tools-sequelize-migration.model';
+import { ToolsCreateMigrationInput } from '@api/graphql';
+import { ToolsDrizzleMigrationRepository } from '@app/tools/migration';
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { toolsParseMigrationSql } from '../functions/tools-parse-migration-sql.function';
+
+/**
+ * Concrete shape of a seed row: every field `ToolsCreateMigrationInput` requires
+ * (id/name/isActive/isExecuted) PLUS executionOrder/upScript/downScript — a
+ * superset satisfies the DTO structurally with no cast (excess properties are
+ * fine for a variable, not a literal).
+ */
+interface ToolsMigrationSeedRow extends ToolsCreateMigrationInput {
+  executionOrder: number;
+  upScript: string;
+  downScript: string;
+}
 
 /**
  * ToolsLoadMigrationsService
@@ -42,10 +54,7 @@ export class ToolsLoadMigrationsService implements OnApplicationBootstrap {
     'migrations',
   );
 
-  constructor(
-    @InjectModel(ToolsMigrationModel)
-    private readonly migrationModel: typeof ToolsMigrationModel,
-  ) {}
+  constructor(private readonly repository: ToolsDrizzleMigrationRepository) {}
 
   async onApplicationBootstrap(): Promise<void> {
     const rows = this.collectMigrationRows();
@@ -54,9 +63,14 @@ export class ToolsLoadMigrationsService implements OnApplicationBootstrap {
       return;
     }
 
-    await this.migrationModel.bulkCreate(rows, {
-      updateOnDuplicate: ['upScript', 'downScript', 'executionOrder', 'updatedAt'],
-      conflictAttributes: ['name'],
+    // Drizzle parity with the Sequelize incumbent's bulkCreate({ updateOnDuplicate,
+    // conflictAttributes }): insertOptions.conflictTarget/conflictUpdateFields drive
+    // an ON CONFLICT DO UPDATE upsert keyed by the natural key `name` (D3 — NOT id).
+    await this.repository.insert(rows, {
+      insertOptions: {
+        conflictTarget: ['name'],
+        conflictUpdateFields: ['upScript', 'downScript', 'executionOrder', 'updatedAt'],
+      },
     });
 
     console.log(`[ToolsLoadMigrationsService] Upserted ${rows.length} migration row(s).`);
@@ -71,7 +85,7 @@ export class ToolsLoadMigrationsService implements OnApplicationBootstrap {
    *  - `<NNN>` is the numeric prefix that becomes `executionOrder` (e.g. `0001` → 1).
    *  - `<slug>` is the rest of the name without extension that becomes `name`.
    */
-  private collectMigrationRows(): Array<Record<string, unknown>> {
+  private collectMigrationRows(): ToolsMigrationSeedRow[] {
     const dir = ToolsLoadMigrationsService.MIGRATIONS_DIR;
 
     if (!fs.existsSync(dir)) {
@@ -79,7 +93,7 @@ export class ToolsLoadMigrationsService implements OnApplicationBootstrap {
     }
 
     const allFiles = (fs.readdirSync(dir) as string[]).filter((f) => f.endsWith('.sql'));
-    const rows: Array<Record<string, unknown>> = [];
+    const rows: ToolsMigrationSeedRow[] = [];
 
     for (const sqlFile of allFiles) {
       const filePath = path.join(dir, sqlFile);

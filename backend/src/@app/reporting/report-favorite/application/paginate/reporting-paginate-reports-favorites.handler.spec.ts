@@ -10,11 +10,15 @@
  * and passes once the handler merges `accountId` (from
  * handlerMeta.currentAccount.id) into the WHERE clause sent to the service.
  * Mirrors the already-hardened get-list handler spec — including the EXACT
- * structural assertion on the Operator.and combinator (a loose
- * `toContain`/`not.toHaveBeenCalledWith` pair does not catch an Operator.and
- * → Operator.or mutation).
+ * structural assertion on the `and` combinator (a loose
+ * `toContain`/`not.toHaveBeenCalledWith` pair does not catch an `and` → `or`
+ * mutation).
+ *
+ * F3 Drizzle cutover: the canonical Aurora Query DSL uses `and`/`or` as plain
+ * string keys (never `[Operator.and]` computed brackets) and every leaf
+ * comparison as an operator OBJECT (`{ eq: value }`), never a bare scalar.
  */
-import { Operator } from '@aurorajs.dev/core-back';
+import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
@@ -63,24 +67,27 @@ describe('ReportingPaginateReportsFavoritesHandler', () => {
     } as any);
 
     expect(mockPaginateService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { accountId: JWT_ACCOUNT_ID } }),
+      expect.objectContaining({ where: { accountId: { eq: JWT_ACCOUNT_ID } } }),
       undefined,
       expect.anything(),
     );
+
+    // ANTI-THEATER: feed the exact shape through the REAL validator.
+    const [calledWith] = mockPaginateService.main.mock.calls[0];
+    expect(() => QueryDslValidator.validate(calledWith)).not.toThrow();
   });
 
   // ────────────────────────────────────────────────────────────────────────
   // Scenario 2: a hostile client-supplied where (targeting another account's
   // accountId) is combined with — never replaces — the currentAccount.id
   // scope, so it cannot escape the account boundary. EXACT structural
-  // assertion on the Operator.and combinator (catches an Operator.and →
-  // Operator.or regression).
+  // assertion on the `and` combinator (catches an `and` → `or` regression).
   // ────────────────────────────────────────────────────────────────────────
-  it('merges (does not replace) a client-supplied where with currentAccount.id scoping via Operator.and', async () => {
+  it('merges (does not replace) a client-supplied where with currentAccount.id scoping via the canonical `and` combinator', async () => {
     const account = makeAccount(JWT_ACCOUNT_ID);
     mockPaginateService.main.mockResolvedValue({ items: [], total: 0 });
 
-    await handler.main({ where: { accountId: ATTACKER_ACCOUNT_ID } } as any, undefined, {
+    await handler.main({ where: { accountId: { eq: ATTACKER_ACCOUNT_ID } } } as any, undefined, {
       timezone: 'UTC',
       repositoryOptions: { auditing: null },
       currentAccount: account,
@@ -89,8 +96,11 @@ describe('ReportingPaginateReportsFavoritesHandler', () => {
     const [scopedQueryStatement] = mockPaginateService.main.mock.calls[0];
 
     expect(scopedQueryStatement.where).toEqual({
-      [Operator.and]: [{ accountId: ATTACKER_ACCOUNT_ID }, { accountId: JWT_ACCOUNT_ID }],
+      and: [{ accountId: { eq: ATTACKER_ACCOUNT_ID } }, { accountId: { eq: JWT_ACCOUNT_ID } }],
     });
+
+    // ANTI-THEATER: feed the exact shape through the REAL validator.
+    expect(() => QueryDslValidator.validate(scopedQueryStatement)).not.toThrow();
   });
 
   // ────────────────────────────────────────────────────────────────────────

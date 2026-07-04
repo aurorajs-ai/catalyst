@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam
  */
-import { IamHandlers, IamModels, IamRepositories, IamServices } from '@app/iam';
+import { IamHandlers, IamRepositories, IamServices } from '@app/iam';
 import { SharedModule } from '@aurora/shared.module';
 import { IamAccountLoaderAdapter } from '@bridges/iam/account/adapters';
 import {
@@ -15,7 +15,6 @@ import {
 } from '@bridges/iam/permission/adapters';
 import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters';
 import { Module } from '@nestjs/common';
-import { SequelizeModule } from '@nestjs/sequelize';
 import { IamAccountApiControllers, IamAccountApiResolvers } from './account';
 import { IamBoundedContextApiControllers, IamBoundedContextApiResolvers } from './bounded-context';
 import { IamBootstrapSeeder } from './iam-bootstrap.seeder';
@@ -30,7 +29,7 @@ import { IamTenantAccountApiControllers, IamTenantAccountApiResolvers } from './
 import { IamUserApiControllers, IamUserApiResolvers } from './user';
 
 @Module({
-  imports: [SharedModule, SequelizeModule.forFeature([...IamModels])],
+  imports: [SharedModule],
   controllers: [
     ...IamTagApiControllers,
     ...IamBoundedContextApiControllers,

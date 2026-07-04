@@ -3,7 +3,6 @@ import {
   SapIntegrationFindSapEventLogService,
   SapIntegrationUpdateSapEventLogByIdService,
 } from '@app/sap-integration/sap-event-log';
-import { Operator } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 
 /**
@@ -52,7 +51,7 @@ export class EventLogService {
    * and returns without throwing — the projection already succeeded.
    */
   async markProcessed(eventId: string, attempts: number = 1): Promise<void> {
-    const row = await this.findService.main({ where: { eventId: { [Operator.eq]: eventId } } });
+    const row = await this.findService.main({ where: { eventId: { eq: eventId } } });
     if (!row) {
       this.logger.warn(`[EventLogService] markProcessed: no row found for eventId="${eventId}"`);
       return;
@@ -77,7 +76,7 @@ export class EventLogService {
    *   Defaults to 1 (direct-call test seam).
    */
   async markDeadLettered(eventId: string, attempts: number = 1): Promise<void> {
-    const row = await this.findService.main({ where: { eventId: { [Operator.eq]: eventId } } });
+    const row = await this.findService.main({ where: { eventId: { eq: eventId } } });
     if (!row) {
       this.logger.warn(`[EventLogService] markDeadLettered: no row found for eventId="${eventId}"`);
       return;

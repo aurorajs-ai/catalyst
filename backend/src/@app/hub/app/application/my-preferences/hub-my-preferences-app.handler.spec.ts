@@ -74,7 +74,7 @@ describe('HubMyPreferencesAppHandler', () => {
 
     const queryArg = getService.main.mock.calls[0][0];
     expect(queryArg).toMatchObject({
-      where: expect.objectContaining({ accountId: ACCOUNT_ID_A }),
+      where: expect.objectContaining({ accountId: { eq: ACCOUNT_ID_A } }),
     });
     expect(result).toHaveLength(2);
   });
@@ -110,10 +110,10 @@ describe('HubMyPreferencesAppHandler', () => {
     const resultB = await handler.main({ id: ACCOUNT_ID_B } as any);
 
     expect(getService.main.mock.calls[0][0]).toMatchObject({
-      where: expect.objectContaining({ accountId: ACCOUNT_ID_A }),
+      where: expect.objectContaining({ accountId: { eq: ACCOUNT_ID_A } }),
     });
     expect(getService.main.mock.calls[1][0]).toMatchObject({
-      where: expect.objectContaining({ accountId: ACCOUNT_ID_B }),
+      where: expect.objectContaining({ accountId: { eq: ACCOUNT_ID_B } }),
     });
 
     expect(resultA).toHaveLength(1);
@@ -122,5 +122,25 @@ describe('HubMyPreferencesAppHandler', () => {
     const aIds = resultA.map((r: any) => r.appId);
     const bIds = resultB.map((r: any) => r.appId);
     expect(aIds).not.toEqual(expect.arrayContaining(bIds));
+  });
+
+  // ─── ITEM 1 (F3 security review, S1 MEDIUM): Aurora Query DSL leaf shape ──
+  //
+  // QueryDslValidator.validate() default-denies a bare Sequelize-style
+  // shorthand `{ accountId: 'x' }` — every comparison must be an operator
+  // object (`{ eq: 'x' }`). getService is mocked above, so that runtime
+  // failure is invisible unless the exact `where` shape is fed through the
+  // REAL validator here. `@aurorajs.dev/core-back` is jest.mock'd at the top
+  // of this file for the ESM cascade workaround, so the real validator is
+  // pulled via requireActual.
+  it('builds a where clause the real QueryDslValidator accepts', async () => {
+    const { QueryDslValidator } =
+      jest.requireActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
+    getService.main.mockResolvedValue([]);
+
+    await handler.main({ id: ACCOUNT_ID_A } as any);
+
+    const [calledWith] = getService.main.mock.calls[0];
+    expect(() => QueryDslValidator.validate(calledWith)).not.toThrow();
   });
 });

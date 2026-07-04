@@ -13,9 +13,7 @@ export function queryGet<T>(
   variables?: FetchVariables,
 ): Observable<T[]> {
   const apollo = inject(Apollo);
-  const query = fields
-    ? parseGqlFields(statement, fields, variables?.query ?? {}, variables?.constraint ?? {})
-    : statement;
+  const query = fields ? parseGqlFields(statement, fields) : statement;
 
   return apollo
     .query<Record<string, T[]>>({

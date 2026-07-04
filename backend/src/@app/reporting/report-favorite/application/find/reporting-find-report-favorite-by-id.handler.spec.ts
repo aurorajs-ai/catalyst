@@ -96,4 +96,59 @@ describe('ReportingFindReportFavoriteByIdHandler', () => {
       } as any),
     ).rejects.toThrow(NotFoundException);
   });
+
+  // ────────────────────────────────────────────────────────────────────────
+  // Scenario 4 (IDOR contract): a client-supplied `constraint` cannot widen or
+  // override the accountId anchor.
+  //
+  // The composite key (reportId, accountId) is threaded to the service as TWO
+  // SEPARATE positional arguments — `main(reportId, accountId, constraint,
+  // handlerMeta)` — never merged from `constraint`. This test proves that
+  // shape: even when the caller's `constraint` argument carries its OWN
+  // `accountId` operator node (as if trying to smuggle a different account
+  // into the lookup), the positional accountId passed to the service is still
+  // exactly `currentAccount.id`, and the hostile `constraint` value reaches
+  // the service completely unmodified (opaque pass-through) rather than being
+  // inspected/merged by the handler.
+  //
+  // What this test does NOT prove: that `DrizzleCatalystRepository.findById()`
+  // combining `constraint.where` with the positional `findArguments` under
+  // AND (never OR, never replace) actually holds. That merge behavior lives in
+  // `DrizzleCriteria.mergeQueryConstraintStatement` (aurora-core-back) and is
+  // covered once, centrally, by
+  // `aurora-core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.spec.ts`
+  // ("mergeQueryConstraintStatement ANDs query + constraint") — re-asserting
+  // AND-only-merge here, against a MOCKED `findByIdService`, would be a
+  // tautology (the mock has no merge logic to break).
+  // ────────────────────────────────────────────────────────────────────────
+  it('forwards a client-supplied constraint opaquely — it cannot substitute the positional accountId anchor', async () => {
+    const account = makeAccount(JWT_ACCOUNT_ID);
+    mockFindByIdService.main.mockResolvedValue({ reportId: REPORT_ID, accountId: account.id });
+
+    const hostileConstraint = {
+      where: { accountId: { eq: 'attacker-account-id' } },
+    } as any;
+
+    await handler.main(REPORT_ID, hostileConstraint, {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      currentAccount: account,
+    } as any);
+
+    // Positional arg 2 (accountId) is ALWAYS currentAccount.id — a hostile
+    // constraint has no channel to change it, because it is not read from
+    // `constraint` at all.
+    expect(mockFindByIdService.main).toHaveBeenCalledWith(
+      REPORT_ID,
+      JWT_ACCOUNT_ID,
+      hostileConstraint,
+      expect.anything(),
+    );
+    expect(mockFindByIdService.main).not.toHaveBeenCalledWith(
+      REPORT_ID,
+      'attacker-account-id',
+      expect.anything(),
+      expect.anything(),
+    );
+  });
 });

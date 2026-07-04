@@ -5,11 +5,9 @@
 import { ToolsUpdateMigrationByIdInput } from '@api/graphql';
 import { ToolsUpdateMigrationByIdDto } from '@api/tools/migration';
 import { ToolsFindMigrationByIdService } from '@app/tools/migration';
-import { ToolsMigrationModel } from '@app/tools/migration/infrastructure/sequelize/tools-sequelize-migration.model';
 import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
 
 // #region AI customizations
 /**
@@ -30,8 +28,6 @@ import { InjectModel } from '@nestjs/sequelize';
 export class ToolsDownScriptMigrationHandler {
   constructor(
     private readonly findMigrationByIdService: ToolsFindMigrationByIdService,
-    @InjectModel(ToolsMigrationModel)
-    private readonly migrationModel: typeof ToolsMigrationModel,
     private readonly executeMigrationService: ToolsExecuteMigrationService,
   ) {}
 
@@ -59,18 +55,13 @@ export class ToolsDownScriptMigrationHandler {
       );
     }
 
-    // Step 3 — fetch the raw model instance so executeDdl can update flags inside the tx
-    const modelInstance = await this.migrationModel.findOne({ where: { id: migration.id } });
-
-    if (!modelInstance) {
-      throw new NotFoundException(`ToolsMigration model row with id: ${migration.id}, not found`);
-    }
-
-    // Step 4 — revert inside a transaction; errors propagate as HttpException (D4/D5)
+    // Step 3 — revert inside a transaction; errors propagate as HttpException (D4/D5).
+    // Drizzle port: parameterized UPDATE by id inside the service — no live
+    // model instance to fetch first.
     await this.executeMigrationService.executeDdl({
       ddl: migration.downScript,
+      migrationId: migration.id,
       migrationName: migration.name,
-      migrationModel: modelInstance,
       // isActive is user-controlled opt-in — uninstall must not touch it (D5)
       flagUpdates: {
         isExecuted: false,

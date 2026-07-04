@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-sync-error.aurora.yaml
+ */
+import {
+  SapIntegrationCreateSapSyncErrorInput,
+  SapIntegrationSapSyncError,
+  SapIntegrationUpdateSapSyncErrorByIdInput,
+  SapIntegrationUpdateSapSyncErrorsInput,
+} from '@api/graphql';
+import { sapIntegrationSapSyncErrorTable } from '@app/sap-integration/sap-sync-error';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class SapIntegrationDrizzleSapSyncErrorRepository extends DrizzleCatalystRepository<
+  typeof sapIntegrationSapSyncErrorTable.$inferSelect,
+  SapIntegrationSapSyncError,
+  SapIntegrationCreateSapSyncErrorInput,
+  SapIntegrationUpdateSapSyncErrorByIdInput,
+  SapIntegrationUpdateSapSyncErrorsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = sapIntegrationSapSyncErrorTable;
+    this.queryKey = 'sapIntegrationSapSyncError';
+    this.aggregateName = 'SapIntegrationSapSyncError';
+  }
+}

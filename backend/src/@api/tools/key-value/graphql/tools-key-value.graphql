@@ -89,13 +89,13 @@ input ToolsUpdateKeyValuesInput {
   description: GraphQLString
 }
 type Query {
-  toolsFindKeyValue(query: QueryStatement, constraint: QueryStatement): ToolsKeyValue
+  toolsFindKeyValue(query: QueryStatementInput, constraint: QueryStatementInput): ToolsKeyValue
 
-  toolsFindKeyValueById(id: ID, constraint: QueryStatement): ToolsKeyValue
+  toolsFindKeyValueById(id: ID, constraint: QueryStatementInput): ToolsKeyValue
 
-  toolsGetKeyValues(query: QueryStatement, constraint: QueryStatement): [ToolsKeyValue]!
+  toolsGetKeyValues(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsKeyValue]!
 
-  toolsPaginateKeyValues(query: QueryStatement, constraint: QueryStatement): Pagination!
+  toolsPaginateKeyValues(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
@@ -105,10 +105,10 @@ type Mutation {
 
   toolsUpdateKeyValueById(
     payload: ToolsUpdateKeyValueByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): ToolsKeyValue
 
-  toolsDeleteKeyValueById(id: ID!, constraint: QueryStatement): ToolsKeyValue
+  toolsDeleteKeyValueById(id: ID!, constraint: QueryStatementInput): ToolsKeyValue
 
-  toolsDeleteKeyValues(query: QueryStatement, constraint: QueryStatement): [ToolsKeyValue]!
+  toolsDeleteKeyValues(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsKeyValue]!
 }

@@ -1,11 +1,18 @@
 import type { Provider } from '@nestjs/common';
 import { InternalServerErrorException } from '@nestjs/common';
-import { Sequelize } from 'sequelize-typescript';
+import { Pool } from 'pg';
 
 import { REPORT_DB_POOL } from './report-db-pool.token';
 
 /**
- * Creates the read-only Sequelize connection pool for report execution.
+ * Creates the read-only `pg.Pool` connection pool for report execution.
+ *
+ * F3 cutover (design decision): the report-engine does NOT go through the
+ * Drizzle aggregation port — it talks to its OWN independent connection via
+ * the raw `pg` client (D3c). The incumbent built its own read-only Sequelize
+ * pool for the exact same reason (separate credentials from the main app
+ * connection); this factory preserves that shape 1:1, only swapping the
+ * underlying client library.
  *
  * Reads credentials from environment variables. In non-production environments,
  * the main DB credentials are used as a DEV FALLBACK when `REPORTS_DB_USER` is
@@ -28,7 +35,7 @@ import { REPORT_DB_POOL } from './report-db-pool.token';
  */
 export const reportDbPoolProvider: Provider = {
   provide: REPORT_DB_POOL,
-  useFactory: (): Sequelize => {
+  useFactory: (): Pool => {
     const reportsDbUser = process.env['REPORTS_DB_USER'];
 
     // Fail closed: production MUST NOT fall back to the main write-capable
@@ -49,20 +56,19 @@ export const reportDbPoolProvider: Provider = {
     const database = process.env['REPORTS_DB_NAME'] ?? process.env['DB_DATABASE'] ?? 'aurora';
     const port = parseInt(process.env['REPORTS_DB_PORT'] ?? process.env['DB_PORT'] ?? '5432', 10);
 
-    return new Sequelize({
-      dialect: 'postgres',
+    // pg.Pool has no `min` pool-size option (Sequelize's `pool.min`) — clients
+    // are created lazily on demand up to `max`; omitting it is behavior-neutral.
+    // acquire (ms to wait for a free connection) -> connectionTimeoutMillis.
+    // idle (ms before an idle client is closed) -> idleTimeoutMillis.
+    return new Pool({
       host,
       port,
-      username,
+      user: username,
       password,
       database,
-      logging: false,
-      pool: {
-        max: 5,
-        min: 1,
-        acquire: 30000,
-        idle: 10000,
-      },
+      max: 5,
+      connectionTimeoutMillis: 30000,
+      idleTimeoutMillis: 10000,
     });
   },
 };

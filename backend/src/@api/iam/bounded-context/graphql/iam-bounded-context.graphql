@@ -68,13 +68,22 @@ input IamUpdateBoundedContextsInput {
   isActive: GraphQLBoolean
 }
 type Query {
-  iamFindBoundedContext(query: QueryStatement, constraint: QueryStatement): IamBoundedContext
+  iamFindBoundedContext(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): IamBoundedContext
 
-  iamFindBoundedContextById(id: ID, constraint: QueryStatement): IamBoundedContext
+  iamFindBoundedContextById(id: ID, constraint: QueryStatementInput): IamBoundedContext
 
-  iamGetBoundedContexts(query: QueryStatement, constraint: QueryStatement): [IamBoundedContext]!
+  iamGetBoundedContexts(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamBoundedContext]!
 
-  iamPaginateBoundedContexts(query: QueryStatement, constraint: QueryStatement): Pagination!
+  iamPaginateBoundedContexts(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
@@ -84,16 +93,19 @@ type Mutation {
 
   iamUpdateBoundedContextById(
     payload: IamUpdateBoundedContextByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): IamBoundedContext
 
   iamUpdateBoundedContexts(
     payload: IamUpdateBoundedContextsInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [IamBoundedContext]!
 
-  iamDeleteBoundedContextById(id: ID!, constraint: QueryStatement): IamBoundedContext
+  iamDeleteBoundedContextById(id: ID!, constraint: QueryStatementInput): IamBoundedContext
 
-  iamDeleteBoundedContexts(query: QueryStatement, constraint: QueryStatement): [IamBoundedContext]!
+  iamDeleteBoundedContexts(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamBoundedContext]!
 }

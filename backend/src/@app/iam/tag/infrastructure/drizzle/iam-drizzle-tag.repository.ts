@@ -1,0 +1,35 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/tag.aurora.yaml
+ */
+import { IamCreateTagInput, IamTag, IamUpdateTagByIdInput, IamUpdateTagsInput } from '@api/graphql';
+import { iamTagTable } from '@app/iam/tag';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamDrizzleTagRepository extends DrizzleCatalystRepository<
+  typeof iamTagTable.$inferSelect,
+  IamTag,
+  IamCreateTagInput,
+  IamUpdateTagByIdInput,
+  IamUpdateTagsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = iamTagTable;
+    this.queryKey = 'iamTag';
+    this.aggregateName = 'IamTag';
+  }
+}

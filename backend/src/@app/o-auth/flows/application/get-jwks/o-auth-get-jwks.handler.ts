@@ -1,4 +1,6 @@
-import { resolveAuthenticationMode } from '@aurora/modules';
+// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
+// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+import { resolveAuthenticationMode } from '@aurora/modules/authentication/domain/resolve-authentication-mode';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, createPublicKey } from 'node:crypto';

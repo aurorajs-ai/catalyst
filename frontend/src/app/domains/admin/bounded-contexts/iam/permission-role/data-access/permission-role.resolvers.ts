@@ -6,7 +6,7 @@ import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
-  getRelationIncludes,
+  getRelationsNode,
   queryFindById,
   queryPaginate,
   type DataTableData,
@@ -17,13 +17,13 @@ import { PERMISSION_ROLE_DETAIL_CONFIG } from './permission-role.detail-config';
 import { PERMISSION_ROLE_LIST_CONFIG } from './permission-role.list-config';
 export const permissionRoleListResolver: ResolveFn<DataTableData<IamPermissionRole>> = () => {
   const { queryPagination, paginationKey, fields } = PERMISSION_ROLE_LIST_CONFIG;
-  const include = getRelationIncludes(getPermissionRoleStandaloneColumns());
+  const relations = getRelationsNode(getPermissionRoleStandaloneColumns());
   return queryPaginate<IamPermissionRole>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
-      include: include.length > 0 ? include : undefined,
+      relations,
     },
   });
 };

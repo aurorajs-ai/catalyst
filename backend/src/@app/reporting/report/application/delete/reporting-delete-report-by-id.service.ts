@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report.aurora.yaml
  */
-import { ReportingSequelizeReportRepository } from '@app/reporting/report';
+import { ReportingDrizzleReportRepository } from '@app/reporting/report';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ReportingDeleteReportByIdService {
-  constructor(private readonly repository: ReportingSequelizeReportRepository) {}
+  constructor(private readonly repository: ReportingDrizzleReportRepository) {}
 
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
     const report = await this.repository.findById(id, {

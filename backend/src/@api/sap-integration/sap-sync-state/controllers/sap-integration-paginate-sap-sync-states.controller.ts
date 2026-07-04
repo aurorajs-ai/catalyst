@@ -4,7 +4,7 @@
  */
 import { SapIntegrationPaginateSapSyncStatesHandler } from '@app/sap-integration/sap-sync-state';
 import { Auth } from '@aurora/decorators';
-import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Pagination, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
@@ -18,8 +18,8 @@ export class SapIntegrationPaginateSapSyncStatesController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Paginate sap-sync-states' })
   @ApiOkResponse({ description: 'The records has been paginated successfully.', type: Pagination })
-  @ApiQuery({ name: 'queryStatement', type: QueryStatement })
-  @ApiQuery({ name: 'constraint', type: QueryStatement })
+  @ApiQuery({ name: 'queryStatement', type: Object })
+  @ApiQuery({ name: 'constraint', type: Object })
   async main(
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,

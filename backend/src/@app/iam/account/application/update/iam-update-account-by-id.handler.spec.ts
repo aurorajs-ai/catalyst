@@ -103,6 +103,28 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
   });
 
+  it('fetches the existing account via the Aurora Query DSL — relations.user (not Sequelize include)', async () => {
+    await handler.main(buildPayload({ email: 'new@example.com' }), buildCaller());
+
+    expect(findByIdService.main).toHaveBeenCalledTimes(2); // fetch existing + final re-fetch
+    const [, constraintArg] = findByIdService.main.mock.calls[0];
+    expect(constraintArg).not.toHaveProperty('include');
+    expect(constraintArg.relations).toEqual({ user: true });
+  });
+
+  it('queries roles via the Aurora Query DSL — relations.permissions (not Sequelize include)', async () => {
+    getRolesService.main.mockResolvedValueOnce([
+      { id: ROLE_NEW, permissions: [{ name: 'p_new' }] },
+    ]);
+
+    await handler.main(buildPayload({ roleIds: [ROLE_NEW] }), buildCaller());
+
+    const [queryStatement] = getRolesService.main.mock.calls[0];
+    expect(queryStatement).not.toHaveProperty('include');
+    expect(queryStatement.relations).toEqual({ permissions: true });
+    expect(queryStatement.where).toEqual({ id: { in: [ROLE_NEW] } });
+  });
+
   it('recomputes dApplicationCodes when clientId changes', async () => {
     clientReader.findByIdWithApplications.mockResolvedValueOnce({
       id: CLIENT_NEW,

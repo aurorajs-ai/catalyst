@@ -6,7 +6,7 @@ import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
-  getRelationIncludes,
+  getRelationsNode,
   queryFindById,
   queryPaginate,
   type DataTableData,
@@ -17,13 +17,13 @@ import { APP_DETAIL_CONFIG } from './app.detail-config';
 import { APP_LIST_CONFIG } from './app.list-config';
 export const appListResolver: ResolveFn<DataTableData<HubApp>> = () => {
   const { queryPagination, paginationKey, fields } = APP_LIST_CONFIG;
-  const include = getRelationIncludes(getAppStandaloneColumns());
+  const relations = getRelationsNode(getAppStandaloneColumns());
   return queryPaginate<HubApp>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
-      include: include.length > 0 ? include : undefined,
+      relations,
     },
   });
 };

@@ -105,18 +105,18 @@ input SapIntegrationUpdateSapEventLogsInput {
 }
 type Query {
   sapIntegrationFindSapEventLog(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): SapIntegrationSapEventLog
 
-  sapIntegrationFindSapEventLogById(id: ID, constraint: QueryStatement): SapIntegrationSapEventLog
+  sapIntegrationFindSapEventLogById(id: ID, constraint: QueryStatementInput): SapIntegrationSapEventLog
 
   sapIntegrationGetSapEventLogs(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [SapIntegrationSapEventLog]!
 
-  sapIntegrationPaginateSapEventLogs(query: QueryStatement, constraint: QueryStatement): Pagination!
+  sapIntegrationPaginateSapEventLogs(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
@@ -126,13 +126,13 @@ type Mutation {
 
   sapIntegrationUpdateSapEventLogById(
     payload: SapIntegrationUpdateSapEventLogByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): SapIntegrationSapEventLog
 
   sapIntegrationUpdateSapEventLogs(
     payload: SapIntegrationUpdateSapEventLogsInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [SapIntegrationSapEventLog]!
 
   sapIntegrationUpsertSapEventLog(
@@ -141,11 +141,11 @@ type Mutation {
 
   sapIntegrationDeleteSapEventLogById(
     id: ID!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): SapIntegrationSapEventLog
 
   sapIntegrationDeleteSapEventLogs(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [SapIntegrationSapEventLog]!
 }

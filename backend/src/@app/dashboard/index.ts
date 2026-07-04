@@ -1,14 +1,12 @@
 import {
+  DashboardDrizzleLayoutRepository,
   DashboardLayoutHandlers,
-  DashboardLayoutModel,
   DashboardLayoutServices,
-  DashboardSequelizeLayoutRepository,
 } from './layout';
 import {
+  DashboardDrizzleLayoutItemRepository,
   DashboardLayoutItemHandlers,
-  DashboardLayoutItemModel,
   DashboardLayoutItemServices,
-  DashboardSequelizeLayoutItemRepository,
 } from './layout-item';
 
 /**
@@ -17,8 +15,7 @@ import {
  */
 export const DashboardHandlers = [...DashboardLayoutHandlers, ...DashboardLayoutItemHandlers];
 export const DashboardServices = [...DashboardLayoutServices, ...DashboardLayoutItemServices];
-export const DashboardModels = [DashboardLayoutModel, DashboardLayoutItemModel];
 export const DashboardRepositories = [
-  DashboardSequelizeLayoutRepository,
-  DashboardSequelizeLayoutItemRepository,
+  DashboardDrizzleLayoutRepository,
+  DashboardDrizzleLayoutItemRepository,
 ];

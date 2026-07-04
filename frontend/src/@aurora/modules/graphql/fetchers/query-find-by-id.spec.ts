@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { queryFindById } from './query-find-by-id';
 
 const MOCK_QUERY = gql`
-  query FindTag($id: ID!, $constraint: QueryStatement) {
+  query FindTag($id: ID!, $constraint: QueryStatementInput) {
     object: iamFindTagById(id: $id, constraint: $constraint) {
       id
       name

@@ -9,6 +9,8 @@
  *
  * BR-REPORT-FAVORITE: accountId ALWAYS from currentAccount, NEVER from payload.
  */
+import { QueryDslValidator } from '@aurorajs.dev/core-back';
+import { UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { ReportingToggleReportFavoriteReportHandler } from './reporting-toggle-report-favorite-report.handler';
@@ -52,6 +54,24 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
     }).compile();
 
     handler = moduleRef.get(ReportingToggleReportFavoriteReportHandler);
+  });
+
+  // ────────────────────────────────────────────────────────────────────────
+  // Scenario 0: No authenticated account — must throw, never fall through with
+  // accountId=undefined (which would make the DSL where-clause `{ eq: undefined }`
+  // and effectively unscope the lookup).
+  // ────────────────────────────────────────────────────────────────────────
+  it('throws UnauthorizedException when handlerMeta.currentAccount is missing', async () => {
+    await expect(
+      handler.main({ reportId: 'report-uuid-1' } as any, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+      } as any),
+    ).rejects.toThrow(UnauthorizedException);
+
+    expect(mockFindFavoriteService.main).not.toHaveBeenCalled();
+    expect(mockCreateFavoriteService.main).not.toHaveBeenCalled();
+    expect(mockDeleteFavoriteService.main).not.toHaveBeenCalled();
   });
 
   // ────────────────────────────────────────────────────────────────────────
@@ -132,8 +152,9 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
 
   // ────────────────────────────────────────────────────────────────────────
   // Scenario 4: Favorites are account-isolated
-  // The find service receives a flat QueryStatement { where: { reportId, accountId } }
-  // (NOT double-wrapped as { queryStatement: { where: ... } }).
+  // The find service receives a flat QueryStatement
+  // { where: { reportId: { eq }, accountId: { eq } } } (Aurora Query DSL leaf form —
+  // NOT double-wrapped as { queryStatement: { where: ... } }).
   // This test FAILS if the find call is double-wrapped (IDOR bug: lookup becomes
   // unscoped when QueryStatement is improperly nested).
   // ────────────────────────────────────────────────────────────────────────
@@ -154,7 +175,10 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
     // key and would therefore return all rows regardless of accountId (IDOR).
     expect(mockFindFavoriteService.main).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: expect.objectContaining({ accountId: 'account-B', reportId: 'r1' }),
+        where: expect.objectContaining({
+          accountId: { eq: 'account-B' },
+          reportId: { eq: 'r1' },
+        }),
       }),
       undefined,
       expect.objectContaining({ currentAccount: expect.objectContaining({ id: 'account-B' }) }),
@@ -185,8 +209,8 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
     expect(mockDeleteFavoriteService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
-          reportId: 'r1',
-          accountId: 'jwt-account-id',
+          reportId: { eq: 'r1' },
+          accountId: { eq: 'jwt-account-id' },
         }),
       }),
       undefined,
@@ -194,5 +218,30 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
         currentAccount: expect.objectContaining({ id: 'jwt-account-id' }),
       }),
     );
+  });
+
+  // ────────────────────────────────────────────────────────────────────────
+  // ITEM 1 (F3 security review sweep, S1 MEDIUM): Aurora Query DSL leaf shape.
+  // QueryDslValidator.validate() default-denies a bare Sequelize-style
+  // shorthand `{ reportId: 'x', accountId: 'y' }` — every comparison must be
+  // an operator object (`{ eq: 'x' }`). The find/delete services are mocked
+  // above, so that runtime failure is invisible unless the exact `where`
+  // shape emitted by the handler is fed through the REAL validator here.
+  // ────────────────────────────────────────────────────────────────────────
+  it('builds find/delete where clauses the real QueryDslValidator accepts', async () => {
+    const account = makeAccount('jwt-account-id');
+    const existingFavorite = { reportId: 'r1', accountId: account.id, isFavorite: true };
+    mockFindFavoriteService.main.mockResolvedValue(existingFavorite);
+
+    await handler.main({ reportId: 'r1' } as any, undefined, {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      currentAccount: account,
+    } as any);
+
+    const [findArg] = mockFindFavoriteService.main.mock.calls[0];
+    const [deleteArg] = mockDeleteFavoriteService.main.mock.calls[0];
+    expect(() => QueryDslValidator.validate(findArg)).not.toThrow();
+    expect(() => QueryDslValidator.validate(deleteArg)).not.toThrow();
   });
 });

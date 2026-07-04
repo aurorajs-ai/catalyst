@@ -12,13 +12,14 @@
  *   - No existing row  → create with isFavorite = true.
  *   - Existing row     → delete (removes the favorite).
  */
+import { IamAccount } from '@api/graphql';
 import {
   ReportingCreateReportFavoriteService,
   ReportingDeleteReportsFavoritesService,
   ReportingFindReportFavoriteService,
 } from '@app/reporting/report-favorite';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 
 export interface ToggleReportFavoriteInput {
   reportId: string;
@@ -40,18 +41,28 @@ export class ReportingToggleReportFavoriteReportHandler {
   async main(
     payload: ToggleReportFavoriteInput,
     constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta & { currentAccount?: any },
+    handlerMeta?: HandlerMeta & { currentAccount?: Pick<IamAccount, 'id'> },
   ): Promise<boolean> {
     // BR-REPORT-FAVORITE: accountId from JWT principal only
-    const accountId: string = handlerMeta?.currentAccount?.id;
+    const accountId: string | undefined = handlerMeta?.currentAccount?.id;
+
+    if (!accountId) {
+      throw new UnauthorizedException(
+        '[ReportingToggleReportFavoriteReport] Authenticated account is required. Ensure the endpoint carries @CurrentAccount().',
+      );
+    }
+
     const { reportId } = payload;
 
     // Look up existing favorite row scoped to this account.
     // The find service's first arg IS the QueryStatement directly ({ where: ... }).
     // Wrapping it as { queryStatement: { where } } double-nests it and makes the
     // lookup unscoped → IDOR (would match any account's favorite for that reportId).
+    // Aurora Query DSL leaf form is REQUIRED — a bare `{ reportId, accountId }` shorthand
+    // (Sequelize-style) is rejected by QueryDslValidator's default-deny whitelist
+    // (F3 Drizzle cutover).
     const existing = await this.findFavoriteService.main(
-      { where: { reportId, accountId } } as any,
+      { where: { reportId: { eq: reportId }, accountId: { eq: accountId } } },
       constraint,
       handlerMeta,
     );
@@ -59,7 +70,7 @@ export class ReportingToggleReportFavoriteReportHandler {
     if (existing) {
       // Second call — remove the favorite
       await this.deleteFavoriteService.main(
-        { where: { reportId, accountId } } as any,
+        { where: { reportId: { eq: reportId }, accountId: { eq: accountId } } },
         constraint,
         handlerMeta,
       );

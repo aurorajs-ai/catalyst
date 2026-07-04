@@ -23,12 +23,6 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   HandlerMeta: class {},
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
 }));
-jest.mock('@aurorajs.dev/core-back', () => ({
-  Operator: {
-    eq: '[eq]',
-    is: '[is]',
-  },
-}));
 
 import { DashboardFindLayoutService } from '@app/dashboard/layout';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -69,10 +63,14 @@ describe('DashboardMyLayoutLayoutHandler', () => {
     await handler.main(ACCOUNT_ID_A);
 
     const queryArg = findLayoutService.main.mock.calls[0][0];
+    // Aurora Query DSL: leaf comparisons, no Operator enum keys; the items child
+    // loads via the relations block, never a Sequelize include.
+    expect(queryArg).not.toHaveProperty('include');
     expect(queryArg).toMatchObject({
       where: expect.objectContaining({
-        accountId: expect.objectContaining({ '[eq]': ACCOUNT_ID_A }),
+        accountId: { eq: ACCOUNT_ID_A },
       }),
+      relations: { items: true },
     });
   });
 
@@ -84,8 +82,10 @@ describe('DashboardMyLayoutLayoutHandler', () => {
     const queryArg = findLayoutService.main.mock.calls[0][0];
     // A role-template layout (roleId set) must NOT leak into a user's read; the where clause
     // pins roleId to null so it aligns with save-my-layout and the future role story.
+    // BR-DASHBOARD-LAYOUT-001 (account XOR role): a principal's read pins
+    // roleId IS NULL so role-template layouts never leak into a user's read.
     expect(queryArg.where).toMatchObject({
-      roleId: expect.objectContaining({ '[is]': null }),
+      roleId: { isNull: true },
     });
   });
 
@@ -118,11 +118,7 @@ describe('DashboardMyLayoutLayoutHandler', () => {
     const queryA = findLayoutService.main.mock.calls[0][0];
     const queryB = findLayoutService.main.mock.calls[1][0];
 
-    expect(queryA.where).toMatchObject({
-      accountId: expect.objectContaining({ '[eq]': ACCOUNT_ID_A }),
-    });
-    expect(queryB.where).toMatchObject({
-      accountId: expect.objectContaining({ '[eq]': ACCOUNT_ID_B }),
-    });
+    expect(queryA.where).toMatchObject({ accountId: { eq: ACCOUNT_ID_A } });
+    expect(queryB.where).toMatchObject({ accountId: { eq: ACCOUNT_ID_B } });
   });
 });

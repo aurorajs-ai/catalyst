@@ -18,8 +18,8 @@ export class IamPaginateTenantsController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Paginate tenants' })
   @ApiOkResponse({ description: 'The records has been paginated successfully.', type: Pagination })
-  @ApiQuery({ name: 'queryStatement', type: QueryStatement })
-  @ApiQuery({ name: 'constraint', type: QueryStatement })
+  @ApiQuery({ name: 'queryStatement', type: Object })
+  @ApiQuery({ name: 'constraint', type: Object })
   async main(
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,

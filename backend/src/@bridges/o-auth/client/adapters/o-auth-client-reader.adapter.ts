@@ -1,4 +1,5 @@
 import { OAuthFindClientByIdService } from '@app/o-auth/client';
+import { QueryStatement } from '@aurorajs.dev/core-back';
 import { IamClientWithApplications, IIamClientReader } from '@bridges/iam/client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -7,9 +8,10 @@ export class OAuthClientReaderAdapter implements IIamClientReader {
   constructor(private readonly findByIdService: OAuthFindClientByIdService) {}
 
   async findByIdWithApplications(id: string): Promise<IamClientWithApplications> {
+    // Aurora Query DSL: eager-load the applications relation (D3a).
     const client = await this.findByIdService.main(id, {
-      include: [{ association: 'applications' }],
-    });
+      relations: { applications: true },
+    } satisfies QueryStatement);
 
     if (!client) {
       throw new NotFoundException({

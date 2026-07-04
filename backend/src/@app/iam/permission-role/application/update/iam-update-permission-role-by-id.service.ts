@@ -3,20 +3,19 @@
  * @source cliter/iam/permission-role.aurora.yaml
  */
 import { IamUpdatePermissionRoleByIdInput } from '@api/graphql';
-import { IamSequelizePermissionRoleRepository } from '@app/iam/permission-role';
+import { IamDrizzlePermissionRoleRepository } from '@app/iam/permission-role';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamUpdatePermissionRoleByIdService {
-  constructor(private readonly repository: IamSequelizePermissionRoleRepository) {}
+  constructor(private readonly repository: IamDrizzlePermissionRoleRepository) {}
 
   async main(
     payload: IamUpdatePermissionRoleByIdInput,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<void> {
-    // update by id
     await this.repository.updateById(payload, {
       constraint,
       handlerMeta,

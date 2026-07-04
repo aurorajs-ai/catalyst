@@ -19,7 +19,6 @@ import '@angular/compiler';
 import { inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AURORA_WIDGET, filterWidgets } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-front';
 import { iamWidgetProviders } from './iam.widgets';
 
 // ── IAM permission gate ───────────────────────────────────────────────────────
@@ -212,12 +211,13 @@ describe('iamWidgetProviders — stat source map (count scalar)', () => {
     const widgets = collectWidgets();
     const stat = widgets.find((w) => w.id === 'iam.accounts.stat')!;
     const source = stat.inputs!['source'] as {
-      variables?: { query?: { where?: { isActive?: unknown } } };
+      variables?: { query?: { where?: unknown } };
     };
 
     // Without this filter the tile counts ALL accounts, contradicting its label.
-    // If the filter is dropped, where.isActive is undefined → FAILS.
-    expect(source.variables?.query?.where?.isActive).toEqual({ [Operator.eq]: true });
+    // Exact canonical Aurora Query DSL shape: bare `eq` key — a regression to the
+    // Sequelize `[Operator.eq]` bracketed key FAILS this deep-equal.
+    expect(source.variables?.query?.where).toEqual({ isActive: { eq: true } });
   });
 });
 

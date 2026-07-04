@@ -159,6 +159,27 @@ describe('oAuthWidgetProviders — widget metadata', () => {
   });
 });
 
+// ── 3b. Recent-tokens query shape (Aurora Query DSL) ─────────────────────────
+
+describe('oAuthWidgetProviders — recent tokens query shape (DSL)', () => {
+  it('orders the recent access tokens by createdAt desc in the DSL order shape', () => {
+    const widgets = collectWidgets();
+    const table = widgets.find((w) => w.id === 'oAuth.recentAccessTokens.table')!;
+    const source = table.inputs!['source'] as {
+      variables?: { query?: unknown };
+    };
+
+    // Exact canonical Aurora Query DSL statement: order is `[{ field, dir }]` —
+    // a regression to the Sequelize array form (`[['createdAt','DESC']]`) FAILS
+    // this deep-equal.
+    expect(source.variables?.query).toEqual({
+      offset: 0,
+      limit: 10,
+      order: [{ field: 'createdAt', dir: 'desc' }],
+    });
+  });
+});
+
 // ── 4. Archetype shape ────────────────────────────────────────────────────────
 
 describe('oAuthWidgetProviders — archetype shape', () => {

@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:4acfa115f2cb2dc95d36b62d937adbd176b8c50d",
+      "integrity": "sha1:77ff796d569b798978a1f9448d28fa5c704dd5ba",
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
@@ -9,55 +9,55 @@
       "path": "backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts"
     },
     {
-      "integrity": "sha1:03e1dae2e603c21ae23f59c3b497c41dc5758c2c",
+      "integrity": "sha1:418cff1dc344db50f2932107a71aec9f37594d56",
       "path": "backend/src/@app/o-auth/application/application/create/o-auth-create-application.service.ts"
     },
     {
-      "integrity": "sha1:a9126aeb2c51110bd580f121c21aa1f8b6d615a6",
+      "integrity": "sha1:7a8974d3b094453d533faf46e0d471ce32314448",
       "path": "backend/src/@app/o-auth/application/application/delete/o-auth-delete-application-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:477921fee678ea043ce2901ff22b9adb12910752",
+      "integrity": "sha1:1bcacdbab167935fc04063092de244189ff96d65",
       "path": "backend/src/@app/o-auth/application/application/delete/o-auth-delete-application-by-id.service.ts"
     },
     {
-      "integrity": "sha1:319bc351306ee2a86fdb3b7df7cee55cf38c214f",
+      "integrity": "sha1:d528ccdbbd758733eb54a0b294d4e878ee618cef",
       "path": "backend/src/@app/o-auth/application/application/find/o-auth-find-application-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:82b0777927e4443cf26aad20b3a68205bde516a1",
+      "integrity": "sha1:73550522f9cfe6a6473a5358a1dfc99b8f745771",
       "path": "backend/src/@app/o-auth/application/application/find/o-auth-find-application-by-id.service.ts"
     },
     {
-      "integrity": "sha1:2775fc72dafbc2ee3980647985f57f07d82d5c88",
+      "integrity": "sha1:057c91246b502465020cec0a1e72ca2ee93d1cb4",
       "path": "backend/src/@app/o-auth/application/application/find/o-auth-find-application.handler.ts"
     },
     {
-      "integrity": "sha1:774288ef62e777a92af63344edccf77089480188",
+      "integrity": "sha1:8471848ddc1df718636605487f4b9c04e8fb1745",
       "path": "backend/src/@app/o-auth/application/application/find/o-auth-find-application.service.ts"
     },
     {
-      "integrity": "sha1:29412583e3195c61dbc9735dbcab9a2b9385f72b",
+      "integrity": "sha1:eeec38aae2846ac882604a719646cd2f4c0e4b5d",
       "path": "backend/src/@app/o-auth/application/application/get/o-auth-get-applications.handler.ts"
     },
     {
-      "integrity": "sha1:ccb17292c91ff128bc8dc6fe958b780f90dc5285",
+      "integrity": "sha1:703575212733b0f4c7f893a9ababc3f2d0c31679",
       "path": "backend/src/@app/o-auth/application/application/get/o-auth-get-applications.service.ts"
     },
     {
-      "integrity": "sha1:3ec1bc52279f15a8da28468f96e25f3e2af6da68",
+      "integrity": "sha1:d5b892a83ba61a5a16b052f66997e3660a969432",
       "path": "backend/src/@app/o-auth/application/application/paginate/o-auth-paginate-applications.handler.ts"
     },
     {
-      "integrity": "sha1:b5189bffa015868a6b3c41bc53eae7da7baa5d07",
+      "integrity": "sha1:43b2bcff801652ffd560049174c7ebe2c711bd41",
       "path": "backend/src/@app/o-auth/application/application/paginate/o-auth-paginate-applications.service.ts"
     },
     {
-      "integrity": "sha1:7fb1d520c02afe6ab385f73d5331a8f271818461",
+      "integrity": "sha1:8e9aeaa07aea088ad7ad2dbda6299b29d391ac29",
       "path": "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:0c30b6446bd4c6d8872797c3dd77222e7e6926ac",
+      "integrity": "sha1:df6754f20c249e1e4186210243776fdfeb38cfa0",
       "path": "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.service.ts"
     },
     {
@@ -69,23 +69,23 @@
       "path": "backend/src/@app/o-auth/application/domain/index.ts"
     },
     {
-      "integrity": "sha1:58a9b3497fab0a9b1942ee1224fe47eafc3a3ebf",
+      "integrity": "sha1:6a831acf3b0e4b98694228d661a4d5bc87c51eef",
       "path": "backend/src/@app/o-auth/application/index.ts"
     },
     {
-      "integrity": "sha1:7adb13b8ba68bac47168d633dc6946f27c69ebaa",
-      "path": "backend/src/@app/o-auth/application/infrastructure/sequelize/o-auth-sequelize-application.model.ts"
+      "integrity": "sha1:ef34834952acdf6c34a2c1b13945ee897d55c22c",
+      "path": "backend/src/@app/o-auth/application/infrastructure/drizzle/o-auth-drizzle-application.repository.ts"
     },
     {
-      "integrity": "sha1:1e649329385cee5ecaae210fe40c836db17cf6e6",
-      "path": "backend/src/@app/o-auth/application/infrastructure/sequelize/o-auth-sequelize-application.repository.ts"
+      "integrity": "sha1:24e679ecde349ddfe6a66447809658120ff8258e",
+      "path": "backend/src/@app/o-auth/application/infrastructure/drizzle/o-auth-drizzle-application.schema.ts"
     },
     {
       "integrity": "sha1:50b0f6fd86e83c04edeb399cc83c3b56d32df50a",
       "path": "backend/src/@app/o-auth/application-client/application/create/o-auth-create-application-client.handler.ts"
     },
     {
-      "integrity": "sha1:79422189cb36f5d38a84ed4d06095dc8b0d4ab7b",
+      "integrity": "sha1:4ff0e5235792aa782243070daf9e2973dd268ae6",
       "path": "backend/src/@app/o-auth/application-client/application/create/o-auth-create-application-client.service.ts"
     },
     {
@@ -93,63 +93,63 @@
       "path": "backend/src/@app/o-auth/application-client/application/create/o-auth-create-applications-clients.handler.ts"
     },
     {
-      "integrity": "sha1:b6e3f537eb941ce887c4ee6135534fbf36c86c40",
+      "integrity": "sha1:6a366f095b8aa6c846eb57aa0f8db12423616d1d",
       "path": "backend/src/@app/o-auth/application-client/application/create/o-auth-create-applications-clients.service.ts"
     },
     {
-      "integrity": "sha1:0009153cc2197748371f16f13fa9c57f818254c8",
+      "integrity": "sha1:4e1c2ad4338ae1a123e840e9bc94e1f533cee56a",
       "path": "backend/src/@app/o-auth/application-client/application/delete/o-auth-delete-application-client-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:24f6b93217dcd6a0069906305e27493efc8323a9",
+      "integrity": "sha1:0afe0b605b980d86f9cbf22b7f93a352c44aa6a1",
       "path": "backend/src/@app/o-auth/application-client/application/delete/o-auth-delete-application-client-by-id.service.ts"
     },
     {
-      "integrity": "sha1:3b844138ef5d91ff2e254ae7695844b0f76cf5d2",
+      "integrity": "sha1:5cae463f8739ba0f6af8b08a396222c309dcc7ad",
       "path": "backend/src/@app/o-auth/application-client/application/delete/o-auth-delete-applications-clients.handler.ts"
     },
     {
-      "integrity": "sha1:25b347fbdb66e307fa8722daea0f98faecd038a5",
+      "integrity": "sha1:b3906b362ee9ab3c0b86c9bc5dfe851dfcc9d7f5",
       "path": "backend/src/@app/o-auth/application-client/application/delete/o-auth-delete-applications-clients.service.ts"
     },
     {
-      "integrity": "sha1:20d8fe6ed82d1c15be96d9375f9ea4a38e1e248f",
+      "integrity": "sha1:f910219abf10454fd066e83bbd3ed879ef723a4c",
       "path": "backend/src/@app/o-auth/application-client/application/find/o-auth-find-application-client-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:8ced95e08557d8839a9a81c7d6887943ee585caa",
+      "integrity": "sha1:a9510ee3ba33cff932b39d272de1b8c8be98279f",
       "path": "backend/src/@app/o-auth/application-client/application/find/o-auth-find-application-client-by-id.service.ts"
     },
     {
-      "integrity": "sha1:d55aea864ba0e56fa4a169fe257e701fae658eef",
+      "integrity": "sha1:b0ce000248ae420bbc26f956b5cf2703f556f3ad",
       "path": "backend/src/@app/o-auth/application-client/application/find/o-auth-find-application-client.handler.ts"
     },
     {
-      "integrity": "sha1:0de37a37b8bdf405a5c1faf86c240d9ffb420aa2",
+      "integrity": "sha1:32925761db845a6c325513fc864ef6f07cc3dd6d",
       "path": "backend/src/@app/o-auth/application-client/application/find/o-auth-find-application-client.service.ts"
     },
     {
-      "integrity": "sha1:8051c253b63a0779cb5ee803f7f945f942273003",
+      "integrity": "sha1:afe1638a9131453b87af6d27492322d2577916d0",
       "path": "backend/src/@app/o-auth/application-client/application/get/o-auth-get-applications-clients.handler.ts"
     },
     {
-      "integrity": "sha1:9faa514b9a114f9639f44875653dd74ee8a557db",
+      "integrity": "sha1:20705341a276e9ff31f046d19aea46615ec3ee1c",
       "path": "backend/src/@app/o-auth/application-client/application/get/o-auth-get-applications-clients.service.ts"
     },
     {
-      "integrity": "sha1:fc7a2cc34df9fc65fc5b8321e0fdbbf9c0e68a16",
+      "integrity": "sha1:5663c5e196745356af10b7d5beac052b2280072d",
       "path": "backend/src/@app/o-auth/application-client/application/paginate/o-auth-paginate-applications-clients.handler.ts"
     },
     {
-      "integrity": "sha1:34382a3950a6c2866fe8945af7ed9e2e9a79c048",
+      "integrity": "sha1:dee662e17bf6a1329552bdc9e573f892081a5b01",
       "path": "backend/src/@app/o-auth/application-client/application/paginate/o-auth-paginate-applications-clients.service.ts"
     },
     {
-      "integrity": "sha1:c88019bd12ae45431a81c5fc66ca219c634dc627",
+      "integrity": "sha1:1e65e9305400f155201a670f94f8db4cd8428419",
       "path": "backend/src/@app/o-auth/application-client/application/update/o-auth-update-application-client-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:d8810ec271a8e40ea00324ce36d6dfc530d406e9",
+      "integrity": "sha1:2fa3f1d389650476691503f450c3e48880e25fa4",
       "path": "backend/src/@app/o-auth/application-client/application/update/o-auth-update-application-client-by-id.service.ts"
     },
     {
@@ -161,19 +161,19 @@
       "path": "backend/src/@app/o-auth/application-client/domain/index.ts"
     },
     {
-      "integrity": "sha1:6744fda4c788a4cc08003322ea2767a151df316d",
+      "integrity": "sha1:57942d9c576e587b7e32a170f61e4f318fabe967",
       "path": "backend/src/@app/o-auth/application-client/index.ts"
     },
     {
-      "integrity": "sha1:d7c9f150c472e49118d7f951a0f56b9db4ea75e0",
-      "path": "backend/src/@app/o-auth/application-client/infrastructure/sequelize/o-auth-sequelize-application-client.model.ts"
+      "integrity": "sha1:3c17403afec31dbd9f0a6f49ebd0a2e3f16cec49",
+      "path": "backend/src/@app/o-auth/application-client/infrastructure/drizzle/o-auth-drizzle-application-client.repository.ts"
     },
     {
-      "integrity": "sha1:cd25654bc47c617bd035b456aa1fa91f364dbf4d",
-      "path": "backend/src/@app/o-auth/application-client/infrastructure/sequelize/o-auth-sequelize-application-client.repository.ts"
+      "integrity": "sha1:2a37bd390a4af927c09b79c142b6a1dfe6493354",
+      "path": "backend/src/@app/o-auth/application-client/infrastructure/drizzle/o-auth-drizzle-application-client.schema.ts"
     },
     {
-      "integrity": "sha1:55cece91921ad2514d87997559a5a3b75066cbd6",
+      "integrity": "sha1:f7e2a22290f581f5244ba80a8f0f63703f567010",
       "path": "backend/src/@api/o-auth/o-auth.seeder.ts"
     },
     {
@@ -181,27 +181,27 @@
       "path": "backend/src/@api/o-auth/application/controllers/o-auth-create-application.controller.ts"
     },
     {
-      "integrity": "sha1:42c5ecbfe7c9656121d1c9d868f9666b60ca0ea1",
+      "integrity": "sha1:398bddda95d7aa4685f6226ce99e01da27520db7",
       "path": "backend/src/@api/o-auth/application/controllers/o-auth-delete-application-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:8859aa84bd6a963fb4971953f8c8e59c577bf143",
+      "integrity": "sha1:dab25cd27eacb4e62d48bec430fe0cf372a92bb0",
       "path": "backend/src/@api/o-auth/application/controllers/o-auth-find-application-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:20920615b72ed1ab692f5899c51e16b7b40c560c",
+      "integrity": "sha1:0c467a0f0eab163b0b66b8fabc9b4b1f55d78f47",
       "path": "backend/src/@api/o-auth/application/controllers/o-auth-find-application.controller.ts"
     },
     {
-      "integrity": "sha1:e3fc5a91d85e652dc0755fac9361600474326ba8",
+      "integrity": "sha1:20ee195c15d82a51dfeff29287dd761013cee94f",
       "path": "backend/src/@api/o-auth/application/controllers/o-auth-get-applications.controller.ts"
     },
     {
-      "integrity": "sha1:a0d9f24f60202dfb8c0a2882b91d2f48572015ff",
+      "integrity": "sha1:357fbb06311677f39c50ec0d3f0939761aac5874",
       "path": "backend/src/@api/o-auth/application/controllers/o-auth-paginate-applications.controller.ts"
     },
     {
-      "integrity": "sha1:4d9574a4cbfefb8171985773eb152deb7f05af3c",
+      "integrity": "sha1:d616f08a110d7aa6ba40c4ddd71e1ea9d81fe176",
       "path": "backend/src/@api/o-auth/application/controllers/o-auth-update-application-by-id.controller.ts"
     },
     {
@@ -225,7 +225,7 @@
       "path": "backend/src/@api/o-auth/application/dto/index.ts"
     },
     {
-      "integrity": "sha1:12d18cd891a63c67f4bef374cfba36aa857dc037",
+      "integrity": "sha1:80c6bad4b640ed4801a526a4e38b9f69e44bef88",
       "path": "backend/src/@api/o-auth/application/graphql/o-auth-application.graphql"
     },
     {
@@ -237,31 +237,31 @@
       "path": "backend/src/@api/o-auth/application/resolvers/o-auth-create-application.resolver.ts"
     },
     {
-      "integrity": "sha1:daf4ab4465568fb653540e04647b92e007ca94e0",
+      "integrity": "sha1:0e6088658635906d3c51122c5791552a477fb752",
       "path": "backend/src/@api/o-auth/application/resolvers/o-auth-delete-application-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:00f506b20bd72951a990740fe7dec54102cff08f",
+      "integrity": "sha1:95cacce9d4964e8f66f401ed8c3c225ae9c09ba7",
       "path": "backend/src/@api/o-auth/application/resolvers/o-auth-find-application-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:ecfd2cd333b373af6f65ba555afae234d3eb50a3",
+      "integrity": "sha1:820d0ffc2d92eba4029c62ce118b9b318ada77b0",
       "path": "backend/src/@api/o-auth/application/resolvers/o-auth-find-application.resolver.ts"
     },
     {
-      "integrity": "sha1:96111ddb6fea28c3a9a6d7e0cc6315a610987de7",
+      "integrity": "sha1:cdeb6012865a6898aa885cdd0bd02a91777a46cb",
       "path": "backend/src/@api/o-auth/application/resolvers/o-auth-get-applications.resolver.ts"
     },
     {
-      "integrity": "sha1:f5d01cdb6396c61baab870256b147d22f5b9853b",
+      "integrity": "sha1:d2b50633c83b5fc88dc7faaf363360aaf5fb8701",
       "path": "backend/src/@api/o-auth/application/resolvers/o-auth-paginate-applications.resolver.ts"
     },
     {
-      "integrity": "sha1:a90d2b24bc9059cb1d824d10dea0ef49542b9585",
+      "integrity": "sha1:d55f2acec9c17a440d52356189c414b72408adc0",
       "path": "backend/src/@api/o-auth/application/resolvers/o-auth-update-application-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:55cece91921ad2514d87997559a5a3b75066cbd6",
+      "integrity": "sha1:f7e2a22290f581f5244ba80a8f0f63703f567010",
       "path": "backend/src/@api/o-auth/o-auth.seeder.ts"
     },
     {
@@ -273,31 +273,31 @@
       "path": "backend/src/@api/o-auth/application-client/controllers/o-auth-create-applications-clients.controller.ts"
     },
     {
-      "integrity": "sha1:2e52f740be46d3e95cbf2d902d4eb1b8637ae0d2",
+      "integrity": "sha1:204c0daf8bad3aaa7113a17dacd8f75f3bdbcdae",
       "path": "backend/src/@api/o-auth/application-client/controllers/o-auth-delete-application-client-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:55a8c51aabe441e61d015f3916cca0b13ea37187",
+      "integrity": "sha1:3acbcf6a6a5f9530b85021bb9644247ac4400ae3",
       "path": "backend/src/@api/o-auth/application-client/controllers/o-auth-delete-applications-clients.controller.ts"
     },
     {
-      "integrity": "sha1:89d0000555375ffec82efd3cebc222c97ac4644f",
+      "integrity": "sha1:6f19d9697fc9ec10d50991a58592642ff0b05834",
       "path": "backend/src/@api/o-auth/application-client/controllers/o-auth-find-application-client-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:48f087b2164787101075448a7560ea5d284c39e5",
+      "integrity": "sha1:c3beb9922e4cefd9a02ec61e340cb5c75be41e22",
       "path": "backend/src/@api/o-auth/application-client/controllers/o-auth-find-application-client.controller.ts"
     },
     {
-      "integrity": "sha1:bac249f457232c0a2954cc284f7d2e37a4b2d064",
+      "integrity": "sha1:b52ed0eba365706c650bafbe6ecbaa0c9ad8b35a",
       "path": "backend/src/@api/o-auth/application-client/controllers/o-auth-get-applications-clients.controller.ts"
     },
     {
-      "integrity": "sha1:48eb0ba100b1ceef996395c1b7dd3006d17a97ab",
+      "integrity": "sha1:a0a16c72f0e31f75f3c9fc5beaf14578ec91d01a",
       "path": "backend/src/@api/o-auth/application-client/controllers/o-auth-paginate-applications-clients.controller.ts"
     },
     {
-      "integrity": "sha1:02bef91d2bedd7e35830655a086019955bd0d372",
+      "integrity": "sha1:ea0e5bd3ae8dee46ecd08623fb6ce75fe9fcd071",
       "path": "backend/src/@api/o-auth/application-client/controllers/o-auth-update-application-client-by-id.controller.ts"
     },
     {
@@ -321,7 +321,7 @@
       "path": "backend/src/@api/o-auth/application-client/dto/index.ts"
     },
     {
-      "integrity": "sha1:8b212c0aa6c0099057a0e18cba34dfa8c8dcee11",
+      "integrity": "sha1:f68eee135d53085067e4ae92f5b27d37124e9519",
       "path": "backend/src/@api/o-auth/application-client/graphql/o-auth-application-client.graphql"
     },
     {
@@ -337,31 +337,31 @@
       "path": "backend/src/@api/o-auth/application-client/resolvers/o-auth-create-applications-clients.resolver.ts"
     },
     {
-      "integrity": "sha1:75a91c5c6fe4321352bf982919675952cb6355a1",
+      "integrity": "sha1:4444ca427c88ff663e9acdfabdba5d3327890ce0",
       "path": "backend/src/@api/o-auth/application-client/resolvers/o-auth-delete-application-client-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:f76038b4942efa87b98c7b31f74306c2a5836d21",
+      "integrity": "sha1:986ace3c03af014c485fcf20c34ec246c4fbc171",
       "path": "backend/src/@api/o-auth/application-client/resolvers/o-auth-delete-applications-clients.resolver.ts"
     },
     {
-      "integrity": "sha1:a95919674711eb1fc53c720b012c6089061be0aa",
+      "integrity": "sha1:bdbe5ea54c376f8c5d68c46cc79742bd0154676d",
       "path": "backend/src/@api/o-auth/application-client/resolvers/o-auth-find-application-client-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:5f80823ed5426799cf21c0bac1548d560100373d",
+      "integrity": "sha1:61dcd29987b81baf564eff6c5fb82eda7dd746a9",
       "path": "backend/src/@api/o-auth/application-client/resolvers/o-auth-find-application-client.resolver.ts"
     },
     {
-      "integrity": "sha1:f78eaf89267ad05fc4938d75fe9e282650df1d4c",
+      "integrity": "sha1:11a506452ffba01dba65323202c373fc7cc1581d",
       "path": "backend/src/@api/o-auth/application-client/resolvers/o-auth-get-applications-clients.resolver.ts"
     },
     {
-      "integrity": "sha1:c223180c0690e421f864a8ed4d624cd409932100",
+      "integrity": "sha1:b22d15a661a4dda52f133921fff00430fa46cb9f",
       "path": "backend/src/@api/o-auth/application-client/resolvers/o-auth-paginate-applications-clients.resolver.ts"
     },
     {
-      "integrity": "sha1:9384ff870713eb3584d9c415fd61250d8d9475b0",
+      "integrity": "sha1:091366593dc1a50a94c528ea517a25d30f28bed8",
       "path": "backend/src/@api/o-auth/application-client/resolvers/o-auth-update-application-client-by-id.resolver.ts"
     }
   ],

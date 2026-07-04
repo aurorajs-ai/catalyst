@@ -22,8 +22,8 @@ export class ToolsGetProceduresController {
     description: 'The records has been found successfully.',
     type: [ToolsProcedureDto],
   })
-  @ApiBody({ type: QueryStatement })
-  @ApiQuery({ name: 'query', type: QueryStatement })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
   async main(
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,

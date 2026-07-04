@@ -27,7 +27,7 @@ import {
   DashboardDeleteLayoutItemByIdService,
   DashboardGetLayoutItemsService,
 } from '@app/dashboard/layout-item';
-import { HandlerMeta, Operator, uuid } from '@aurorajs.dev/core-back';
+import { HandlerMeta, uuid } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 /**
@@ -158,8 +158,8 @@ export class DashboardSaveMyLayoutLayoutHandler {
     const existingLayout = await this.findLayoutService.main(
       {
         where: {
-          accountId: { [Operator.eq]: accountId },
-          roleId: { [Operator.is]: null },
+          accountId: { eq: accountId },
+          roleId: { isNull: true },
         },
       },
       undefined,
@@ -186,7 +186,7 @@ export class DashboardSaveMyLayoutLayoutHandler {
 
     // Replace items: delete all existing items for the RESOLVED layout, then insert incoming ones.
     const existingItems = await this.getLayoutItemsService.main(
-      { where: { layoutId: { [Operator.eq]: layoutId } } },
+      { where: { layoutId: { eq: layoutId } } },
       undefined,
       handlerMeta,
     );

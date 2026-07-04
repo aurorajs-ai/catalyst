@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { SapIntegrationSapSyncErrorModel } from './infrastructure/sequelize/sap-integration-sequelize-sap-sync-error.model';
-export { SapIntegrationSequelizeSapSyncErrorRepository } from './infrastructure/sequelize/sap-integration-sequelize-sap-sync-error.repository';
+export { SapIntegrationDrizzleSapSyncErrorRepository } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-error.repository';
+export { sapIntegrationSapSyncErrorTable } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-error.schema';
 
 // 3 - export services
 export {

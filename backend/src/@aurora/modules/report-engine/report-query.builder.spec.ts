@@ -32,16 +32,19 @@ const salesSelection: ReportSelection = {
 };
 
 // ---------------------------------------------------------------------------
-// Mock Sequelize instance
+// Mock pg.Pool
 // ---------------------------------------------------------------------------
 
 /**
- * Sequelize with QueryTypes.SELECT returns T[] directly (not [T[], Metadata]).
- * The objects are keyed by the column alias used in the SELECT clause.
+ * F3 cutover: the builder now talks to a raw `pg.Pool` (design decision —
+ * report-engine does not go through the Drizzle aggregation port). `pool.query`
+ * resolves a `QueryResult`-shaped object (`{ rows, rowCount, ... }`), NOT the
+ * bare array Sequelize's `QueryTypes.SELECT` returned. Objects are keyed by
+ * the column alias used in the SELECT clause, same as before.
  */
-function makeMockSequelize(rows: Record<string, unknown>[] = []): { query: jest.Mock } {
+function makeMockPgPool(rows: Record<string, unknown>[] = []): { query: jest.Mock } {
   return {
-    query: jest.fn().mockResolvedValue(rows),
+    query: jest.fn().mockResolvedValue({ rows }),
   };
 }
 
@@ -55,8 +58,8 @@ describe('ReportQueryBuilder', () => {
       const mockObjects = [
         { status: 'active', region: 'north', total_amount: '1000', order_count: '5' },
       ];
-      const sequelize = makeMockSequelize(mockObjects);
-      const builder = new ReportQueryBuilder(sequelize as any);
+      const pool = makeMockPgPool(mockObjects);
+      const builder = new ReportQueryBuilder(pool as any);
 
       const result = await builder.buildAndExecute(salesCube, salesSelection, []);
 
@@ -67,13 +70,13 @@ describe('ReportQueryBuilder', () => {
       expect(Array.isArray(result.rows)).toBe(true);
     });
 
-    it('rows contains data from sequelize.query converted to column-ordered arrays', async () => {
+    it('rows contains data from pool.query converted to column-ordered arrays', async () => {
       const mockObjects = [
         { status: 'active', region: 'north', total_amount: '1000', order_count: '5' },
         { status: 'closed', region: 'south', total_amount: '500', order_count: '3' },
       ];
-      const sequelize = makeMockSequelize(mockObjects);
-      const builder = new ReportQueryBuilder(sequelize as any);
+      const pool = makeMockPgPool(mockObjects);
+      const builder = new ReportQueryBuilder(pool as any);
 
       const result = await builder.buildAndExecute(salesCube, salesSelection, []);
 
@@ -87,8 +90,8 @@ describe('ReportQueryBuilder', () => {
 
   describe('Scenario: Columns list dimensions first, then measures', () => {
     it('returns dimension columns before measure columns', async () => {
-      const sequelize = makeMockSequelize([]);
-      const builder = new ReportQueryBuilder(sequelize as any);
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
 
       const result = await builder.buildAndExecute(salesCube, salesSelection, []);
 
@@ -106,8 +109,8 @@ describe('ReportQueryBuilder', () => {
     });
 
     it('column keys match the selection dimensions followed by selection measures', async () => {
-      const sequelize = makeMockSequelize([]);
-      const builder = new ReportQueryBuilder(sequelize as any);
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
 
       const result = await builder.buildAndExecute(salesCube, salesSelection, []);
 
@@ -152,8 +155,8 @@ describe('ReportQueryBuilder', () => {
         ],
       };
 
-      const sequelize = makeMockSequelize([]);
-      const builder = new ReportQueryBuilder(sequelize as any);
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
 
       const result = await builder.buildAndExecute(cubeWithDisplayLabels, salesSelection, []);
 
@@ -212,8 +215,8 @@ describe('ReportQueryBuilder', () => {
         ],
       };
 
-      const sequelize = makeMockSequelize([]);
-      const builder = new ReportQueryBuilder(sequelize as any);
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
       const columns = builder.buildColumnMeta(cubeWithDisplay, salesSelection);
       const byKey = Object.fromEntries(columns.map((c) => [c.key, c.display]));
 
@@ -239,8 +242,8 @@ describe('ReportQueryBuilder', () => {
     });
 
     it('emits undefined display when no column in the cube has a display', async () => {
-      const sequelize = makeMockSequelize([]);
-      const builder = new ReportQueryBuilder(sequelize as any);
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
       const columns = builder.buildColumnMeta(salesCube, salesSelection);
 
       for (const col of columns) {
@@ -250,43 +253,44 @@ describe('ReportQueryBuilder', () => {
   });
 
   describe('SQL construction', () => {
-    it('calls sequelize.query with parametrized binds (not raw string interpolation)', async () => {
-      const sequelize = makeMockSequelize([]);
-      const builder = new ReportQueryBuilder(sequelize as any);
+    it('calls pool.query with (text, values) — positional binds, not raw string interpolation', async () => {
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
 
-      const tenantPredicates = ['o.tenant_id IN (:dTenants_orders)'];
+      // Realistic tenant predicate exactly as ReportTenantScoper generates it
+      // (BR-REPORT-001: scalar tenant column, `= ANY($bindKey)` named-bind syntax).
+      const tenantPredicates = ['o.tenant_id = ANY($dTenants_orders)'];
       await builder.buildAndExecute(salesCube, salesSelection, tenantPredicates, {
         binds: { dTenants_orders: ['tenant-1', 'tenant-2'] },
       });
 
-      const [calledSql, calledOptions] = sequelize.query.mock.calls[0];
+      const [calledText, calledValues] = pool.query.mock.calls[0];
 
-      // SQL must be a string
-      expect(typeof calledSql).toBe('string');
-      // Options must carry bind object (parametrized, not interpolated)
-      expect(calledOptions).toHaveProperty('bind');
+      // SQL text must be a string, values a positional array (pg native form).
+      expect(typeof calledText).toBe('string');
+      expect(Array.isArray(calledValues)).toBe(true);
     });
 
     it('includes GROUP BY in the generated SQL', async () => {
-      const sequelize = makeMockSequelize([]);
-      const builder = new ReportQueryBuilder(sequelize as any);
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
 
       await builder.buildAndExecute(salesCube, salesSelection, []);
 
-      const [calledSql] = sequelize.query.mock.calls[0];
-      expect(calledSql.toUpperCase()).toContain('GROUP BY');
+      const [calledText] = pool.query.mock.calls[0];
+      expect(calledText.toUpperCase()).toContain('GROUP BY');
     });
 
     it('wraps the GROUP BY query in SELECT COUNT(*) FROM (...) when countOnly=true', async () => {
       // Bug fix: countOnly was declared in BuildExecuteOptions but never honoured in buildSql.
       // Server mode uses countOnly=true for the total-groups query — must produce a count query.
-      const sequelize = makeMockSequelize([{ count: '42' }]);
-      const builder = new ReportQueryBuilder(sequelize as any);
+      const pool = makeMockPgPool([{ count: '42' }]);
+      const builder = new ReportQueryBuilder(pool as any);
 
       await builder.buildAndExecute(salesCube, salesSelection, [], { countOnly: true });
 
-      const [calledSql] = sequelize.query.mock.calls[0];
-      const upper = calledSql.toUpperCase();
+      const [calledText] = pool.query.mock.calls[0];
+      const upper = calledText.toUpperCase();
       // Must be a COUNT wrapper, not a plain GROUP BY select
       expect(upper).toContain('SELECT COUNT(*)');
       expect(upper).toContain('FROM (');
@@ -295,14 +299,14 @@ describe('ReportQueryBuilder', () => {
     });
 
     it('C1: countOnly path returns parseable numeric count in rows[0][0], not undefined', async () => {
-      // Real-seam test: mock ONLY sequelize.query, run the REAL builder.buildAndExecute.
+      // Real-seam test: mock ONLY pool.query, run the REAL builder.buildAndExecute.
       // Before the fix, buildAndExecute routes the { count: '42' } object through
       // objectsToArrays(rawRows, columns) where columns are [status, region, total_amount,
       // order_count] — none matches 'count' → rows: [[undefined,undefined,undefined,undefined]].
       // extractGroupCount(rows) then gets parseInt(undefined) = NaN → total:0.
       // After the fix: countOnly path bypasses objectsToArrays and returns rows:[[42]] directly.
-      const sequelize = makeMockSequelize([{ count: '42' }]);
-      const builder = new ReportQueryBuilder(sequelize as any);
+      const pool = makeMockPgPool([{ count: '42' }]);
+      const builder = new ReportQueryBuilder(pool as any);
 
       const result = await builder.buildAndExecute(salesCube, salesSelection, [], {
         countOnly: true,
@@ -329,23 +333,116 @@ describe('ReportQueryBuilder', () => {
         baseFilter: ['x.deleted_at IS NULL'],
       };
 
-      const sequelize = makeMockSequelize([]);
-      const builder = new ReportQueryBuilder(sequelize as any);
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
 
       // Pass a tenant predicate too — baseFilter must appear alongside tenant predicates
-      const tenantPredicates = ['o.tenant_id IN (:dTenants_orders)'];
+      const tenantPredicates = ['o.tenant_id = ANY($dTenants_orders)'];
       await builder.buildAndExecute(cubeWithBaseFilter, salesSelection, tenantPredicates, {
         binds: { dTenants_orders: ['tenant-1'] },
       });
 
-      const [calledSql] = sequelize.query.mock.calls[0];
+      const [calledText] = pool.query.mock.calls[0];
 
       // The WHERE clause must contain the baseFilter predicate verbatim.
-      expect(calledSql).toContain('x.deleted_at IS NULL');
-      // It must also still contain the tenant predicate — baseFilter doesn't replace it.
-      expect(calledSql).toContain('o.tenant_id IN (:dTenants_orders)');
+      expect(calledText).toContain('x.deleted_at IS NULL');
+      // It must also still contain the (translated) tenant predicate — baseFilter doesn't replace it.
+      expect(calledText).toContain('o.tenant_id = ANY($1)');
       // Removing baseFilter from the cube definition would break this assertion,
       // proving the test is not tautological.
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Named-bind → positional translation (BR-REPORT-001/BR-REPORT-002 byte-equivalence)
+  //
+  // ReportTenantScoper builds tenant predicates with NAMED placeholders
+  // ($bindKey, the incumbent's Sequelize BIND syntax). The builder MUST
+  // translate them to pg's native positional form ($1, $2, …) + an ordered
+  // values array WITHOUT altering predicate structure — a byte-for-byte
+  // change to the predicate shape (= ANY / && / IS NULL OR) would silently
+  // break tenant scoping. These tests pin the exact predicate shapes
+  // ReportTenantScoper.buildPredicate emits.
+  // ---------------------------------------------------------------------------
+  describe('Named-bind to positional translation (tenant-scoping byte-equivalence)', () => {
+    it('scalar tenant column "col = ANY($bind)" translates to "col = ANY($1)" with the tenant array at values[0]', async () => {
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
+
+      const tenantPredicates = ['o.tenant_id = ANY($dTenants_orders)'];
+      await builder.buildAndExecute(salesCube, salesSelection, tenantPredicates, {
+        binds: { dTenants_orders: ['tenant-1', 'tenant-2'] },
+      });
+
+      const [calledText, calledValues] = pool.query.mock.calls[0];
+      expect(calledText).toContain('o.tenant_id = ANY($1)');
+      expect(calledText).not.toContain('$dTenants_orders');
+      expect(calledValues).toEqual([['tenant-1', 'tenant-2']]);
+    });
+
+    it('array-overlap tenant column "col && $bind" translates to "col && $1" preserving the operator', async () => {
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
+
+      const tenantPredicates = ['o.tenant_ids && $dTenants_orders'];
+      await builder.buildAndExecute(salesCube, salesSelection, tenantPredicates, {
+        binds: { dTenants_orders: ['tenant-1'] },
+      });
+
+      const [calledText, calledValues] = pool.query.mock.calls[0];
+      expect(calledText).toContain('o.tenant_ids && $1');
+      expect(calledValues).toEqual([['tenant-1']]);
+    });
+
+    it('nullable-wrapped predicate "(col IS NULL OR col = ANY($bind))" preserves the OR structure', async () => {
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
+
+      const tenantPredicates = ['(o.tenant_id IS NULL OR o.tenant_id = ANY($dTenants_orders))'];
+      await builder.buildAndExecute(salesCube, salesSelection, tenantPredicates, {
+        binds: { dTenants_orders: ['tenant-1'] },
+      });
+
+      const [calledText] = pool.query.mock.calls[0];
+      expect(calledText).toContain('(o.tenant_id IS NULL OR o.tenant_id = ANY($1))');
+    });
+
+    it('multiple distinct named binds (tenant scope + pagination) get distinct sequential positions', async () => {
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
+
+      const tenantPredicates = ['o.tenant_id = ANY($dTenants_orders)'];
+      await builder.buildAndExecute(salesCube, salesSelection, tenantPredicates, {
+        binds: { dTenants_orders: ['tenant-1'] },
+        limit: 50,
+        offset: 100,
+      });
+
+      const [calledText, calledValues] = pool.query.mock.calls[0];
+      expect(calledText).toContain('o.tenant_id = ANY($1)');
+      expect(calledText).toContain('LIMIT $2');
+      expect(calledText).toContain('OFFSET $3');
+      expect(calledValues).toEqual([['tenant-1'], 50, 100]);
+    });
+
+    it('the SAME bind name referenced twice resolves to the SAME positional index (dedup)', async () => {
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
+
+      // Contrived but valid: two tables scoped by the same tenant bind key.
+      const tenantPredicates = [
+        'o.tenant_id = ANY($dTenants_orders)',
+        'o.secondary_tenant_id = ANY($dTenants_orders)',
+      ];
+      await builder.buildAndExecute(salesCube, salesSelection, tenantPredicates, {
+        binds: { dTenants_orders: ['tenant-1'] },
+      });
+
+      const [calledText, calledValues] = pool.query.mock.calls[0];
+      expect(calledText).toContain('o.tenant_id = ANY($1)');
+      expect(calledText).toContain('o.secondary_tenant_id = ANY($1)');
+      // Only ONE value pushed even though the name appears twice.
+      expect(calledValues).toEqual([['tenant-1']]);
     });
   });
 });

@@ -6,7 +6,7 @@ import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
-  getRelationIncludes,
+  getRelationsNode,
   queryFindById,
   queryGet,
   queryPaginate,
@@ -22,13 +22,13 @@ export const tenantListResolver: ResolveFn<{
   parentOptions: IamTenant[];
 }> = () => {
   const { queryPagination, paginationKey, fields } = TENANT_LIST_CONFIG;
-  const include = getRelationIncludes(getTenantStandaloneColumns());
+  const relations = getRelationsNode(getTenantStandaloneColumns());
   const pagination$ = queryPaginate<IamTenant>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
-      include: include.length > 0 ? include : undefined,
+      relations,
     },
   });
   const parentOptions$ = queryGet<IamTenant>(

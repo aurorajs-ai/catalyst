@@ -1,48 +1,33 @@
-import {
-  IamAccountHandlers,
-  IamAccountModel,
-  IamAccountServices,
-  IamSequelizeAccountRepository,
-} from './account';
+import { IamAccountHandlers, IamAccountServices, IamDrizzleAccountRepository } from './account';
 import {
   IamBoundedContextHandlers,
-  IamBoundedContextModel,
   IamBoundedContextServices,
-  IamSequelizeBoundedContextRepository,
+  IamDrizzleBoundedContextRepository,
 } from './bounded-context';
 import {
+  IamDrizzlePermissionRepository,
   IamPermissionHandlers,
-  IamPermissionModel,
   IamPermissionServices,
-  IamSequelizePermissionRepository,
 } from './permission';
 import {
+  IamDrizzlePermissionRoleRepository,
   IamPermissionRoleHandlers,
-  IamPermissionRoleModel,
   IamPermissionRoleServices,
-  IamSequelizePermissionRoleRepository,
 } from './permission-role';
-import { IamRoleHandlers, IamRoleModel, IamRoleServices, IamSequelizeRoleRepository } from './role';
+import { IamDrizzleRoleRepository, IamRoleHandlers, IamRoleServices } from './role';
 import {
+  IamDrizzleRoleAccountRepository,
   IamRoleAccountHandlers,
-  IamRoleAccountModel,
   IamRoleAccountServices,
-  IamSequelizeRoleAccountRepository,
 } from './role-account';
-import { IamSequelizeTagRepository, IamTagHandlers, IamTagModel, IamTagServices } from './tag';
+import { IamDrizzleTagRepository, IamTagHandlers, IamTagServices } from './tag';
+import { IamDrizzleTenantRepository, IamTenantHandlers, IamTenantServices } from './tenant';
 import {
-  IamSequelizeTenantRepository,
-  IamTenantHandlers,
-  IamTenantModel,
-  IamTenantServices,
-} from './tenant';
-import {
-  IamSequelizeTenantAccountRepository,
+  IamDrizzleTenantAccountRepository,
   IamTenantAccountHandlers,
-  IamTenantAccountModel,
   IamTenantAccountServices,
 } from './tenant-account';
-import { IamSequelizeUserRepository, IamUserHandlers, IamUserModel, IamUserServices } from './user';
+import { IamDrizzleUserRepository, IamUserHandlers, IamUserServices } from './user';
 
 /**
  * @aurora-catalyst-generated
@@ -72,27 +57,15 @@ export const IamServices = [
   ...IamTenantServices,
   ...IamUserServices,
 ];
-export const IamModels = [
-  IamTagModel,
-  IamBoundedContextModel,
-  IamPermissionModel,
-  IamPermissionRoleModel,
-  IamRoleModel,
-  IamRoleAccountModel,
-  IamAccountModel,
-  IamTenantAccountModel,
-  IamTenantModel,
-  IamUserModel,
-];
 export const IamRepositories = [
-  IamSequelizeTagRepository,
-  IamSequelizeBoundedContextRepository,
-  IamSequelizePermissionRepository,
-  IamSequelizePermissionRoleRepository,
-  IamSequelizeRoleRepository,
-  IamSequelizeRoleAccountRepository,
-  IamSequelizeAccountRepository,
-  IamSequelizeTenantAccountRepository,
-  IamSequelizeTenantRepository,
-  IamSequelizeUserRepository,
+  IamDrizzleAccountRepository,
+  IamDrizzleRoleAccountRepository,
+  IamDrizzleTenantAccountRepository,
+  IamDrizzleBoundedContextRepository,
+  IamDrizzlePermissionRepository,
+  IamDrizzlePermissionRoleRepository,
+  IamDrizzleRoleRepository,
+  IamDrizzleTagRepository,
+  IamDrizzleTenantRepository,
+  IamDrizzleUserRepository,
 ];

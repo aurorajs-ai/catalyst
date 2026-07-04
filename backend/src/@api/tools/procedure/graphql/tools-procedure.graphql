@@ -119,49 +119,49 @@ input ToolsUpdateProceduresInput {
   checkedAt: GraphQLISODateTime
 }
 type Query {
-  toolsFindProcedure(query: QueryStatement, constraint: QueryStatement): ToolsProcedure
+  toolsFindProcedure(query: QueryStatementInput, constraint: QueryStatementInput): ToolsProcedure
 
-  toolsFindProcedureById(id: ID, constraint: QueryStatement): ToolsProcedure
+  toolsFindProcedureById(id: ID, constraint: QueryStatementInput): ToolsProcedure
 
-  toolsGetProcedures(query: QueryStatement, constraint: QueryStatement): [ToolsProcedure]!
+  toolsGetProcedures(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsProcedure]!
 
-  toolsPaginateProcedures(query: QueryStatement, constraint: QueryStatement): Pagination!
+  toolsPaginateProcedures(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
   toolsUpdateProcedureById(
     payload: ToolsUpdateProcedureByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): ToolsProcedure
 
   toolsUpdateProcedures(
     payload: ToolsUpdateProceduresInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [ToolsProcedure]!
 
-  toolsDeleteProcedureById(id: ID!, constraint: QueryStatement): ToolsProcedure
+  toolsDeleteProcedureById(id: ID!, constraint: QueryStatementInput): ToolsProcedure
 
-  toolsDeleteProcedures(query: QueryStatement, constraint: QueryStatement): [ToolsProcedure]!
+  toolsDeleteProcedures(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsProcedure]!
 
   # additionalApis
   toolsUpScriptProcedure(
     payload: ToolsUpdateProcedureByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): Boolean!
 
   toolsDownScriptProcedure(
     payload: ToolsUpdateProcedureByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): Boolean!
 
   toolsCheckScriptProcedure(
     payload: ToolsUpdateProcedureByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): Boolean!
 
   toolsRunScriptsProcedure(
     payload: ToolsUpdateProcedureByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): Boolean!
 }

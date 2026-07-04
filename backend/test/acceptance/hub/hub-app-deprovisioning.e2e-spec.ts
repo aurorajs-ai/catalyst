@@ -1,7 +1,7 @@
 /**
  * E2E smoke test — HUB atomic OAuth deprovisioning (add-hub-app-deprovisioning).
  *
- * Strategy: bootstrap the full AppModule (real DB, real Sequelize), then pull
+ * Strategy: bootstrap the full AppModule (real DB, real Drizzle), then pull
  * HubCreateAppHandler and HubDeleteAppByIdHandler directly from DI and invoke
  * handler.main(). This avoids the Jest+@Auth ESM limitation while exercising the
  * real transaction, real repositories, and real DB.
@@ -20,7 +20,7 @@
  *        refresh tokens gone, ACCESS tokens still present,
  *        freed code can be re-registered.
  *   5.1b Rollback (REAL mid-cascade failure): provision an app + seed tokens,
- *        then spy on OAuthSequelizeApplicationRepository.repository.destroy to
+ *        then spy on OAuthDrizzleApplicationRepository.delete to
  *        throw only for this app's id (Step 7, the LAST delete, so all prior
  *        steps ran inside the TX). Assert the handler rejects AND that ALL rows
  *        still exist in the DB (hub_app, o_auth_application, o_auth_client,
@@ -46,14 +46,18 @@ jest.mock(
   }),
 );
 
-import { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
-import { HubDeleteAppByIdHandler } from '@app/hub/app/application/delete/hub-delete-app-by-id.handler';
-import { OAuthSequelizeApplicationRepository } from '@app/o-auth/application';
+// BARREL import (not deep paths) — mirrors production boot order. A deep-path-first
+// entry makes the '@app/hub/app' barrel build its provider arrays while the handler
+// module is still mid-evaluation (CJS cycle) → undefined provider → Nest "circular
+// dependency inside HubModule" crash at TestingModule.compile().
+import { HubCreateAppHandler, HubDeleteAppByIdHandler } from '@app/hub/app';
+import { OAuthDrizzleApplicationRepository } from '@app/o-auth/application';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { sql, type SQL } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { QueryTypes } from 'sequelize';
-import { Sequelize } from 'sequelize-typescript';
 import { AppModule } from '../../../src/app.module';
 
 // ---------------------------------------------------------------------------
@@ -81,12 +85,9 @@ const DP_RB_REDIRECT_URI = `https://dp-rb-${randomUUID().slice(0, 8)}.example.co
 
 type Row = Record<string, unknown>;
 
-async function selectRows(
-  sequelize: Sequelize,
-  sql: string,
-  replacements: Record<string, unknown>,
-): Promise<Row[]> {
-  return sequelize.query<Row>(sql, { replacements, type: QueryTypes.SELECT });
+async function selectRows(db: NodePgDatabase, query: SQL): Promise<Row[]> {
+  const { rows } = await db.execute<Row>(query);
+  return rows;
 }
 
 // ---------------------------------------------------------------------------
@@ -97,8 +98,8 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
   let app: INestApplication;
   let createHandler: HubCreateAppHandler;
   let deleteHandler: HubDeleteAppByIdHandler;
-  let seq: Sequelize;
-  let oauthAppRepo: OAuthSequelizeApplicationRepository;
+  let db: NodePgDatabase;
+  let oauthAppRepo: OAuthDrizzleApplicationRepository;
 
   beforeAll(async () => {
     process.env.OAUTH_STRATEGY = 'none';
@@ -112,74 +113,61 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
 
     createHandler = moduleRef.get(HubCreateAppHandler, { strict: false });
     deleteHandler = moduleRef.get(HubDeleteAppByIdHandler, { strict: false });
-    seq = moduleRef.get(Sequelize, { strict: false });
-    oauthAppRepo = moduleRef.get(OAuthSequelizeApplicationRepository, { strict: false });
+    db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
+    oauthAppRepo = moduleRef.get(OAuthDrizzleApplicationRepository, { strict: false });
   });
 
   afterAll(async () => {
-    if (!seq) {
+    if (!db) {
       await app?.close();
       return;
     }
 
     // Clean up happy-path rows (in case assertions left anything)
-    await seq.query(`DELETE FROM o_auth_refresh_token WHERE id = :id`, {
-      replacements: { id: DP_REFRESH_TOKEN_ID },
-    });
-    await seq.query(`DELETE FROM o_auth_access_token WHERE id = :id`, {
-      replacements: { id: DP_ACCESS_TOKEN_ID },
-    });
-    await seq.query(`DELETE FROM o_auth_application_client WHERE application_id = :applicationId`, {
-      replacements: { applicationId: DP_APPLICATION_ID },
-    });
-    await seq.query(
-      `DELETE FROM o_auth_client WHERE id IN (
-         SELECT client_id FROM o_auth_application_client WHERE application_id = :applicationId
-       )`,
-      { replacements: { applicationId: DP_APPLICATION_ID } },
+    await db.execute(sql`DELETE FROM o_auth_refresh_token WHERE id = ${DP_REFRESH_TOKEN_ID}`);
+    await db.execute(sql`DELETE FROM o_auth_access_token WHERE id = ${DP_ACCESS_TOKEN_ID}`);
+    await db.execute(
+      sql`DELETE FROM o_auth_application_client WHERE application_id = ${DP_APPLICATION_ID}`,
     );
-    await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, {
-      replacements: { id: DP_APPLICATION_ID },
-    });
-    await seq.query(`DELETE FROM hub_app WHERE id = :id`, { replacements: { id: DP_APP_ID } });
+    await db.execute(sql`
+      DELETE FROM o_auth_client WHERE id IN (
+        SELECT client_id FROM o_auth_application_client WHERE application_id = ${DP_APPLICATION_ID}
+      )
+    `);
+    await db.execute(sql`DELETE FROM o_auth_application WHERE id = ${DP_APPLICATION_ID}`);
+    await db.execute(sql`DELETE FROM hub_app WHERE id = ${DP_APP_ID}`);
 
     // Clean up rollback scenario rows (rows survive because the TX rolled back).
     // Order: tokens first (FK references), then pivot, then clients, then application, then hub_app.
     // The rb suite's beforeAll stores the client id in rbClientId (suite-scoped) — but afterAll
     // runs in the outer scope so we use a direct subquery for the client.
-    await seq.query(
-      `DELETE FROM o_auth_refresh_token
-       WHERE access_token_id IN (
-         SELECT a.id FROM o_auth_access_token a
-           INNER JOIN o_auth_application_client p ON p.client_id = a.client_id
-         WHERE p.application_id = :applicationId
-       )`,
-      { replacements: { applicationId: DP_RB_APPLICATION_ID } },
-    );
-    await seq.query(
-      `DELETE FROM o_auth_access_token
-       WHERE client_id IN (
-         SELECT client_id FROM o_auth_application_client WHERE application_id = :applicationId
-       )`,
-      { replacements: { applicationId: DP_RB_APPLICATION_ID } },
-    );
+    await db.execute(sql`
+      DELETE FROM o_auth_refresh_token
+      WHERE access_token_id IN (
+        SELECT a.id FROM o_auth_access_token a
+          INNER JOIN o_auth_application_client p ON p.client_id = a.client_id
+        WHERE p.application_id = ${DP_RB_APPLICATION_ID}
+      )
+    `);
+    await db.execute(sql`
+      DELETE FROM o_auth_access_token
+      WHERE client_id IN (
+        SELECT client_id FROM o_auth_application_client WHERE application_id = ${DP_RB_APPLICATION_ID}
+      )
+    `);
     // Collect client ids before deleting pivot (FK dependency)
-    const rbPivotRows = await seq.query<Row>(
-      `SELECT client_id FROM o_auth_application_client WHERE application_id = :applicationId`,
-      { replacements: { applicationId: DP_RB_APPLICATION_ID }, type: QueryTypes.SELECT },
+    const rbPivotRows = await selectRows(
+      db,
+      sql`SELECT client_id FROM o_auth_application_client WHERE application_id = ${DP_RB_APPLICATION_ID}`,
     );
-    await seq.query(`DELETE FROM o_auth_application_client WHERE application_id = :applicationId`, {
-      replacements: { applicationId: DP_RB_APPLICATION_ID },
-    });
+    await db.execute(
+      sql`DELETE FROM o_auth_application_client WHERE application_id = ${DP_RB_APPLICATION_ID}`,
+    );
     for (const row of rbPivotRows) {
-      await seq.query(`DELETE FROM o_auth_client WHERE id = :id`, {
-        replacements: { id: row['client_id'] },
-      });
+      await db.execute(sql`DELETE FROM o_auth_client WHERE id = ${row['client_id']}`);
     }
-    await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, {
-      replacements: { id: DP_RB_APPLICATION_ID },
-    });
-    await seq.query(`DELETE FROM hub_app WHERE id = :id`, { replacements: { id: DP_RB_APP_ID } });
+    await db.execute(sql`DELETE FROM o_auth_application WHERE id = ${DP_RB_APPLICATION_ID}`);
+    await db.execute(sql`DELETE FROM hub_app WHERE id = ${DP_RB_APP_ID}`);
 
     delete process.env.OAUTH_STRATEGY;
     await app.close();
@@ -211,55 +199,38 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
 
       // 2. Resolve the client ID from the pivot (seeded by provisioning)
       const pivotRows = await selectRows(
-        seq,
-        `SELECT client_id FROM o_auth_application_client WHERE application_id = :appId`,
-        { appId: DP_APPLICATION_ID },
+        db,
+        sql`SELECT client_id FROM o_auth_application_client WHERE application_id = ${DP_APPLICATION_ID}`,
       );
       expect(pivotRows).toHaveLength(1);
       clientId = pivotRows[0]['client_id'] as string;
 
       // 3. Seed raw access token + refresh token (raw SQL — avoids @Auth ESM surface)
-      await seq.query(
-        `INSERT INTO o_auth_access_token (id, client_id, account_id, token, name, is_revoked, expires_at)
-         VALUES (:id, :clientId, null, :token, 'e2e-dp-test-token', false, NOW() + INTERVAL '1 day')`,
-        {
-          replacements: {
-            id: DP_ACCESS_TOKEN_ID,
-            clientId,
-            token: `e2e-dp-at-${randomUUID()}`,
-          },
-        },
-      );
-      await seq.query(
-        `INSERT INTO o_auth_refresh_token (id, access_token_id, token, is_revoked, expires_at)
-         VALUES (:id, :accessTokenId, :token, false, NOW() + INTERVAL '7 days')`,
-        {
-          replacements: {
-            id: DP_REFRESH_TOKEN_ID,
-            accessTokenId: DP_ACCESS_TOKEN_ID,
-            token: `e2e-dp-rt-${randomUUID()}`,
-          },
-        },
-      );
+      await db.execute(sql`
+        INSERT INTO o_auth_access_token (id, client_id, account_id, token, name, is_revoked, expires_at)
+        VALUES (${DP_ACCESS_TOKEN_ID}, ${clientId}, null, ${`e2e-dp-at-${randomUUID()}`}, 'e2e-dp-test-token', false, NOW() + INTERVAL '1 day')
+      `);
+      await db.execute(sql`
+        INSERT INTO o_auth_refresh_token (id, access_token_id, token, is_revoked, expires_at)
+        VALUES (${DP_REFRESH_TOKEN_ID}, ${DP_ACCESS_TOKEN_ID}, ${`e2e-dp-rt-${randomUUID()}`}, false, NOW() + INTERVAL '7 days')
+      `);
     });
 
     it('provisioned rows exist before delete', async () => {
-      const appRows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
-        id: DP_APP_ID,
-      });
+      const appRows = await selectRows(db, sql`SELECT id FROM hub_app WHERE id = ${DP_APP_ID}`);
       expect(appRows).toHaveLength(1);
       const appOAuthRows = await selectRows(
-        seq,
-        `SELECT id FROM o_auth_application WHERE id = :id`,
-        { id: DP_APPLICATION_ID },
+        db,
+        sql`SELECT id FROM o_auth_application WHERE id = ${DP_APPLICATION_ID}`,
       );
       expect(appOAuthRows).toHaveLength(1);
     });
 
     it('refresh token seeded', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_refresh_token WHERE id = :id`, {
-        id: DP_REFRESH_TOKEN_ID,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_refresh_token WHERE id = ${DP_REFRESH_TOKEN_ID}`,
+      );
       expect(rows).toHaveLength(1);
     });
 
@@ -273,46 +244,44 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
     });
 
     it('(a) HubApp is gone after delete', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
-        id: DP_APP_ID,
-      });
+      const rows = await selectRows(db, sql`SELECT id FROM hub_app WHERE id = ${DP_APP_ID}`);
       expect(rows).toHaveLength(0);
     });
 
     it('(b) OAuthApplication is physically gone', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, {
-        id: DP_APPLICATION_ID,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_application WHERE id = ${DP_APPLICATION_ID}`,
+      );
       expect(rows).toHaveLength(0);
     });
 
     it('(b) OAuthClient(s) are physically gone', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_client WHERE id = :id`, {
-        id: clientId,
-      });
+      const rows = await selectRows(db, sql`SELECT id FROM o_auth_client WHERE id = ${clientId}`);
       expect(rows).toHaveLength(0);
     });
 
     it('(b) pivot rows are physically gone', async () => {
       const rows = await selectRows(
-        seq,
-        `SELECT application_id FROM o_auth_application_client WHERE application_id = :applicationId`,
-        { applicationId: DP_APPLICATION_ID },
+        db,
+        sql`SELECT application_id FROM o_auth_application_client WHERE application_id = ${DP_APPLICATION_ID}`,
       );
       expect(rows).toHaveLength(0);
     });
 
     it('(c) refresh tokens are revoked (physically gone)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_refresh_token WHERE id = :id`, {
-        id: DP_REFRESH_TOKEN_ID,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_refresh_token WHERE id = ${DP_REFRESH_TOKEN_ID}`,
+      );
       expect(rows).toHaveLength(0);
     });
 
     it('(d) ACCESS tokens still present (not deleted)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_access_token WHERE id = :id`, {
-        id: DP_ACCESS_TOKEN_ID,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_access_token WHERE id = ${DP_ACCESS_TOKEN_ID}`,
+      );
       expect(rows).toHaveLength(1);
     });
 
@@ -340,21 +309,18 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
         );
       } finally {
         // Cleanup re-registered rows
-        await seq.query(`DELETE FROM o_auth_application_client WHERE application_id = :id`, {
-          replacements: { id: reRegisteredApplicationId },
-        });
-        await seq.query(
-          `DELETE FROM o_auth_client WHERE id IN (
-             SELECT client_id FROM o_auth_application_client WHERE application_id = :id
-           )`,
-          { replacements: { id: reRegisteredApplicationId } },
+        await db.execute(
+          sql`DELETE FROM o_auth_application_client WHERE application_id = ${reRegisteredApplicationId}`,
         );
-        await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, {
-          replacements: { id: reRegisteredApplicationId },
-        });
-        await seq.query(`DELETE FROM hub_app WHERE id = :id`, {
-          replacements: { id: reRegisteredAppId },
-        });
+        await db.execute(sql`
+          DELETE FROM o_auth_client WHERE id IN (
+            SELECT client_id FROM o_auth_application_client WHERE application_id = ${reRegisteredApplicationId}
+          )
+        `);
+        await db.execute(
+          sql`DELETE FROM o_auth_application WHERE id = ${reRegisteredApplicationId}`,
+        );
+        await db.execute(sql`DELETE FROM hub_app WHERE id = ${reRegisteredAppId}`);
       }
 
       expect(reRegResult).toBeDefined();
@@ -369,7 +335,7 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
      * REAL rollback mechanism (Round-1 review fix):
      *
      * 1. Provision a HubApp + seed refresh/access tokens via raw SQL.
-     * 2. Spy on OAuthSequelizeApplicationRepository.repository.destroy and replace
+     * 2. Spy on OAuthDrizzleApplicationRepository.delete and replace
      *    it to throw ONLY when called for this app's id (Step 7 = last delete).
      *    All prior steps (tokens, pivot, clients) execute inside the same TX before
      *    the throw causes PostgreSQL to roll back the entire transaction.
@@ -388,7 +354,7 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
     let rbAccessTokenId: string;
     let rbRefreshTokenId: string;
 
-    let originalDestroy: any;
+    let originalDelete: any;
 
     beforeAll(async () => {
       rbAccessTokenId = randomUUID();
@@ -414,77 +380,62 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
 
       // Resolve the real client ID from pivot
       const pivotRows = await selectRows(
-        seq,
-        `SELECT client_id FROM o_auth_application_client WHERE application_id = :appId`,
-        { appId: DP_RB_APPLICATION_ID },
+        db,
+        sql`SELECT client_id FROM o_auth_application_client WHERE application_id = ${DP_RB_APPLICATION_ID}`,
       );
       expect(pivotRows).toHaveLength(1);
       rbClientId = pivotRows[0]['client_id'] as string;
 
       // Seed a raw access token + refresh token for the rollback client
-      await seq.query(
-        `INSERT INTO o_auth_access_token (id, client_id, account_id, token, name, is_revoked, expires_at)
-         VALUES (:id, :clientId, null, :token, 'e2e-rb-test-token', false, NOW() + INTERVAL '1 day')`,
-        {
-          replacements: {
-            id: rbAccessTokenId,
-            clientId: rbClientId,
-            token: `e2e-rb-at-${randomUUID()}`,
-          },
-        },
-      );
-      await seq.query(
-        `INSERT INTO o_auth_refresh_token (id, access_token_id, token, is_revoked, expires_at)
-         VALUES (:id, :accessTokenId, :token, false, NOW() + INTERVAL '7 days')`,
-        {
-          replacements: {
-            id: rbRefreshTokenId,
-            accessTokenId: rbAccessTokenId,
-            token: `e2e-rb-rt-${randomUUID()}`,
-          },
-        },
-      );
+      await db.execute(sql`
+        INSERT INTO o_auth_access_token (id, client_id, account_id, token, name, is_revoked, expires_at)
+        VALUES (${rbAccessTokenId}, ${rbClientId}, null, ${`e2e-rb-at-${randomUUID()}`}, 'e2e-rb-test-token', false, NOW() + INTERVAL '1 day')
+      `);
+      await db.execute(sql`
+        INSERT INTO o_auth_refresh_token (id, access_token_id, token, is_revoked, expires_at)
+        VALUES (${rbRefreshTokenId}, ${rbAccessTokenId}, ${`e2e-rb-rt-${randomUUID()}`}, false, NOW() + INTERVAL '7 days')
+      `);
     });
 
     it('5.1b all provisioned rows exist before the forced failure', async () => {
-      const hubRows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
-        id: DP_RB_APP_ID,
-      });
+      const hubRows = await selectRows(db, sql`SELECT id FROM hub_app WHERE id = ${DP_RB_APP_ID}`);
       expect(hubRows).toHaveLength(1);
-      const oauthRows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, {
-        id: DP_RB_APPLICATION_ID,
-      });
+      const oauthRows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_application WHERE id = ${DP_RB_APPLICATION_ID}`,
+      );
       expect(oauthRows).toHaveLength(1);
-      const clientRows = await selectRows(seq, `SELECT id FROM o_auth_client WHERE id = :id`, {
-        id: rbClientId,
-      });
+      const clientRows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_client WHERE id = ${rbClientId}`,
+      );
       expect(clientRows).toHaveLength(1);
       const pivotRows = await selectRows(
-        seq,
-        `SELECT application_id FROM o_auth_application_client WHERE application_id = :appId`,
-        { appId: DP_RB_APPLICATION_ID },
+        db,
+        sql`SELECT application_id FROM o_auth_application_client WHERE application_id = ${DP_RB_APPLICATION_ID}`,
       );
       expect(pivotRows).toHaveLength(1);
-      const rtRows = await selectRows(seq, `SELECT id FROM o_auth_refresh_token WHERE id = :id`, {
-        id: rbRefreshTokenId,
-      });
+      const rtRows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_refresh_token WHERE id = ${rbRefreshTokenId}`,
+      );
       expect(rtRows).toHaveLength(1);
     });
 
-    it('5.1b handler rejects when Step 7 (application destroy) throws mid-transaction', async () => {
-      // Inject failure: replace repository.destroy on the application repo to throw
+    it('5.1b handler rejects when Step 7 (application delete) throws mid-transaction', async () => {
+      // Inject failure: replace delete() on the Drizzle application repo to throw
       // only for this specific applicationId so other tests are unaffected.
       const targetApplicationId = DP_RB_APPLICATION_ID;
 
-      const repo = oauthAppRepo.repository as any;
-      originalDestroy = repo.destroy;
+      const repo = oauthAppRepo as any;
+      originalDelete = repo.delete;
 
-      repo.destroy = async function (opts: any): Promise<number> {
-        if (opts?.where?.id === targetApplicationId) {
+      repo.delete = async function (opts: any): Promise<void> {
+        if (opts?.queryStatement?.where?.id?.eq === targetApplicationId) {
           throw new Error('[e2e-rb] Simulated mid-cascade failure at Step 7');
         }
 
-        return originalDestroy.call(repo, opts) as Promise<number>;
+        return originalDelete.call(repo, opts) as Promise<void>;
       };
 
       try {
@@ -495,45 +446,42 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
           }),
         ).rejects.toThrow('[e2e-rb] Simulated mid-cascade failure at Step 7');
       } finally {
-        // Always restore the original destroy so afterAll cleanup works
-        repo.destroy = originalDestroy;
+        // Always restore the original delete so afterAll cleanup works
+        repo.delete = originalDelete;
       }
     });
 
     it('5.1b hub_app row still exists (transaction rolled back)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
-        id: DP_RB_APP_ID,
-      });
+      const rows = await selectRows(db, sql`SELECT id FROM hub_app WHERE id = ${DP_RB_APP_ID}`);
       expect(rows).toHaveLength(1);
     });
 
     it('5.1b o_auth_application row still exists (transaction rolled back)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, {
-        id: DP_RB_APPLICATION_ID,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_application WHERE id = ${DP_RB_APPLICATION_ID}`,
+      );
       expect(rows).toHaveLength(1);
     });
 
     it('5.1b o_auth_client row still exists (transaction rolled back)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_client WHERE id = :id`, {
-        id: rbClientId,
-      });
+      const rows = await selectRows(db, sql`SELECT id FROM o_auth_client WHERE id = ${rbClientId}`);
       expect(rows).toHaveLength(1);
     });
 
     it('5.1b pivot row still exists (transaction rolled back)', async () => {
       const rows = await selectRows(
-        seq,
-        `SELECT application_id FROM o_auth_application_client WHERE application_id = :appId`,
-        { appId: DP_RB_APPLICATION_ID },
+        db,
+        sql`SELECT application_id FROM o_auth_application_client WHERE application_id = ${DP_RB_APPLICATION_ID}`,
       );
       expect(rows).toHaveLength(1);
     });
 
     it('5.1b refresh token still exists (transaction rolled back)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_refresh_token WHERE id = :id`, {
-        id: rbRefreshTokenId,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_refresh_token WHERE id = ${rbRefreshTokenId}`,
+      );
       expect(rows).toHaveLength(1);
     });
   });

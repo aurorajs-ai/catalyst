@@ -1,4 +1,4 @@
-import { Operator } from '@aurorajs.dev/core-front';
+import type { QueryStatement } from '../../../query-dsl';
 import { buildFilterWhere } from './build-filter-where';
 
 describe('buildFilterWhere', () => {
@@ -6,26 +6,37 @@ describe('buildFilterWhere', () => {
     expect(buildFilterWhere([])).toBeUndefined();
   });
 
-  it('returns a single condition object when only one filter is provided', () => {
+  it('returns a single unwrapped condition when only one filter is provided', () => {
     expect(
       buildFilterWhere([
         { column: 'name', columnLabel: 'Name', operator: 'contains', value: 'tag' },
       ]),
-    ).toEqual({ name: { [Operator.iLike]: '%tag%' } });
+    ).toEqual({ name: { iLike: '%tag%' } });
   });
 
-  it('combines multiple filters with [and]', () => {
+  it('combines multiple filters with bare and', () => {
     expect(
       buildFilterWhere([
         { column: 'name', columnLabel: 'Name', operator: 'contains', value: 'tag' },
         { column: 'code', columnLabel: 'Code', operator: 'equals', value: 'X' },
       ]),
     ).toEqual({
-      [Operator.and]: [{ name: { [Operator.iLike]: '%tag%' } }, { code: { [Operator.eq]: 'X' } }],
+      and: [{ name: { iLike: '%tag%' } }, { code: { eq: 'X' } }],
     });
   });
 
-  it('wraps dotted column ids in $...$ for relation columns', () => {
+  it('maps greaterThan / lessThan to bare gt / lt', () => {
+    expect(
+      buildFilterWhere([
+        { column: 'total', columnLabel: 'Total', operator: 'greaterThan', value: '5' },
+        { column: 'total', columnLabel: 'Total', operator: 'lessThan', value: '9' },
+      ]),
+    ).toEqual({
+      and: [{ total: { gt: '5' } }, { total: { lt: '9' } }],
+    });
+  });
+
+  it('nests dotted column ids as relation objects (EXISTS filter), not $...$ keys', () => {
     expect(
       buildFilterWhere([
         {
@@ -35,7 +46,7 @@ describe('buildFilterWhere', () => {
           value: 'iam',
         },
       ]),
-    ).toEqual({ '$boundedContext.name$': { [Operator.iLike]: '%iam%' } });
+    ).toEqual({ boundedContext: { name: { iLike: '%iam%' } } });
   });
 
   it('translates startsWith / endsWith to iLike with the right wildcards', () => {
@@ -45,7 +56,17 @@ describe('buildFilterWhere', () => {
         { column: 'code', columnLabel: 'Code', operator: 'endsWith', value: 'z' },
       ]),
     ).toEqual({
-      [Operator.and]: [{ name: { [Operator.iLike]: 'a%' } }, { code: { [Operator.iLike]: '%z' } }],
+      and: [{ name: { iLike: 'a%' } }, { code: { iLike: '%z' } }],
     });
+  });
+
+  it('emits a where assignable to the DSL statement contract (compile-time anchor)', () => {
+    const statement = {
+      where: buildFilterWhere([
+        { column: 'boundedContext.name', columnLabel: 'BC', operator: 'contains', value: 'iam' },
+        { column: 'name', columnLabel: 'Name', operator: 'equals', value: 'x' },
+      ]),
+    } satisfies QueryStatement;
+    expect(statement.where).toBeDefined();
   });
 });

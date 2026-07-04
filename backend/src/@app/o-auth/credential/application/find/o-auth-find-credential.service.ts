@@ -3,13 +3,13 @@
  * @source cliter/o-auth/credential.aurora.yaml
  */
 import { OAuthCredential } from '@api/graphql';
-import { OAuthSequelizeCredentialRepository } from '@app/o-auth/credential';
+import { OAuthDrizzleCredentialRepository } from '@app/o-auth/credential';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class OAuthFindCredentialService {
-  constructor(private readonly repository: OAuthSequelizeCredentialRepository) {}
+  constructor(private readonly repository: OAuthDrizzleCredentialRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

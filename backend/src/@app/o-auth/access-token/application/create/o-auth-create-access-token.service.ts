@@ -3,13 +3,13 @@
  * @source cliter/o-auth/access-token.aurora.yaml
  */
 import { OAuthCreateAccessTokenInput } from '@api/graphql';
-import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class OAuthCreateAccessTokenService {
-  constructor(private readonly repository: OAuthSequelizeAccessTokenRepository) {}
+  constructor(private readonly repository: OAuthDrizzleAccessTokenRepository) {}
 
   async main(payload: OAuthCreateAccessTokenInput, handlerMeta?: HandlerMeta): Promise<void> {
     await this.repository.create(payload, {

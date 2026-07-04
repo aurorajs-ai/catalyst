@@ -3,7 +3,7 @@ import {
   SapIntegrationFindSapSyncStateService,
   SapIntegrationUpdateSapSyncStateByIdService,
 } from '@app/sap-integration/sap-sync-state';
-import { Operator, uuid } from '@aurorajs.dev/core-back';
+import { uuid } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 
 /**
@@ -49,8 +49,8 @@ export class SyncStateService {
     try {
       const existing = await this.findService.main({
         where: {
-          entityType: { [Operator.eq]: entityType },
-          ...(connectionId != null && { connectionId: { [Operator.eq]: connectionId } }),
+          entityType: { eq: entityType },
+          ...(connectionId != null && { connectionId: { eq: connectionId } }),
         },
       });
 

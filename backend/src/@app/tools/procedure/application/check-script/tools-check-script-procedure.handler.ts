@@ -5,11 +5,9 @@
 import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql';
 import { ToolsUpdateProcedureByIdDto } from '@api/tools/procedure';
 import { ToolsFindProcedureByIdService } from '@app/tools/procedure';
-import { ToolsProcedureModel } from '@app/tools/procedure/infrastructure/sequelize/tools-sequelize-procedure.model';
 import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
 
 /**
  * ToolsCheckScriptProcedureHandler
@@ -34,8 +32,6 @@ import { InjectModel } from '@nestjs/sequelize';
 export class ToolsCheckScriptProcedureHandler {
   constructor(
     private readonly findProcedureByIdService: ToolsFindProcedureByIdService,
-    @InjectModel(ToolsProcedureModel)
-    private readonly procedureModel: typeof ToolsProcedureModel,
     private readonly executeProcedureService: ToolsExecuteProcedureService,
   ) {}
 
@@ -61,20 +57,12 @@ export class ToolsCheckScriptProcedureHandler {
     // Step 3 — compare hashes to detect drift
     const isDrift = liveHash !== procedure.hash;
 
-    // Step 4 — update the row flags (outside a DDL transaction — this is just a flag update)
-    const modelInstance = await this.procedureModel.findOne({ where: { id: procedure.id } });
-
-    if (!modelInstance) {
-      throw new NotFoundException(`ToolsProcedure model row with id: ${procedure.id}, not found`);
-    }
-
-    await modelInstance.update(
-      {
-        isUpdated: isDrift,
-        checkedAt: new Date().toISOString(),
-      },
-      {},
-    );
+    // Step 4 — update the row flags (outside a DDL transaction — this is just a flag update).
+    // Drizzle port: parameterized UPDATE by id, no live model instance to fetch first.
+    await this.executeProcedureService.updateFlags(procedure.id, {
+      isUpdated: isDrift,
+      checkedAt: new Date().toISOString(),
+    });
 
     return true;
   }

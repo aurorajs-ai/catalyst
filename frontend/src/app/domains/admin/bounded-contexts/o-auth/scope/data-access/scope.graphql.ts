@@ -15,7 +15,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query OAuthPaginateScopes($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthPaginateScopes($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: oAuthPaginateScopes(query: $query, constraint: $constraint) {
       total
       rows
@@ -25,7 +25,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query OAuthGetScopes($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthGetScopes($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: oAuthGetScopes(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -34,7 +34,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query OAuthFindScopeById($id: ID, $constraint: QueryStatement) {
+  query OAuthFindScopeById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindScopeById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -43,7 +43,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query OAuthFindScope($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthFindScope($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: oAuthFindScope(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -72,7 +72,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation OAuthUpdateScopeById (
     $payload: OAuthUpdateScopeByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateScopeById (
       payload: $payload
@@ -86,8 +86,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation OAuthUpdateScopes (
     $payload: OAuthUpdateScopesInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateScopes (
       payload: $payload
@@ -102,7 +102,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation OAuthDeleteScopeById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteScopeById (
       id: $id
@@ -115,8 +115,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation OAuthDeleteScopes (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteScopes (
       query: $query

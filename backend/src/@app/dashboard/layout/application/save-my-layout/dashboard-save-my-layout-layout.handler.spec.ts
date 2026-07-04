@@ -160,7 +160,10 @@ describe('DashboardSaveMyLayoutLayoutHandler', () => {
 
     const queryArg = findLayoutService.main.mock.calls[0][0];
     expect(queryArg.where).toMatchObject({
-      accountId: expect.objectContaining({ '[eq]': ACCOUNT_ID }),
+      accountId: expect.objectContaining({ eq: ACCOUNT_ID }),
+      // BR-DASHBOARD-LAYOUT-001: the per-user path always scopes to roleId IS NULL —
+      // otherwise a template layout (roleId set) for the same accountId could match.
+      roleId: expect.objectContaining({ isNull: true }),
     });
   });
 
@@ -183,7 +186,7 @@ describe('DashboardSaveMyLayoutLayoutHandler', () => {
     // existing-items lookup must target the OWNED layout, not the foreign wire id
     const getQuery = getLayoutItemsService.main.mock.calls[0][0];
     expect(getQuery.where).toMatchObject({
-      layoutId: expect.objectContaining({ '[eq]': SERVER_LAYOUT_ID }),
+      layoutId: expect.objectContaining({ eq: SERVER_LAYOUT_ID }),
     });
 
     // inserted item must be bound to the OWNED layout, never the foreign wire id

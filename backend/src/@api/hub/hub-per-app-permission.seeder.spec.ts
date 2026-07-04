@@ -13,7 +13,7 @@
 // ESM workarounds: mock the packages that pull ESM into the test environment.
 
 jest.mock('@api/graphql', () => ({}));
-jest.mock('@api/iam/iam-bootstrap.seeder', () => ({
+jest.mock('@app/iam/shared', () => ({
   BOOTSTRAP_ADMIN_ROLE_ID: 'a0000000-0000-4000-8000-000000000003',
 }));
 jest.mock('@app/hub/app', () => ({

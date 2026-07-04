@@ -3,7 +3,7 @@
 // (upScript/downScript/name/type/version) or system-managed by lifecycle endpoints/seeder
 // (hash/executedAt/checkedAt/isExecuted/isUpdated/sort).
 import { ToolsProcedureTypeEnum } from '@api/graphql';
-import { ToolsSequelizeProcedureRepository } from '@app/tools/procedure';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
 import { Test } from '@nestjs/testing';
 import { ToolsUpdateProceduresService } from './tools-update-procedures.service';
 
@@ -17,7 +17,7 @@ describe('ToolsUpdateProceduresService — write-path security', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsUpdateProceduresService,
-        { provide: ToolsSequelizeProcedureRepository, useValue: repositoryStub },
+        { provide: ToolsDrizzleProcedureRepository, useValue: repositoryStub },
       ],
     }).compile();
 

@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/partner/partner-replica.aurora.yaml
  */
-import { PartnerSequelizePartnerReplicaRepository } from '@app/partner/partner-replica';
+import { PartnerDrizzlePartnerReplicaRepository } from '@app/partner/partner-replica';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class PartnerDeletePartnerReplicaByIdService {
-  constructor(private readonly repository: PartnerSequelizePartnerReplicaRepository) {}
+  constructor(private readonly repository: PartnerDrizzlePartnerReplicaRepository) {}
 
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
     const partnerReplica = await this.repository.findById(id, {

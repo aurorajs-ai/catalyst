@@ -1,20 +1,17 @@
 import {
+  ToolsDrizzleKeyValueRepository,
   ToolsKeyValueHandlers,
-  ToolsKeyValueModel,
   ToolsKeyValueServices,
-  ToolsSequelizeKeyValueRepository,
 } from './key-value';
 import {
+  ToolsDrizzleMigrationRepository,
   ToolsMigrationHandlers,
-  ToolsMigrationModel,
   ToolsMigrationServices,
-  ToolsSequelizeMigrationRepository,
 } from './migration';
 import {
+  ToolsDrizzleProcedureRepository,
   ToolsProcedureHandlers,
-  ToolsProcedureModel,
   ToolsProcedureServices,
-  ToolsSequelizeProcedureRepository,
 } from './procedure';
 
 /**
@@ -31,9 +28,8 @@ export const ToolsServices = [
   ...ToolsProcedureServices,
   ...ToolsMigrationServices,
 ];
-export const ToolsModels = [ToolsKeyValueModel, ToolsProcedureModel, ToolsMigrationModel];
 export const ToolsRepositories = [
-  ToolsSequelizeKeyValueRepository,
-  ToolsSequelizeProcedureRepository,
-  ToolsSequelizeMigrationRepository,
+  ToolsDrizzleKeyValueRepository,
+  ToolsDrizzleMigrationRepository,
+  ToolsDrizzleProcedureRepository,
 ];

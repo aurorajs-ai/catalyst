@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Sequelize } from 'sequelize';
-import { QueryTypes } from 'sequelize';
+import type { Pool } from 'pg';
 
 import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types';
 import { REPORT_DB_POOL } from './report-db-pool.token';
@@ -38,9 +37,14 @@ export interface BuilderResult {
 /**
  * Builds and executes a GROUP BY SQL query for a given cube and selection.
  *
- * Design rules (D6 in design.md):
- * - Uses Sequelize POJO + `sequelize.query` raw. No Drizzle/Knex.
+ * Design rules (D6 in design.md; F3 cutover — design decision: report-engine
+ * does NOT go through the Drizzle aggregation port, D3c):
+ * - Uses a raw `pg.Pool` — no Sequelize, no Drizzle/Knex.
  * - Only parametrized binds — NEVER interpolates user-supplied values as strings.
+ *   SQL is built with NAMED placeholders (`$bindKey`, matching the incumbent's
+ *   Sequelize BIND syntax so `ReportTenantScoper` needed zero changes) and
+ *   translated to `pg`'s native positional form (`$1, $2, …` + an ordered
+ *   `values` array) immediately before execution — see `toPositionalParams`.
  * - Does NOT apply tenant predicates by itself (added by ReportTenantScoper before calling).
  * - Does NOT apply pagination (handled by result-mode layer above).
  *
@@ -50,12 +54,12 @@ export interface BuilderResult {
 export class ReportQueryBuilder {
   constructor(
     @Inject(REPORT_DB_POOL)
-    private readonly sequelize: Sequelize,
+    private readonly pool: Pool,
   ) {}
 
   /**
    * Builds the GROUP BY SQL from the cube + selection, merges extra predicates,
-   * executes via `sequelize.query`, and returns `{ columns, rows, meta }`.
+   * executes via `pg.Pool#query`, and returns `{ columns, rows, meta }`.
    *
    * @param cube              - The cube definition (whitelist).
    * @param selection         - The selected dimensions and measures.
@@ -69,14 +73,10 @@ export class ReportQueryBuilder {
     options: BuildExecuteOptions = {},
   ): Promise<BuilderResult> {
     const { sql, bind } = this.buildSql(cube, selection, tenantPredicates, options);
+    const { text, values } = this.toPositionalParams(sql, bind);
 
-    // QueryTypes.SELECT returns T[] directly (no [rows, metadata] tuple).
-    const rawRows = (await this.sequelize.query(sql, {
-      type: QueryTypes.SELECT,
-      raw: true,
-      nest: false,
-      bind,
-    })) as Record<string, unknown>[];
+    const result = await this.pool.query<Record<string, unknown>>(text, values);
+    const rawRows = result.rows;
 
     // countOnly path: the query is `SELECT COUNT(*) AS count FROM (...)`.
     // The result is a single row { count: '<n>' } — do NOT route through
@@ -263,10 +263,57 @@ export class ReportQueryBuilder {
   }
 
   // ---------------------------------------------------------------------------
-  // Row conversion: sequelize plain objects → column-ordered arrays
+  // Row conversion: driver plain objects → column-ordered arrays
   // ---------------------------------------------------------------------------
 
   private objectsToArrays(objects: Record<string, unknown>[], columns: ColumnMeta[]): unknown[][] {
     return objects.map((obj) => columns.map((col) => obj[col.key]));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Named-bind → positional translation (F3 cutover)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Translates SQL built with NAMED placeholders (`$bindKey`, the incumbent's
+   * Sequelize BIND syntax — kept unchanged so `ReportTenantScoper` and
+   * `buildSql` needed zero changes) into `pg`'s native positional form
+   * (`$1, $2, …`) plus an ordered `values` array.
+   *
+   * BR-REPORT-001/BR-REPORT-002 byte-equivalence: this is a pure text
+   * substitution — it does not alter predicate structure (`= ANY(...)`,
+   * `&& ...`, the `IS NULL OR` wrapping) in any way, only the placeholder
+   * token. The SAME name referenced more than once resolves to the SAME
+   * positional index (first-occurrence order), matching Sequelize's own
+   * named-bind resolution semantics.
+   *
+   * Unknown `$identifier` tokens (not present in `bind`) are left untouched —
+   * they are not one of our named binds, so silently coercing them would be
+   * wrong; a genuinely stray token surfaces as a Postgres syntax/param error
+   * rather than a silently mis-scoped query.
+   */
+  private toPositionalParams(
+    sqlText: string,
+    bind: Record<string, unknown>,
+  ): { text: string; values: unknown[] } {
+    const values: unknown[] = [];
+    const positionByName = new Map<string, number>();
+
+    const text = sqlText.replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g, (token, name: string) => {
+      if (!(name in bind)) {
+        return token;
+      }
+
+      let position = positionByName.get(name);
+      if (position === undefined) {
+        values.push(bind[name]);
+        position = values.length;
+        positionByName.set(name, position);
+      }
+
+      return `$${position}`;
+    });
+
+    return { text, values };
   }
 }

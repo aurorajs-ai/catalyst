@@ -1,7 +1,7 @@
 import { SapIntegrationSapEventLogStatusEnum } from '@api/graphql';
 import { SapIntegrationPaginateSapEventLogsService } from '@app/sap-integration/sap-event-log';
 import { SapIntegrationPaginateSapSyncStatesService } from '@app/sap-integration/sap-sync-state';
-import { Operator } from '@aurorajs.dev/core-back';
+import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SapMonitoringQueryService } from './sap-monitoring-query.service';
 
@@ -40,43 +40,46 @@ describe('SapMonitoringQueryService', () => {
       expect(queryStatement.where).toBeUndefined();
     });
 
-    it('builds status=DEAD_LETTERED filter with eq operator', async () => {
+    it('builds status=DEAD_LETTERED filter with the canonical eq operator', async () => {
       await service.eventLogsFilter({ status: SapIntegrationSapEventLogStatusEnum.DEAD_LETTERED });
 
       expect(paginateEventLogs.main).toHaveBeenCalledTimes(1);
       const [queryStatement] = paginateEventLogs.main.mock.calls[0];
       expect(queryStatement.where).toEqual(
         expect.objectContaining({
-          status: { [Operator.eq]: SapIntegrationSapEventLogStatusEnum.DEAD_LETTERED },
+          status: { eq: SapIntegrationSapEventLogStatusEnum.DEAD_LETTERED },
         }),
       );
+      expect(() => QueryDslValidator.validate(queryStatement)).not.toThrow();
     });
 
-    it('builds type filter with eq operator for exact match', async () => {
+    it('builds type filter with the canonical eq operator for exact match', async () => {
       const eventType = 'sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1';
       await service.eventLogsFilter({ type: eventType });
 
       const [queryStatement] = paginateEventLogs.main.mock.calls[0];
       expect(queryStatement.where).toEqual(
         expect.objectContaining({
-          type: { [Operator.eq]: eventType },
+          type: { eq: eventType },
         }),
       );
+      expect(() => QueryDslValidator.validate(queryStatement)).not.toThrow();
     });
 
-    it('builds connectionId filter with eq operator', async () => {
+    it('builds connectionId filter with the canonical eq operator', async () => {
       const connectionId = 'conn-uuid-123';
       await service.eventLogsFilter({ connectionId });
 
       const [queryStatement] = paginateEventLogs.main.mock.calls[0];
       expect(queryStatement.where).toEqual(
         expect.objectContaining({
-          connectionId: { [Operator.eq]: connectionId },
+          connectionId: { eq: connectionId },
         }),
       );
+      expect(() => QueryDslValidator.validate(queryStatement)).not.toThrow();
     });
 
-    it('builds time range filter with gte and lte operators when both bounds provided', async () => {
+    it('builds time range filter with the canonical gte and lte operators when both bounds provided', async () => {
       const timeFrom = '2026-06-01T00:00:00.000Z';
       const timeTo = '2026-06-30T23:59:59.999Z';
       await service.eventLogsFilter({ timeFrom, timeTo });
@@ -84,9 +87,10 @@ describe('SapMonitoringQueryService', () => {
       const [queryStatement] = paginateEventLogs.main.mock.calls[0];
       expect(queryStatement.where).toEqual(
         expect.objectContaining({
-          time: { [Operator.gte]: timeFrom, [Operator.lte]: timeTo },
+          time: { gte: timeFrom, lte: timeTo },
         }),
       );
+      expect(() => QueryDslValidator.validate(queryStatement)).not.toThrow();
     });
 
     it('builds time range with only gte when timeFrom is provided alone', async () => {
@@ -96,9 +100,10 @@ describe('SapMonitoringQueryService', () => {
       const [queryStatement] = paginateEventLogs.main.mock.calls[0];
       expect(queryStatement.where).toEqual(
         expect.objectContaining({
-          time: { [Operator.gte]: timeFrom },
+          time: { gte: timeFrom },
         }),
       );
+      expect(() => QueryDslValidator.validate(queryStatement)).not.toThrow();
     });
 
     it('builds time range with only lte when timeTo is provided alone', async () => {
@@ -108,9 +113,10 @@ describe('SapMonitoringQueryService', () => {
       const [queryStatement] = paginateEventLogs.main.mock.calls[0];
       expect(queryStatement.where).toEqual(
         expect.objectContaining({
-          time: { [Operator.lte]: timeTo },
+          time: { lte: timeTo },
         }),
       );
+      expect(() => QueryDslValidator.validate(queryStatement)).not.toThrow();
     });
 
     it('combines multiple filters in a single where clause', async () => {
@@ -125,11 +131,12 @@ describe('SapMonitoringQueryService', () => {
       const [queryStatement] = paginateEventLogs.main.mock.calls[0];
       expect(queryStatement.where).toEqual(
         expect.objectContaining({
-          status: { [Operator.eq]: SapIntegrationSapEventLogStatusEnum.DEAD_LETTERED },
-          connectionId: { [Operator.eq]: connectionId },
-          time: { [Operator.gte]: timeFrom },
+          status: { eq: SapIntegrationSapEventLogStatusEnum.DEAD_LETTERED },
+          connectionId: { eq: connectionId },
+          time: { gte: timeFrom },
         }),
       );
+      expect(() => QueryDslValidator.validate(queryStatement)).not.toThrow();
     });
 
     it('returns the pagination result from the delegate paginate service', async () => {
@@ -153,28 +160,30 @@ describe('SapMonitoringQueryService', () => {
       expect(queryStatement.where).toBeUndefined();
     });
 
-    it('builds connectionId filter with eq operator', async () => {
+    it('builds connectionId filter with the canonical eq operator', async () => {
       const connectionId = 'conn-uuid-789';
       await service.syncStates({ connectionId });
 
       const [queryStatement] = paginateSyncStates.main.mock.calls[0];
       expect(queryStatement.where).toEqual(
         expect.objectContaining({
-          connectionId: { [Operator.eq]: connectionId },
+          connectionId: { eq: connectionId },
         }),
       );
+      expect(() => QueryDslValidator.validate(queryStatement)).not.toThrow();
     });
 
-    it('builds entityType filter with eq operator', async () => {
+    it('builds entityType filter with the canonical eq operator', async () => {
       const entityType = 'BusinessPartner';
       await service.syncStates({ entityType });
 
       const [queryStatement] = paginateSyncStates.main.mock.calls[0];
       expect(queryStatement.where).toEqual(
         expect.objectContaining({
-          entityType: { [Operator.eq]: entityType },
+          entityType: { eq: entityType },
         }),
       );
+      expect(() => QueryDslValidator.validate(queryStatement)).not.toThrow();
     });
 
     it('combines connectionId and entityType filters', async () => {
@@ -185,10 +194,11 @@ describe('SapMonitoringQueryService', () => {
       const [queryStatement] = paginateSyncStates.main.mock.calls[0];
       expect(queryStatement.where).toEqual(
         expect.objectContaining({
-          connectionId: { [Operator.eq]: connectionId },
-          entityType: { [Operator.eq]: entityType },
+          connectionId: { eq: connectionId },
+          entityType: { eq: entityType },
         }),
       );
+      expect(() => QueryDslValidator.validate(queryStatement)).not.toThrow();
     });
 
     it('returns the pagination result from the delegate paginate service', async () => {

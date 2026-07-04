@@ -26,21 +26,16 @@ export class HubGetAppsController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Get apps according to query' })
   @ApiOkResponse({ description: 'The records has been found successfully.', type: [HubAppDto] })
-  @ApiBody({ type: QueryStatement })
-  @ApiQuery({ name: 'query', type: QueryStatement })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
   async main(
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @CurrentAccount() currentAccount?: IamAccount,
   ) {
-    // Narrow to the Pick<IamAccount, 'dPermissions'> slice the handler expects.
-    // IamAccount always carries dPermissions at runtime; the cast is safe.
-    return await this.handler.main(
-      queryStatement,
-      constraint,
-      { timezone },
-      currentAccount as Pick<IamAccount, 'dPermissions'>,
-    );
+    // The handler expects Pick<IamAccount, 'dPermissions'>; a full IamAccount
+    // is structurally assignable to it, so no assertion is needed.
+    return await this.handler.main(queryStatement, constraint, { timezone }, currentAccount);
   }
 }

@@ -4,34 +4,36 @@
  *
  * SECURITY DIVERGENCE — do NOT remove this block on regeneration.
  * Threat: hubGetApps is a public launchpad read gated by hub.launchpad.access.
- * A client that supplies `constraint: { include: [{ association: 'application' }] }`
- * would trigger eager-loading of OAuthApplication, whose `secret` column is stored
- * as plaintext varchar.  The sanitizeIncludes() call below strips `include` from
+ * A client that supplies an eager-load key — the legacy Sequelize
+ * `include: [{ association: 'application' }]` OR the Aurora Query DSL
+ * `relations: { application: true }` (F3 Drizzle port; BR-HUB-APP-016) —
+ * would trigger eager-loading of OAuthApplication. Its `secret` field is
+ * `type: 'password'` (bcrypt-hashed at rest, never returned in plaintext by
+ * @Format), so this is defense in depth rather than a plaintext-exposure
+ * hole — but the launchpad read has no legitimate need to eager-load
+ * application at all. The hubSanitizeEagerLoads() call below (shared across
+ * every hub/app read path — see @app/hub/app/shared) strips BOTH keys from
  * BOTH queryStatement and constraint before forwarding to the service.
- * `where` / `order` / `limit` / `offset` are preserved; only `include` is dropped.
- * The systemic fix (type:password on secret) is tracked separately.
+ * `where` / `order` / `limit` / `offset` are preserved; only the eager-load keys drop.
  *
  * MANUALLY MAINTAINED — H2.5 launchpad permission filter:
  * When a currentAccount is provided, the result is filtered server-side to only
  * include apps whose `hub.app.<code>.access` permission is present in
  * `currentAccount.dPermissions.all`. This prevents privileged app entries from
  * leaking to satellite sessions that lack the corresponding permission.
- * If currentAccount is absent or dPermissions is missing, no filter is applied
- * (graceful fallback for CLI / admin contexts).
+ * If currentAccount is absent or dPermissions is missing, the guard FAILS
+ * CLOSED and returns an empty list — there is no fallback path that skips
+ * the filter.
  */
 import { HubApp, IamAccount } from '@api/graphql';
-import { HubGetAppsService } from '@app/hub/app';
+// Deep service import (NOT the '@app/hub/app' barrel) — see
+// hub-create-app.handler.ts: self-barrel imports break under the hub e2e
+// specs' deep-import-first module order (undefined entry in HubAppHandlers).
+import { HubGetAppsService } from '@app/hub/app/application/get/hub-get-apps.service';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
+import { hubSanitizeEagerLoads } from '@app/hub/app/shared';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
-
-/** Strip the `include` key from a QueryStatement without mutating the original. */
-function sanitizeIncludes(statement: QueryStatement | undefined): QueryStatement | undefined {
-  if (!statement) return statement;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { include: _dropped, ...safe } = statement as QueryStatement & { include?: unknown };
-  return safe as QueryStatement;
-}
 
 /**
  * Narrow slice of IamAccount consumed by the launchpad permission filter.
@@ -58,8 +60,8 @@ export class HubGetAppsHandler {
     currentAccount?: LaunchpadCaller,
   ): Promise<HubApp[]> {
     const apps = await this.getService.main(
-      sanitizeIncludes(queryStatement),
-      sanitizeIncludes(constraint),
+      hubSanitizeEagerLoads(queryStatement),
+      hubSanitizeEagerLoads(constraint),
       handlerMeta,
     );
 

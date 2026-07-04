@@ -30,8 +30,8 @@ export class ReportingFindReportFavoriteController {
     description: 'The record has been successfully created.',
     type: ReportingReportFavoriteDto,
   })
-  @ApiBody({ type: QueryStatement })
-  @ApiQuery({ name: 'query', type: QueryStatement })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
   async main(
     @CurrentAccount() currentAccount: IamAccount,
     @Body('query') queryStatement?: QueryStatement,

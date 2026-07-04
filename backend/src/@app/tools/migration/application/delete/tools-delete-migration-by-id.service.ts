@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/migration.aurora.yaml
  */
-import { ToolsSequelizeMigrationRepository } from '@app/tools/migration';
+import { ToolsDrizzleMigrationRepository } from '@app/tools/migration';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ToolsDeleteMigrationByIdService {
-  constructor(private readonly repository: ToolsSequelizeMigrationRepository) {}
+  constructor(private readonly repository: ToolsDrizzleMigrationRepository) {}
 
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
     const migration = await this.repository.findById(id, {

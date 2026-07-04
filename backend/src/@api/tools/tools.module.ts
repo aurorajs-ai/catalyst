@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools
  */
-import { ToolsHandlers, ToolsModels, ToolsRepositories, ToolsServices } from '@app/tools';
+import { ToolsHandlers, ToolsRepositories, ToolsServices } from '@app/tools';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
 import {
   ToolsExecuteMigrationService,
@@ -15,14 +15,13 @@ import {
 import { SharedModule } from '@aurora/shared.module';
 import { ToolsKeyValueConfigAdapter } from '@bridges/tools/key-value/adapters';
 import { Module } from '@nestjs/common';
-import { SequelizeModule } from '@nestjs/sequelize';
 import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-value';
 import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration';
 import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './procedure';
 import { ToolsSeeder } from './tools.seeder';
 
 @Module({
-  imports: [SharedModule, SequelizeModule.forFeature([...ToolsModels])],
+  imports: [SharedModule],
   controllers: [
     ...ToolsKeyValueApiControllers,
     ...ToolsProcedureApiControllers,

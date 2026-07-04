@@ -241,18 +241,18 @@ type ReportingReportResult {
 }
 
 type Query {
-  reportingFindReport(query: QueryStatement, constraint: QueryStatement): ReportingReport
+  reportingFindReport(query: QueryStatementInput, constraint: QueryStatementInput): ReportingReport
 
-  reportingFindReportById(id: ID, constraint: QueryStatement): ReportingReport
+  reportingFindReportById(id: ID, constraint: QueryStatementInput): ReportingReport
 
-  reportingGetReports(query: QueryStatement, constraint: QueryStatement): [ReportingReport]!
+  reportingGetReports(query: QueryStatementInput, constraint: QueryStatementInput): [ReportingReport]!
 
-  reportingPaginateReports(query: QueryStatement, constraint: QueryStatement): Pagination!
+  reportingPaginateReports(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 
   # additionalApis
   reportingGetReportingCatalogReport(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [ReportingReport]!
 }
 
@@ -261,18 +261,18 @@ type Mutation {
 
   reportingUpdateReportById(
     payload: ReportingUpdateReportByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): ReportingReport
 
   reportingUpdateReports(
     payload: ReportingUpdateReportsInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [ReportingReport]!
 
-  reportingDeleteReportById(id: ID!, constraint: QueryStatement): ReportingReport
+  reportingDeleteReportById(id: ID!, constraint: QueryStatementInput): ReportingReport
 
-  reportingDeleteReports(query: QueryStatement, constraint: QueryStatement): [ReportingReport]!
+  reportingDeleteReports(query: QueryStatementInput, constraint: QueryStatementInput): [ReportingReport]!
 
   # additionalApis
   reportingExecuteReportReport(
@@ -281,6 +281,6 @@ type Mutation {
 
   reportingToggleReportFavoriteReport(
     payload: ReportingUpdateReportByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): Boolean!
 }

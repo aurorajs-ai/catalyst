@@ -3,7 +3,7 @@
 // Strategy: test the HANDLER directly, NOT the @Auth-decorated resolver/controller.
 // (Jest+@Auth ESM limitation — project memory reference_jest_auth_esm_limitation)
 //
-// The handler opens a Sequelize transaction, resolves the app first (NotFound before TX),
+// The handler opens a Drizzle transaction (callback-scoped), resolves the app first (NotFound before TX),
 // then inside the TX: deprovision → deleteById. Any throw rolls back.
 //
 // Decorator-fires-in-TestingModule gotcha:
@@ -13,9 +13,24 @@
 
 // — jest.mock hoisting (ESM workarounds) ————————————————————————————————————
 jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({
+// The handler deep-imports its services (cycle-proofing — see the handler's
+// import comment), so the DEEP paths carry the canonical stub classes; the
+// barrel mock ALIASES them (same class identity) because the spec's DI
+// providers reference the classes via the barrel — two distinct classes would
+// break Nest's paramtype-token matching ("can't resolve dependencies").
+jest.mock('@app/hub/app/application/delete/hub-delete-app-by-id.service', () => ({
   HubDeleteAppByIdService: class HubDeleteAppByIdService {},
+}));
+jest.mock('@app/hub/app/application/find/hub-find-app-by-id.service', () => ({
   HubFindAppByIdService: class HubFindAppByIdService {},
+}));
+jest.mock('@app/hub/app', () => ({
+  HubDeleteAppByIdService: jest.requireMock(
+    '@app/hub/app/application/delete/hub-delete-app-by-id.service',
+  ).HubDeleteAppByIdService,
+  HubFindAppByIdService: jest.requireMock(
+    '@app/hub/app/application/find/hub-find-app-by-id.service',
+  ).HubFindAppByIdService,
 }));
 jest.mock('@app/hub/app/domain', () => ({
   HubAppFieldSchema: [],
@@ -31,19 +46,16 @@ jest.mock('@bridges/iam/permission', () => ({
 jest.mock('@bridges/iam/bounded-context', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
 }));
-jest.mock('sequelize-typescript', () => ({
-  Sequelize: class Sequelize {},
-}));
 
 // — imports ——————————————————————————————————————————————————————————————————
 import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
 import { NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Sequelize } from 'sequelize-typescript';
 import { HubDeleteAppByIdHandler } from './hub-delete-app-by-id.handler';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
@@ -93,9 +105,9 @@ describe('HubDeleteAppByIdHandler', () => {
     deleteByName: jest.fn(),
   };
 
-  // Sequelize.transaction mock: runs the callback synchronously
+  // db.transaction mock (Drizzle callback-scoped tx): runs the callback synchronously
   const mockTransaction = Symbol('tx');
-  const mockSequelize = {
+  const mockDb = {
     transaction: jest.fn().mockImplementation(async (cb: (t: any) => Promise<any>) => {
       return cb(mockTransaction);
     }),
@@ -110,7 +122,7 @@ describe('HubDeleteAppByIdHandler', () => {
     mockPermissionWriter.deleteByName.mockResolvedValue(undefined);
     mockBoundedContextWriter.deleteByName.mockResolvedValue(undefined);
 
-    mockSequelize.transaction.mockImplementation(async (cb: (t: any) => Promise<any>) => {
+    mockDb.transaction.mockImplementation(async (cb: (t: any) => Promise<any>) => {
       return cb(mockTransaction);
     });
 
@@ -121,7 +133,7 @@ describe('HubDeleteAppByIdHandler', () => {
         { provide: HubFindAppByIdService, useValue: mockFindByIdService },
         { provide: HubDeleteAppByIdService, useValue: mockDeleteByIdService },
         { provide: OAUTH_APPLICATION_PROVISIONER, useValue: mockProvisioner },
-        { provide: Sequelize, useValue: mockSequelize },
+        { provide: DRIZZLE_CONNECTION, useValue: mockDb },
         { provide: IAM_PERMISSION_WRITER, useValue: mockPermissionWriter },
         { provide: IAM_BOUNDED_CONTEXT_WRITER, useValue: mockBoundedContextWriter },
       ],
@@ -148,7 +160,7 @@ describe('HubDeleteAppByIdHandler', () => {
     // find is called before the transaction
     expect(mockFindByIdService.main).toHaveBeenCalledWith(APP_ID, undefined, meta);
     // transaction opened
-    expect(mockSequelize.transaction).toHaveBeenCalledTimes(1);
+    expect(mockDb.transaction).toHaveBeenCalledTimes(1);
     // deprovision called with the app's applicationId and the transaction
     expect(mockProvisioner.deprovision).toHaveBeenCalledWith(
       APPLICATION_ID,
@@ -164,6 +176,29 @@ describe('HubDeleteAppByIdHandler', () => {
     );
     // ordering: deprovision before delete
     expect(callOrder).toEqual(['deprovision', 'delete']);
+  });
+
+  // Regression pin for the corrected header semantics: the Drizzle engine threads
+  // repositoryOptions.transaction through reads, so deleteByIdService's INTERNAL
+  // existence read joins the TX via txMeta; only the Step-1 read stays outside
+  // (by design — it runs before the transaction opens).
+  it('(a-tx) Step-1 read carries no tx; deleteByIdService meta preserves caller options AND carries the tx', async () => {
+    const meta = buildHandlerMeta();
+
+    await handler.main(APP_ID, undefined, meta);
+
+    // Step-1 read runs pre-TX: caller meta forwarded untouched (no transaction).
+    const [, , findMeta] = mockFindByIdService.main.mock.calls[0];
+    expect(findMeta).toBe(meta);
+    expect(findMeta.repositoryOptions.transaction).toBeUndefined();
+
+    // deleteByIdService receives txMeta: caller repositoryOptions spread + tx handle
+    // added — its internal existence read and the destroy both join the TX.
+    const [, , deleteMeta] = mockDeleteByIdService.main.mock.calls[0];
+    expect(deleteMeta.repositoryOptions).toEqual({
+      auditing: null,
+      transaction: mockTransaction,
+    });
   });
 
   it('(a) returns the found app after the transaction commits', async () => {
@@ -186,7 +221,7 @@ describe('HubDeleteAppByIdHandler', () => {
 
     expect(mockDeleteByIdService.main).not.toHaveBeenCalled();
     // transaction was still opened
-    expect(mockSequelize.transaction).toHaveBeenCalledTimes(1);
+    expect(mockDb.transaction).toHaveBeenCalledTimes(1);
   });
 
   it('(b) rejects when deleteByIdService throws (rollback from the DB side)', async () => {
@@ -207,7 +242,7 @@ describe('HubDeleteAppByIdHandler', () => {
     );
 
     // transaction must NOT have been opened
-    expect(mockSequelize.transaction).not.toHaveBeenCalled();
+    expect(mockDb.transaction).not.toHaveBeenCalled();
     // deprovision must NOT have been called
     expect(mockProvisioner.deprovision).not.toHaveBeenCalled();
   });
@@ -287,7 +322,7 @@ describe('HubDeleteAppByIdHandler', () => {
       // BC removal must NOT have been called (thrown before reaching it)
       expect(mockBoundedContextWriter.deleteByName).not.toHaveBeenCalled();
       // Transaction was opened
-      expect(mockSequelize.transaction).toHaveBeenCalledTimes(1);
+      expect(mockDb.transaction).toHaveBeenCalledTimes(1);
     });
 
     it('(d) rollback: boundedContextWriter.deleteByName throwing leaves HubApp + permission + BC intact', async () => {
@@ -297,7 +332,7 @@ describe('HubDeleteAppByIdHandler', () => {
         'BC delete failed',
       );
 
-      expect(mockSequelize.transaction).toHaveBeenCalledTimes(1);
+      expect(mockDb.transaction).toHaveBeenCalledTimes(1);
     });
   });
 });

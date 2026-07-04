@@ -1,20 +1,17 @@
 import {
+  SapIntegrationDrizzleSapEventLogRepository,
   SapIntegrationSapEventLogHandlers,
-  SapIntegrationSapEventLogModel,
   SapIntegrationSapEventLogServices,
-  SapIntegrationSequelizeSapEventLogRepository,
 } from './sap-event-log';
 import {
+  SapIntegrationDrizzleSapSyncErrorRepository,
   SapIntegrationSapSyncErrorHandlers,
-  SapIntegrationSapSyncErrorModel,
   SapIntegrationSapSyncErrorServices,
-  SapIntegrationSequelizeSapSyncErrorRepository,
 } from './sap-sync-error';
 import {
+  SapIntegrationDrizzleSapSyncStateRepository,
   SapIntegrationSapSyncStateHandlers,
-  SapIntegrationSapSyncStateModel,
   SapIntegrationSapSyncStateServices,
-  SapIntegrationSequelizeSapSyncStateRepository,
 } from './sap-sync-state';
 
 /**
@@ -31,13 +28,8 @@ export const SapIntegrationServices = [
   ...SapIntegrationSapSyncStateServices,
   ...SapIntegrationSapSyncErrorServices,
 ];
-export const SapIntegrationModels = [
-  SapIntegrationSapEventLogModel,
-  SapIntegrationSapSyncStateModel,
-  SapIntegrationSapSyncErrorModel,
-];
 export const SapIntegrationRepositories = [
-  SapIntegrationSequelizeSapEventLogRepository,
-  SapIntegrationSequelizeSapSyncStateRepository,
-  SapIntegrationSequelizeSapSyncErrorRepository,
+  SapIntegrationDrizzleSapEventLogRepository,
+  SapIntegrationDrizzleSapSyncErrorRepository,
+  SapIntegrationDrizzleSapSyncStateRepository,
 ];

@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
-import { SapIntegrationSequelizeSapSyncErrorRepository } from '@app/sap-integration/sap-sync-error';
+import { SapIntegrationDrizzleSapSyncErrorRepository } from '@app/sap-integration/sap-sync-error';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class SapIntegrationDeleteSapSyncErrorsService {
-  constructor(private readonly repository: SapIntegrationSequelizeSapSyncErrorRepository) {}
+  constructor(private readonly repository: SapIntegrationDrizzleSapSyncErrorRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

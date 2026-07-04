@@ -5,7 +5,7 @@ import {
 } from '@api/graphql';
 import { SapIntegrationPaginateSapEventLogsService } from '@app/sap-integration/sap-event-log';
 import { SapIntegrationPaginateSapSyncStatesService } from '@app/sap-integration/sap-sync-state';
-import { Operator, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
+import { Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 export interface EventLogsFilterOptions {
@@ -73,21 +73,21 @@ export class SapMonitoringQueryService {
     const where: Record<string, unknown> = {};
 
     if (status !== undefined) {
-      where['status'] = { [Operator.eq]: status };
+      where['status'] = { eq: status };
     }
 
     if (type !== undefined) {
-      where['type'] = { [Operator.eq]: type };
+      where['type'] = { eq: type };
     }
 
     if (connectionId !== undefined) {
-      where['connectionId'] = { [Operator.eq]: connectionId };
+      where['connectionId'] = { eq: connectionId };
     }
 
     if (timeFrom !== undefined || timeTo !== undefined) {
       const timeClause: Record<string, string> = {};
-      if (timeFrom !== undefined) timeClause[Operator.gte] = timeFrom;
-      if (timeTo !== undefined) timeClause[Operator.lte] = timeTo;
+      if (timeFrom !== undefined) timeClause['gte'] = timeFrom;
+      if (timeTo !== undefined) timeClause['lte'] = timeTo;
       where['time'] = timeClause;
     }
 
@@ -101,11 +101,11 @@ export class SapMonitoringQueryService {
     const where: Record<string, unknown> = {};
 
     if (connectionId !== undefined) {
-      where['connectionId'] = { [Operator.eq]: connectionId };
+      where['connectionId'] = { eq: connectionId };
     }
 
     if (entityType !== undefined) {
-      where['entityType'] = { [Operator.eq]: entityType };
+      where['entityType'] = { eq: entityType };
     }
 
     return Object.keys(where).length > 0 ? where : undefined;

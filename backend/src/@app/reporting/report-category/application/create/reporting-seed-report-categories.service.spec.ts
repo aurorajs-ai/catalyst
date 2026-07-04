@@ -1,5 +1,5 @@
 import { ReportingCreateReportCategoryInput } from '@api/graphql';
-import { ReportingSequelizeReportCategoryRepository } from '@app/reporting/report-category';
+import { ReportingDrizzleReportCategoryRepository } from '@app/reporting/report-category';
 import { Test } from '@nestjs/testing';
 
 import { ReportingSeedReportCategoriesService } from './reporting-seed-report-categories.service';
@@ -18,18 +18,18 @@ describe('ReportingSeedReportCategoriesService', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingSeedReportCategoriesService,
-        { provide: ReportingSequelizeReportCategoryRepository, useValue: repository },
+        { provide: ReportingDrizzleReportCategoryRepository, useValue: repository },
       ],
     }).compile();
 
     service = moduleRef.get(ReportingSeedReportCategoriesService);
   });
 
-  it('forwards the categories and wraps ignoreDuplicates as insertOptions', async () => {
+  it('forwards the categories and wraps the name-unique conflictTarget as insertOptions', async () => {
     await service.seedAll(categories);
 
     expect(repository.insert).toHaveBeenCalledWith(categories, {
-      insertOptions: { ignoreDuplicates: true },
+      insertOptions: { conflictTarget: ['name'] },
     });
   });
 
@@ -37,13 +37,13 @@ describe('ReportingSeedReportCategoriesService', () => {
   // permission exists), NOT a code-owned `isSystem` row. Seeding a category MUST be INSERT-ONLY
   // — it must never overwrite an operator's color edit on reboot. The policy is now OWNED by the
   // SERVICE (there is no `options` parameter a caller could misuse): this test fails if the
-  // service's own implementation is ever changed to construct `updateOnDuplicate` instead of
-  // (or in addition to) `ignoreDuplicates: true`.
-  it('the service itself always constructs ignoreDuplicates:true and never updateOnDuplicate', async () => {
+  // service's own implementation is ever changed to also set `conflictUpdateFields` (which would
+  // make the Drizzle engine emit `ON CONFLICT ... DO UPDATE` instead of `DO NOTHING`).
+  it('the service itself always omits conflictUpdateFields (DO NOTHING, never DO UPDATE)', async () => {
     await service.seedAll(categories);
 
     const [, forwardedCall] = repository.insert.mock.calls[0];
-    expect(forwardedCall.insertOptions).toEqual({ ignoreDuplicates: true });
-    expect(forwardedCall.insertOptions.updateOnDuplicate).toBeUndefined();
+    expect(forwardedCall.insertOptions).toEqual({ conflictTarget: ['name'] });
+    expect(forwardedCall.insertOptions.conflictUpdateFields).toBeUndefined();
   });
 });

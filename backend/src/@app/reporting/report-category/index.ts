@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { ReportingReportCategoryModel } from './infrastructure/sequelize/reporting-sequelize-report-category.model';
-export { ReportingSequelizeReportCategoryRepository } from './infrastructure/sequelize/reporting-sequelize-report-category.repository';
+export { ReportingDrizzleReportCategoryRepository } from './infrastructure/drizzle/reporting-drizzle-report-category.repository';
+export { reportingReportCategoryTable } from './infrastructure/drizzle/reporting-drizzle-report-category.schema';
 
 // 3 - export services
 export {

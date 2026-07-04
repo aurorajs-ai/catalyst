@@ -19,7 +19,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query ToolsPaginateMigrations($query: QueryStatement, $constraint: QueryStatement) {
+  query ToolsPaginateMigrations($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: toolsPaginateMigrations(query: $query, constraint: $constraint) {
       total
       rows
@@ -29,7 +29,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query ToolsGetMigrations($query: QueryStatement, $constraint: QueryStatement) {
+  query ToolsGetMigrations($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: toolsGetMigrations(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -38,7 +38,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query ToolsFindMigrationById($id: ID, $constraint: QueryStatement) {
+  query ToolsFindMigrationById($id: ID, $constraint: QueryStatementInput) {
     object: toolsFindMigrationById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -47,7 +47,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query ToolsFindMigration($query: QueryStatement, $constraint: QueryStatement) {
+  query ToolsFindMigration($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: toolsFindMigration(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -76,7 +76,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation ToolsUpdateMigrationById (
     $payload: ToolsUpdateMigrationByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsUpdateMigrationById (
       payload: $payload
@@ -90,8 +90,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation ToolsUpdateMigrations (
     $payload: ToolsUpdateMigrationsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     toolsUpdateMigrations (
       payload: $payload
@@ -106,7 +106,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation ToolsDeleteMigrationById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsDeleteMigrationById (
       id: $id
@@ -119,8 +119,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation ToolsDeleteMigrations (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     toolsDeleteMigrations (
       query: $query
@@ -135,7 +135,7 @@ export const deleteMutation = gql`
 export const upScriptMigrationMutation = gql`
   mutation ToolsUpScriptMigration(
     $payload: ToolsUpdateMigrationByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsUpScriptMigration(payload: $payload, constraint: $constraint)
   }
@@ -144,7 +144,7 @@ export const upScriptMigrationMutation = gql`
 export const downScriptMigrationMutation = gql`
   mutation ToolsDownScriptMigration(
     $payload: ToolsUpdateMigrationByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsDownScriptMigration(payload: $payload, constraint: $constraint)
   }
@@ -153,7 +153,7 @@ export const downScriptMigrationMutation = gql`
 export const runScriptsMigrationMutation = gql`
   mutation ToolsRunScriptsMigration(
     $payload: ToolsUpdateMigrationByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     toolsRunScriptsMigration(payload: $payload, constraint: $constraint)
   }

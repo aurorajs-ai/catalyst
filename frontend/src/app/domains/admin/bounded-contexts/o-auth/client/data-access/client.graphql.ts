@@ -29,7 +29,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query OAuthPaginateClients($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthPaginateClients($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: oAuthPaginateClients(query: $query, constraint: $constraint) {
       total
       rows
@@ -39,7 +39,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query OAuthGetClients($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthGetClients($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: oAuthGetClients(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -48,7 +48,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query OAuthFindClientById($id: ID, $constraint: QueryStatement) {
+  query OAuthFindClientById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindClientById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -57,7 +57,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query OAuthFindClient($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthFindClient($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: oAuthFindClient(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -86,7 +86,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation OAuthUpdateClientById (
     $payload: OAuthUpdateClientByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateClientById (
       payload: $payload
@@ -100,8 +100,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation OAuthUpdateClients (
     $payload: OAuthUpdateClientsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateClients (
       payload: $payload
@@ -116,7 +116,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation OAuthDeleteClientById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteClientById (
       id: $id
@@ -129,8 +129,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation OAuthDeleteClients (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteClients (
       query: $query

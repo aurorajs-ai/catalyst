@@ -1,9 +1,22 @@
-import { ToolsProcedureModel } from '@app/tools/procedure/infrastructure/sequelize/tools-sequelize-procedure.model';
+import { ToolsCreateProcedureInput } from '@api/graphql';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { toolsParseProcedureSql } from '../functions/tools-parse-procedure-sql.function';
+
+/**
+ * Concrete shape of a seed row: every field `ToolsCreateProcedureInput` requires
+ * (id/name/type/version/isActive/isExecuted/isUpdated) PLUS upScript/downScript —
+ * readonly-at-the-API-surface fields (SR-1.1) that this trusted boot-time loader
+ * is the only writer of. A superset of a required-fields interface satisfies it
+ * structurally with no cast (excess properties are fine for a variable, not a
+ * literal), so `rows` below passes straight into `repository.insert()`.
+ */
+interface ToolsProcedureSeedRow extends ToolsCreateProcedureInput {
+  upScript: string;
+  downScript: string;
+}
 
 /**
  * ToolsLoadProceduresService
@@ -38,10 +51,7 @@ export class ToolsLoadProceduresService implements OnApplicationBootstrap {
     'procedures',
   );
 
-  constructor(
-    @InjectModel(ToolsProcedureModel)
-    private readonly procedureModel: typeof ToolsProcedureModel,
-  ) {}
+  constructor(private readonly repository: ToolsDrizzleProcedureRepository) {}
 
   async onApplicationBootstrap(): Promise<void> {
     const rows = this.collectProcedureRows();
@@ -50,9 +60,14 @@ export class ToolsLoadProceduresService implements OnApplicationBootstrap {
       return;
     }
 
-    await this.procedureModel.bulkCreate(rows, {
-      updateOnDuplicate: ['upScript', 'downScript', 'updatedAt'],
-      conflictAttributes: ['name', 'version'],
+    // Drizzle parity with the Sequelize incumbent's bulkCreate({ updateOnDuplicate,
+    // conflictAttributes }): insertOptions.conflictTarget/conflictUpdateFields drive
+    // an ON CONFLICT DO UPDATE upsert (see DrizzleRepositoryBase#executeInsert).
+    await this.repository.insert(rows, {
+      insertOptions: {
+        conflictTarget: ['name', 'version'],
+        conflictUpdateFields: ['upScript', 'downScript', 'updatedAt'],
+      },
     });
 
     console.log(`[ToolsLoadProceduresService] Upserted ${rows.length} procedure row(s).`);
@@ -63,7 +78,7 @@ export class ToolsLoadProceduresService implements OnApplicationBootstrap {
    * to upsert. Throws immediately if any SQL file is malformed, naming the
    * offending path so the operator knows exactly what to fix.
    */
-  private collectProcedureRows(): Array<Record<string, unknown>> {
+  private collectProcedureRows(): ToolsProcedureSeedRow[] {
     const dir = ToolsLoadProceduresService.PROCEDURES_DIR;
 
     if (!fs.existsSync(dir)) {
@@ -71,7 +86,7 @@ export class ToolsLoadProceduresService implements OnApplicationBootstrap {
     }
 
     const procedureNames = fs.readdirSync(dir);
-    const rows: Array<Record<string, unknown>> = [];
+    const rows: ToolsProcedureSeedRow[] = [];
 
     for (const name of procedureNames) {
       const procedureDir = path.join(dir, String(name));

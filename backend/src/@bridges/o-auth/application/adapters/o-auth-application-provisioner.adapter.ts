@@ -7,9 +7,11 @@
  *   3. OAuthCreateApplicationClientService — creates the M2M pivot linking them
  *
  * deprovision() — Mirror teardown (add-hub-app-deprovisioning, design D3/D4):
- *   All writes receive the SAME Sequelize transaction via `repositoryOptions.transaction`
- *   (design D6 — "transaction travels through the port"). Any throw rolls back the entire
- *   sequence atomically. The handler that calls this port owns the transaction boundary.
+ *   All writes receive the SAME Drizzle `tx` handle via `repositoryOptions.transaction`
+ *   (design D6 — "transaction travels through the port"; F1's
+ *   DrizzleRepositoryBase.getConnection() consumes it). Any throw rolls back the entire
+ *   sequence atomically. The handler that calls this port owns the transaction boundary
+ *   (callback-scoped `db.transaction(async tx => ...)`).
  *   Hard-delete order: refresh tokens → pivot → client(s) → application.
  *   Access tokens are deliberately NOT deleted (D5 — left to expire via TokenRetentionService).
  *
@@ -21,22 +23,20 @@
  * See: openspec/changes/add-hub-app-deprovisioning/design.md, decision D3 + D4.
  */
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
-import { OAuthSequelizeAccessTokenRepository } from '@app/o-auth/access-token';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
 import {
   OAuthCreateApplicationHandler,
-  OAuthSequelizeApplicationRepository,
+  OAuthDrizzleApplicationRepository,
 } from '@app/o-auth/application';
 import {
   OAuthCreateApplicationClientService,
-  OAuthSequelizeApplicationClientRepository,
+  OAuthDrizzleApplicationClientRepository,
 } from '@app/o-auth/application-client';
-import { OAuthCreateClientHandler, OAuthSequelizeClientRepository } from '@app/o-auth/client';
-import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
+import { OAuthCreateClientHandler, OAuthDrizzleClientRepository } from '@app/o-auth/client';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
 import { generateApplicationSecret } from '@app/o-auth/shared';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
-import { Operator } from '@aurorajs.dev/core-back';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { Op, Transaction } from 'sequelize';
 import type {
   IOAuthApplicationProvisioner,
   OAuthProvisionInput,
@@ -50,24 +50,32 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
     private readonly createClientHandler: OAuthCreateClientHandler,
     private readonly createApplicationClientService: OAuthCreateApplicationClientService,
     // ─── repositories injected for deprovision() (design D3) ────────────────
-    private readonly pivotRepo: OAuthSequelizeApplicationClientRepository,
-    private readonly accessTokenRepo: OAuthSequelizeAccessTokenRepository,
-    private readonly refreshTokenRepo: OAuthSequelizeRefreshTokenRepository,
-    private readonly clientRepo: OAuthSequelizeClientRepository,
-    private readonly applicationRepo: OAuthSequelizeApplicationRepository,
+    private readonly pivotRepo: OAuthDrizzleApplicationClientRepository,
+    private readonly accessTokenRepo: OAuthDrizzleAccessTokenRepository,
+    private readonly refreshTokenRepo: OAuthDrizzleRefreshTokenRepository,
+    private readonly clientRepo: OAuthDrizzleClientRepository,
+    private readonly applicationRepo: OAuthDrizzleApplicationRepository,
   ) {}
 
   /**
    * Provisions: OAuthApplication → OAuthClient (AUTHORIZATION_CODE) → pivot.
    *
-   * Transaction threading (D3): the `options` object contains the Sequelize
-   * transaction from HubCreateAppHandler.  All three service calls spread it
-   * into their `repositoryOptions` so Sequelize joins them to the same transaction.
+   * Transaction threading (D3): the `options` object carries the Drizzle `tx`
+   * handle from HubCreateAppHandler. All three service calls spread it into their
+   * `repositoryOptions` so every write joins the same transaction (design D6).
+   *
+   * @rule BR-HUB-APP-014
    */
   async provision(
     input: OAuthProvisionInput,
     options: RepositoryOptions,
   ): Promise<OAuthProvisionResult> {
+    // D6 contract — fail fast if called outside a transaction. Mirrors deprovision()'s guard:
+    // this method is only safe inside the caller's transaction (callback-scoped Drizzle `tx`).
+    if (!options.transaction) {
+      throw new InternalServerErrorException('provision requires an active transaction');
+    }
+
     const handlerMeta = {
       timezone: process.env.TZ,
       repositoryOptions: { ...options },
@@ -132,8 +140,11 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
    * Runs entirely on the caller's transaction (`options.transaction`).
    *
    * D6 contract: `options.transaction` MUST be present — this method is only
-   * safe inside a Sequelize transaction. Callers that omit it receive an
-   * InternalServerErrorException immediately (fail-fast, no partial deletes).
+   * safe inside a transaction (the caller's Drizzle `tx` callback). Callers that
+   * omit it receive an InternalServerErrorException immediately (fail-fast, no
+   * partial deletes).
+   *
+   * @rule BR-HUB-APP-015
    *
    * Criteria chain (D4):
    *   1. Resolve clientIds via pivot (applicationId → clientIds)
@@ -149,19 +160,29 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
    * All id lists are resolved BEFORE any delete to avoid read-after-delete within
    * the same transaction. Access tokens are NOT deleted (D5).
    *
-   * Pattern: TokenRetentionService → repo.repository.destroy({ where, force: true, transaction }).
+   * Drizzle port: `repo.delete({ queryStatement: { where(DSL) }, deleteOptions:
+   * { transaction } })` — hard delete is the repository's only mode (the incumbent's
+   * `force: true` has no counterpart), and the `tx` handle travels via deleteOptions.
+   *
+   * @rule BR-HUB-APP-015
    */
   async deprovision(applicationId: string, options: RepositoryOptions): Promise<void> {
-    const transaction = options.transaction as Transaction | undefined;
+    const transaction = options.transaction;
 
     // D6 contract — fail fast if called outside a transaction.
     if (!transaction) {
       throw new InternalServerErrorException('deprovision requires an active transaction');
     }
 
+    // Reads must thread the SAME transaction as the writes below: they run inside the
+    // caller's transaction boundary, so they must see any writes already made within it
+    // (read-your-own-writes) and hold the same row-level locks as the deletes that follow.
+    const handlerMeta = { repositoryOptions: { transaction } };
+
     // ── Step 1: resolve client IDs from pivot ─────────────────────────────────
     const pivotRows = await this.pivotRepo.get({
-      queryStatement: { where: { applicationId } },
+      queryStatement: { where: { applicationId: { eq: applicationId } } },
+      handlerMeta,
     });
     const allClientIds = this.extractClientIds(pivotRows);
 
@@ -169,47 +190,44 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
     // Filter to only clients NOT referenced by any OTHER application's pivot row.
     // Shared clients survive; the link (pivot row) is removed but the client entity
     // and its tokens are left intact.
-    const ownedClientIds = await this.filterOwnedClients(allClientIds, applicationId);
+    const ownedClientIds = await this.filterOwnedClients(allClientIds, applicationId, transaction);
 
     // ── Step 3: resolve access token IDs for exclusively-owned clients ────────
     let accessTokenIds: string[] = [];
     if (ownedClientIds.length > 0) {
       const accessTokenRows = await this.accessTokenRepo.get({
-        queryStatement: { where: { clientId: { [Operator.in]: ownedClientIds } } },
+        queryStatement: { where: { clientId: { in: ownedClientIds } } },
+        handlerMeta,
       });
       accessTokenIds = this.extractIds(accessTokenRows);
     }
 
     // ── Step 4: hard-delete refresh tokens (the renewal vector) ───────────────
     if (accessTokenIds.length > 0) {
-      await this.refreshTokenRepo.repository.destroy({
-        where: { accessTokenId: { [Op.in]: accessTokenIds } },
-        force: true,
-        transaction,
+      await this.refreshTokenRepo.delete({
+        queryStatement: { where: { accessTokenId: { in: accessTokenIds } } },
+        deleteOptions: { transaction },
       });
     }
 
     // ── Step 5: hard-delete pivot rows (the link dies for ALL clients) ─────────
-    await this.pivotRepo.repository.destroy({
-      where: { applicationId },
-      force: true,
-      transaction,
+    await this.pivotRepo.delete({
+      queryStatement: { where: { applicationId: { eq: applicationId } } },
+      deleteOptions: { transaction },
     });
 
     // ── Step 6: hard-delete exclusively-owned client(s) ───────────────────────
     if (ownedClientIds.length > 0) {
-      await this.clientRepo.repository.destroy({
-        where: { id: { [Op.in]: ownedClientIds } },
-        force: true,
-        transaction,
+      await this.clientRepo.delete({
+        queryStatement: { where: { id: { in: ownedClientIds } } },
+        deleteOptions: { transaction },
       });
     }
 
     // ── Step 7: hard-delete the application itself ────────────────────────────
-    await this.applicationRepo.repository.destroy({
-      where: { id: applicationId },
-      force: true,
-      transaction,
+    await this.applicationRepo.delete({
+      queryStatement: { where: { id: { eq: applicationId } } },
+      deleteOptions: { transaction },
     });
   }
 
@@ -222,7 +240,11 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
    * Shared clients are left out — the link dies when pivot rows are removed in
    * Step 5, but the client entity and its tokens survive.
    */
-  private async filterOwnedClients(clientIds: string[], applicationId: string): Promise<string[]> {
+  private async filterOwnedClients(
+    clientIds: string[],
+    applicationId: string,
+    transaction: RepositoryOptions['transaction'],
+  ): Promise<string[]> {
     if (clientIds.length === 0) {
       return [];
     }
@@ -231,10 +253,11 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
     const sharedRows = await this.pivotRepo.get({
       queryStatement: {
         where: {
-          clientId: { [Operator.in]: clientIds },
-          applicationId: { [Operator.notIn]: [applicationId] },
+          clientId: { in: clientIds },
+          applicationId: { notIn: [applicationId] },
         },
       },
+      handlerMeta: { repositoryOptions: { transaction } },
     });
     const sharedClientIds = new Set(this.extractClientIds(sharedRows));
 

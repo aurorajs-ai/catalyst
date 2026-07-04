@@ -166,7 +166,13 @@ export class ReportingSystemReportLoaderService {
       // Idempotency check — find-or-create by definitionKey + name + isSystem, so a
       // cube can declare several curated instances without colliding on the key alone.
       const existing = await this.findReportService.main(
-        { where: { definitionKey: cube.key, name: instance.name, isSystem: true } },
+        {
+          where: {
+            definitionKey: { eq: cube.key },
+            name: { eq: instance.name },
+            isSystem: { eq: true },
+          },
+        },
         undefined,
         undefined,
       );
@@ -244,7 +250,7 @@ export class ReportingSystemReportLoaderService {
       );
 
       const allSystemRows = (await this.getReportService.main(
-        { where: { isSystem: true } },
+        { where: { isSystem: { eq: true } } },
         undefined,
         undefined,
       )) as SystemReportRow[];
@@ -264,12 +270,18 @@ export class ReportingSystemReportLoaderService {
       for (const row of rowsToDelete) {
         // Favorites MUST be deleted before the report row — no DB cascade on this FK.
         await this.deleteFavoriteService.main(
-          { where: { reportId: row.id } },
+          { where: { reportId: { eq: row.id } } },
           undefined,
           undefined,
         );
         await this.deleteReportService.main(
-          { where: { definitionKey: row.definitionKey, name: row.name, isSystem: true } },
+          {
+            where: {
+              definitionKey: { eq: row.definitionKey },
+              name: { eq: row.name },
+              isSystem: { eq: true },
+            },
+          },
           undefined,
           undefined,
         );

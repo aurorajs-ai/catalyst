@@ -5,8 +5,7 @@ import {
   Logger,
   OnModuleInit,
 } from '@nestjs/common';
-import type { Sequelize } from 'sequelize';
-import { QueryTypes } from 'sequelize';
+import type { Pool } from 'pg';
 
 import { REPORT_DB_POOL } from './report-db-pool.token';
 
@@ -44,7 +43,7 @@ export class ReportPreflightService implements OnModuleInit {
 
   constructor(
     @Inject(REPORT_DB_POOL)
-    private readonly sequelize: Sequelize,
+    private readonly pool: Pool,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -52,7 +51,7 @@ export class ReportPreflightService implements OnModuleInit {
 
     // Step 1: connectivity
     try {
-      await this.sequelize.query('SELECT current_user');
+      await this.pool.query('SELECT current_user');
     } catch (err) {
       const cause = err instanceof Error ? err.message : String(err);
       throw new InternalServerErrorException(
@@ -116,7 +115,7 @@ export class ReportPreflightService implements OnModuleInit {
       // or DELETE via the effective privilege chain (direct + inherited + PUBLIC).
       //
       // bool_or returns NULL when there are no user tables — treated as false (no write access).
-      const rows = (await this.sequelize.query(
+      const result = await this.pool.query<{ has_write: boolean | null }>(
         `SELECT bool_or(
            has_table_privilege(current_user, c.oid, 'INSERT') OR
            has_table_privilege(current_user, c.oid, 'UPDATE') OR
@@ -126,11 +125,10 @@ export class ReportPreflightService implements OnModuleInit {
          JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
          WHERE c.relkind IN ('r', 'p')
            AND n.nspname NOT IN ('pg_catalog', 'information_schema')`,
-        { type: QueryTypes.SELECT, raw: true },
-      )) as Array<{ has_write: boolean | null }>;
+      );
 
       // bool_or returns NULL when no user tables exist — treat as no write access.
-      hasWrite = rows[0]?.has_write === true;
+      hasWrite = result.rows[0]?.has_write === true;
     } catch (err) {
       const cause = err instanceof Error ? err.message : String(err);
       throw new InternalServerErrorException(

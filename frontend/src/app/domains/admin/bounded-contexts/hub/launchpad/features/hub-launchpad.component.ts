@@ -9,8 +9,17 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { AuScrollFadeDirective, listContainerClass, queryGet, useBreadcrumbs } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-front';
+import {
+  AuDashboardGrid,
+  AuDashboardGridImports,
+  AuScrollFadeDirective,
+  type DashboardGridItem,
+  type DashboardGridItemGeometry,
+  dockColsForViewport,
+  listContainerClass,
+  queryGet,
+  useBreadcrumbs,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGamepadDirectional } from '@ng-icons/lucide';
@@ -23,13 +32,6 @@ import {
 import { Apollo } from 'apollo-angular';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
-import {
-  AuDashboardGrid,
-  AuDashboardGridImports,
-  type DashboardGridItem,
-  type DashboardGridItemGeometry,
-  dockColsForViewport,
-} from '@aurora';
 import { APP_LIST_CONFIG } from '../../app';
 import {
   myPreferencesQuery,
@@ -301,12 +303,21 @@ export default class HubLaunchpadComponent implements OnInit {
     this.fetchData();
   }
 
+  /**
+   * Loads the launchpad data: the visible apps plus the user's preferences.
+   *
+   * The apps query filters by `isActive` with the Aurora Query DSL bare-`eq`
+   * predicate — the launchpad only lists active apps; the real authorization
+   * boundary stays server-side.
+   *
+   * @rule BR-HUB-APP-016
+   */
   private fetchData(): void {
     const { queryGet: gqlStatement, getKey, fields } = APP_LIST_CONFIG;
 
     runInInjectionContext(this.injector, () => {
       const apps$ = queryGet<HubApp>(gqlStatement, getKey, fields, {
-        query: { where: { isActive: { [Operator.eq]: true } } },
+        query: { where: { isActive: { eq: true } } },
       });
 
       const prefs$ = this.apollo

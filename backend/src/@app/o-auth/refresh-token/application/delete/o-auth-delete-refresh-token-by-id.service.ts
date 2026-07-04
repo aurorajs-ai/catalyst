@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
-import { OAuthSequelizeRefreshTokenRepository } from '@app/o-auth/refresh-token';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class OAuthDeleteRefreshTokenByIdService {
-  constructor(private readonly repository: OAuthSequelizeRefreshTokenRepository) {}
+  constructor(private readonly repository: OAuthDrizzleRefreshTokenRepository) {}
 
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
     const refreshToken = await this.repository.findById(id, {

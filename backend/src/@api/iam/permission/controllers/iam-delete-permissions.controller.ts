@@ -21,8 +21,8 @@ export class IamDeletePermissionsController {
     description: 'The records has been deleted successfully.',
     type: [IamPermissionDto],
   })
-  @ApiBody({ type: QueryStatement })
-  @ApiQuery({ name: 'query', type: QueryStatement })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
   async main(
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,

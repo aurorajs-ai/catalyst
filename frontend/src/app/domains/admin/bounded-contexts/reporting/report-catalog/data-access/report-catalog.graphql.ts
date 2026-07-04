@@ -4,7 +4,7 @@
  * ## Backend contract (Phase 3 — SDL 2026-07-01)
  * - Operation:   `reportingGetReportingCatalogReport` (Query)
  * - Auth:        @Auth('reporting.report.get')
- * - Variables:   query: QueryStatement, constraint: QueryStatement
+ * - Variables:   query: QueryStatementInput, constraint: QueryStatementInput
  * - Returns:     [ReportingReport]!
  *
  * Fields selected cover all metadata needed for the catalog card:
@@ -22,7 +22,7 @@
 import { gql } from 'graphql-tag';
 
 export const GET_REPORT_CATALOG_QUERY = gql`
-  query ReportingGetCatalog($query: QueryStatement, $constraint: QueryStatement) {
+  query ReportingGetCatalog($query: QueryStatementInput, $constraint: QueryStatementInput) {
     reportingGetReportingCatalogReport(query: $query, constraint: $constraint) {
       id
       definitionKey

@@ -86,17 +86,29 @@ input OAuthUpdateAccessTokensInput {
   refreshToken: OAuthUpdateRefreshTokensInput
 }
 type Query {
-  oAuthFindAccessToken(query: QueryStatement, constraint: QueryStatement): OAuthAccessToken
+  oAuthFindAccessToken(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): OAuthAccessToken
 
-  oAuthFindAccessTokenById(id: ID, constraint: QueryStatement): OAuthAccessToken
+  oAuthFindAccessTokenById(id: ID, constraint: QueryStatementInput): OAuthAccessToken
 
-  oAuthGetAccessTokens(query: QueryStatement, constraint: QueryStatement): [OAuthAccessToken]!
+  oAuthGetAccessTokens(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [OAuthAccessToken]!
 
-  oAuthPaginateAccessTokens(query: QueryStatement, constraint: QueryStatement): Pagination!
+  oAuthPaginateAccessTokens(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 
-  oAuthCountAccessToken(query: QueryStatement, constraint: QueryStatement): Int
+  oAuthCountAccessToken(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Int
 }
 
 type Mutation {
-  oAuthDeleteAccessTokenById(id: ID!, constraint: QueryStatement): OAuthAccessToken
+  oAuthDeleteAccessTokenById(id: ID!, constraint: QueryStatementInput): OAuthAccessToken
 }

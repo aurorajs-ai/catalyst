@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { SapIntegrationSapEventLogModel } from './infrastructure/sequelize/sap-integration-sequelize-sap-event-log.model';
-export { SapIntegrationSequelizeSapEventLogRepository } from './infrastructure/sequelize/sap-integration-sequelize-sap-event-log.repository';
+export { SapIntegrationDrizzleSapEventLogRepository } from './infrastructure/drizzle/sap-integration-drizzle-sap-event-log.repository';
+export { sapIntegrationSapEventLogTable } from './infrastructure/drizzle/sap-integration-drizzle-sap-event-log.schema';
 
 // 3 - export services
 export {

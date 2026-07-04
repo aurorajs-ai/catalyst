@@ -9,8 +9,12 @@
  * empty/omitted where matching everyone). This test fails against that bug
  * and passes once the handler merges `accountId` (from
  * handlerMeta.currentAccount.id) into the WHERE clause sent to both services.
+ *
+ * F3 Drizzle cutover: the canonical Aurora Query DSL uses `and`/`or` as plain
+ * string keys (never `[Operator.and]` computed brackets) and every leaf
+ * comparison as an operator OBJECT (`{ eq: value }`), never a bare scalar.
  */
-import { Operator } from '@aurorajs.dev/core-back';
+import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -67,15 +71,25 @@ describe('ReportingDeleteReportsFavoritesHandler', () => {
     } as any);
 
     expect(mockGetService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ where: expect.objectContaining({ accountId: JWT_ACCOUNT_ID }) }),
+      expect.objectContaining({
+        where: expect.objectContaining({ accountId: { eq: JWT_ACCOUNT_ID } }),
+      }),
       undefined,
       expect.anything(),
     );
     expect(mockDeleteService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ where: expect.objectContaining({ accountId: JWT_ACCOUNT_ID }) }),
+      expect.objectContaining({
+        where: expect.objectContaining({ accountId: { eq: JWT_ACCOUNT_ID } }),
+      }),
       undefined,
       expect.anything(),
     );
+
+    // ANTI-THEATER: feed the exact shape through the REAL validator.
+    const [getCalledWith] = mockGetService.main.mock.calls[0];
+    const [deleteCalledWith] = mockDeleteService.main.mock.calls[0];
+    expect(() => QueryDslValidator.validate(getCalledWith)).not.toThrow();
+    expect(() => QueryDslValidator.validate(deleteCalledWith)).not.toThrow();
   });
 
   // ────────────────────────────────────────────────────────────────────────
@@ -87,7 +101,7 @@ describe('ReportingDeleteReportsFavoritesHandler', () => {
     const account = makeAccount(JWT_ACCOUNT_ID);
     mockGetService.main.mockResolvedValue([]);
 
-    await handler.main({ where: { accountId: ATTACKER_ACCOUNT_ID } } as any, undefined, {
+    await handler.main({ where: { accountId: { eq: ATTACKER_ACCOUNT_ID } } } as any, undefined, {
       timezone: 'UTC',
       repositoryOptions: { auditing: null },
       currentAccount: account,
@@ -95,14 +109,17 @@ describe('ReportingDeleteReportsFavoritesHandler', () => {
 
     const [scopedQueryStatement] = mockDeleteService.main.mock.calls[0];
 
-    // EXACT structural assertion on the Operator.and combinator — the client's
+    // EXACT structural assertion on the `and` combinator — the client's
     // where must be AND-ed with currentAccount.id, never OR-ed (which would let
     // the hostile accountId alone satisfy the predicate and escape the scope).
     // A loose `toContain`/`not.toHaveBeenCalledWith` pair does NOT catch an
-    // Operator.and → Operator.or mutation in the handler; this does.
+    // `and` → `or` mutation in the handler; this does.
     expect(scopedQueryStatement.where).toEqual({
-      [Operator.and]: [{ accountId: ATTACKER_ACCOUNT_ID }, { accountId: JWT_ACCOUNT_ID }],
+      and: [{ accountId: { eq: ATTACKER_ACCOUNT_ID } }, { accountId: { eq: JWT_ACCOUNT_ID } }],
     });
+
+    // ANTI-THEATER: feed the exact shape through the REAL validator.
+    expect(() => QueryDslValidator.validate(scopedQueryStatement)).not.toThrow();
   });
 
   // ────────────────────────────────────────────────────────────────────────

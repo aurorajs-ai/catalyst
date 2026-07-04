@@ -3,13 +3,13 @@
  * @source cliter/o-auth/scope.aurora.yaml
  */
 import { OAuthScope } from '@api/graphql';
-import { OAuthSequelizeScopeRepository } from '@app/o-auth/scope';
+import { OAuthDrizzleScopeRepository } from '@app/o-auth/scope';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class OAuthFindScopeByIdService {
-  constructor(private readonly repository: OAuthSequelizeScopeRepository) {}
+  constructor(private readonly repository: OAuthDrizzleScopeRepository) {}
 
   async main(
     id: string,

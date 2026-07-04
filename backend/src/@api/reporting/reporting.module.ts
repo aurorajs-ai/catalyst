@@ -13,12 +13,7 @@
  *     `reporting.seeder.ts` to seed categories and converge cube-declared system
  *     reports. Replace the deleted `ReportingSystemReportsSeeder`.
  */
-import {
-  ReportingHandlers,
-  ReportingModels,
-  ReportingRepositories,
-  ReportingServices,
-} from '@app/reporting';
+import { ReportingHandlers, ReportingRepositories, ReportingServices } from '@app/reporting';
 import {
   ReportingFindReportService,
   ReportingGetReportsService,
@@ -37,7 +32,6 @@ import { ReportingSystemReportLoaderService } from '@app/reporting/shared/servic
 import { ExecuteReportService, ReportEngineModule, ReportRegistry } from '@aurora/modules';
 import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
-import { SequelizeModule } from '@nestjs/sequelize';
 import { ReportingReportApiControllers, ReportingReportApiResolvers } from './report';
 import {
   ReportingReportCategoryApiControllers,
@@ -52,7 +46,6 @@ import { ReportingSeeder } from './reporting.seeder';
 @Module({
   imports: [
     SharedModule,
-    SequelizeModule.forFeature([...ReportingModels]),
     // Phase-1 engine: ReportRegistry, ExecuteReportService, ReportPreflightService, read-only pool.
     // forFeature co-locates AURORA_REPORT and ReportRegistry in the same DI scope so the registry
     // sees the cubes (NestJS encapsulation prevents cross-module token visibility otherwise).

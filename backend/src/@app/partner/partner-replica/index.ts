@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { PartnerPartnerReplicaModel } from './infrastructure/sequelize/partner-sequelize-partner-replica.model';
-export { PartnerSequelizePartnerReplicaRepository } from './infrastructure/sequelize/partner-sequelize-partner-replica.repository';
+export { PartnerDrizzlePartnerReplicaRepository } from './infrastructure/drizzle/partner-drizzle-partner-replica.repository';
+export { partnerPartnerReplicaTable } from './infrastructure/drizzle/partner-drizzle-partner-replica.schema';
 
 // 3 - export services
 export {

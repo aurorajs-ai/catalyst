@@ -11,8 +11,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { DashboardLayoutModel } from './infrastructure/sequelize/dashboard-sequelize-layout.model';
-export { DashboardSequelizeLayoutRepository } from './infrastructure/sequelize/dashboard-sequelize-layout.repository';
+export { DashboardDrizzleLayoutRepository } from './infrastructure/drizzle/dashboard-drizzle-layout.repository';
+export { dashboardLayoutTable } from './infrastructure/drizzle/dashboard-drizzle-layout.schema';
 
 // 3 - export services (only those reused by my-layout / save-my-layout)
 export { DashboardCreateLayoutService, DashboardFindLayoutService };

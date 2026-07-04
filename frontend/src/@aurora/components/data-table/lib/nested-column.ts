@@ -1,30 +1,31 @@
+import type { FieldWhere, WhereLeaf } from '../../../query-dsl';
+
 /**
- * Internal helpers that translate a column id using dot notation
- * (e.g. `'boundedContext.name'`) into the Sequelize syntax expected by the
- * backend repository:
+ * Internal helper that translates a column id using dot notation
+ * (e.g. `'boundedContext.name'`) into the nested relation object of the
+ * Aurora Query DSL `where` tree:
  *
- * - `where` predicates: `'$assoc.col$'` (dollar-wrapped) — required by
- *   Sequelize to reference a column on an `include`d association.
- * - `order` entries: `['assoc', 'col', dir]` — the array form Sequelize
- *   accepts for ordering by an associated model's column.
+ *   nestWhereCondition('boundedContext.name', { iLike: '%x%' })
+ *   // → { boundedContext: { name: { iLike: '%x%' } } }
  *
- * In Aurora, a column id with a dot has exactly one meaning: "field of an
- * included relation." This convention lets the data-table builders
- * (`buildSearchWhere`, `buildFilterWhere`, `buildSortOrder`) emit the right
- * Sequelize shape without the consumer plumbing it manually.
+ * A relation key inside `where` filters the PARENT rows via an EXISTS check
+ * (the DSL successor of Sequelize's dollar-wrapped `'$assoc.col$'` keys).
+ * Deep chains nest recursively: `'account.user.name'` →
+ * `{ account: { user: { name: <cond> } } }`.
  *
- * Both helpers are idempotent: a key already wrapped in `$…$` is left as-is,
- * and an order entry already split into 3+ parts is preserved.
+ * In Aurora, a column id with a dot has exactly one meaning: "field of a
+ * relation." This convention lets the data-table builders
+ * (`buildSearchWhere`, `buildFilterWhere`) emit the right DSL shape without
+ * the consumer plumbing it manually. A flat id produces the flat entry
+ * `{ <id>: <cond> }`.
  */
+export function nestWhereCondition(columnId: string, condition: WhereLeaf): FieldWhere {
+  const segments = columnId.split('.');
+  const leafField = segments[segments.length - 1];
 
-export function toSequelizeWhereKey(columnId: string): string {
-  if (!columnId.includes('.')) return columnId;
-  if (columnId.startsWith('$') && columnId.endsWith('$')) return columnId;
-  return `$${columnId}$`;
-}
-
-export function toSequelizeOrderEntry(entry: string[]): string[] {
-  if (entry.length !== 2) return entry;
-  const [field, direction] = entry;
-  return field.includes('.') ? [...field.split('.'), direction] : entry;
+  let node: FieldWhere = { [leafField]: condition };
+  for (let i = segments.length - 2; i >= 0; i--) {
+    node = { [segments[i]]: node };
+  }
+  return node;
 }

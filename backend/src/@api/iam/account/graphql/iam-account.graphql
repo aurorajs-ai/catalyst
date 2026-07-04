@@ -148,46 +148,46 @@ input IamUpdateAccountsInput {
   user: IamUpdateUsersInput
 }
 type Query {
-  iamFindAccount(query: QueryStatement, constraint: QueryStatement): IamAccount
+  iamFindAccount(query: QueryStatementInput, constraint: QueryStatementInput): IamAccount
 
-  iamFindAccountById(id: ID, constraint: QueryStatement): IamAccount
+  iamFindAccountById(id: ID, constraint: QueryStatementInput): IamAccount
 
-  iamGetAccounts(query: QueryStatement, constraint: QueryStatement): [IamAccount]!
+  iamGetAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamAccount]!
 
-  iamPaginateAccounts(query: QueryStatement, constraint: QueryStatement): Pagination!
+  iamPaginateAccounts(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 
-  iamCountAccount(query: QueryStatement, constraint: QueryStatement): Int
+  iamCountAccount(query: QueryStatementInput, constraint: QueryStatementInput): Int
 
   # additionalApis
   iamMeAccount: IamAccount!
 
-  iamCheckPasswordMeAccount(query: QueryStatement, constraint: QueryStatement): [IamAccount]!
+  iamCheckPasswordMeAccount(query: QueryStatementInput, constraint: QueryStatementInput): [IamAccount]!
 
   iamCheckUniqueUsernameAccount(username: String!, avoidUsernames: [String!]): Boolean!
 
   iamCheckUniqueEmailAccount(email: String!, avoidEmails: [String!]): Boolean!
 
   iamPaginateWithTenantConstraintAccounts(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [IamAccount]!
 }
 
 type Mutation {
   iamCreateAccount(payload: IamCreateAccountInput!): IamAccount
 
-  iamUpdateAccountById(payload: IamUpdateAccountByIdInput!, constraint: QueryStatement): IamAccount
+  iamUpdateAccountById(payload: IamUpdateAccountByIdInput!, constraint: QueryStatementInput): IamAccount
 
   iamUpdateAccounts(
     payload: IamUpdateAccountsInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [IamAccount]!
 
-  iamDeleteAccountById(id: ID!, constraint: QueryStatement): IamAccount
+  iamDeleteAccountById(id: ID!, constraint: QueryStatementInput): IamAccount
 
-  iamDeleteAccounts(query: QueryStatement, constraint: QueryStatement): [IamAccount]!
+  iamDeleteAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamAccount]!
 
   # additionalApis
-  iamUpdateMeAccount(payload: IamUpdateAccountByIdInput!, constraint: QueryStatement): Boolean!
+  iamUpdateMeAccount(payload: IamUpdateAccountByIdInput!, constraint: QueryStatementInput): Boolean!
 }

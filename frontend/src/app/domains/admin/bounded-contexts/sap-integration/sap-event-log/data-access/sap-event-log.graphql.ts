@@ -21,7 +21,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query SapIntegrationPaginateSapEventLogs($query: QueryStatement, $constraint: QueryStatement) {
+  query SapIntegrationPaginateSapEventLogs($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: sapIntegrationPaginateSapEventLogs(query: $query, constraint: $constraint) {
       total
       rows
@@ -31,7 +31,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query SapIntegrationGetSapEventLogs($query: QueryStatement, $constraint: QueryStatement) {
+  query SapIntegrationGetSapEventLogs($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: sapIntegrationGetSapEventLogs(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -40,7 +40,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query SapIntegrationFindSapEventLogById($id: ID, $constraint: QueryStatement) {
+  query SapIntegrationFindSapEventLogById($id: ID, $constraint: QueryStatementInput) {
     object: sapIntegrationFindSapEventLogById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -49,7 +49,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query SapIntegrationFindSapEventLog($query: QueryStatement, $constraint: QueryStatement) {
+  query SapIntegrationFindSapEventLog($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: sapIntegrationFindSapEventLog(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -78,7 +78,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation SapIntegrationUpdateSapEventLogById (
     $payload: SapIntegrationUpdateSapEventLogByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     sapIntegrationUpdateSapEventLogById (
       payload: $payload
@@ -92,8 +92,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation SapIntegrationUpdateSapEventLogs (
     $payload: SapIntegrationUpdateSapEventLogsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     sapIntegrationUpdateSapEventLogs (
       payload: $payload
@@ -108,7 +108,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation SapIntegrationDeleteSapEventLogById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     sapIntegrationDeleteSapEventLogById (
       id: $id
@@ -121,8 +121,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation SapIntegrationDeleteSapEventLogs (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     sapIntegrationDeleteSapEventLogs (
       query: $query

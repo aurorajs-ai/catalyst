@@ -50,13 +50,13 @@ input HubUpdateAppsAccountsInput {
   y: GraphQLInt
 }
 type Query {
-  hubFindAppAccount(query: QueryStatement, constraint: QueryStatement): HubAppAccount
+  hubFindAppAccount(query: QueryStatementInput, constraint: QueryStatementInput): HubAppAccount
 
-  hubFindAppAccountById(appId: ID, accountId: ID, constraint: QueryStatement): HubAppAccount
+  hubFindAppAccountById(appId: ID, accountId: ID, constraint: QueryStatementInput): HubAppAccount
 
-  hubGetAppsAccounts(query: QueryStatement, constraint: QueryStatement): [HubAppAccount]!
+  hubGetAppsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [HubAppAccount]!
 
-  hubPaginateAppsAccounts(query: QueryStatement, constraint: QueryStatement): Pagination!
+  hubPaginateAppsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
@@ -66,10 +66,10 @@ type Mutation {
 
   hubUpdateAppAccountById(
     payload: HubUpdateAppAccountByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): HubAppAccount
 
-  hubDeleteAppAccountById(appId: ID!, accountId: ID!, constraint: QueryStatement): HubAppAccount
+  hubDeleteAppAccountById(appId: ID!, accountId: ID!, constraint: QueryStatementInput): HubAppAccount
 
-  hubDeleteAppsAccounts(query: QueryStatement, constraint: QueryStatement): [HubAppAccount]!
+  hubDeleteAppsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [HubAppAccount]!
 }

@@ -71,11 +71,6 @@ aggregateProperties:
       aggregateName: ReportingReportCategory
       modulePath: reporting/report-category
       key: id
-      # avoidConstraint: without it the CLI emits an incomplete `references: { key }`
-      # (no target model) on the generated @Column, which breaks Sequelize's
-      # model-manager toposort at boot ("Dependency name must be given as a not empty
-      # string"). Matches every other FK in the codebase: association via @ForeignKey,
-      # app-level integrity — no DB-level FK constraint.
       avoidConstraint: true
     widget:
       span: 6

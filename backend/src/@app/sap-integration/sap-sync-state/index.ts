@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { SapIntegrationSapSyncStateModel } from './infrastructure/sequelize/sap-integration-sequelize-sap-sync-state.model';
-export { SapIntegrationSequelizeSapSyncStateRepository } from './infrastructure/sequelize/sap-integration-sequelize-sap-sync-state.repository';
+export { SapIntegrationDrizzleSapSyncStateRepository } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.repository';
+export { sapIntegrationSapSyncStateTable } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.schema';
 
 // 3 - export services
 export {

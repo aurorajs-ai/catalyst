@@ -109,15 +109,15 @@ describe('IamAccountLoaderAdapter', () => {
   // ─── (d) No refresh flag — shallow include, IamGetRolesService NOT called ─
 
   describe("refreshPermissions absent / false (today's baseline behavior)", () => {
-    it('calls findAccount.main WITHOUT a nested permissions include when no options given', async () => {
+    it('calls findAccount.main via the Aurora Query DSL — relations block, no nested permissions relation', async () => {
       findAccount.main.mockResolvedValue(buildFakeAccount());
 
       await adapter.loadById(ACCOUNT_ID);
 
       const callArg = findAccount.main.mock.calls[0][0];
-      // The roles entry in the include array must NOT have a nested include array
-      const rolesInclude = callArg.include?.find((i: any) => i.association === 'roles');
-      expect(rolesInclude?.include).toBeUndefined();
+      // DSL shape: no Sequelize `include` key at all.
+      expect(callArg).not.toHaveProperty('include');
+      expect(callArg.relations).toEqual({ user: true, roles: true, tenants: true });
       expect(getRoles.main).not.toHaveBeenCalled();
       expect(updateAccountById.main).not.toHaveBeenCalled();
     });
@@ -135,25 +135,25 @@ describe('IamAccountLoaderAdapter', () => {
   // ─── (a) refreshPermissions: true — main query is SHALLOW, IamGetRolesService called ───
 
   describe('refreshPermissions: true — main query shape (decoupled query)', () => {
-    it('calls findAccount WITHOUT nested permissions include and calls IamGetRolesService with { where:{id:[roleIds]}, include:[{association:permissions}] }', async () => {
+    it('calls findAccount via the DSL (shallow relations) and IamGetRolesService via where.id.in + relations.permissions', async () => {
       const account = buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_STALE });
       findAccount.main.mockResolvedValue(account);
       getRoles.main.mockResolvedValue(buildRolesWithPermissions());
 
       await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
 
-      // Main query: roles MUST be shallow (no nested include)
+      // Main query: DSL shape, no nested permissions relation on roles.
       const findCallArg = findAccount.main.mock.calls[0][0];
-      const rolesInclude = findCallArg.include?.find((i: any) => i.association === 'roles');
-      expect(rolesInclude?.include).toBeUndefined();
+      expect(findCallArg).not.toHaveProperty('include');
+      expect(findCallArg.relations).toEqual({ user: true, roles: true, tenants: true });
 
-      // Decoupled query: IamGetRolesService called with the shallow role ids + permissions include
-      expect(getRoles.main).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { id: [ROLE_ID_A] },
-          include: [{ association: 'permissions' }],
-        }),
-      );
+      // Decoupled query: IamGetRolesService called with the shallow role ids + permissions relation.
+      const [rolesQueryStatement] = getRoles.main.mock.calls[0];
+      expect(rolesQueryStatement).not.toHaveProperty('include');
+      expect(rolesQueryStatement).toEqual({
+        where: { id: { in: [ROLE_ID_A] } },
+        relations: { permissions: true },
+      });
     });
   });
 
