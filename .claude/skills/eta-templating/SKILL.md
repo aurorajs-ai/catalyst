@@ -172,7 +172,7 @@ Templates receive data via the `it` variable with these namespaces:
 | --------------------- | --------------------------------------------- | ---------------------------------------- |
 | `it.schema`           | Module schema (properties, names, config)     | `it.schema.aggregateProperties`          |
 | `it.filters`          | Property filtering functions                  | `it.filters.getEnumProperties(props)`    |
-| `it.mappers`          | Type mapping functions                        | `it.mappers.getSequelizeType(prop)`      |
+| `it.mappers`          | Type mapping functions                        | `it.mappers.getDrizzleColumn(prop)`      |
 | `it.predicates`       | Boolean checks on properties                  | `it.predicates.isRelationship(prop)`     |
 | `it.fmt`              | String formatting utilities                   | `it.fmt.toPascalCase(name)`              |
 | `it.config`           | Constants and configuration                   | `it.config.APP_CONTAINER`                |

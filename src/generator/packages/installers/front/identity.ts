@@ -2,22 +2,9 @@ import type { FrontPackageInstallerContext } from '../../front-package-installer
 
 import {
   formatFrontWorkspaceFiles,
+  safeRun,
   swapCurrentAccountAdapter,
 } from '../../front-package-helpers.js';
-
-/**
- * Log a warning and continue when a CodeWriter method fails, matching the
- * behavior of the `generate front` path (design D4 / safeRun contract).
- */
-function safeRun(label: string, fn: () => void): void {
-  try {
-    fn();
-  } catch (error) {
-    console.warn(
-      `[aurora-catalyst:front-installer] ${label} skipped: ${(error as Error).message}`,
-    );
-  }
-}
 
 /**
  * Identity (IAM + OAuth) FRONTEND package installer.

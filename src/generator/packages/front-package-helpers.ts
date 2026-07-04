@@ -120,3 +120,19 @@ export async function formatFrontWorkspaceFiles(
     }
   }
 }
+
+/**
+ * Run a CodeWriter wiring step, logging a warning and continuing when it throws —
+ * mirrors the resilience contract of the `generate front` path (design D4). Shared
+ * by every frontend package installer so a single failing step never aborts the
+ * whole install.
+ */
+export function safeRun(label: string, fn: () => void): void {
+  try {
+    fn();
+  } catch (error) {
+    console.warn(
+      `[aurora-catalyst:front-installer] ${label} skipped: ${(error as Error).message}`,
+    );
+  }
+}
